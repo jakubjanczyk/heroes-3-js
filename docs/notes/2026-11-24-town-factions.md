@@ -814,13 +814,14 @@ Checked against the wiki's Devil and Arch Devil and Luck pages ("reduce enemy Lu
 
 ### The Efreet Sultans' Fire Shield (6.5.8b)
 
-Checked against the engine's creature data (the Efreet Sultans' `fireShield` combat trigger, value 20, stacking as `fireShield`, "only the strongest fire shield is active, so the spell does not add to this one") and its fire shield rule (the same rule the spell's shield goes through), and against the Fire Shield spell's rules already in `docs/notes/2026-11-05-protective-spells.md`, which were checked against the wiki. The wiki answered 503 while this was planned (its Efreet Sultan and Fire Shield pages); to be checked against it before building.
+Checked against the engine's creature data (the Efreet Sultans' `fireShield` combat trigger, value 20, stacking as `fireShield`, "only the strongest fire shield is active, so the spell does not add to this one") and its fire shield rule (the same rule the spell's shield goes through), and against the Fire Shield spell's rules already in `docs/notes/2026-11-05-protective-spells.md`, which were checked against the wiki. The wiki answered 503 while this was planned and built (its Efreet Sultan and Fire Shield pages), so the part rests on the engine and the spell's checked rules.
 
 - The Efreet Sultans always have a Fire Shield of 20%, from the start of the battle to its end, on either side and with no hero: the stack striking them in melee takes 20% of the damage back, as the spell at Basic does.
 - Everything else is the spell's rule, the same code: worked out from the damage without the Sultans' defences, at most their health, rounded down, after each melee strike (strikes back and second strikes too) and before the strike back, Protection from Fire and a creature's own spell damage reduction lower it, the Fire-immune (other Efreet) take none, shots and a breath's second stack don't burn, the same combat log line "The Fire Shield does %d damage." (`core.genrltxt.376`) and the same burst over the Sultans.
-- Sorcery doesn't raise it: the shield isn't cast by the hero (the engine raises a unit's spell damage by nothing; the spell's Sorcery is taken from the hero at the cast).
+- Sorcery doesn't raise it: the shield isn't cast by the hero (the engine raises a unit's spell damage by nothing; the spell's Sorcery is taken from the hero at the cast). Decided with the user.
+- When the spell's share equals the creature's own, the spell's counts, raised by Sorcery. Decided with the user.
 - Only the strongest Fire Shield counts: the spell cast on a stack with its own shield doesn't add to it (the engine's stacking). The Sultans are immune to Fire spells (6.5.8a), so no spell reaches them; this shows only for a creature built with its own shield and no Fire immunity.
-- A clone of the Sultans burns nothing: a clone is an illusion (the engine's rule). Any damage dispels it anyway.
+- A clone of the Sultans burns nothing: a clone is an illusion (the engine's rule; kept with the user). Any damage dispels it anyway.
 - Not a spell on the stack: their count box keeps its colour and Dispel doesn't take it off (the engine's ability is a creature bonus, not a timed spell effect).
 - The combat AI already counts a Fire Shield's burn in an attack's worth, so it weighs attacking the Sultans in melee.
 
