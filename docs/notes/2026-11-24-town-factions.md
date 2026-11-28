@@ -869,3 +869,37 @@ Checked against the Heroes 3 wiki's raw page source (Hell Hound and Cerberus, it
 
 - The hover's damage estimate shows only the target's, as for the breath.
 - A creature window listing the ability.
+
+### The Magogs' fireball attack (6.5.8d)
+
+Checked against the Heroes 3 wiki's raw page source (Gog and Magog, its "Special Ability: Fireball Attack", and the Restoration of Erathia manual quoted there: "Magog fireblasts affect the target hex and its surrounding hexes like a Fireball spell") and the reference engine's creature data (the Magogs' `SPELL_LIKE_ATTACK` with its `fireballAbility`: range 0–1, no magic school, not magical), its attack code (which stacks are hit, luck, shots only) and its damage code (each stack's damage worked out from where it stands).
+
+- **What it hits**: a Magogs' shot also hits every stack on the six hexes around the struck hex (both sources). Friend or foe: the Magogs' own side's stacks too (wiki: "it can hit allied troops next to the target"; the engine). Each stack once, a double-wide one standing on two of the hexes too. The Magogs themselves are never next to their target, as a stack with an enemy next to it can't shoot.
+- **Shots only**: Magogs fighting in melee (an enemy next to them) hit only their target, and so does their strike back (the engine's "TODO: make it work in melee?"; the wiki speaks of hurling fireballs). Gogs have no fireball.
+- **A stack, not an empty hex**: the Magogs shoot at a stack as now (the engine's setting for shooting at an empty hex is off, as in the original game; that is Horn of the Abyss).
+- **Not a spell**: it is the Magogs' shot, so nothing that stops spells stops it. The Efreet are hit (the Fire spell immunity of 6.5.8a doesn't count: the ability has no school), so are the Dragons with their spell immunity, the Dwarves' and the Unicorns' magic resistance don't save a stack, and the Golems' spell damage reduction and Protection from Fire don't lower it (the engine's ability is "not magical" and its damage is the creature's damage; the wiki's Fire-immune stacks hit only on the centre hex is Horn of the Abyss's).
+- **Damage**: each stack around takes its own roll, against its own Defense and Air Shield, as the breath's stack beyond. Luck doubles only the target's (the engine's rule for the original game, as for the breath and the heads).
+- **Halving**: each stack hit is halved for the distance and the walls as a shot at it would be, from where it stands (the engine works out each stack's damage from its own hex). The wiki says nothing.
+- **Even when the shot kills the target** the stacks around are still hit (the engine finds them before the hit), as the breath and the heads.
+- **No strike back** from any of them (it is a shot), and no Fire Shield burns (a shot doesn't burn).
+- **Being hit wakes** a stack around from Blind, as any damage does.
+- **Combat log**: as the breath's and the heads': one line for the whole damage, "The Magogs do 90 damage." (`core.genrltxt.377`), then, when a stack around was hit, all the deaths counted together as creatures: "12 creatures perish." (`core.genrltxt.379`, `378`).
+- **The computer's Magogs** shoot at the target worth the most counting the whole fireball, its own side's losses taken off, as the battle AI already weighs a shot by its whole outcome; a Magogs' shot that would hurt its own side more than the enemy is passed over.
+
+### What we decided (6.5.8d)
+
+- Agreed with the user: a shot at a double-wide stack bursts around the half of it the cursor points at (the engine: the hovered hex is the target hex; the wiki says "the target hex" only). The computer aims at the stack's front hex.
+- Agreed with the user: each stack hit is halved for the distance and the walls from where it stands (the engine).
+
+### How it is built (6.5.8d)
+
+- A creature's `fireball: true` in `monsters.json`, on the Magogs.
+- The shot command carries the hex aimed at, `targetHex`; a shot saved without it bursts around the stack's front hex.
+- The shot sequence takes the stacks also hit from a finder, as the strike sequence does: the stacks around the struck hex. Each is saved in the shot's `alsoHits`, so the log and the reload work as for the breath and the heads.
+- The demo map gets a stack of Magogs beside the Gogs.
+
+### Left for later (6.5.8d)
+
+- The hover's damage estimate shows only the target's, as for the breath and the heads.
+- The fireball's burst over the stacks hit, with the animations (10.3).
+- A creature window listing the ability.
