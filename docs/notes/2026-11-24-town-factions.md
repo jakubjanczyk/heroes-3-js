@@ -894,8 +894,8 @@ Checked against the Heroes 3 wiki's raw page source (Gog and Magog, its "Special
 ### How it is built (6.5.8d)
 
 - A creature's `fireball: true` in `monsters.json`, on the Magogs.
-- The shot command carries the hex aimed at, `targetHex`; a shot saved without it bursts around the stack's front hex.
-- The shot sequence takes the stacks also hit from a finder, as the strike sequence does: the stacks around the struck hex. Each is saved in the shot's `alsoHits`, so the log and the reload work as for the breath and the heads.
+- The shot command carries the hex aimed at, `targetHex`; the saved shot holds each stack it hit, so the hex itself isn't saved.
+- The shot sequence takes the stacks also hit from a finder, as the strike sequence does: the stacks around the struck hex, each with whether it is halved. Each is saved in the shot's `alsoHits`, so the log and the reload work as for the breath and the heads. The roll of a stack also hit is shared by the strike and the shot sequence.
 - The demo map gets a stack of Magogs beside the Gogs.
 
 ### Left for later (6.5.8d)

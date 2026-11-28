@@ -1256,7 +1256,10 @@ export const registerBattleViewModule = defineModule(
     function shootAt(hex) {
       const shot = findShot(hex)
       if (shot) {
-        emit(APP_COMMAND_BATTLE_STACK_SHOOT_REQUESTED, { targetId: shot.target.id })
+        emit(APP_COMMAND_BATTLE_STACK_SHOOT_REQUESTED, {
+          targetId: shot.target.id,
+          targetHex: hex
+        })
       }
       return Boolean(shot)
     }

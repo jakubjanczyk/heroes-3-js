@@ -1055,6 +1055,7 @@
     },
     "aiValue": 240,
     "shots": 24,
+    "fireball": true,
     "abilities": ["ranged"]
   },
   "HELL_HOUND": {
