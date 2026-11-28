@@ -14,6 +14,7 @@ import {
   isBerserk,
   isBlind
 } from './battle-stats.js'
+import { findStacksBeside } from './battle-three-heads.js'
 import {
   BATTLEFIELD_COLUMNS,
   BATTLEFIELD_ROWS,
@@ -180,6 +181,7 @@ function createStack({
     king: definition.king ?? null,
     binds: Boolean(definition.binds),
     breath: Boolean(definition.breath),
+    threeHeads: Boolean(definition.threeHeads),
     hates: definition.hates ?? [],
     spellAfterAttack: definition.spellAfterAttack ?? null,
     casts: definition.casts ?? null,
@@ -1128,10 +1130,24 @@ export function planStackAttack(
           random,
           luckRandom,
           castAfterHit: castAfterHit(arrived, { abilityRandom, resistanceRandom }),
-          breathTargetOf: breathTargetFinder(arrived.stacks, { attackerId: stack.id, fromHex })
+          alsoHitTargetsOf: alsoHitTargetFinder(arrived.stacks, { attackerId: stack.id, fromHex })
         })
       : []
   }
+}
+
+// The breath's stack beyond never stands next to the striker; the heads' stacks beside always do.
+function alsoHitTargetFinder(stacks, attack) {
+  const breathTargetOf = breathTargetFinder(stacks, attack)
+  const beyond = (striker, struck) => {
+    const found = striker.breath ? breathTargetOf(striker, struck) : null
+    return found ? [{ stack: found, nextToStriker: false }] : []
+  }
+  const beside = (striker, struck) =>
+    striker.threeHeads
+      ? findStacksBeside(stacks, striker, struck).map((stack) => ({ stack, nextToStriker: true }))
+      : []
+  return (striker, struck) => [...beyond(striker, struck), ...beside(striker, struck)]
 }
 
 const spellAfterAttackOf = (battle, striker) => {
@@ -1254,17 +1270,21 @@ function hitStack(damaged, { binds, cast, attackerId }) {
 const describeCastAfterHit = (cast, stack) =>
   cast?.spell.lasting.castMessage ? [cast.spell.lasting.castMessage.replace('%s', stack.name)] : []
 
-function applyStrike(
-  battle,
-  { attackerId, defenderId, damage, lucky, fireShield, castsSpell, breath },
-  retaliatorId
-) {
+// A strike saved before the heads keeps the breath's one stack beyond as `breath`.
+const alsoHitsOf = ({ alsoHits, breath }) => alsoHits ?? (breath ? [breath] : [])
+
+function applyStrike(battle, strike, retaliatorId) {
+  const { attackerId, defenderId, damage, lucky, fireShield, castsSpell } = strike
   const attacker = battle.stacks.find(({ id }) => id === attackerId)
   const hit = damageStack(battle, defenderId, damage)
   const { damaged } = hit
-  const burnt = breath ? damageStack(battle, breath.defenderId, breath.damage) : null
-  const dealt = describeDealt(attacker, damage + (breath?.damage ?? 0), fireShield)
-  const losses = burnt ? describeLossesOfAll([hit, burnt]) : hit
+  const others = alsoHitsOf(strike).map((other) =>
+    damageStack(battle, other.defenderId, other.damage)
+  )
+  const othersDamage = alsoHitsOf(strike).reduce((sum, other) => sum + other.damage, 0)
+  const dealt = describeDealt(attacker, damage + othersDamage, fireShield)
+  const losses = describeLossesOfAll([hit, ...others])
+  const otherById = new Map(others.map((other) => [other.damaged.id, other.damaged]))
 
   const binds = attacker.binds && !fireShield && isAlive(damaged)
   const cast = castsSpell ? spellAfterAttackOf(battle, attacker) : null
@@ -1275,8 +1295,8 @@ function applyStrike(
         return hitStack(damaged, { binds, cast, attackerId })
       }
 
-      if (stack.id === burnt?.damaged.id) {
-        return wakeUp(burnt.damaged)
+      if (otherById.has(stack.id)) {
+        return wakeUp(otherById.get(stack.id))
       }
 
       if (stack.id === attackerId && attackerId === retaliatorId && !fireShield) {

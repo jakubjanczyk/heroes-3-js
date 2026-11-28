@@ -1096,7 +1096,8 @@
       "GOLD_PILE": 250
     },
     "aiValue": 392,
-    "abilities": ["doubleWide", "noRetaliation"]
+    "abilities": ["doubleWide", "noRetaliation"],
+    "threeHeads": true
   },
   "DEMON": {
     "name": "Demon",
