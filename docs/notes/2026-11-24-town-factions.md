@@ -806,7 +806,7 @@ Checked against the wiki's Devil and Arch Devil and Luck pages ("reduce enemy Lu
 
 ### Left for later (6.5.8a)
 
-- The Efreet Sultans' Fire Shield, the Cerberi's heads, the Magogs' fireball and the Pit Lords' summoning: 6.5.8b to 6.5.8e.
+- The Efreet Sultans' Fire Shield, the Cerberi's heads, the Magogs' fireball and the Pit Lords' summoning: 6.5.8b to 6.5.8e (6.5.8b and 6.5.8c built).
 - The Familiars' magic channel: with computer heroes casting (5.8 later).
 - Hate between Titans and Black Dragons: Dungeon's creatures.
 - The creature popup shows no abilities yet, so it lists none of these.
@@ -835,3 +835,37 @@ Checked against the engine's creature data (the Efreet Sultans' `fireShield` com
 
 - The creature popup listing the ability, with the creature popups' abilities.
 - The flame animation and sound of the burn, with the spells' animations (10.3, 10.4).
+
+### The Cerberi's three-headed attack (6.5.8c)
+
+Checked against the Heroes 3 wiki's raw page source (Hell Hound and Cerberus, its "Special Ability: 3-Headed Attack", and the Restoration of Erathia manual quoted there: "can attack three adjacent enemies in a single attack") and the reference engine's creature data (`THREE_HEADED_ATTACK` on the Cerberi only) and battle code (which hexes the heads reach, who is hit, luck, strike backs and the Fire Shield).
+
+- **What it hits**: a Cerberi's melee hit also hits the two hexes either side of the struck hex: the hexes that touch both the struck hex and the Cerberi (wiki: "the target hex, and the ones to the left and to the right to it", "determined from the direction of the attack"; the engine turns the attack's direction one step each way from the hex it attacks from, and for Cerberi touching the target with both halves takes the hex beside the target in front of their other half, which is the same rule).
+- **Enemies only**: a stack of the Cerberi's own side beside the target isn't hit (the manual's "three adjacent enemies"; the engine counts only hostile stacks for the heads, unlike the Dragons' breath). Berserk Cerberi attacking their own side's stack still bite only the other side's stacks beside it (the engine goes by the side the stack belongs to). Nothing on an empty hex, off the battlefield or a corpse.
+- **A double-wide stack isn't hit twice**: when the hex beside is the target's other half, nothing more (wiki: "creatures that are two hexes wide do not suffer double damage"; the engine never hits a stack twice). A double-wide stack beside, on either of its halves, is hit once.
+- **Damage**: each stack beside takes its own roll, against its own Defense and spells (wiki: "causing individual damage to the hexes"; the engine rolls each target).
+- **Luck**: a lucky strike doubles only the target's damage (wiki: "the effect applies only to the creature that directly attacks"; the engine by default).
+- **No strike back** from any of the three: the target already doesn't strike back at Cerberi (6.5.8a), and the stacks beside never do (wiki; the engine strikes back only from the target).
+- **Even when the hit kills the target** the heads beside still bite (the engine finds all targets before the hit), as the breath.
+- **Being hit wakes** a stack beside from Blind, as any damage does (as the breath).
+- **Its strike back bites three too**: Cerberi striking back at a stack that attacked them also hit the enemies beside it (the engine runs the same attack for a strike back). The wiki says nothing; the breath's strike back already does the same.
+- **Fire Shield**: a stack beside with a Fire Shield (the spell, or the Efreet Sultans' own) burns the Cerberi too, for its share of the damage it was dealt, as the target's does (the engine's Fire Shield burns a striker that stands next to it, and the heads' stacks always do; the breath's stack beyond never does). The wiki says nothing.
+- **Combat log**: as the breath's: one line for the whole damage, "The Cerberi do 90 damage." (`core.genrltxt.377`), then, when a head hit a stack beside, all the deaths counted together as creatures: "12 creatures perish." (`core.genrltxt.379`, `378`); each Fire Shield's burn on its own line after it (`core.genrltxt.376`).
+- **The computer's Cerberi** attack from where the heads hit the most, as its Dragons breathe from where the breath hits an enemy, since it weighs the whole attack's damage.
+
+### What we decided (6.5.8c)
+
+- A creature's `threeHeads: true` in `monsters.json`, on the Cerberi.
+- A strike saved with every stack beside it hits (`alsoHits: [{ defenderId, damage }]`, the breath's one stack beyond becoming a list), so a reload shows the same battle; a strike saved before this part with `breath` replays as one hit, as a bolt saved before area damage did.
+
+### How it is built (6.5.8c)
+
+- Prepared first: the strike's `breath` became `alsoHits`, a list; the strike sequence gets the stacks also hit from one finder, which gives the breath's stack beyond and the heads' stacks beside, each saying whether it stands next to the striker; the log, the reload and the computer's weighing go through the list.
+- `battle-three-heads.js` finds the stacks beside: the stacks fighting against the striker on the hexes next to both the struck hex and the striker, other than the target.
+- The strike sequence rolls each stack also hit right after the strike's own, without luck; after the target's Fire Shield, each one standing next to the striker burns it with its own.
+- The demo map gets a stack of Cerberi east of the other Inferno creatures.
+
+### Left for later (6.5.8c)
+
+- The hover's damage estimate shows only the target's, as for the breath.
+- A creature window listing the ability.

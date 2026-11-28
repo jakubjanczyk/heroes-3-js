@@ -154,33 +154,52 @@ export function takeDamage(stack, damage) {
 }
 
 // Attack, retaliation, then the second strike of a creature that strikes twice (Crusaders). A
-// Fire Shield burns the stack that struck it right after each strike.
+// Fire Shield burns the stack that struck it right after each strike, and so does one on a stack
+// the strike also hit when that stack stands next to the striker.
 export function strikeSequence({
   attacker,
   defender,
   random,
   luckRandom = NO_LUCK,
   castAfterHit = () => null,
-  breathTargetOf = () => null
+  alsoHitTargetsOf = () => []
 }) {
   const strikes = []
-  const breathed = new Map()
-  // The stack beyond takes its own roll, never a lucky one, and doesn't strike back.
-  const breathe = (from, to, dealtPercent) => {
-    const found = from.breath ? breathTargetOf(from, to) : null
-    const victim = found && (breathed.get(found.id) ?? found)
-    if (!victim || victim.count === 0) {
-      return null
-    }
-    const damage = applyAttackAndDefense(rollBaseDamage(from, random), {
-      attacker: from,
-      defender: victim,
-      melee: true,
-      halved: from.meleePenalty,
-      dealtPercent
+  const alsoHit = new Map()
+  // Each stack also hit takes its own roll, never a lucky one, and doesn't strike back.
+  const hitAlso = (from, to, dealtPercent) =>
+    alsoHitTargetsOf(from, to).flatMap(({ stack, nextToStriker }) => {
+      const victim = alsoHit.get(stack.id) ?? stack
+      if (victim.count === 0) {
+        return []
+      }
+      const baseDamage = rollBaseDamage(from, random)
+      const hit = {
+        attacker: from,
+        defender: victim,
+        melee: true,
+        halved: from.meleePenalty,
+        dealtPercent
+      }
+      const damage = applyAttackAndDefense(baseDamage, hit)
+      alsoHit.set(victim.id, takeDamage(victim, damage))
+      const damageWithoutDefences = applyAttackAndDefense(baseDamage, {
+        ...hit,
+        withoutDefences: true
+      })
+      return [{ victim, damage, burns: nextToStriker ? damageWithoutDefences : null }]
     })
-    breathed.set(victim.id, takeDamage(victim, damage))
-    return { defenderId: victim.id, damage }
+  const burnFrom = (shielded, striker, damageWithoutDefences) => {
+    const burn = fireShieldDamage({ shielded, striker, damageWithoutDefences })
+    if (burn > 0) {
+      strikes.push({
+        attackerId: shielded.id,
+        defenderId: striker.id,
+        damage: burn,
+        fireShield: true
+      })
+    }
+    return takeDamage(striker, burn)
   }
   const strike = (from, to, dealtPercent = 100) => {
     const { damageWithoutDefences, ...rolled } = rollStrike({
@@ -193,18 +212,22 @@ export function strikeSequence({
       dealtPercent
     })
     const struck = takeDamage(to, rolled.damage)
-    const breath = breathe(from, to, dealtPercent)
+    const others = hitAlso(from, to, dealtPercent)
     const enchanted = struck.count > 0 ? castAfterHit(from, struck) : null
     strikes.push({
       ...rolled,
       ...(enchanted ? { castsSpell: true } : {}),
-      ...(breath ? { breath } : {})
+      ...(others.length > 0
+        ? { alsoHits: others.map(({ victim, damage }) => ({ defenderId: victim.id, damage })) }
+        : {})
     })
-    const burn = fireShieldDamage({ shielded: to, striker: from, damageWithoutDefences })
-    if (burn > 0) {
-      strikes.push({ attackerId: to.id, defenderId: from.id, damage: burn, fireShield: true })
-    }
-    return { striker: takeDamage(from, burn), struck: enchanted ?? struck }
+    const burnt = others
+      .filter(({ burns }) => burns !== null)
+      .reduce(
+        (striker, { victim, burns }) => burnFrom(victim, striker, burns),
+        burnFrom(to, from, damageWithoutDefences)
+      )
+    return { striker: burnt, struck: enchanted ?? struck }
   }
 
   const first = strike(attacker, defender)

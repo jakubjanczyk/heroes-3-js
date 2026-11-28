@@ -901,7 +901,7 @@ In parts. See `docs/notes/2026-11-24-town-factions.md`.
 - [ ] 6.5.8 Inferno's creatures, in five parts:
   - [x] 6.5.8a The fourteen creatures; Hate (Genies and Efreet, Angels and Devils); the Efreet's immunity to Fire spells; the Devils lowering the enemy's luck by 1; Devils as kings of the second group for Slayer
   - [x] 6.5.8b The Efreet Sultans' own Fire Shield
-  - [ ] 6.5.8c The Cerberi's three-headed attack
+  - [x] 6.5.8c The Cerberi's three-headed attack
   - [ ] 6.5.8d The Magogs' fireball attack
   - [ ] 6.5.8e The Pit Lords' demon summoning
 - [ ] The Titans' and Black Dragons' Hate, with Dungeon's creatures
