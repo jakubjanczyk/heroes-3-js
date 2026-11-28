@@ -297,7 +297,11 @@ export function shotSequence({
       })
       return hit ? [hit] : []
     })
-    strikes.push({ ...rolled, ...describeAlsoHits(hits) })
+    strikes.push({
+      ...rolled,
+      ...(attacker.fireball ? { fireball: true } : {}),
+      ...describeAlsoHits(hits)
+    })
     target = takeDamage(target, rolled.damage)
   }
   return strikes
