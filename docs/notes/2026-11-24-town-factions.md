@@ -806,7 +806,7 @@ Checked against the wiki's Devil and Arch Devil and Luck pages ("reduce enemy Lu
 
 ### Left for later (6.5.8a)
 
-- The Efreet Sultans' Fire Shield, the Cerberi's heads, the Magogs' fireball and the Pit Lords' summoning: 6.5.8b to 6.5.8e.
+- The Efreet Sultans' Fire Shield, the Cerberi's heads, the Magogs' fireball and the Pit Lords' summoning: 6.5.8b to 6.5.8e (6.5.8b and 6.5.8c built).
 - The Familiars' magic channel: with computer heroes casting (5.8 later).
 - Hate between Titans and Black Dragons: Dungeon's creatures.
 - The creature popup shows no abilities yet, so it lists none of these.
@@ -860,9 +860,10 @@ Checked against the Heroes 3 wiki's raw page source (Hell Hound and Cerberus, it
 
 ### How it is built (6.5.8c)
 
-- Preparing first: the strike's `breath` becomes `alsoHits`, a list, with the breath's stack beyond as one way to find them and the heads' stacks beside as the other; the log, the reload and the computer's weighing go through the list.
-- `battle-three-heads.js` finds the stacks beside: the enemy stacks on the hexes next to both the struck hex and the striking stack, other than the target.
-- The strike sequence rolls each stack beside right after the strike's own, without luck, and each one's Fire Shield burns the striker after it.
+- Prepared first: the strike's `breath` became `alsoHits`, a list; the strike sequence gets the stacks also hit from one finder, which gives the breath's stack beyond and the heads' stacks beside, each saying whether it stands next to the striker; the log, the reload and the computer's weighing go through the list.
+- `battle-three-heads.js` finds the stacks beside: the stacks fighting against the striker on the hexes next to both the struck hex and the striker, other than the target.
+- The strike sequence rolls each stack also hit right after the strike's own, without luck; after the target's Fire Shield, each one standing next to the striker burns it with its own.
+- The demo map gets a stack of Cerberi east of the other Inferno creatures.
 
 ### Left for later (6.5.8c)
 
