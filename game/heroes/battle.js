@@ -1263,6 +1263,13 @@ function strikeEffects({ attackerId, lucky, fireShield }) {
   return lucky ? [{ stackId: attackerId, kind: 'goodLuck' }] : []
 }
 
+const fireballEffects = (strike) =>
+  strike.fireball
+    ? [strike.defenderId, ...alsoHitsOf(strike).map(({ defenderId }) => defenderId)].map(
+        (stackId) => ({ stackId, kind: 'spellHit', spellName: 'Fireball' })
+      )
+    : []
+
 function hitStack(damaged, { binds, cast, attackerId }) {
   const woken = wakeUp(damaged)
   const enchanted = cast ? putSpellOn(woken, castAfterAttack(cast)) : woken
@@ -1310,6 +1317,7 @@ function applyStrike(battle, strike, retaliatorId) {
     effects: [
       ...battle.effects,
       ...strikeEffects({ attackerId, lucky, fireShield }),
+      ...fireballEffects(strike),
       ...(cast ? [{ stackId: defenderId, kind: 'spellHit', spellName: cast.spell.name }] : [])
     ],
     messages: [

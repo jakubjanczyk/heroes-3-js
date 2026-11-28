@@ -883,6 +883,7 @@ Checked against the Heroes 3 wiki's raw page source (Gog and Magog, its "Special
 - **Even when the shot kills the target** the stacks around are still hit (the engine finds them before the hit), as the breath and the heads.
 - **No strike back** from any of them (it is a shot), and no Fire Shield burns (a shot doesn't burn).
 - **Being hit wakes** a stack around from Blind, as any damage does.
+- **The burst**: the Fireball spell's burst shows over the target and each stack around it, as the spell's does over each stack it hits (asked for by the user).
 - **Combat log**: as the breath's and the heads': one line for the whole damage, "The Magogs do 90 damage." (`core.genrltxt.377`), then, when a stack around was hit, all the deaths counted together as creatures: "12 creatures perish." (`core.genrltxt.379`, `378`).
 - **The computer's Magogs** shoot at the target worth the most counting the whole fireball, its own side's losses taken off, as the battle AI already weighs a shot by its whole outcome; a Magogs' shot that would hurt its own side more than the enemy is passed over.
 
@@ -896,10 +897,10 @@ Checked against the Heroes 3 wiki's raw page source (Gog and Magog, its "Special
 - A creature's `fireball: true` in `monsters.json`, on the Magogs.
 - The shot command carries the hex aimed at, `targetHex`; the saved shot holds each stack it hit, so the hex itself isn't saved.
 - The shot sequence takes the stacks also hit from a finder, as the strike sequence does: the stacks around the struck hex, each with whether it is halved. Each is saved in the shot's `alsoHits`, so the log and the reload work as for the breath and the heads. The roll of a stack also hit is shared by the strike and the shot sequence.
+- A Magogs' shot is saved with `fireball: true`, so the burst shows when it is replayed.
 - The demo map gets a stack of Magogs beside the Gogs.
 
 ### Left for later (6.5.8d)
 
 - The hover's damage estimate shows only the target's, as for the breath and the heads.
-- The fireball's burst over the stacks hit, with the animations (10.3).
 - A creature window listing the ability.
