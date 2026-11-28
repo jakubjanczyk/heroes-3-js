@@ -1,8 +1,7 @@
 import {
   getCreatureDamage,
   getDamageTakenPercent,
-  getFireShieldPercent,
-  getFireShieldSorceryPercent,
+  getFireShield,
   getRetaliationDamagePercent,
   getRetaliationsLeft,
   getShotDamagePercent,
@@ -131,10 +130,11 @@ const FIRE_SHIELD_SCHOOLS = ['FIRE']
 const healthOf = (stack) => Math.max(0, (stack.count - 1) * stack.health + stack.topHealth)
 
 function fireShieldDamage({ shielded, striker, damageWithoutDefences }) {
+  const { percent, sorceryPercent } = getFireShield(shielded)
   const reflected = Math.floor(
-    (Math.min(healthOf(shielded), damageWithoutDefences) * getFireShieldPercent(shielded)) / 100
+    (Math.min(healthOf(shielded), damageWithoutDefences) * percent) / 100
   )
-  const raised = Math.floor((reflected * (100 + getFireShieldSorceryPercent(shielded))) / 100)
+  const raised = Math.floor((reflected * (100 + sorceryPercent)) / 100)
   return getSpellDamageTaken(striker, raised, FIRE_SHIELD_SCHOOLS)
 }
 

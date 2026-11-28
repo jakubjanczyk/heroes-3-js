@@ -1222,6 +1222,7 @@
     },
     "aiValue": 1848,
     "spellSchoolImmunity": ["FIRE"],
+    "fireShieldPercent": 20,
     "hates": ["GENIE", "MASTER_GENIE"],
     "abilities": ["flying"]
   },

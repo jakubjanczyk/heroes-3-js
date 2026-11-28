@@ -184,6 +184,7 @@
     {"id": "monster-37", "kind": "MONSTER", "type": "DEMON", "count": 10, "tile": {"x": 29, "y": 9}},
     {"id": "monster-38", "kind": "MONSTER", "type": "PIT_FIEND", "count": 6, "tile": {"x": 31, "y": 11}},
     {"id": "monster-39", "kind": "MONSTER", "type": "DEVIL", "count": 2, "tile": {"x": 29, "y": 12}},
+    {"id": "monster-40", "kind": "MONSTER", "type": "EFREET_SULTAN", "count": 2, "tile": {"x": 32, "y": 10}},
     {"id": "chest-1", "kind": "TREASURE_CHEST", "type": "TREASURE_CHEST", "tier": 2, "tile": {"x": 8, "y": 3}},
     {"id": "chest-2", "kind": "TREASURE_CHEST", "type": "TREASURE_CHEST", "tier": 1, "tile": {"x": 2, "y": 7}},
     {"id": "chest-4", "kind": "TREASURE_CHEST", "type": "TREASURE_CHEST", "tier": "artifact", "tile": {"x": 4, "y": 2}},

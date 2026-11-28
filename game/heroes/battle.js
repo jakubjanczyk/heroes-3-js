@@ -89,7 +89,8 @@ const spellTraitsOf = (definition, { immunities, magicResistance, mindless }) =>
   magicDamper: definition.magicDamper ?? 0,
   magicChanneler: definition.magicChanneler ?? 0,
   spellDamageReduction: definition.spellDamageReduction ?? 0,
-  spellSchoolImmunity: definition.spellSchoolImmunity ?? []
+  spellSchoolImmunity: definition.spellSchoolImmunity ?? [],
+  fireShieldPercent: definition.fireShieldPercent ?? 0
 })
 
 // The Ballista's 2-3 is multiplied by the hero's Attack plus one.
@@ -1562,6 +1563,7 @@ function cloneOf(original, { destination, rounds }) {
     defenseBonus: 0,
     cloneOf: original.id,
     cloneId: null,
+    fireShieldPercent: 0,
     spells: [
       {
         spellId: CLONE_SPELL,
