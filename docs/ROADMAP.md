@@ -1365,6 +1365,12 @@ Each battle spell with its own way of working is a special case in the code: `ca
 - [ ] A new spell of an existing effect needs only its entry in `game/data/spells.json`; a new effect needs only its handler, with no change to the battle module, the spell book or the cast fact's replay
 - [ ] Old saves replay as before: the cast fact keeps its shape for each effect
 
+### 9.9 Faster Battle Drawing
+After every step of a battle the battle screen redraws more than changed. A test that let Auto combat play a whole battle (93 computer turns, 132 combat log lines) took about 3 s, of which the computer's decisions were about 0.4 s; the rest was mostly drawing. It went over the 5 s test limit on CI until the Auto combat tests were slowed to stop at the first actions (6.5.8d). In the app it may show on a slow phone during Auto combat or late in a long battle.
+- [ ] Profile one Auto combat battle in the browser first, and fix what takes the most
+- [ ] Likely candidates, from reading the code: the combat log rebuilds every line on each step instead of adding the new ones; all 187 hexes are touched to mark which can be reached, even when the active stack hasn't changed; every stack is redrawn, each looked up in the previous state by a search through the list
+- [ ] The test suite's battle tests and a full Auto combat battle measured before and after
+
 ---
 
 ## Milestone 10: Sprites, Animations & Audio Polish
@@ -1577,6 +1583,7 @@ First: the game state store, steps 1 to 4 of `docs/notes/2026-10-25-game-state-s
 67. Faster map drawing (9.7): tiles placed without a transform each, so a step doesn't make the browser go over every tile
 68. Sleeping heroes (4.5.6): Sleep hero and Wake hero, Next Hero passing over sleeping heroes, moving one wakes it
 69. Battle spells as data (9.8): one handler per spell effect, so a new spell is only its definition
+69b. Faster battle drawing (9.9): the battle screen redraws only what changed after each step
 
 ### Phase 8 - "Full Maps"
 What most real maps use and the roadmap had not planned. The data-only objects come first, as they need little code.
