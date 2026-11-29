@@ -1054,10 +1054,11 @@ export const registerBattleModule = defineModule(
       })
     }
 
-    function shootWithActiveStack({ targetId }) {
+    function shootWithActiveStack({ targetId, targetHex }) {
       const stack = getActiveStack(battle)
       const shot =
-        stack && planStackShot(battle, stack, { targetId, random, luckRandom, abilityRandom })
+        stack &&
+        planStackShot(battle, stack, { targetId, targetHex, random, luckRandom, abilityRandom })
       if (!shot) {
         return
       }

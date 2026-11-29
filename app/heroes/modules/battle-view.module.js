@@ -916,6 +916,11 @@ export const registerBattleViewModule = defineModule(
         effect.setAttribute('aria-label', 'First Aid')
         return effect
       }
+      if (kind === 'areaBurst') {
+        effect.className = 'battle-effect area-burst'
+        effect.setAttribute('aria-label', spellName)
+        return effect
+      }
       if (kind === 'spellHit') {
         effect.className = 'battle-effect spell-hit'
         effect.setAttribute('aria-label', spellName)
@@ -935,7 +940,17 @@ export const registerBattleViewModule = defineModule(
         setTimeout(() => showChainJump(shownEffect), shownEffect.place * CHAIN_JUMP_MS)
         return
       }
+      if (shownEffect.hex) {
+        showEffectOnHex(shownEffect)
+        return
+      }
       showEffectOnStack(shownEffect)
+    }
+
+    function showEffectOnHex(shownEffect) {
+      const effect = renderEffect(shownEffect)
+      hexElementAt(shownEffect.hex).append(effect)
+      setTimeout(() => effect.remove(), EFFECT_MS)
     }
 
     function showEffectOnStack(shownEffect) {
@@ -1256,7 +1271,10 @@ export const registerBattleViewModule = defineModule(
     function shootAt(hex) {
       const shot = findShot(hex)
       if (shot) {
-        emit(APP_COMMAND_BATTLE_STACK_SHOOT_REQUESTED, { targetId: shot.target.id })
+        emit(APP_COMMAND_BATTLE_STACK_SHOOT_REQUESTED, {
+          targetId: shot.target.id,
+          targetHex: hex
+        })
       }
       return Boolean(shot)
     }

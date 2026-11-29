@@ -182,6 +182,7 @@ function createStack({
     binds: Boolean(definition.binds),
     breath: Boolean(definition.breath),
     threeHeads: Boolean(definition.threeHeads),
+    fireball: Boolean(definition.fireball),
     hates: definition.hates ?? [],
     spellAfterAttack: definition.spellAfterAttack ?? null,
     casts: definition.casts ?? null,
@@ -478,17 +479,18 @@ export function spellTargetIds(battle, targeting) {
     : []
 }
 
-// A stack immune to the spell is left out, even when it stands in the area.
-export function areaTargetIds(battle, targeting, hex) {
-  const areaHexes = getAreaHexes(hex, targeting.area)
-  return livingStacks(battle)
-    .filter(
-      (stack) =>
-        !isImmuneTo(targeting, stack) &&
-        getStackHexes(stack).some((own) => areaHexes.some((inArea) => isSameHex(own, inArea)))
-    )
-    .map(({ id }) => id)
+function livingStacksIn(battle, hex, area) {
+  const areaHexes = getAreaHexes(hex, area)
+  return livingStacks(battle).filter((stack) =>
+    getStackHexes(stack).some((own) => areaHexes.some((inArea) => isSameHex(own, inArea)))
+  )
 }
+
+// A stack immune to the spell is left out, even when it stands in the area.
+export const areaTargetIds = (battle, targeting, hex) =>
+  livingStacksIn(battle, hex, targeting.area)
+    .filter((stack) => !isImmuneTo(targeting, stack))
+    .map(({ id }) => id)
 
 function nearestHexes(from, stacks) {
   const hexes = stacks.flatMap((stack) => getStackHexes(stack).map((hex) => ({ stack, hex })))
@@ -1261,6 +1263,10 @@ function strikeEffects({ attackerId, lucky, fireShield }) {
   return lucky ? [{ stackId: attackerId, kind: 'goodLuck' }] : []
 }
 
+// One ball over the hex the shot was aimed at and the hexes around it.
+const fireballEffects = ({ fireball }) =>
+  fireball ? [{ hex: fireball, kind: 'areaBurst', spellName: 'Fireball' }] : []
+
 function hitStack(damaged, { binds, cast, attackerId }) {
   const woken = wakeUp(damaged)
   const enchanted = cast ? putSpellOn(woken, castAfterAttack(cast)) : woken
@@ -1308,6 +1314,7 @@ function applyStrike(battle, strike, retaliatorId) {
     effects: [
       ...battle.effects,
       ...strikeEffects({ attackerId, lucky, fireShield }),
+      ...fireballEffects(strike),
       ...(cast ? [{ stackId: defenderId, kind: 'spellHit', spellName: cast.spell.name }] : [])
     ],
     messages: [
@@ -1692,8 +1699,29 @@ export function resolveAttack(battle, { stackId, targetId, path, strikes }) {
 
 export const attackStack = (battle, attack) => finishAction(resolveAttack(battle, attack), attack)
 
+const FIREBALL_AREA = { from: 0, to: 1 }
+
+// The fireball bursts around the hex aimed at, or the target's front hex when it was aimed at none
+// of the target's hexes.
+const fireballCentre = (target, targetHex) =>
+  getStackHexes(target).find((hex) => targetHex && isSameHex(hex, targetHex)) ?? target.hex
+
+// Each stack the fireball hits is halved as a shot at it would be.
+function fireballTargetFinder(battle, centre) {
+  return (shooter, struck) =>
+    shooter.fireball
+      ? livingStacksIn(battle, centre, FIREBALL_AREA)
+          .filter(({ id }) => id !== struck.id && id !== shooter.id)
+          .map((stack) => ({ stack, halved: hasShotPenalty(battle, shooter, stack) }))
+      : []
+}
+
 // Every shot with its rolled damage, or null when the stack cannot shoot the target.
-export function planStackShot(battle, stack, { targetId, random, luckRandom, abilityRandom }) {
+export function planStackShot(
+  battle,
+  stack,
+  { targetId, targetHex, random, luckRandom, abilityRandom }
+) {
   const target = attackableBy(battle, stack).find(({ id }) => id === targetId)
   if (!target || !canShoot(battle, stack)) {
     return null
@@ -1708,7 +1736,9 @@ export function planStackShot(battle, stack, { targetId, random, luckRandom, abi
       random,
       luckRandom,
       abilityRandom,
-      halved: hasShotPenalty(battle, stack, target)
+      halved: hasShotPenalty(battle, stack, target),
+      burstHex: fireballCentre(target, targetHex),
+      alsoHitTargetsOf: fireballTargetFinder(battle, fireballCentre(target, targetHex))
     })
   }
 }
