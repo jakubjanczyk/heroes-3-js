@@ -216,7 +216,9 @@ describe('battle fireball behavior', () => {
   })
 
   test("given the nearest target's fireball would hurt their own stack more than the enemy when Auto combat plays the Blasters then they shoot another target", async () => {
-    const { user } = await startBattle(aBlastingFight({ army: HITTERS_BLASTERS_AND_A_WAITER }))
+    const { user } = await startBattle(aBlastingFight({ army: HITTERS_BLASTERS_AND_A_WAITER }), {
+      battleStepDelayMs: 30
+    })
     await flyTheHittersNextToTheTarget(user)
 
     await clickBattleButton(user, 'Auto combat')

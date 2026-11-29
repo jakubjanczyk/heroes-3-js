@@ -107,9 +107,12 @@ async function moveTheRunnerTo(user, { row, column }) {
   await waitMs(1000)
 }
 
+// Auto combat stops at the first actions instead of playing the whole battle at once.
+const PACED_STEPS = { battleStepDelayMs: 30 }
+
 async function playTheBreathersByAutoCombat(user) {
   await clickBattleButton(user, 'Auto combat')
-  await waitMs(300)
+  await waitMs(1000)
 }
 
 // The Breathers and the Waiter defend; the Pikemen walk four hexes left, to row 6, column 11.
@@ -289,7 +292,8 @@ describe('battle breath behavior', () => {
 
   test("given Auto combat when the Breathers' turn comes then they attack from where their breath also hits a second stack", async () => {
     const { user } = await startBattle(
-      aBreathFight({ army: BREATHERS_AND_A_WAITER, ...SEVEN_STACKS_OF_TEN })
+      aBreathFight({ army: BREATHERS_AND_A_WAITER, ...SEVEN_STACKS_OF_TEN }),
+      PACED_STEPS
     )
 
     await playTheBreathersByAutoCombat(user)
@@ -298,7 +302,10 @@ describe('battle breath behavior', () => {
   })
 
   test('given the nearest hex would breathe on their own stack when Auto combat plays the Breathers then they attack from where it does not', async () => {
-    const { user } = await startBattle(aBreathFight({ army: A_FRIEND_BREATHERS_AND_A_WAITER }))
+    const { user } = await startBattle(
+      aBreathFight({ army: A_FRIEND_BREATHERS_AND_A_WAITER }),
+      PACED_STEPS
+    )
     await letThePikemenWalkUp(user)
     await moveTheRunnerTo(user, BEHIND_THE_WALKED_UP_PIKEMEN)
 
