@@ -1263,12 +1263,9 @@ function strikeEffects({ attackerId, lucky, fireShield }) {
   return lucky ? [{ stackId: attackerId, kind: 'goodLuck' }] : []
 }
 
-const fireballEffects = (strike) =>
-  strike.fireball
-    ? [strike.defenderId, ...alsoHitsOf(strike).map(({ defenderId }) => defenderId)].map(
-        (stackId) => ({ stackId, kind: 'spellHit', spellName: 'Fireball' })
-      )
-    : []
+// One ball over the hex the shot was aimed at and the hexes around it.
+const fireballEffects = ({ fireball }) =>
+  fireball ? [{ hex: fireball, kind: 'areaBurst', spellName: 'Fireball' }] : []
 
 function hitStack(damaged, { binds, cast, attackerId }) {
   const woken = wakeUp(damaged)
@@ -1705,18 +1702,18 @@ export const attackStack = (battle, attack) => finishAction(resolveAttack(battle
 const FIREBALL_AREA = { from: 0, to: 1 }
 
 // The fireball bursts around the hex aimed at, or the target's front hex when it was aimed at none
-// of the target's hexes. Each stack it hits is halved as a shot at it would be.
-function fireballTargetFinder(battle, targetHex) {
-  return (shooter, struck) => {
-    if (!shooter.fireball) {
-      return []
-    }
-    const centre =
-      getStackHexes(struck).find((hex) => targetHex && isSameHex(hex, targetHex)) ?? struck.hex
-    return livingStacksIn(battle, centre, FIREBALL_AREA)
-      .filter(({ id }) => id !== struck.id && id !== shooter.id)
-      .map((stack) => ({ stack, halved: hasShotPenalty(battle, shooter, stack) }))
-  }
+// of the target's hexes.
+const fireballCentre = (target, targetHex) =>
+  getStackHexes(target).find((hex) => targetHex && isSameHex(hex, targetHex)) ?? target.hex
+
+// Each stack the fireball hits is halved as a shot at it would be.
+function fireballTargetFinder(battle, centre) {
+  return (shooter, struck) =>
+    shooter.fireball
+      ? livingStacksIn(battle, centre, FIREBALL_AREA)
+          .filter(({ id }) => id !== struck.id && id !== shooter.id)
+          .map((stack) => ({ stack, halved: hasShotPenalty(battle, shooter, stack) }))
+      : []
 }
 
 // Every shot with its rolled damage, or null when the stack cannot shoot the target.
@@ -1740,7 +1737,8 @@ export function planStackShot(
       luckRandom,
       abilityRandom,
       halved: hasShotPenalty(battle, stack, target),
-      alsoHitTargetsOf: fireballTargetFinder(battle, targetHex)
+      burstHex: fireballCentre(target, targetHex),
+      alsoHitTargetsOf: fireballTargetFinder(battle, fireballCentre(target, targetHex))
     })
   }
 }
