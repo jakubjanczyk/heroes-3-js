@@ -268,6 +268,7 @@ export function shotSequence({
   luckRandom = NO_LUCK,
   abilityRandom,
   halved,
+  burstHex,
   alsoHitTargetsOf = () => []
 }) {
   const strikes = []
@@ -299,7 +300,7 @@ export function shotSequence({
     })
     strikes.push({
       ...rolled,
-      ...(attacker.fireball ? { fireball: true } : {}),
+      ...(attacker.fireball ? { fireball: burstHex } : {}),
       ...describeAlsoHits(hits)
     })
     target = takeDamage(target, rolled.damage)

@@ -129,17 +129,13 @@ describe('battle fireball behavior', () => {
     expect(stackOn(BELOW_THE_TARGET)).toBe(`Plodders ${HALVED_FIREBALL_KILLS_THREE_OF_TEN}`)
   })
 
-  test('given the Blasters shoot then a fireball bursts over the target and each stack around it', async () => {
+  test('given the Blasters shoot then one fireball bursts centred on the target', async () => {
     const { user } = await startBattle(aBlastingFight())
 
     await shootAt(user, TARGET.row, TARGET.column)
     await waitMs(200)
 
-    expect(readBattleEffects()).toEqual([
-      { effect: 'Fireball', ...ABOVE_THE_TARGET },
-      { effect: 'Fireball', ...TARGET },
-      { effect: 'Fireball', ...BELOW_THE_TARGET }
-    ])
+    expect(readBattleEffects()).toEqual([{ effect: 'Fireball', ...TARGET }])
   })
 
   test("given a stack of the Blasters' own side stands next to the target then it loses creatures too", async () => {
