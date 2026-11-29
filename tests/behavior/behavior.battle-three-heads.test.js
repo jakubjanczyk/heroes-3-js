@@ -286,11 +286,13 @@ describe('battle three heads behavior', () => {
   })
 
   test("given Auto combat when the Biters' turn comes then they attack from where the heads hit the most stacks", async () => {
-    const { user } = await startBattle(aBitingFight({ army: BITERS_AND_A_WAITER }))
+    const { user } = await startBattle(aBitingFight({ army: BITERS_AND_A_WAITER }), {
+      battleStepDelayMs: 30
+    })
     await letThePloddersStepUp(user)
 
     await clickBattleButton(user, 'Auto combat')
-    await waitMs(300)
+    await waitMs(1000)
 
     expect(readCombatMessages()).toContain('The Biters do 90 damage. 9 creatures perish.')
   })

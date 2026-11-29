@@ -1029,6 +1029,28 @@
   animation-name: spell-hit;
 }
 
+/* One ball over a hex and the six around it. */
+.battle-effect.area-burst {
+  inset-block: auto;
+  inset-block-start: 50%;
+  z-index: 3;
+  inline-size: calc(var(--hex-width) * 3.2);
+  block-size: calc(var(--hex-height) * 2.8);
+  padding: 0;
+  border: none;
+  background: radial-gradient(
+    ellipse,
+    rgb(255 250 210 / 95%) 0 14%,
+    rgb(255 190 60 / 90%) 32%,
+    rgb(240 90 20 / 70%) 52%,
+    rgb(160 30 10 / 35%) 64%,
+    transparent 72%
+  );
+  box-shadow: none;
+  translate: -50% -50%;
+  animation-name: spell-hit;
+}
+
 /* A shield ring where the spell would have burst. */
 .battle-effect.spell-resisted {
   inset-block-end: 20%;
