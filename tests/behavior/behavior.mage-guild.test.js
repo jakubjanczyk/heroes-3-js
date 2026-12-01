@@ -102,6 +102,33 @@ const aCastleWithFiveGuildLevels = () => ({
   }
 })
 
+const aCastleWithALibrary = () => {
+  const fiveLevels = aCastleWithFiveGuildLevels().CASTLE
+  return {
+    CASTLE: {
+      ...fiveLevels,
+      buildings: {
+        ...fiveLevels.buildings,
+        LIBRARY: {
+          name: 'Library',
+          cost: { GOLD_PILE: 1500 },
+          requires: ['MAGE_GUILD_1'],
+          extraSpellsOnEachGuildLevel: 1
+        }
+      },
+      hall: [...fiveLevels.hall, [['LIBRARY']]]
+    }
+  }
+}
+
+const WITH_LIBRARY_LEVEL_1 = ['Bless', 'Cure', 'Dispel', 'Haste', 'Shield', 'Slow']
+const WITH_LIBRARY_LEVEL_2 = ['Blind', 'Fortune', 'Ice Bolt', 'Precision', 'Weakness']
+
+const spellsWithOneSpare = {
+  ...spellsOf(WITH_LIBRARY_LEVEL_1, 1),
+  ...spellsOf(WITH_LIBRARY_LEVEL_2, 2)
+}
+
 const guildUpTo = (level) => Array.from({ length: level }, (_, index) => `MAGE_GUILD_${index + 1}`)
 
 const aWhitemoon = ({ guildLevel = 1 } = {}) =>
@@ -145,9 +172,9 @@ async function startInWhitemoon(scenario, options) {
   return app
 }
 
-async function startInMageGuild(scenario, options) {
+async function startInMageGuild(scenario, { guildName, ...options } = {}) {
   const app = await startInWhitemoon(scenario, options)
-  await openMageGuild(app.user, guildNameOnPicture(scenario))
+  await openMageGuild(app.user, guildName ?? guildNameOnPicture(scenario))
   return app
 }
 
@@ -482,6 +509,85 @@ describe('mage guild behavior', () => {
     })
   })
 
+  describe('the Library', () => {
+    test('with a Library, each built level shows one spell more', async () => {
+      await startInMageGuild(
+        aGuildScenario({
+          town: aWhitemoon({ guildLevel: 2 }).withBuildings([...guildUpTo(2), 'LIBRARY']),
+          definitions: gameDefinitions(spellsWithOneSpare, aCastleWithALibrary())
+        }),
+        { guildName: 'Mage Guild Level 2' }
+      )
+
+      expect(readMageGuildLevels()).toMatchObject({
+        'Level 1': WITH_LIBRARY_LEVEL_1,
+        'Level 2': WITH_LIBRARY_LEVEL_2
+      })
+    })
+
+    test('building the Library adds a new spell to each level already filled', async () => {
+      const { user } = await startInMageGuild(
+        aGuildScenario({
+          town: aWhitemoon({ guildLevel: 2 }),
+          definitions: gameDefinitions(spellsWithOneSpare, aCastleWithALibrary())
+        }),
+        { guildName: 'Mage Guild Level 2' }
+      )
+      await closeMageGuild(user)
+
+      await buildInTown(user, 'Library')
+      await openMageGuild(user, 'Mage Guild Level 2')
+
+      expect(readMageGuildLevels()).toMatchObject({
+        'Level 1': WITH_LIBRARY_LEVEL_1,
+        'Level 2': WITH_LIBRARY_LEVEL_2
+      })
+    })
+
+    test('building the Library while a hero is in the town teaches the new spells', async () => {
+      const { user } = await setupApp(
+        aLearningScenario({
+          guildLevel: 1,
+          spells: spellsOf(['Bless', 'Cure', 'Dispel', 'Haste', 'Shield', 'Slow'], 1),
+          towns: aCastleWithALibrary()
+        })
+      )
+      await enterTownAt(4, 3)
+
+      await buildInTown(user, 'Library')
+
+      expect(await readSpellsInBook(user)).toEqual([
+        'Bless',
+        'Cure',
+        'Dispel',
+        'Haste',
+        'Shield',
+        'Slow'
+      ])
+    })
+
+    test('the spells the Library added are still there after a reload', async () => {
+      const eventLog = createMemoryEventLog()
+      const scenario = aGuildScenario({
+        town: aWhitemoon({ guildLevel: 2 }),
+        definitions: gameDefinitions(spellsWithOneSpare, aCastleWithALibrary())
+      })
+      const { user } = await startInMageGuild(scenario, {
+        eventLog,
+        guildName: 'Mage Guild Level 2'
+      })
+      await closeMageGuild(user)
+      await buildInTown(user, 'Library')
+
+      await startInMageGuild(scenario, { eventLog, guildName: 'Mage Guild Level 2' })
+
+      expect(readMageGuildLevels()).toMatchObject({
+        'Level 1': WITH_LIBRARY_LEVEL_1,
+        'Level 2': WITH_LIBRARY_LEVEL_2
+      })
+    })
+  })
+
   describe('buying a spell book', () => {
     test('with a hero without a spell book in the town, clicking the Mage Guild asks to buy one for 500 gold', async () => {
       const { user } = await startInWhitemoon(aBookBuyingScenario())
@@ -603,11 +709,16 @@ const aHeroWithSpellBook = (spells = []) =>
   aHero().withName(HERO).withSecondarySkills([]).withSpellBook(true).withSpells(spells)
 
 // The hero starts two tiles below Whitemoon's entrance, at (4, 3).
-const aLearningScenario = ({ hero = aHeroWithSpellBook(), guildLevel, spells = learnableSpells }) =>
+const aLearningScenario = ({
+  hero = aHeroWithSpellBook(),
+  guildLevel,
+  spells = learnableSpells,
+  towns = aCastleWithFiveGuildLevels()
+}) =>
   aScenario()
     .withSize(8, 7)
     .withEntities(hero.at(4, 5), aWhitemoon({ guildLevel }).at(4, 3))
-    .withDefinitions(gameDefinitions(spells, aCastleWithFiveGuildLevels()))
+    .withDefinitions(gameDefinitions(spells, towns))
     .withStartingResources(PLENTY_OF_RESOURCES)
 
 // A hero without a spell book stands in Whitemoon; the player opens it from the town list.

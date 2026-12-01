@@ -966,6 +966,14 @@ The wiki's dwelling template gives the HotA cost first and the original's second
 - Arrow towers as Rampart's; the keep is "Main Building" and the moat "Moat" in Tower's walls text (`Walls.txt`).
 - No moat until 6.5.9b (agreed): the Tower's is land mines (wiki Land Mine; engine moat data): 150 damage on the moat's hexes, hidden from the attacker, removed once triggered, fire damage that the immune (level 1–3 spell immunity, Fire immunity) don't take and the Golems' reduction applies to; the town's own creatures cross them safely.
 
+### How it is built (6.5.9a)
+
+- Tower is an entry in `towns.json`; its dwellings, Sculptor's Wings (`horde`) and Wall of Knowledge (`visit`) use what the town code already reads. Its spells' weights are `mageGuildChances.TOWER` in `spells.json`.
+- A building's `extraSpellsOnEachGuildLevel` adds places to every guild level. When it is built, each level already rolled is topped up: the same `fact.mageGuild.spellsRolled`, carrying the level's old spells and the new one, so a reload gives the same guild. A hero in the town then learns the new spells as for a new guild level.
+- A building's `sightRadius` widens its town's sight (5 otherwise). The fog reveals it when the building is built, when the town is captured, and for a scenario town that starts with it.
+- The demo map's neutral town in the south-east (`town-3`) becomes a Tower, Cloudspire.
+- The Wall of Knowledge and Sculptor's Wings get no tests of their own: once-per-hero visits and hordes are already tested.
+
 ### Left for later (6.5.9)
 
 - The Artifact Merchants' window: with artifact trading (7.16's Black Market); until then left out of the Hall.

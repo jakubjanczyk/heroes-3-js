@@ -49,7 +49,8 @@ function ownerOf(entity) {
 export function createFogSlice({ sightRadiusOf, revealsOn }) {
   return {
     key: 'fog',
-    initial: ({ scenario, map }) => {
+    initial: (world) => {
+      const { scenario, map } = world
       const fog = {
         enabled: scenario?.fogOfWar !== false,
         width: map.width,
@@ -59,7 +60,7 @@ export function createFogSlice({ sightRadiusOf, revealsOn }) {
       const sights = (scenario?.entities ?? []).filter(ownerOf).map((entity) => ({
         player: ownerOf(entity),
         center: entity.tile,
-        radius: sightRadiusOf(entity)
+        radius: sightRadiusOf(entity, world)
       }))
       return revealAll(fog, sights)
     },

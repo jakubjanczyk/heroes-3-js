@@ -25,6 +25,7 @@ import {
 import { loadAppStyles } from './app-styles.js'
 import { aHero, aMine, aMonster, aScenario, aTown } from './builders.js'
 import { GRASS, ROCK } from './terrain-codes.js'
+import { buildInTown, enterTownAt, leaveTown } from './town-screen.utils.js'
 
 const gameDefinitions = {
   hero: readGameData('hero.json'),
@@ -41,6 +42,38 @@ async function setupApp(scenario, options = {}) {
 }
 
 const aFoggyScenario = () => aScenario().withFogOfWar(true)
+
+const castle = readGameData('towns.json').CASTLE
+
+const aCastleWithALookoutTower = () => ({
+  CASTLE: {
+    ...castle,
+    buildings: {
+      ...castle.buildings,
+      LOOKOUT_TOWER: { name: 'Lookout Tower', cost: { GOLD_PILE: 1000 }, sightRadius: 20 }
+    },
+    hall: [...castle.hall, [['LOOKOUT_TOWER']]]
+  }
+})
+
+const TOWN_TILE = { x: 24, y: 0 }
+const SEEN_FROM_THE_LOOKOUT_TOWER = [4, 44]
+const JUST_BEYOND_IT = [3, 45]
+
+const exploredOnTheTownsRow = (xs) => xs.map((x) => isTileExplored(x, TOWN_TILE.y))
+
+const aLookoutScenario = (town) =>
+  aFoggyScenario()
+    .withSize(50, 10)
+    .withEntities(aHero().at(TOWN_TILE.x, 2), town.at(TOWN_TILE.x, TOWN_TILE.y))
+    .withDefinitions({ ...gameDefinitions, towns: aCastleWithALookoutTower() })
+    .withStartingResources({ GOLD_PILE: 5000 })
+
+async function buildALookoutTowerInTheTown(user) {
+  await enterTownAt(TOWN_TILE.x, TOWN_TILE.y)
+  await buildInTown(user, 'Lookout Tower')
+  await leaveTown(user)
+}
 
 describe('fog of war behavior', () => {
   test('given a new game when the map renders then tiles beyond the hero sight are covered in black', async () => {
@@ -227,5 +260,53 @@ describe('fog of war behavior', () => {
     await setupApp(aScenario().withFogOfWar(false).withSize(20))
 
     expect(isTileExplored(19, 0)).toBe(true)
+  })
+
+  describe('the Lookout Tower', () => {
+    test('a town the player starts with that has a Lookout Tower sees 20 tiles around it', async () => {
+      await setupMovementBehaviorApp({
+        loadGameOptions: aLookoutScenario(
+          aTown().ownedByPlayer().withBuildings(['LOOKOUT_TOWER'])
+        ).build()
+      })
+
+      expect(exploredOnTheTownsRow(SEEN_FROM_THE_LOOKOUT_TOWER)).toEqual([true, true])
+      expect(exploredOnTheTownsRow(JUST_BEYOND_IT)).toEqual([false, false])
+    })
+
+    test('building a Lookout Tower reveals the tiles 20 around the town', async () => {
+      const { user } = await setupMovementBehaviorApp({
+        loadGameOptions: aLookoutScenario(aTown().ownedByPlayer()).build()
+      })
+
+      await buildALookoutTowerInTheTown(user)
+
+      expect(exploredOnTheTownsRow(SEEN_FROM_THE_LOOKOUT_TOWER)).toEqual([true, true])
+      expect(exploredOnTheTownsRow(JUST_BEYOND_IT)).toEqual([false, false])
+    })
+
+    test('capturing a town with a Lookout Tower reveals the tiles 20 around it', async () => {
+      const { user } = await setupMovementBehaviorApp({
+        loadGameOptions: aLookoutScenario(aTown().withBuildings(['LOOKOUT_TOWER'])).build()
+      })
+
+      await enterTownAt(TOWN_TILE.x, TOWN_TILE.y)
+      await leaveTown(user)
+
+      expect(exploredOnTheTownsRow(SEEN_FROM_THE_LOOKOUT_TOWER)).toEqual([true, true])
+    })
+
+    test('the tiles the Lookout Tower revealed stay explored after a reload', async () => {
+      const session = {
+        eventLog: createMemoryEventLog(),
+        loadGameOptions: aLookoutScenario(aTown().ownedByPlayer()).build()
+      }
+      const { user } = await setupMovementBehaviorApp(session)
+      await buildALookoutTowerInTheTown(user)
+
+      await setupMovementBehaviorApp(session)
+
+      expect(exploredOnTheTownsRow(SEEN_FROM_THE_LOOKOUT_TOWER)).toEqual([true, true])
+    })
   })
 })
