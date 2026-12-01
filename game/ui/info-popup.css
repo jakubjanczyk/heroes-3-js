@@ -45,3 +45,54 @@
   font-size: inherit;
   font-weight: normal;
 }
+
+.creature-window {
+  inline-size: 15rem;
+  align-items: stretch;
+}
+
+.creature-window .info-popup__title {
+  margin-block-end: var(--space-2xs);
+  text-align: center;
+}
+
+.creature-window__picture {
+  position: relative;
+  inline-size: 3.5rem;
+  block-size: 3.5rem;
+  align-self: center;
+}
+
+.creature-window__picture .army-slot__creature {
+  inline-size: 100%;
+  block-size: 100%;
+}
+
+.creature-window__count {
+  align-self: center;
+  color: var(--hud-text-gold);
+}
+
+.creature-window__stats {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.creature-window__stat {
+  display: flex;
+  justify-content: space-between;
+}
+
+.creature-window__morale-luck {
+  display: flex;
+  justify-content: center;
+  gap: var(--space-sm);
+}
+
+.creature-window__abilities {
+  margin: 0;
+  text-align: center;
+}

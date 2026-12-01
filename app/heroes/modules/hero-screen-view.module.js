@@ -1,4 +1,5 @@
 import { combinationQuestionAt } from '../../../game/heroes/combination-artifacts.js'
+import { describeCreatureWindow } from '../../../game/heroes/creature-window.js'
 import { getHeroArmy } from '../../../game/heroes/hero-army.js'
 import { levelForExperience } from '../../../game/heroes/hero-experience.js'
 import { getHeroLuck, getHeroMorale } from '../../../game/heroes/morale-and-luck.js'
@@ -35,6 +36,7 @@ import {
   renderDescriptionPopup,
   showArtifactFrames
 } from '../presentation/artifacts.js'
+import { renderCreatureWindow } from '../presentation/creature-window.js'
 import { renderArmyStack } from '../presentation/hero-box.js'
 import { renderMoraleOrLuckPopup, showMoraleOrLuck } from '../presentation/morale-and-luck.js'
 import {
@@ -78,8 +80,14 @@ function spellPointsAt(target) {
   return target?.closest?.('[data-spell-points]') ?? null
 }
 
+function occupiedArmySlotAt(target) {
+  const slot = armySlotAt(target)
+  return slot?.querySelector('.army-slot__creature') ? slot : null
+}
+
 function popupSourceAt(target) {
   return (
+    occupiedArmySlotAt(target) ??
     secondarySkillAt(target) ??
     moraleOrLuckAt(target) ??
     spellPointsAt(target) ??
@@ -228,6 +236,15 @@ export const registerHeroScreenViewModule = defineModule(
     }
 
     function renderPopupFor(source) {
+      if (armySlotAt(source)) {
+        const hero = selectedHero()
+        const slots = [...source.parentElement.children]
+        const stack = hero?.army?.[slots.indexOf(source)]
+        return renderCreatureWindow(
+          document,
+          describeCreatureWindow({ ...stack, hero, definitions })
+        )
+      }
       const kind = source.dataset.moraleLuck
       if (kind) {
         return renderMoraleOrLuckPopup(document, describeMoraleOrLuck[kind](selectedHero()))

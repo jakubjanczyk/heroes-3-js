@@ -171,7 +171,7 @@ Stages:
 - [x] Clicking it shows the kingdom overview (towns per hall level, empty Allies and Enemies rows), then the date, then back; each goes back after 3 seconds; see `docs/notes/2026-10-24-info-box-kingdom-overview.md`
 - [x] The enemies' flags in the kingdom overview (8.1.1); allies come with teams
 - [x] Selecting and rearranging units in the hero's army and the town's garrison in the info box, as on the hero and town screens but without splitting; see `docs/notes/2026-10-25-info-box-army.md`
-- [ ] Right-clicking a unit in the info box opens its creature info window (needs the creature info window, 4.3)
+- [x] Right-clicking a unit in the info box opens its creature info window (4.3.1)
 - [ ] The date opened by a click plays the new day sound and music, as at the start of a turn (10.4, 10.5)
 - [x] The date at the start of each turn after the first: "Day N", or "Week N" on a new week, with the sun rising over the hills (each week of the month under its own sky); see `docs/notes/2026-10-24-info-box-date.md`
 - [ ] The new day, week and month sounds (with sound effects, 10.4)
@@ -289,7 +289,7 @@ Heroes become characters with identity and progression.
   - [x] For now: Skeletons only (from `game/data/monsters.json`), with no creature stats
 - [x] Army displayed in the info box and the hero's right-click popup (7 slots, creature picture + exact count per slot; the map look until creature portraits)
 - [ ] Click on stack to see creature details (stats, abilities), in three parts. See `docs/notes/2026-12-01-creature-info-window.md`.
-  - [ ] 4.3.1 The creature info window on a right-click on a stack: hero screen, info box, town garrison and visiting hero
+  - [x] 4.3.1 The creature info window on a right-click on a stack: hero screen, info box, town garrison and visiting hero
   - [ ] 4.3.2 Dismiss and Upgrade: a click on the framed stack opens the window with its buttons
   - [ ] 4.3.3 The window in battle: Health Left, shots left and the spells on the stack
 - [ ] Drag-and-drop to reorder stacks within hero army
