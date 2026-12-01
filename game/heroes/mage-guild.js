@@ -21,8 +21,15 @@ export function highestMageGuildLevel(hall) {
   return Math.max(0, ...hall.flat(2).map(guildLevelOf))
 }
 
-export function spellPlacesAt(level) {
-  return 6 - level
+export function spellPlacesAt(level, extraPlaces = 0) {
+  return 6 - level + extraPlaces
+}
+
+export function extraSpellPlaces(built, buildings) {
+  return [...built].reduce(
+    (sum, buildingId) => sum + (buildings?.[buildingId]?.extraSpellsOnEachGuildLevel ?? 0),
+    0
+  )
 }
 
 function pickWeighted(candidates, random) {
@@ -37,14 +44,22 @@ function pickWeighted(candidates, random) {
   )
 }
 
-// Each place is drawn among the level's spells the town can have, by their chances, without
+// Each empty place is drawn among the level's spells the town can have, by their chances, without
 // repeats; places stay empty once no spell is left.
-export function rollMageGuildSpells({ spells, townType, level, random }) {
+export function rollMageGuildSpells({
+  spells,
+  townType,
+  level,
+  random,
+  rolledBefore = [],
+  places = spellPlacesAt(level)
+}) {
   let candidates = Object.entries(spells ?? {})
     .filter(([, spell]) => spell.level === level && (spell.mageGuildChances?.[townType] ?? 0) > 0)
+    .filter(([spellId]) => !rolledBefore.includes(spellId))
     .map(([spellId, spell]) => ({ spellId, chance: spell.mageGuildChances[townType] }))
-  const rolled = []
-  while (rolled.length < spellPlacesAt(level) && candidates.length > 0) {
+  const rolled = [...rolledBefore]
+  while (rolled.length < places && candidates.length > 0) {
     const picked = pickWeighted(candidates, random)
     rolled.push(picked.spellId)
     candidates = candidates.filter((candidate) => candidate !== picked)

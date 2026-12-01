@@ -21,7 +21,7 @@ A town type is data and art. Code is only for a rule no town has yet. Follow the
 1. **Creatures**: each one in `monsters.json` with `faction` set to the town type. An ability that no creature has yet is code, with its own part (as 6.5.4b to 6.5.4f).
 2. **The town**: an entry in `towns.json`, keyed by the type the scenario's town uses (`"type": "RAMPART"`):
    - `buildings`: the town's own buildings, on top of those every town has (`buildings.json`). An entry here with a shared building's id replaces the shared data. A dwelling names its `creature` and a horde building its `horde`. A building that replaces another names it in `upgrades`. A building that upgrades another doesn't count toward the town's structures. Set `structure` only to change that, either way.
-   - What special buildings give is data, in fields the code already reads: `visit` (a once-per-hero or weekly bonus, in the map objects' reward format), `defenderBonuses`, `income`, `creatureGrowthPercent`, `weeklyResources`, `weeklyInterest`. See 6.5.3 and 6.5.5.
+   - What special buildings give is data, in fields the code already reads: `visit` (a once-per-hero or weekly bonus, in the map objects' reward format), `defenderBonuses`, `income`, `creatureGrowthPercent`, `weeklyResources`, `weeklyInterest`, `extraSpellsOnEachGuildLevel` (the Library), `sightRadius` (the Lookout Tower). See 6.5.3, 6.5.5 and 6.5.9.
    - `hall`: the Hall's rows. Each row is a list of chains, and a chain is the buildings one slot shows in turn. The highest Mage Guild level in the rows is the town's highest level. Leave out a building the town lacks, as Rampart leaves out the Shipyard.
    - `picture`: `{ x, y, z }` on the 800x374 picture for every building drawn.
    - `moat` and `arrowTowers`, with the town's own names and damage.
@@ -945,3 +945,79 @@ Not built: Cursed Ground stopping it (no Cursed Ground yet); health artifacts ra
 - The resurrection animation and sound (10.3, 10.4).
 - The computer weighing a summon against an attack: the smarter AI (5.7b).
 - A creature window listing the ability.
+
+## 6.5.9 Tower's town
+
+The second of Tower's three parts, in three, as Rampart's town was split (6.5.5a and 6.5.5b), with the land mines on their own because they are a siege rule no town has yet:
+
+- **6.5.9a Tower's town and its buildings**: the town type in `towns.json` (its buildings, Hall, picture places, Mage Guild to level 5 with Tower's spell odds, arrow towers), so a Tower town can be built up and its creatures recruited; the Sculptor's Wings and the Wall of Knowledge as data; and the two buildings no town has yet: the Library and the Lookout Tower. Drawn with the plain backdrop and blocks.
+- **6.5.9b Land mines**: the Tower's siege has hidden land mines where other towns have a moat.
+- **6.5.9c Tower's town picture**: its backdrop, its buildings' art, its Mage Guild window.
+
+Checked against the Heroes 3 wiki's raw page source (Tower, `TowerBuildingsDwellings`, Library, Lookout Tower, Wall of Knowledge, Sculptor's Wings, Artifact Merchants, Land Mine, Mage Guild, the Spell Slot Probabilities table, `BldgSpec.txt`, `Walls.txt`, `GENRLTXT.TXT`), the reference engine's Tower town data, moat data, Mage Guild and new-building code, and a web search.
+
+### The buildings (6.5.9a)
+
+The wiki's dwelling template gives the HotA cost first and the original's second (`swh`); we take the original's.
+
+| Building | Cost | Requires | Gives |
+|---|---|---|---|
+| Workshop | 5 wood, 5 ore, 300 gold | Fort | Gremlins |
+| Upg. Workshop | 1000 gold | Workshop | Master Gremlins |
+| Parapet | 10 ore, 1000 gold | Workshop | Stone Gargoyles |
+| Upg. Parapet | 5 ore, 1500 gold | Parapet | Obsidian Gargoyles |
+| Golem Factory | 5 wood, 5 ore, 2000 gold | Workshop | Stone Golems |
+| Upg. Golem Factory | 5 wood, 5 ore, 5 mercury, 2000 gold | Golem Factory | Iron Golems |
+| Mage Tower | 5 of each resource but gold, 2500 gold | Mage Guild 1, Parapet, Golem Factory | Magi |
+| Upg. Mage Tower | 5 wood, 2000 gold | Mage Tower, Library | Arch Magi |
+| Altar of Wishes | 5 wood, 5 ore, 6 crystal, 6 gems, 3000 gold | Mage Tower | Genies |
+| Upg. Altar of Wishes | 5 wood, 2000 gold | Altar of Wishes | Master Genies |
+| Golden Pavilion | 5 wood, 5 ore, 2 of each rare resource, 4000 gold | Mage Tower | Nagas |
+| Upg. Golden Pavilion | 3 of each rare resource, 3000 gold | Golden Pavilion | Naga Queens |
+| Cloud Temple | 10 wood, 10 ore, 10 gems, 5000 gold | Altar of Wishes, Golden Pavilion | Giants |
+| Upg. Cloud Temple | 5 wood, 5 ore, 30 gems, 25000 gold | Cloud Temple | Titans |
+| Sculptor's Wings | 1000 gold | Parapet | +4 Gargoyles a week (horde) |
+| Library | 5 of each resource but gold, 1500 gold | Mage Guild 1 | one more spell on each guild level |
+| Wall of Knowledge | 5 ore, 1000 gold | Mage Guild 1 | +1 Knowledge once per visiting hero |
+| Lookout Tower | 5 wood, 1000 gold | Fort | the town sees 20 tiles around it |
+| Artifact Merchants | 10000 gold | Marketplace | buy and sell artifacts |
+
+- Costs: the wiki (template and building pages). Requirements: the engine's town data and the wiki's building pages for the special buildings; for the dwellings a web search confirms the Cloud Temple's and the Upg. Mage Tower's (Library). The Mage Tower's (Mage Guild 1, Parapet, Golem Factory) is in the engine only; taken (agreed).
+- Hall, five rows (the engine): halls, forts, Tavern, Blacksmith; Marketplace and Resource Silo, Mage Guild 1–5, Library, Wall of Knowledge; Artifact Merchants, Lookout Tower, Sculptor's Wings; dwellings 1–4; dwellings 5–7. No Shipyard.
+- The Blacksmith sells the Ammo Cart (engine data; wiki Tower page).
+- The Resource Silo's gem a day waits for the Silo's production (6.2), as Rampart's crystal does.
+- Descriptions (`BldgSpec.txt`): "The library provides your mage guild with additional spells.", "The lookout tower extends the visible distance around your city.", "The Wall of Knowledge increases the Knowledge skill of any visiting hero by +1.", "The Sculptor's Wings increase Stone Gargoyle production by 4 per week."
+- The Wall of Knowledge's message (`core.genrltxt.581`): "You study the glyphs on the Wall of Knowledge and gain insight into the workings of various magics (+1 Knowledge)."
+
+### The Library
+
+- Each Mage Guild level holds one spell more: 6, 5, 4, 3, 2 (wiki Library and Mage Guild; the engine adds one place per level when the town has it). Our guild room already has these places.
+- Built after a level was filled, the level gets one more spell drawn from those it doesn't hold, and a hero in the town learns it at once (the engine gives spells to the visiting and garrison hero when a guild level or the Library is built).
+
+### The Lookout Tower
+
+- The town's sight becomes 20 tiles, from the town's tile (wiki: "radius of 20 squares", measured from the town; the engine: 5 + 15). It reveals as soon as it is built, and again when the town is captured or a scenario town starts with it.
+
+### Mage Guild
+
+- Up to level 5. Weights per slot: the wiki's Spell Slot Probabilities table, Tower's column (each level adds to 100). Never: Bloodlust, Death Ripple, Animate Dead, Armageddon, Sacrifice, Summon Fire Elemental (the table's zeros and the wiki's Tower page agree). Tower is the only town so far offering Curse (3) and Summon Air Elemental (14), which get their first `mageGuildChances`.
+
+### Walls
+
+- Arrow towers as Rampart's; the keep is "Main Building" and the moat "Moat" in Tower's walls text (`Walls.txt`).
+- No moat until 6.5.9b (agreed): the Tower's is land mines (wiki Land Mine; engine moat data): 150 damage on the moat's hexes, hidden from the attacker, removed once triggered, fire damage that the immune (level 1–3 spell immunity, Fire immunity) don't take and the Golems' reduction applies to; the town's own creatures cross them safely.
+
+### How it is built (6.5.9a)
+
+- Tower is an entry in `towns.json`; its dwellings, Sculptor's Wings (`horde`) and Wall of Knowledge (`visit`) use what the town code already reads. Its spells' weights are `mageGuildChances.TOWER` in `spells.json`.
+- A building's `extraSpellsOnEachGuildLevel` adds places to every guild level. When it is built, each level already rolled is topped up: the same `fact.mageGuild.spellsRolled`, carrying the level's old spells and the new one, so a reload gives the same guild. A hero in the town then learns the new spells as for a new guild level.
+- A building's `sightRadius` widens its town's sight (5 otherwise). The fog reveals it when the building is built, when the town is captured, and for a scenario town that starts with it.
+- The demo map's neutral town in the south-east (`town-3`) becomes a Tower, Cloudspire.
+- The Wall of Knowledge and Sculptor's Wings get no tests of their own: once-per-hero visits and hordes are already tested.
+
+### Left for later (6.5.9)
+
+- The Artifact Merchants' window: with artifact trading (7.16's Black Market); until then left out of the Hall.
+- Land mines: 6.5.9b.
+- The Grail's Skyship (7.11), the Silo's gem (6.2), the computer weighing Library and Lookout Tower (8.4).
+- Tower's heroes, classes and map dwellings: 6.5.10.
