@@ -72,6 +72,14 @@ const SPELLS = {
     schools: ['FIRE'],
     effects: { fireSpellDamageTakenPercent: [-30, -30, -50, -50] }
   }).build(),
+  CLONE: aSpellDefinition()
+    .withName('Clone')
+    .withLevel(4)
+    .withSchools(['WATER'])
+    .withCosts([5, 5, 5, 5])
+    .withClones({ highestTier: [7, 7, 7, 7] })
+    .describedAs('Clone description.')
+    .build(),
   CURE: aSpellDefinition()
     .withName('Cure')
     .withSchools(['WATER'])
@@ -357,6 +365,25 @@ describe('battle Master Genies behavior', () => {
       await hover(user, hexOf('Swordsmen'))
 
       expect(cursorOver(hexOf('Swordsmen'))).toBe('battle-query')
+    })
+  })
+
+  describe('a clone', () => {
+    test('given the Genies used their only cast when the hero clones them then the clone casts on the Swordsmen', async () => {
+      const genie = aGenie({ spells: ['HASTE', 'STONE_SKIN'], times: 1 })
+      const hero = aGenieMaster({ army: [stack('GENIE', 2), stack('SWORDSMAN', 10)] }).withSpells([
+        'HASTE',
+        'CLONE'
+      ])
+      const { user } = await fightWithStyles(aGenieFight({ genie, hero }))
+      await castOn(user, 'Swordsmen')
+      await defend(user)
+      await castSpellAt(user, 'Clone', hexOf('Genies'))
+      await defend(user)
+
+      await hover(user, hexOf('Swordsmen'))
+
+      expect(cursorOver(hexOf('Swordsmen'))).toBe('battle-spell')
     })
   })
 

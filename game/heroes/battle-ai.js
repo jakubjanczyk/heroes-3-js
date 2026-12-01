@@ -12,6 +12,7 @@ import {
   resolveAttack,
   resolveShot
 } from './battle.js'
+import { planSummonMost } from './battle-demons.js'
 import { getCastTargets, planStackCast } from './battle-spellcasters.js'
 import { areEnemies, getMovementRange, isBerserk } from './battle-stats.js'
 import { healthOf, worthOf, worthOfLoss } from './battle-worth.js'
@@ -154,7 +155,7 @@ function planHeal(battle, stack, { random }) {
 }
 
 // `{ shot }` with the target and the shots, `{ attack }` with the target, the way there and the
-// strikes, `{ heal }` with the target and the health, `{ path }` for a move, or null when the
+// strikes, `{ heal }` with the target and the health, `{ summon }` with the corpse and the Demons, `{ path }` for a move, or null when the
 // stack can do nothing and its turn passes.
 // A spellcaster casts while it can, on the stack of its side worth the most.
 function planCast(battle, stack, { random }) {
@@ -173,6 +174,10 @@ export function planComputerTurn(battle, stack, rolls) {
   const cast = isBerserk(stack) ? null : planCast(battle, stack, rolls)
   if (cast) {
     return cast
+  }
+  const summon = planSummonMost(battle, stack)
+  if (summon) {
+    return { summon }
   }
   if (canShoot(battle, stack)) {
     const { stackId: targetId } = findShotTarget(battle, stack)

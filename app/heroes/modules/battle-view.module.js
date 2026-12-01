@@ -17,6 +17,7 @@ import {
 import {
   APP_COMMAND_BATTLE_AUTO_COMBAT_REQUESTED,
   APP_COMMAND_BATTLE_CATAPULT_AIM_REQUESTED,
+  APP_COMMAND_BATTLE_DEMONS_SUMMON_REQUESTED,
   APP_COMMAND_BATTLE_RESULTS_CLOSE_REQUESTED,
   APP_COMMAND_BATTLE_RETREAT_REQUESTED,
   APP_COMMAND_BATTLE_SPELL_CAST_REQUESTED,
@@ -226,6 +227,19 @@ export const registerBattleViewModule = defineModule(
     function findHealTarget(hex) {
       const target = findLivingStackOn(hex)
       return target && shown.healTargetIds?.includes(target.id) ? target : null
+    }
+
+    // A corpse no living stack stands on: Demons can be summoned from it only then.
+    function findSummonCorpse(hex) {
+      if (findLivingStackOn(hex)) {
+        return null
+      }
+      const corpse = shown?.stacks.find(
+        (stack) =>
+          shown.summonCorpseIds?.includes(stack.id) &&
+          stack.hexes.some((own) => isSameHex(own, hex))
+      )
+      return corpse ?? null
     }
 
     function findCastTarget(hex) {
@@ -500,6 +514,11 @@ export const registerBattleViewModule = defineModule(
         return describeStackHex(hex, activeStack)
       }
 
+      const corpse = findSummonCorpse(hex)
+      if (corpse) {
+        return `Summon demons from the ${corpse.pluralName}`
+      }
+
       return isReachable(hex)
         ? `${activeStack.flying ? 'Fly' : 'Move'} ${activeStack.name} here`
         : ''
@@ -548,6 +567,10 @@ export const registerBattleViewModule = defineModule(
         return pickStackCursor(hex, stack, activeStack)
       }
 
+      if (findSummonCorpse(hex)) {
+        return 'spell'
+      }
+
       if (isReachable(hex)) {
         return activeStack.flying ? 'fly' : 'walk'
       }
@@ -582,6 +605,11 @@ export const registerBattleViewModule = defineModule(
           findShot(hex) ||
           findAttack(hex, hexElementAt(hex))
         return canHit ? target.hexes : []
+      }
+
+      const corpse = findSummonCorpse(hex)
+      if (corpse) {
+        return corpse.hexes
       }
 
       return isReachable(hex) ? [hex] : []
@@ -1279,6 +1307,15 @@ export const registerBattleViewModule = defineModule(
       return Boolean(shot)
     }
 
+    function orderToEmptyHex(hex) {
+      const corpse = findSummonCorpse(hex)
+      if (corpse) {
+        emit(APP_COMMAND_BATTLE_DEMONS_SUMMON_REQUESTED, { corpseId: corpse.id })
+        return
+      }
+      emit(APP_COMMAND_BATTLE_STACK_MOVE_REQUESTED, { hex })
+    }
+
     function orderStackTo(hex) {
       const stack = findLivingStackOn(hex)
       const placing = shown.tactics && findIdleActiveStack()
@@ -1287,7 +1324,7 @@ export const registerBattleViewModule = defineModule(
         return
       }
       if (!stack) {
-        emit(APP_COMMAND_BATTLE_STACK_MOVE_REQUESTED, { hex })
+        orderToEmptyHex(hex)
         return
       }
 
@@ -1447,6 +1484,7 @@ export const registerBattleViewModule = defineModule(
       APP_COMMAND_BATTLE_STACK_DEFEND_REQUESTED,
       APP_COMMAND_BATTLE_STACK_MOVE_REQUESTED,
       APP_COMMAND_BATTLE_STACK_CAST_REQUESTED,
+      APP_COMMAND_BATTLE_DEMONS_SUMMON_REQUESTED,
       APP_COMMAND_BATTLE_STACK_HEAL_REQUESTED,
       APP_COMMAND_BATTLE_STACK_SHOOT_REQUESTED,
       APP_COMMAND_BATTLE_STACK_WAIT_REQUESTED,

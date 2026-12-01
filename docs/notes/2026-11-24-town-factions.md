@@ -806,7 +806,7 @@ Checked against the wiki's Devil and Arch Devil and Luck pages ("reduce enemy Lu
 
 ### Left for later (6.5.8a)
 
-- The Efreet Sultans' Fire Shield, the Cerberi's heads, the Magogs' fireball and the Pit Lords' summoning: 6.5.8b to 6.5.8e (6.5.8b and 6.5.8c built).
+- The Efreet Sultans' Fire Shield, the Cerberi's heads, the Magogs' fireball and the Pit Lords' summoning: 6.5.8b to 6.5.8e (all built).
 - The Familiars' magic channel: with computer heroes casting (5.8 later).
 - Hate between Titans and Black Dragons: Dungeon's creatures.
 - The creature popup shows no abilities yet, so it lists none of these.
@@ -933,5 +933,15 @@ Not built: Cursed Ground stopping it (no Cursed Ground yet); health artifacts ra
 
 - A creature's `summonsDemons` in `monsters.json` on the Pit Lords: `{ "creature": "DEMON", "healthPerCreature": 50, "times": 1 }`; its stacks count down their summons as the facts replay.
 - The corpse rule Sacrifice already has (a dead stack no living stack stands on) is shared, so both raise the same corpses.
-- A saved fact for the summon (the Pit Lords, the corpse and the Demons' count and hex); the corpse's stack keeps its losses for the results, and the Demons stack takes its army slot.
+- A saved fact, `fact.battle.demons.summoned` (the Pit Lords, the corpse, and the Demons' count and hex as worked out). The dead stack stays, hidden, with `raisedAs` naming the Demons, for the casualties and the experience; the Demons stack has `raisedFrom`, and the army after the battle follows `raisedAs` from the slot's stack to the Demons. Map monsters, dwelling guards and artifact guards drop stacks with `raisedFrom`.
+- A new stack mid-battle gets its side's hero skills, morale and luck, kept on the battle as each side's traits when it starts.
+- A clone's casts and summons are counted from its creature, not copied from the original.
 - The demo map's Valeska (hero-2) gets 4 Pit Lords and 15 Imps.
+
+### Left for later (6.5.8e)
+
+- Cursed Ground stopping the summon, with Cursed Ground.
+- Health artifacts (Ring of Vitality and the others) raising the dead stack's health, with them.
+- The resurrection animation and sound (10.3, 10.4).
+- The computer weighing a summon against an attack: the smarter AI (5.7b).
+- A creature window listing the ability.
