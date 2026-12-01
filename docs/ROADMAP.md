@@ -709,6 +709,7 @@ In three parts.
 - [ ] Destroy Undead (planned in `docs/notes/2026-11-01-casting-in-battle.md`): not aimed, it hits every undead stack on both sides; "That spell will affect no one!" with no undead; its own combat log line
 - [ ] Fire Wall, Force Field, Quicksand, Land Mine and Remove Obstacle, with obstacles on the battlefield (5.3), and Expert Dispel clearing them; Earthquake with sieges (5.10)
 - [ ] The four Summon Elemental spells, Resurrection and Animate Dead, with the elementals and the dead counted
+  - First split the Pit Lords' `summonDemons` (`game/heroes/battle.js`, 6.5.8e): a general `addSummonedStack(battle, { side, creature, count, hex, permanent })` that puts a new stack on the battlefield with its side's traits, which the elementals use with `permanent: false`, and the corpse part (which corpses, the Demons taking the corpse's slot) calling it
 - [ ] Enemy heroes casting, and the combat AI and Auto combat casting (8.1, 5.7b)
 - [ ] Magic Mirror, with enemy heroes casting (8.1): it only turns back an enemy's spells
 - [ ] The Armor of the Damned's curses (7.8.7)
@@ -898,12 +899,12 @@ In parts. See `docs/notes/2026-11-24-town-factions.md`.
   - [x] 6.5.7b Golems and Gargoyles: the Golems' spell damage reduction; non-living (the Golems' neutral morale and immunity to mind spells, neither raised nor sacrificed by Sacrifice)
   - [x] 6.5.7c The Magi's magic channeler: their hero's spells cost 2 less
   - [x] 6.5.7d The Master Genies' spells: a random helpful spell on a stack of their side, three times a battle
-- [ ] 6.5.8 Inferno's creatures, in five parts:
+- [x] 6.5.8 Inferno's creatures, in five parts:
   - [x] 6.5.8a The fourteen creatures; Hate (Genies and Efreet, Angels and Devils); the Efreet's immunity to Fire spells; the Devils lowering the enemy's luck by 1; Devils as kings of the second group for Slayer
   - [x] 6.5.8b The Efreet Sultans' own Fire Shield
   - [x] 6.5.8c The Cerberi's three-headed attack
   - [x] 6.5.8d The Magogs' fireball attack
-  - [ ] 6.5.8e The Pit Lords' demon summoning
+  - [x] 6.5.8e The Pit Lords' demon summoning
 - [ ] The Titans' and Black Dragons' Hate, with Dungeon's creatures
 - [ ] Then each faction in three parts (its creatures; its town, special buildings, Mage Guild and walls; its heroes and map dwellings), in the order Rampart, Tower, Inferno, Necropolis, Dungeon, Stronghold, Fortress, Conflux
 - [ ] Each faction has unique buildings, creatures, and town view

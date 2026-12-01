@@ -806,7 +806,7 @@ Checked against the wiki's Devil and Arch Devil and Luck pages ("reduce enemy Lu
 
 ### Left for later (6.5.8a)
 
-- The Efreet Sultans' Fire Shield, the Cerberi's heads, the Magogs' fireball and the Pit Lords' summoning: 6.5.8b to 6.5.8e (6.5.8b and 6.5.8c built).
+- The Efreet Sultans' Fire Shield, the Cerberi's heads, the Magogs' fireball and the Pit Lords' summoning: 6.5.8b to 6.5.8e (all built).
 - The Familiars' magic channel: with computer heroes casting (5.8 later).
 - Hate between Titans and Black Dragons: Dungeon's creatures.
 - The creature popup shows no abilities yet, so it lists none of these.
@@ -903,4 +903,45 @@ Checked against the Heroes 3 wiki's raw page source (Gog and Magog, its "Special
 ### Left for later (6.5.8d)
 
 - The hover's damage estimate shows only the target's, as for the breath and the heads.
+- A creature window listing the ability.
+
+### The Pit Lords' demon summoning (6.5.8e)
+
+Checked against the Heroes 3 wiki's raw page source (Pit Fiend and Pit Lord, its "Special Ability: Demon Summoning", the Restoration of Erathia manual quoted there: "Once per combat, pit lords are able to resurrect dead allied troops as demons in place of another action. The number raised cannot be higher than the number of pit lords performing the resurrection", and Summon demons with its formula and table), the wiki's copy of `GENRLTXT.TXT` for the texts, and the reference engine's Inferno creature data (the Pit Lords' summoning, 50 per creature, cast once) and its summoning rule (which corpses can be raised, how many Demons, where they rise, that they stay after the battle).
+
+- **Once a battle**, instead of acting, a stack of Pit Lords turns a dead stack of its own side into Demons (both sources). It takes the Pit Lords' turn. Pit Fiends can't.
+- **Which corpse**: a stack of its own side killed outright, not one partly alive; not one a living stack stands on (any of its hexes); not a clone, a sacrificed stack or a war machine; not a non-living or undead creature (Golems, Gargoyles, the undead: the wiki's "non-living and war machines cannot be converted", the engine leaves out non-living, mechanical, siege weapons, undead and Gargoyles). Demons' own corpse can be raised again (wiki).
+- **How many**: the Pit Lords' count × 50 health of Demons, no more than the dead stack's health (its count at the start of the battle × its creature's health) and no more Demons than that count; Demons have 35 health, rounded down (both: `min(floor(min(dead × health, lords × 50) / 35), dead)`). A corpse that gives no Demon can't be chosen: 1 Pikeman (10 health) gives none, 4 give 1.
+- **Basic Demons**, never Horned Demons (both).
+- **Where**: on the corpse's hex; on a double-wide corpse, its back hex (the engine). The corpse is gone.
+- **They stay**: the Demons are a stack of the army, in the slot of the stack they came from, after the battle too (the engine: not summoned, permanent; wiki: "demon herding"). The creatures they came from still count as lost in the results window, and the enemy's experience still counts them as killed.
+- **Map monsters and dwelling guards keep only their own creature**: Demons raised by a map monster's Pit Lords go when the battle ends; if none of the monster's own creatures are left, it is gone (the engine). A defending hero or garrison keeps them.
+- **Clone**: a clone of the Pit Lords can summon too, as its own once (wiki: "cloning hero's pit lords will grant an extra number of Demon summonings"; the engine's clone is a new stack with its own casts).
+- **The Demons act in the round they rise**, when their turn comes (the engine; the wiki doesn't say).
+- **A corpse that gives no Demon** is an empty hex: the usual cursor, and a click moves there (the engine). The game's refusals ("Can only summon %s from the corpses of living creatures", "The dead %s does not have sufficient life-force to summon %s", `core.genrltxt.701` to `703`) aren't shown.
+- **Hover**: over a corpse the Pit Lords can raise, the spell cursor and "Summon demons from the Pikemen" (`core.genrltxt.300`, the plural name). An enemy is still attacked, an empty hex without such a corpse is still moved to.
+- **Log**: "4 Demons rise from the dead!" (`core.genrltxt.116`), "1 Demon rises from the dead!" for one (`117`): the game's resurrection line. Our choice; the engine writes no line for it, and "The %s cast %s" (`566`) has no spell name to give.
+- **The computer's Pit Lords** summon when a corpse gives at least one Demon, from the one giving the most; otherwise they fight, as its Master Genies do. Weighing it against an attack is the smarter AI's (5.7b).
+
+Not built: Cursed Ground stopping it (no Cursed Ground yet); health artifacts raising the dead stack's health (with the artifacts that raise health); the resurrection animation and sound (10.3, 10.4).
+
+### What we decided (6.5.8e)
+
+- Agreed with the user: the Demons act in the round they rise; a clone gets its own casts, the Pit Lords' summon and the Master Genies' three alike; a corpse that gives no Demon is an empty hex; the log line is the game's resurrection line; the cursor is the spell cursor.
+
+### How it is built (6.5.8e)
+
+- A creature's `summonsDemons` in `monsters.json` on the Pit Lords: `{ "creature": "DEMON", "healthPerCreature": 50, "times": 1 }`; its stacks count down their summons as the facts replay.
+- The corpse rule Sacrifice already has (a dead stack no living stack stands on) is shared, so both raise the same corpses.
+- A saved fact, `fact.battle.demons.summoned` (the Pit Lords, the corpse, and the Demons' count and hex as worked out). The dead stack stays, hidden, with `raisedAs` naming the Demons, for the casualties and the experience; the Demons stack has `raisedFrom`, and the army after the battle follows `raisedAs` from the slot's stack to the Demons. Map monsters, dwelling guards and artifact guards drop stacks with `raisedFrom`.
+- A new stack mid-battle gets its side's hero skills, morale and luck, kept on the battle as each side's traits when it starts.
+- A clone's casts and summons are counted from its creature, not copied from the original.
+- The demo map's Valeska (hero-2) gets 4 Pit Lords and 15 Imps.
+
+### Left for later (6.5.8e)
+
+- Cursed Ground stopping the summon, with Cursed Ground.
+- Health artifacts (Ring of Vitality and the others) raising the dead stack's health, with them.
+- The resurrection animation and sound (10.3, 10.4).
+- The computer weighing a summon against an attack: the smarter AI (5.7b).
 - A creature window listing the ability.

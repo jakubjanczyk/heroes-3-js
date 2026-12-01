@@ -1180,7 +1180,12 @@
       "GOLD_PILE": 700
     },
     "aiValue": 1224,
-    "abilities": []
+    "abilities": [],
+    "summonsDemons": {
+      "creature": "DEMON",
+      "healthPerCreature": 50,
+      "times": 1
+    }
   },
   "EFREETI": {
     "name": "Efreeti",
