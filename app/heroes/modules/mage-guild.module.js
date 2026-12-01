@@ -1,6 +1,7 @@
 import { isTown } from '../../../game/domain/entity-queries.js'
 import {
   BUY_SPELL_BOOK_QUESTION,
+  extraSpellPlaces,
   highestMageGuildLevel,
   isMageGuild,
   mageGuildLevel,
@@ -52,11 +53,13 @@ export const registerMageGuildModule = defineModule(
 
     function guildOf(townId) {
       const town = townsById.get(townId)
-      const { hall } = townBuildingsCatalogue(definitions, town.type)
+      const { hall, buildings } = townBuildingsCatalogue(definitions, town.type)
+      const built = builtIn(state.get(), townId)
       return {
         type: town.type,
-        builtLevel: mageGuildLevel(builtIn(state.get(), townId)),
-        highestLevel: highestMageGuildLevel(hall)
+        builtLevel: mageGuildLevel(built),
+        highestLevel: highestMageGuildLevel(hall),
+        extraPlaces: extraSpellPlaces(built, buildings)
       }
     }
 
@@ -70,7 +73,7 @@ export const registerMageGuildModule = defineModule(
     }
 
     function show() {
-      const { type, builtLevel, highestLevel } = guildOf(openTownId)
+      const { type, builtLevel, highestLevel, extraPlaces } = guildOf(openTownId)
       const rolled = mageGuildSpellsOf(state.get(), openTownId)
       const levels = Array.from({ length: highestLevel }, (_, index) => {
         const level = index + 1
@@ -78,30 +81,40 @@ export const registerMageGuildModule = defineModule(
         return {
           level,
           spells: isBuilt ? (rolled[level] ?? []).map(describeSpell) : [],
-          closedScrolls: isBuilt ? 0 : spellPlacesAt(level)
+          closedScrolls: isBuilt ? 0 : spellPlacesAt(level, extraPlaces)
         }
       })
       emit(APP_UI_MAGE_GUILD_UPDATED, { entityId: openTownId, townType: type, levels })
     }
 
-    function rollMissingLevels(townId) {
-      const { type, builtLevel } = guildOf(townId)
+    // A level is rolled when first needed, and topped up when a building adds places to it.
+    function rollMissingPlaces(townId) {
+      const { type, builtLevel, extraPlaces } = guildOf(townId)
       const rolled = mageGuildSpellsOf(state.get(), townId)
       return Array.from({ length: builtLevel }, (_, index) => index + 1)
-        .filter((level) => !rolled[level])
         .map((level) => ({
-          type: APP_FACT_MAGE_GUILD_SPELLS_ROLLED,
-          detail: {
-            entityId: townId,
+          level,
+          rolledBefore: rolled[level],
+          spells: rollMageGuildSpells({
+            spells: definitions.spells,
+            townType: type,
             level,
-            spells: rollMageGuildSpells({
-              spells: definitions.spells,
-              townType: type,
-              level,
-              random
-            })
-          }
+            random,
+            rolledBefore: rolled[level],
+            places: spellPlacesAt(level, extraPlaces)
+          })
         }))
+        .filter(({ rolledBefore, spells }) => !rolledBefore || spells.length > rolledBefore.length)
+        .map(({ level, spells }) => ({
+          type: APP_FACT_MAGE_GUILD_SPELLS_ROLLED,
+          detail: { entityId: townId, level, spells }
+        }))
+    }
+
+    function addsSpellPlaces({ entityId, buildingId }) {
+      const town = townsById.get(entityId)
+      const { buildings } = townBuildingsCatalogue(definitions, town.type)
+      return extraSpellPlaces([buildingId], buildings) > 0
     }
 
     function hasGuild(townId) {
@@ -109,7 +122,7 @@ export const registerMageGuildModule = defineModule(
     }
 
     function rollAndTeach(townId, heroId) {
-      const rolls = rollMissingLevels(townId)
+      const rolls = rollMissingPlaces(townId)
       if (rolls.length > 0) {
         emitAll(rolls)
       }
@@ -233,7 +246,7 @@ export const registerMageGuildModule = defineModule(
         {
           type: APP_FACT_TOWN_BUILDING_BUILT,
           handler: ({ detail }) => {
-            if (isMageGuild(detail.buildingId)) {
+            if (isMageGuild(detail.buildingId) || addsSpellPlaces(detail)) {
               teachHeroIn(detail.entityId, heroInTown(detail.entityId))
             }
           }

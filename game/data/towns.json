@@ -538,5 +538,486 @@
       "DRAGON_CLIFFS": { "x": 502, "y": 27, "z": -5 },
       "UPG_DRAGON_CLIFFS": { "x": 502, "y": 5, "z": -5 }
     }
+  },
+  "TOWER": {
+    "name": "Tower",
+    "blacksmith": "AMMO_CART",
+    "arrowTowers": [
+      {
+        "tower": "KEEP",
+        "name": "Main Building",
+        "aimedAs": "keep",
+        "from": "CITADEL",
+        "damage": {
+          "min": 10,
+          "max": 20
+        },
+        "perStructure": {
+          "min": 2,
+          "max": 4
+        },
+        "hitPoints": 2,
+        "hex": {
+          "row": 5,
+          "column": 15
+        }
+      },
+      {
+        "tower": "UPPER_TOWER",
+        "name": "Upper Tower",
+        "aimedAs": "tower",
+        "from": "CASTLE",
+        "damage": {
+          "min": 6,
+          "max": 12
+        },
+        "perStructure": {
+          "min": 2,
+          "max": 4
+        },
+        "hitPoints": 2,
+        "halfTheStructures": true,
+        "hex": {
+          "row": 0,
+          "column": 11
+        },
+        "stands": "above"
+      },
+      {
+        "tower": "LOWER_TOWER",
+        "name": "Lower Tower",
+        "aimedAs": "tower",
+        "from": "CASTLE",
+        "damage": {
+          "min": 6,
+          "max": 12
+        },
+        "perStructure": {
+          "min": 2,
+          "max": 4
+        },
+        "hitPoints": 2,
+        "halfTheStructures": true,
+        "hex": {
+          "row": 10,
+          "column": 11
+        },
+        "stands": "below"
+      }
+    ],
+    "buildings": {
+      "LIBRARY": {
+        "name": "Library",
+        "cost": {
+          "WOOD_PILE": 5,
+          "ORE_PILE": 5,
+          "MERCURY_PILE": 5,
+          "SULFUR_PILE": 5,
+          "CRYSTAL_PILE": 5,
+          "GEMS_PILE": 5,
+          "GOLD_PILE": 1500
+        },
+        "requires": ["MAGE_GUILD_1"],
+        "description": "The library provides your mage guild with additional spells.",
+        "extraSpellsOnEachGuildLevel": 1
+      },
+      "WALL_OF_KNOWLEDGE": {
+        "name": "Wall of Knowledge",
+        "cost": {
+          "ORE_PILE": 5,
+          "GOLD_PILE": 1000
+        },
+        "requires": ["MAGE_GUILD_1"],
+        "description": "The Wall of Knowledge increases the Knowledge skill of any visiting hero by +1.",
+        "visit": {
+          "visits": "oncePerHero",
+          "rewards": [
+            {
+              "type": "primarySkills",
+              "knowledge": 1
+            }
+          ],
+          "messages": {
+            "gives": "You study the glyphs on the Wall of Knowledge and gain insight into the workings of various magics (+1 Knowledge)."
+          }
+        }
+      },
+      "LOOKOUT_TOWER": {
+        "name": "Lookout Tower",
+        "cost": {
+          "WOOD_PILE": 5,
+          "GOLD_PILE": 1000
+        },
+        "requires": ["FORT"],
+        "description": "The lookout tower extends the visible distance around your city.",
+        "sightRadius": 20
+      },
+      "SCULPTORS_WINGS": {
+        "name": "Sculptor's Wings",
+        "cost": {
+          "GOLD_PILE": 1000
+        },
+        "requires": ["PARAPET"],
+        "structure": false,
+        "horde": {
+          "tier": 2,
+          "amount": 4
+        }
+      },
+      "WORKSHOP": {
+        "name": "Workshop",
+        "cost": {
+          "WOOD_PILE": 5,
+          "ORE_PILE": 5,
+          "GOLD_PILE": 300
+        },
+        "requires": ["FORT"],
+        "creature": "GREMLIN"
+      },
+      "UPG_WORKSHOP": {
+        "name": "Upg. Workshop",
+        "cost": {
+          "GOLD_PILE": 1000
+        },
+        "requires": ["WORKSHOP"],
+        "creature": "MASTER_GREMLIN",
+        "upgrades": "WORKSHOP"
+      },
+      "PARAPET": {
+        "name": "Parapet",
+        "cost": {
+          "ORE_PILE": 10,
+          "GOLD_PILE": 1000
+        },
+        "requires": ["WORKSHOP"],
+        "creature": "STONE_GARGOYLE"
+      },
+      "UPG_PARAPET": {
+        "name": "Upg. Parapet",
+        "cost": {
+          "ORE_PILE": 5,
+          "GOLD_PILE": 1500
+        },
+        "requires": ["PARAPET"],
+        "creature": "OBSIDIAN_GARGOYLE",
+        "upgrades": "PARAPET"
+      },
+      "GOLEM_FACTORY": {
+        "name": "Golem Factory",
+        "cost": {
+          "WOOD_PILE": 5,
+          "ORE_PILE": 5,
+          "GOLD_PILE": 2000
+        },
+        "requires": ["WORKSHOP"],
+        "creature": "STONE_GOLEM"
+      },
+      "UPG_GOLEM_FACTORY": {
+        "name": "Upg. Golem Factory",
+        "cost": {
+          "WOOD_PILE": 5,
+          "ORE_PILE": 5,
+          "MERCURY_PILE": 5,
+          "GOLD_PILE": 2000
+        },
+        "requires": ["GOLEM_FACTORY"],
+        "creature": "IRON_GOLEM",
+        "upgrades": "GOLEM_FACTORY"
+      },
+      "MAGE_TOWER": {
+        "name": "Mage Tower",
+        "cost": {
+          "WOOD_PILE": 5,
+          "ORE_PILE": 5,
+          "MERCURY_PILE": 5,
+          "SULFUR_PILE": 5,
+          "CRYSTAL_PILE": 5,
+          "GEMS_PILE": 5,
+          "GOLD_PILE": 2500
+        },
+        "requires": ["MAGE_GUILD_1", "PARAPET", "GOLEM_FACTORY"],
+        "creature": "MAGE"
+      },
+      "UPG_MAGE_TOWER": {
+        "name": "Upg. Mage Tower",
+        "cost": {
+          "WOOD_PILE": 5,
+          "GOLD_PILE": 2000
+        },
+        "requires": ["MAGE_TOWER", "LIBRARY"],
+        "creature": "ARCH_MAGE",
+        "upgrades": "MAGE_TOWER"
+      },
+      "ALTAR_OF_WISHES": {
+        "name": "Altar of Wishes",
+        "cost": {
+          "WOOD_PILE": 5,
+          "ORE_PILE": 5,
+          "CRYSTAL_PILE": 6,
+          "GEMS_PILE": 6,
+          "GOLD_PILE": 3000
+        },
+        "requires": ["MAGE_TOWER"],
+        "creature": "GENIE"
+      },
+      "UPG_ALTAR_OF_WISHES": {
+        "name": "Upg. Altar of Wishes",
+        "cost": {
+          "WOOD_PILE": 5,
+          "GOLD_PILE": 2000
+        },
+        "requires": ["ALTAR_OF_WISHES"],
+        "creature": "MASTER_GENIE",
+        "upgrades": "ALTAR_OF_WISHES"
+      },
+      "GOLDEN_PAVILION": {
+        "name": "Golden Pavilion",
+        "cost": {
+          "WOOD_PILE": 5,
+          "ORE_PILE": 5,
+          "MERCURY_PILE": 2,
+          "SULFUR_PILE": 2,
+          "CRYSTAL_PILE": 2,
+          "GEMS_PILE": 2,
+          "GOLD_PILE": 4000
+        },
+        "requires": ["MAGE_TOWER"],
+        "creature": "NAGA"
+      },
+      "UPG_GOLDEN_PAVILION": {
+        "name": "Upg. Golden Pavilion",
+        "cost": {
+          "MERCURY_PILE": 3,
+          "SULFUR_PILE": 3,
+          "CRYSTAL_PILE": 3,
+          "GEMS_PILE": 3,
+          "GOLD_PILE": 3000
+        },
+        "requires": ["GOLDEN_PAVILION"],
+        "creature": "NAGA_QUEEN",
+        "upgrades": "GOLDEN_PAVILION"
+      },
+      "CLOUD_TEMPLE": {
+        "name": "Cloud Temple",
+        "cost": {
+          "WOOD_PILE": 10,
+          "ORE_PILE": 10,
+          "GEMS_PILE": 10,
+          "GOLD_PILE": 5000
+        },
+        "requires": ["ALTAR_OF_WISHES", "GOLDEN_PAVILION"],
+        "creature": "GIANT"
+      },
+      "UPG_CLOUD_TEMPLE": {
+        "name": "Upg. Cloud Temple",
+        "cost": {
+          "WOOD_PILE": 5,
+          "ORE_PILE": 5,
+          "GEMS_PILE": 30,
+          "GOLD_PILE": 25000
+        },
+        "requires": ["CLOUD_TEMPLE"],
+        "creature": "TITAN",
+        "upgrades": "CLOUD_TEMPLE"
+      }
+    },
+    "hall": [
+      [
+        ["VILLAGE_HALL", "TOWN_HALL", "CITY_HALL", "CAPITOL"],
+        ["FORT", "CITADEL", "CASTLE"],
+        ["TAVERN"],
+        ["BLACKSMITH"]
+      ],
+      [
+        ["MARKETPLACE", "RESOURCE_SILO"],
+        ["MAGE_GUILD_1", "MAGE_GUILD_2", "MAGE_GUILD_3", "MAGE_GUILD_4", "MAGE_GUILD_5"],
+        ["LIBRARY"],
+        ["WALL_OF_KNOWLEDGE"]
+      ],
+      [["LOOKOUT_TOWER"], ["SCULPTORS_WINGS"]],
+      [
+        ["WORKSHOP", "UPG_WORKSHOP"],
+        ["PARAPET", "UPG_PARAPET"],
+        ["GOLEM_FACTORY", "UPG_GOLEM_FACTORY"],
+        ["MAGE_TOWER", "UPG_MAGE_TOWER"]
+      ],
+      [
+        ["ALTAR_OF_WISHES", "UPG_ALTAR_OF_WISHES"],
+        ["GOLDEN_PAVILION", "UPG_GOLDEN_PAVILION"],
+        ["CLOUD_TEMPLE", "UPG_CLOUD_TEMPLE"]
+      ]
+    ],
+    "picture": {
+      "VILLAGE_HALL": {
+        "x": 0,
+        "y": 259,
+        "z": 2
+      },
+      "TOWN_HALL": {
+        "x": 0,
+        "y": 220,
+        "z": 2
+      },
+      "CITY_HALL": {
+        "x": 0,
+        "y": 82,
+        "z": 2
+      },
+      "CAPITOL": {
+        "x": 0,
+        "y": 82,
+        "z": 2
+      },
+      "FORT": {
+        "x": 304,
+        "y": 0,
+        "z": -1
+      },
+      "CITADEL": {
+        "x": 301,
+        "y": 0,
+        "z": -1
+      },
+      "CASTLE": {
+        "x": 301,
+        "y": 0,
+        "z": -1
+      },
+      "TAVERN": {
+        "x": 375,
+        "y": 278,
+        "z": 1
+      },
+      "BLACKSMITH": {
+        "x": 478,
+        "y": 211,
+        "z": 0
+      },
+      "MARKETPLACE": {
+        "x": 614,
+        "y": 292,
+        "z": 0
+      },
+      "RESOURCE_SILO": {
+        "x": 763,
+        "y": 214,
+        "z": 3
+      },
+      "MAGE_GUILD_1": {
+        "x": 597,
+        "y": 82,
+        "z": -1
+      },
+      "MAGE_GUILD_2": {
+        "x": 593,
+        "y": 65,
+        "z": -1
+      },
+      "MAGE_GUILD_3": {
+        "x": 593,
+        "y": 48,
+        "z": -1
+      },
+      "MAGE_GUILD_4": {
+        "x": 593,
+        "y": 31,
+        "z": -1
+      },
+      "MAGE_GUILD_5": {
+        "x": 593,
+        "y": 14,
+        "z": -1
+      },
+      "LOOKOUT_TOWER": {
+        "x": 409,
+        "y": 82,
+        "z": 0
+      },
+      "LIBRARY": {
+        "x": 702,
+        "y": 115,
+        "z": 0
+      },
+      "WALL_OF_KNOWLEDGE": {
+        "x": 592,
+        "y": 189,
+        "z": 1
+      },
+      "SCULPTORS_WINGS": {
+        "x": 0,
+        "y": 47,
+        "z": 0
+      },
+      "WORKSHOP": {
+        "x": 453,
+        "y": 221,
+        "z": 1
+      },
+      "UPG_WORKSHOP": {
+        "x": 446,
+        "y": 221,
+        "z": 1
+      },
+      "PARAPET": {
+        "x": 4,
+        "y": 46,
+        "z": 0
+      },
+      "UPG_PARAPET": {
+        "x": 4,
+        "y": 28,
+        "z": 0
+      },
+      "GOLEM_FACTORY": {
+        "x": 209,
+        "y": 177,
+        "z": 1
+      },
+      "UPG_GOLEM_FACTORY": {
+        "x": 209,
+        "y": 177,
+        "z": 1
+      },
+      "MAGE_TOWER": {
+        "x": 613,
+        "y": 95,
+        "z": 0
+      },
+      "UPG_MAGE_TOWER": {
+        "x": 613,
+        "y": 74,
+        "z": 0
+      },
+      "ALTAR_OF_WISHES": {
+        "x": 511,
+        "y": 75,
+        "z": 0
+      },
+      "UPG_ALTAR_OF_WISHES": {
+        "x": 511,
+        "y": 8,
+        "z": 0
+      },
+      "GOLDEN_PAVILION": {
+        "x": 681,
+        "y": 208,
+        "z": 2
+      },
+      "UPG_GOLDEN_PAVILION": {
+        "x": 681,
+        "y": 157,
+        "z": 2
+      },
+      "CLOUD_TEMPLE": {
+        "x": 75,
+        "y": 144,
+        "z": -1
+      },
+      "UPG_CLOUD_TEMPLE": {
+        "x": 75,
+        "y": 91,
+        "z": -1
+      }
+    }
   }
 }
