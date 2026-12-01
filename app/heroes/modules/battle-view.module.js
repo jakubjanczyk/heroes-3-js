@@ -43,6 +43,7 @@ import {
 } from '../../events.js'
 import { defineModule } from '../../modules/shared/module-runtime.js'
 import { renderMoraleOrLuckIcon } from '../presentation/morale-and-luck.js'
+import { shortCreatureName } from '../presentation/short-creature-name.js'
 import {
   renderCatapultStone,
   renderMoat,
@@ -204,6 +205,7 @@ export const registerBattleViewModule = defineModule(
       const creature = element.querySelector('.battle-stack__creature')
       creature.setAttribute('aria-label', label)
       creature.title = label
+      creature.dataset.shortName = shortCreatureName(creatureName)
       const countBox = element.querySelector('.battle-stack__count')
       countBox.textContent = isDead ? '' : String(count)
       countBox.classList.toggle('battle-stack__count--helped', spellBalance === 'helpful')

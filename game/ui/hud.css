@@ -1291,3 +1291,28 @@
     }
   }
 }
+
+/* No creature pictures yet: a short name says which creature a stack is. */
+[data-short-name]::after {
+  content: attr(data-short-name);
+  position: absolute;
+  inset-inline: -1rem;
+  inset-block-start: 2px;
+  color: white;
+  font-family: var(--font-ui, sans-serif);
+  font-size: 0.5625rem;
+  font-weight: 700;
+  line-height: 1;
+  text-align: center;
+  text-shadow:
+    1px 1px 0 black,
+    -1px -1px 0 black,
+    1px -1px 0 black,
+    -1px 1px 0 black;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.battle-stack--dead [data-short-name]::after {
+  display: none;
+}

@@ -1,5 +1,6 @@
 import { showInfoBoxView } from './info-box-view.js'
 import { showMoraleOrLuck } from './morale-and-luck.js'
+import { shortCreatureName } from './short-creature-name.js'
 
 // Fills a container with the hero box from `#hero-box-template` in index.html: the portrait (the
 // hero's initial until there are portraits), the name, the four primary skills (an icon each with
@@ -55,6 +56,7 @@ export function renderArmyStack(document, { name, count }) {
   picture.setAttribute('role', 'img')
   picture.setAttribute('aria-label', name)
   picture.title = name
+  picture.dataset.shortName = shortCreatureName(name)
 
   stack.append(picture)
   if (count === undefined) {
