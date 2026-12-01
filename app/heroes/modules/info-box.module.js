@@ -1,4 +1,5 @@
 import { calendarDateOfTurn } from '../../../game/heroes/calendar.js'
+import { describeCreatureWindow } from '../../../game/heroes/creature-window.js'
 import { getHeroArmy, getTownGarrison } from '../../../game/heroes/hero-army.js'
 import { getHeroLuck, getHeroMorale } from '../../../game/heroes/morale-and-luck.js'
 import { getHeroPrimarySkills } from '../../../game/heroes/primary-skills.js'
@@ -52,6 +53,7 @@ import {
 import { defineModule } from '../../modules/shared/module-runtime.js'
 import { createArmyRearranging } from '../presentation/army-rearranging.js'
 import { renderCapturedMineBox } from '../presentation/captured-mine-box.js'
+import { renderCreatureWindow, showCreatureWindowUnder } from '../presentation/creature-window.js'
 import { renderDateBox } from '../presentation/date-box.js'
 import { renderFoundResourcesBox } from '../presentation/found-resources-box.js'
 import { renderHeroBox } from '../presentation/hero-box.js'
@@ -113,14 +115,32 @@ export const registerInfoBoxModule = defineModule(
       }
     }
 
-    function openHelp() {
+    function stackInSlot(slot) {
+      const index = armySlots().indexOf(slot)
+      const current = state.get()
+      if (isHeroSelected) {
+        const hero = heroById(current, selectedHeroIdOf(current, viewingPlayer(current)))
+        return hero?.army?.[index] && { ...hero.army[index], hero }
+      }
+      return selectedTown && townGarrison(current, selectedTown.entityId)?.[index]
+    }
+
+    // A held stack shows its creature's window in place of the box's help.
+    function openHelp(target) {
       closeHelp()
       const document = env.document
-      helpPopup = openInfoBoxHelpPopup(
-        document,
-        document.querySelector('.game-shell') ?? document.body,
-        document.querySelector('.viewport')
-      )
+      const shell = document.querySelector('.game-shell') ?? document.body
+      const slot = armySlotAt(target)
+      const stack = slot && view === 'selection' ? stackInSlot(slot) : null
+      if (stack) {
+        helpPopup = renderCreatureWindow(
+          document,
+          describeCreatureWindow({ ...stack, definitions })
+        )
+        showCreatureWindowUnder(shell, slot, helpPopup)
+        return
+      }
+      helpPopup = openInfoBoxHelpPopup(document, shell, document.querySelector('.viewport'))
     }
 
     function closeHelp() {
@@ -137,10 +157,10 @@ export const registerInfoBoxModule = defineModule(
         clearTimeout(longPressTimer)
         longPressTimer = setTimeout(() => {
           ignoreNextClick = true
-          openHelp()
+          openHelp(event.target)
         }, longPressMs)
       } else if (event.button === 2) {
-        openHelp()
+        openHelp(event.target)
       }
     }
 
