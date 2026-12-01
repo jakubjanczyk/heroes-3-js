@@ -27,8 +27,18 @@ The original game's combat AI is not documented: the wiki has no page on it, and
 - The plan stays a pure function of the battle state and the rolls passed in, so a reload replays it as now.
 - Built in `game/heroes/battle-ai.js`: each attack is planned and resolved on a copy of the battle, and the stacks' losses compared. The worth of a loss is in `game/heroes/battle-worth.js`, shared with the arrow towers' aim.
 
+## 5.7b.2 Wait and Defend
+
+Checked in the reference engine's battle evaluator: a stack whose best attack isn't worth making, or that has nothing in reach and would only walk, waits the first time it is active in a round; once it has waited it walks toward its target, and with nowhere to go it defends. Its scoring of where to walk (how it stays out of the enemy's reach) is in a file we could not read, so "staying back" below is our own rule (agreed). A stack always waits once, even when it is the last to act in the round (agreed).
+
+- **Attack.** A stack with an attack in reach worth more than nothing makes it, as now (a shooter shoots, as now).
+- **Wait.** Otherwise, if it hasn't waited this round, it waits, so the enemy may come to it, or walk into its reach, first.
+- **After waiting.** An attack in reach worth more than nothing is made. With none, it walks toward the nearest enemy stack as now, but stops on the hex nearest that stack that no enemy stack can attack next turn, when there is one on its way (agreed); with no such hex it walks as today.
+- **Defend.** A stack that has waited and has no attack worth making and no hex to move to defends (`defendStack`), instead of passing its turn. An attack worth less than nothing after waiting is not made: the stack defends instead.
+- **Unchanged.** Berserk stacks, war machines, healers, spellcasters and the Pit Lords' summoning keep their own rules. Auto combat and unseen battles use the same plan.
+- `planComputerTurn` returns `{ wait: true }` or `{ defend: true }`; the battle module saves them as the player's Wait and Defend facts (`fact.battle.stack.waited`, `fact.battle.stack.defended`).
+
 ## Left for later
 
-- Waiting, defending and staying back: 5.7b.2.
 - Weighing the enemy's shooters a stack blocks, and the target to walk toward when none is in reach: 5.7b.3.
 - Spells, retreat and surrender: 5.7b.4 to 5.7b.6.
