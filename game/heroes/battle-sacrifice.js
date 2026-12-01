@@ -6,7 +6,7 @@ import { isSameHex } from './battlefield.js'
 const sharesHex = (stack, other) =>
   getStackHexes(stack).some((hex) => getStackHexes(other).some((own) => isSameHex(own, hex)))
 
-const isCoveredCorpse = (stacks, corpse) =>
+export const isCoveredCorpse = (stacks, corpse) =>
   stacks.some((stack) => isAlive(stack) && sharesHex(stack, corpse))
 
 const hasLost = (stack) => stack.count < stack.initialCount || stack.topHealth < stack.health

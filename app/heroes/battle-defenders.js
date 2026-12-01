@@ -58,6 +58,9 @@ const sumOf = (stacks) => stacks.reduce((sum, stack) => sum + stack.count, 0)
 
 const NEUTRAL_SURRENDER_REFUSAL = 'Neutral creatures do not accept surrender'
 
+// Demons raised by the monsters' own Pit Lords go when the battle ends.
+const withoutRaisedDemons = (survivors) => survivors.filter(({ raisedFrom }) => !raisedFrom)
+
 // A battle started before battles named their defender was against a monster on the map.
 const monster = {
   named: (started) => started.defender ?? { creature: started.entityType, count: started.count },
@@ -75,7 +78,8 @@ const monster = {
     emit(APP_FACT_ENTITY_REMOVED, { entityId })
   },
   // A monster a spell killed with the hero's last stack leaves the map too.
-  lose({ emit, started: { entityId }, survivors }) {
+  lose({ emit, started: { entityId }, survivors: all }) {
+    const survivors = withoutRaisedDemons(all)
     emit(APP_FACT_MONSTER_COUNT_CHANGED, { entityId, count: sumOf(survivors) })
     if (survivors.length === 0) {
       emit(APP_FACT_ENTITY_REMOVED, { entityId })
@@ -98,7 +102,10 @@ const dwellingGuards = {
     emit(APP_UI_DWELLING_RECRUIT_OPEN_REQUESTED, { heroId, entityId })
   },
   lose({ emit, started: { entityId }, survivors }) {
-    emit(APP_FACT_DWELLING_GUARDS_CHANGED, { entityId, count: sumOf(survivors) })
+    emit(APP_FACT_DWELLING_GUARDS_CHANGED, {
+      entityId,
+      count: sumOf(withoutRaisedDemons(survivors))
+    })
   }
 }
 
@@ -119,7 +126,10 @@ const artifactGuards = {
     emit(APP_FACT_ENTITY_REMOVED, { entityId })
   },
   lose({ emit, started: { entityId }, survivors }) {
-    const stacks = survivors.map(({ creature, count }) => ({ creature, count }))
+    const stacks = withoutRaisedDemons(survivors).map(({ creature, count }) => ({
+      creature,
+      count
+    }))
     emit(APP_FACT_ARTIFACT_GUARDS_CHANGED, { entityId, stacks })
   }
 }
