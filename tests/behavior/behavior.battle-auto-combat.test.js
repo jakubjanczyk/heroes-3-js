@@ -60,6 +60,7 @@ describe('battle Auto combat behavior', () => {
     })
 
     await clickBattleButton(user, 'Auto combat')
+    await waitMs(1000)
 
     expect(readBattleStacks()).not.toContainEqual(stackAt('Angel 1', 6, 1))
   })

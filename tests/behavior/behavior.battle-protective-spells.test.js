@@ -6,6 +6,7 @@ import {
   attackBattleHexFrom,
   castSpellAt,
   clickBattleButton,
+  defendUntilAttacked,
   getBattleStatusBarText,
   hoverBattleHex,
   isBattleHexReachable,
@@ -383,13 +384,17 @@ describe('battle protective spells behavior', () => {
     const fireShieldLines = () =>
       readCombatMessages().filter((message) => message.startsWith('The Fire Shield'))
 
-    // The Swordsmen cast and walk to column 6 and the Brutes come to column 10; next round the
-    // Swordsmen defend and the Brutes attack them.
+    // The Swordsmen walk to column 6 and the Brutes keep out of their reach; next round the
+    // Swordsmen defend and the Brutes come to column 8. The round after, the hero casts and the
+    // Swordsmen defend again, and the Brutes attack them.
+    const SWORDSMEN_WAITING = { row: 6, column: 6 }
+
     async function castThenTakeTheBrutesAttack(user) {
-      await castSpellAt(user, 'Fire Shield', OWN_HEX)
-      await moveActiveStackTo(user, 6, 6)
+      await moveActiveStackTo(user, SWORDSMEN_WAITING.row, SWORDSMEN_WAITING.column)
       await waitMs(1000)
       await playOnToNextRound(user)
+      await castSpellAt(user, 'Fire Shield', SWORDSMEN_WAITING)
+      await defendUntilAttacked(user, 'Brute', { rounds: 1 })
     }
 
     test('given the hero casts Fire Shield on the Swordsmen then the combat log says so, 16 spell points are spent and their count box turns green', async () => {

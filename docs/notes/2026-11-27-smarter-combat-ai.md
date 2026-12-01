@@ -33,8 +33,8 @@ Checked in the reference engine's battle evaluator: a stack whose best attack is
 
 - **Attack.** A stack with an attack in reach worth more than nothing makes it, as now (a shooter shoots, as now).
 - **Wait.** Otherwise, if it hasn't waited this round, it waits, so the enemy may come to it, or walk into its reach, first.
-- **After waiting.** An attack in reach worth more than nothing is made. With none, it walks toward the nearest enemy stack as now, but stops on the hex nearest that stack that no enemy stack can attack next turn, when there is one on its way (agreed); with no such hex it walks as today.
-- **Defend.** A stack that has waited and has no attack worth making and no hex to move to defends (`defendStack`), instead of passing its turn. An attack worth less than nothing after waiting is not made: the stack defends instead.
+- **After waiting.** The attack in reach worth the most is made, even one worth less than nothing (agreed: defending instead left both sides defending for ever). With none, it walks toward the nearest enemy stack as now, but stops on the hex nearest that stack that no enemy stack can attack next turn, when there is one on its way (agreed); with no such hex it walks as today.
+- **Defend.** A stack that has waited and has no attack in reach and no hex to move to defends (`defendStack`), instead of passing its turn.
 - **Unchanged.** Berserk stacks, war machines, healers, spellcasters and the Pit Lords' summoning keep their own rules. Auto combat and unseen battles use the same plan.
 - `planComputerTurn` returns `{ wait: true }` or `{ defend: true }`; the battle module saves them as the player's Wait and Defend facts (`fact.battle.stack.waited`, `fact.battle.stack.defended`).
 

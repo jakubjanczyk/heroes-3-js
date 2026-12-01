@@ -11,6 +11,7 @@ import { expectStatusBarText } from './adventure-panels.utils.js'
 import { createMemoryEventLog, readGameData, waitMs } from './app.utils.js'
 import {
   attackBattleHexFrom,
+  clickBattleButton,
   clickBattleHex,
   moveActiveStackTo,
   queryBattleScreen,
@@ -22,9 +23,20 @@ import {
   startBattle,
   waitForBattleToEnd
 } from './battle.utils.js'
-import { aHero, aMonster, aScenario } from './builders.js'
+import { aCreatureDefinition, aHero, aMonster, aScenario } from './builders.js'
 
 const monsters = readGameData('monsters.json')
+
+const STATUE = aCreatureDefinition()
+  .withName('Statue')
+  .withNamePlural('Statues')
+  .withAttack(0)
+  .withDefense(10)
+  .withHealth(1000)
+  .withSpeed(0)
+  .withDamage({ min: 1, max: 1 })
+  .withAiValue(1)
+  .build()
 
 const stack = (creature, count) => ({ creature, count })
 
@@ -39,7 +51,7 @@ const aFight = ({ army, monsterType = 'SWORDSMAN', monsterCount = 10, monsterSta
       aHero().withArmy(army),
       aMonster().withType(monsterType).withCount(monsterCount).withStacks(monsterStacks).at(1, 0)
     )
-    .withDefinitions({ monsters })
+    .withDefinitions({ monsters: { ...monsters, STATUE } })
 
 // Swordsmen (speed 5) start on row 6, column 15; the Angel (speed 12) goes first and stops 5
 // hexes from them.
@@ -108,6 +120,7 @@ describe('battle combat AI behavior', () => {
       )
 
       await moveActiveStackTo(user, 9, 10)
+      await clickBattleButton(user, 'Defend')
 
       expect(readBattleStacks()).toEqual(
         expect.arrayContaining([stackAt('Swordsmen 8', 9, 11), stackAt('Skeletons 10', 3, 1)])
@@ -126,8 +139,8 @@ describe('battle combat AI behavior', () => {
       expect(readBattleStacks()).toContainEqual(stackAt('Pikemen 2', 4, 13))
     })
 
-    test('given a flying monster then it flies straight to the hero stack instead of walking hex by hex', async () => {
-      // The Angel is faster: it opens the battle by flying 12 hexes, to row 6, column 3.
+    test('given a flying monster then it flies straight toward the hero stack instead of walking hex by hex', async () => {
+      // The Angel is faster: it waits as the battle opens, then flies in one go.
       const { user } = await startBattle(
         aFight({ army: [stack('SKELETON', 100)], monsterType: 'ANGEL', monsterCount: 1 })
       )
@@ -136,15 +149,15 @@ describe('battle combat AI behavior', () => {
       await moveActiveStackTo(user, 2, 1)
 
       expect(stopRecording()).toEqual([
-        { row: 6, column: 3 },
-        { row: 3, column: 1 }
+        { row: 6, column: 15 },
+        { row: 1, column: 6 }
       ])
     })
 
-    test('given the monster is fastest when the battle opens then it acts before the hero stacks', async () => {
+    test('given the monster is fastest with no hero stack in reach when the battle opens then it waits for the hero stacks to come', async () => {
       await startBattle(aFight({ army: [stack('SKELETON', 10)] }))
 
-      expect(readBattleStacks()).toContainEqual(stackAt('Swordsmen 10', 6, 10))
+      expect(readBattleStacks()).toContainEqual(stackAt('Swordsmen 10', 6, 15))
       expect(readActiveStack()).toEqual(stackAt('Skeletons 10', 6, 1))
     })
 
@@ -160,9 +173,9 @@ describe('battle combat AI behavior', () => {
 
       await moveActiveStackTo(user, 6, 2)
 
-      // Both stacks start in column 15 and walk 4 hexes along their rows toward the Angel.
+      // Both stacks wait, then step toward the Angel only as far as it can't reach them.
       expect(readBattleStacks()).toEqual(
-        expect.arrayContaining([stackAt('Pikemen 10', 3, 11), stackAt('Pikemen 10', 9, 11)])
+        expect.arrayContaining([stackAt('Pikemen 10', 3, 14), stackAt('Pikemen 10', 9, 14)])
       )
     })
 
@@ -256,7 +269,7 @@ describe('battle combat AI behavior', () => {
         aFight({
           army: [stack('ANGEL', 1), stack('ANGEL', 1)],
           monsterType: 'PIKEMAN',
-          monsterCount: 20,
+          monsterCount: 120,
           monsterStacks: 2
         })
       )
@@ -265,7 +278,7 @@ describe('battle combat AI behavior', () => {
       await moveActiveStackTo(user, 9, 12)
 
       expect(readBattleStacks()).toEqual(
-        expect.arrayContaining([stackAt('Pikemen 2', 6, 13), stackAt('Pikemen 10', 7, 12)])
+        expect.arrayContaining([stackAt('Pikemen 52', 6, 13), stackAt('Pikemen 60', 7, 12)])
       )
     })
 
@@ -290,6 +303,66 @@ describe('battle combat AI behavior', () => {
 
       expect(readBattleStacks()).toContainEqual(stackAt('Imp 1', 9, 6))
       expect(readCombatMessages()[0]).toBe('The Archers do 6 damage.')
+    })
+  })
+
+  describe('waiting and defending', () => {
+    // The Angel flies within the Swordsmen's reach: attacking it costs them more to its
+    // retaliation than they would take from it.
+    const anAngelAndSkeletonsAgainstSwordsmen = () =>
+      aFight({ army: [stack('ANGEL', 1), stack('SKELETON', 10)] })
+
+    test('given the only attack in reach would cost the monster more than it deals then it waits and the next hero stack acts', async () => {
+      const { user } = await startBattle(anAngelAndSkeletonsAgainstSwordsmen())
+
+      await flyAngelWithinSwordsmenReach(user)
+
+      expect(readBattleStacks()).toContainEqual(stackAt('Swordsmen 10', 6, 15))
+      expect(readActiveStack()).toEqual(stackAt('Skeletons 10', 9, 1))
+    })
+
+    test('given the monster waited when its turn comes again then it attacks all the same', async () => {
+      const { user } = await startBattle(anAngelAndSkeletonsAgainstSwordsmen())
+      await flyAngelWithinSwordsmenReach(user)
+
+      await clickBattleButton(user, 'Defend')
+
+      expect(readBattleStacks()).toContainEqual(stackAt('Swordsmen 8', 6, 10))
+    })
+
+    // The Swordsmen (speed 5) stand on column 6: they can attack up to column 12 next turn.
+    test('given the monster waited with no hero stack in reach then it walks only as far as the hero stacks cannot attack it next turn', async () => {
+      const { user } = await startBattle(
+        aFight({ army: [stack('SWORDSMAN', 10)], monsterType: 'PIKEMAN' })
+      )
+
+      await moveActiveStackTo(user, 6, 6)
+
+      expect(readBattleStacks()).toContainEqual(stackAt('Pikemen 10', 6, 13))
+    })
+
+    // The Angel does 50: +50% for 20 Attack against the Statues' 10 Defense, +40% against 12.
+    test('given the monster waited and can neither move nor attack then it defends', async () => {
+      const { user } = await startBattle(
+        aFight({ army: [stack('ANGEL', 1)], monsterType: 'STATUE', monsterCount: 1 })
+      )
+      await moveActiveStackTo(user, 6, 13)
+
+      await attackBattleHexFrom(user, 6, 15, 'left')
+
+      expect(readCombatMessages()[0]).toBe('The Angel does 70 damage.')
+    })
+
+    test('given the monster waited when the page reloads then it is still waiting and attacks once the hero stacks have acted', async () => {
+      const eventLog = createMemoryEventLog()
+      const scenario = anAngelAndSkeletonsAgainstSwordsmen()
+      const { user } = await startBattle(scenario, { eventLog })
+      await flyAngelWithinSwordsmenReach(user)
+
+      const reloaded = await reloadBattle(scenario, { eventLog })
+      await clickBattleButton(reloaded.user, 'Defend')
+
+      expect(readBattleStacks()).toContainEqual(stackAt('Swordsmen 8', 6, 10))
     })
   })
 

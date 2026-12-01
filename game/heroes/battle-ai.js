@@ -5,7 +5,9 @@ import {
   getFrontHexReach,
   getShotTargets,
   getStackHexes,
+  getStackReach,
   getWayThisTurn,
+  hasWaited,
   planStackAttack,
   planStackHeal,
   planStackShot,
@@ -16,7 +18,7 @@ import { planSummonMost } from './battle-demons.js'
 import { getCastTargets, planStackCast } from './battle-spellcasters.js'
 import { areEnemies, getMovementRange, isBerserk } from './battle-stats.js'
 import { healthOf, worthOf, worthOfLoss } from './battle-worth.js'
-import { getHexDistance } from './battlefield.js'
+import { getHexDistance, getHexNeighbours, hexKey } from './battlefield.js'
 import { chooseSelfAimedTarget } from './self-aimed-shots.js'
 
 // An attack is weighed as the average of its outcome with every damage roll at its lowest and at
@@ -184,22 +186,97 @@ export function planComputerTurn(battle, stack, rolls) {
     return { shot: { targetId, ...planStackShot(battle, stack, { targetId, ...rolls }) } }
   }
 
-  const attack = isBerserk(stack) ? null : planAttackWorthMost(battle, stack, rolls)
-  return attack ?? planNearestAttackOrMove(battle, stack, rolls)
+  if (isBerserk(stack) || stack.warMachine) {
+    return planNearestAttackOrMove(battle, stack, rolls)
+  }
+  return planAttackWaitOrDefend(battle, stack, rolls)
 }
 
-function planAttackWorthMost(battle, stack, rolls) {
+// A stack with no attack worth making waits once a round for the enemy to come; then it attacks
+// all the same, or walks toward the enemy, and defends with nowhere to go.
+function planAttackWaitOrDefend(battle, stack, rolls) {
   const best = findAttackWorthMost(battle, stack)
-  if (!best) {
-    return null
+  if (best && best.worth > 0) {
+    return planAttack(battle, stack, best, rolls)
   }
-  const { targetId, fromHex } = best
+  if (!hasWaited(battle, stack.id)) {
+    return { wait: true }
+  }
+  if (best) {
+    return planAttack(battle, stack, best, rolls)
+  }
+  const path = planMoveStayingBack(battle, stack)
+  return path ? { path } : { defend: true }
+}
+
+function planAttack(battle, stack, { targetId, fromHex }, rolls) {
   const attack = planStackAttack(battle, stack, { targetId, fromHex, ...rolls })
   return attack ? { attack: { targetId, ...attack } } : null
 }
 
-// A berserk stack attacks the nearest stack; any other stack with nobody in reach goes toward
-// the nearest enemy.
+// Hexes an enemy stack that fights hand to hand could attack on its next turn.
+function getEnemyThreat(battle, stack) {
+  const threatened = new Set()
+  const walkers = battle.stacks.filter(
+    (other) =>
+      other.count > 0 && areEnemies(other, stack) && !other.warMachine && !canShoot(battle, other)
+  )
+  for (const enemy of walkers) {
+    for (const hex of [...getStackHexes(enemy), ...getStackReach(battle, enemy)]) {
+      for (const next of getHexNeighbours(hex)) {
+        threatened.add(hexKey(next))
+      }
+    }
+  }
+  return threatened
+}
+
+const isOutOfReach = (stack, threatened) => (hex) =>
+  getStackHexes(stack, hex).every((part) => !threatened.has(hexKey(part)))
+
+// The hex nearest the enemy on the way there that no enemy stack can attack next turn.
+function planMoveStayingBack(battle, stack) {
+  const approach = findNearestApproach(battle, stack)
+  if (!approach) {
+    return null
+  }
+  const goal = approach.way.at(-1) ?? approach.fromHex
+  const path = stack.flying
+    ? planFlightToward(battle, stack, goal)
+    : getWayThisTurn(battle, stack, approach.way)
+  if (!path?.length) {
+    return null
+  }
+  const isSafe = isOutOfReach(stack, getEnemyThreat(battle, stack))
+  const safe = stack.flying
+    ? findSafeFlight(battle, stack, goal, isSafe)
+    : findSafeWalk(stack, path, isSafe)
+  return safe ?? path
+}
+
+function findSafeWalk(stack, path, isSafe) {
+  for (let end = path.length; end > 0; end -= 1) {
+    if (isSafe(path[end - 1])) {
+      return path.slice(0, end)
+    }
+  }
+  return null
+}
+
+function findSafeFlight(battle, stack, goal, isSafe) {
+  let nearest = null
+  let nearestDistance = getHexDistance(stack.hex, goal)
+  for (const hex of getFrontHexReach(battle, stack)) {
+    const distance = getHexDistance(hex, goal)
+    if (distance < nearestDistance && isSafe(hex)) {
+      nearest = hex
+      nearestDistance = distance
+    }
+  }
+  return nearest ? [nearest] : null
+}
+
+// A berserk stack attacks the nearest stack; a war machine with no shot goes nowhere.
 function planNearestAttackOrMove(battle, stack, rolls) {
   const approach = findNearestApproach(battle, stack)
   if (!approach) {
