@@ -95,7 +95,7 @@ As in H3, the popup is shown only while the right mouse button is held down and 
 - [x] Mine: mine name, and the owner's colour on the next line ("(Red)") once owned
 - [x] Town: town info box (picture, name, Hall and Fort icons, daily gold, garrison) for own towns; name only for others; see `docs/notes/2026-10-22-town-income.md`
   - [x] For now: the player's own town gets the town box (name and the empty garrison); other towns their name. Fort and Hall need buildings (6.2)
-- [ ] Hero: hero info box (portrait, name, primary stats A/D/P/K, morale/luck, army)
+- [x] Hero: hero info box (portrait, name, primary stats A/D/P/K, morale/luck, spell points, army); the portrait is the initial until hero portraits (4.4)
   - [x] For now: the same box as the info box (portrait initial, name, primary skills, the army with exact counts); morale/luck and spell points need later work
 - [x] Right-click on empty terrain shows the terrain name
 - [x] Popups look like H3 message boxes: brown leather background, player colour only in the gold-trimmed frame
@@ -288,7 +288,10 @@ Heroes become characters with identity and progression.
 - [x] Each stack: creature type + count
   - [x] For now: Skeletons only (from `game/data/monsters.json`), with no creature stats
 - [x] Army displayed in the info box and the hero's right-click popup (7 slots, creature picture + exact count per slot; the map look until creature portraits)
-- [ ] Click on stack to see creature details (stats, abilities)
+- [ ] Click on stack to see creature details (stats, abilities), in three parts. See `docs/notes/2026-12-01-creature-info-window.md`.
+  - [ ] 4.3.1 The creature info window on a right-click on a stack: hero screen, info box, town garrison and visiting hero
+  - [ ] 4.3.2 Dismiss and Upgrade: a click on the framed stack opens the window with its buttons
+  - [ ] 4.3.3 The window in battle: Health Left, shots left and the spells on the stack
 - [ ] Drag-and-drop to reorder stacks within hero army
 - [x] Split stack: divide one stack into two (in town: 6.3.6, on the hero screen, and between two heroes: 4.5.3)
 - [x] Rearranging the army on the hero screen as in the town (6.3.6): click a stack to frame it, click another slot to move, swap or merge, Shift+click or the screen's Split button to split
