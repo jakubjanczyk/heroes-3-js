@@ -36,7 +36,7 @@ import {
   renderDescriptionPopup,
   showArtifactFrames
 } from '../presentation/artifacts.js'
-import { renderCreatureWindow } from '../presentation/creature-window.js'
+import { renderCreatureWindow, showCreatureWindowUnder } from '../presentation/creature-window.js'
 import { renderArmyStack } from '../presentation/hero-box.js'
 import { renderMoraleOrLuckPopup, showMoraleOrLuck } from '../presentation/morale-and-luck.js'
 import {
@@ -290,6 +290,10 @@ export const registerHeroScreenViewModule = defineModule(
         return
       }
       popup = renderPopupFor(source)
+      if (armySlotAt(source)) {
+        showCreatureWindowUnder(gameShell, source, popup)
+        return
+      }
       gameShell.append(popup)
 
       const sourceBox = source.getBoundingClientRect()

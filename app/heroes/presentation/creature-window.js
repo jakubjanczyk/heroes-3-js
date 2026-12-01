@@ -60,13 +60,20 @@ export function renderCreatureWindow(document, view) {
   return popup
 }
 
-// Puts the window on the page centred under the stack it describes, kept on the screen.
+// Centred under the stack, or over it when the screen ends below; always kept on the screen.
 export function showCreatureWindowUnder(container, source, popup) {
   container.append(popup)
   const sourceBox = source.getBoundingClientRect()
   const { width, height } = popup.getBoundingClientRect()
-  const viewportHeight = container.ownerDocument.defaultView?.innerHeight ?? 0
-  const top = Math.min(sourceBox.bottom, Math.max(0, viewportHeight - height))
-  popup.style.left = `${Math.max(0, sourceBox.left + sourceBox.width / 2 - width / 2)}px`
+  const view = container.ownerDocument.defaultView
+  const viewportWidth = view?.innerWidth ?? 0
+  const viewportHeight = view?.innerHeight ?? 0
+  const fitsBelow = sourceBox.bottom + height <= viewportHeight
+  const top = fitsBelow ? sourceBox.bottom : Math.max(0, sourceBox.top - height)
+  const left = Math.min(
+    Math.max(0, sourceBox.left + sourceBox.width / 2 - width / 2),
+    Math.max(0, viewportWidth - width)
+  )
+  popup.style.left = `${left}px`
   popup.style.top = `${top}px`
 }
