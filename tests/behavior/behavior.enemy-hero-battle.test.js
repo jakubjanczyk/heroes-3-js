@@ -199,13 +199,16 @@ const aMullichWithRoyalGriffins = () =>
     .withPrimarySkills({ attack: 0, defense: 0 })
     .withArmy([stack('ROYAL_GRIFFIN', 10)])
 
-// Sir Mullich's Royal Griffins wait out of reach while the Swordsmen walk up to column 10, then
-// attack them, and the Swordsmen strike back.
+// Sir Mullich's Royal Griffins wait out of reach while the Swordsmen keep out of theirs; next round
+// the Griffins defend and the Swordsmen walk up to column 8, then the Griffins attack them, and the
+// Swordsmen strike back.
 async function swordsmenStrikeBackAtMullich(user) {
   await attackBlueHero()
   await moveActiveStackTo(user, 6, 2)
   await waitMs(1000)
-  await attackBattleHexFrom(user, 6, 10, 'left')
+  await clickBattleButton(user, 'Defend')
+  await waitMs(1000)
+  await attackBattleHexFrom(user, 6, 8, 'left')
   await waitMs(1000)
 }
 
@@ -259,7 +262,8 @@ describe('attacking an enemy hero behavior', () => {
 
     describe("the blue hero's primary skills", () => {
       // Royal Griffins have 9 Attack and 9 Defense and deal 3-6 damage each, and fly 9 hexes. The
-      // hero's stay out of reach; the blue hero's fly up to row 6, column 6.
+      // hero's stay out of reach; the blue hero's, with nowhere out of theirs, fly up to row 6,
+      // column 6.
       const aFightOfRoyalGriffins = (blueSkills) =>
         aFightWithAHero({
           hero: aCaster()
@@ -269,7 +273,7 @@ describe('attacking an enemy hero behavior', () => {
         })
 
       async function royalGriffinsAttack(user) {
-        await moveActiveStackTo(user, 6, 2)
+        await moveActiveStackTo(user, 6, 4)
         await attackBattleHexFrom(user, 6, 6, 'left')
       }
 
@@ -299,8 +303,8 @@ describe('attacking an enemy hero behavior', () => {
 
     test('given a blue hero with Leadership when its stack acts and good morale is rolled then it acts again', async () => {
       // Pikemen and Centaurs are of two towns, which alone gives no morale. The Centaurs (speed 6)
-      // act first.
-      await startBattle(
+      // wait for the Skeletons, which defend, and then act.
+      const { user } = await startBattle(
         aFightWithAHero({
           hero: aCaster().withArmy([stack('SKELETON', 10)]),
           enemy: aBlueHero([stack('PIKEMAN', 10), stack('CENTAUR', 10)]).withSecondarySkills([
@@ -309,6 +313,7 @@ describe('attacking an enemy hero behavior', () => {
         }),
         { appConfig: { moraleRandom: ALWAYS } }
       )
+      await clickBattleButton(user, 'Defend')
       await waitMs(5000)
 
       expect(readCombatMessages()).toContain(HIGH_MORALE('Centaurs'))

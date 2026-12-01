@@ -70,17 +70,18 @@ async function attackPikemenFrom(user, side) {
 const aFightOfTwoAngelsAndPikemen = (overrides = {}) =>
   aFight({ army: [stack('ANGEL', 2)], ...overrides })
 
-// One Crusader attacks 100 Pikemen and dies to their retaliation: 80 damage, 35 health. The Angel
-// keeps away along the bottom row; the Pikemen walk after it, to row 6, column 7.
+// One Crusader attacks 100 Pikemen and dies to their retaliation: 80 damage, 35 health. The
+// Angel keeps away along the bottom row, close enough that no hex is out of its reach, so the
+// Pikemen wait and then walk to row 6, column 11.
 async function startBattleWithACrusaderCorpse(options) {
   const app = await startBattle(
     aFight({ army: [stack('CRUSADER', 1), stack('ANGEL', 1)], monsterCount: 100 }),
     options
   )
   const { user } = app
-  await moveActiveStackTo(user, 11, 2)
-  await moveActiveStackTo(user, 3, 7)
-  await moveActiveStackTo(user, 11, 3)
+  await moveActiveStackTo(user, 11, 5)
+  await moveActiveStackTo(user, 4, 7)
+  await moveActiveStackTo(user, 11, 6)
   await attackPikemenFrom(user, 'top-left')
   return app
 }
@@ -196,9 +197,10 @@ describe('battle attack behavior', () => {
         hero
       })
 
-    // The hero's Royal Griffins stay out of reach; the monster's fly up to row 6, column 6.
+    // The hero's Royal Griffins stay out of reach; the monster's, with nowhere out of theirs, fly up
+    // to row 6, column 6.
     async function royalGriffinsAttack(user) {
-      await moveActiveStackTo(user, 6, 2)
+      await moveActiveStackTo(user, 6, 4)
       await attackBattleHexFrom(user, 6, 6, 'left')
     }
 
@@ -237,12 +239,12 @@ describe('battle attack behavior', () => {
     })
 
     test('given defense is higher than attack then damage falls 2.5% per point', async () => {
-      // The Angel is faster: it opens the battle by flying to row 6, column 3.
+      // The Angel flies within the monster's Royal Griffins' reach, and they attack it.
       const { user } = await startBattle(
-        aFight({ army: [stack('ROYAL_GRIFFIN', 10)], monsterType: 'ANGEL', monsterCount: 1 })
+        aFight({ army: [stack('ANGEL', 1)], monsterType: 'ROYAL_GRIFFIN', monsterCount: 10 })
       )
 
-      await attackBattleHexFrom(user, 6, 3, 'left')
+      await moveActiveStackTo(user, 6, 8)
 
       // 30 damage, -27.5% for 9 Attack against 20 Defense: 21.75, rounded down.
       expect(readCombatMessages()[0]).toBe('The Royal Griffins do 21 damage.')

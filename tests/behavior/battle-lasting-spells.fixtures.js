@@ -467,3 +467,14 @@ export async function attackPikemenAfter(user, spell, at) {
   await attackBattleHexFrom(user, PIKEMEN_CLOSE_BY.row, PIKEMEN_CLOSE_BY.column, 'left')
   await waitMs(1000)
 }
+
+// The Swordsmen walk to column 6 and a monster as fast keeps out of their reach; next round the
+// Swordsmen defend and it comes closer, so the round after it can attack them.
+export const SWORDSMEN_WAITING = { row: 6, column: 6 }
+
+export async function letTheEnemyCloseIn(user) {
+  await moveActiveStackTo(user, SWORDSMEN_WAITING.row, SWORDSMEN_WAITING.column)
+  await waitMs(1000)
+  await clickBattleButton(user, 'Defend')
+  await waitMs(1000)
+}

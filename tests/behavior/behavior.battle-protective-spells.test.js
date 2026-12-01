@@ -34,11 +34,13 @@ import {
   DAMAGE_SPELLS,
   ENEMY_HEX,
   HERO,
+  letTheEnemyCloseIn,
   OWN_HEX,
   PIKEMEN_CLOSE_BY,
   PROTECTIVE_SPELLS,
   REMOVING_AND_HEALING_SPELLS,
   SWORDSMEN_CLOSE_BY,
+  SWORDSMEN_WAITING,
   stack
 } from './battle-lasting-spells.fixtures.js'
 import { aCreatureDefinition } from './builders.js'
@@ -136,9 +138,8 @@ describe('battle protective spells behavior', () => {
       const { user } = await startBattle(
         aFightWithKings({ hero: aSlayerCaster({ level: 'ADVANCED' }), count: 20 })
       )
-      await castSpellAt(user, 'Slayer', OWN_HEX)
-      await moveActiveStackTo(user, 6, 6)
-      await waitMs(1000)
+      await letTheEnemyCloseIn(user)
+      await castSpellAt(user, 'Slayer', SWORDSMEN_WAITING)
 
       await playOnToNextRound(user)
 
@@ -168,13 +169,15 @@ describe('battle protective spells behavior', () => {
         ...(army ? { army } : {})
       })
 
-    // Tough enough to live through every strike back, so each one shows in the log.
+    // Tough enough to live through every strike back, so each one shows in the log, and worth so
+    // little that an attack is always worth making.
     const aRaider = (speed) =>
       aCreatureDefinition()
         .withName('Raider')
         .withNamePlural('Raiders')
         .withSpeed(speed)
         .withHealth(100)
+        .withAiValue(1)
         .build()
 
     // Two Raiders in each stack.
@@ -194,12 +197,11 @@ describe('battle protective spells behavior', () => {
 
     const CAST_ON_SWORDSMEN = "Lord Haart casts 'Counterstrike' on the Swordsmen."
 
-    // The Swordsmen cast and walk to column 6 and the Raiders (as fast) come to column 10; next
-    // round every Raider stack attacks the Swordsmen.
+    // Once the Raiders (as fast) have closed in, the hero casts and every Raider stack attacks
+    // the Swordsmen.
     async function castThenTakeEveryRaidersAttack(user) {
-      await castSpellAt(user, 'Counterstrike', OWN_HEX)
-      await moveActiveStackTo(user, 6, 6)
-      await waitMs(1000)
+      await letTheEnemyCloseIn(user)
+      await castSpellAt(user, 'Counterstrike', SWORDSMEN_WAITING)
       await playOnToNextRound(user)
     }
 
@@ -281,10 +283,10 @@ describe('battle protective spells behavior', () => {
       ).toBe(3)
     })
 
-    // The Raiders are faster than the Swordsmen but the third stack is slowed: the first two
-    // attack before the Swordsmen's turn and the third after it.
+    // The Raiders are faster than the Swordsmen but the third stack is slowed: next round the first
+    // two attack before the Swordsmen's turn and the third after it.
     async function strikeBackThenCastBeforeTheSlowedRaiders(user) {
-      await castSpellAt(user, 'Slow', { row: 9, column: 9 })
+      await castSpellAt(user, 'Slow', { row: 9, column: 15 })
       await moveActiveStackTo(user, 7, 5)
       await waitMs(1000)
       await castSpellAt(user, 'Counterstrike', { row: 7, column: 5 })
@@ -304,7 +306,7 @@ describe('battle protective spells behavior', () => {
 
       expect(await theSlowedRaidersAttack(user)).toEqual([
         'The Raiders do 1 damage.',
-        'The Swordsmen do 81 damage.'
+        'The Swordsmen do 81 damage. One Raider perishes.'
       ])
     })
 
@@ -318,7 +320,7 @@ describe('battle protective spells behavior', () => {
 
       expect(await theSlowedRaidersAttack(user)).toEqual([
         'The Raiders do 1 damage.',
-        'The Swordsmen do 81 damage.'
+        'The Swordsmen do 81 damage. One Raider perishes.'
       ])
     })
 
@@ -326,11 +328,12 @@ describe('battle protective spells behavior', () => {
       const { user } = await startBattle(
         aFightWithRaiders({ hero: aCounterstrikeCaster(), stacks: 2 })
       )
-      await castSpellAt(user, 'Counterstrike', OWN_HEX)
-      await moveActiveStackTo(user, 6, 6)
+      await moveActiveStackTo(user, SWORDSMEN_WAITING.row, SWORDSMEN_WAITING.column)
       await waitMs(1000)
+      await castSpellAt(user, 'Counterstrike', SWORDSMEN_WAITING)
+      await playOnToNextRound(user)
 
-      await castSpellAt(user, 'Dispel', { row: 6, column: 6 })
+      await castSpellAt(user, 'Dispel', SWORDSMEN_WAITING)
       await playOnToNextRound(user)
 
       expect(
@@ -376,6 +379,8 @@ describe('battle protective spells behavior', () => {
 
     const CAST_ON_SWORDSMEN = "Lord Haart casts 'Fire Shield' on the Swordsmen."
 
+    const BRUTES_CLOSE_BY = { row: 6, column: 8 }
+
     const messagesAfter = (castLine) => {
       const messages = readCombatMessages()
       return messages.slice(messages.lastIndexOf(castLine) + 1)
@@ -384,15 +389,8 @@ describe('battle protective spells behavior', () => {
     const fireShieldLines = () =>
       readCombatMessages().filter((message) => message.startsWith('The Fire Shield'))
 
-    // The Swordsmen walk to column 6 and the Brutes keep out of their reach; next round the
-    // Swordsmen defend and the Brutes come to column 8. The round after, the hero casts and the
-    // Swordsmen defend again, and the Brutes attack them.
-    const SWORDSMEN_WAITING = { row: 6, column: 6 }
-
     async function castThenTakeTheBrutesAttack(user) {
-      await moveActiveStackTo(user, SWORDSMEN_WAITING.row, SWORDSMEN_WAITING.column)
-      await waitMs(1000)
-      await playOnToNextRound(user)
+      await letTheEnemyCloseIn(user)
       await castSpellAt(user, 'Fire Shield', SWORDSMEN_WAITING)
       await defendUntilAttacked(user, 'Brute', { rounds: 1 })
     }
@@ -490,11 +488,12 @@ describe('battle protective spells behavior', () => {
     // Shield takes 15% off the 120: 102. The Fire Shield works from the 120: 24.
     test('given the Swordsmen have Shield when an enemy stack attacks them then the Fire Shield works from the damage without Shield', async () => {
       const { user } = await startBattle(aFightWithBrutes())
-      await castSpellAt(user, 'Shield', OWN_HEX)
-      await moveActiveStackTo(user, 6, 6)
+      await moveActiveStackTo(user, SWORDSMEN_WAITING.row, SWORDSMEN_WAITING.column)
       await waitMs(1000)
+      await castSpellAt(user, 'Shield', SWORDSMEN_WAITING)
+      await playOnToNextRound(user)
 
-      await castSpellAt(user, 'Fire Shield', { row: 6, column: 6 })
+      await castSpellAt(user, 'Fire Shield', SWORDSMEN_WAITING)
       await playOnToNextRound(user)
 
       expect(messagesAfter(CAST_ON_SWORDSMEN).slice(0, 2)).toEqual([
@@ -604,11 +603,10 @@ describe('battle protective spells behavior', () => {
     // Defense 14: +30%, 130; 20% of it is 26. The Brutes have lost 81 + 26 = 107: one perishes.
     test('given the shielded Swordsmen attack an enemy stack when it strikes back then the Fire Shield burns it', async () => {
       const { user } = await startBattle(aFightWithBrutes())
-      await moveActiveStackTo(user, 6, 6)
-      await waitMs(1000)
+      await letTheEnemyCloseIn(user)
 
-      await castSpellAt(user, 'Fire Shield', { row: 6, column: 6 })
-      await attackBattleHexFrom(user, 6, 10, 'left')
+      await castSpellAt(user, 'Fire Shield', SWORDSMEN_WAITING)
+      await attackBattleHexFrom(user, BRUTES_CLOSE_BY.row, BRUTES_CLOSE_BY.column, 'left')
       await waitMs(1000)
 
       expect(messagesAfter(CAST_ON_SWORDSMEN).slice(0, 3)).toEqual([
@@ -620,24 +618,26 @@ describe('battle protective spells behavior', () => {
 
     test('given the shielded Swordsmen attack an enemy stack when the Fire Shield burns it then a burst of light shows over the Swordsmen', async () => {
       const { user } = await startBattle(aFightWithBrutes())
-      await moveActiveStackTo(user, 6, 6)
-      await waitMs(1000)
-      await castSpellAt(user, 'Fire Shield', { row: 6, column: 6 })
+      await letTheEnemyCloseIn(user)
+      await castSpellAt(user, 'Fire Shield', SWORDSMEN_WAITING)
       // The cast's own burst fades first.
       await waitMs(1000)
 
-      await attackBattleHexFrom(user, 6, 10, 'left')
+      await attackBattleHexFrom(user, BRUTES_CLOSE_BY.row, BRUTES_CLOSE_BY.column, 'left')
 
-      expect(readBattleEffects()).toContainEqual({ effect: 'Fire Shield', row: 6, column: 9 })
+      expect(readBattleEffects()).toContainEqual({
+        effect: 'Fire Shield',
+        row: BRUTES_CLOSE_BY.row,
+        column: BRUTES_CLOSE_BY.column - 1
+      })
     })
 
     test('given Fire Shield is on the Swordsmen when the page reloads and an enemy stack attacks them then the Fire Shield still burns it', async () => {
       const eventLog = createMemoryEventLog()
       const scenario = aFightWithBrutes()
       const { user } = await startBattle(scenario, { eventLog })
-      await castSpellAt(user, 'Fire Shield', OWN_HEX)
-      await moveActiveStackTo(user, 6, 6)
-      await waitMs(1000)
+      await letTheEnemyCloseIn(user)
+      await castSpellAt(user, 'Fire Shield', SWORDSMEN_WAITING)
 
       await reloadBattle(scenario, { eventLog })
       await playOnToNextRound(user)
@@ -729,8 +729,10 @@ describe('battle protective spells behavior', () => {
       const { user } = await startBattle(
         aFight({ hero: anAntiMagicCaster({ power: 3, knowledge: 3 }) })
       )
-      await castSpellAt(user, 'Anti-Magic', OWN_HEX)
-      await bringPikemenCloser(user)
+      await moveActiveStackTo(user, SWORDSMEN_CLOSE_BY.row, SWORDSMEN_CLOSE_BY.column)
+      await waitMs(1000)
+      await castSpellAt(user, 'Anti-Magic', SWORDSMEN_CLOSE_BY)
+      await playOnToNextRound(user)
       await attackBattleHexFrom(user, PIKEMEN_CLOSE_BY.row, PIKEMEN_CLOSE_BY.column, 'left')
       await waitMs(1000)
 
@@ -787,7 +789,7 @@ describe('battle protective spells behavior', () => {
       await clickBattleButton(user, 'Defend')
       await waitMs(1000)
 
-      await castSpellAt(user, 'Chain Lightning', PIKEMEN_CLOSE_BY)
+      await castSpellAt(user, 'Chain Lightning', stackNamed('Pikemen'))
       await waitMs(1200)
 
       expect(['Swordsmen', 'Archers', 'Pikemen'].map((name) => stackNamed(name).stack)).toEqual([
