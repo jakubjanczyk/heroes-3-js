@@ -2,6 +2,7 @@ import { sameTile } from '../../../engine/tile-utils.js'
 import { isTown } from '../../../game/domain/entity-queries.js'
 import { moveStack, splitStack } from '../../../game/heroes/army-exchange.js'
 import { addToArmy, describeTownCreatures } from '../../../game/heroes/creature-recruitment.js'
+import { describeCreatureWindows } from '../../../game/heroes/creature-window.js'
 import { getTownName } from '../../../game/heroes/entity-behaviors/town.js'
 import { describeFort } from '../../../game/heroes/fort-window.js'
 import { getHeroArmy, getTownGarrison } from '../../../game/heroes/hero-army.js'
@@ -243,6 +244,17 @@ export const registerTownModule = defineModule(
         visitingHero: visitingHero
           ? { name: visitingHero.name, army: getHeroArmy({ entity: visitingHero, definitions }) }
           : null,
+        creatureWindows: {
+          garrison: describeCreatureWindows({
+            stacks: townGarrison(current, openTownId),
+            definitions
+          }),
+          hero: describeCreatureWindows({
+            stacks: visitingHero?.army,
+            hero: visitingHero,
+            definitions
+          })
+        },
         ownedTowns: townIdsOf(state.get(), viewingPlayer(state.get())).map((townId) => ({
           entityId: townId,
           name: nameOf(townId)

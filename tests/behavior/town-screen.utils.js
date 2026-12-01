@@ -316,6 +316,17 @@ export function readSelectedStack() {
   return selected[0] ?? null
 }
 
+export async function holdRightButtonOnGarrisonSlot(user, slot) {
+  await user.pointer({ keys: '[MouseRight>]', target: getArmySlotInTown('Garrison', slot) })
+}
+
+export async function holdRightButtonOnVisitingHeroSlot(user, slot) {
+  await user.pointer({
+    keys: '[MouseRight>]',
+    target: getArmySlotInTown('Visiting hero army', slot)
+  })
+}
+
 export async function hoverGarrisonSlot(user, slot) {
   await user.hover(getArmySlotInTown('Garrison', slot))
 }

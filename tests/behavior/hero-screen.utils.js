@@ -261,3 +261,7 @@ export function readHeroScreenPopup() {
     lines: [...popup.querySelectorAll('p')].map((line) => line.textContent)
   }
 }
+
+export async function holdRightButtonOnHeroScreenArmySlot(user, slot) {
+  await user.pointer({ keys: '[MouseRight>]', target: getHeroScreenArmySlot(slot) })
+}

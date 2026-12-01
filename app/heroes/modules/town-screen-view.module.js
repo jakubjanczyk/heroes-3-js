@@ -12,6 +12,7 @@ import {
 } from '../../events.js'
 import { defineModule } from '../../modules/shared/module-runtime.js'
 import { createArmyRearranging } from '../presentation/army-rearranging.js'
+import { renderCreatureWindow, showCreatureWindowUnder } from '../presentation/creature-window.js'
 import { renderArmyStack } from '../presentation/hero-box.js'
 import { townArt } from '../presentation/town-art.js'
 import { renderTownList } from '../presentation/town-list.js'
@@ -54,6 +55,24 @@ export const registerTownScreenViewModule = defineModule(
     let rearranging = null
     let isVisitingHeroFramed = false
     let shownTownId = null
+    let creatureWindows = { garrison: [], hero: [] }
+    let creatureWindow = null
+
+    function openCreatureWindow(slot) {
+      closeCreatureWindow()
+      const list = slot.parentElement
+      const army = list.getAttribute('aria-label') === 'Garrison' ? 'garrison' : 'hero'
+      const view = creatureWindows[army]?.[[...list.children].indexOf(slot)]
+      if (view) {
+        creatureWindow = renderCreatureWindow(document, view)
+        showCreatureWindowUnder(gameShell, slot, creatureWindow)
+      }
+    }
+
+    function closeCreatureWindow() {
+      creatureWindow?.remove()
+      creatureWindow = null
+    }
 
     function fillSlots(list, army) {
       list.querySelectorAll('.army-slot').forEach((slot, index) => {
@@ -203,13 +222,15 @@ export const registerTownScreenViewModule = defineModule(
       creatures,
       fort,
       picture,
-      townType
+      townType,
+      creatureWindows: windows
     }) {
       if (!gameShell) {
         return
       }
 
       shownTownId = entityId
+      creatureWindows = windows ?? { garrison: [], hero: [] }
       if (!townScreen) {
         townScreen = document
           .getElementById('town-screen-template')
@@ -253,6 +274,7 @@ export const registerTownScreenViewModule = defineModule(
         return
       }
 
+      closeCreatureWindow()
       townScreen.remove()
       townScreen = null
       rearranging = null
@@ -266,6 +288,27 @@ export const registerTownScreenViewModule = defineModule(
         { type: APP_FACT_TOWN_LEFT, handler: closeTown }
       ],
       domSubscriptions: [
+        {
+          target: gameShell,
+          type: 'pointerdown',
+          handler: (event) => {
+            const slot = armySlotAt(event.target)
+            if (event.button === 2 && slot && townScreen?.contains(slot)) {
+              openCreatureWindow(slot)
+            }
+          }
+        },
+        {
+          target: gameShell,
+          type: 'contextmenu',
+          handler: (event) => {
+            if (townScreen?.contains(armySlotAt(event.target))) {
+              event.preventDefault()
+            }
+          }
+        },
+        { target: env.window, type: 'pointerup', handler: closeCreatureWindow },
+        { target: env.window, type: 'pointercancel', handler: closeCreatureWindow },
         {
           target: gameShell,
           type: 'mouseover',

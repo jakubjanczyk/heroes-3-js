@@ -455,6 +455,10 @@ export async function shiftClickInfoBoxArmySlot(user, slot) {
   await shiftClick(user, getInfoBoxArmySlots()[slot - 1])
 }
 
+export async function holdRightButtonOnInfoBoxArmySlot(user, slot) {
+  await user.pointer({ keys: '[MouseRight>]', target: getInfoBoxArmySlots()[slot - 1] })
+}
+
 export async function hoverInfoBoxArmySlot(user, slot) {
   await user.hover(getInfoBoxArmySlots()[slot - 1])
 }
