@@ -120,6 +120,13 @@ function heroControlOf({ controlledBy, abilities }, heroSkillLevelOf) {
   }
 }
 
+const ownCastsOf = ({ casts, summonsDemons }) => ({
+  casts: casts ?? null,
+  castsLeft: casts?.times ?? 0,
+  summonsDemons: summonsDemons ?? null,
+  summonsLeft: summonsDemons?.times ?? 0
+})
+
 function createStack({
   id,
   side,
@@ -185,8 +192,7 @@ function createStack({
     fireball: Boolean(definition.fireball),
     hates: definition.hates ?? [],
     spellAfterAttack: definition.spellAfterAttack ?? null,
-    casts: definition.casts ?? null,
-    castsLeft: definition.casts?.times ?? 0,
+    ...ownCastsOf(definition),
     luck,
     cancelledInBattle,
     spells: [],
@@ -295,7 +301,7 @@ export function createBattle({
   const townModifiersOf = (side, kind) => (side === 'defender' ? defenderBonuses[kind] : [])
   const cancelledInBattle = cancelledKinds(Object.values(sides), definitions)
   const inBattle = (kind, value) => (cancelledInBattle.includes(kind) ? Math.min(0, value) : value)
-  const sharedOf = (side) => {
+  const traitsOf = (side) => {
     const entity = sides[side]
     return {
       skills: entity.skills,
@@ -314,11 +320,15 @@ export function createBattle({
       ),
       cancelledInBattle,
       immunities: artifactBattleImmunities(entity.artifacts, definitions),
-      magicResistance: heroMagicResistance(entity),
-      heroSkillLevelOf: (skill) => skillLevelOf(entity, skill),
-      definitions
+      magicResistance: heroMagicResistance(entity)
     }
   }
+  const sideTraits = { attacker: traitsOf('attacker'), defender: traitsOf('defender') }
+  const sharedOf = (side) => ({
+    ...sideTraits[side],
+    heroSkillLevelOf: (skill) => skillLevelOf(sides[side], skill),
+    definitions
+  })
   const stacksOf = (side) => [
     ...createStacks({ side, army: sides[side].army, ...sharedOf(side) }),
     ...createWarMachineStacks({ side, warMachines: sides[side].warMachines, ...sharedOf(side) })
@@ -357,6 +367,7 @@ export function createBattle({
     towersAimedByHero: Boolean(walls) && skillLevelOf(sides.defender, ARTILLERY) > 0,
     // The parts the catapult aimed at this round, shot by shot.
     catapultAims: [],
+    sideTraits,
     definitions
   }
   const tactics = tacticsOf(sides)
@@ -1590,6 +1601,7 @@ function cloneOf(original, { destination, rounds }) {
     defenseBonus: 0,
     cloneOf: original.id,
     cloneId: null,
+    ...ownCastsOf(original),
     fireShieldPercent: 0,
     spells: [
       {
@@ -1676,6 +1688,44 @@ export function sacrificeStack(battle, { sacrificedId, healing, ...cast }) {
         ? [...raised.messages, describeRisen(risen, before, battle.definitions)]
         : raised.messages
   })
+}
+
+// The Demons take the dead stack's place, and its army slot after the battle; the dead stack stays
+// for the casualties and the experience.
+export function summonDemons(battle, { stackId, corpseId, count, hex }) {
+  const lords = battle.stacks.find(({ id }) => id === stackId)
+  const corpse = battle.stacks.find(({ id }) => id === corpseId)
+  const demonsId = `${corpseId}-demons`
+  const demons = {
+    ...createStack({
+      id: demonsId,
+      side: corpse.side,
+      creature: lords.summonsDemons.creature,
+      count,
+      hex,
+      ...battle.sideTraits?.[corpse.side],
+      definitions: battle.definitions
+    }),
+    raisedFrom: corpseId
+  }
+  const summoned = {
+    ...battle,
+    stacks: [
+      ...battle.stacks.map((stack) => {
+        if (stack.id === corpseId) {
+          return { ...stack, raisedAs: demonsId }
+        }
+        return stack.id === stackId ? { ...stack, summonsLeft: stack.summonsLeft - 1 } : stack
+      }),
+      demons
+    ],
+    effects: [
+      ...battle.effects,
+      { stackId: demonsId, kind: 'spellHit', spellName: 'Summon Demons' }
+    ],
+    messages: [...battle.messages, describeRisen(count, demons, battle.definitions)]
+  }
+  return endTurn(summoned, stackId)
 }
 
 export const castRemovingSpell = (battle, cast) => castOnStacks(battle, cast, removeSpellsFrom)
@@ -1834,9 +1884,15 @@ export const getDestroyedWarMachines = (battle, side) =>
     battle.stacks.some(({ id, count }) => id === warMachineStackId(side, slot) && count === 0)
   )
 
+// Demons raised from a dead stack take its slot, and so do Demons raised from them in turn.
+function stackInSlot(battle, stackId) {
+  const stack = battle.stacks.find(({ id }) => id === stackId)
+  return stack?.raisedAs ? stackInSlot(battle, stack.raisedAs) : stack
+}
+
 export function getArmyAfterBattle(battle, side, army) {
   return army.map((slot, index) => {
-    const stack = battle.stacks.find(({ id }) => id === `${side}-${index}`)
+    const stack = stackInSlot(battle, `${side}-${index}`)
     return slot && stack?.count > 0 ? { creature: stack.creature, count: stack.count } : null
   })
 }

@@ -62,10 +62,12 @@ import {
   shootStack,
   shootTower,
   spellTargetIds,
+  summonDemons,
   teleportStack,
   waitStack
 } from '../../../game/heroes/battle.js'
 import { planComputerTurn } from '../../../game/heroes/battle-ai.js'
+import { getSummonCorpses, planSummon } from '../../../game/heroes/battle-demons.js'
 import {
   BATTLE_OUTCOME_LOST,
   BATTLE_OUTCOME_RETREATED,
@@ -134,6 +136,7 @@ import {
 import {
   APP_COMMAND_BATTLE_AUTO_COMBAT_REQUESTED,
   APP_COMMAND_BATTLE_CATAPULT_AIM_REQUESTED,
+  APP_COMMAND_BATTLE_DEMONS_SUMMON_REQUESTED,
   APP_COMMAND_BATTLE_RESULTS_CLOSE_REQUESTED,
   APP_COMMAND_BATTLE_RETREAT_REQUESTED,
   APP_COMMAND_BATTLE_SPELL_CAST_REQUESTED,
@@ -151,6 +154,7 @@ import {
   APP_COMMAND_HERO_EXPERIENCE_GAIN_REQUESTED,
   APP_FACT_BATTLE_AUTO_COMBAT_CHANGED,
   APP_FACT_BATTLE_CATAPULT_SHOT,
+  APP_FACT_BATTLE_DEMONS_SUMMONED,
   APP_FACT_BATTLE_ENDED,
   APP_FACT_BATTLE_FINISHED,
   APP_FACT_BATTLE_SPELL_CAST,
@@ -192,10 +196,10 @@ const DEFAULT_STEP_DELAY_MS = 180
 const DEFAULT_HERO_NAME = 'Hero'
 const FLIGHT_STEPS = 4
 
-// A sacrificed stack is gone from the battlefield, with no corpse.
+// A sacrificed stack is gone from the battlefield, with no corpse, and so is one raised as Demons.
 const withHexes = (stacks) =>
   stacks
-    .filter(({ sacrificed }) => !sacrificed)
+    .filter(({ sacrificed, raisedAs }) => !sacrificed && !raisedAs)
     .map((stack) => ({
       ...stack,
       hexes: getStackHexes(stack),
@@ -491,6 +495,7 @@ export const registerBattleModule = defineModule(
         shotTargets: getShotTargets(battle, activeStack),
         healTargetIds: getHealTargets(battle, activeStack).map(({ id }) => id),
         castTargetIds: getCastTargets(battle, activeStack).map(({ id }) => id),
+        summonCorpseIds: getSummonCorpses(battle, activeStack).map(({ id }) => id),
         catapultTargets: []
       }
     }
@@ -687,6 +692,11 @@ export const registerBattleModule = defineModule(
           fact: APP_FACT_BATTLE_STACK_CAST,
           detail: { stackId: stack.id, ...plan.cast }
         })
+        return
+      }
+
+      if (plan?.summon) {
+        summonWith(stack, plan.summon)
         return
       }
 
@@ -1097,6 +1107,23 @@ export const registerBattleModule = defineModule(
       }
     }
 
+    function summonWith(stack, summon) {
+      void walkThenShow({
+        stack,
+        path: [],
+        fact: APP_FACT_BATTLE_DEMONS_SUMMONED,
+        detail: { stackId: stack.id, ...summon }
+      })
+    }
+
+    function summonWithActiveStack({ corpseId }) {
+      const stack = getActiveStack(battle)
+      const summon = stack && planSummon(battle, stack, corpseId)
+      if (summon) {
+        summonWith(stack, summon)
+      }
+    }
+
     function stackCastOn(current, { spellId, effects, rounds, healing, ...cast }) {
       const spell = definitions.spells?.[spellId]
       return castByStack(current, {
@@ -1463,6 +1490,17 @@ export const registerBattleModule = defineModule(
           }
         },
         {
+          type: APP_FACT_BATTLE_DEMONS_SUMMONED,
+          handler: (event) => {
+            if (!battle) {
+              return
+            }
+
+            battle = summonDemons(battle, event.detail)
+            showBattle()
+          }
+        },
+        {
           type: APP_FACT_BATTLE_SPELL_CAST,
           handler: (event) => {
             if (!battle) {
@@ -1668,6 +1706,14 @@ export const registerBattleModule = defineModule(
           }
         },
         {
+          type: APP_COMMAND_BATTLE_DEMONS_SUMMON_REQUESTED,
+          handler: (event) => {
+            if (isPlayersTurn()) {
+              summonWithActiveStack(event.detail)
+            }
+          }
+        },
+        {
           type: APP_COMMAND_BATTLE_SPELL_CAST_REQUESTED,
           handler: (event) => {
             if (isLeadingHerosTurn() && !isTacticsPhase(battle)) {
@@ -1772,6 +1818,7 @@ export const registerBattleModule = defineModule(
       APP_FACT_BATTLE_STACK_SHOT,
       APP_FACT_BATTLE_STACK_HEALED,
       APP_FACT_BATTLE_STACK_CAST,
+      APP_FACT_BATTLE_DEMONS_SUMMONED,
       APP_FACT_BATTLE_TURN_ENDED,
       APP_FACT_BATTLE_STACK_WAITED,
       APP_FACT_BATTLE_STACK_DEFENDED,
@@ -1791,6 +1838,7 @@ export const registerBattleModule = defineModule(
       APP_COMMAND_BATTLE_STACK_SHOOT_REQUESTED,
       APP_COMMAND_BATTLE_STACK_HEAL_REQUESTED,
       APP_COMMAND_BATTLE_STACK_CAST_REQUESTED,
+      APP_COMMAND_BATTLE_DEMONS_SUMMON_REQUESTED,
       APP_COMMAND_BATTLE_STACK_WAIT_REQUESTED,
       APP_COMMAND_BATTLE_STACK_DEFEND_REQUESTED,
       APP_COMMAND_BATTLE_AUTO_COMBAT_REQUESTED,
@@ -1808,6 +1856,7 @@ export const registerBattleModule = defineModule(
       APP_FACT_BATTLE_STACK_SHOT,
       APP_FACT_BATTLE_STACK_HEALED,
       APP_FACT_BATTLE_STACK_CAST,
+      APP_FACT_BATTLE_DEMONS_SUMMONED,
       APP_FACT_BATTLE_TURN_ENDED,
       APP_FACT_BATTLE_STACK_WAITED,
       APP_FACT_BATTLE_STACK_DEFENDED,

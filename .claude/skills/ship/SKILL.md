@@ -19,6 +19,8 @@ description: Use when a feature or fix is implemented and its tests pass, to fin
 
 Skip this step only when nothing the player sees changed.
 
+Hand this step to a subagent (`Agent`, `model: "sonnet"`), in the foreground. By now the session's context is large, and every call re-reads it; the subagent starts small. Give it what it can't see: what changed and how a player reaches it (the scenario, the clicks), what each shot must show, whether to record, the `--out` directory, and this section of the skill to follow (items 1 and 2, not 3). Ask it to return each file's path with a one-line description of what it shows, and anything that looked wrong. Then read the one or two shots that prove the change yourself (not every shot), and send them all as item 3 says. When the subagent reports something wrong, fix the code here and hand the re-shoot to a new subagent the same way.
+
 Also record the run (`--video`) when the change _moves_: something happens in answer to the player — a walk, an animation, a battle action, a dialog that opens, a pickup or a fight, a flow over several clicks. A static change (a new colour, a new icon or label, a layout fix) gets screenshots only. When unsure, record: it costs one flag.
 
 1. Write a steps file in the scratchpad (not in the repo) for `scripts/screenshot.mjs`. It starts the app, runs the steps once per viewport (`desktop` and `phone`, a landscape phone with touch) and saves the shots to `--out`:
@@ -76,7 +78,7 @@ Also record the run (`--video`) when the change _moves_: something happens in an
 - End the description with the architecture report: `git fetch origin main`, then `node scripts/architecture-diff.mjs --markdown <scratchpad>/architecture.md`, and paste the file as it is (GitHub draws its Mermaid diagram). It compares the pushed branch with where it left `main`: the layers touched, the modules, events, saved facts and state slices added, removed or rewired. Read it before pasting. A wire you didn't mean to add, a view module producing a fact, or a saved fact removed (old saves still replay it) is a bug to fix before the PR, not a line to explain away. When it says nothing was rewired, paste it anyway: that is what a data-only change should show. Its first line says whether the change is one-way: a fact newly saved, no longer saved or replayed by different state slices stays in players' saves for good, so name each one in the description and why its shape is right.
 - Subscribe to it (`subscribe_pr_activity`) and end the turn saying the preview link will follow.
 - When the PR preview bot's comment says the preview is deployed, send the link (`https://jakubjanczyk.github.io/heroes-3-js/pr-preview/pr-<number>/`) with the clicks that reach the feature on the demo map (which hero, where to walk, what to build first).
-- A red CI: reproduce it locally, fix it, run the same check green, push.
+- A red CI: have a subagent (`model: "sonnet"`) read the job log and return the failing tests, their errors and whether `main` fails the same way; then reproduce it locally, fix it, run the same check green, push.
 
 ## 5. Merge
 
