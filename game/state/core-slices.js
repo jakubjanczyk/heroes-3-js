@@ -27,13 +27,13 @@ export function updateHero(update) {
   }
 }
 
-function changeMovementPoints(hero, { value }) {
-  const remaining = toMovementPointsOrNull(value)
+function changeMovementPoints(hero, detail) {
+  const remaining = toMovementPointsOrNull(detail.value)
   if (remaining === null) {
     return {}
   }
 
-  const { max } = hero.movementPoints
+  const max = toMovementPointsOrNull(detail.max) ?? hero.movementPoints.max
   return { movementPoints: { value: Math.max(0, remaining), max } }
 }
 
@@ -94,9 +94,14 @@ const playersSlice = {
   }
 }
 
-// What a hero starts the game with above the maximum, as the content decides (worn artifacts).
-function startingMovementPointsBonus(hero, { config, definitions }) {
-  return config?.content?.startingMovementPointsBonus?.({ hero, definitions }) ?? 0
+// What a hero starts the game with, as the content decides (skills, worn artifacts).
+function startingMovementPoints(hero, { config, definitions }, base) {
+  return (
+    config?.content?.startingMovementPoints?.({ hero, definitions, base }) ?? {
+      value: base,
+      max: base
+    }
+  )
 }
 
 const heroesSlice = {
@@ -112,7 +117,7 @@ const heroesSlice = {
             owner: hero.owner ?? DEFAULT_PLAYER,
             tile: hero.tile,
             removed: false,
-            movementPoints: { value: max + startingMovementPointsBonus(hero, world), max }
+            movementPoints: startingMovementPoints(hero, world, max)
           }
         ])
     )

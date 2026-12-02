@@ -11,11 +11,12 @@ import { resourceBehavior } from './entity-behaviors/resource.js'
 import { resourceGeneratorBehavior } from './entity-behaviors/resource-generator.js'
 import { townBehavior } from './entity-behaviors/town.js'
 import { treasureChestBehavior } from './entity-behaviors/treasure-chest.js'
+import { fullMovementPoints } from './movement-points.js'
 import { heroesMovementRules } from './movement-rules.js'
 import { PRIMARY_SKILLS } from './primary-skills.js'
 import { heroesRoadTypes } from './road-types.js'
 import { fogSlice } from './state/fog.js'
-import { heroDetailsSlice } from './state/hero-details.js'
+import { heroDetailsSlice, heroStartingSecondarySkills } from './state/hero-details.js'
 import { kingdomsSlice } from './state/kingdoms.js'
 import { mageGuildsSlice } from './state/mage-guilds.js'
 import {
@@ -47,8 +48,11 @@ export const heroesContent = Object.freeze({
     treasureChestBehavior
   ]),
   movementRules: heroesMovementRules,
-  startingMovementPointsBonus: ({ hero, definitions }) =>
-    artifactLandMovementPoints(startingArtifacts(hero.artifacts, definitions), definitions),
+  startingMovementPoints: ({ hero, definitions, base }) => {
+    const max = fullMovementPoints(base, heroStartingSecondarySkills(hero, definitions))
+    const artifacts = startingArtifacts(hero.artifacts, definitions)
+    return { value: max + artifactLandMovementPoints(artifacts, definitions), max }
+  },
   primarySkills: PRIMARY_SKILLS,
   roadTypes: heroesRoadTypes,
   stateSlices: Object.freeze([

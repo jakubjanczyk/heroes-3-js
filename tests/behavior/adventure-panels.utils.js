@@ -88,6 +88,12 @@ export function getNextHeroButton() {
   return screen.getByRole('button', { name: 'Next hero' })
 }
 
+export function readMovementPointsOf(heroName) {
+  const item = getHeroInHeroList(heroName).closest('li')
+  const bar = within(item).getByRole('progressbar', { name: 'Movement points' })
+  return { value: bar.getAttribute('aria-valuenow'), max: bar.getAttribute('aria-valuemax') }
+}
+
 export function expectMovementPoints(current, max = 1500) {
   const movementBar = within(getHeroList()).getByRole('progressbar', { name: 'Movement points' })
   expect({
