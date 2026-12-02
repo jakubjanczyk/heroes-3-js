@@ -87,7 +87,7 @@ describe('monster interaction behavior', () => {
     await waitMs()
 
     expectHeroAt(0, 0)
-    expectMovementPoints(1400)
+    expectMovementPoints(1900, 2000)
     expectMonsterPresent('monster-1')
     expect(getBattleScreen()).toBeTruthy()
 
@@ -119,7 +119,7 @@ describe('monster interaction behavior', () => {
     await flushMicrotasks()
 
     expectHeroAt(1, 0)
-    expectMovementPoints(1400)
+    expectMovementPoints(1900, 2000)
     expectMonsterPresent('monster-1')
 
     await winBattle(user)

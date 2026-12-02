@@ -8,7 +8,7 @@ import userEvent from '@testing-library/user-event'
 import { expect, vi } from 'vitest'
 
 import { bootApp } from '../../app/boot-app.js'
-import { aScenario } from './builders.js'
+import { aScenario, WALKER, WALKER_DEFINITION } from './builders.js'
 
 const INDEX_HTML_PATH = join(import.meta.dirname, '../../index.html')
 const appBodyHtml = readFileSync(INDEX_HTML_PATH, 'utf8')
@@ -136,13 +136,13 @@ export function createLoadGame({
     definitions: {
       hero: {},
       heroClasses: {},
-      monsters: {},
       resources: {},
       towns: {},
       buildings: {},
       mines: {},
       tavern: {},
-      ...definitions
+      ...definitions,
+      monsters: { [WALKER]: WALKER_DEFINITION, ...definitions.monsters }
     }
   }
 }

@@ -219,7 +219,7 @@ describe('Faerie Ring, Swan Pond, Idol of Fortune and Temple', () => {
 
       await enterAndClose(user)
 
-      expectMovementPoints(0)
+      expectMovementPoints(0, 1560)
     })
 
     test('the next day the hero moves as usual', async () => {
@@ -228,7 +228,7 @@ describe('Faerie Ring, Swan Pond, Idol of Fortune and Temple', () => {
 
       await endTurns(user, 1)
 
-      expectMovementPoints(1500)
+      expectMovementPoints(1560, 1560)
     })
 
     // A day later the hero steps off and back on: two straight steps of 100 each.
@@ -240,7 +240,7 @@ describe('Faerie Ring, Swan Pond, Idol of Fortune and Temple', () => {
       await enterAgain()
 
       expect(readMessage()).toBe(SWAN_POND_VISITED)
-      expectMovementPoints(1300)
+      expectMovementPoints(1360, 1560)
     })
   })
 
@@ -584,7 +584,7 @@ describe('Fountain of Youth and Rally Flag', () => {
 
     await enterAndClose(user)
 
-    expectMovementPoints(1800)
+    expectMovementPoints(1860, 1560)
   })
 
   // Sixteen straight steps along the row cost 1600, more than the maximum, and leave 200.
@@ -595,7 +595,7 @@ describe('Fountain of Youth and Rally Flag', () => {
     await walkTo(18, 1)
 
     expectHeroAt(18, 1)
-    expectMovementPoints(200)
+    expectMovementPoints(260, 1560)
   })
 
   test("the next day the hero's movement points are back to the maximum", async () => {
@@ -604,7 +604,7 @@ describe('Fountain of Youth and Rally Flag', () => {
 
     await endTurns(user, 1)
 
-    expectMovementPoints(1500)
+    expectMovementPoints(1560, 1560)
   })
 
   test("the Rally Flag's morale and luck show on the hero screen", async () => {
@@ -634,7 +634,7 @@ describe('Fountain of Youth and Rally Flag', () => {
 
     expect(readMessage()).toBe(RALLY_FLAG_VISITED)
     expect(readMessageRewards()).toEqual([])
-    expectMovementPoints(1600)
+    expectMovementPoints(1660, 1560)
   })
 
   test("after a battle the hero can take the Rally Flag's bonus again the same day", async () => {
@@ -666,7 +666,7 @@ describe('Fountain of Youth and Rally Flag', () => {
     await walkTo(2, 2)
     await enterAndClose(user)
 
-    expectMovementPoints(1859)
+    expectMovementPoints(2359, 2000)
   })
 
   test('the right-click popup names the object, what it gives and that the hero has not visited it', async () => {
@@ -686,7 +686,7 @@ describe('Fountain of Youth and Rally Flag', () => {
 
     await setupMapWith('RALLY_FLAG', session)
 
-    expectMovementPoints(1800)
+    expectMovementPoints(1860, 1560)
   })
 })
 
@@ -847,7 +847,7 @@ describe('Stables', () => {
 
     await enterAndClose(user)
 
-    expectMovementPoints(1800)
+    expectMovementPoints(1860, 1560)
   })
 
   test('the next day the hero starts with the maximum and 400 more', async () => {
@@ -856,7 +856,7 @@ describe('Stables', () => {
 
     await endTurns(user, 1)
 
-    expectMovementPoints(1900)
+    expectMovementPoints(1960, 1560)
   })
 
   test('on the first day of the next week the hero starts with the maximum', async () => {
@@ -865,7 +865,7 @@ describe('Stables', () => {
 
     await endTurns(user, 7)
 
-    expectMovementPoints(1500)
+    expectMovementPoints(1560, 1560)
   })
 
   // 1800 after the first visit, less two steps of 100 off the entrance and back.
@@ -877,7 +877,7 @@ describe('Stables', () => {
     await enterAgain()
 
     expect(readMessage()).toBe(STABLES_VISITED)
-    expectMovementPoints(1700)
+    expectMovementPoints(1760, 1560)
   })
 
   // 1800 after the first visit, less two diagonal steps of 141 round the tile the second Stables
@@ -889,7 +889,7 @@ describe('Stables', () => {
     await walkTo(4, 1)
 
     expect(readMessage()).toBe(STABLES_VISITED)
-    expectMovementPoints(1518)
+    expectMovementPoints(1578, 1560)
   })
 
   test('another hero of the player can take the bonus at the same Stables that week', async () => {
@@ -915,7 +915,7 @@ describe('Stables', () => {
 
     await endTurns(user, 1)
 
-    expectMovementPoints(1900)
+    expectMovementPoints(2400, 2000)
   })
 
   test('entering with Cavaliers shows the message about Champions', async () => {
@@ -992,7 +992,7 @@ describe('Stables', () => {
     const reloaded = await setupMapWith('STABLES', session)
     await endTurns(reloaded.user, 1)
 
-    expectMovementPoints(1900)
+    expectMovementPoints(1960, 1560)
   })
 
   test('the Champions are kept after a reload', async () => {

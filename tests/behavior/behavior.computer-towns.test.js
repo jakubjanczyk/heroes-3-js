@@ -92,7 +92,12 @@ const aBlueGreenfield = () => aTown().withId('town-2').named('Greenfield').owned
 const aTownScenario = (...entities) =>
   aScenario()
     .withSize(30, 7)
-    .withEntities(aHero().at(4, 5), ...entities)
+    .withEntities(
+      aHero()
+        .withArmy([{ creature: 'SKELETON', count: 10 }])
+        .at(4, 5),
+      ...entities
+    )
     .withDefinitions(gameDefinitions)
 
 async function setupApp(scenario, options = {}) {

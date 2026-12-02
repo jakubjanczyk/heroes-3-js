@@ -316,7 +316,7 @@ describe('artifacts with morale, luck and movement behavior', () => {
     test('given a scenario hero who starts wearing an artifact with +600 land movement when the game loads then they have 2100 movement points', async () => {
       await setupApp(aMapScenario({ hero: aHeroWearing([BOOTS]) }))
 
-      expectMovementPoints(2100)
+      expectMovementPoints(2160, 1560)
     })
 
     // 1500, less 100 for the step to the artifact.
@@ -325,7 +325,7 @@ describe('artifacts with morale, luck and movement behavior', () => {
 
       await pickUpArtifactAt(1, 0)
 
-      expectMovementPoints(1400)
+      expectMovementPoints(1460, 1560)
     })
 
     test('given the hero picked up an artifact with +600 land movement when the next day starts then they have 2100 movement points', async () => {
@@ -334,7 +334,7 @@ describe('artifacts with morale, luck and movement behavior', () => {
 
       await endTurns(user, 1)
 
-      expectMovementPoints(2100)
+      expectMovementPoints(2160, 1560)
     })
 
     // The Boots find the feet taken by the Sandals and go to the backpack.
@@ -343,7 +343,7 @@ describe('artifacts with morale, luck and movement behavior', () => {
 
       await endTurns(user, 1)
 
-      expectMovementPoints(1500)
+      expectMovementPoints(1560, 1560)
     })
 
     test('given a hero wearing artifacts with +600 and +300 when the next day starts then they have 2400 movement points', async () => {
@@ -351,7 +351,7 @@ describe('artifacts with morale, luck and movement behavior', () => {
 
       await endTurns(user, 1)
 
-      expectMovementPoints(2400)
+      expectMovementPoints(2460, 1560)
     })
 
     test('given a hero wearing two copies of a +300 ring when the next day starts then they have 1800 movement points', async () => {
@@ -359,7 +359,7 @@ describe('artifacts with morale, luck and movement behavior', () => {
 
       await endTurns(user, 1)
 
-      expectMovementPoints(1800)
+      expectMovementPoints(1860, 1560)
     })
   })
 })

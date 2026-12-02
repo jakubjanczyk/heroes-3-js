@@ -260,7 +260,7 @@ describe('hero defeat behavior', () => {
     ])
   })
 
-  const WITH_BASIC_LOGISTICS = 1650
+  const PIKEMEN_WITH_BASIC_LOGISTICS = 1716
 
   // Christian casts Shield (5 spell points of his 20) on his Skeleton before he loses.
   test('given a beaten hero is hired again then they have full movement points and spell points', async () => {
@@ -276,7 +276,7 @@ describe('hero defeat behavior', () => {
     await hireHero(user, BEATEN_HERO)
     await leaveTown(user)
 
-    expect(readHeroList()).toContain(`${BEATEN_HERO} ${WITH_BASIC_LOGISTICS}`)
+    expect(readHeroList()).toContain(`${BEATEN_HERO} ${PIKEMEN_WITH_BASIC_LOGISTICS}`)
     expect(readSpellPoints(getHeroInfoBox())).toBe('20')
   })
 

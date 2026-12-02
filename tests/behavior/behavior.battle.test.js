@@ -240,7 +240,7 @@ describe('battle behavior', () => {
 
     expectMonsterPresent('monster-1')
     expect(readBattleStacks()).toEqual([
-      { stack: 'Skeletons 10', row: 6, column: 1 },
+      { stack: 'Walkers 10', row: 6, column: 1 },
       { stack: 'Skeletons 10', row: 6, column: 15 }
     ])
   })
