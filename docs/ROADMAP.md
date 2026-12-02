@@ -399,7 +399,7 @@ The Sleep hero button is shown disabled until then (1.3). The rules (which butto
   - [x] 4.6.2 Logistics adds 10 / 20 / 30% of the base points (1500 for now), not of artifacts or the Stables
   - [ ] 4.6.3 Native terrain: an army of creatures all native to the terrain left pays 100 for the step; neutral creatures have none (`game/data/factions.json`)
   - [ ] 4.6.4 Movement points from the army's slowest creature: 1300 to 2000 at the start of each day, in place of the flat 1500
-  - [ ] 4.6.5 A click while the hero walks stops them at the next tile
+  - [x] 4.6.5 A click while the hero walks stops them at the next tile
 
 ### 4.7 Hero Secondary Skills
 Built in three parts; see `docs/notes/2026-10-26-secondary-skills.md`.
