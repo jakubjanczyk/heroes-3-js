@@ -68,17 +68,26 @@ export function showArtifactFrames({
   })
 }
 
-export function renderDescriptionPopup(document, { title, description }) {
+export function renderDescriptionPopup(
+  document,
+  { title, description, lines = [description], picture }
+) {
   const popup = document.createElement('div')
   popup.className = 'info-popup info-popup--skill message-box'
   popup.setAttribute('role', 'tooltip')
   const heading = document.createElement('h2')
   heading.className = 'info-popup__title'
   heading.textContent = title
-  const text = document.createElement('p')
-  text.className = 'info-popup__line'
-  text.textContent = description
-  popup.append(heading, text)
+  popup.append(heading)
+  if (picture) {
+    popup.append(picture)
+  }
+  for (const line of lines) {
+    const text = document.createElement('p')
+    text.className = 'info-popup__line'
+    text.textContent = line
+    popup.append(text)
+  }
   return popup
 }
 

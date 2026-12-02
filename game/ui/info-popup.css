@@ -215,6 +215,13 @@
   block-size: 100%;
 }
 
+.info-popup__picture {
+  display: block;
+  width: 48px;
+  height: 48px;
+  margin: 4px auto;
+}
+
 .info-popup__image {
   display: block;
   max-width: 100%;

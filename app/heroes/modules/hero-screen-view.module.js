@@ -2,9 +2,13 @@ import { canDismissStack } from '../../../game/heroes/army-exchange.js'
 import { combinationQuestionAt } from '../../../game/heroes/combination-artifacts.js'
 import { describeCreatureWindow } from '../../../game/heroes/creature-window.js'
 import { getHeroArmy } from '../../../game/heroes/hero-army.js'
-import { levelForExperience } from '../../../game/heroes/hero-experience.js'
+import { describeExperience, levelForExperience } from '../../../game/heroes/hero-experience.js'
 import { getHeroLuck, getHeroMorale } from '../../../game/heroes/morale-and-luck.js'
-import { getHeroPrimarySkills } from '../../../game/heroes/primary-skills.js'
+import {
+  describePrimarySkill,
+  getHeroPrimarySkills,
+  PRIMARY_SKILLS
+} from '../../../game/heroes/primary-skills.js'
 import { describeSecondarySkill } from '../../../game/heroes/secondary-skills.js'
 import { hasSpellBook } from '../../../game/heroes/spell-book.js'
 import { describeSpellPoints, getHeroSpellPoints } from '../../../game/heroes/spell-points.js'
@@ -47,6 +51,7 @@ import {
 } from '../presentation/creature-window.js'
 import { renderArmyStack } from '../presentation/hero-box.js'
 import { renderMoraleOrLuckPopup, showMoraleOrLuck } from '../presentation/morale-and-luck.js'
+import { renderPrimarySkillPopupPicture } from '../presentation/primary-skill-icons.js'
 import {
   renderSecondarySkillIcon,
   secondarySkillStatusText
@@ -93,9 +98,19 @@ function occupiedArmySlotAt(target) {
   return slot?.querySelector('.army-slot__creature') ? slot : null
 }
 
+function primarySkillAt(target) {
+  return target?.closest?.('.hero-screen__primary-skill') ?? null
+}
+
+function experienceAt(target) {
+  return target?.closest?.('.hero-screen__experience') ?? null
+}
+
 function popupSourceAt(target) {
   return (
     occupiedArmySlotAt(target) ??
+    primarySkillAt(target) ??
+    experienceAt(target) ??
     secondarySkillAt(target) ??
     moraleOrLuckAt(target) ??
     spellPointsAt(target) ??
@@ -244,6 +259,16 @@ export const registerHeroScreenViewModule = defineModule(
       })
     }
 
+    function renderPrimarySkillPopup(key) {
+      const { name } = PRIMARY_SKILLS.find((skill) => skill.key === key)
+      const { title, description } = describePrimarySkill(key)
+      return renderDescriptionPopup(document, {
+        title,
+        description,
+        picture: renderPrimarySkillPopupPicture(document, key, name)
+      })
+    }
+
     function renderPopupFor(source) {
       if (armySlotAt(source)) {
         const hero = selectedHero()
@@ -253,6 +278,12 @@ export const registerHeroScreenViewModule = defineModule(
           document,
           describeCreatureWindow({ ...stack, hero, definitions })
         )
+      }
+      if (primarySkillAt(source)) {
+        return renderPrimarySkillPopup(source.dataset.skill)
+      }
+      if (experienceAt(source)) {
+        return renderDescriptionPopup(document, describeExperience(selectedHero()?.experience ?? 0))
       }
       const kind = source.dataset.moraleLuck
       if (kind) {
