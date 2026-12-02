@@ -21,7 +21,7 @@ import { castSpellFromMap } from './adventure-spells.utils.js'
 import { createMemoryEventLog, readGameData, setupMovementBehaviorApp } from './app.utils.js'
 import { queryBattleScreen } from './battle.utils.js'
 import { aHero, aMonster, anObstacle, aResource, aScenario, aSpellDefinition } from './builders.js'
-import { DIRT_ROAD, GRASS, ROCK, SWAMP, WATER } from './terrain-codes.js'
+import { DIRT_ROAD, GRASS, ROCK, SAND, SWAMP, WATER } from './terrain-codes.js'
 
 const spells = {
   FLY: aSpellDefinition()
@@ -56,9 +56,9 @@ const gameDefinitions = {
   spells
 }
 
-const TERRAIN_BY_LETTER = { g: GRASS, w: WATER, r: ROCK, s: SWAMP }
+const TERRAIN_BY_LETTER = { g: GRASS, w: WATER, r: ROCK, s: SWAMP, a: SAND }
 
-// One string per row of the map: g grass, w water, r rock, s swamp.
+// One string per row of the map: g grass, w water, r rock, s swamp, a sand.
 const terrainOf = (rows) => ({
   width: rows[0].length,
   height: rows.length,
@@ -68,10 +68,10 @@ const terrainOf = (rows) => ({
 const grassRow = (length) => 'g'.repeat(length)
 
 // Knowledge 10 gives 100 spell points.
-const aFlier = ({ air, x = 0, y = 0 } = {}) =>
+const aFlier = ({ air, otherSkills = [], x = 0, y = 0 } = {}) =>
   aHero()
     .withPrimarySkills({ knowledge: 10 })
-    .withSecondarySkills(air ? [{ skill: 'AIR_MAGIC', level: air }] : [])
+    .withSecondarySkills([...(air ? [{ skill: 'AIR_MAGIC', level: air }] : []), ...otherSkills])
     .withSpellBook(true)
     .withSpells(['FLY'])
     .at(x, y)
@@ -261,6 +261,19 @@ describe('Fly behavior', () => {
       await confirmMove(user, 1, 0)
 
       expectMovementPoints(1360)
+    })
+
+    test('given Basic Pathfinding when the flying hero steps off sand then it pays the 125 walking cost rather than the flight’s 140', async () => {
+      const { user } = await setupFlyingApp(
+        aFlyScenario({
+          rows: ['ag'],
+          hero: aFlier({ otherSkills: [{ skill: 'PATHFINDING', level: 'BASIC' }] })
+        })
+      )
+
+      await confirmMove(user, 1, 0)
+
+      expectMovementPoints(1375)
     })
 
     test("given Basic Air Magic when the flying hero steps along a road then it costs the road's 75", async () => {

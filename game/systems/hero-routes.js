@@ -76,9 +76,9 @@ export function createHeroRoutes({
     return map.isPassable(tile) && (occupant === null || occupant.id === routedHeroId())
   }
 
-  function flight() {
+  function heroMovement() {
     const heroId = routedHeroId()
-    return heroId ? movementRules.flightOf(getState(), heroId) : null
+    return heroId ? movementRules.movementOf(getState(), heroId) : { flight: null }
   }
 
   function movementPoints() {
@@ -86,29 +86,31 @@ export function createHeroRoutes({
   }
 
   function getFlightPoints() {
-    return flight() ? (movementPoints()?.value ?? 0) : null
+    return heroMovement().flight ? (movementPoints()?.value ?? 0) : null
   }
 
   // A flight lasts the day: steps the hero can't pay today are walked.
   function getStepCost(from, to, routeCost) {
-    const flightToday = flight()
-    if (flightToday) {
-      const flyingCost = movementRules.stepCost({ map, from, to, flight: flightToday, canLand })
+    const movement = heroMovement()
+    if (movement.flight) {
+      const flyingCost = movementRules.stepCost({ map, from, to, canLand, ...movement })
       if (routeCost + flyingCost <= getFlightPoints()) {
         return flyingCost
       }
     }
-    return movementRules.stepCost({ map, from, to, flight: null, canLand })
+    return movementRules.stepCost({ map, from, to, canLand, ...movement, flight: null })
   }
 
   // What each step of `path` the hero can still take today costs.
   function chargeSteps(path, remainingMovementPoints, { flies = true } = {}) {
+    const movement = heroMovement()
     return movementRules.chargeSteps({
       map,
       path,
       remainingMovementPoints,
-      flight: flies ? flight() : null,
-      canLand
+      canLand,
+      ...movement,
+      flight: flies ? movement.flight : null
     })
   }
 
