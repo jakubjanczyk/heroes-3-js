@@ -493,6 +493,18 @@ export async function castSpellAt(user, name, { row, column }) {
 }
 
 // The stack defends and the enemy plays its turn.
+// A monster stack keeps out of reach and waits: the hero's stack defends until it has come and
+// attacked, or the rounds run out.
+export async function defendUntilAttacked(user, attackerName, { rounds = 4 } = {}) {
+  const attacked = () =>
+    readCombatMessages().some(
+      (message) => message.startsWith(`The ${attackerName}`) && message.includes(' damage')
+    )
+  for (let round = 0; round < rounds && !attacked(); round += 1) {
+    await playOnToNextRound(user)
+  }
+}
+
 export async function playOnToNextRound(user) {
   await clickBattleButton(user, 'Defend')
   await waitMs(1000)

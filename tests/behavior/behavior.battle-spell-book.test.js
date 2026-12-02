@@ -80,11 +80,13 @@ describe('battle spell book behavior', () => {
   })
 
   test("given the monster's stack is acting then Cast spell is disabled", async () => {
-    // The Pikemen (speed 4) are faster than the hero's Peasant (speed 3) and open the battle
-    // walking toward it.
-    await startBattle(aFight(aHeroWithSpells().withArmy([stack('PEASANT', 1)])), {
+    // The Pikemen (speed 4) are faster than the hero's Peasant (speed 3) but wait; once it defends
+    // they walk toward it.
+    const { user } = await startBattle(aFight(aHeroWithSpells().withArmy([stack('PEASANT', 1)])), {
       appConfig: { battleStepDelayMs: 30 }
     })
+
+    await clickBattleButton(user, 'Defend')
 
     expect(getBattleButton('Cast spell').disabled).toBe(true)
   })

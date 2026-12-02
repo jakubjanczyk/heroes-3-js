@@ -19,7 +19,8 @@ import {
   waitMs
 } from './app.utils.js'
 import {
-  attackBattleHexFrom,
+  clickBattleButton,
+  clickBattleHex,
   closeBattleResults,
   retreat,
   startBattle,
@@ -115,8 +116,9 @@ const aRetreatScenario = () =>
     aWhitemoon()
   )
 
-// A blue hero with one Angel. It flies up to Christian's Pikemen, who attack it, and its
-// retaliation at the lowest damage roll leaves 2 of the 10; then Christian surrenders.
+// A blue hero with one Angel. It waits; Christian's Pikemen walk into its reach, the Archers
+// defend, and it attacks the Pikemen, leaving 2 of the 10 at the lowest damage roll. Next round it
+// kills the Archers; then Christian surrenders.
 const aSurrenderScenario = () =>
   aTavernScenario(
     aChristian(),
@@ -141,7 +143,9 @@ async function retreatFromBattle(scenario = aRetreatScenario(), options = {}) {
 async function surrenderInBattle(scenario = aSurrenderScenario()) {
   const app = await startBattle(scenario, { random: LOWEST_ROLLS, appConfig })
   await waitMs(5000)
-  await attackBattleHexFrom(app.user, 3, 4, 'left')
+  await clickBattleHex(app.user, 3, 5)
+  await waitMs(2000)
+  await clickBattleButton(app.user, 'Defend')
   await waitMs(5000)
   await surrender(app.user)
   await closeBattleResults(app.user)
@@ -289,7 +293,7 @@ describe('a retreated or surrendered hero in the tavern', () => {
 
       await hireAgainAndOpenHeroScreen(user)
 
-      expect(readHeroScreenArmy()).toEqual(['Pikemen 2', 'Archers 5', '', '', '', '', ''])
+      expect(readHeroScreenArmy()).toEqual(['Pikemen 2', '', '', '', '', '', ''])
     })
 
     test('given the hero surrendered when hired again then they keep their level and artifacts', async () => {

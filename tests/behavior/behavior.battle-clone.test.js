@@ -111,7 +111,7 @@ describe('battle clone behavior', () => {
   })
 
   describe('vanishing', () => {
-    // Round 1 brings the Swordsmen to column 5 and the Pikemen to column 11; the clone stands on
+    // Two rounds bring the Swordsmen to column 5 and the Pikemen to column 8; the clone stands on
     // column 6.
     async function cloneNearPikemen(user) {
       await bringPikemenCloser(user)
@@ -127,7 +127,7 @@ describe('battle clone behavior', () => {
       await attackBattleHexFrom(user, PIKEMEN_CLOSE_BY.row, PIKEMEN_CLOSE_BY.column, 'left')
       await waitMs(1000)
 
-      expect([clones(), readCombatMessages().slice(-2)]).toEqual([
+      expect([clones(), readCombatMessages().slice(2, 4)]).toEqual([
         [],
         ['The Pikemen do 31 damage.', 'The Swordsmen perish.']
       ])
@@ -145,15 +145,17 @@ describe('battle clone behavior', () => {
       ])
     })
 
-    // The Swordsman walks round its clone to column 5 and the Pikemen come to column 11. 100
-    // Pikemen striking back do far more than the one Swordsman's 35 health.
+    // The Swordsman walks to column 5 and is cloned next round; as it and its clone defend, the
+    // Pikemen come to column 8. 100 Pikemen striking back do far more than the one Swordsman's 35
+    // health.
     test('given the original Swordsmen die then their clone vanishes too', async () => {
       const { user } = await startBattle(
         aFight({ hero: aCloner({ army: [stack('SWORDSMAN', 1)] }), count: 100 })
       )
-      await cloneAt(user, OWN_HEX)
       await moveActiveStackTo(user, SWORDSMEN_CLOSE_BY.row, SWORDSMEN_CLOSE_BY.column)
       await waitMs(1000)
+      await cloneAt(user, SWORDSMEN_CLOSE_BY)
+      await playOnToNextRound(user)
       await playOnToNextRound(user)
 
       await attackBattleHexFrom(user, PIKEMEN_CLOSE_BY.row, PIKEMEN_CLOSE_BY.column, 'left')

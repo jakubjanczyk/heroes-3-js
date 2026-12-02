@@ -8,6 +8,7 @@ import {
   getBattleStatusBarText,
   hoverBattleHex,
   isBattleHexReachable,
+  moveActiveStackTo,
   pickSpell,
   playOnToNextRound,
   pointAtBattleHexSide,
@@ -164,13 +165,13 @@ describe('battle lasting spells behavior', () => {
       ])
     })
 
-    test('given the hero slows the Cavaliers at no skill when the Royal Griffins defend then the Cavaliers, at speed 5, still act before Pikemen', async () => {
+    test('given the hero slows the Cavaliers at no skill when the Royal Griffins fly within their reach then the Cavaliers, at speed 5, still attack before Pikemen', async () => {
       const hero = aCaster({ army: [stack('ROYAL_GRIFFIN', 2), stack('PIKEMAN', 10)] })
       const { user } = await startBattle(aFight({ hero, monster: 'CAVALIER', count: 2 }))
       const cavaliers = readBattleStacks().find(({ stack }) => stack === 'Cavaliers 2')
 
       await castSpellAt(user, 'Slow', cavaliers)
-      await clickBattleButton(user, 'Defend')
+      await moveActiveStackTo(user, 6, 9)
 
       expect(readBattleStacks()).not.toContainEqual(cavaliers)
     })

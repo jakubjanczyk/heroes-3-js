@@ -77,12 +77,13 @@ const STEPPED_UP_BACK_HALF = { row: 6, column: 15 }
 const NEXT_TO_THE_STEPPED_UP_FRONT = { row: 6, column: 13 }
 
 const NEXT_TO_THE_PLODDERS = { row: 5, column: 13 }
+const PLODDERS_NEXT_TO_THE_BLASTERS = { row: 5, column: 14 }
+const NEXT_TO_THE_ATTACKED_PLODDERS = { row: 4, column: 15 }
 
 const HALVED_FIREBALL_KILLS_THREE_OF_TEN = 7
 const FULL_FIREBALL_KILLS_SIX_OF_TEN = 4
 const HALVED_FIREBALL_KILLS_TWO_OF_TEN_HITTERS = 8
-const HALVED_MELEE_HIT_KILLS_TWO_OF_TEN = 8
-const PLODDERS_STRUCK_BACK_BY_THE_BLASTERS = 7
+const HALVED_MELEE_HIT_ON_THE_STRUCK_BACK_PLODDERS = 4
 
 const FIREBALL_ON_TWO_PLODDER_STACKS = 'The Blasters do 60 damage. 6 creatures perish.'
 
@@ -180,18 +181,24 @@ describe('battle fireball behavior', () => {
     )
   })
 
+  // The Plodders on row 5 step up next to the Blasters and attack them, and 3 die to the strike
+  // back, which leaves the top one wounded; the Blasters' melee hit, at half damage, kills 3 more.
   test('given an enemy stands next to the Blasters then their attack hits only the target', async () => {
     const { user } = await startBattle(aBlastingFight())
     await moveTheBlastersTo(user, NEXT_TO_THE_PLODDERS)
 
-    await attackBattleHexFrom(user, STEPPED_UP_TARGET.row, STEPPED_UP_TARGET.column, 'top-left')
+    await attackBattleHexFrom(
+      user,
+      PLODDERS_NEXT_TO_THE_BLASTERS.row,
+      PLODDERS_NEXT_TO_THE_BLASTERS.column,
+      'left'
+    )
     await waitMs(1000)
 
-    expect(stackOn(STEPPED_UP_TARGET)).toBe(`Plodders ${HALVED_MELEE_HIT_KILLS_TWO_OF_TEN}`)
-    expect(stackOn(ABOVE_THE_STEPPED_UP_TARGET)).toBe(
-      `Plodders ${PLODDERS_STRUCK_BACK_BY_THE_BLASTERS}`
+    expect(stackOn(PLODDERS_NEXT_TO_THE_BLASTERS)).toBe(
+      `Plodders ${HALVED_MELEE_HIT_ON_THE_STRUCK_BACK_PLODDERS}`
     )
-    expect(stackOn(BELOW_THE_STEPPED_UP_TARGET)).toBe('Plodders 10')
+    expect(stackOn(NEXT_TO_THE_ATTACKED_PLODDERS)).toBe('Plodders 10')
   })
 
   test('given the Blasters shoot a two-hex stack on its back half then a stack next to only its front half is not hit', async () => {

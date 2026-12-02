@@ -1,14 +1,16 @@
 // @vitest-environment jsdom
 import { describe, expect, test } from 'vitest'
 
-import { createMemoryEventLog } from './app.utils.js'
+import { createMemoryEventLog, waitMs } from './app.utils.js'
 import {
   castSpellAt,
   getBattleStatusBarText,
   hoverBattleHex,
+  moveActiveStackTo,
   pickSpell,
   playOnToNextRound,
   pointAtBattleHexSide,
+  readBattleStacks,
   readCombatMessages,
   readStackCountColour,
   reloadBattle,
@@ -39,6 +41,9 @@ const AIR_EXPERT = [{ skill: 'AIR_MAGIC', level: 'EXPERT' }]
 async function pointAtPikemenCloseBy(user) {
   await pointAtBattleHexSide(user, PIKEMEN_CLOSE_BY.row, PIKEMEN_CLOSE_BY.column, 'left')
 }
+
+const enemySwordsmen = () =>
+  readBattleStacks().find(({ stack, column }) => stack.startsWith('Swordsmen') && column > 5)
 
 describe('battle damage spells behavior', () => {
   describe('Bless and Curse', () => {
@@ -195,15 +200,18 @@ describe('battle damage spells behavior', () => {
       expect(getBattleStatusBarText()).toBe(`Attack Pikemen (damage ${damage})`)
     })
 
-    // The enemy Swordsmen walk to column 10. Their Defense 12 against the hero's Attack 12 would
-    // leave 60-90; twice −3 makes it 6, +30%: 78-117.
+    // The enemy Swordsmen keep out of reach, then walk up as the hero's defend. Their Defense 12
+    // against the hero's Attack 12 would leave 60-90; twice −3 makes it 6, +30%: 78-117.
     test('given the hero cast Disrupting Ray on the enemy Swordsmen in two rounds when the player points at them then both casts lower their Defense', async () => {
       const { user } = await startBattle(aFight({ monster: 'SWORDSMAN', count: 10 }))
       await castSpellAt(user, 'Disrupting Ray', ENEMY_HEX)
-      await bringPikemenCloser(user)
-      await castSpellAt(user, 'Disrupting Ray', { row: 6, column: 10 })
+      await moveActiveStackTo(user, 6, 5)
+      await waitMs(1000)
+      await castSpellAt(user, 'Disrupting Ray', enemySwordsmen())
+      await playOnToNextRound(user)
+      const { row, column } = enemySwordsmen()
 
-      await pointAtBattleHexSide(user, 6, 10, 'left')
+      await pointAtBattleHexSide(user, row, column, 'left')
 
       expect(getBattleStatusBarText()).toBe('Attack Swordsmen (damage 78-117)')
     })

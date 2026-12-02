@@ -573,10 +573,10 @@ describe('computer heroes attacking the player behavior', () => {
         expect(getHeroEntity('hero-2')).not.toBeNull()
       })
 
-      // Blue's ten Stingers strike the red Dummy first, and its 1 damage in return kills one. Blue's
+      // Blue's ten Stingers wait rather than strike the red Dummy, and the red hero retreats. Blue's
       // hero, at 990, killed nothing, so stays below the 1000 of level 2; the 500 for a beaten hero
-      // would have raised its Attack (the lowest roll). Its nine Stingers (speed 20) then strike
-      // Sir Mullich's Weaklings first: 9 × 6 = 54, or 56 with Attack 1.
+      // would have raised its Attack (the lowest roll). Its ten Stingers (speed 20) then strike
+      // Sir Mullich's Weaklings first: 10 × 6 = 60, or 63 with Attack 1.
       test("blue's hero gets no 500 for the red hero", async () => {
         const { user } = await startBlueAttack(
           anAttackScenario(
@@ -595,7 +595,7 @@ describe('computer heroes attacking the player behavior', () => {
         await attackMonsterAt(18, 2)
         await waitMs(1000)
 
-        expect(readCombatMessages()[0]).toMatch('The Stingers do 54 damage.')
+        expect(readCombatMessages()[0]).toMatch('The Stingers do 60 damage.')
       })
 
       test('the tavern offers the red hero with the artifacts he wore', async () => {

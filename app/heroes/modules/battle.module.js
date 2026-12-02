@@ -658,6 +658,17 @@ export const registerBattleModule = defineModule(
 
     const shotDetail = (detail) => withGoodMoraleRoll(detail, resolveShot(battle, detail))
 
+    // Defending counts toward a stalemate; waiting doesn't, as the stack acts again this round.
+    function waitOrDefend(stack, { defend }) {
+      emit(defend ? APP_FACT_BATTLE_STACK_DEFENDED : APP_FACT_BATTLE_STACK_WAITED, {
+        stackId: stack.id
+      })
+      if (defend) {
+        passedTurns += 1
+      }
+      continueBattle()
+    }
+
     function playComputerTurn(stack) {
       const plan = planComputerTurn(battle, stack, {
         random,
@@ -697,6 +708,11 @@ export const registerBattleModule = defineModule(
 
       if (plan?.summon) {
         summonWith(stack, plan.summon)
+        return
+      }
+
+      if (plan?.wait || plan?.defend) {
+        waitOrDefend(stack, plan)
         return
       }
 

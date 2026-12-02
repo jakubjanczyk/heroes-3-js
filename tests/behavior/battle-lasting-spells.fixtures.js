@@ -1,5 +1,10 @@
 import { readGameData, waitMs } from './app.utils.js'
-import { attackBattleHexFrom, castSpellAt, moveActiveStackTo } from './battle.utils.js'
+import {
+  attackBattleHexFrom,
+  castSpellAt,
+  clickBattleButton,
+  moveActiveStackTo
+} from './battle.utils.js'
 import { aHero, aMonster, anArtifactDefinition, aScenario, aSpellDefinition } from './builders.js'
 
 export const HERO = 'Lord Haart'
@@ -442,12 +447,15 @@ export const aFightWithAHero = ({ hero = aCaster(), enemy, creatures = {}, artif
 export const OWN_HEX = { row: 6, column: 1 }
 export const ENEMY_HEX = { row: 6, column: 15 }
 
-// The Swordsmen walk to column 5 and the Pikemen (speed 4) come to column 11, so next round the
-// Swordsmen can attack them from column 10.
-export const PIKEMEN_CLOSE_BY = { row: 6, column: 11 }
+// The Swordsmen walk to column 5 and the Pikemen (speed 4) stop on column 12, out of their reach.
+// The Swordsmen defend, and the Pikemen, with nowhere out of reach nearer, come to column 8, so
+// next round the Swordsmen can attack them from column 7.
+export const PIKEMEN_CLOSE_BY = { row: 6, column: 8 }
 
 export async function bringPikemenCloser(user) {
   await moveActiveStackTo(user, 6, 5)
+  await waitMs(1000)
+  await clickBattleButton(user, 'Defend')
   await waitMs(1000)
 }
 
@@ -457,5 +465,16 @@ export async function attackPikemenAfter(user, spell, at) {
   await bringPikemenCloser(user)
   await castSpellAt(user, spell, at)
   await attackBattleHexFrom(user, PIKEMEN_CLOSE_BY.row, PIKEMEN_CLOSE_BY.column, 'left')
+  await waitMs(1000)
+}
+
+// The Swordsmen walk to column 6 and a monster as fast keeps out of their reach; next round the
+// Swordsmen defend and it comes closer, so the round after it can attack them.
+export const SWORDSMEN_WAITING = { row: 6, column: 6 }
+
+export async function letTheEnemyCloseIn(user) {
+  await moveActiveStackTo(user, SWORDSMEN_WAITING.row, SWORDSMEN_WAITING.column)
+  await waitMs(1000)
+  await clickBattleButton(user, 'Defend')
   await waitMs(1000)
 }
