@@ -7,6 +7,7 @@ export const APP_COMMAND_MAP_TILE_AIMED = 'command.mapTile.aimed'
 // The hero stands on `tile` at once, and fights the monsters guarding it.
 export const APP_COMMAND_HERO_TELEPORT_REQUESTED = 'command.hero.teleport.requested'
 export const APP_COMMAND_MOVE_CONTINUE_REQUESTED = 'command.move.continue.requested'
+export const APP_COMMAND_MOVE_STOP_REQUESTED = 'command.move.stop.requested'
 export const APP_COMMAND_ROUTE_REQUESTED = 'command.route.requested'
 export const APP_COMMAND_TURN_SPEND_MOVEMENT_POINTS_REQUESTED =
   'command.turn.spendMovementPoints.requested'

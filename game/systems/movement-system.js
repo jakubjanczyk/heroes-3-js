@@ -71,6 +71,7 @@ export function createMovementSystem({
   onStep = () => {}
 }) {
   let isMoving = false
+  let isStopRequested = false
 
   // A guard's own tile is not guarded.
   function guardsAt(tile) {
@@ -358,6 +359,10 @@ export function createMovementSystem({
       const stepFromTile = currentTile
       lastStepDelayMs = clampDelayMs(getStepDelayMs(stepFromTile, stepTile))
       await sleep(lastStepDelayMs)
+      // The step drawn while the hero waited is the one under way: a stop asked for then ends there.
+      if (isStopRequested) {
+        break
+      }
       currentTile = { x: stepTile.x, y: stepTile.y }
       onTileReached(currentTile)
       onStep({ hero, from: stepFromTile, to: stepTile })
@@ -391,6 +396,7 @@ export function createMovementSystem({
     const fromTile = { x: hero.tile.x, y: hero.tile.y }
     let currentTile = fromTile
     isMoving = true
+    isStopRequested = false
     onMoveStart({
       hero,
       from: fromTile,
@@ -398,31 +404,42 @@ export function createMovementSystem({
       reachedTile: path[executedStepCount],
       cappedStepCount
     })
+    const isStoppedEarly = () => !sameTile(currentTile, path[executedStepCount])
     try {
       await walk(plan, (tile) => {
         currentTile = tile
       })
 
-      if (chargesTargetStep) {
+      if (chargesTargetStep && !isStoppedEarly()) {
         spendMovementPoints(stepCharges[cappedStepCount - 1])
       }
     } finally {
       isMoving = false
+      isStopRequested = false
       onMoveFinish({
         hero,
         from: fromTile,
         targetTile: toTile,
         reachedTile: currentTile,
         cappedStepCount,
-        interactions: interactions.map(({ kind, entityId, targetTile }) => ({
-          kind,
-          entityId,
-          targetTile
-        }))
+        interactions: (isStoppedEarly() ? [] : interactions).map(
+          ({ kind, entityId, targetTile }) => ({
+            kind,
+            entityId,
+            targetTile
+          })
+        )
       })
     }
 
     return true
+  }
+
+  // The hero finishes the step under way and takes no other.
+  function stop() {
+    if (isMoving) {
+      isStopRequested = true
+    }
   }
 
   // The battles a hero fights on arriving at `tile` without walking there.
@@ -435,6 +452,7 @@ export function createMovementSystem({
     planRoutes,
     getPathToBattle,
     battlesOnArrivalAt,
-    moveHeroTo
+    moveHeroTo,
+    stop
   }
 }
