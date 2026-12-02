@@ -50,7 +50,6 @@ const HIRED_HERO_ID_PREFIX = 'hired-hero-'
 export const registerTavernModule = defineModule(
   ({ emit, emitAll, config, state }) => {
     const random = typeof config?.random === 'function' ? config.random : Math.random
-    const baseMovementPoints = config?.maxMovementPoints ?? 1500
     let definitions = {}
     let townsById = new Map()
     let pool = []
@@ -184,7 +183,10 @@ export const registerTavernModule = defineModule(
       const skills = hero.heroId
         ? heroById(current, hero.heroId).secondarySkills
         : startingSecondarySkills({ name: hero.name }, definitions)
-      const max = fullMovementPoints(baseMovementPoints, skills)
+      const max = fullMovementPoints(
+        { army: hero.army, secondarySkills: skills },
+        definitions.monsters
+      )
       return { value: max, max }
     }
 

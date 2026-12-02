@@ -64,12 +64,14 @@ const NO_SKILLS = { attack: 0, defense: 0, power: 1, knowledge: 1 }
 // the route costs over 1500.
 const START = { x: 15, y: 3 }
 
+const ARMY_THAT_WINS_AT_PEASANT_PACE = [...ARMY_THAT_WINS, { creature: 'PEASANT', count: 1 }]
+
 const aBlueHero = (x = START.x, y = START.y) =>
   aHero()
     .withId('hero-2')
     .ownedBy('blue')
     .withPrimarySkills(NO_SKILLS)
-    .withArmy(ARMY_THAT_WINS)
+    .withArmy(ARMY_THAT_WINS_AT_PEASANT_PACE)
     .at(x, y)
 
 const aPile = (id, type, x, y = START.y) => aResource().withId(id).withType(type).at(x, y)

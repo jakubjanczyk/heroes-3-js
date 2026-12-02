@@ -80,7 +80,7 @@ describe('the new day', () => {
     game.apply('fact.hero.movementPoints.changed', { heroId: 'red-hero', value: 300, max: 1500 })
     game.apply('fact.hero.movementPoints.changed', { heroId: 'blue-hero', value: 200, max: 1500 })
 
-    const newDay = decideNewDay(game.state, { definitions: {}, baseMovementPoints: 1500 })
+    const newDay = decideNewDay(game.state, { definitions: {} })
 
     expect(newDay.turnNumber).toBe(2)
     expect(newDay.movementPoints).toEqual([

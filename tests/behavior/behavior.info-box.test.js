@@ -636,7 +636,7 @@ describe('info box views behavior', () => {
   test("keeps the hero's box when the player clicks a unit in it", async () => {
     const { user } = await setupTwoTownApp()
 
-    await user.click(within(getHeroInfoBox()).getByRole('img', { name: /^Skeleton/ }))
+    await user.click(within(getHeroInfoBox()).getByRole('img', { name: /^Walker/ }))
 
     expect(queryKingdomOverview()).toBeNull()
     expect(getHeroInfoBox()).toBeTruthy()

@@ -263,7 +263,7 @@ describe('town tavern behavior', () => {
 
       await hireHero(user, 'Orrin')
 
-      expect(readHeroList()).toEqual(['Sir Christian 1500', 'Orrin 1500'])
+      expect(readHeroList()).toEqual(['Sir Christian 1500', 'Orrin 1560'])
     })
 
     test("a hired hero with no starting army of their own brings their class's", async () => {
@@ -501,7 +501,7 @@ describe('town tavern behavior', () => {
 
       await setupApp(scenario, { eventLog, random: HIGHEST_ROLLS })
 
-      expect(readHeroList()).toEqual(['Sir Christian 1500', 'Orrin 1500'])
+      expect(readHeroList()).toEqual(['Sir Christian 1500', 'Orrin 1560'])
       expectResourceTotal('Gold', 7500)
       expect(readVisitingHeroArmy()).toEqual([
         'Pikemen 10',

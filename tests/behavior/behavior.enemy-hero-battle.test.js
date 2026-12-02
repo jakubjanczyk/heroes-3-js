@@ -453,7 +453,7 @@ describe('attacking an enemy hero behavior', () => {
 
       await hireInWhitemoon(user, ENEMY_HERO)
 
-      expect(readHeroList()).toContain(`${ENEMY_HERO} 1500`)
+      expect(readHeroList()).toContain(`${ENEMY_HERO} 1560`)
       expect(readHeroScreenTitle()).toEqual([ENEMY_HERO, 'Level 3 Knight'])
       expect(readHeroScreenSecondarySkills()[0]).toBe('Expert Leadership')
       expect(readHeroScreenArtifacts()).toEqual({})

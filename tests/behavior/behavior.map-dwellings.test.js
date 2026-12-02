@@ -335,7 +335,7 @@ describe('creature dwellings on the map', () => {
 
       expect(queryRecruitWindow()).toBeNull()
       expect(readArmySlots(getHeroInfoBox())).toEqual([
-        'Skeletons 10',
+        'Walkers 10',
         'Archers 3',
         '',
         '',
@@ -371,7 +371,7 @@ describe('creature dwellings on the map', () => {
       await cancelRecruiting(user)
 
       expect(queryRecruitWindow()).toBeNull()
-      expect(readArmySlots(getHeroInfoBox())).toEqual(['Skeletons 10', '', '', '', '', '', ''])
+      expect(readArmySlots(getHeroInfoBox())).toEqual(['Walkers 10', '', '', '', '', '', ''])
       expectResourceTotal('Gold', 10000)
     })
 
@@ -457,7 +457,7 @@ describe('creature dwellings on the map', () => {
       await reenterDwelling()
 
       expect(readArmySlots(getHeroInfoBox())).toEqual([
-        'Skeletons 10',
+        'Walkers 10',
         'Archers 3',
         '',
         '',
@@ -512,7 +512,7 @@ describe('creature dwellings on the map', () => {
       await takePikemen(user)
 
       expect(readArmySlots(getHeroInfoBox())).toEqual([
-        'Skeletons 10',
+        'Walkers 10',
         'Pikemen 14',
         '',
         '',
@@ -538,7 +538,7 @@ describe('creature dwellings on the map', () => {
       await answerQuestion(user, 'Guardhouse', 'No')
 
       expect(queryQuestion('Guardhouse')).toBeNull()
-      expect(readArmySlots(getHeroInfoBox())).toEqual(['Skeletons 10', '', '', '', '', '', ''])
+      expect(readArmySlots(getHeroInfoBox())).toEqual(['Walkers 10', '', '', '', '', '', ''])
     })
 
     test('after No, entering again still gives all 14 Pikemen', async () => {
@@ -601,7 +601,7 @@ describe('creature dwellings on the map', () => {
       await takePikemen(reloaded.user)
 
       expect(readArmySlots(getHeroInfoBox())).toEqual([
-        'Skeletons 10',
+        'Walkers 10',
         'Pikemen 14',
         '',
         '',

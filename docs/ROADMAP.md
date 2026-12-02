@@ -383,7 +383,7 @@ The Sleep hero button is shown disabled until then (1.3). The rules (which butto
 - [ ] The hero list shows which heroes are asleep; a hero stays asleep after a reload and over new days until woken
 
 ### 4.6 Movement Points & Terrain
-- [x] 1500 MP per day for now (H3: 1300-2000 from the slowest creature's speed; needs hero army, 4.3)
+- [x] 1300 to 2000 MP per day from the army's slowest creature (4.6.4)
 - [x] A step costs the terrain of the tile the hero leaves:
   - Grass, dirt, lava, subterranean: 100
   - Rough: 125
@@ -400,8 +400,9 @@ The Sleep hero button is shown disabled until then (1.3). The rules (which butto
   - [x] 4.6.1 Pathfinding takes 25 / 50 / 75 off a step's terrain cost, never below 100; roads unchanged
   - [x] 4.6.2 Logistics adds 10 / 20 / 30% of the base points (1500 for now), not of artifacts or the Stables
   - [x] 4.6.3 Native terrain: an army of creatures all native to the terrain left pays 100 for the step; neutral creatures have none (`game/data/factions.json`)
-  - [ ] 4.6.4 Movement points from the army's slowest creature: 1300 to 2000 at the start of each day, in place of the flat 1500
+  - [x] 4.6.4 Movement points from the army's slowest creature: 1300 to 2000 at the start of each day, in place of the flat 1500
   - [x] 4.6.5 A click while the hero walks stops them at the next tile
+  - [ ] 4.6.6 Speed artifacts (Necklace of Swiftness, Ring of the Wayfarer, Cape of Velocity): +1 / +1 / +2 creature speed in battle, counted in the day's movement points
 
 ### 4.7 Hero Secondary Skills
 Built in three parts; see `docs/notes/2026-10-26-secondary-skills.md`.

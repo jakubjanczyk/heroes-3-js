@@ -251,7 +251,7 @@ describe('a retreated or surrendered hero in the tavern', () => {
 
       await hireAgain(user)
 
-      expect(readHeroList()).toEqual([`${HERO} 1400`])
+      expect(readHeroList()).toEqual([`${HERO} 1460`])
     })
 
     test('given the hero retreated when hired the next day then they have full movement points', async () => {
@@ -260,7 +260,7 @@ describe('a retreated or surrendered hero in the tavern', () => {
 
       await hireAgain(user)
 
-      expect(readHeroList()).toEqual([`${HERO} 1500`])
+      expect(readHeroList()).toEqual([`${HERO} 1560`])
     })
 
     test('given the hero retreated when the page reloads then the tavern still offers them', async () => {

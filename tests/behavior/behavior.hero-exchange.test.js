@@ -111,7 +111,7 @@ describe('hero exchange behavior', () => {
     test('given the selected hero walks to another of the player’s heroes when they meet then the walk and the step onto the other hero are paid for', async () => {
       await startOnHeroExchange()
 
-      expect(readHeroList()).toEqual([`${LEFT_HERO} 1000`, `${RIGHT_HERO} 1500`])
+      expect(readHeroList()).toEqual([`${LEFT_HERO} 1060`, `${RIGHT_HERO} 1560`])
     })
 
     test('given there is no path to another of the player’s heroes when the player clicks them on the map then that hero is selected', async () => {
