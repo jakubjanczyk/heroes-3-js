@@ -57,6 +57,19 @@ Every rule below is checked against the Heroes 3 wiki's raw page source (Pathfin
 - Only Tower's snow has a penalty among the factions built so far, so the behavior tests walk a Tower army over snow; the rule itself doesn't name a faction, so Stronghold's rough and Fortress's swamp need only their `nativeTerrain` entry.
 - The original game's last-diagonal-step bug is left out: the native army's diagonal step is checked against 141, as the reference engine does.
 
+## 4.6.4 Movement points from the army's slowest creature
+
+- The day's base points on land come from the speed of the slowest creature in the hero's army (the reference engine's `movementPointsLand`, indexed by speed; the roadmap's 1300 to 2000 agrees). Speed 0: 1300, 1: 1360, 2: 1430, 3: 1500, 4: 1560, 5: 1630, 6: 1700, 7: 1760, 8: 1830, 9: 1900, 10: 1960, 11 and faster: 2000.
+- They are worked out at the start of each day, like Logistics (4.6.2): changing the army during the day doesn't change today's points. Logistics' percentage is taken of this base, so it stays a whole number.
+- A hero hired in the tavern or starting the game gets the points of their army.
+- The reference engine reads the slowest creature's speed with its bonuses, so artifacts that raise creature speed (Necklace of Swiftness +1, Ring of the Wayfarer +1, Cape of Velocity +2) raise the day's points. The wiki's Movement page timed out, so this rests on the engine alone.
+
+### Planned (4.6.4)
+
+- The flat 1500 (`maxMovementPoints` in `boot-app.js`, the turn and tavern modules, `core-slices.js`) goes; the base comes from the army and `monsters.json` speeds.
+- The speed artifacts are counted, but none is in the game yet and battle doesn't add artifact speed to stacks: a later part (4.6.6) adds them, in battle and on the map.
+- Most behavior tests count on 1500: the builders' default hero army becomes a test creature of speed 3, so they keep 1500 without change; the new tests build armies of other speeds.
+
 ## 4.6.5 Stopping a walk
 
 - A click or a key pressed while the player's hero walks stops them on the tile they are stepping onto; the step under way is finished and paid for, no step after it is taken (checked against the reference engine's movement controller: any input during a walk asks for a stop, honoured after the current step). The web search found no second source that says more than "a click stops the hero".
