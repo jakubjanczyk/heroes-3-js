@@ -217,6 +217,18 @@ export const monsterCountsSlice = {
   }
 }
 
+export const monsterMoodsSlice = {
+  key: 'monsterMoods',
+  initial: () => ({}),
+  on: {
+    'fact.monster.mood.rolled': (moods, { entityId, mood }) => ({ ...moods, [entityId]: mood })
+  }
+}
+
+export function monsterMood(state, entityId) {
+  return state.monsterMoods?.[entityId] ?? null
+}
+
 // The stacks guarding each artifact the scenario guards, fewer after a battle the guards won.
 export const artifactGuardsSlice = {
   key: 'artifactGuards',

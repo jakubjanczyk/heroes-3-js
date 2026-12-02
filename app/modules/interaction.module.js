@@ -23,6 +23,8 @@ function resumeEventTypes(config) {
 export const registerInteractionModule = defineModule(
   ({ emit, config, state }) => {
     const entityBehaviors = createEntityBehaviors(config?.content?.entityBehaviors)
+    const random =
+      typeof config?.interactionRandom === 'function' ? config.interactionRandom : Math.random
     let entitiesById = new Map()
     let definitions = {}
     let factsOnModalClosed = []
@@ -75,7 +77,8 @@ export const registerInteractionModule = defineModule(
           definitions,
           tile: interaction.targetTile ?? fallbackTile,
           state: state.get(),
-          heroId: interactingHeroId
+          heroId: interactingHeroId,
+          random
         }),
         heroId: interactingHeroId
       }
