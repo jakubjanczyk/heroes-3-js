@@ -1,3 +1,4 @@
+import { canDismissStack } from '../../../game/heroes/army-exchange.js'
 import { combinationQuestionAt } from '../../../game/heroes/combination-artifacts.js'
 import { describeCreatureWindow } from '../../../game/heroes/creature-window.js'
 import { getHeroArmy } from '../../../game/heroes/hero-army.js'
@@ -17,6 +18,7 @@ import {
   APP_COMMAND_HERO_BACKPACK_SCROLL_REQUESTED,
   APP_COMMAND_HERO_STACK_MOVE_REQUESTED,
   APP_COMMAND_HERO_STACK_SPLIT_REQUESTED,
+  APP_COMMAND_STACK_DISMISS_REQUESTED,
   APP_FACT_HERO_ARMY_CHANGED,
   APP_FACT_HERO_ARTIFACTS_CHANGED,
   APP_FACT_WORLD_READY,
@@ -36,7 +38,11 @@ import {
   renderDescriptionPopup,
   showArtifactFrames
 } from '../presentation/artifacts.js'
-import { renderCreatureWindow, showCreatureWindowUnder } from '../presentation/creature-window.js'
+import {
+  openCreatureDialog,
+  renderCreatureWindow,
+  showCreatureWindowUnder
+} from '../presentation/creature-window.js'
 import { renderArmyStack } from '../presentation/hero-box.js'
 import { renderMoraleOrLuckPopup, showMoraleOrLuck } from '../presentation/morale-and-luck.js'
 import {
@@ -113,6 +119,7 @@ export const registerHeroScreenViewModule = defineModule(
     let heroScreen = null
     let rearranging = null
     let popup = null
+    let creatureDialog = null
     const heldPicture = createHeldArtifactPicture({
       document,
       className: `${ARTIFACT_PICTURE} hero-screen__held-artifact`
@@ -307,6 +314,28 @@ export const registerHeroScreenViewModule = defineModule(
       popup = null
     }
 
+    function openStackDialog({ slot }) {
+      const hero = selectedHero()
+      const stack = hero?.army?.[slot]
+      if (!stack) {
+        return
+      }
+      creatureDialog = openCreatureDialog({
+        document,
+        container: gameShell,
+        view: describeCreatureWindow({ ...stack, hero, definitions }),
+        onDismiss: canDismissStack(hero.army, { isHero: true })
+          ? () => emit(APP_COMMAND_STACK_DISMISS_REQUESTED, { heroId: hero.id, slot })
+          : null,
+        onClose: () => heroScreen?.focus()
+      })
+    }
+
+    function closeStackDialog() {
+      creatureDialog?.close()
+      creatureDialog = null
+    }
+
     function showArmy() {
       const army = getHeroArmy({ entity: selectedHero(), definitions })
       heroScreen.querySelectorAll('.hero-screen__army .army-slot').forEach((slot, index) => {
@@ -333,7 +362,8 @@ export const registerHeroScreenViewModule = defineModule(
         selectText: SELECT_TEXT,
         showStatus,
         onMove: (move) => emit(APP_COMMAND_HERO_STACK_MOVE_REQUESTED, move),
-        onSplit: (split) => emit(APP_COMMAND_HERO_STACK_SPLIT_REQUESTED, split)
+        onSplit: (split) => emit(APP_COMMAND_HERO_STACK_SPLIT_REQUESTED, split),
+        onView: openStackDialog
       })
       fillHeroScreen()
       gameShell.append(heroScreen)
@@ -351,6 +381,7 @@ export const registerHeroScreenViewModule = defineModule(
       }
 
       closePopup()
+      closeStackDialog()
       if (selectedHero()?.artifacts?.held) {
         emit(APP_COMMAND_HERO_ARTIFACT_PUT_BACK_REQUESTED, {})
       }
@@ -380,6 +411,7 @@ export const registerHeroScreenViewModule = defineModule(
           type: APP_FACT_HERO_ARMY_CHANGED,
           handler: () => {
             if (heroScreen) {
+              closeStackDialog()
               showArmy()
             }
           }
@@ -518,6 +550,7 @@ export const registerHeroScreenViewModule = defineModule(
       ],
       dispose: () => {
         closePopup()
+        closeStackDialog()
         heroScreen?.remove()
         heroScreen = null
         heldPicture.forget()
@@ -546,6 +579,7 @@ export const registerHeroScreenViewModule = defineModule(
       APP_COMMAND_HERO_BACKPACK_SCROLL_REQUESTED,
       APP_COMMAND_HERO_STACK_MOVE_REQUESTED,
       APP_COMMAND_HERO_STACK_SPLIT_REQUESTED,
+      APP_COMMAND_STACK_DISMISS_REQUESTED,
       APP_UI_ADVENTURE_MAP_COVERED,
       APP_UI_ADVENTURE_MAP_UNCOVERED,
       APP_UI_SPELL_BOOK_OPEN_REQUESTED

@@ -20,7 +20,8 @@ export function createArmyRearranging({
   canSplit = true,
   showStatus,
   onMove,
-  onSplit
+  onSplit,
+  onView
 }) {
   let selectedStack = null
   let hoveredSlot = null
@@ -105,6 +106,7 @@ export function createArmyRearranging({
 
       if (selectedStack.army === clicked.army && selectedStack.slot === clicked.slot) {
         selectStack(null)
+        onView?.(clicked, slot)
         return
       }
       const wantsSplit =

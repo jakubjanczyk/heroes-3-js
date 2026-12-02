@@ -208,8 +208,6 @@ export const TOWN_SELECT_TEXT = {
   hero: 'Select %s (visiting)'
 }
 
-// The framed stack shows nothing until creatures have a
-// window to view.
 export function describeSlotHover(armies, selected, hovered, selectText = TOWN_SELECT_TEXT) {
   const stack = armies[hovered.army]?.[hovered.slot]
   const selectedStack = selected && armies[selected.army]?.[selected.slot]
@@ -217,7 +215,7 @@ export function describeSlotHover(armies, selected, hovered, selectText = TOWN_S
     return stack ? selectText[hovered.army].replace('%s', stack.singularName) : 'Empty'
   }
   if (selected.army === hovered.army && selected.slot === hovered.slot) {
-    return ''
+    return `View ${stack.singularName}`
   }
   if (!stack) {
     return hovered.army === GARRISON && isLastHeroStackLeaving(armies, selected, hovered)
@@ -228,4 +226,18 @@ export function describeSlotHover(armies, selected, hovered, selectText = TOWN_S
     return `Combine ${stack.singularName} armies`
   }
   return `Exchange ${selectedStack.singularName} with ${stack.singularName}`
+}
+
+// A hero always keeps one stack; a garrison can be left empty.
+export function canDismissStack(army, { isHero }) {
+  return !isHero || stackCount(army) > 1
+}
+
+export function dismissStack(army, slot) {
+  if (!army?.[slot]) {
+    return null
+  }
+  const dismissed = [...army]
+  dismissed[slot] = null
+  return dismissed
 }

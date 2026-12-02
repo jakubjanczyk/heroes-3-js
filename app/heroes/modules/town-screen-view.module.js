@@ -1,5 +1,6 @@
 import { describeAvailableCreatures } from '../../../game/heroes/creature-recruitment.js'
 import {
+  APP_COMMAND_STACK_DISMISS_REQUESTED,
   APP_COMMAND_TOWN_LEAVE_REQUESTED,
   APP_COMMAND_TOWN_OPEN_REQUESTED,
   APP_COMMAND_TOWN_STACK_MOVE_REQUESTED,
@@ -12,7 +13,11 @@ import {
 } from '../../events.js'
 import { defineModule } from '../../modules/shared/module-runtime.js'
 import { createArmyRearranging } from '../presentation/army-rearranging.js'
-import { renderCreatureWindow, showCreatureWindowUnder } from '../presentation/creature-window.js'
+import {
+  openCreatureDialog,
+  renderCreatureWindow,
+  showCreatureWindowUnder
+} from '../presentation/creature-window.js'
 import { renderArmyStack } from '../presentation/hero-box.js'
 import { townArt } from '../presentation/town-art.js'
 import { renderTownList } from '../presentation/town-list.js'
@@ -57,6 +62,50 @@ export const registerTownScreenViewModule = defineModule(
     let shownTownId = null
     let creatureWindows = { garrison: [], hero: [] }
     let creatureWindow = null
+    let stackDialog = null
+    let shownVisitingHero = null
+
+    function openStackDialog({ army, slot }) {
+      const view = creatureWindows[army]?.[slot]
+      if (!view) {
+        return
+      }
+      const dismissRequest =
+        army === 'garrison'
+          ? { townId: shownTownId, slot }
+          : shownVisitingHero?.canDismiss && { heroId: shownVisitingHero.id, slot }
+      stackDialog = {
+        army,
+        slot,
+        view,
+        window: openCreatureDialog({
+          document,
+          container: gameShell,
+          view,
+          onDismiss: dismissRequest
+            ? () => emit(APP_COMMAND_STACK_DISMISS_REQUESTED, dismissRequest)
+            : null,
+          onClose: () => {
+            stackDialog = null
+          }
+        })
+      }
+    }
+
+    function closeStackDialog() {
+      stackDialog?.window.close()
+      stackDialog = null
+    }
+
+    // The window goes once its stack has changed, such as when it was dismissed.
+    function closeStackDialogIfChanged() {
+      const shown = stackDialog && creatureWindows[stackDialog.army]?.[stackDialog.slot]
+      const isSameStack =
+        shown?.name === stackDialog?.view.name && shown?.count === stackDialog?.view.count
+      if (stackDialog && !isSameStack) {
+        closeStackDialog()
+      }
+    }
 
     function openCreatureWindow(slot) {
       closeCreatureWindow()
@@ -231,6 +280,8 @@ export const registerTownScreenViewModule = defineModule(
 
       shownTownId = entityId
       creatureWindows = windows ?? { garrison: [], hero: [] }
+      shownVisitingHero = visitingHero
+      closeStackDialogIfChanged()
       if (!townScreen) {
         townScreen = document
           .getElementById('town-screen-template')
@@ -245,7 +296,8 @@ export const registerTownScreenViewModule = defineModule(
           onMove: (move) =>
             emit(APP_COMMAND_TOWN_STACK_MOVE_REQUESTED, { entityId: shownTownId, ...move }),
           onSplit: (split) =>
-            emit(APP_COMMAND_TOWN_STACK_SPLIT_REQUESTED, { entityId: shownTownId, ...split })
+            emit(APP_COMMAND_TOWN_STACK_SPLIT_REQUESTED, { entityId: shownTownId, ...split }),
+          onView: openStackDialog
         })
         emit(APP_UI_ADVENTURE_MAP_COVERED, {})
       }
@@ -275,6 +327,7 @@ export const registerTownScreenViewModule = defineModule(
       }
 
       closeCreatureWindow()
+      closeStackDialog()
       townScreen.remove()
       townScreen = null
       rearranging = null
@@ -409,6 +462,7 @@ export const registerTownScreenViewModule = defineModule(
         }
       ],
       dispose: () => {
+        closeStackDialog()
         townScreen?.remove()
         townScreen = null
       }
@@ -423,6 +477,7 @@ export const registerTownScreenViewModule = defineModule(
       APP_COMMAND_TOWN_OPEN_REQUESTED,
       APP_COMMAND_TOWN_STACK_MOVE_REQUESTED,
       APP_COMMAND_TOWN_STACK_SPLIT_REQUESTED,
+      APP_COMMAND_STACK_DISMISS_REQUESTED,
       APP_UI_ADVENTURE_MAP_COVERED,
       APP_UI_ADVENTURE_MAP_UNCOVERED,
       APP_UI_HERO_SCREEN_OPEN_REQUESTED
