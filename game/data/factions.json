@@ -4,5 +4,9 @@
   "TOWER": { "nativeTerrain": "snow" },
   "INFERNO": { "nativeTerrain": "lava" },
   "NECROPOLIS": { "nativeTerrain": "dirt" },
+  "DUNGEON": { "nativeTerrain": "subterranean" },
+  "STRONGHOLD": { "nativeTerrain": "rough" },
+  "FORTRESS": { "nativeTerrain": "swamp" },
+  "CONFLUX": { "nativeTerrain": "grass" },
   "NEUTRAL": {}
 }
