@@ -2,6 +2,7 @@ import {
   INTERACTION_OUTCOME_KIND_BATTLE_STARTED,
   MOVEMENT_INTERACTION_KIND_MONSTER_COMBAT
 } from '../interaction-kinds.js'
+import { monsterCount } from '../state/map-objects.js'
 
 // Attacking a monster starts a battle; the monster leaves the map only once it is defeated.
 // It also guards the 8 tiles around it: stepping onto one starts the battle too.
@@ -14,12 +15,12 @@ export const monsterBehavior = Object.freeze({
     requiresSteppingIntoTarget: false,
     definitionsKey: 'monsters',
     defaultName: 'Monster',
-    resolveArrivalOutcome({ entity, tile }) {
+    resolveArrivalOutcome({ entity, tile, state }) {
       return {
         kind: INTERACTION_OUTCOME_KIND_BATTLE_STARTED,
         entityId: entity.id,
         entityType: entity.type,
-        count: entity.count,
+        count: monsterCount(state, entity.id) ?? entity.count,
         stacks: entity.stacks,
         tile
       }

@@ -102,11 +102,13 @@ As in H3, the popup is shown only while the right mouse button is held down and 
 - [x] (Not in H3, touch screens) Long press (500 ms) opens the same popup above the finger; lifting the finger closes it, a short tap still moves as before
 
 ### 2.2 Entity Data Model Expansion
-- [ ] Entities support `metadata` field in scenario JSON: `{ title, description, image, links[], tags[] }`
-- [ ] Metadata displayed in right-click panels and interaction modals
-- [ ] Entity `displayName` field (overrides type-based default name)
-- [ ] Entity `flavor` field (short text shown on hover in bottom info bar)
-- [ ] Validation: scenario loader validates entity metadata schema
+See `docs/notes/2026-12-02-entity-metadata.md`.
+- [x] Entities support `metadata` field in scenario JSON: `{ title, description, image, links[], tags[] }`
+- [x] Metadata displayed in right-click panels (title, description, picture, `https` links in a new tab)
+- [ ] Metadata in interaction modals: with signs (7.20)
+- [x] Entity `displayName` field (overrides type-based default name)
+- [x] Entity `flavor` field (short text shown on hover in bottom info bar)
+- [ ] Validation: scenario loader validates entity metadata schema (waits for scenarios from elsewhere, as AGENTS.md says of data checks)
 
 ### 2.3 Town View Screen
 See `docs/notes/2026-10-20-town-screen.md`.
@@ -537,10 +539,12 @@ See `docs/notes/2026-10-19-creature-database.md`.
 - [x] Monsters on map have a creature type and count (not just "skeleton"); the scenario must give every monster a count
 - [x] Monster count categories as in H3: Few (1-4), Several (5-9), Pack (10-19), Lots (20-49), Horde (50-99), Throng (100-249), Swarm (250-499), Zounds (500-999), Legion (1000+)
 - [x] Monster count shown on hover and in the right-click popup (category, not exact number)
-- [ ] Monster aggression: some flee, some join, some fight (based on army strength ratio + Diplomacy)
-- [ ] Monster growth over time: count increases each week (optional, based on scenario settings)
+- [ ] The rest in four parts; see `docs/notes/2026-12-02-wandering-monsters.md`.
+  - [x] 5.2.1 Weekly growth: +10% on the first day of each week after the first, fractions kept, never past 4000; a scenario monster may not grow
+  - [ ] 5.2.2 Disposition, mood and fleeing: "awed by the power of your forces", pursue or let them go
+  - [ ] 5.2.3 Joining, for free or for gold, and refusing
+  - [ ] 5.2.4 Diplomacy's part in it (4.7.3)
 - [x] Approaching a monster initiates combat (not instant defeat): the battle screen opens; Auto combat wins it for now (`docs/notes/2026-10-20-battle-screen.md`)
-- [ ] Weak monsters may offer to flee or join hero's army
 
 ### 5.3 Combat Grid & Layout
 See `docs/notes/2026-10-20-battle-screen.md` and `docs/notes/2026-10-20-monster-stacks-double-wide-and-battle-cursors.md`.
