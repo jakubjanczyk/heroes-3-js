@@ -129,6 +129,10 @@ function describe(kind, modifiers, { min, max }) {
   }
 }
 
+// A battle stack's morale or luck, already worked out with its spells.
+export const describeMoraleOrLuckValue = (kind, value) =>
+  describe(kind, [{ text: '', value }], { min: -Infinity, max: Infinity })
+
 export function getHeroMorale({ entity, definitions, townModifiers = [] }) {
   const creatures = armyCreatures(entity, definitions)
   return describe(

@@ -108,7 +108,7 @@ describe('creature info window behavior', () => {
       expect(readCreatureWindowCount()).toBe('10')
     })
 
-    test('the window lists Attack, Defense, Damage, Health and Speed', async () => {
+    test('the window lists every stat, with empty Shots for a creature that does not shoot and Health Left kept for battle', async () => {
       const { user } = await startOnHeroScreen(aCreatureScenario())
 
       await holdRightButtonOnHeroScreenArmySlot(user, 1)
@@ -116,8 +116,10 @@ describe('creature info window behavior', () => {
       expect(readCreatureWindowStats()).toEqual([
         'Attack 4',
         'Defense 5',
+        'Shots',
         'Damage 1 - 3',
         'Health 10',
+        'Health Left',
         'Speed 4'
       ])
     })
@@ -152,6 +154,7 @@ describe('creature info window behavior', () => {
         'Shots 12',
         'Damage 2',
         'Health 10',
+        'Health Left',
         'Speed 4'
       ])
     })

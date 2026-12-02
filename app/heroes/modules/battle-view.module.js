@@ -43,6 +43,7 @@ import {
   APP_UI_SPELL_BOOK_OPEN_REQUESTED
 } from '../../events.js'
 import { defineModule } from '../../modules/shared/module-runtime.js'
+import { renderCreatureWindow, showCreatureWindowUnder } from '../presentation/creature-window.js'
 import { renderMoraleOrLuckIcon } from '../presentation/morale-and-luck.js'
 import { shortCreatureName } from '../presentation/short-creature-name.js'
 import {
@@ -141,8 +142,11 @@ function renderSpellBolt(document, { spellName, from, to }) {
   return bolt
 }
 
+const DEFAULT_LONG_PRESS_MS = 500
+
 export const registerBattleViewModule = defineModule(
-  ({ emit, env }) => {
+  ({ emit, env, config }) => {
+    const longPressMs = config?.longPressMs ?? DEFAULT_LONG_PRESS_MS
     const document = env.document
     const gameShell = document?.querySelector('.game-shell')
     let map = null
@@ -167,6 +171,10 @@ export const registerBattleViewModule = defineModule(
     let pickedSpell = null
     // Shown in the status bar until the mouse leaves the hex it was given on.
     let statusNote = null
+    let creaturePopup = null
+    let longPressTimer = null
+    // The browser still sends a click when the finger of a long press lifts.
+    let ignoreNextClick = false
 
     function cloneTemplate(id) {
       return document.getElementById(id).content.firstElementChild.cloneNode(true)
@@ -218,6 +226,41 @@ export const registerBattleViewModule = defineModule(
       return shown?.stacks.find(
         (stack) => stack.count > 0 && stack.hexes.some((own) => isSameHex(own, hex))
       )
+    }
+
+    function showCreatureWindowOf(hex) {
+      const stack = findLivingStackOn(hex)
+      if (!stack?.creatureWindow) {
+        return
+      }
+      closeCreatureWindow()
+      creaturePopup = renderCreatureWindow(document, stack.creatureWindow)
+      showCreatureWindowUnder(gameShell, hexElementAt(hex), creaturePopup)
+    }
+
+    function closeCreatureWindow() {
+      clearTimeout(longPressTimer)
+      longPressTimer = null
+      creaturePopup?.remove()
+      creaturePopup = null
+    }
+
+    // A held right button, or a finger held still, shows the stack's window until it is let go.
+    function onBattlefieldPointerDown(event) {
+      ignoreNextClick = false
+      const hex = !question && !resultsWindow && readHex(event.target)
+      if (!hex) {
+        return
+      }
+      if (event.pointerType === 'touch') {
+        clearTimeout(longPressTimer)
+        longPressTimer = setTimeout(() => {
+          ignoreNextClick = true
+          showCreatureWindowOf(hex)
+        }, longPressMs)
+      } else if (event.button === 2 && !pickedSpell) {
+        showCreatureWindowOf(hex)
+      }
     }
 
     function findShot(hex) {
@@ -1173,6 +1216,7 @@ export const registerBattleViewModule = defineModule(
         return
       }
 
+      closeCreatureWindow()
       battleScreen.remove()
       battleScreen = null
       question = null
@@ -1392,6 +1436,11 @@ export const registerBattleViewModule = defineModule(
             if (!battleScreen?.contains(event.target)) {
               return
             }
+            if (ignoreNextClick) {
+              ignoreNextClick = false
+              event.stopPropagation()
+              return
+            }
 
             const action = event.target.closest('[data-battle-action]')?.dataset.battleAction
             if (action) {
@@ -1413,12 +1462,26 @@ export const registerBattleViewModule = defineModule(
           target: gameShell,
           type: 'contextmenu',
           handler: (event) => {
-            if (pickedSpell && battlefield?.contains(event.target)) {
-              event.preventDefault()
+            if (!battlefield?.contains(event.target)) {
+              return
+            }
+            event.preventDefault()
+            if (pickedSpell) {
               cancelPickedSpell()
             }
           }
         },
+        {
+          target: gameShell,
+          type: 'pointerdown',
+          handler: (event) => {
+            if (battlefield?.contains(event.target)) {
+              onBattlefieldPointerDown(event)
+            }
+          }
+        },
+        { target: env.window, type: 'pointerup', handler: closeCreatureWindow },
+        { target: env.window, type: 'pointercancel', handler: closeCreatureWindow },
         {
           target: document,
           type: 'keydown',
