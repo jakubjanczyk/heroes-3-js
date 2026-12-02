@@ -1,4 +1,4 @@
-import { heroFlight } from './state/hero-details.js'
+import { secondarySkillLevel } from './secondary-skills.js'
 
 // Adventure map movement:
 // - a step costs the movementCost of the tile the hero leaves: its road when both tiles have a
@@ -7,9 +7,11 @@ import { heroFlight } from './state/hero-details.js'
 //   all points left;
 // - when what is left after a step can't pay the cheapest straight step from the new tile (a
 //   road step when a road continues from it), it drops to 0.
+// Pathfinding takes `terrainDiscount` off a terrain's cost, never below 100; roads keep theirs.
 // A flying hero pays the lesser of a step's usual cost and 100 + the flight's penalty, and the
 // latter for a step off a tile they can't land on.
 const DEFAULT_TERRAIN_MOVEMENT_COST = 100
+const PATHFINDING_DISCOUNT = Object.freeze({ BASIC: 25, ADVANCED: 50, EXPERT: 75 })
 const NEIGHBOR_OFFSETS = [
   [-1, -1],
   [0, -1],
@@ -21,21 +23,25 @@ const NEIGHBOR_OFFSETS = [
   [1, 1]
 ]
 
-function terrainCost(map, tile) {
-  return map.getTerrainType(tile)?.movementCost ?? DEFAULT_TERRAIN_MOVEMENT_COST
+function terrainCost(map, tile, terrainDiscount) {
+  const cost = map.getTerrainType(tile)?.movementCost ?? DEFAULT_TERRAIN_MOVEMENT_COST
+  return Math.max(DEFAULT_TERRAIN_MOVEMENT_COST, cost - terrainDiscount)
 }
 
-function walkingStepCost(map, from, to) {
+function walkingStepCost({ map, from, to, terrainDiscount }) {
   const fromRoad = map.getRoadType(from)
-  return fromRoad && map.getRoadType(to) ? fromRoad.movementCost : terrainCost(map, from)
+  return fromRoad && map.getRoadType(to)
+    ? fromRoad.movementCost
+    : terrainCost(map, from, terrainDiscount)
 }
 
-function straightStepCost({ map, from, to, flight, canLand }) {
+function straightStepCost(step) {
+  const { from, flight, canLand } = step
   if (!flight) {
-    return walkingStepCost(map, from, to)
+    return walkingStepCost(step)
   }
   const flyingCost = DEFAULT_TERRAIN_MOVEMENT_COST + flight.penalty
-  return canLand(from) ? Math.min(walkingStepCost(map, from, to), flyingCost) : flyingCost
+  return canLand(from) ? Math.min(walkingStepCost(step), flyingCost) : flyingCost
 }
 
 // The cheapest straight step the hero could take next from `tile`.
@@ -51,13 +57,14 @@ function isDiagonalStep(from, to) {
 }
 
 function stepCost(step) {
-  const { map, from, to, flight = null, canLand = map.isPassable } = step
-  const straightCost = straightStepCost({ map, from, to, flight, canLand })
+  const { map, from, to, flight = null, canLand = map.isPassable, terrainDiscount = 0 } = step
+  const straightCost = straightStepCost({ map, from, to, flight, canLand, terrainDiscount })
   return isDiagonalStep(from, to) ? Math.floor(straightCost * Math.SQRT2) : straightCost
 }
 
-function chargeSteps({ map, path, remainingMovementPoints, flight = null, canLand }) {
-  const move = { map, flight, canLand: canLand ?? map.isPassable }
+function chargeSteps(steps) {
+  const { map, path, remainingMovementPoints, flight = null, canLand, terrainDiscount = 0 } = steps
+  const move = { map, flight, canLand: canLand ?? map.isPassable, terrainDiscount }
   const charges = []
   let remaining = remainingMovementPoints
 
@@ -81,6 +88,22 @@ function chargeSteps({ map, path, remainingMovementPoints, flight = null, canLan
   return charges
 }
 
-const flightOf = (state, heroId) => heroFlight(state, heroId)
+const WALKING = Object.freeze({ flight: null, terrainDiscount: 0 })
+const movementByHero = new WeakMap()
 
-export const heroesMovementRules = Object.freeze({ stepCost, chargeSteps, flightOf })
+// Read on every step the route search weighs, so worked out once per change to the hero.
+function movementOf(state, heroId) {
+  const hero = state.heroDetails?.[heroId]
+  if (!hero) {
+    return WALKING
+  }
+  if (!movementByHero.has(hero)) {
+    movementByHero.set(hero, {
+      flight: hero.flight ?? null,
+      terrainDiscount: PATHFINDING_DISCOUNT[secondarySkillLevel(hero, 'PATHFINDING')] ?? 0
+    })
+  }
+  return movementByHero.get(hero)
+}
+
+export const heroesMovementRules = Object.freeze({ stepCost, chargeSteps, movementOf })
