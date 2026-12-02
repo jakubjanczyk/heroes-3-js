@@ -52,6 +52,19 @@ Every rule below is checked against the Heroes 3 wiki's raw page source (Pathfin
 - Native terrains are faction data: `game/data/factions.json`, one entry per faction with creatures in `monsters.json` (`CASTLE`, `RAMPART`, `TOWER`, `INFERNO`, `NECROPOLIS`), each with its `nativeTerrain` named as in `terrain-types.js`. `NEUTRAL` has none. "Adding a town" in `2026-11-24-town-factions.md` gets the step when it is built.
 - The terrains native to the whole army reach the movement rules the way the Pathfinding discount does (4.6.1).
 
+## 4.6.5 Stopping a walk
+
+- A click or a key pressed while the player's hero walks stops them on the tile they are stepping onto; the step under way is finished and paid for, no step after it is taken (checked against the reference engine's movement controller: any input during a walk asks for a stop, honoured after the current step). The web search found no second source that says more than "a click stops the hero".
+- The rest of the route stays drawn and selected, as when the hero runs out of points: the Move button, or a click on the route's end, walks it on.
+- What stands on the tile reached is visited only if it is where the route was going; a stop never ends on a guarded tile the hero would not stop on, as a guarded tile already ends a route.
+- The engine doesn't stop a hero in the air or on water; we have no water walking or boats yet and a flying hero lands wherever they stand, so every tile can be stopped on for now.
+- Another player's hero (the computer's) can't be stopped by the player.
+
+### What we decided (4.6.5)
+
+- A left click anywhere on the adventure map (the tile clicked doesn't matter) or a key stops the walk; the click does nothing else: no new route.
+- The stop is not a saved fact of its own: the walk's facts already say where the hero ended.
+
 ## Left for other parts
 
 - The hero specialties in Logistics (Kyrre, Gunnar, Dessa) wait for hero specialties (4.4); Navigation for water and boats (7.10); the Nomads' sand walking for their creature.
