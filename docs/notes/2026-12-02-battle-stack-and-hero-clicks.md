@@ -17,6 +17,6 @@ The roadmap's 5.3 item "Clicking your own stack shows its creature's details and
 ## Left for later
 
 - A primary skill changed in battle shown as "30(22)": nothing changes a hero's skills during a battle yet.
-- The side panels that stay beside the battlefield are an option of the reference engine, not the game's; left out.
+- The side panels beside the battlefield (both heroes' panels and one for the hovered or active stack) are the HD mod's and the reference engine's, not the original game's: a later optional part in 5.3 of the roadmap. A click still opens the big creature window.
 - The enemy hero's popup shows the same numbers. Hiding them (the game shows less for an enemy without a Thieves' Guild) waits for 8.1.
 - The spell and creature descriptions on a click inside the window (already listed in the creature window note).

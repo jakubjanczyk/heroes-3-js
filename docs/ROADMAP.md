@@ -560,6 +560,7 @@ See `docs/notes/2026-10-20-battle-screen.md` and `docs/notes/2026-10-20-monster-
 - [ ] Hex coordinate system with neighbor calculation
 - [x] Mouse hover highlights the hex under it, as H3's cursor shadow: a hex the stack can move to, or every hex of an enemy it can attack or shoot (`docs/notes/2026-10-20-battle-hover-highlight.md`)
 - [ ] Hover shows a stack's movement/attack range
+- [ ] (Not in H3, optional extra) Side panels beside the battlefield on wide screens, as the HD mod and the reference engine have: each hero's panel (portrait, Att/Def/Pwr/Know, morale, luck, spell points) kept on screen all battle, and a panel for the stack under the mouse or the active stack (portrait with count, Att/Def with battle values, Dmg, Health, morale, luck, active spells). See `docs/notes/2026-12-02-battle-stack-and-hero-clicks.md`.
 
 ### 5.4 Combat Turn Order
 See `docs/notes/2026-10-20-battle-turns-and-movement.md`.
