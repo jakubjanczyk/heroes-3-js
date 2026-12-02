@@ -62,7 +62,7 @@ describe('path preview behavior', () => {
     expectPreviewTargetAt(2, 0)
     expectHeroAt(0, 0)
 
-    confirmTileClickByDispatch(2, 0)
+    dispatchTileClick(2, 0)
     await flushMicrotasks()
 
     expectHeroAt(2, 0)
