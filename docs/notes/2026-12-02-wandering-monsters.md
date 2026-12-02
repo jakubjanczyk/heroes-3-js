@@ -60,6 +60,13 @@ Checked against the Heroes 3 wiki's raw page source (Wandering creature, Diploma
 - A battle against a monster now starts from its current count rather than the scenario's, which also fixes a monster attacked again after a hero retreated from it.
 - Tests: `tests/behavior/behavior.monsters.test.js`, "weekly growth".
 
+## Built (5.2.2)
+
+- The rules are in `game/heroes/monster-mood.js`; the monster's arrival outcome rolls or reads the mood and says whether the group flees (`game/heroes/entity-behaviors/monster.js`).
+- The `monsterMoods` slice keeps each group's mood from `fact.monster.mood.rolled`.
+- The roll comes from the interaction module's `interactionRandom` config.
+- Tests: `tests/behavior/behavior.monsters.test.js`, "fleeing", and `behavior.computer-battles.test.js`, the computer hero pursuing.
+
 ## Left
 
-- 5.2.2 to 5.2.4 as above.
+- 5.2.3 and 5.2.4 as above.

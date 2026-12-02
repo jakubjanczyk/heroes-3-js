@@ -41,7 +41,14 @@ export const ARMY_THAT_WINS = [{ creature: 'ANGEL', count: 10 }]
 
 export const aMonster = () =>
   builder(
-    { id: 'monster-1', kind: 'MONSTER', type: 'SKELETON', count: 10, tile: { x: 1, y: 0 } },
+    {
+      id: 'monster-1',
+      kind: 'MONSTER',
+      type: 'SKELETON',
+      count: 10,
+      tile: { x: 1, y: 0 },
+      neverFlees: true
+    },
     (monster) => ({
       ...placeable(monster),
       // The number of stacks it splits into in battle, as a map may set it.
@@ -50,6 +57,13 @@ export const aMonster = () =>
       },
       withGrows(grows) {
         monster.grows = grows
+      },
+      // COMPLIANT, FRIENDLY, AGGRESSIVE, HOSTILE or SAVAGE.
+      withDisposition(disposition) {
+        monster.disposition = disposition
+      },
+      withNeverFlees(neverFlees) {
+        monster.neverFlees = neverFlees
       }
     })
   )

@@ -32,13 +32,13 @@ export function createEntityBehaviors(behaviors = []) {
     return getArrivalInteraction(entity) !== null
   }
 
-  function resolveArrivalOutcome({ entity, definitions = {}, tile, state, heroId }) {
+  function resolveArrivalOutcome({ entity, definitions = {}, tile, state, heroId, random }) {
     const interaction = getArrivalInteraction(entity)
     if (!interaction) {
       return null
     }
 
-    return interaction.resolveArrivalOutcome({ entity, definitions, tile, state, heroId })
+    return interaction.resolveArrivalOutcome({ entity, definitions, tile, state, heroId, random })
   }
 
   return Object.freeze({

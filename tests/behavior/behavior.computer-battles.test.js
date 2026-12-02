@@ -263,6 +263,28 @@ describe('computer heroes fighting monsters behavior', () => {
       ])
     })
 
+    test("blue's hero pursues a monster that would flee from it, and keeps only the survivors", async () => {
+      const { user } = await setupApp(
+        aBattleScenario(
+          aBlueHero([{ creature: 'SKELETON', count: 20 }]),
+          aMonsterOf('STINGER', 10).withStacks(1).withNeverFlees(false).at(19, 2)
+        ),
+        { appConfig: { random: LOWEST_ROLLS, interactionRandom: LOWEST_ROLLS } }
+      )
+
+      await endTurn(user)
+
+      expect(await readBlueArmyAt(user, { x: 18, y: 2 })).toEqual([
+        'Skeletons 11',
+        '',
+        '',
+        '',
+        '',
+        '',
+        ''
+      ])
+    })
+
     test("blue's hero beaten by a monster is gone from the map, and the monster stays", async () => {
       const { user } = await setupApp(
         aBattleScenario(

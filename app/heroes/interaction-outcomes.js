@@ -25,6 +25,8 @@ import {
   APP_COMMAND_MARKETPLACE_OPEN_REQUESTED,
   APP_FACT_ARTIFACT_PICKED_UP,
   APP_FACT_BATTLE_STARTED,
+  APP_FACT_ENTITY_REMOVED,
+  APP_FACT_MONSTER_MOOD_ROLLED,
   APP_FACT_RESOURCE_COLLECTED,
   APP_FACT_TOWN_VISITED,
   APP_FACT_TREASURE_CHEST_OPENED,
@@ -151,12 +153,53 @@ function toEntityFactDetail(outcome) {
   }
 }
 
+function monsterMoodRolled(outcome) {
+  if (outcome.rolledMood === undefined) {
+    return []
+  }
+  return [
+    {
+      type: APP_FACT_MONSTER_MOOD_ROLLED,
+      detail: { entityId: outcome.entityId, mood: outcome.rolledMood }
+    }
+  ]
+}
+
+function meetMonsters(outcome) {
+  const battle = {
+    type: APP_FACT_BATTLE_STARTED,
+    detail: { ...toEntityFactDetail(outcome), count: outcome.count, stacks: outcome.stacks }
+  }
+  if (!outcome.flees) {
+    return { facts: [...monsterMoodRolled(outcome), battle] }
+  }
+  return {
+    facts: monsterMoodRolled(outcome),
+    modal: {
+      interactionKind: outcome.kind,
+      entityId: outcome.entityId,
+      entityType: outcome.entityType,
+      title: null,
+      message: `The ${outcome.creaturePlural}, awed by the power of your forces, begin to scatter.  Do you wish to pursue and engage them?`,
+      isQuestion: true
+    },
+    factsOnModalClosed: [],
+    otherPlayersChoice: 'yes',
+    eventsByChoice: {
+      yes: [battle],
+      no: [{ type: APP_FACT_ENTITY_REMOVED, detail: { entityId: outcome.entityId } }]
+    }
+  }
+}
+
 // Every event the outcomes below can emit, declared so the interaction module may emit them.
 export const heroesOutcomeEvents = Object.freeze([
   APP_FACT_ARTIFACT_PICKED_UP,
   APP_COMMAND_DWELLING_RECRUIT_REQUESTED,
   APP_UI_DWELLING_RECRUIT_OPEN_REQUESTED,
   APP_FACT_BATTLE_STARTED,
+  APP_FACT_ENTITY_REMOVED,
+  APP_FACT_MONSTER_MOOD_ROLLED,
   APP_FACT_RESOURCE_COLLECTED,
   APP_FACT_TOWN_VISITED,
   APP_FACT_TREASURE_CHEST_OPENED,
@@ -169,14 +212,7 @@ export const heroesOutcomeEvents = Object.freeze([
 
 export const heroesOutcomeEffects = Object.freeze({
   [INTERACTION_OUTCOME_KIND_ARTIFACT_PICKED_UP]: pickUpArtifact,
-  [INTERACTION_OUTCOME_KIND_BATTLE_STARTED]: (outcome) => ({
-    facts: [
-      {
-        type: APP_FACT_BATTLE_STARTED,
-        detail: { ...toEntityFactDetail(outcome), count: outcome.count, stacks: outcome.stacks }
-      }
-    ]
-  }),
+  [INTERACTION_OUTCOME_KIND_BATTLE_STARTED]: meetMonsters,
   [INTERACTION_OUTCOME_KIND_DWELLING_VISITED]: (outcome) => {
     const dwelling = { heroId: outcome.heroId, entityId: outcome.entityId }
     if (outcome.guards) {
