@@ -1,0 +1,8 @@
+{
+  "CASTLE": { "nativeTerrain": "grass" },
+  "RAMPART": { "nativeTerrain": "grass" },
+  "TOWER": { "nativeTerrain": "snow" },
+  "INFERNO": { "nativeTerrain": "lava" },
+  "NECROPOLIS": { "nativeTerrain": "dirt" },
+  "NEUTRAL": {}
+}
