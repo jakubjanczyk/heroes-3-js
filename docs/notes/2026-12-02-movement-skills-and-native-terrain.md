@@ -29,7 +29,14 @@ Every rule below is checked against the Heroes 3 wiki's raw page source (Pathfin
 - The base is 1500 until 4.6.4, so: 1650 / 1800 / 1950. With the base of 4.6.4 the percentages are always whole numbers, as every base in the table ends in 0.
 - The hero's full points (the maximum of the movement bar) are the base plus Logistics. A day starts with the full points plus the artifacts and the Stables, as now.
 - A hero who starts the game with Logistics (Kyrre, a Rampart Ranger, has Basic), or is hired with it, starts with those points.
-- A hero who learns Logistics during the day (a level-up, a Witch Hut) gets the points from the next day: the points of the day are worked out at its start (the wiki: "Base movement is calculated only at the beginning of each day"). Whether the bar's maximum changes at once is to be settled when 4.6.2 is planned.
+- A hero who learns Logistics during the day (a level-up, a Witch Hut) gets the points from the next day: the points of the day are worked out at its start (the wiki: "Base movement is calculated only at the beginning of each day"). The engine works the hero's full points out each time it needs them, so the bar's maximum and the day count on the cursor change at once, while the points left today don't.
+
+### What we decided (4.6.2)
+
+- The hero's full points are worked out from the hero's Logistics where a hero's points are set: at the start of the game, on hiring and at the start of each day. They are the movement bar's maximum and what the cursor's day count takes for each day after today, so both follow Logistics without new code.
+- A hero who learns Logistics during the day gets the higher maximum at once, as the engine does; the points left today stay as they are.
+- The day's points are the full points plus the artifacts, and the Stables add their 400 to what is left, as now: neither is grown by Logistics.
+- The computer heroes' points come from the same new day, so they get Logistics too.
 
 ## 4.6.3 Native terrain
 
