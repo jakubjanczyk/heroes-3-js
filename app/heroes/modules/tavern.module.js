@@ -2,6 +2,7 @@ import { isHero, isTown } from '../../../game/domain/entity-queries.js'
 import { startingArtifacts } from '../../../game/heroes/artifacts.js'
 import { getHeroArmy } from '../../../game/heroes/hero-army.js'
 import { getHeroLuck, getHeroMorale } from '../../../game/heroes/morale-and-luck.js'
+import { fullMovementPoints } from '../../../game/heroes/movement-points.js'
 import { getHeroPrimarySkills } from '../../../game/heroes/primary-skills.js'
 import { startingSecondarySkills } from '../../../game/heroes/secondary-skills.js'
 import { maxSpellPoints } from '../../../game/heroes/spell-points.js'
@@ -49,6 +50,7 @@ const HIRED_HERO_ID_PREFIX = 'hired-hero-'
 export const registerTavernModule = defineModule(
   ({ emit, emitAll, config, state }) => {
     const random = typeof config?.random === 'function' ? config.random : Math.random
+    const baseMovementPoints = config?.maxMovementPoints ?? 1500
     let definitions = {}
     let townsById = new Map()
     let pool = []
@@ -174,11 +176,16 @@ export const registerTavernModule = defineModule(
     }
 
     // Hired back on the day they left, a hero has the movement points they had left.
-    function movementPointsLeft(hero) {
+    function movementPointsOnHiring(hero) {
       const current = state.get()
-      return hero.heroId && hero.turnNumber === turnNumber(current)
-        ? { movementPoints: heroMovementPoints(current, hero.heroId) }
-        : {}
+      if (hero.heroId && hero.turnNumber === turnNumber(current)) {
+        return heroMovementPoints(current, hero.heroId)
+      }
+      const skills = hero.heroId
+        ? heroById(current, hero.heroId).secondarySkills
+        : startingSecondarySkills({ name: hero.name }, definitions)
+      const max = fullMovementPoints(baseMovementPoints, skills)
+      return { value: max, max }
     }
 
     function hire(townId, slot) {
@@ -214,7 +221,7 @@ export const registerTavernModule = defineModule(
             heroClass: hero.heroClass,
             army: hero.army,
             ...(hero.warMachines ? { warMachines: hero.warMachines } : {}),
-            ...movementPointsLeft(hero),
+            movementPoints: movementPointsOnHiring(hero),
             ...(hero.heroId ? refilledSpellPoints(hero, heroById(current, hero.heroId)) : {})
           }
         },

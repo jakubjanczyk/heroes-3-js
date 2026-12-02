@@ -396,7 +396,7 @@ The Sleep hero button is shown disabled until then (1.3). The rules (which butto
 - [x] Roads (needs a road layer): used only when both tiles have a road, cost of the road left: dirt 75, gravel 65, cobblestone 50
 - [ ] The rest in five parts, one rule at a time; see `docs/notes/2026-12-02-movement-skills-and-native-terrain.md`.
   - [x] 4.6.1 Pathfinding takes 25 / 50 / 75 off a step's terrain cost, never below 100; roads unchanged
-  - [ ] 4.6.2 Logistics adds 10 / 20 / 30% of the base points (1500 for now), not of artifacts or the Stables
+  - [x] 4.6.2 Logistics adds 10 / 20 / 30% of the base points (1500 for now), not of artifacts or the Stables
   - [ ] 4.6.3 Native terrain: an army of creatures all native to the terrain left pays 100 for the step; neutral creatures have none (`game/data/factions.json`)
   - [ ] 4.6.4 Movement points from the army's slowest creature: 1300 to 2000 at the start of each day, in place of the flat 1500
   - [ ] 4.6.5 A click while the hero walks stops them at the next tile
