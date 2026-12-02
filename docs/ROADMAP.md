@@ -538,7 +538,7 @@ See `docs/notes/2026-10-19-creature-database.md`.
 - [x] Monster count categories as in H3: Few (1-4), Several (5-9), Pack (10-19), Lots (20-49), Horde (50-99), Throng (100-249), Swarm (250-499), Zounds (500-999), Legion (1000+)
 - [x] Monster count shown on hover and in the right-click popup (category, not exact number)
 - [ ] The rest in four parts; see `docs/notes/2026-12-02-wandering-monsters.md`.
-  - [ ] 5.2.1 Weekly growth: +10% on the first day of each week after the first, fractions kept, never past 4000; a scenario monster may not grow
+  - [x] 5.2.1 Weekly growth: +10% on the first day of each week after the first, fractions kept, never past 4000; a scenario monster may not grow
   - [ ] 5.2.2 Disposition, mood and fleeing: "awed by the power of your forces", pursue or let them go
   - [ ] 5.2.3 Joining, for free or for gold, and refusing
   - [ ] 5.2.4 Diplomacy's part in it (4.7.3)

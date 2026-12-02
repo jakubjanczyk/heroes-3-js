@@ -173,15 +173,47 @@ export const visitableObjectsSlice = {
   }
 }
 
-// How many creatures a monster has left after a battle it won; the others keep the scenario's.
+const MONSTER_GROWTH_CAP = 4000
+// A group keeps the fraction it grows by in its power: a thousand per creature.
+const POWER_PER_CREATURE = 1000
+
+const monsterGroup = (count, grows) => ({ count, power: count * POWER_PER_CREATURE, grows })
+
+function grownMonsterGroup(group) {
+  if (!group.grows || group.count >= MONSTER_GROWTH_CAP) {
+    return group
+  }
+  const power = Math.floor((group.power * 110) / 100)
+  return {
+    ...group,
+    power,
+    count: Math.min(Math.floor(power / POWER_PER_CREATURE), MONSTER_GROWTH_CAP)
+  }
+}
+
+function growMonsters(groups, { turnNumber }) {
+  if (calendarDateOfTurn(turnNumber).day !== 1) {
+    return groups
+  }
+  return Object.fromEntries(
+    Object.entries(groups).map(([entityId, group]) => [entityId, grownMonsterGroup(group)])
+  )
+}
+
 export const monsterCountsSlice = {
   key: 'monsterCounts',
-  initial: () => ({}),
+  initial: ({ scenario }) =>
+    Object.fromEntries(
+      (scenario?.entities ?? [])
+        .filter((entity) => isEntityKind(entity, 'MONSTER'))
+        .map((monster) => [monster.id, monsterGroup(monster.count, monster.grows !== false)])
+    ),
   on: {
-    'fact.monster.count.changed': (counts, { entityId, count }) => ({
-      ...counts,
-      [entityId]: count
-    })
+    'fact.monster.count.changed': (groups, { entityId, count }) => ({
+      ...groups,
+      [entityId]: monsterGroup(count, groups[entityId]?.grows ?? true)
+    }),
+    'fact.turn.ended': growMonsters
   }
 }
 
@@ -256,7 +288,7 @@ export function hasBeenInside(state, entityId, player) {
 }
 
 export function monsterCount(state, entityId) {
-  return state.monsterCounts[entityId] ?? null
+  return state.monsterCounts[entityId]?.count ?? null
 }
 
 // What each treasure chest holds: its tier, or for an artifact chest the artifact and the tier

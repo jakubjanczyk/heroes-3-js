@@ -42,3 +42,13 @@ Checked against the Heroes 3 wiki's raw page source (Wandering creature, Diploma
 ## Open questions
 
 - For gold, the wiki says sympathy + D + 2 ≥ mood; the open-source engine says 2 × (D − 1) + sympathy + 1 ≥ mood. They agree with no Diplomacy and differ with it. Needed for 5.2.4.
+
+## Built (5.2.1)
+
+- The `monsterCounts` slice holds every scenario monster's count, power and whether it grows, and grows them on the turn that starts a new week (`game/heroes/state/map-objects.js`).
+- A battle against a monster now starts from its current count rather than the scenario's, which also fixes a monster attacked again after a hero retreated from it.
+- Tests: `tests/behavior/behavior.monsters.test.js`, "weekly growth".
+
+## Left
+
+- 5.2.2 to 5.2.4 as above.

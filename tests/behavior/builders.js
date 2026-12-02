@@ -47,6 +47,9 @@ export const aMonster = () =>
       // The number of stacks it splits into in battle, as a map may set it.
       withStacks(stacks) {
         monster.stacks = stacks
+      },
+      withGrows(grows) {
+        monster.grows = grows
       }
     })
   )
