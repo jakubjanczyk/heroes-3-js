@@ -1,0 +1,44 @@
+# Wandering monsters: growth, fleeing and joining (2026-12-02)
+
+Roadmap 5.2, the rest after monster counts (`2026-10-18-monster-counts.md`). Built in four parts.
+
+Checked against the Heroes 3 wiki's raw page source (Wandering creature, Diplomacy, and the advevent.txt page of Translation Data) and against an open-source engine's wandering monster code and game settings. Horn of the Abyss rules are left out.
+
+## Rules
+
+### Weekly growth (5.2.1)
+
+- On day 1 of every week but the first, every monster on the map grows by 10%. The fraction is kept: the group holds a "power" of count × 1000, grows that by 10% (rounded down), and its count is power / 1000 rounded down. A group of 1 becomes 2 on week 9 (Month 3, Week 1).
+- A group of 4000 or more doesn't grow; growth never takes it past 4000.
+- The map maker can mark a group as not growing.
+- No message: the player sees it only in the group's size word (status bar, right-click) and in battle.
+
+### Disposition and mood (5.2.2, 5.2.3)
+
+- Each group has a disposition set by the map maker; the default is Aggressive. Mood, rolled once at the start of the game: Compliant -4, Friendly 1–7, Aggressive 1–10, Hostile 4–10, Savage 10.
+- Strength ratio k = hero army strength × √((1 + 0.05 × Attack) × (1 + 0.05 × Defense)) / monster army strength; army strength is the sum of count × AI value.
+- Strength value: 11 for k ≥ 7, ⌊2 × (k − 1)⌋ for 1 ≤ k < 7, −1 for 0.5 ≤ k < 1, −2 for 0.333 ≤ k < 0.5, −3 below.
+- Sympathy: 0; 1 if the hero has at least one creature of the same kind (its upgrade or downgrade counts); 2 if more than half the hero's creatures are.
+- Diplomacy value D: 1 with no Diplomacy, up to 4 at Expert.
+- Charisma C = strength value + D + sympathy. C < mood: they fight.
+- Otherwise: join for free if sympathy + D ≥ mood; offer to join for gold (their full recruit cost) if close enough (see open question); else flee.
+- Fleeing: "The %s, awed by the power of your forces, begin to scatter.  Do you wish to pursue and engage them?" (`core.advevent.90`). Yes fights, No removes the group. A group marked "never flees" fights instead.
+- Joining for free: "{Followers}  A group of %s with a desire for greater glory wish to join you. Do you accept?" (`core.advevent.85`).
+- For gold: "The %s is swayed by your diplomatic tongue, and offers to join your army for the sum of %d gold.  Do you accept?" (`core.advevent.86`). Not enough gold: "You don't have enough gold" (`core.genrltxt.29`), then as refused.
+- Refusing an offer: they flee if charisma > mood, otherwise "Insulted by your refusal of their offer, the monsters attack!" (`core.advevent.87`) and the battle starts.
+
+## Parts
+
+1. **5.2.1 Weekly growth.** This part.
+2. **5.2.2 Disposition, mood and fleeing**: the scenario's disposition and "never flees", mood rolled and saved, the strength check, the flee question.
+3. **5.2.3 Joining**: for free and for gold, refusing, the army having no room.
+4. **5.2.4 Diplomacy**: the skill's levels in D (4.7.3).
+
+## Decisions (5.2.1)
+
+- A scenario monster may say `"grows": false`; growth is on by default.
+- After a battle the monsters won, the survivors' power starts again at count × 1000 (the fraction is dropped).
+
+## Open questions
+
+- For gold, the wiki says sympathy + D + 2 ≥ mood; the open-source engine says 2 × (D − 1) + sympathy + 1 ≥ mood. They agree with no Diplomacy and differ with it. Needed for 5.2.4.
