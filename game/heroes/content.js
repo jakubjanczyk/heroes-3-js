@@ -49,8 +49,11 @@ export const heroesContent = Object.freeze({
     treasureChestBehavior
   ]),
   movementRules: heroesMovementRules,
-  startingMovementPoints: ({ hero, definitions, base }) => {
-    const max = fullMovementPoints(base, heroStartingSecondarySkills(hero, definitions))
+  startingMovementPoints: ({ hero, definitions }) => {
+    const max = fullMovementPoints(
+      { army: hero.army, secondarySkills: heroStartingSecondarySkills(hero, definitions) },
+      definitions?.monsters
+    )
     const artifacts = startingArtifacts(hero.artifacts, definitions)
     return { value: max + artifactLandMovementPoints(artifacts, definitions), max }
   },
