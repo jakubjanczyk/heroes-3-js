@@ -102,11 +102,13 @@ As in H3, the popup is shown only while the right mouse button is held down and 
 - [x] (Not in H3, touch screens) Long press (500 ms) opens the same popup above the finger; lifting the finger closes it, a short tap still moves as before
 
 ### 2.2 Entity Data Model Expansion
-- [ ] Entities support `metadata` field in scenario JSON: `{ title, description, image, links[], tags[] }`
-- [ ] Metadata displayed in right-click panels and interaction modals
-- [ ] Entity `displayName` field (overrides type-based default name)
-- [ ] Entity `flavor` field (short text shown on hover in bottom info bar)
-- [ ] Validation: scenario loader validates entity metadata schema
+See `docs/notes/2026-12-02-entity-metadata.md`.
+- [x] Entities support `metadata` field in scenario JSON: `{ title, description, image, links[], tags[] }`
+- [x] Metadata displayed in right-click panels (title, description, picture, `https` links in a new tab)
+- [ ] Metadata in interaction modals: with signs (7.20)
+- [x] Entity `displayName` field (overrides type-based default name)
+- [x] Entity `flavor` field (short text shown on hover in bottom info bar)
+- [ ] Validation: scenario loader validates entity metadata schema (waits for scenarios from elsewhere, as AGENTS.md says of data checks)
 
 ### 2.3 Town View Screen
 See `docs/notes/2026-10-20-town-screen.md`.
@@ -266,11 +268,11 @@ Heroes become characters with identity and progression.
 - [x] Stats shown in the hero screen (4.3b)
 - [x] Attack: increases creature damage dealt in combat (`docs/notes/2026-10-20-battle-attacks.md`)
 - [x] Defense: reduces creature damage taken in combat
-- [ ] Power: increases spell damage/duration
-- [ ] Knowledge: determines max mana (Knowledge * 10)
+- [x] Power: increases spell damage/duration
+- [x] Knowledge: determines max mana (Knowledge * 10)
 
 ### 4.2 Hero Experience & Leveling
-- [ ] Heroes earn XP from: defeating monsters, visiting XP objects (Learning Stone, etc.)
+- [x] Heroes earn XP from: defeating monsters, visiting XP objects (Learning Stone, etc.)
   - [x] For now: Treasure Chests (see 7.7)
   - [x] Winning a battle: the health of every enemy creature killed (see 5.9)
 - [x] XP thresholds per level as in H3: 1000, 2000, 3200, 4600, 6200, 8000, 10000, 12200, 14700, 17500, 20600, then each step 20% more than the one before
@@ -281,7 +283,7 @@ Heroes become characters with identity and progression.
 - [ ] Choose one of two secondary skills on level-up (4.7.2)
 - [x] Hero level shown on the hero screen ("Level 3 Knight"), the only place H3 shows it (4.3b)
 - [x] Current experience shown on the hero screen (4.3b)
-- [ ] Right-clicking Experience on the hero screen shows the level, the experience for the next level and the current experience, as in H3
+- [x] Right-clicking Experience on the hero screen shows the level, the experience for the next level and the current experience, as in H3 (with 4.3b's primary skill popups; `docs/notes/2026-10-23-hero-screen.md`)
 
 ### 4.3 Hero Army
 - [x] Hero carries up to 7 creature stacks, each in its own slot; a scenario gives every hero an army
@@ -310,7 +312,7 @@ The H3 hero screen, laid out as the game's; see `docs/notes/2026-10-23-hero-scre
 - [x] Secondary skills fill their eight frames (4.7.1)
 - [ ] Fill the other frames as their features come: specialty (4.4), morale and luck, spell points and the spell book (4.8), artifacts and backpack (M7), Quest Log, Dismiss Hero (4.5), formations and tactics (5.3)
 - [x] Rearranging the army there (4.3)
-- [ ] Right-click info on each part, as H3's popups (primary skill descriptions, experience)
+- [x] Right-click info on each part, as H3's popups: the primary skills and Experience (the portrait and specialty come with 4.4)
 - [ ] The hero list down the right side switches between heroes (4.5); it shows the one hero for now
 - [x] Status bar text over the army slots, as in town without "(visiting)": "Select Pikeman", "Move Pikeman", "Exchange Pikeman with Archer", "Combine Pikeman armies", "Empty"
 - [ ] Status bar text over the portrait (the hero's name) and the buttons
@@ -381,7 +383,7 @@ The Sleep hero button is shown disabled until then (1.3). The rules (which butto
 - [ ] The hero list shows which heroes are asleep; a hero stays asleep after a reload and over new days until woken
 
 ### 4.6 Movement Points & Terrain
-- [x] 1500 MP per day for now (H3: 1300-2000 from the slowest creature's speed; needs hero army, 4.3)
+- [x] 1300 to 2000 MP per day from the army's slowest creature (4.6.4)
 - [x] A step costs the terrain of the tile the hero leaves:
   - Grass, dirt, lava, subterranean: 100
   - Rough: 125
@@ -398,8 +400,9 @@ The Sleep hero button is shown disabled until then (1.3). The rules (which butto
   - [x] 4.6.1 Pathfinding takes 25 / 50 / 75 off a step's terrain cost, never below 100; roads unchanged
   - [x] 4.6.2 Logistics adds 10 / 20 / 30% of the base points (1500 for now), not of artifacts or the Stables
   - [x] 4.6.3 Native terrain: an army of creatures all native to the terrain left pays 100 for the step; neutral creatures have none (`game/data/factions.json`)
-  - [ ] 4.6.4 Movement points from the army's slowest creature: 1300 to 2000 at the start of each day, in place of the flat 1500
+  - [x] 4.6.4 Movement points from the army's slowest creature: 1300 to 2000 at the start of each day, in place of the flat 1500
   - [x] 4.6.5 A click while the hero walks stops them at the next tile
+  - [ ] 4.6.6 Speed artifacts (Necklace of Swiftness, Ring of the Wayfarer, Cape of Velocity): +1 / +1 / +2 creature speed in battle, counted in the day's movement points
 
 ### 4.7 Hero Secondary Skills
 Built in three parts; see `docs/notes/2026-10-26-secondary-skills.md`.
@@ -537,10 +540,12 @@ See `docs/notes/2026-10-19-creature-database.md`.
 - [x] Monsters on map have a creature type and count (not just "skeleton"); the scenario must give every monster a count
 - [x] Monster count categories as in H3: Few (1-4), Several (5-9), Pack (10-19), Lots (20-49), Horde (50-99), Throng (100-249), Swarm (250-499), Zounds (500-999), Legion (1000+)
 - [x] Monster count shown on hover and in the right-click popup (category, not exact number)
-- [ ] Monster aggression: some flee, some join, some fight (based on army strength ratio + Diplomacy)
-- [ ] Monster growth over time: count increases each week (optional, based on scenario settings)
+- [ ] The rest in four parts; see `docs/notes/2026-12-02-wandering-monsters.md`.
+  - [x] 5.2.1 Weekly growth: +10% on the first day of each week after the first, fractions kept, never past 4000; a scenario monster may not grow
+  - [ ] 5.2.2 Disposition, mood and fleeing: "awed by the power of your forces", pursue or let them go
+  - [ ] 5.2.3 Joining, for free or for gold, and refusing
+  - [ ] 5.2.4 Diplomacy's part in it (4.7.3)
 - [x] Approaching a monster initiates combat (not instant defeat): the battle screen opens; Auto combat wins it for now (`docs/notes/2026-10-20-battle-screen.md`)
-- [ ] Weak monsters may offer to flee or join hero's army
 
 ### 5.3 Combat Grid & Layout
 See `docs/notes/2026-10-20-battle-screen.md` and `docs/notes/2026-10-20-monster-stacks-double-wide-and-battle-cursors.md`.

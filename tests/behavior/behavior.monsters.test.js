@@ -14,12 +14,15 @@ import {
   expectMonsterPresent,
   expectNoPreview,
   expectPreviewTargetAt,
-  expectResourcePresent
+  expectResourcePresent,
+  hoverTile
 } from './adventure-map.utils.js'
 import {
   closeLevelUpPopup,
+  endTurns,
   expectMovementPoints,
   expectResourceTotal,
+  expectStatusBarText,
   getTreasureChestDialog,
   queryLevelUpPopup,
   readTownList
@@ -31,7 +34,16 @@ import {
   setupMovementBehaviorApp,
   waitMs
 } from './app.utils.js'
-import { getBattleScreen, queryBattleScreen, winBattle } from './battle.utils.js'
+import {
+  closeBattleResults,
+  getBattleScreen,
+  moveActiveStackTo,
+  queryBattleScreen,
+  readBattleStacks,
+  retreat,
+  startBattle,
+  winBattle
+} from './battle.utils.js'
 import {
   ARMY_THAT_WINS,
   aHero,
@@ -87,7 +99,7 @@ describe('monster interaction behavior', () => {
     await waitMs()
 
     expectHeroAt(0, 0)
-    expectMovementPoints(1400)
+    expectMovementPoints(1900, 2000)
     expectMonsterPresent('monster-1')
     expect(getBattleScreen()).toBeTruthy()
 
@@ -119,7 +131,7 @@ describe('monster interaction behavior', () => {
     await flushMicrotasks()
 
     expectHeroAt(1, 0)
-    expectMovementPoints(1400)
+    expectMovementPoints(1900, 2000)
     expectMonsterPresent('monster-1')
 
     await winBattle(user)
@@ -428,6 +440,125 @@ describe('tiles a monster guards', () => {
       await winBattle(user)
 
       expect(getTreasureChestDialog()).toBeTruthy()
+    })
+  })
+
+  describe('weekly growth', () => {
+    const DAYS_TO_NEXT_WEEK = 7
+    const DAYS_IN_WEEK_ONE_AFTER_THE_FIRST = 6
+
+    const aScenarioWithSkeletons = (monster) =>
+      aScenario()
+        .withSize(3)
+        .withEntities(aHero(), monster.withType('SKELETON').at(2, 0))
+        .withDefinitions({ monsters })
+
+    async function setupSkeletons(count, { eventLog, grows } = {}) {
+      const monster = aMonster().withCount(count)
+      if (grows === false) {
+        monster.withGrows(false)
+      }
+      return setupMovementBehaviorApp({
+        loadGameOptions: aScenarioWithSkeletons(monster).build(),
+        eventLog
+      })
+    }
+
+    async function battleCountAfterWeeks(count, weeks) {
+      await startBattle(aScenarioWithSkeletons(aMonster().withCount(count).withStacks(1)), {
+        beforeAttack: ({ user }) => endTurns(user, weeks * DAYS_TO_NEXT_WEEK)
+      })
+      return readBattleStacks()
+        .filter(({ column }) => column === 15)
+        .map(({ stack }) => stack)
+    }
+
+    test('given 18 skeletons when the first week passes then they are still a pack', async () => {
+      const { user } = await setupSkeletons(18)
+
+      await endTurns(user, DAYS_IN_WEEK_ONE_AFTER_THE_FIRST)
+      await hoverTile(user, 2, 0)
+
+      expectStatusBarText('Pack of Skeletons')
+    })
+
+    test('given 18 skeletons when two weeks pass then they have grown into lots', async () => {
+      const { user } = await setupSkeletons(18)
+
+      await endTurns(user, 2 * DAYS_TO_NEXT_WEEK)
+      await hoverTile(user, 2, 0)
+
+      expectStatusBarText('Lots of Skeletons')
+    })
+
+    test('given 9 skeletons when one week passes then they are still several', async () => {
+      const { user } = await setupSkeletons(9)
+
+      await endTurns(user, DAYS_TO_NEXT_WEEK)
+      await hoverTile(user, 2, 0)
+
+      expectStatusBarText('Several Skeletons')
+    })
+
+    test('given 9 skeletons when two weeks pass then the kept fraction makes them a pack', async () => {
+      const { user } = await setupSkeletons(9)
+
+      await endTurns(user, 2 * DAYS_TO_NEXT_WEEK)
+      await hoverTile(user, 2, 0)
+
+      expectStatusBarText('Pack of Skeletons')
+    })
+
+    test('given 18 skeletons when a week passes then the battle shows 19 of them', async () => {
+      expect(await battleCountAfterWeeks(18, 1)).toEqual(['Skeletons 19'])
+    })
+
+    test('given 3990 skeletons when a week passes then they stop at 4000', async () => {
+      expect(await battleCountAfterWeeks(3990, 1)).toEqual(['Skeletons 4000'])
+    })
+
+    test('given 4000 skeletons when a week passes then they stay at 4000', async () => {
+      expect(await battleCountAfterWeeks(4000, 1)).toEqual(['Skeletons 4000'])
+    })
+
+    test('given skeletons that do not grow when two weeks pass then they are still a pack', async () => {
+      const { user } = await setupSkeletons(18, { grows: false })
+
+      await endTurns(user, 2 * DAYS_TO_NEXT_WEEK)
+      await hoverTile(user, 2, 0)
+
+      expectStatusBarText('Pack of Skeletons')
+    })
+
+    test('given skeletons grew when the page reloads then they are still lots', async () => {
+      const eventLog = createMemoryEventLog()
+      const { user } = await setupSkeletons(18, { eventLog })
+      await endTurns(user, 2 * DAYS_TO_NEXT_WEEK)
+
+      const reloaded = await setupSkeletons(18, { eventLog })
+      await hoverTile(reloaded.user, 2, 0)
+
+      expectStatusBarText('Lots of Skeletons')
+    })
+
+    test('given a hero retreated leaving 18 of 20 swordsmen when a week passes then they grow from 18 and stay a pack', async () => {
+      const { user } = await startBattle(
+        aScenario()
+          .withSize(3)
+          .withEntities(
+            aHero().withArmy([{ creature: 'ANGEL', count: 1 }]),
+            aMonster().withType('SWORDSMAN').withCount(20).withStacks(1).at(1, 0)
+          )
+          .withDefinitions({ monsters, hero: readGameData('hero.json') })
+      )
+      await moveActiveStackTo(user, 6, 9)
+      await retreat(user)
+      await closeBattleResults(user)
+
+      await endTurns(user, DAYS_TO_NEXT_WEEK)
+      await hoverTile(user, 1, 0)
+
+      expectStatusBarText('Pack of Swordsmen')
     })
   })
 })

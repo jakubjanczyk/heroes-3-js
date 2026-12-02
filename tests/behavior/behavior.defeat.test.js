@@ -122,7 +122,7 @@ const aBlueAttack = () =>
       .ownedBy('blue')
       .withArmy([stack('WEAKLING', 1)])
       .at(2, 0),
-    aResource().withId('pile').withType('GEMS_PILE').at(5, 0)
+    aResource().withId('pile').withType('GEMS_PILE').at(1, 0)
   )
 
 const readTheMessage = () => ({ message: readMessage(), pictures: readMessagePictures() })

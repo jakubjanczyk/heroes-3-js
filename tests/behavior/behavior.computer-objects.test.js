@@ -87,7 +87,10 @@ const COMPUTER_TURN_MS = 2000
 
 const NO_SKILLS = { attack: 0, defense: 0, power: 1, knowledge: 1 }
 
-const ONE_ANGEL = [{ creature: 'ANGEL', count: 1 }]
+const ONE_ANGEL_AT_PEASANT_PACE = [
+  { creature: 'ANGEL', count: 1 },
+  { creature: 'PEASANT', count: 1 }
+]
 
 // Walled in by rock at (35, 0), so neither a target nor a threat; Advanced Visions at Power 15
 // reaches 30 tiles, and so every tile blue's hero walks to.
@@ -100,7 +103,7 @@ const aSeer = () =>
     .withSpells(['VISIONS'])
     .at(35, 0)
 
-const aBlueHero = ({ army = ONE_ANGEL, primarySkills = NO_SKILLS } = {}) =>
+const aBlueHero = ({ army = ONE_ANGEL_AT_PEASANT_PACE, primarySkills = NO_SKILLS } = {}) =>
   aHero()
     .withId('hero-2')
     .ownedBy('blue')
@@ -294,7 +297,7 @@ describe('computer heroes going for artifacts and map objects behavior', () => {
   })
 
   describe('resource generators', () => {
-    // Red's hero is stronger, but 16 tiles from the windmill, too far to reach it next turn, so
+    // Red's hero is stronger, but 22 tiles from the windmill, too far to reach it next turn, so
     // blue's hero takes it and goes back for the pile at (5, 3): 441 and 1041 of the day's 1500.
     // Red's hero gets there on the third day, in the same week.
     test("blue's hero visits a windmill, and the player's hero gets nothing from it that week", async () => {
@@ -304,7 +307,7 @@ describe('computer heroes going for artifacts and map objects behavior', () => {
           .withEntities(
             aHero()
               .withArmy([{ creature: 'ANGEL', count: 10 }])
-              .at(30, 3),
+              .at(36, 3),
             aBlueHero(),
             aResourceGenerator().withType('WINDMILL').at(ENTRANCE.x, ENTRANCE.y),
             aResource().withId('pile').at(5, 3)

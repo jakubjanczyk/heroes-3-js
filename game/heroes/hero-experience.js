@@ -45,3 +45,11 @@ export function rollPrimarySkill({ heroClass, level, roll }) {
 
   return chances.at(-1)[0]
 }
+
+export function describeExperience(experience) {
+  const level = levelForExperience(experience)
+  return {
+    title: `Level ${level}`,
+    lines: [`Next level: ${experienceForLevel(level + 1)}`, `Current experience: ${experience}`]
+  }
+}

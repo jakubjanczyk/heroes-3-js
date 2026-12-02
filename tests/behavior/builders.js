@@ -8,6 +8,19 @@ const placeable = (entity) => ({
   }
 })
 
+// Speed 3, so a hero leading only them has the 1500 movement points most tests count on.
+export const WALKER = 'WALKER'
+export const WALKER_DEFINITION = Object.freeze({
+  name: 'Walker',
+  namePlural: 'Walkers',
+  attack: 4,
+  defense: 5,
+  damage: { min: 1, max: 3 },
+  health: 10,
+  speed: 3,
+  abilities: []
+})
+
 export const aHero = () =>
   builder(
     {
@@ -15,7 +28,7 @@ export const aHero = () =>
       kind: 'HERO',
       type: 'HERO',
       tile: { x: 0, y: 0 },
-      army: [{ creature: 'SKELETON', count: 10 }]
+      army: [{ creature: WALKER, count: 10 }]
     },
     (hero) => ({
       ...placeable(hero),
@@ -47,6 +60,9 @@ export const aMonster = () =>
       // The number of stacks it splits into in battle, as a map may set it.
       withStacks(stacks) {
         monster.stacks = stacks
+      },
+      withGrows(grows) {
+        monster.grows = grows
       }
     })
   )

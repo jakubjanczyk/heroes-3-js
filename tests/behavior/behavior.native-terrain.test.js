@@ -20,7 +20,7 @@ import {
 import { GRASS, SNOW } from './terrain-codes.js'
 
 const HERO_NAME = 'Sir Christian'
-const FULL_DAY = 1500
+const FULL_DAY = 1560
 const NATIVE_STEP = 100
 const NATIVE_DIAGONAL_STEP = 141
 const SNOW_STEP = 150
@@ -69,7 +69,7 @@ describe('native terrain behavior', () => {
     await confirmMove(user, 1, 0)
 
     expectHeroAt(1, 0)
-    expectMovementPoints(FULL_DAY - NATIVE_STEP)
+    expectMovementPoints(FULL_DAY - NATIVE_STEP, FULL_DAY)
   })
 
   test('given an army all native to snow when the hero takes a diagonal step on snow then it costs 141', async () => {
@@ -80,7 +80,7 @@ describe('native terrain behavior', () => {
     await confirmMove(user, 1, 1)
 
     expectHeroAt(1, 1)
-    expectMovementPoints(FULL_DAY - NATIVE_DIAGONAL_STEP)
+    expectMovementPoints(FULL_DAY - NATIVE_DIAGONAL_STEP, FULL_DAY)
   })
 
   test.each([
@@ -93,7 +93,7 @@ describe('native terrain behavior', () => {
 
     await confirmMove(user, 1, 0)
 
-    expectMovementPoints(FULL_DAY - SNOW_STEP)
+    expectMovementPoints(FULL_DAY - SNOW_STEP, FULL_DAY)
   })
 
   test('given an army native to grass when the hero steps on snow then it costs 150', async () => {
@@ -103,7 +103,7 @@ describe('native terrain behavior', () => {
 
     await confirmMove(user, 1, 0)
 
-    expectMovementPoints(FULL_DAY - SNOW_STEP)
+    expectMovementPoints(FULL_DAY - SNOW_STEP, FULL_DAY)
   })
 
   test('given an army native to snow when the hero steps from snow onto grass then the snow left counts and it costs 100', async () => {
@@ -111,7 +111,7 @@ describe('native terrain behavior', () => {
 
     await confirmMove(user, 1, 0)
 
-    expectMovementPoints(FULL_DAY - NATIVE_STEP)
+    expectMovementPoints(FULL_DAY - NATIVE_STEP, FULL_DAY)
   })
 
   test('given an army native to snow and Basic Pathfinding when the hero steps on snow then it costs 100', async () => {
@@ -124,7 +124,7 @@ describe('native terrain behavior', () => {
 
     await confirmMove(user, 1, 0)
 
-    expectMovementPoints(FULL_DAY - NATIVE_STEP)
+    expectMovementPoints(FULL_DAY - NATIVE_STEP, FULL_DAY)
   })
 
   test('given an army native to snow and a long snow route when the preview is shown then fifteen steps fit today', async () => {
@@ -149,7 +149,7 @@ describe('native terrain behavior', () => {
 
     await confirmMove(user, 1, 0)
 
-    expectMovementPoints(FULL_DAY - NATIVE_STEP)
+    expectMovementPoints(FULL_DAY - NATIVE_STEP, FULL_DAY)
   })
 
   test('given an army native to snow when the page reloads then a step on snow still costs 100', async () => {
@@ -161,6 +161,6 @@ describe('native terrain behavior', () => {
     const { user: userAfterReload } = await setupApp(scenario, { eventLog })
     await confirmMove(userAfterReload, 2, 0)
 
-    expectMovementPoints(FULL_DAY - 2 * NATIVE_STEP)
+    expectMovementPoints(FULL_DAY - 2 * NATIVE_STEP, FULL_DAY)
   })
 })

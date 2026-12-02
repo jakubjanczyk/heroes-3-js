@@ -26,14 +26,13 @@ export const registerTurnModule = defineModule(
     const endTurnPostMoveGraceMs = config?.endTurnPostMoveGraceMs ?? 32
     const shouldApplyPostMoveGrace = Number(config?.movementStepDelayMs ?? 220) > 0
 
-    const baseMovementPoints = config?.maxMovementPoints ?? 1500
     let isMoving = false
     let definitions = {}
     let moveStartedAt = 0
     let suppressEndTurnUntil = 0
 
     function startNewDay() {
-      const newDay = decideNewDay(state.get(), { definitions, baseMovementPoints })
+      const newDay = decideNewDay(state.get(), { definitions })
       emitAll([
         { type: APP_FACT_TURN_ENDED, detail: { turnNumber: newDay.turnNumber } },
         ...newDay.movementPoints.map((detail) => ({
@@ -96,7 +95,7 @@ export const registerTurnModule = defineModule(
           handler: (event) => {
             const movementPoints = decideMaxMovementPoints(state.get(), {
               heroId: event.detail.heroId,
-              baseMovementPoints
+              definitions
             })
             if (movementPoints) {
               emit(APP_FACT_MOVEMENT_POINTS_CHANGED, movementPoints)

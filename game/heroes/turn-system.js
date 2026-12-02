@@ -15,9 +15,9 @@ export function decideSpendMovementPoints(state, { heroId, amount }) {
 }
 
 // A skill learned during the day changes the hero's maximum at once, not the points left today.
-export function decideMaxMovementPoints(state, { heroId, baseMovementPoints }) {
+export function decideMaxMovementPoints(state, { heroId, definitions }) {
   const movementPoints = heroMovementPoints(state, heroId)
-  const max = heroFullMovementPoints(state, heroId, baseMovementPoints)
+  const max = heroFullMovementPoints(state, heroId, definitions)
   return movementPoints && max !== movementPoints.max
     ? { heroId, value: movementPoints.value, max }
     : null
@@ -37,14 +37,14 @@ function bonusMovementPointsOn(state, heroId, nextTurnNumber, definitions) {
 
 // The new day for every player at once: every hero back to full movement points, more for the
 // rest of the week after the Stables and for the artifacts worn as the day starts.
-export function decideNewDay(state, { definitions, baseMovementPoints }) {
+export function decideNewDay(state, { definitions }) {
   const nextTurnNumber = turnNumber(state) + 1
   return {
     turnNumber: nextTurnNumber,
     movementPoints: playerColors(state)
       .flatMap((player) => heroIdsOf(state, player))
       .map((heroId) => {
-        const max = heroFullMovementPoints(state, heroId, baseMovementPoints)
+        const max = heroFullMovementPoints(state, heroId, definitions)
         return {
           heroId,
           value: max + bonusMovementPointsOn(state, heroId, nextTurnNumber, definitions),

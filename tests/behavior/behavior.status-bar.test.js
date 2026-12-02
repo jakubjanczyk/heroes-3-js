@@ -270,4 +270,55 @@ describe('status bar behavior', () => {
 
     expectStatusBarText('')
   })
+
+  describe('names a scenario gives', () => {
+    test('given a mine with its own name when the mouse is over it then the status bar shows that name', async () => {
+      const { user } = await setupApp(
+        aScenario()
+          .withSize(5, 3)
+          .withEntities(
+            aHero().at(0, 2),
+            aMine().withType('GOLD_MINE').withDisplayName('Old Dwarven Mine').at(2, 1)
+          )
+      )
+
+      await hoverTile(user, 2, 1)
+
+      expectStatusBarText('Old Dwarven Mine')
+    })
+
+    test('given a pack of monsters with their own name when the mouse is over them then the status bar shows the pack size and that name', async () => {
+      const { user } = await setupApp(
+        aScenario()
+          .withSize(3)
+          .withEntities(
+            aHero(),
+            aMonster().withCount(12).withDisplayName('Wolves of the North').at(2, 0)
+          )
+      )
+
+      await hoverTile(user, 2, 0)
+
+      expectStatusBarText('Pack of Wolves of the North')
+    })
+
+    test('given a mine with a flavor text when the mouse is over it then the status bar shows the flavor text', async () => {
+      const { user } = await setupApp(
+        aScenario()
+          .withSize(5, 3)
+          .withEntities(
+            aHero().at(0, 2),
+            aMine()
+              .withType('GOLD_MINE')
+              .withDisplayName('Old Dwarven Mine')
+              .withFlavor('Its tunnels echo with picks')
+              .at(2, 1)
+          )
+      )
+
+      await hoverTile(user, 2, 1)
+
+      expectStatusBarText('Its tunnels echo with picks')
+    })
+  })
 })

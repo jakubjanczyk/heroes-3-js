@@ -86,7 +86,7 @@ describe('multiple heroes behavior', () => {
     test('given two heroes when the game starts then both are in the hero list with full movement points', async () => {
       await setupApp()
 
-      expect(readHeroList()).toEqual(['Sir Christian 1500', 'Valeska 1500'])
+      expect(readHeroList()).toEqual(['Sir Christian 1560', 'Valeska 1560'])
     })
 
     test('given two heroes when the game starts then the first is marked as selected in the hero list', async () => {
@@ -180,7 +180,7 @@ describe('multiple heroes behavior', () => {
       expect(readSelectedHeroInHeroList()).toEqual(['Sir Christian'])
     })
 
-    // Fifteen steps of 100 use up the 1500 movement points.
+    // Fifteen steps of 100 use up the 1560 movement points, the last 60 too few for a step.
     test('given the second hero has no movement points left when the player clicks Next hero then the first stays selected', async () => {
       const { user } = await setupApp(
         aScenario()
@@ -245,10 +245,10 @@ describe('multiple heroes behavior', () => {
 
       await confirmMove(user, 8, 0)
 
-      expect(readHeroList()).toEqual(['Sir Christian 1500', 'Valeska 1200'])
+      expect(readHeroList()).toEqual(['Sir Christian 1560', 'Valeska 1260'])
     })
 
-    // Fifteen steps of 100 use up the 1500 movement points.
+    // Fifteen steps of 100 use up the 1560 movement points, the last 60 too few for a step.
     test('given the first hero has no movement points left when the player selects the second then the second can still move', async () => {
       const { user } = await setupApp(
         aScenario()
@@ -262,7 +262,7 @@ describe('multiple heroes behavior', () => {
       await confirmMove(user, 22, 0)
 
       expectHeroAt(22, 0, 'hero-2')
-      expect(readHeroList()).toEqual(['Sir Christian 0', 'Valeska 1300'])
+      expect(readHeroList()).toEqual(['Sir Christian 0', 'Valeska 1360'])
     })
 
     test('given the first hero has a planned route when the player selects the second then their route is not shown', async () => {
@@ -314,7 +314,7 @@ describe('multiple heroes behavior', () => {
 
       await clickEndTurn(user)
 
-      expect(readHeroList()).toEqual(['Sir Christian 1500', 'Valeska 1500'])
+      expect(readHeroList()).toEqual(['Sir Christian 1560', 'Valeska 1560'])
     })
 
     test('given the second hero is selected when the day ends then the first is selected and the camera centres on them', async () => {
@@ -464,7 +464,7 @@ describe('multiple heroes behavior', () => {
 
       expectHeroAt(2, 0, 'hero-1')
       expectHeroAt(8, 0, 'hero-2')
-      expect(readHeroList()).toEqual(['Sir Christian 1300', 'Valeska 1200'])
+      expect(readHeroList()).toEqual(['Sir Christian 1360', 'Valeska 1260'])
     })
   })
 })

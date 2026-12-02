@@ -16,3 +16,13 @@ export function primarySkillPictureUrl(key) {
 export function primarySkillPicture(key, name) {
   return { label: name, viewBox: '0 0 24 24', path: PRIMARY_SKILL_ICON_PATHS[key] }
 }
+
+export function renderPrimarySkillPopupPicture(document, key, name) {
+  const picture = document.createElement('img')
+  picture.className = 'info-popup__picture'
+  picture.setAttribute('role', 'img')
+  picture.setAttribute('aria-label', name)
+  picture.alt = name
+  picture.src = primarySkillPictureUrl(key)
+  return picture
+}

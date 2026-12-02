@@ -265,3 +265,26 @@ export function readHeroScreenPopup() {
 export async function holdRightButtonOnHeroScreenArmySlot(user, slot) {
   await user.pointer({ keys: '[MouseRight>]', target: getHeroScreenArmySlot(slot) })
 }
+
+function getHeroScreenPrimarySkill(skill) {
+  const list = within(getHeroScreen()).getByRole('list', { name: 'Primary skills' })
+  return within(list)
+    .getAllByRole('listitem')
+    .find((item) => readText(item).startsWith(skill))
+}
+
+export async function holdRightButtonOnHeroScreenPrimarySkill(user, skill) {
+  await user.pointer({ keys: '[MouseRight>]', target: getHeroScreenPrimarySkill(skill) })
+}
+
+export async function releaseRightButtonOnHeroScreen(user) {
+  await user.pointer({ keys: '[/MouseRight]' })
+}
+
+export function queryHeroScreenPopup() {
+  return screen.queryByRole('tooltip')
+}
+
+export function readHeroScreenPopupPicture() {
+  return within(screen.getByRole('tooltip')).getByRole('img').getAttribute('aria-label')
+}

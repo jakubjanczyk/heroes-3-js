@@ -26,13 +26,19 @@ import {
   clickHeroInHeroList,
   closeHeroScreen,
   getHeroScreen,
+  holdRightButtonOnHeroScreenBox,
+  holdRightButtonOnHeroScreenPrimarySkill,
   hoverOnHeroScreen,
   queryHeroScreen,
+  queryHeroScreenPopup,
   readHeroScreenArmy,
   readHeroScreenBox,
+  readHeroScreenPopup,
+  readHeroScreenPopupPicture,
   readHeroScreenPrimarySkills,
   readHeroScreenStatusBar,
   readHeroScreenTitle,
+  releaseRightButtonOnHeroScreen,
   unhoverOnHeroScreen
 } from './hero-screen.utils.js'
 import {
@@ -318,6 +324,84 @@ describe('hero screen behavior', () => {
       await hoverOnHeroScreen(user, 'Experience')
 
       expect(readHeroScreenStatusBar()).toBe('View Experience Info')
+    })
+  })
+
+  describe('right-click popups', () => {
+    const PRIMARY_SKILL_DESCRIPTIONS = {
+      Attack: {
+        title: 'Attack',
+        lines: [
+          'Attack skill is a bonus added to the attack skill of any troops your hero commands, allowing them to inflict more damage in combat.'
+        ]
+      },
+      Defense: {
+        title: 'Defense',
+        lines: [
+          'Defense skill is a bonus added to the defense skill of any troops your hero commands, allowing them to resist more damage in combat.'
+        ]
+      },
+      Power: {
+        title: 'Spell Power',
+        lines: ['Spell power determines the duration or strength of a spell.']
+      },
+      Knowledge: {
+        title: 'Knowledge',
+        lines: [
+          'Knowledge determines how many spell points your hero may have.  Under normal circumstances, a hero is limited to 10 spell points per level of Knowledge.'
+        ]
+      }
+    }
+
+    test.each(
+      Object.keys(PRIMARY_SKILL_DESCRIPTIONS)
+    )('given the hero screen when the player holds the right button on %s then the popup describes the skill', async (skill) => {
+      const { user } = await openHeroScreen()
+
+      await holdRightButtonOnHeroScreenPrimarySkill(user, skill)
+
+      const popup = readHeroScreenPopup()
+      expect(popup.title).toBe(PRIMARY_SKILL_DESCRIPTIONS[skill].title)
+      expect(popup.lines).toEqual(PRIMARY_SKILL_DESCRIPTIONS[skill].lines)
+    })
+
+    test('given the hero screen when the player holds the right button on Defense then the popup shows its picture', async () => {
+      const { user } = await openHeroScreen()
+
+      await holdRightButtonOnHeroScreenPrimarySkill(user, 'Defense')
+
+      expect(readHeroScreenPopupPicture()).toBe('Defense')
+    })
+
+    test('given a hero with 2500 experience when the player holds the right button on Experience then the popup shows level 3, the next level at 3200 and the experience', async () => {
+      const { user } = await openHeroScreen(
+        aHeroScreenScenario({ hero: aHero().withExperience(2500) })
+      )
+
+      await holdRightButtonOnHeroScreenBox(user, 'Experience')
+
+      const popup = readHeroScreenPopup()
+      expect(popup.title).toBe('Level 3')
+      expect(popup.lines).toEqual(['Next level: 3200', 'Current experience: 2500'])
+    })
+
+    test('given a hero with no experience when the player holds the right button on Experience then the popup shows level 1 and the next level at 1000', async () => {
+      const { user } = await openHeroScreen()
+
+      await holdRightButtonOnHeroScreenBox(user, 'Experience')
+
+      const popup = readHeroScreenPopup()
+      expect(popup.title).toBe('Level 1')
+      expect(popup.lines).toEqual(['Next level: 1000', 'Current experience: 0'])
+    })
+
+    test('given the popup over a primary skill when the player releases the right button then it closes', async () => {
+      const { user } = await openHeroScreen()
+      await holdRightButtonOnHeroScreenPrimarySkill(user, 'Attack')
+
+      await releaseRightButtonOnHeroScreen(user)
+
+      expect(queryHeroScreenPopup()).toBeNull()
     })
   })
 })

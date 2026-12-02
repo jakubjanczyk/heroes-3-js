@@ -178,7 +178,7 @@ describe('Logistics behavior', () => {
     })
   })
 
-  test('given a hero for hire with Basic Logistics when the player hires them then they start with 1650', async () => {
+  test('given a hero for hire with Basic Logistics and Pikemen when the player hires them then they start with 1716', async () => {
     const knights = readKnightsForHire()
     const heroes = {
       ...knights,
@@ -199,7 +199,7 @@ describe('Logistics behavior', () => {
 
     await hireHero(user, HIRED_HERO)
 
-    expectMovementPointsOf(HIRED_HERO, 1650, 1650)
+    expectMovementPointsOf(HIRED_HERO, 1716, 1716)
   })
 
   test('given Basic Logistics when the day ends and the page reloads then the hero still has 1650', async () => {

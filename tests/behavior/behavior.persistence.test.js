@@ -78,7 +78,7 @@ describe('session persistence behavior', () => {
     expectMonsterNotPresent('monster-1')
     expectResourceNotPresent('resource-1')
     expectResourceTotal('Gold pile', 100)
-    expectMovementPoints(1100)
+    expectMovementPoints(1600, 2000)
     expectInteractionModalClosed()
 
     await reload(session)
@@ -87,7 +87,7 @@ describe('session persistence behavior', () => {
     expectMonsterNotPresent('monster-1')
     expectResourceNotPresent('resource-1')
     expectResourceTotal('Gold pile', 100)
-    expectMovementPoints(1100)
+    expectMovementPoints(1600, 2000)
     expectInteractionModalClosed()
   })
 
@@ -428,19 +428,19 @@ describe('session persistence behavior', () => {
 
     expectMonsterNotPresent('monster-1')
     expectHeroAt(0, 0)
-    expectMovementPoints(1400)
+    expectMovementPoints(1900, 2000)
 
     await reload(session)
 
     expectMonsterNotPresent('monster-1')
     expectHeroAt(0, 0)
-    expectMovementPoints(1400)
+    expectMovementPoints(1900, 2000)
 
     confirmTileClickByDispatch(3, 0)
     await flushMicrotasks()
 
     expectHeroAt(3, 0)
-    expectMovementPoints(1100)
+    expectMovementPoints(1600, 2000)
   })
 
   test('given battle was open at reload when player wins it after reload then the monster stays defeated after another reload', async () => {
@@ -459,13 +459,13 @@ describe('session persistence behavior', () => {
     await winBattle(secondSession.user)
 
     expectMonsterNotPresent('monster-1')
-    expectMovementPoints(1400)
+    expectMovementPoints(1900, 2000)
 
     await reload(session)
 
     expect(queryBattleScreen()).toBeNull()
     expectMonsterNotPresent('monster-1')
-    expectMovementPoints(1400)
+    expectMovementPoints(1900, 2000)
   })
 
   test('given town was left before reload when hero leaves and re-enters after reload then the town screen opens again', async () => {

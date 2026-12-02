@@ -374,4 +374,55 @@ describe('info popup behavior', () => {
       expect(queryInfoPopup()).toBeNull()
     })
   })
+
+  describe('what a scenario says about an object', () => {
+    const DWARVEN_MINE = aMine()
+      .withType('GOLD_MINE')
+      .withDisplayName('Old Dwarven Mine')
+      .withFlavor('Its tunnels echo with picks')
+      .withMetadata({
+        title: 'The first mine',
+        description: 'Dug before the kingdom was founded.',
+        image: 'https://example.com/mine.png',
+        links: [
+          { label: 'History', url: 'https://example.com/history' },
+          { label: 'Unsafe', url: 'javascript:alert(1)' }
+        ],
+        tags: ['history']
+      })
+      .at(2, 1)
+
+    async function holdOnDwarvenMine() {
+      const { user } = await setupApp(
+        aScenario().withSize(5, 3).withEntities(aHero().at(0, 2), DWARVEN_MINE)
+      )
+      await holdRightButtonOn(user, 2, 1)
+    }
+
+    test('given a mine with its own name, title and description when the player holds the right button on it then the popup shows them under its name', async () => {
+      await holdOnDwarvenMine()
+
+      expectInfoPopupLines([
+        'Old Dwarven Mine',
+        'The first mine',
+        'Dug before the kingdom was founded.'
+      ])
+    })
+
+    test('given a mine with a picture when the player holds the right button on it then the popup shows the picture', async () => {
+      await holdOnDwarvenMine()
+
+      const picture = within(queryInfoPopup()).getByRole('img', { name: 'The first mine' })
+      expect(picture.getAttribute('src')).toBe('https://example.com/mine.png')
+    })
+
+    test('given a mine with links when the player holds the right button on it then the popup shows the https links, opening in a new tab', async () => {
+      await holdOnDwarvenMine()
+
+      const links = within(queryInfoPopup()).getAllByRole('link')
+      expect(links.map((link) => link.textContent)).toEqual(['History'])
+      expect(links[0].getAttribute('href')).toBe('https://example.com/history')
+      expect(links[0].getAttribute('target')).toBe('_blank')
+    })
+  })
 })
