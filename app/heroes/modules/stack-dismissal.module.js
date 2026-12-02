@@ -1,7 +1,5 @@
 import { canDismissStack, dismissStack } from '../../../game/heroes/army-exchange.js'
-import { heroById } from '../../../game/heroes/state/hero-details.js'
-import { townGarrison, townOwner } from '../../../game/heroes/state/towns.js'
-import { heroOwner, viewingPlayer } from '../../../game/state/queries.js'
+import { viewingPlayersArmy } from '../../../game/heroes/state/armies.js'
 import {
   APP_COMMAND_STACK_DISMISS_REQUESTED,
   APP_FACT_HERO_ARMY_CHANGED,
@@ -16,22 +14,8 @@ const DISMISS_QUESTION = 'Are you sure you want to dismiss this army?'
 
 export const registerStackDismissalModule = defineModule(
   ({ emit, state }) => {
-    function armyOf({ heroId, townId }) {
-      const current = state.get()
-      const player = viewingPlayer(current)
-      if (heroId) {
-        const hero = heroById(current, heroId)
-        return hero && heroOwner(current, heroId) === player
-          ? { army: hero.army, isHero: true }
-          : null
-      }
-      return townOwner(current, townId) === player
-        ? { army: townGarrison(current, townId), isHero: false }
-        : null
-    }
-
     function dismissal(request) {
-      const owned = armyOf(request)
+      const owned = viewingPlayersArmy(state.get(), request)
       const allowed = owned?.army?.[request.slot] && canDismissStack(owned.army, owned)
       return allowed ? dismissStack(owned.army, request.slot) : null
     }

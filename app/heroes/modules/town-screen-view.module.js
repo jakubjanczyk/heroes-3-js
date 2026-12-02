@@ -1,6 +1,7 @@
 import { describeAvailableCreatures } from '../../../game/heroes/creature-recruitment.js'
 import {
   APP_COMMAND_STACK_DISMISS_REQUESTED,
+  APP_COMMAND_STACK_UPGRADE_REQUESTED,
   APP_COMMAND_TOWN_LEAVE_REQUESTED,
   APP_COMMAND_TOWN_OPEN_REQUESTED,
   APP_COMMAND_TOWN_STACK_MOVE_REQUESTED,
@@ -61,9 +62,19 @@ export const registerTownScreenViewModule = defineModule(
     let isVisitingHeroFramed = false
     let shownTownId = null
     let creatureWindows = { garrison: [], hero: [] }
+    let upgrades = { garrison: [], hero: [] }
     let creatureWindow = null
     let stackDialog = null
     let shownVisitingHero = null
+
+    function upgradeButtonOf(army, slot) {
+      const name = upgrades[army]?.[slot]
+      const request =
+        army === 'garrison'
+          ? { townId: shownTownId, slot }
+          : { heroId: shownVisitingHero?.id, slot }
+      return name && { name, onUpgrade: () => emit(APP_COMMAND_STACK_UPGRADE_REQUESTED, request) }
+    }
 
     function openStackDialog({ army, slot }) {
       const view = creatureWindows[army]?.[slot]
@@ -85,6 +96,7 @@ export const registerTownScreenViewModule = defineModule(
           onDismiss: dismissRequest
             ? () => emit(APP_COMMAND_STACK_DISMISS_REQUESTED, dismissRequest)
             : null,
+          upgrade: upgradeButtonOf(army, slot),
           onClose: () => {
             stackDialog = null
           }
@@ -272,7 +284,8 @@ export const registerTownScreenViewModule = defineModule(
       fort,
       picture,
       townType,
-      creatureWindows: windows
+      creatureWindows: windows,
+      upgrades: stackUpgrades
     }) {
       if (!gameShell) {
         return
@@ -280,6 +293,7 @@ export const registerTownScreenViewModule = defineModule(
 
       shownTownId = entityId
       creatureWindows = windows ?? { garrison: [], hero: [] }
+      upgrades = stackUpgrades ?? { garrison: [], hero: [] }
       shownVisitingHero = visitingHero
       closeStackDialogIfChanged()
       if (!townScreen) {
@@ -478,6 +492,7 @@ export const registerTownScreenViewModule = defineModule(
       APP_COMMAND_TOWN_STACK_MOVE_REQUESTED,
       APP_COMMAND_TOWN_STACK_SPLIT_REQUESTED,
       APP_COMMAND_STACK_DISMISS_REQUESTED,
+      APP_COMMAND_STACK_UPGRADE_REQUESTED,
       APP_UI_ADVENTURE_MAP_COVERED,
       APP_UI_ADVENTURE_MAP_UNCOVERED,
       APP_UI_HERO_SCREEN_OPEN_REQUESTED

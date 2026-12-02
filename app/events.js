@@ -21,6 +21,7 @@ export const APP_COMMAND_HERO_STACK_MOVE_REQUESTED = 'command.hero.stackMove.req
 export const APP_COMMAND_HERO_STACK_SPLIT_REQUESTED = 'command.hero.stackSplit.requested'
 // The stack in `slot` of the army of `heroId`, or of the garrison of `townId`.
 export const APP_COMMAND_STACK_DISMISS_REQUESTED = 'command.stack.dismiss.requested'
+export const APP_COMMAND_STACK_UPGRADE_REQUESTED = 'command.stack.upgrade.requested'
 // Each names a place as a worn slot, `{ slot: 'WEAPON' }`, or a backpack frame, `{ backpack: 0 }`.
 export const APP_COMMAND_HERO_ARTIFACT_TAKE_REQUESTED = 'command.hero.artifactTake.requested'
 export const APP_COMMAND_HERO_ARTIFACT_PUT_REQUESTED = 'command.hero.artifactPut.requested'
