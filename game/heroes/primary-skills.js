@@ -30,3 +30,29 @@ export function getHeroPrimarySkills({ entity, definitions }) {
     )
   }))
 }
+
+const PRIMARY_SKILL_DESCRIPTIONS = Object.freeze({
+  attack: {
+    title: 'Attack',
+    description:
+      'Attack skill is a bonus added to the attack skill of any troops your hero commands, allowing them to inflict more damage in combat.'
+  },
+  defense: {
+    title: 'Defense',
+    description:
+      'Defense skill is a bonus added to the defense skill of any troops your hero commands, allowing them to resist more damage in combat.'
+  },
+  power: {
+    title: 'Spell Power',
+    description: 'Spell power determines the duration or strength of a spell.'
+  },
+  knowledge: {
+    title: 'Knowledge',
+    description:
+      'Knowledge determines how many spell points your hero may have.  Under normal circumstances, a hero is limited to 10 spell points per level of Knowledge.'
+  }
+})
+
+export function describePrimarySkill(key) {
+  return PRIMARY_SKILL_DESCRIPTIONS[key]
+}

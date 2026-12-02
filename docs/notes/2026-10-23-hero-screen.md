@@ -30,7 +30,20 @@ Roadmap 4.3b: the Heroes 3 hero screen, with what the game knows about the hero 
 - The status bar words the slots as in town without "(visiting)" or "(in garrison)": "Select Pikeman".
 - `app/heroes/presentation/army-rearranging.js` holds the framing, split mode and status bar texts both screens share. The hero screen asks for the change with `command.hero.stackMove.requested` and `command.hero.stackSplit.requested`; `hero-army.module.js` applies `army-exchange`'s rule to the hero's army alone and emits `fact.hero.army.changed`, which is persisted, and the screen redraws the army from it. Opened over a town, the town screen shows the new army too.
 
+## Right-click on the primary skills and Experience (2026-12-02)
+
+Secondary skills, morale, luck, spell points, artifacts and army stacks already have their popups. The primary skills and Experience get theirs, shown while the button is held, as the others.
+
+- **A primary skill.** The skill's picture and, as the game's `gStatDesc` texts (`core.arraytxt.2`-`5`, checked on the wiki's `ARRAYTXT.TXT` and the reference engine's hero window):
+  - "{Attack}  Attack skill is a bonus added to the attack skill of any troops your hero commands, allowing them to inflict more damage in combat."
+  - "{Defense}  Defense skill is a bonus added to the defense skill of any troops your hero commands, allowing them to resist more damage in combat."
+  - "{Spell Power}  Spell power determines the duration or strength of a spell."
+  - "{Knowledge}  Knowledge determines how many spell points your hero may have.  Under normal circumstances, a hero is limited to 10 spell points per level of Knowledge."
+  The braces are the gold title, as in the other popups. The text is the same for every hero; the value isn't in it.
+- **Experience.** `core.genrltxt.2`, "{Level %d}  {Next level:} %d {Current experience:} %d" (wiki's `GENRLTXT.TXT`; the reference engine fills in the level, the experience needed for the next level and the hero's experience). Shown as the title "Level 3" and the lines "Next level: 3200" and "Current experience: 2500", text only, no picture. Where the game breaks the lines isn't in the text file (the wiki's copy loses line breaks); our layout.
+- Left out: `core.genrltxt.1`, "%s can gain no more experience in this scenario.", shown instead once a hero reaches the scenario's level cap; we have no level cap.
+
 ## Not yet
 
-- Right-click popups, and status bar texts over the portrait and the buttons.
+- Status bar texts over the portrait and the buttons.
 - Clicking the hero's own tile still clears the route preview before the screen opens; Heroes 3 keeps the route.
