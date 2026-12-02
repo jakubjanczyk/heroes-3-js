@@ -281,7 +281,7 @@ Heroes become characters with identity and progression.
 - [ ] Choose one of two secondary skills on level-up (4.7.2)
 - [x] Hero level shown on the hero screen ("Level 3 Knight"), the only place H3 shows it (4.3b)
 - [x] Current experience shown on the hero screen (4.3b)
-- [ ] Right-clicking Experience on the hero screen shows the level, the experience for the next level and the current experience, as in H3 (with 4.3b's primary skill popups; `docs/notes/2026-10-23-hero-screen.md`)
+- [x] Right-clicking Experience on the hero screen shows the level, the experience for the next level and the current experience, as in H3 (with 4.3b's primary skill popups; `docs/notes/2026-10-23-hero-screen.md`)
 
 ### 4.3 Hero Army
 - [x] Hero carries up to 7 creature stacks, each in its own slot; a scenario gives every hero an army
@@ -310,7 +310,7 @@ The H3 hero screen, laid out as the game's; see `docs/notes/2026-10-23-hero-scre
 - [x] Secondary skills fill their eight frames (4.7.1)
 - [ ] Fill the other frames as their features come: specialty (4.4), morale and luck, spell points and the spell book (4.8), artifacts and backpack (M7), Quest Log, Dismiss Hero (4.5), formations and tactics (5.3)
 - [x] Rearranging the army there (4.3)
-- [ ] Right-click info on each part, as H3's popups: the primary skills and Experience next; the portrait and specialty with 4.4
+- [x] Right-click info on each part, as H3's popups: the primary skills and Experience (the portrait and specialty come with 4.4)
 - [ ] The hero list down the right side switches between heroes (4.5); it shows the one hero for now
 - [x] Status bar text over the army slots, as in town without "(visiting)": "Select Pikeman", "Move Pikeman", "Exchange Pikeman with Archer", "Combine Pikeman armies", "Empty"
 - [ ] Status bar text over the portrait (the hero's name) and the buttons
