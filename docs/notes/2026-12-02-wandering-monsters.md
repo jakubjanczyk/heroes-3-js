@@ -29,8 +29,8 @@ Checked against the Heroes 3 wiki's raw page source (Wandering creature, Diploma
 
 ## Parts
 
-1. **5.2.1 Weekly growth.** This part.
-2. **5.2.2 Disposition, mood and fleeing**: the scenario's disposition and "never flees", mood rolled and saved, the strength check, the flee question.
+1. **5.2.1 Weekly growth.** Done.
+2. **5.2.2 Disposition, mood and fleeing** (this part): the scenario's disposition and "never flees", mood rolled and saved, the strength check, the flee question.
 3. **5.2.3 Joining**: for free and for gold, refusing, the army having no room.
 4. **5.2.4 Diplomacy**: the skill's levels in D (4.7.3).
 
@@ -38,6 +38,17 @@ Checked against the Heroes 3 wiki's raw page source (Wandering creature, Diploma
 
 - A scenario monster may say `"grows": false`; growth is on by default.
 - After a battle the monsters won, the survivors' power starts again at count × 1000 (the fraction is dropped).
+
+## Decisions (5.2.2)
+
+- A scenario monster may give `"disposition"`: `COMPLIANT`, `FRIENDLY`, `AGGRESSIVE` (the default), `HOSTILE` or `SAVAGE`, and `"neverFlees": true`.
+- The mood is rolled the first time a hero meets the group and saved as a fact (`fact.monster.mood.rolled`), as the Mage Guild draws its spells when first needed. The player can't tell it from a roll at the start, and a reload or a second hero meets the same mood.
+- The check runs whenever a battle with the group would start: attacking it, or stepping onto a tile it guards.
+- Until joining comes (5.2.3), every group that doesn't fight flees, including those that will offer to join then. Diplomacy counts 1 (no skill) until 5.2.4.
+- `%s` in the flee question is the creature's plural name: "The Skeletons, awed by the power of your forces, begin to scatter.  Do you wish to pursue and engage them?"
+- No lets them go: the group leaves the map at once (no fade, no experience), the hero stays where it stood and keeps its movement points.
+- A computer hero always pursues: it only goes for groups it expects to beat.
+- The behavior test builder `aMonster()` gives `neverFlees: true`, so the 55 test files that start battles with strong heroes keep starting them; the fleeing tests turn it off.
 
 ## Open questions
 
@@ -49,6 +60,13 @@ Checked against the Heroes 3 wiki's raw page source (Wandering creature, Diploma
 - A battle against a monster now starts from its current count rather than the scenario's, which also fixes a monster attacked again after a hero retreated from it.
 - Tests: `tests/behavior/behavior.monsters.test.js`, "weekly growth".
 
+## Built (5.2.2)
+
+- The rules are in `game/heroes/monster-mood.js`; the monster's arrival outcome rolls or reads the mood and says whether the group flees (`game/heroes/entity-behaviors/monster.js`).
+- The `monsterMoods` slice keeps each group's mood from `fact.monster.mood.rolled`.
+- The roll comes from the interaction module's `interactionRandom` config.
+- Tests: `tests/behavior/behavior.monsters.test.js`, "fleeing", and `behavior.computer-battles.test.js`, the computer hero pursuing.
+
 ## Left
 
-- 5.2.2 to 5.2.4 as above.
+- 5.2.3 and 5.2.4 as above.

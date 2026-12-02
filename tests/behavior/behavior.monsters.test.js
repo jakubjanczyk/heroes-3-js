@@ -18,6 +18,7 @@ import {
   hoverTile
 } from './adventure-map.utils.js'
 import {
+  answerQuestion,
   closeLevelUpPopup,
   endTurns,
   expectMovementPoints,
@@ -25,6 +26,7 @@ import {
   expectStatusBarText,
   getTreasureChestDialog,
   queryLevelUpPopup,
+  queryQuestion,
   readTownList
 } from './adventure-panels.utils.js'
 import {
@@ -46,6 +48,7 @@ import {
 } from './battle.utils.js'
 import {
   ARMY_THAT_WINS,
+  aCreatureDefinition,
   aHero,
   aMine,
   aMonster,
@@ -560,5 +563,181 @@ describe('tiles a monster guards', () => {
 
       expectStatusBarText('Pack of Swordsmen')
     })
+  })
+})
+
+describe('fleeing', () => {
+  const WARRIOR = aCreatureDefinition()
+    .withName('Warrior')
+    .withNamePlural('Warriors')
+    .withAiValue(100)
+    .withSpeed(10)
+    .build()
+  const GRUNT = aCreatureDefinition()
+    .withName('Grunt')
+    .withNamePlural('Grunts')
+    .withAiValue(10)
+    .withSpeed(1)
+    .build()
+  const definitions = {
+    monsters: { WARRIOR, GRUNT },
+    hero: readGameData('hero.json')
+  }
+  const HIGHEST_MOOD_ROLL = () => 0.99
+  const NO_ATTACK_OR_DEFENSE = { attack: 0, defense: 0, power: 1, knowledge: 1 }
+  const ATTACK_AND_DEFENSE_10 = { attack: 10, defense: 10, power: 1, knowledge: 1 }
+  const FAR_STRONGER = 70
+  const SOMEWHAT_STRONGER = 2
+  const STRONG_ENOUGH_ONLY_WITH_ATTACK_AND_DEFENSE = 5
+  const GRUNTS_SCATTER =
+    'The Grunts, awed by the power of your forces, begin to scatter. Do you wish to pursue and engage them?'
+
+  const aHeroWithWarriors = (count, primarySkills = NO_ATTACK_OR_DEFENSE) =>
+    aHero()
+      .withArmy([{ creature: 'WARRIOR', count }])
+      .withPrimarySkills(primarySkills)
+
+  const hostileGrunts = () =>
+    aMonster()
+      .withType('GRUNT')
+      .withCount(10)
+      .withStacks(1)
+      .withNeverFlees(false)
+      .withDisposition('HOSTILE')
+      .at(1, 0)
+
+  async function setupGrunts({
+    hero = aHeroWithWarriors(FAR_STRONGER),
+    monster = hostileGrunts(),
+    moodRandom = HIGHEST_MOOD_ROLL,
+    eventLog,
+    others = []
+  } = {}) {
+    return setupMovementBehaviorApp({
+      loadGameOptions: aScenario()
+        .withSize(4)
+        .withEntities(hero, monster, ...others)
+        .withDefinitions(definitions)
+        .build(),
+      appConfig: { interactionRandom: moodRandom, fadeOutMsByKind: { MONSTER: 0 } },
+      eventLog
+    })
+  }
+
+  test('given a hero far stronger than a group when it attacks then the group asks whether to pursue them', async () => {
+    await setupGrunts()
+
+    await attackMonsterAt(1, 0)
+
+    expect(queryQuestion(GRUNTS_SCATTER)).toBeTruthy()
+    expect(queryBattleScreen()).toBeNull()
+  })
+
+  test('given the flee question when the player answers Yes then the battle opens', async () => {
+    const { user } = await setupGrunts()
+    await attackMonsterAt(1, 0)
+
+    await answerQuestion(user, GRUNTS_SCATTER, 'Yes')
+    await waitMs()
+
+    expect(getBattleScreen()).toBeTruthy()
+  })
+
+  test('given the flee question when the player answers No then the group is gone and the hero stays without a battle', async () => {
+    const { user } = await setupGrunts()
+    await attackMonsterAt(1, 0)
+
+    await answerQuestion(user, GRUNTS_SCATTER, 'No')
+    await waitMs()
+
+    expectMonsterNotPresent()
+    expect(queryBattleScreen()).toBeNull()
+    expectHeroAt(0, 0)
+  })
+
+  test('given the group fled when the page reloads then it is still gone', async () => {
+    const eventLog = createMemoryEventLog()
+    const { user } = await setupGrunts({ eventLog })
+    await attackMonsterAt(1, 0)
+    await answerQuestion(user, GRUNTS_SCATTER, 'No')
+    await waitMs()
+
+    await setupGrunts({ eventLog })
+
+    expectMonsterNotPresent()
+  })
+
+  test('given a hero only somewhat stronger than a group when it attacks then the battle starts without a question', async () => {
+    await setupGrunts({ hero: aHeroWithWarriors(SOMEWHAT_STRONGER) })
+
+    await attackMonsterAt(1, 0)
+
+    expect(queryQuestion(GRUNTS_SCATTER)).toBeNull()
+    expect(getBattleScreen()).toBeTruthy()
+  })
+
+  test('given a group that never flees when a far stronger hero attacks then the battle starts', async () => {
+    await setupGrunts({ monster: hostileGrunts().withNeverFlees(true) })
+
+    await attackMonsterAt(1, 0)
+
+    expect(queryQuestion(GRUNTS_SCATTER)).toBeNull()
+    expect(getBattleScreen()).toBeTruthy()
+  })
+
+  test('given a group with no disposition and the highest mood when a far stronger hero attacks then it flees', async () => {
+    await setupGrunts({ monster: hostileGrunts().withDisposition(undefined) })
+
+    await attackMonsterAt(1, 0)
+
+    expect(queryQuestion(GRUNTS_SCATTER)).toBeTruthy()
+  })
+
+  test("given an army just short of making a group flee when the hero's Attack and Defense add enough then it flees", async () => {
+    await setupGrunts({
+      hero: aHeroWithWarriors(STRONG_ENOUGH_ONLY_WITH_ATTACK_AND_DEFENSE, ATTACK_AND_DEFENSE_10)
+    })
+
+    await attackMonsterAt(1, 0)
+
+    expect(queryQuestion(GRUNTS_SCATTER)).toBeTruthy()
+  })
+
+  test('given the same army without that Attack and Defense when it attacks then the battle starts', async () => {
+    await setupGrunts({ hero: aHeroWithWarriors(STRONG_ENOUGH_ONLY_WITH_ATTACK_AND_DEFENSE) })
+
+    await attackMonsterAt(1, 0)
+
+    expect(queryQuestion(GRUNTS_SCATTER)).toBeNull()
+    expect(getBattleScreen()).toBeTruthy()
+  })
+
+  test('given a far stronger hero when it steps onto a tile the group guards then the group asks whether to pursue them', async () => {
+    await setupGrunts({ monster: hostileGrunts().at(3, 0) })
+
+    await moveHeroTo(2, 0)
+
+    expectHeroAt(2, 0)
+    expect(queryQuestion(GRUNTS_SCATTER)).toBeTruthy()
+  })
+
+  test('given a group rolled a high mood against a first hero when a second hero as strong meets it with a low roll then it still fights', async () => {
+    const rolls = [0.99, 0]
+    const { user } = await setupGrunts({
+      hero: aHeroWithWarriors(STRONG_ENOUGH_ONLY_WITH_ATTACK_AND_DEFENSE),
+      others: [
+        aHeroWithWarriors(STRONG_ENOUGH_ONLY_WITH_ATTACK_AND_DEFENSE).withId('hero-2').at(2, 0)
+      ],
+      moodRandom: () => rolls.shift() ?? 0
+    })
+    await attackMonsterAt(1, 0)
+    await retreat(user)
+    await closeBattleResults(user)
+    await flushMicrotasks()
+
+    await attackMonsterAt(1, 0)
+
+    expect(queryQuestion(GRUNTS_SCATTER)).toBeNull()
+    expect(getBattleScreen()).toBeTruthy()
   })
 })

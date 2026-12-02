@@ -24,6 +24,7 @@ import {
   dwellingsSlice,
   minesSlice,
   monsterCountsSlice,
+  monsterMoodsSlice,
   treasureChestsSlice,
   visitableObjectsSlice
 } from './state/map-objects.js'
@@ -66,6 +67,7 @@ export const heroesContent = Object.freeze({
     dwellingsSlice,
     visitableObjectsSlice,
     monsterCountsSlice,
+    monsterMoodsSlice,
     artifactGuardsSlice,
     treasureChestsSlice,
     kingdomsSlice,
