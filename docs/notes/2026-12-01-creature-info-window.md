@@ -44,9 +44,17 @@ Checked against the game's text table on the Heroes 3 wiki (`Translation_Data/GE
 - The buttons' status bar help waits for 2.5's button hovers; its texts (the game's help table) aren't on the wiki.
 - The computer doesn't dismiss or upgrade yet.
 
+### What we decided (4.3.2b)
+
+Rechecked for 4.3.2b against the wiki's text table (`core.genrltxt.207`, `314`), the reference engine's creature window (the upgrade's Yes/No question with the total cost shown under it, or the "can't afford" message with OK) and its town upgrade rule (the town must have the dwelling that recruits the upgraded creature), and the wiki's Hill Fort page (which upgrades levels 1 to 4 for less than the town does, so the town charges the full difference).
+
+- The cost is shown under the question as resource pictures with their amounts, one per resource the upgrade costs, as a found resource is shown in a message.
+- The meeting of two heroes has no Upgrade button: two heroes never meet inside a town (a hero walking into a town with a visiting hero opens the town screen).
+- After an upgrade the stack keeps its slot and count; the resource bar shows what is left.
+- The rule (whether a stack can be upgraded where it is, and what it costs) is one pure function in `game/heroes/`, used by the hero screen, the info box and the town screen to show the button, and by the domain module that pays and changes the army.
+
 ## Left for later
 
-- Upgrade (4.3.2b).
 - The battle (4.3.3).
 - Upgrading at a Hill Fort (7.16) and heroes whose specialty upgrades creatures (4.4).
 - The computer upgrading its stacks (8.4).
