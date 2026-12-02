@@ -53,10 +53,35 @@ Rechecked for 4.3.2b against the wiki's text table (`core.genrltxt.207`, `314`),
 - After an upgrade the stack keeps its slot and count; the resource bar shows what is left.
 - The rule (whether a stack can be upgraded where it is, and what it costs) is one pure function in `game/heroes/`, used by the hero screen, the info box and the town screen to show the button, and by the domain module that pays and changes the army.
 
+## In battle (4.3.3)
+
+Checked against the game's text table on the Heroes 3 wiki (`Translation_Data/GENRLTXT.TXT`: "Health Left" is `core.genrltxt.200`, next to "Shots" 198, "Damage" 199 and "Health" 388), the Restoration of Erathia manual's creature window ("Shots: … This displays how many are left", "Health Left: This shows how many health points the top creature in the troop has left") and the reference engine's battle creature window (stats from the stack in battle, shots as "total (left)", Health Left on its own, a row of spell pictures with the rounds left; spells from creatures' own abilities, such as binding, have no picture and aren't shown).
+
+- **Opening it.** Holding the right button on a stack on the battlefield, either side's and either half of a double-wide one, shows the window until the button is released; a long press does it on a phone. It works on either side's turn. While a spell is being aimed a right-click still cancels the spell (4.8.3.4) and shows no window, and behind a dialog (surrender, results) nothing happens.
+- **No buttons**: no Dismiss or Upgrade in battle.
+- **What the battle changes**, each still "own (stack's)" with only one number when they match:
+  - Attack and Defense with the hero's skills and the spells on the stack; Defense with the Defend bonus too.
+  - Shots, for shooters: the creature's shots and the shots left, "24 (13)".
+  - Damage: the stack's, with Bless and Curse, "1 - 3".
+  - Health: the creature's.
+  - Health Left: the top creature's health left, one number, after Health.
+  - Speed with Haste and Slow.
+  - The number in the stack now, and morale and luck with the spells (Mirth, Fortune, …).
+- **The spells on the stack** fill the empty boxes in the row that starts with morale and luck (the game's window has a row of boxes there under the stats, empty outside battle): one box per spell, holding the spell's name and the rounds it has left ("Haste 3"); a spell that lasts the whole battle (Disrupting Ray) has no number. Creature effects with no spell picture in the game (binding) aren't listed.
+- **The layout**, as the game's window (a screenshot the user shared): the stat rows are fixed, each with its icon: Attack, Defense, Shots, Damage, Health, Health Left, Speed. Shots stays as an empty row for a creature that doesn't shoot, and Health Left is an empty row outside battle. The picture with the number sits on the left, the stats on the right, the boxes row under them and the ability text at the bottom. This changes the window everywhere, not only in battle.
+
+### What we decided (4.3.3)
+
+- The spells are written out by name until spell pictures come (10.1): our own wording, the original shows each spell's picture.
+- The rule is a function beside `describeCreatureWindow` in `game/heroes/creature-window.js` that takes a battle stack; the battle view module draws it with the same `renderCreatureWindow`.
+- Not saved: the window only reads the battle.
+- The labels stay "Attack" and "Defense", the text table's words (`core.genrltxt.190`, `191`); a screenshot shows "Attack Skill" and "Defense Skill", which no text source we could reach confirms.
+- The Ballista, whose shots are unlimited, leaves the Shots row empty.
+
 ## Left for later
 
-- The battle (4.3.3).
 - Upgrading at a Hill Fort (7.16) and heroes whose specialty upgrades creatures (4.4).
 - The computer upgrading its stacks (8.4).
 - Creature portraits and their animation (10.1).
-- Health Left, the shots left and the spells on the stack, which only a battle has (4.3.3).
+- A spell's description on a click on its picture in the battle window, and the creature's description on its picture.
+- A Master Genie's casts left (the original window doesn't show them).
