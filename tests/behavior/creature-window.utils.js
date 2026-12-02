@@ -55,3 +55,8 @@ export function readCreatureWindowButtons() {
 export async function clickCreatureWindowButton(user, name) {
   await user.click(within(getCreatureWindow()).getByRole('button', { name }))
 }
+
+export function readCreatureWindowUpgradePicture() {
+  const upgradeButton = within(getCreatureWindow()).getByRole('button', { name: 'Upgrade' })
+  return within(upgradeButton).getByRole('img').getAttribute('aria-label')
+}

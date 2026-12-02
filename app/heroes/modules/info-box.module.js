@@ -5,6 +5,7 @@ import { getHeroArmy, getTownGarrison } from '../../../game/heroes/hero-army.js'
 import { getHeroLuck, getHeroMorale } from '../../../game/heroes/morale-and-luck.js'
 import { getHeroPrimarySkills } from '../../../game/heroes/primary-skills.js'
 import { getHeroSpellPoints } from '../../../game/heroes/spell-points.js'
+import { upgradeOfStack } from '../../../game/heroes/state/armies.js'
 import { heroById } from '../../../game/heroes/state/hero-details.js'
 import {
   builtIn,
@@ -27,6 +28,7 @@ import {
 import {
   APP_COMMAND_HERO_STACK_MOVE_REQUESTED,
   APP_COMMAND_STACK_DISMISS_REQUESTED,
+  APP_COMMAND_STACK_UPGRADE_REQUESTED,
   APP_COMMAND_TOWN_GARRISON_STACK_MOVE_REQUESTED,
   APP_FACT_ARTIFACT_PICKED_UP,
   APP_FACT_HERO_ADVENTURE_SPELL_CAST,
@@ -141,6 +143,24 @@ export const registerInfoBoxModule = defineModule(
       return canDismissStack(hero.army, { isHero: true }) ? { heroId: hero.id, slot: index } : null
     }
 
+    function stackRequestFor(index) {
+      if (!isHeroSelected) {
+        return { townId: selectedTown.entityId, slot: index }
+      }
+      const current = state.get()
+      return { heroId: selectedHeroIdOf(current, viewingPlayer(current)), slot: index }
+    }
+
+    function upgradeButtonOf(request) {
+      const upgrade = upgradeOfStack(state.get(), request, definitions)
+      return (
+        upgrade && {
+          name: upgrade.name,
+          onUpgrade: () => emit(APP_COMMAND_STACK_UPGRADE_REQUESTED, request)
+        }
+      )
+    }
+
     function openStackDialog({ slot: index }) {
       const stack = stackInSlot(armySlots()[index])
       if (!stack) {
@@ -157,6 +177,7 @@ export const registerInfoBoxModule = defineModule(
           onDismiss: dismissRequest
             ? () => emit(APP_COMMAND_STACK_DISMISS_REQUESTED, dismissRequest)
             : null,
+          upgrade: upgradeButtonOf(stackRequestFor(index)),
           onClose: () => {
             stackDialog = null
           }
@@ -540,6 +561,7 @@ export const registerInfoBoxModule = defineModule(
     produces: [
       APP_COMMAND_HERO_STACK_MOVE_REQUESTED,
       APP_COMMAND_STACK_DISMISS_REQUESTED,
+      APP_COMMAND_STACK_UPGRADE_REQUESTED,
       APP_COMMAND_TOWN_GARRISON_STACK_MOVE_REQUESTED
     ]
   }

@@ -6,6 +6,7 @@ import { describeCreatureWindows } from '../../../game/heroes/creature-window.js
 import { getTownName } from '../../../game/heroes/entity-behaviors/town.js'
 import { describeFort } from '../../../game/heroes/fort-window.js'
 import { getHeroArmy, getTownGarrison } from '../../../game/heroes/hero-army.js'
+import { upgradeOfStack } from '../../../game/heroes/state/armies.js'
 import { buildingContextOf } from '../../../game/heroes/state/building-context.js'
 import { heroById } from '../../../game/heroes/state/hero-details.js'
 import { resourcesOf } from '../../../game/heroes/state/kingdoms.js'
@@ -229,6 +230,12 @@ export const registerTownModule = defineModule(
       }
     }
 
+    function upgradesOf(army = [], owner) {
+      return army.map(
+        (_, slot) => upgradeOfStack(state.get(), { ...owner, slot }, definitions)?.name ?? null
+      )
+    }
+
     function showTown() {
       const current = state.get()
       const visitingHero = visitingHeroOf(openTownId)
@@ -259,6 +266,10 @@ export const registerTownModule = defineModule(
             hero: visitingHero,
             definitions
           })
+        },
+        upgrades: {
+          garrison: upgradesOf(townGarrison(current, openTownId), { townId: openTownId }),
+          hero: upgradesOf(visitingHero?.army, { heroId: visitingHero?.id })
         },
         ownedTowns: townIdsOf(state.get(), viewingPlayer(state.get())).map((townId) => ({
           entityId: townId,
