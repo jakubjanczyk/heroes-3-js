@@ -9,6 +9,7 @@ import { registerPreviewViewModule } from './preview-view.module.js'
 import { registerSelectionModule } from './selection.module.js'
 import { registerTerrainViewModule } from './terrain-view.module.js'
 import { registerTurnInputLockModule } from './turn-input-lock.module.js'
+import { registerWalkStopModule } from './walk-stop.module.js'
 import { registerWorldModule } from './world.module.js'
 import { registerWorldViewModule } from './world-view.module.js'
 
@@ -30,7 +31,8 @@ export const CORE_MODULES = [
   registerPreviewViewModule,
   registerWorldViewModule,
   registerInteractionModalModule,
-  registerKeyboardShortcutsModule
+  registerKeyboardShortcutsModule,
+  registerWalkStopModule
 ]
 
 function getModuleId(meta, index) {

@@ -12,6 +12,7 @@ import { createHeroRoutes } from '../../game/systems/hero-routes.js'
 import {
   APP_COMMAND_HERO_TELEPORT_REQUESTED,
   APP_COMMAND_MOVE_REQUESTED,
+  APP_COMMAND_MOVE_STOP_REQUESTED,
   APP_COMMAND_ROUTE_REQUESTED,
   APP_COMMAND_TURN_SPEND_MOVEMENT_POINTS_REQUESTED,
   APP_FACT_ENTITY_REMOVED,
@@ -210,6 +211,10 @@ export const registerMovementModule = defineModule(
         {
           type: APP_COMMAND_MOVE_REQUESTED,
           handler: (event) => move(event.detail)
+        },
+        {
+          type: APP_COMMAND_MOVE_STOP_REQUESTED,
+          handler: () => movement?.stop()
         }
       ]
     }
@@ -222,6 +227,7 @@ export const registerMovementModule = defineModule(
       APP_FACT_ENTITY_REMOVED,
       APP_COMMAND_ROUTE_REQUESTED,
       APP_COMMAND_MOVE_REQUESTED,
+      APP_COMMAND_MOVE_STOP_REQUESTED,
       APP_COMMAND_HERO_TELEPORT_REQUESTED
     ],
     produces: [
