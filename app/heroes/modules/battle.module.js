@@ -89,6 +89,7 @@ import {
   isBerserk
 } from '../../../game/heroes/battle-stats.js'
 import { getHexDistance, isOnBattlefield, isSameHex } from '../../../game/heroes/battlefield.js'
+import { describeBattleCreatureWindow } from '../../../game/heroes/creature-window.js'
 import { defendingHeroExperience } from '../../../game/heroes/enemy-hero-battle.js'
 import {
   describeCatapultShot,
@@ -197,13 +198,14 @@ const DEFAULT_HERO_NAME = 'Hero'
 const FLIGHT_STEPS = 4
 
 // A sacrificed stack is gone from the battlefield, with no corpse, and so is one raised as Demons.
-const withHexes = (stacks) =>
+const withHexes = (stacks, definitions) =>
   stacks
     .filter(({ sacrificed, raisedAs }) => !sacrificed && !raisedAs)
     .map((stack) => ({
       ...stack,
       hexes: getStackHexes(stack),
-      spellBalance: getSpellBalance(stack)
+      spellBalance: getSpellBalance(stack),
+      creatureWindow: describeBattleCreatureWindow(stack, definitions)
     }))
 
 const lastingRule = ({ lasting, ...spell }) => ({
@@ -422,7 +424,7 @@ export const registerBattleModule = defineModule(
         heroName: heroNameOf(),
         heroOwner: heroOwner(state.get(), heroId),
         defenderHero: defenderHeroOf(),
-        stacks: withHexes(stacks),
+        stacks: withHexes(stacks, definitions),
         ...siegeOf(shown, stacks),
         catapultStone,
         towerArrow,
@@ -517,7 +519,7 @@ export const registerBattleModule = defineModule(
         heroName: heroNameOf(),
         heroOwner: heroOwner(state.get(), heroId),
         defenderHero: defenderHeroOf(),
-        stacks: withHexes(battle.stacks),
+        stacks: withHexes(battle.stacks, definitions),
         ...siegeOf(battle),
         catapultStone: null,
         towerArrow: null,

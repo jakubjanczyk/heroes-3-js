@@ -47,19 +47,31 @@
 }
 
 .creature-window {
-  inline-size: 15rem;
-  align-items: stretch;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  grid-template-areas:
+    "title title"
+    "picture stats"
+    "count stats"
+    "boxes boxes"
+    "abilities abilities";
+  column-gap: var(--space-sm);
+  row-gap: var(--space-2xs);
+  inline-size: 19rem;
+  align-items: start;
 }
 
 .creature-window .info-popup__title {
+  grid-area: title;
   margin-block-end: var(--space-2xs);
   text-align: center;
 }
 
 .creature-window__picture {
+  grid-area: picture;
   position: relative;
-  inline-size: 3.5rem;
-  block-size: 3.5rem;
+  inline-size: 4.5rem;
+  block-size: 4.5rem;
   align-self: center;
 }
 
@@ -69,11 +81,13 @@
 }
 
 .creature-window__count {
-  align-self: center;
+  grid-area: count;
+  justify-self: center;
   color: var(--hud-text-gold);
 }
 
 .creature-window__stats {
+  grid-area: stats;
   display: grid;
   gap: 2px;
   margin: 0;
@@ -83,16 +97,73 @@
 
 .creature-window__stat {
   display: flex;
-  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-2xs);
+  min-block-size: 1.2em;
 }
 
+.creature-window__stat-icon {
+  display: inline-flex;
+  inline-size: 1em;
+  block-size: 1em;
+  flex: none;
+}
+
+.creature-window__stat-icon svg {
+  inline-size: 100%;
+  block-size: 100%;
+  fill: none;
+  stroke: var(--hud-text-gold);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.creature-window__stat-value {
+  margin-inline-start: auto;
+}
+
+/* Morale and luck, then the boxes that hold the spells on a stack in battle. */
 .creature-window__morale-luck {
+  grid-area: boxes;
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 2px;
+  margin-block-start: var(--space-2xs);
+}
+
+.creature-window__morale,
+.creature-window__luck,
+.creature-window__spell {
   display: flex;
+  align-items: center;
   justify-content: center;
-  gap: var(--space-sm);
+  min-block-size: 2.2rem;
+  border: 1px solid rgb(255 214 120 / 0.35);
+  background: rgb(0 0 0 / 0.25);
+}
+
+.creature-window__spells {
+  display: contents;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.creature-window__spell {
+  flex-direction: column;
+  padding: 1px;
+  font-size: 0.7em;
+  line-height: 1.1;
+  text-align: center;
+}
+
+.creature-window__spell-rounds {
+  color: var(--hud-text-gold);
 }
 
 .creature-window__abilities {
+  grid-area: abilities;
   margin: 0;
   text-align: center;
 }
@@ -114,6 +185,7 @@
 }
 
 .creature-window__buttons {
+  grid-column: 1 / -1;
   display: flex;
   justify-content: space-between;
   margin-block-start: var(--space-xs);
