@@ -265,6 +265,16 @@ export async function rightClickBattleHex(user, row, column) {
   await user.pointer({ keys: '[MouseRight]', target: getBattleHex(row, column) })
 }
 
+export async function holdRightButtonOnBattleHex(user, row, column) {
+  await user.pointer({ keys: '[MouseRight>]', target: getBattleHex(row, column) })
+}
+
+// A finger held still on the hex long enough to open the creature window.
+export async function longPressBattleHex(user, row, column, longPressMs = 500) {
+  await user.pointer({ keys: '[TouchA>]', target: getBattleHex(row, column) })
+  await waitMs(longPressMs + 10)
+}
+
 export async function hoverBattleHex(user, row, column) {
   await user.hover(getBattleHex(row, column))
 }

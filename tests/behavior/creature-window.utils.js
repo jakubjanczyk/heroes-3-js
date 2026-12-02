@@ -34,6 +34,12 @@ export function readCreatureWindowStats() {
   return within(stats).getAllByRole('listitem').map(readText)
 }
 
+// Each spell on the stack as "<name> <rounds left>", e.g. "Haste 2".
+export function readCreatureWindowSpells() {
+  const spells = within(getCreatureWindow()).getByRole('list', { name: 'Spells' })
+  return within(spells).queryAllByRole('listitem').map(readText)
+}
+
 export function readCreatureWindowAbilities() {
   return within(getCreatureWindow()).queryByLabelText('Abilities')?.textContent ?? null
 }

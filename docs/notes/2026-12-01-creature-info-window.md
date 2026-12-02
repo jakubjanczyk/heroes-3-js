@@ -8,7 +8,7 @@ The window that shows a stack's creature: its stats, morale, luck and what it ca
 - **4.3.2 Dismiss and Upgrade**, in two parts:
   - **4.3.2a The buttons and Dismiss**: a click on the stack that is already framed opens the window with Dismiss (asks first) and OK.
   - **4.3.2b Upgrade**: the Upgrade button in a town with the upgraded dwelling, and paying for it.
-- **4.3.3 In battle**: right-clicking a stack on the battlefield shows the same window with what the battle changed: Health Left, the shots left, the spells on the stack. Waits for 5.7b.2, which changes the battle screen.
+- **4.3.3 In battle**: right-clicking a stack on the battlefield shows the same window with what the battle changed: Health Left, the shots left, the spells on the stack.
 
 ## What the window shows
 

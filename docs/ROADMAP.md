@@ -288,12 +288,12 @@ Heroes become characters with identity and progression.
 - [x] Each stack: creature type + count
   - [x] For now: Skeletons only (from `game/data/monsters.json`), with no creature stats
 - [x] Army displayed in the info box and the hero's right-click popup (7 slots, creature picture + exact count per slot; the map look until creature portraits)
-- [ ] Click on stack to see creature details (stats, abilities), in three parts. See `docs/notes/2026-12-01-creature-info-window.md`.
+- [x] Click on stack to see creature details (stats, abilities), in three parts. See `docs/notes/2026-12-01-creature-info-window.md`.
   - [x] 4.3.1 The creature info window on a right-click on a stack: hero screen, info box, town garrison and visiting hero
   - [x] 4.3.2 Dismiss and Upgrade, in two parts:
     - [x] 4.3.2a The window's buttons and Dismiss: a click on the framed stack opens the window with Dismiss and OK
     - [x] 4.3.2b Upgrade: the Upgrade button in a town with the upgraded dwelling, paid for the whole stack
-  - [ ] 4.3.3 The window in battle: Health Left, shots left and the spells on the stack
+  - [x] 4.3.3 The window in battle: Health Left, shots left and the spells on the stack
 - [ ] Drag-and-drop to reorder stacks within hero army
 - [x] Split stack: divide one stack into two (in town: 6.3.6, on the hero screen, and between two heroes: 4.5.3)
 - [x] Rearranging the army on the hero screen as in the town (6.3.6): click a stack to frame it, click another slot to move, swap or merge, Shift+click or the screen's Split button to split
