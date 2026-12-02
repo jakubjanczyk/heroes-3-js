@@ -1,9 +1,14 @@
 import { calendarDateOfTurn } from '../../../game/heroes/calendar.js'
-import { decideNewDay, decideSpendMovementPoints } from '../../../game/heroes/turn-system.js'
+import {
+  decideMaxMovementPoints,
+  decideNewDay,
+  decideSpendMovementPoints
+} from '../../../game/heroes/turn-system.js'
 import { activePlayer, gameResult, isDayOver, viewingPlayer } from '../../../game/state/queries.js'
 import {
   APP_COMMAND_END_TURN_REQUESTED,
   APP_COMMAND_TURN_SPEND_MOVEMENT_POINTS_REQUESTED,
+  APP_FACT_HERO_SECONDARY_SKILL_LEARNED,
   APP_FACT_MOVE_FINISHED,
   APP_FACT_MOVE_STARTED,
   APP_FACT_MOVEMENT_POINTS_CHANGED,
@@ -21,13 +26,14 @@ export const registerTurnModule = defineModule(
     const endTurnPostMoveGraceMs = config?.endTurnPostMoveGraceMs ?? 32
     const shouldApplyPostMoveGrace = Number(config?.movementStepDelayMs ?? 220) > 0
 
+    const baseMovementPoints = config?.maxMovementPoints ?? 1500
     let isMoving = false
     let definitions = {}
     let moveStartedAt = 0
     let suppressEndTurnUntil = 0
 
     function startNewDay() {
-      const newDay = decideNewDay(state.get(), definitions)
+      const newDay = decideNewDay(state.get(), { definitions, baseMovementPoints })
       emitAll([
         { type: APP_FACT_TURN_ENDED, detail: { turnNumber: newDay.turnNumber } },
         ...newDay.movementPoints.map((detail) => ({
@@ -86,6 +92,18 @@ export const registerTurnModule = defineModule(
           }
         },
         {
+          type: APP_FACT_HERO_SECONDARY_SKILL_LEARNED,
+          handler: (event) => {
+            const movementPoints = decideMaxMovementPoints(state.get(), {
+              heroId: event.detail.heroId,
+              baseMovementPoints
+            })
+            if (movementPoints) {
+              emit(APP_FACT_MOVEMENT_POINTS_CHANGED, movementPoints)
+            }
+          }
+        },
+        {
           type: APP_COMMAND_END_TURN_REQUESTED,
           handler: (event) => {
             const current = state.get()
@@ -113,6 +131,7 @@ export const registerTurnModule = defineModule(
       APP_FACT_WORLD_READY,
       APP_FACT_MOVE_STARTED,
       APP_FACT_MOVE_FINISHED,
+      APP_FACT_HERO_SECONDARY_SKILL_LEARNED,
       APP_COMMAND_TURN_SPEND_MOVEMENT_POINTS_REQUESTED,
       APP_COMMAND_END_TURN_REQUESTED
     ],

@@ -73,16 +73,23 @@ function startingSpellBook(hero, name, definitions) {
   return { spellBook, spells: spellBook ? (source.spells ?? []) : [] }
 }
 
+const startingNameOf = (hero, definitions) =>
+  hero.name ?? definitions?.hero?.name ?? DEFAULT_HERO_NAME
+
+export function heroStartingSecondarySkills(hero, definitions) {
+  return startingSecondarySkills(
+    { name: startingNameOf(hero, definitions), secondarySkills: hero.secondarySkills },
+    definitions
+  )
+}
+
 function startingDetailsOf(hero, definitions) {
-  const name = hero.name ?? definitions?.hero?.name ?? DEFAULT_HERO_NAME
+  const name = startingNameOf(hero, definitions)
   return {
     name,
     heroClass: hero.heroClass ?? definitions?.hero?.heroClass ?? null,
     primarySkills: hero.primarySkills ?? null,
-    secondarySkills: startingSecondarySkills(
-      { name, secondarySkills: hero.secondarySkills },
-      definitions
-    ),
+    secondarySkills: heroStartingSecondarySkills(hero, definitions),
     army: hero.army ?? [],
     artifacts: startingArtifacts(hero.artifacts, definitions),
     ...startingSpellBook(hero, name, definitions),
