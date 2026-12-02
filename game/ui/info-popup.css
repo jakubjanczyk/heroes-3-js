@@ -214,3 +214,46 @@
   inline-size: 100%;
   block-size: 100%;
 }
+
+.battle-hero-window {
+  display: grid;
+  gap: var(--space-2xs);
+  inline-size: 7rem;
+  font-size: 0.8rem;
+}
+
+.battle-hero-window__portrait {
+  display: grid;
+  place-items: center;
+  block-size: 4rem;
+  border: 1px solid var(--interface-color);
+  font-size: 2rem;
+}
+
+.battle-hero-window__box {
+  display: grid;
+  gap: 0.1rem;
+  margin: 0;
+  padding: var(--space-2xs);
+  border: 1px solid var(--interface-color);
+  list-style: none;
+}
+
+.battle-hero-window__row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.battle-hero-window__icon .morale-luck__icon {
+  inline-size: 1rem;
+  block-size: 1rem;
+}
+
+.battle-hero-window__icon .morale-luck__value {
+  display: none;
+}
+
+.battle-hero-window__spell-points {
+  justify-items: center;
+}

@@ -5,6 +5,7 @@ import { screen, within } from '@testing-library/dom'
 import { expect } from 'vitest'
 
 import { attackMonsterAt } from './adventure-map.utils.js'
+import { readMoraleAndLuck } from './adventure-panels.utils.js'
 import { setupMovementBehaviorApp, waitMs } from './app.utils.js'
 import { loadAppStyles } from './app-styles.js'
 import { clickSpell, readSpellBookSpellPoints } from './spell-book.utils.js'
@@ -544,4 +545,43 @@ export function readStackCountColours() {
     stack,
     colour: readStackCountColour(row, column)
   }))
+}
+
+export function getBattleHero(name) {
+  return within(screen.getByRole('dialog', { name: 'Battle' })).getByRole('img', { name })
+}
+
+export async function clickBattleHero(user, name) {
+  await user.click(getBattleHero(name))
+}
+
+export async function holdRightButtonOnBattleHero(user, name) {
+  await user.pointer({ keys: '[MouseRight>]', target: getBattleHero(name) })
+}
+
+export function queryBattleHeroWindow(name) {
+  return screen.queryByRole('tooltip', { name: `${name} info` })
+}
+
+function getBattleHeroWindow(name) {
+  const heroWindow = queryBattleHeroWindow(name)
+  expect(heroWindow).toBeTruthy()
+  return heroWindow
+}
+
+// Each primary skill as "<label> <value>", e.g. "Att: 2".
+export function readBattleHeroSkills(name) {
+  const skills = within(getBattleHeroWindow(name)).getByRole('list', { name: 'Primary skills' })
+  return within(skills)
+    .getAllByRole('listitem')
+    .map((item) => [...item.children].map(({ textContent }) => textContent).join(' '))
+}
+
+export function readBattleHeroMoraleAndLuck(name) {
+  return readMoraleAndLuck(getBattleHeroWindow(name))
+}
+
+export function readBattleHeroSpellPoints(name) {
+  const box = within(getBattleHeroWindow(name)).getByRole('group', { name: 'Spell Points' })
+  return [...box.children].map(({ textContent }) => textContent).join(' ')
 }
