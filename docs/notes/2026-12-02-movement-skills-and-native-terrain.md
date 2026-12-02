@@ -52,6 +52,11 @@ Every rule below is checked against the Heroes 3 wiki's raw page source (Pathfin
 - Native terrains are faction data: `game/data/factions.json`, one entry per faction with creatures in `monsters.json` (`CASTLE`, `RAMPART`, `TOWER`, `INFERNO`, `NECROPOLIS`), each with its `nativeTerrain` named as in `terrain-types.js`. `NEUTRAL` has none. "Adding a town" in `2026-11-24-town-factions.md` gets the step when it is built.
 - The terrains native to the whole army reach the movement rules the way the Pathfinding discount does (4.6.1).
 
+### Planned (4.6.3)
+
+- Only Tower's snow has a penalty among the factions built so far, so the behavior tests walk a Tower army over snow; the rule itself doesn't name a faction, so Stronghold's rough and Fortress's swamp need only their `nativeTerrain` entry.
+- The original game's last-diagonal-step bug is left out: the native army's diagonal step is checked against 141, as the reference engine does.
+
 ## Left for other parts
 
 - The hero specialties in Logistics (Kyrre, Gunnar, Dessa) wait for hero specialties (4.4); Navigation for water and boats (7.10); the Nomads' sand walking for their creature.
