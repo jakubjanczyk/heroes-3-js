@@ -3,7 +3,12 @@ import { describe, expect, test } from 'vitest'
 
 import { confirmTileClickByDispatch } from './adventure-map.utils.js'
 import { readGameData, setupMovementBehaviorApp, waitMs } from './app.utils.js'
-import { LOWEST_ROLLS, moveActiveStackTo, readCombatMessages } from './battle.utils.js'
+import {
+  clickBattleButton,
+  LOWEST_ROLLS,
+  moveActiveStackTo,
+  readCombatMessages
+} from './battle.utils.js'
 import { aHero, aScenario, aTown } from './builders.js'
 
 const gameDefinitions = {
@@ -25,8 +30,8 @@ const HIGH_MORALE = (name) => `High morale enables the ${name} to attack again.`
 const TAVERN = ['TAVERN']
 const TAVERN_AND_BROTHERHOOD = ['TAVERN', 'BROTHERHOOD_OF_THE_SWORD']
 
-// Centaurs and Imps are of two towns, so their army's morale is 0. The Centaurs (speed 6) act
-// first, before the attacker's Pikemen and Peasants (speed 4 and 3), whose morale is 0 too.
+// Centaurs and Imps are of two towns, so their army's morale is 0. The Centaurs (speed 6) wait for
+// the attacker's Pikemen and Peasants (speed 4 and 3), whose morale is 0 too, to defend, then act.
 const CENTAURS_AND_IMPS = [stack('CENTAUR', 10), stack('IMP', 10)]
 const ATTACKERS = [stack('PIKEMAN', 10), stack('PEASANT', 10)]
 
@@ -53,6 +58,9 @@ async function attackTheTown(scenario, moraleRandom) {
     appConfig: { random: LOWEST_ROLLS, moraleRandom, interactionModalTransitionMs: 0 }
   })
   confirmTileClickByDispatch(ENTRANCE.x, ENTRANCE.y)
+  await waitMs(5000)
+  await clickBattleButton(app.user, 'Defend')
+  await clickBattleButton(app.user, 'Defend')
   await waitMs(5000)
   return app
 }

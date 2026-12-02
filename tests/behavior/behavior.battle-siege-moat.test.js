@@ -36,6 +36,7 @@ const SNAIL = aCreature('Snail').withHealth(1000).withSpeed(2).build()
 const SLUG = aCreature('Slug').withHealth(1000).withSpeed(1).build()
 const BRUTE = aCreature('Brute').withHealth(1000).withSpeed(1).withAiValue(100000).build()
 const BRAWLER = aCreature('Brawler').withHealth(1000).withSpeed(5).withAiValue(1000).build()
+const GATEKEEPER = aCreature('Gatekeeper').withHealth(1000).withSpeed(1).withAiValue(1000).build()
 const BASHER = aCreature('Basher')
   .withHealth(1000)
   .withDamage({ min: 10, max: 10 })
@@ -59,6 +60,7 @@ const definitionsWith = (monsters, moat) => ({
     SLUG,
     BRUTE,
     BRAWLER,
+    GATEKEEPER,
     ...monsters
   },
   spells: readGameData('spells.json'),
@@ -198,6 +200,19 @@ async function defendAndWait(user) {
   await clickBattleButton(user, 'Defend')
   await waitMs(1000)
 }
+
+// The Gatekeeper keeps out of the Waders' reach behind the walls, a hex a round, and steps into
+// the gate, row 6, column 10, once no hex nearer is out of their reach.
+async function defendUntilTheGatekeeperIsInTheGate(user) {
+  for (let turn = 0; turn < 14 && !isInTheGate(); turn += 1) {
+    await defendAndWait(user)
+  }
+}
+
+const isInTheGate = () =>
+  readBattleStacks().some(
+    ({ stack, row, column }) => stack.startsWith('Gatekeeper') && row === 6 && column === 10
+  )
 
 const stackAt = (name) => {
   const {
@@ -340,9 +355,8 @@ describe('siege moat behavior', () => {
     })
 
     test('a stack walking into the moat to attack takes the damage before it strikes, and strikes with the ones left', async () => {
-      const { user } = await attackTown(anAttackScenario({ garrison: [stack('BRAWLER')] }))
-      await defendAndWait(user)
-      await defendAndWait(user)
+      const { user } = await attackTown(anAttackScenario({ garrison: [stack('GATEKEEPER')] }))
+      await defendUntilTheGatekeeperIsInTheGate(user)
 
       await attackBattleHexFrom(user, 6, 10, 'top-left')
       await waitMs(1000)
@@ -359,11 +373,10 @@ describe('siege moat behavior', () => {
       const { user } = await attackTown(
         anAttackScenario({
           army: [stack('WADER', 7), stack('SNAIL')],
-          garrison: [stack('BRAWLER')]
+          garrison: [stack('GATEKEEPER')]
         })
       )
-      await defendAndWait(user)
-      await defendAndWait(user)
+      await defendUntilTheGatekeeperIsInTheGate(user)
 
       await attackBattleHexFrom(user, 6, 10, 'top-left')
       await waitMs(1000)
@@ -514,8 +527,10 @@ describe('siege moat behavior', () => {
   })
 
   describe('the computer', () => {
+    // The Raiders wait for the Slug, which defends, then walk through the gap into the moat, which
+    // kills 7 of them; it kills 7 more as their turn starts the next round.
     test("blue's walking stack attacking the player's town through a gap in the walls stops in the moat in front of it", async () => {
-      await defendAgainstBlue(
+      const { user } = await defendAgainstBlue(
         aDefenceScenario({
           garrison: [stack('SLUG')],
           blueArmy: [stack('RAIDER', 20)],
@@ -523,9 +538,10 @@ describe('siege moat behavior', () => {
         }),
         { catapult: UPPER_WALL_DESTROYED }
       )
+      await defendAndWait(user)
 
       const { stack: raiders, row, column } = stackAt('Raiders')
-      expect(raiders).toBe('Raiders 13')
+      expect(raiders).toBe('Raiders 6')
       expect(MOAT).toContainEqual({ row, column })
     })
   })

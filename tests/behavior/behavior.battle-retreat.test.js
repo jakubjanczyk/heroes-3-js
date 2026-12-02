@@ -107,10 +107,12 @@ describe('battle retreat behavior', () => {
   })
 
   test("given the monster's stack is acting then Retreat is disabled", async () => {
-    // The Swordsmen are faster than the Skeleton and open the battle walking toward it.
-    await startBattle(aFight({ army: [stack('SKELETON', 1)] }), {
+    // The Swordsmen are faster than the Skeleton but wait; once it defends they walk toward it.
+    const { user } = await startBattle(aFight({ army: [stack('SKELETON', 1)] }), {
       appConfig: { battleStepDelayMs: 30 }
     })
+
+    await clickBattleButton(user, 'Defend')
 
     expect(getBattleButton('Retreat').disabled).toBe(true)
   })

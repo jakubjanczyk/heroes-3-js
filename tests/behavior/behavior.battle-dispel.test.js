@@ -1,12 +1,13 @@
 // @vitest-environment jsdom
 import { describe, expect, test } from 'vitest'
 
-import { createMemoryEventLog } from './app.utils.js'
+import { createMemoryEventLog, waitMs } from './app.utils.js'
 import {
   castSpellAt,
   getBattleStatusBarText,
   hoverBattleHex,
   isBattleHexReachable,
+  moveActiveStackTo,
   pickSpell,
   playOnToNextRound,
   pointAtBattleHexSide,
@@ -16,14 +17,7 @@ import {
   startBattle,
   startBattleWithStyles
 } from './battle.utils.js'
-import {
-  aCaster,
-  aFight,
-  bringPikemenCloser,
-  ENEMY_HEX,
-  OWN_HEX,
-  PIKEMEN_CLOSE_BY
-} from './battle-lasting-spells.fixtures.js'
+import { aCaster, aFight, ENEMY_HEX, OWN_HEX } from './battle-lasting-spells.fixtures.js'
 import { readSpellBookMessage } from './spell-book.utils.js'
 
 const SPELLS = ['HASTE', 'SLOW', 'DISRUPTING_RAY', 'DISPEL']
@@ -121,8 +115,9 @@ describe('battle Dispel behavior', () => {
     test('given Disrupting Ray and Slow on the Pikemen when the hero casts Advanced Dispel on them then their Defense stays lowered', async () => {
       const { user } = await startBattle(aFight({ hero: aDispeller({ level: 'Advanced' }) }))
       await castSpellAt(user, 'Disrupting Ray', ENEMY_HEX)
-      await bringPikemenCloser(user)
-      await castSpellAt(user, 'Slow', PIKEMEN_CLOSE_BY)
+      await moveActiveStackTo(user, 6, 5)
+      await waitMs(1000)
+      await castSpellAt(user, 'Slow', findPikemen())
       await playOnToNextRound(user)
       const pikemen = findPikemen()
 

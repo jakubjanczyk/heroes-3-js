@@ -136,10 +136,10 @@ describe('battle monster stacks behavior', () => {
     const aFightOfTwoAngelsAndTwoStacks = (overrides = {}) =>
       aFight({ army: [stack('ANGEL', 2)], stacks: 2, ...overrides })
 
-    // The Angels stay out of reach; both stacks of Pikemen walk 4 hexes along their rows, to
-    // column 11.
+    // The Angels stay out of reach, but close enough that no hex is out of theirs: both stacks of
+    // Pikemen wait, then walk 4 hexes along their rows, to column 11.
     async function waitForThePikemen(user) {
-      await moveActiveStackTo(user, 6, 2)
+      await moveActiveStackTo(user, 6, 4)
     }
 
     // The Pikemen on row 9 then walk 4 hexes toward the Angels, to row 5, column 10.

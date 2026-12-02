@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
 import { describe, expect, test } from 'vitest'
-import { readGameData } from './app.utils.js'
+import { readGameData, waitMs } from './app.utils.js'
 import {
+  clickBattleButton,
   hoverBattleHex,
   moveActiveStackTo,
   readHighlightedBattleHexes,
@@ -47,17 +48,20 @@ describe('battle hover highlight behavior', () => {
     expect(readHighlightedBattleHexes()).toEqual([MONSTER])
   })
 
-  // Cavaliers (speed 7) go first and stand on row 6, columns 8 and 9.
+  // Cavaliers (speed 7) wait for the Archers, which defend, then come up to them and attack: they
+  // stand on row 6, columns 2 and 3.
   test('given the mouse is over a double-wide enemy then both its hexes are highlighted', async () => {
     const { user } = await startBattleWithStyles(
       aFight({ army: [stack('ARCHER', 10)], monsterType: 'CAVALIER', monsterCount: 2 })
     )
+    await clickBattleButton(user, 'Defend')
+    await waitMs(1000)
 
-    await hoverBattleHex(user, 6, 9)
+    await hoverBattleHex(user, 6, 3)
 
     expect(readHighlightedBattleHexes()).toEqual([
-      { row: 6, column: 8 },
-      { row: 6, column: 9 }
+      { row: 6, column: 2 },
+      { row: 6, column: 3 }
     ])
   })
 

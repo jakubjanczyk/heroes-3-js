@@ -250,11 +250,11 @@ function planMoveStayingBack(battle, stack) {
   const isSafe = isOutOfReach(stack, getEnemyThreat(battle, stack))
   const safe = stack.flying
     ? findSafeFlight(battle, stack, goal, isSafe)
-    : findSafeWalk(stack, path, isSafe)
+    : findSafeWalk(path, isSafe)
   return safe ?? path
 }
 
-function findSafeWalk(stack, path, isSafe) {
+function findSafeWalk(path, isSafe) {
   for (let end = path.length; end > 0; end -= 1) {
     if (isSafe(path[end - 1])) {
       return path.slice(0, end)

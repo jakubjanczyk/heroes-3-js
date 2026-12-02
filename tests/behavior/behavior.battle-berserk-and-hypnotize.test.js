@@ -189,8 +189,8 @@ describe('battle Berserk and Hypnotize behavior', () => {
       expect(readHighlightedBattleHexes()).toHaveLength(7)
     })
 
-    // Round one the Cavalier comes to column 8 and the Swordsmen go to column 6; round two the
-    // Cavalier attacks them from column 7 and they strike back. The berserk Swordsmen's turn then
+    // Round one the Swordsmen go to column 6 and the Cavalier keeps out of their reach; round two
+    // it waits, the Swordsmen defend, and it attacks them from column 7 and they strike back. The berserk Swordsmen's turn then
     // plays itself and their attack ends their Berserk; the Cavalier's lasts until its own.
     test('given Advanced Fire Magic when Berserk is cast on the Cavalier next to the Swordsmen then both are berserk', async () => {
       const { user } = await startBattleWithStyles(
@@ -198,6 +198,8 @@ describe('battle Berserk and Hypnotize behavior', () => {
       )
       await waitMs(2000)
       await moveActiveStackTo(user, 6, 6)
+      await waitMs(3000)
+      await clickBattleButton(user, 'Defend')
       await waitMs(3000)
 
       await castSpellAt(user, 'Berserk', { row: 6, column: 7 })

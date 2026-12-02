@@ -315,7 +315,10 @@ describe('the Ballista in battle behavior', () => {
     })
 
     test("hovering a near enemy shows the shot's damage: 2 to 3 times the hero's Attack plus one", async () => {
+      // The Charger waits out the first round, then comes up to the hero's stacks.
       const { user } = await fight(anArtilleryFight('BASIC', { monster: 'CHARGER', count: 1 }))
+      await defend(user)
+      await defend(user)
       await defend(user)
       const { row, column } = stackOf('Charger')
 

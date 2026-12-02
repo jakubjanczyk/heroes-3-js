@@ -5,6 +5,7 @@ import { createMemoryEventLog, waitMs } from './app.utils.js'
 import {
   attackBattleHexFrom,
   castSpellAt,
+  clickBattleButton,
   clickBattleHex,
   isBattleHexReachable,
   moveActiveStackTo,
@@ -258,8 +259,12 @@ describe('battle binding behavior', () => {
   })
 
   test('given a stack immune to all spells when the Binders hit it then it cannot move', async () => {
+    // Attacking the tougher Golems isn't worth it at first: the Binders wait, and once the Golems
+    // defend they attack them all the same.
     const hero = aBindingCaster({ army: [stack('GOLEM', 10)] })
-    await startBoundSwordsmen(aBindingFight({ hero }))
+    const { user } = await startBoundSwordsmen(aBindingFight({ hero }))
+    await clickBattleButton(user, 'Defend')
+    await waitMs(1000)
 
     expect(canWalkAwayFromTheStart()).toBe(false)
   })
