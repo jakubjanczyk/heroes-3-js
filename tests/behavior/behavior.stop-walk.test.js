@@ -18,11 +18,11 @@ import { createMemoryEventLog, pressKey, setupMovementBehaviorApp, waitMs } from
 import { aHero, aResource, aScenario } from './builders.js'
 
 const STEP_MS = 100
-const PARTWAY_THROUGH_SECOND_STEP = STEP_MS + STEP_MS / 2
+const WHILE_GLIDING_ONTO_FIRST_TILE = STEP_MS + STEP_MS / 2
 const LONG_ENOUGH_TO_FINISH_ANY_WALK = 20 * STEP_MS
 const ROUTE_END = { x: 5, y: 0 }
-const TILE_AFTER_SECOND_STEP = { x: 2, y: 0 }
-const TWO_GRASS_STEPS = 200
+const FIRST_TILE = { x: 1, y: 0 }
+const ONE_GRASS_STEP = 100
 const GOLD_PILE_DEFINITIONS = { resources: { GOLD_PILE: { name: 'Gold', amount: 100 } } }
 
 const aRowScenario = (...entities) =>
@@ -45,7 +45,7 @@ async function startWalkTo(user, { x, y }) {
 
 async function startWalkAndStopIt(user) {
   await startWalkTo(user, ROUTE_END)
-  await waitMs(PARTWAY_THROUGH_SECOND_STEP)
+  await waitMs(WHILE_GLIDING_ONTO_FIRST_TILE)
   await clickTile(user, 8, 2)
   await waitMs(LONG_ENOUGH_TO_FINISH_ANY_WALK)
 }
@@ -56,7 +56,7 @@ describe('stopping a walk behavior', () => {
 
     await startWalkAndStopIt(user)
 
-    expectHeroAt(TILE_AFTER_SECOND_STEP.x, TILE_AFTER_SECOND_STEP.y)
+    expectHeroAt(FIRST_TILE.x, FIRST_TILE.y)
   })
 
   test('given the walk is stopped then only the steps taken are paid for', async () => {
@@ -64,7 +64,7 @@ describe('stopping a walk behavior', () => {
 
     await startWalkAndStopIt(user)
 
-    expectMovementPoints(1500 - TWO_GRASS_STEPS)
+    expectMovementPoints(1500 - ONE_GRASS_STEP)
   })
 
   test('given the walk is stopped then the rest of the route is still drawn and the Move button is enabled', async () => {
@@ -89,12 +89,12 @@ describe('stopping a walk behavior', () => {
   test('given the hero walks a 5-step route when the player presses a key then the hero stops on the next tile', async () => {
     const { user } = await setupApp()
     await startWalkTo(user, ROUTE_END)
-    await waitMs(PARTWAY_THROUGH_SECOND_STEP)
+    await waitMs(WHILE_GLIDING_ONTO_FIRST_TILE)
 
     await pressKey(user, 'a')
     await waitMs(LONG_ENOUGH_TO_FINISH_ANY_WALK)
 
-    expectHeroAt(TILE_AFTER_SECOND_STEP.x, TILE_AFTER_SECOND_STEP.y)
+    expectHeroAt(FIRST_TILE.x, FIRST_TILE.y)
   })
 
   test('given the walk is stopped by a click on a far tile then the route still ends at the first target', async () => {
@@ -128,7 +128,7 @@ describe('stopping a walk behavior', () => {
 
     await setupApp(aRowScenario(), { eventLog })
 
-    expectHeroAt(TILE_AFTER_SECOND_STEP.x, TILE_AFTER_SECOND_STEP.y)
+    expectHeroAt(FIRST_TILE.x, FIRST_TILE.y)
     expectPreviewTargetAt(ROUTE_END.x, ROUTE_END.y)
   })
 
@@ -143,7 +143,7 @@ describe('stopping a walk behavior', () => {
         )
     )
     await clickEndTurn(user)
-    await waitMs(PARTWAY_THROUGH_SECOND_STEP)
+    await waitMs(WHILE_GLIDING_ONTO_FIRST_TILE)
 
     dispatchTileClick(0, 2)
     await waitMs(LONG_ENOUGH_TO_FINISH_ANY_WALK)

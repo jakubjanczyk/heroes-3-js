@@ -359,13 +359,14 @@ export function createMovementSystem({
       const stepFromTile = currentTile
       lastStepDelayMs = clampDelayMs(getStepDelayMs(stepFromTile, stepTile))
       await sleep(lastStepDelayMs)
+      // The step drawn while the hero waited is the one under way: a stop asked for then ends there.
+      if (isStopRequested) {
+        break
+      }
       currentTile = { x: stepTile.x, y: stepTile.y }
       onTileReached(currentTile)
       onStep({ hero, from: stepFromTile, to: stepTile })
       spendMovementPoints(stepCharges[stepIndex])
-      if (isStopRequested) {
-        break
-      }
     }
 
     if (executedStepCount > 0) {
