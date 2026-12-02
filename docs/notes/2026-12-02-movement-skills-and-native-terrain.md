@@ -42,7 +42,7 @@ Every rule below is checked against the Heroes 3 wiki's raw page source (Pathfin
 
 - A hero whose army is made only of creatures native to the terrain of the tile they leave pays 100 for the step, whatever the terrain's penalty (both sources). With one creature of another faction or a neutral one, the terrain's usual cost applies.
 - Neutral creatures have no native terrain (both sources).
-- Each faction's native terrain (both sources): Castle grass, Rampart grass, Tower snow, Inferno lava, Necropolis dirt. Of the terrains with a penalty, only Tower's snow is native to a faction the game has so far; Stronghold's rough and Fortress's swamp come with those towns.
+- Each faction's native terrain (both sources): Castle grass, Rampart grass, Tower snow, Inferno lava, Necropolis dirt, Dungeon subterranean, Stronghold rough, Fortress swamp, Conflux grass. All nine are in `game/data/factions.json` already; a town's creatures pick theirs up once they are in `monsters.json` with its faction. Of the terrains with a penalty, only Tower's snow is native to a faction the game has so far; Stronghold's rough and Fortress's swamp come with those towns.
 - The army the hero leads when the route is worked out counts: after taking a neutral stack into an all-Tower army, snow costs 150 again (the engine reads the army each time it works out a route; the wiki doesn't say).
 - Together with Pathfinding: the lower of the two, which is always 100 (the engine).
 - A diagonal step costs 141 for a native army on any terrain (the engine). The wiki describes a bug of the original game where a native army's last diagonal step is checked against the terrain's cost with the penalty; we leave the bug out unless asked (to be settled when 4.6.3 is planned).
@@ -52,7 +52,13 @@ Every rule below is checked against the Heroes 3 wiki's raw page source (Pathfin
 - Native terrains are faction data: `game/data/factions.json`, one entry per faction with creatures in `monsters.json` (`CASTLE`, `RAMPART`, `TOWER`, `INFERNO`, `NECROPOLIS`), each with its `nativeTerrain` named as in `terrain-types.js`. `NEUTRAL` has none. "Adding a town" in `2026-11-24-town-factions.md` gets the step when it is built.
 - The terrains native to the whole army reach the movement rules the way the Pathfinding discount does (4.6.1).
 
+### Planned (4.6.3)
+
+- Only Tower's snow has a penalty among the factions built so far, so the behavior tests walk a Tower army over snow; the rule itself doesn't name a faction, so Stronghold's rough and Fortress's swamp need only their `nativeTerrain` entry.
+- The original game's last-diagonal-step bug is left out: the native army's diagonal step is checked against 141, as the reference engine does.
+
 ## Left for other parts
+
 
 - The hero specialties in Logistics (Kyrre, Gunnar, Dessa) wait for hero specialties (4.4); Navigation for water and boats (7.10); the Nomads' sand walking for their creature.
 - The native terrain bonus in battle (+1 Attack, Defense and Speed): with battle terrain, not planned yet.
