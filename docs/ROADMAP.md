@@ -102,11 +102,13 @@ As in H3, the popup is shown only while the right mouse button is held down and 
 - [x] (Not in H3, touch screens) Long press (500 ms) opens the same popup above the finger; lifting the finger closes it, a short tap still moves as before
 
 ### 2.2 Entity Data Model Expansion
-- [ ] Entities support `metadata` field in scenario JSON: `{ title, description, image, links[], tags[] }`
-- [ ] Metadata displayed in right-click panels and interaction modals
-- [ ] Entity `displayName` field (overrides type-based default name)
-- [ ] Entity `flavor` field (short text shown on hover in bottom info bar)
-- [ ] Validation: scenario loader validates entity metadata schema
+See `docs/notes/2026-12-02-entity-metadata.md`.
+- [x] Entities support `metadata` field in scenario JSON: `{ title, description, image, links[], tags[] }`
+- [x] Metadata displayed in right-click panels (title, description, picture, `https` links in a new tab)
+- [ ] Metadata in interaction modals: with signs (7.20)
+- [x] Entity `displayName` field (overrides type-based default name)
+- [x] Entity `flavor` field (short text shown on hover in bottom info bar)
+- [ ] Validation: scenario loader validates entity metadata schema (waits for scenarios from elsewhere, as AGENTS.md says of data checks)
 
 ### 2.3 Town View Screen
 See `docs/notes/2026-10-20-town-screen.md`.

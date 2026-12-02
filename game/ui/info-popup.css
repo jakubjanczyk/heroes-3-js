@@ -214,3 +214,16 @@
   inline-size: 100%;
   block-size: 100%;
 }
+
+.info-popup__image {
+  display: block;
+  max-width: 100%;
+  margin: 0 auto 4px;
+}
+
+.info-popup__links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
