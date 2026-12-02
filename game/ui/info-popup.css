@@ -96,3 +96,39 @@
   margin: 0;
   text-align: center;
 }
+
+/* Opened by a click on the framed stack, it stays, with its buttons, until closed. */
+.creature-window-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-ui-info-popup);
+  display: grid;
+  place-items: center;
+  padding: var(--space-xs);
+  background: rgb(0 0 0 / 0.4);
+}
+
+.creature-window--dialog {
+  position: static;
+  pointer-events: auto;
+}
+
+.creature-window__buttons {
+  display: flex;
+  justify-content: space-between;
+  margin-block-start: var(--space-xs);
+}
+
+.creature-window__buttons .building-window__button:only-child {
+  margin-inline-start: auto;
+}
+
+.creature-window__dismiss-icon {
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}

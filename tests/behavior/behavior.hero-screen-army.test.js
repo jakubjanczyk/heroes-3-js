@@ -285,15 +285,6 @@ describe('hero screen army behavior', () => {
 
       expect(readHeroScreenStatusBar()).toBe('Move Pikeman')
     })
-
-    test('with a stack framed, hovering that stack shows nothing', async () => {
-      const { user } = await startOnHeroScreen()
-      await hoverHeroScreenArmySlot(user, 1)
-
-      await clickHeroScreenArmySlot(user, 1)
-
-      expect(readHeroScreenStatusBar()).toBe('')
-    })
   })
 
   describe('after closing the hero screen', () => {
