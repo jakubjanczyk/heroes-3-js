@@ -1,6 +1,6 @@
 import { sameTile } from '../../../engine/tile-utils.js'
 import { isTown } from '../../../game/domain/entity-queries.js'
-import { moveStack, splitStack } from '../../../game/heroes/army-exchange.js'
+import { canDismissStack, moveStack, splitStack } from '../../../game/heroes/army-exchange.js'
 import { addToArmy, describeTownCreatures } from '../../../game/heroes/creature-recruitment.js'
 import { describeCreatureWindows } from '../../../game/heroes/creature-window.js'
 import { getTownName } from '../../../game/heroes/entity-behaviors/town.js'
@@ -242,7 +242,12 @@ export const registerTownModule = defineModule(
           definitions
         }),
         visitingHero: visitingHero
-          ? { name: visitingHero.name, army: getHeroArmy({ entity: visitingHero, definitions }) }
+          ? {
+              id: visitingHero.id,
+              name: visitingHero.name,
+              army: getHeroArmy({ entity: visitingHero, definitions }),
+              canDismiss: canDismissStack(visitingHero.army, { isHero: true })
+            }
           : null,
         creatureWindows: {
           garrison: describeCreatureWindows({

@@ -463,6 +463,11 @@ export async function hoverInfoBoxArmySlot(user, slot) {
   await user.hover(getInfoBoxArmySlots()[slot - 1])
 }
 
+export function readInfoBoxArmy() {
+  const infoBox = screen.getByRole('region', { name: /^(Hero|Town) info$/ })
+  return readArmySlots(infoBox, /^(Army|Garrison)$/)
+}
+
 export function readInfoBoxSelectedSlot() {
   const index = getInfoBoxArmySlots().findIndex(
     (slot) => slot.getAttribute('aria-current') === 'true'

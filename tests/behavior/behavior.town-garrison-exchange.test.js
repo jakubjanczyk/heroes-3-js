@@ -320,15 +320,13 @@ describe('town garrison exchange behavior', () => {
       expect(readTownStatusBar()).toBe('Cannot move last army to garrison')
     })
 
-    // The game says "View <creature>" there, as clicking it opens the creature's window; here it
-    // only unframes the stack until creatures have a window.
-    test('with a stack framed, hovering that stack shows nothing', async () => {
+    test('with a stack framed, hovering that stack says it views the creature', async () => {
       const { user } = await startWithHeroInWhitemoon()
       await clickGarrisonSlot(user, 1)
 
       await hoverGarrisonSlot(user, 1)
 
-      expect(readTownStatusBar()).toBe('')
+      expect(readTownStatusBar()).toBe('View Pikeman')
     })
 
     test('moving off a slot clears the status bar', async () => {

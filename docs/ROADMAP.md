@@ -291,7 +291,7 @@ Heroes become characters with identity and progression.
 - [ ] Click on stack to see creature details (stats, abilities), in three parts. See `docs/notes/2026-12-01-creature-info-window.md`.
   - [x] 4.3.1 The creature info window on a right-click on a stack: hero screen, info box, town garrison and visiting hero
   - [ ] 4.3.2 Dismiss and Upgrade, in two parts:
-    - [ ] 4.3.2a The window's buttons and Dismiss: a click on the framed stack opens the window with Dismiss and OK
+    - [x] 4.3.2a The window's buttons and Dismiss: a click on the framed stack opens the window with Dismiss and OK
     - [ ] 4.3.2b Upgrade: the Upgrade button in a town with the upgraded dwelling, paid for the whole stack
   - [ ] 4.3.3 The window in battle: Health Left, shots left and the spells on the stack
 - [ ] Drag-and-drop to reorder stacks within hero army

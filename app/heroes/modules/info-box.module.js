@@ -1,3 +1,4 @@
+import { canDismissStack } from '../../../game/heroes/army-exchange.js'
 import { calendarDateOfTurn } from '../../../game/heroes/calendar.js'
 import { describeCreatureWindow } from '../../../game/heroes/creature-window.js'
 import { getHeroArmy, getTownGarrison } from '../../../game/heroes/hero-army.js'
@@ -25,6 +26,7 @@ import {
 } from '../../../game/state/queries.js'
 import {
   APP_COMMAND_HERO_STACK_MOVE_REQUESTED,
+  APP_COMMAND_STACK_DISMISS_REQUESTED,
   APP_COMMAND_TOWN_GARRISON_STACK_MOVE_REQUESTED,
   APP_FACT_ARTIFACT_PICKED_UP,
   APP_FACT_HERO_ADVENTURE_SPELL_CAST,
@@ -53,7 +55,11 @@ import {
 import { defineModule } from '../../modules/shared/module-runtime.js'
 import { createArmyRearranging } from '../presentation/army-rearranging.js'
 import { renderCapturedMineBox } from '../presentation/captured-mine-box.js'
-import { renderCreatureWindow, showCreatureWindowUnder } from '../presentation/creature-window.js'
+import {
+  openCreatureDialog,
+  renderCreatureWindow,
+  showCreatureWindowUnder
+} from '../presentation/creature-window.js'
 import { renderDateBox } from '../presentation/date-box.js'
 import { renderFoundResourcesBox } from '../presentation/found-resources-box.js'
 import { renderHeroBox } from '../presentation/hero-box.js'
@@ -87,6 +93,7 @@ export const registerInfoBoxModule = defineModule(
     let timer = null
     let openModalCount = 0
     let helpPopup = null
+    let stackDialog = null
     let longPressTimer = null
     let ignoreNextClick = false
     let rearranging = null
@@ -123,6 +130,55 @@ export const registerInfoBoxModule = defineModule(
         return hero?.army?.[index] && { ...hero.army[index], hero }
       }
       return selectedTown && townGarrison(current, selectedTown.entityId)?.[index]
+    }
+
+    function dismissRequestFor(index) {
+      const current = state.get()
+      if (!isHeroSelected) {
+        return { townId: selectedTown.entityId, slot: index }
+      }
+      const hero = heroById(current, selectedHeroIdOf(current, viewingPlayer(current)))
+      return canDismissStack(hero.army, { isHero: true }) ? { heroId: hero.id, slot: index } : null
+    }
+
+    function openStackDialog({ slot: index }) {
+      const stack = stackInSlot(armySlots()[index])
+      if (!stack) {
+        return
+      }
+      const dismissRequest = dismissRequestFor(index)
+      const shownStack = { creature: stack.creature, count: stack.count, index }
+      stackDialog = {
+        shownStack,
+        window: openCreatureDialog({
+          document: env.document,
+          container: env.document.querySelector('.game-shell') ?? env.document.body,
+          view: describeCreatureWindow({ ...stack, definitions }),
+          onDismiss: dismissRequest
+            ? () => emit(APP_COMMAND_STACK_DISMISS_REQUESTED, dismissRequest)
+            : null,
+          onClose: () => {
+            stackDialog = null
+          }
+        })
+      }
+    }
+
+    function closeStackDialog() {
+      stackDialog?.window.close()
+      stackDialog = null
+    }
+
+    // The window goes once its stack has changed, such as when it was dismissed.
+    function closeStackDialogIfChanged() {
+      if (!stackDialog) {
+        return
+      }
+      const { creature, count, index } = stackDialog.shownStack
+      const stack = view === 'selection' ? stackInSlot(armySlots()[index]) : null
+      if (stack?.creature !== creature || stack?.count !== count) {
+        closeStackDialog()
+      }
     }
 
     // A held stack shows its creature's window in place of the box's help.
@@ -217,7 +273,8 @@ export const registerInfoBoxModule = defineModule(
         canSplit: false,
         showStatus,
         onMove,
-        onSplit: () => {}
+        onSplit: () => {},
+        onView: openStackDialog
       })
       rearranging.showArmies(armies)
       const hoveredSlot = armySlots()[hoveredSlotIndex]
@@ -251,6 +308,7 @@ export const registerInfoBoxModule = defineModule(
       if (infoBox) {
         rearranging = null
         RENDERERS[view]()
+        closeStackDialogIfChanged()
       }
     }
 
@@ -447,6 +505,7 @@ export const registerInfoBoxModule = defineModule(
       dispose: () => {
         clearTimeout(timer)
         closeHelp()
+        closeStackDialog()
       }
     }
   },
@@ -480,6 +539,7 @@ export const registerInfoBoxModule = defineModule(
     ],
     produces: [
       APP_COMMAND_HERO_STACK_MOVE_REQUESTED,
+      APP_COMMAND_STACK_DISMISS_REQUESTED,
       APP_COMMAND_TOWN_GARRISON_STACK_MOVE_REQUESTED
     ]
   }

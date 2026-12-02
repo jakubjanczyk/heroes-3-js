@@ -46,6 +46,7 @@ Checked against the game's text table on the Heroes 3 wiki (`Translation_Data/GE
 
 ## Left for later
 
+- Upgrade (4.3.2b).
 - The battle (4.3.3).
 - Upgrading at a Hill Fort (7.16) and heroes whose specialty upgrades creatures (4.4).
 - The computer upgrading its stacks (8.4).

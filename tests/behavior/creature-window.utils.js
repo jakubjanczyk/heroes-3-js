@@ -2,8 +2,12 @@ import { screen, within } from '@testing-library/dom'
 import { expect } from 'vitest'
 import { readMoraleAndLuck } from './adventure-panels.utils.js'
 
+// Held on a right-click it is a tooltip; opened by a click on the framed stack, a dialog with buttons.
 export function queryCreatureWindow() {
-  return screen.queryByRole('tooltip', { name: 'Creature info' })
+  return (
+    screen.queryByRole('tooltip', { name: 'Creature info' }) ??
+    screen.queryByRole('dialog', { name: 'Creature info' })
+  )
 }
 
 function getCreatureWindow() {
@@ -40,4 +44,14 @@ export function readCreatureWindowMoraleAndLuck() {
 
 export async function releaseRightButton(user) {
   await user.pointer({ keys: '[/MouseRight]' })
+}
+
+export function readCreatureWindowButtons() {
+  return within(getCreatureWindow())
+    .queryAllByRole('button')
+    .map((button) => button.getAttribute('aria-label') ?? button.textContent)
+}
+
+export async function clickCreatureWindowButton(user, name) {
+  await user.click(within(getCreatureWindow()).getByRole('button', { name }))
 }
