@@ -59,5 +59,7 @@ Every rule below is checked against the Heroes 3 wiki's raw page source (Pathfin
 
 ## Left for other parts
 
+- Stronghold's rough and Fortress's swamp: a `nativeTerrain` entry in `game/data/factions.json` when those towns come.
+
 - The hero specialties in Logistics (Kyrre, Gunnar, Dessa) wait for hero specialties (4.4); Navigation for water and boats (7.10); the Nomads' sand walking for their creature.
 - The native terrain bonus in battle (+1 Attack, Defense and Speed): with battle terrain, not planned yet.
