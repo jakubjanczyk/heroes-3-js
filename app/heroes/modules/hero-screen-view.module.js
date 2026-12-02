@@ -8,6 +8,7 @@ import { getHeroPrimarySkills } from '../../../game/heroes/primary-skills.js'
 import { describeSecondarySkill } from '../../../game/heroes/secondary-skills.js'
 import { hasSpellBook } from '../../../game/heroes/spell-book.js'
 import { describeSpellPoints, getHeroSpellPoints } from '../../../game/heroes/spell-points.js'
+import { upgradeOfStack } from '../../../game/heroes/state/armies.js'
 import { heroById } from '../../../game/heroes/state/hero-details.js'
 import { selectedHeroIdOf, viewingPlayer } from '../../../game/state/queries.js'
 import {
@@ -19,6 +20,7 @@ import {
   APP_COMMAND_HERO_STACK_MOVE_REQUESTED,
   APP_COMMAND_HERO_STACK_SPLIT_REQUESTED,
   APP_COMMAND_STACK_DISMISS_REQUESTED,
+  APP_COMMAND_STACK_UPGRADE_REQUESTED,
   APP_FACT_HERO_ARMY_CHANGED,
   APP_FACT_HERO_ARTIFACTS_CHANGED,
   APP_FACT_WORLD_READY,
@@ -314,6 +316,16 @@ export const registerHeroScreenViewModule = defineModule(
       popup = null
     }
 
+    function upgradeButtonOf(request) {
+      const upgrade = upgradeOfStack(state.get(), request, definitions)
+      return (
+        upgrade && {
+          name: upgrade.name,
+          onUpgrade: () => emit(APP_COMMAND_STACK_UPGRADE_REQUESTED, request)
+        }
+      )
+    }
+
     function openStackDialog({ slot }) {
       const hero = selectedHero()
       const stack = hero?.army?.[slot]
@@ -327,6 +339,7 @@ export const registerHeroScreenViewModule = defineModule(
         onDismiss: canDismissStack(hero.army, { isHero: true })
           ? () => emit(APP_COMMAND_STACK_DISMISS_REQUESTED, { heroId: hero.id, slot })
           : null,
+        upgrade: upgradeButtonOf({ heroId: hero.id, slot }),
         onClose: () => heroScreen?.focus()
       })
     }
@@ -580,6 +593,7 @@ export const registerHeroScreenViewModule = defineModule(
       APP_COMMAND_HERO_STACK_MOVE_REQUESTED,
       APP_COMMAND_HERO_STACK_SPLIT_REQUESTED,
       APP_COMMAND_STACK_DISMISS_REQUESTED,
+      APP_COMMAND_STACK_UPGRADE_REQUESTED,
       APP_UI_ADVENTURE_MAP_COVERED,
       APP_UI_ADVENTURE_MAP_UNCOVERED,
       APP_UI_SPELL_BOOK_OPEN_REQUESTED

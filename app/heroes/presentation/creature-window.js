@@ -81,9 +81,17 @@ function button(document, { label, icon, shortcuts, onClick }) {
   return node
 }
 
+function upgradeButton(document, { name, onUpgrade }) {
+  const node = button(document, { label: 'Upgrade', icon: '', onClick: onUpgrade })
+  node.classList.add('creature-window__upgrade')
+  node.append(renderArmyStack(document, { name }))
+  return node
+}
+
 // Opened by a click on the framed stack: the same window, with Dismiss (when `onDismiss` is
-// given) and OK, until it is closed.
-export function openCreatureDialog({ document, container, view, onDismiss, onClose }) {
+// given), Upgrade (when `upgrade` is: the upgraded creature's name and `onUpgrade`) and OK, until
+// it is closed.
+export function openCreatureDialog({ document, container, view, onDismiss, upgrade, onClose }) {
   const backdrop = element(document, 'div', 'creature-window-backdrop')
   const dialog = element(
     document,
@@ -103,6 +111,9 @@ export function openCreatureDialog({ document, container, view, onDismiss, onClo
   const buttons = element(document, 'div', 'creature-window__buttons')
   if (onDismiss) {
     buttons.append(button(document, { label: 'Dismiss', icon: DISMISS_ICON, onClick: onDismiss }))
+  }
+  if (upgrade) {
+    buttons.append(upgradeButton(document, upgrade))
   }
   buttons.append(
     button(document, { label: 'OK', icon: CHECK_ICON, shortcuts: 'Enter Escape', onClick: close })

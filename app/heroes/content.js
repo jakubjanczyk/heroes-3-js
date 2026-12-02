@@ -36,6 +36,7 @@ import { registerScenarioInfoViewModule } from './modules/scenario-info-view.mod
 import { registerScholarModule } from './modules/scholar.module.js'
 import { registerSpellBookViewModule } from './modules/spell-book-view.module.js'
 import { registerStackDismissalModule } from './modules/stack-dismissal.module.js'
+import { registerStackUpgradeModule } from './modules/stack-upgrade.module.js'
 import { registerStatusBarModule } from './modules/status-bar.module.js'
 import { registerSystemOptionsModule } from './modules/system-options.module.js'
 import { registerTavernModule } from './modules/tavern.module.js'
@@ -76,6 +77,7 @@ export const heroesAppContent = Object.freeze({
     registerHeroLevelsModule,
     registerHeroArmyModule,
     registerStackDismissalModule,
+    registerStackUpgradeModule,
     registerHeroArtifactsModule,
     registerBattleModule,
     registerTownModule,

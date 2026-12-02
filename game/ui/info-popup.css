@@ -132,3 +132,13 @@
   stroke-linecap: round;
   stroke-linejoin: round;
 }
+
+.creature-window__upgrade {
+  position: relative;
+  overflow: hidden;
+}
+
+.creature-window__upgrade .army-slot__creature {
+  inline-size: 100%;
+  block-size: 100%;
+}
