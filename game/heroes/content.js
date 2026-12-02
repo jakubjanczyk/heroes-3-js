@@ -27,6 +27,7 @@ import {
   treasureChestsSlice,
   visitableObjectsSlice
 } from './state/map-objects.js'
+import { nativeTerrainsSlice } from './state/native-terrains.js'
 import { scenarioGoalSlice } from './state/scenario-goal.js'
 import { tavernSlice } from './state/tavern.js'
 import { townsSlice } from './state/towns.js'
@@ -67,6 +68,7 @@ export const heroesContent = Object.freeze({
     kingdomsSlice,
     tavernSlice,
     mageGuildsSlice,
+    nativeTerrainsSlice,
     fogSlice,
     scenarioGoalSlice
   ]),

@@ -69,7 +69,8 @@ describe('bootstrap', () => {
       spells: { MAGIC_ARROW: { name: 'Magic Arrow', level: 1 } },
       scoreRanks: { Imp: { from: 1, to: 4 } },
       marketplace: { kinds: { GOLD_PILE: 'gold' }, rates: {} },
-      markets: { TRADING_POST: { name: 'Trading Post', marketplaces: 5 } }
+      markets: { TRADING_POST: { name: 'Trading Post', marketplaces: 5 } },
+      factions: { TOWER: { nativeTerrain: 'snow' } }
     }
 
     const fetch = createFakeFetch({
@@ -92,7 +93,8 @@ describe('bootstrap', () => {
       './game/data/spells.json': definitions.spells,
       './game/data/score-ranks.json': definitions.scoreRanks,
       './game/data/marketplace.json': definitions.marketplace,
-      './game/data/markets.json': definitions.markets
+      './game/data/markets.json': definitions.markets,
+      './game/data/factions.json': definitions.factions
     })
 
     const loaded = await loadGame({ fetch })
