@@ -8,8 +8,9 @@ Roadmap 2.2. Not a rule of the game: a scenario author's way to give a map objec
 - `displayName` replaces the type's name wherever the object is named: the status bar on hover and the first line of the right-click popup. A monster's count category stays in front of it ("Pack of " + displayName).
 - `flavor` (string) replaces the status bar text on hover only; the popup keeps the name.
 - `metadata.title` and `metadata.description` are shown in the right-click popup below the usual lines; `image` as a picture above them; `links[]` (`{ label, url }`) as links that open in a new tab; only `https` links are shown, and the image is no wider than the popup. `tags[]` is kept for the engine's users and not shown.
-- The scenario loader refuses a scenario whose metadata has the wrong shape (a string where a list belongs, a link without a url), naming the entity's id.
 
 ## Left for later
+
+- Validating the metadata's shape when a scenario loads: once scenarios come from elsewhere (a map editor, players' maps), as the repo's rule on data checks says.
 
 - Metadata in interaction modals (a visit's message): with the sign (7.20), which is the game's own object for it.

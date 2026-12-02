@@ -21,6 +21,9 @@ export function capitalize(text) {
 // The name of a map object; monsters go by their plural name ("Skeletons"), and a town the
 // scenario names by its own name ("Whitemoon").
 export function getEntityName({ entity, definitions }) {
+  if (entity.displayName) {
+    return entity.displayName
+  }
   if (entity.kind === 'HERO') {
     return entity.name ?? definitions.hero.name
   }
@@ -43,7 +46,7 @@ function describeExactMonsterCount(entity, definitions) {
 // What the status bar says about a map tile: the name of what stands on it,
 // or the terrain name when nothing does. Monsters also get the size of the group ("Pack of Skeletons"),
 // and an object each hero uses once whether the selected hero has ("Star Axis (Visited)").
-export function getStatusBarText({
+export function describeTile({
   entity,
   terrainName,
   definitions,
@@ -53,7 +56,6 @@ export function getStatusBarText({
   if (!entity) {
     return capitalize(terrainName)
   }
-
   if (entity.kind === 'MONSTER' && exactCount) {
     return describeExactMonsterCount(entity, definitions)
   }
@@ -62,4 +64,8 @@ export function getStatusBarText({
     return describeMonsterGroup(entity.count, name)
   }
   return visitedText ? `${name} ${visitedText}` : name
+}
+
+export function getStatusBarText(options) {
+  return options.entity?.flavor ?? describeTile(options)
 }
