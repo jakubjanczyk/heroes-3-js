@@ -30,6 +30,10 @@ const UNCHARTED_TERRITORY = 'Uncharted Territory'
 // Keeps a popup opened by a finger clear of the fingertip.
 const FINGER_GAP_PX = 48
 
+function isSafeLink(url) {
+  return typeof url === 'string' && url.startsWith('https://')
+}
+
 function clamp(value, min, max) {
   return Math.min(Math.max(value, min), Math.max(min, max))
 }
@@ -151,6 +155,43 @@ export const registerInfoPopupModule = defineModule(
       })
       for (const line of lines) {
         fillLine(line)
+      }
+      if (entity?.metadata) {
+        fillMetadata(entity.metadata)
+      }
+    }
+
+    function fillPicture(src, alt) {
+      const picture = document.createElement('img')
+      picture.className = 'info-popup__image'
+      picture.src = src
+      picture.alt = alt ?? ''
+      popup.appendChild(picture)
+    }
+
+    function fillLinks(links) {
+      const list = document.createElement('div')
+      list.className = 'info-popup__links'
+      for (const { label, url } of links.filter(({ url }) => isSafeLink(url))) {
+        const link = document.createElement('a')
+        link.href = url
+        link.target = '_blank'
+        link.rel = 'noopener noreferrer'
+        link.textContent = label
+        list.appendChild(link)
+      }
+      popup.appendChild(list)
+    }
+
+    function fillMetadata({ title, description, image, links = [] }) {
+      if (image && isSafeLink(image)) {
+        fillPicture(image, title)
+      }
+      for (const text of [title, description].filter(Boolean)) {
+        fillLine(text)
+      }
+      if (links.length > 0) {
+        fillLinks(links)
       }
     }
 

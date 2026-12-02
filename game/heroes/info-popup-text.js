@@ -1,4 +1,4 @@
-import { getEntityName, getStatusBarText } from './status-bar-text.js'
+import { describeTile, getEntityName } from './status-bar-text.js'
 import { isVisitableObject } from './visitable-objects/definitions.js'
 import { describeVisitableObject } from './visitable-objects/visits.js'
 
@@ -22,6 +22,6 @@ export function getInfoPopupLines({
     ]
   }
 
-  const name = getStatusBarText({ entity, terrainName, definitions, exactCount })
+  const name = describeTile({ entity, terrainName, definitions, exactCount })
   return ownerColorName ? [name, `(${ownerColorName})`] : [name]
 }
