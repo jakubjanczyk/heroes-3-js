@@ -32,7 +32,7 @@ Checked against the Heroes 3 wiki's raw page source (Wandering creature, Diploma
 1. **5.2.1 Weekly growth.** Done.
 2. **5.2.2 Disposition, mood and fleeing**. Done.: the scenario's disposition and "never flees", mood rolled and saved, the strength check, the flee question.
 3. **5.2.3 Joining**. Done: for free and for gold, refusing, the army having no room.
-4. **5.2.4 Diplomacy**: the skill's levels in D (4.7.3).
+4. **5.2.4 Diplomacy**. Done: the skill's levels in D (4.7.3).
 
 ## Decisions (5.2.1)
 
@@ -59,9 +59,23 @@ Checked against the Heroes 3 wiki's raw page source (Wandering creature, Diploma
 - The army full and no stack of that creature: the offer still comes; accepting dismisses the group (it leaves the map, nothing joins). An exchange window to make room comes later.
 - A computer hero accepts a free offer and pays when it has the gold and room; otherwise it fights.
 
-## Open questions
+## Plan (5.2.4)
 
-- For gold, the wiki says sympathy + D + 2 ≥ mood; the open-source engine says 2 × (D − 1) + sympathy + 1 ≥ mood. They agree with no Diplomacy and differ with it. Needed for 5.2.4.
+Checked again against the wiki's Diplomacy and Wandering creature pages (raw source) and the open-source engine's wandering monster code and skill config.
+
+- D comes from the hero's Diplomacy: 1 without it, 2 Basic, 3 Advanced, 4 Expert. It counts in charisma (whether they fight) and in persuasion (join, offer, flee), so Diplomacy can turn a fight into a flight, a flight into an offer and an offer into a free join.
+- Nothing else changes: the windows, the price and refusing are as built in 5.2.3. Surrender's discount and the Library of Enlightenment's lower level are already built.
+- The computer hero's choices are the same rule, so a computer hero with Diplomacy gets more groups too, with no code of its own.
+
+## Decided (5.2.4)
+
+- Follow the wiki (asked). For gold, the wiki says sympathy + D + 2 ≥ mood; the open-source engine says 2 × (D − 1) + sympathy + 1 ≥ mood. They agree only with Advanced Diplomacy (D = 3) and differ at the other levels (with no Diplomacy the engine never asks for gold). 5.2.3 built the wiki's.
+- Follow the wiki (asked). In charisma the engine counts Diplomacy as 0–3, the wiki as D, 1–4: with the engine, every group is one point less willing not to fight. 5.2.2 built the wiki's.
+
+## Left for later
+
+- Diplomat's Cloak triples the army strength the groups see (wiki); with that artifact, not in the data yet.
+- The Easy difficulty's extra Diplomacy level, with difficulty settings.
 
 ## Built (5.2.1)
 
@@ -83,8 +97,12 @@ Checked against the Heroes 3 wiki's raw page source (Wandering creature, Diploma
 - Joining is saved as the facts already there: the hero's army changed, the gold spent, the group removed.
 - Tests: `tests/behavior/behavior.monsters.test.js`, "joining", and `behavior.computer-battles.test.js`, a computer hero taking a free group and fighting one it can't pay.
 
+## Built (5.2.4)
+
+- `meetingWith` in `game/heroes/monster-mood.js` takes D from the hero's Diplomacy level.
+- Tests: `tests/behavior/behavior.monsters.test.js`, "joining" › "diplomacy".
+
 ## Left
 
-- 5.2.4 as above.
 - The exchange window for a full army (dismiss a stack to make room).
 - Scenario settings "joins only for gold" and "only part joins" (wiki), with map authoring.

@@ -936,6 +936,80 @@ describe('joining', () => {
     )
   })
 
+  describe('diplomacy', () => {
+    const FRIENDLY_MOOD_4 = () => 0.45
+    const FRIENDLY_MOOD_7 = () => 0.9
+    const THREE_TIMES_AS_STRONG = 3
+    const withDiplomacy = (hero, level) => hero.withSecondarySkills([{ skill: 'DIPLOMACY', level }])
+
+    test('given a far stronger hero without Diplomacy when a group of mood 4 is met then it scatters', async () => {
+      await setupGrunts({ moodRandom: FRIENDLY_MOOD_4 })
+
+      await attackMonsterAt(1, 0)
+
+      expect(queryQuestion(GRUNTS_SCATTER)).toBeTruthy()
+    })
+
+    test('given a far stronger hero with Basic Diplomacy when a group of mood 4 is met then it offers to join for gold', async () => {
+      await setupGrunts({
+        hero: withDiplomacy(aHeroWith([warriors(FAR_STRONGER)]), 'BASIC'),
+        moodRandom: FRIENDLY_MOOD_4
+      })
+
+      await attackMonsterAt(1, 0)
+
+      expect(queryQuestion(GRUNTS_OFFER)).toBeTruthy()
+    })
+
+    test('given a hero with Expert Diplomacy when a group that asks others for gold is met then it wishes to join for free', async () => {
+      await setupGrunts({
+        hero: withDiplomacy(aHeroWith([warriors(FAR_STRONGER)]), 'EXPERT'),
+        moodRandom: FRIENDLY_MOOD_3
+      })
+
+      await attackMonsterAt(1, 0)
+
+      expect(queryQuestion(FOLLOWERS)).toBeTruthy()
+    })
+
+    test('given a hero three times as strong without Diplomacy when a group of mood 7 is met then the battle starts', async () => {
+      await setupGrunts({
+        hero: aHeroWith([warriors(THREE_TIMES_AS_STRONG)]),
+        moodRandom: FRIENDLY_MOOD_7
+      })
+
+      await attackMonsterAt(1, 0)
+      await waitMs()
+
+      expect(getBattleScreen()).toBeTruthy()
+    })
+
+    test('given a hero three times as strong with Advanced Diplomacy when a group of mood 7 is met then it scatters', async () => {
+      await setupGrunts({
+        hero: withDiplomacy(aHeroWith([warriors(THREE_TIMES_AS_STRONG)]), 'ADVANCED'),
+        moodRandom: FRIENDLY_MOOD_7
+      })
+
+      await attackMonsterAt(1, 0)
+
+      expect(queryQuestion(GRUNTS_SCATTER)).toBeTruthy()
+    })
+
+    test('given a group joined thanks to Diplomacy when the page reloads then the stack is still in the army', async () => {
+      const eventLog = createMemoryEventLog()
+      const hero = () => withDiplomacy(aHeroWith([warriors(FAR_STRONGER)]), 'EXPERT')
+      const { user } = await setupGrunts({ hero: hero(), moodRandom: FRIENDLY_MOOD_3, eventLog })
+      await attackMonsterAt(1, 0)
+      await answerQuestion(user, FOLLOWERS, 'Yes')
+      await waitMs()
+
+      await setupGrunts({ hero: hero(), moodRandom: FRIENDLY_MOOD_3, eventLog })
+
+      expect(readInfoBoxArmy()[1]).toBe('Grunts 10')
+      expectMonsterNotPresent()
+    })
+  })
+
   test('given a group joined when the page reloads then the stack is still in the army and the group gone', async () => {
     const eventLog = createMemoryEventLog()
     const { user } = await setupGrunts({ eventLog })
