@@ -35,6 +35,16 @@ const aTownScenario = ({ whitemoon = aWhitemoon(), kirkwall = aKirkwall() } = {}
     )
     .withDefinitions(gameDefinitions)
 
+const withSiloPaying = (income) => {
+  const towns = structuredClone(gameDefinitions.towns)
+  towns.CASTLE.buildings.RESOURCE_SILO = { ...towns.CASTLE.buildings.RESOURCE_SILO, income }
+  return { ...gameDefinitions, towns }
+}
+const WOOD_AND_ORE_SILO = withSiloPaying({ WOOD_PILE: 1, ORE_PILE: 1 })
+const SILO_COST = { GOLD_PILE: 5000, ORE_PILE: 5 }
+
+const aSiloScenario = (whitemoon) => aTownScenario({ whitemoon }).withDefinitions(WOOD_AND_ORE_SILO)
+
 async function setupApp(scenario, options = {}) {
   return setupMovementBehaviorApp({ loadGameOptions: scenario.build(), ...options })
 }
@@ -138,5 +148,67 @@ describe('town income behavior', () => {
     await setupApp(scenario, { eventLog })
 
     expectResourceTotal('Gold', 1500)
+  })
+
+  test('pays the Resource Silo resources of an owned town each day, besides the hall gold', async () => {
+    const { user } = await setupApp(
+      aSiloScenario(aWhitemoon().ownedByPlayer().withBuildings(['MARKETPLACE', 'RESOURCE_SILO']))
+    )
+
+    await endTurns(user, 1)
+
+    expectResourceTotal('Wood', 1)
+    expectResourceTotal('Ore', 1)
+    expectResourceTotal('Gold', 500)
+  })
+
+  test('adds up the Resource Silo resources over several days', async () => {
+    const { user } = await setupApp(
+      aSiloScenario(aWhitemoon().ownedByPlayer().withBuildings(['MARKETPLACE', 'RESOURCE_SILO']))
+    )
+
+    await endTurns(user, 3)
+
+    expectResourceTotal('Wood', 3)
+    expectResourceTotal('Ore', 3)
+  })
+
+  test('pays a Resource Silo built today from the next day', async () => {
+    const { user } = await setupApp(
+      aSiloScenario(
+        aWhitemoon().ownedByPlayer().withBuildings(['MARKETPLACE'])
+      ).withStartingResources(SILO_COST)
+    )
+    await enterTownAt(WHITEMOON_ENTRANCE.x, WHITEMOON_ENTRANCE.y)
+    await buildInTown(user, 'Resource Silo')
+    await leaveTown(user)
+
+    await endTurns(user, 1)
+
+    expectResourceTotal('Wood', 1)
+  })
+
+  test('pays nothing for the Resource Silo of a town the player does not own', async () => {
+    const { user } = await setupApp(
+      aSiloScenario(aWhitemoon().withBuildings(['MARKETPLACE', 'RESOURCE_SILO']))
+    )
+
+    await endTurns(user, 1)
+
+    expectResourceTotal('Wood', 0)
+  })
+
+  test('keeps paying the Resource Silo after a reload', async () => {
+    const eventLog = createMemoryEventLog()
+    const scenario = aSiloScenario(
+      aWhitemoon().ownedByPlayer().withBuildings(['MARKETPLACE', 'RESOURCE_SILO'])
+    )
+    const { user } = await setupApp(scenario, { eventLog })
+    await endTurns(user, 1)
+
+    const reloaded = await setupApp(scenario, { eventLog })
+    await endTurns(reloaded.user, 1)
+
+    expectResourceTotal('Wood', 2)
   })
 })
