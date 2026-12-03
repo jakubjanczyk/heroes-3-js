@@ -46,6 +46,20 @@ function countStacksByStrength({ heroStrength, monsterStrength, tile }) {
   return roll >= 80 ? stacks + 1 : stacks
 }
 
+function tileGivesAnUpgradedStack({ x, y, z = 0 }) {
+  const value = Math.floor(2992.911117 * x + 14174.264968 * y + 5325.181015 * z + 32788.72792)
+  return (value % 32768) % 100 < 50
+}
+
+function upgradeMiddleStack(stacks, tile, definitions) {
+  const middle = Math.floor(stacks.length / 2)
+  const upgrade = definitions?.monsters?.[stacks[middle].creature]?.upgradesTo
+  if (stacks.length < 2 || !upgrade || !tileGivesAnUpgradedStack(tile)) {
+    return stacks
+  }
+  return stacks.map((stack, index) => (index === middle ? { ...stack, creature: upgrade } : stack))
+}
+
 // `monster.stacks` is the number a map sets.
 export function splitMonster({ monster, heroArmy, tile, definitions }) {
   const { creature, count } = monster
@@ -59,8 +73,9 @@ export function splitMonster({ monster, heroArmy, tile, definitions }) {
   const stackCount = Math.max(1, Math.min(wanted, count, ARMY_SLOT_COUNT))
   const smaller = Math.floor(count / stackCount)
   const biggerCount = count - smaller * stackCount
-  return Array.from({ length: stackCount }, (_, index) => ({
+  const stacks = Array.from({ length: stackCount }, (_, index) => ({
     creature,
     count: index < biggerCount ? smaller + 1 : smaller
   }))
+  return upgradeMiddleStack(stacks, tile, definitions)
 }
