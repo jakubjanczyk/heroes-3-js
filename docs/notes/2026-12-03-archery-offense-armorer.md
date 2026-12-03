@@ -15,7 +15,8 @@ Checked against the Heroes 3 wiki (the Archery, Offense, Armorer and Damage page
 
 ## What we decided
 
-- Built in `game/heroes/battle-damage.js` from the hero's `secondarySkills` the battle side already carries; the numbers go in `game/data/secondary-skills.json` next to each skill's descriptions, so the levels are data.
+- Each side's stacks get the three percentages from their hero's skills when the battle starts (`game/heroes/battle.js`, the numbers next to the code, as Pathfinding's and Logistics' are), so creatures summoned later in the battle have them too; `game/heroes/battle-damage.js` uses them.
+- Monsters can't cast spells yet, so the check that Armorer leaves spell damage alone is done with a creature's Fire Shield burn.
 - Arrow towers' shots are neither lowered by Archery nor raised by Armorer: the original game's bugs there are left out, as Horn of the Abyss fixed them.
 - Armorer's extra 1 off a damage that is an exact whole number before rounding (100 Peasants on Peasants with Basic Armorer: 94, not 95) is left out.
 - The status bar's "Attack X (damage a-b)" range counts them, as it counts the Attack difference.
