@@ -147,3 +147,19 @@ export function offerSecondarySkills({ secondarySkills, weights, random, guarant
   const secondOffer = pick(pickNewSkill, pickUpgrade, [firstOffer.skill], stillDue)
   return secondOffer ? [firstOffer, secondOffer] : [firstOffer]
 }
+
+const LEARNING_BONUS_PERCENT = Object.freeze({ BASIC: 5, ADVANCED: 10, EXPERT: 15 })
+
+export function experienceWithLearning(hero, amount) {
+  const percent = LEARNING_BONUS_PERCENT[secondarySkillLevel(hero, 'LEARNING')] ?? 0
+  return amount + Math.floor((amount * percent) / 100)
+}
+
+const ESTATES_GOLD = Object.freeze({ BASIC: 125, ADVANCED: 250, EXPERT: 500 })
+
+export function estatesGoldOf(heroes) {
+  return heroes.reduce(
+    (total, hero) => total + (ESTATES_GOLD[secondarySkillLevel(hero, 'ESTATES')] ?? 0),
+    0
+  )
+}
