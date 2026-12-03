@@ -84,6 +84,13 @@ Checked against the wiki's copies of the game's text files (`Translation_Data/He
 - The tavern pool already takes back heroes who left the map as they were (`withHeroesWhoLeft`, `game/heroes/tavern.js:98`, 8.1.10c); a dismissed hero joins them with their artifacts.
 - The loss condition's hero (`docs/notes/2026-11-18-victory-conditions.md`) can't be dismissed.
 
+### Plan for 4.3b.2 (2026-12-03)
+
+- **The button.** Dismiss Hero fills the empty frame at (454, 429) (`index.html:940`, now an `aria-hidden` span): a button labelled "Dismiss Hero", status bar "Dismiss Lord Haart the Knight" (`data-status`, filled when the screen fills, as the portrait's), right-click popup "Click to dismiss this hero" while held, as the other popups. It is disabled (and has no status text, as the greyed Split button) when the hero is the player's only hero on the map and the player owns no town, or the scenario's `loseHero` condition names them (`lossConditionOf`, `game/heroes/state/scenario-goal.js`).
+- **The question.** A click asks "Are you sure you want to dismiss this Hero?" with Yes and No over the hero screen, through the yes/no notice `stack-dismissal.module.js` already uses (`APP_UI_NOTICE_OPENED` with `isQuestion`, answered by `APP_UI_INTERACTION_MODAL_CONFIRMED`). No leaves the screen as it was.
+- **Yes.** The hero screen closes (back to the town screen when it was opened over a town) and the hero leaves the map. A new domain module `hero-dismissal.module.js` takes `command.hero.dismiss.requested`, checks the same rule (`canDismissHero` in a new `game/heroes/hero-dismissal.js`) and emits the saved `fact.entity.removed` for the hero, the fact a beaten hero leaves with: the map, hero list, minimap, selection of the next hero (`docs/notes/2026-10-26-defeated-hero.md`), the town's visiting place and the tavern pool (`heroesWhoLeft`, `app/heroes/modules/tavern.module.js:65`) already follow it, and the hero keeps their artifacts, level and skills, so the tavern offers them back as they left (8.1.10c); the army is lost, as the tavern rolls a new one. No new fact is needed; the plan's `fact.hero.dismissed` is dropped.
+- **Touches.** `index.html` (the frame becomes a button), `game/ui/hero-screen.css`, `app/heroes/modules/hero-screen-view.module.js` (fill, disable, click, close on removal), `app/events.js` (the command), the new module and its registration, `tests/behavior/hero-screen.utils.js` (read the button, click it and answer). Tests in `tests/behavior/behavior.hero-screen.test.js`.
+
 ### Not yet
 
 - The Quest Log (7.14), formations (5.3) and the Tactics toggle (5.11) buttons, and the specialty (4.4), with the texts above.
