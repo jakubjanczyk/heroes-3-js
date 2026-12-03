@@ -24,6 +24,7 @@ import { aHero, aScenario, aTown } from './builders.js'
 import {
   buildInTown,
   enterTownAt,
+  getHallIcon,
   getVisitingHero,
   leaveTown,
   queryTownScreen,
@@ -203,6 +204,39 @@ describe('town screen behavior', () => {
 
       expect(readTownIncome()).toBe('1000')
     })
+
+    test('given a town with only a Village Hall then its Hall icon is named Village Hall', async () => {
+      await setupApp(aTownVisit())
+
+      await enterTownAt(4, 3)
+
+      expect(getHallIcon('Village Hall')).toBeTruthy()
+    })
+
+    test.each([
+      ['Town Hall', ['TOWN_HALL']],
+      ['City Hall', ['TOWN_HALL', 'CITY_HALL']],
+      ['Capitol', ['TOWN_HALL', 'CITY_HALL', 'CAPITOL']]
+    ])('given a town with a %s then its Hall icon is named after it', async (hallName, halls) => {
+      await setupApp(aTownVisit({ town: aTown().ownedByPlayer().withBuildings(halls) }))
+
+      await enterTownAt(4, 3)
+
+      expect(getHallIcon(hallName)).toBeTruthy()
+    })
+
+    test('when the player builds a Town Hall then the open Hall icon is named Town Hall', async () => {
+      const { user } = await setupApp(
+        aTownVisit({
+          town: aTown().ownedByPlayer().withBuildings(['TAVERN'])
+        }).withStartingResources({ GOLD_PILE: 2500 })
+      )
+      await enterTownAt(4, 3)
+
+      await buildInTown(user, 'Town Hall')
+
+      expect(getHallIcon('Town Hall')).toBeTruthy()
+    })
   })
 
   describe('creatures panel', () => {
@@ -366,6 +400,18 @@ describe('town screen behavior', () => {
   })
 
   describe('reloading', () => {
+    test('given a town with a City Hall when the page reloads then its Hall icon is still named City Hall', async () => {
+      const eventLog = createMemoryEventLog()
+      const scenario = () =>
+        aTownVisit({ town: aTown().ownedByPlayer().withBuildings(['TOWN_HALL', 'CITY_HALL']) })
+      await setupApp(scenario(), { eventLog })
+      await enterTownAt(4, 3)
+
+      await setupApp(scenario(), { eventLog })
+
+      expect(getHallIcon('City Hall')).toBeTruthy()
+    })
+
     test('given town screen is open when the page reloads then the town screen is shown again', async () => {
       const eventLog = createMemoryEventLog()
       await setupApp(aTownVisit({ town: aTown().named('Whitemoon') }), { eventLog })

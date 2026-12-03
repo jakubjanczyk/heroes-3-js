@@ -40,8 +40,8 @@ Roadmap 2.3, the first step of Phase 4: stepping onto a town's entrance opens th
 
 ### What we decide
 
-- The icon is named after the hall, as the Fort icon is named after the fort: its `aria-label` and `title` become "Village Hall" ... "Capitol", and `data-level` (1 to 4) picks the picture. The four pictures are the town box's `.hall-icon` stand-ins (`game/ui/hud.css:639-656`), drawn over the panel's sky-and-grass frame; the icon's own picture in `game/ui/town.css:524` goes.
-- The domain already sends `hallName` (`app/heroes/modules/town.module.js:279`, from `describeTownBox` in `game/heroes/town-buildings.js:144`); it sends `hall: { name, level }` in its place.
+- The icon is named after the hall, as the Fort icon is named after the fort: its `aria-label` and `title` become "Village Hall" ... "Capitol", and `data-level` (1 to 4) picks the picture. The four pictures are the town box's `.hall-icon` stand-ins (`game/ui/hud.css:639-656`), drawn over the panel's sky-and-grass frame; the shared stand-ins set `--hall-picture`, which the panel draws over its frame.
+- The domain already sends `hallName` (`app/heroes/modules/town.module.js:279`, from `describeTownBox` in `game/heroes/town-buildings.js:144`); it sends `hallIcon: { name, level }` in its place (`hall` is already the Hall window). Left for later: the real hall pictures (10.1).
 
 ### For the build
 

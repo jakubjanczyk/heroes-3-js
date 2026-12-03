@@ -276,7 +276,7 @@ export const registerTownModule = defineModule(
           name: nameOf(townId)
         })),
         goldIncome: dailyIncomeOf(current.towns.byId[openTownId], definitions).GOLD_PILE ?? 0,
-        hallName: describeTownBox({ catalogue: catalogueOf(openTownId), built }).hall.name,
+        hallIcon: describeTownBox({ catalogue: catalogueOf(openTownId), built }).hall,
         creatures: creaturesOf(openTownId),
         fort: describeFort({
           buildings: catalogueOf(openTownId).buildings,
