@@ -67,7 +67,7 @@ Every rule below is checked against the Heroes 3 wiki's raw page source (Pathfin
 ### Planned (4.6.4)
 
 - The flat 1500 (`maxMovementPoints` in `boot-app.js`, the turn and tavern modules, `core-slices.js`) goes; the base comes from the army and `monsters.json` speeds.
-- The speed artifacts are counted, but none is in the game yet and battle doesn't add artifact speed to stacks: a later part (4.6.6) adds them, in battle and on the map.
+- The speed artifacts were to be counted here; 4.6.6 decided they are for battle only.
 - Most behavior tests count on 1500: the builders' default hero army becomes a test creature of speed 3, so they keep 1500 without change; the new tests build armies of other speeds.
 
 ## 4.6.5 Stopping a walk
@@ -82,6 +82,22 @@ Every rule below is checked against the Heroes 3 wiki's raw page source (Pathfin
 
 - A left click anywhere on the adventure map (the tile clicked doesn't matter) or a key stops the walk; the click does nothing else: no new route.
 - The stop is not a saved fact of its own: the walk's facts already say where the hero ended.
+
+## 4.6.6 Speed artifacts
+
+- Necklace of Swiftness (Necklace, Treasure, 5000): +1 Speed to the hero's creatures. Ring of the Wayfarer (Ring, Major, 5000): +1. Cape of Velocity (Cape, Major, 10000): +2 (the wiki's pages; the reference engine gives the same values as a bonus to the stacks' speed).
+- The bonus is for battle: every creature stack of the hero's side moves further and takes its turn by the raised speed; the creature window in battle shows the raised speed. Two Rings of the Wayfarer on both hands add up (+2).
+- The day's movement points: the sources disagree. The reference engine reads the slowest creature's speed with its bonuses, so these artifacts would raise them; the wiki's pages for all three say they do not.
+
+### What we decided (4.6.6)
+
+- The artifacts are for battle only: the day's movement points come from the creatures' own speeds, as the wiki says. This replaces what 4.6.4 planned.
+- The right-click texts are ours, in the style of the other artifacts: the game's own wording wasn't found.
+- Classes from the wiki: Necklace Treasure, Ring and Cape Major.
+
+### Planned (4.6.6)
+
+- The three go into `game/data/artifacts.json` with a `creatureSpeed` value; battle adds the worn total to each of the hero's stacks when the battle starts. No code for a single artifact.
 
 ## Left for other parts
 

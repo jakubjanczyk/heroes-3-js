@@ -1,4 +1,8 @@
-import { artifactBattleImmunities, artifactsCancelInBattle } from './artifacts.js'
+import {
+  artifactBattleImmunities,
+  artifactBonusTotal,
+  artifactsCancelInBattle
+} from './artifacts.js'
 import { bindStack, describeBinding, withoutBrokenBindings } from './battle-binding.js'
 import { breathTargetFinder } from './battle-breath.js'
 import { getDamageRange, shotSequence, strikeSequence, takeDamage } from './battle-damage.js'
@@ -136,6 +140,7 @@ function createStack({
   skills,
   morale = 0,
   luck = 0,
+  speedBonus = 0,
   cancelledInBattle = [],
   immunities = { mindSpells: false, spellLevel: 0 },
   magicResistance = 0,
@@ -153,7 +158,7 @@ function createStack({
     side,
     ...describeStack({ creature, count }, definitions),
     initialCount: count,
-    speed: definition.speed,
+    speed: definition.speed + (warMachine ? 0 : speedBonus),
     tier: definition.tier ?? 1,
     flying: abilities.includes('flying'),
     doubleWide: abilities.includes('doubleWide'),
@@ -320,6 +325,7 @@ export function createBattle({
       ),
       cancelledInBattle,
       immunities: artifactBattleImmunities(entity.artifacts, definitions),
+      speedBonus: artifactBonusTotal(entity.artifacts, 'creatureSpeed', definitions),
       magicResistance: heroMagicResistance(entity)
     }
   }
