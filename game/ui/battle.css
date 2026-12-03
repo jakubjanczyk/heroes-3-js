@@ -214,6 +214,15 @@
 }
 
 /* The moat in front of a Citadel's or a Castle's walls: water under whatever stands in it. */
+.battlefield__obstacle {
+  position: absolute;
+  inset: 10% 14%;
+  pointer-events: none;
+  border-radius: 45% 50% 40% 55%;
+  background: radial-gradient(circle at 35% 30%, #a39a8a, #5e5547 60%, #3b342b);
+  box-shadow: 0 0.15em 0.3em rgba(0, 0, 0, 0.55);
+}
+
 .battlefield__moat {
   position: absolute;
   inset: 2% 4%;

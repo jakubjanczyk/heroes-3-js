@@ -24,10 +24,10 @@ const stack = (creature, count) => ({ creature, count })
 // Skeletons walk 4 hexes and Angels fly 12. The monster stays one stack.
 const aFight = ({ army, monsterType = 'PIKEMAN', monsterCount = 50, stacks = 1 }) =>
   aScenario()
-    .withSize(3)
+    .withSize(3, 2)
     .withEntities(
       aHero().withArmy(army),
-      aMonster().withType(monsterType).withCount(monsterCount).withStacks(stacks).at(1, 0)
+      aMonster().withType(monsterType).withCount(monsterCount).withStacks(stacks).at(1, 1)
     )
     .withDefinitions({ monsters })
 
@@ -213,13 +213,13 @@ describe('battle cursor behavior', () => {
   describe('aiming a spell', () => {
     const aCaster = () =>
       aScenario()
-        .withSize(3)
+        .withSize(3, 2)
         .withEntities(
           aHero()
             .withSpellBook(true)
             .withSpells(['MAGIC_ARROW', 'FIREBALL'])
             .withArmy([stack('SKELETON', 10)]),
-          aMonster().withType('PIKEMAN').withCount(10).withStacks(1).at(1, 0)
+          aMonster().withType('PIKEMAN').withCount(10).withStacks(1).at(1, 1)
         )
         .withDefinitions({
           monsters,

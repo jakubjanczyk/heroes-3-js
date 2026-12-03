@@ -70,6 +70,10 @@ import { planComputerTurn } from '../../../game/heroes/battle-ai.js'
 import { getSummonCorpses, planSummon } from '../../../game/heroes/battle-demons.js'
 import { describeBattleHeroWindow } from '../../../game/heroes/battle-hero-window.js'
 import {
+  getObstacleHexes,
+  rollBattlefieldObstacles
+} from '../../../game/heroes/battle-obstacles.js'
+import {
   BATTLE_OUTCOME_LOST,
   BATTLE_OUTCOME_RETREATED,
   BATTLE_OUTCOME_SURRENDERED,
@@ -379,7 +383,26 @@ export const registerBattleModule = defineModule(
     // Other players' heroes fight where the player can't see: the battle AI plays both sides.
     const isUnseen = () => playerSide === null
 
+    let map = null
+
+    const battlefieldObstaclesOf = (started) => {
+      const placed =
+        started.battlefieldObstacles ??
+        (started.tile
+          ? rollBattlefieldObstacles({
+              tile: started.tile,
+              terrain: map?.getTerrainType(started.tile)?.name,
+              definitions
+            })
+          : [])
+      return placed.map((obstacle) => ({
+        ...obstacle,
+        hexes: getObstacleHexes(obstacle, definitions)
+      }))
+    }
+
     const siegeOf = (shown, stacks = shown.stacks) => ({
+      obstacles: (shown.obstacles ?? []).flatMap(({ hexes }) => hexes),
       walls: shown.walls ? describeWalls({ walls: shown.walls, stacks }) : [],
       moat: describeMoat(shown.walls),
       towers: describeTowers(shown.walls),
@@ -1396,6 +1419,7 @@ export const registerBattleModule = defineModule(
           handler: (event) => {
             heroId = null
             definitions = event.detail.definitions ?? {}
+            map = event.detail.map ?? null
             started = null
             battle = null
             autoCombat = false
@@ -1423,6 +1447,7 @@ export const registerBattleModule = defineModule(
             playerSide = sideOfViewingPlayer()
             const hero = heroById(state.get(), heroId)
             defenderBonuses = townDefenderBonusesOf({ started, state, definitions })
+            const walls = siegeWallsOf({ started, state, definitions })
             battle = createBattle({
               attacker: heroBattleSide(hero, definitions),
               defender: battleDefenderOf(started).side({
@@ -1431,7 +1456,8 @@ export const registerBattleModule = defineModule(
                 heroArmy: hero?.army,
                 definitions
               }),
-              walls: siegeWallsOf({ started, state, definitions }),
+              walls,
+              obstacles: walls ? [] : battlefieldObstaclesOf(started),
               defenderBonuses,
               definitions
             })

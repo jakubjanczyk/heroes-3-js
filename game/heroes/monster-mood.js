@@ -1,5 +1,6 @@
 import { heroStrength } from './computer-strength.js'
 import { getArmyStrength } from './monster-stacks.js'
+import { secondarySkillLevel } from './secondary-skills.js'
 
 export const DEFAULT_DISPOSITION = 'AGGRESSIVE'
 
@@ -11,8 +12,12 @@ const MOOD_RANGES = Object.freeze({
   SAVAGE: [10, 10]
 })
 
-// Diplomacy raises it to 4 at Expert (5.2.4).
+const DIPLOMACY_VALUE = Object.freeze({ BASIC: 2, ADVANCED: 3, EXPERT: 4 })
 const DIPLOMACY_WITHOUT_SKILL = 1
+
+function diplomacyValue(hero) {
+  return DIPLOMACY_VALUE[secondarySkillLevel(hero, 'DIPLOMACY')] ?? DIPLOMACY_WITHOUT_SKILL
+}
 
 export function rollMood(disposition, roll) {
   const [lowest, highest] = MOOD_RANGES[disposition] ?? MOOD_RANGES[DEFAULT_DISPOSITION]
@@ -73,7 +78,7 @@ export function meetingWith({ hero, creature, count, mood, definitions }) {
   const monsterStrength = getArmyStrength([{ creature, count }], definitions)
   const ratio = heroStrength(hero, definitions) / monsterStrength
   const persuasion =
-    DIPLOMACY_WITHOUT_SKILL + sympathy(hero.army ?? [], creature, definitions?.monsters)
+    diplomacyValue(hero) + sympathy(hero.army ?? [], creature, definitions?.monsters)
   const charisma = strengthValue(ratio) + persuasion
   return {
     kind: meetingKind(charisma, persuasion, mood),

@@ -21,7 +21,16 @@ Roadmap 5.3 and 5.5: a neutral monster splits into several stacks, double-wide c
 
 ## Not yet
 
-- The upgraded middle stack of a split monster.
 - Clicking your own stack or the hero shows nothing yet, though the cursor already says it would.
 - The game's extra swords for a double-wide attacker striking from straight above or below.
 - Obstacles.
+
+## The upgraded middle stack (5.3, 2026-12-03)
+
+Checked against an open-source engine's battle start for map monsters (from the Heroes Community research) and the wiki's "Wandering creature" page. Built in `game/heroes/monster-stacks.js`.
+
+- Only when the monster splits into two or more stacks, and only when its creature has an upgrade; an upgraded monster never gets one.
+- The stack at index floor(n / 2) becomes the upgraded creature (the third of five, the second of two), keeping its count. The total and the hero's experience count are unchanged; the experience is the killed creatures' health, so the upgraded stack pays its own.
+- Whether a monster has one is fixed by its tile, so it is the same in every battle and after a reload: floor(2992.911117·x + 14174.264968·y + 5325.181015·z + 32788.727920), mod 32768, mod 100, below 50 (about half the tiles). The wiki says only "decided randomly at the start of a game, not by the mapmaker".
+- A creature with several upgrades picks one at random (none of ours has more than one).
+- A HotA map can force it on or off; we leave that out unless asked.

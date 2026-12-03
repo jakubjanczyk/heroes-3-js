@@ -34,10 +34,10 @@ const stackAt = (name, row, column) => ({ stack: name, row, column })
 // The monster is one stack on row 6, column 15 unless a test splits it.
 const aFight = ({ army, monsterType = 'PIKEMAN', monsterCount = 10, monsterStacks = 1 }) =>
   aScenario()
-    .withSize(3)
+    .withSize(3, 2)
     .withEntities(
       aHero().withArmy(army),
-      aMonster().withType(monsterType).withCount(monsterCount).withStacks(monsterStacks).at(1, 0)
+      aMonster().withType(monsterType).withCount(monsterCount).withStacks(monsterStacks).at(1, 1)
     )
     .withDefinitions({ monsters })
 
@@ -148,12 +148,12 @@ describe('battle Auto combat behavior', () => {
   })
   test('given Auto combat is on then Cast spell is disabled', async () => {
     const scenario = aScenario()
-      .withSize(3)
+      .withSize(3, 2)
       .withEntities(
         aHero()
           .withSpellBook(true)
           .withArmy([stack('ANGEL', 1)]),
-        aMonster().withType('PIKEMAN').withCount(10).withStacks(1).at(1, 0)
+        aMonster().withType('PIKEMAN').withCount(10).withStacks(1).at(1, 1)
       )
       .withDefinitions({ monsters })
     const { user } = await startBattle(scenario, { appConfig: { battleStepDelayMs: 30 } })

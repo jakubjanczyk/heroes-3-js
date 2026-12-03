@@ -124,6 +124,17 @@ function heroControlOf({ controlledBy, abilities }, heroSkillLevelOf) {
   }
 }
 
+const OFFENSE_PERCENT = Object.freeze([0, 10, 20, 30])
+const ARCHERY_PERCENT = Object.freeze([0, 10, 25, 50])
+const ARMORER_PERCENT = Object.freeze([0, 5, 10, 15])
+const NO_COMBAT_SKILLS = Object.freeze({ offensePercent: 0, archeryPercent: 0, armorerPercent: 0 })
+
+const combatSkillsOf = (hero) => ({
+  offensePercent: OFFENSE_PERCENT[skillLevelOf(hero, 'OFFENSE')],
+  archeryPercent: ARCHERY_PERCENT[skillLevelOf(hero, 'ARCHERY')],
+  armorerPercent: ARMORER_PERCENT[skillLevelOf(hero, 'ARMORER')]
+})
+
 const ownCastsOf = ({ casts, summonsDemons }) => ({
   casts: casts ?? null,
   castsLeft: casts?.times ?? 0,
@@ -145,6 +156,7 @@ function createStack({
   immunities = { mindSpells: false, spellLevel: 0 },
   magicResistance = 0,
   heroSkillLevelOf = () => 0,
+  combatSkills = NO_COMBAT_SKILLS,
   definitions
 }) {
   const definition = { ...UNKNOWN_CREATURE, ...definitions?.monsters?.[creature] }
@@ -199,6 +211,7 @@ function createStack({
     spellAfterAttack: definition.spellAfterAttack ?? null,
     ...ownCastsOf(definition),
     luck,
+    ...combatSkills,
     cancelledInBattle,
     spells: [],
     hex
@@ -292,6 +305,7 @@ export function createBattle({
   attacker,
   defender,
   walls = null,
+  obstacles = [],
   defenderBonuses = NO_DEFENDER_BONUSES,
   definitions
 }) {
@@ -310,6 +324,7 @@ export function createBattle({
     const entity = sides[side]
     return {
       skills: entity.skills,
+      combatSkills: combatSkillsOf(entity),
       morale: inBattle(
         'morale',
         getHeroMorale({
@@ -367,6 +382,7 @@ export function createBattle({
     effects: [],
     messages: [],
     walls,
+    obstacles,
     // What shoots as each round starts, in turn, before every stack.
     roundStartShooters: walls ? [...towerIdsOf(walls), CATAPULT] : [],
     catapultShooting: walls ? catapultShootingOf(sides.attacker, definitions) : null,
@@ -809,12 +825,15 @@ function canStandFor(battle, stack) {
   const side = fightsFor(stack)
   const blockedByWalls = (hex) =>
     battle.walls && blocksStanding({ walls: battle.walls, stacks: battle.stacks, side, hex })
+  const blockedByObstacles = (hex) =>
+    (battle.obstacles ?? []).some(({ hexes }) => hexes.some((blocked) => isSameHex(blocked, hex)))
   return (hex) =>
     isOnBattlefield(hex) &&
     getStackHexes(stack, hex).every(
       (part) =>
         isOnBattlefieldOrEdge(part) &&
         !blockedByWalls(part) &&
+        !blockedByObstacles(part) &&
         !others.some((other) => coversHex(other, part))
     )
 }

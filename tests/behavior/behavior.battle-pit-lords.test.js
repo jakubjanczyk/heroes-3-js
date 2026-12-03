@@ -387,7 +387,7 @@ describe('battle Pit Lords behavior', () => {
       await retreat(user)
       await closeBattleResults(user)
 
-      await hoverTile(user, 1, 0)
+      await hoverTile(user, 1, 1)
 
       expectStatusBarText('Several Lords')
     })

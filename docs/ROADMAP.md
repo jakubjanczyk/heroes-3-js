@@ -430,10 +430,10 @@ Each comes with the feature it changes; the note has every skill's numbers.
 - [ ] Scouting (7.1)
 - [x] Estates (3.2)
 - [x] Learning (4.2)
-- [ ] Archery, Offense, Armorer (5.6)
+- [x] Archery, Offense, Armorer (5.6): `docs/notes/2026-12-03-archery-offense-armorer.md`
 - [x] Leadership and Luck (4.9)
 - [x] Tactics (5.11.7), Ballistics (5.10), Artillery and First Aid (with war machines)
-- [ ] Diplomacy (5.2, 5.7)
+- [x] Diplomacy (5.2, 5.7)
 - [ ] Wisdom, Mysticism, Intelligence, Eagle Eye, Scholar and the four schools of magic (4.8); Sorcery and Resistance (5.8)
 - [ ] Necromancy (with the Necropolis)
 
@@ -540,11 +540,11 @@ See `docs/notes/2026-10-19-creature-database.md`.
 - [x] Monsters on map have a creature type and count (not just "skeleton"); the scenario must give every monster a count
 - [x] Monster count categories as in H3: Few (1-4), Several (5-9), Pack (10-19), Lots (20-49), Horde (50-99), Throng (100-249), Swarm (250-499), Zounds (500-999), Legion (1000+)
 - [x] Monster count shown on hover and in the right-click popup (category, not exact number)
-- [ ] The rest in four parts; see `docs/notes/2026-12-02-wandering-monsters.md`.
+- [x] The rest in four parts; see `docs/notes/2026-12-02-wandering-monsters.md`.
   - [x] 5.2.1 Weekly growth: +10% on the first day of each week after the first, fractions kept, never past 4000; a scenario monster may not grow
   - [x] 5.2.2 Disposition, mood and fleeing: "awed by the power of your forces", pursue or let them go
   - [x] 5.2.3 Joining, for free or for gold, and refusing
-  - [ ] 5.2.4 Diplomacy's part in it (4.7.3)
+  - [x] 5.2.4 Diplomacy's part in it (4.7.3)
 - [x] Approaching a monster initiates combat (not instant defeat): the battle screen opens; Auto combat wins it for now (`docs/notes/2026-10-20-battle-screen.md`)
 
 ### 5.3 Combat Grid & Layout
@@ -557,10 +557,12 @@ See `docs/notes/2026-10-20-battle-screen.md` and `docs/notes/2026-10-20-monster-
 - [x] Combat bar as in H3: System options, Surrender, Retreat, Auto combat, message log, Cast spell, Wait, Defend, and the status bar (only Auto combat works yet)
 - [x] A battle open at reload is shown again
 - [x] A neutral monster splits into several stacks, as in H3: more the weaker the hero's army, one more or fewer by the monster's tile; a scenario may set the number
-- [ ] A split monster's middle stack is sometimes the upgraded creature, as in H3
+- [x] 5.3.1 A split monster's middle stack is sometimes the upgraded creature, as in H3 (`docs/notes/2026-10-20-monster-stacks-double-wide-and-battle-cursors.md`)
 - [x] Clicking your own stack shows its creature's details and clicking the hero the hero's (the ? and helmet cursors already show over them) See `docs/notes/2026-12-02-battle-stack-and-hero-clicks.md`.
 - [ ] Creature pictures on the battlefield (placeholders for now)
-- [ ] Obstacles on combat grid (random placement or scenario-defined)
+- [ ] Obstacles on combat grid (random placement or scenario-defined), in two parts; see `docs/notes/2026-12-03-battlefield-obstacles.md`.
+  - [x] 5.3.1 Obstacles that block: each terrain's obstacles, placed from the battle's tile, walked around
+  - [ ] 5.3.2 The large fixed obstacles (cliffs) and special battlefields
 - [ ] Grid cells: passable, obstacle, wall (siege)
 - [ ] Hex coordinate system with neighbor calculation
 - [x] Mouse hover highlights the hex under it, as H3's cursor shadow: a hex the stack can move to, or every hex of an enemy it can attack or shoot (`docs/notes/2026-10-20-battle-hover-highlight.md`)
@@ -612,7 +614,8 @@ See `docs/notes/2026-10-20-battle-attacks.md` and `docs/notes/2026-10-20-ranged-
 - [x] A stack at 0 units stays on its hex as a corpse: it gets no turn, and other stacks can stand on it
 - [ ] Death animation
 - [x] Luck: a lucky strike adds +100% to the damage (4.9)
-- [ ] Jousting (Cavaliers), hatred (Angels and Devils), Offense and Armorer skills
+- [ ] Jousting (Cavaliers)
+- [x] Hatred (Angels and Devils), and the Archery, Offense and Armorer skills (4.7.3)
 
 ### 5.7 Combat Actions (Wait, Defend, Retreat, Surrender)
 See `docs/notes/2026-10-20-wait-defend-auto-combat.md` and `docs/notes/2026-10-20-retreat-surrender-results.md`.

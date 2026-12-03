@@ -133,6 +133,7 @@ export function getBattleHex(row, column) {
 const BATTLE_EFFECT = '.battle-effect'
 const BATTLE_WALL = '.battlefield__wall'
 const BATTLE_MOAT = '.battlefield__moat'
+const BATTLE_OBSTACLE = '.battlefield__obstacle'
 const BATTLE_CATAPULT = '.battle-catapult'
 const BATTLE_TOWER = '.battlefield__tower'
 const WALL_HIT = '.battle-wall-hit'
@@ -203,6 +204,12 @@ export function readBattleWalls() {
     wall: wall.getAttribute('aria-label'),
     ...readHexPosition(wall.closest('[role="gridcell"]'))
   }))
+}
+
+export function readBattleObstacles() {
+  return [...getBattlefield().querySelectorAll(BATTLE_OBSTACLE)].map((obstacle) =>
+    readHexPosition(obstacle.closest('[role="gridcell"]'))
+  )
 }
 
 export function readBattleMoat() {

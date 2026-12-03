@@ -175,6 +175,7 @@ const aComputerAttackScenario = ({ garrison, blueArmy }) =>
       aHero()
         .withId('hero-2')
         .withName('Valeska')
+        .withSecondarySkills([])
         .ownedBy('blue')
         .withPrimarySkills(NO_SKILLS)
         .withArmy(blueArmy)
