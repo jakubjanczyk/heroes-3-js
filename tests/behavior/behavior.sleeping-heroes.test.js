@@ -1,9 +1,16 @@
 // @vitest-environment jsdom
+import { within } from '@testing-library/dom'
 import { describe, expect, test } from 'vitest'
 
-import { confirmMove, dispatchTileClick, expectHeroAt } from './adventure-map.utils.js'
+import {
+  confirmMove,
+  dispatchTileClick,
+  expectHeroAt,
+  getMapViewCentreTile
+} from './adventure-map.utils.js'
 import {
   clickEndTurn,
+  getHeroInfoBox,
   getNextHeroButton,
   getSleepHeroButton,
   getTownInTownList,
@@ -45,6 +52,10 @@ const aThreeHeroScenario = () =>
 
 async function setupApp(scenario = aThreeHeroScenario(), options = {}) {
   return setupMovementBehaviorApp({ loadGameOptions: scenario.build(), ...options })
+}
+
+function readHeroBoxName() {
+  return within(getHeroInfoBox()).getByRole('heading').textContent
 }
 
 async function putToSleep(user, heroName) {
@@ -98,6 +109,21 @@ describe('sleeping heroes behavior', () => {
       await user.click(getSleepHeroButton())
 
       expect(readSelectedHeroInHeroList()).toEqual(['Orrin'])
+    })
+
+    test('given the game has just started when the player puts the first hero to sleep then the second is selected and the camera centres on them', async () => {
+      const { user } = await setupApp(
+        aScenario()
+          .withSize(60, 40)
+          .withEntities(CHRISTIAN().at(5, 5), VALESKA().at(40, 25))
+          .withDefinitions(gameDefinitions),
+        { viewportSize: { width: 1000, height: 700 } }
+      )
+
+      await user.click(getSleepHeroButton())
+
+      expect(readHeroBoxName()).toBe('Valeska')
+      expect(getMapViewCentreTile()).toEqual({ x: 40, y: 25 })
     })
 
     test('given a town is selected then the Sleep hero button is disabled', async () => {

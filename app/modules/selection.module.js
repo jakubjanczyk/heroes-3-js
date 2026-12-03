@@ -156,8 +156,14 @@ export const registerSelectionModule = defineModule(
       if (!canChangeSleepOf(heroId) || isHeroAsleep(state.get(), heroId)) {
         return
       }
+      const player = viewingPlayer(state.get())
+      // Saved even when it is the hero already selected: a day's first selection is otherwise
+      // the first awake hero, which would move once this one sleeps.
+      emit(APP_FACT_HERO_SELECTED, {
+        heroId: nextHeroIdOf(state.get(), player, heroId) ?? heroId,
+        player
+      })
       emit(APP_FACT_HERO_SLEPT, { heroId })
-      requestSelectHero(nextHeroIdOf(state.get(), viewingPlayer(state.get()), heroId))
     }
 
     function requestWakeUp() {

@@ -332,7 +332,13 @@ export const registerHeroPanelModule = defineModule(
           type: APP_FACT_MOVEMENT_POINTS_CHANGED,
           handler: renderMovementPoints
         },
-        { type: APP_FACT_HERO_SLEPT, handler: renderSleep },
+        {
+          type: APP_FACT_HERO_SLEPT,
+          handler: () => {
+            renderSleep()
+            centerOnHero(selectedHeroId())
+          }
+        },
         { type: APP_FACT_HERO_WOKE, handler: renderSleep }
       ]
     }
