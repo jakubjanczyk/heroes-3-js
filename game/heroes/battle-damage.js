@@ -22,6 +22,7 @@ const LUCKY_BONUS = 1000
 // So do the Ballista's double damage, a hit on a creature the attacker hates, and Offense or Archery.
 const DOUBLED_BONUS = 1000
 const HATE_BONUS = 500
+const JOUSTING_BONUS_PER_HEX = 50
 const LUCK_CHANCE_IN = 24
 const NO_LUCK = () => 1
 // A shot at a target more than 10 hexes away, and a shooter's melee attack, do half damage.
@@ -37,6 +38,7 @@ function applyAttackAndDefense(
     lucky = false,
     doubled = false,
     dealtPercent = 100,
+    hexesWalked = 0,
     withoutDefences = false
   }
 ) {
@@ -47,6 +49,7 @@ function applyAttackAndDefense(
     (lucky ? LUCKY_BONUS : 0) +
     (doubled ? DOUBLED_BONUS : 0) +
     (attacker.hates?.includes(defender.creature) ? HATE_BONUS : 0) +
+    (attacker.jousting && !defender.immuneToJousting ? hexesWalked * JOUSTING_BONUS_PER_HEX : 0) +
     (melee ? (attacker.offensePercent ?? 0) : (attacker.archeryPercent ?? 0)) * 10
   const reduction = withoutDefences
     ? 0
@@ -63,21 +66,12 @@ function applyAttackAndDefense(
   return Math.max(1, Number(damage))
 }
 
-export function getDamageRange({ attacker, defender, melee, halved }) {
+export function getDamageRange({ attacker, defender, melee, halved, hexesWalked }) {
   const damage = getCreatureDamage(attacker)
+  const strike = { attacker, defender, melee, halved, hexesWalked }
   return {
-    min: applyAttackAndDefense(damage.min * attacker.count, {
-      attacker,
-      defender,
-      melee,
-      halved
-    }),
-    max: applyAttackAndDefense(damage.max * attacker.count, {
-      attacker,
-      defender,
-      melee,
-      halved
-    })
+    min: applyAttackAndDefense(damage.min * attacker.count, strike),
+    max: applyAttackAndDefense(damage.max * attacker.count, strike)
   }
 }
 
@@ -114,11 +108,12 @@ function rollStrike({
   abilityRandom = NO_LUCK,
   melee,
   halved,
-  dealtPercent
+  dealtPercent,
+  hexesWalked
 }) {
   const lucky = rollsLucky(attacker, luckRandom)
   const doubled = rollsDoubled(attacker, abilityRandom)
-  const strike = { attacker, defender, melee, halved, lucky, doubled, dealtPercent }
+  const strike = { attacker, defender, melee, halved, lucky, doubled, dealtPercent, hexesWalked }
   const baseDamage = rollBaseDamage(attacker, random)
   return {
     attackerId: attacker.id,
@@ -186,6 +181,7 @@ const describeAlsoHits = (others) =>
 export function strikeSequence({
   attacker,
   defender,
+  hexesWalked = 0,
   random,
   luckRandom = NO_LUCK,
   castAfterHit = () => null,
@@ -217,7 +213,7 @@ export function strikeSequence({
     }
     return takeDamage(striker, burn)
   }
-  const strike = (from, to, dealtPercent = 100) => {
+  const strike = (from, to, { dealtPercent = 100, walked = 0 } = {}) => {
     const { damageWithoutDefences, ...rolled } = rollStrike({
       attacker: from,
       defender: to,
@@ -225,7 +221,8 @@ export function strikeSequence({
       luckRandom,
       melee: true,
       halved: from.meleePenalty,
-      dealtPercent
+      dealtPercent,
+      hexesWalked: walked
     })
     const struck = takeDamage(to, rolled.damage)
     const others = hitAlso(from, to, dealtPercent)
@@ -244,7 +241,7 @@ export function strikeSequence({
     return { striker: burnt, struck: enchanted ?? struck }
   }
 
-  const first = strike(attacker, defender)
+  const first = strike(attacker, defender, { walked: hexesWalked })
   // A blind stack strikes back weaker, or not at all, blinded by the hit itself too.
   const retaliationPercent = getRetaliationDamagePercent(first.struck)
   const retaliates =
@@ -254,7 +251,7 @@ export function strikeSequence({
     getRetaliationsLeft(first.struck) > 0 &&
     retaliationPercent > 0
   const { striker: target, struck: striker } = retaliates
-    ? strike(first.struck, first.striker, retaliationPercent)
+    ? strike(first.struck, first.striker, { dealtPercent: retaliationPercent })
     : { striker: first.struck, struck: first.striker }
   if (attacker.strikes > 1 && striker.count > 0 && target.count > 0) {
     strike(striker, target)

@@ -174,6 +174,8 @@ function createStack({
     tier: definition.tier ?? 1,
     flying: abilities.includes('flying'),
     doubleWide: abilities.includes('doubleWide'),
+    jousting: abilities.includes('jousting'),
+    immuneToJousting: abilities.includes('immuneToJousting'),
     warMachine,
     suppliesShots: abilities.includes('suppliesShots'),
     attack: definition.attack + (skills?.attack ?? 0),
@@ -1120,12 +1122,22 @@ export function getAttackTargets(battle, stack) {
   return attackableBy(battle, stack)
     .map((target) => ({
       stackId: target.id,
-      fromHexes: getHexesNextTo(target).filter((hex) => planAttackPosition(battle, stack, hex)),
-      damage: getDamageRange({
-        attacker: stack,
-        defender: target,
-        melee: true,
-        halved: stack.meleePenalty
+      fromHexes: getHexesNextTo(target).flatMap((hex) => {
+        const path = planAttackPosition(battle, stack, hex)
+        return path
+          ? [
+              {
+                ...hex,
+                damage: getDamageRange({
+                  attacker: stack,
+                  defender: target,
+                  melee: true,
+                  halved: stack.meleePenalty,
+                  hexesWalked: path.length
+                })
+              }
+            ]
+          : []
       })
     }))
     .filter(({ fromHexes }) => fromHexes.length > 0)
@@ -1165,6 +1177,7 @@ export function planStackAttack(
       ? strikeSequence({
           attacker,
           defender: target,
+          hexesWalked: path.length,
           random,
           luckRandom,
           castAfterHit: castAfterHit(arrived, { abilityRandom, resistanceRandom }),
