@@ -23,6 +23,28 @@ const ONE_HEX = { width: 1, height: 1, blocked: [0] }
 const GRASS_ROCK = { ...ONE_HEX, terrains: ['grass'] }
 const SNOW_ROCK = { ...ONE_HEX, terrains: ['snow'] }
 
+const hexIndex = (row, column) => (row - 1) * 17 + column
+const fixedObstacle = (hexes) => ({
+  terrains: ['grass'],
+  fixed: true,
+  blocked: hexes.map(([row, column]) => hexIndex(row, column))
+})
+const CLIFF_HEXES = [
+  { row: 3, column: 7 },
+  { row: 4, column: 7 },
+  { row: 5, column: 7 },
+  { row: 5, column: 8 },
+  { row: 6, column: 8 },
+  { row: 7, column: 8 }
+]
+const GRASS_CLIFF = fixedObstacle(CLIFF_HEXES.map(({ row, column }) => [row, column]))
+const GRASS_RAVINE = fixedObstacle([
+  [6, 3],
+  [6, 4]
+])
+const CLIFF_HALF = CLIFF_HEXES.length / 2
+const LARGE_ONLY = { GRASS_CLIFF, GRASS_RAVINE }
+
 const stack = (creature, count) => ({ creature, count })
 // Rows and columns count from 1 on the screen and from 0 in a scenario.
 const rockAt = (row, column) => ({ type: 'GRASS_ROCK', hex: { row: row - 1, column: column - 1 } })
@@ -59,6 +81,25 @@ const aFight = ({
 const ROCK_BEFORE_THE_HERO = [rockAt(6, 2)]
 
 const byPosition = (a, b) => a.row - b.row || a.column - b.column
+
+const hasAll = (shown, hexes) =>
+  hexes.every((hex) => shown.some(({ row, column }) => row === hex.row && column === hex.column))
+
+const RAVINE_HEXES = [
+  { row: 6, column: 3 },
+  { row: 6, column: 4 }
+]
+
+async function battlefieldsOnTiles(battleObstacles, tileCount) {
+  const battlefields = []
+  for (let x = 1; x <= tileCount; x++) {
+    const scenario = aFight({ width: tileCount + 1, monsterAt: [x, 0] })
+    scenario.withDefinitions({ monsters: readGameData('monsters.json'), battleObstacles })
+    await startBattle(scenario)
+    battlefields.push(readBattleObstacles())
+  }
+  return battlefields
+}
 
 describe('battle obstacles behavior', () => {
   describe('where they stand', () => {
@@ -204,6 +245,69 @@ describe('battle obstacles behavior', () => {
       await waitForBattleToEnd()
 
       expect(queryBattleScreen()).toBeNull()
+    })
+  })
+
+  describe('large fixed obstacles', () => {
+    const withLarge = (fight, battleObstacles = { GRASS_ROCK, ...LARGE_ONLY }) => {
+      fight.withDefinitions({ monsters: readGameData('monsters.json'), battleObstacles })
+      return fight
+    }
+
+    test('given the monster names a large obstacle then its fixed hexes show an obstacle', async () => {
+      await startBattle(withLarge(aFight({ obstacles: [{ type: 'GRASS_CLIFF' }] })))
+
+      expect(readBattleObstacles().sort(byPosition)).toEqual(CLIFF_HEXES)
+    })
+
+    test('given a large obstacle then a stack cannot move onto its hexes', async () => {
+      await startBattle(withLarge(aFight({ obstacles: [{ type: 'GRASS_RAVINE' }] })))
+
+      expect(isBattleHexReachable(6, 3)).toBe(false)
+      expect(isBattleHexReachable(6, 2)).toBe(true)
+    })
+
+    test('given a terrain with large obstacles then some battles have one, some none and none has two', async () => {
+      const battlefields = await battlefieldsOnTiles(LARGE_ONLY, 12)
+
+      const withCliff = battlefields.filter((shown) => hasAll(shown, CLIFF_HEXES))
+      const withRavine = battlefields.filter((shown) => hasAll(shown, RAVINE_HEXES))
+      const clear = battlefields.filter((shown) => shown.length === 0)
+      expect(withCliff.length + withRavine.length).toBeGreaterThan(0)
+      expect(clear.length).toBeGreaterThan(0)
+      expect(withCliff.length + withRavine.length + clear.length).toBe(battlefields.length)
+    })
+
+    test('given a terrain with no large obstacles then no battle has one', async () => {
+      const battlefields = await battlefieldsOnTiles(
+        { GRASS_ROCK, SNOW_CLIFF: { ...GRASS_CLIFF, terrains: ['snow'] } },
+        6
+      )
+
+      expect(battlefields.some((shown) => hasAll(shown, CLIFF_HEXES))).toBe(false)
+    })
+
+    test('given a large obstacle then the usual ones stand apart from it and block 5 to 12 hexes less half of its', async () => {
+      const battlefields = await battlefieldsOnTiles({ GRASS_ROCK, GRASS_CLIFF }, 12)
+      const withCliff = battlefields.filter((shown) => hasAll(shown, CLIFF_HEXES))
+
+      expect(withCliff.length).toBeGreaterThan(0)
+      for (const shown of withCliff) {
+        const rocks = shown.length - CLIFF_HEXES.length
+        expect(rocks).toBeGreaterThanOrEqual(5 - CLIFF_HALF)
+        expect(rocks).toBeLessThanOrEqual(12 - CLIFF_HALF)
+        expect(new Set(shown.map(({ row, column }) => `${row},${column}`)).size).toBe(shown.length)
+      }
+    })
+
+    test('given a large obstacle when the page reloads then it is still there', async () => {
+      const eventLog = createMemoryEventLog()
+      const scenario = withLarge(aFight({ obstacles: [{ type: 'GRASS_CLIFF' }] }))
+      await startBattle(scenario, { eventLog })
+
+      await reloadBattle(scenario, { eventLog })
+
+      expect(readBattleObstacles().sort(byPosition)).toEqual(CLIFF_HEXES)
     })
   })
 })

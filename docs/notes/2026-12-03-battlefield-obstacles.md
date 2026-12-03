@@ -39,12 +39,12 @@ Checked against an open-source engine's battle setup and its obstacle table (126
 
 ## Plan (5.3.2): the large fixed obstacles
 
-Checked against the same engine's battle setup and obstacle table (its 35 "absolute" obstacles). The wiki has no page on obstacles and its Combat page names none, so these rest on one source too.
+Checked against the same engine's battle setup and obstacle table (its 34 large obstacles, 23 of them for a terrain and 11 for the special battlefields). The wiki has no page on obstacles and its Combat page names none, so these rest on one source too.
 
 - A large obstacle (a cliff, a ravine, a lava crack, a sunken ship on a beach) has no position of its own: its blocked hexes are fixed hexes of the battlefield, counted on the same 17-hex rows as the usual ones' offsets. It stands where its picture is drawn.
-- Each terrain has its own: dirt 5, grass 2, snow 2, swamp 3, lava 2, rough 10 (two of them the same cliff). Sand, water and subterranean have none.
+- Each terrain has its own: dirt 5, grass 2, snow 2, swamp 3, lava 2, rough 9 (one cliff listed twice; we keep it once, so each of the 8 is equally likely). Sand, water and subterranean have none.
 - When the battle starts, with 40% odds one large obstacle of the terrain is placed first; none if the terrain has none. Its blocked hexes count as half (rounded down) of the 5–12 the usual obstacles then fill, and they place around it.
-- Its hexes may stand in the columns the usual obstacles keep clear (none of the 35 reaches the two outer columns on each side, so no army start hex is blocked).
+- Its hexes may stand in the columns the usual obstacles keep clear (none of them reaches the two outer columns on each side, so no army start hex is blocked).
 - Rolled from the tile, as the rest: the same tile gives the same large obstacle.
 - Walking, flying and shots treat it as any obstacle (5.3.1).
 
@@ -57,6 +57,12 @@ Decisions:
 Left for later:
 
 - The special battlefields (Magic Plains, Cursed Ground, Holy Ground, Clover Field, Fiery Fields, Lucid Pools, Evil Fog, Rocklands, Magic Clouds; the beach; ship to ship) and their own obstacle sets: they come with the map objects that make them (a new roadmap line under 7.x) and boats (7.10). The table already says which obstacles belong to each.
+
+## Built (5.3.2)
+
+- `game/heroes/battle-obstacles.js` rolls the large obstacle before the usual ones; `getObstacleHexes` reads a fixed one's hexes as they are.
+- 22 large obstacles added to `game/data/battle-obstacles.json` with `"fixed": true`.
+- Tests: the "large fixed obstacles" block of `tests/behavior/behavior.battle-obstacles.test.js`.
 
 ## Left
 
