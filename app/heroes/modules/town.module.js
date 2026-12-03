@@ -41,6 +41,7 @@ import {
   APP_COMMAND_TOWN_RECRUIT_REQUESTED,
   APP_COMMAND_TOWN_STACK_MOVE_REQUESTED,
   APP_COMMAND_TOWN_STACK_SPLIT_REQUESTED,
+  APP_FACT_ENTITY_REMOVED,
   APP_FACT_HERO_ARMY_CHANGED,
   APP_FACT_HERO_HIRED,
   APP_FACT_INTERACTION_REACHED,
@@ -466,6 +467,14 @@ export const registerTownModule = defineModule(
           }
         },
         {
+          type: APP_FACT_ENTITY_REMOVED,
+          handler: () => {
+            if (openTownId) {
+              showTown()
+            }
+          }
+        },
+        {
           type: APP_FACT_TOWN_BUILDING_BUILT,
           handler: () => {
             if (openTownId) {
@@ -481,6 +490,7 @@ export const registerTownModule = defineModule(
     phase: 'domain',
     consumes: [
       APP_FACT_WORLD_READY,
+      APP_FACT_ENTITY_REMOVED,
       APP_FACT_HERO_ARMY_CHANGED,
       APP_FACT_HERO_HIRED,
       APP_FACT_MOVE_STARTED,

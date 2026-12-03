@@ -5,13 +5,17 @@ import {
   clickTile,
   confirmTileClickByDispatch,
   expectHeroAt,
+  getHeroEntity,
   getMapViewCentreTile,
   panCamera
 } from './adventure-map.utils.js'
 import {
+  answerMessage,
   closeLevelUpPopup,
   getHeroInfoBox,
   getTownInTownList,
+  readHeroList,
+  readMessage,
   readSelectedHeroInHeroList,
   takeFromTreasureChest
 } from './adventure-panels.utils.js'
@@ -28,11 +32,15 @@ import {
   clickHeroOnHeroScreenList,
   clickHeroScreenArmySlot,
   clickHeroScreenArtifactSlot,
+  clickHeroScreenDismissButton,
   closeHeroScreen,
   getHeroScreen,
+  getHeroScreenDismissButton,
   holdRightButtonOnHeroScreenBox,
+  holdRightButtonOnHeroScreenDismissButton,
   holdRightButtonOnHeroScreenPrimarySkill,
   hoverHeroScreenCloseButton,
+  hoverHeroScreenDismissButton,
   hoverHeroScreenPortrait,
   hoverHeroScreenSplitButton,
   hoverOnHeroScreen,
@@ -58,10 +66,12 @@ import {
   clickVisitingHeroSlot,
   enterTownAt,
   getVisitingHero,
+  getVisitingHeroFrame,
   queryTownScreen
 } from './town-screen.utils.js'
 
 const HERO_NAME = 'Sir Christian'
+const DISMISS_QUESTION = 'Are you sure you want to dismiss this Hero?'
 const SECOND_HERO_NAME = 'Valeska'
 const AXE = 'AXE'
 
@@ -485,6 +495,107 @@ describe('hero screen behavior', () => {
 
       expect(queryTownScreen()).toBeTruthy()
       expect(getVisitingHero(HERO_NAME)).toBeTruthy()
+    })
+  })
+
+  describe('dismissing the hero', () => {
+    const aLoneHeroScenario = () =>
+      aScenario().withSize(8, 7).withEntities(aHero().at(4, 5)).withDefinitions(gameDefinitions)
+
+    async function dismissShownHero(user) {
+      await clickHeroScreenDismissButton(user)
+      await answerMessage(user, 'Yes')
+    }
+
+    test('hovering Dismiss Hero shows "Dismiss <name> the <class>"', async () => {
+      const { user } = await openHeroScreen()
+
+      await hoverHeroScreenDismissButton(user)
+
+      expect(readHeroScreenStatusBar()).toBe(`Dismiss ${HERO_NAME} the Knight`)
+    })
+
+    test('holding the right button on Dismiss Hero shows "Click to dismiss this hero"', async () => {
+      const { user } = await openHeroScreen()
+
+      await holdRightButtonOnHeroScreenDismissButton(user)
+
+      expect(readHeroScreenPopup().lines).toEqual(['Click to dismiss this hero'])
+    })
+
+    test('clicking Dismiss Hero asks whether to dismiss the hero', async () => {
+      const { user } = await openHeroScreen()
+
+      await clickHeroScreenDismissButton(user)
+
+      expect(readMessage()).toBe(DISMISS_QUESTION)
+    })
+
+    test('answering No keeps the hero on the screen and on the map', async () => {
+      const { user } = await openHeroScreen()
+      await clickHeroScreenDismissButton(user)
+
+      await answerMessage(user, 'No')
+
+      expect(readHeroScreenTitle()).toEqual([HERO_NAME, 'Level 1 Knight'])
+      expectHeroAt(4, 5)
+    })
+
+    test("answering Yes closes the screen, takes the hero off the map and the hero list, and selects the player's other hero", async () => {
+      const { user } = await openHeroScreen(aTwoHeroScenario())
+
+      await dismissShownHero(user)
+
+      expect(queryHeroScreen()).toBeNull()
+      expect(getHeroEntity()).toBeNull()
+      expect(readHeroList().map((hero) => hero.split(' ')[0])).toEqual([SECOND_HERO_NAME])
+      expect(readSelectedHeroInHeroList()).toEqual([SECOND_HERO_NAME])
+    })
+
+    test('a dismissed hero is still gone after a reload', async () => {
+      const eventLog = createMemoryEventLog()
+      const { user } = await setupApp(aTwoHeroScenario(), { eventLog })
+      await clickHeroInHeroList(user, HERO_NAME)
+      await dismissShownHero(user)
+
+      await setupApp(aTwoHeroScenario(), { eventLog })
+
+      expect(getHeroEntity()).toBeNull()
+      expect(readSelectedHeroInHeroList()).toEqual([SECOND_HERO_NAME])
+    })
+
+    test('dismissing the hero from the town screen goes back to the town, which has no visiting hero', async () => {
+      const { user } = await setupApp()
+      await enterTownAt(4, 3)
+      await user.dblClick(getVisitingHero(HERO_NAME))
+
+      await dismissShownHero(user)
+
+      expect(queryHeroScreen()).toBeNull()
+      expect(queryTownScreen()).toBeTruthy()
+      expect(getVisitingHeroFrame().textContent.trim()).toBe('')
+    })
+
+    test("Dismiss Hero is greyed out for the player's only hero when they own no town", async () => {
+      await openHeroScreen(aLoneHeroScenario())
+
+      expect(getHeroScreenDismissButton().disabled).toBe(true)
+    })
+
+    test("the player's only hero can be dismissed when the player owns a town", async () => {
+      const { user } = await openHeroScreen()
+
+      await dismissShownHero(user)
+
+      expect(getHeroEntity()).toBeNull()
+    })
+
+    test('Dismiss Hero is greyed out for the hero the scenario is lost without', async () => {
+      await openHeroScreen(
+        aHeroScreenScenario().withLossCondition({ type: 'loseHero', hero: 'hero-1' })
+      )
+
+      expect(getHeroScreenDismissButton().disabled).toBe(true)
     })
   })
 
