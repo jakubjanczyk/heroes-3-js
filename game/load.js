@@ -153,7 +153,8 @@ export async function loadGame({
     scoreRanks,
     marketplace,
     markets,
-    factions
+    factions,
+    battleObstacles
   ] = await Promise.all([
     fetchJson(fetch, normalizedScenarioUrl),
     fetchJson(fetch, `${normalizedDataBaseUrl}/hero.json`),
@@ -175,7 +176,8 @@ export async function loadGame({
     fetchJsonOrEmpty(fetch, `${normalizedDataBaseUrl}/score-ranks.json`),
     fetchJsonOrEmpty(fetch, `${normalizedDataBaseUrl}/marketplace.json`),
     fetchJsonOrEmpty(fetch, `${normalizedDataBaseUrl}/markets.json`),
-    fetchJsonOrEmpty(fetch, `${normalizedDataBaseUrl}/factions.json`)
+    fetchJsonOrEmpty(fetch, `${normalizedDataBaseUrl}/factions.json`),
+    fetchJsonOrEmpty(fetch, `${normalizedDataBaseUrl}/battle-obstacles.json`)
   ])
 
   const map = createMap(scenario.terrain, terrainTypes)
@@ -206,7 +208,8 @@ export async function loadGame({
     scoreRanks,
     marketplace,
     markets,
-    factions
+    factions,
+    battleObstacles
   }
   assertTownBuildings(scenario, definitions)
 

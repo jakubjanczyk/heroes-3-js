@@ -69,6 +69,7 @@ export const monsterBehavior = Object.freeze({
         creaturePlural: definitions?.monsters?.[entity.type]?.namePlural ?? entity.type,
         count,
         stacks: entity.stacks,
+        battlefieldObstacles: entity.battlefieldObstacles,
         tile,
         ...meeting({ entity, count, state, heroId, definitions, random })
       }
