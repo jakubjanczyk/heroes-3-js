@@ -101,10 +101,21 @@ What we do:
 - The `heroDetails` slice keeps each hero's `level` and the `pendingLevelUp` not yet picked. After a reload, a pending level-up's popup opens again with the same offers.
 - The popup is the message box's `level-up` variant: the title, the level line and "Knowledge +1" each in a dark bar; the hero between two medals (drawn in SVG), the hero's initial standing in for the portrait; the gained primary skill's hero box icon over its line; the checkmark in the bottom right. Its choices are the chest dialog's, the skill's initials standing in for its picture, with the level over the name under it.
 
+## Estates and Learning (4.7.3)
+
+How the game does it (wiki, checked 2026-12-03): Estates gives +125 / 250 / 500 gold a day for each hero who has it; Learning raises the experience the hero earns by 5 / 10 / 15%. The wiki says nothing on rounding, on which experience sources Learning covers, or whether messages show the raised amount.
+
+What we decide:
+
+- Estates is added to the player's daily income with the towns and mines, one amount per hero who has it, paid with the rest on each new day (not on day 1). Computer players get it too.
+- Learning raises every experience gain (battles won, a defending hero's experience, chests and other rewards) in one place, where the gain is applied; rounded down.
+- Messages keep the base amount (the chest's "1000 experience", the battle results window); the hero screen's Experience shows the raised total.
+- `experienceWithLearning` and `estatesGoldOf` (`game/heroes/secondary-skills.js`); Learning is applied in `hero-levels.module.js`, which saves the raised amount in `fact.hero.experience.gained`; Estates is part of `dailyIncomeOfPlayer` (`game/heroes/state/kingdoms.js`).
+
 ## Not yet
 
 - Skill pictures; the initials stand in.
 - The hero's portrait in the level-up popup; the initial stands in.
 - Guaranteed Wisdom and magic school offers: 4.8.2.3, see `2026-10-31-mage-guild.md`.
-- The effects (4.7.3), the Witch Hut and other ways to learn a skill (7.7).
+- The other effects (4.7.3; Estates and Learning are done, Scouting comes next), the Witch Hut and other ways to learn a skill (7.7).
 - The other Knights (Tyris), the Clerics and the other factions' heroes.

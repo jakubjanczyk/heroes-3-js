@@ -428,8 +428,8 @@ Built in three parts; see `docs/notes/2026-10-26-secondary-skills.md`.
 Each comes with the feature it changes; the note has every skill's numbers.
 - [ ] Logistics, Pathfinding (4.6), Navigation (7.10)
 - [ ] Scouting (7.1)
-- [ ] Estates (3.2)
-- [ ] Learning (4.2)
+- [x] Estates (3.2)
+- [x] Learning (4.2)
 - [x] Archery, Offense, Armorer (5.6): `docs/notes/2026-12-03-archery-offense-armorer.md`
 - [x] Leadership and Luck (4.9)
 - [x] Tactics (5.11.7), Ballistics (5.10), Artillery and First Aid (with war machines)
