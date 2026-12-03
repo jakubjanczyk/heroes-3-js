@@ -4,7 +4,13 @@ import {
   decideNewDay,
   decideSpendMovementPoints
 } from '../../../game/heroes/turn-system.js'
-import { activePlayer, gameResult, isDayOver, viewingPlayer } from '../../../game/state/queries.js'
+import {
+  activePlayer,
+  gameResult,
+  hasHeroThatMayStillMove,
+  isDayOver,
+  viewingPlayer
+} from '../../../game/state/queries.js'
 import {
   APP_COMMAND_END_TURN_REQUESTED,
   APP_COMMAND_TURN_SPEND_MOVEMENT_POINTS_REQUESTED,
@@ -16,9 +22,14 @@ import {
   APP_FACT_TURN_ENDED,
   APP_FACT_WEEK_NAMED,
   APP_FACT_WORLD_READY,
+  APP_UI_INTERACTION_MODAL_CONFIRMED,
   APP_UI_NOTICE_OPENED
 } from '../../events.js'
 import { defineModule } from '../../modules/shared/module-runtime.js'
+
+const END_TURN_REMINDER_SUBJECT = 'end-turn-reminder'
+const END_TURN_REMINDER =
+  'One or more heroes may still move, are you sure you want to end your turn?'
 
 export const registerTurnModule = defineModule(
   ({ emit, emitAll, config, state }) => {
@@ -51,6 +62,42 @@ export const registerTurnModule = defineModule(
           message: weekNameMessage(weekName, definitions.monsters)
         })
       }
+    }
+
+    function canEndTurn(player) {
+      const current = state.get()
+      if (!current || player !== activePlayer(current) || gameResult(current)) {
+        return false
+      }
+      return player !== viewingPlayer(current) || (!isMoving && now() >= suppressEndTurnUntil)
+    }
+
+    function endTurn(player) {
+      if (!canEndTurn(player)) {
+        return
+      }
+      emit(APP_FACT_PLAYER_TURN_ENDED, { player })
+      if (isDayOver(state.get()) && !gameResult(state.get())) {
+        startNewDay()
+      }
+    }
+
+    function requestEndTurn(requestedPlayer) {
+      const current = state.get()
+      const player = requestedPlayer ?? viewingPlayer(current)
+      if (!canEndTurn(player)) {
+        return
+      }
+      if (player === viewingPlayer(current) && hasHeroThatMayStillMove(current, player)) {
+        emit(APP_UI_NOTICE_OPENED, {
+          title: null,
+          message: END_TURN_REMINDER,
+          isQuestion: true,
+          subject: { kind: END_TURN_REMINDER_SUBJECT, player }
+        })
+        return
+      }
+      endTurn(player)
     }
 
     return {
@@ -107,19 +154,13 @@ export const registerTurnModule = defineModule(
         },
         {
           type: APP_COMMAND_END_TURN_REQUESTED,
-          handler: (event) => {
-            const current = state.get()
-            const player = event.detail?.player ?? viewingPlayer(current)
-            if (!current || player !== activePlayer(current) || gameResult(current)) {
-              return
-            }
-            if (player === viewingPlayer(current) && (isMoving || now() < suppressEndTurnUntil)) {
-              return
-            }
-
-            emit(APP_FACT_PLAYER_TURN_ENDED, { player })
-            if (isDayOver(state.get()) && !gameResult(state.get())) {
-              startNewDay()
+          handler: (event) => requestEndTurn(event.detail?.player)
+        },
+        {
+          type: APP_UI_INTERACTION_MODAL_CONFIRMED,
+          handler: ({ detail: { choice, subject } }) => {
+            if (subject?.kind === END_TURN_REMINDER_SUBJECT && choice === 'yes') {
+              endTurn(subject.player)
             }
           }
         }
@@ -135,7 +176,8 @@ export const registerTurnModule = defineModule(
       APP_FACT_MOVE_FINISHED,
       APP_FACT_HERO_SECONDARY_SKILL_LEARNED,
       APP_COMMAND_TURN_SPEND_MOVEMENT_POINTS_REQUESTED,
-      APP_COMMAND_END_TURN_REQUESTED
+      APP_COMMAND_END_TURN_REQUESTED,
+      APP_UI_INTERACTION_MODAL_CONFIRMED
     ],
     produces: [
       APP_FACT_MOVEMENT_POINTS_CHANGED,
