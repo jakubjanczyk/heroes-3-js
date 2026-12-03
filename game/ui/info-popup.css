@@ -277,3 +277,16 @@
   justify-content: center;
   gap: 8px;
 }
+
+.dwelling-box__creature {
+  inline-size: 4.5rem;
+  block-size: 4.5rem;
+}
+
+.dwelling-box__cost {
+  display: flex;
+  gap: var(--space-sm);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}

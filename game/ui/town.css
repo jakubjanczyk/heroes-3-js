@@ -811,6 +811,19 @@
   border: 1px solid var(--trim-gold-dark);
 }
 
+.building-window--popup {
+  pointer-events: none;
+}
+
+.building-window__description {
+  margin: 0;
+  text-align: center;
+
+  &:empty {
+    display: none;
+  }
+}
+
 .building-window__note {
   margin: 0;
   font-size: var(--font-size-sm);
@@ -1590,5 +1603,17 @@
     & > .building-window__button {
       inline-size: 2.25rem;
     }
+  }
+}
+
+/* On a landscape phone the window's picture would push its buttons off the screen. */
+@media (max-height: 500px) {
+  .building-window {
+    gap: var(--space-2xs);
+    padding: var(--space-sm);
+  }
+
+  .building-window__picture {
+    inline-size: 30%;
   }
 }
