@@ -125,6 +125,8 @@ const heroesSlice = {
   on: {
     'fact.hero.moved': updateHero((_hero, { to }) => ({ tile: to })),
     'fact.hero.movementPoints.changed': updateHero(changeMovementPoints),
+    'fact.hero.slept': updateHero(() => ({ isAsleep: true })),
+    'fact.hero.woke': updateHero(() => ({ isAsleep: false })),
     'fact.hero.hired': (heroes, { heroId, player, tile, movementPoints }, { config }) => {
       const max = maxMovementPointsOf(config)
       return {
