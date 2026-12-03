@@ -137,7 +137,7 @@ describe('battle spell immunities behavior', () => {
     })
 
     // Round one the Cavalier comes to column 8 and the Swordsmen go to column 6; round two the
-    // Cavalier attacks them from column 7. Advanced Berserk on the Cavalier reaches the Swordsmen
+    // Cavalier charges them from row 5, column 6, the longest way round. Advanced Berserk on the Cavalier reaches the Swordsmen
     // next to it too; a berserk stack whose turn it is attacks at once.
     test("given a hero wearing that artifact casts Berserk on an area holding the hero's Swordsmen and an enemy stack then only the enemy stack goes berserk", async () => {
       const hero = aMindGuardWearer({
@@ -148,10 +148,10 @@ describe('battle spell immunities behavior', () => {
       await moveActiveStackTo(user, 6, 6)
       await waitMs(3000)
 
-      await castSpellAt(user, 'Berserk', { row: 6, column: 7 })
+      await castSpellAt(user, 'Berserk', { row: 5, column: 6 })
       await waitMs(2000)
 
-      expect([readCombatMessages().slice(-1), readStackCountColour(6, 7)]).toEqual([
+      expect([readCombatMessages().slice(-1), readStackCountColour(5, 6)]).toEqual([
         ["Lord Haart casts 'Berserk' on the Cavaliers."],
         'red'
       ])
