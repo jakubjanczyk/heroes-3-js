@@ -138,7 +138,7 @@ describe('battle control spells behavior', () => {
     // Round one: the Cavaliers (speed 7) are blind; the Archers shoot them before the Pikemen
     // (both speed 4) act, and the Cavaliers, faster than the Pikemen, take their turn next and
     // wait. Once the Pikemen defend, the Cavaliers walk this round and reach the Archers at the
-    // start of the next, so they attack them before the Archers act again.
+    // start of the next, so they charge them before the Archers act again.
     test('given the Cavaliers are blind when the Archers shoot them then the Cavaliers act this round, before the slower Pikemen', async () => {
       const hero = aBlinder({ army: [stack('ARCHER', 10), stack('PIKEMAN', 10)] })
       const { user } = await startBattle(aFight({ hero, monster: 'CAVALIER', count: 2 }))
@@ -150,7 +150,7 @@ describe('battle control spells behavior', () => {
       await clickBattleButton(user, 'Defend')
       await waitMs(1000)
 
-      expect(readActiveStack()).toEqual({ stack: 'Archers 6', row: 3, column: 1 })
+      expect(readActiveStack()).toEqual({ stack: 'Archers 5', row: 3, column: 1 })
       expect(readBattleStacks()).toContainEqual({ stack: 'Cavaliers 2', row: 3, column: 2 })
     })
 

@@ -190,7 +190,7 @@ describe('battle Berserk and Hypnotize behavior', () => {
     })
 
     // Round one the Swordsmen go to column 6 and the Cavalier keeps out of their reach; round two
-    // it waits, the Swordsmen defend, and it attacks them from column 7 and they strike back. The berserk Swordsmen's turn then
+    // it waits, the Swordsmen defend, and it charges them from row 5, column 6 and they strike back. The berserk Swordsmen's turn then
     // plays itself and their attack ends their Berserk; the Cavalier's lasts until its own.
     test('given Advanced Fire Magic when Berserk is cast on the Cavalier next to the Swordsmen then both are berserk', async () => {
       const { user } = await startBattleWithStyles(
@@ -202,14 +202,14 @@ describe('battle Berserk and Hypnotize behavior', () => {
       await clickBattleButton(user, 'Defend')
       await waitMs(3000)
 
-      await castSpellAt(user, 'Berserk', { row: 6, column: 7 })
+      await castSpellAt(user, 'Berserk', { row: 5, column: 6 })
       await waitMs(2000)
 
       expect([
         readCombatMessages().filter((message) => message.startsWith('Lord Haart casts')),
         damageBy('Swordsmen').length,
         readStackCountColour(6, 6),
-        readStackCountColour(6, 7)
+        readStackCountColour(5, 6)
       ]).toEqual([["Lord Haart casts 'Berserk'."], 2, 'purple', 'red'])
     })
 

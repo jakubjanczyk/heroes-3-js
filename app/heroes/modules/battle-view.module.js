@@ -350,14 +350,20 @@ export const registerBattleViewModule = defineModule(
       }
 
       const activeStack = shown.stacks.find(({ id }) => id === shown.activeStackId)
-      const canAttackFrom = (fromHex) =>
-        attackTarget.fromHexes.some((option) => isSameHex(option, fromHex))
+      const attackFrom = (fromHex) =>
+        attackTarget.fromHexes.find((option) => isSameHex(option, fromHex))
+      const canAttackFrom = (fromHex) => Boolean(attackFrom(fromHex))
       const standingNextToIt = activeStack.hexes.find(canAttackFrom)
       if (pointerType === 'touch' && standingNextToIt) {
         const side = HEX_SIDES.find((option) =>
           isSameHex(getHexNeighbourOnSide(hex, option) ?? {}, standingNextToIt)
         )
-        return { target, fromHex: standingNextToIt, side, damage: attackTarget.damage }
+        return {
+          target,
+          fromHex: standingNextToIt,
+          side,
+          damage: attackFrom(standingNextToIt).damage
+        }
       }
 
       const box = hexElement.getBoundingClientRect()
@@ -373,12 +379,8 @@ export const registerBattleViewModule = defineModule(
         hexSize: { width: box.width, height: box.height },
         sides
       })
-      return {
-        target,
-        fromHex: getHexNeighbourOnSide(hex, side),
-        side,
-        damage: attackTarget.damage
-      }
+      const fromHex = getHexNeighbourOnSide(hex, side)
+      return { target, fromHex, side, damage: fromHex && attackFrom(fromHex)?.damage }
     }
 
     function isReachable(hex) {

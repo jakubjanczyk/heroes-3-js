@@ -48,8 +48,8 @@ describe('battle hover highlight behavior', () => {
     expect(readHighlightedBattleHexes()).toEqual([MONSTER])
   })
 
-  // Cavaliers (speed 7) wait for the Archers, which defend, then come up to them and attack: they
-  // stand on row 6, columns 2 and 3.
+  // Cavaliers (speed 7) wait for the Archers, which defend, then charge them from the longest way
+  // round: they stand on row 5, columns 1 and 2.
   test('given the mouse is over a double-wide enemy then both its hexes are highlighted', async () => {
     const { user } = await startBattleWithStyles(
       aFight({ army: [stack('ARCHER', 10)], monsterType: 'CAVALIER', monsterCount: 2 })
@@ -57,11 +57,11 @@ describe('battle hover highlight behavior', () => {
     await clickBattleButton(user, 'Defend')
     await waitMs(1000)
 
-    await hoverBattleHex(user, 6, 3)
+    await hoverBattleHex(user, 5, 2)
 
     expect(readHighlightedBattleHexes()).toEqual([
-      { row: 6, column: 2 },
-      { row: 6, column: 3 }
+      { row: 5, column: 1 },
+      { row: 5, column: 2 }
     ])
   })
 
