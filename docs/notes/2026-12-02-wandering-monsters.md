@@ -32,7 +32,7 @@ Checked against the Heroes 3 wiki's raw page source (Wandering creature, Diploma
 1. **5.2.1 Weekly growth.** Done.
 2. **5.2.2 Disposition, mood and fleeing**. Done.: the scenario's disposition and "never flees", mood rolled and saved, the strength check, the flee question.
 3. **5.2.3 Joining**. Done: for free and for gold, refusing, the army having no room.
-4. **5.2.4 Diplomacy**: the skill's levels in D (4.7.3).
+4. **5.2.4 Diplomacy**. Done: the skill's levels in D (4.7.3).
 
 ## Decisions (5.2.1)
 
@@ -96,6 +96,11 @@ Checked again against the wiki's Diplomacy and Wandering creature pages (raw sou
 - A window's choice can lead to another window (`nextByChoice` in the interaction module, `closed` for a window that only says something): a refused offer goes on to the flee question or the insult, "You don't have enough gold" goes on to the refusal.
 - Joining is saved as the facts already there: the hero's army changed, the gold spent, the group removed.
 - Tests: `tests/behavior/behavior.monsters.test.js`, "joining", and `behavior.computer-battles.test.js`, a computer hero taking a free group and fighting one it can't pay.
+
+## Built (5.2.4)
+
+- `meetingWith` in `game/heroes/monster-mood.js` takes D from the hero's Diplomacy level.
+- Tests: `tests/behavior/behavior.monsters.test.js`, "joining" › "diplomacy".
 
 ## Left
 
