@@ -236,6 +236,16 @@ describe('Dimension Door behavior', () => {
       expect(isTileExplored(24, 10)).toBe(true)
     })
 
+    test('given fog of war and a hero with Basic Scouting when they land then the tiles 6 away are explored and those 7 away are not', async () => {
+      const scout = aCaster().withSecondarySkills([{ skill: 'SCOUTING', level: 'BASIC' }])
+      const { user } = await setupApp(aDoorScenario({ hero: scout }).withFogOfWar(true))
+
+      await castDimensionDoorTo(user, 19, 10)
+
+      expect(isTileExplored(25, 10)).toBe(true)
+      expect(isTileExplored(26, 10)).toBe(false)
+    })
+
     test('given a monster next to a free tile when the hero lands on it then the battle starts', async () => {
       const { user } = await setupApp(aDoorScenario({ others: [aMonster().at(15, 10)] }))
 

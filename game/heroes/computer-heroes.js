@@ -29,7 +29,7 @@ import {
   MOVEMENT_INTERACTION_KIND_TREASURE_CHEST_OPEN
 } from './interaction-kinds.js'
 import { getArmyStrength } from './monster-stacks.js'
-import { HERO_SIGHT_RADIUS } from './state/fog.js'
+import { heroSightRadius } from './state/fog.js'
 import { heroById } from './state/hero-details.js'
 import {
   artifactGuards,
@@ -200,7 +200,7 @@ function explorationTiles(where) {
   return emptyExploredTiles(where)
     .map((tile) => ({
       tile,
-      reveals: unexploredTilesInSight(where.state, where.player, tile, HERO_SIGHT_RADIUS)
+      reveals: unexploredTilesInSight(where.state, where.player, tile, where.sightRadius)
     }))
     .filter(({ reveals }) => reveals > 0)
 }
@@ -358,7 +358,14 @@ function openTargets({ state, heroId, player, targets, definitions, treasury }) 
 function bestTarget(decision, targets) {
   const { state, player, map, routes, hero, definitions } = decision
   const { worthOf } = createTargetWorth(decision)
-  const exploration = () => explorationTiles({ state, player, map, isEmpty: routes.isEmpty })
+  const exploration = () =>
+    explorationTiles({
+      state,
+      player,
+      map,
+      isEmpty: routes.isEmpty,
+      sightRadius: heroSightRadius(hero)
+    })
   return (
     goTo(decision, openTargets({ ...decision, targets }), {
       worthOf,
