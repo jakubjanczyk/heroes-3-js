@@ -520,15 +520,21 @@
   filter: drop-shadow(1px 1px 0 black);
 }
 
-/* The Hall icon: a town hall with its pillars, in place of the game's picture of the hall. */
-.town-panel__hall {
+/* The Hall icon: the town box's picture of the town's highest hall, over the sky and grass. */
+.town-panel__hall.hall-icon {
   appearance: none;
   padding: 0;
   cursor: inherit;
-  background:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 16'%3E%3Cpath d='M10 1L19 6H1z' fill='rgb(196,92,60)'/%3E%3Cpath d='M2 7h16v8H2z' fill='rgb(232,226,210)'/%3E%3Cpath d='M4 8h2v6H4zM9 8h2v6H9zM14 8h2v6h-2z' fill='rgb(150,140,120)'/%3E%3C/svg%3E")
-    50% 55% / 70% no-repeat,
-    linear-gradient(180deg, oklch(0.6 0.1 245), oklch(0.5 0.11 135) 80%);
+  background-color: oklch(0.5 0.11 135);
+  background-image:
+    var(--hall-picture), linear-gradient(180deg, oklch(0.6 0.1 245), oklch(0.5 0.11 135) 80%);
+  background-size:
+    auto 70%,
+    auto;
+  background-position:
+    50% 55%,
+    0 0;
+  background-repeat: no-repeat;
 
   &:hover,
   &:focus-visible {
