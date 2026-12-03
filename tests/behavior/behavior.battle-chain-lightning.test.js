@@ -84,8 +84,8 @@ const aCaster = ({
 
 const aFight = ({ hero = aCaster(), monster = 'PIKEMAN', count = 50, stacks = 1 } = {}) =>
   aScenario()
-    .withSize(3)
-    .withEntities(hero, aMonster().withType(monster).withCount(count).withStacks(stacks).at(1, 0))
+    .withSize(3, 2)
+    .withEntities(hero, aMonster().withType(monster).withCount(count).withStacks(stacks).at(1, 1))
     .withDefinitions(gameDefinitions)
 
 // The hero's two stacks stand on rows 3 and 9 of column 1, the enemy's three on rows 3, 6 and 9

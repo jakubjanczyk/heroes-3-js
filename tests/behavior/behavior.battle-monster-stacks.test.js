@@ -23,9 +23,11 @@ const monsters = readGameData('monsters.json')
 const stack = (creature, count) => ({ creature, count })
 
 // Every damage roll lands on the lowest damage.
-// The number of stacks shifts by one on some tiles: on (1, 0) it keeps it, on (5, 0)
-// it makes one fewer and on (0, 1) one more. The hero stands next to the monster.
-const TILE_KEEPING_THE_COUNT = { monster: [1, 0], hero: [0, 0] }
+// The number of stacks shifts by one on some tiles: on (3, 0) it keeps it, on (5, 0)
+// it makes one fewer and on (0, 1) one more. None of them gives an upgraded stack; (1, 0)
+// keeps the count and gives one. The hero stands next to the monster.
+const TILE_KEEPING_THE_COUNT = { monster: [3, 0], hero: [2, 0] }
+const TILE_WITH_AN_UPGRADED_STACK = { monster: [1, 0], hero: [0, 0] }
 const TILE_MAKING_ONE_FEWER = { monster: [5, 0], hero: [4, 0] }
 const TILE_MAKING_ONE_MORE = { monster: [0, 1], hero: [0, 0] }
 
@@ -128,6 +130,104 @@ describe('battle monster stacks behavior', () => {
       await startBattle(scenario, { eventLog })
 
       expect(readMonsterStacks()).toEqual(firstStacks)
+    })
+  })
+
+  describe('the upgraded middle stack', () => {
+    test('given the monster stands on a tile that gives an upgraded stack when it splits into five then the third is the upgraded creature', async () => {
+      await startBattle(
+        aFight({ army: [stack('SKELETON', 1)], stacks: 5, tiles: TILE_WITH_AN_UPGRADED_STACK })
+      )
+
+      expect(readMonsterStacks()).toEqual([
+        stackAt('Pikemen 2', 1, 15),
+        stackAt('Pikemen 2', 3, 15),
+        stackAt('Halberdiers 2', 6, 15),
+        stackAt('Pikemen 2', 9, 15),
+        stackAt('Pikemen 2', 11, 15)
+      ])
+    })
+
+    test('given the monster stands on a tile that gives an upgraded stack when it splits into two then the second is the upgraded creature', async () => {
+      await startBattle(
+        aFight({ army: [stack('SKELETON', 1)], stacks: 2, tiles: TILE_WITH_AN_UPGRADED_STACK })
+      )
+
+      expect(readMonsterStacks()).toEqual([
+        stackAt('Pikemen 5', 3, 15),
+        stackAt('Halberdiers 5', 9, 15)
+      ])
+    })
+
+    test('given the creatures do not share out evenly then the upgraded stack keeps the count its place gives it', async () => {
+      await startBattle(
+        aFight({
+          army: [stack('SKELETON', 1)],
+          monsterCount: 11,
+          stacks: 3,
+          tiles: TILE_WITH_AN_UPGRADED_STACK
+        })
+      )
+
+      expect(readMonsterStacks()).toEqual([
+        stackAt('Pikemen 4', 3, 15),
+        stackAt('Halberdiers 4', 6, 15),
+        stackAt('Pikemen 3', 9, 15)
+      ])
+    })
+
+    test('given the monster stands on a tile that gives no upgraded stack then every stack is the monster creature', async () => {
+      await startBattle(aFight({ army: [stack('SKELETON', 1)], stacks: 2 }))
+
+      expect(readMonsterStacks()).toEqual([
+        stackAt('Pikemen 5', 3, 15),
+        stackAt('Pikemen 5', 9, 15)
+      ])
+    })
+
+    test('given the monster does not split then its one stack is not upgraded', async () => {
+      await startBattle(
+        aFight({ army: [stack('SKELETON', 1)], stacks: 1, tiles: TILE_WITH_AN_UPGRADED_STACK })
+      )
+
+      expect(readMonsterStacks()).toEqual([stackAt('Pikemen 10', 6, 15)])
+    })
+
+    test('given the monster is already upgraded then no stack changes', async () => {
+      await startBattle(
+        aFight({
+          army: [stack('SKELETON', 1)],
+          monsterType: 'HALBERDIER',
+          stacks: 2,
+          tiles: TILE_WITH_AN_UPGRADED_STACK
+        })
+      )
+
+      expect(readMonsterStacks()).toEqual([
+        stackAt('Halberdiers 5', 3, 15),
+        stackAt('Halberdiers 5', 9, 15)
+      ])
+    })
+
+    test('given a battle with an upgraded stack when the page reloads then the upgraded stack is still there', async () => {
+      const eventLog = createMemoryEventLog()
+      const scenario = aFight({
+        army: [stack('SKELETON', 1)],
+        stacks: 2,
+        tiles: TILE_WITH_AN_UPGRADED_STACK
+      })
+      await startBattle(scenario, { eventLog })
+
+      await setupMovementBehaviorApp({
+        loadGameOptions: scenario.build(),
+        eventLog,
+        appConfig: { random: LOWEST_ROLLS }
+      })
+
+      expect(readMonsterStacks()).toEqual([
+        stackAt('Pikemen 5', 3, 15),
+        stackAt('Halberdiers 5', 9, 15)
+      ])
     })
   })
 
