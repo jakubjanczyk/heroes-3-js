@@ -1195,6 +1195,7 @@ A guarded object: beating its guards gives its treasure once, rolled from a few 
 - [ ] **Seer's Hut**: asks for something (a hero level, primary skills, beating a hero or monster, artifacts, creatures, resources, being a given hero or class) and gives its reward when it is brought; the scenario sets both
 - [ ] **Quest Guard**: the same, but it blocks the way and goes away once the quest is done
 - [ ] **Keymaster's Tent** (eight colours) and **Border Guard** / **Border Gate** of the same colour: a hero who has visited the tent can pass
+- [ ] Border Gates guarded by an army: the hero fights it before passing; and a test map with a gate of every colour
 - [ ] Quest Log: the button (shown disabled since 1.3) opens the list of the player's quests and what each still needs
 - [ ] The computer taking quests it can finish (8.4)
 
