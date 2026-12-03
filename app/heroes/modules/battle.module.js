@@ -68,6 +68,7 @@ import {
 } from '../../../game/heroes/battle.js'
 import { planComputerTurn } from '../../../game/heroes/battle-ai.js'
 import { getSummonCorpses, planSummon } from '../../../game/heroes/battle-demons.js'
+import { describeBattleHeroWindow } from '../../../game/heroes/battle-hero-window.js'
 import {
   BATTLE_OUTCOME_LOST,
   BATTLE_OUTCOME_RETREATED,
@@ -519,6 +520,7 @@ export const registerBattleModule = defineModule(
         heroName: heroNameOf(),
         heroOwner: heroOwner(state.get(), heroId),
         defenderHero: defenderHeroOf(),
+        heroWindows: heroWindows(),
         stacks: withHexes(battle.stacks, definitions),
         ...siegeOf(battle),
         catapultStone: null,
@@ -532,6 +534,17 @@ export const registerBattleModule = defineModule(
         autoCombat,
         stepDelayMs
       })
+    }
+
+    function heroWindows() {
+      const defender = heroById(state.get(), defenderHeroOf()?.id)
+      return {
+        attacker: describeBattleHeroWindow({ hero: heroById(state.get(), heroId), definitions }),
+        defender: describeBattleHeroWindow({
+          hero: defender && withDefenderSkills(defender, defenderBonuses),
+          definitions
+        })
+      }
     }
 
     function playerActions() {
