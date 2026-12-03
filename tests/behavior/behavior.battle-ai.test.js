@@ -366,6 +366,211 @@ describe('battle combat AI behavior', () => {
     })
   })
 
+  describe('positioning', () => {
+    const aCreature = (name, plural) =>
+      aCreatureDefinition()
+        .withName(name)
+        .withNamePlural(plural)
+        .withAttack(10)
+        .withDefense(10)
+        .withHealth(100)
+        .withDamage({ min: 1, max: 1 })
+        .withAiValue(100)
+
+    const RUNNER = aCreature('Runner', 'Runners')
+      .withSpeed(20)
+      .withDamage({ min: 10, max: 10 })
+      .build()
+    const GUARD = aCreature('Guard', 'Guards').withSpeed(21).withAbilities(['flying']).build()
+    const aBowman = (abilities) =>
+      aCreature('Bowman', 'Bowmen')
+        .withSpeed(1)
+        .withHealth(100000)
+        .withDamage({ min: 50, max: 50 })
+        .withAiValue(1000)
+        .withShots(12)
+        .withAbilities(abilities)
+        .build()
+    const BOWMAN = aBowman(['ranged', 'unlimitedRetaliations'])
+    const BOWMAN_WITHOUT_MELEE_PENALTY = aBowman([
+      'ranged',
+      'unlimitedRetaliations',
+      'noMeleePenalty'
+    ])
+
+    const SLOWPOKE = aCreature('Slowpoke', 'Slowpokes')
+      .withSpeed(3)
+      .withDamage({ min: 10, max: 10 })
+      .build()
+    const aFlyer = (name, plural) => aCreature(name, plural).withSpeed(15).withAbilities(['flying'])
+    const CHEAP = aFlyer('Pauper', 'Paupers').withAiValue(10).build()
+    const RICH = aFlyer('Noble', 'Nobles').withAiValue(1000).build()
+    const FAST = aFlyer('Swift', 'Swifts').build()
+    const SLOW = aCreature('Snail', 'Snails').withSpeed(2).build()
+    const LURE = aCreature('Lure', 'Lures')
+      .withSpeed(1)
+      .withDamage({ min: 1000, max: 1000 })
+      .withAiValue(10)
+      .withUpgradesTo('PRIZE')
+      .build()
+    const PRIZE = aCreature('Prize', 'Prizes')
+      .withSpeed(1)
+      .withDamage({ min: 1000, max: 1000 })
+      .withAiValue(1000)
+      .build()
+    const SCOUT = aCreature('Scout', 'Scouts').withSpeed(10).withAbilities(['flying']).build()
+    const SENTRY = aCreature('Sentry', 'Sentries').withSpeed(4).build()
+
+    const definitions = {
+      RUNNER,
+      GUARD,
+      BOWMAN,
+      BOWMAN_WITHOUT_MELEE_PENALTY,
+      SLOWPOKE,
+      CHEAP,
+      RICH,
+      FAST,
+      SLOW,
+      LURE,
+      PRIZE,
+      SCOUT,
+      SENTRY
+    }
+
+    const aPositioningFight = ({
+      army,
+      monsterType,
+      monsterCount = 10,
+      monsterStacks = 1,
+      monsterTile = { x: 1, y: 1 }
+    }) =>
+      aScenario()
+        .withSize(3, 2)
+        .withEntities(
+          aHero().withArmy(army),
+          aMonster()
+            .withType(monsterType)
+            .withCount(monsterCount)
+            .withStacks(monsterStacks)
+            .at(monsterTile.x, monsterTile.y)
+        )
+        .withDefinitions({ monsters: { ...monsters, ...definitions } })
+
+    test('given two hero stacks in reach worth the same then the monster attacks the one beside the hero shooter', async () => {
+      const { user } = await startBattle(
+        aPositioningFight({
+          army: [stack('GUARD', 10), stack('GUARD', 10), stack('BOWMAN', 1)],
+          monsterType: 'RUNNER'
+        })
+      )
+      await moveActiveStackTo(user, 9, 2)
+
+      await moveActiveStackTo(user, 6, 8)
+
+      expect(readBattleStacks()).toEqual(
+        expect.arrayContaining([stackAt('Guards 9', 9, 2), stackAt('Guards 10', 6, 8)])
+      )
+    })
+
+    test('given the only attack in reach would cost the monster more than it deals but blocks the hero shooter then it attacks instead of waiting', async () => {
+      await startBattle(aPositioningFight({ army: [stack('BOWMAN', 1)], monsterType: 'RUNNER' }))
+
+      expect(readCombatMessages()[0]).toBe('The Runners do 100 damage.')
+    })
+
+    test('given the hero shooter is already next to another monster stack then attacking beside it is worth no more', async () => {
+      await startBattle(
+        aPositioningFight({
+          army: [stack('BOWMAN', 1)],
+          monsterType: 'RUNNER',
+          monsterCount: 20,
+          monsterStacks: 2
+        })
+      )
+
+      expect(readCombatMessages()).toEqual([
+        'The Runners do 100 damage.',
+        'The Bowman does 25 damage.'
+      ])
+      expect(readActiveStack()).toEqual(stackAt('Bowman 1', 6, 1))
+    })
+
+    test('given the hero shooter has no melee penalty then attacking beside it is worth no more', async () => {
+      await startBattle(
+        aPositioningFight({
+          army: [stack('BOWMAN_WITHOUT_MELEE_PENALTY', 1)],
+          monsterType: 'RUNNER'
+        })
+      )
+
+      expect(readBattleStacks()).toContainEqual(stackAt('Runners 10', 6, 15))
+      expect(readActiveStack()).toEqual(stackAt('Bowman 1', 6, 1))
+    })
+
+    test('given no hero stack in reach then the monster walks toward the one worth more, not the nearest', async () => {
+      const { user } = await startBattle(
+        aPositioningFight({
+          army: [stack('CHEAP', 10), stack('RICH', 10)],
+          monsterType: 'SLOWPOKE'
+        })
+      )
+      await moveActiveStackTo(user, 1, 14)
+
+      await moveActiveStackTo(user, 11, 11)
+
+      expect(readBattleStacks()).toContainEqual(stackAt('Slowpokes 10', 9, 13))
+    })
+
+    test('given another monster stack is nearer a hero stack then the monster walks toward the other hero stack', async () => {
+      const { user } = await startBattle(
+        aPositioningFight({
+          army: [stack('FAST', 10), stack('FAST', 10)],
+          monsterType: 'SLOWPOKE',
+          monsterCount: 20,
+          monsterStacks: 2
+        })
+      )
+      await moveActiveStackTo(user, 4, 10)
+
+      await moveActiveStackTo(user, 9, 7)
+
+      expect(readBattleStacks()).toContainEqual(stackAt('Slowpokes 10', 9, 12))
+    })
+
+    test('given a hero stack faster than the monster then the monster walks toward a slower one worth the same', async () => {
+      const { user } = await startBattle(
+        aPositioningFight({
+          army: [stack('FAST', 10), stack('SLOW', 10)],
+          monsterType: 'SLOWPOKE'
+        })
+      )
+      await moveActiveStackTo(user, 1, 14)
+
+      await moveActiveStackTo(user, 9, 2)
+
+      expect(readBattleStacks()).toContainEqual(stackAt('Slowpokes 10', 6, 12))
+    })
+
+    test('given auto combat with no monster stack in reach then the hero stack walks toward the one worth more', async () => {
+      const { user } = await startBattle(
+        aPositioningFight({
+          army: [stack('SCOUT', 10), stack('SENTRY', 10), stack('SENTRY', 10), stack('SENTRY', 10)],
+          monsterType: 'LURE',
+          monsterCount: 70,
+          monsterStacks: 7,
+          monsterTile: { x: 1, y: 0 }
+        }),
+        { appConfig: { battleStepDelayMs: 30 } }
+      )
+      const stopRecording = recordStackHexes('Scouts')
+
+      await clickBattleButton(user, 'Auto combat')
+      await waitMs(1000)
+
+      expect(stopRecording()[1]).toEqual({ row: 2, column: 11 })
+    })
+  })
+
   describe('defeat', () => {
     // The Swordsmen open the battle by walking to row 6, column 10; one Skeleton walks 4 hexes
     // toward them and they kill it.

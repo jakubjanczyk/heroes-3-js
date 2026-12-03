@@ -451,8 +451,8 @@ describe('battle attack behavior', () => {
       )
       // Everyone stays out of the monster's reach; it flies up to row 6, column 6.
       await moveActiveStackTo(user, 3, 2)
-      await moveActiveStackTo(user, 6, 2)
       await moveActiveStackTo(user, 9, 3)
+      await moveActiveStackTo(user, 6, 2)
       await attackBattleHexFrom(user, 6, 6, 'top-left')
       await attackBattleHexFrom(user, 6, 6, 'left')
 
