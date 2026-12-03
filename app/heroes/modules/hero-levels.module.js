@@ -4,6 +4,7 @@ import { PRIMARY_SKILLS } from '../../../game/heroes/primary-skills.js'
 import {
   describeSecondarySkill,
   dueSkillGuarantees,
+  experienceWithLearning,
   offerSecondarySkills
 } from '../../../game/heroes/secondary-skills.js'
 import { heroById } from '../../../game/heroes/state/hero-details.js'
@@ -112,11 +113,15 @@ export const registerHeroLevelsModule = defineModule(
           type: APP_COMMAND_HERO_EXPERIENCE_GAIN_REQUESTED,
           handler: (event) => {
             const { heroId, amount } = event.detail
-            if (!heroById(state.get(), heroId)) {
+            const hero = heroById(state.get(), heroId)
+            if (!hero) {
               return
             }
 
-            emit(APP_FACT_HERO_EXPERIENCE_GAINED, { heroId, amount })
+            emit(APP_FACT_HERO_EXPERIENCE_GAINED, {
+              heroId,
+              amount: experienceWithLearning(hero, amount)
+            })
             levelUpOnce(heroId)
           }
         },
