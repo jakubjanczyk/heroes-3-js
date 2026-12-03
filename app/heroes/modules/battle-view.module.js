@@ -43,7 +43,12 @@ import {
   APP_UI_SPELL_BOOK_OPEN_REQUESTED
 } from '../../events.js'
 import { defineModule } from '../../modules/shared/module-runtime.js'
-import { renderCreatureWindow, showCreatureWindowUnder } from '../presentation/creature-window.js'
+import { renderBattleHeroWindow } from '../presentation/battle-hero-window.js'
+import {
+  openCreatureDialog,
+  renderCreatureWindow,
+  showCreatureWindowUnder
+} from '../presentation/creature-window.js'
 import { renderMoraleOrLuckIcon } from '../presentation/morale-and-luck.js'
 import { shortCreatureName } from '../presentation/short-creature-name.js'
 import {
@@ -172,6 +177,7 @@ export const registerBattleViewModule = defineModule(
     // Shown in the status bar until the mouse leaves the hex it was given on.
     let statusNote = null
     let creaturePopup = null
+    let creatureDialog = null
     let longPressTimer = null
     // The browser still sends a click when the finger of a long press lifts.
     let ignoreNextClick = false
@@ -243,6 +249,46 @@ export const registerBattleViewModule = defineModule(
       longPressTimer = null
       creaturePopup?.remove()
       creaturePopup = null
+    }
+
+    function openStackDialog(stack) {
+      creatureDialog?.close()
+      creatureDialog = openCreatureDialog({
+        document,
+        container: gameShell,
+        view: stack.creatureWindow,
+        onClose: () => {
+          creatureDialog = null
+        }
+      })
+    }
+
+    const heroSideOf = (target) =>
+      target.closest?.('.battle-hero')?.classList.contains('battle-hero--defender')
+        ? 'defender'
+        : 'attacker'
+
+    const isOnHero = (target) => Boolean(target.closest?.('.battle-hero'))
+
+    function heroIdOn(side) {
+      return side === 'defender' ? shown?.defenderHero?.id : shown?.heroId
+    }
+
+    function onHeroClick(side) {
+      if (pickedSpell || !shown?.canCastSpell || heroIdOn(side) !== shown.casterHeroId) {
+        return
+      }
+      pressBattleButton('cast-spell')
+    }
+
+    function showHeroWindow(target) {
+      const view = idleTurnSide() && shown.heroWindows?.[heroSideOf(target)]
+      if (!view) {
+        return
+      }
+      closeCreatureWindow()
+      creaturePopup = renderBattleHeroWindow(document, view)
+      showCreatureWindowUnder(gameShell, target.closest('.battle-hero'), creaturePopup)
     }
 
     // A held right button, or a finger held still, shows the stack's window until it is let go.
@@ -1217,6 +1263,8 @@ export const registerBattleViewModule = defineModule(
       }
 
       closeCreatureWindow()
+      creatureDialog?.close()
+      creatureDialog = null
       battleScreen.remove()
       battleScreen = null
       question = null
@@ -1386,6 +1434,20 @@ export const registerBattleViewModule = defineModule(
         return
       }
 
+      if (isOwnStack(stack)) {
+        openStackDialog(stack)
+        return
+      }
+
+      orderAttackOn(hex)
+    }
+
+    function isOwnStack(stack) {
+      const activeStack = findIdleActiveStack()
+      return Boolean(activeStack && !areEnemies(stack, activeStack) && stack.creatureWindow)
+    }
+
+    function orderAttackOn(hex) {
       if (shootAt(hex)) {
         return
       }
@@ -1449,6 +1511,12 @@ export const registerBattleViewModule = defineModule(
               return
             }
 
+            if (!question && !resultsWindow && isOnHero(event.target)) {
+              event.stopPropagation()
+              onHeroClick(heroSideOf(event.target))
+              return
+            }
+
             // The battlefield cannot be played behind a dialog.
             const hex = !question && !resultsWindow && readHex(event.target)
             if (hex) {
@@ -1477,6 +1545,14 @@ export const registerBattleViewModule = defineModule(
           handler: (event) => {
             if (battlefield?.contains(event.target)) {
               onBattlefieldPointerDown(event)
+            } else if (
+              battleScreen?.contains(event.target) &&
+              isOnHero(event.target) &&
+              event.button === 2 &&
+              !question &&
+              !resultsWindow
+            ) {
+              showHeroWindow(event.target)
             }
           }
         },
