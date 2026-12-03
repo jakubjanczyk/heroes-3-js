@@ -1,21 +1,17 @@
-const TITLE = 'Status Window'
-const TEXT =
-  'This window provides information on the status of your hero or kingdom, and shows the date. Left click here to cycle through these windows.'
-
 // Shown in the middle of the map, not at the pointer as the map's popup is.
-export function openInfoBoxHelpPopup(document, host, map) {
+export function openHelpPopup(document, host, map, { title, text }) {
   const popup = document.createElement('div')
   popup.className = 'info-popup info-popup--help message-box'
   popup.setAttribute('role', 'tooltip')
-  popup.setAttribute('aria-label', TITLE)
+  popup.setAttribute('aria-label', title)
 
-  const title = document.createElement('h2')
-  title.className = 'info-popup__title'
-  title.textContent = TITLE
-  const text = document.createElement('p')
-  text.className = 'info-popup__line'
-  text.textContent = TEXT
-  popup.append(title, text)
+  const heading = document.createElement('h2')
+  heading.className = 'info-popup__title'
+  heading.textContent = title
+  const line = document.createElement('p')
+  line.className = 'info-popup__line'
+  line.textContent = text
+  popup.append(heading, line)
 
   host.appendChild(popup)
   const { width, height } = popup.getBoundingClientRect()
