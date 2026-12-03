@@ -315,9 +315,11 @@ The H3 hero screen, laid out as the game's; see `docs/notes/2026-10-23-hero-scre
 - [ ] Fill the other frames as their features come: specialty (4.4), morale and luck, spell points and the spell book (4.8), artifacts and backpack (M7), Quest Log, Dismiss Hero (4.5), formations and tactics (5.3)
 - [x] Rearranging the army there (4.3)
 - [x] Right-click info on each part, as H3's popups: the primary skills and Experience (the portrait and specialty come with 4.4)
-- [ ] The hero list down the right side switches between heroes (4.5); it shows the one hero for now
+- [ ] The rest that multiple heroes (4.5) made possible, in two parts; see `docs/notes/2026-10-23-hero-screen.md`.
+  - [ ] 4.3b.1 The hero list down the right side switches the screen between the player's heroes; status bar texts over the portrait ("Lord Haart the Knight"), the ✓ ("Exit Hero Screen") and the Split button ("Split Pikemen")
+  - [ ] 4.3b.2 Dismiss Hero: asks first, greyed out for the player's last hero with no town; the hero leaves for the tavern pool with their artifacts
 - [x] Status bar text over the army slots, as in town without "(visiting)": "Select Pikeman", "Move Pikeman", "Exchange Pikeman with Archer", "Combine Pikeman armies", "Empty"
-- [ ] Status bar text over the portrait (the hero's name) and the buttons
+- [ ] Status bar text over the Quest Log, formation and Tactics buttons and the specialty, as they come (7.14, 5.3, 5.11, 4.4)
 
 ### 4.4 Hero Identity & Portrait
 - [ ] Hero has a portrait image (displayed in HUD sidebar, hero panel, map)
