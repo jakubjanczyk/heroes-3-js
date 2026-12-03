@@ -4,7 +4,7 @@ import { viewingPlayer } from '../../state/queries.js'
 import { calendarDateOfTurn } from '../calendar.js'
 import { describeCreatureGrowth } from '../creature-growth.js'
 import { flaggedDwellingCountsByCreature } from '../map-dwellings.js'
-import { SPECIAL_WEEK_GROWTH, specialWeekCreature } from '../special-weeks.js'
+import { monthOfTurn, SPECIAL_WEEK_GROWTH, specialWeekCreature } from '../special-weeks.js'
 import { startingBuildingsOf, townBuildingsCatalogue } from '../town-buildings.js'
 import { hasCreatures } from '../town-garrison.js'
 import { dailyIncomeOfTown, weeklyInterestOfTown } from '../town-income.js'
@@ -45,6 +45,37 @@ function withSpecialWeek(tiers, weekCreature) {
 function growCreatures(town, definitions, mapDwellings, weekCreature = null) {
   const growth = withSpecialWeek(weeklyGrowthOf(town, definitions, mapDwellings), weekCreature)
   return { available: growth.map((amount, index) => (town.available[index] ?? 0) + amount) }
+}
+
+function isOfMonthCreature(creature, month, monsters) {
+  return creature === month.creature || creature === monsters?.[month.creature]?.upgradesTo
+}
+
+// The Plague halves what was left and adds no growth; a creature's month doubles its dwellings
+// once the week's growth is in, whether or not they are upgraded.
+function growCreaturesInMonth(town, definitions, mapDwellings, month) {
+  if (month?.kind === 'plague') {
+    return { available: town.available.map((count) => Math.floor((count ?? 0) / 2)) }
+  }
+  const grown = growCreatures(town, definitions, mapDwellings)
+  if (month?.kind !== 'creature-month') {
+    return grown
+  }
+  const tiers = weeklyGrowthOf(town, definitions, mapDwellings)
+  return {
+    available: grown.available.map((count, index) =>
+      isOfMonthCreature(tiers[index]?.creature, month, definitions?.monsters) ? count * 2 : count
+    )
+  }
+}
+
+function growCreaturesInWeek(town, definitions, mapDwellings, previousState, turnNumber) {
+  const month = monthOfTurn(previousState.weekName, turnNumber)
+  if (calendarDateOfTurn(turnNumber).week === 1) {
+    return growCreaturesInMonth(town, definitions, mapDwellings, month)
+  }
+  const weekCreature = specialWeekCreature(previousState.weekName, turnNumber)
+  return growCreatures(town, definitions, mapDwellings, weekCreature)
 }
 
 // Days without a town, per player: 0 when they lose their last one, then one more at the end of
@@ -118,7 +149,6 @@ function recruitCreatures(towns, { entityId, tier, count }) {
 function endTurn(towns, { turnNumber }, { definitions, previousState }) {
   const isNewWeek = calendarDateOfTurn(turnNumber).day === 1
   const mapDwellings = Object.values(previousState.dwellings ?? {})
-  const weekCreature = specialWeekCreature(previousState.weekName, turnNumber)
   const byId = Object.fromEntries(
     Object.entries(towns.byId).map(([townId, town]) => [
       townId,
@@ -127,7 +157,7 @@ function endTurn(towns, { turnNumber }, { definitions, previousState }) {
         builtToday: false,
         ...(isNewWeek
           ? {
-              ...growCreatures(town, definitions, mapDwellings, weekCreature),
+              ...growCreaturesInWeek(town, definitions, mapDwellings, previousState, turnNumber),
               producedThisWeek: null
             }
           : {})
