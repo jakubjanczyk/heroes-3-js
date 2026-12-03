@@ -86,6 +86,7 @@
   },
   "GRIFFIN": {
     "name": "Griffin",
+    "monthOfCreature": true,
     "namePlural": "Griffins",
     "faction": "CASTLE",
     "tier": 3,
@@ -350,6 +351,7 @@
   },
   "CENTAUR": {
     "name": "Centaur",
+    "monthOfCreature": true,
     "namePlural": "Centaurs",
     "faction": "RAMPART",
     "tier": 1,
@@ -480,6 +482,7 @@
   },
   "PEGASUS": {
     "name": "Pegasus",
+    "monthOfCreature": true,
     "namePlural": "Pegasi",
     "faction": "RAMPART",
     "tier": 4,
@@ -678,6 +681,7 @@
   },
   "GREMLIN": {
     "name": "Gremlin",
+    "monthOfCreature": true,
     "namePlural": "Gremlins",
     "faction": "TOWER",
     "tier": 1,
