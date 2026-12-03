@@ -216,6 +216,11 @@
     }
   }
 
+  &:not([data-hero-asleep="true"]) .adventure-button__icon--wake,
+  &[data-hero-asleep="true"] .adventure-button__icon--sleep {
+    display: none;
+  }
+
   &:disabled {
     color: color-mix(in oklab, var(--trim-gold) 50%, #6a6a6a);
     filter: grayscale(0.6);
@@ -312,6 +317,20 @@
   &[aria-current="true"] {
     outline: 2px solid var(--trim-gold-light);
     outline-offset: -2px;
+  }
+
+  &[data-asleep="true"] {
+    position: relative;
+    filter: brightness(0.55) grayscale(0.5);
+
+    &::after {
+      content: "z";
+      position: absolute;
+      inset-block-start: 1px;
+      inset-inline-end: 3px;
+      font-size: 0.7rem;
+      font-style: italic;
+    }
   }
 
   &:focus-visible {

@@ -17,6 +17,8 @@ export const APP_COMMAND_CAMERA_CENTER_ON_TILE = 'command.camera.centerOnTile'
 export const APP_COMMAND_END_TURN_REQUESTED = 'command.turn.end.requested'
 export const APP_COMMAND_MUSIC_TOGGLE_REQUESTED = 'command.music.toggle.requested'
 export const APP_COMMAND_HERO_SELECT_REQUESTED = 'command.hero.select.requested'
+export const APP_COMMAND_HERO_SLEEP_REQUESTED = 'command.hero.sleep.requested'
+export const APP_COMMAND_HERO_WAKE_REQUESTED = 'command.hero.wake.requested'
 export const APP_COMMAND_HERO_EXPERIENCE_GAIN_REQUESTED = 'command.hero.experience.gain.requested'
 export const APP_COMMAND_HERO_STACK_MOVE_REQUESTED = 'command.hero.stackMove.requested'
 export const APP_COMMAND_HERO_STACK_SPLIT_REQUESTED = 'command.hero.stackSplit.requested'
@@ -104,6 +106,8 @@ export const APP_FACT_INTERACTIONS_QUEUED = 'fact.interactions.queued'
 export const APP_FACT_INTERACTION_REACHED = 'fact.interaction.reached'
 export const APP_FACT_HERO_MOVED = 'fact.hero.moved'
 export const APP_FACT_HERO_SELECTED = 'fact.hero.selected'
+export const APP_FACT_HERO_SLEPT = 'fact.hero.slept'
+export const APP_FACT_HERO_WOKE = 'fact.hero.woke'
 export const APP_FACT_ROUTE_PLANNED = 'fact.route.planned'
 export const APP_FACT_MOVEMENT_POINTS_CHANGED = 'fact.hero.movementPoints.changed'
 export const APP_FACT_ENTITY_REMOVED = 'fact.entity.removed'
@@ -259,6 +263,8 @@ export const APP_UI_DEV_FOG_OF_WAR_CHANGED = 'ui.dev.fogOfWar.changed'
 const APP_PERSISTED_FACT_TYPES = new Set([
   APP_FACT_HERO_MOVED,
   APP_FACT_HERO_SELECTED,
+  APP_FACT_HERO_SLEPT,
+  APP_FACT_HERO_WOKE,
   APP_FACT_MOVEMENT_POINTS_CHANGED,
   APP_FACT_ENTITY_REMOVED,
   APP_FACT_PREVIEW_TARGET_SELECTED,

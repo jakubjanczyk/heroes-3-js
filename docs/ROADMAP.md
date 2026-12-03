@@ -378,10 +378,10 @@ See `docs/notes/2026-10-26-defeated-hero.md`.
 
 #### 4.5.6 Sleeping heroes
 See `docs/notes/2026-12-03-sleeping-heroes.md`.
-- [ ] The Sleep hero button puts the selected hero to sleep and, on a sleeping hero, becomes Wake hero and wakes them
-- [ ] Next Hero passes over sleeping heroes
-- [ ] Moving a sleeping hero wakes them, and so does anything else the sources say does
-- [ ] The hero list shows which heroes are asleep; a hero stays asleep after a reload and over new days until woken
+- [x] The Sleep hero button puts the selected hero to sleep and, on a sleeping hero, becomes Wake hero and wakes them
+- [x] Next Hero passes over sleeping heroes
+- [x] Moving a sleeping hero wakes them, and so does anything else the sources say does
+- [x] The hero list shows which heroes are asleep; a hero stays asleep after a reload and over new days until woken
 
 #### 4.5.7 The end-turn reminder
 See `docs/notes/2026-12-03-sleeping-heroes.md`.

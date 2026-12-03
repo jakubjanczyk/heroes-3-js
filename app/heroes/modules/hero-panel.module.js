@@ -6,12 +6,16 @@ import {
   heroIdsOf,
   heroMovementPoints,
   heroTile,
+  isHeroAsleep,
+  nextHeroIdOf,
   selectedHeroIdOf,
   viewingPlayer
 } from '../../../game/state/queries.js'
 import {
   APP_COMMAND_CAMERA_CENTER_ON_TILE,
   APP_COMMAND_HERO_SELECT_REQUESTED,
+  APP_COMMAND_HERO_SLEEP_REQUESTED,
+  APP_COMMAND_HERO_WAKE_REQUESTED,
   APP_FACT_ARTIFACT_PICKED_UP,
   APP_FACT_BATTLE_SPELL_CAST,
   APP_FACT_ENTITY_REMOVED,
@@ -22,6 +26,8 @@ import {
   APP_FACT_HERO_PRIMARY_SKILLS_GAINED,
   APP_FACT_HERO_SECONDARY_SKILL_LEARNED,
   APP_FACT_HERO_SELECTED,
+  APP_FACT_HERO_SLEPT,
+  APP_FACT_HERO_WOKE,
   APP_FACT_MOVEMENT_POINTS_CHANGED,
   APP_FACT_TOWN_LEFT,
   APP_FACT_TREASURE_CHEST_OPENED,
@@ -35,13 +41,14 @@ import { defineModule } from '../../modules/shared/module-runtime.js'
 
 const DEFAULT_HERO_NAME = 'Hero'
 
-// The hero list with each hero's movement and spell points bars, and the Next hero button. The selection is
+// The hero list with each hero's movement and spell points bars, and the Next hero and Sleep hero buttons. The selection is
 // announced again on a new day and on leaving a town the selected hero is in, even when the hero
 // already was selected, so the info box shows the hero again.
 export const registerHeroPanelModule = defineModule(
   ({ emit, env, state }) => {
     const heroList = env.document?.getElementById('hero-list')
     const nextHeroButton = env.document?.getElementById('next-hero-button')
+    const sleepHeroButton = env.document?.getElementById('sleep-hero-button')
     let heroIds = []
     const itemsByHeroId = new Map()
     let isHeroSelected = true
@@ -75,15 +82,8 @@ export const registerHeroPanelModule = defineModule(
       centerOnHero(heroId)
     }
 
-    function canMove(heroId) {
-      return (heroMovementPoints(state.get(), heroId)?.value ?? 0) > 0
-    }
-
-    // The next hero after the selected one, wrapping round, who can still move today.
     function nextHeroId() {
-      const start = heroIds.indexOf(selectedHeroId())
-      const inTurn = heroIds.map((_, offset) => heroIds[(start + 1 + offset) % heroIds.length])
-      return inTurn.find(canMove) ?? null
+      return nextHeroIdOf(state.get(), viewingPlayer(state.get()), selectedHeroId())
     }
 
     function selectNextHero() {
@@ -160,6 +160,7 @@ export const registerHeroPanelModule = defineModule(
       renderMovementPoints()
       renderSpellPoints()
       renderSelection()
+      renderSleep()
     }
 
     function renderSelection() {
@@ -172,6 +173,41 @@ export const registerHeroPanelModule = defineModule(
         }
       }
       renderNextHeroButton()
+      renderSleepHeroButton()
+    }
+
+    function renderSleep() {
+      for (const [heroId, { portrait }] of itemsByHeroId) {
+        const name = portrait.getAttribute('aria-label')
+        const isAsleep = isHeroAsleep(state.get(), heroId)
+        portrait.dataset.asleep = String(isAsleep)
+        portrait.title = isAsleep ? `${name}, asleep` : name
+      }
+      renderNextHeroButton()
+      renderSleepHeroButton()
+    }
+
+    function renderSleepHeroButton() {
+      if (!sleepHeroButton) {
+        return
+      }
+      const heroId = isHeroSelected ? selectedHeroId() : null
+      const isAsleep = heroId !== null && isHeroAsleep(state.get(), heroId)
+      const label = isAsleep ? 'Wake hero' : 'Sleep hero'
+      sleepHeroButton.disabled = heroId === null
+      sleepHeroButton.dataset.heroAsleep = String(isAsleep)
+      sleepHeroButton.setAttribute('aria-label', label)
+      sleepHeroButton.title = label
+    }
+
+    function toggleSleep() {
+      const heroId = selectedHeroId()
+      emit(
+        isHeroAsleep(state.get(), heroId)
+          ? APP_COMMAND_HERO_WAKE_REQUESTED
+          : APP_COMMAND_HERO_SLEEP_REQUESTED,
+        { heroId }
+      )
     }
 
     function renderMovementPoints() {
@@ -216,6 +252,14 @@ export const registerHeroPanelModule = defineModule(
           handler: (event) => {
             event?.stopPropagation?.()
             selectNextHero()
+          }
+        },
+        {
+          target: sleepHeroButton,
+          type: 'click',
+          handler: (event) => {
+            event?.stopPropagation?.()
+            toggleSleep()
           }
         }
       ],
@@ -287,7 +331,9 @@ export const registerHeroPanelModule = defineModule(
         {
           type: APP_FACT_MOVEMENT_POINTS_CHANGED,
           handler: renderMovementPoints
-        }
+        },
+        { type: APP_FACT_HERO_SLEPT, handler: renderSleep },
+        { type: APP_FACT_HERO_WOKE, handler: renderSleep }
       ]
     }
   },
@@ -310,11 +356,15 @@ export const registerHeroPanelModule = defineModule(
       APP_FACT_MOVEMENT_POINTS_CHANGED,
       APP_UI_TOWN_SELECTED,
       APP_FACT_TURN_ENDED,
-      APP_FACT_TOWN_LEFT
+      APP_FACT_TOWN_LEFT,
+      APP_FACT_HERO_SLEPT,
+      APP_FACT_HERO_WOKE
     ],
     produces: [
       APP_COMMAND_CAMERA_CENTER_ON_TILE,
       APP_COMMAND_HERO_SELECT_REQUESTED,
+      APP_COMMAND_HERO_SLEEP_REQUESTED,
+      APP_COMMAND_HERO_WAKE_REQUESTED,
       APP_UI_HERO_SELECTED,
       APP_UI_HERO_SCREEN_OPEN_REQUESTED
     ]

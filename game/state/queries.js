@@ -86,9 +86,30 @@ export function firstHeroIdOf(state, player) {
 }
 
 // A player's first hero until they select another, and again on each new day.
+export function isHeroAsleep(state, heroId) {
+  return state.heroes[heroId]?.isAsleep === true
+}
+
+// With no hero chosen today, the first awake hero, or the first when all are asleep.
 export function selectedHeroIdOf(state, player) {
   const heroId = state.players.selectedHeroIds?.[player]
-  return heroId && !state.heroes[heroId]?.removed ? heroId : (heroIdsOf(state, player)[0] ?? null)
+  if (heroId && !state.heroes[heroId]?.removed) {
+    return heroId
+  }
+  const heroIds = heroIdsOf(state, player)
+  return heroIds.find((id) => !isHeroAsleep(state, id)) ?? heroIds[0] ?? null
+}
+
+// The next awake hero after `heroId` who can still move today, wrapping round to `heroId` itself.
+export function nextHeroIdOf(state, player, heroId) {
+  const heroIds = heroIdsOf(state, player)
+  const start = heroIds.indexOf(heroId)
+  return (
+    heroIds
+      .map((_, offset) => heroIds[(start + 1 + offset) % heroIds.length])
+      .find((id) => !isHeroAsleep(state, id) && (heroMovementPoints(state, id)?.value ?? 0) > 0) ??
+    null
+  )
 }
 
 export function isRemoved(state, entityId) {

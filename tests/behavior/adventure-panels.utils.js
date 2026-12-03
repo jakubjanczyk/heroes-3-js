@@ -84,6 +84,20 @@ export function getHeroInfoBox() {
   return screen.getByRole('region', { name: 'Hero info' })
 }
 
+export function readSleepingHeroesInHeroList() {
+  return within(getHeroList())
+    .queryAllByRole('button', { description: /asleep/ })
+    .map((portrait) => portrait.getAttribute('aria-label'))
+}
+
+export function getSleepHeroButton() {
+  return screen.getByRole('button', { name: 'Sleep hero' })
+}
+
+export function getWakeHeroButton() {
+  return screen.getByRole('button', { name: 'Wake hero' })
+}
+
 export function getNextHeroButton() {
   return screen.getByRole('button', { name: 'Next hero' })
 }

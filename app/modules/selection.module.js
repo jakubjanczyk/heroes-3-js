@@ -5,19 +5,25 @@ import {
   heroIdAt,
   heroOwner,
   heroTile,
+  isHeroAsleep,
   isTileExplored,
+  nextHeroIdOf,
   selectedHeroIdOf,
   viewingPlayer
 } from '../../game/state/queries.js'
 import { createHeroRoutes } from '../../game/systems/hero-routes.js'
 import {
   APP_COMMAND_HERO_SELECT_REQUESTED,
+  APP_COMMAND_HERO_SLEEP_REQUESTED,
+  APP_COMMAND_HERO_WAKE_REQUESTED,
   APP_COMMAND_MOVE_CONTINUE_REQUESTED,
   APP_COMMAND_MOVE_REQUESTED,
   APP_COMMAND_ROUTE_REQUESTED,
   APP_COMMAND_TILE_CLICKED,
   APP_FACT_HERO_MOVED,
   APP_FACT_HERO_SELECTED,
+  APP_FACT_HERO_SLEPT,
+  APP_FACT_HERO_WOKE,
   APP_FACT_MOVE_FINISHED,
   APP_FACT_MOVE_STARTED,
   APP_FACT_MOVEMENT_POINTS_CHANGED,
@@ -90,6 +96,7 @@ export const registerSelectionModule = defineModule(
     function requestMove() {
       const route = selectedRoute()
       if (canMove()) {
+        wakeUp(selectedHeroId())
         emit(APP_COMMAND_MOVE_REQUESTED, { targetTile: route.target, path: [...route.path] })
       }
     }
@@ -127,6 +134,36 @@ export const registerSelectionModule = defineModule(
       const player = viewingPlayer(state.get())
       if (heroId && heroId !== selectedHeroId() && heroOwner(state.get(), heroId) === player) {
         emit(APP_FACT_HERO_SELECTED, { heroId, player })
+      }
+    }
+
+    function wakeUp(heroId) {
+      if (isHeroAsleep(state.get(), heroId)) {
+        emit(APP_FACT_HERO_WOKE, { heroId })
+      }
+    }
+
+    function canChangeSleepOf(heroId) {
+      return (
+        isMapIdle() &&
+        heroId !== null &&
+        heroOwner(state.get(), heroId) === viewingPlayer(state.get())
+      )
+    }
+
+    function putToSleep() {
+      const heroId = selectedHeroId()
+      if (!canChangeSleepOf(heroId) || isHeroAsleep(state.get(), heroId)) {
+        return
+      }
+      emit(APP_FACT_HERO_SLEPT, { heroId })
+      requestSelectHero(nextHeroIdOf(state.get(), viewingPlayer(state.get()), heroId))
+    }
+
+    function requestWakeUp() {
+      const heroId = selectedHeroId()
+      if (canChangeSleepOf(heroId)) {
+        wakeUp(heroId)
       }
     }
 
@@ -219,6 +256,8 @@ export const registerSelectionModule = defineModule(
             }
           }
         },
+        { type: APP_COMMAND_HERO_SLEEP_REQUESTED, handler: putToSleep },
+        { type: APP_COMMAND_HERO_WAKE_REQUESTED, handler: requestWakeUp },
         {
           type: APP_COMMAND_MOVE_CONTINUE_REQUESTED,
           handler: () => {
@@ -359,6 +398,8 @@ export const registerSelectionModule = defineModule(
       APP_FACT_MOVEMENT_POINTS_CHANGED,
       APP_COMMAND_TILE_CLICKED,
       APP_COMMAND_HERO_SELECT_REQUESTED,
+      APP_COMMAND_HERO_SLEEP_REQUESTED,
+      APP_COMMAND_HERO_WAKE_REQUESTED,
       APP_COMMAND_MOVE_CONTINUE_REQUESTED,
       APP_FACT_ROUTE_PLANNED,
       APP_FACT_MOVE_STARTED,
@@ -378,6 +419,8 @@ export const registerSelectionModule = defineModule(
     ],
     produces: [
       APP_FACT_HERO_SELECTED,
+      APP_FACT_HERO_SLEPT,
+      APP_FACT_HERO_WOKE,
       APP_COMMAND_MOVE_REQUESTED,
       APP_COMMAND_ROUTE_REQUESTED,
       APP_UI_PREVIEW_UPDATED,

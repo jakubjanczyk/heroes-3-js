@@ -113,7 +113,6 @@ describe('adventure HUD behavior', () => {
       'Kingdom overview',
       'Underground',
       'Quest log',
-      'Sleep hero',
       'Cast spell'
     ])('given a feature that does not exist yet when the HUD loads then %s is shown disabled', async (name) => {
       await setupMovementBehaviorApp()
