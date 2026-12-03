@@ -266,7 +266,7 @@ describe('status bar behavior', () => {
     const { user } = await setupApp(aScenario().withSize(3))
     await hoverTile(user, 1, 0)
 
-    await user.hover(screen.getByRole('button', { name: 'End turn' }))
+    await user.hover(screen.getByRole('list', { name: 'Resources' }))
 
     expectStatusBarText('')
   })
