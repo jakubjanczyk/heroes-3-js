@@ -883,7 +883,7 @@ Stages, one PR each, done in this order:
 #### 6.3 later
 - [ ] Upgrading creatures already in an army (Upg. dwelling + Hill Fort)
 - [ ] "Week of the X" (+5 growth) and plague weeks, in two parts; see `docs/notes/2026-12-03-special-weeks-and-months.md`
-  - [ ] 6.3.5 Special weeks: every week named in a window, a creature's week giving its town dwellings +5
+  - [x] 6.3.5 Special weeks: every week named in a window, a creature's week giving its town dwellings +5
   - [ ] 6.3.6 Special months: a creature's month doubling its town dwellings, the Plague halving them all
 - [ ] Growth from the Grail (+1 per flagged map dwelling is 7.4.4)
 

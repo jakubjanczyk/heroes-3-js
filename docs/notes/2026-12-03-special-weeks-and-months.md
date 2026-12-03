@@ -27,7 +27,8 @@ Checked against the Heroes 3 wiki (`Growth`, section "Special Weeks & Months", a
 
 ## Parts
 
-1. **6.3.5 Special weeks**: the week's name and window, the +5 for a creature's week.
+1. **6.3.5 Special weeks**: done. The week's name and window, the +5 for a creature's week. A new month already gets its window with an insect's name (no effect yet).
+   - The rules are in `game/heroes/special-weeks.js`; the roll is saved as `fact.week.named` and kept by the `weekName` slice; the towns read it when the new week's growth arrives. The roll comes from the `weekRandom` config.
 2. **6.3.6 Special months**: the month's name and window, the doubled creature and the Plague.
 3. **7.23** The creature's month bringing new wandering groups onto the map.
 

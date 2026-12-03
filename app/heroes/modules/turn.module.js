@@ -1,4 +1,4 @@
-import { calendarDateOfTurn } from '../../../game/heroes/calendar.js'
+import { rollWeekName, weekNameMessage } from '../../../game/heroes/special-weeks.js'
 import {
   decideMaxMovementPoints,
   decideNewDay,
@@ -14,6 +14,7 @@ import {
   APP_FACT_MOVEMENT_POINTS_CHANGED,
   APP_FACT_PLAYER_TURN_ENDED,
   APP_FACT_TURN_ENDED,
+  APP_FACT_WEEK_NAMED,
   APP_FACT_WORLD_READY,
   APP_UI_NOTICE_OPENED
 } from '../../events.js'
@@ -21,6 +22,7 @@ import { defineModule } from '../../modules/shared/module-runtime.js'
 
 export const registerTurnModule = defineModule(
   ({ emit, emitAll, config, state }) => {
+    const weekRandom = typeof config?.weekRandom === 'function' ? config.weekRandom : Math.random
     const now = typeof config?.now === 'function' ? config.now : () => Date.now()
     const moveDurationThresholdMs = config?.moveDurationThresholdMs ?? 16
     const endTurnPostMoveGraceMs = config?.endTurnPostMoveGraceMs ?? 32
@@ -33,7 +35,9 @@ export const registerTurnModule = defineModule(
 
     function startNewDay() {
       const newDay = decideNewDay(state.get(), { definitions })
+      const weekName = rollWeekName(newDay.turnNumber, { definitions, random: weekRandom })
       emitAll([
+        ...(weekName ? [{ type: APP_FACT_WEEK_NAMED, detail: weekName }] : []),
         { type: APP_FACT_TURN_ENDED, detail: { turnNumber: newDay.turnNumber } },
         ...newDay.movementPoints.map((detail) => ({
           type: APP_FACT_MOVEMENT_POINTS_CHANGED,
@@ -41,11 +45,10 @@ export const registerTurnModule = defineModule(
         }))
       ])
 
-      const date = calendarDateOfTurn(newDay.turnNumber)
-      if (date.day === 1) {
+      if (weekName) {
         emit(APP_UI_NOTICE_OPENED, {
-          title: 'New week',
-          message: `A new week begins. Week ${date.week}`
+          title: weekName.kind === 'insect' ? 'New month' : 'New week',
+          message: weekNameMessage(weekName, definitions.monsters)
         })
       }
     }
@@ -138,6 +141,7 @@ export const registerTurnModule = defineModule(
       APP_FACT_MOVEMENT_POINTS_CHANGED,
       APP_FACT_PLAYER_TURN_ENDED,
       APP_FACT_TURN_ENDED,
+      APP_FACT_WEEK_NAMED,
       APP_UI_NOTICE_OPENED
     ]
   }

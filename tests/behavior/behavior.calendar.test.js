@@ -57,7 +57,7 @@ describe('calendar behavior', () => {
 
     await clickEndTurn(user)
 
-    expectInteractionModalOpen('A new week begins. Week 2')
+    expectInteractionModalOpen('Astrologers proclaim week of the Condor.')
   })
 
   test.each([1, 2, 3, 4, 5, 6])('shows no popup when ending the turn on Day %i', async (day) => {
@@ -69,13 +69,13 @@ describe('calendar behavior', () => {
     expectInteractionModalClosed()
   })
 
-  test('shows the new week popup when a new month starts', async () => {
+  test('shows the new month popup when a new month starts', async () => {
     const { user } = await setupLinearMovementApp()
     await endTurns(user, 27)
 
     await clickEndTurn(user)
 
-    expectInteractionModalOpen('A new week begins. Week 1')
+    expectInteractionModalOpen('Astrologers proclaim month of the')
   })
 
   test('closes the new week popup with its OK button', async () => {
@@ -111,7 +111,7 @@ describe('calendar behavior', () => {
       const { user } = await setupMovementBehaviorApp(session)
       await endTurns(user, 6)
       await clickEndTurn(user)
-      expectInteractionModalOpen('A new week begins. Week 2')
+      expectInteractionModalOpen('Astrologers proclaim week of the Condor.')
 
       await setupMovementBehaviorApp(session)
 
