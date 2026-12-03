@@ -141,6 +141,7 @@ Heroes 3 lets the player open their own towns from the sidebar or the map, with 
 - [x] Clicking an owned town on the map opens its town screen; the town cursor shows over it (1.2)
 - [x] A town opened without a hero shows an empty visiting hero row; leaving returns to the map
 - [x] The town list on the town screen's panel switches between owned towns (2.3)
+- [ ] A town that has built a building today shows it in the town list (the game draws the town's list picture another way); the mark goes at the new day
 - [x] Ownership persisted in the event log; an open town screen is shown again after reload
 
 ### 2.4 Adventure Map Messages
@@ -376,11 +377,15 @@ See `docs/notes/2026-10-26-defeated-hero.md`.
 - [ ] Losing the last hero: the defeat case of victory conditions (8.5)
 
 #### 4.5.6 Sleeping heroes
-The Sleep hero button is shown disabled until then (1.3). The rules (which buttons, the hero list's mark, what wakes a hero, whether it is saved) are checked against the game's sources when the part is planned.
+See `docs/notes/2026-12-03-sleeping-heroes.md`.
 - [ ] The Sleep hero button puts the selected hero to sleep and, on a sleeping hero, becomes Wake hero and wakes them
 - [ ] Next Hero passes over sleeping heroes
 - [ ] Moving a sleeping hero wakes them, and so does anything else the sources say does
 - [ ] The hero list shows which heroes are asleep; a hero stays asleep after a reload and over new days until woken
+
+#### 4.5.7 The end-turn reminder
+See `docs/notes/2026-12-03-sleeping-heroes.md`.
+- [ ] End turn asks "One or more heroes may still move, are you sure you want to end your turn?" while an awake hero has movement points left and can take the next step of its route (or has none); No keeps the turn going
 
 ### 4.6 Movement Points & Terrain
 - [x] 1300 to 2000 MP per day from the army's slowest creature (4.6.4)
