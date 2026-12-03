@@ -11,7 +11,6 @@ export function renderTownList(list, document, { towns, selectedTownId }) {
       town.dataset.entityId = entityId
       town.setAttribute('aria-label', name)
       town.setAttribute('aria-pressed', String(entityId === selectedTownId))
-      town.title = name
       town.textContent = name.charAt(0)
 
       item.append(town)

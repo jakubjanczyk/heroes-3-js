@@ -45,7 +45,7 @@ So:
 - The help texts for the resources and the date sit with the buttons' texts: `app/heroes/presentation/adventure-button-help.js` becomes `adventure-panel-help.js`, with the resource rows by resource type (`WOOD_PILE`, ...) and a `date` entry. A resource's status bar text is its name from `game/data/resources.json`, as the bar already shows it.
 - The resource popup has no title, only the line (the help file's row has no `{title}`); `help-popup.js` takes an optional title. It shows in the middle of the map, as the buttons' popups do.
 - The hero and town boxes open at the pointer, as the map's right-click popup does (`info-popup.module.js`), by the same code, so a hero in the list and on the map show the same box.
-- The browser's own tooltips (`title`) go from the hero list, the town list and the resource bar, as they went from the buttons. The hero list's "<name>, asleep" moves from `title` to `aria-description`, which `readSleepingHeroesInHeroList` reads already (`description: /asleep/`).
+- The browser's own tooltips (`title`) go from the hero list, the town list and the resource bar, as they went from the buttons. The hero list's "<name>, asleep" moves from `title` to `aria-describedby`, pointing at a hidden "asleep" span by the list (`#hero-asleep-description`), which `readSleepingHeroesInHeroList` reads already (`description: /asleep/`); the test library doesn't read `aria-description`.
 - Phones: a finger held on a list item, a resource or the date opens the same popup; lifting it closes it, and the lift doesn't select the hero or town (as on the buttons).
 - No movement points in the hero's status bar text (the engine's own addition).
 
@@ -61,6 +61,12 @@ So:
 - Town list items: `app/heroes/presentation/town-list.js:12-14` (`title`), clicks in `app/heroes/modules/town-list.module.js:51-80`.
 - Resource items: `app/heroes/modules/hud.module.js:46-67` (`item.title` at 51). The date: `#calendar-status` (`index.html:93`), written by `hud.module.js`.
 - Tests: `tests/behavior/behavior.adventure-button-help.test.js` becomes `behavior.adventure-panel-help.test.js` (its long press and right-button helpers are there); helpers in `tests/behavior/adventure-panels.utils.js` (`getHeroInHeroList`, `getTownInTownList`, `getResourceBarItems`, `expectStatusBarText`, `queryHelpPopup`/`readHelpPopupText` at 117-127, which look a popup up by title: the resource popup has none, so they need a by-text lookup). The hero box popup is read with `readArmySlots` and `queryInfoPopup` (`adventure-map.utils.js:99`) as in `behavior.info-popup.test.js`.
+
+## As built
+
+- `app/heroes/presentation/hold-popup.js` (`createHoldPopup`) holds the right-button-or-long-press logic for `adventure-panel-help.module.js` and `info-box.module.js`. The battle and camera modules keep their own: the battle's popups depend on the hex under the pointer, the camera's on the map's own pointer handling.
+- `adventure-panel-help.module.js` listens on `.adventure-lists` and `.resource-bar`. A hero or town opens the map's popup through `ui.object.info.requested` / `ui.object.info.dismissed` (`createMapObjects().getEntityById`); a button, resource or the date opens the help popup, whose title is optional.
+- One scenario more than planned: the town's box in the list shows the town's garrison.
 
 ## Left for later
 

@@ -33,3 +33,15 @@ export const ADVENTURE_BUTTON_HELP = {
   },
   'end-turn-button': { title: 'End Turn', text: 'Ends the current turn' }
 }
+
+export const RESOURCE_HELP = {
+  GOLD_PILE: 'Amount of gold in your treasury',
+  WOOD_PILE: 'Your total available wood',
+  MERCURY_PILE: 'Your total available mercury',
+  ORE_PILE: 'Your total available ore',
+  SULFUR_PILE: 'Your total available sulfur',
+  CRYSTAL_PILE: 'Your total available crystal',
+  GEMS_PILE: 'Your total available gems'
+}
+
+export const DATE_HELP = { title: 'Date', text: 'Current Month, Week, and Day' }

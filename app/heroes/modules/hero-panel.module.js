@@ -125,8 +125,8 @@ export const registerHeroPanelModule = defineModule(
       const portrait = env.document.createElement('button')
       portrait.type = 'button'
       portrait.className = 'hero-list__portrait'
+      portrait.dataset.entityId = heroId
       portrait.setAttribute('aria-label', name)
-      portrait.title = name
       portrait.textContent = name.charAt(0)
       portrait.addEventListener('click', (event) => {
         event.stopPropagation()
@@ -178,10 +178,13 @@ export const registerHeroPanelModule = defineModule(
 
     function renderSleep() {
       for (const [heroId, { portrait }] of itemsByHeroId) {
-        const name = portrait.getAttribute('aria-label')
         const isAsleep = isHeroAsleep(state.get(), heroId)
         portrait.dataset.asleep = String(isAsleep)
-        portrait.title = isAsleep ? `${name}, asleep` : name
+        if (isAsleep) {
+          portrait.setAttribute('aria-describedby', 'hero-asleep-description')
+        } else {
+          portrait.removeAttribute('aria-describedby')
+        }
       }
       renderNextHeroButton()
       renderSleepHeroButton()

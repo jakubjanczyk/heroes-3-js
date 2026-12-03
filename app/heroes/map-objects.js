@@ -14,13 +14,15 @@ export function createMapObjects(gameState) {
   let staticOccupancy = null
   let entitiesById = new Map()
 
+  function heroWithDetails(state, heroId) {
+    return { ...heroEntity(state, heroId), ...entitiesById.get(heroId), ...heroById(state, heroId) }
+  }
+
   function heroAt(state, tile) {
     const heroId = Object.keys(state.heroes).find(
       (id) => !state.heroes[id].removed && sameTile(tile, state.heroes[id].tile)
     )
-    return heroId
-      ? { ...heroEntity(state, heroId), ...entitiesById.get(heroId), ...heroById(state, heroId) }
-      : null
+    return heroId ? heroWithDetails(state, heroId) : null
   }
 
   function withState(state, entity) {
@@ -60,6 +62,13 @@ export function createMapObjects(gameState) {
       return removedIds.has(occupant.ownerId)
         ? null
         : withState(state, entitiesById.get(occupant.ownerId))
+    },
+    getEntityById(entityId) {
+      const state = gameState.get()
+      if (state.heroes[entityId]) {
+        return state.heroes[entityId].removed ? null : heroWithDetails(state, entityId)
+      }
+      return withState(state, entitiesById.get(entityId))
     },
     getTerrainName(tile) {
       return map.getTerrainType(tile).name
