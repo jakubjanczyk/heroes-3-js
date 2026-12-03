@@ -124,7 +124,7 @@ See `docs/notes/2026-10-20-town-screen.md`.
 - [x] Hall icon in the panel opens the Hall (6.1)
 - [x] The town's daily gold in the panel
 - [x] Fort icon in the panel once the town has a Fort, its towers showing the level as the town box's do; it opens the Fort window (6.3.4)
-- [ ] Hall icon showing the town's hall level in the panel, as the town box does (it is always the same picture)
+- [x] Hall icon showing the town's hall level in the panel, as the town box does; see `docs/notes/2026-10-20-town-screen.md`
 - [x] Town list on the panel's right side: the owned towns, the open one framed; clicking one switches to it
 - [x] Gold/resource display within town view: the resource bar and date stay under the town screen
 - [x] Hovering a town on the map shows its own name (the scenario's `name`) in the status bar and popup

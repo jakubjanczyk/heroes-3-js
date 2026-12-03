@@ -84,7 +84,7 @@ function getHall() {
 }
 
 export async function openHall(user) {
-  await user.click(within(getTownScreen()).getByRole('button', { name: 'Hall' }))
+  await user.click(getHallIcon())
   getHall()
 }
 
@@ -373,8 +373,16 @@ export async function unhoverGarrisonSlot(user, slot) {
   await user.unhover(getArmySlotInTown('Garrison', slot))
 }
 
-export function getHallIcon() {
-  return within(getTownScreen()).getByRole('button', { name: 'Hall' })
+const HALL_NAMES = /^(Village Hall|Town Hall|City Hall|Capitol)$/
+
+// The town panel's Hall icon, named after the town's highest hall. The hall on the town picture
+// has the same name.
+export function getHallIcon(hallName = HALL_NAMES) {
+  const icon = within(getTownScreen())
+    .queryAllByRole('button', { name: hallName })
+    .find((button) => !getTownPicture().contains(button))
+  expect(icon).toBeTruthy()
+  return icon
 }
 
 export function getLeaveTownButton() {

@@ -178,6 +178,14 @@ export const registerTownScreenViewModule = defineModule(
       icon.dataset.level = String(fort?.level ?? 0)
     }
 
+    function showHallIcon(hall) {
+      const icon = townScreen.querySelector('.town-panel__hall')
+      icon.setAttribute('aria-label', hall.name)
+      icon.title = hall.name
+      icon.dataset.status = hall.name
+      icon.dataset.level = String(hall.level)
+    }
+
     function createPicture(art) {
       const picture = document.createElementNS(SVG_NS, 'svg')
       picture.setAttribute('class', 'town-screen__picture')
@@ -299,7 +307,7 @@ export const registerTownScreenViewModule = defineModule(
       visitingHero,
       ownedTowns,
       goldIncome,
-      hallName,
+      hallIcon,
       creatures,
       fort,
       picture,
@@ -338,7 +346,7 @@ export const registerTownScreenViewModule = defineModule(
 
       townScreen.querySelector('.town-panel__name').textContent = name
       townScreen.querySelector('.town-panel__income').textContent = String(goldIncome)
-      townScreen.querySelector('.town-panel__hall').dataset.status = hallName
+      showHallIcon(hallIcon)
       fillSlots(townScreen.querySelector('[aria-label="Garrison"]'), garrison)
       showPicture(picture, townType)
       showCreatures(creatures)
