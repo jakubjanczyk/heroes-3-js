@@ -16,6 +16,7 @@ import { registerGameEndModule } from './modules/game-end.module.js'
 import { registerGameEndViewModule } from './modules/game-end-view.module.js'
 import { registerHeroArmyModule } from './modules/hero-army.module.js'
 import { registerHeroArtifactsModule } from './modules/hero-artifacts.module.js'
+import { registerHeroDismissalModule } from './modules/hero-dismissal.module.js'
 import { registerHeroExchangeViewModule } from './modules/hero-exchange-view.module.js'
 import { registerHeroLevelsModule } from './modules/hero-levels.module.js'
 import { registerHeroPanelModule } from './modules/hero-panel.module.js'
@@ -77,6 +78,7 @@ export const heroesAppContent = Object.freeze({
     registerTreasureChestsModule,
     registerHeroLevelsModule,
     registerHeroArmyModule,
+    registerHeroDismissalModule,
     registerStackDismissalModule,
     registerStackUpgradeModule,
     registerHeroArtifactsModule,

@@ -455,7 +455,7 @@
   --h: 32;
 }
 
-.hero-screen__split {
+:is(.hero-screen__split, .hero-screen__dismiss) {
   appearance: none;
   display: grid;
   place-items: center;

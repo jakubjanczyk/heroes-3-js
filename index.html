@@ -210,6 +210,8 @@
     <link rel="modulepreload" href="./app/heroes/modules/hero-artifacts.module.js" />
     <link rel="modulepreload" href="./game/heroes/combination-artifacts.js" />
     <link rel="modulepreload" href="./app/heroes/presentation/notice-windows.js" />
+    <link rel="modulepreload" href="./app/heroes/modules/hero-dismissal.module.js" />
+    <link rel="modulepreload" href="./game/heroes/hero-dismissal.js" />
     <link rel="modulepreload" href="./app/heroes/modules/hero-exchange-view.module.js" />
     <link rel="modulepreload" href="./app/heroes/presentation/army-rearranging.js" />
     <link rel="modulepreload" href="./app/heroes/presentation/split-window.js" />
@@ -1257,7 +1259,9 @@
             </button>
           </div>
           <span class="hero-screen__slot hero-screen__button-frame" style="--x: 314; --y: 429" aria-hidden="true"></span>
-          <span class="hero-screen__slot hero-screen__button-frame" style="--x: 454; --y: 429" aria-hidden="true"></span>
+          <button class="hero-screen__slot hero-screen__button-frame hero-screen__dismiss" type="button" style="--x: 454; --y: 429" aria-label="Dismiss Hero">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6 a2.5 2.5 0 1 0 0.01 0 M9 11 v6 M9 17 l-3 4 M9 17 l3 4 M5 13 h8 M15 8 l6 6 M21 8 l-6 6" /></svg>
+          </button>
           <ul class="hero-screen__army" aria-label="Army" data-army="hero">
             <li class="army-slot"></li>
             <li class="army-slot"></li>
