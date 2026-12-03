@@ -30,6 +30,11 @@ Checked against the Heroes 3 wiki (`Growth`, section "Special Weeks & Months", a
 1. **6.3.5 Special weeks**: done. The week's name and window, the +5 for a creature's week. A new month already gets its window with an insect's name (no effect yet).
    - The rules are in `game/heroes/special-weeks.js`; the roll is saved as `fact.week.named` and kept by the `weekName` slice; the towns read it when the new week's growth arrives. The roll comes from the `weekRandom` config.
 2. **6.3.6 Special months**: the month's name and window, the doubled creature and the Plague.
+   - The roll: `rollWeekName` (`game/heroes/special-weeks.js:56`) already returns `kind: 'insect'` for day 1 of week 1; it grows to 40% `{ kind: 'creature-month', creature }`, 10% `{ kind: 'plague' }`, 50% `{ kind: 'insect', name }`, from the same `weekRandom` (first roll the kind, second the creature or insect), saved in the same `fact.week.named`.
+   - Which creatures can have a month: a `monthOfCreature: true` flag in `game/data/monsters.json` on Griffin, Centaur, Pegasus and Gremlin (data, so a new faction adds its own). The base creature is named; its dwelling doubles whether or not it is upgraded.
+   - Growth: `endTurn` in `game/heroes/state/towns.js:118` passes the week's creature to `growCreatures` (`:45`); it gets the month as well. Creature's month: a dwelling of that creature (base or upgraded tier, i.e. the creature's tier in its own faction's town) ends with `(left + growth (+5 if also...)) * 2`; Plague: `floor(left / 2)` and no growth. Other dwellings grow as usual. Map dwellings (7.4) are not touched.
+   - Window: `weekNameMessage` (`special-weeks.js:65`) gets the two new texts; the title is "New month" for all three kinds (`app/heroes/modules/turn.module.js:61`).
+   - Tests: `tests/behavior/behavior.special-weeks.test.js` (its `rollsInTurn`, `pickOf`, `startSecondWeek`, `availableInWhitemoon` helpers), a new `describe('special months')` there, with a `startSecondMonth` helper (27 `endTurns` then `clickEndTurn`). It uses the real `monsters.json`, as the weeks' tests do, so the creature list is read from the data flag.
 3. **7.23** The creature's month bringing new wandering groups onto the map.
 
 ## Left out
