@@ -287,6 +287,7 @@ export function createBattle({
   attacker,
   defender,
   walls = null,
+  obstacles = [],
   defenderBonuses = NO_DEFENDER_BONUSES,
   definitions
 }) {
@@ -361,6 +362,7 @@ export function createBattle({
     effects: [],
     messages: [],
     walls,
+    obstacles,
     // What shoots as each round starts, in turn, before every stack.
     roundStartShooters: walls ? [...towerIdsOf(walls), CATAPULT] : [],
     catapultShooting: walls ? catapultShootingOf(sides.attacker, definitions) : null,
@@ -803,12 +805,15 @@ function canStandFor(battle, stack) {
   const side = fightsFor(stack)
   const blockedByWalls = (hex) =>
     battle.walls && blocksStanding({ walls: battle.walls, stacks: battle.stacks, side, hex })
+  const blockedByObstacles = (hex) =>
+    (battle.obstacles ?? []).some(({ hexes }) => hexes.some((blocked) => isSameHex(blocked, hex)))
   return (hex) =>
     isOnBattlefield(hex) &&
     getStackHexes(stack, hex).every(
       (part) =>
         isOnBattlefieldOrEdge(part) &&
         !blockedByWalls(part) &&
+        !blockedByObstacles(part) &&
         !others.some((other) => coversHex(other, part))
     )
 }

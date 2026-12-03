@@ -168,7 +168,12 @@ function monsterMoodRolled(outcome) {
 function meetMonsters(outcome) {
   const battle = {
     type: APP_FACT_BATTLE_STARTED,
-    detail: { ...toEntityFactDetail(outcome), count: outcome.count, stacks: outcome.stacks }
+    detail: {
+      ...toEntityFactDetail(outcome),
+      count: outcome.count,
+      stacks: outcome.stacks,
+      battlefieldObstacles: outcome.battlefieldObstacles
+    }
   }
   if (!outcome.flees) {
     return { facts: [...monsterMoodRolled(outcome), battle] }

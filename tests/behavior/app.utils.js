@@ -195,7 +195,8 @@ function createGameFetch({ scenario, definitions, musicTracks = [] }) {
     'score-ranks.json': definitions.scoreRanks,
     'marketplace.json': definitions.marketplace,
     'markets.json': definitions.markets,
-    'factions.json': definitions.factions
+    'factions.json': definitions.factions,
+    'battle-obstacles.json': definitions.battleObstacles
   }
   const routes = {
     'scenarios/scenario.json': scenario,

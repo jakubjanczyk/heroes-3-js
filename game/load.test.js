@@ -70,7 +70,8 @@ describe('bootstrap', () => {
       scoreRanks: { Imp: { from: 1, to: 4 } },
       marketplace: { kinds: { GOLD_PILE: 'gold' }, rates: {} },
       markets: { TRADING_POST: { name: 'Trading Post', marketplaces: 5 } },
-      factions: { TOWER: { nativeTerrain: 'snow' } }
+      factions: { TOWER: { nativeTerrain: 'snow' } },
+      battleObstacles: { OBDINO1: { terrains: ['dirt'], width: 2, height: 1, blocked: [0, 1] } }
     }
 
     const fetch = createFakeFetch({
@@ -94,7 +95,8 @@ describe('bootstrap', () => {
       './game/data/score-ranks.json': definitions.scoreRanks,
       './game/data/marketplace.json': definitions.marketplace,
       './game/data/markets.json': definitions.markets,
-      './game/data/factions.json': definitions.factions
+      './game/data/factions.json': definitions.factions,
+      './game/data/battle-obstacles.json': definitions.battleObstacles
     })
 
     const loaded = await loadGame({ fetch })

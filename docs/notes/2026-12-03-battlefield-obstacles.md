@@ -15,15 +15,28 @@ Checked against an open-source engine's battle setup and its obstacle table (126
 
 ## Parts
 
-1. **5.3.1 Obstacles that block** (this part): the usual obstacles of each terrain as data (`game/data/battle-obstacles.json`: terrains, width, height, blocked hexes), placed from the tile, drawn as placeholders with their name on hover, blocking walking, the computer's stacks and Auto combat going around them; kept on reload.
+1. **5.3.1 Obstacles that block** (this part): the usual obstacles of each terrain as data (`game/data/battle-obstacles.json`: terrains, width, height, blocked hexes), placed from the tile, drawn as placeholders, blocking walking, the computer's stacks and Auto combat going around them; kept on reload.
 2. **5.3.2 The large fixed obstacles** (cliffs, ravines), and the special battlefields (beach, magic plains, ...) when they come.
 
 ## Decisions
 
-- A scenario monster may give `"battlefieldObstacles"`: a list of `{ "type", "hex" }` in place of the roll; `[]` means none. The behavior test builder `aMonster()` gives `[]`, so the battle tests that exist keep a clear field; obstacle tests set their own or use a tile.
-- Obstacle pictures come with sprites (10.1); a placeholder shape for now. Hovering one shows its name in the status bar: our own wording until checked.
+- A scenario monster may give `"battlefieldObstacles"`: a list of `{ "type", "hex" }` (rows and columns from 0, the hex the obstacle's blocked offsets count from) in place of the roll; `[]` means none. It is saved in `fact.battle.started`.
+- Behavior tests load their own definitions, so a battle there has no obstacles unless the test gives `battleObstacles`; the battle tests that exist keep a clear field without a switch.
+- Obstacle pictures come with sprites (10.1); a placeholder rock for now. The game names no obstacle, so hovering one shows nothing.
+- An obstacle type is keyed by its picture's name (`OBDINO1`), the only name the sources give it.
 - Spells that make or clear obstacles stay in 5.8.
 
 ## Open questions
 
 - The placement numbers (5–12 hexes, 40% large obstacle, columns kept clear) come from one source only.
+
+## Built (5.3.1)
+
+- The rules are in `game/heroes/battle-obstacles.js`: the roll from the tile and the hexes an obstacle blocks, from `game/data/battle-obstacles.json` (55 obstacles, the large fixed ones left out). A blocked offset counts on a 17-hex row (an edge column each side); landing an odd row's obstacle on an even row moves it one hex left.
+- The battle keeps `obstacles` with their hexes; a stack can't stand on one, so walking, the computer's stacks and Auto combat go around them, and flyers land past them.
+- A siege of a walled town has none.
+- Tests: `tests/behavior/behavior.battle-obstacles.test.js`.
+
+## Left
+
+- 5.3.2, and a behavior test that a walled siege has no obstacles (the rule is one line; the siege set-up is long).
