@@ -1605,3 +1605,15 @@
     }
   }
 }
+
+/* On a landscape phone the window's picture would push its buttons off the screen. */
+@media (max-height: 500px) {
+  .building-window {
+    gap: var(--space-2xs);
+    padding: var(--space-sm);
+  }
+
+  .building-window__picture {
+    inline-size: 30%;
+  }
+}
