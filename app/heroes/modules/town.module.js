@@ -15,6 +15,7 @@ import {
   availableCreatures,
   builtIn,
   dailyIncomeOf,
+  hasBuiltToday,
   isDefendedAgainst,
   producedThisWeek,
   townGarrison,
@@ -274,7 +275,8 @@ export const registerTownModule = defineModule(
         },
         ownedTowns: townIdsOf(state.get(), viewingPlayer(state.get())).map((townId) => ({
           entityId: townId,
-          name: nameOf(townId)
+          name: nameOf(townId),
+          builtToday: hasBuiltToday(state.get(), townId)
         })),
         goldIncome: dailyIncomeOf(current.towns.byId[openTownId], definitions).GOLD_PILE ?? 0,
         hallIcon: describeTownBox({ catalogue: catalogueOf(openTownId), built }).hall,
