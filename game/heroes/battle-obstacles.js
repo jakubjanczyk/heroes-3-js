@@ -11,7 +11,11 @@ const toHex = (index) => ({
 })
 
 export function getObstacleHexes({ type, hex }, definitions) {
-  const blocked = definitions?.battleObstacles?.[type]?.blocked ?? []
+  const definition = definitions?.battleObstacles?.[type]
+  const blocked = definition?.blocked ?? []
+  if (definition?.fixed) {
+    return blocked.map(toHex)
+  }
   return blocked.map((offset) => {
     const target = toHex(toIndex(hex) + offset)
     const shifted = hex.row % 2 === 1 && target.row % 2 === 0
@@ -53,14 +57,36 @@ function placementsOf(type, blocked, definitions) {
   )
 }
 
+const LARGE_OBSTACLE_PERCENT = 40
+
+function rollLargeObstacle(random, largeTypes, definitions) {
+  if (random(100) >= LARGE_OBSTACLE_PERCENT || largeTypes.length === 0) {
+    return null
+  }
+  const type = largeTypes[random(largeTypes.length)]
+  return { obstacle: { type }, hexes: getObstacleHexes({ type }, definitions) }
+}
+
 export function rollBattlefieldObstacles({ tile, terrain, definitions }) {
   const all = definitions?.battleObstacles ?? {}
-  const types = Object.keys(all).filter((type) => all[type].terrains?.includes(terrain))
+  const onTerrain = Object.keys(all).filter((type) => all[type].terrains?.includes(terrain))
   const random = tileRandom(tile)
   const blocked = new Set()
   const obstacles = []
   let left = MIN_BLOCKED + random(MAX_BLOCKED - MIN_BLOCKED + 1)
-  let candidates = types
+  const large = rollLargeObstacle(
+    random,
+    onTerrain.filter((type) => all[type].fixed),
+    definitions
+  )
+  if (large) {
+    obstacles.push(large.obstacle)
+    for (const part of large.hexes) {
+      blocked.add(hexKey(part))
+    }
+    left -= Math.floor(large.hexes.length / 2)
+  }
+  let candidates = onTerrain.filter((type) => !all[type].fixed)
   while (left > 0 && candidates.length > 0) {
     const type = candidates[random(candidates.length)]
     const placements = placementsOf(type, blocked, definitions)
