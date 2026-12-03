@@ -126,6 +126,7 @@ const aBlueHero = ({ army, warMachines = [] }) =>
   aHero()
     .withId('hero-2')
     .withName('Valeska')
+    .withSecondarySkills([])
     .ownedBy('blue')
     .withPrimarySkills(SKILLS)
     .withArmy(army)

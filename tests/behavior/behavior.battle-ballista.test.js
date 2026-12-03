@@ -140,6 +140,7 @@ const aBlueHero = ({ army = [stack('TARGET', 100)], warMachines = [] } = {}) =>
     .withName('Valeska')
     .ownedBy('blue')
     .withPrimarySkills(SKILLS)
+    .withSecondarySkills([])
     .withArmy(army)
     .withArtifacts(warMachines)
 
@@ -198,6 +199,16 @@ describe('the Ballista in battle behavior', () => {
       await defend(user)
 
       expect(readCombatMessages().at(-1)).toBe('The Ballista does 5 damage. 5 Targets perish.')
+    })
+
+    test("with the hero's Expert Archery, the Ballista's shot does 50% more", async () => {
+      const { user } = await fight(
+        aFightWithTargets({ hero: aRedHero({ skills: [{ skill: 'ARCHERY', level: 'EXPERT' }] }) })
+      )
+
+      await defend(user)
+
+      expect(readCombatMessages().at(-1)).toBe('The Ballista does 7 damage. 7 Targets perish.')
     })
 
     test("the Ballista's turn comes after the stacks that didn't wait and before the ones that waited", async () => {

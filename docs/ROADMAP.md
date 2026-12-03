@@ -430,7 +430,7 @@ Each comes with the feature it changes; the note has every skill's numbers.
 - [ ] Scouting (7.1)
 - [ ] Estates (3.2)
 - [ ] Learning (4.2)
-- [ ] Archery, Offense, Armorer (5.6)
+- [x] Archery, Offense, Armorer (5.6): `docs/notes/2026-12-03-archery-offense-armorer.md`
 - [x] Leadership and Luck (4.9)
 - [x] Tactics (5.11.7), Ballistics (5.10), Artillery and First Aid (with war machines)
 - [x] Diplomacy (5.2, 5.7)
@@ -614,7 +614,8 @@ See `docs/notes/2026-10-20-battle-attacks.md` and `docs/notes/2026-10-20-ranged-
 - [x] A stack at 0 units stays on its hex as a corpse: it gets no turn, and other stacks can stand on it
 - [ ] Death animation
 - [x] Luck: a lucky strike adds +100% to the damage (4.9)
-- [ ] Jousting (Cavaliers), hatred (Angels and Devils), Offense and Armorer skills
+- [ ] Jousting (Cavaliers)
+- [x] Hatred (Angels and Devils), and the Archery, Offense and Armorer skills (4.7.3)
 
 ### 5.7 Combat Actions (Wait, Defend, Retreat, Surrender)
 See `docs/notes/2026-10-20-wait-defend-auto-combat.md` and `docs/notes/2026-10-20-retreat-surrender-results.md`.

@@ -19,7 +19,7 @@ const DEFENSE_REDUCTION_CAP = 700
 const MOST_ROLLS = 10
 // A lucky strike adds +100% next to the attack bonus, not under its cap.
 const LUCKY_BONUS = 1000
-// So do the Ballista's double damage and a hit on a creature the attacker hates.
+// So do the Ballista's double damage, a hit on a creature the attacker hates, and Offense or Archery.
 const DOUBLED_BONUS = 1000
 const HATE_BONUS = 500
 const LUCK_CHANCE_IN = 24
@@ -46,16 +46,20 @@ function applyAttackAndDefense(
     Math.min(Math.max(advantage, 0) * ATTACK_BONUS_PER_POINT, ATTACK_BONUS_CAP) +
     (lucky ? LUCKY_BONUS : 0) +
     (doubled ? DOUBLED_BONUS : 0) +
-    (attacker.hates?.includes(defender.creature) ? HATE_BONUS : 0)
+    (attacker.hates?.includes(defender.creature) ? HATE_BONUS : 0) +
+    (melee ? (attacker.offensePercent ?? 0) : (attacker.archeryPercent ?? 0)) * 10
   const reduction = withoutDefences
     ? 0
     : Math.min(Math.max(-advantage, 0) * DEFENSE_REDUCTION_PER_POINT, DEFENSE_REDUCTION_CAP)
   const penalty = halved ? HALVED : 1000
+  const armorer = withoutDefences ? 1000 : 1000 - (defender.armorerPercent ?? 0) * 10
   const taken = withoutDefences ? 1000 : getDamageTakenPercent(defender, { melee }) * 10
   const dealt = (dealtPercent * (melee ? 100 : getShotDamagePercent(attacker))) / 10
   // In BigInt: a big stack's product of six factors goes past the integers a Number keeps exact.
-  const scaled = [baseDamage, 1000 + bonus, 1000 - reduction, penalty, taken, dealt].map(BigInt)
-  const damage = scaled.reduce((product, factor) => product * factor) / 1_000_000_000_000_000n
+  const scaled = [baseDamage, 1000 + bonus, 1000 - reduction, penalty, armorer, taken, dealt].map(
+    BigInt
+  )
+  const damage = scaled.reduce((product, factor) => product * factor) / 1_000_000_000_000_000_000n
   return Math.max(1, Number(damage))
 }
 

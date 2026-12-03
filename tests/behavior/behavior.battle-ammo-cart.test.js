@@ -87,6 +87,7 @@ const aBlueHero = ({ army = [stack('BRUTE', 10)], warMachines = [] } = {}) =>
   aHero()
     .withId('hero-2')
     .withName('Valeska')
+    .withSecondarySkills([])
     .ownedBy('blue')
     .withPrimarySkills({ attack: 0, defense: 0, power: 1, knowledge: 1 })
     .withArmy(army)

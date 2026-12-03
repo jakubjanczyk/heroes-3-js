@@ -124,6 +124,17 @@ function heroControlOf({ controlledBy, abilities }, heroSkillLevelOf) {
   }
 }
 
+const OFFENSE_PERCENT = Object.freeze([0, 10, 20, 30])
+const ARCHERY_PERCENT = Object.freeze([0, 10, 25, 50])
+const ARMORER_PERCENT = Object.freeze([0, 5, 10, 15])
+const NO_COMBAT_SKILLS = Object.freeze({ offensePercent: 0, archeryPercent: 0, armorerPercent: 0 })
+
+const combatSkillsOf = (hero) => ({
+  offensePercent: OFFENSE_PERCENT[skillLevelOf(hero, 'OFFENSE')],
+  archeryPercent: ARCHERY_PERCENT[skillLevelOf(hero, 'ARCHERY')],
+  armorerPercent: ARMORER_PERCENT[skillLevelOf(hero, 'ARMORER')]
+})
+
 const ownCastsOf = ({ casts, summonsDemons }) => ({
   casts: casts ?? null,
   castsLeft: casts?.times ?? 0,
@@ -145,6 +156,7 @@ function createStack({
   immunities = { mindSpells: false, spellLevel: 0 },
   magicResistance = 0,
   heroSkillLevelOf = () => 0,
+  combatSkills = NO_COMBAT_SKILLS,
   definitions
 }) {
   const definition = { ...UNKNOWN_CREATURE, ...definitions?.monsters?.[creature] }
@@ -199,6 +211,7 @@ function createStack({
     spellAfterAttack: definition.spellAfterAttack ?? null,
     ...ownCastsOf(definition),
     luck,
+    ...combatSkills,
     cancelledInBattle,
     spells: [],
     hex
@@ -311,6 +324,7 @@ export function createBattle({
     const entity = sides[side]
     return {
       skills: entity.skills,
+      combatSkills: combatSkillsOf(entity),
       morale: inBattle(
         'morale',
         getHeroMorale({

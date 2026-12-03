@@ -105,6 +105,7 @@ const aDefenceScenario = ({ buildings, hero = null } = {}) =>
       aHero()
         .withId('hero-2')
         .withName('Valeska')
+        .withSecondarySkills([])
         .ownedBy('blue')
         .withPrimarySkills(NO_SKILLS)
         .withArmy([stack('MARKSMAN')])
