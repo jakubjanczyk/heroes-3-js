@@ -112,10 +112,30 @@ What we decide:
 - Messages keep the base amount (the chest's "1000 experience", the battle results window); the hero screen's Experience shows the raised total.
 - `experienceWithLearning` and `estatesGoldOf` (`game/heroes/secondary-skills.js`); Learning is applied in `hero-levels.module.js`, which saves the raised amount in `fact.hero.experience.gained`; Estates is part of `dailyIncomeOfPlayer` (`game/heroes/state/kingdoms.js`).
 
+## Scouting (4.7.3)
+
+How the game does it (checked 2026-12-03 against the wiki's Scouting and Scouting radius pages and the reference engine's skill data and code):
+
+- A hero sees 5 tiles; Basic Scouting adds 1, Advanced 2, Expert 3, so 6 / 7 / 8. The wiki's +3 / +5 for Advanced and Expert is Horn of the Abyss, which we leave out.
+- The radius counts wherever the hero sees: from the start of the game, after every step of a walk and after a teleport.
+- Learning the skill or raising it (a level-up pick or a Witch Hut) reveals the tiles in the new radius around where the hero stands at once, without waiting for a step.
+- The Speculum and Spyglass add 1 each (up to 10 with Expert Scouting); a scouting specialty is Horn of the Abyss only.
+
+What we decide:
+
+- `fog` reads the hero's radius from their skills: at the start from their starting skills (`startingSecondarySkills`), after a step or teleport (`fact.hero.moved`) from the skills they have, and on `fact.hero.secondarySkill.learned` from the skill just learned, revealing around the hero's tile. A reload replays the same.
+- Computer heroes exploring weigh a tile by what their own radius would reveal from it.
+- Towns and mines see as they did.
+
+Not yet:
+
+- The Speculum and Spyglass, with the artifacts that are not in the data yet (7.8).
+- A hired hero who has Scouting revealing more than the town sees: no hero in the tavern can have it until the other classes come (4.5.4) and a retreated hero keeps their skills (4.5.5).
+
 ## Not yet
 
 - Skill pictures; the initials stand in.
 - The hero's portrait in the level-up popup; the initial stands in.
 - Guaranteed Wisdom and magic school offers: 4.8.2.3, see `2026-10-31-mage-guild.md`.
-- The other effects (4.7.3; Estates and Learning are done, Scouting comes next), the Witch Hut and other ways to learn a skill (7.7).
+- The other effects (4.7.3; Estates, Learning and Scouting are done), the Witch Hut and other ways to learn a skill (7.7).
 - The other Knights (Tyris), the Clerics and the other factions' heroes.
