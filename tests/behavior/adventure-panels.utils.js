@@ -126,6 +126,10 @@ export function readHelpPopupText(title) {
   return screen.getByRole('tooltip', { name: title }).querySelector('p').textContent
 }
 
+export function readOnlyPopupLine() {
+  return screen.getByRole('tooltip').querySelector('p').textContent
+}
+
 export function readMovementPointsOf(heroName) {
   const item = getHeroInHeroList(heroName).closest('li')
   const bar = within(item).getByRole('progressbar', { name: 'Movement points' })
@@ -146,6 +150,17 @@ export function getResourceBarItems() {
   return within(resourceBar)
     .getAllByRole('listitem')
     .map((item) => item.textContent.replace(/\s+/g, ' ').trim())
+}
+
+export function getResourceInResourceBar(resourceName) {
+  const resourceBar = screen.getByRole('list', { name: 'Resources' })
+  return within(resourceBar)
+    .getAllByRole('listitem')
+    .find((item) => item.textContent.trim().startsWith(`${resourceName} `))
+}
+
+export function getDateInResourceBar() {
+  return screen.getByText(/^Month: \d+, Week: \d+, Day: \d+$/)
 }
 
 export function expectResourceTotal(resourceName, amount) {
