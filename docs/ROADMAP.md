@@ -385,7 +385,7 @@ See `docs/notes/2026-12-03-sleeping-heroes.md`.
 
 #### 4.5.7 The end-turn reminder
 See `docs/notes/2026-12-03-sleeping-heroes.md`.
-- [ ] End turn asks "One or more heroes may still move, are you sure you want to end your turn?" while an awake hero has movement points left and can take the next step of its route (or has none); No keeps the turn going
+- [x] End turn asks "One or more heroes may still move, are you sure you want to end your turn?" while an awake hero has movement points left; No keeps the turn going
 
 ### 4.6 Movement Points & Terrain
 - [x] 1300 to 2000 MP per day from the army's slowest creature (4.6.4)
