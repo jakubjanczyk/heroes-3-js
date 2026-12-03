@@ -59,6 +59,10 @@ export function getTownInTownList(townName) {
   return within(getTownList()).getByRole('button', { name: townName })
 }
 
+export function isMarkedBuiltToday(town) {
+  return town.getAttribute('aria-description') === 'Built today'
+}
+
 export function readTownList() {
   return within(getTownList())
     .queryAllByRole('button')

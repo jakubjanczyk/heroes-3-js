@@ -16,6 +16,7 @@ import {
   getMoveButton,
   getTownInfoBox,
   getTownInTownList,
+  isMarkedBuiltToday,
   readArmySlots,
   readTownList
 } from './adventure-panels.utils.js'
@@ -28,6 +29,7 @@ import {
 import { loadAppStyles } from './app-styles.js'
 import { aHero, aScenario, aTown } from './builders.js'
 import {
+  buildInTown,
   enterTownAt,
   getTownInTownScreenList,
   getVisitingHero,
@@ -66,6 +68,20 @@ const aTwoTownScenario = ({
     .withSize(16, 7)
     .withEntities(hero, whitemoon, kirkwall)
     .withDefinitions(gameDefinitions)
+
+const aBuildingScenario = ({ kirkwall = aKirkwall() } = {}) =>
+  aTwoTownScenario({ whitemoon: aWhitemoon().ownedByPlayer().withBuildings(['TAVERN']), kirkwall })
+    .withDefinitions({
+      ...gameDefinitions,
+      towns: readGameData('towns.json'),
+      buildings: readGameData('buildings.json')
+    })
+    .withStartingResources({ GOLD_PILE: 2500 })
+
+async function buildTownHallInWhitemoon(user) {
+  await enterTownAt(WHITEMOON_ENTRANCE.x, WHITEMOON_ENTRANCE.y)
+  await buildInTown(user, 'Town Hall')
+}
 
 async function setupApp(scenario, options = {}) {
   return setupMovementBehaviorApp({ loadGameOptions: scenario.build(), ...options })
@@ -235,6 +251,39 @@ describe('town ownership behavior', () => {
 
       expect(readTownName()).toBe('Kirkwall')
     })
+    test('does not mark a town where nothing was built today', async () => {
+      await setupApp(aBuildingScenario())
+
+      expect(isMarkedBuiltToday(getTownInTownList('Whitemoon'))).toBe(false)
+    })
+
+    test('marks the town as built today after the player builds there', async () => {
+      const { user } = await setupApp(aBuildingScenario())
+      await buildTownHallInWhitemoon(user)
+
+      await leaveTown(user)
+
+      expect(isMarkedBuiltToday(getTownInTownList('Whitemoon'))).toBe(true)
+    })
+
+    test('does not mark another owned town when the player builds in one', async () => {
+      const { user } = await setupApp(aBuildingScenario({ kirkwall: aKirkwall().ownedByPlayer() }))
+      await buildTownHallInWhitemoon(user)
+
+      await leaveTown(user)
+
+      expect(isMarkedBuiltToday(getTownInTownList('Kirkwall'))).toBe(false)
+    })
+
+    test('removes the built today mark when the turn ends', async () => {
+      const { user } = await setupApp(aBuildingScenario())
+      await buildTownHallInWhitemoon(user)
+      await leaveTown(user)
+
+      await clickEndTurn(user)
+
+      expect(isMarkedBuiltToday(getTownInTownList('Whitemoon'))).toBe(false)
+    })
   })
 
   describe('opening an owned town from the map', () => {
@@ -313,9 +362,27 @@ describe('town ownership behavior', () => {
 
       expect(readTownName()).toBe('Kirkwall')
     })
+    test('marks the town as built today in the town screen town list after the player builds there', async () => {
+      const { user } = await setupApp(aBuildingScenario())
+
+      await buildTownHallInWhitemoon(user)
+
+      expect(isMarkedBuiltToday(getTownInTownScreenList('Whitemoon'))).toBe(true)
+    })
   })
 
   describe('after a reload', () => {
+    test('keeps the built today mark on the same day', async () => {
+      const eventLog = createMemoryEventLog()
+      const { user } = await setupApp(aBuildingScenario(), { eventLog })
+      await buildTownHallInWhitemoon(user)
+      await leaveTown(user)
+
+      await setupApp(aBuildingScenario(), { eventLog })
+
+      expect(isMarkedBuiltToday(getTownInTownList('Whitemoon'))).toBe(true)
+    })
+
     test('keeps a captured town owned', async () => {
       const eventLog = createMemoryEventLog()
       const { user } = await setupApp(aTwoTownScenario(), { eventLog })

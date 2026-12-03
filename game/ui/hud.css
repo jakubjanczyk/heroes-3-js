@@ -339,11 +339,20 @@
   }
 }
 
+.town-list__built-today {
+  position: absolute;
+  top: 1px;
+  right: 2px;
+  color: #e04040;
+  font: 700 0.6rem / 1 sans-serif;
+}
+
 .town-list__item {
   display: grid;
 }
 
 .town-list__town {
+  position: relative;
   appearance: none;
   padding: 0;
   border: 1px solid var(--trim-gold-dark);

@@ -141,7 +141,7 @@ Heroes 3 lets the player open their own towns from the sidebar or the map, with 
 - [x] Clicking an owned town on the map opens its town screen; the town cursor shows over it (1.2)
 - [x] A town opened without a hero shows an empty visiting hero row; leaving returns to the map
 - [x] The town list on the town screen's panel switches between owned towns (2.3)
-- [ ] A town that has built a building today shows it in the town list (the game draws the town's list picture another way); the mark goes at the new day
+- [x] A town that has built a building today shows it in the town list (the game draws the town's list picture another way); the mark goes at the new day. See `docs/notes/2026-12-03-town-list-built-today.md`
 - [x] Ownership persisted in the event log; an open town screen is shown again after reload
 
 ### 2.4 Adventure Map Messages
