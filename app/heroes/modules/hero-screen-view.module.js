@@ -14,19 +14,27 @@ import { hasSpellBook } from '../../../game/heroes/spell-book.js'
 import { describeSpellPoints, getHeroSpellPoints } from '../../../game/heroes/spell-points.js'
 import { upgradeOfStack } from '../../../game/heroes/state/armies.js'
 import { heroById } from '../../../game/heroes/state/hero-details.js'
-import { selectedHeroIdOf, viewingPlayer } from '../../../game/state/queries.js'
 import {
+  heroIdsOf,
+  heroTile,
+  selectedHeroIdOf,
+  viewingPlayer
+} from '../../../game/state/queries.js'
+import {
+  APP_COMMAND_CAMERA_CENTER_ON_TILE,
   APP_COMMAND_HERO_ARTIFACT_COMBINATION_REQUESTED,
   APP_COMMAND_HERO_ARTIFACT_PUT_BACK_REQUESTED,
   APP_COMMAND_HERO_ARTIFACT_PUT_REQUESTED,
   APP_COMMAND_HERO_ARTIFACT_TAKE_REQUESTED,
   APP_COMMAND_HERO_BACKPACK_SCROLL_REQUESTED,
+  APP_COMMAND_HERO_SELECT_REQUESTED,
   APP_COMMAND_HERO_STACK_MOVE_REQUESTED,
   APP_COMMAND_HERO_STACK_SPLIT_REQUESTED,
   APP_COMMAND_STACK_DISMISS_REQUESTED,
   APP_COMMAND_STACK_UPGRADE_REQUESTED,
   APP_FACT_HERO_ARMY_CHANGED,
   APP_FACT_HERO_ARTIFACTS_CHANGED,
+  APP_FACT_HERO_SELECTED,
   APP_FACT_WORLD_READY,
   APP_UI_ADVENTURE_MAP_COVERED,
   APP_UI_ADVENTURE_MAP_UNCOVERED,
@@ -59,6 +67,7 @@ import {
 
 const DEFAULT_HERO_NAME = 'Hero'
 const SELECT_TEXT = { hero: 'Select %s' }
+const SPLIT_TEXT = 'Split %s'
 const ARTIFACT_PICTURE = 'hero-screen__artifact-picture'
 
 function statusSourceAt(target) {
@@ -118,6 +127,10 @@ function popupSourceAt(target) {
   )
 }
 
+function heroInListAt(target) {
+  return target?.closest?.('.hero-screen__hero[data-hero-id]') ?? null
+}
+
 function renderSecondarySkill(slot, document, skill) {
   const level = document.createElement('span')
   level.className = 'hero-screen__secondary-skill-level'
@@ -158,8 +171,8 @@ export const registerHeroScreenViewModule = defineModule(
       const portrait = heroScreen.querySelector('.hero-screen__portrait')
       portrait.setAttribute('aria-label', heroName)
       portrait.textContent = heroName.charAt(0)
-      heroScreen.querySelector('.hero-screen__heroes .hero-screen__hero').textContent =
-        heroName.charAt(0)
+      portrait.dataset.status = heroClass ? `${heroName} the ${heroClass.name}` : heroName
+      showHeroList(hero?.id)
       heroScreen.querySelector('.hero-screen__name').textContent = heroName
       heroScreen.querySelector('.hero-screen__level').textContent =
         `Level ${levelForExperience(hero?.experience ?? 0)} ${heroClass?.name ?? ''}`.trim()
@@ -173,6 +186,44 @@ export const registerHeroScreenViewModule = defineModule(
       showSpellPoints(hero)
       showSpellBook(hero)
       showArmy()
+    }
+
+    function renderHeroInList(heroId, shownHeroId) {
+      const name = heroById(state.get(), heroId)?.name ?? DEFAULT_HERO_NAME
+      const button = document.createElement('button')
+      button.type = 'button'
+      button.className = 'hero-screen__hero'
+      button.dataset.heroId = heroId
+      button.setAttribute('aria-label', name)
+      if (heroId === shownHeroId) {
+        button.setAttribute('aria-current', 'true')
+      }
+      button.textContent = name.charAt(0)
+      return button
+    }
+
+    function showHeroList(shownHeroId) {
+      const heroIds = heroIdsOf(state.get(), viewingPlayer(state.get()))
+      heroScreen.querySelectorAll('.hero-screen__heroes > li').forEach((place, index) => {
+        const heroId = heroIds[index]
+        place.replaceChildren(...(heroId ? [renderHeroInList(heroId, shownHeroId)] : []))
+      })
+    }
+
+    function switchToHero(heroId) {
+      if (heroId === selectedHero()?.id) {
+        return
+      }
+      closePopup()
+      closeStackDialog()
+      if (selectedHero()?.artifacts?.held) {
+        emit(APP_COMMAND_HERO_ARTIFACT_PUT_BACK_REQUESTED, {})
+      }
+      emit(APP_COMMAND_HERO_SELECT_REQUESTED, { heroId })
+      const tile = heroTile(state.get(), heroId)
+      if (tile) {
+        emit(APP_COMMAND_CAMERA_CENTER_ON_TILE, { tile })
+      }
     }
 
     function showSpellBook(hero) {
@@ -255,7 +306,11 @@ export const registerHeroScreenViewModule = defineModule(
         if (skills[index]) {
           slot.dataset.skillIndex = String(index)
           renderSecondarySkill(slot, document, skills[index])
+          return
         }
+        delete slot.dataset.skillIndex
+        delete slot.dataset.status
+        slot.replaceChildren()
       })
     }
 
@@ -403,6 +458,7 @@ export const registerHeroScreenViewModule = defineModule(
         container: heroScreen,
         slotLists: heroScreen.querySelectorAll('.hero-screen__army'),
         splitButton: heroScreen.querySelector('.hero-screen__split'),
+        splitText: SPLIT_TEXT,
         selectText: SELECT_TEXT,
         showStatus,
         onMove: (move) => emit(APP_COMMAND_HERO_STACK_MOVE_REQUESTED, move),
@@ -439,6 +495,33 @@ export const registerHeroScreenViewModule = defineModule(
       }
     }
 
+    function clickControl(target) {
+      if (target.closest('.hero-screen__spell-book')) {
+        emit(APP_UI_SPELL_BOOK_OPEN_REQUESTED, { heroId: selectedHero()?.id })
+        return true
+      }
+
+      const heroInList = heroInListAt(target)
+      if (heroInList) {
+        switchToHero(heroInList.dataset.heroId)
+        return true
+      }
+
+      if (target.closest('.hero-screen__split')) {
+        rearranging.toggleSplitMode()
+        return true
+      }
+
+      const backpackArrow = target.closest('.hero-screen__backpack-arrow')
+      if (backpackArrow) {
+        emit(APP_COMMAND_HERO_BACKPACK_SCROLL_REQUESTED, {
+          direction: backpackArrow.dataset.direction
+        })
+        return true
+      }
+      return false
+    }
+
     function showStatus(text) {
       heroScreen.querySelector('.hero-screen__status-bar').textContent = text
     }
@@ -473,6 +556,14 @@ export const registerHeroScreenViewModule = defineModule(
           }
         },
         {
+          type: APP_FACT_HERO_SELECTED,
+          handler: () => {
+            if (heroScreen) {
+              fillHeroScreen()
+            }
+          }
+        },
+        {
           type: APP_UI_ADVENTURE_MAP_COVERED,
           handler: () => {
             isMapCovered = true
@@ -503,21 +594,7 @@ export const registerHeroScreenViewModule = defineModule(
               return
             }
 
-            if (event.target.closest('.hero-screen__spell-book')) {
-              emit(APP_UI_SPELL_BOOK_OPEN_REQUESTED, { heroId: selectedHero()?.id })
-              return
-            }
-
-            if (event.target.closest('.hero-screen__split')) {
-              rearranging.toggleSplitMode()
-              return
-            }
-
-            const backpackArrow = event.target.closest('.hero-screen__backpack-arrow')
-            if (backpackArrow) {
-              emit(APP_COMMAND_HERO_BACKPACK_SCROLL_REQUESTED, {
-                direction: backpackArrow.dataset.direction
-              })
+            if (clickControl(event.target)) {
               return
             }
 
@@ -609,6 +686,7 @@ export const registerHeroScreenViewModule = defineModule(
       APP_FACT_WORLD_READY,
       APP_FACT_HERO_ARMY_CHANGED,
       APP_FACT_HERO_ARTIFACTS_CHANGED,
+      APP_FACT_HERO_SELECTED,
       APP_UI_ADVENTURE_MAP_COVERED,
       APP_UI_ADVENTURE_MAP_UNCOVERED,
       APP_UI_ADVENTURE_SPELL_PICKED,
@@ -616,11 +694,13 @@ export const registerHeroScreenViewModule = defineModule(
       APP_UI_HERO_SCREEN_OPEN_REQUESTED
     ],
     produces: [
+      APP_COMMAND_CAMERA_CENTER_ON_TILE,
       APP_COMMAND_HERO_ARTIFACT_COMBINATION_REQUESTED,
       APP_COMMAND_HERO_ARTIFACT_TAKE_REQUESTED,
       APP_COMMAND_HERO_ARTIFACT_PUT_REQUESTED,
       APP_COMMAND_HERO_ARTIFACT_PUT_BACK_REQUESTED,
       APP_COMMAND_HERO_BACKPACK_SCROLL_REQUESTED,
+      APP_COMMAND_HERO_SELECT_REQUESTED,
       APP_COMMAND_HERO_STACK_MOVE_REQUESTED,
       APP_COMMAND_HERO_STACK_SPLIT_REQUESTED,
       APP_COMMAND_STACK_DISMISS_REQUESTED,
