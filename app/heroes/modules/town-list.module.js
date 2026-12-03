@@ -1,10 +1,12 @@
 import { isTown } from '../../../game/domain/entity-queries.js'
 import { getTownName } from '../../../game/heroes/entity-behaviors/town.js'
-import { viewingPlayersTownIds } from '../../../game/heroes/state/towns.js'
+import { hasBuiltToday, viewingPlayersTownIds } from '../../../game/heroes/state/towns.js'
 import {
   APP_COMMAND_CAMERA_CENTER_ON_TILE,
   APP_COMMAND_TOWN_OPEN_REQUESTED,
+  APP_FACT_TOWN_BUILDING_BUILT,
   APP_FACT_TOWN_CAPTURED,
+  APP_FACT_TURN_ENDED,
   APP_FACT_WORLD_READY,
   APP_UI_HERO_SELECTED,
   APP_UI_TOWN_SELECTED
@@ -29,7 +31,8 @@ export const registerTownListModule = defineModule(
       renderTownList(townList, env.document, {
         towns: viewingPlayersTownIds(state.get()).map((entityId) => ({
           entityId,
-          name: getTownName({ entity: townsById.get(entityId), definitions })
+          name: getTownName({ entity: townsById.get(entityId), definitions }),
+          builtToday: hasBuiltToday(state.get(), entityId)
         })),
         selectedTownId
       })
@@ -92,10 +95,9 @@ export const registerTownListModule = defineModule(
             render()
           }
         },
-        {
-          type: APP_FACT_TOWN_CAPTURED,
-          handler: () => render()
-        },
+        ...[APP_FACT_TOWN_CAPTURED, APP_FACT_TOWN_BUILDING_BUILT, APP_FACT_TURN_ENDED].map(
+          (type) => ({ type, handler: () => render() })
+        ),
         {
           type: APP_UI_HERO_SELECTED,
           handler: () => {
@@ -111,7 +113,13 @@ export const registerTownListModule = defineModule(
   {
     id: 'town-list',
     phase: 'view',
-    consumes: [APP_FACT_WORLD_READY, APP_FACT_TOWN_CAPTURED, APP_UI_HERO_SELECTED],
+    consumes: [
+      APP_FACT_WORLD_READY,
+      APP_FACT_TOWN_CAPTURED,
+      APP_FACT_TOWN_BUILDING_BUILT,
+      APP_FACT_TURN_ENDED,
+      APP_UI_HERO_SELECTED
+    ],
     produces: [
       APP_UI_TOWN_SELECTED,
       APP_COMMAND_CAMERA_CENTER_ON_TILE,
