@@ -112,6 +112,8 @@ export const APP_FACT_PREVIEW_CLEARED = 'fact.preview.cleared'
 // A player's turn is over; the new day is APP_FACT_TURN_ENDED, once every player's turn is.
 export const APP_FACT_PLAYER_TURN_ENDED = 'fact.player.turn.ended'
 export const APP_FACT_TURN_ENDED = 'fact.turn.ended'
+// The name of the week starting with the next turn, and the creature whose growth it raises.
+export const APP_FACT_WEEK_NAMED = 'fact.week.named'
 export const APP_FACT_PLAYER_VANQUISHED = 'fact.player.vanquished'
 export const APP_FACT_PLAYER_WON = 'fact.player.won'
 export const APP_FACT_BATTLE_STARTED = 'fact.battle.started'
@@ -264,6 +266,7 @@ const APP_PERSISTED_FACT_TYPES = new Set([
   APP_FACT_INTERACTIONS_QUEUED,
   APP_FACT_PLAYER_TURN_ENDED,
   APP_FACT_TURN_ENDED,
+  APP_FACT_WEEK_NAMED,
   APP_FACT_PLAYER_VANQUISHED,
   APP_FACT_PLAYER_WON,
   APP_FACT_BATTLE_STARTED,
