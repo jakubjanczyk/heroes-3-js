@@ -761,6 +761,17 @@ describe('computer heroes exploring behavior', () => {
     expectHeroAt(25, 0, 'hero-2')
   })
 
+  // With Expert Scouting blue has explored 21 to 29 from 29. The monster at 25 guards 24 and 26, so
+  // blue's hero reaches only 27 to 29; from 27 it sees 19 and 20.
+  test('a blue hero with Expert Scouting walks to where its own sight shows it unexplored ground', async () => {
+    const scout = aBlueHero(29).withSecondarySkills([{ skill: 'SCOUTING', level: 'EXPERT' }])
+    const { user } = await setupApp(anExploringRowScenario(scout, aMonster().at(25, 0)))
+
+    await endTurn(user)
+
+    expectHeroAt(27, 0, 'hero-2')
+  })
+
   test('a blue hero standing in its own town leaves it to explore', async () => {
     const { user } = await setupApp(
       aScenario()

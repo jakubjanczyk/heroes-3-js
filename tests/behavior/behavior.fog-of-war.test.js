@@ -13,9 +13,15 @@ import {
   holdRightButtonOn,
   hoverTile,
   isTileExplored,
+  readMinimapTileColour,
   readPreviewPathTiles
 } from './adventure-map.utils.js'
-import { expectStatusBarText } from './adventure-panels.utils.js'
+import {
+  closeInteractionModal,
+  closeLevelUpPopup,
+  expectStatusBarText,
+  takeFromTreasureChest
+} from './adventure-panels.utils.js'
 import {
   createMemoryEventLog,
   readGameData,
@@ -23,7 +29,15 @@ import {
   waitMs
 } from './app.utils.js'
 import { loadAppStyles } from './app-styles.js'
-import { aHero, aMine, aMonster, aScenario, aTown } from './builders.js'
+import {
+  aBonusObject,
+  aHero,
+  aMine,
+  aMonster,
+  aScenario,
+  aTown,
+  aTreasureChest
+} from './builders.js'
 import { GRASS, ROCK } from './terrain-codes.js'
 import { buildInTown, enterTownAt, leaveTown } from './town-screen.utils.js'
 
@@ -68,6 +82,60 @@ const aLookoutScenario = (town) =>
     .withEntities(aHero().at(TOWN_TILE.x, 2), town.at(TOWN_TILE.x, TOWN_TILE.y))
     .withDefinitions({ ...gameDefinitions, towns: aCastleWithALookoutTower() })
     .withStartingResources({ GOLD_PILE: 5000 })
+
+const scouting = (level) => [{ skill: 'SCOUTING', level }]
+
+const heroClasses = readGameData('hero-classes.json')
+
+const scoutingDefinitions = {
+  ...gameDefinitions,
+  heroClasses: {
+    ...heroClasses,
+    SCOUT: { ...heroClasses.KNIGHT, name: 'Scout', secondarySkillWeights: { SCOUTING: 1 } }
+  },
+  secondarySkills: readGameData('secondary-skills.json'),
+  resources: readGameData('resources.json'),
+  bonusObjects: readGameData('bonus-objects.json')
+}
+
+const aScoutingScenario = (...entities) =>
+  aFoggyScenario()
+    .withSize(20)
+    .withEntities(...entities)
+    .withDefinitions(scoutingDefinitions)
+
+const aScout = (skills = []) => aHero().withHeroClass('SCOUT').withSecondarySkills(skills)
+
+const setupScoutingApp = (scenario) =>
+  setupMovementBehaviorApp({ loadGameOptions: scenario.build() })
+
+const CHEST = { x: 1, y: 0 }
+
+// The hero takes the chest's 1000 experience from where they stand and reaches level 2, where a
+// Scout is offered only Scouting.
+async function levelUpAtTheChest(user) {
+  await takeFromTreasureChest(user, CHEST, 'experience')
+  await closeLevelUpPopup(user)
+}
+
+// The hut's entrance is at (2, 1), right above the hero.
+const aWitchHutScenario = () =>
+  aFoggyScenario()
+    .withSize(20, 3)
+    .withEntities(
+      aScout().at(2, 2),
+      aBonusObject().withType('WITCH_HUT').withSkill('SCOUTING').at(2, 1)
+    )
+    .withDefinitions(scoutingDefinitions)
+
+async function learnScoutingAtTheWitchHut(user) {
+  await confirmMove(user, 2, 1)
+  await closeInteractionModal(user)
+}
+
+const BLACK = 'rgb(0, 0, 0)'
+
+const exploredOnTheRow = (x) => isTileExplored(x, 0)
 
 async function buildALookoutTowerInTheTown(user) {
   await enterTownAt(TOWN_TILE.x, TOWN_TILE.y)
@@ -307,6 +375,89 @@ describe('fog of war behavior', () => {
       await setupMovementBehaviorApp(session)
 
       expect(exploredOnTheTownsRow(SEEN_FROM_THE_LOOKOUT_TOWER)).toEqual([true, true])
+    })
+  })
+
+  describe('Scouting', () => {
+    test('given a hero with Basic Scouting when the map renders then the tiles 6 away are explored and those 7 away are not', async () => {
+      await setupScoutingApp(aScoutingScenario(aScout(scouting('BASIC')).at(0, 0)))
+
+      expect(exploredOnTheRow(6)).toBe(true)
+      expect(exploredOnTheRow(7)).toBe(false)
+    })
+
+    test('given a hero with Expert Scouting when the map renders then the tiles 8 away are explored and those 9 away are not', async () => {
+      await setupScoutingApp(aScoutingScenario(aScout(scouting('EXPERT')).at(0, 0)))
+
+      expect(exploredOnTheRow(8)).toBe(true)
+      expect(exploredOnTheRow(9)).toBe(false)
+    })
+
+    test('given a hero with Advanced Scouting when they walk then the tiles 7 away from where they stop are explored and those 8 away are not', async () => {
+      const { user } = await setupScoutingApp(
+        aScoutingScenario(aScout(scouting('ADVANCED')).at(0, 0))
+      )
+
+      await confirmMove(user, 3, 0)
+
+      expect(exploredOnTheRow(10)).toBe(true)
+      expect(exploredOnTheRow(11)).toBe(false)
+    })
+
+    test('given a hero without Scouting picks Basic Scouting on level-up when the popup closes then the tiles 6 away are explored', async () => {
+      const { user } = await setupScoutingApp(
+        aScoutingScenario(aScout().at(0, 0), aTreasureChest().at(1, 0))
+      )
+
+      await levelUpAtTheChest(user)
+
+      expect(exploredOnTheRow(6)).toBe(true)
+      expect(exploredOnTheRow(7)).toBe(false)
+    })
+
+    test('given a hero with Basic Scouting picks Advanced Scouting on level-up when the popup closes then the tiles 7 away are explored', async () => {
+      const { user } = await setupScoutingApp(
+        aScoutingScenario(aScout(scouting('BASIC')).at(0, 0), aTreasureChest().at(1, 0))
+      )
+
+      await levelUpAtTheChest(user)
+
+      expect(exploredOnTheRow(7)).toBe(true)
+      expect(exploredOnTheRow(8)).toBe(false)
+    })
+
+    test('given a hero learns Scouting at a Witch Hut when the message closes then the tiles 6 away from the hut are explored', async () => {
+      const { user } = await setupScoutingApp(aWitchHutScenario())
+
+      await learnScoutingAtTheWitchHut(user)
+
+      expect(isTileExplored(8, 1)).toBe(true)
+      expect(isTileExplored(9, 1)).toBe(false)
+    })
+
+    test('given a hero learns Scouting at a Witch Hut when the message closes then the minimap shows the tiles 6 away from the hut', async () => {
+      await loadAppStyles()
+      const { user } = await setupScoutingApp(aWitchHutScenario())
+
+      await learnScoutingAtTheWitchHut(user)
+
+      expect(readMinimapTileColour(8, 1)).not.toBe(BLACK)
+      expect(readMinimapTileColour(9, 1)).toBe(BLACK)
+    })
+
+    test('given a hero learned Scouting and walked when the game reloads then the tiles they saw stay explored', async () => {
+      const session = {
+        eventLog: createMemoryEventLog(),
+        loadGameOptions: aScoutingScenario(aScout().at(0, 0), aTreasureChest().at(1, 0)).build()
+      }
+      const { user } = await setupMovementBehaviorApp(session)
+      await levelUpAtTheChest(user)
+      await confirmMove(user, 3, 0)
+
+      await setupMovementBehaviorApp(session)
+
+      expect(exploredOnTheRow(9)).toBe(true)
+      expect(exploredOnTheRow(10)).toBe(false)
     })
   })
 })

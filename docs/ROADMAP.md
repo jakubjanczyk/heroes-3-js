@@ -431,8 +431,9 @@ Built in three parts; see `docs/notes/2026-10-26-secondary-skills.md`.
 
 #### 4.7.3 What the skills do
 Each comes with the feature it changes; the note has every skill's numbers.
-- [ ] Logistics, Pathfinding (4.6), Navigation (7.10)
-- [ ] Scouting (7.1)
+- [x] Logistics, Pathfinding (4.6.1, 4.6.2)
+- [ ] Navigation (7.10)
+- [x] Scouting (7.1): sight radius +1 / 2 / 3, see `docs/notes/2026-10-26-secondary-skills.md`
 - [x] Estates (3.2)
 - [x] Learning (4.2)
 - [x] Archery, Offense, Armorer (5.6): `docs/notes/2026-12-03-archery-offense-armorer.md`
@@ -970,8 +971,9 @@ Rich adventure map with meaningful locations.
 - [x] Minimap draws unexplored tiles black and hides the towns and mines on them
 - [x] A scenario can turn fog of war off (`fogOfWar: false`); it is on by default
 - [ ] Soft fog edges where unexplored tiles meet explored ones (with terrain sprites, 10.2)
-- [ ] Scouting skill: Basic +1, Advanced +2, Expert +3 vision radius (4.7)
-- [ ] Town buildings that see further, such as the Lookout Tower (6.5)
+- [x] Scouting skill: Basic +1, Advanced +2, Expert +3 vision radius (4.7.3)
+- [ ] The Speculum and Spyglass: +1 vision radius each (7.8)
+- [x] Town buildings that see further, such as the Lookout Tower (6.5)
 
 ### 7.2 Roads
 - [x] Road layer in scenario data: dirt, gravel or cobblestone per tile, on top of the terrain

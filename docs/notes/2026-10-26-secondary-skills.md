@@ -125,6 +125,7 @@ What we decide:
 
 - `fog` reads the hero's radius from their skills: at the start from their starting skills (`startingSecondarySkills`), after a step or teleport (`fact.hero.moved`) from the skills they have, and on `fact.hero.secondarySkill.learned` from the skill just learned, revealing around the hero's tile. A reload replays the same.
 - Computer heroes exploring weigh a tile by what their own radius would reveal from it.
+- The fog and the minimap redraw on `fact.hero.secondarySkill.learned`, so the new tiles show as the level-up popup or the Witch Hut's message closes.
 - Towns and mines see as they did.
 
 Not yet:
