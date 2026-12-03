@@ -562,7 +562,8 @@ See `docs/notes/2026-10-20-battle-screen.md` and `docs/notes/2026-10-20-monster-
 - [ ] Creature pictures on the battlefield (placeholders for now)
 - [ ] Obstacles on combat grid (random placement or scenario-defined), in two parts; see `docs/notes/2026-12-03-battlefield-obstacles.md`.
   - [x] 5.3.1 Obstacles that block: each terrain's obstacles, placed from the battle's tile, walked around
-  - [ ] 5.3.2 The large fixed obstacles (cliffs) and special battlefields
+  - [ ] 5.3.2 The large fixed obstacles (cliffs, ravines): one of the terrain's, 40% of battles, at its fixed hexes
+- [ ] Special battlefields (Magic Plains, Cursed Ground, Clover Field, ..., the beach, ship to ship) and their own obstacles, with the map objects that make them (7.x) and boats (7.10)
 - [ ] Grid cells: passable, obstacle, wall (siege)
 - [ ] Hex coordinate system with neighbor calculation
 - [x] Mouse hover highlights the hex under it, as H3's cursor shadow: a hex the stack can move to, or every hex of an enemy it can attack or shoot (`docs/notes/2026-10-20-battle-hover-highlight.md`)

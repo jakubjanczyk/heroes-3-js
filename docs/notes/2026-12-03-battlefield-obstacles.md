@@ -37,6 +37,27 @@ Checked against an open-source engine's battle setup and its obstacle table (126
 - A siege of a walled town has none.
 - Tests: `tests/behavior/behavior.battle-obstacles.test.js`.
 
+## Plan (5.3.2): the large fixed obstacles
+
+Checked against the same engine's battle setup and obstacle table (its 35 "absolute" obstacles). The wiki has no page on obstacles and its Combat page names none, so these rest on one source too.
+
+- A large obstacle (a cliff, a ravine, a lava crack, a sunken ship on a beach) has no position of its own: its blocked hexes are fixed hexes of the battlefield, counted on the same 17-hex rows as the usual ones' offsets. It stands where its picture is drawn.
+- Each terrain has its own: dirt 5, grass 2, snow 2, swamp 3, lava 2, rough 10 (two of them the same cliff). Sand, water and subterranean have none.
+- When the battle starts, with 40% odds one large obstacle of the terrain is placed first; none if the terrain has none. Its blocked hexes count as half (rounded down) of the 5–12 the usual obstacles then fill, and they place around it.
+- Its hexes may stand in the columns the usual obstacles keep clear (none of the 35 reaches the two outer columns on each side, so no army start hex is blocked).
+- Rolled from the tile, as the rest: the same tile gives the same large obstacle.
+- Walking, flying and shots treat it as any obstacle (5.3.1).
+
+Decisions:
+
+- Kept in `game/data/battle-obstacles.json` with `"fixed": true` and `blocked` holding the hexes themselves (17-hex-row indexes, as the offsets).
+- A scenario's `battlefieldObstacles` names one as `{ "type": "OBDTL04" }`, with no hex.
+- Drawn as a placeholder cliff over its hexes until sprites (10.1); hovering shows nothing.
+
+Left for later:
+
+- The special battlefields (Magic Plains, Cursed Ground, Holy Ground, Clover Field, Fiery Fields, Lucid Pools, Evil Fog, Rocklands, Magic Clouds; the beach; ship to ship) and their own obstacle sets: they come with the map objects that make them (a new roadmap line under 7.x) and boats (7.10). The table already says which obstacles belong to each.
+
 ## Left
 
-- 5.3.2, and a behavior test that a walled siege has no obstacles (the rule is one line; the siege set-up is long).
+- 5.3.2's special battlefields (above), and a behavior test that a walled siege has no obstacles (the rule is one line; the siege set-up is long).
