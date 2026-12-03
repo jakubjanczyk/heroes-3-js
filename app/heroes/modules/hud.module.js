@@ -49,7 +49,7 @@ export const registerHudModule = defineModule(
           const item = env.document.createElement('li')
           item.className = 'resource-bar__item'
           item.dataset.resource = resourceType
-          item.title = name
+          item.dataset.name = name
 
           const icon = env.document.createElement('span')
           icon.className = 'resource-icon'

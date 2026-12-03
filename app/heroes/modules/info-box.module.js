@@ -66,6 +66,7 @@ import { renderDateBox } from '../presentation/date-box.js'
 import { renderFoundResourcesBox } from '../presentation/found-resources-box.js'
 import { openHelpPopup } from '../presentation/help-popup.js'
 import { renderHeroBox } from '../presentation/hero-box.js'
+import { createHoldPopup } from '../presentation/hold-popup.js'
 import { infoBoxTimeoutMs, nextInfoBoxView } from '../presentation/info-box-states.js'
 import { renderKingdomOverviewBox } from '../presentation/kingdom-overview-box.js'
 import { renderTownBox } from '../presentation/town-box.js'
@@ -100,8 +101,6 @@ export const registerInfoBoxModule = defineModule(
     let openModalCount = 0
     let helpPopup = null
     let stackDialog = null
-    let longPressTimer = null
-    let ignoreNextClick = false
     let rearranging = null
     let hoveredSlotIndex = null
 
@@ -230,32 +229,18 @@ export const registerInfoBoxModule = defineModule(
     }
 
     function closeHelp() {
-      clearTimeout(longPressTimer)
-      longPressTimer = null
       helpPopup?.remove()
       helpPopup = null
     }
 
-    // A held right button, or a finger held still, explains the box until it is let go.
-    function onPointerDown(event) {
-      ignoreNextClick = false
-      if (event.pointerType === 'touch') {
-        clearTimeout(longPressTimer)
-        longPressTimer = setTimeout(() => {
-          ignoreNextClick = true
-          openHelp(event.target)
-        }, longPressMs)
-      } else if (event.button === 2) {
-        openHelp(event.target)
-      }
-    }
+    const holdPopup = createHoldPopup({
+      window: env.window,
+      longPressMs,
+      open: openHelp,
+      close: closeHelp
+    })
 
     function onClicked(event) {
-      // The browser still sends a click when the finger of a long press lifts.
-      if (ignoreNextClick) {
-        ignoreNextClick = false
-        return
-      }
       const slot = armySlotAt(event.target)
       if (slot) {
         rearranging?.clickSlot(slot, event)
@@ -414,14 +399,12 @@ export const registerInfoBoxModule = defineModule(
 
     return {
       domSubscriptions: [
+        ...holdPopup.subscriptionsOn(infoBox),
         { target: infoBox, type: 'click', handler: onClicked },
-        { target: infoBox, type: 'pointerdown', handler: onPointerDown },
-        { target: infoBox, type: 'contextmenu', handler: (event) => event.preventDefault() },
         { target: infoBox, type: 'mouseover', handler: onMouseOver },
         { target: infoBox, type: 'mouseout', handler: onMouseOut },
         { target: infoBox, type: 'mouseleave', handler: () => showStatus('') },
-        { target: env.window, type: 'pointerup', handler: closeHelp },
-        { target: env.window, type: 'pointercancel', handler: closeHelp }
+        ...holdPopup.windowSubscriptions
       ],
       subscriptions: [
         {
@@ -534,7 +517,7 @@ export const registerInfoBoxModule = defineModule(
       ],
       dispose: () => {
         clearTimeout(timer)
-        closeHelp()
+        holdPopup.release()
         closeStackDialog()
       }
     }

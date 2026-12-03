@@ -17,6 +17,8 @@ import { visitedText } from '../../../game/heroes/visitable-objects/visits.js'
 import { heroOwner, isTileExplored, viewingPlayer } from '../../../game/state/queries.js'
 import {
   APP_FACT_WORLD_READY,
+  APP_UI_OBJECT_INFO_DISMISSED,
+  APP_UI_OBJECT_INFO_REQUESTED,
   APP_UI_TILE_INFO_DISMISSED,
   APP_UI_TILE_INFO_REQUESTED
 } from '../../events.js'
@@ -195,26 +197,41 @@ export const registerInfoPopupModule = defineModule(
       }
     }
 
-    function open(tile, pointer) {
-      close()
-      const entity = mapObjects.getEntityAt(tile)
-
-      popup = document.createElement('div')
-      popup.className = 'info-popup message-box'
-      popup.setAttribute('role', 'tooltip')
-
-      if (!isTileExplored(state.get(), viewingPlayer(state.get()), tile)) {
-        fillLine(UNCHARTED_TERRITORY)
-      } else if (entity?.kind === 'HERO') {
+    function fill(entity, tile) {
+      if (entity?.kind === 'HERO') {
         fillHeroBox(entity)
       } else if (entity?.kind === 'TOWN') {
         fillTownBox(entity)
       } else {
         fillLines(entity, tile)
       }
+    }
 
+    function show(fillPopup, pointer) {
+      close()
+      popup = document.createElement('div')
+      popup.className = 'info-popup message-box'
+      popup.setAttribute('role', 'tooltip')
+      fillPopup()
       host.appendChild(popup)
       place(pointer ?? {})
+    }
+
+    function openForTile(tile, pointer) {
+      show(() => {
+        if (isTileExplored(state.get(), viewingPlayer(state.get()), tile)) {
+          fill(mapObjects.getEntityAt(tile), tile)
+        } else {
+          fillLine(UNCHARTED_TERRITORY)
+        }
+      }, pointer)
+    }
+
+    function openForObject(entityId, pointer) {
+      const entity = mapObjects.getEntityById(entityId)
+      if (entity) {
+        show(() => fill(entity, entity.tile), pointer)
+      }
     }
 
     return {
@@ -230,13 +247,17 @@ export const registerInfoPopupModule = defineModule(
         {
           type: APP_UI_TILE_INFO_REQUESTED,
           handler: (event) => {
-            open(event.detail.tile, event.detail.pointer)
+            openForTile(event.detail.tile, event.detail.pointer)
           }
         },
         {
-          type: APP_UI_TILE_INFO_DISMISSED,
-          handler: close
-        }
+          type: APP_UI_OBJECT_INFO_REQUESTED,
+          handler: (event) => {
+            openForObject(event.detail.entityId, event.detail.pointer)
+          }
+        },
+        { type: APP_UI_TILE_INFO_DISMISSED, handler: close },
+        { type: APP_UI_OBJECT_INFO_DISMISSED, handler: close }
       ],
       dispose: close
     }
@@ -244,7 +265,13 @@ export const registerInfoPopupModule = defineModule(
   {
     id: 'info-popup',
     phase: 'view',
-    consumes: [APP_FACT_WORLD_READY, APP_UI_TILE_INFO_REQUESTED, APP_UI_TILE_INFO_DISMISSED],
+    consumes: [
+      APP_FACT_WORLD_READY,
+      APP_UI_TILE_INFO_REQUESTED,
+      APP_UI_TILE_INFO_DISMISSED,
+      APP_UI_OBJECT_INFO_REQUESTED,
+      APP_UI_OBJECT_INFO_DISMISSED
+    ],
     produces: []
   }
 )

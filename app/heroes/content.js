@@ -1,9 +1,9 @@
 import { heroesContent } from '../../game/heroes/content.js'
 import { APP_FACT_MONSTER_DEFEATED } from '../events.js'
 import { heroesOutcomeEffects, heroesOutcomeEvents } from './interaction-outcomes.js'
-import { registerAdventureButtonHelpModule } from './modules/adventure-button-help.module.js'
 import { registerAdventureCursorModule } from './modules/adventure-cursor.module.js'
 import { registerAdventureOptionsViewModule } from './modules/adventure-options-view.module.js'
+import { registerAdventurePanelHelpModule } from './modules/adventure-panel-help.module.js'
 import { registerAdventureSpellsModule } from './modules/adventure-spells.module.js'
 import { registerBattleModule } from './modules/battle.module.js'
 import { registerBattleViewModule } from './modules/battle-view.module.js'
@@ -98,7 +98,7 @@ export const heroesAppContent = Object.freeze({
     registerMinimapViewModule,
     registerMinimapShieldViewModule,
     registerHudModule,
-    registerAdventureButtonHelpModule,
+    registerAdventurePanelHelpModule,
     registerStatusBarModule,
     registerAdventureCursorModule,
     registerInfoPopupModule,
