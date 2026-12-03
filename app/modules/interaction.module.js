@@ -31,6 +31,9 @@ export const registerInteractionModule = defineModule(
     // For a modal that asks the player to choose: what to emit for each choice, before
     // factsOnModalClosed.
     let eventsByChoice = {}
+    // For a choice that leads to another window (a refused offer, then the flee question);
+    // `closed` for a window that only says something.
+    let nextByChoice = {}
     let queuedInteractions = []
     let interactingHeroId = null
     let isNextInteractionDue = false
@@ -64,6 +67,16 @@ export const registerInteractionModule = defineModule(
       }
     }
 
+    function applyEffects(effects) {
+      emitFacts(effects?.facts)
+      if (effects?.modal) {
+        factsOnModalClosed = effects.factsOnModalClosed ?? []
+        eventsByChoice = effects.eventsByChoice ?? {}
+        nextByChoice = effects.nextByChoice ?? {}
+        emit(APP_UI_INTERACTION_MODAL_OPENED, effects.modal)
+      }
+    }
+
     function resolve(interaction, fallbackTile) {
       const entity =
         entitiesById.get(interaction?.entityId) ?? heroEntity(state.get(), interaction?.entityId)
@@ -86,13 +99,7 @@ export const registerInteractionModule = defineModule(
         getInteractionEffects(outcome, config?.content?.outcomeEffects),
         interactingHeroId
       )
-      emitFacts(effects?.facts)
-
-      if (effects?.modal) {
-        factsOnModalClosed = effects.factsOnModalClosed ?? []
-        eventsByChoice = effects.eventsByChoice ?? {}
-        emit(APP_UI_INTERACTION_MODAL_OPENED, effects.modal)
-      }
+      applyEffects(effects)
       emit(APP_FACT_INTERACTION_REACHED, {
         kind: interaction.kind,
         entityId: entity.id,
@@ -123,6 +130,7 @@ export const registerInteractionModule = defineModule(
             definitions = world.definitions ?? {}
             factsOnModalClosed = []
             eventsByChoice = {}
+            nextByChoice = {}
             queuedInteractions = []
             // Queued interactions saved before they named their hero were the only hero's.
             interactingHeroId = firstHeroIdOf(state.get(), viewingPlayer(state.get()))
@@ -177,10 +185,17 @@ export const registerInteractionModule = defineModule(
           type: APP_UI_INTERACTION_MODAL_CLOSED,
           handler: (event) => {
             openModalCount = Math.max(0, openModalCount - 1)
-            const facts = [...(eventsByChoice[event.detail?.choice] ?? []), ...factsOnModalClosed]
+            const choice = event.detail?.choice
+            const facts = [...(eventsByChoice[choice] ?? []), ...factsOnModalClosed]
+            const next = nextByChoice[choice ?? 'closed']
             factsOnModalClosed = []
             eventsByChoice = {}
+            nextByChoice = {}
             emitFacts(facts)
+            if (next) {
+              applyEffects(next)
+              return
+            }
             resolveNextWhenFree()
           }
         }

@@ -543,7 +543,7 @@ See `docs/notes/2026-10-19-creature-database.md`.
 - [ ] The rest in four parts; see `docs/notes/2026-12-02-wandering-monsters.md`.
   - [x] 5.2.1 Weekly growth: +10% on the first day of each week after the first, fractions kept, never past 4000; a scenario monster may not grow
   - [x] 5.2.2 Disposition, mood and fleeing: "awed by the power of your forces", pursue or let them go
-  - [ ] 5.2.3 Joining, for free or for gold, and refusing
+  - [x] 5.2.3 Joining, for free or for gold, and refusing
   - [ ] 5.2.4 Diplomacy's part in it (4.7.3)
 - [x] Approaching a monster initiates combat (not instant defeat): the battle screen opens; Auto combat wins it for now (`docs/notes/2026-10-20-battle-screen.md`)
 

@@ -19,6 +19,7 @@ import {
 } from './adventure-map.utils.js'
 import {
   answerQuestion,
+  closeInteractionModal,
   closeLevelUpPopup,
   endTurns,
   expectMovementPoints,
@@ -27,6 +28,8 @@ import {
   getTreasureChestDialog,
   queryLevelUpPopup,
   queryQuestion,
+  readInfoBoxArmy,
+  readMessage,
   readTownList
 } from './adventure-panels.utils.js'
 import {
@@ -739,5 +742,210 @@ describe('fleeing', () => {
 
     expect(queryQuestion(GRUNTS_SCATTER)).toBeNull()
     expect(getBattleScreen()).toBeTruthy()
+  })
+})
+
+describe('joining', () => {
+  const WARRIOR = aCreatureDefinition()
+    .withName('Warrior')
+    .withNamePlural('Warriors')
+    .withAiValue(100)
+    .withSpeed(10)
+    .build()
+  const GRUNT = aCreatureDefinition()
+    .withName('Grunt')
+    .withNamePlural('Grunts')
+    .withAiValue(10)
+    .withSpeed(10)
+    .withCost({ GOLD_PILE: 25 })
+    .build()
+  const definitions = {
+    monsters: { WARRIOR, GRUNT },
+    hero: readGameData('hero.json'),
+    resources: readGameData('resources.json')
+  }
+  const FRIENDLY_MOOD_1 = () => 0
+  const FRIENDLY_MOOD_3 = () => 0.3
+  const NO_ATTACK_OR_DEFENSE = { attack: 0, defense: 0, power: 1, knowledge: 1 }
+  const FAR_STRONGER = 70
+  const AS_STRONG = 1
+  const TWICE_AS_STRONG = 2
+  const TEN_GRUNTS_PRICE = 250
+  const MOVEMENT_POINTS_AT_SPEED_10 = 1960
+  const STEP_TOWARDS_THE_GROUP = 100
+  const FOLLOWERS = 'Followers'
+  const GRUNTS_OFFER = `The Grunts is swayed by your diplomatic tongue, and offers to join your army for the sum of ${TEN_GRUNTS_PRICE} gold. Do you accept?`
+  const GRUNTS_SCATTER =
+    'The Grunts, awed by the power of your forces, begin to scatter. Do you wish to pursue and engage them?'
+  const INSULTED = 'Insulted by your refusal of their offer, the monsters attack!'
+  const NOT_ENOUGH_GOLD = "You don't have enough gold"
+
+  const aHeroWith = (army) => aHero().withArmy(army).withPrimarySkills(NO_ATTACK_OR_DEFENSE)
+  const warriors = (count) => ({ creature: 'WARRIOR', count })
+
+  const friendlyGrunts = () =>
+    aMonster()
+      .withType('GRUNT')
+      .withCount(10)
+      .withStacks(1)
+      .withNeverFlees(false)
+      .withDisposition('FRIENDLY')
+      .at(1, 0)
+
+  async function setupGrunts({
+    hero = aHeroWith([warriors(FAR_STRONGER)]),
+    moodRandom = FRIENDLY_MOOD_1,
+    gold = 0,
+    eventLog
+  } = {}) {
+    return setupMovementBehaviorApp({
+      loadGameOptions: aScenario()
+        .withSize(4)
+        .withEntities(hero, friendlyGrunts())
+        .withDefinitions(definitions)
+        .withStartingResources({ GOLD_PILE: gold })
+        .build(),
+      appConfig: { interactionRandom: moodRandom, fadeOutMsByKind: { MONSTER: 0 } },
+      eventLog
+    })
+  }
+
+  test('given a hero leading the same creature when a friendly group is met and the player accepts then it joins that stack and leaves the map', async () => {
+    const { user } = await setupGrunts({
+      hero: aHeroWith([warriors(FAR_STRONGER), { creature: 'GRUNT', count: 5 }])
+    })
+    await attackMonsterAt(1, 0)
+
+    await answerQuestion(user, FOLLOWERS, 'Yes')
+    await waitMs()
+
+    expect(readInfoBoxArmy()[1]).toBe('Grunts 15')
+    expectMonsterNotPresent()
+    expect(queryBattleScreen()).toBeNull()
+  })
+
+  test('given the free offer when it is shown then it says the group wishes to join', async () => {
+    await setupGrunts()
+
+    await attackMonsterAt(1, 0)
+
+    expect(
+      within(queryQuestion(FOLLOWERS)).getByText(
+        /^A group of Grunts with a desire for greater glory wish to join you\. +Do you accept\?$/
+      )
+    ).toBeTruthy()
+  })
+
+  test('given a hero without that creature when the group joins then it takes the first free slot', async () => {
+    const { user } = await setupGrunts({
+      hero: aHeroWith([warriors(FAR_STRONGER), null, warriors(1)])
+    })
+    await attackMonsterAt(1, 0)
+
+    await answerQuestion(user, FOLLOWERS, 'Yes')
+    await waitMs()
+
+    expect(readInfoBoxArmy()[1]).toBe('Grunts 10')
+  })
+
+  test('given an army with no room when the player accepts then the group leaves and nothing joins', async () => {
+    const fullArmy = Array.from({ length: 7 }, () => warriors(10))
+    const { user } = await setupGrunts({ hero: aHeroWith(fullArmy) })
+    await attackMonsterAt(1, 0)
+
+    await answerQuestion(user, FOLLOWERS, 'Yes')
+    await waitMs()
+
+    expectMonsterNotPresent()
+    expect(readInfoBoxArmy()).toEqual(Array(7).fill('Warriors 10'))
+  })
+
+  test('given a free offer refused by a far stronger hero then the group asks whether to pursue them', async () => {
+    const { user } = await setupGrunts()
+    await attackMonsterAt(1, 0)
+
+    await answerQuestion(user, FOLLOWERS, 'No')
+    await waitMs()
+
+    expect(queryQuestion(GRUNTS_SCATTER)).toBeTruthy()
+  })
+
+  test('given a free offer refused by a hero only as strong as the group then they attack', async () => {
+    const { user } = await setupGrunts({ hero: aHeroWith([warriors(AS_STRONG)]) })
+    await attackMonsterAt(1, 0)
+
+    await answerQuestion(user, FOLLOWERS, 'No')
+    await waitMs()
+
+    expect(readMessage()).toBe(INSULTED)
+    await closeInteractionModal(user)
+    await waitMs()
+    expect(getBattleScreen()).toBeTruthy()
+  })
+
+  test('given a group offering to join for gold when the player accepts then the gold is paid and the group joins', async () => {
+    const { user } = await setupGrunts({ moodRandom: FRIENDLY_MOOD_3, gold: 1000 })
+    await attackMonsterAt(1, 0)
+
+    await answerQuestion(user, GRUNTS_OFFER, 'Yes')
+    await waitMs()
+
+    expectResourceTotal('Gold', 1000 - TEN_GRUNTS_PRICE)
+    expect(readInfoBoxArmy()[1]).toBe('Grunts 10')
+    expectMonsterNotPresent()
+  })
+
+  test('given a group offering to join for gold when the player has too little then it says so and the group asks whether to pursue them', async () => {
+    const { user } = await setupGrunts({ moodRandom: FRIENDLY_MOOD_3, gold: 100 })
+    await attackMonsterAt(1, 0)
+
+    await answerQuestion(user, GRUNTS_OFFER, 'Yes')
+    await waitMs()
+
+    expect(readMessage()).toBe(NOT_ENOUGH_GOLD)
+    await closeInteractionModal(user)
+    await waitMs()
+    expect(queryQuestion(GRUNTS_SCATTER)).toBeTruthy()
+    expectResourceTotal('Gold', 100)
+  })
+
+  test('given a paid offer refused by a hero only twice as strong then they attack', async () => {
+    const { user } = await setupGrunts({
+      hero: aHeroWith([warriors(TWICE_AS_STRONG)]),
+      moodRandom: FRIENDLY_MOOD_3
+    })
+    await attackMonsterAt(1, 0)
+
+    await answerQuestion(user, GRUNTS_OFFER, 'No')
+    await waitMs()
+
+    expect(readMessage()).toBe(INSULTED)
+  })
+
+  test('given a group joined when the hero is looked at then it kept its movement points', async () => {
+    const { user } = await setupGrunts()
+    await attackMonsterAt(1, 0)
+
+    await answerQuestion(user, FOLLOWERS, 'Yes')
+    await waitMs()
+
+    expectHeroAt(0, 0)
+    expectMovementPoints(
+      MOVEMENT_POINTS_AT_SPEED_10 - STEP_TOWARDS_THE_GROUP,
+      MOVEMENT_POINTS_AT_SPEED_10
+    )
+  })
+
+  test('given a group joined when the page reloads then the stack is still in the army and the group gone', async () => {
+    const eventLog = createMemoryEventLog()
+    const { user } = await setupGrunts({ eventLog })
+    await attackMonsterAt(1, 0)
+    await answerQuestion(user, FOLLOWERS, 'Yes')
+    await waitMs()
+
+    await setupGrunts({ eventLog })
+
+    expect(readInfoBoxArmy()[1]).toBe('Grunts 10')
+    expectMonsterNotPresent()
   })
 })

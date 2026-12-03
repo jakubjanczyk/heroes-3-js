@@ -76,6 +76,9 @@ const STINGER = aCreatureDefinition()
   .withAiValue(60)
   .build()
 
+const PRICED_STINGER = { ...STINGER, cost: { GOLD_PILE: 100000 } }
+const FRIENDLY_MOOD_3 = () => 0.3
+
 // Worth next to nothing by its AI value, yet nothing a test's hero leads can hurt it.
 const PAPER_TIGER = aCreatureDefinition()
   .withName('Paper Tiger')
@@ -94,7 +97,7 @@ const definitions = {
   secondarySkills: readGameData('secondary-skills.json'),
   resources: readGameData('resources.json'),
   dwellings: readGameData('dwellings.json'),
-  monsters: { ...readGameData('monsters.json'), WEAKLING, STINGER, PAPER_TIGER },
+  monsters: { ...readGameData('monsters.json'), WEAKLING, STINGER, PRICED_STINGER, PAPER_TIGER },
   spells: { VISIONS }
 }
 
@@ -267,9 +270,65 @@ describe('computer heroes fighting monsters behavior', () => {
       const { user } = await setupApp(
         aBattleScenario(
           aBlueHero([{ creature: 'SKELETON', count: 20 }]),
-          aMonsterOf('STINGER', 10).withStacks(1).withNeverFlees(false).at(19, 2)
+          aMonsterOf('STINGER', 8)
+            .withStacks(1)
+            .withNeverFlees(false)
+            .withDisposition('HOSTILE')
+            .at(19, 2)
         ),
         { appConfig: { random: LOWEST_ROLLS, interactionRandom: LOWEST_ROLLS } }
+      )
+
+      await endTurn(user)
+
+      expect(await readBlueArmyAt(user, { x: 18, y: 2 })).toEqual([
+        'Skeletons 13',
+        '',
+        '',
+        '',
+        '',
+        '',
+        ''
+      ])
+    })
+
+    test("blue's hero takes a group that joins for free into its army", async () => {
+      const { user } = await setupApp(
+        aBattleScenario(
+          aBlueHero([{ creature: 'SKELETON', count: 20 }]),
+          aMonsterOf('STINGER', 10)
+            .withStacks(1)
+            .withNeverFlees(false)
+            .withDisposition('FRIENDLY')
+            .at(19, 2)
+        ),
+        { appConfig: { random: LOWEST_ROLLS, interactionRandom: LOWEST_ROLLS } }
+      )
+
+      await endTurn(user)
+
+      expect(await readBlueArmyAt(user, { x: 18, y: 2 })).toEqual([
+        'Skeletons 20',
+        'Stingers 10',
+        '',
+        '',
+        '',
+        '',
+        ''
+      ])
+    })
+
+    test("blue's hero without the gold a group asks for fights it", async () => {
+      const { user } = await setupApp(
+        aBattleScenario(
+          aBlueHero([{ creature: 'SKELETON', count: 20 }]),
+          aMonsterOf('PRICED_STINGER', 10)
+            .withStacks(1)
+            .withNeverFlees(false)
+            .withDisposition('FRIENDLY')
+            .at(19, 2)
+        ),
+        { appConfig: { random: LOWEST_ROLLS, interactionRandom: FRIENDLY_MOOD_3 } }
       )
 
       await endTurn(user)

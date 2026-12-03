@@ -31,7 +31,7 @@ Checked against the Heroes 3 wiki's raw page source (Wandering creature, Diploma
 
 1. **5.2.1 Weekly growth.** Done.
 2. **5.2.2 Disposition, mood and fleeing**. Done.: the scenario's disposition and "never flees", mood rolled and saved, the strength check, the flee question.
-3. **5.2.3 Joining** (this part): for free and for gold, refusing, the army having no room.
+3. **5.2.3 Joining**. Done: for free and for gold, refusing, the army having no room.
 4. **5.2.4 Diplomacy**: the skill's levels in D (4.7.3).
 
 ## Decisions (5.2.1)
@@ -76,8 +76,15 @@ Checked against the Heroes 3 wiki's raw page source (Wandering creature, Diploma
 - The roll comes from the interaction module's `interactionRandom` config.
 - Tests: `tests/behavior/behavior.monsters.test.js`, "fleeing", and `behavior.computer-battles.test.js`, the computer hero pursuing.
 
+## Built (5.2.3)
+
+- `meetingWith` in `game/heroes/monster-mood.js` says whether the group fights, joins, offers to join for gold or flees, and whether a refusal makes it flee; the monster's arrival outcome adds the price, whether the player can pay and the army after joining (`game/heroes/entity-behaviors/monster.js`).
+- A window's choice can lead to another window (`nextByChoice` in the interaction module, `closed` for a window that only says something): a refused offer goes on to the flee question or the insult, "You don't have enough gold" goes on to the refusal.
+- Joining is saved as the facts already there: the hero's army changed, the gold spent, the group removed.
+- Tests: `tests/behavior/behavior.monsters.test.js`, "joining", and `behavior.computer-battles.test.js`, a computer hero taking a free group and fighting one it can't pay.
+
 ## Left
 
-- 5.2.3 and 5.2.4 as above.
+- 5.2.4 as above.
 - The exchange window for a full army (dismiss a stack to make room).
 - Scenario settings "joins only for gold" and "only part joins" (wiki), with map authoring.
