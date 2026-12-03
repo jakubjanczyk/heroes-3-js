@@ -1,7 +1,6 @@
 import { getTowerTargets, planTowerShot } from '../../../game/heroes/arrow-towers.js'
 import { withoutWornIn } from '../../../game/heroes/artifacts.js'
 import {
-  areaTargetIds,
   attackStack,
   CATAPULT,
   canHeroAimCatapult,
@@ -12,7 +11,6 @@ import {
   castHealingSpell,
   castLastingSpell,
   castRemovingSpell,
-  chainTargetIds,
   cloneStack,
   createBattle,
   defendStack,
@@ -61,7 +59,6 @@ import {
   shootCatapult,
   shootStack,
   shootTower,
-  spellTargetIds,
   summonDemons,
   teleportStack,
   waitStack
@@ -80,22 +77,18 @@ import {
   BATTLE_OUTCOME_WON,
   describeBattleResults
 } from '../../../game/heroes/battle-results.js'
-import { canBeSacrificed, sacrificeTargetIds } from '../../../game/heroes/battle-sacrifice.js'
 import { getCastTargets, planStackCast } from '../../../game/heroes/battle-spellcasters.js'
-import {
-  battleSpellCostChange,
-  canCastInBattle,
-  isHelpful
-} from '../../../game/heroes/battle-spells.js'
-import {
-  fightsFor,
-  getSpellBalance,
-  getSpellDamageTaken,
-  isBerserk
-} from '../../../game/heroes/battle-stats.js'
-import { getHexDistance, isOnBattlefield, isSameHex } from '../../../game/heroes/battlefield.js'
+import { battleSpellCostChange, isHelpful } from '../../../game/heroes/battle-spells.js'
+import { fightsFor, getSpellBalance, isBerserk } from '../../../game/heroes/battle-stats.js'
+import { getHexDistance } from '../../../game/heroes/battlefield.js'
 import { describeBattleCreatureWindow } from '../../../game/heroes/creature-window.js'
 import { defendingHeroExperience } from '../../../game/heroes/enemy-hero-battle.js'
+import {
+  canHeroCast,
+  chooseHeroSpellTargets,
+  heroCastCost,
+  heroCastDetail
+} from '../../../game/heroes/hero-casts.js'
 import {
   describeCatapultShot,
   describeCatapultTargets,
@@ -110,18 +103,9 @@ import {
 } from '../../../game/heroes/siege-walls.js'
 import {
   battleSpellTargeting,
-  castsOnAllStacks,
-  cloneRounds,
   hasSpellBook,
-  knownSpells,
-  sacrificeHealing,
-  spellCost,
-  spellDamage,
-  spellHealing,
-  spellLasting,
   spellSkillLevel
 } from '../../../game/heroes/spell-book.js'
-import { getHeroSpellPoints } from '../../../game/heroes/spell-points.js'
 import { isResistible, rollResisted } from '../../../game/heroes/spell-resistance.js'
 import { heroById } from '../../../game/heroes/state/hero-details.js'
 import { resourcesOf } from '../../../game/heroes/state/kingdoms.js'
@@ -223,31 +207,6 @@ const lastingRule = ({ lasting, ...spell }) => ({
   endsSpellIds: lasting.endsSpells ?? [],
   removesHarmful: Boolean(lasting.removesHarmfulSpells)
 })
-
-function castDetail({ hero, spell, definitions }) {
-  if (spell.clones) {
-    return { rounds: cloneRounds(hero, definitions) }
-  }
-  if (spell.lasting) {
-    return spellLasting({ hero, spell, definitions })
-  }
-  if (spell.heals) {
-    return { healing: spellHealing({ hero, spell, definitions }) }
-  }
-  return {}
-}
-
-// The damage each stack hit takes, as it was when cast.
-// Each jump of a chain spell halves what the stack before it took.
-function damageHits({ battle, hero, spell, definitions, targetIds }) {
-  const damage = spellDamage({ hero, spell, definitions })
-  const factor = spell.chain?.factor ?? 1
-  return targetIds.map((stackId, place) => {
-    const stack = battle.stacks.find(({ id }) => id === stackId)
-    const lessened = getSpellDamageTaken(stack, damage, spell.schools ?? [])
-    return { stackId, damage: Math.floor(lessened * factor ** place) }
-  })
-}
 
 const sleep = (ms) =>
   ms > 0 ? new Promise((resolve) => setTimeout(resolve, ms)) : Promise.resolve()
@@ -1189,75 +1148,6 @@ export const registerBattleModule = defineModule(
       })
     }
 
-    function chooseAreaTargets(targeting, hex) {
-      if (!hex || !isOnBattlefield(hex)) {
-        return null
-      }
-      const inArea = areaTargetIds(battle, targeting, hex)
-      if (!targeting.areaNeedsTarget) {
-        return { hex, targetIds: inArea }
-      }
-      const targetIds = spellTargetIds(battle, targeting).filter((id) => inArea.includes(id))
-      return targetIds.length > 0 ? { targetIds } : null
-    }
-
-    function chooseSacrificeTargets(targeting, { targetId, sacrificedId }) {
-      const aim = { targeting, casterSide: getTurnSide(battle) }
-      const sacrificed = battle.stacks.find(({ id }) => id === sacrificedId)
-      return sacrificeTargetIds(battle.stacks, aim).includes(targetId) &&
-        sacrificed &&
-        canBeSacrificed(sacrificed, { ...aim, raisedId: targetId })
-        ? { targetIds: [targetId], sacrificedId }
-        : null
-    }
-
-    function chooseSpellTargets(hero, spell, { targetId, hex, sacrificedId }) {
-      const targeting = battleSpellTargeting({ hero, spell, definitions })
-      if (spell.sacrifices) {
-        return chooseSacrificeTargets(targeting, { targetId, sacrificedId })
-      }
-      if (targeting.area) {
-        return chooseAreaTargets(targeting, hex)
-      }
-      const targetIds = spellTargetIds(battle, targeting)
-      if (castsOnAllStacks(hero, spell)) {
-        return targetIds.length === 0 ? { noOne: true } : { targetIds }
-      }
-      if (!targetIds.includes(targetId)) {
-        return null
-      }
-      return spell.chain
-        ? { targetIds: chainOf(hero, spell, { targeting, targetId, hex }) }
-        : { targetIds: [targetId] }
-    }
-
-    function chainOf(hero, spell, { targeting, targetId, hex }) {
-      const target = battle.stacks.find(({ id }) => id === targetId)
-      const landedOn =
-        hex && getStackHexes(target).some((own) => isSameHex(own, hex)) ? hex : target.hex
-      const strikes = spell.chain.strikes[spellSkillLevel(hero, spell)]
-      return chainTargetIds(battle, { targeting, targetId, hex: landedOn, strikes, random })
-    }
-
-    function castDetailOn(hero, spell, { hex, targetIds, sacrificedId }) {
-      if (spell.sacrifices) {
-        const sacrificed = battle.stacks.find(({ id }) => id === sacrificedId)
-        const healing = sacrificeHealing({ hero, spell, definitions, sacrificed })
-        return { targetId: targetIds[0], sacrificedId, healing }
-      }
-      if (spell.damage) {
-        const hits = damageHits({ battle, hero, spell, definitions, targetIds })
-        if (hex || castsOnAllStacks(hero, spell)) {
-          return hex ? { hex, hits } : { hits }
-        }
-        return { targetId: targetIds[0], hits }
-      }
-      const cast = castDetail({ hero, spell, definitions })
-      return targetIds.length === 1 && !castsOnAllStacks(hero, spell)
-        ? { targetId: targetIds[0], ...cast }
-        : { targetIds, ...cast }
-    }
-
     // Where Teleport takes its stack, or where the clone stands: undefined when there is no such
     // place, and nothing to keep for another spell.
     function spellDestination({ hero, spell }, { targetIds }, destination) {
@@ -1274,18 +1164,11 @@ export const registerBattleModule = defineModule(
       return null
     }
 
-    const heroSpellCost = (hero, spell) =>
-      spellCost(hero, spell, battleSpellCostChange(battle.stacks, playerSide))
+    const heroSpellCost = (hero, spell, side = playerSide) =>
+      heroCastCost(battle, { hero, spell, side })
 
-    function canHeroCast(hero, spell, spellId) {
-      return (
-        !hasCastThisRound(battle, playerSide) &&
-        hasSpellBook(hero) &&
-        knownSpells(hero, definitions).includes(spellId) &&
-        canCastInBattle(spell) &&
-        heroSpellCost(hero, spell) <= getHeroSpellPoints({ entity: hero, definitions }).value
-      )
-    }
+    const canCastNow = (hero, spell, spellId, side = playerSide) =>
+      canHeroCast(battle, { hero, spell, spellId, side, definitions })
 
     // Only the attacker can shake the walls; the defender's book finds no one for it.
     function castEarthquake(hero, spell, spellId) {
@@ -1320,7 +1203,7 @@ export const registerBattleModule = defineModule(
       const spell = definitions.spells?.[detail.spellId]
       if (!spell?.earthquake) {
         castSpell(detail)
-      } else if (canHeroCast(hero, spell, detail.spellId)) {
+      } else if (canCastNow(hero, spell, detail.spellId)) {
         castEarthquake(hero, spell, detail.spellId)
       }
     }
@@ -1328,8 +1211,9 @@ export const registerBattleModule = defineModule(
     function castSpell({ spellId, targetId, hex, destination, sacrificedId }) {
       const hero = castingHero()
       const spell = definitions.spells?.[spellId]
-      const targets = canHeroCast(hero, spell, spellId)
-        ? chooseSpellTargets(hero, spell, { targetId, hex, sacrificedId })
+      const cast = { hero, spell, definitions, random }
+      const targets = canCastNow(hero, spell, spellId)
+        ? chooseHeroSpellTargets(battle, cast, { targetId, hex, sacrificedId })
         : null
       if (targets?.noOne) {
         emit(APP_UI_BATTLE_SPELL_AFFECTS_NO_ONE, {})
@@ -1346,7 +1230,7 @@ export const registerBattleModule = defineModule(
       emit(APP_FACT_BATTLE_SPELL_CAST, {
         heroId: hero.id,
         spellId,
-        ...castDetailOn(hero, spell, targets),
+        ...heroCastDetail(battle, cast, targets),
         ...(goesTo ? { destination: goesTo } : {}),
         ...(resistedIds.length > 0 ? { resistedIds } : {}),
         cost: heroSpellCost(hero, spell)
