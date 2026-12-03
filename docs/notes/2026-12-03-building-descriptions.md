@@ -14,6 +14,9 @@ Roadmap 6.1.1. Until now the building window showed a building's name, stand-in 
 ## What we decide
 
 - `description` on each building in `game/data/buildings.json` and in each town type's `buildings` in `towns.json` (Castle, Rampart, Tower; Inferno has no town yet). A town type overrides a shared building's description where the faction's text differs (Blacksmith, Resource Silo).
+- A town type's entry for a shared building now merges over the shared one, so `"BLACKSMITH": { "description": ... }` in a town changes only the text. The shared Resource Silo has no description of its own: each town gives its silo's.
+- Horde buildings (Griffin Bastion, Miners' Guild, Dendroid Saplings, Sculptor's Wings) take their base creature's text; the upgraded creature's text comes with horde buildings that upgrade with their dwelling (6.1).
+- The Hall's popup is the building window without buttons, inside the Hall; the town picture's popups open under the building, as the army slots' creature window does.
 - Pictures stay the stand-ins; real pictures come with sprites (10.1).
 - The popups follow the creature window's right-click: open on press, close on release.
 

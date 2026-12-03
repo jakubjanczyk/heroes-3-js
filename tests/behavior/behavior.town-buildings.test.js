@@ -16,15 +16,20 @@ import {
   enterTownAt,
   getBuildButton,
   getTownInTownScreenList,
+  holdRightButtonOnHallSlot,
   leaveTown,
   openBuildingWindow,
   openHall,
+  queryBuildingButtons,
+  queryBuildingPopup,
   queryHall,
   queryTownScreen,
   readBuildingCost,
+  readBuildingDescription,
   readBuildingRequirements,
   readHall,
-  readHallStatus
+  readHallStatus,
+  releaseRightButton
 } from './town-screen.utils.js'
 
 const gameDefinitions = {
@@ -52,6 +57,46 @@ const aTownScenario = ({ whitemoon = aWhitemoon(), kirkwall = aKirkwall() } = {}
     .withEntities(aHero().at(4, 5), whitemoon, kirkwall)
     .withDefinitions(gameDefinitions)
     .withoutStartingResources()
+
+const TAVERN_TEXT = 'The Tavern cheers the defenders.'
+const SHARED_BLACKSMITH_TEXT = 'The Blacksmith sells war machines.'
+const CASTLE_BLACKSMITH_TEXT = 'The Blacksmith sells Ballistas.'
+const GUARDHOUSE_TEXT = 'The Guardhouse allows you to recruit Pikemen.'
+const UPG_GUARDHOUSE_TEXT = 'The Guardhouse allows you to recruit Halberdiers.'
+const TOWN_HALL_TEXT = 'The Town Hall earns more gold.'
+
+const withDescription = (building, description) => ({ ...building, description })
+
+const describedDefinitions = {
+  ...gameDefinitions,
+  buildings: {
+    ...gameDefinitions.buildings,
+    TAVERN: withDescription(gameDefinitions.buildings.TAVERN, TAVERN_TEXT),
+    BLACKSMITH: withDescription(gameDefinitions.buildings.BLACKSMITH, SHARED_BLACKSMITH_TEXT),
+    TOWN_HALL: withDescription(gameDefinitions.buildings.TOWN_HALL, TOWN_HALL_TEXT)
+  },
+  towns: {
+    ...gameDefinitions.towns,
+    CASTLE: {
+      ...gameDefinitions.towns.CASTLE,
+      buildings: {
+        ...gameDefinitions.towns.CASTLE.buildings,
+        BLACKSMITH: { description: CASTLE_BLACKSMITH_TEXT },
+        GUARDHOUSE: withDescription(
+          gameDefinitions.towns.CASTLE.buildings.GUARDHOUSE,
+          GUARDHOUSE_TEXT
+        ),
+        UPG_GUARDHOUSE: withDescription(
+          gameDefinitions.towns.CASTLE.buildings.UPG_GUARDHOUSE,
+          UPG_GUARDHOUSE_TEXT
+        )
+      }
+    }
+  }
+}
+
+const aDescribedTownScenario = ({ whitemoon = aWhitemoon() } = {}) =>
+  aTownScenario({ whitemoon }).withDefinitions(describedDefinitions)
 
 async function setupApp(scenario, options = {}) {
   return setupMovementBehaviorApp({ loadGameOptions: scenario.build(), ...options })
@@ -143,6 +188,77 @@ describe('town buildings behavior', () => {
 
       expect(queryHall()).toBeNull()
       expect(queryTownScreen()).toBeTruthy()
+    })
+  })
+
+  describe('descriptions', () => {
+    test("the building window shows the building's description", async () => {
+      const { user } = await setupAppInWhitemoon(aDescribedTownScenario())
+      await openHall(user)
+
+      const tavern = await openBuildingWindow(user, 'Tavern')
+
+      expect(readBuildingDescription(tavern)).toBe(TAVERN_TEXT)
+    })
+
+    test("a town type's own description of a shared building replaces the shared one", async () => {
+      const { user } = await setupAppInWhitemoon(aDescribedTownScenario())
+      await openHall(user)
+
+      const blacksmith = await openBuildingWindow(user, 'Blacksmith')
+
+      expect(readBuildingDescription(blacksmith)).toBe(CASTLE_BLACKSMITH_TEXT)
+    })
+
+    test("an upgraded dwelling's window shows the upgrade's description", async () => {
+      const { user } = await setupAppInWhitemoon(
+        aDescribedTownScenario({ whitemoon: aWhitemoon().withBuildings(['FORT', 'GUARDHOUSE']) })
+      )
+      await openHall(user)
+
+      const upgrade = await openBuildingWindow(user, 'Upg. Guardhouse')
+
+      expect(readBuildingDescription(upgrade)).toBe(UPG_GUARDHOUSE_TEXT)
+    })
+  })
+
+  describe('right-click on a Hall slot', () => {
+    test('holding the right button shows the building window with its description', async () => {
+      const { user } = await setupAppInWhitemoon(aDescribedTownScenario())
+      await openHall(user)
+
+      await holdRightButtonOnHallSlot(user, 'Tavern')
+
+      expect(readBuildingDescription(queryBuildingPopup('Tavern'))).toBe(TAVERN_TEXT)
+    })
+
+    test('the window it shows has no Build or Cancel button', async () => {
+      const { user } = await setupAppInWhitemoon(aDescribedTownScenario())
+      await openHall(user)
+
+      await holdRightButtonOnHallSlot(user, 'Tavern')
+
+      expect(queryBuildingButtons(queryBuildingPopup('Tavern'))).toEqual([])
+    })
+
+    test('releasing the button closes the window and leaves the Hall open', async () => {
+      const { user } = await setupAppInWhitemoon(aDescribedTownScenario())
+      await openHall(user)
+      await holdRightButtonOnHallSlot(user, 'Tavern')
+
+      await releaseRightButton(user)
+
+      expect(queryBuildingPopup('Tavern')).toBeNull()
+      expect(queryHall()).not.toBeNull()
+    })
+
+    test("a building that can't be built yet still shows its description", async () => {
+      const { user } = await setupAppInWhitemoon(aDescribedTownScenario())
+      await openHall(user)
+
+      await holdRightButtonOnHallSlot(user, 'Town Hall')
+
+      expect(readBuildingDescription(queryBuildingPopup('Town Hall'))).toBe(TOWN_HALL_TEXT)
     })
   })
 

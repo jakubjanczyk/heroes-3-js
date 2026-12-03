@@ -61,8 +61,13 @@
       }
     ],
     "buildings": {
+      "BLACKSMITH": { "description": "The Blacksmith provides your armies with Ballistas." },
+      "RESOURCE_SILO": {
+        "description": "The Resource Silo provides you with an additional +1 wood and +1 ore each day."
+      },
       "BROTHERHOOD_OF_THE_SWORD": {
         "name": "Brotherhood of the Sword",
+        "description": "During a siege, the Brotherhood of the Sword increases troop morale by +2.",
         "cost": { "WOOD_PILE": 5, "GOLD_PILE": 500 },
         "requires": ["TAVERN"],
         "structure": false,
@@ -70,11 +75,13 @@
       },
       "LIGHTHOUSE": {
         "name": "Lighthouse",
+        "description": "The lighthouse grants additional mobility to any ships you control.",
         "cost": { "ORE_PILE": 10, "GOLD_PILE": 2000 },
         "requires": ["SHIPYARD"]
       },
       "STABLES": {
         "name": "Stables",
+        "description": "The Stables increase the land movement rate of any visiting hero.",
         "cost": { "WOOD_PILE": 10, "GOLD_PILE": 2000 },
         "requires": ["BARRACKS"],
         "visit": {
@@ -88,6 +95,7 @@
       },
       "GRIFFIN_BASTION": {
         "name": "Griffin Bastion",
+        "description": "The Griffin Bastion increases Griffin production by 3 per week.",
         "cost": { "GOLD_PILE": 1000 },
         "requires": ["GRIFFIN_TOWER"],
         "structure": false,
@@ -95,12 +103,14 @@
       },
       "GUARDHOUSE": {
         "name": "Guardhouse",
+        "description": "The Guardhouse allows you to recruit Pikemen.",
         "cost": { "ORE_PILE": 10, "GOLD_PILE": 500 },
         "requires": ["FORT"],
         "creature": "PIKEMAN"
       },
       "UPG_GUARDHOUSE": {
         "name": "Upg. Guardhouse",
+        "description": "The Guardhouse allows you to recruit Halberdiers.",
         "cost": { "ORE_PILE": 5, "GOLD_PILE": 1000 },
         "requires": ["GUARDHOUSE"],
         "creature": "HALBERDIER",
@@ -108,12 +118,14 @@
       },
       "ARCHERS_TOWER": {
         "name": "Archers' Tower",
+        "description": "The Archers' Tower allows you to recruit Archers.",
         "cost": { "WOOD_PILE": 5, "ORE_PILE": 5, "GOLD_PILE": 1000 },
         "requires": ["GUARDHOUSE"],
         "creature": "ARCHER"
       },
       "UPG_ARCHERS_TOWER": {
         "name": "Upg. Archers' Tower",
+        "description": "The Archers' Tower allows you to recruit Marksmen.",
         "cost": { "WOOD_PILE": 5, "ORE_PILE": 5, "GOLD_PILE": 1000 },
         "requires": ["ARCHERS_TOWER"],
         "creature": "MARKSMAN",
@@ -121,12 +133,14 @@
       },
       "GRIFFIN_TOWER": {
         "name": "Griffin Tower",
+        "description": "The Griffin Tower allows you to recruit Griffins.",
         "cost": { "ORE_PILE": 5, "GOLD_PILE": 1000 },
         "requires": ["BARRACKS"],
         "creature": "GRIFFIN"
       },
       "UPG_GRIFFIN_TOWER": {
         "name": "Upg. Griffin Tower",
+        "description": "The Griffin Tower allows you to recruit Royal Griffins.",
         "cost": { "ORE_PILE": 5, "GOLD_PILE": 1000 },
         "requires": ["GRIFFIN_TOWER"],
         "creature": "ROYAL_GRIFFIN",
@@ -134,12 +148,14 @@
       },
       "BARRACKS": {
         "name": "Barracks",
+        "description": "The Barracks allow you to recruit Swordsmen.",
         "cost": { "ORE_PILE": 5, "GOLD_PILE": 2000 },
         "requires": ["BLACKSMITH", "GUARDHOUSE"],
         "creature": "SWORDSMAN"
       },
       "UPG_BARRACKS": {
         "name": "Upg. Barracks",
+        "description": "The Barracks allow you to recruit Crusaders.",
         "cost": { "ORE_PILE": 5, "CRYSTAL_PILE": 5, "GOLD_PILE": 2000 },
         "requires": ["BARRACKS"],
         "creature": "CRUSADER",
@@ -147,6 +163,7 @@
       },
       "MONASTERY": {
         "name": "Monastery",
+        "description": "The Monastery allows you to recruit Monks.",
         "cost": {
           "WOOD_PILE": 5,
           "MERCURY_PILE": 2,
@@ -161,6 +178,7 @@
       },
       "UPG_MONASTERY": {
         "name": "Upg. Monastery",
+        "description": "The Monastery allows you to recruit Zealots.",
         "cost": {
           "WOOD_PILE": 2,
           "MERCURY_PILE": 2,
@@ -176,12 +194,14 @@
       },
       "TRAINING_GROUNDS": {
         "name": "Training Grounds",
+        "description": "The Training Grounds allow you to recruit Cavaliers.",
         "cost": { "WOOD_PILE": 20, "GOLD_PILE": 5000 },
         "requires": ["STABLES"],
         "creature": "CAVALIER"
       },
       "UPG_TRAINING_GROUNDS": {
         "name": "Upg. Training Grounds",
+        "description": "The Training Grounds allow you to recruit Champions.",
         "cost": { "WOOD_PILE": 10, "GOLD_PILE": 3000 },
         "requires": ["TRAINING_GROUNDS"],
         "creature": "CHAMPION",
@@ -189,6 +209,7 @@
       },
       "PORTAL_OF_GLORY": {
         "name": "Portal of Glory",
+        "description": "The Portal of Glory allows you to recruit Angels.",
         "cost": {
           "MERCURY_PILE": 10,
           "SULFUR_PILE": 10,
@@ -201,6 +222,7 @@
       },
       "UPG_PORTAL_OF_GLORY": {
         "name": "Upg. Portal of Glory",
+        "description": "The Portal of Glory allows you to recruit Arch Angels.",
         "cost": {
           "MERCURY_PILE": 10,
           "SULFUR_PILE": 10,
@@ -338,6 +360,10 @@
       }
     ],
     "buildings": {
+      "BLACKSMITH": { "description": "The Blacksmith provides your armies with First Aid Tents." },
+      "RESOURCE_SILO": {
+        "description": "The Resource Silo provides you with an additional +1 crystal each day."
+      },
       "MYSTIC_POND": {
         "name": "Mystic Pond",
         "cost": {
@@ -366,12 +392,14 @@
       },
       "TREASURY": {
         "name": "Treasury",
+        "description": "The Treasury earns you 10% interest on any gold you have at the start of each week.",
         "cost": { "WOOD_PILE": 5, "ORE_PILE": 10, "GOLD_PILE": 5000 },
         "requires": ["MINERS_GUILD"],
         "weeklyInterest": { "GOLD_PILE": 10 }
       },
       "MINERS_GUILD": {
         "name": "Miners' Guild",
+        "description": "The Miners' Guild increases Dwarf production by 4 per week.",
         "cost": { "GOLD_PILE": 1000 },
         "requires": ["DWARF_COTTAGE"],
         "structure": false,
@@ -379,6 +407,7 @@
       },
       "DENDROID_SAPLINGS": {
         "name": "Dendroid Saplings",
+        "description": "The Dendroid Saplings increase Dendroid Guard production by 2 per week.",
         "cost": { "GOLD_PILE": 2000 },
         "requires": ["DENDROID_ARCHES"],
         "structure": false,
@@ -386,12 +415,14 @@
       },
       "CENTAUR_STABLES": {
         "name": "Centaur Stables",
+        "description": "The Centaur Stables allow you to recruit Centaurs.",
         "cost": { "WOOD_PILE": 5, "GOLD_PILE": 500 },
         "requires": ["FORT"],
         "creature": "CENTAUR"
       },
       "UPG_CENTAUR_STABLES": {
         "name": "Upg. Centaur Stables",
+        "description": "The Centaur Stables allow you to recruit Centaur Captains.",
         "cost": { "WOOD_PILE": 5, "GOLD_PILE": 1000 },
         "requires": ["CENTAUR_STABLES"],
         "creature": "CENTAUR_CAPTAIN",
@@ -399,12 +430,14 @@
       },
       "DWARF_COTTAGE": {
         "name": "Dwarf Cottage",
+        "description": "The Dwarf Cottage allows you to recruit Dwarves.",
         "cost": { "WOOD_PILE": 5, "GOLD_PILE": 1000 },
         "requires": ["CENTAUR_STABLES"],
         "creature": "DWARF"
       },
       "UPG_DWARF_COTTAGE": {
         "name": "Upg. Dwarf Cottage",
+        "description": "The Dwarf Cottage allows you to recruit Battle Dwarves.",
         "cost": { "WOOD_PILE": 5, "GOLD_PILE": 1000 },
         "requires": ["DWARF_COTTAGE"],
         "creature": "BATTLE_DWARF",
@@ -412,12 +445,14 @@
       },
       "HOMESTEAD": {
         "name": "Homestead",
+        "description": "The Homestead allows you to recruit Wood Elves.",
         "cost": { "WOOD_PILE": 10, "GOLD_PILE": 1500 },
         "requires": ["CENTAUR_STABLES"],
         "creature": "WOOD_ELF"
       },
       "UPG_HOMESTEAD": {
         "name": "Upg. Homestead",
+        "description": "The Homestead allows you to recruit Grand Elves.",
         "cost": { "WOOD_PILE": 10, "GOLD_PILE": 1500 },
         "requires": ["HOMESTEAD"],
         "creature": "GRAND_ELF",
@@ -425,12 +460,14 @@
       },
       "ENCHANTED_SPRING": {
         "name": "Enchanted Spring",
+        "description": "The Enchanted Spring allows you to recruit Pegasi.",
         "cost": { "CRYSTAL_PILE": 10, "GOLD_PILE": 2000 },
         "requires": ["HOMESTEAD"],
         "creature": "PEGASUS"
       },
       "UPG_ENCHANTED_SPRING": {
         "name": "Upg. Enchanted Spring",
+        "description": "The Enchanted Spring allows you to recruit Silver Pegasi.",
         "cost": { "CRYSTAL_PILE": 5, "GOLD_PILE": 2000 },
         "requires": ["ENCHANTED_SPRING"],
         "creature": "SILVER_PEGASUS",
@@ -438,12 +475,14 @@
       },
       "DENDROID_ARCHES": {
         "name": "Dendroid Arches",
+        "description": "The Dendroid Arches allow you to recruit Dendroid Guards.",
         "cost": { "GOLD_PILE": 2500 },
         "requires": ["HOMESTEAD"],
         "creature": "DENDROID_GUARD"
       },
       "UPG_DENDROID_ARCHES": {
         "name": "Upg. Dendroid Arches",
+        "description": "The Dendroid Arches allow you to recruit Dendroid Soldiers.",
         "cost": { "GOLD_PILE": 1500 },
         "requires": ["DENDROID_ARCHES"],
         "creature": "DENDROID_SOLDIER",
@@ -451,12 +490,14 @@
       },
       "UNICORN_GLADE": {
         "name": "Unicorn Glade",
+        "description": "The Unicorn Glade allows you to recruit Unicorns.",
         "cost": { "WOOD_PILE": 5, "ORE_PILE": 5, "GEMS_PILE": 10, "GOLD_PILE": 4000 },
         "requires": ["ENCHANTED_SPRING", "DENDROID_ARCHES"],
         "creature": "UNICORN"
       },
       "UPG_UNICORN_GLADE": {
         "name": "Upg. Unicorn Glade",
+        "description": "The Unicorn Glade allows you to recruit War Unicorns.",
         "cost": { "GEMS_PILE": 5, "GOLD_PILE": 3000 },
         "requires": ["UNICORN_GLADE"],
         "creature": "WAR_UNICORN",
@@ -464,12 +505,14 @@
       },
       "DRAGON_CLIFFS": {
         "name": "Dragon Cliffs",
+        "description": "The Dragon Cliffs allow you to recruit Green Dragons.",
         "cost": { "ORE_PILE": 30, "CRYSTAL_PILE": 20, "GOLD_PILE": 10000 },
         "requires": ["UNICORN_GLADE", "MAGE_GUILD_2"],
         "creature": "GREEN_DRAGON"
       },
       "UPG_DRAGON_CLIFFS": {
         "name": "Upg. Dragon Cliffs",
+        "description": "The Dragon Cliffs allow you to recruit Gold Dragons.",
         "cost": { "ORE_PILE": 30, "CRYSTAL_PILE": 20, "GOLD_PILE": 20000 },
         "requires": ["DRAGON_CLIFFS", "MAGE_GUILD_3"],
         "creature": "GOLD_DRAGON",
@@ -606,6 +649,10 @@
       }
     ],
     "buildings": {
+      "BLACKSMITH": { "description": "The Blacksmith provides your armies with Ammo Carts." },
+      "RESOURCE_SILO": {
+        "description": "The Resource Silo provides you with an additional +1 gems each day."
+      },
       "LIBRARY": {
         "name": "Library",
         "cost": {
@@ -654,6 +701,7 @@
       },
       "SCULPTORS_WINGS": {
         "name": "Sculptor's Wings",
+        "description": "The Sculptor's Wings increase Stone Gargoyle production by 4 per week.",
         "cost": {
           "GOLD_PILE": 1000
         },
@@ -666,6 +714,7 @@
       },
       "WORKSHOP": {
         "name": "Workshop",
+        "description": "The Workshop allows you to recruit Gremlins.",
         "cost": {
           "WOOD_PILE": 5,
           "ORE_PILE": 5,
@@ -676,6 +725,7 @@
       },
       "UPG_WORKSHOP": {
         "name": "Upg. Workshop",
+        "description": "The Workshop allows you to recruit Master Gremlins.",
         "cost": {
           "GOLD_PILE": 1000
         },
@@ -685,6 +735,7 @@
       },
       "PARAPET": {
         "name": "Parapet",
+        "description": "The Parapet allows you to recruit Stone Gargoyles.",
         "cost": {
           "ORE_PILE": 10,
           "GOLD_PILE": 1000
@@ -694,6 +745,7 @@
       },
       "UPG_PARAPET": {
         "name": "Upg. Parapet",
+        "description": "The Parapet allows you to recruit Obsidian Gargoyles.",
         "cost": {
           "ORE_PILE": 5,
           "GOLD_PILE": 1500
@@ -704,6 +756,7 @@
       },
       "GOLEM_FACTORY": {
         "name": "Golem Factory",
+        "description": "The Golem Factory allows you to recruit Stone Golems.",
         "cost": {
           "WOOD_PILE": 5,
           "ORE_PILE": 5,
@@ -714,6 +767,7 @@
       },
       "UPG_GOLEM_FACTORY": {
         "name": "Upg. Golem Factory",
+        "description": "The Golem Factory allows you to recruit Iron Golems.",
         "cost": {
           "WOOD_PILE": 5,
           "ORE_PILE": 5,
@@ -726,6 +780,7 @@
       },
       "MAGE_TOWER": {
         "name": "Mage Tower",
+        "description": "The Mage Tower allows you to recruit Magi.",
         "cost": {
           "WOOD_PILE": 5,
           "ORE_PILE": 5,
@@ -740,6 +795,7 @@
       },
       "UPG_MAGE_TOWER": {
         "name": "Upg. Mage Tower",
+        "description": "The Mage Tower allows you to recruit Arch Magi.",
         "cost": {
           "WOOD_PILE": 5,
           "GOLD_PILE": 2000
@@ -750,6 +806,7 @@
       },
       "ALTAR_OF_WISHES": {
         "name": "Altar of Wishes",
+        "description": "The Altar of Wishes allows you to recruit Genies.",
         "cost": {
           "WOOD_PILE": 5,
           "ORE_PILE": 5,
@@ -762,6 +819,7 @@
       },
       "UPG_ALTAR_OF_WISHES": {
         "name": "Upg. Altar of Wishes",
+        "description": "The Altar of Wishes allows you to recruit Master Genies.",
         "cost": {
           "WOOD_PILE": 5,
           "GOLD_PILE": 2000
@@ -772,6 +830,7 @@
       },
       "GOLDEN_PAVILION": {
         "name": "Golden Pavilion",
+        "description": "The Golden Pavilion allows you to recruit Nagas.",
         "cost": {
           "WOOD_PILE": 5,
           "ORE_PILE": 5,
@@ -786,6 +845,7 @@
       },
       "UPG_GOLDEN_PAVILION": {
         "name": "Upg. Golden Pavilion",
+        "description": "The Golden Pavilion allows you to recruit Naga Queens.",
         "cost": {
           "MERCURY_PILE": 3,
           "SULFUR_PILE": 3,
@@ -799,6 +859,7 @@
       },
       "CLOUD_TEMPLE": {
         "name": "Cloud Temple",
+        "description": "The Cloud Temple allows you to recruit Giants.",
         "cost": {
           "WOOD_PILE": 10,
           "ORE_PILE": 10,
@@ -810,6 +871,7 @@
       },
       "UPG_CLOUD_TEMPLE": {
         "name": "Upg. Cloud Temple",
+        "description": "The Cloud Temple allows you to recruit Titans.",
         "cost": {
           "WOOD_PILE": 5,
           "ORE_PILE": 5,

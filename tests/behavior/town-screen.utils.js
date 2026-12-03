@@ -118,6 +118,36 @@ export async function openBuildingWindow(user, buildingName) {
   return screen.getByRole('dialog', { name: buildingName })
 }
 
+export async function holdRightButtonOnHallSlot(user, buildingName) {
+  await user.pointer({ keys: '[MouseRight>]', target: getBuildingInHall(buildingName) })
+}
+
+// A building's window or popup held open by the right button, or null.
+export function queryBuildingPopup(buildingName) {
+  return screen.queryByRole('tooltip', { name: buildingName })
+}
+
+export function readBuildingDescription(buildingWindow) {
+  return within(buildingWindow).getByRole('paragraph', { name: 'Description' }).textContent
+}
+
+export function queryBuildingButtons(buildingWindow) {
+  return within(buildingWindow).queryAllByRole('button')
+}
+
+// The box a dwelling's right-click shows: its creature's plural name, "Available: N" and each
+// "<amount> <resource>" of the cost per troop.
+export function readDwellingBox(dwellingName) {
+  const box = within(screen.getByRole('tooltip', { name: dwellingName }))
+  return {
+    creature: box.getByRole('heading').textContent,
+    available: box.getByRole('paragraph', { name: 'Available' }).textContent,
+    cost: within(box.getByRole('list', { name: 'Cost Per Troop' }))
+      .getAllByRole('listitem')
+      .map((item) => item.textContent)
+  }
+}
+
 // Each "<amount> <resource>", as the building window lists them.
 export function readBuildingCost(buildingWindow) {
   return within(within(buildingWindow).getByRole('list', { name: 'Cost' }))
@@ -282,6 +312,10 @@ export async function hoverBuildingOnPicture(user, buildingName) {
 
 export async function unhoverBuildingOnPicture(user, buildingName) {
   await user.unhover(getBuildingOnPicture(buildingName))
+}
+
+export async function holdRightButtonOnBuildingOnPicture(user, buildingName) {
+  await user.pointer({ keys: '[MouseRight>]', target: getBuildingOnPicture(buildingName) })
 }
 
 export async function clickBuildingOnPicture(user, buildingName) {

@@ -1,12 +1,14 @@
 {
   "VILLAGE_HALL": {
     "name": "Village Hall",
+    "description": "The Village Hall allows you to purchase town structures and earns your kingdom 500 gold per day.",
     "cost": {},
     "income": { "GOLD_PILE": 500 },
     "structure": false
   },
   "TOWN_HALL": {
     "name": "Town Hall",
+    "description": "The Town Hall allows you to purchase town structures and earns your kingdom 1000 gold per day.",
     "cost": { "GOLD_PILE": 2500 },
     "requires": ["VILLAGE_HALL", "TAVERN"],
     "upgrades": "VILLAGE_HALL",
@@ -15,6 +17,7 @@
   },
   "CITY_HALL": {
     "name": "City Hall",
+    "description": "The City Hall allows you to purchase town structures and earns your kingdom 2000 gold per day.",
     "cost": { "GOLD_PILE": 5000 },
     "requires": ["TOWN_HALL", "MAGE_GUILD_1", "MARKETPLACE", "BLACKSMITH"],
     "upgrades": "TOWN_HALL",
@@ -22,6 +25,7 @@
   },
   "CAPITOL": {
     "name": "Capitol",
+    "description": "The Capitol earns your kingdom 4000 gold per day.",
     "cost": { "GOLD_PILE": 10000 },
     "requires": ["CITY_HALL", "CASTLE"],
     "onePerPlayer": true,
@@ -30,11 +34,13 @@
   },
   "FORT": {
     "name": "Fort",
+    "description": "The Fort provides your town with defensive walls.",
     "cost": { "WOOD_PILE": 20, "ORE_PILE": 20, "GOLD_PILE": 5000 },
     "structure": false
   },
   "CITADEL": {
     "name": "Citadel",
+    "description": "Including a 50% increase to base creature growth, the Citadel adds a keep, and other terrain obstacles, to a town's defenses.",
     "cost": { "ORE_PILE": 5, "GOLD_PILE": 2500 },
     "requires": ["FORT"],
     "upgrades": "FORT",
@@ -42,6 +48,7 @@
   },
   "CASTLE": {
     "name": "Castle",
+    "description": "The Castle adds two arrow towers, fortifies your town's defenses, and doubles base creature growth.",
     "cost": { "WOOD_PILE": 10, "ORE_PILE": 10, "GOLD_PILE": 5000 },
     "requires": ["CITADEL"],
     "upgrades": "CITADEL",
@@ -49,22 +56,33 @@
   },
   "TAVERN": {
     "name": "Tavern",
+    "description": "The Tavern increases morale for troops defending the city.",
     "cost": { "WOOD_PILE": 5, "GOLD_PILE": 500 },
     "defenderBonuses": { "morale": 1 }
   },
-  "MARKETPLACE": { "name": "Marketplace", "cost": { "WOOD_PILE": 5, "GOLD_PILE": 500 } },
+  "MARKETPLACE": {
+    "description": "With the Marketplace, you can buy and sell resources (exchange rates increase with each Marketplace you own).",
+    "name": "Marketplace",
+    "cost": { "WOOD_PILE": 5, "GOLD_PILE": 500 }
+  },
   "RESOURCE_SILO": {
     "name": "Resource Silo",
     "cost": { "ORE_PILE": 5, "GOLD_PILE": 5000 },
     "requires": ["MARKETPLACE"]
   },
-  "BLACKSMITH": { "name": "Blacksmith", "cost": { "WOOD_PILE": 5, "GOLD_PILE": 1000 } },
+  "BLACKSMITH": {
+    "description": "The Blacksmith provides your armies with War Machines.",
+    "name": "Blacksmith",
+    "cost": { "WOOD_PILE": 5, "GOLD_PILE": 1000 }
+  },
   "MAGE_GUILD_1": {
     "name": "Mage Guild Level 1",
+    "description": "Entering the Mage Guild will allow a visiting hero to learn the spells kept within.",
     "cost": { "WOOD_PILE": 5, "ORE_PILE": 5, "GOLD_PILE": 2000 }
   },
   "MAGE_GUILD_2": {
     "name": "Mage Guild Level 2",
+    "description": "Entering the Mage Guild will allow a visiting hero to learn the spells kept within.",
     "cost": {
       "WOOD_PILE": 5,
       "MERCURY_PILE": 4,
@@ -79,6 +97,7 @@
   },
   "MAGE_GUILD_3": {
     "name": "Mage Guild Level 3",
+    "description": "Entering the Mage Guild will allow a visiting hero to learn the spells kept within.",
     "cost": {
       "WOOD_PILE": 5,
       "MERCURY_PILE": 6,
@@ -93,6 +112,7 @@
   },
   "MAGE_GUILD_4": {
     "name": "Mage Guild Level 4",
+    "description": "Entering the Mage Guild will allow a visiting hero to learn the spells kept within.",
     "cost": {
       "WOOD_PILE": 5,
       "MERCURY_PILE": 8,
@@ -107,6 +127,7 @@
   },
   "MAGE_GUILD_5": {
     "name": "Mage Guild Level 5",
+    "description": "Entering the Mage Guild will allow a visiting hero to learn the spells kept within.",
     "cost": {
       "WOOD_PILE": 5,
       "MERCURY_PILE": 10,
@@ -121,6 +142,7 @@
   },
   "SHIPYARD": {
     "name": "Shipyard",
+    "description": "The Shipyard allows you to purchase ships.",
     "cost": { "WOOD_PILE": 20, "GOLD_PILE": 2000 },
     "requiresWater": true
   }

@@ -792,7 +792,7 @@ See `docs/notes/2026-10-21-town-buildings.md`.
 - [x] A scenario can start a town with buildings (`"buildings": [...]`); every town has its Village Hall
 - [x] Shipyard only in a town with water next to it; one Capitol per player
 - [x] Built buildings visually appear on town view background (6.3.5); see `docs/notes/2026-10-23-town-picture.md`
-- [ ] 6.1.1 Building descriptions and right-click info: every building's description in the building window; right-click on a Hall slot shows the building window without buttons, on a building of the town picture its name and description, on a dwelling its creature, how many are available and their cost. See `docs/notes/2026-12-03-building-descriptions.md`.
+- [x] 6.1.1 Building descriptions and right-click info: every building's description in the building window; right-click on a Hall slot shows the building window without buttons, on a building of the town picture its name and description, on a dwelling its creature, how many are available and their cost. See `docs/notes/2026-12-03-building-descriptions.md`.
 - [x] Building name on hover in the town screen's status bar (6.3.5)
 - [ ] Building pictures in the Hall, the building window and the popups (with sprites, 10.1)
 - [ ] Other factions' buildings and Hall layouts (shared buildings are in `game/data/buildings.json`)
@@ -869,7 +869,7 @@ Stages, one PR each, done in this order:
 - [x] Clicking the Mage Guild opens its screen (4.8.2.1)
 - [x] Clicking the Blacksmith opens its war machine's recruit window (5.11.6)
 - [ ] Clicking the other buildings opens their screens as they come: Marketplace and Resource Silo, Shipyard (6.2); the Brotherhood, Lighthouse and Stables show their description
-- [ ] Right-click info on a building (6.1.1)
+- [x] Right-click info on a building (6.1.1)
 - [ ] A building just built fades in, as in H3
 
 #### 6.3.6 Moving creatures between garrison and visiting hero (6.4)
