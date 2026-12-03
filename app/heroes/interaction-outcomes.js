@@ -186,7 +186,12 @@ function monsterMessage(outcome, message) {
 function battleWithMonsters(outcome) {
   return {
     type: APP_FACT_BATTLE_STARTED,
-    detail: { ...toEntityFactDetail(outcome), count: outcome.count, stacks: outcome.stacks }
+    detail: {
+      ...toEntityFactDetail(outcome),
+      count: outcome.count,
+      stacks: outcome.stacks,
+      battlefieldObstacles: outcome.battlefieldObstacles
+    }
   }
 }
 

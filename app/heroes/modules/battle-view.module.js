@@ -54,6 +54,7 @@ import { shortCreatureName } from '../presentation/short-creature-name.js'
 import {
   renderCatapultStone,
   renderMoat,
+  renderObstacle,
   renderTower,
   renderTowerArrow,
   renderWall,
@@ -923,6 +924,15 @@ export const registerBattleViewModule = defineModule(
       }
     }
 
+    function showObstacles(hexes = []) {
+      for (const element of battlefield.querySelectorAll('.battlefield__obstacle')) {
+        element.remove()
+      }
+      for (const hex of hexes) {
+        hexElementAt(hex).prepend(renderObstacle(document))
+      }
+    }
+
     function showTowers(towers = [], activeTower = null) {
       for (const element of battlefield.querySelectorAll('.battlefield__tower')) {
         element.remove()
@@ -994,6 +1004,7 @@ export const registerBattleViewModule = defineModule(
       showStacks(battle, previous)
       showWalls(battle.walls)
       showMoat(battle.moat)
+      showObstacles(battle.obstacles)
       showTowers(battle.towers, battle.activeTower)
       battlefield.classList.toggle(
         'battlefield--aiming-catapult',

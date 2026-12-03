@@ -12,7 +12,8 @@
       "!!**/coverage",
       "!!**/.specify",
       "!!**/docs_bkp",
-      "!scenarios/scenario.json"
+      "!scenarios/scenario.json",
+      "!game/data/battle-obstacles.json"
     ]
   },
   "formatter": {

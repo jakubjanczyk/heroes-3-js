@@ -560,7 +560,9 @@ See `docs/notes/2026-10-20-battle-screen.md` and `docs/notes/2026-10-20-monster-
 - [x] 5.3.1 A split monster's middle stack is sometimes the upgraded creature, as in H3 (`docs/notes/2026-10-20-monster-stacks-double-wide-and-battle-cursors.md`)
 - [x] Clicking your own stack shows its creature's details and clicking the hero the hero's (the ? and helmet cursors already show over them) See `docs/notes/2026-12-02-battle-stack-and-hero-clicks.md`.
 - [ ] Creature pictures on the battlefield (placeholders for now)
-- [ ] Obstacles on combat grid (random placement or scenario-defined)
+- [ ] Obstacles on combat grid (random placement or scenario-defined), in two parts; see `docs/notes/2026-12-03-battlefield-obstacles.md`.
+  - [x] 5.3.1 Obstacles that block: each terrain's obstacles, placed from the battle's tile, walked around
+  - [ ] 5.3.2 The large fixed obstacles (cliffs) and special battlefields
 - [ ] Grid cells: passable, obstacle, wall (siege)
 - [ ] Hex coordinate system with neighbor calculation
 - [x] Mouse hover highlights the hex under it, as H3's cursor shadow: a hex the stack can move to, or every hex of an enemy it can attack or shoot (`docs/notes/2026-10-20-battle-hover-highlight.md`)
