@@ -29,12 +29,16 @@ Checked against the wiki's copies of the game's help texts (`HELP.TXT`) and mess
 
 ## Plan for 4.5.7
 
-- Clicking End turn while an awake hero of the player's has movement points left and either has no route or can take its next step today asks the question. Yes ends the turn, No closes the question and nothing changes. Otherwise the turn ends straight away as now.
-- The reminder comes after the checks End turn already makes (a hero still walking).
+Checked again on 2026-12-03: the text against the wiki's `GENRLTXT.TXT` (row 55) and the rule against the game's help text and the reference engine's End turn shortcut. The help text says "any heroes with movement points remaining"; the reference engine also leaves out a hero whose route's next step has to wait for tomorrow. We go by movement points alone (agreed): the route doesn't matter.
+
+- Clicking End turn while an awake hero of the player's has movement points left asks "One or more heroes may still move, are you sure you want to end your turn?" with Yes and No (the yes/no notice the Dismiss question uses). Yes ends the turn, No closes the question and nothing changes: the routes, the selected hero and the movement points stay.
+- A sleeping hero, or one with no movement points left, doesn't count.
+- Only the player's own End turn asks; the computer players' turns end as now.
+- The reminder comes after the checks End turn already makes (a hero still walking, the game over).
+- Tests: the behavior helper that ends a turn answers Yes when asked, so the tests that end a day with heroes still able to move stay as they are; the reminder's own tests click the button alone.
 
 ## Left for later
 
 - The Z and W keys (10.6).
 - The Adventure Options' "Show Hero Reminder" box (with the Adventure Options window).
-- The end-turn reminder: its own part, 4.5.7 (agreed).
 - The town list's mark for a town that built today (2.3b): a later part (agreed).
