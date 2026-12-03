@@ -430,7 +430,7 @@ Each comes with the feature it changes; the note has every skill's numbers.
 - [ ] Scouting (7.1)
 - [ ] Estates (3.2)
 - [ ] Learning (4.2)
-- [ ] Archery, Offense, Armorer (5.6)
+- [ ] Archery, Offense, Armorer (5.6): `docs/notes/2026-12-03-archery-offense-armorer.md`
 - [x] Leadership and Luck (4.9)
 - [x] Tactics (5.11.7), Ballistics (5.10), Artillery and First Aid (with war machines)
 - [ ] Diplomacy (5.2, 5.7)
