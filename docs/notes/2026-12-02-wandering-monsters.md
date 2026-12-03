@@ -30,8 +30,8 @@ Checked against the Heroes 3 wiki's raw page source (Wandering creature, Diploma
 ## Parts
 
 1. **5.2.1 Weekly growth.** Done.
-2. **5.2.2 Disposition, mood and fleeing** (this part): the scenario's disposition and "never flees", mood rolled and saved, the strength check, the flee question.
-3. **5.2.3 Joining**: for free and for gold, refusing, the army having no room.
+2. **5.2.2 Disposition, mood and fleeing**. Done.: the scenario's disposition and "never flees", mood rolled and saved, the strength check, the flee question.
+3. **5.2.3 Joining**. Done: for free and for gold, refusing, the army having no room.
 4. **5.2.4 Diplomacy**: the skill's levels in D (4.7.3).
 
 ## Decisions (5.2.1)
@@ -50,6 +50,15 @@ Checked against the Heroes 3 wiki's raw page source (Wandering creature, Diploma
 - A computer hero always pursues: it only goes for groups it expects to beat.
 - The behavior test builder `aMonster()` gives `neverFlees: true`, so the 55 test files that start battles with strong heroes keep starting them; the fleeing tests turn it off.
 
+## Plan (5.2.3)
+
+- After the strength check passes: join for free if sympathy + D ≥ mood, offer for gold if sympathy + D + 2 ≥ mood (D = 1, so both sources agree), else flee as in 5.2.2.
+- Join or pay: the group leaves the map and becomes a stack of the hero's army, merged into a stack of the same creature if there is one, else in the first free slot. Paying takes the gold (count × the creature's gold cost; its other resources are not charged, as the message names gold only). No experience, the hero keeps its movement points.
+- Not enough gold: "You don't have enough gold", then as refused.
+- Refused: flee question if charisma > mood, else "Insulted by your refusal of their offer, the monsters attack!" and the battle.
+- The army full and no stack of that creature: the offer still comes; accepting dismisses the group (it leaves the map, nothing joins). An exchange window to make room comes later.
+- A computer hero accepts a free offer and pays when it has the gold and room; otherwise it fights.
+
 ## Open questions
 
 - For gold, the wiki says sympathy + D + 2 ≥ mood; the open-source engine says 2 × (D − 1) + sympathy + 1 ≥ mood. They agree with no Diplomacy and differ with it. Needed for 5.2.4.
@@ -67,6 +76,15 @@ Checked against the Heroes 3 wiki's raw page source (Wandering creature, Diploma
 - The roll comes from the interaction module's `interactionRandom` config.
 - Tests: `tests/behavior/behavior.monsters.test.js`, "fleeing", and `behavior.computer-battles.test.js`, the computer hero pursuing.
 
+## Built (5.2.3)
+
+- `meetingWith` in `game/heroes/monster-mood.js` says whether the group fights, joins, offers to join for gold or flees, and whether a refusal makes it flee; the monster's arrival outcome adds the price, whether the player can pay and the army after joining (`game/heroes/entity-behaviors/monster.js`).
+- A window's choice can lead to another window (`nextByChoice` in the interaction module, `closed` for a window that only says something): a refused offer goes on to the flee question or the insult, "You don't have enough gold" goes on to the refusal.
+- Joining is saved as the facts already there: the hero's army changed, the gold spent, the group removed.
+- Tests: `tests/behavior/behavior.monsters.test.js`, "joining", and `behavior.computer-battles.test.js`, a computer hero taking a free group and fighting one it can't pay.
+
 ## Left
 
-- 5.2.3 and 5.2.4 as above.
+- 5.2.4 as above.
+- The exchange window for a full army (dismiss a stack to make room).
+- Scenario settings "joins only for gold" and "only part joins" (wiki), with map authoring.

@@ -1,9 +1,12 @@
+import { heroOwner } from '../../state/queries.js'
+import { addToArmy } from '../creature-recruitment.js'
 import {
   INTERACTION_OUTCOME_KIND_BATTLE_STARTED,
   MOVEMENT_INTERACTION_KIND_MONSTER_COMBAT
 } from '../interaction-kinds.js'
-import { DEFAULT_DISPOSITION, fleesFrom, rollMood } from '../monster-mood.js'
+import { DEFAULT_DISPOSITION, MEETING_FIGHT, meetingWith, rollMood } from '../monster-mood.js'
 import { heroById } from '../state/hero-details.js'
+import { resourcesOf } from '../state/kingdoms.js'
 import { monsterCount, monsterMood } from '../state/map-objects.js'
 
 function moodOf({ entity, state, random }) {
@@ -14,15 +17,35 @@ function moodOf({ entity, state, random }) {
   return { mood: rollMood(entity.disposition ?? DEFAULT_DISPOSITION, random()), isNew: true }
 }
 
-function fleeing({ entity, count, state, heroId, definitions, random }) {
+function joining({ hero, entity, count, state, heroId, definitions }) {
+  const player = heroOwner(state, heroId)
+  const price = count * (definitions?.monsters?.[entity.type]?.cost?.GOLD_PILE ?? 0)
+  return {
+    player,
+    price,
+    canAfford: (resourcesOf(state, player)?.GOLD_PILE ?? 0) >= price,
+    joinedArmy: addToArmy(hero.army, entity.type, count)
+  }
+}
+
+function meeting({ entity, count, state, heroId, definitions, random }) {
   const hero = state ? heroById(state, heroId) : null
   if (entity.neverFlees || !hero || typeof random !== 'function') {
-    return {}
+    return { meeting: MEETING_FIGHT }
   }
   const { mood, isNew } = moodOf({ entity, state, random })
+  const { kind, fleesWhenRefused } = meetingWith({
+    hero,
+    creature: entity.type,
+    count,
+    mood,
+    definitions
+  })
   return {
     rolledMood: isNew ? mood : undefined,
-    flees: fleesFrom({ hero, creature: entity.type, count, mood, definitions })
+    meeting: kind,
+    fleesWhenRefused,
+    ...joining({ hero, entity, count, state, heroId, definitions })
   }
 }
 
@@ -47,7 +70,7 @@ export const monsterBehavior = Object.freeze({
         count,
         stacks: entity.stacks,
         tile,
-        ...fleeing({ entity, count, state, heroId, definitions, random })
+        ...meeting({ entity, count, state, heroId, definitions, random })
       }
     }
   })

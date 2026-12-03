@@ -543,7 +543,7 @@ See `docs/notes/2026-10-19-creature-database.md`.
 - [ ] The rest in four parts; see `docs/notes/2026-12-02-wandering-monsters.md`.
   - [x] 5.2.1 Weekly growth: +10% on the first day of each week after the first, fractions kept, never past 4000; a scenario monster may not grow
   - [x] 5.2.2 Disposition, mood and fleeing: "awed by the power of your forces", pursue or let them go
-  - [ ] 5.2.3 Joining, for free or for gold, and refusing
+  - [x] 5.2.3 Joining, for free or for gold, and refusing
   - [ ] 5.2.4 Diplomacy's part in it (4.7.3)
 - [x] Approaching a monster initiates combat (not instant defeat): the battle screen opens; Auto combat wins it for now (`docs/notes/2026-10-20-battle-screen.md`)
 
@@ -1195,6 +1195,7 @@ A guarded object: beating its guards gives its treasure once, rolled from a few 
 - [ ] **Seer's Hut**: asks for something (a hero level, primary skills, beating a hero or monster, artifacts, creatures, resources, being a given hero or class) and gives its reward when it is brought; the scenario sets both
 - [ ] **Quest Guard**: the same, but it blocks the way and goes away once the quest is done
 - [ ] **Keymaster's Tent** (eight colours) and **Border Guard** / **Border Gate** of the same colour: a hero who has visited the tent can pass
+- [ ] Border Gates guarded by an army: the hero fights it before passing; and a test map with a gate of every colour
 - [ ] Quest Log: the button (shown disabled since 1.3) opens the list of the player's quests and what each still needs
 - [ ] The computer taking quests it can finish (8.4)
 
