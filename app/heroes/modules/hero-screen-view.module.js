@@ -2,6 +2,7 @@ import { canDismissStack } from '../../../game/heroes/army-exchange.js'
 import { combinationQuestionAt } from '../../../game/heroes/combination-artifacts.js'
 import { describeCreatureWindow } from '../../../game/heroes/creature-window.js'
 import { getHeroArmy } from '../../../game/heroes/hero-army.js'
+import { canDismissHero } from '../../../game/heroes/hero-dismissal.js'
 import { describeExperience, levelForExperience } from '../../../game/heroes/hero-experience.js'
 import { getHeroLuck, getHeroMorale } from '../../../game/heroes/morale-and-luck.js'
 import {
@@ -27,11 +28,13 @@ import {
   APP_COMMAND_HERO_ARTIFACT_PUT_REQUESTED,
   APP_COMMAND_HERO_ARTIFACT_TAKE_REQUESTED,
   APP_COMMAND_HERO_BACKPACK_SCROLL_REQUESTED,
+  APP_COMMAND_HERO_DISMISS_REQUESTED,
   APP_COMMAND_HERO_SELECT_REQUESTED,
   APP_COMMAND_HERO_STACK_MOVE_REQUESTED,
   APP_COMMAND_HERO_STACK_SPLIT_REQUESTED,
   APP_COMMAND_STACK_DISMISS_REQUESTED,
   APP_COMMAND_STACK_UPGRADE_REQUESTED,
+  APP_FACT_ENTITY_REMOVED,
   APP_FACT_HERO_ARMY_CHANGED,
   APP_FACT_HERO_ARTIFACTS_CHANGED,
   APP_FACT_HERO_SELECTED,
@@ -68,6 +71,7 @@ import {
 const DEFAULT_HERO_NAME = 'Hero'
 const SELECT_TEXT = { hero: 'Select %s' }
 const SPLIT_TEXT = 'Split %s'
+const DISMISS_HELP = 'Click to dismiss this hero'
 const ARTIFACT_PICTURE = 'hero-screen__artifact-picture'
 
 function statusSourceAt(target) {
@@ -107,6 +111,10 @@ function occupiedArmySlotAt(target) {
   return slot?.querySelector('.army-slot__creature') ? slot : null
 }
 
+function dismissButtonAt(target) {
+  return target?.closest?.('.hero-screen__dismiss') ?? null
+}
+
 function primarySkillAt(target) {
   return target?.closest?.('.hero-screen__primary-skill') ?? null
 }
@@ -123,7 +131,8 @@ function popupSourceAt(target) {
     secondarySkillAt(target) ??
     moraleOrLuckAt(target) ??
     spellPointsAt(target) ??
-    artifactAt(target)
+    artifactAt(target) ??
+    dismissButtonAt(target)
   )
 }
 
@@ -159,6 +168,7 @@ export const registerHeroScreenViewModule = defineModule(
     // Whether this screen covered the map, so closing it uncovers only what it covered: over the
     // town screen, the map stays covered.
     let coversMap = false
+    let shownHeroId = null
 
     function selectedHero() {
       return heroById(state.get(), selectedHeroIdOf(state.get(), viewingPlayer(state.get())))
@@ -166,12 +176,15 @@ export const registerHeroScreenViewModule = defineModule(
 
     function fillHeroScreen() {
       const hero = selectedHero()
+      shownHeroId = hero?.id ?? null
       const heroName = hero?.name ?? DEFAULT_HERO_NAME
       const heroClass = definitions?.heroClasses?.[hero?.heroClass]
       const portrait = heroScreen.querySelector('.hero-screen__portrait')
       portrait.setAttribute('aria-label', heroName)
       portrait.textContent = heroName.charAt(0)
-      portrait.dataset.status = heroClass ? `${heroName} the ${heroClass.name}` : heroName
+      const heroTitle = heroClass ? `${heroName} the ${heroClass.name}` : heroName
+      portrait.dataset.status = heroTitle
+      showDismissButton(hero, heroTitle)
       showHeroList(hero?.id)
       heroScreen.querySelector('.hero-screen__name').textContent = heroName
       heroScreen.querySelector('.hero-screen__level').textContent =
@@ -186,6 +199,16 @@ export const registerHeroScreenViewModule = defineModule(
       showSpellPoints(hero)
       showSpellBook(hero)
       showArmy()
+    }
+
+    function showDismissButton(hero, heroTitle) {
+      const button = heroScreen.querySelector('.hero-screen__dismiss')
+      button.disabled = !canDismissHero(state.get(), hero?.id)
+      if (button.disabled) {
+        delete button.dataset.status
+      } else {
+        button.dataset.status = `Dismiss ${heroTitle}`
+      }
     }
 
     function renderHeroInList(heroId, shownHeroId) {
@@ -384,7 +407,9 @@ export const registerHeroScreenViewModule = defineModule(
       if (askAboutCombination(source)) {
         return
       }
-      popup = renderPopupFor(source)
+      popup = dismissButtonAt(source)
+        ? renderDescriptionPopup(document, { description: DISMISS_HELP })
+        : renderPopupFor(source)
       if (armySlotAt(source)) {
         showCreatureWindowUnder(gameShell, source, popup)
         return
@@ -507,6 +532,11 @@ export const registerHeroScreenViewModule = defineModule(
         return true
       }
 
+      if (dismissButtonAt(target)) {
+        emit(APP_COMMAND_HERO_DISMISS_REQUESTED, { heroId: selectedHero()?.id })
+        return true
+      }
+
       if (target.closest('.hero-screen__split')) {
         rearranging.toggleSplitMode()
         return true
@@ -552,6 +582,14 @@ export const registerHeroScreenViewModule = defineModule(
               showPrimarySkills(hero)
               showSpellPoints(hero)
               showSpellBook(hero)
+            }
+          }
+        },
+        {
+          type: APP_FACT_ENTITY_REMOVED,
+          handler: ({ detail: { entityId } }) => {
+            if (heroScreen && entityId === shownHeroId) {
+              closeHeroScreen()
             }
           }
         },
@@ -684,6 +722,7 @@ export const registerHeroScreenViewModule = defineModule(
     phase: 'view',
     consumes: [
       APP_FACT_WORLD_READY,
+      APP_FACT_ENTITY_REMOVED,
       APP_FACT_HERO_ARMY_CHANGED,
       APP_FACT_HERO_ARTIFACTS_CHANGED,
       APP_FACT_HERO_SELECTED,
@@ -700,6 +739,7 @@ export const registerHeroScreenViewModule = defineModule(
       APP_COMMAND_HERO_ARTIFACT_PUT_REQUESTED,
       APP_COMMAND_HERO_ARTIFACT_PUT_BACK_REQUESTED,
       APP_COMMAND_HERO_BACKPACK_SCROLL_REQUESTED,
+      APP_COMMAND_HERO_DISMISS_REQUESTED,
       APP_COMMAND_HERO_SELECT_REQUESTED,
       APP_COMMAND_HERO_STACK_MOVE_REQUESTED,
       APP_COMMAND_HERO_STACK_SPLIT_REQUESTED,

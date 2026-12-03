@@ -324,3 +324,19 @@ export async function hoverHeroScreenCloseButton(user) {
 export async function hoverHeroScreenSplitButton(user) {
   await user.hover(getHeroScreenSplitButton())
 }
+
+export function getHeroScreenDismissButton() {
+  return within(getHeroScreen()).getByRole('button', { name: 'Dismiss Hero' })
+}
+
+export async function clickHeroScreenDismissButton(user) {
+  await user.click(getHeroScreenDismissButton())
+}
+
+export async function hoverHeroScreenDismissButton(user) {
+  await user.hover(getHeroScreenDismissButton())
+}
+
+export async function holdRightButtonOnHeroScreenDismissButton(user) {
+  await user.pointer({ keys: '[MouseRight>]', target: getHeroScreenDismissButton() })
+}

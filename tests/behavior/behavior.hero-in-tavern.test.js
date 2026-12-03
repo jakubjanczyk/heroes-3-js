@@ -4,6 +4,7 @@ import { describe, expect, test } from 'vitest'
 
 import { attackMonsterAt } from './adventure-map.utils.js'
 import {
+  answerMessage,
   endTurns,
   getHeroInHeroList,
   getTownInTownList,
@@ -29,6 +30,7 @@ import {
 import { aHero, aMonster, anArtifactDefinition, aScenario, aTown } from './builders.js'
 import {
   clickHeroInHeroList,
+  clickHeroScreenDismissButton,
   clickHeroScreenSpellBook,
   readHeroScreenArmy,
   readHeroScreenArtifacts,
@@ -432,6 +434,44 @@ describe('a retreated or surrendered hero in the tavern', () => {
         '',
         ''
       ])
+    })
+  })
+
+  describe('after a dismissal', () => {
+    const LOWEST_KNIGHT_STARTING_ARMY = ['Pikemen 10', 'Archers 4', 'Griffins 2', '', '', '', '']
+
+    const aDismissalScenario = () =>
+      aTavernScenario(aChristian(), aWhitemoon()).withDefinitions({
+        ...gameDefinitions,
+        heroes: { CHRISTIAN: readKnightsForHire().CHRISTIAN }
+      })
+
+    async function dismissChristian() {
+      const app = await setupMovementBehaviorApp({
+        loadGameOptions: aDismissalScenario().build(),
+        appConfig: { ...appConfig, random: LOWEST_ROLLS }
+      })
+      await clickHeroInHeroList(app.user, HERO)
+      await clickHeroScreenDismissButton(app.user)
+      await answerMessage(app.user, 'Yes')
+      return app
+    }
+
+    test('the tavern describes a dismissed hero with the level and artifacts they left with', async () => {
+      const { user } = await dismissChristian()
+      await openTavernInWhitemoon(user)
+
+      await selectHeroForHire(user, HERO)
+
+      expect(readHeroForHireDescription()).toBe(`${HERO} is a level 3 Knight with 2 artifacts.`)
+    })
+
+    test('a dismissed hero hired again brings a new starting army, not the one they left with', async () => {
+      const { user } = await dismissChristian()
+
+      await hireAgainAndOpenHeroScreen(user)
+
+      expect(readHeroScreenArmy()).toEqual(LOWEST_KNIGHT_STARTING_ARMY)
     })
   })
 })

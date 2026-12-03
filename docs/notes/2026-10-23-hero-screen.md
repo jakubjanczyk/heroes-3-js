@@ -78,11 +78,13 @@ Checked against the wiki's copies of the game's text files (`Translation_Data/He
 - The status bar texts come from `data-status`, read by the screen's `mouseover` handler (line 568): the portrait gets the hero's "%s the %s" when the screen fills, the ✓ gets "Exit Hero Screen" in `index.html:966`, and the Split button "Split <plural>" while a stack is framed (`app/heroes/presentation/army-rearranging.js` already knows the framed stack).
 - Touches: `index.html` (the `#hero-screen-template` list, lines 956-965, becomes a labelled list of buttons), `app/heroes/modules/hero-screen-view.module.js`, `game/ui/hero-screen.css`, `tests/behavior/hero-screen.utils.js` (a helper to read the list and click a hero in it). Tests in `tests/behavior/behavior.hero-screen.test.js`.
 
-### For 4.3b.2
+### Dismiss Hero (4.3b.2, built 2026-12-03)
 
-- A saved fact for the dismissal (`fact.hero.dismissed`); the hero leaves the map, the hero list and the minimap, and the next hero is selected, as after a defeat (`docs/notes/2026-10-26-defeated-hero.md`).
-- The tavern pool already takes back heroes who left the map as they were (`withHeroesWhoLeft`, `game/heroes/tavern.js:98`, 8.1.10c); a dismissed hero joins them with their artifacts.
-- The loss condition's hero (`docs/notes/2026-11-18-victory-conditions.md`) can't be dismissed.
+- **The button.** Dismiss Hero fills the empty frame at (454, 429) (`index.html`): a button labelled "Dismiss Hero", status bar "Dismiss Lord Haart the Knight" (`data-status`, filled when the screen fills, as the portrait's), right-click popup "Click to dismiss this hero" while held, as the other popups. It is disabled (and has no status text, as the greyed Split button) when the hero is the player's only hero on the map and the player owns no town, or the scenario's `loseHero` condition names them (`lossConditionOf`, `game/heroes/state/scenario-goal.js`).
+- **The question.** A click asks "Are you sure you want to dismiss this Hero?" with Yes and No over the hero screen, through the yes/no notice `stack-dismissal.module.js` already uses (`APP_UI_NOTICE_OPENED` with `isQuestion`, answered by `APP_UI_INTERACTION_MODAL_CONFIRMED`). No leaves the screen as it was.
+- **Yes.** The hero screen closes when its hero is removed (back to the town screen when it was opened over a town, which redraws on `fact.entity.removed` and shows no visiting hero) and the hero leaves the map. A new domain module `hero-dismissal.module.js` takes `command.hero.dismiss.requested`, checks the same rule (`canDismissHero` in a new `game/heroes/hero-dismissal.js`) and emits the saved `fact.entity.removed` for the hero, the fact a beaten hero leaves with: the map, hero list, minimap, selection of the next hero (`docs/notes/2026-10-26-defeated-hero.md`), the town's visiting place and the tavern pool (`heroesWhoLeft`, `app/heroes/modules/tavern.module.js:65`) already follow it, and the hero keeps their artifacts, level and skills, so the tavern offers them back as they left (8.1.10c); the army is lost, as the tavern rolls a new one. No new fact is needed; the plan's `fact.hero.dismissed` is dropped.
+- Dismissing a hero who stands in a town is allowed; the sources don't forbid it.
+- Tests: `tests/behavior/behavior.hero-screen.test.js` ("dismissing the hero") and `tests/behavior/behavior.hero-in-tavern.test.js` ("after a dismissal").
 
 ### Not yet
 

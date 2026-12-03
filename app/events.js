@@ -20,6 +20,7 @@ export const APP_COMMAND_HERO_SELECT_REQUESTED = 'command.hero.select.requested'
 export const APP_COMMAND_HERO_SLEEP_REQUESTED = 'command.hero.sleep.requested'
 export const APP_COMMAND_HERO_WAKE_REQUESTED = 'command.hero.wake.requested'
 export const APP_COMMAND_HERO_EXPERIENCE_GAIN_REQUESTED = 'command.hero.experience.gain.requested'
+export const APP_COMMAND_HERO_DISMISS_REQUESTED = 'command.hero.dismiss.requested'
 export const APP_COMMAND_HERO_STACK_MOVE_REQUESTED = 'command.hero.stackMove.requested'
 export const APP_COMMAND_HERO_STACK_SPLIT_REQUESTED = 'command.hero.stackSplit.requested'
 // The stack in `slot` of the army of `heroId`, or of the garrison of `townId`.
