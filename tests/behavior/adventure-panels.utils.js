@@ -1,7 +1,7 @@
 // The adventure screen around the map in behavior tests: the hero box and list, the resource bar
 // and calendar, the buttons, the status bar and the dialogs the map opens.
 
-import { screen, within } from '@testing-library/dom'
+import { fireEvent, screen, within } from '@testing-library/dom'
 import { expect } from 'vitest'
 
 import { confirmTileClickByDispatch } from './adventure-map.utils.js'
@@ -268,10 +268,24 @@ export function getEndTurnButton() {
   return screen.getByRole('button', { name: 'End turn' })
 }
 
-export async function clickEndTurn(user) {
+export const END_TURN_REMINDER =
+  'One or more heroes may still move, are you sure you want to end your turn?'
+
+export async function clickEndTurnButton(user) {
   const endTurnButton = getEndTurnButton()
   expect(endTurnButton).toBeTruthy()
   await user.click(endTurnButton)
+}
+
+// Ends the turn, answering Yes when the game reminds the player that heroes may still move.
+export async function clickEndTurn(user) {
+  await clickEndTurnButton(user)
+  if (readMessage() === END_TURN_REMINDER) {
+    await answerMessage(user, 'Yes')
+    // jsdom puts Yes at (0, 0), on the map's edge, and the map would scroll from under the pointer
+    // left there once the question closes; a player's pointer is on Yes, in the middle of the map.
+    fireEvent.mouseLeave(document.querySelector('.viewport'))
+  }
 }
 
 export function querySystemOptions() {

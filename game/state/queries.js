@@ -100,6 +100,12 @@ export function selectedHeroIdOf(state, player) {
   return heroIds.find((id) => !isHeroAsleep(state, id)) ?? heroIds[0] ?? null
 }
 
+export function hasHeroThatMayStillMove(state, player) {
+  return heroIdsOf(state, player).some(
+    (id) => !isHeroAsleep(state, id) && (heroMovementPoints(state, id)?.value ?? 0) > 0
+  )
+}
+
 // The next awake hero after `heroId` who can still move today, wrapping round to `heroId` itself.
 export function nextHeroIdOf(state, player, heroId) {
   const heroIds = heroIdsOf(state, player)
