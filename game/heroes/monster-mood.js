@@ -52,12 +52,31 @@ function sympathy(army, creature, monsters) {
   return sameKind > 0 ? 1 : 0
 }
 
-export function fleesFrom({ hero, creature, count, mood, definitions }) {
+export const MEETING_FIGHT = 'FIGHT'
+export const MEETING_JOIN = 'JOIN'
+export const MEETING_OFFER = 'OFFER'
+export const MEETING_FLEE = 'FLEE'
+
+const OFFER_REACH = 2
+
+function meetingKind(charisma, persuasion, mood) {
+  if (charisma < mood) {
+    return MEETING_FIGHT
+  }
+  if (persuasion >= mood) {
+    return MEETING_JOIN
+  }
+  return persuasion + OFFER_REACH >= mood ? MEETING_OFFER : MEETING_FLEE
+}
+
+export function meetingWith({ hero, creature, count, mood, definitions }) {
   const monsterStrength = getArmyStrength([{ creature, count }], definitions)
   const ratio = heroStrength(hero, definitions) / monsterStrength
-  const charisma =
-    strengthValue(ratio) +
-    DIPLOMACY_WITHOUT_SKILL +
-    sympathy(hero.army ?? [], creature, definitions?.monsters)
-  return charisma >= mood
+  const persuasion =
+    DIPLOMACY_WITHOUT_SKILL + sympathy(hero.army ?? [], creature, definitions?.monsters)
+  const charisma = strengthValue(ratio) + persuasion
+  return {
+    kind: meetingKind(charisma, persuasion, mood),
+    fleesWhenRefused: charisma > mood
+  }
 }

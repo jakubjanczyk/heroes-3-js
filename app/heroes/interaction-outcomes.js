@@ -15,6 +15,7 @@ import {
 } from '../../game/heroes/interaction-kinds.js'
 import { BATTLE_DEFENDER_DWELLING_GUARDS } from '../../game/heroes/map-dwellings.js'
 import { describeMonsterGroupInText } from '../../game/heroes/monster-count.js'
+import { MEETING_FLEE, MEETING_JOIN, MEETING_OFFER } from '../../game/heroes/monster-mood.js'
 import { BATTLE_DEFENDER_TOWN_GARRISON } from '../../game/heroes/town-garrison.js'
 import { TREASURE_CHEST_GOLD_RESOURCE } from '../../game/heroes/treasure-chest.js'
 import {
@@ -26,8 +27,10 @@ import {
   APP_FACT_ARTIFACT_PICKED_UP,
   APP_FACT_BATTLE_STARTED,
   APP_FACT_ENTITY_REMOVED,
+  APP_FACT_HERO_ARMY_CHANGED,
   APP_FACT_MONSTER_MOOD_ROLLED,
   APP_FACT_RESOURCE_COLLECTED,
+  APP_FACT_RESOURCES_SPENT,
   APP_FACT_TOWN_VISITED,
   APP_FACT_TREASURE_CHEST_OPENED,
   APP_UI_DWELLING_RECRUIT_OPEN_REQUESTED,
@@ -165,31 +168,118 @@ function monsterMoodRolled(outcome) {
   ]
 }
 
-function meetMonsters(outcome) {
-  const battle = {
+function monsterQuestion(outcome, message, title = null) {
+  return {
+    interactionKind: outcome.kind,
+    entityId: outcome.entityId,
+    entityType: outcome.entityType,
+    title,
+    message,
+    isQuestion: true
+  }
+}
+
+function monsterMessage(outcome, message) {
+  return { ...monsterQuestion(outcome, message), isQuestion: false }
+}
+
+function battleWithMonsters(outcome) {
+  return {
     type: APP_FACT_BATTLE_STARTED,
     detail: { ...toEntityFactDetail(outcome), count: outcome.count, stacks: outcome.stacks }
   }
-  if (!outcome.flees) {
-    return { facts: [...monsterMoodRolled(outcome), battle] }
+}
+
+function groupLeaves(outcome) {
+  return { type: APP_FACT_ENTITY_REMOVED, detail: { entityId: outcome.entityId } }
+}
+
+function askToPursue(outcome) {
+  return {
+    modal: monsterQuestion(
+      outcome,
+      `The ${outcome.creaturePlural}, awed by the power of your forces, begin to scatter.  Do you wish to pursue and engage them?`
+    ),
+    otherPlayersChoice: 'yes',
+    eventsByChoice: { yes: [battleWithMonsters(outcome)], no: [groupLeaves(outcome)] }
+  }
+}
+
+function offerRefused(outcome) {
+  if (outcome.fleesWhenRefused) {
+    return askToPursue(outcome)
   }
   return {
-    facts: monsterMoodRolled(outcome),
-    modal: {
-      interactionKind: outcome.kind,
-      entityId: outcome.entityId,
-      entityType: outcome.entityType,
-      title: null,
-      message: `The ${outcome.creaturePlural}, awed by the power of your forces, begin to scatter.  Do you wish to pursue and engage them?`,
-      isQuestion: true
-    },
-    factsOnModalClosed: [],
-    otherPlayersChoice: 'yes',
-    eventsByChoice: {
-      yes: [battle],
-      no: [{ type: APP_FACT_ENTITY_REMOVED, detail: { entityId: outcome.entityId } }]
-    }
+    modal: monsterMessage(outcome, 'Insulted by your refusal of their offer, the monsters attack!'),
+    factsOnModalClosed: [battleWithMonsters(outcome)]
   }
+}
+
+function joinFacts(outcome, price) {
+  if (!outcome.joinedArmy) {
+    return [groupLeaves(outcome)]
+  }
+  const payment =
+    price > 0
+      ? [
+          {
+            type: APP_FACT_RESOURCES_SPENT,
+            detail: { player: outcome.player, resources: { GOLD_PILE: price } }
+          }
+        ]
+      : []
+  return [
+    ...payment,
+    {
+      type: APP_FACT_HERO_ARMY_CHANGED,
+      detail: { heroId: outcome.heroId, army: outcome.joinedArmy }
+    },
+    groupLeaves(outcome)
+  ]
+}
+
+function computerChoice(outcome, isFree) {
+  return outcome.joinedArmy && (isFree || outcome.canAfford) ? 'yes' : 'fight'
+}
+
+function offerToJoin(outcome) {
+  const isFree = outcome.meeting === MEETING_JOIN
+  const price = isFree ? 0 : outcome.price
+  const modal = isFree
+    ? monsterQuestion(
+        outcome,
+        `A group of ${outcome.creaturePlural} with a desire for greater glory wish to join you.  Do you accept?`,
+        'Followers'
+      )
+    : monsterQuestion(
+        outcome,
+        `The ${outcome.creaturePlural} is swayed by your diplomatic tongue, and offers to join your army for the sum of ${price} gold.  Do you accept?`
+      )
+  const canPay = isFree || outcome.canAfford
+  const notEnoughGold = {
+    modal: monsterMessage(outcome, "You don't have enough gold"),
+    nextByChoice: { closed: offerRefused(outcome) }
+  }
+  return {
+    modal,
+    otherPlayersChoice: computerChoice(outcome, isFree),
+    eventsByChoice: {
+      yes: canPay ? joinFacts(outcome, price) : [],
+      fight: [battleWithMonsters(outcome)]
+    },
+    nextByChoice: { ...(canPay ? {} : { yes: notEnoughGold }), no: offerRefused(outcome) }
+  }
+}
+
+function meetMonsters(outcome) {
+  const moodRolled = monsterMoodRolled(outcome)
+  if (outcome.meeting === MEETING_FLEE) {
+    return { facts: moodRolled, ...askToPursue(outcome) }
+  }
+  if (outcome.meeting === MEETING_JOIN || outcome.meeting === MEETING_OFFER) {
+    return { facts: moodRolled, ...offerToJoin(outcome) }
+  }
+  return { facts: [...moodRolled, battleWithMonsters(outcome)] }
 }
 
 // Every event the outcomes below can emit, declared so the interaction module may emit them.
@@ -199,8 +289,10 @@ export const heroesOutcomeEvents = Object.freeze([
   APP_UI_DWELLING_RECRUIT_OPEN_REQUESTED,
   APP_FACT_BATTLE_STARTED,
   APP_FACT_ENTITY_REMOVED,
+  APP_FACT_HERO_ARMY_CHANGED,
   APP_FACT_MONSTER_MOOD_ROLLED,
   APP_FACT_RESOURCE_COLLECTED,
+  APP_FACT_RESOURCES_SPENT,
   APP_FACT_TOWN_VISITED,
   APP_FACT_TREASURE_CHEST_OPENED,
   APP_COMMAND_HERO_EXPERIENCE_GAIN_REQUESTED,
