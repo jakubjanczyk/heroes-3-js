@@ -606,5 +606,29 @@
     "warMachine": true,
     "creature": "FIRST_AID_TENT",
     "description": "The First Aid Tent provides healing to your troops during each round of combat."
+  },
+  "NECKLACE_OF_SWIFTNESS": {
+    "name": "Necklace of Swiftness",
+    "slot": "NECKLACE",
+    "class": "TREASURE",
+    "cost": 5000,
+    "creatureSpeed": 1,
+    "description": "Worn about the neck, this item increases the speed of all your troops by +1."
+  },
+  "RING_OF_THE_WAYFARER": {
+    "name": "Ring of the Wayfarer",
+    "slot": "RING",
+    "class": "MAJOR",
+    "cost": 5000,
+    "creatureSpeed": 1,
+    "description": "Worn on the finger, this item increases the speed of all your troops by +1."
+  },
+  "CAPE_OF_VELOCITY": {
+    "name": "Cape of Velocity",
+    "slot": "CAPE",
+    "class": "MAJOR",
+    "cost": 10000,
+    "creatureSpeed": 2,
+    "description": "Worn about the shoulders, this cape increases the speed of all your troops by +2."
   }
 }
