@@ -557,7 +557,7 @@ See `docs/notes/2026-10-20-battle-screen.md` and `docs/notes/2026-10-20-monster-
 - [x] Combat bar as in H3: System options, Surrender, Retreat, Auto combat, message log, Cast spell, Wait, Defend, and the status bar (only Auto combat works yet)
 - [x] A battle open at reload is shown again
 - [x] A neutral monster splits into several stacks, as in H3: more the weaker the hero's army, one more or fewer by the monster's tile; a scenario may set the number
-- [ ] 5.3.1 A split monster's middle stack is sometimes the upgraded creature, as in H3 (`docs/notes/2026-10-20-monster-stacks-double-wide-and-battle-cursors.md`)
+- [x] 5.3.1 A split monster's middle stack is sometimes the upgraded creature, as in H3 (`docs/notes/2026-10-20-monster-stacks-double-wide-and-battle-cursors.md`)
 - [x] Clicking your own stack shows its creature's details and clicking the hero the hero's (the ? and helmet cursors already show over them) See `docs/notes/2026-12-02-battle-stack-and-hero-clicks.md`.
 - [ ] Creature pictures on the battlefield (placeholders for now)
 - [ ] Obstacles on combat grid (random placement or scenario-defined)

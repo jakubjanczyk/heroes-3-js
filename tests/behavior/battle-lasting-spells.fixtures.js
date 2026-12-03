@@ -425,8 +425,8 @@ export const aFight = ({
   creatures = {}
 } = {}) =>
   aScenario()
-    .withSize(3)
-    .withEntities(hero, aMonster().withType(monster).withCount(count).withStacks(stacks).at(1, 0))
+    .withSize(3, 2)
+    .withEntities(hero, aMonster().withType(monster).withCount(count).withStacks(stacks).at(1, 1))
     .withDefinitions({
       ...gameDefinitions,
       monsters: { ...gameDefinitions.monsters, ...creatures }

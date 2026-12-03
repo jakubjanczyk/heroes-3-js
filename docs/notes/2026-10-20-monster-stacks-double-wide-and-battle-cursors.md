@@ -27,7 +27,7 @@ Roadmap 5.3 and 5.5: a neutral monster splits into several stacks, double-wide c
 
 ## The upgraded middle stack (5.3, 2026-12-03)
 
-Checked against VCMI's source (the creature object's battle start, from the Heroes Community research) and the wiki's "Wandering creature" page.
+Checked against an open-source engine's battle start for map monsters (from the Heroes Community research) and the wiki's "Wandering creature" page. Built in `game/heroes/monster-stacks.js`.
 
 - Only when the monster splits into two or more stacks, and only when its creature has an upgrade; an upgraded monster never gets one.
 - The stack at index floor(n / 2) becomes the upgraded creature (the third of five, the second of two), keeping its count. The total and the hero's experience count are unchanged; the experience is the killed creatures' health, so the upgraded stack pays its own.

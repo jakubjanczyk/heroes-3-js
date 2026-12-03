@@ -64,8 +64,8 @@ const aCaster = ({ army = [stack('SWORDSMAN', 10)], secondarySkills = [] } = {})
 
 const aFight = ({ hero = aCaster(), monster = 'PIKEMAN', pikemen = 50, stacks = 1 } = {}) =>
   aScenario()
-    .withSize(3)
-    .withEntities(hero, aMonster().withType(monster).withCount(pikemen).withStacks(stacks).at(1, 0))
+    .withSize(3, 2)
+    .withEntities(hero, aMonster().withType(monster).withCount(pikemen).withStacks(stacks).at(1, 1))
     .withDefinitions(gameDefinitions)
 
 const SWORDSMEN_AND_PIKEMEN = [stack('SWORDSMAN', 10), stack('PIKEMAN', 30)]

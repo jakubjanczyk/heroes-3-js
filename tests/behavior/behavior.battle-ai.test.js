@@ -46,10 +46,10 @@ const stackAt = (name, row, column) => ({ stack: name, row, column })
 // The monster stays one stack unless a test says otherwise. It stands on map tile (1, 0).
 const aFight = ({ army, monsterType = 'SWORDSMAN', monsterCount = 10, monsterStacks = 1 }) =>
   aScenario()
-    .withSize(3)
+    .withSize(3, 2)
     .withEntities(
       aHero().withArmy(army),
-      aMonster().withType(monsterType).withCount(monsterCount).withStacks(monsterStacks).at(1, 0)
+      aMonster().withType(monsterType).withCount(monsterCount).withStacks(monsterStacks).at(1, 1)
     )
     .withDefinitions({ monsters: { ...monsters, STATUE } })
 
@@ -401,7 +401,7 @@ describe('battle combat AI behavior', () => {
       const { user } = await startBattle(anAngelLosingToSwordsmen())
       await loseTheAngelToSwordsmen(user)
 
-      await hoverTile(user, 1, 0)
+      await hoverTile(user, 1, 1)
 
       // 51 Swordsmen were a Horde; the 49 left are Lots.
       expectStatusBarText('Lots of Swordsmen')
@@ -443,7 +443,7 @@ describe('battle combat AI behavior', () => {
       await loseTheAngelToSwordsmen(user)
 
       const reloaded = await reloadBattle(scenario, { eventLog: eventLog })
-      await hoverTile(reloaded.user, 1, 0)
+      await hoverTile(reloaded.user, 1, 1)
 
       expect(getHeroEntity()).toBeNull()
       expectStatusBarText('Lots of Swordsmen')
