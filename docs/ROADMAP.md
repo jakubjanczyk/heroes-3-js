@@ -502,7 +502,8 @@ In five parts. See `docs/notes/2026-11-06-adventure-map-spells.md`.
 - [ ] Summon Boat, Scuttle Boat and Water Walk with boats (7.10); Disguise with enemy heroes (8.1)
 
 #### 4.8 later
-- [ ] Map objects: the Shrines of Magic Incantation, Gesture and Thought, Magic Well, Magic Spring, Pyramid, spells from Pandora's Box (7.7)
+- [ ] 4.8.9 Shrines of Magic Incantation, Gesture and Thought: a hero with a spell book learns the shrine's spell; see `docs/notes/2026-12-03-shrines-of-magic.md`
+- [ ] Map objects: Magic Well, Magic Spring, Pyramid, spells from Pandora's Box (7.7)
 - [x] Titan's Thunder's spell book and Titan's Lightning Bolt (see `docs/notes/2026-11-12-titans-thunder.md`)
 - [ ] Artifacts: the spell scrolls, the Charm, Talisman and Mystic Orb of Mana, the Tomes and Orbs, Wizard's Well (7.8)
 - [ ] Eagle Eye: learning a spell an enemy hero casts in battle (8.1), shown in a window like Scholar's
@@ -881,7 +882,7 @@ Stages, one PR each, done in this order:
 - [x] Clicking the Tavern opens the tavern window (4.5.4)
 - [x] Clicking the Mage Guild opens its screen (4.8.2.1)
 - [x] Clicking the Blacksmith opens its war machine's recruit window (5.11.6)
-- [ ] Clicking the other buildings opens their screens as they come: Marketplace and Resource Silo, Shipyard (6.2); the Brotherhood, Lighthouse and Stables show their description
+- [ ] Clicking the other buildings opens their screens as they come: Marketplace and Resource Silo, Shipyard (6.2); the Brotherhood, Lighthouse and Stables show their description (moved to the work order, 69c)
 - [x] Right-click info on a building (6.1.1)
 - [ ] A building just built fades in, as in H3
 
@@ -1620,6 +1621,7 @@ First: the game state store, steps 1 to 4 of `docs/notes/2026-10-25-game-state-s
 68. Sleeping heroes (4.5.6): Sleep hero and Wake hero, Next Hero passing over sleeping heroes, moving one wakes it
 69. Battle spells as data (9.8): one handler per spell effect, so a new spell is only its definition
 69b. Faster battle drawing (9.9): the battle screen redraws only what changed after each step
+69c. Clicking the other buildings on the town picture (6.3.5): a building with no screen of its own shows its description; see `docs/notes/2026-12-03-town-picture-building-clicks.md`
 
 ### Phase 8 - "Full Maps"
 What most real maps use and the roadmap had not planned. The data-only objects come first, as they need little code.
