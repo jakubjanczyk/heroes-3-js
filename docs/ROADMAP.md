@@ -826,7 +826,7 @@ See `docs/notes/2026-10-21-town-buildings.md`.
   - [ ] Rumours: the tavern window shows a rumour of the week, from the game's list or the scenario's own
 - [x] **Marketplace**: trade resources (exchange ratios depend on marketplace count), 7.16.1
   - [ ] Giving resources to another player, with hot-seat (8.2)
-- [ ] **Resource Silo**: provides +1 of a specific resource per day (faction-dependent)
+- [x] **Resource Silo**: provides +1 of a specific resource per day (faction-dependent)
 - [x] **Blacksmith**: sells the town's war machine to the visiting hero (Castle the Ballista, Rampart the First Aid Tent; 5.11.6)
 - [ ] **Mage Guild** (levels 1-5): teaches spells to visiting heroes (4.8.2)
   - Each level unlocks random spells of that tier

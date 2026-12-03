@@ -63,7 +63,8 @@
     "buildings": {
       "BLACKSMITH": { "description": "The Blacksmith provides your armies with Ballistas." },
       "RESOURCE_SILO": {
-        "description": "The Resource Silo provides you with an additional +1 wood and +1 ore each day."
+        "description": "The Resource Silo provides you with an additional +1 wood and +1 ore each day.",
+        "income": { "WOOD_PILE": 1, "ORE_PILE": 1 }
       },
       "BROTHERHOOD_OF_THE_SWORD": {
         "name": "Brotherhood of the Sword",
@@ -362,7 +363,8 @@
     "buildings": {
       "BLACKSMITH": { "description": "The Blacksmith provides your armies with First Aid Tents." },
       "RESOURCE_SILO": {
-        "description": "The Resource Silo provides you with an additional +1 crystal each day."
+        "description": "The Resource Silo provides you with an additional +1 crystal each day.",
+        "income": { "CRYSTAL_PILE": 1 }
       },
       "MYSTIC_POND": {
         "name": "Mystic Pond",
@@ -651,7 +653,8 @@
     "buildings": {
       "BLACKSMITH": { "description": "The Blacksmith provides your armies with Ammo Carts." },
       "RESOURCE_SILO": {
-        "description": "The Resource Silo provides you with an additional +1 gems each day."
+        "description": "The Resource Silo provides you with an additional +1 gems each day.",
+        "income": { "GEMS_PILE": 1 }
       },
       "LIBRARY": {
         "name": "Library",

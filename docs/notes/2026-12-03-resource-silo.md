@@ -16,7 +16,6 @@ Roadmap 6.2, the Resource Silo: "provides +1 of a specific resource per day (fac
 - The town screen's panel keeps showing gold only (`app/heroes/modules/town.module.js:279`), as the game's does.
 
 - The adventure map's town box doesn't show the Silo's resource; left out.
-- Stale roadmap ticks (3.1 week and month facts, 3.3 enemy mine, 6.2 Fort chain, Tavern and rumours) are ticked when this part ships.
 
 ## For the build
 

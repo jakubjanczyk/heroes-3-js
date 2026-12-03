@@ -26,7 +26,16 @@ import {
 } from './town-screen.utils.js'
 
 const buildings = readGameData('buildings.json')
-const towns = readGameData('towns.json')
+const townsWithSilos = readGameData('towns.json')
+const { income: _siloIncome, ...SILO_PAYING_NOTHING } =
+  townsWithSilos.CASTLE.buildings.RESOURCE_SILO
+const towns = {
+  ...townsWithSilos,
+  CASTLE: {
+    ...townsWithSilos.CASTLE,
+    buildings: { ...townsWithSilos.CASTLE.buildings, RESOURCE_SILO: SILO_PAYING_NOTHING }
+  }
+}
 
 const gameDefinitions = {
   monsters: readGameData('monsters.json'),
