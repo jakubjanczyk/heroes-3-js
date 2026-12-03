@@ -12,6 +12,7 @@ import {
   closeLevelUpPopup,
   getHeroInfoBox,
   getTownInTownList,
+  readSelectedHeroInHeroList,
   takeFromTreasureChest
 } from './adventure-panels.utils.js'
 import {
@@ -21,21 +22,32 @@ import {
   readGameData,
   setupMovementBehaviorApp
 } from './app.utils.js'
-import { aHero, aScenario, aTown, aTreasureChest } from './builders.js'
+import { aHero, anArtifactDefinition, aScenario, aTown, aTreasureChest } from './builders.js'
 import {
   clickHeroInHeroList,
+  clickHeroOnHeroScreenList,
+  clickHeroScreenArmySlot,
+  clickHeroScreenArtifactSlot,
   closeHeroScreen,
   getHeroScreen,
   holdRightButtonOnHeroScreenBox,
   holdRightButtonOnHeroScreenPrimarySkill,
+  hoverHeroScreenCloseButton,
+  hoverHeroScreenPortrait,
+  hoverHeroScreenSplitButton,
   hoverOnHeroScreen,
   queryHeroScreen,
   queryHeroScreenPopup,
   readHeroScreenArmy,
+  readHeroScreenArtifacts,
   readHeroScreenBox,
+  readHeroScreenFramedHero,
+  readHeroScreenHeldArtifact,
+  readHeroScreenHeroList,
   readHeroScreenPopup,
   readHeroScreenPopupPicture,
   readHeroScreenPrimarySkills,
+  readHeroScreenSelectedSlot,
   readHeroScreenStatusBar,
   readHeroScreenTitle,
   releaseRightButtonOnHeroScreen,
@@ -50,6 +62,8 @@ import {
 } from './town-screen.utils.js'
 
 const HERO_NAME = 'Sir Christian'
+const SECOND_HERO_NAME = 'Valeska'
+const AXE = 'AXE'
 
 const gameDefinitions = {
   hero: { ...readGameData('hero.json'), name: HERO_NAME },
@@ -57,7 +71,10 @@ const gameDefinitions = {
   monsters: readGameData('monsters.json'),
   resources: readGameData('resources.json'),
   towns: readGameData('towns.json'),
-  buildings: readGameData('buildings.json')
+  buildings: readGameData('buildings.json'),
+  artifacts: {
+    [AXE]: anArtifactDefinition().withName("Centaur's Axe").withSlot('WEAPON').build()
+  }
 }
 
 // Rolls Defense on a Knight's level-up (Attack 35%, Defense 45%, Power 10%, Knowledge 10%).
@@ -80,6 +97,25 @@ async function setupApp(scenario = aHeroScreenScenario(), options = {}) {
     ...options
   })
 }
+
+const aSecondHero = () =>
+  aHero()
+    .withId('hero-2')
+    .withName(SECOND_HERO_NAME)
+    .withPrimarySkills({ attack: 4, defense: 3, power: 2, knowledge: 1 })
+    .withExperience(2000)
+    .withArmy([archers(4)])
+
+// The second hero stands at (1, 1), away from Whitemoon.
+const aTwoHeroScenario = ({ hero = aHero() } = {}) =>
+  aScenario()
+    .withSize(8, 7)
+    .withEntities(
+      hero.at(4, 5),
+      aSecondHero().at(1, 1),
+      aTown().named('Whitemoon').ownedByPlayer().at(4, 3)
+    )
+    .withDefinitions(gameDefinitions)
 
 async function openHeroScreen(scenario) {
   const app = await setupApp(scenario)
@@ -318,12 +354,137 @@ describe('hero screen behavior', () => {
       expect(readHeroScreenStatusBar()).toBe('')
     })
 
+    test("hovering the portrait shows the hero's name and class", async () => {
+      const { user } = await openHeroScreen()
+
+      await hoverHeroScreenPortrait(user, HERO_NAME)
+
+      expect(readHeroScreenStatusBar()).toBe(`${HERO_NAME} the Knight`)
+    })
+
+    test('hovering the ✓ shows "Exit Hero Screen"', async () => {
+      const { user } = await openHeroScreen()
+
+      await hoverHeroScreenCloseButton(user)
+
+      expect(readHeroScreenStatusBar()).toBe('Exit Hero Screen')
+    })
+
+    test('given a framed Pikemen stack when the player hovers Split then it shows "Split Pikemen"', async () => {
+      const { user } = await openHeroScreen(
+        aHeroScreenScenario({ hero: aHero().withArmy([pikemen(12)]) })
+      )
+      await clickHeroScreenArmySlot(user, 1)
+
+      await hoverHeroScreenSplitButton(user)
+
+      expect(readHeroScreenStatusBar()).toBe('Split Pikemen')
+    })
+
+    test('given no stack is framed when the player hovers the greyed-out Split then the status bar is empty', async () => {
+      const { user } = await openHeroScreen(
+        aHeroScreenScenario({ hero: aHero().withArmy([pikemen(12)]) })
+      )
+
+      await hoverHeroScreenSplitButton(user)
+
+      expect(readHeroScreenStatusBar()).toBe('')
+    })
+
     test('hovering Experience shows "View Experience Info"', async () => {
       const { user } = await openHeroScreen()
 
       await hoverOnHeroScreen(user, 'Experience')
 
       expect(readHeroScreenStatusBar()).toBe('View Experience Info')
+    })
+  })
+
+  describe('the hero list', () => {
+    test('given two heroes when the hero screen opens then its list shows both, with the shown hero framed', async () => {
+      await openHeroScreen(aTwoHeroScenario())
+
+      expect(readHeroScreenHeroList()).toEqual([HERO_NAME, SECOND_HERO_NAME])
+      expect(readHeroScreenFramedHero()).toBe(HERO_NAME)
+    })
+
+    test("given two heroes when the player clicks the other hero in the list then the screen shows that hero's name, level, skills and army", async () => {
+      const { user } = await openHeroScreen(aTwoHeroScenario())
+
+      await clickHeroOnHeroScreenList(user, SECOND_HERO_NAME)
+
+      expect(readHeroScreenTitle()).toEqual([SECOND_HERO_NAME, 'Level 3 Knight'])
+      expect(readHeroScreenPrimarySkills()).toEqual([
+        'Attack 4',
+        'Defense 3',
+        'Power 2',
+        'Knowledge 1'
+      ])
+      expect(readHeroScreenArmy()).toEqual(['Archers 4', '', '', '', '', '', ''])
+      expect(readHeroScreenFramedHero()).toBe(SECOND_HERO_NAME)
+    })
+
+    test('given the player picked the other hero in the list when the hero screen closes then that hero is selected and the camera is centred on them', async () => {
+      const { user } = await openHeroScreen(
+        aScenario()
+          .withSize(60, 40)
+          .withEntities(aHero().at(5, 5), aSecondHero().at(40, 25))
+          .withDefinitions(gameDefinitions)
+      )
+      await clickHeroOnHeroScreenList(user, SECOND_HERO_NAME)
+
+      await closeHeroScreen(user)
+
+      expect(readSelectedHeroInHeroList()).toEqual([SECOND_HERO_NAME])
+      expect(getMapViewCentreTile()).toEqual({ x: 40, y: 25 })
+    })
+
+    test('given a framed stack when the player clicks the hero already shown in the list then the screen stays as it was', async () => {
+      const { user } = await openHeroScreen(
+        aTwoHeroScenario({ hero: aHero().withArmy([pikemen(12)]) })
+      )
+      await clickHeroScreenArmySlot(user, 1)
+
+      await clickHeroOnHeroScreenList(user, HERO_NAME)
+
+      expect(readHeroScreenTitle()).toEqual([HERO_NAME, 'Level 1 Knight'])
+      expect(readHeroScreenSelectedSlot()).toBe(1)
+    })
+
+    test('given a held artifact when the player switches to the other hero then the artifact goes back on the hero it came from', async () => {
+      const { user } = await openHeroScreen(
+        aTwoHeroScenario({ hero: aHero().withArtifacts([AXE]) })
+      )
+      await clickHeroScreenArtifactSlot(user, 'Weapon')
+
+      await clickHeroOnHeroScreenList(user, SECOND_HERO_NAME)
+
+      expect(readHeroScreenHeldArtifact()).toBeNull()
+      await clickHeroOnHeroScreenList(user, HERO_NAME)
+      expect(readHeroScreenArtifacts()).toEqual({ Weapon: "Centaur's Axe" })
+    })
+
+    test('given a framed stack when the player switches to the other hero then no stack is framed', async () => {
+      const { user } = await openHeroScreen(
+        aTwoHeroScenario({ hero: aHero().withArmy([pikemen(12)]) })
+      )
+      await clickHeroScreenArmySlot(user, 1)
+
+      await clickHeroOnHeroScreenList(user, SECOND_HERO_NAME)
+
+      expect(readHeroScreenSelectedSlot()).toBeNull()
+    })
+
+    test('given the hero screen opened from a town when the player switches to the other hero and closes it then the town screen still shows its own visiting hero', async () => {
+      const { user } = await setupApp(aTwoHeroScenario())
+      await enterTownAt(4, 3)
+      await user.dblClick(getVisitingHero(HERO_NAME))
+      await clickHeroOnHeroScreenList(user, SECOND_HERO_NAME)
+
+      await closeHeroScreen(user)
+
+      expect(queryTownScreen()).toBeTruthy()
+      expect(getVisitingHero(HERO_NAME)).toBeTruthy()
     })
   })
 

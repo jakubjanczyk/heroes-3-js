@@ -45,5 +45,51 @@ Secondary skills, morale, luck, spell points, artifacts and army stacks already 
 
 ## Not yet
 
-- Status bar texts over the portrait and the buttons.
+- Status bar texts over the Quest Log, formation and Tactics buttons and the specialty (see below).
 - Clicking the hero's own tile still clears the route preview before the screen opens; Heroes 3 keeps the route.
+
+## The hero list, the status bar and Dismiss Hero (2026-12-03)
+
+The rest of the hero screen that multiple heroes (4.5) made possible, in two parts:
+
+- **4.3b.1 The hero list and the status bar texts**: the list down the right side switches the screen between the player's heroes, and the status bar names the portrait, the ✓ and the Split button.
+- **4.3b.2 Dismiss Hero**: the button, its question, and the hero leaving for the tavern pool.
+
+### How the game does it
+
+Checked against the wiki's copies of the game's text files (`Translation_Data/HeroScrn.txt`, `GENRLTXT.TXT`) and an open-source engine's hero window, hero switcher and hero removal.
+
+- **The hero list.** Down the right side, under the player's banner: the portraits of the player's heroes on the map (not the ones in a town's garrison), at most 8, one under the other at 54 game pixels apart from (612, 87). A click on one shows that hero's screen in place of this one (the engine closes the window and opens the other hero's). The list has no status bar text and no right-click of its own (the engine gives it neither).
+- **Whether the hero picked there becomes the selected hero on the map**: the engine opens the other hero's window without changing the map's selection; a web search found nothing about the original game. We select them; see "Decided" below.
+- **Status bar texts** (`HeroScrn.txt`, rows counted from 0):
+  - the portrait: "Lord Haart the Knight", `GENRLTXT.TXT` 15 "%s the %s" with the hero's name and class (the engine's hero name on the map);
+  - the ✓: "Exit Hero Screen" (`HeroScrn.txt` 17);
+  - the Split button: "Split Pikemen" (`HeroScrn.txt` 20, "Split %s" with the framed stack's plural) while a stack is framed; nothing while it is greyed out, as for the adventure map's buttons;
+  - Dismiss Hero: "Dismiss Lord Haart the Knight" (`HeroScrn.txt` 16, "Dismiss %s the %s"); its right-click help "Click to dismiss this hero" (28);
+  - for later parts: Quest Log "View Quest Log" (0), the formations "Set army combat formation to 'Loose'" / "'Tight'" (23, 24, help 29, 30), Tactics "Enable Tactics formation" / "Disable Tactics formation" (26, 25, help 31), the specialty "View Special Ability Info" (27).
+- **Dismiss Hero.** The button asks "Are you sure you want to dismiss this Hero?" (`GENRLTXT.TXT` 22) with Yes and No. Yes closes the hero screen and the hero leaves the map. The button is greyed out when the player has this one hero and no town, and for a hero the scenario's loss condition names (the engine's "mission critical" hero). The dismissed hero goes to the tavern pool with their level, skills, spells and artifacts (the wiki's Artifact page lists artifacts "from previously dismissed … heroes in a tavern"; the engine removes a dismissed hero the way it removes a beaten one, back into the pool); the army is lost.
+
+### What we do in 4.3b.1 (built)
+
+- The list shows each of the player's heroes on the map (`heroIdsOf`, `game/state/queries.js:78`, in the adventure map hero list's order) by their initial, as the portrait does; the shown hero's portrait keeps the gold frame the one entry has now (`game/ui/hero-screen.css:517`). Empty places stay empty frames.
+- A click on another hero asks to select them (`command.hero.select.requested`, handled at `app/modules/selection.module.js:258`) and centres the camera on them, as a click in the adventure map's hero list does (`selectOtherHero`, `app/heroes/modules/hero-panel.module.js:79`); the screen then fills itself again for the new selected hero (it always shows the selected hero, `selectedHero()` at `app/heroes/modules/hero-screen-view.module.js:150`).
+- Switching first does what closing does to the screen's own state: a held artifact goes back (`closeHeroScreen`, line 424), popups and the creature window close, and a framed stack or split mode is cleared.
+- Opened over a town, the list switches heroes the same way; closing goes back to the town, which shows its own visiting hero as before.
+- The status bar texts come from `data-status`, read by the screen's `mouseover` handler (line 568): the portrait gets the hero's "%s the %s" when the screen fills, the ✓ gets "Exit Hero Screen" in `index.html:966`, and the Split button "Split <plural>" while a stack is framed (`app/heroes/presentation/army-rearranging.js` already knows the framed stack).
+- Touches: `index.html` (the `#hero-screen-template` list, lines 956-965, becomes a labelled list of buttons), `app/heroes/modules/hero-screen-view.module.js`, `game/ui/hero-screen.css`, `tests/behavior/hero-screen.utils.js` (a helper to read the list and click a hero in it). Tests in `tests/behavior/behavior.hero-screen.test.js`.
+
+### For 4.3b.2
+
+- A saved fact for the dismissal (`fact.hero.dismissed`); the hero leaves the map, the hero list and the minimap, and the next hero is selected, as after a defeat (`docs/notes/2026-10-26-defeated-hero.md`).
+- The tavern pool already takes back heroes who left the map as they were (`withHeroesWhoLeft`, `game/heroes/tavern.js:98`, 8.1.10c); a dismissed hero joins them with their artifacts.
+- The loss condition's hero (`docs/notes/2026-11-18-victory-conditions.md`) can't be dismissed.
+
+### Not yet
+
+- The Quest Log (7.14), formations (5.3) and the Tactics toggle (5.11) buttons, and the specialty (4.4), with the texts above.
+- Clicking the hero's own tile still clears the route preview before the screen opens; the game keeps the route.
+
+### Decided
+
+- A hero picked in the hero screen's list becomes the selected hero on the adventure map, as the adventure map's list does: the screen and its commands all work from the selected hero, and the camera follows. (The engine leaves the selection alone; nothing else says.)
+- For 4.3b.2: Dismiss is greyed out for the hero the loss condition names, as the engine does, rather than dismissing them counting as losing.

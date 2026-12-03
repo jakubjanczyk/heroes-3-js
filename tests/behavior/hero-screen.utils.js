@@ -288,3 +288,39 @@ export function queryHeroScreenPopup() {
 export function readHeroScreenPopupPicture() {
   return within(screen.getByRole('tooltip')).getByRole('img').getAttribute('aria-label')
 }
+
+function getHeroScreenHeroList() {
+  return within(getHeroScreen()).getByRole('list', { name: 'Hero list' })
+}
+
+// The heroes in the hero screen's list, top to bottom.
+export function readHeroScreenHeroList() {
+  return within(getHeroScreenHeroList())
+    .queryAllByRole('button')
+    .map((hero) => hero.getAttribute('aria-label'))
+}
+
+export function readHeroScreenFramedHero() {
+  return (
+    within(getHeroScreenHeroList())
+      .queryAllByRole('button')
+      .find((hero) => hero.getAttribute('aria-current') === 'true')
+      ?.getAttribute('aria-label') ?? null
+  )
+}
+
+export async function clickHeroOnHeroScreenList(user, heroName) {
+  await user.click(within(getHeroScreenHeroList()).getByRole('button', { name: heroName }))
+}
+
+export async function hoverHeroScreenPortrait(user, heroName) {
+  await user.hover(within(getHeroScreen()).getByRole('img', { name: heroName }))
+}
+
+export async function hoverHeroScreenCloseButton(user) {
+  await user.hover(within(getHeroScreen()).getByRole('button', { name: 'Close hero screen' }))
+}
+
+export async function hoverHeroScreenSplitButton(user) {
+  await user.hover(getHeroScreenSplitButton())
+}

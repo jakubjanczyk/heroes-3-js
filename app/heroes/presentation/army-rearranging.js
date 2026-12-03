@@ -16,6 +16,7 @@ export function createArmyRearranging({
   container,
   slotLists,
   splitButton,
+  splitText,
   selectText,
   canSplit = true,
   showStatus,
@@ -53,6 +54,19 @@ export function createArmyRearranging({
     if (splitButton) {
       splitButton.disabled = !selectedStack
       splitButton.setAttribute('aria-pressed', String(splitMode))
+      showSplitStatus()
+    }
+  }
+
+  function showSplitStatus() {
+    if (!splitText) {
+      return
+    }
+    const stack = selectedStack && armies[selectedStack.army]?.[selectedStack.slot]
+    if (stack) {
+      splitButton.dataset.status = splitText.replace('%s', stack.pluralName)
+    } else {
+      delete splitButton.dataset.status
     }
   }
 
