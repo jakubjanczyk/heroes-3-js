@@ -102,6 +102,30 @@ export function getNextHeroButton() {
   return screen.getByRole('button', { name: 'Next hero' })
 }
 
+export function getKingdomOverviewButton() {
+  return screen.getByRole('button', { name: 'Kingdom overview' })
+}
+
+export function getQuestLogButton() {
+  return screen.getByRole('button', { name: 'Quest log' })
+}
+
+export function getSystemOptionsButton() {
+  return screen.getByRole('button', { name: 'System options' })
+}
+
+export function queryHelpPopup(title) {
+  return screen.queryByRole('tooltip', { name: title })
+}
+
+export function readHelpPopupTitle(title) {
+  return within(screen.getByRole('tooltip', { name: title })).getByRole('heading').textContent
+}
+
+export function readHelpPopupText(title) {
+  return screen.getByRole('tooltip', { name: title }).querySelector('p').textContent
+}
+
 export function readMovementPointsOf(heroName) {
   const item = getHeroInHeroList(heroName).closest('li')
   const bar = within(item).getByRole('progressbar', { name: 'Movement points' })

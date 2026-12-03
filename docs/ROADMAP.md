@@ -193,7 +193,8 @@ As in H3: a one-line status bar between the map and the resource bar. Text only,
 - [x] Hovering over a town shows its name, on any tile of its footprint
 - [x] Hovering over the hero shows the hero's name
 - [x] The bar empties when the mouse leaves the map
-- [ ] Later: hovering over HUD buttons shows what they do ("End turn"), as in H3
+- [x] Hovering over the adventure map's buttons names them ("End Turn"), nothing on a greyed-out one; a right click shows the button's help popup. See `docs/notes/2026-12-03-adventure-button-help.md`.
+- [ ] Hovering a hero or town in the lists, the resource bar and the date (with 3.2's income items)
 
 ### 2.6 Kingdom Overview Screen
 The full screen behind the Kingdom overview button (shown disabled since 1.3); the info box's small overview is 2.4b.
