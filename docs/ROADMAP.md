@@ -615,7 +615,7 @@ See `docs/notes/2026-10-20-battle-attacks.md` and `docs/notes/2026-10-20-ranged-
 - [x] A stack at 0 units stays on its hex as a corpse: it gets no turn, and other stacks can stand on it
 - [ ] Death animation
 - [x] Luck: a lucky strike adds +100% to the damage (4.9)
-- [ ] Jousting (Cavaliers)
+- [ ] Jousting (Cavaliers): +5% damage a hex walked before the attack, not against Pikemen and Halberdiers. See `docs/notes/2026-12-03-jousting.md`.
 - [x] Hatred (Angels and Devils), and the Archery, Offense and Armorer skills (4.7.3)
 
 ### 5.7 Combat Actions (Wait, Defend, Retreat, Surrender)
