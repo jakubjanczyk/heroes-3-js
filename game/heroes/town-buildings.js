@@ -26,10 +26,20 @@ export const BUILDING_STATUS = Object.freeze({
 // own (its `buildings` in towns.json, which may also change a shared one), and the Hall's layout:
 // rows of chains, each chain the buildings one slot shows in turn (Fort, Citadel, Castle); and
 // where the town picture draws each building (its `picture`).
+// A town type's entry for a shared building changes only what it names: Castle's Blacksmith
+// gives its own description and keeps the shared cost.
+function mergeBuildings(shared, own) {
+  const merged = { ...shared }
+  for (const [buildingId, building] of Object.entries(own)) {
+    merged[buildingId] = { ...shared[buildingId], ...building }
+  }
+  return merged
+}
+
 export function townBuildingsCatalogue(definitions, townType) {
   const townDefinition = definitions?.towns?.[townType] ?? {}
   return {
-    buildings: { ...definitions?.buildings, ...townDefinition.buildings },
+    buildings: mergeBuildings(definitions?.buildings ?? {}, townDefinition.buildings ?? {}),
     hall: townDefinition.hall ?? [],
     picture: townDefinition.picture ?? {}
   }
@@ -94,7 +104,7 @@ function slotBuildingId(chain, built) {
   return chain.find((buildingId) => !built.has(buildingId)) ?? chain.at(-1)
 }
 
-function describeCost(cost = {}, resources = {}, treasury = {}) {
+export function describeCost(cost = {}, resources = {}, treasury = {}) {
   return Object.keys(resources)
     .filter((resourceType) => cost[resourceType] > 0)
     .map((resourceType) => ({
@@ -119,6 +129,7 @@ export function describeHall({ catalogue, town, builtElsewhere, resources, treas
         return {
           buildingId,
           name: nameOf(buildingId),
+          description: building.description ?? '',
           status: buildingStatus({ buildingId, building, town, builtElsewhere, treasury }),
           cost: describeCost(building.cost, resources, treasury),
           missingRequirements: missingRequirements(building, town.built).map(nameOf)

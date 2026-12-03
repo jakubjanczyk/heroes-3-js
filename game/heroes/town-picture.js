@@ -1,5 +1,5 @@
 import { isMageGuild } from './mage-guild.js'
-import { FORT_CHAIN, HALL_CHAIN } from './town-buildings.js'
+import { describeCost, FORT_CHAIN, HALL_CHAIN } from './town-buildings.js'
 import { buildingsInEffect } from './town-income.js'
 
 const POND_PRODUCED_NOTHING_YET = 'The pond has not produced anything yet.'
@@ -69,6 +69,23 @@ function openedBy(buildingId, building, monsters, town) {
   return message ? { opens: 'message', message } : null
 }
 
+// What a dwelling's right-click shows: its creature, how many wait to be recruited and the cost
+// of one.
+function describeDwelling(building, { monsters, available, resources }) {
+  const creature = monsters?.[building.creature]
+  if (!creature) {
+    return null
+  }
+  return {
+    creaturePlural: creature.namePlural ?? creature.name,
+    available: available[creature.tier - 1] ?? 0,
+    cost: describeCost(creature.cost, resources).map(({ resource, amount }) => ({
+      resource,
+      amount
+    }))
+  }
+}
+
 // The buildings drawn on the town picture, back to front: those standing, except one a standing
 // building upgrades (the Castle is drawn in place of the Citadel and Fort). `picture` places each
 // building on the faction's 800x374 picture: { x, y, z }. producedThisWeek: what the town's
@@ -79,7 +96,8 @@ export function describeTownPicture({
   built,
   monsters,
   producedThisWeek = null,
-  resources
+  resources,
+  available = []
 }) {
   return buildingsInEffect({ buildings, built })
     .filter((buildingId) => picture[buildingId])
@@ -88,6 +106,8 @@ export function describeTownPicture({
       return {
         buildingId,
         name: buildings[buildingId]?.name ?? buildingId,
+        description: buildings[buildingId]?.description ?? '',
+        dwelling: describeDwelling(buildings[buildingId] ?? {}, { monsters, available, resources }),
         x,
         y,
         z,

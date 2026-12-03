@@ -14,6 +14,7 @@ import {
 } from '../../events.js'
 import { defineModule } from '../../modules/shared/module-runtime.js'
 import { createArmyRearranging } from '../presentation/army-rearranging.js'
+import { renderBuildingPopup } from '../presentation/building-popup.js'
 import {
   openCreatureDialog,
   renderCreatureWindow,
@@ -62,6 +63,8 @@ export const registerTownScreenViewModule = defineModule(
     let isVisitingHeroFramed = false
     let shownTownId = null
     let creatureWindows = { garrison: [], hero: [] }
+    let pictureBuildings = new Map()
+    let buildingPopup = null
     let upgrades = { garrison: [], hero: [] }
     let creatureWindow = null
     let stackDialog = null
@@ -121,6 +124,7 @@ export const registerTownScreenViewModule = defineModule(
 
     function openCreatureWindow(slot) {
       closeCreatureWindow()
+      closeBuildingPopup()
       const list = slot.parentElement
       const army = list.getAttribute('aria-label') === 'Garrison' ? 'garrison' : 'hero'
       const view = creatureWindows[army]?.[[...list.children].indexOf(slot)]
@@ -191,6 +195,7 @@ export const registerTownScreenViewModule = defineModule(
       building.setAttribute('role', 'button')
       building.setAttribute('tabindex', '0')
       building.setAttribute('aria-label', name)
+      building.dataset.buildingId = buildingId
       building.setAttribute('transform', `translate(${x} ${y})`)
       if (action?.opens === 'recruit') {
         building.setAttribute('data-recruit-tier', String(action.tier))
@@ -226,6 +231,21 @@ export const registerTownScreenViewModule = defineModule(
       view
         .querySelector('.town-screen__buildings')
         .replaceChildren(...picture.map((building) => renderBuilding(building, art)))
+      pictureBuildings = new Map(picture.map((building) => [building.buildingId, building]))
+    }
+
+    function openBuildingPopup(buildingElement) {
+      closeBuildingPopup()
+      const building = pictureBuildings.get(buildingElement.dataset.buildingId)
+      if (building) {
+        buildingPopup = renderBuildingPopup(document, building)
+        showCreatureWindowUnder(gameShell, buildingElement, buildingPopup)
+      }
+    }
+
+    function closeBuildingPopup() {
+      buildingPopup?.remove()
+      buildingPopup = null
     }
 
     function frameVisitingHero(framed) {
@@ -341,6 +361,7 @@ export const registerTownScreenViewModule = defineModule(
       }
 
       closeCreatureWindow()
+      closeBuildingPopup()
       closeStackDialog()
       townScreen.remove()
       townScreen = null
@@ -359,9 +380,15 @@ export const registerTownScreenViewModule = defineModule(
           target: gameShell,
           type: 'pointerdown',
           handler: (event) => {
+            if (event.button !== 2 || !townScreen?.contains(event.target)) {
+              return
+            }
             const slot = armySlotAt(event.target)
-            if (event.button === 2 && slot && townScreen?.contains(slot)) {
+            const building = buildingAt(event.target)
+            if (slot) {
               openCreatureWindow(slot)
+            } else if (building) {
+              openBuildingPopup(building)
             }
           }
         },
@@ -369,13 +396,16 @@ export const registerTownScreenViewModule = defineModule(
           target: gameShell,
           type: 'contextmenu',
           handler: (event) => {
-            if (townScreen?.contains(armySlotAt(event.target))) {
+            const target = armySlotAt(event.target) ?? buildingAt(event.target)
+            if (townScreen?.contains(target)) {
               event.preventDefault()
             }
           }
         },
         { target: env.window, type: 'pointerup', handler: closeCreatureWindow },
         { target: env.window, type: 'pointercancel', handler: closeCreatureWindow },
+        { target: env.window, type: 'pointerup', handler: closeBuildingPopup },
+        { target: env.window, type: 'pointercancel', handler: closeBuildingPopup },
         {
           target: gameShell,
           type: 'mouseover',

@@ -12,7 +12,7 @@ const treasury = {
   weeklyInterest: { GOLD_PILE: 10 }
 }
 
-const villageHallPayingNothing = { name: 'Village Hall', cost: {}, structure: false }
+const villageHallPayingNothing = { name: 'Village Hall', cost: {}, income: {}, structure: false }
 
 const GOLDEN = 'GOLDEN'
 const GOLDEN_WITH_INCOME = 'GOLDEN_WITH_INCOME'

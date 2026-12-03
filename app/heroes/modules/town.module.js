@@ -290,7 +290,8 @@ export const registerTownModule = defineModule(
           built,
           monsters: definitions.monsters,
           producedThisWeek: producedThisWeek(current, openTownId),
-          resources: definitions.resources
+          resources: definitions.resources,
+          available: availableCreatures(current, openTownId)
         }),
         hall: describeHall({
           catalogue: catalogueOf(openTownId),

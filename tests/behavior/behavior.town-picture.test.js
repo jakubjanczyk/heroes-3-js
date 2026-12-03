@@ -9,16 +9,21 @@ import {
   buildInTown,
   clickBuildingOnPicture,
   clickHousesOnPicture,
+  holdRightButtonOnBuildingOnPicture,
   hoverBuildingOnPicture,
   hoverHousesOnPicture,
   leaveTown,
+  queryBuildingPopup,
   queryFortWindow,
   queryHall,
+  readBuildingDescription,
+  readDwellingBox,
   readHall,
   readTownBackdrop,
   readTownHouses,
   readTownPicture,
   readTownStatusBar,
+  releaseRightButton,
   unhoverBuildingOnPicture
 } from './town-screen.utils.js'
 
@@ -42,25 +47,52 @@ const aPictureScenario = (buildings) =>
 
 const WOODLAND = 'WOODLAND'
 const TREANT = 'TREANT'
+const ELDER_TREANT = 'ELDER_TREANT'
+const TREANT_GROWTH = 8
+const MOONWELL_TEXT = 'The Moonwell soothes the town.'
 
 const woodlandDefinitions = {
   ...gameDefinitions,
   monsters: {
     ...gameDefinitions.monsters,
-    [TREANT]: aCreatureDefinition().withName('Treant').withNamePlural('Treants').withTier(1).build()
+    [TREANT]: aCreatureDefinition()
+      .withName('Treant')
+      .withNamePlural('Treants')
+      .withTier(1)
+      .withGrowth(TREANT_GROWTH)
+      .withCost({ GOLD_PILE: 90, GEMS_PILE: 1 })
+      .withUpgradesTo(ELDER_TREANT)
+      .build(),
+    [ELDER_TREANT]: aCreatureDefinition()
+      .withName('Elder Treant')
+      .withNamePlural('Elder Treants')
+      .withTier(1)
+      .withGrowth(TREANT_GROWTH)
+      .withCost({ GOLD_PILE: 120, GEMS_PILE: 2 })
+      .build()
   },
   towns: {
     ...gameDefinitions.towns,
     [WOODLAND]: aTownDefinition()
       .withName('Woodland')
       .withBuildings({
-        TREANT_GROVE: { name: 'Treant Grove', cost: { GOLD_PILE: 500 }, creature: TREANT }
+        TREANT_GROVE: { name: 'Treant Grove', cost: { GOLD_PILE: 500 }, creature: TREANT },
+        UPG_TREANT_GROVE: {
+          name: 'Upg. Treant Grove',
+          cost: { GOLD_PILE: 500 },
+          requires: ['TREANT_GROVE'],
+          upgrades: 'TREANT_GROVE',
+          creature: ELDER_TREANT
+        },
+        MOONWELL: { name: 'Moonwell', cost: { GOLD_PILE: 500 }, description: MOONWELL_TEXT }
       })
       .withHall([[['VILLAGE_HALL', 'TOWN_HALL']], [['TREANT_GROVE']]])
       .withPicture({
         VILLAGE_HALL: { x: 100, y: 100 },
         TAVERN: { x: 200, y: 100 },
-        TREANT_GROVE: { x: 300, y: 100 }
+        TREANT_GROVE: { x: 300, y: 100 },
+        UPG_TREANT_GROVE: { x: 300, y: 100 },
+        MOONWELL: { x: 400, y: 100 }
       })
       .build()
   }
@@ -374,6 +406,73 @@ describe('town picture behavior', () => {
       await user.dblClick(getTownInTownList('Whitemoon'))
 
       expect(readTownBackdrop()).toBe('The Castle by the sea')
+    })
+  })
+  describe('right-click', () => {
+    test('holding the right button on a building shows its name and description', async () => {
+      const { user } = await startInElmhollow(['MOONWELL'])
+
+      await holdRightButtonOnBuildingOnPicture(user, 'Moonwell')
+
+      expect(readBuildingDescription(queryBuildingPopup('Moonwell'))).toBe(MOONWELL_TEXT)
+    })
+
+    test('releasing the button closes it', async () => {
+      const { user } = await startInElmhollow(['MOONWELL'])
+      await holdRightButtonOnBuildingOnPicture(user, 'Moonwell')
+
+      await releaseRightButton(user)
+
+      expect(queryBuildingPopup('Moonwell')).toBeNull()
+    })
+
+    test("a dwelling shows its creature's name", async () => {
+      const { user } = await startInElmhollow(['TREANT_GROVE'])
+
+      await holdRightButtonOnBuildingOnPicture(user, 'Treant Grove')
+
+      expect(readDwellingBox('Treant Grove').creature).toBe('Treants')
+    })
+
+    test('a dwelling shows how many creatures are available', async () => {
+      const { user } = await startInElmhollow(['TREANT_GROVE'])
+
+      await holdRightButtonOnBuildingOnPicture(user, 'Treant Grove')
+
+      expect(readDwellingBox('Treant Grove').available).toBe(`Available: ${TREANT_GROWTH}`)
+    })
+
+    test("a dwelling shows the creature's cost per troop", async () => {
+      const { user } = await startInElmhollow(['TREANT_GROVE'])
+
+      await holdRightButtonOnBuildingOnPicture(user, 'Treant Grove')
+
+      expect(readDwellingBox('Treant Grove').cost).toEqual(['1 Gems', '90 Gold'])
+    })
+
+    test('an upgraded dwelling shows the upgraded creature', async () => {
+      const { user } = await startInElmhollow(['TREANT_GROVE', 'UPG_TREANT_GROVE'])
+
+      await holdRightButtonOnBuildingOnPicture(user, 'Upg. Treant Grove')
+
+      expect(readDwellingBox('Upg. Treant Grove').creature).toBe('Elder Treants')
+    })
+
+    test("an upgraded dwelling shows the upgraded creature's cost", async () => {
+      const { user } = await startInElmhollow(['TREANT_GROVE', 'UPG_TREANT_GROVE'])
+
+      await holdRightButtonOnBuildingOnPicture(user, 'Upg. Treant Grove')
+
+      expect(readDwellingBox('Upg. Treant Grove').cost).toEqual(['2 Gems', '120 Gold'])
+    })
+
+    test("the right button doesn't open the dwelling's recruit window", async () => {
+      const { user } = await startInElmhollow(['TREANT_GROVE'])
+
+      await holdRightButtonOnBuildingOnPicture(user, 'Treant Grove')
+      await releaseRightButton(user)
+
+      expect(queryRecruitWindow()).toBeNull()
     })
   })
 })

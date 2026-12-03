@@ -39,6 +39,7 @@ export const registerTownHallViewModule = defineModule(
     let hall = null
     let buildingWindow = null
     let openBuildingId = null
+    let buildingPopup = null
 
     function cloneTemplate(id) {
       return document.getElementById(id).content.firstElementChild.cloneNode(true)
@@ -79,21 +80,64 @@ export const registerTownHallViewModule = defineModule(
       return item
     }
 
+    function slotOf(buildingId) {
+      return town.hall.rows.flat().find((slot) => slot.buildingId === buildingId)
+    }
+
+    function fillBuildingWindow(window, slot) {
+      window.setAttribute('aria-label', slot.name)
+      window.querySelector('.building-window__name').textContent = slot.name
+      window.querySelector('.building-window__description').textContent = slot.description
+      window.querySelector('.building-window__note').textContent = buildingNote(slot)
+      window
+        .querySelector('.building-window__cost')
+        .replaceChildren(...slot.cost.map(renderCostItem))
+    }
+
     function renderBuildingWindow() {
-      const slot = town.hall.rows.flat().find(({ buildingId }) => buildingId === openBuildingId)
+      const slot = slotOf(openBuildingId)
       if (!slot) {
         closeBuildingWindow()
         return
       }
 
-      buildingWindow.setAttribute('aria-label', slot.name)
-      buildingWindow.querySelector('.building-window__name').textContent = slot.name
-      buildingWindow.querySelector('.building-window__note').textContent = buildingNote(slot)
-      buildingWindow
-        .querySelector('.building-window__cost')
-        .replaceChildren(...slot.cost.map(renderCostItem))
+      fillBuildingWindow(buildingWindow, slot)
       buildingWindow.querySelector('[data-building-action="build"]').disabled =
         slot.status !== 'buildable'
+    }
+
+    // Holding the right button on a slot shows its window without the buttons, until released.
+    function openBuildingPopup(buildingId) {
+      const slot = slotOf(buildingId)
+      if (!slot) {
+        return
+      }
+      closeBuildingPopup()
+      buildingPopup = cloneTemplate('building-window-template')
+      buildingPopup.setAttribute('role', 'tooltip')
+      buildingPopup.removeAttribute('aria-modal')
+      buildingPopup.classList.add('building-window--popup')
+      buildingPopup.querySelector('.building-window__buttons').remove()
+      fillBuildingWindow(buildingPopup, slot)
+      hall.querySelector('.town-hall').append(buildingPopup)
+    }
+
+    function closeBuildingPopup() {
+      buildingPopup?.remove()
+      buildingPopup = null
+    }
+
+    function onPointerDown(event) {
+      const slot = event.target.closest?.('.town-hall__building')
+      if (event.button === 2 && slot && hall?.contains(slot)) {
+        openBuildingPopup(slot.dataset.buildingId)
+      }
+    }
+
+    function onContextMenu(event) {
+      if (hall?.contains(event.target)) {
+        event.preventDefault()
+      }
     }
 
     function renderHall() {
@@ -131,6 +175,7 @@ export const registerTownHallViewModule = defineModule(
     }
 
     function closeHall() {
+      closeBuildingPopup()
       closeBuildingWindow()
       hall?.remove()
       hall = null
@@ -177,7 +222,13 @@ export const registerTownHallViewModule = defineModule(
           }
         }
       ],
-      domSubscriptions: [{ target: gameShell, type: 'click', handler: onClick }],
+      domSubscriptions: [
+        { target: gameShell, type: 'click', handler: onClick },
+        { target: gameShell, type: 'pointerdown', handler: onPointerDown },
+        { target: gameShell, type: 'contextmenu', handler: onContextMenu },
+        { target: env.window, type: 'pointerup', handler: closeBuildingPopup },
+        { target: env.window, type: 'pointercancel', handler: closeBuildingPopup }
+      ],
       dispose: closeHall
     }
   },
