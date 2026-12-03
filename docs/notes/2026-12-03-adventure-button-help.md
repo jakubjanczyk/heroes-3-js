@@ -29,14 +29,15 @@ The texts keep the game's two spaces between sentences in the data; the page sho
 
 ## What we decide
 
-- The texts go in a data file with the buttons' ids (`game/data/adventure-buttons.json`), not in the markup, so the status bar and the popup read the same entry.
+- The texts sit by the buttons' ids in `app/heroes/presentation/adventure-button-help.js`, as the "Status Window" text sits in the info box module: they are the screen's own texts, not game data, and the status bar and the popup read the same entry.
+- One module (`adventure-button-help.module.js`) listens to pointer events on the button group: the browser still sends pointer events, though not mouse events, to a greyed-out button.
 - The right-click popup shows on every button, greyed-out ones included: they are greyed out because the feature isn't built yet, and the popup says what it will do. Only the status bar follows the game's rule for greyed-out buttons.
 - The browser's own tooltips (`title`, "Kingdom overview (not available yet)") go: the status bar now does their job, and the game has none. The `aria-label`s stay.
 - Phones: a finger held on a button opens the popup, as on the map (`2026-10-18-info-popup.md`); there is no hover, so no status bar text.
 
 ## Refactor first
 
-`app/heroes/presentation/info-box-help-popup.js` draws the "Status Window" popup with its title and text built in. It takes the title and text instead, so the buttons' popups use it too.
+`app/heroes/presentation/info-box-help-popup.js` drew the "Status Window" popup with its title and text built in. It is now `help-popup.js` and takes the title and text, so the buttons' popups use it too.
 
 ## Left for later
 

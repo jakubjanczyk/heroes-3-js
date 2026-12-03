@@ -197,7 +197,6 @@ export const registerHeroPanelModule = defineModule(
       sleepHeroButton.disabled = heroId === null
       sleepHeroButton.dataset.heroAsleep = String(isAsleep)
       sleepHeroButton.setAttribute('aria-label', label)
-      sleepHeroButton.title = label
     }
 
     function toggleSleep() {

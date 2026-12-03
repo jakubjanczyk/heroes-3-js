@@ -64,8 +64,8 @@ import {
 } from '../presentation/creature-window.js'
 import { renderDateBox } from '../presentation/date-box.js'
 import { renderFoundResourcesBox } from '../presentation/found-resources-box.js'
+import { openHelpPopup } from '../presentation/help-popup.js'
 import { renderHeroBox } from '../presentation/hero-box.js'
-import { openInfoBoxHelpPopup } from '../presentation/info-box-help-popup.js'
 import { infoBoxTimeoutMs, nextInfoBoxView } from '../presentation/info-box-states.js'
 import { renderKingdomOverviewBox } from '../presentation/kingdom-overview-box.js'
 import { renderTownBox } from '../presentation/town-box.js'
@@ -74,6 +74,10 @@ import { renderTurnBox, turnBoxLabel } from '../presentation/turn-box.js'
 const DEFAULT_HERO_NAME = 'Hero'
 const DEFAULT_LONG_PRESS_MS = 500
 const HOVER_TEXT = 'Status Window'
+const STATUS_WINDOW_HELP = {
+  title: HOVER_TEXT,
+  text: 'This window provides information on the status of your hero or kingdom, and shows the date. Left click here to cycle through these windows.'
+}
 const SELECT_TEXT = { hero: 'Select %s', garrison: 'Select %s' }
 
 function armySlotAt(target) {
@@ -217,7 +221,12 @@ export const registerInfoBoxModule = defineModule(
         showCreatureWindowUnder(shell, slot, helpPopup)
         return
       }
-      helpPopup = openInfoBoxHelpPopup(document, shell, document.querySelector('.viewport'))
+      helpPopup = openHelpPopup(
+        document,
+        shell,
+        document.querySelector('.viewport'),
+        STATUS_WINDOW_HELP
+      )
     }
 
     function closeHelp() {
