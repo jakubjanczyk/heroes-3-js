@@ -46,6 +46,7 @@ Checked in the reference engine's battle AI: an attack is worth more by the enem
 - **Whom to walk toward.** With no attack in reach, a stack weighs, for every enemy stack it can get next to in some turns, the attack it would make on arrival (as 5.7b.1, the blocking left out: the shooter may have moved by then), scaled down by the nearest distance one of its own stacks has to that enemy over its own, when that stack is nearer, and by its own speed over the enemy's, when the enemy is faster. It walks toward the one worth the most; on a tie the one reached in fewer turns, then the nearer, then as today. A slow stack therefore leaves an enemy its own faster stacks are already closing in on, and goes for a shooter that stands still before a fast walker that will come to it.
 - The walk itself is unchanged: as far as its speed takes it, and after a wait staying out of reach (5.7b.2).
 - **Unchanged.** Berserk stacks, war machines, healers, spellcasters, the Pit Lords' summoning and shooters that can shoot.
+- Built in `game/heroes/battle-ai.js`: the shooters blocked are those that can shoot before the attack and can't after it, on the same copy of the battle the attack is weighed on; the attack on arrival is weighed with the stack standing at the end of its way, from the nearest hex next to each enemy stack.
 
 ## Left for later
 

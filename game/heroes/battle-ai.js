@@ -41,13 +41,37 @@ function worthLostBy(battle, before, after) {
   })
 }
 
+function weighLosses(battle, stack, after) {
+  const losses = { theirs: 0, ours: 0 }
+  for (const other of battle.stacks.filter(({ count }) => count > 0)) {
+    const lost = worthLostBy(battle, other, after)
+    if (areEnemies(other, stack)) {
+      losses.theirs += lost
+    } else {
+      losses.ours += lost
+    }
+  }
+  return losses
+}
+
 // What the other side loses, less what the stack's own side loses.
 function worthOfOutcome(battle, stack, after) {
+  const { theirs, ours } = weighLosses(battle, stack, after)
+  return theirs - ours
+}
+
+// An enemy shooter that could shoot and can't once the stack stands next to it is left to fight
+// hand to hand, at the half damage of the melee penalty.
+function worthOfShootersBlocked(battle, stack, after) {
   return battle.stacks
-    .filter(({ count }) => count > 0)
-    .reduce((worth, other) => {
-      const lost = worthLostBy(battle, other, after)
-      return areEnemies(other, stack) ? worth + lost : worth - lost
+    .filter(
+      (other) =>
+        other.count > 0 && areEnemies(other, stack) && other.meleePenalty && canShoot(battle, other)
+    )
+    .reduce((worth, shooter) => {
+      const now = after.stacks.find(({ id }) => id === shooter.id)
+      const blocked = now?.count > 0 && !canShoot(after, now)
+      return blocked ? worth + worthOf(battle, now) / 2 : worth
     }, 0)
 }
 
@@ -67,13 +91,10 @@ function weighAttack(battle, stack, { targetId, fromHex, distance }) {
     return null
   }
   const worth = averageOf(
-    attacks.map((attack) =>
-      worthOfOutcome(
-        battle,
-        stack,
-        resolveAttack(battle, { stackId: stack.id, targetId, ...attack })
-      )
-    )
+    attacks.map((attack) => {
+      const after = resolveAttack(battle, { stackId: stack.id, targetId, ...attack })
+      return worthOfOutcome(battle, stack, after) + worthOfShootersBlocked(battle, stack, after)
+    })
   )
   return { targetId, fromHex, distance, worth }
 }
@@ -96,6 +117,99 @@ function findNearestApproach(battle, stack) {
 
   return approaches.reduce((best, approach) =>
     approach.distance < best.distance ? approach : best
+  )
+}
+
+const turnsToCover = (stack, distance) => {
+  const range = getMovementRange(stack)
+  return range > 0 ? Math.ceil(distance / range) : Number.POSITIVE_INFINITY
+}
+
+function nearestApproachByTarget(approaches) {
+  const nearest = new Map()
+  for (const approach of approaches) {
+    const known = nearest.get(approach.targetId)
+    if (!known || approach.distance < known.distance) {
+      nearest.set(approach.targetId, approach)
+    }
+  }
+  return nearest
+}
+
+// How near the nearest other stack of the stack's own side is to each enemy stack.
+function getAllyDistances(battle, stack) {
+  const distances = new Map()
+  const allies = battle.stacks.filter(
+    (other) =>
+      other.id !== stack.id && other.count > 0 && !other.warMachine && !areEnemies(other, stack)
+  )
+  for (const ally of allies) {
+    for (const { targetId, distance } of getApproaches(battle, ally)) {
+      distances.set(targetId, Math.min(distances.get(targetId) ?? distance, distance))
+    }
+  }
+  return distances
+}
+
+function standOn(battle, stack, hex) {
+  return {
+    ...battle,
+    stacks: battle.stacks.map((other) => (other.id === stack.id ? { ...other, hex } : other))
+  }
+}
+
+// What the attack on arrival takes from the enemy counts for less when another stack of the
+// stack's own side will get there first, or when the enemy is faster and may be gone.
+function shareOfGain(battle, stack, { targetId, distance }, allyDistances) {
+  const target = battle.stacks.find(({ id }) => id === targetId)
+  const speedShare = Math.min(1, getMovementRange(stack) / Math.max(1, getMovementRange(target)))
+  const allyDistance = allyDistances.get(targetId) ?? Number.POSITIVE_INFINITY
+  const allyShare = allyDistance < distance ? allyDistance / distance : 1
+  return speedShare * allyShare
+}
+
+function weighArrival(battle, stack, approach, allyDistances) {
+  const { targetId, fromHex } = approach
+  const arrived = standOn(battle, stack, approach.way.at(-1) ?? stack.hex)
+  const attacker = arrived.stacks.find(({ id }) => id === stack.id)
+  const outcomes = WEIGHING_ROLLS.map((rolls) => {
+    const attack = planStackAttack(arrived, attacker, { targetId, fromHex, ...rolls })
+    return attack && resolveAttack(arrived, { stackId: stack.id, targetId, ...attack })
+  })
+  if (!outcomes[0]) {
+    return Number.NEGATIVE_INFINITY
+  }
+  const share = shareOfGain(battle, stack, approach, allyDistances)
+  return averageOf(
+    outcomes.map((after) => {
+      const { theirs, ours } = weighLosses(arrived, attacker, after)
+      return theirs * share - ours
+    })
+  )
+}
+
+const isBetterApproach = (candidate, best) =>
+  !best ||
+  candidate.worth > best.worth ||
+  (candidate.worth === best.worth &&
+    (candidate.turns < best.turns ||
+      (candidate.turns === best.turns && candidate.approach.distance < best.approach.distance)))
+
+// With no enemy stack in reach, the one whose attack on arrival is worth the most.
+function findApproachWorthMost(battle, stack) {
+  const allyDistances = getAllyDistances(battle, stack)
+  const candidates = [...nearestApproachByTarget(getApproaches(battle, stack)).values()].map(
+    (approach) => ({
+      approach,
+      worth: weighArrival(battle, stack, approach, allyDistances),
+      turns: turnsToCover(stack, approach.distance)
+    })
+  )
+  return (
+    candidates.reduce(
+      (best, candidate) => (isBetterApproach(candidate, best) ? candidate : best),
+      null
+    )?.approach ?? null
   )
 }
 
@@ -236,7 +350,7 @@ const isOutOfReach = (stack, threatened) => (hex) =>
 
 // The hex nearest the enemy on the way there that no enemy stack can attack next turn.
 function planMoveStayingBack(battle, stack) {
-  const approach = findNearestApproach(battle, stack)
+  const approach = findApproachWorthMost(battle, stack)
   if (!approach) {
     return null
   }
