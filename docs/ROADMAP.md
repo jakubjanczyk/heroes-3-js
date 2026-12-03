@@ -1422,6 +1422,7 @@ Visual and audio excellence. Last mile.
 - [ ] Hero walking: multi-frame stepping animation
 - [ ] Combat: attack, hit reaction, death per creature type
 - [ ] Spell effects: visual particles/overlays per spell
+- [ ] Battle pacing: an action the computer plays (its stacks, its hero's casts, Auto combat) waits until the one before has finished showing (a spell's animation before the stack moves) and then a short pause, so the battle reads like a player's turns (5.7b.4)
 - [ ] Casting spells in battle: the hero's casting pose and each spell's own animation from the hero to its target, in place of the burst of light over the stack it hit (4.8.3)
 - [ ] Town building construction: build animation
 - [ ] Resource pickup: floating icon/number

@@ -68,5 +68,6 @@ Left out (agreed): the reference engine skips a cast when its stacks would win b
 ## Left for later
 
 - Stacks guarding their own shooters, perhaps with computer heroes using Tactics. A shooter stepping away from an enemy next to it is left out: no source has it.
+- Pacing (10.3): a computer hero's cast is shown at once and its stack moves before the spell's animation ends; the computer's actions should wait for the one before to finish, with a short pause between them.
 - The Auto-Combat Options (Creatures, Spells, Catapult, Ballista, First Aid Tent) on the System options screen.
 - The other spells, retreat and surrender: 5.7b.5 and 5.7b.6.
