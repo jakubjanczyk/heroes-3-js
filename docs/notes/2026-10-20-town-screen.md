@@ -30,3 +30,21 @@ Roadmap 2.3, the first step of Phase 4: stepping onto a town's entrance opens th
 - The garrison and moving creatures between the rows (6.4).
 - Capturing a neutral town, the town list and the town's own name on the map came with town ownership (`2026-10-21-town-ownership.md`).
 - Saves from before this change: a town visited and never left shows its town screen again after a reload, as there was no "left" fact then. Leaving it once fixes it.
+
+## The Hall icon shows the hall level (2.3)
+
+### The rules
+
+- The panel's Hall icon is the picture of the town's highest hall: Village Hall, Town Hall, City Hall or Capitol, the same four pictures the town box (info box and right-click popup) shows. The game picks the frame by the town's hall level, so the icon changes as soon as a new hall is built, with the town screen still open.
+- The status bar over it already names the hall ("Town Hall"); the Hall window it opens is unchanged.
+
+### What we decide
+
+- The icon is named after the hall, as the Fort icon is named after the fort: its `aria-label` and `title` become "Village Hall" ... "Capitol", and `data-level` (1 to 4) picks the picture. The four pictures are the town box's `.hall-icon` stand-ins (`game/ui/hud.css:639-656`), drawn over the panel's sky-and-grass frame; the icon's own picture in `game/ui/town.css:524` goes.
+- The domain already sends `hallName` (`app/heroes/modules/town.module.js:279`, from `describeTownBox` in `game/heroes/town-buildings.js:144`); it sends `hall: { name, level }` in its place.
+
+### For the build
+
+- View: `app/heroes/modules/town-screen-view.module.js:341` sets only `dataset.status`; add a `showHallIcon(hall)` beside `showFortIcon` (`:172`). Markup: `index.html:298`.
+- Tests: `tests/behavior/behavior.town-screen.test.js` (or `behavior.town-panel-hover.test.js` for the name). The helpers `getHallIcon` and `openHall` (`tests/behavior/town-screen.utils.js:86, 376`) find the button by the name "Hall": give them a hall-name pattern, as `queryFortIcon` does with `FORT_NAMES` (`:212`).
+- The picture shows to a test as the icon's name, as the town box's does (`behavior.town-box.test.js:66`).
