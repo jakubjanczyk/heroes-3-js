@@ -1,4 +1,4 @@
-import { rollWeekName, weekNameMessage } from '../../../game/heroes/special-weeks.js'
+import { isMonthName, rollWeekName, weekNameMessage } from '../../../game/heroes/special-weeks.js'
 import {
   decideMaxMovementPoints,
   decideNewDay,
@@ -58,7 +58,7 @@ export const registerTurnModule = defineModule(
 
       if (weekName) {
         emit(APP_UI_NOTICE_OPENED, {
-          title: weekName.kind === 'insect' ? 'New month' : 'New week',
+          title: isMonthName(weekName) ? 'New month' : 'New week',
           message: weekNameMessage(weekName, definitions.monsters)
         })
       }

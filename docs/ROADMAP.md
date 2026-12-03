@@ -895,7 +895,7 @@ Stages, one PR each, done in this order:
 - [ ] Upgrading creatures already in an army (Upg. dwelling + Hill Fort)
 - [ ] "Week of the X" (+5 growth) and plague weeks, in two parts; see `docs/notes/2026-12-03-special-weeks-and-months.md`
   - [x] 6.3.5 Special weeks: every week named in a window, a creature's week giving its town dwellings +5
-  - [ ] 6.3.6 Special months: a creature's month doubling its town dwellings, the Plague halving them all
+  - [x] 6.3.6 Special months: a creature's month doubling its town dwellings, the Plague halving them all
 - [ ] Growth from the Grail (+1 per flagged map dwelling is 7.4.4)
 
 ### 6.4 Town Garrison
@@ -1261,7 +1261,7 @@ The Marketplace and the Trading Post first, then the services one part each. See
 - [ ] Town events: a building or creatures added to a town on a set day
 
 ### 7.23 Weekly Events
-- [ ] The weeks and months named, with their growth in towns: 6.3.5 and 6.3.6
+- [x] The weeks and months named, with their growth in towns: 6.3.5 and 6.3.6
 - [ ] A creature's month brings new wandering groups of it onto the map (each free land tile 0.5%)
 
 ## Milestone 8: AI & Opponents
