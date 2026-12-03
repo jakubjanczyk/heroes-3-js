@@ -32,6 +32,7 @@ import { nativeTerrainsSlice } from './state/native-terrains.js'
 import { scenarioGoalSlice } from './state/scenario-goal.js'
 import { tavernSlice } from './state/tavern.js'
 import { townsSlice } from './state/towns.js'
+import { weekNameSlice } from './state/week-name.js'
 import { heroesTerrainTypes } from './terrain-types.js'
 
 export const heroesContent = Object.freeze({
@@ -62,6 +63,7 @@ export const heroesContent = Object.freeze({
   roadTypes: heroesRoadTypes,
   stateSlices: Object.freeze([
     heroDetailsSlice,
+    weekNameSlice,
     townsSlice,
     minesSlice,
     dwellingsSlice,

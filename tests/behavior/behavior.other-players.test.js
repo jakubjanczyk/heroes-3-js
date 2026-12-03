@@ -145,7 +145,7 @@ describe('other players behavior', () => {
       await clickEndTurn(user)
 
       expectCalendarDate({ month: 1, week: 2, day: 1 })
-      expectInteractionModalOpen('A new week begins. Week 2')
+      expectInteractionModalOpen('Astrologers proclaim week of the Condor.')
     })
   })
 

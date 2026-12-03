@@ -2,8 +2,9 @@ import { isDwelling, isTown } from '../../domain/entity-queries.js'
 import { DEFAULT_PLAYER } from '../../state/core-slices.js'
 import { viewingPlayer } from '../../state/queries.js'
 import { calendarDateOfTurn } from '../calendar.js'
-import { weeklyGrowthByTier } from '../creature-recruitment.js'
+import { describeCreatureGrowth } from '../creature-growth.js'
 import { flaggedDwellingCountsByCreature } from '../map-dwellings.js'
+import { SPECIAL_WEEK_GROWTH, specialWeekCreature } from '../special-weeks.js'
 import { startingBuildingsOf, townBuildingsCatalogue } from '../town-buildings.js'
 import { hasCreatures } from '../town-garrison.js'
 import { dailyIncomeOfTown, weeklyInterestOfTown } from '../town-income.js'
@@ -24,7 +25,7 @@ function catalogueOf(town, definitions) {
 }
 
 function weeklyGrowthOf(town, definitions, mapDwellings) {
-  return weeklyGrowthByTier({
+  return describeCreatureGrowth({
     buildings: catalogueOf(town, definitions).buildings,
     built: new Set(town.built),
     monsters: definitions?.monsters,
@@ -32,10 +33,17 @@ function weeklyGrowthOf(town, definitions, mapDwellings) {
   })
 }
 
+// A creature's week adds to its dwelling only while the dwelling makes that very creature.
+function withSpecialWeek(tiers, weekCreature) {
+  return tiers.map((tier) =>
+    tier ? tier.growth + (tier.creature === weekCreature ? SPECIAL_WEEK_GROWTH : 0) : 0
+  )
+}
+
 // Every town's dwellings, neutral towns' too, add a week of creatures at the start of each week,
 // on top of those left unbought.
-function growCreatures(town, definitions, mapDwellings) {
-  const growth = weeklyGrowthOf(town, definitions, mapDwellings)
+function growCreatures(town, definitions, mapDwellings, weekCreature = null) {
+  const growth = withSpecialWeek(weeklyGrowthOf(town, definitions, mapDwellings), weekCreature)
   return { available: growth.map((amount, index) => (town.available[index] ?? 0) + amount) }
 }
 
@@ -110,6 +118,7 @@ function recruitCreatures(towns, { entityId, tier, count }) {
 function endTurn(towns, { turnNumber }, { definitions, previousState }) {
   const isNewWeek = calendarDateOfTurn(turnNumber).day === 1
   const mapDwellings = Object.values(previousState.dwellings ?? {})
+  const weekCreature = specialWeekCreature(previousState.weekName, turnNumber)
   const byId = Object.fromEntries(
     Object.entries(towns.byId).map(([townId, town]) => [
       townId,
@@ -117,7 +126,10 @@ function endTurn(towns, { turnNumber }, { definitions, previousState }) {
         ...town,
         builtToday: false,
         ...(isNewWeek
-          ? { ...growCreatures(town, definitions, mapDwellings), producedThisWeek: null }
+          ? {
+              ...growCreatures(town, definitions, mapDwellings, weekCreature),
+              producedThisWeek: null
+            }
           : {})
       }
     ])
