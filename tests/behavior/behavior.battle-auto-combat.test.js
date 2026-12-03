@@ -22,7 +22,7 @@ import {
   startBattle,
   waitForBattleToEnd
 } from './battle.utils.js'
-import { ARMY_THAT_WINS, aHero, aMonster, aScenario } from './builders.js'
+import { ARMY_THAT_WINS, aHero, aMonster, aScenario, aSpellDefinition } from './builders.js'
 
 const monsters = readGameData('monsters.json')
 
@@ -47,6 +47,27 @@ const anAngelAgainstPikemen = () => aFight({ army: [stack('ANGEL', 1)] })
 
 const ARCHANGEL_KILLS_ELEVEN = 'The Archangel does 112 damage. 11 Pikemen perish.'
 const THE_78_TOP_PIKEMEN_ATTACK_ON_THEIR_TURN = 'The Pikemen do 27 damage.'
+
+const MAGIC_ARROW = aSpellDefinition()
+  .withName('Magic Arrow')
+  .withSchools(['AIR'])
+  .withCosts([5, 5, 5, 5])
+  .withDamage({ base: [10, 10, 10, 10], perPower: 0 })
+  .build()
+
+const aFightWithMagicArrow = () =>
+  aScenario()
+    .withSize(3, 2)
+    .withEntities(
+      aHero()
+        .withName('Lord Haart')
+        .withPrimarySkills({ attack: 0, defense: 0, power: 1, knowledge: 1 })
+        .withSpellBook(true)
+        .withSpells(['MAGIC_ARROW'])
+        .withArmy([stack('ARCHER', 10)]),
+      aMonster().withType('PIKEMAN').withCount(10).at(1, 1)
+    )
+    .withDefinitions({ monsters, spells: { MAGIC_ARROW } })
 
 async function playAutoCombat(user) {
   await clickBattleButton(user, 'Auto combat')
@@ -74,6 +95,16 @@ describe('battle Auto combat behavior', () => {
     await clickBattleButton(user, 'Auto combat')
 
     expect(readCombatMessages()[0]).toBe('The Archers do 10 damage. One Pikeman perishes.')
+  })
+
+  test('given the hero knows Magic Arrow when Auto combat plays then the hero casts it before the Archers shoot', async () => {
+    const { user } = await startBattle(aFightWithMagicArrow(), {
+      appConfig: { battleStepDelayMs: 30 }
+    })
+
+    await clickBattleButton(user, 'Auto combat')
+
+    expect(readCombatMessages()[0]).toBe("Lord Haart casts 'Magic Arrow' on the Pikemen.")
   })
 
   test('given Auto combat with a stronger army then the battle is won and the monster is gone', async () => {

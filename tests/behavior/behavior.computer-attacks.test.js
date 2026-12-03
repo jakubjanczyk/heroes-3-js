@@ -306,6 +306,19 @@ describe('computer heroes attacking the player behavior', () => {
       })
     })
 
+    // Magic Arrow does 20 at Power 1: a little of the Paper Tiger's 1000 health is still worth it.
+    test("blue's hero casts its damage spell on its stack's turn", async () => {
+      const blueHero = aBlueHero([stack('WEAKLING', 10)])
+        .withSpellBook(true)
+        .withSpells(['MAGIC_ARROW'])
+      const { user } = await startBlueAttack(aFightTheRedHeroWins({ blueHero }))
+
+      await moveActiveStackTo(user, 6, 10)
+      await waitMs(1000)
+
+      expect(readCombatMessages()).toContain(`${BLUE_HERO} casts 'Magic Arrow' on the Paper Tiger.`)
+    })
+
     test("auto combat plays the red hero's stack", async () => {
       const { user } = await startBlueAttack(aFightTheRedHeroWins())
 

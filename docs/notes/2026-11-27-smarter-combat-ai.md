@@ -57,10 +57,11 @@ Checked in the reference engine's battle AI (its spell evaluation before each of
 - **Which spells.** The damage spells it can pay for: the bolts, Implosion, Chain Lightning, the area spells (Fire Ball, Frost Ring, Inferno, Meteor Shower), Death Ripple and Armageddon.
 - **Which casts are weighed.** Every damage spell on every target the player could pick for it: each stack it may target, each hex for an area spell, the whole battlefield for Death Ripple and Armageddon.
 - **What a cast is worth.** Each stack hit loses its worth (`worthOf`, as an attack's losses in 5.7b.1): the enemy's losses count for the cast, its own side's losses four times against it (agreed). No stack is taken to resist (Dwarves' chance, Magic Resistance); a stack immune to the spell takes nothing, as it would.
-- **Picking.** The cast worth the most is made when it is worth more than nothing; on a tie the cheaper spell, then the spell book's order, then the earlier target (army slot, hex). With none worth more than nothing, no spell is cast and the stack acts.
+- **Picking.** The cast worth the most is made when it is worth more than nothing; on a tie the cheaper spell, then the order the hero knows its spells in, then the earlier target (army slot, hex). With none worth more than nothing, no spell is cast and the stack acts.
 - **The cast itself** is the player's: resistance rolled, the same fact (`fact.battle.spell.cast`, with the computer hero's id), log line and animation, spell points spent.
 - **Auto combat.** The player's hero casts the same way under Auto combat (the Spells box, on; agreed). The box itself, with the other Auto-Combat Options, waits for the System options screen.
 - The plan stays a pure function of the battle and the hero, so a reload replays it.
+- Built in `game/heroes/battle-ai-spells.js` (`planHeroCast`), which weighs each cast on a copy of the battle with `castDamageSpell`; a hero's targets and cast detail, shared with the player's casts, are in `game/heroes/hero-casts.js`. The battle module asks for a cast before a computer-played stack's turn and casts it as the player's.
 
 Left out (agreed): the reference engine skips a cast when its stacks would win before the enemy acts again; here a spell worth casting is always cast.
 

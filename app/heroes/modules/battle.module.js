@@ -64,6 +64,7 @@ import {
   waitStack
 } from '../../../game/heroes/battle.js'
 import { planComputerTurn } from '../../../game/heroes/battle-ai.js'
+import { planHeroCast } from '../../../game/heroes/battle-ai-spells.js'
 import { getSummonCorpses, planSummon } from '../../../game/heroes/battle-demons.js'
 import { describeBattleHeroWindow } from '../../../game/heroes/battle-hero-window.js'
 import {
@@ -269,10 +270,15 @@ export const registerBattleModule = defineModule(
     const playerHeroId = () => (playerSide === 'defender' ? defenderHeroOf()?.id : heroId)
 
     // The player's hero as it casts: a town's defender has the Power its buildings give.
-    function castingHero() {
-      const hero = heroById(state.get(), playerHeroId())
-      return playerSide === 'defender' ? withDefenderSkills(hero, defenderBonuses) : hero
+    function heroOfSide(side) {
+      if (side === 'attacker') {
+        return heroById(state.get(), heroId)
+      }
+      const defender = heroById(state.get(), defenderHeroOf()?.id)
+      return defender && withDefenderSkills(defender, defenderBonuses)
     }
+
+    const castingHero = () => heroOfSide(playerSide)
 
     function enemyHeroOf() {
       if (playerSide === 'defender') {
@@ -826,7 +832,7 @@ export const registerBattleModule = defineModule(
         return
       }
 
-      if (!isPlayers(stack) || autoCombat) {
+      if ((!isPlayers(stack) || autoCombat) && !castForTurnSide()) {
         playComputerTurn(stack)
       }
     }
@@ -1208,20 +1214,22 @@ export const registerBattleModule = defineModule(
       }
     }
 
-    function castSpell({ spellId, targetId, hex, destination, sacrificedId }) {
-      const hero = castingHero()
+    function castSpell(
+      { spellId, targetId, hex, destination, sacrificedId },
+      { hero, side } = { hero: castingHero(), side: playerSide }
+    ) {
       const spell = definitions.spells?.[spellId]
       const cast = { hero, spell, definitions, random }
-      const targets = canCastNow(hero, spell, spellId)
+      const targets = canCastNow(hero, spell, spellId, side)
         ? chooseHeroSpellTargets(battle, cast, { targetId, hex, sacrificedId })
         : null
       if (targets?.noOne) {
         emit(APP_UI_BATTLE_SPELL_AFFECTS_NO_ONE, {})
-        return
+        return false
       }
       const goesTo = targets && spellDestination({ hero, spell }, targets, destination)
       if (goesTo === undefined || !targets) {
-        return
+        return false
       }
 
       const resistedIds = isResistible(spell)
@@ -1233,9 +1241,21 @@ export const registerBattleModule = defineModule(
         ...heroCastDetail(battle, cast, targets),
         ...(goesTo ? { destination: goesTo } : {}),
         ...(resistedIds.length > 0 ? { resistedIds } : {}),
-        cost: heroSpellCost(hero, spell)
+        cost: heroSpellCost(hero, spell, side)
       })
       continueBattle()
+      return true
+    }
+
+    // The computer's hero, or the player's under Auto combat, casts before its stack acts.
+    function castForTurnSide() {
+      const side = getTurnSide(battle)
+      if (!side || isTacticsPhase(battle) || (side === playerSide && !autoCombat)) {
+        return false
+      }
+      const hero = heroOfSide(side)
+      const aim = planHeroCast(battle, { hero, definitions })
+      return Boolean(aim) && castSpell(aim, { hero, side })
     }
 
     // The fact keeps a lasting spell's effects and rounds, a healing spell's hit points and the
