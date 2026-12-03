@@ -6,7 +6,7 @@ Roadmap 5.7b, "Smarter combat AI". Follows `docs/notes/2026-10-20-combat-ai.md` 
 
 1. **5.7b.1 Targets by worth.** Among the stacks a stack can shoot or attack this turn, it picks the one whose losses are worth the most, less what it would lose to the retaliation. With none in reach it still walks toward the nearest.
 2. **5.7b.2 Wait and Defend.** A stack that can't attack this turn waits, or stays back, rather than walk into an enemy's first strike; it defends when it has nothing better to do.
-3. **5.7b.3 Positioning.** Shooters step away from an enemy next to them instead of fighting hand to hand at half damage, and walkers go for the enemy's shooters and stand where they block them; stacks guard their own shooters.
+3. **5.7b.3 Positioning.** Walkers go for the enemy's shooters and stand where they block them, and a stack with nothing in reach walks toward the enemy worth the most rather than the nearest.
 4. **5.7b.4 A computer hero casts damage spells**, the spell and the target whose losses are worth the most, once a round.
 5. **5.7b.5 A computer hero casts its other spells**: helpful spells on its own stacks, harmful ones on the enemy's.
 6. **5.7b.6 A computer hero retreats and surrenders** when the battle is lost, and accepts or refuses the player's surrender.
@@ -38,7 +38,16 @@ Checked in the reference engine's battle evaluator: a stack whose best attack is
 - **Unchanged.** Berserk stacks, war machines, healers, spellcasters and the Pit Lords' summoning keep their own rules. Auto combat and unseen battles use the same plan.
 - `planComputerTurn` returns `{ wait: true }` or `{ defend: true }`; the battle module saves them as the player's Wait and Defend facts (`fact.battle.stack.waited`, `fact.battle.stack.defended`).
 
+## 5.7b.3 Positioning
+
+Checked in the reference engine's battle AI: an attack is worth more by the enemy shooters it blocks (its attack evaluation's blocked-shooters term), and a stack with nothing in reach walks toward the enemy whose attack on arrival is worth the most, discounted when one of its own stacks is closer to that enemy or when the enemy is faster (its move toward unreachable enemies). A web search found nothing on the original game's AI beyond players' accounts. The reference engine has no rule for a shooter stepping away from an enemy next to it, nor for guarding its own shooters outside the Tactics phase: both are left out (agreed).
+
+- **Blocking shooters.** A hand-to-hand attack from a hex next to an enemy shooter that could shoot (it has shots and no enemy next to it yet) is worth more by what the shooter loses: its worth (`worthOf`) times the share of its damage the melee penalty takes, half for an ordinary shooter, nothing for a shooter without the penalty. Every such shooter next to the hex counts, the target too. The stack attacked from a hex weighs the hex's blocking, so of two attacks worth the same, the one that blocks a shooter is made; and an attack that blocks a shooter can be worth making where it otherwise would wait (5.7b.2).
+- **Whom to walk toward.** With no attack in reach, a stack weighs, for every enemy stack it can get next to in some turns, the attack it would make on arrival (as 5.7b.1, the blocking left out: the shooter may have moved by then), scaled down by the nearest distance one of its own stacks has to that enemy over its own, when that stack is nearer, and by its own speed over the enemy's, when the enemy is faster. It walks toward the one worth the most; on a tie the one reached in fewer turns, then the nearer, then as today. A slow stack therefore leaves an enemy its own faster stacks are already closing in on, and goes for a shooter that stands still before a fast walker that will come to it.
+- The walk itself is unchanged: as far as its speed takes it, and after a wait staying out of reach (5.7b.2).
+- **Unchanged.** Berserk stacks, war machines, healers, spellcasters, the Pit Lords' summoning and shooters that can shoot.
+
 ## Left for later
 
-- Weighing the enemy's shooters a stack blocks, and the target to walk toward when none is in reach: 5.7b.3.
+- Stacks guarding their own shooters, perhaps with computer heroes using Tactics. A shooter stepping away from an enemy next to it is left out: no source has it.
 - Spells, retreat and surrender: 5.7b.4 to 5.7b.6.
