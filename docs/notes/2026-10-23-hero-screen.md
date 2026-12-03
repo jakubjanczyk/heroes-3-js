@@ -45,7 +45,7 @@ Secondary skills, morale, luck, spell points, artifacts and army stacks already 
 
 ## Not yet
 
-- Status bar texts over the portrait and the buttons.
+- Status bar texts over the Quest Log, formation and Tactics buttons and the specialty (see below).
 - Clicking the hero's own tile still clears the route preview before the screen opens; Heroes 3 keeps the route.
 
 ## The hero list, the status bar and Dismiss Hero (2026-12-03)
@@ -69,7 +69,7 @@ Checked against the wiki's copies of the game's text files (`Translation_Data/He
   - for later parts: Quest Log "View Quest Log" (0), the formations "Set army combat formation to 'Loose'" / "'Tight'" (23, 24, help 29, 30), Tactics "Enable Tactics formation" / "Disable Tactics formation" (26, 25, help 31), the specialty "View Special Ability Info" (27).
 - **Dismiss Hero.** The button asks "Are you sure you want to dismiss this Hero?" (`GENRLTXT.TXT` 22) with Yes and No. Yes closes the hero screen and the hero leaves the map. The button is greyed out when the player has this one hero and no town, and for a hero the scenario's loss condition names (the engine's "mission critical" hero). The dismissed hero goes to the tavern pool with their level, skills, spells and artifacts (the wiki's Artifact page lists artifacts "from previously dismissed … heroes in a tavern"; the engine removes a dismissed hero the way it removes a beaten one, back into the pool); the army is lost.
 
-### What we do in 4.3b.1
+### What we do in 4.3b.1 (built)
 
 - The list shows each of the player's heroes on the map (`heroIdsOf`, `game/state/queries.js:78`, in the adventure map hero list's order) by their initial, as the portrait does; the shown hero's portrait keeps the gold frame the one entry has now (`game/ui/hero-screen.css:517`). Empty places stay empty frames.
 - A click on another hero asks to select them (`command.hero.select.requested`, handled at `app/modules/selection.module.js:258`) and centres the camera on them, as a click in the adventure map's hero list does (`selectOtherHero`, `app/heroes/modules/hero-panel.module.js:79`); the screen then fills itself again for the new selected hero (it always shows the selected hero, `selectedHero()` at `app/heroes/modules/hero-screen-view.module.js:150`).
