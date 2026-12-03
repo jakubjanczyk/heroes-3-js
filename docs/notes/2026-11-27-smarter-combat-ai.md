@@ -48,7 +48,26 @@ Checked in the reference engine's battle AI: an attack is worth more by the enem
 - **Unchanged.** Berserk stacks, war machines, healers, spellcasters, the Pit Lords' summoning and shooters that can shoot.
 - Built in `game/heroes/battle-ai.js`: the shooters blocked are those that can shoot before the attack and can't after it, on the same copy of the battle the attack is weighed on; the attack on arrival is weighed with the stack standing at the end of its way, from the nearest hex next to each enemy stack.
 
+## 5.7b.4 Damage spells
+
+Checked in the reference engine's battle AI (its spell evaluation before each of its stacks acts) and its spell code; the original game's own rules aren't documented. The game's Auto-Combat Options have a Spells box (`core.genrltxt.396`, `399`, checked against the wiki's copy of the text table and the reference engine's options screen, where it is on by default).
+
+- **Who casts.** A hero in battle that the computer plays: a computer hero attacking the player, defending against the player (on the map or in a town), or fighting unseen. Its spells are those it knows (a starting spell, the scenario's), from its spell points, with its Spell Power, schools and artifacts, as the player's casts.
+- **When.** On the turn of any of its side's stacks, before the stack acts, if its side hasn't cast this round. The cast doesn't use the stack's turn: the stack then acts as 5.7b.1 to 5.7b.3 say.
+- **Which spells.** The damage spells it can pay for: the bolts, Implosion, Chain Lightning, the area spells (Fire Ball, Frost Ring, Inferno, Meteor Shower), Death Ripple and Armageddon.
+- **Which casts are weighed.** Every damage spell on every target the player could pick for it: each stack it may target, each hex for an area spell, the whole battlefield for Death Ripple and Armageddon.
+- **What a cast is worth.** Each stack hit loses its worth (`worthOf`, as an attack's losses in 5.7b.1): the enemy's losses count for the cast, its own side's losses four times against it (agreed). No stack is taken to resist (Dwarves' chance, Magic Resistance); a stack immune to the spell takes nothing, as it would.
+- **Picking.** The cast worth the most is made when it is worth more than nothing; on a tie the cheaper spell, then the order the hero knows its spells in, then the earlier target (army slot, hex). With none worth more than nothing, no spell is cast and the stack acts.
+- **The cast itself** is the player's: resistance rolled, the same fact (`fact.battle.spell.cast`, with the computer hero's id), log line and animation, spell points spent.
+- **Auto combat.** The player's hero casts the same way under Auto combat (the Spells box, on; agreed). The box itself, with the other Auto-Combat Options, waits for the System options screen.
+- The plan stays a pure function of the battle and the hero, so a reload replays it.
+- Built in `game/heroes/battle-ai-spells.js` (`planHeroCast`), which weighs each cast on a copy of the battle with `castDamageSpell`; a hero's targets and cast detail, shared with the player's casts, are in `game/heroes/hero-casts.js`. The battle module asks for a cast before a computer-played stack's turn and casts it as the player's.
+
+Left out (agreed): the reference engine skips a cast when its stacks would win before the enemy acts again; here a spell worth casting is always cast.
+
 ## Left for later
 
 - Stacks guarding their own shooters, perhaps with computer heroes using Tactics. A shooter stepping away from an enemy next to it is left out: no source has it.
-- Spells, retreat and surrender: 5.7b.4 to 5.7b.6.
+- Pacing (10.3): a computer hero's cast is shown at once and its stack moves before the spell's animation ends; the computer's actions should wait for the one before to finish, with a short pause between them.
+- The Auto-Combat Options (Creatures, Spells, Catapult, Ballista, First Aid Tent) on the System options screen.
+- The other spells, retreat and surrender: 5.7b.5 and 5.7b.6.

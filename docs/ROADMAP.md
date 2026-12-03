@@ -560,7 +560,7 @@ See `docs/notes/2026-10-20-battle-screen.md` and `docs/notes/2026-10-20-monster-
 - [x] 5.3.1 A split monster's middle stack is sometimes the upgraded creature, as in H3 (`docs/notes/2026-10-20-monster-stacks-double-wide-and-battle-cursors.md`)
 - [x] Clicking your own stack shows its creature's details and clicking the hero the hero's (the ? and helmet cursors already show over them) See `docs/notes/2026-12-02-battle-stack-and-hero-clicks.md`.
 - [ ] Creature pictures on the battlefield (placeholders for now)
-- [ ] Obstacles on combat grid (random placement or scenario-defined), in two parts; see `docs/notes/2026-12-03-battlefield-obstacles.md`.
+- [x] Obstacles on combat grid (random placement or scenario-defined), in two parts; see `docs/notes/2026-12-03-battlefield-obstacles.md`.
   - [x] 5.3.1 Obstacles that block: each terrain's obstacles, placed from the battle's tile, walked around
   - [x] 5.3.2 The large fixed obstacles (cliffs, ravines): one of the terrain's, 40% of battles, at its fixed hexes
 - [ ] Special battlefields (Magic Plains, Cursed Ground, Clover Field, ..., the beach, ship to ship) and their own obstacles, with the map objects that make them (7.x) and boats (7.10)
@@ -610,7 +610,7 @@ See `docs/notes/2026-10-20-battle-attacks.md` and `docs/notes/2026-10-20-ranged-
 - [x] Ranged: half damage at a target more than 10 hexes away (distance penalty)
 - [x] Status bar over a target: "Shoot Pikemen (12 shots left, damage 21-31)"; the cursor is an arrow, broken when the distance penalty applies
 - [ ] Ranged: blocked by castle walls in line of fire (in H3 only walls block a shot: siege, 5.10)
-- [ ] Shots left shown in the creature's info window (needs the window); the Ammo Cart is 5.11.5
+- [x] Shots left shown in the creature's info window (4.3.3); the Ammo Cart is 5.11.5
 - [ ] Attack animation: brief visual for attack, damage number shown
 - [x] A stack at 0 units stays on its hex as a corpse: it gets no turn, and other stacks can stand on it
 - [ ] Death animation
@@ -623,12 +623,12 @@ See `docs/notes/2026-10-20-wait-defend-auto-combat.md` and `docs/notes/2026-10-2
 - [x] **Wait**: skip current turn, act again once every other stack has acted, the stacks that waited slowest first; once per round
 - [x] **Defend**: end the turn with +20% Defense (at least 1 point) until the stack's next turn
 - [x] **Retreat** (R): asked first; the hero flees and loses the army. For now the hero leaves the map as when beaten; keeping their level and artifacts is 4.5.5
-- [ ] **Surrender**: pay the enemy gold to leave with the army: half the recruitment cost of the creatures left, gold only; the hero waits in the player's tavern with the army (4.5.5)
+- [x] **Surrender**: pay the enemy gold to leave with the army: half the recruitment cost of the creatures left, gold only; the hero waits in the player's tavern with the army (4.5.5)
   - [x] Disabled against neutral monsters, as in H3: only an enemy hero takes a surrender
-  - [ ] The surrender itself (needs enemy heroes)
+  - [x] The surrender itself (8.1.10)
 - [x] **Auto-combat**: the combat AI plays your stacks until the battle ends or you press it again
 - [x] Wait and Defend work only on your stack's turn: disabled while the monster acts, a stack moves or Auto combat plays
-- [ ] A defending stack shown as such (H3 shows it in the creature's info window)
+- [x] A defending stack shown as such: its Defense with the Defend bonus in the creature's info window (4.3.3)
 
 ### 5.7b Combat AI
 See `docs/notes/2026-10-20-combat-ai.md`.
@@ -638,7 +638,7 @@ See `docs/notes/2026-10-20-combat-ai.md`.
   - [x] 5.7b.1 Targets by worth: a stack shoots or attacks the stack in reach whose losses are worth the most, less what it loses to the retaliation; with none in reach it walks toward the nearest
   - [x] 5.7b.2 Wait and Defend: wait, or stay back, rather than walk into an enemy's first strike; defend with nothing better to do
   - [x] 5.7b.3 Positioning: walkers go for the enemy's shooters and block them; with nothing in reach a stack walks toward the enemy worth the most, not the nearest
-  - [ ] 5.7b.4 A computer hero casts damage spells
+  - [x] 5.7b.4 A computer hero casts damage spells, and the player's hero under Auto combat
   - [ ] 5.7b.5 A computer hero casts its other spells, helpful and harmful
   - [ ] 5.7b.6 A computer hero retreats and surrenders, and accepts or refuses the player's surrender
   - [ ] 5.7b.7 Computer heroes learning spells in a Mage Guild, and weighing the Mage Guild, the School of Magic and spell points
@@ -1422,6 +1422,7 @@ Visual and audio excellence. Last mile.
 - [ ] Hero walking: multi-frame stepping animation
 - [ ] Combat: attack, hit reaction, death per creature type
 - [ ] Spell effects: visual particles/overlays per spell
+- [ ] Battle pacing: an action the computer plays (its stacks, its hero's casts, Auto combat) waits until the one before has finished showing (a spell's animation before the stack moves) and then a short pause, so the battle reads like a player's turns (5.7b.4)
 - [ ] Casting spells in battle: the hero's casting pose and each spell's own animation from the hero to its target, in place of the burst of light over the stack it hit (4.8.3)
 - [ ] Town building construction: build animation
 - [ ] Resource pickup: floating icon/number
