@@ -17,6 +17,11 @@
 - The game state is rebuilt from the saved facts by the slices (`game/state/`, `game/heroes/state/`); only fact handlers change it, and modules only read it through `state.get()` and its queries.
 - `engine/` never imports from `game/`, and core `game/` code never imports `game/heroes/` (`tests/architecture/`).
 
+## Token Use
+
+- Every tool call re-sends the whole conversation, so a session's cost is its calls times its context. Gather what one step needs in one call: chain related lookups in one Bash command, and put independent calls in one response.
+- To learn how existing code works, ask the `code-scout` agent (`.claude/agents/code-scout.md`) and work from its `file:line` answer; read a file whole when you are about to edit it.
+
 ## Build, Test, and Development Commands
 
 Install dev tools (requires npm registry access):
