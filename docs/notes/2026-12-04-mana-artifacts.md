@@ -22,7 +22,7 @@ Checked against the Heroes 3 wiki's raw page source (Charm of Mana, Talisman of 
 ## Decisions
 
 - Data only for the artifacts: `CHARM_OF_MANA`, `TALISMAN_OF_MANA`, `MYSTIC_ORB_OF_MANA` in `game/data/artifacts.json` with a new `spellPointsBackADay` value. One rule change reads it.
-- The demo map gets one of them to walk to (the `new-map-object` skill doesn't apply: artifacts on the map exist).
+- The demo map has a Charm of Mana at (2, 3), next to the first hero.
 
 ## For the build
 

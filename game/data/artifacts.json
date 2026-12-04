@@ -630,5 +630,32 @@
     "cost": 10000,
     "creatureSpeed": 2,
     "description": "Worn about the shoulders, this cape increases the speed of all your troops by +2."
+  },
+  "CHARM_OF_MANA": {
+    "name": "Charm of Mana",
+    "slot": "MISC",
+    "class": "TREASURE",
+    "cost": 500,
+    "primarySkills": {},
+    "spellPointsBackADay": 1,
+    "description": "This charm helps you recover 1 extra spell point per day."
+  },
+  "TALISMAN_OF_MANA": {
+    "name": "Talisman of Mana",
+    "slot": "MISC",
+    "class": "TREASURE",
+    "cost": 1000,
+    "primarySkills": {},
+    "spellPointsBackADay": 2,
+    "description": "This talisman helps you recover 2 extra spell points per day."
+  },
+  "MYSTIC_ORB_OF_MANA": {
+    "name": "Mystic Orb of Mana",
+    "slot": "MISC",
+    "class": "TREASURE",
+    "cost": 1500,
+    "primarySkills": {},
+    "spellPointsBackADay": 3,
+    "description": "This orb helps you recover 3 extra spell points per day."
   }
 }

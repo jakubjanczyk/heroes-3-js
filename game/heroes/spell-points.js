@@ -1,3 +1,4 @@
+import { artifactBonusTotal } from './artifacts.js'
 import { getHeroPrimarySkills } from './primary-skills.js'
 import { secondarySkillLevel } from './secondary-skills.js'
 
@@ -33,7 +34,8 @@ export function spellPointsOnNewDay({ entity, definitions, isInTownWithMageGuild
   const back =
     MYSTICISM_SPELL_POINTS_BACK_A_DAY[secondarySkillLevel(entity, 'MYSTICISM')] ??
     SPELL_POINTS_BACK_A_DAY
-  return Math.min(max, value + back)
+  const fromArtifacts = artifactBonusTotal(entity.artifacts, 'spellPointsBackADay', definitions)
+  return Math.min(max, value + back + fromArtifacts)
 }
 
 export function describeSpellPoints({ name, value, max }) {
