@@ -103,6 +103,7 @@ function startingDetailsOf(hero, definitions) {
     battleBonuses: [],
     weekBonus: null,
     adventureCastsToday: {},
+    drankToday: [],
     flight: null,
     visions: null
   }
@@ -152,7 +153,7 @@ function forgetAdventureCasts(heroes) {
   return Object.fromEntries(
     Object.entries(heroes).map(([heroId, hero]) => [
       heroId,
-      { ...hero, adventureCastsToday: {}, flight: null, visions: null }
+      { ...hero, adventureCastsToday: {}, drankToday: [], flight: null, visions: null }
     ])
   )
 }
@@ -213,6 +214,10 @@ export const heroDetailsSlice = {
     })),
     'fact.hero.weekBonus.gained': updateHero((_hero, { entityType, movementPoints }) => ({
       weekBonus: { entityType, movementPoints }
+    })),
+    'fact.hero.spellPoints.restored': updateHero((hero, { entityType, spellPoints }) => ({
+      spellPoints,
+      drankToday: [...(hero.drankToday ?? []), entityType]
     })),
     'fact.turn.ended': startNewDay,
     'fact.battle.ended': (heroes, detail) =>

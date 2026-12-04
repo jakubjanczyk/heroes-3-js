@@ -172,6 +172,29 @@
       "tooWise": "You approach the strange hut and observe a witch inside studying an ancient tome on {skill}. As you approach, she turns and focuses her one glass eye on you. \"HA!\" she screeches, \"I would not presume to try to teach new tricks to someone so clearly as wise as you.\" You leave, but can't quite shake the feeling that you have just been insulted."
     }
   },
+  "MAGIC_WELL": {
+    "name": "Magic Well",
+    "visits": "oncePerDayOfKind",
+    "description": "(Restore spell points once per day)",
+    "requires": [
+      {
+        "type": "spellPointsBelow",
+        "percentOfMax": 100,
+        "message": "full"
+      }
+    ],
+    "rewards": [
+      {
+        "type": "spellPoints",
+        "percentOfMax": 100
+      }
+    ],
+    "messages": {
+      "gives": "A drink from the well has restored your spell points to maximum.",
+      "visited": "A second drink at the well in one day will not help you.",
+      "full": "A drink at the well is supposed to restore your spell points, but you are already at maximum."
+    }
+  },
   "SHRINE_OF_MAGIC_INCANTATION": {
     "name": "Shrine of Magic Incantation",
     "visits": "untilHeroKnowsSpell",

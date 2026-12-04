@@ -27,6 +27,7 @@ import {
   APP_FACT_HERO_BONUS_OBJECT_VISITED,
   APP_FACT_HERO_PRIMARY_SKILLS_GAINED,
   APP_FACT_HERO_SECONDARY_SKILL_LEARNED,
+  APP_FACT_HERO_SPELL_POINTS_RESTORED,
   APP_FACT_HERO_SPELLS_LEARNED,
   APP_FACT_HERO_WEEK_BONUS_GAINED,
   APP_FACT_MAP_OBJECT_VALUES_ROLLED,
@@ -78,6 +79,12 @@ const EVENTS_BY_GAIN = Object.freeze({
   ],
   upgradeCreatures: ({ army }, { heroId }) => [
     { type: APP_FACT_HERO_ARMY_CHANGED, detail: { heroId, army } }
+  ],
+  spellPoints: ({ spellPoints }, { heroId, entity }) => [
+    {
+      type: APP_FACT_HERO_SPELL_POINTS_RESTORED,
+      detail: { heroId, entityId: entity.id, entityType: entity.type, spellPoints }
+    }
   ],
   resources: ({ resources }, { player, entity }) => [
     { type: APP_FACT_RESOURCES_GAINED, detail: { player, resources, entityId: entity.id } }
@@ -326,6 +333,7 @@ export const registerVisitableObjectsModule = defineModule(
       APP_FACT_HERO_PRIMARY_SKILLS_GAINED,
       APP_FACT_HERO_SECONDARY_SKILL_LEARNED,
       APP_FACT_HERO_SPELLS_LEARNED,
+      APP_FACT_HERO_SPELL_POINTS_RESTORED,
       APP_FACT_HERO_BATTLE_BONUS_GAINED,
       APP_FACT_HERO_WEEK_BONUS_GAINED,
       APP_FACT_HERO_ARMY_CHANGED,
