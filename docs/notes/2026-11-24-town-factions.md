@@ -1095,6 +1095,8 @@ Checked against the Heroes 3 wiki's raw page source (Tower, its gallery's town b
 
 ### Left for later (6.5.9c)
 
+- Built as planned. The building art is our own (no source shows the original's buildings).
+
 - The Artifact Merchants (the engine's `special1`, 674,276) with trading (7.16); the Grail's Skyship (7.11).
 - Animation (10.3) and real sprites (10.1).
 - Tower's heroes, classes and map dwellings: 6.5.10.
