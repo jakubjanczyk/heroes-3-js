@@ -508,7 +508,7 @@ In five parts. See `docs/notes/2026-11-06-adventure-map-spells.md`.
 - [ ] Map objects: Pyramid, spells from Pandora's Box (7.7)
 - [x] Titan's Thunder's spell book and Titan's Lightning Bolt (see `docs/notes/2026-11-12-titans-thunder.md`)
 - [x] 4.8.12 Mana artifacts: the Charm, Talisman and Mystic Orb of Mana give +1 / +2 / +3 spell points back each day; see `docs/notes/2026-12-04-mana-artifacts.md`
-- [ ] 4.8.13 Tomes of Air, Earth, Fire and Water Magic (same note)
+- [ ] 4.8.13 Tomes of Air, Earth, Fire and Water Magic: every spell of the school while worn; see `docs/notes/2026-12-04-tomes-of-magic.md`
 - [ ] 4.8.14 Orbs of the Firmament, Silt, Tempestuous Fire and Driving Rain (same note)
 - [ ] 4.8.15 Spell scrolls (same note)
 - [ ] Wizard's Well, with the other combinations (7.8.7)
