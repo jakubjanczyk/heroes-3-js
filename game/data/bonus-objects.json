@@ -172,6 +172,105 @@
       "tooWise": "You approach the strange hut and observe a witch inside studying an ancient tome on {skill}. As you approach, she turns and focuses her one glass eye on you. \"HA!\" she screeches, \"I would not presume to try to teach new tricks to someone so clearly as wise as you.\" You leave, but can't quite shake the feeling that you have just been insulted."
     }
   },
+  "SHRINE_OF_MAGIC_INCANTATION": {
+    "name": "Shrine of Magic Incantation",
+    "visits": "untilHeroKnowsSpell",
+    "unseenStatusText": "(Learn level 1 spell)",
+    "statusText": "(Learn {spell})",
+    "usedStatusText": "(Already learned)",
+    "rolls": {
+      "spell": {
+        "per": "game",
+        "as": "spell",
+        "level": 1
+      }
+    },
+    "requires": [
+      {
+        "type": "hasSpellBook",
+        "message": "noSpellBook"
+      }
+    ],
+    "rewards": [
+      {
+        "type": "spell",
+        "spell": "{spell}"
+      }
+    ],
+    "messages": {
+      "gives": "You come across a small shrine attended by a group of novice acolytes.  In exchange for your protection, they agree to teach you a simple spell - {spell}.",
+      "visited": "You come across a small shrine attended by a group of novice acolytes.  In exchange for your protection, they agree to teach you a simple spell - {spell}. Unfortunately, you already have knowledge of this spell, so there is nothing more for them to teach you.",
+      "noSpellBook": "You come across a small shrine attended by a group of novice acolytes.  In exchange for your protection, they agree to teach you a simple spell - {spell}. Unfortunately, you have no Spell Book to record the spell with."
+    }
+  },
+  "SHRINE_OF_MAGIC_GESTURE": {
+    "name": "Shrine of Magic Gesture",
+    "visits": "untilHeroKnowsSpell",
+    "unseenStatusText": "(Learn level 2 spell)",
+    "statusText": "(Learn {spell})",
+    "usedStatusText": "(Already learned)",
+    "rolls": {
+      "spell": {
+        "per": "game",
+        "as": "spell",
+        "level": 2
+      }
+    },
+    "requires": [
+      {
+        "type": "hasSpellBook",
+        "message": "noSpellBook"
+      }
+    ],
+    "rewards": [
+      {
+        "type": "spell",
+        "spell": "{spell}"
+      }
+    ],
+    "messages": {
+      "gives": "You come across an ornate shrine attended by a group of rotund friars.  In exchange for your protection, they agree to teach you a spell - {spell}.",
+      "visited": "You come across an ornate shrine attended by a group of rotund friars.  In exchange for your protection, they agree to teach you a spell - {spell}. Unfortunately, you already have knowledge of this spell, so there is nothing more for them to teach you.",
+      "noSpellBook": "You come across an ornate shrine attended by a group of rotund friars.  In exchange for your protection, they agree to teach you a spell - {spell}. Unfortunately, you have no Spell Book to record the spell with."
+    }
+  },
+  "SHRINE_OF_MAGIC_THOUGHT": {
+    "name": "Shrine of Magic Thought",
+    "visits": "untilHeroKnowsSpell",
+    "unseenStatusText": "(Learn level 3 spell)",
+    "statusText": "(Learn {spell})",
+    "usedStatusText": "(Already learned)",
+    "rolls": {
+      "spell": {
+        "per": "game",
+        "as": "spell",
+        "level": 3
+      }
+    },
+    "requires": [
+      {
+        "type": "hasSpellBook",
+        "message": "noSpellBook"
+      },
+      {
+        "type": "canLearnSpellLevel",
+        "level": 3,
+        "message": "noWisdom"
+      }
+    ],
+    "rewards": [
+      {
+        "type": "spell",
+        "spell": "{spell}"
+      }
+    ],
+    "messages": {
+      "gives": "You come across a lavish shrine attended by a group of high priests.  In exchange for your protection, they agree to teach you a sophisticated spell - {spell}.",
+      "visited": "You come across a lavish shrine attended by a group of high priests.  In exchange for your protection, they agree to teach you a sophisticated spell - {spell}. Unfortunately, you already have knowledge of this spell, so there is nothing more for them to teach you.",
+      "noSpellBook": "You come across a lavish shrine attended by a group of high priests.  In exchange for your protection, they agree to teach you a sophisticated spell - {spell}. Unfortunately, you have no Spell Book to record the spell with.",
+      "noWisdom": "You come across a lavish shrine attended by a group of high priests.  In exchange for your protection, they agree to teach you a sophisticated spell - {spell}. Unfortunately, you do not have the wisdom to understand the spell, and are unable to learn it."
+    }
+  },
   "FAERIE_RING": {
     "name": "Faerie Ring",
     "description": "+1 Luck until the next battle",

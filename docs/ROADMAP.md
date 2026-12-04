@@ -502,7 +502,7 @@ In five parts. See `docs/notes/2026-11-06-adventure-map-spells.md`.
 - [ ] Summon Boat, Scuttle Boat and Water Walk with boats (7.10); Disguise with enemy heroes (8.1)
 
 #### 4.8 later
-- [ ] 4.8.9 Shrines of Magic Incantation, Gesture and Thought: a hero with a spell book learns the shrine's spell; see `docs/notes/2026-12-03-shrines-of-magic.md`
+- [x] 4.8.9 Shrines of Magic Incantation, Gesture and Thought: a hero with a spell book learns the shrine's spell; see `docs/notes/2026-12-03-shrines-of-magic.md`
 - [ ] Map objects: Magic Well, Magic Spring, Pyramid, spells from Pandora's Box (7.7)
 - [x] Titan's Thunder's spell book and Titan's Lightning Bolt (see `docs/notes/2026-11-12-titans-thunder.md`)
 - [ ] Artifacts: the spell scrolls, the Charm, Talisman and Mystic Orb of Mana, the Tomes and Orbs, Wizard's Well (7.8)

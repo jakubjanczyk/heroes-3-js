@@ -68,6 +68,9 @@ const REWARD_TYPES = Object.freeze({
   secondarySkill: {
     gain: ({ skill, level }) => ({ type: 'secondarySkill', skill, level })
   },
+  spell: {
+    gain: ({ spell }) => ({ type: 'spell', spell })
+  },
   battleBonus: {
     gain: (reward, { state }) => ({ type: 'battleBonus', ...bonusOnTheDay(reward, state) })
   },

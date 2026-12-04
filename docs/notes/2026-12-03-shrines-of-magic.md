@@ -36,11 +36,11 @@ Only the entrance is blocked. `footprint` is empty.
 
 Status bar and popup (`core.genrltxt.354`, `355`): after a visit, the selected hero's hover shows "(Already learned)" if it knows the spell, otherwise "(Learn <Spell>)". Before any visit (decided with the user): "(Learn level <N> spell)", so the player sees what kind of shrine it is.
 
-## Decided
+## Build decisions
 
 - The spell reward gives the hero the spell through `fact.hero.spells.learned` (`app/events.js:207`), already used by the Mage Guild and Scholar.
 - The roll is a new kind: a random spell of a level (`"as": "spell"`, with the level). How it is drawn and read goes in `rollValue` and `VALUE_TEXT_BY_KIND` in `game/heroes/visitable-objects/definitions.js`.
-- New requirements in `visits.js` `REQUIREMENTS`: has a spell book, and can learn the spell's level. New visit limit: the hero doesn't know the rolled spell yet.
+- New requirements in `visits.js` `REQUIREMENTS`: has a spell book, and can learn the spell's level. New visit limit `untilHeroKnowsSpell`: a hero who knows the spell gets the `visited` message. The hover uses `unseenStatusText` before any of the player's heroes has been inside, then `usedStatusText` when the selected hero has used the object, otherwise `statusText`.
 - Put one of each shrine on the demo map where the first hero can walk to it.
 
 ## Left for later

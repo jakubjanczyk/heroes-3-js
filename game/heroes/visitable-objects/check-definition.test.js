@@ -21,14 +21,14 @@ describe('bonus object and resource generator data', () => {
       name: 'Shrine',
       visits: 'twicePerHero',
       cost: { GOLD_PILE: 100 },
-      rewards: [{ type: 'spell', spell: '{spell}' }],
+      rewards: [{ type: 'charm', spell: '{spell}' }],
       requires: [{ type: 'knowsWisdom', message: 'unwise' }],
       messages: { gives: 'You learn a spell.', visited: 'Nothing happens.' }
     }
 
     expect(definitionProblems(definition)).toEqual([
-      '"visits" is "twicePerHero", not one of always, oncePerHero, whileBonusLasts, oncePerWeek',
-      'reward type "spell" is unknown',
+      '"visits" is "twicePerHero", not one of always, oncePerHero, whileBonusLasts, oncePerWeek, untilHeroKnowsSpell',
+      'reward type "charm" is unknown',
       'requirement type "knowsWisdom" is unknown',
       'message "tooPoor" is missing',
       'message "unwise" is missing',
