@@ -1,4 +1,4 @@
-import { artifactSpells } from './artifacts.js'
+import { artifactSpellSchools, artifactSpells } from './artifacts.js'
 import { castRuleOf, spellTargeting } from './battle-spells.js'
 import { getHeroPrimarySkills } from './primary-skills.js'
 import { secondarySkillLevel } from './secondary-skills.js'
@@ -31,7 +31,26 @@ export function hasSpellBook(hero) {
 // A special spell is never learnt; only a worn artifact gives it.
 export function knownSpells(hero, definitions) {
   const learnt = (hero?.spells ?? []).filter((id) => !definitions?.spells?.[id]?.special)
-  return [...new Set([...learnt, ...artifactSpells(hero?.artifacts, definitions)])]
+  return [
+    ...new Set([
+      ...learnt,
+      ...artifactSpells(hero?.artifacts, definitions),
+      ...schoolSpellsFromArtifacts(hero, definitions)
+    ])
+  ]
+}
+
+// A Tome needs a spell book, and never gives a special spell.
+function schoolSpellsFromArtifacts(hero, definitions) {
+  if (!hasSpellBook(hero)) {
+    return []
+  }
+  const schools = artifactSpellSchools(hero?.artifacts, definitions)
+  return Object.entries(definitions?.spells ?? {})
+    .filter(
+      ([, spell]) => !spell.special && (spell.schools ?? []).some((school) => schools.has(school))
+    )
+    .map(([id]) => id)
 }
 
 export function skillLevelOf(hero, skillId) {

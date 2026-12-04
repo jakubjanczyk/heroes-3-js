@@ -657,5 +657,41 @@
     "primarySkills": {},
     "spellPointsBackADay": 3,
     "description": "This orb helps you recover 3 extra spell points per day."
+  },
+  "TOME_OF_AIR_MAGIC": {
+    "name": "Tome of Air Magic",
+    "slot": "MISC",
+    "class": "RELIC",
+    "cost": 20000,
+    "primarySkills": {},
+    "spellSchools": ["AIR"],
+    "description": "This heavy book contains all spells in the school of Air Magic. It must be equipped for the spells to be available."
+  },
+  "TOME_OF_EARTH_MAGIC": {
+    "name": "Tome of Earth Magic",
+    "slot": "MISC",
+    "class": "RELIC",
+    "cost": 20000,
+    "primarySkills": {},
+    "spellSchools": ["EARTH"],
+    "description": "This heavy book contains all spells in the school of Earth Magic. It must be equipped for the spells to be available."
+  },
+  "TOME_OF_FIRE_MAGIC": {
+    "name": "Tome of Fire Magic",
+    "slot": "MISC",
+    "class": "RELIC",
+    "cost": 20000,
+    "primarySkills": {},
+    "spellSchools": ["FIRE"],
+    "description": "This heavy book contains all spells in the school of Fire Magic. It must be equipped for the spells to be available."
+  },
+  "TOME_OF_WATER_MAGIC": {
+    "name": "Tome of Water Magic",
+    "slot": "MISC",
+    "class": "RELIC",
+    "cost": 20000,
+    "primarySkills": {},
+    "spellSchools": ["WATER"],
+    "description": "This heavy book contains all spells in the school of Water Magic. It must be equipped for the spells to be available."
   }
 }

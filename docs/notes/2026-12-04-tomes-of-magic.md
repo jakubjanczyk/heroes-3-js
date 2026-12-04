@@ -33,7 +33,7 @@ Checked against the Heroes 3 wiki's raw page source (Tome of Air Magic, Tome of 
 - `knownSpells` already feeds the spell book window (`spell-book.js:169` `spellsInBook`), the hero's battle cast check (`game/heroes/hero-casts.js:35`) and the computer hero's spell choice (`game/heroes/battle-ai-spells.js:84`), so those follow.
 - Bug to fix on the way: `app/heroes/modules/adventure-spells.module.js:82` `castableSpell` checks `hero.spells` itself, so a Tome's adventure spell (or any artifact's) would show in the book but not cast. Use `knownSpells(hero, definitions)`.
 - Untouched on purpose: `game/heroes/scholar.js:9-11`, `game/heroes/mage-guild.js:82` and the shrine's check `game/heroes/visitable-objects/visits.js:40` read `hero.spells`, the learnt spells, which is the rule above.
-- Tests: `tests/behavior/behavior.artifacts-spells.test.js` (Titan's Thunder's spells, `describe('spells')` at `:174`); add a `describe('Tomes')`. Artifact definitions with `anArtifactDefinition()` and a school (builder needs `withSpellSchools` if the generic `with…` doesn't cover it), spells with `aSpellDefinition()`. Helpers: `openSpellBookFromMap`, `readSpellBookSpells`, `clickSpellBookControl` (`tests/behavior/spell-book.utils.js`), `clickHeroScreenArtifactSlot` / `clickHeroScreenBackpackFrame` (`hero-screen.utils.js`), `castSpellFromMap` (`adventure-spells.utils.js`), `startBattle` (`battle.utils.js`).
+- Tests: `tests/behavior/behavior.tomes.test.js` (own file: it needs its own spells and a battle).
 
 ## Left for later parts of "4.8 later"
 
