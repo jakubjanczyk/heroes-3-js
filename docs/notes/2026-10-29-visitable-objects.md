@@ -22,14 +22,16 @@ Bonus objects (7.6, 7.7) and resource generators (7.5) are data only: one module
 | `description` | The popup's line on what it gives. Without one, each reward describes itself ("+1 Attack", "+1 level for 2000 gold"); an object with `choices` and no description has no line. |
 | `footprint` | The tiles it blocks besides the entrance, as offsets from it (`y` negative upwards). Default: none. |
 | `picture` | Resource generators only: `{ left, right, rows }` around the entrance when the picture covers more than the blocked tiles (the Windmill). |
-| `visits` | How often a hero can take the rewards: `oncePerHero`, `whileBonusLasts` (not while a bonus from an object of the same type lasts: until the next battle, or the week for the Stables), `oncePerWeek` (once a week, for whichever hero comes first) or `always`. |
-| `requires` | Checks that turn the hero away, in order, each with the key of its `message`: `minimumHeroLevel` (`level`, `withDiplomacy`), `lacksSecondarySkill` (`skill`), `hasRoomForSecondarySkill`. |
+| `visits` | How often a hero can take the rewards: `oncePerHero`, `whileBonusLasts` (not while a bonus from an object of the same type lasts: until the next battle, or the week for the Stables), `oncePerWeek` (once a week, for whichever hero comes first), `untilHeroKnowsSpell` (until the hero knows the rolled `spell`) or `always`. |
+| `requires` | Checks that turn the hero away, in order, each with the key of its `message`: `minimumHeroLevel` (`level`, `withDiplomacy`), `lacksSecondarySkill` (`skill`), `hasRoomForSecondarySkill`, `hasSpellBook`, `canLearnSpellLevel` (`level`, with the hero's Wisdom). |
 | `cost` | Resources paid for the rewards. A hero who can't pay gets `tooPoor`. |
 | `choices` | Lists of rewards the player picks one of, after the `offer` message. With a cost, the player can also leave. |
 | `asksFirst` | With a cost, ask yes or no first (the `offer` message), showing the rewards. A cost that comes out as nothing gives straight away. |
 | `rewards` | What the hero gets. See below. |
-| `rolls` | Values drawn per object. `per`: `game` (when the game starts, unless the scenario's entity sets a value of that name, such as `"skill"` on a Witch Hut) or `week` (on the week's first visit that gives the rewards). Draws from `weighted` (`chance` in percent), `anyOf`, or every secondary skill (`"as": "secondarySkill"`, with `except`). `as` also says how `{name}` reads in a message: `resources` ("2000 gold"), `secondarySkill` (its name) or `number`. |
+| `rolls` | Values drawn per object. `per`: `game` (when the game starts, unless the scenario's entity sets a value of that name, such as `"skill"` on a Witch Hut) or `week` (on the week's first visit that gives the rewards). Draws from `weighted` (`chance` in percent), `anyOf`, every secondary skill (`"as": "secondarySkill"`, with `except`) or every spell of a `level` (`"as": "spell"`). `as` also says how `{name}` reads in a message: `resources` ("2000 gold"), `secondarySkill` or `spell` (its name) or `number`. |
 | `statusText` | Shown after the name in place of "(Visited)", once a hero of the player has been inside ("({skill})" for the Witch Hut). |
+| `unseenStatusText` | Shown after the name before any hero of the player has been inside ("(Learn level 1 spell)"). |
+| `usedStatusText` | Shown in place of `statusText` when the selected hero has used the object ("(Already learned)"). |
 | `messages` | `gives`, `visited`, `offer`, `tooPoor` and the `requires` keys. `{name}` is a rolled value. `<key>.<reward type>` is used instead of `<key>` when that reward is given: the Stables' `gives.upgradeCreatures`. |
 
 Anywhere in `cost`, `rewards` or `requires`, a value written as `"{name}"` is the value rolled under that name.
@@ -42,6 +44,7 @@ Anywhere in `cost`, `rewards` or `requires`, a value written as `"{name}"` is th
 | `level` | | The experience to reach the next level. |
 | `primarySkills` | `attack`, `defense`, `power`, `knowledge` | Primary skills, for good. |
 | `secondarySkill` | `skill`, `level` | A secondary skill. |
+| `spell` | `spell` | A spell, into the hero's spell book. |
 | `battleBonus` | `morale`, `luck`, or `byDay: [{ days, morale, luck }]` | Morale and luck until the next battle. |
 | `movementPoints` | `amount` | Movement points for today, above the maximum if need be. |
 | `endsMovement` | | Ends the hero's day. |

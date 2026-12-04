@@ -55,6 +55,7 @@ export function fillValues(spec, values) {
 const VALUE_TEXT_BY_KIND = Object.freeze({
   resources: (value, definitions) => describePrice(definitions, value),
   secondarySkill: (skill, definitions) => describeSecondarySkill({ skill }, definitions).name,
+  spell: (spell, definitions) => definitions?.spells?.[spell]?.name ?? spell,
   number: (value) => String(value)
 })
 
@@ -100,6 +101,11 @@ export function choicesOf(roll, definitions) {
     return Object.keys(definitions?.secondarySkills ?? {}).filter(
       (skill) => !except.includes(skill)
     )
+  }
+  if (roll.as === 'spell') {
+    return Object.entries(definitions?.spells ?? {})
+      .filter(([, spell]) => spell.level === roll.level && !spell.special)
+      .map(([id]) => id)
   }
   return roll.anyOf ?? []
 }

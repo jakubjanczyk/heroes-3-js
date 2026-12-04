@@ -41,6 +41,10 @@ const PICTURES_BY_GAIN = Object.freeze({
       }
     ]
   },
+  spell: ({ spell }, definitions) => {
+    const name = definitions.spells?.[spell]?.name ?? spell
+    return [{ label: name, caption: [name], isSpellScroll: true }]
+  },
   battleBonus: (bonus) =>
     MORALE_AND_LUCK.filter(({ key }) => bonus[key]).map(({ key, name }) => ({
       label: `${signed(bonus[key])} ${name}`,
