@@ -286,6 +286,7 @@
     {"id": "bonus-21", "kind": "BONUS_OBJECT", "type": "SHRINE_OF_MAGIC_GESTURE", "tile": {"x": 7, "y": 7}},
     {"id": "bonus-22", "kind": "BONUS_OBJECT", "type": "SHRINE_OF_MAGIC_THOUGHT", "spell": "FROST_RING", "tile": {"x": 7, "y": 4}},
     {"id": "bonus-23", "kind": "BONUS_OBJECT", "type": "MAGIC_WELL", "tile": {"x": 9, "y": 7}},
+    {"id": "bonus-24", "kind": "BONUS_OBJECT", "type": "MAGIC_SPRING", "tile": {"x": 1, "y": 7}},
     {"id": "bonus-11", "kind": "BONUS_OBJECT", "type": "LIBRARY_OF_ENLIGHTENMENT", "tile": {"x": 3, "y": 10}},
     {"id": "bonus-12", "kind": "BONUS_OBJECT", "type": "TEMPLE", "tile": {"x": 4, "y": 6}},
     {"id": "market-1", "kind": "MARKET", "type": "TRADING_POST", "tile": {"x": 7, "y": 6}},

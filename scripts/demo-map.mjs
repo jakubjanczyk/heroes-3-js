@@ -5,6 +5,7 @@ import { parseArgs } from 'node:util'
 
 import { buildWorld } from '../game/build-world.js'
 import { createEntityBehaviors } from '../game/domain/entity-behaviors.js'
+import { FOOTPRINT_BLOCKER_KIND } from '../game/footprint-utils.js'
 import { heroesContent } from '../game/heroes/content.js'
 import { loadGame } from '../game/load.js'
 
@@ -75,7 +76,9 @@ function tileSymbol(world, tile) {
   )
   if (occupant) return ENTITY_LETTERS[occupant.kind] ?? 'o'
   if (!world.map.isPassable(tile)) return '#'
-  if (world.staticOccupancy.getAt(tile)) return 'x'
+  const occupantHere = world.staticOccupancy.getAt(tile)
+  if (occupantHere?.kind === FOOTPRINT_BLOCKER_KIND) return 'x'
+  if (occupantHere) return 'o'
   return '.'
 }
 

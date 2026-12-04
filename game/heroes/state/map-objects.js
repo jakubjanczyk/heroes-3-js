@@ -164,10 +164,10 @@ export const visitableObjectsSlice = {
           })),
         objects
       ),
-    'fact.mapObject.visited': (objects, { entityId, player = DEFAULT_PLAYER }) =>
-      updateObject(objects, entityId, ({ visitedBy }) => ({
+    'fact.mapObject.visited': (objects, { entityId, player = DEFAULT_PLAYER, turnedAway }) =>
+      updateObject(objects, entityId, ({ visitedBy, visitedThisWeek }) => ({
         visitedBy: visitedBy.includes(player) ? visitedBy : [...visitedBy, player],
-        visitedThisWeek: true
+        visitedThisWeek: visitedThisWeek || !turnedAway
       })),
     'fact.turn.ended': forgetWeeklyVisits
   }

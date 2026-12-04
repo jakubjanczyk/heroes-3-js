@@ -96,6 +96,12 @@ const AFTER_MESSAGE = new Set([APP_COMMAND_HERO_EXPERIENCE_GAIN_REQUESTED])
 
 // What a visit to a bonus object or resource generator does comes from the object's data: see
 // `game/heroes/visitable-objects/`.
+// A visit turned away still counts as seen, but doesn't use the object up for the week.
+function visitedFact({ heroId, entity, player, result }) {
+  const fact = { heroId, entityId: entity.id, entityType: entity.type, player }
+  return result.outcome === 'refused' ? { ...fact, turnedAway: true } : fact
+}
+
 export const registerVisitableObjectsModule = defineModule(
   ({ emit, config, state }) => {
     const random = typeof config?.random === 'function' ? config.random : Math.random
@@ -241,12 +247,7 @@ export const registerVisitableObjectsModule = defineModule(
         return
       }
 
-      emit(APP_FACT_MAP_OBJECT_VISITED, {
-        heroId,
-        entityId: entity.id,
-        entityType: entity.type,
-        player
-      })
+      emit(APP_FACT_MAP_OBJECT_VISITED, visitedFact({ heroId, entity, player, result }))
       if (hasAny(result.rolledValues)) {
         emit(APP_FACT_MAP_OBJECT_VALUES_ROLLED, { values: { [entity.id]: result.rolledValues } })
       }

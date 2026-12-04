@@ -24,6 +24,10 @@ export function visitableFootprint(definitions, entity) {
   return visitableDefinition(definitions, entity).footprint ?? []
 }
 
+export function visitableEntrances(definitions, entity) {
+  return visitableDefinition(definitions, entity).entrances ?? []
+}
+
 // A '2000 gold' price in the words of the messages, or null when it costs nothing.
 export function describePrice(definitions, cost = {}) {
   const [resourceType, amount] = Object.entries(cost ?? {})[0] ?? []

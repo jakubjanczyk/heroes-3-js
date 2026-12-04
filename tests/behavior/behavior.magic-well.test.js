@@ -235,3 +235,177 @@ describe('Magic Well', () => {
     })
   })
 })
+
+const SPRING_GIVES =
+  'A drink from the spring fills your blood with magic!  You have twice your normal spell points in reserve.'
+const SPRING_USED_THIS_WEEK =
+  'The magic spring only regenerates once a week, and someone has already been here this week.'
+const SPRING_ALREADY_DOUBLE =
+  'A drink at the spring is supposed to give you twice your normal spell points, but you are already at that level.'
+
+const SPRING = { x: 3, y: 1 }
+const SPRING_LEFT_ENTRANCE = { x: 2, y: 1 }
+const OTHER_SPRING = { x: 6, y: 1 }
+const WELL_BY_THE_SPRINGS = { x: 0, y: 1 }
+const DAYS_TO_NEXT_WEEK = 7
+
+const aSpring = (id, { x, y }) => aBonusObject().withId(id).withType('MAGIC_SPRING').at(x, y)
+
+const twoWizards = () => [aWizard().at(HERO_START.x, HERO_START.y), aSecondWizard()]
+
+function setupSpring({ heroes = [aWizard().at(HERO_START.x, HERO_START.y)], eventLog } = {}) {
+  return setupMovementBehaviorApp({
+    loadGameOptions: aScenario()
+      .withSize(8, 4)
+      .withEntities(
+        ...heroes,
+        anArtifact().withType('TOME').at(TOME_TILE.x, TOME_TILE.y),
+        aSpring('spring-1', SPRING),
+        aSpring('spring-2', OTHER_SPRING),
+        aWell('well-1', WELL_BY_THE_SPRINGS)
+      )
+      .withDefinitions(gameDefinitions)
+      .build(),
+    appConfig: { interactionModalTransitionMs: 0 },
+    eventLog
+  })
+}
+
+async function switchToValeska(user) {
+  await walkTo(AWAY)
+  await clickHeroInHeroList(user, 'Valeska')
+}
+
+describe('Magic Spring', () => {
+  describe('drinking', () => {
+    test('a hero is told the spring gave twice their normal spell points', async () => {
+      const { user } = await setupSpring()
+
+      expect(await drinkFrom(user, SPRING)).toBe(SPRING_GIVES)
+    })
+
+    test('a hero has twice the maximum spell points after drinking', async () => {
+      const { user } = await setupSpring()
+
+      await drinkFrom(user, SPRING)
+
+      expect(readHeroListSpellPoints()).toEqual({ value: '20', max: '10' })
+    })
+
+    test('a hero with spell points spent also gets twice the maximum', async () => {
+      const { user } = await setupSpring()
+      await pickUpTheTome()
+
+      await drinkFrom(user, SPRING)
+
+      expect(readHeroListSpellPoints()).toEqual({ value: '60', max: '30' })
+    })
+
+    test('a hero walking onto the left tile drinks from the spring', async () => {
+      const { user } = await setupSpring()
+
+      expect(await drinkFrom(user, SPRING_LEFT_ENTRANCE)).toBe(SPRING_GIVES)
+    })
+
+    test('a new day adds no spell points while the hero is above the maximum', async () => {
+      const { user } = await setupSpring()
+      await drinkFrom(user, SPRING)
+
+      await endTurns(user, 1)
+
+      expect(readHeroListSpellPoints()).toEqual({ value: '20', max: '10' })
+    })
+
+    test('another hero the same week is told someone has already been here this week', async () => {
+      const { user } = await setupSpring({ heroes: twoWizards() })
+      await drinkFrom(user, SPRING)
+      await switchToValeska(user)
+
+      expect(await drinkFrom(user, SPRING)).toBe(SPRING_USED_THIS_WEEK)
+    })
+
+    test('after a hero drinks at one entrance, a hero at the other is turned away', async () => {
+      const { user } = await setupSpring({ heroes: twoWizards() })
+      await drinkFrom(user, SPRING)
+      await switchToValeska(user)
+
+      expect(await drinkFrom(user, SPRING_LEFT_ENTRANCE)).toBe(SPRING_USED_THIS_WEEK)
+    })
+
+    test('the hero who drank is turned away too for the rest of the week', async () => {
+      const { user } = await setupSpring()
+      await drinkFrom(user, SPRING)
+      await pickUpTheTome()
+      await endTurns(user, 1)
+
+      expect(await drinkFrom(user, SPRING)).toBe(SPRING_USED_THIS_WEEK)
+    })
+
+    test('the spring works again once the next week starts', async () => {
+      const { user } = await setupSpring()
+      await drinkFrom(user, SPRING)
+      await pickUpTheTome()
+      await endTurns(user, DAYS_TO_NEXT_WEEK)
+
+      expect(await drinkFrom(user, SPRING)).toBe(SPRING_GIVES)
+    })
+
+    test('a hero at twice the maximum is told they are already at that level', async () => {
+      const { user } = await setupSpring()
+      await drinkFrom(user, SPRING)
+
+      expect(await drinkFrom(user, OTHER_SPRING)).toBe(SPRING_ALREADY_DOUBLE)
+    })
+
+    test('a hero turned away at twice the maximum leaves the spring for another hero that week', async () => {
+      const { user } = await setupSpring({ heroes: twoWizards() })
+      await drinkFrom(user, SPRING)
+      await drinkFrom(user, OTHER_SPRING)
+      await switchToValeska(user)
+
+      expect(await drinkFrom(user, OTHER_SPRING)).toBe(SPRING_GIVES)
+    })
+
+    test('a Magic Well turns away a hero above the maximum and leaves their spell points as they are', async () => {
+      const { user } = await setupSpring()
+      await drinkFrom(user, SPRING)
+
+      expect(await drinkFrom(user, WELL_BY_THE_SPRINGS)).toBe(ALREADY_FULL)
+      expect(readHeroListSpellPoints()).toEqual({ value: '20', max: '10' })
+    })
+  })
+
+  describe('right-click popup', () => {
+    test('the popup says the spring doubles maximum spell points once per week', async () => {
+      const { user } = await setupSpring()
+
+      expect(await readPopupOn(user, SPRING)).toEqual([
+        'Magic Spring',
+        '(Double maximum spell points once per week)'
+      ])
+    })
+  })
+
+  describe('after a reload', () => {
+    test('the hero keeps twice the maximum spell points', async () => {
+      const session = { eventLog: createMemoryEventLog() }
+      const { user } = await setupSpring(session)
+      await drinkFrom(user, SPRING)
+
+      await setupSpring(session)
+
+      expect(readHeroListSpellPoints()).toEqual({ value: '20', max: '10' })
+    })
+
+    test('the spring still turns away another hero that week', async () => {
+      const session = { heroes: twoWizards(), eventLog: createMemoryEventLog() }
+      const { user } = await setupSpring(session)
+      await drinkFrom(user, SPRING)
+
+      const reloaded = await setupSpring(session)
+      await switchToValeska(reloaded.user)
+
+      expect(await drinkFrom(reloaded.user, SPRING)).toBe(SPRING_USED_THIS_WEEK)
+    })
+  })
+})

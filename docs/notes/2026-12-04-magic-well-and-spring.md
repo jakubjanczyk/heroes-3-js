@@ -76,7 +76,7 @@ Built in 4.8.10 (done) for the well; the spring then reuses the reward and requi
 
 - The right-click popup adds "(Not visited)" or "(Visited)" under the description for the selected hero, as the status bar does.
 
-## Built in 4.8.11: Magic Spring
+## Built in 4.8.11: Magic Spring (done)
 
 ### Decisions
 
