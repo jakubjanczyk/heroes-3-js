@@ -236,6 +236,11 @@ export const artifactSpells = (artifacts, definitions) => [
   )
 ]
 
+export const artifactSpellSchools = (artifacts, definitions) =>
+  new Set(
+    countedDefinitions(artifacts, definitions).flatMap((artifact) => artifact.spellSchools ?? [])
+  )
+
 export const artifactGrantsSpellBook = (artifacts, definitions) =>
   countedDefinitions(artifacts, definitions).some((artifact) => artifact.grantsSpellBook)
 
