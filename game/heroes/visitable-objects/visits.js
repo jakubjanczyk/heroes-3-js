@@ -1,5 +1,6 @@
 import { heroOwner, selectedHeroIdOf, viewingPlayer } from '../../state/queries.js'
 import { MAX_SECONDARY_SKILLS } from '../secondary-skills.js'
+import { hasSpellBook, maxLearnableSpellLevel } from '../spell-book.js'
 import { heroById } from '../state/hero-details.js'
 import { resourcesOf } from '../state/kingdoms.js'
 import { hasBeenInside, visitableValues, wasVisitedThisWeek } from '../state/map-objects.js'
@@ -31,7 +32,9 @@ const VISIT_LIMITS = Object.freeze({
     state.heroDetails[heroId]?.visitedBonusObjects.includes(entity.id) ?? false,
   // A hero can't take a bonus while one from an object of the same kind lasts.
   whileBonusLasts: ({ state, heroId, entity }) => hasLastingBonusFrom(state, heroId, entity.type),
-  oncePerWeek: ({ state, entity }) => wasVisitedThisWeek(state, entity.id)
+  oncePerWeek: ({ state, entity }) => wasVisitedThisWeek(state, entity.id),
+  untilHeroKnowsSpell: ({ state, heroId, values }) =>
+    (state.heroDetails[heroId]?.spells ?? []).includes(values?.spell)
 })
 
 export const VISIT_LIMIT_NAMES = Object.freeze(Object.keys(VISIT_LIMITS))
@@ -52,7 +55,9 @@ const REQUIREMENTS = Object.freeze({
   lacksSecondarySkill: ({ skill }, { hero }) =>
     !hero.secondarySkills.some((known) => known.skill === skill),
   hasRoomForSecondarySkill: (_requirement, { hero }) =>
-    hero.secondarySkills.length < MAX_SECONDARY_SKILLS
+    hero.secondarySkills.length < MAX_SECONDARY_SKILLS,
+  hasSpellBook: (_requirement, { hero }) => hasSpellBook(hero),
+  canLearnSpellLevel: ({ level }, { hero }) => maxLearnableSpellLevel(hero) >= level
 })
 
 export const REQUIREMENT_TYPE_NAMES = Object.freeze(Object.keys(REQUIREMENTS))
@@ -225,9 +230,18 @@ export function describeVisitableObject(definitions, entity, values = {}) {
 
 function statusTextOf(state, entity, definition, definitions) {
   if (!hasBeenInside(state, entity.id, viewingPlayer(state))) {
-    return null
+    return definition.unseenStatusText ?? null
   }
-  return fillText(definition.statusText, definition, visitableValues(state, entity.id), definitions)
+  const values = visitableValues(state, entity.id)
+  const heroId = selectedHeroIdOf(state, viewingPlayer(state))
+  if (
+    definition.usedStatusText &&
+    heroId &&
+    hasUsed(definition, { state, heroId, entity, values })
+  ) {
+    return definition.usedStatusText
+  }
+  return fillText(definition.statusText, definition, values, definitions)
 }
 
 // What the status bar and popup add to the object's name: whether the player's selected hero
