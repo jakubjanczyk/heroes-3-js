@@ -1018,7 +1018,7 @@ The wiki's dwelling template gives the HotA cost first and the original's second
 ### Left for later (6.5.9)
 
 - The Artifact Merchants' window: with artifact trading (7.16's Black Market); until then left out of the Hall.
-- Land mines: 6.5.9b, below.
+- Land mines: 6.5.9b, below (done).
 - The Grail's Skyship (7.11), the Silo's gem (6.2), the computer weighing Library and Lookout Tower (8.4).
 - Tower's heroes, classes and map dwellings: 6.5.10.
 
@@ -1057,6 +1057,8 @@ Checked against the Heroes 3 wiki's raw page source (Moat, its "Tower's Land Min
 - Tests: a new `tests/behavior/behavior.battle-siege-land-mines.test.js`, built as `behavior.battle-siege-moat.test.js` (its `definitionsWith`, `moveAndWait`, `defendAndWait`), with `aMoat()` (`tests/behavior/builders.js:166`) given the new keys; `readBattleMoat` (`tests/behavior/battle.utils.js:215`) reads the drawn mines.
 
 ### Left for later (6.5.9b)
+
+- Built as planned. The walk's path is what the pathfinder chose, so a walker may cross several mines on a way another route would have spared it; the computer doesn't steer around them either.
 
 - The Orb of Tempestuous Fire's +50% and the Recanter's Cloak making every stack immune: with those artifacts (7.8).
 - Expert Dispel clearing the mines: with Dispel's obstacles (5.8 later).

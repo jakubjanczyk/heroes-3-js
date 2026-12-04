@@ -587,6 +587,35 @@
   "TOWER": {
     "name": "Tower",
     "blacksmith": "AMMO_CART",
+    "moat": {
+      "name": "Land Mine",
+      "from": "CITADEL",
+      "damage": 150,
+      "defensePenalty": 0,
+      "stopsWalkers": false,
+      "hitsOnEntering": true,
+      "hitsAsTurnStarts": false,
+      "affects": ["attacker"],
+      "hiddenFromAttacker": true,
+      "goesOffOnce": true,
+      "heroDamage": {
+        "schools": ["FIRE"],
+        "level": 3,
+        "damage": { "base": [25, 25, 50, 100], "perPower": 10 }
+      },
+      "hexes": [
+        { "row": 0, "column": 10 },
+        { "row": 1, "column": 10 },
+        { "row": 2, "column": 9 },
+        { "row": 3, "column": 9 },
+        { "row": 4, "column": 8 },
+        { "row": 6, "column": 8 },
+        { "row": 7, "column": 9 },
+        { "row": 8, "column": 9 },
+        { "row": 9, "column": 10 },
+        { "row": 10, "column": 10 }
+      ]
+    },
     "arrowTowers": [
       {
         "tower": "KEEP",

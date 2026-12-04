@@ -937,7 +937,7 @@ In parts. See `docs/notes/2026-11-24-town-factions.md`.
   - [x] 6.5.8e The Pit Lords' demon summoning
 - [ ] 6.5.9 Tower's town, in three parts:
   - [x] 6.5.9a Tower's town and its buildings: its dwellings, Hall, Mage Guild to level 5 with its spell odds, arrow towers, the Sculptor's Wings, the Wall of Knowledge, the Library's extra spell on each guild level and the Lookout Tower's sight of 20
-  - [ ] 6.5.9b The Tower's land mines in a siege, and the Golems taking less from them; see `docs/notes/2026-11-24-town-factions.md`, 6.5.9b
+  - [x] 6.5.9b The Tower's land mines in a siege, and the Golems taking less from them; see `docs/notes/2026-11-24-town-factions.md`, 6.5.9b
   - [ ] 6.5.9c Tower's town picture
 - [ ] 6.5.10 Tower's heroes and hero classes, and its map dwellings
 - [ ] The Titans' and Black Dragons' Hate, with Dungeon's creatures
