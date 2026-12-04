@@ -12,6 +12,7 @@ import { registerBlacksmithViewModule } from './modules/blacksmith-view.module.j
 import { registerComputerPlayersModule } from './modules/computer-players.module.js'
 import { registerDwellingRecruitViewModule } from './modules/dwelling-recruit-view.module.js'
 import { registerDwellingsModule } from './modules/dwellings.module.js'
+import { registerEagleEyeModule } from './modules/eagle-eye.module.js'
 import { registerGameEndModule } from './modules/game-end.module.js'
 import { registerGameEndViewModule } from './modules/game-end-view.module.js'
 import { registerHeroArmyModule } from './modules/hero-army.module.js'
@@ -91,6 +92,7 @@ export const heroesAppContent = Object.freeze({
     registerBlacksmithModule,
     registerTownVisitBonusesModule,
     registerScholarModule,
+    registerEagleEyeModule,
     registerAdventureSpellsModule,
     registerComputerPlayersModule,
     registerGameEndModule,

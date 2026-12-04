@@ -1,4 +1,5 @@
 import { hasSpellBook, maxLearnableSpellLevel, skillLevelOf } from './spell-book.js'
+import { listOf } from './word-lists.js'
 
 export const SCHOLAR = 'SCHOLAR'
 export const SCHOLAR_LEVELS = Object.freeze(['', 'BASIC', 'ADVANCED', 'EXPERT'])
@@ -38,13 +39,6 @@ export function scholarTeaching({ walker, met, spells = {} }) {
     learned: spellsToTeach({ from: other, to: scholar, upToLevel, spells }).sort(order),
     taught: spellsToTeach({ from: scholar, to: other, upToLevel, spells }).sort(order)
   }
-}
-
-function listOf(names) {
-  if (names.length < 2) {
-    return names.join('')
-  }
-  return `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`
 }
 
 export function scholarMessage({ scholarName, otherName, learnedNames, taughtNames }) {
