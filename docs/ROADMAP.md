@@ -507,7 +507,11 @@ In five parts. See `docs/notes/2026-11-06-adventure-map-spells.md`.
 - [ ] 4.8.11 Magic Spring: doubles a hero's spell points once a week (same note)
 - [ ] Map objects: Pyramid, spells from Pandora's Box (7.7)
 - [x] Titan's Thunder's spell book and Titan's Lightning Bolt (see `docs/notes/2026-11-12-titans-thunder.md`)
-- [ ] Artifacts: the spell scrolls, the Charm, Talisman and Mystic Orb of Mana, the Tomes and Orbs, Wizard's Well (7.8)
+- [ ] 4.8.12 Mana artifacts: the Charm, Talisman and Mystic Orb of Mana give +1 / +2 / +3 spell points back each day; see `docs/notes/2026-12-04-mana-artifacts.md`
+- [ ] 4.8.13 Tomes of Air, Earth, Fire and Water Magic (same note)
+- [ ] 4.8.14 Orbs of the Firmament, Silt, Tempestuous Fire and Driving Rain (same note)
+- [ ] 4.8.15 Spell scrolls (same note)
+- [ ] Wizard's Well, with the other combinations (7.8.7)
 - [ ] Eagle Eye: learning a spell an enemy hero casts in battle (8.1), shown in a window like Scholar's
 
 ### 4.9 Morale and Luck
