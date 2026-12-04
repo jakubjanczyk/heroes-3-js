@@ -1,6 +1,7 @@
 import { heroOwner, selectedHeroIdOf, viewingPlayer } from '../../state/queries.js'
 import { MAX_SECONDARY_SKILLS } from '../secondary-skills.js'
 import { hasSpellBook, maxLearnableSpellLevel } from '../spell-book.js'
+import { getHeroSpellPoints } from '../spell-points.js'
 import { heroById } from '../state/hero-details.js'
 import { resourcesOf } from '../state/kingdoms.js'
 import { hasBeenInside, visitableValues, wasVisitedThisWeek } from '../state/map-objects.js'
@@ -15,7 +16,7 @@ import {
   rollsPer,
   visitableDefinition
 } from './definitions.js'
-import { describeRewards, gainsOf } from './rewards.js'
+import { describeRewards, gainsOf, spellPointsAtPercentOfMax } from './rewards.js'
 
 function hasLastingBonusFrom(state, heroId, entityType) {
   const hero = state.heroDetails[heroId]
@@ -33,13 +34,15 @@ const VISIT_LIMITS = Object.freeze({
   // A hero can't take a bonus while one from an object of the same kind lasts.
   whileBonusLasts: ({ state, heroId, entity }) => hasLastingBonusFrom(state, heroId, entity.type),
   oncePerWeek: ({ state, entity }) => wasVisitedThisWeek(state, entity.id),
+  oncePerDayOfKind: ({ state, heroId, entity }) =>
+    state.heroDetails[heroId]?.drankToday?.includes(entity.type) ?? false,
   untilHeroKnowsSpell: ({ state, heroId, values }) =>
     (state.heroDetails[heroId]?.spells ?? []).includes(values?.spell)
 })
 
 export const VISIT_LIMIT_NAMES = Object.freeze(Object.keys(VISIT_LIMITS))
 
-const LIMITS_OF_EACH_HERO = Object.freeze(['oncePerHero', 'whileBonusLasts'])
+const LIMITS_OF_EACH_HERO = Object.freeze(['oncePerHero', 'whileBonusLasts', 'oncePerDayOfKind'])
 
 function hasUsed(definition, context) {
   return (VISIT_LIMITS[definition.visits] ?? VISIT_LIMITS.always)(context)
@@ -57,7 +60,10 @@ const REQUIREMENTS = Object.freeze({
   hasRoomForSecondarySkill: (_requirement, { hero }) =>
     hero.secondarySkills.length < MAX_SECONDARY_SKILLS,
   hasSpellBook: (_requirement, { hero }) => hasSpellBook(hero),
-  canLearnSpellLevel: ({ level }, { hero }) => maxLearnableSpellLevel(hero) >= level
+  canLearnSpellLevel: ({ level }, { hero }) => maxLearnableSpellLevel(hero) >= level,
+  spellPointsBelow: ({ percentOfMax }, { hero, definitions }) =>
+    getHeroSpellPoints({ entity: hero, definitions }).value <
+    spellPointsAtPercentOfMax(hero, definitions, percentOfMax)
 })
 
 export const REQUIREMENT_TYPE_NAMES = Object.freeze(Object.keys(REQUIREMENTS))

@@ -38,6 +38,7 @@ import {
   APP_FACT_HERO_BONUS_OBJECT_VISITED,
   APP_FACT_HERO_LEVELED_UP,
   APP_FACT_HERO_SECONDARY_SKILL_LEARNED,
+  APP_FACT_HERO_SPELL_POINTS_RESTORED,
   APP_FACT_MINE_CAPTURED,
   APP_FACT_MOVE_STARTED,
   APP_FACT_PLAYER_TURN_ENDED,
@@ -422,6 +423,7 @@ export const registerInfoBoxModule = defineModule(
         { type: APP_FACT_HERO_ARMY_CHANGED, handler: () => render() },
         { type: APP_FACT_HERO_ARTIFACTS_CHANGED, handler: () => render() },
         { type: APP_FACT_HERO_ADVENTURE_SPELL_CAST, handler: () => render() },
+        { type: APP_FACT_HERO_SPELL_POINTS_RESTORED, handler: () => render() },
         {
           type: APP_UI_HERO_SELECTED,
           handler: () => select(true)
@@ -527,6 +529,7 @@ export const registerInfoBoxModule = defineModule(
     phase: 'view',
     consumes: [
       APP_FACT_HERO_ADVENTURE_SPELL_CAST,
+      APP_FACT_HERO_SPELL_POINTS_RESTORED,
       APP_FACT_WORLD_READY,
       APP_FACT_HERO_LEVELED_UP,
       APP_FACT_HERO_SECONDARY_SKILL_LEARNED,

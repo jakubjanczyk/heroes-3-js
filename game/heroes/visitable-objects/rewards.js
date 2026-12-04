@@ -2,12 +2,17 @@ import { turnNumber } from '../../state/queries.js'
 import { calendarDateOfTurn } from '../calendar.js'
 import { experienceToNextLevel } from '../hero-experience.js'
 import { PRIMARY_SKILLS } from '../primary-skills.js'
+import { maxSpellPoints } from '../spell-points.js'
 import { fillValues } from './definitions.js'
 
 function primarySkillsOf(reward) {
   return Object.fromEntries(
     PRIMARY_SKILLS.filter(({ key }) => reward[key]).map(({ key }) => [key, reward[key]])
   )
+}
+
+export function spellPointsAtPercentOfMax(hero, definitions, percentOfMax) {
+  return Math.floor((maxSpellPoints({ entity: hero, definitions }) * percentOfMax) / 100)
 }
 
 export function bonusOnTheDay({ byDay, morale = 0, luck = 0 }, state) {
@@ -88,6 +93,12 @@ const REWARD_TYPES = Object.freeze({
       const army = upgradedArmy(reward, hero.army)
       return army && { type: 'upgradeCreatures', army }
     }
+  },
+  spellPoints: {
+    gain: ({ percentOfMax }, { hero, definitions }) => ({
+      type: 'spellPoints',
+      spellPoints: spellPointsAtPercentOfMax(hero, definitions, percentOfMax)
+    })
   },
   resources: {
     gain: (reward, context) => ({ type: 'resources', resources: rolledResources(reward, context) })
