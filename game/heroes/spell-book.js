@@ -1,4 +1,4 @@
-import { artifactSpellSchools, artifactSpells } from './artifacts.js'
+import { artifactSpellDamagePercent, artifactSpellSchools, artifactSpells } from './artifacts.js'
 import { castRuleOf, spellTargeting } from './battle-spells.js'
 import { getHeroPrimarySkills } from './primary-skills.js'
 import { secondarySkillLevel } from './secondary-skills.js'
@@ -87,6 +87,11 @@ const powerOf = (hero, definitions) =>
 
 const sorceryPercentOf = (hero) => SORCERY_BONUS_PERCENT[secondarySkillLevel(hero, 'SORCERY')] ?? 0
 
+const orbPercentOf = (hero, spell, definitions) =>
+  artifactSpellDamagePercent(hero.artifacts, spell.schools ?? [], definitions)
+
+const raiseByPercent = (value, percent) => Math.floor((value * (100 + percent)) / 100)
+
 // No skill in the school casts as Basic: the data repeats Basic's base for it.
 export function spellDamage({ hero, spell, definitions }) {
   if (!spell.damage) {
@@ -94,9 +99,11 @@ export function spellDamage({ hero, spell, definitions }) {
   }
   const power = powerOf(hero, definitions)
   const { base, perPower } = spell.damage
-  return Math.floor(
-    ((base[spellSkillLevel(hero, spell)] + perPower * power) * (100 + sorceryPercentOf(hero))) / 100
+  const raisedBySorcery = raiseByPercent(
+    base[spellSkillLevel(hero, spell)] + perPower * power,
+    sorceryPercentOf(hero)
   )
+  return raiseByPercent(raisedBySorcery, orbPercentOf(hero, spell, definitions))
 }
 
 export const healingAt = (spell, { skillLevel, power }) =>
@@ -122,12 +129,13 @@ export function sacrificeHealing({ hero, spell, definitions, sacrificed }) {
 
 export const cloneRounds = (hero, definitions) => powerOf(hero, definitions)
 
-export function lastingAt(spell, { skillLevel, power, sorceryPercent = 0 }) {
+export function lastingAt(spell, { skillLevel, power, sorceryPercent = 0, orbPercent = 0 }) {
   const effects = Object.fromEntries(
     Object.entries(spell.lasting.effects).map(([key, values]) => [key, values[skillLevel]])
   )
   if (spell.lasting.raisedBySorcery) {
     effects.sorceryPercent = sorceryPercent
+    effects.orbPercent = orbPercent
   }
   return { effects, rounds: lastingRounds(spell.lasting, power) }
 }
@@ -136,7 +144,8 @@ export const spellLasting = ({ hero, spell, definitions }) =>
   lastingAt(spell, {
     skillLevel: spellSkillLevel(hero, spell),
     power: powerOf(hero, definitions),
-    sorceryPercent: sorceryPercentOf(hero)
+    sorceryPercent: sorceryPercentOf(hero),
+    orbPercent: orbPercentOf(hero, spell, definitions)
   })
 
 function healthLimit({ hero, spell, definitions }) {

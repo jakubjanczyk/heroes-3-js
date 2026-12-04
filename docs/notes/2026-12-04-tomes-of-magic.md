@@ -71,7 +71,7 @@ Checked against the Heroes 3 wiki's raw page source (the four Orb pages, `Transl
 - `game/heroes/spell-book.js:91` `spellDamage`: after Sorcery (floored), multiply by `100 + schoolBonus` and floor, `schoolBonus` the largest worn bonus over `spell.schools`. A new `artifactSpellDamagePercent(artifacts, schools, definitions)` next to `artifactSpellSchools` in `game/heroes/artifacts.js:239`, through `countedDefinitions` (`:201`).
 - `spellDamage` already feeds the hero's cast (`game/heroes/hero-casts.js:111`), the spell book popup (`spell-book.js:184`), the computer hero's choice (`game/heroes/battle-ai-spells.js`) and the Tower's land mines (`app/heroes/battle-defenders.js:280`).
 - Fire Shield: `spell-book.js:125` `lastingAt` / `:135` `spellLasting` pass `sorceryPercent`; add the Orb's percent the same way (e.g. an `orbPercent` effect), and `game/heroes/battle-damage.js:136` applies it after Sorcery with its own floor.
-- Tests: `tests/behavior/behavior.orbs.test.js` (new), built like `tests/behavior/behavior.battle-damage-spells.test.js` and `behavior.battle-creature-fire-shield.test.js:119`, with Orb definitions from `anArtifactDefinition()`.
+- Tests: `tests/behavior/behavior.orbs.test.js` for the casts and the spell book; the Orb's Fire Shield in `behavior.battle-creature-fire-shield.test.js` and its land mines in `behavior.battle-siege-land-mines.test.js`, next to the Sorcery cases they mirror.
 
 ## Left for later parts of "4.8 later"
 

@@ -129,11 +129,12 @@ const FIRE_SHIELD_SCHOOLS = ['FIRE']
 const healthOf = (stack) => Math.max(0, (stack.count - 1) * stack.health + stack.topHealth)
 
 function fireShieldDamage({ shielded, striker, damageWithoutDefences }) {
-  const { percent, sorceryPercent } = getFireShield(shielded)
+  const { percent, sorceryPercent, orbPercent } = getFireShield(shielded)
   const reflected = Math.floor(
     (Math.min(healthOf(shielded), damageWithoutDefences) * percent) / 100
   )
-  const raised = Math.floor((reflected * (100 + sorceryPercent)) / 100)
+  const bySorcery = Math.floor((reflected * (100 + sorceryPercent)) / 100)
+  const raised = Math.floor((bySorcery * (100 + orbPercent)) / 100)
   return getSpellDamageTaken(striker, raised, FIRE_SHIELD_SCHOOLS)
 }
 

@@ -693,5 +693,41 @@
     "primarySkills": {},
     "spellSchools": ["WATER"],
     "description": "This heavy book contains all spells in the school of Water Magic. It must be equipped for the spells to be available."
+  },
+  "ORB_OF_THE_FIRMAMENT": {
+    "name": "Orb of the Firmament",
+    "slot": "MISC",
+    "class": "MAJOR",
+    "cost": 6000,
+    "primarySkills": {},
+    "spellDamagePercent": { "AIR": 50 },
+    "description": "This powerful orb causes your Air spells to inflict an additional 50% damage."
+  },
+  "ORB_OF_SILT": {
+    "name": "Orb of Silt",
+    "slot": "MISC",
+    "class": "MAJOR",
+    "cost": 6000,
+    "primarySkills": {},
+    "spellDamagePercent": { "EARTH": 50 },
+    "description": "This powerful orb causes your Earth spells to inflict an additional 50% damage."
+  },
+  "ORB_OF_TEMPESTUOUS_FIRE": {
+    "name": "Orb of Tempestuous Fire",
+    "slot": "MISC",
+    "class": "MAJOR",
+    "cost": 6000,
+    "primarySkills": {},
+    "spellDamagePercent": { "FIRE": 50 },
+    "description": "This powerful orb causes your Fire spells to inflict an additional 50% damage."
+  },
+  "ORB_OF_DRIVING_RAIN": {
+    "name": "Orb of Driving Rain",
+    "slot": "MISC",
+    "class": "MAJOR",
+    "cost": 6000,
+    "primarySkills": {},
+    "spellDamagePercent": { "WATER": 50 },
+    "description": "This powerful orb causes your Water spells to inflict an additional 50% damage."
   }
 }
