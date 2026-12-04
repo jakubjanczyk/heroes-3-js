@@ -512,7 +512,7 @@ In five parts. See `docs/notes/2026-11-06-adventure-map-spells.md`.
 - [ ] 4.8.14 Orbs of the Firmament, Silt, Tempestuous Fire and Driving Rain (same note)
 - [ ] 4.8.15 Spell scrolls (same note)
 - [ ] Wizard's Well, with the other combinations (7.8.7)
-- [ ] Eagle Eye: learning a spell an enemy hero casts in battle (8.1), shown in a window like Scholar's
+- [ ] 4.8.16 Eagle Eye: the winning hero may learn the spells the beaten hero cast in battle, shown in a window like Scholar's; see `docs/notes/2026-12-04-eagle-eye.md`
 
 ### 4.9 Morale and Luck
 See `docs/notes/2026-10-28-morale-and-luck.md` and, for battle, `docs/notes/2026-10-28-morale-and-luck-in-battle.md`.
