@@ -4,6 +4,7 @@ import { visitableValues } from '../../../game/heroes/state/map-objects.js'
 import { builtIn, townType } from '../../../game/heroes/state/towns.js'
 import { townBuildingVisitEntity } from '../../../game/heroes/town-visit-bonuses.js'
 import {
+  entranceAt,
   isVisitableObject,
   rollMissingValues
 } from '../../../game/heroes/visitable-objects/definitions.js'
@@ -96,6 +97,18 @@ const AFTER_MESSAGE = new Set([APP_COMMAND_HERO_EXPERIENCE_GAIN_REQUESTED])
 
 // What a visit to a bonus object or resource generator does comes from the object's data: see
 // `game/heroes/visitable-objects/`.
+// A visit turned away still counts as seen, but doesn't use the object up for the week.
+function visitedFact({ heroId, entity, player, result, entrance }) {
+  const fact = {
+    heroId,
+    entityId: entity.id,
+    entityType: entity.type,
+    player,
+    ...(entrance ? { entrance } : {})
+  }
+  return result.outcome === 'refused' ? { ...fact, turnedAway: true } : fact
+}
+
 export const registerVisitableObjectsModule = defineModule(
   ({ emit, config, state }) => {
     const random = typeof config?.random === 'function' ? config.random : Math.random
@@ -230,23 +243,19 @@ export const registerVisitableObjectsModule = defineModule(
       })
     }
 
-    function visit(heroId, entity) {
+    function visit(heroId, entity, tile) {
       const current = state.get()
       const player = heroOwner(current, heroId)
       if (!entity || player !== activePlayer(current)) {
         return
       }
-      const result = resolveVisit({ state: current, definitions, entity, heroId, random })
+      const entrance = entranceAt(definitions, entity, tile)
+      const result = resolveVisit({ state: current, definitions, entity, heroId, random, entrance })
       if (!result) {
         return
       }
 
-      emit(APP_FACT_MAP_OBJECT_VISITED, {
-        heroId,
-        entityId: entity.id,
-        entityType: entity.type,
-        player
-      })
+      emit(APP_FACT_MAP_OBJECT_VISITED, visitedFact({ heroId, entity, player, result, entrance }))
       if (hasAny(result.rolledValues)) {
         emit(APP_FACT_MAP_OBJECT_VALUES_ROLLED, { values: { [entity.id]: result.rolledValues } })
       }
@@ -298,7 +307,7 @@ export const registerVisitableObjectsModule = defineModule(
         },
         {
           type: APP_COMMAND_MAP_OBJECT_VISIT_REQUESTED,
-          handler: ({ detail }) => visit(detail.heroId, entities.get(detail.entityId))
+          handler: ({ detail }) => visit(detail.heroId, entities.get(detail.entityId), detail.tile)
         },
         {
           type: APP_COMMAND_TOWN_BUILDING_VISIT_REQUESTED,

@@ -10,6 +10,10 @@ export function createEntityBehaviors(behaviors = []) {
     return typeof offsets === 'function' ? offsets(entity, definitions) : offsets
   }
 
+  function getEntranceOffsets(entity, definitions = {}) {
+    return behaviorByKind.get(entity?.kind)?.entranceOffsets?.(entity, definitions) ?? []
+  }
+
   function occupiesOwnTile(entity) {
     return behaviorByKind.get(entity?.kind)?.occupiesOwnTile !== false
   }
@@ -44,6 +48,7 @@ export function createEntityBehaviors(behaviors = []) {
   return Object.freeze({
     entersTarget,
     getArrivalInteraction,
+    getEntranceOffsets,
     getFootprintOffsets,
     guardsSurroundings,
     isArrivalInteractionEntity,

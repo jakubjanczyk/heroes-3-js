@@ -24,6 +24,22 @@ export function visitableFootprint(definitions, entity) {
   return visitableDefinition(definitions, entity).footprint ?? []
 }
 
+export function visitableEntrances(definitions, entity) {
+  return visitableDefinition(definitions, entity).entrances ?? []
+}
+
+// Which of the object's further entrances is at `tile`, or null for its own tile.
+export function entranceAt(definitions, entity, tile) {
+  if (!tile || !entity?.tile) {
+    return null
+  }
+  const offset = { x: tile.x - entity.tile.x, y: tile.y - entity.tile.y }
+  return (
+    visitableEntrances(definitions, entity).find(({ x, y }) => x === offset.x && y === offset.y) ??
+    null
+  )
+}
+
 // A '2000 gold' price in the words of the messages, or null when it costs nothing.
 export function describePrice(definitions, cost = {}) {
   const [resourceType, amount] = Object.entries(cost ?? {})[0] ?? []

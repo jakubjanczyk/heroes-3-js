@@ -1,7 +1,7 @@
 import { createMap as createMapDefault } from '../engine/map.js'
 import { createOccupancyIndex as createOccupancyIndexDefault } from '../engine/occupancy.js'
 import { isHero } from './domain/entity-queries.js'
-import { createFootprintBlockers } from './footprint-utils.js'
+import { createEntranceAliases, createFootprintBlockers } from './footprint-utils.js'
 
 function assertFootprintsOnPassableTerrain({ footprintBlockers, entities, map }) {
   for (const blocker of footprintBlockers) {
@@ -31,10 +31,17 @@ export function buildWorld(
     definitions
   })
   assertFootprintsOnPassableTerrain({ footprintBlockers, entities: scenario.entities, map })
+  const entranceAliases = createEntranceAliases({
+    entities: scenario.entities,
+    map,
+    getEntranceOffsets: entityBehaviors.getEntranceOffsets ?? (() => []),
+    definitions
+  })
   const occupancy = createOccupancyIndex([
     ...scenario.entities.filter(
       (entity) => !isHero(entity) && (entityBehaviors.occupiesOwnTile?.(entity) ?? true)
     ),
+    ...entranceAliases,
     ...footprintBlockers
   ])
 
