@@ -503,7 +503,7 @@ In five parts. See `docs/notes/2026-11-06-adventure-map-spells.md`.
 
 #### 4.8 later
 - [x] 4.8.9 Shrines of Magic Incantation, Gesture and Thought: a hero with a spell book learns the shrine's spell; see `docs/notes/2026-12-03-shrines-of-magic.md`
-- [ ] 4.8.10 Magic Well: refills a hero's spell points once a day; see `docs/notes/2026-12-04-magic-well-and-spring.md`
+- [x] 4.8.10 Magic Well: refills a hero's spell points once a day; see `docs/notes/2026-12-04-magic-well-and-spring.md`
 - [ ] 4.8.11 Magic Spring: doubles a hero's spell points once a week (same note)
 - [ ] Map objects: Pyramid, spells from Pandora's Box (7.7)
 - [x] Titan's Thunder's spell book and Titan's Lightning Bolt (see `docs/notes/2026-11-12-titans-thunder.md`)

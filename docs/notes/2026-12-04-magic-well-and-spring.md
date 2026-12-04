@@ -49,7 +49,7 @@ The wiki says the spring has two drinking points, each used once a week on its o
 
 ## Build decisions
 
-Built in 4.8.10 for the well; the spring then reuses the reward and requirement, with `percentOfMax` 200 and `oncePerWeek`.
+Built in 4.8.10 (done) for the well; the spring then reuses the reward and requirement, with `percentOfMax` 200 and `oncePerWeek`.
 
 - New reward type `spellPoints` with `percentOfMax` (100 or 200); its gain is the new spell point value. The module gives it as a new saved fact `fact.hero.spellPoints.restored` `{ heroId, entityId, entityType, spellPoints }`, handled in `game/heroes/state/hero-details.js`: it sets `spellPoints` and records the entity type in a new `drankToday` list, emptied in `startNewDay` next to `adventureCastsToday` (`hero-details.js:155`).
 - New requirement `spellPointsBelow` `{ percentOfMax }` in `REQUIREMENTS` (`game/heroes/visitable-objects/visits.js:52`), its message key `full`; list it in `check-definition.js`.
@@ -69,3 +69,7 @@ Built in 4.8.10 for the well; the spring then reuses the reward and requirement,
 - Data: `game/data/bonus-objects.json` (`MAGIC_WELL`; `MAGIC_SPRING` in 4.8.11); reward types in `game/heroes/visitable-objects/rewards.js:49`; `REQUIREMENTS`/`VISIT_LIMITS` in `visits.js`; `EVENTS_BY_GAIN` in `app/heroes/modules/visitable-objects.module.js:49` (add the new fact to `produces` and to the saved facts in `app/events.js`).
 - Spell points: `maxSpellPoints`, `getHeroSpellPoints` in `game/heroes/spell-points.js`.
 - Tests: a new `tests/behavior/behavior.magic-well.test.js`, objects built with `aScenario()`, `aHero()` and test definitions, as `tests/behavior/behavior.shrines.test.js` does; spell points read as `tests/behavior/behavior.spell-points.test.js` does. Message helpers in `tests/behavior/adventure-panels.utils.js` (`readMessage`, `readOnlyPopupLine`).
+
+## Built in 4.8.10
+
+- The right-click popup adds "(Not visited)" or "(Visited)" under the description for the selected hero, as the status bar does.

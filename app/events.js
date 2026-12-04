@@ -181,6 +181,7 @@ export const APP_FACT_MAP_OBJECT_VISITED = 'fact.mapObject.visited'
 // The values a map object rolls once per game or once per week, such as a Witch Hut's skill.
 export const APP_FACT_MAP_OBJECT_VALUES_ROLLED = 'fact.mapObject.values.rolled'
 export const APP_FACT_HERO_BONUS_OBJECT_VISITED = 'fact.hero.bonusObject.visited'
+export const APP_FACT_HERO_SPELL_POINTS_RESTORED = 'fact.hero.spellPoints.restored'
 export const APP_FACT_HERO_PRIMARY_SKILLS_GAINED = 'fact.hero.primarySkills.gained'
 export const APP_FACT_HERO_BATTLE_BONUS_GAINED = 'fact.hero.battleBonus.gained'
 // Movement points the hero gets now and at the start of each day until the week ends.
@@ -322,6 +323,7 @@ const APP_PERSISTED_FACT_TYPES = new Set([
   APP_FACT_MAP_OBJECT_VISITED,
   APP_FACT_MAP_OBJECT_VALUES_ROLLED,
   APP_FACT_HERO_BONUS_OBJECT_VISITED,
+  APP_FACT_HERO_SPELL_POINTS_RESTORED,
   APP_FACT_HERO_PRIMARY_SKILLS_GAINED,
   APP_FACT_HERO_BATTLE_BONUS_GAINED,
   APP_FACT_HERO_WEEK_BONUS_GAINED,
