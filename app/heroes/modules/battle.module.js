@@ -81,7 +81,7 @@ import {
 import { getCastTargets, planStackCast } from '../../../game/heroes/battle-spellcasters.js'
 import { battleSpellCostChange, isHelpful } from '../../../game/heroes/battle-spells.js'
 import { fightsFor, getSpellBalance, isBerserk } from '../../../game/heroes/battle-stats.js'
-import { getHexDistance } from '../../../game/heroes/battlefield.js'
+import { getHexDistance, isSameHex } from '../../../game/heroes/battlefield.js'
 import { describeBattleCreatureWindow } from '../../../game/heroes/creature-window.js'
 import { defendingHeroExperience } from '../../../game/heroes/enemy-hero-battle.js'
 import {
@@ -369,7 +369,7 @@ export const registerBattleModule = defineModule(
     const siegeOf = (shown, stacks = shown.stacks) => ({
       obstacles: (shown.obstacles ?? []).flatMap(({ hexes }) => hexes),
       walls: shown.walls ? describeWalls({ walls: shown.walls, stacks }) : [],
-      moat: describeMoat(shown.walls),
+      moat: describeMoat(shown.walls, playerSide),
       towers: describeTowers(shown.walls),
       siege: shown.walls
     })
@@ -654,7 +654,7 @@ export const registerBattleModule = defineModule(
 
     function moveDetail(stackId, path) {
       const detail = { stackId, path }
-      return withGoodMoraleRoll(detail, moveStack(battle, stackId, path.at(-1)))
+      return withGoodMoraleRoll(detail, moveStack(battle, stackId, path))
     }
 
     const attackDetail = (detail) => withGoodMoraleRoll(detail, resolveAttack(battle, detail))
@@ -1001,6 +1001,13 @@ export const registerBattleModule = defineModule(
     const isLeadingHerosTurn = () =>
       (isPlayersTurn() || isShootersTurn() || isPlayersTactics()) && Boolean(playerHeroId())
 
+    // A stack a mine kills on the way stops where it fell.
+    function walkedUntilStopped(stackId, path) {
+      const end = battle?.stacks.find(({ id }) => id === stackId)?.hex
+      const stop = end ? path.findIndex((hex) => isSameHex(hex, end)) : -1
+      return stop === -1 ? path : path.slice(0, stop + 1)
+    }
+
     async function walkThenShow({ stack, path, fact, detail }) {
       const walkingBattle = started
       passedTurns = 0
@@ -1012,7 +1019,7 @@ export const registerBattleModule = defineModule(
 
       moving = { stackId: stack.id, hex: stack.hex, battle }
       emit(fact, detail)
-      for (const to of path) {
+      for (const to of walkedUntilStopped(stack.id, path)) {
         const from = moving.hex
         moving.hex = to
         showBattle()
@@ -1379,7 +1386,7 @@ export const registerBattleModule = defineModule(
             }
 
             const { stackId, path } = event.detail
-            battle = finishAction(moveStack(battle, stackId, path.at(-1)), event.detail)
+            battle = finishAction(moveStack(battle, stackId, path), event.detail)
             showBattle()
           }
         },

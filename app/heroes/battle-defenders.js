@@ -16,6 +16,7 @@ import { describeStack } from '../../game/heroes/hero-army.js'
 import { BATTLE_DEFENDER_DWELLING_GUARDS } from '../../game/heroes/map-dwellings.js'
 import { splitMonster } from '../../game/heroes/monster-stacks.js'
 import { createSiegeWalls } from '../../game/heroes/siege-walls.js'
+import { spellDamage } from '../../game/heroes/spell-book.js'
 import { heroById } from '../../game/heroes/state/hero-details.js'
 import {
   builtIn,
@@ -271,6 +272,18 @@ const hasFortFor = (built, { from }) => fortLevelOf(built) > FORT_CHAIN.indexOf(
 
 const moatOfTown = (moat, built) => (moat && hasFortFor(built, moat) ? moat : null)
 
+// The defending hero's figure, when it is more than the least the moat does.
+function withHeroDamage(moat, hero, definitions) {
+  if (!moat?.heroDamage || !hero) {
+    return moat
+  }
+  const heroDamage = spellDamage({ hero, spell: moat.heroDamage, definitions })
+  return { ...moat, damage: Math.max(moat.damage, heroDamage) }
+}
+
+const defendingHeroOf = (started, state) =>
+  heroById(state.get(), battleDefenderOf(started).hero?.({ started, state })?.id)
+
 function towersOfTown(towers = [], built, buildings) {
   const structures = structuresIn(built, buildings)
   return towers
@@ -289,7 +302,7 @@ export function siegeWallsOf({ started, state, definitions }) {
   const { buildings } = townBuildingsCatalogue(definitions, type)
   return createSiegeWalls({
     castle: built.has('CASTLE'),
-    moat: moatOfTown(moat, built),
+    moat: withHeroDamage(moatOfTown(moat, built), defendingHeroOf(started, state), definitions),
     towers: towersOfTown(arrowTowers, built, buildings)
   })
 }

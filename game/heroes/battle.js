@@ -12,11 +12,14 @@ import {
   fightsFor,
   getMovementRange,
   getShotDamagePercent,
+  getSpellDamageTaken,
+  getSpellLevelImmunity,
   getStackDefense,
   getStackMorale,
   getStackSpeed,
   isBerserk,
-  isBlind
+  isBlind,
+  isImmuneToSchools
 } from './battle-stats.js'
 import { findStacksBeside } from './battle-three-heads.js'
 import {
@@ -53,7 +56,8 @@ import {
   isTowerStanding,
   moatOf,
   planCatapultShot,
-  towersOf
+  towersOf,
+  withoutMoatHexes
 } from './siege-walls.js'
 import { skillLevelOf } from './spell-book.js'
 import { heroMagicResistance, rollResisted } from './spell-resistance.js'
@@ -593,7 +597,7 @@ function hitAsTurnStarts(battle) {
   if (!isHitByTheMoatNow(battle, starting)) {
     return battle
   }
-  const hit = hitByTheMoat(battle, starting.id)
+  const hit = settleStacks(hitByTheMoat(battle, starting.id))
   return isAlive(hit.stacks.find(({ id }) => id === starting.id)) ? hit : endTurn(hit, starting.id)
 }
 
@@ -772,9 +776,14 @@ function placeOn(battle, stack, hex) {
 }
 
 // Stepping from one hex of the moat to another is going into it again.
-const entersTheMoat = (battle, stack, hex) =>
-  isAffectedByTheMoat(battle.walls, stack) &&
-  getStackHexes(stack, hex).some((part) => isMoatHex(battle.walls, part) && !coversHex(stack, part))
+const moatHexesEntered = (battle, stack, hex) =>
+  isAffectedByTheMoat(battle.walls, stack)
+    ? getStackHexes(stack, hex).filter(
+        (part) => isMoatHex(battle.walls, part) && !coversHex(stack, part)
+      )
+    : []
+
+const entersTheMoat = (battle, stack, hex) => moatHexesEntered(battle, stack, hex).length > 0
 
 const isHitOnEntering = (battle, stack, hex) =>
   Boolean(stack) && moatOf(battle.walls)?.hitsOnEntering && entersTheMoat(battle, stack, hex)
@@ -782,26 +791,57 @@ const isHitOnEntering = (battle, stack, hex) =>
 const isStoppedByTheMoat = (battle, stack) =>
   !stack.flying && Boolean(moatOf(battle.walls)?.stopsWalkers)
 
-function hitByTheMoat(battle, stackId) {
-  const { name, damage } = moatOf(battle.walls)
+// A moat that hits as a spell spares the stacks immune to it, and is still there for the next.
+const isProofAgainst = (stack, { heroDamage }) =>
+  Boolean(heroDamage) &&
+  (isImmuneToSchools(stack, heroDamage.schools) || getSpellLevelImmunity(stack) >= heroDamage.level)
+
+const moatDamageTo = (stack, { damage, heroDamage }) =>
+  heroDamage ? getSpellDamageTaken(stack, damage, heroDamage.schools) : damage
+
+function hitByTheMoat(battle, stackId, hexesEntered = []) {
+  const moat = moatOf(battle.walls)
+  const target = battle.stacks.find(({ id }) => id === stackId)
+  if (isProofAgainst(target, moat)) {
+    return battle
+  }
+  const damage = moatDamageTo(target, moat)
   const { damaged, ...losses } = damageStack(battle, stackId, damage)
-  return settleStacks({
+  return {
     ...battle,
+    walls: moat.goesOffOnce ? withoutMoatHexes(battle.walls, hexesEntered) : battle.walls,
     stacks: battle.stacks.map((stack) => (stack.id === stackId ? damaged : stack)),
-    effects: [...battle.effects, { stackId, kind: 'spellHit', spellName: name }],
-    messages: [...battle.messages, ...describeDamage(`The ${name} does ${damage} damage.`, losses)]
-  })
+    effects: [...battle.effects, { stackId, kind: 'spellHit', spellName: moat.name }],
+    messages: [
+      ...battle.messages,
+      ...describeDamage(`The ${moat.name} does ${damage} damage.`, losses)
+    ]
+  }
 }
 
-export function moveStack(battle, stackId, hex) {
+function stepOnto(battle, stackId, hex) {
   const mover = battle.stacks.find(({ id }) => id === stackId)
+  if (!mover || !isAlive(mover)) {
+    return battle
+  }
+  const entered = moatHexesEntered(battle, mover, hex)
   const moved = {
     ...battle,
     stacks: battle.stacks.map((stack) =>
       stack.id === stackId ? placeOn(battle, stack, hex) : stack
     )
   }
-  return isHitOnEntering(battle, mover, hex) ? hitByTheMoat(moved, stackId) : settleStacks(moved)
+  return isHitOnEntering(battle, mover, hex) ? hitByTheMoat(moved, stackId, entered) : moved
+}
+
+// Mines go off under a walker all along its way; a flyer only meets the one it lands on.
+const goesOffOnTheWay = (battle, stack) =>
+  Boolean(moatOf(battle.walls)?.goesOffOnce) && !stack?.flying
+
+export function moveStack(battle, stackId, path) {
+  const mover = battle.stacks.find(({ id }) => id === stackId)
+  const steps = goesOffOnTheWay(battle, mover) ? path : path.slice(-1)
+  return settleStacks(steps.reduce((current, hex) => stepOnto(current, stackId, hex), battle))
 }
 
 // A walking stack stops on the first hex of the moat it steps into.
@@ -985,7 +1025,7 @@ export function selectNextTacticsStack(battle) {
 }
 
 export const placeStack = (battle, stackId, hex) =>
-  selectNextTacticsStack(withTacticsStack(moveStack(battle, stackId, hex), stackId))
+  selectNextTacticsStack(withTacticsStack(moveStack(battle, stackId, [hex]), stackId))
 
 export const endTactics = (battle) => ({ ...battle, tactics: null })
 
@@ -1169,7 +1209,7 @@ export function planStackAttack(
   }
 
   // The moat on the way hits first: the ones left strike, and none if it killed them all.
-  const arrived = path.length > 0 ? moveStack(battle, stack.id, path.at(-1)) : battle
+  const arrived = path.length > 0 ? moveStack(battle, stack.id, path) : battle
   const attacker = arrived.stacks.find(({ id }) => id === stack.id)
   return {
     path,
@@ -1617,12 +1657,18 @@ export const castLastingSpell = (
     putSpellOn(stack, spell)
   )
 
-// Taken into the moat, it isn't hit by it.
+// Taken into the moat, it isn't hit by it; a mine it lands on goes off.
 export function teleportStack(battle, { destination, ...cast }) {
   const teleported = castOnStacks(battle, cast, (stack) => placeOn(battle, stack, destination))
   const effects = [...teleported.effects]
   effects[effects.length - 1] = { ...effects.at(-1), teleported: true }
-  return { ...teleported, effects }
+  const landed = { ...teleported, effects }
+  const [stackId] = cast.targetIds
+  const stack = battle.stacks.find(({ id }) => id === stackId)
+  const mines = moatOf(battle.walls)?.goesOffOnce
+    ? moatHexesEntered(battle, stack, destination)
+    : []
+  return mines.length > 0 ? settleStacks(hitByTheMoat(landed, stackId, mines)) : landed
 }
 
 const cloneIdOf = (original) => `${original.id}-clone`
@@ -1773,7 +1819,7 @@ export const castHealingSpell = (battle, { healing, ...cast }) =>
 
 // The attack itself, before the attacker's turn ends.
 export function resolveAttack(battle, { stackId, targetId, path, strikes }) {
-  const moved = path.length > 0 ? moveStack(battle, stackId, path.at(-1)) : battle
+  const moved = path.length > 0 ? moveStack(battle, stackId, path) : battle
   const attacker = moved.stacks.find(({ id }) => id === stackId)
   if (attacker && !isAlive(attacker)) {
     return settleStacks(moved)

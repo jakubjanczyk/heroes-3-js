@@ -106,9 +106,19 @@ export const describeTowers = (walls) =>
 export const isMoatHex = (walls, hex) =>
   Boolean(walls?.moat?.hexes.some((moatHex) => isSameHex(moatHex, hex)))
 
-export const describeMoat = (walls) => ({
+const isHiddenFrom = (moat, side) => Boolean(moat?.hiddenFromAttacker) && side !== 'defender'
+
+export const describeMoat = (walls, viewingSide = 'defender') => ({
   name: walls?.moat?.name ?? '',
-  hexes: walls?.moat?.hexes ?? []
+  hexes: isHiddenFrom(walls?.moat, viewingSide) ? [] : (walls?.moat?.hexes ?? [])
+})
+
+export const withoutMoatHexes = (walls, hexes) => ({
+  ...walls,
+  moat: {
+    ...walls.moat,
+    hexes: walls.moat.hexes.filter((moatHex) => !hexes.some((hex) => isSameHex(hex, moatHex)))
+  }
 })
 
 export const moatOf = (walls) => walls?.moat ?? null

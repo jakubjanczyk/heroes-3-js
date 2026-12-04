@@ -1018,6 +1018,50 @@ The wiki's dwelling template gives the HotA cost first and the original's second
 ### Left for later (6.5.9)
 
 - The Artifact Merchants' window: with artifact trading (7.16's Black Market); until then left out of the Hall.
-- Land mines: 6.5.9b.
+- Land mines: 6.5.9b, below (done).
 - The Grail's Skyship (7.11), the Silo's gem (6.2), the computer weighing Library and Lookout Tower (8.4).
 - Tower's heroes, classes and map dwellings: 6.5.10.
+
+## 6.5.9b Land mines
+
+Checked against the Heroes 3 wiki's raw page source (Moat, its "Tower's Land Mines" section; Land Mine) and the reference engine (Tower's moat data, the land mine trigger spell, the obstacle caster's minimum damage, the battle's movement and obstacle triggers). Where the two agree it is written as a rule; where they don't, or neither says, it is an open question below.
+
+### The rules
+
+- Where: the ten hexes the Castle's moat takes (the engine's Tower moat hexes are the Castle's, each its own mine). Only with a Citadel or a Castle, as every moat (the engine's town fortifications; the wiki's Moat page counts the mines as Tower's moat).
+- Who: only the attacker's stacks. "All defending creatures" are unaffected (wiki Moat); the engine casts the mine for the defending side and spares it. A defending stack walks over them and they stay.
+- Hidden from the attacker, seen by the defender (engine: hidden, shown to the caster's side; wiki Land Mine: "invisible" to the enemy). Native terrain makes no difference for the town's mines (wiki Land Mine and Moat).
+- Each mine goes off once: as an attacker's stack steps onto its hex it explodes and is gone (engine: removed on trigger; wiki: "they will not explode" for those unaffected, so a mine is used up by exploding).
+- It does not stop the walk and does not lower Defense (engine: no trap, no Defense bonus, unlike the Castle's moat; the wiki lists neither for the mines). A walk over two mines takes both. A stack killed by a mine stops there; one walking to attack and killed on the way doesn't strike.
+- Walkers set off every mine on their way, the last hex included; a flyer only the one it lands on (engine: every hex walked through triggers, the final hex for both). A two-hex stack sets one off with either of its hexes (engine).
+- A stack teleported onto a mine is hit by it (agreed; neither source says).
+- Not hit as a turn starts, and a mine can't hit twice: it is gone.
+- Damage: the most of 150 and the defending hero's Land Mine damage, 10 × Power + 25 with no or Basic Fire Magic, 50 at Advanced, 100 at Expert (wiki Moat: "minimum damage for the mines of 150", the formula and the power thresholds; engine: the trigger spell's power 10 per Power plus 25/25/50/100 and a minimal damage of 150). With no defending hero, 150. Sorcery raises the hero's figure (wiki Moat; engine: the caster's spell bonus).
+- It is Fire, level 3 spell damage (wiki Moat and Land Mine; engine: a Fire level 3 spell): a stack immune to Fire or to level 1–3 spells takes nothing and the mine doesn't explode (stays); Protection from Fire and the Golems' reduction lower it, as for any spell.
+- Worked out when the battle starts, from the defending hero then, with the walls.
+
+### Decided for this part
+
+- Data: Tower's `moat` in `towns.json`, the same keys as the other moats (`from: CITADEL`, the ten `hexes`, `affects: ["attacker"]`, `stopsWalkers: false`, `hitsOnEntering: true`, `hitsAsTurnStarts: false`, `defensePenalty: 0`, `damage: 150`), plus what no moat has yet: `hiddenFromAttacker: true`, `goesOffOnce: true` and the defending hero's damage as a spell (`heroDamage: { "schools": ["FIRE"], "level": 3, "damage": { "base": [25, 25, 50, 100], "perPower": 10 } }`), so `damage` becomes the least it does. Not on `LAND_MINE` in `spells.json`: a `damage` there would make the unbuilt spell castable as a damage spell (`canCastInBattle`, `game/heroes/battle-spells.js:22`).
+- Name and log line: `"name": "Land Mine"`, "The Land Mine does 150 damage." and the losses, as the moat's line (our wording; the game's text files have no line for it).
+- Drawn on its hexes for a player who defends, as the moat is; not drawn for an attacking player. An exploded mine is no longer drawn.
+- Nothing new is saved: the mines come from the town when the battle starts, and the moves replayed on load set the same ones off again.
+
+### Where it lands
+
+- `app/heroes/battle-defenders.js:272` `moatOfTown` and `:281` `siegeWallsOf`: the defending hero's damage folded into the moat's `damage` at battle start (`spellDamage`, `spellSkillLevel` in `game/heroes/spell-book.js:52,72` work on a spell-shaped object).
+- `game/heroes/siege-walls.js:106-117`: `isMoatHex`, `describeMoat` (hidden for the attacking player), `isAffectedByTheMoat`; the mines left kept in `walls.moat.hexes`.
+- `game/heroes/battle.js:764-805` (`placeOn`, `entersTheMoat`, `hitByTheMoat`, `moveStack`): the moat's hit goes through `getSpellDamageTaken` (`game/heroes/battle-stats.js:106`) and the level 1–3 immunity when the moat is a spell; each mine hex hit is dropped from the walls.
+- Preparatory refactor: `moveStack(battle, stackId, hex)` takes the walked path instead of its last hex, so the mines on the way go off and a stack killed on one stops there. Callers: `game/heroes/battle.js:988,1172,1776`, `app/heroes/modules/battle.module.js:657,1382`. Small; covered by the moat and movement behavior tests.
+- The walk's animation stops on the hex where a mine kills the stack (`app/heroes/modules/battle-view.module.js`, `showMoat` at `:920`).
+- Tests: a new `tests/behavior/behavior.battle-siege-land-mines.test.js`, built as `behavior.battle-siege-moat.test.js` (its `definitionsWith`, `moveAndWait`, `defendAndWait`), with `aMoat()` (`tests/behavior/builders.js:166`) given the new keys; `readBattleMoat` (`tests/behavior/battle.utils.js:215`) reads the drawn mines.
+
+### Left for later (6.5.9b)
+
+- Built as planned. The walk's path is what the pathfinder chose, so a walker may cross several mines on a way another route would have spared it; the computer doesn't steer around them either.
+
+- The Orb of Tempestuous Fire's +50% and the Recanter's Cloak making every stack immune: with those artifacts (7.8).
+- Expert Dispel clearing the mines: with Dispel's obstacles (5.8 later).
+- The Land Mine spell itself: with the spells left to build (5.8 later).
+- The explosion's animation and sound (10.3, 10.4).
+- The computer steering its attackers around mines it can't see: nothing to do; a computer defender gains nothing from them either.
