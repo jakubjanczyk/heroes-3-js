@@ -202,6 +202,7 @@
     {"id": "artifact-9", "kind": "ARTIFACT", "type": "SWORD_OF_JUDGEMENT", "tile": {"x": 8, "y": 12}, "guards": [{"creature": "MONK", "count": 1}, {"creature": "PIKEMAN", "count": 4}]},
     {"id": "artifact-10", "kind": "ARTIFACT", "type": "TITANS_GLADIUS", "tile": {"x": 10, "y": 15}},
     {"id": "artifact-11", "kind": "ARTIFACT", "type": "CHARM_OF_MANA", "tile": {"x": 2, "y": 3}},
+    {"id": "artifact-12", "kind": "ARTIFACT", "type": "TOME_OF_AIR_MAGIC", "tile": {"x": 5, "y": 3}},
     {"id": "resource-1", "kind": "RESOURCE", "type": "GOLD_PILE", "tile": {"x": 6, "y": 7}},
     {"id": "resource-2", "kind": "RESOURCE", "type": "WOOD_PILE", "tile": {"x": 18, "y": 6}},
     {"id": "resource-3", "kind": "RESOURCE", "type": "ORE_PILE", "tile": {"x": 26, "y": 8}},

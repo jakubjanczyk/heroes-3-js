@@ -11,7 +11,7 @@ import {
   flightOf
 } from '../../../game/heroes/adventure-spells.js'
 import { getTownName } from '../../../game/heroes/entity-behaviors/town.js'
-import { spellCost } from '../../../game/heroes/spell-book.js'
+import { knownSpells, spellCost } from '../../../game/heroes/spell-book.js'
 import { heroById } from '../../../game/heroes/state/hero-details.js'
 import { townIdsOf } from '../../../game/heroes/state/towns.js'
 import { visionsOf } from '../../../game/heroes/visions.js'
@@ -79,7 +79,7 @@ export const registerAdventureSpellsModule = defineModule(
     function castableSpell(heroId, spellId) {
       const hero = heroById(state.get(), heroId)
       const spell = definitions.spells?.[spellId]
-      if (!hero?.spells.includes(spellId) || !canCastOnMap(spell)) {
+      if (!knownSpells(hero, definitions).includes(spellId) || !canCastOnMap(spell)) {
         return null
       }
       return spellCost(hero, spell) > hero.spellPoints ? null : { hero, spell }
