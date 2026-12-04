@@ -21,7 +21,7 @@ Bonus objects (7.6, 7.7) and resource generators (7.5) are data only: one module
 | `name` | The name on the map, in the status bar and the popup. |
 | `description` | The popup's line on what it gives. Without one, each reward describes itself ("+1 Attack", "+1 level for 2000 gold"); an object with `choices` and no description has no line. |
 | `footprint` | The tiles it blocks besides the entrance, as offsets from it (`y` negative upwards). Default: none. |
-| `entrances` | Bonus objects only: further entrance tiles, as offsets from the entrance; walking onto any of them visits the same object, with its one visit limit (the Magic Spring). Default: none. |
+| `entrances` | Bonus objects only: further entrance tiles, as offsets from the entrance; walking onto any of them visits the same object. A `oncePerWeek` object is used up at each entrance on its own (the Magic Spring's two drinking points). Default: none. |
 | `picture` | Resource generators only: `{ left, right, rows }` around the entrance when the picture covers more than the blocked tiles (the Windmill). |
 | `visits` | How often a hero can take the rewards: `oncePerHero`, `whileBonusLasts` (not while a bonus from an object of the same type lasts: until the next battle, or the week for the Stables), `oncePerWeek` (once a week, for whichever hero comes first), `untilHeroKnowsSpell` (until the hero knows the rolled `spell`) or `always`. |
 | `requires` | Checks that turn the hero away, in order, each with the key of its `message`: `minimumHeroLevel` (`level`, `withDiplomacy`), `lacksSecondarySkill` (`skill`), `hasRoomForSecondarySkill`, `hasSpellBook`, `canLearnSpellLevel` (`level`, with the hero's Wisdom). |
@@ -89,7 +89,7 @@ Then list it in the tables above, and in `check-definition.js` if it brings a me
 - `game/heroes/visitable-objects/visits.js`: decides a visit (`resolveVisit`): turned away with a message, a choice, a yes/no question, or the rewards given. It also says what the status bar and popup add.
 - `app/heroes/modules/visitable-objects.module.js`: rolls the per-game values on `command.game.setup.requested`, takes `command.mapObject.visit.requested`, and turns each gain into its fact. The pictures under a message come from `app/heroes/presentation/visit-rewards.js`.
 - State: the `visitableObjects` slice keeps each object's rolled values, the players whose heroes have been inside and whether it was visited this week. A hero's `visitedBonusObjects`, `battleBonuses` and `weekBonus` say what that hero has used.
-- Facts: `fact.mapObject.visited` (every visit; `turnedAway` when the hero was turned away, which doesn't use a weekly object up), `fact.mapObject.values.rolled`, `fact.hero.bonusObject.visited` (`oncePerHero` objects), `fact.hero.primarySkills.gained`, `fact.resources.gained`, and the existing hero facts for skills, morale and luck, movement points and the army. A game saved before this change doesn't replay correctly: start a new one with Reset.
+- Facts: `fact.mapObject.visited` (every visit; `turnedAway` when the hero was turned away, which doesn't use a weekly object up; `entrance` when the hero came in by a further entrance), `fact.mapObject.values.rolled`, `fact.hero.bonusObject.visited` (`oncePerHero` objects), `fact.hero.primarySkills.gained`, `fact.resources.gained`, and the existing hero facts for skills, morale and luck, movement points and the army. A game saved before this change doesn't replay correctly: start a new one with Reset.
 
 ## What still needs code
 

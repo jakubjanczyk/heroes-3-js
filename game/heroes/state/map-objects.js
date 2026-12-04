@@ -108,7 +108,7 @@ function forgetWeeklyVisits(objects, { turnNumber }, { definitions }) {
       const values = Object.fromEntries(
         Object.entries(object.values).filter(([name]) => !weekly.includes(name))
       )
-      return [entityId, { ...object, values, visitedThisWeek: false }]
+      return [entityId, { ...object, values, entrancesUsedThisWeek: [] }]
     })
   )
 }
@@ -119,7 +119,7 @@ function updateObject(objects, entityId, update) {
 }
 
 function freshVisits(entity, values = {}) {
-  return { ...entity, values, visitedBy: [], visitedThisWeek: false }
+  return { ...entity, values, visitedBy: [], entrancesUsedThisWeek: [] }
 }
 
 function visitedTownBuildings(scenario, definitions) {
@@ -164,10 +164,15 @@ export const visitableObjectsSlice = {
           })),
         objects
       ),
-    'fact.mapObject.visited': (objects, { entityId, player = DEFAULT_PLAYER, turnedAway }) =>
-      updateObject(objects, entityId, ({ visitedBy, visitedThisWeek }) => ({
+    'fact.mapObject.visited': (
+      objects,
+      { entityId, player = DEFAULT_PLAYER, turnedAway, entrance }
+    ) =>
+      updateObject(objects, entityId, ({ visitedBy, entrancesUsedThisWeek }) => ({
         visitedBy: visitedBy.includes(player) ? visitedBy : [...visitedBy, player],
-        visitedThisWeek: visitedThisWeek || !turnedAway
+        entrancesUsedThisWeek: turnedAway
+          ? entrancesUsedThisWeek
+          : [...entrancesUsedThisWeek, entranceKey(entrance)]
       })),
     'fact.turn.ended': forgetWeeklyVisits
   }
@@ -291,8 +296,13 @@ export function visitableValues(state, entityId) {
   return state.visitableObjects?.[entityId]?.values ?? {}
 }
 
-export function wasVisitedThisWeek(state, entityId) {
-  return state.visitableObjects?.[entityId]?.visitedThisWeek ?? false
+// An object with several entrances (the Magic Spring's two drinking points) is used up for the
+// week at each one on its own.
+const entranceKey = (entrance) => (entrance ? `${entrance.x},${entrance.y}` : 'main')
+
+export function wasVisitedThisWeek(state, entityId, entrance) {
+  const used = state.visitableObjects?.[entityId]?.entrancesUsedThisWeek ?? []
+  return used.includes(entranceKey(entrance))
 }
 
 export function hasBeenInside(state, entityId, player) {

@@ -324,9 +324,25 @@ describe('Magic Spring', () => {
       expect(await drinkFrom(user, SPRING)).toBe(SPRING_USED_THIS_WEEK)
     })
 
-    test('after a hero drinks at one entrance, a hero at the other is turned away', async () => {
+    test('after a hero drinks at one drinking point, another hero can drink at the other', async () => {
       const { user } = await setupSpring({ heroes: twoWizards() })
       await drinkFrom(user, SPRING)
+      await switchToValeska(user)
+
+      expect(await drinkFrom(user, SPRING_LEFT_ENTRANCE)).toBe(SPRING_GIVES)
+    })
+
+    test('a hero who drank at one drinking point can drink at the other the same week', async () => {
+      const { user } = await setupSpring()
+      await drinkFrom(user, SPRING)
+      await pickUpTheTome()
+
+      expect(await drinkFrom(user, SPRING_LEFT_ENTRANCE)).toBe(SPRING_GIVES)
+    })
+
+    test('the left drinking point turns away another hero the same week', async () => {
+      const { user } = await setupSpring({ heroes: twoWizards() })
+      await drinkFrom(user, SPRING_LEFT_ENTRANCE)
       await switchToValeska(user)
 
       expect(await drinkFrom(user, SPRING_LEFT_ENTRANCE)).toBe(SPRING_USED_THIS_WEEK)

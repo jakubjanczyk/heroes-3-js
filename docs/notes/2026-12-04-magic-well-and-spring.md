@@ -49,7 +49,7 @@ Magic Spring (`Magic Spring0`), two entrance tiles side by side:
 EE
 ```
 
-The wiki says the spring has two drinking points, each used once a week on its own. The engine's configuration has one weekly limit for the whole object. Footprints assume a single entrance. Decided with the user: both tiles are entrances, with one weekly limit for the whole spring.
+The wiki says the spring has two drinking points, each used once a week on its own. The engine's configuration has one weekly limit for the whole object. Footprints assume a single entrance. Decided with the user, as the wiki says: both tiles are entrances, and each drinking point is used up for the week on its own.
 
 ## Build decisions
 
@@ -80,8 +80,9 @@ Built in 4.8.10 (done) for the well; the spring then reuses the reward and requi
 
 ### Decisions
 
-- Data only, apart from one change: `MAGIC_SPRING` in `game/data/bonus-objects.json`, `"visits": "oncePerWeek"`, `requires` `spellPointsBelow` with `percentOfMax` 200 (message `full`), reward `spellPoints` with `percentOfMax` 200, `description` the popup line, `entrances` `[{ "x": -1, "y": 0 }]`: both tiles are entrances (the object table's `EE`), and one visit from either uses the spring up for the week (decided with the user: one weekly limit for the whole spring, two ways in).
+- Data only, apart from one change: `MAGIC_SPRING` in `game/data/bonus-objects.json`, `"visits": "oncePerWeek"`, `requires` `spellPointsBelow` with `percentOfMax` 200 (message `full`), reward `spellPoints` with `percentOfMax` 200, `description` the popup line, `entrances` `[{ "x": -1, "y": 0 }]`: both tiles are entrances (the object table's `EE`), and each is used up for the week on its own (decided with the user, as the wiki says).
 - Second entrance: new `entrances` field in a visitable definition (offsets from the scenario tile). `game/heroes/visitable-objects/definitions.js` gets `visitableEntrances`, the bonus-object behavior an `entranceOffsets`, `game/domain/entity-behaviors.js` a `getEntranceOffsets`, and `game/footprint-utils.js` a `createEntranceAliases` that puts the owner itself (same `id` and `kind`, shifted `tile`) into the static occupancy (`game/build-world.js:26-39`). Routing (`canTarget`, `buildArrivalPlan`, `isEntrance` in `game/systems/movement-system.js`), the visit (`interaction.module.js` by `entityId`) and hover lookups (`app/heroes/map-objects.js:49`) then work unchanged. The picture's columns (`app/heroes/presentation/entities/bonus-object.js:6`) take the entrances too.
+- Each drinking point's weekly limit: the visit command carries the tile walked onto, the module turns it into the `entrance` offset (`entranceAt` in `game/heroes/visitable-objects/definitions.js`; none for the object's own tile), `fact.mapObject.visited` carries it, and the slice keeps `entrancesUsedThisWeek` (`'main'` or `'x,y'`) in place of `visitedThisWeek`; `oncePerWeek` checks the entrance the hero stands on.
 - The change: a visit turned away must not use up a weekly object. Today `visit` in `app/heroes/modules/visitable-objects.module.js:233` emits `fact.mapObject.visited` on every visit, refused ones too, and the slice sets `visitedThisWeek` on it (`game/heroes/state/map-objects.js:167`). The fact gets `turnedAway: true` when the outcome is `refused`; the slice still adds the player to `visitedBy` (the object's status text needs that) but sets `visitedThisWeek` only when the visit wasn't turned away. Saved games without the field read as before. Nothing else reads `visitedThisWeek` (`wasVisitedThisWeek`, `map-objects.js:294`, used only by `oncePerWeek` in `visits.js:36`), and the Windmill and the other weekly generators have no `requires`, so they don't change.
 - No "(Visited)" line in the status bar or popup, as for the Windmill: `oncePerWeek` isn't in `LIMITS_OF_EACH_HERO` (`visits.js:44`). See the open question.
 - The hero list's spell points bar already fills to at most 100% (`app/heroes/modules/hero-panel.module.js:229`); its value reads twice the maximum.
@@ -90,12 +91,12 @@ Built in 4.8.10 (done) for the well; the spring then reuses the reward and requi
 
 ### Open questions
 
-- Answered: two entrances, one weekly limit for the whole spring.
+- Answered: two drinking points, each with its own weekly limit.
 - The status bar: no "(Visited)" line, as for the Windmill (no objection from the user).
 
 ### For the build
 
-- Extra scenarios for the second entrance: a hero walking onto the left tile drinks from the spring; after a hero drinks at one entrance, a hero at the other is turned away that week.
+- Extra scenarios for the second entrance: a hero walking onto the left tile drinks from the spring; after a hero drinks at one drinking point, another hero (or the same one, below twice the maximum) can drink at the other; the left point turns away a second hero that week.
 - Tests: a `describe('Magic Spring')` in `tests/behavior/behavior.magic-well.test.js`, reusing its `aWizard`, `walkTo`, `drinkFrom`, `readPopupOn` and `setupWell`'s scenario (add the spring to it, or a `setupSpring` beside it); spell points read with `readHeroListSpellPoints` (`tests/behavior/adventure-panels.utils.js:577`); weeks passed with `endTurns`.
 - `fact.mapObject.visited` is emitted at `visitable-objects.module.js:244`; `result.outcome` is known there.
 - `check-definition.test.js` checks the new entry's messages and types; no new reward type, requirement or limit.
