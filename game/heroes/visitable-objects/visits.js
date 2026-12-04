@@ -33,7 +33,7 @@ const VISIT_LIMITS = Object.freeze({
     state.heroDetails[heroId]?.visitedBonusObjects.includes(entity.id) ?? false,
   // A hero can't take a bonus while one from an object of the same kind lasts.
   whileBonusLasts: ({ state, heroId, entity }) => hasLastingBonusFrom(state, heroId, entity.type),
-  oncePerWeek: ({ state, entity }) => wasVisitedThisWeek(state, entity.id),
+  oncePerWeek: ({ state, entity, entrance }) => wasVisitedThisWeek(state, entity.id, entrance),
   oncePerDayOfKind: ({ state, heroId, entity }) =>
     state.heroDetails[heroId]?.drankToday?.includes(entity.type) ?? false,
   untilHeroKnowsSpell: ({ state, heroId, values }) =>
@@ -84,13 +84,13 @@ function canPay({ state, heroId, treasury }, cost) {
   return canAfford(treasury ?? resourcesOf(state, heroOwner(state, heroId)), cost)
 }
 
-function contextOf({ state, definitions, entity, heroId, random, treasury }) {
+function contextOf({ state, definitions, entity, heroId, random, treasury, entrance }) {
   const hero = heroById(state, heroId)
   if (!hero) {
     return null
   }
   const values = visitableValues(state, entity.id)
-  return { state, definitions, entity, heroId, hero, values, random, treasury }
+  return { state, definitions, entity, heroId, hero, values, random, treasury, entrance }
 }
 
 function everyVisitGains(definition, context) {
@@ -152,8 +152,8 @@ function messageKeyFor(definition, messageKey, gains) {
 
 // What the hero's visit does: `refused` with only a message (and any rewards given on every
 // visit), a `choice` of rewards or a yes/no `question` for the player, or the rewards `given`.
-export function resolveVisit({ state, definitions, entity, heroId, random }) {
-  const context = contextOf({ state, definitions, entity, heroId, random })
+export function resolveVisit({ state, definitions, entity, heroId, random, entrance }) {
+  const context = contextOf({ state, definitions, entity, heroId, random, entrance })
   if (!context) {
     return null
   }

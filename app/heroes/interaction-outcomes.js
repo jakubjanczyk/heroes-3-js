@@ -387,7 +387,7 @@ export const heroesOutcomeEffects = Object.freeze({
     facts: [
       {
         type: APP_COMMAND_MAP_OBJECT_VISIT_REQUESTED,
-        detail: { heroId: outcome.heroId, entityId: outcome.entityId }
+        detail: { heroId: outcome.heroId, entityId: outcome.entityId, tile: outcome.tile }
       }
     ]
   }),
