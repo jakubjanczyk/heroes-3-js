@@ -33,16 +33,6 @@
   "PARAPET": { "name": "Parapet", "creature": "STONE_GARGOYLE" },
   "MAGE_TOWER": { "name": "Mage Tower", "creature": "MAGE" },
   "ALTAR_OF_WISHES": { "name": "Altar of Wishes", "creature": "GENIE", "guards": 9 },
-  "GOLDEN_PAVILION": {
-    "name": "Golden Pavilion",
-    "creature": "NAGA",
-    "guards": 6,
-    "footprint": [{ "x": -1, "y": -1 }, { "x": 0, "y": -1 }, { "x": -1, "y": 0 }]
-  },
-  "CLOUD_TEMPLE": {
-    "name": "Cloud Temple",
-    "creature": "GIANT",
-    "guards": 3,
-    "footprint": [{ "x": -1, "y": -1 }, { "x": -1, "y": 0 }]
-  }
+  "GOLDEN_PAVILION": { "name": "Golden Pavilion", "creature": "NAGA", "guards": 6, "footprint": [{ "x": -1, "y": -1 }, { "x": 0, "y": -1 }, { "x": -1, "y": 0 }] },
+  "CLOUD_TEMPLE": { "name": "Cloud Temple", "creature": "GIANT", "guards": 3, "footprint": [{ "x": -1, "y": -1 }, { "x": -1, "y": 0 }] }
 }

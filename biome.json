@@ -72,6 +72,16 @@
       "formatter": {
         "enabled": false
       }
+    },
+    {
+      "includes": [
+        "game/data/heroes.json",
+        "game/data/hero-classes.json",
+        "game/data/dwellings.json"
+      ],
+      "formatter": {
+        "enabled": false
+      }
     }
   ]
 }
