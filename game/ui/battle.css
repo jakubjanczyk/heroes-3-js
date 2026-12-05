@@ -1055,7 +1055,8 @@
     radial-gradient(circle at 30% 70%, rgb(200 255 190 / 95%) 0 6%, transparent 9%),
     radial-gradient(circle at 70% 45%, rgb(200 255 190 / 95%) 0 5%, transparent 8%),
     radial-gradient(circle at 45% 25%, rgb(200 255 190 / 95%) 0 4%, transparent 7%),
-    linear-gradient(to top, rgb(60 220 90 / 75%), rgb(60 220 90 / 0%));
+    linear-gradient(to top, rgb(90 255 120 / 95%), rgb(160 255 170 / 50%) 60%, rgb(60 220 90 / 0%));
+  filter: drop-shadow(0 0 6px rgb(120 255 140));
   animation-name: regeneration;
 }
 
@@ -1065,7 +1066,8 @@
     transform: translateY(16px) scaleY(0.6);
   }
 
-  30% {
+  20%,
+  70% {
     opacity: 1;
   }
 
