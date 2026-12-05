@@ -1778,7 +1778,7 @@ function cloneOf(original, { destination, rounds }) {
   return {
     ...original,
     id: cloneIdOf(original),
-    side: 'attacker',
+    side: fightsFor(original),
     initialCount: original.count,
     hex: destination,
     retaliationsUsed: 0,
@@ -1814,7 +1814,8 @@ export function cloneStack(battle, { destination, rounds, ...cast }) {
 // The nearest hex to the original the clone fits on; on a tie the one further toward the enemy,
 // then the one nearest the original's row.
 export function findCloneHex(battle, original) {
-  const canStand = canStandFor(battle, { ...original, id: null, side: 'attacker' })
+  const side = fightsFor(original)
+  const canStand = canStandFor(battle, { ...original, id: null, side })
   const hexes = []
   for (let row = 0; row < BATTLEFIELD_ROWS; row += 1) {
     for (let column = 0; column < BATTLEFIELD_COLUMNS; column += 1) {
@@ -1825,7 +1826,7 @@ export function findCloneHex(battle, original) {
   }
   const rank = (hex) => [
     getHexDistance(original.hex, hex),
-    -hex.column,
+    side === 'attacker' ? -hex.column : hex.column,
     Math.abs(hex.row - original.hex.row)
   ]
   const compare = (a, b) => {
