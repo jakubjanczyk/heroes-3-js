@@ -1,4 +1,9 @@
-import { artifactSpellDamagePercent, artifactSpellSchools, artifactSpells } from './artifacts.js'
+import {
+  artifactScrollSpells,
+  artifactSpellDamagePercent,
+  artifactSpellSchools,
+  artifactSpells
+} from './artifacts.js'
 import { castRuleOf, spellTargeting } from './battle-spells.js'
 import { getHeroPrimarySkills } from './primary-skills.js'
 import { secondarySkillLevel } from './secondary-skills.js'
@@ -35,7 +40,8 @@ export function knownSpells(hero, definitions) {
     ...new Set([
       ...learnt,
       ...artifactSpells(hero?.artifacts, definitions),
-      ...schoolSpellsFromArtifacts(hero, definitions)
+      ...schoolSpellsFromArtifacts(hero, definitions),
+      ...(hasSpellBook(hero) ? artifactScrollSpells(hero?.artifacts, definitions) : [])
     ])
   ]
 }

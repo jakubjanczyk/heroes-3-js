@@ -118,12 +118,18 @@ const artifactGuards = {
     army: started.defender.stacks.map(({ creature, count }) => ({ creature, count }))
   }),
   surrenderRefusal: NEUTRAL_SURRENDER_REFUSAL,
-  win({ emit, state, heroId, started: { entityId, entityType, tile } }) {
+  win({ emit, state, heroId, started: { entityId, entityType, tile, artifact } }) {
     if (hasFullBackpack(heroById(state.get(), heroId)?.artifacts)) {
       emit(APP_FACT_ARTIFACT_GUARDS_CHANGED, { entityId, stacks: [] })
       return
     }
-    emit(APP_FACT_ARTIFACT_PICKED_UP, { heroId, entityId, entityType, tile, artifact: entityType })
+    emit(APP_FACT_ARTIFACT_PICKED_UP, {
+      heroId,
+      entityId,
+      entityType,
+      tile,
+      artifact: artifact ?? entityType
+    })
     emit(APP_FACT_ENTITY_REMOVED, { entityId })
   },
   lose({ emit, started: { entityId }, survivors }) {

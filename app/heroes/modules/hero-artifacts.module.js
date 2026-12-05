@@ -7,11 +7,13 @@ import {
   takeArtifactFrom
 } from '../../../game/heroes/artifact-exchange.js'
 import {
+  artifactDefinition,
   equippedForGoodAt,
   isWarMachine,
   putBackHeldArtifact,
   putHeldArtifact,
   scrollBackpack,
+  spellScrollPickUpMessage,
   takeArtifact,
   tooLargeForBackpack
 } from '../../../game/heroes/artifacts.js'
@@ -79,7 +81,7 @@ export const registerHeroArtifactsModule = defineModule(
 
     // The question names the combination to assemble, or the place of the one to take apart.
     function ask(heroId, question) {
-      const artifact = definitions?.artifacts?.[question.artifact] ?? {}
+      const artifact = artifactDefinition(question.artifact, definitions) ?? {}
       emit(APP_UI_NOTICE_OPENED, {
         title: null,
         message: artifact.description ?? '',
@@ -97,6 +99,20 @@ export const registerHeroArtifactsModule = defineModule(
       if (!isRestoring && combination) {
         ask(heroId, { action: 'assemble', artifact: combination })
       }
+    }
+
+    function tellScrollFound(heroId, artifactId) {
+      const spell = artifactDefinition(artifactId, definitions)?.scrollSpell
+      const isViewingPlayers = heroOwner(state.get(), heroId) === viewingPlayer(state.get())
+      if (!spell || isRestoring || !isViewingPlayers) {
+        return
+      }
+      const name = definitions.spells?.[spell]?.name ?? spell
+      emit(APP_UI_NOTICE_OPENED, {
+        title: null,
+        message: spellScrollPickUpMessage(name),
+        rewards: [{ label: name, caption: [name], isSpellScroll: true }]
+      })
     }
 
     function offerAfterPickUp({ heroId, artifact }) {
@@ -127,7 +143,7 @@ export const registerHeroArtifactsModule = defineModule(
 
     function showCaptured(captured) {
       const pictures = captured.map((artifactId) => {
-        const name = definitions?.artifacts?.[artifactId]?.name ?? artifactId
+        const name = artifactDefinition(artifactId, definitions)?.name ?? artifactId
         return { label: name, caption: [name], isArtifact: true }
       })
       for (const notice of noticesWithPictures(CAPTURED_MESSAGE, pictures)) {
@@ -143,7 +159,7 @@ export const registerHeroArtifactsModule = defineModule(
       return [...combinations].filter(Boolean)
     }
 
-    const nameOf = (artifactId) => definitions?.artifacts?.[artifactId]?.name ?? artifactId
+    const nameOf = (artifactId) => artifactDefinition(artifactId, definitions)?.name ?? artifactId
 
     function refusedToTake(artifacts, place) {
       const artifactId = equippedForGoodAt(artifacts, place, definitions)
@@ -259,7 +275,10 @@ export const registerHeroArtifactsModule = defineModule(
         },
         {
           type: APP_FACT_ARTIFACT_PICKED_UP,
-          handler: ({ detail }) => offerAfterPickUp(detail)
+          handler: ({ detail }) => {
+            tellScrollFound(detail.heroId, detail.artifact)
+            offerAfterPickUp(detail)
+          }
         },
         {
           type: APP_FACT_TREASURE_CHEST_OPENED,
