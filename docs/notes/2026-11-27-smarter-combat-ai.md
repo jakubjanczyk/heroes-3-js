@@ -11,7 +11,7 @@ Roadmap 5.7b, "Smarter combat AI". Follows `docs/notes/2026-10-20-combat-ai.md` 
 5. **5.7b.5 A computer hero casts its other spells**, in three parts:
    - **5.7b.5a Lasting spells**: the helpful ones on its own stacks and the harmful ones on the enemy's (Bless, Haste, Stone Skin, Curse, Slow, Weakness, ...), weighed by how they change the attacks each side can make.
    - **5.7b.5b Control spells**: Blind, Berserk, Hypnotize, Forgetfulness and Dispel.
-   - **5.7b.5c Healing and raising**: Cure, Resurrection, Animate Dead, Sacrifice, Clone and the summoned elementals.
+   - **5.7b.5c Healing and raising**: Cure, Clone and Sacrifice. Resurrection, Animate Dead and the summoned elementals can't be cast by anyone yet; they come with those spells (5.8 later), weighed the same way.
 6. **5.7b.6 A computer hero retreats and surrenders** when the battle is lost, and accepts or refuses the player's surrender.
 7. **5.7b.7 Spells on the adventure map side**: a computer hero learning spells in a Mage Guild, and weighing the Mage Guild, the School of Magic, Knowledge and spell points (left out in 8.4.3, 8.4.7b and 8.4.8 until computer heroes cast).
 
@@ -109,6 +109,9 @@ Checked in the reference engine's battle AI (`attemptCastingSpell`): it has no r
   - a **hypnotized** stack counts on the side it fights for (`fightsFor`), so its threat moves from the enemy's sum to the caster's;
   - a **forgetful** shooter's shots are weighed at their halved damage, and one that can't shoot is weighed as a walker.
 - **Dispel** is worth the threat its removal changes: taking the enemy's harmful spells off its own stacks (Slow, Weakness, Blind, ...) is worth casting, taking its own helpful ones off nothing or less. A stack with no spell on it changes nothing.
+- **A clone's loss is worth nothing to its own side** when a stack's attack is weighed (the enemy still counts killing it): it vanishes at the first hit or when the battle ends. Without this a clone never attacks (the retaliation kills it) and the enemy's threat on it outweighs what it does.
+- **Clone is weighed with the enemy's threat as if the new clone weren't there**: the enemy's attack on it would count the whole stack killed, though it takes away only the clone's own threat.
+- **A clone fights for its caster's side** (fixed while building this part): it used to be put on the attacking side whoever cast it, so a defending hero's clone attacked its own stack.
 - **Picking, the cast itself, Auto combat**: as 5.7b.4 and 5.7b.5a (the cast the player's, "The %s cannot see!" for Blind, Auto combat casts them for the player's hero).
 - **Unchanged.** Frenzy is already weighed (5.7b.5a). The stacks' own turns: a stack still attacks a blind stack when that attack is worth the most, waking it.
 
@@ -121,13 +124,46 @@ Checked in the reference engine's battle AI (`attemptCastingSpell`): it has no r
 - Tests: `tests/behavior/behavior.battle-ai-spells.test.js`, a new `describe` for the control spells; the spells built with `aSpellDefinition()` and their `lasting` / `removesSpells` as in `game/data/spells.json` (`BLIND`, `BERSERK`, `HYPNOTIZE`, `FORGETFULNESS`, `DISPEL`). The player's casts that the Dispel scenarios need come from `tests/behavior/battle.utils.js`.
 - In progress elsewhere: 4.8.15 (spell scrolls) changes the spell book and artifacts, 6.5.10 (Tower's heroes) the hero and dwelling data; this part touches neither.
 
+## 5.7b.5c Healing and raising
+
+Checked in the reference engine's battle AI (`attemptCastingSpell`, its loop over each unit's health before and after a cast, and its list of the casts it considers): every cast is made on a copy of the battle and is worth what the stacks can then do, plus the health it changed:
+
+- health an own stack gains counts for the cast at the worth of that health (once), health an own stack loses counts four times against it, as 5.7b.4's own losses;
+- health gained by an own stack that is a clone or was summoned counts nothing ("it leaves when the battle ends"), so healing a clone or the clone's own health is worth nothing; a clone is worth only what it can do;
+- a spell aimed at two things at once (Sacrifice: the stack raised and the one destroyed; also Teleport) is never considered: its AI casts only spells with one aim.
+
+The original game's AI isn't documented (the wiki has no page on it). The rule below is 5.7b.5a's threat rule with the health part added (our own, as the parts before).
+
+- **Which spells.** Cure (on each hurt own stack, or every own stack at Expert), Clone (each own stack it can copy, the clone standing where the player's clone would, `findCloneHex`) and Sacrifice (every pair of a stack to raise and an own stack to destroy that the player could pick). Weighed together with the damage, lasting and control spells, once a round, before a stack of the side acts.
+- **What a cast is worth.** The spell is cast on a copy of the battle, with no stack taken to resist, and is worth:
+  - the threat its own side gains and the enemy loses (5.7b.5a's `threatOf`, after against before): a clone adds its own threat, creatures raised by Sacrifice add theirs;
+  - plus the worth of the health its own stacks gain (`worthOfLoss` of that health and the creatures it brings back), not counting a clone's;
+  - less the worth its own stacks lose (the stack Sacrifice destroys), counted once: Sacrifice is a straight trade of the stack destroyed against the health raised (decided; the reference AI never casts Sacrifice, we let it).
+- **Cure** only heals the top creature here (removing harmful spells waits, roadmap 4.8.4.4), so it is worth the health of that creature, little; a damage spell that kills more is cast instead.
+- **A clone's loss is worth nothing to its own side** when a stack's attack is weighed (the enemy still counts killing it): it vanishes at the first hit or when the battle ends. Without this a clone never attacks (the retaliation kills it) and the enemy's threat on it outweighs what it does.
+- **Clone is weighed with the enemy's threat as if the new clone weren't there**: the enemy's attack on it would count the whole stack killed, though it takes away only the clone's own threat.
+- **A clone fights for its caster's side** (fixed while building this part): it used to be put on the attacking side whoever cast it, so a defending hero's clone attacked its own stack.
+- **Picking, the cast itself, Auto combat**: as 5.7b.4 and 5.7b.5a. The cast is the player's (`fact.battle.spell.cast`, its log line, "1 Swordsman rises from the dead!" for Sacrifice, the clone placed by `findCloneHex`), and the player's hero under Auto combat casts them too.
+- Resurrection, Animate Dead and the four Summon Elemental spells: no one casts them yet (5.8 later, `docs/ROADMAP.md` "The four Summon Elemental spells, Resurrection and Animate Dead"). With them, Resurrection and Animate Dead are weighed as Sacrifice's raising (health gained plus threat), the elementals as a clone (threat only, their health counts nothing).
+
+### For the build
+
+- `game/heroes/battle-ai-spells.js:112` `castsOfSpell` takes `spell.heals`, `spell.clones` and `spell.sacrifices` too.
+- `aimsOf` (`:18`): for Sacrifice, a `{ targetId, sacrificedId }` for each pair `sacrificeTargetIds` (`game/heroes/battle-sacrifice.js:35`) and `canBeSacrificed` (`:26`) allow; `chooseHeroSpellTargets` (`game/heroes/hero-casts.js`) already checks the pair. `planHeroCast` returns `sacrificedId` with the aim, which `castSpell` (`app/heroes/modules/battle.module.js`, around `:1240`) already takes.
+- `weighCast` (`:93`): Cure through `castHealingSpell` (`game/heroes/battle.js:1911`), Clone through `cloneStack` (`:1796`) with `findCloneHex` (`:1810`; no hex, no cast), Sacrifice through `sacrificeStack` (`:1853`), each with `heroCastDetail` (`hero-casts.js:121`) for the healing and rounds. A new `worthOfHealthChange(before, after, side)` beside `worthLost` (`:28`): own gains once (clones left out, `cloneOf`), the stack Sacrifice destroys once; added to the threat change of `worthOfLastingCast`.
+- `threatOf` (`game/heroes/battle-ai.js:434`) already counts every living stack, so a new clone and raised creatures are weighed with no change; check a clone's threat (it acts like its original).
+- Speed: Sacrifice weighs up to (own stacks)² copies; fine for seven slots.
+- Tests: `tests/behavior/behavior.battle-ai-spells.test.js`, a new `describe('healing and raising')`; Cure, Clone and Sacrifice built with `aSpellDefinition()` `.withHeals(...)`, `.withClones(...)`, `.withSacrifices(...)` as in `tests/behavior/battle-lasting-spells.fixtures.js:166`, `:325`, `:334`. The player's own casts of these are tested in `behavior.battle-cure.test.js`, `behavior.battle-clone.test.js`, `behavior.battle-sacrifice.test.js`; not repeated here.
+- In progress elsewhere: 6.5.13d (the Liches' death cloud) changes `game/heroes/battle.js` (shooting) and `monsters.json`; this part reads `battle.js` only.
+
 ## Left for later
 
 - Stacks guarding their own shooters, perhaps with computer heroes using Tactics. A shooter stepping away from an enemy next to it is left out: no source has it.
 - Pacing (10.3): a computer hero's cast is shown at once and its stack moves before the spell's animation ends; the computer's actions should wait for the one before to finish, with a short pause between them.
 - The Auto-Combat Options (Creatures, Spells, Catapult, Ballista, First Aid Tent) on the System options screen.
 - Mirth and Sorrow: morale is not weighed yet, so they are never cast.
-- Healing and raising (5.7b.5c), retreat and surrender (5.7b.6).
+- Retreat and surrender (5.7b.6).
+- Cure removing harmful spells (roadmap 4.8.4.4, "Cure removing harmful spells"): now that computer heroes put harmful spells on the player's stacks it can be built, and the computer's Cure would then also be worth the threat those spells took away.
 - A stack far from any stack it could attack well has no threat (its arrival is worth nothing against a stronger stack), so a control spell on it is worth nothing either. A stack's threat over more than its next move is for a later part.
 - Lasting spells, control spells included, are weighed as if they lasted; how many rounds they last isn't weighed yet.
 - Spells the reference engine's AI doesn't cast either or that only matter against an enemy hero's spells: Teleport, Force Field, Fire Wall, Quicksand, Land Mine, Remove Obstacle, Earthquake, Anti-Magic, Magic Mirror and the Protections.

@@ -57,13 +57,14 @@ function worthLostBy(battle, before, after) {
   })
 }
 
+// Its own clone's loss is worth nothing: it vanishes at the first hit or when the battle ends.
 function weighLosses(battle, stack, after) {
   const losses = { theirs: 0, ours: 0 }
   for (const other of battle.stacks.filter(({ count }) => count > 0)) {
     const lost = worthLostBy(battle, other, after)
     if (areEnemies(other, stack)) {
       losses.theirs += lost
-    } else {
+    } else if (!other.cloneOf) {
       losses.ours += lost
     }
   }

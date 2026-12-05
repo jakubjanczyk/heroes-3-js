@@ -127,6 +127,30 @@ const spells = {
     .withCosts([5, 5, 5, 5])
     .withRemovesSpells({ targets: ['own', 'own', 'any', 'any'] })
     .describedAs('Dispel description.')
+    .build(),
+  CURE: aSpellDefinition()
+    .withName('Cure')
+    .withSchools(['WATER'])
+    .withCosts([5, 5, 5, 5])
+    .withHeals({ target: 'own', allAtExpert: true, base: [10, 10, 20, 30], perPower: 5 })
+    .describedAs('Cure description.')
+    .build(),
+  CLONE: aSpellDefinition()
+    .withName('Clone')
+    .withLevel(4)
+    .withSchools(['WATER'])
+    .withCosts([5, 5, 5, 5])
+    .withClones({ highestTier: [5, 5, 6, 7] })
+    .describedAs('Clone description.')
+    .build(),
+  SACRIFICE: aSpellDefinition()
+    .withName('Sacrifice')
+    .withLevel(5)
+    .withSchools(['FIRE'])
+    .withCosts([5, 5, 5, 5])
+    .withLivingOnly(true)
+    .withSacrifices({ healthPerCreature: [3, 3, 6, 10] })
+    .describedAs('Sacrifice description.')
     .build()
 }
 
@@ -598,6 +622,107 @@ describe('a computer hero casting lasting spells behavior', () => {
       const [firstCast] = await castFirstRound(aFight({ hero, enemy }))
 
       expect(firstCast).toBe(`${ENEMY_HERO} casts 'Blind' on the Archers.`)
+    })
+  })
+  describe('healing and raising', () => {
+    const aHurlingPlayersHero = (army) =>
+      aPlayersHero(army)
+        .withPrimarySkills({ attack: 0, defense: 0, power: 1, knowledge: 2 })
+        .withSpellBook(true)
+        .withSpells(['HUGE_BOLT'])
+
+    const findStack = (name) => readBattleStacks().find(({ stack }) => stack.startsWith(name))
+
+    const killWithHugeBolt = async (user, name) => {
+      await castSpellAt(user, 'Huge Bolt', findStack(name))
+      await playOnToNextRound(user)
+    }
+
+    test("given the hero's Archers hurt the Swordsmen when the Swordsmen's next turn comes then Valeska casts Cure on them", async () => {
+      const enemy = aBlueCaster({ knownSpells: ['CURE'] })
+      const hero = aPlayersHero([archers(10)])
+      const { user } = await startBattle(aFight({ hero, enemy }))
+      await waitMs(1000)
+
+      await playOnToNextRound(user)
+      await playOnToNextRound(user)
+      await playOnToNextRound(user)
+
+      expect(castsBy(ENEMY_HERO)).toEqual([`${ENEMY_HERO} casts 'Cure' on the Swordsmen.`])
+    })
+
+    test('given none of her stacks is hurt when Valeska knows only Cure then she casts nothing', async () => {
+      const enemy = aBlueCaster({ knownSpells: ['CURE'] })
+      await startBattle(aFight({ enemy }))
+      await waitMs(1000)
+
+      expect(castsBy(ENEMY_HERO)).toEqual([])
+    })
+
+    test('given the Swordsmen are hurt when Valeska knows Cure and Big Bolt then she casts Big Bolt at the Archers', async () => {
+      const enemy = aBlueCaster({ knownSpells: ['CURE', 'BIG_BOLT'], knowledge: 3 })
+      const hero = aPlayersHero([archers(30)])
+      const { user } = await startBattle(aFight({ hero, enemy }))
+      await waitMs(1000)
+
+      await playOnToNextRound(user)
+      await playOnToNextRound(user)
+
+      expect(castsBy(ENEMY_HERO).at(-1)).toBe(`${ENEMY_HERO} casts 'Big Bolt' on the Archers.`)
+    })
+
+    test('given Valeska has Swordsmen when she knows Clone then a second stack of Swordsmen stands beside them', async () => {
+      const enemy = aBlueCaster({ knownSpells: ['CLONE'] })
+      await startBattle(aFight({ enemy }))
+      await waitMs(1000)
+
+      expect(readStackNames()).toContain('Swordsmen (clone) 10')
+    })
+
+    test('given Valeska has Swordsmen and a few Pikemen when she knows Clone then she clones the Swordsmen', async () => {
+      const enemy = aBlueCaster({ knownSpells: ['CLONE'], army: [pikemen(3), swordsmen(10)] })
+      await startBattle(aFight({ enemy }))
+      await waitMs(1000)
+
+      expect(castsBy(ENEMY_HERO)).toEqual([`${ENEMY_HERO} casts 'Clone' on the Swordsmen.`])
+    })
+
+    test('given her Swordsmen died when Valeska knows Sacrifice then she sacrifices the Pikemen and the Swordsmen rise', async () => {
+      const enemy = aBlueCaster({ knownSpells: ['SACRIFICE'], army: [swordsmen(10), pikemen(5)] })
+      const hero = aHurlingPlayersHero([pikemen(10)])
+      const { user } = await startBattle(aFight({ hero, enemy }))
+      await waitMs(1000)
+
+      await killWithHugeBolt(user, 'Swordsmen')
+
+      expect(castsBy(ENEMY_HERO)).toEqual([`${ENEMY_HERO} casts 'Sacrifice' on the Swordsmen.`])
+      expect(readCombatMessages().some((line) => line.endsWith('rise from the dead!'))).toBe(true)
+    })
+
+    test('given the stack to raise is worth less than the one to destroy when Valeska knows Sacrifice then she casts nothing', async () => {
+      const enemy = aBlueCaster({ knownSpells: ['SACRIFICE'], army: [pikemen(10), swordsmen(10)] })
+      const hero = aHurlingPlayersHero([pikemen(10)])
+      const { user } = await startBattle(aFight({ hero, enemy }))
+      await waitMs(1000)
+
+      await killWithHugeBolt(user, 'Pikemen')
+
+      expect(castsBy(ENEMY_HERO)).toEqual([])
+    })
+
+    test("given the hero's Pikemen are hurt when Auto combat plays the hero's turn then the hero casts Cure on them", async () => {
+      const hero = aPlayersHero()
+        .withPrimarySkills({ attack: 0, defense: 0, power: 1, knowledge: 2 })
+        .withSpellBook(true)
+        .withSpells(['CURE'])
+      const enemy = aBlueCaster({ knownSpells: ['TINY_BOLT'] })
+      const { user } = await startBattle(aFight({ hero, enemy }))
+      await waitMs(1000)
+
+      await user.click(getBattleButton('Auto combat'))
+      await waitMs(1000)
+
+      expect(castsBy('Lord Haart')[0]).toBe("Lord Haart casts 'Cure' on the Pikemen.")
     })
   })
 })
