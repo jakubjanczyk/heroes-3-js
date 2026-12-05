@@ -1265,6 +1265,38 @@ The wiki's dwelling template gives the HotA cost first and the original's second
 - The Grail's Deity of Fire (7.11); the computer using the Castle Gate and weighing Inferno's buildings (8.4); an ally's gate (allies).
 - Inferno's heroes, classes and map dwellings: 6.5.12.
 
+## 6.5.11b Inferno's town picture
+
+The last of Inferno's town parts. Stand-ins drawn in SVG, as the Castle's, Rampart's and Tower's are: its backdrop, each of its buildings' art at the places 6.5.11a gave them (`towns.json`, `INFERNO.picture`, already the game's), and the view from its Mage Guild's window. Art only: no rule changes.
+
+Checked against the Heroes 3 wiki's raw page source (Inferno, its gallery's town background `Inferno-in-background.png`, 800 x 374, and the RoE manual's sketch of the Upg. Fire Lake, `Lake-of-fire.jpg`; no renders of the other buildings) and the reference engine's Inferno town data (backdrop, structures and their places, no village houses, no extra animation, the Mage Guild window at 332,76).
+
+### What the game shows
+
+- **The backdrop**: a dark red, smoky sky with a low yellow sun on the left, black mountains along the horizon, and below them a scorched plain of red rock ridges and dark lava fields cut by glowing cracks. Small huts with pointed brown roofs and lit yellow windows stand in clusters in the bottom middle and right: they are part of the backdrop, as Tower's houses are.
+- **No village houses with the hall** (the engine's Inferno data has no house structures) and **no extra animation**: `houses` stays empty, as for the Castle and Tower.
+- **The buildings**, drawn after their names and the town's look (black and red stone, lava, fire; our choice where no source shows them, which is all but the Fire Lake): the castle a black spiked fortress at the top middle (222,44; 222,18 for the Castle), the halls a dark temple with horns at the left (0,174; 0,131 for the Capitol), the Mage Guild a dark tower gaining a storey per level (667,127 up to 667,35), the Tavern, Blacksmith, Marketplace and Resource Silo (a pool of mercury), the Brimstone Stormclouds a black cloud with lightning over the castle (297,0), the Castle Gate a burning arch (227,174), the Order of Fire a flaming brazier on a tower (593,104), the Imp Crucible a bubbling cauldron, the Hall of Sins a squat red hall, the Kennels a walled yard of kennels, the Demon Gate a gate of horns, the Hell Hole a glowing pit, the Fire Lake a lake of fire with rock spires and a domed tower on its shore (the manual's sketch), the Forsaken Palace a dark spired palace; the Birthing Pools steaming pools beside the Imp Crucible (614,256), the Cages iron cages beside the Kennels (10,301). Each upgrade draws its dwelling bigger, as the other towns' do.
+
+### What we decided
+
+- The backdrop is named "Inferno's burning plain" for the player who can't see it, and the Mage Guild window "View of Inferno's lava fields" (our wording, as the other towns').
+- The Mage Guild window's view is a small copy of the backdrop (red sky, black peaks, lava), as agreed for Rampart and Tower.
+- The hordes are drawn at the one place each has (the Imp Crucible's 614,256, the Kennels' 10,301). The engine also places them over the upgraded dwelling (614,221; 9,273); that waits for buildings that upgrade themselves (6.1), as the Griffin Bastion does.
+- The Grail's Deity of Fire (the engine's place 24,10) isn't drawn: it comes with the Grail (7.11).
+
+### How it is built
+
+- `app/heroes/presentation/inferno-town-art.js` next to `tower-town-art.js` (its shape, `app/heroes/presentation/tower-town-art.js:396`): `INFERNO_TOWN_ART` with `backdropName`, `backdrop`, `buildings` keyed by the 35 building ids `INFERNO.picture` places, no `houses`, and `guildWindow`. Shapes it shares with the others come from `town-art-shapes.js`.
+- Add `INFERNO: INFERNO_TOWN_ART` to `TOWN_ART` in `app/heroes/presentation/town-art.js:4`. The town screen (`app/heroes/modules/town-screen-view.module.js:194`, `:229`) and the Mage Guild view already read it by type; no module changes.
+- Tests: `tests/behavior/behavior.town-picture.test.js` (an "Inferno town" describe next to "a Tower town", `:432`, with a town built like `aCloudspire`, `:144`, and `startInCloudspire`, `:152`) and `tests/behavior/behavior.mage-guild.test.js` (next to the Tower window test, `:251`). Helpers already there: `readTownBackdrop`, `readTownHouses` and `readMageGuildWindowView` (`tests/behavior/town-screen.utils.js`).
+- The demo map's Brimstone and Ashenfell (`town-5`, `town-6`, `scenarios/scenario.json:148`) are Inferno towns already, for the screenshots.
+
+### Left for later (6.5.11b)
+
+- The hordes' place over an upgraded dwelling (6.1); the Grail's Deity of Fire (7.11).
+- Animation (10.3) and real sprites (10.1).
+- Inferno's heroes, classes and map dwellings: 6.5.12.
+
 ## 6.5.13 Necropolis's creatures
 
 The first of Necropolis's three parts (Inferno's town and heroes, 6.5.11 and 6.5.12, are planned on another branch). Too large for one PR with every ability, so in six:
