@@ -1,4 +1,5 @@
 import { heroIdsOf } from '../state/queries.js'
+import { artifactDefinition } from './artifacts.js'
 import { heroById } from './state/hero-details.js'
 import { resourcesOf } from './state/kingdoms.js'
 import { goalTownName, heroBeatenBy, victoryConditionOf } from './state/scenario-goal.js'
@@ -45,7 +46,7 @@ export const resourceName = (resource, definitions) =>
   definitions?.resources?.[resource]?.name ?? resource
 
 export const artifactName = (artifact, definitions) =>
-  definitions?.artifacts?.[artifact]?.name ?? artifact
+  artifactDefinition(artifact, definitions)?.name ?? artifact
 
 // The first of `players` to have met the scenario's goal; a computer player only when the
 // scenario lets them win by it.

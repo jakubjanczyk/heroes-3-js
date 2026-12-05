@@ -1,4 +1,5 @@
 import { heroMovementPoints, heroOwner } from '../state/queries.js'
+import { artifactDefinition } from './artifacts.js'
 import { computerChoiceAt } from './computer-choices.js'
 import { dwellingRecruitCount, stacksLedOutOfTown } from './computer-recruiting.js'
 import { recruitableCreaturesByTier, weeklyGrowthByTier } from './creature-recruitment.js'
@@ -206,7 +207,7 @@ function townWorth(target, { state, heroId, player, definitions, treasury }) {
 function chestWorth(target, { state, hero, definitions }) {
   const opened = openChest(treasureChestContents(state, target.id), hero.artifacts)
   if (opened.artifact) {
-    return definitions?.artifacts?.[opened.artifact]?.cost ?? 0
+    return artifactDefinition(opened.artifact, definitions)?.cost ?? 0
   }
   return opened.rewards?.experience ?? UNKNOWN_CHEST_WORTH
 }
@@ -239,7 +240,7 @@ const WORTH_OF_KIND = Object.freeze({
   [MOVEMENT_INTERACTION_KIND_HERO_MEET]: enemyHeroWorth,
   [MOVEMENT_INTERACTION_KIND_TOWN_VISIT]: townWorth,
   [MOVEMENT_INTERACTION_KIND_ARTIFACT_PICK_UP]: (target, { definitions }) =>
-    definitions?.artifacts?.[target.type]?.cost ?? 0,
+    artifactDefinition(target.type, definitions)?.cost ?? 0,
   [MOVEMENT_INTERACTION_KIND_TREASURE_CHEST_OPEN]: chestWorth,
   [MOVEMENT_INTERACTION_KIND_RESOURCE_GENERATOR_VISIT]: visitWorth,
   [MOVEMENT_INTERACTION_KIND_BONUS_OBJECT_VISIT]: visitWorth

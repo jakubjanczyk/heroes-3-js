@@ -1,4 +1,4 @@
-import { canPutOn, lockedSlots } from '../../../game/heroes/artifacts.js'
+import { artifactDefinition, canPutOn, lockedSlots } from '../../../game/heroes/artifacts.js'
 
 const EMPTY_ARTIFACT_FRAME_TEXT = 'Empty'
 const LOCK = 'Locked'
@@ -51,7 +51,10 @@ export function showArtifactFrames({
   const { worn = {}, backpack = [] } = artifacts ?? {}
   const locked = lockedSlots(artifacts)
   const definitionOf = (artifactId) =>
-    definitions?.artifacts?.[artifactId] && { ...definitions.artifacts[artifactId], id: artifactId }
+    artifactDefinition(artifactId, definitions) && {
+      ...artifactDefinition(artifactId, definitions),
+      id: artifactId
+    }
   for (const frame of slotFrames) {
     const slot = frame.dataset.artifactSlot
     if (locked[slot]) {

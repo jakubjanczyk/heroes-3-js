@@ -1,6 +1,7 @@
 import {
   artifactBattleImmunities,
   artifactBonusTotal,
+  artifactDefinition,
   artifactsCancelInBattle
 } from './artifacts.js'
 import { bindStack, describeBinding, withoutBrokenBindings } from './battle-binding.js'
@@ -239,7 +240,7 @@ const warMachineStackId = (side, slot) => `${side}-${slot.toLowerCase().replaceA
 
 function heroWarMachines(artifacts, definitions) {
   return FIELD_WAR_MACHINE_SLOTS.flatMap((slot) => {
-    const creature = definitions?.artifacts?.[artifacts?.worn?.[slot]]?.creature
+    const creature = artifactDefinition(artifacts?.worn?.[slot], definitions)?.creature
     return creature ? [{ slot, creature }] : []
   })
 }

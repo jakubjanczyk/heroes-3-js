@@ -1,3 +1,4 @@
+import { artifactDefinition } from '../artifacts.js'
 import {
   INTERACTION_OUTCOME_KIND_TREASURE_CHEST_FOUND,
   MOVEMENT_INTERACTION_KIND_TREASURE_CHEST_OPEN
@@ -24,7 +25,7 @@ export const treasureChestBehavior = Object.freeze({
         tile,
         removesEntity: true,
         ...found,
-        artifactName: definitions?.artifacts?.[found.artifact]?.name ?? null
+        artifactName: artifactDefinition(found.artifact, definitions)?.name ?? null
       }
     }
   })
