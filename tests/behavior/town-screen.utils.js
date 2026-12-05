@@ -806,3 +806,31 @@ export async function trade(user) {
 export async function closeMarketplace(user) {
   await user.click(within(getMarketplace()).getByRole('button', { name: 'Done' }))
 }
+
+export function queryTownGate() {
+  return screen.queryByRole('dialog', { name: 'Town Gate' })
+}
+
+function getTownGate() {
+  return screen.getByRole('dialog', { name: 'Town Gate' })
+}
+
+export function readTownGatePrompt() {
+  return within(getTownGate()).getByRole('paragraph').textContent
+}
+
+export function readTownGateTowns() {
+  return within(getTownGate())
+    .queryAllByRole('option')
+    .map((town) => town.textContent)
+}
+
+export async function goThroughTownGate(user, townName) {
+  const gate = getTownGate()
+  await user.click(within(gate).getByRole('option', { name: townName }))
+  await user.click(within(gate).getByRole('button', { name: 'OK' }))
+}
+
+export async function cancelTownGate(user) {
+  await user.click(within(getTownGate()).getByRole('button', { name: 'Cancel' }))
+}

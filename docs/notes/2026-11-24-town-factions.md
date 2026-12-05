@@ -1184,6 +1184,87 @@ Checked against the Heroes 3 wiki's raw page source (Alchemist, Wizard, and each
 - The Golem Factory: with a dwelling that sells several creatures, which the Elemental Conflux (Conflux) and the computer's dwelling choice also need, and the neutral Gold and Diamond Golems (with the neutral creatures, 5.1).
 - The tavern's class odds by town: with Inferno's heroes.
 
+## 6.5.11 Inferno's town
+
+The second of Inferno's three parts, in two:
+
+- **6.5.11a Inferno's town, its buildings and the Castle Gate**: the town type in `towns.json` (its buildings, Hall, picture places, Mage Guild to level 5 with Inferno's spell odds, the lava moat, arrow towers), so an Inferno town can be built up and its creatures recruited; the Birthing Pools, Cages, Brimstone Stormclouds and Order of Fire as data; and the one building no town has yet: the Castle Gate. Drawn with the plain backdrop and blocks.
+- **6.5.11b Inferno's town picture**: its backdrop, its buildings' art, its Mage Guild window.
+
+Checked against the Heroes 3 wiki's raw page source (Inferno, `InfernoBuildingsDwellings`, Castle Gate, Birthing Pool, Cages, Brimstone Stormclouds, Order of Fire, Moat, the Spell probability table, `BldgSpec.txt`, `Walls.txt`, `GENRLTXT.TXT`, `JKTEXT.TXT`) and the reference engine's Inferno town data, moat data, town screen and hero teleport code.
+
+### The buildings (6.5.11a)
+
+The wiki's dwelling template gives the HotA cost first and the original's second (`swh`); we take the original's.
+
+| Building | Cost | Requires | Gives |
+|---|---|---|---|
+| Imp Crucible | 5 wood, 5 ore, 300 gold | Fort | Imps |
+| Upg. Imp Crucible | 1000 gold | Imp Crucible | Familiars |
+| Hall of Sins | 5 ore, 1000 gold | Imp Crucible | Gogs |
+| Upg. Hall of Sins | 5 mercury, 1500 gold | Hall of Sins | Magogs |
+| Kennels | 10 wood, 1500 gold | Imp Crucible | Hell Hounds |
+| Upg. Kennels | 5 sulfur, 1500 gold | Kennels | Cerberi |
+| Demon Gate | 5 wood, 5 ore, 2000 gold | Hall of Sins | Demons |
+| Upg. Demon Gate | 5 wood, 5 ore, 2000 gold | Demon Gate | Horned Demons |
+| Hell Hole | 3000 gold | Demon Gate | Pit Fiends |
+| Upg. Hell Hole | 5 mercury, 5 sulfur, 3000 gold | Hell Hole, Mage Guild 2 | Pit Lords |
+| Fire Lake | 10 ore, 3 mercury, 3 sulfur, 3 gems, 4000 gold | Mage Guild 1, Demon Gate | Efreeti |
+| Upg. Fire Lake | 5 ore, 5 mercury, 5 sulfur, 5 gems, 3000 gold | Fire Lake | Efreet Sultans |
+| Forsaken Palace | 10 wood, 10 ore, 20 mercury, 15000 gold | Hell Hole, Fire Lake | Devils |
+| Upg. Forsaken Palace | 5 wood, 5 ore, 20 mercury, 20000 gold | Forsaken Palace | Arch Devils |
+| Birthing Pools | 1000 gold | Imp Crucible | +8 Imps a week (horde) |
+| Cages | 1000 gold | Kennels | +3 Hell Hounds a week (horde) |
+| Brimstone Stormclouds | 5 sulfur, 1000 gold | Fort | +2 Spell Power for the town's defenders |
+| Order of Fire | 5 wood, 1000 gold | Mage Guild 1 | +1 Spell Power once per visiting hero |
+| Castle Gate | 5 wood, 5 ore, 10000 gold | Citadel | a visiting hero goes to another of the player's Inferno towns with a Castle Gate |
+
+- Costs: the wiki (dwelling template and building pages). Requirements: the engine's town data and the wiki's building pages, which agree for the special buildings (the dwelling template has none).
+- Hall, five rows (the engine): halls, forts, Tavern, Blacksmith; Marketplace and Resource Silo, Mage Guild 1–5, Order of Fire, Brimstone Stormclouds; Castle Gate, Birthing Pools, Cages; dwellings 1–4; dwellings 5–7. No Shipyard (the engine has none for Inferno).
+- The Blacksmith sells the Ammo Cart; the Resource Silo makes 1 mercury a day (engine data).
+- Descriptions (`BldgSpec.txt`): "The Birthing Pools increase Imp production by 8 per week.", "The Cages increase Hell Hound production by 3 per week.", "The Brimstone Stormclouds boost a garrison hero's power by +2 during any siege defense.", "The Order of Fire increases the Power skill of any visiting hero by +1.", "Allows travel between Inferno towns containing Castle Gates. Destination town must be unoccupied."
+- The Order of Fire's message (`core.genrltxt.582`): "The Order of Fire teaches you new ways to focus your magical powers (+1 Power)."
+- Structures for the arrow towers: Castle Gate, Order of Fire and Brimstone Stormclouds are; the hordes say `structure: false` as the Griffin Bastion does.
+
+### Mage Guild
+
+- Up to level 5. Weights per slot: the wiki's Spell Slot Probabilities table, Inferno's column (each level adds to 100). Never: Bless, Ice Bolt, Death Ripple, Animate Dead, Frost Ring, Prayer, Magic Mirror, Summon Air and Water Elemental (the table's zeros and the wiki's Inferno page agree).
+- Inferno is the first town offering Bloodlust (10), Armageddon (5), Summon Fire Elemental (16) and Sacrifice (20). Those not castable yet are offered anyway, as Castle's guild offered Resurrection.
+
+### Walls
+
+- Lava moat: 90 damage, Defense -3, the Castle's hexes and rules (wiki Moat; engine moat data). Named "Moat", the keep "Main Building", in Inferno's walls text (`Walls.txt`).
+- Arrow towers as Rampart's.
+
+### The Castle Gate
+
+- Clicking the Castle Gate on the town picture (or its Hall slot once built) with a hero in the town's entrance opens the "Town Gate" window, "Select a town through the gate." (`JKTEXT.TXT`): the player's other Inferno towns that have a Castle Gate and no hero in their entrance, by name, with OK and Cancel (the engine's town screen).
+- With no visiting hero: "Only visiting heroes may use the Town Gate." (`core.genrltxt.126`), and no window.
+- Picking a town moves the hero into that town's entrance at no movement point cost (wiki: "Does not cost a hero any movement points"); the hero visits the town there, so its screen opens with the hero visiting (the engine moves the hero onto the town as a visit).
+- Only from and to a town of the same type: an allied town's gate waits for allies (8.x).
+
+### What we decided
+
+- The Castle Gate comes with the town (6.5.11a) rather than in a part of its own: the town itself is all data and needs no tests, the gate is the part's rule.
+- The window is the Town Portal window's look (`index.html:680`, `town-portal-template`), with the gate's title and prompt.
+- The demo map: two neutral Inferno towns, Brimstone (`town-5`, at 7,18, with a Castle Gate) and Ashenfell (`town-6`, at 15,19, with a Citadel, so the gate can be built there).
+- With no town to go to, the window opens with an empty list, as in the engine.
+- The lava moat hurts fire-immune creatures too, as the other moats do; the sources don't say otherwise.
+- Built: the gate's towns come from `game/heroes/town-gate.js`; `app/heroes/modules/town-gate.module.js` checks the click and the trip (`command.townGate.open.requested`, `command.townGate.requested`) and emits `fact.town.left`, `fact.hero.moved` (teleported) and `fact.town.visited`; the Town Portal window (`town-portal-view.module.js`) shows the gate's list under the title "Town Gate".
+
+### How it is built (6.5.11a)
+
+- Inferno is an entry in `towns.json`; its dwellings, hordes (`horde: { tier: 1, amount: 8 }`, `{ tier: 3, amount: 3 }`), Order of Fire (`visit`) and Brimstone Stormclouds (`defenderBonuses: { power: 2 }`, which `game/heroes/town-visit-bonuses.js:38` already adds up) use what the town code already reads. Its spells' weights are `mageGuildChances.INFERNO` in `game/data/spells.json`; its moat is `moat` with `damage: 90`.
+- The Castle Gate building has `townGate: true`. A view module `app/heroes/modules/castle-gate-view.module.js` opens the window on a click on such a building, as `mage-guild-view.module.js:222` and `marketplace-view.module.js:258` do for theirs, and the towns it lists come from a query on the state (the player's towns of the same type with the building and an empty entrance; `game/heroes/` rules).
+- Going through: a new `command.townGate.requested` `{ heroId, fromTownId, toTownId }` checked by the town domain module (`app/heroes/modules/town.module.js`), which then asks `APP_COMMAND_HERO_TELEPORT_REQUESTED` (`app/events.js:8`, handled at `app/modules/movement.module.js:49`) with the destination town's entrance, as Town Portal does (`app/heroes/modules/adventure-spells.module.js:149`), and opens that town (`APP_COMMAND_TOWN_OPEN_REQUESTED`).
+- Tests: `tests/behavior/behavior.town-castle-gate.test.js`, a test town built with the builders with a `townGate` building; helpers in `tests/behavior/town-screen.utils.js` (`clickBuildingOnPicture`, `:321`; a new `queryTownGate()` beside it).
+
+### Left for later (6.5.11)
+
+- Inferno's town picture: 6.5.11b.
+- The Grail's Deity of Fire (7.11); the computer using the Castle Gate and weighing Inferno's buildings (8.4); an ally's gate (allies).
+- Inferno's heroes, classes and map dwellings: 6.5.12.
+
 ## 6.5.13 Necropolis's creatures
 
 The first of Necropolis's three parts (Inferno's town and heroes, 6.5.11 and 6.5.12, are planned on another branch). Too large for one PR with every ability, so in six:
