@@ -950,7 +950,7 @@ In parts. See `docs/notes/2026-11-24-town-factions.md`.
 - [x] 6.5.11 Inferno's town, in two parts; see `docs/notes/2026-11-24-town-factions.md`, 6.5.11:
   - [x] 6.5.11a Inferno's town and its buildings: its dwellings, Hall, Mage Guild to level 5 with its spell odds, the lava moat and arrow towers, the Birthing Pools, Cages, Brimstone Stormclouds and Order of Fire, and the Castle Gate taking a visiting hero to another Inferno town with one
   - [x] 6.5.11b Inferno's town picture: its backdrop, its buildings' art and its Mage Guild window; see `docs/notes/2026-11-24-town-factions.md`, 6.5.11b
-- [ ] 6.5.12 Inferno's heroes and hero classes (Demoniacs and Heretics), and its map dwellings
+- [x] 6.5.12 Inferno's heroes and hero classes (Demoniacs and Heretics), and its map dwellings, and the tavern's class odds by the player's starting town type; see `docs/notes/2026-11-24-town-factions.md`, 6.5.12
 - [ ] 6.5.13 Necropolis's creatures, in six parts; see `docs/notes/2026-11-24-town-factions.md`, 6.5.13:
   - [x] 6.5.13a The twelve creatures beside the Skeletons, the Black and Dread Knights' curse, the Bone and Ghost Dragons lowering the enemy's morale by 1, and the Dragons as kings for Slayer
   - [x] 6.5.13b The Wights' and Wraiths' regeneration, and the Wraiths' mana drain; see `docs/notes/2026-11-24-town-factions.md`, 6.5.13b

@@ -1297,6 +1297,102 @@ Checked against the Heroes 3 wiki's raw page source (Inferno, its gallery's town
 - Animation (10.3) and real sprites (10.1).
 - Inferno's heroes, classes and map dwellings: 6.5.12.
 
+## 6.5.12 Inferno's heroes and map dwellings
+
+Inferno's two hero classes, its sixteen heroes and its seven creature dwellings on the adventure map, all data as Tower's (6.5.10) were; and the one rule they bring: the tavern's odds for each class differ by the town type the player started as, now that two classes have odds other than the rest.
+
+Checked against the Heroes 3 wiki's raw page source (Demoniac, Heretic, and each hero's page with its `nmb_` numbers, `{{swh|…|…}}` giving Horn of the Abyss's first and Shadow of Death's second), the game's hero class and hero tables (`HCTRAITS.TXT` and `HOTRAITS.TXT`, an English copy of the original files on GitHub), the reference engine's Inferno hero config, dwelling config and tavern code, and the game's object table (homm3tools' copy) for the dwellings' footprints.
+
+### The hero classes
+
+| | Demoniac | Heretic |
+|---|---|---|
+| Kind | Might | Magic |
+| Attack / Defense / Power / Knowledge at the start | 2 / 2 / 1 / 1 | 1 / 1 / 2 / 1 |
+| A level up to 9 (Attack / Defense / Power / Knowledge, %) | 35 / 35 / 15 / 15 | 15 / 15 / 35 / 35 |
+| From level 10 | 30 / 30 / 20 / 20 | 20 / 20 / 30 / 30 |
+
+- Secondary skill weights (Demoniac / Heretic): Pathfinding 4 / 4, Archery 6 / 4, Logistics 10 / 3, Scouting 5 / 3, Diplomacy 4 / 3, Navigation 4 / 2, Leadership 3 / 2, Wisdom 4 / 8, Mysticism 2 / 10, Luck 2 / 2, Ballistics 7 / 6, Eagle Eye 3 / 4, Necromancy 0 / 0, Estates 3 / 2, Fire Magic 4 / 5, Air Magic 2 / 3, Water Magic 1 / 2, Earth Magic 3 / 4, Scholar 2 / 5, Tactics 6 / 4, Artillery 5 / 4, Learning 4 / 4, Offense 8 / 4, Armorer 7 / 4, Intelligence 2 / 6, Sorcery 3 / 6, Resistance 6 / 3, First Aid 2 / 5. The wiki and the game's table agree on every number (the wiki's Interference is Horn of the Abyss's and is left out).
+- Demoniacs are a might class with no spell book; every Heretic starts with one holding their spell.
+
+### The tavern's odds
+
+The game's class table gives each class its odds in each town type (out of 100); the engine's config holds the same numbers.
+
+| Class | Castle | Rampart | Tower | Inferno |
+|---|---|---|---|---|
+| Knight, Cleric, Ranger, Druid, Alchemist, Wizard | 6 | 6 | 6 | 5 |
+| Demoniac, Heretic | 5 | 5 | 5 | 6 |
+
+- The town type is the one the player started as (the engine reads the player's starting faction, not the town the tavern is in), the same one the week's left-most hero already comes from (6.5.2, `startingTownTypes` in `game/heroes/tavern.js:111`).
+- The engine picks a class by these odds among the classes with a free hero, then one of its free heroes evenly. The wiki says nothing on how heroes for hire are picked.
+- The left-most hero of the week is picked the same way among the starting town type's classes, where the odds are even (two classes of 6 in their own town type).
+
+### The heroes
+
+| Hero | Class | Skills | Spell | Starting army (Shadow of Death) |
+|---|---|---|---|---|
+| Fiona | Demoniac | Advanced Scouting | – | Imps 15–25, Hell Hounds 3–4, Hell Hounds 3–4 |
+| Rashka | Demoniac | Basic Scholar, Basic Wisdom | – | the class's |
+| Marius | Demoniac | Advanced Armorer | – | the class's |
+| Ignatius | Demoniac | Basic Tactics, Basic Resistance | – | Imps 15–25 three times |
+| Octavia | Demoniac | Basic Scholar, Basic Offense | – | the class's |
+| Calh | Demoniac | Basic Archery, Basic Scouting | – | Gogs 4–7 three times |
+| Pyre | Demoniac | Basic Logistics, Basic Artillery | – | Imps 15–25, Ballista, Hell Hounds 3–4 |
+| Nymus | Demoniac | Advanced Offense | – | the class's |
+| Ayden | Heretic | Basic Wisdom, Basic Intelligence | View Earth | the class's |
+| Xyron | Heretic | Basic Wisdom, Basic Scholar | Inferno | the class's |
+| Axsis | Heretic | Basic Wisdom, Basic Mysticism | Protection from Air | the class's |
+| Olema | Heretic | Basic Wisdom, Basic Ballistics | Weakness | the class's |
+| Calid | Heretic | Basic Wisdom, Basic Learning | Haste | the class's |
+| Ash | Heretic | Basic Wisdom, Basic Eagle Eye | Bloodlust | the class's |
+| Zydar | Heretic | Basic Wisdom, Basic Sorcery | Stone Skin | the class's |
+| Xarfax | Heretic | Basic Wisdom, Basic Leadership | Fireball | the class's |
+
+- The class's army: Imps 15–25, Gogs 4–7, Hell Hounds 3–4 (the game's hero table and the wiki's Shadow of Death numbers agree). Horn of the Abyss's (Imps 20–30, Gogs 5–7, Hell Hounds 4–5) are left out.
+- Skills and spells: the wiki and the engine agree, except the order of two heroes' skills: the wiki lists Rashka's Scholar before Wisdom and Pyre's Logistics before Artillery, the engine the other way round. As with Ufretin, Gem, Piquedram and Serena, we take the wiki's order.
+- Pyre's Ballista comes on the second stack's roll, as Christian's and Torosar's do (the wiki gives 100% for all three; the repo's roll was decided in 5.11.1).
+- Ayden's View Earth shows in his spell book and can't be cast until View World (4.8.8.5), as Gem's Summon Boat.
+- Specialties (Fiona's Hell Hounds, Ayden's Intelligence, ...) wait for 4.4.
+
+### The map dwellings
+
+| Dwelling | Creature | Guards | Footprint (bottom row last) |
+|---|---|---|---|
+| Imp Crucible | Imp | – | `#E` |
+| Hall of Sins | Gog | – | `E#` |
+| Kennels | Hell Hound | – | `#E` |
+| Demon Gate | Demon | – | `#E` |
+| Hell Hole | Pit Fiend | 9 | `#E` |
+| Fire Lake | Efreeti | 6 | `E#` |
+| Forsaken Palace | Devil | 3 | `#E` |
+
+- Footprints from the game's object table (homm3tools' copy), decoded as the earlier dwellings were (the decoder gives Marletto Tower `#E` and the Water Wheel `###` over `##E`, as we have them).
+- Names and creatures: the game's object table and the engine's dwelling config agree.
+- Guards: three weeks of the creature for levels 5–7 (Pit Fiends 3, Efreeti 2, Devils 1 a week), the rule of 7.4.
+
+### What we decided
+
+- Rashka's and Pyre's skills in the wiki's order.
+- The tavern picks a class by its odds in the player's starting town type, then one of the class's free heroes evenly; a class with no odds for that town type, or a player with no starting town type, counts every class evenly.
+- The demo map gets the Imp Crucible, the Hall of Sins, the Kennels and the Fire Lake on row 25 south of Brimstone and Ashenfell (entrances 6,25, 8,25, 11,25 and 14,25; the row is free). No Inferno hero, as the tavern offers them.
+
+### How it is built
+
+- `game/data/hero-classes.json`: `DEMONIAC` and `HERETIC` with `town: "INFERNO"`, their start, chances, weights and `startingArmy` (`IMP`, `GOG`, `HELL_HOUND`); every class gets `tavernChances` by town type (`{ "CASTLE": 6, "RAMPART": 6, "TOWER": 6, "INFERNO": 5 }`).
+- `game/data/heroes.json`: the sixteen heroes; the Heretics with `spellBook: true` and `spells` (`VIEW_EARTH`, `INFERNO`, `PROTECTION_FROM_AIR`, `WEAKNESS`, `HASTE`, `BLOODLUST`, `STONE_SKIN`, `FIREBALL`); `startingArmy` only for Fiona, Ignatius, Calh and Pyre (`{ "warMachine": "BALLISTA" }` on the second stack).
+- `game/data/dwellings.json`: the seven dwellings, `footprint` (`{ x: 1, y: 0 }`) for the Hall of Sins and Fire Lake, `guards` for the top three.
+- `scenarios/scenario.json`: four `DWELLING` entities on row 25.
+- The rule: `rollHeroForHire` in `game/heroes/tavern.js:67` picks a hero evenly from the free candidates (`pick(candidates, random)`). It becomes: the classes among the candidates, one picked by `heroClasses[class].tavernChances[startingTownType]`, then a hero of it. `startingTownType` already reaches `rollHeroesForHire` (`:136`) from `app/heroes/modules/tavern.module.js:84`; pass it on to `rollHeroForHire`.
+- Tests: `tests/behavior/behavior.town-tavern.test.js`, in "the week's first hero" block's setup (`:531`, two test classes with their own town types) or a new "the tavern's odds" block beside it; the tests pick heroes with `random` in `appConfig` (`LOWEST_ROLLS`, `HIGHEST_ROLLS`, `() => roll`). The existing tests that expect a hero by roll keep their results where the classes have even odds. The heroes and dwellings themselves need no tests ("Adding a town", step 8).
+
+### Left for later (6.5.12)
+
+- Specialties and portraits (4.4).
+- Never offering two heroes of one class at once (the engine's rule, not on the wiki): left out.
+- The Demon Gate, Hell Hole and Forsaken Palace aren't on the demo map.
+- Necropolis's and the later classes' odds: with their heroes.
+
 ## 6.5.13 Necropolis's creatures
 
 The first of Necropolis's three parts (Inferno's town and heroes, 6.5.11 and 6.5.12, are planned on another branch). Too large for one PR with every ability, so in six:

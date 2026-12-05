@@ -594,7 +594,7 @@ describe('town tavern behavior', () => {
       await endTurns(user, 7)
       await openTavernIn(user, 'Elmhollow')
 
-      expect(readHeroesForHire()).toEqual(['Mephala', 'Valeska'])
+      expect(readHeroesForHire()).toEqual(['Mephala', 'Ivor'])
     })
 
     test("the hero who takes the left-most hero's place may be of any town type", async () => {
@@ -647,6 +647,146 @@ describe('town tavern behavior', () => {
       await openTavernIn(reloaded.user, 'Elmhollow')
 
       expect(readHeroesForHire()).toEqual(['Ivor', 'Orrin'])
+    })
+  })
+  describe("the tavern's odds", () => {
+    const WOODLAND = 'WOODLAND'
+    const KNIGHT = gameDefinitions.heroClasses.KNIGHT
+    const ELSEWHERE = 'ELSEWHERE'
+    const aClass = ({ town = ELSEWHERE, tavernChances } = {}) => ({
+      ...KNIGHT,
+      town,
+      ...(tavernChances ? { tavernChances } : {})
+    })
+    const ODDS_OF_SIX_AGAINST_TWO_IN_CASTLE = { CASTLE: 6, WOODLAND: 2 }
+    const ODDS_OF_TWO_AGAINST_SIX_IN_CASTLE = { CASTLE: 2, WOODLAND: 6 }
+    const EVEN_ODDS = { CASTLE: 4, WOODLAND: 4 }
+    const ROLL_IN_THE_FIRST_CLASS_SHARE_OF_SIX_AGAINST_TWO = () => 0.7
+    const ROLL_PAST_HALF = () => 0.6
+    const ROLL_IN_THE_FIRST_CLASS_SHARE = () => 0.1
+    const hero = (name, heroClass) => ({ name, heroClass })
+
+    const definitionsWith = (heroClasses, heroes) => ({
+      ...gameDefinitions,
+      heroClasses,
+      heroes: Object.fromEntries(heroes.map((entry) => [entry.name.toUpperCase(), entry])),
+      towns: {
+        ...gameDefinitions.towns,
+        [WOODLAND]: aTownDefinition()
+          .withName('Woodland')
+          .withPicture({ VILLAGE_HALL: { x: 100, y: 100 }, TAVERN: { x: 200, y: 100 } })
+          .build()
+      }
+    })
+
+    const aWoodlandTown = () =>
+      aTown().withType(WOODLAND).named('Whitemoon').ownedByPlayer().withBuildings(TAVERN).at(4, 3)
+
+    const anOddsScenario = (definitions, { towns = [aWhitemoon()], heroes } = {}) =>
+      aTavernScenario({ towns, ...(heroes ? { heroes } : {}) }).withDefinitions(definitions)
+
+    const twoClassesOfThreeAndOneHeroes = (firstOdds, secondOdds) =>
+      definitionsWith(
+        {
+          FIRST: aClass({ tavernChances: firstOdds }),
+          SECOND: aClass({ tavernChances: secondOdds })
+        },
+        [hero('Ada', 'FIRST'), hero('Bea', 'FIRST'), hero('Cid', 'FIRST'), hero('Dax', 'SECOND')]
+      )
+
+    test("a roll in a class's share of the odds offers a hero of that class", async () => {
+      await startInTavern(
+        anOddsScenario(
+          definitionsWith(
+            {
+              FIRST: aClass({ tavernChances: ODDS_OF_SIX_AGAINST_TWO_IN_CASTLE }),
+              SECOND: aClass({ tavernChances: ODDS_OF_TWO_AGAINST_SIX_IN_CASTLE })
+            },
+            [hero('Ada', 'FIRST'), hero('Bea', 'FIRST'), hero('Dax', 'SECOND')]
+          )
+        ),
+        { random: ROLL_IN_THE_FIRST_CLASS_SHARE_OF_SIX_AGAINST_TWO }
+      )
+
+      expect(readHeroesForHire()[0]).toBe('Bea')
+    })
+
+    test('the same roll offers a hero of another class in a game started as another town type', async () => {
+      await startInTavern(
+        anOddsScenario(
+          twoClassesOfThreeAndOneHeroes(
+            ODDS_OF_SIX_AGAINST_TWO_IN_CASTLE,
+            ODDS_OF_TWO_AGAINST_SIX_IN_CASTLE
+          ),
+          { towns: [aWoodlandTown()] }
+        ),
+        { random: ROLL_IN_THE_FIRST_CLASS_SHARE_OF_SIX_AGAINST_TWO }
+      )
+
+      expect(readHeroesForHire()[0]).toBe('Dax')
+    })
+
+    test('a class with a single free hero is offered as often as a class with several', async () => {
+      await startInTavern(anOddsScenario(twoClassesOfThreeAndOneHeroes(EVEN_ODDS, EVEN_ODDS)), {
+        random: ROLL_PAST_HALF
+      })
+
+      expect(readHeroesForHire()[0]).toBe('Dax')
+    })
+
+    test('a class whose heroes are all on the map is skipped', async () => {
+      await startInTavern(
+        anOddsScenario(
+          twoClassesOfThreeAndOneHeroes(
+            ODDS_OF_SIX_AGAINST_TWO_IN_CASTLE,
+            ODDS_OF_TWO_AGAINST_SIX_IN_CASTLE
+          ),
+          {
+            heroes: [
+              aHero().withName('Ada').withHeroClass('FIRST').at(0, 6),
+              aHero().withId('hero-2').withName('Bea').withHeroClass('FIRST').at(1, 6),
+              aHero().withId('hero-3').withName('Cid').withHeroClass('FIRST').at(2, 6)
+            ]
+          }
+        ),
+        { random: ROLL_IN_THE_FIRST_CLASS_SHARE }
+      )
+
+      expect(readHeroesForHire()[0]).toBe('Dax')
+    })
+
+    test("the week's left-most hero is picked by the odds of the starting town type's classes", async () => {
+      await startInTavern(
+        anOddsScenario(
+          definitionsWith(
+            {
+              FIRST: aClass({ town: 'CASTLE', tavernChances: { CASTLE: 6 } }),
+              SECOND: aClass({ town: 'CASTLE', tavernChances: { CASTLE: 2 } }),
+              THIRD: aClass({ tavernChances: { CASTLE: 6 } })
+            },
+            [
+              hero('Ada', 'FIRST'),
+              hero('Bea', 'FIRST'),
+              hero('Cid', 'SECOND'),
+              hero('Eli', 'THIRD')
+            ]
+          )
+        ),
+        { random: ROLL_IN_THE_FIRST_CLASS_SHARE_OF_SIX_AGAINST_TWO }
+      )
+
+      expect(readHeroesForHire()[0]).toBe('Bea')
+    })
+
+    test('with no odds for the starting town type, every class is picked as often', async () => {
+      await startInTavern(
+        anOddsScenario(twoClassesOfThreeAndOneHeroes({ CASTLE: 6 }, { CASTLE: 2 }), {
+          towns: [aWoodlandTown()]
+        }),
+        { random: ROLL_PAST_HALF }
+      )
+
+      expect(readHeroesForHire()[0]).toBe('Dax')
     })
   })
 })
