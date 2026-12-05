@@ -83,6 +83,7 @@ const MORE_LEVEL_1 = ['Bless', 'Cure', 'Dispel', 'Haste', 'Shield', 'Slow', 'Sto
 const castle = readGameData('towns.json').CASTLE
 const rampart = readGameData('towns.json').RAMPART
 const tower = readGameData('towns.json').TOWER
+const inferno = readGameData('towns.json').INFERNO
 
 const gameDefinitions = (spells = guildSpells, towns = { CASTLE: castle }) => ({
   hero: { name: 'Sir Christian' },
@@ -254,6 +255,14 @@ describe('mage guild behavior', () => {
       await startInMageGuild(aGuildScenario({ town: aTownOfType('TOWER'), definitions }))
 
       expect(readMageGuildWindowView()).toBe("View of Tower's peaks")
+    })
+
+    test("an Inferno town's Mage Guild looks out on Inferno's lava fields", async () => {
+      const definitions = gameDefinitions(guildSpells, { CASTLE: castle, INFERNO: inferno })
+
+      await startInMageGuild(aGuildScenario({ town: aTownOfType('INFERNO'), definitions }))
+
+      expect(readMageGuildWindowView()).toBe("View of Inferno's lava fields")
     })
 
     test('a town type without art of its own looks out on a plain view', async () => {

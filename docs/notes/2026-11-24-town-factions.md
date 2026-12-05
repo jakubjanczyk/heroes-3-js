@@ -1261,7 +1261,7 @@ The wiki's dwelling template gives the HotA cost first and the original's second
 
 ### Left for later (6.5.11)
 
-- Inferno's town picture: 6.5.11b.
+- Inferno's town picture: 6.5.11b (built).
 - The Grail's Deity of Fire (7.11); the computer using the Castle Gate and weighing Inferno's buildings (8.4); an ally's gate (allies).
 - Inferno's heroes, classes and map dwellings: 6.5.12.
 
