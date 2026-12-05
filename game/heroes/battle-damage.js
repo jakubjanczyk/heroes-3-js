@@ -302,7 +302,7 @@ export function shotSequence({
     })
     strikes.push({
       ...rolled,
-      ...(attacker.fireball ? { fireball: burstHex } : {}),
+      ...(attacker.areaShot ? { areaShot: { hex: burstHex, name: attacker.areaShot.name } } : {}),
       ...describeAlsoHits(hits)
     })
     target = takeDamage(target, rolled.damage)

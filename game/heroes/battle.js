@@ -216,7 +216,7 @@ function createStack({
     lifeDrain: definition.lifeDrain ?? 0,
     breath: Boolean(definition.breath),
     threeHeads: Boolean(definition.threeHeads),
-    fireball: Boolean(definition.fireball),
+    areaShot: definition.areaShot,
     hates: definition.hates ?? [],
     ...turnStartTraitsOf(definition),
     spellAfterAttack: definition.spellAfterAttack ?? null,
@@ -1393,9 +1393,15 @@ function strikeEffects({ attackerId, lucky, fireShield }) {
   return lucky ? [{ stackId: attackerId, kind: 'goodLuck' }] : []
 }
 
-// One ball over the hex the shot was aimed at and the hexes around it.
-const fireballEffects = ({ fireball }) =>
-  fireball ? [{ hex: fireball, kind: 'areaBurst', spellName: 'Fireball' }] : []
+// A shot saved before the death cloud keeps its burst as `fireball`.
+const areaShotOf = ({ areaShot, fireball }) =>
+  areaShot ?? (fireball ? { hex: fireball, name: 'Fireball' } : null)
+
+// One burst over the hex the shot was aimed at and the hexes around it.
+function areaShotEffects(strike) {
+  const areaShot = areaShotOf(strike)
+  return areaShot ? [{ hex: areaShot.hex, kind: 'areaBurst', spellName: areaShot.name }] : []
+}
 
 function hitStack(damaged, { binds, cast, attackerId }) {
   const woken = wakeUp(damaged)
@@ -1497,7 +1503,7 @@ function strikeStack(battle, strike, retaliatorId) {
     effects: [
       ...battle.effects,
       ...strikeEffects({ attackerId, lucky, fireShield }),
-      ...fireballEffects(strike),
+      ...areaShotEffects(strike),
       ...(cast ? [{ stackId: defenderId, kind: 'spellHit', spellName: cast.spell.name }] : [])
     ],
     messages: [
@@ -1927,19 +1933,22 @@ export function resolveAttack(battle, { stackId, targetId, path, strikes }) {
 
 export const attackStack = (battle, attack) => finishAction(resolveAttack(battle, attack), attack)
 
-const FIREBALL_AREA = { from: 0, to: 1 }
+const AREA_SHOT_AREA = { from: 0, to: 1 }
 
-// The fireball bursts around the hex aimed at, or the target's front hex when it was aimed at none
+// The area shot bursts around the hex aimed at, or the target's front hex when it was aimed at none
 // of the target's hexes.
-const fireballCentre = (target, targetHex) =>
+const areaShotCentre = (target, targetHex) =>
   getStackHexes(target).find((hex) => targetHex && isSameHex(hex, targetHex)) ?? target.hex
 
-// Each stack the fireball hits is halved as a shot at it would be.
-function fireballTargetFinder(battle, centre) {
+const isSparedBy = (areaShot, stack) => areaShot.livingOnly && (stack.undead || stack.nonLiving)
+
+// Each stack the area shot hits is halved as a shot at it would be.
+function areaShotTargetFinder(battle, centre) {
   return (shooter, struck) =>
-    shooter.fireball
-      ? livingStacksIn(battle, centre, FIREBALL_AREA)
+    shooter.areaShot
+      ? livingStacksIn(battle, centre, AREA_SHOT_AREA)
           .filter(({ id }) => id !== struck.id && id !== shooter.id)
+          .filter((stack) => !isSparedBy(shooter.areaShot, stack))
           .map((stack) => ({ stack, halved: hasShotPenalty(battle, shooter, stack) }))
       : []
 }
@@ -1965,8 +1974,8 @@ export function planStackShot(
       luckRandom,
       abilityRandom,
       halved: hasShotPenalty(battle, stack, target),
-      burstHex: fireballCentre(target, targetHex),
-      alsoHitTargetsOf: fireballTargetFinder(battle, fireballCentre(target, targetHex))
+      burstHex: areaShotCentre(target, targetHex),
+      alsoHitTargetsOf: areaShotTargetFinder(battle, areaShotCentre(target, targetHex))
     })
   }
 }
