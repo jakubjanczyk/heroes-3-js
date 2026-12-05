@@ -1,4 +1,4 @@
-import { castDamageSpell, castLastingSpell, getTurnSide } from './battle.js'
+import { castDamageSpell, castLastingSpell, castRemovingSpell, getTurnSide } from './battle.js'
 import { threatOf } from './battle-ai.js'
 import { fightsFor } from './battle-stats.js'
 import { healthOf, worthOfLoss } from './battle-worth.js'
@@ -65,7 +65,12 @@ const WEIGHED_EFFECTS = new Set([
   'attackAgainstKings',
   'kingsReached',
   'attackFromDefensePercent',
-  'extraRetaliations'
+  'extraRetaliations',
+  'blind',
+  'retaliationDamagePercent',
+  'shotDamagePercent',
+  'berserk',
+  'hypnotized'
 ])
 
 const isWeighedLasting = ({ lasting }) =>
@@ -87,6 +92,15 @@ function worthOfLastingCast(battle, { side, spellId, targetIds, effects, rounds 
     effects,
     rounds
   })
+  return leavesNoEnemy(after, side) ? 0 : totalThreat(after, side) - totalThreat(battle, side)
+}
+
+// Hypnotizing the enemy's last stack leaves nothing to win the battle against while it lasts.
+const leavesNoEnemy = (battle, side) =>
+  !battle.stacks.some((stack) => stack.count > 0 && !stack.warMachine && fightsFor(stack) !== side)
+
+function worthOfRemovingCast(battle, { side, targetIds }) {
+  const after = castRemovingSpell(battle, { heroName: '', spellName: '', targetIds })
   return totalThreat(after, side) - totalThreat(battle, side)
 }
 
@@ -94,6 +108,9 @@ function weighCast(battle, { cast, side, aim, spellId }) {
   const targets = chooseHeroSpellTargets(battle, cast, aim)
   if (!targets || targets.noOne) {
     return null
+  }
+  if (cast.spell.removesSpells) {
+    return worthOfRemovingCast(battle, { side, targetIds: targets.targetIds })
   }
   const detail = heroCastDetail(battle, cast, targets)
   if (cast.spell.lasting) {
@@ -116,7 +133,7 @@ const isBetter = (candidate, best) =>
 
 function castsOfSpell(battle, { hero, side, definitions }, spellId) {
   const spell = definitions.spells?.[spellId]
-  const weighed = spell?.damage || (spell && isWeighedLasting(spell))
+  const weighed = spell?.damage || spell?.removesSpells || (spell && isWeighedLasting(spell))
   if (!weighed || !canHeroCast(battle, { hero, spell, spellId, side, definitions })) {
     return []
   }

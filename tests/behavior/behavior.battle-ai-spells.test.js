@@ -3,6 +3,8 @@ import { describe, expect, test } from 'vitest'
 
 import { createMemoryEventLog, readGameData, waitMs } from './app.utils.js'
 import {
+  castSpellAt,
+  defendUntilAttacked,
   getBattleButton,
   holdRightButtonOnBattleHero,
   playOnToNextRound,
@@ -68,11 +70,69 @@ const spells = {
     rangedDamageTakenPercent: -30
   }),
   FORTUNE: aLastingSpell({ name: 'Fortune', cost: 5, target: 'own', luck: 2 }),
-  MIRTH: aLastingSpell({ name: 'Mirth', cost: 5, target: 'own', morale: 2 })
+  MIRTH: aLastingSpell({ name: 'Mirth', cost: 5, target: 'own', morale: 2 }),
+  BLIND: aSpellDefinition()
+    .withName('Blind')
+    .withSchools(['FIRE'])
+    .withCosts([5, 5, 5, 5])
+    .withMind(true)
+    .withLasting({
+      target: 'enemy',
+      castMessage: 'The %s cannot see!',
+      effects: { blind: [1, 1, 1, 1], retaliationDamagePercent: [-50, -50, -75, -100] }
+    })
+    .describedAs('Blind description.')
+    .build(),
+  FORGETFULNESS: aSpellDefinition()
+    .withName('Forgetfulness')
+    .withSchools(['WATER'])
+    .withCosts([5, 5, 5, 5])
+    .withMind(true)
+    .withLasting({
+      target: 'enemy',
+      shootersOnly: true,
+      effects: { shotDamagePercent: [-50, -50, -100, -100] }
+    })
+    .describedAs('Forgetfulness description.')
+    .build(),
+  HYPNOTIZE: aSpellDefinition()
+    .withName('Hypnotize')
+    .withSchools(['AIR'])
+    .withCosts([5, 5, 5, 5])
+    .withMind(true)
+    .withLasting({
+      target: 'enemy',
+      healthLimit: { base: [10, 10, 20, 50], perPower: 25 },
+      effects: { hypnotized: [1, 1, 1, 1] }
+    })
+    .describedAs('Hypnotize description.')
+    .build(),
+  BERSERK: aSpellDefinition()
+    .withName('Berserk')
+    .withSchools(['FIRE'])
+    .withCosts([5, 5, 5, 5])
+    .withMind(true)
+    .withArea([
+      { from: 0, to: 0 },
+      { from: 0, to: 0 },
+      { from: 0, to: 1 },
+      { from: 0, to: 1 }
+    ])
+    .withLasting({ target: 'any', untilOwnAttack: true, effects: { berserk: [1, 1, 1, 1] } })
+    .describedAs('Berserk description.')
+    .build(),
+  DISPEL: aSpellDefinition()
+    .withName('Dispel')
+    .withSchools(['WATER'])
+    .withCosts([5, 5, 5, 5])
+    .withRemovesSpells({ targets: ['own', 'own', 'any', 'any'] })
+    .describedAs('Dispel description.')
+    .build()
 }
 
 const pikemen = (count) => ({ creature: 'PIKEMAN', count })
 const swordsmen = (count) => ({ creature: 'SWORDSMAN', count })
+const archers = (count) => ({ creature: 'ARCHER', count })
 
 // The player's hero has no spells of its own.
 const aPlayersHero = (army = [pikemen(10)]) => aHero().withName('Lord Haart').withArmy(army)
@@ -423,6 +483,121 @@ describe('a computer hero casting lasting spells behavior', () => {
       await waitMs(1000)
 
       expect(castsBy('Lord Haart')[0]).toBe("Lord Haart casts 'Bloodlust' on the Pikemen.")
+    })
+  })
+
+  describe('control spells', () => {
+    const castFirstRound = async (fight) => {
+      await startBattle(fight)
+      await waitMs(1000)
+      return castsBy(ENEMY_HERO)
+    }
+
+    const aCastingPlayersHero = (army, knownSpells) =>
+      aPlayersHero(army)
+        .withPrimarySkills({ attack: 0, defense: 0, power: 5, knowledge: 2 })
+        .withSpellBook(true)
+        .withSpells(knownSpells)
+
+    const findStack = (name) => readBattleStacks().find(({ stack }) => stack.startsWith(name))
+
+    test('given the hero has 2 Pikemen and 20 Archers when Valeska knows Blind then she blinds the Archers, whose attack is worth the most', async () => {
+      const enemy = aBlueCaster({ knownSpells: ['BLIND'] })
+      const hero = aPlayersHero([pikemen(2), archers(20)])
+
+      expect(await castFirstRound(aFight({ hero, enemy }))).toEqual([
+        `${ENEMY_HERO} casts 'Blind' on the Archers.`
+      ])
+    })
+
+    test('given the Pikemen are still blind when the next round comes then Valeska casts nothing more', async () => {
+      const enemy = aBlueCaster({ knownSpells: ['BLIND'], power: 5 })
+      const { user } = await startBattle(aFight({ enemy }))
+      await waitMs(1000)
+
+      await playOnToNextRound(user)
+
+      expect(castsBy(ENEMY_HERO)).toHaveLength(1)
+    })
+
+    test('given the hero has Pikemen and Archers when Valeska knows Forgetfulness then she casts it on the Archers', async () => {
+      const enemy = aBlueCaster({ knownSpells: ['FORGETFULNESS'] })
+      const hero = aPlayersHero([pikemen(10), archers(10)])
+
+      expect(await castFirstRound(aFight({ hero, enemy }))).toEqual([
+        `${ENEMY_HERO} casts 'Forgetfulness' on the Archers.`
+      ])
+    })
+
+    test("given the Archers are within Hypnotize's health limit when Valeska hypnotizes them then they shoot the hero's Pikemen", async () => {
+      const enemy = aBlueCaster({ knownSpells: ['HYPNOTIZE'], power: 10 })
+      const hero = aPlayersHero([archers(20), pikemen(10)])
+      const { user } = await startBattle(aFight({ hero, enemy }))
+      await waitMs(1000)
+
+      await playOnToNextRound(user)
+
+      expect(castsBy(ENEMY_HERO)[0]).toBe(`${ENEMY_HERO} casts 'Hypnotize' on the Archers.`)
+      expect(findStack('Pikemen').stack).not.toBe('Pikemen 10')
+    })
+
+    test("given three of the hero's stacks stand side by side when Valeska knows Advanced Berserk then she casts it on them and they attack each other", async () => {
+      const enemy = aBlueCaster({
+        knownSpells: ['BERSERK'],
+        secondarySkills: [{ skill: 'FIRE_MAGIC', level: 'ADVANCED' }]
+      })
+      const hero = aPlayersHero(Array.from({ length: 7 }, () => pikemen(20)))
+      const { user } = await startBattle(aFight({ hero, enemy }))
+      await waitMs(1000)
+
+      await defendUntilAttacked(user, 'Pikemen')
+
+      expect(castsBy(ENEMY_HERO)[0]).toBe(`${ENEMY_HERO} casts 'Berserk'.`)
+      expect(readStackNames().filter((name) => name.startsWith('Pikemen'))).not.toEqual(
+        Array.from({ length: 7 }, () => 'Pikemen 20')
+      )
+    })
+
+    test('given the hero has only one stack when Valeska knows Berserk then she casts nothing', async () => {
+      const enemy = aBlueCaster({ knownSpells: ['BERSERK'] })
+
+      expect(await castFirstRound(aFight({ enemy }))).toEqual([])
+    })
+
+    test('given the hero has slowed the Swordsmen when Valeska knows Dispel then she dispels the Swordsmen', async () => {
+      const enemy = aBlueCaster({ knownSpells: ['DISPEL'] })
+      const hero = aCastingPlayersHero([pikemen(10)], ['SLOW'])
+      const { user } = await startBattle(aFight({ hero, enemy }))
+      await waitMs(1000)
+
+      await castSpellAt(user, 'Slow', findStack('Swordsmen'))
+      await playOnToNextRound(user)
+
+      expect(castsBy(ENEMY_HERO)).toEqual([`${ENEMY_HERO} casts 'Dispel' on the Swordsmen.`])
+    })
+
+    test("given the hero's Pikemen have Bloodlust when Valeska knows Dispel with Advanced Water Magic then she dispels the Pikemen", async () => {
+      const enemy = aBlueCaster({
+        knownSpells: ['DISPEL'],
+        secondarySkills: [{ skill: 'WATER_MAGIC', level: 'ADVANCED' }]
+      })
+      const hero = aCastingPlayersHero([pikemen(50)], ['BLOODLUST'])
+      const { user } = await startBattle(aFight({ hero, enemy }))
+      await waitMs(1000)
+
+      await castSpellAt(user, 'Bloodlust', findStack('Pikemen'))
+      await playOnToNextRound(user)
+
+      expect(castsBy(ENEMY_HERO)).toEqual([`${ENEMY_HERO} casts 'Dispel' on the Pikemen.`])
+    })
+
+    test('given the hero has Archers when Valeska knows Tiny Bolt and Blind then she casts Blind, worth more', async () => {
+      const enemy = aBlueCaster({ knownSpells: ['TINY_BOLT', 'BLIND'] })
+      const hero = aPlayersHero([archers(20)])
+
+      const [firstCast] = await castFirstRound(aFight({ hero, enemy }))
+
+      expect(firstCast).toBe(`${ENEMY_HERO} casts 'Blind' on the Archers.`)
     })
   })
 })

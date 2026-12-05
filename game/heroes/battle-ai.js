@@ -16,7 +16,7 @@ import {
 } from './battle.js'
 import { planSummonMost } from './battle-demons.js'
 import { getCastTargets, planStackCast } from './battle-spellcasters.js'
-import { areEnemies, getMovementRange, getStackLuck, isBerserk } from './battle-stats.js'
+import { areEnemies, getMovementRange, getStackLuck, isBerserk, isBlind } from './battle-stats.js'
 import { healthOf, worthOf, worthOfLoss } from './battle-worth.js'
 import { getHexDistance, getHexNeighbours, hexKey } from './battlefield.js'
 import { chooseSelfAimedTarget } from './self-aimed-shots.js'
@@ -431,9 +431,22 @@ function arrivalThreat(battle, stack) {
   )
 }
 
-export function threatOf(battle, stack) {
-  if (stack.count <= 0 || stack.warMachine) {
+// A berserk stack's threat is its attack on the nearest stack, weighed for the side it fights for:
+// one hitting its own side threatens that side.
+function berserkThreat(battle, stack) {
+  const approach = findNearestApproach(battle, stack)
+  if (!approach || approach.distance > getMovementRange(stack)) {
     return 0
+  }
+  return weighAttack(battle, stack, approach)?.worth ?? 0
+}
+
+export function threatOf(battle, stack) {
+  if (stack.count <= 0 || stack.warMachine || isBlind(stack)) {
+    return 0
+  }
+  if (isBerserk(stack)) {
+    return berserkThreat(battle, stack)
   }
   if (canShoot(battle, stack)) {
     return findShotWorthMost(battle, stack)?.worth ?? 0

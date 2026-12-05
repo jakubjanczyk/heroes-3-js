@@ -128,4 +128,6 @@ Checked in the reference engine's battle AI (`attemptCastingSpell`): it has no r
 - The Auto-Combat Options (Creatures, Spells, Catapult, Ballista, First Aid Tent) on the System options screen.
 - Mirth and Sorrow: morale is not weighed yet, so they are never cast.
 - Healing and raising (5.7b.5c), retreat and surrender (5.7b.6).
+- A stack far from any stack it could attack well has no threat (its arrival is worth nothing against a stronger stack), so a control spell on it is worth nothing either. A stack's threat over more than its next move is for a later part.
+- Lasting spells, control spells included, are weighed as if they lasted; how many rounds they last isn't weighed yet.
 - Spells the reference engine's AI doesn't cast either or that only matter against an enemy hero's spells: Teleport, Force Field, Fire Wall, Quicksand, Land Mine, Remove Obstacle, Earthquake, Anti-Magic, Magic Mirror and the Protections.
