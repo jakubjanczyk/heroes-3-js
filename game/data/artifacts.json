@@ -658,6 +658,14 @@
     "spellPointsBackADay": 3,
     "description": "This orb helps you recover 3 extra spell points per day."
   },
+  "SPELL_SCROLL": {
+    "name": "Spell Scroll",
+    "slot": "MISC",
+    "class": "SCROLL",
+    "cost": 2500,
+    "primarySkills": {},
+    "description": "This scroll contains the [spell name] spell which is added into your spell book for as long as you carry the scroll."
+  },
   "TOME_OF_AIR_MAGIC": {
     "name": "Tome of Air Magic",
     "slot": "MISC",

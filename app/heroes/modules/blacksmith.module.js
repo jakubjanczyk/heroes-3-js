@@ -1,5 +1,5 @@
 import { isTown } from '../../../game/domain/entity-queries.js'
-import { swapIntoSlot } from '../../../game/heroes/artifacts.js'
+import { artifactDefinition, swapIntoSlot } from '../../../game/heroes/artifacts.js'
 import {
   describeBlacksmith,
   ONLY_VISITING_HEROES,
@@ -71,7 +71,7 @@ export const registerBlacksmithModule = defineModule(
       if (!hero || offerFor(townId).recruits[0].maxCount < 1) {
         return
       }
-      const slot = definitions.artifacts[artifactId].slot
+      const slot = artifactDefinition(artifactId, definitions).slot
       const { artifacts } = swapIntoSlot(hero.artifacts, artifactId, slot, definitions)
       emitAll([
         {

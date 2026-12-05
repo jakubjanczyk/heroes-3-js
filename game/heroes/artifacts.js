@@ -29,7 +29,37 @@ export const hasFullBackpack = (artifacts) =>
 
 export const NO_ARTIFACTS = Object.freeze({ worn: Object.freeze({}), backpack: Object.freeze([]) })
 
-const definitionOf = (artifactId, definitions) => definitions?.artifacts?.[artifactId]
+export const SPELL_SCROLL = 'SPELL_SCROLL'
+
+export const spellScrollPickUpMessage = (spellName) =>
+  `You find a spell scroll inscribed with the ${spellName} spell. You toss it into your backpack.`
+
+export const spellScrollId = (spell) => `${SPELL_SCROLL}:${spell}`
+
+const scrollSpellOf = (artifactId) =>
+  typeof artifactId === 'string' && artifactId.startsWith(`${SPELL_SCROLL}:`)
+    ? artifactId.slice(SPELL_SCROLL.length + 1)
+    : null
+
+function spellScrollDefinition(spell, definitions) {
+  const scroll = definitions?.artifacts?.[SPELL_SCROLL]
+  if (!scroll) {
+    return undefined
+  }
+  const spellName = definitions?.spells?.[spell]?.name ?? spell
+  return {
+    ...scroll,
+    scrollSpell: spell,
+    description: scroll.description?.replace('[spell name]', spellName)
+  }
+}
+
+export function artifactDefinition(artifactId, definitions) {
+  const spell = scrollSpellOf(artifactId)
+  return spell ? spellScrollDefinition(spell, definitions) : definitions?.artifacts?.[artifactId]
+}
+
+const definitionOf = artifactDefinition
 
 const kindOf = (artifactId, definitions) => definitionOf(artifactId, definitions)?.slot
 
@@ -194,13 +224,13 @@ function countedArtifacts(artifacts, definitions) {
   ])
   return worn.filter(
     (artifactId, index) =>
-      definitions?.artifacts?.[artifactId]?.stacks || worn.indexOf(artifactId) === index
+      definitionOf(artifactId, definitions)?.stacks || worn.indexOf(artifactId) === index
   )
 }
 
 const countedDefinitions = (artifacts, definitions) =>
   countedArtifacts(artifacts, definitions).map(
-    (artifactId) => definitions?.artifacts?.[artifactId] ?? {}
+    (artifactId) => definitionOf(artifactId, definitions) ?? {}
   )
 
 export function artifactPrimarySkills(artifacts, definitions) {
@@ -233,6 +263,14 @@ export function artifactTownsCountingAsOne(artifacts, definitions) {
 export const artifactSpells = (artifacts, definitions) => [
   ...new Set(
     countedDefinitions(artifacts, definitions).flatMap((artifact) => artifact.spells ?? [])
+  )
+]
+
+export const artifactScrollSpells = (artifacts, definitions) => [
+  ...new Set(
+    countedDefinitions(artifacts, definitions)
+      .map((artifact) => artifact.scrollSpell)
+      .filter(Boolean)
   )
 ]
 

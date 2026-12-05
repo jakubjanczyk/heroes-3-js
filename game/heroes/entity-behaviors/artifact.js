@@ -1,4 +1,4 @@
-import { hasFullBackpack } from '../artifacts.js'
+import { hasFullBackpack, spellScrollId } from '../artifacts.js'
 import {
   INTERACTION_OUTCOME_KIND_ARTIFACT_PICKED_UP,
   MOVEMENT_INTERACTION_KIND_ARTIFACT_PICK_UP
@@ -23,6 +23,7 @@ export const artifactBehavior = Object.freeze({
         kind: INTERACTION_OUTCOME_KIND_ARTIFACT_PICKED_UP,
         entityId: entity.id,
         entityType: entity.type,
+        artifact: entity.spell ? spellScrollId(entity.spell) : entity.type,
         tile,
         guards: isGuarded ? guards : null,
         cannotCarry,

@@ -107,7 +107,8 @@ function askToFightArtifactGuards(outcome) {
           type: APP_FACT_BATTLE_STARTED,
           detail: {
             ...toEntityFactDetail(outcome),
-            defender: { kind: BATTLE_DEFENDER_ARTIFACT_GUARDS, stacks: outcome.guards }
+            defender: { kind: BATTLE_DEFENDER_ARTIFACT_GUARDS, stacks: outcome.guards },
+            artifact: outcome.artifact
           }
         }
       ]
@@ -141,7 +142,7 @@ function pickUpArtifact(outcome) {
     facts: [
       {
         type: APP_FACT_ARTIFACT_PICKED_UP,
-        detail: { ...toEntityFactDetail(outcome), artifact: outcome.entityType }
+        detail: { ...toEntityFactDetail(outcome), artifact: outcome.artifact }
       }
     ]
   }
