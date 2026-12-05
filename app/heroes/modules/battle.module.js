@@ -14,6 +14,7 @@ import {
   cloneStack,
   createBattle,
   defendStack,
+  drainSpellPoints,
   endTactics,
   endTurn,
   findCloneHex,
@@ -28,6 +29,7 @@ import {
   getExperienceForKills,
   getGoodMoraleChance,
   getHealTargets,
+  getManaDrain,
   getRoundStartShooter,
   getShotTargets,
   getStackHexes,
@@ -149,6 +151,7 @@ import {
   APP_FACT_BATTLE_ENDED,
   APP_FACT_BATTLE_FINISHED,
   APP_FACT_BATTLE_SPELL_CAST,
+  APP_FACT_BATTLE_SPELL_POINTS_DRAINED,
   APP_FACT_BATTLE_STACK_ATTACKED,
   APP_FACT_BATTLE_STACK_CAST,
   APP_FACT_BATTLE_STACK_DEFENDED,
@@ -826,6 +829,7 @@ export const registerBattleModule = defineModule(
       }
 
       const stack = getActiveStack(battle)
+      drainEnemyHero(stack)
       if (freezesInPanic(stack)) {
         emit(APP_FACT_BATTLE_STACK_FROZE, { stackId: stack.id })
         continueBattle()
@@ -856,6 +860,18 @@ export const registerBattleModule = defineModule(
 
       emit(APP_FACT_BATTLE_TACTICS_ENDED, {})
       continueBattle()
+    }
+
+    function drainEnemyHero(stack) {
+      const enemyHero = heroOfSide(stack.side === 'attacker' ? 'defender' : 'attacker')
+      const spellPoints = getManaDrain(battle, stack, enemyHero?.spellPoints)
+      if (spellPoints > 0) {
+        emit(APP_FACT_BATTLE_SPELL_POINTS_DRAINED, {
+          heroId: enemyHero.id,
+          stackId: stack.id,
+          spellPoints
+        })
+      }
     }
 
     function freezesInPanic(stack) {
@@ -1524,6 +1540,17 @@ export const registerBattleModule = defineModule(
           }
         },
         {
+          type: APP_FACT_BATTLE_SPELL_POINTS_DRAINED,
+          handler: (event) => {
+            if (!battle) {
+              return
+            }
+
+            battle = drainSpellPoints(battle, event.detail)
+            showBattle()
+          }
+        },
+        {
           type: APP_FACT_BATTLE_STACK_FROZE,
           handler: (event) => {
             if (!battle) {
@@ -1793,6 +1820,7 @@ export const registerBattleModule = defineModule(
       APP_FACT_BATTLE_STACK_FROZE,
       APP_FACT_BATTLE_AUTO_COMBAT_CHANGED,
       APP_FACT_BATTLE_SPELL_CAST,
+      APP_FACT_BATTLE_SPELL_POINTS_DRAINED,
       APP_FACT_BATTLE_CATAPULT_SHOT,
       APP_FACT_BATTLE_TOWER_SHOT,
       APP_FACT_BATTLE_FINISHED,
@@ -1831,6 +1859,7 @@ export const registerBattleModule = defineModule(
       APP_FACT_BATTLE_STACK_FROZE,
       APP_FACT_BATTLE_AUTO_COMBAT_CHANGED,
       APP_FACT_BATTLE_SPELL_CAST,
+      APP_FACT_BATTLE_SPELL_POINTS_DRAINED,
       APP_FACT_BATTLE_CATAPULT_SHOT,
       APP_FACT_BATTLE_TOWER_SHOT,
       APP_FACT_BATTLE_FINISHED,

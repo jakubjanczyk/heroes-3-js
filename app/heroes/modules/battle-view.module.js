@@ -80,6 +80,12 @@ const NO_MOAT = Object.freeze({ name: '', hexes: [] })
 const EFFECT_MS = 1000
 const CHAIN_JUMP_MS = 300
 
+const PLAIN_EFFECTS = Object.freeze({
+  firstAid: { className: 'spell-hit', label: 'First Aid' },
+  regeneration: { className: 'regeneration', label: 'Regeneration' },
+  manaDrain: { className: 'mana-drain', label: 'Mana drain' }
+})
+
 const EFFECTS = Object.freeze({
   goodMorale: { icon: 'morale', label: 'Good morale', state: 'good' },
   badMorale: { icon: 'morale', label: 'Bad morale', state: 'bad' },
@@ -161,6 +167,7 @@ export const registerBattleViewModule = defineModule(
     let statusBar = null
     let battlefield = null
     let stackElements = new Map()
+    const stackEffectsEndAt = new Map()
     let shown = null
     let reachableKeys = new Set()
     let hoveredHex = null
@@ -1043,9 +1050,9 @@ export const registerBattleViewModule = defineModule(
         effect.setAttribute('aria-label', 'Resisted')
         return effect
       }
-      if (kind === 'firstAid') {
-        effect.className = 'battle-effect spell-hit'
-        effect.setAttribute('aria-label', 'First Aid')
+      if (PLAIN_EFFECTS[kind]) {
+        effect.className = `battle-effect ${PLAIN_EFFECTS[kind].className}`
+        effect.setAttribute('aria-label', PLAIN_EFFECTS[kind].label)
         return effect
       }
       if (kind === 'areaBurst') {
@@ -1085,7 +1092,19 @@ export const registerBattleViewModule = defineModule(
       setTimeout(() => effect.remove(), EFFECT_MS)
     }
 
+    // A stack's effects play one after another: its regeneration, then its mana drain.
     function showEffectOnStack(shownEffect) {
+      const now = Date.now()
+      const startsAt = Math.max(now, stackEffectsEndAt.get(shownEffect.stackId) ?? 0)
+      stackEffectsEndAt.set(shownEffect.stackId, startsAt + EFFECT_MS)
+      if (startsAt > now) {
+        setTimeout(() => playEffectOnStack(shownEffect), startsAt - now)
+        return
+      }
+      playEffectOnStack(shownEffect)
+    }
+
+    function playEffectOnStack(shownEffect) {
       const stack = stackElements.get(shownEffect.stackId)?.stack
       if (!stack) {
         return
@@ -1287,6 +1306,7 @@ export const registerBattleViewModule = defineModule(
       hexes = []
       battlefield = null
       stackElements = new Map()
+      stackEffectsEndAt.clear()
       shown = null
       reachableKeys = new Set()
       hoveredHex = null

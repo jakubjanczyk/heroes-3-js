@@ -1261,8 +1261,40 @@ The wiki's dwelling template gives the HotA cost first and the original's second
 
 ### Left for later (6.5.11)
 
-- Inferno's town picture: 6.5.11b.
+- Inferno's town picture: 6.5.11b (built).
 - The Grail's Deity of Fire (7.11); the computer using the Castle Gate and weighing Inferno's buildings (8.4); an ally's gate (allies).
+- Inferno's heroes, classes and map dwellings: 6.5.12.
+
+## 6.5.11b Inferno's town picture
+
+The last of Inferno's town parts. Stand-ins drawn in SVG, as the Castle's, Rampart's and Tower's are: its backdrop, each of its buildings' art at the places 6.5.11a gave them (`towns.json`, `INFERNO.picture`, already the game's), and the view from its Mage Guild's window. Art only: no rule changes.
+
+Checked against the Heroes 3 wiki's raw page source (Inferno, its gallery's town background `Inferno-in-background.png`, 800 x 374, and the RoE manual's sketch of the Upg. Fire Lake, `Lake-of-fire.jpg`; no renders of the other buildings) and the reference engine's Inferno town data (backdrop, structures and their places, no village houses, no extra animation, the Mage Guild window at 332,76).
+
+### What the game shows
+
+- **The backdrop**: a dark red, smoky sky with a low yellow sun on the left, black mountains along the horizon, and below them a scorched plain of red rock ridges and dark lava fields cut by glowing cracks. Small huts with pointed brown roofs and lit yellow windows stand in clusters in the bottom middle and right: they are part of the backdrop, as Tower's houses are.
+- **No village houses with the hall** (the engine's Inferno data has no house structures) and **no extra animation**: `houses` stays empty, as for the Castle and Tower.
+- **The buildings**, drawn after their names and the town's look (black and red stone, lava, fire; our choice where no source shows them, which is all but the Fire Lake): the castle a black spiked fortress at the top middle (222,44; 222,18 for the Castle), the halls a dark temple with horns at the left (0,174; 0,131 for the Capitol), the Mage Guild a dark tower gaining a storey per level (667,127 up to 667,35), the Tavern, Blacksmith, Marketplace and Resource Silo (a pool of mercury), the Brimstone Stormclouds a black cloud with lightning over the castle (297,0), the Castle Gate a burning arch (227,174), the Order of Fire a flaming brazier on a tower (593,104), the Imp Crucible a bubbling cauldron, the Hall of Sins a squat red hall, the Kennels a walled yard of kennels, the Demon Gate a gate of horns, the Hell Hole a glowing pit, the Fire Lake a lake of fire with rock spires and a domed tower on its shore (the manual's sketch), the Forsaken Palace a dark spired palace; the Birthing Pools steaming pools beside the Imp Crucible (614,256), the Cages iron cages beside the Kennels (10,301). Each upgrade draws its dwelling bigger, as the other towns' do.
+
+### What we decided
+
+- The backdrop is named "Inferno's burning plain" for the player who can't see it, and the Mage Guild window "View of Inferno's lava fields" (our wording, as the other towns').
+- The Mage Guild window's view is a small copy of the backdrop (red sky, black peaks, lava), as agreed for Rampart and Tower.
+- The hordes are drawn at the one place each has (the Imp Crucible's 614,256, the Kennels' 10,301). The engine also places them over the upgraded dwelling (614,221; 9,273); that waits for buildings that upgrade themselves (6.1), as the Griffin Bastion does.
+- The Grail's Deity of Fire (the engine's place 24,10) isn't drawn: it comes with the Grail (7.11).
+
+### How it is built
+
+- `app/heroes/presentation/inferno-town-art.js` next to `tower-town-art.js` (its shape, `app/heroes/presentation/tower-town-art.js:396`): `INFERNO_TOWN_ART` with `backdropName`, `backdrop`, `buildings` keyed by the 35 building ids `INFERNO.picture` places, no `houses`, and `guildWindow`. Shapes it shares with the others come from `town-art-shapes.js`.
+- Add `INFERNO: INFERNO_TOWN_ART` to `TOWN_ART` in `app/heroes/presentation/town-art.js:4`. The town screen (`app/heroes/modules/town-screen-view.module.js:194`, `:229`) and the Mage Guild view already read it by type; no module changes.
+- Tests: `tests/behavior/behavior.town-picture.test.js` (an "Inferno town" describe next to "a Tower town", `:432`, with a town built like `aCloudspire`, `:144`, and `startInCloudspire`, `:152`) and `tests/behavior/behavior.mage-guild.test.js` (next to the Tower window test, `:251`). Helpers already there: `readTownBackdrop`, `readTownHouses` and `readMageGuildWindowView` (`tests/behavior/town-screen.utils.js`).
+- The demo map's Brimstone and Ashenfell (`town-5`, `town-6`, `scenarios/scenario.json:148`) are Inferno towns already, for the screenshots.
+
+### Left for later (6.5.11b)
+
+- The hordes' place over an upgraded dwelling (6.1); the Grail's Deity of Fire (7.11).
+- Animation (10.3) and real sprites (10.1).
 - Inferno's heroes, classes and map dwellings: 6.5.12.
 
 ## 6.5.12 Inferno's heroes and map dwellings
@@ -1436,3 +1468,37 @@ Checked against the wiki ("Bone Dragon and Ghost Dragon": the enemy's morale −
 - The creature popup shows no abilities yet, so it lists none of these.
 - The battle hero window's morale and luck with the enemy's Devils and Dragons.
 - Necropolis's town (Unearthed Graves, Skeleton Transformer, Necromancy Amplifier, Cover of Darkness) and its heroes and map dwellings, Necromancy with them.
+
+## 6.5.13b Regenerating and mana drain
+
+### The rules
+
+Checked against the Heroes 3 wiki's raw page source ("Wight and Wraith", "Regeneration", the Restoration of Erathia manual quoted there) and the reference engine (its Necropolis creature data, and the battle flow that applies both at a stack's turn).
+
+- **Regenerating** (Wights and Wraiths): the top creature of the stack gets back up to 50 health as the stack's turn starts (the wiki's "Regeneration": "regain 50 health each combat round"; the engine: 50, clamped to the health lost). Wights and Wraiths have 18 health, so in practice the top one is back to full. Creatures already killed stay dead.
+- Once a round: not again when a stack that waited gets its turn back (the engine: "only during first turn attempt in each round").
+- **Mana drain** (Wraiths): as a Wraith stack's turn starts, the enemy hero loses 2 spell points, or what is left if fewer (the wiki: "2 spell points per round from the enemy hero ... per Wraith stack", 7 stacks drain 14; the engine: 2, at most the hero's spell points, once a round per stack).
+- With no enemy hero (the player's Wraiths against map monsters), nothing is drained.
+- Neither has a combat log line in either source (the engine shows only an animation and a sound).
+- The points are gone after the battle too: spell points are the hero's, as a spell cast in battle.
+
+### What we decided (6.5.13b)
+
+- Both are checked as the stack's turn starts, before the bad morale roll, so a Wraith that freezes still regenerates and drains (the engine runs its turn effects before fear and morale).
+- A blind or paralysed stack gets no turn here, so it neither regenerates nor drains; the engine still regenerates it. Left as it is: our blind stacks are skipped in the turn order (open question to the user).
+- No log line, as the game shows none. Each has its own animation on the stack: green light rising for regeneration (only when the top creature was wounded), a violet swirl for the drain. A stack's animations play one after another, so the drain follows the regeneration.
+
+### How it is built (6.5.13b)
+
+- Data: `regeneration: 50` on Wights and Wraiths, `manaDrain: 2` on Wraiths in `game/data/monsters.json`; read into the stack beside `magicDamper` (`game/heroes/battle.js:99`).
+- Regenerating is worked out from the battle alone, so it is no new fact: in `startTurnOf` (`game/heroes/battle.js:616`), when the starting stack has `regeneration` and hasn't waited (`hasWaited`, `:587`), its `topHealth` goes up to the health lost, at most the regeneration (as `healTopCreature`, `:1528`). `startTurnOf` runs at every turn start, from `endTurn` (`:643`) and `waitStack`.
+- Mana drain changes the hero's spell points, kept by `game/heroes/state/hero-details.js` (spent by `fact.battle.spell.cast`, `:225`), so it is a new saved fact, `fact.battle.spellPoints.drained` `{ heroId, stackId, spellPoints }` in `app/events.js` beside `APP_FACT_BATTLE_SPELL_CAST` (`:154`):
+  - `battle.module.js`'s `continueBattle` (`app/heroes/modules/battle.module.js:812`) emits it before `freezesInPanic` when the active stack drains, hasn't drained this round and the enemy hero has spell points.
+  - The battle remembers `drainedStackIds`, cleared with the round in `endTurn` as `moraleStackIds` is (`game/heroes/battle.js:654`).
+  - `hero-details.js` takes the points off, as `spendSpellPoints`.
+- Tests: `tests/behavior/behavior.battle-regeneration.test.js` and `tests/behavior/behavior.battle-mana-drain.test.js`, with builder creatures (`aCreatureDefinition().withRegeneration(50)`, `.withManaDrain(2)`); the health is read from the creature window (`tests/behavior/creature-window.utils.js`), the spell points with `readBattleSpellPoints` and `readBattleHeroSpellPoints` (`tests/behavior/battle.utils.js:532`, `:591`).
+
+### Left for later (6.5.13b)
+
+- The Trolls' regeneration comes with Stronghold's creatures, and the Elixir of Life's with the combination artifacts that are still missing; both reuse `regeneration`.
+- The creature popup lists no abilities yet.
