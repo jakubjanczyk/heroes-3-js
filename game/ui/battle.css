@@ -1038,9 +1038,11 @@
   animation-name: spell-hit;
 }
 
-/* Regeneration: green light rising up the stack; mana drain: a violet swirl pulled in. */
+/* Regeneration: green light rising up the stack; mana drain: a violet swirl pulled in; life drain:
+   red light drawn down into the stack. */
 .battle-effect.regeneration,
-.battle-effect.mana-drain {
+.battle-effect.mana-drain,
+.battle-effect.life-drain {
   inset-block-end: 10%;
   inline-size: 60px;
   block-size: 72px;
@@ -1104,6 +1106,33 @@
   to {
     opacity: 0;
     transform: scale(0.3) rotate(-540deg);
+  }
+}
+
+.battle-effect.life-drain {
+  border-radius: 50% 50% 40% 40%;
+  background:
+    radial-gradient(circle at 35% 30%, rgb(255 190 190 / 95%) 0 5%, transparent 8%),
+    radial-gradient(circle at 65% 55%, rgb(255 190 190 / 95%) 0 4%, transparent 7%),
+    linear-gradient(to bottom, rgb(220 20 40 / 95%), rgb(160 0 20 / 55%) 60%, rgb(120 0 10 / 0%));
+  filter: drop-shadow(0 0 6px rgb(255 40 60));
+  animation-name: life-drain;
+}
+
+@keyframes life-drain {
+  from {
+    opacity: 0;
+    transform: translateY(-24px) scaleY(1.1);
+  }
+
+  30%,
+  70% {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 0;
+    transform: translateY(12px) scaleY(0.6);
   }
 }
 

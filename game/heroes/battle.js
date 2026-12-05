@@ -213,6 +213,7 @@ function createStack({
     }),
     king: definition.king ?? null,
     binds: Boolean(definition.binds),
+    lifeDrain: definition.lifeDrain ?? 0,
     breath: Boolean(definition.breath),
     threeHeads: Boolean(definition.threeHeads),
     fireball: Boolean(definition.fireball),
@@ -1408,7 +1409,60 @@ const describeCastAfterHit = (cast, stack) =>
 // A strike saved before the heads keeps the breath's one stack beyond as `breath`.
 const alsoHitsOf = ({ alsoHits, breath }) => alsoHits ?? (breath ? [breath] : [])
 
+const healthLeftOf = (stack) =>
+  stack.count > 0 ? (stack.count - 1) * stack.health + stack.topHealth : 0
+
+const isLiving = (stack) => !stack.undead && !stack.nonLiving && !stack.warMachine
+
+function lifeDrainedBy(drainer, struck, { damage, fireShield }) {
+  if (!drainer?.lifeDrain || fireShield || !isLiving(struck)) {
+    return 0
+  }
+  return Math.floor((Math.min(damage, healthLeftOf(struck)) * drainer.lifeDrain) / 100)
+}
+
+function describeRisenByDrain(risen) {
+  if (risen === 0) {
+    return ''
+  }
+  return risen === 1 ? ' and one rises from the dead' : ` and ${risen} rise from the dead`
+}
+
+// "The Vampire Lords drain 40 life from the Pikemen and 2 rise from the dead."
+function describeLifeDrain(drainer, drained, struckName, risen) {
+  const drains = drainer.count === 1 ? 'drains' : 'drain'
+  return `The ${drainer.name} ${drains} ${drained} life from the ${struckName}${describeRisenByDrain(risen)}.`
+}
+
+function drainLife(battle, strike, struckBefore) {
+  const drainer = battle.stacks.find(({ id }) => id === strike.attackerId)
+  const drainable = lifeDrainedBy(drainer, struckBefore, strike)
+  if (drainable === 0) {
+    return battle
+  }
+  const drained = raiseStack(drainer, drainable, battle.definitions)
+  const healed = healthLeftOf(drained) - healthLeftOf(drainer)
+  if (healed === 0) {
+    return battle
+  }
+  const struck = battle.stacks.find(({ id }) => id === struckBefore.id)
+  return {
+    ...battle,
+    stacks: battle.stacks.map((stack) => (stack.id === drainer.id ? drained : stack)),
+    effects: [...battle.effects, { stackId: drainer.id, kind: 'lifeDrain' }],
+    messages: [
+      ...battle.messages,
+      describeLifeDrain(drainer, healed, struck.name, drained.count - drainer.count)
+    ]
+  }
+}
+
 function applyStrike(battle, strike, retaliatorId) {
+  const struckBefore = battle.stacks.find(({ id }) => id === strike.defenderId)
+  return drainLife(strikeStack(battle, strike, retaliatorId), strike, struckBefore)
+}
+
+function strikeStack(battle, strike, retaliatorId) {
   const { attackerId, defenderId, damage, lucky, fireShield, castsSpell } = strike
   const attacker = battle.stacks.find(({ id }) => id === attackerId)
   const hit = damageStack(battle, defenderId, damage)
