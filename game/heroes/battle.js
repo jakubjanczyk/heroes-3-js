@@ -103,6 +103,8 @@ const spellTraitsOf = (definition, { immunities, magicResistance, mindless }) =>
   fireShieldPercent: definition.fireShieldPercent ?? 0
 })
 
+const turnStartTraitsOf = ({ regeneration = 0, manaDrain = 0 }) => ({ regeneration, manaDrain })
+
 // The Ballista's 2-3 is multiplied by the hero's Attack plus one.
 const timesHeroAttack = ({ min, max }, skills) => {
   const times = (skills?.attack ?? 0) + 1
@@ -215,6 +217,7 @@ function createStack({
     threeHeads: Boolean(definition.threeHeads),
     fireball: Boolean(definition.fireball),
     hates: definition.hates ?? [],
+    ...turnStartTraitsOf(definition),
     spellAfterAttack: definition.spellAfterAttack ?? null,
     ...ownCastsOf(definition),
     luck,
@@ -385,6 +388,8 @@ export function createBattle({
     waitedStackIds: [],
     // The stacks whose morale took effect this round, for good or bad: it does so once a round.
     moraleStackIds: [],
+    // The stacks that drained the enemy hero's spell points this round: each does so once a round.
+    drainedStackIds: [],
     // The stack whose turn goes on whatever the turn order says: its extra turn from good morale,
     // or its turn after the hero cast a spell that changed the order.
     turnStackId: null,
@@ -612,9 +617,15 @@ function startNextTurn(battle) {
   return getRoundStartShooter(started) ? started : hitAsTurnStarts(started)
 }
 
+// Once a round, as with the moat: not when a stack that waited gets its turn back.
+const regenerated = (battle, stack) =>
+  stack.regeneration > 0 && !hasWaited(battle, stack.id)
+    ? healTopCreature(stack, stack.regeneration)
+    : stack
+
 // A defending stack keeps its Defense bonus until its next turn starts.
 function startTurnOf(battle, active) {
-  if (!active?.defenseBonus && !(active?.spells ?? []).some(endsNow)) {
+  if (!active) {
     return battle
   }
 
@@ -622,11 +633,29 @@ function startTurnOf(battle, active) {
     ...battle,
     stacks: battle.stacks.map((stack) =>
       stack.id === active.id
-        ? { ...stack, defenseBonus: 0, spells: stack.spells?.filter((spell) => !endsNow(spell)) }
+        ? {
+            ...regenerated(battle, stack),
+            defenseBonus: 0,
+            spells: stack.spells?.filter((spell) => !endsNow(spell))
+          }
         : stack
     )
   }
 }
+
+// As the stack's turn starts, before its morale: once a round, and only from an enemy hero with
+// spell points left.
+export function getManaDrain(battle, stack, enemyHeroSpellPoints) {
+  if (!stack?.manaDrain || battle.drainedStackIds?.includes(stack.id)) {
+    return 0
+  }
+  return Math.min(stack.manaDrain, enemyHeroSpellPoints ?? 0)
+}
+
+export const drainSpellPoints = (battle, { stackId }) => ({
+  ...battle,
+  drainedStackIds: [...(battle.drainedStackIds ?? []), stackId]
+})
 
 // A spell cast for N rounds is gone as the (N + 1)th round from its cast starts. One with no
 // rounds lasts until the battle ends.
@@ -657,6 +686,7 @@ export function endTurn(ended, stackId) {
     sidesCastThisRound: [],
     waitedStackIds: [],
     moraleStackIds: [],
+    drainedStackIds: [],
     turnStackId: null,
     roundStartShooters: roundStartShootersOf(battle),
     catapultAims: [],

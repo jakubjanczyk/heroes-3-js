@@ -223,6 +223,9 @@ export const heroDetailsSlice = {
     'fact.battle.ended': (heroes, detail) =>
       detail.heroId ? updateHero(() => ({ battleBonuses: [] }))(heroes, detail) : heroes,
     'fact.battle.spell.cast': spendSpellPoints,
+    'fact.battle.spellPoints.drained': updateHero((hero, { spellPoints }) => ({
+      spellPoints: hero.spellPoints - spellPoints
+    })),
     'fact.hero.adventureSpell.cast': castAdventureSpell,
     'fact.hero.spellBook.bought': updateHero(() => ({ spellBook: true })),
     'fact.hero.spells.learned': updateHero((hero, { spells }) => ({
