@@ -191,4 +191,37 @@ describe('battle blinding attack behavior', () => {
 
     expect(stackNamed('Blinders')).toEqual(blinders)
   })
+
+  describe('a curse after the attack', () => {
+    const CURSERS = {
+      CURSER: aCreatureDefinition()
+        .withName('Curser')
+        .withNamePlural('Cursers')
+        .withSpeed(20)
+        .withHealth(100)
+        .withSpellAfterAttack({ spell: 'CURSE', chance: 20, rounds: 3, skill: 1 })
+        .build()
+    }
+    const aCursingFight = () =>
+      aFight({
+        hero: aCaster({ army: [stack('CURSER', 5)] }),
+        monster: 'PIKEMAN',
+        count: 50,
+        creatures: CURSERS
+      })
+
+    // At their highest rolls the Pikemen left would do 3 each; cursed they do their minimum, 1.
+    const CURSED_STRIKE_BACK = 45
+
+    test('given a creature whose attack casts Curse hits the Pikemen when the roll is under its chance then the Pikemen strike back for their minimum damage', async () => {
+      const { user } = await startBattle(aCursingFight(), {
+        random: () => 0.99,
+        appConfig: { abilityRandom: BLINDS, resistanceRandom: NEVER }
+      })
+
+      await attackThePikemen(user)
+
+      expect(pikemenHits()[0]).toBe(`The Pikemen do ${CURSED_STRIKE_BACK} damage.`)
+    })
+  })
 })

@@ -1264,3 +1264,79 @@ The wiki's dwelling template gives the HotA cost first and the original's second
 - Inferno's town picture: 6.5.11b.
 - The Grail's Deity of Fire (7.11); the computer using the Castle Gate and weighing Inferno's buildings (8.4); an ally's gate (allies).
 - Inferno's heroes, classes and map dwellings: 6.5.12.
+
+## 6.5.13 Necropolis's creatures
+
+The first of Necropolis's three parts (Inferno's town and heroes, 6.5.11 and 6.5.12, are planned on another branch). Too large for one PR with every ability, so in six:
+
+- **6.5.13a The creatures**: the twelve creatures beside the Skeletons and Skeleton Warriors we have, with the abilities the battle already reads (undead, flying, shooting, shots, double-wide, no enemy retaliation, a spell after the attack), and two small rules that are new: the Bone and Ghost Dragons lowering the enemy's morale, and the Dragons as kings for Slayer.
+- **6.5.13b Regenerating and mana drain**: Wights and Wraiths back to full health at the start of their turn, the Wraiths taking 2 spell points from the enemy hero each round.
+- **6.5.13c The Vampire Lords' life drain**.
+- **6.5.13d The Liches' death cloud**.
+- **6.5.13e The Dread Knights' death blow and the Zombies' disease**.
+- **6.5.13f The Ghost Dragons' aging**.
+
+Until its part, a creature fights without that ability. The demo map gets a few stacks of Necropolis's creatures as map monsters, as it got the other factions'. Recruiting them comes with Necropolis's town and its map dwellings. Necromancy waits for Necropolis's heroes.
+
+### The creatures (6.5.13a)
+
+Checked against the Heroes 3 wiki's raw page source (each creature's `Template:Creature/<name>` and the pages "Black Knight and Dread Knight" and "Bone Dragon and Ghost Dragon") and the reference engine's Necropolis creature data (levels, upgrades, double-wide, shots and abilities). The engine's data holds no stats, so attack, defense, damage, health, speed, growth, cost and AI value are checked against the wiki only, as the other factions' were. Where the wiki gives a Horn of the Abyss value beside the original's, the original's is used (the Ghost Dragons' AI value: 4696, not 4919).
+
+| Creature | Tier | Att | Def | Damage | HP | Speed | Growth | Cost | AI value | Abilities |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Skeleton (have) | 1 | 5 | 4 | 1–3 | 6 | 4 | 12 | 60 | 60 | undead |
+| Skeleton Warrior (have) | 1 | 6 | 6 | 1–3 | 6 | 5 | 12 | 70 | 85 | undead |
+| Walking Dead | 2 | 5 | 5 | 2–3 | 15 | 3 | 8 | 100 | 98 | undead |
+| Zombie | 2 | 5 | 5 | 2–3 | 20 | 4 | 8 | 125 | 128 | undead, disease (6.5.13e) |
+| Wight | 3 | 7 | 7 | 3–5 | 18 | 5 | 7 | 200 | 252 | undead, flies, regenerating (6.5.13b) |
+| Wraith | 3 | 7 | 7 | 3–5 | 18 | 7 | 7 | 230 | 315 | as the Wight, mana drain (6.5.13b) |
+| Vampire | 4 | 10 | 9 | 5–8 | 30 | 6 | 4 | 360 | 555 | undead, flies, no enemy retaliation |
+| Vampire Lord | 4 | 10 | 10 | 5–8 | 40 | 9 | 4 | 500 | 783 | as the Vampire, life drain (6.5.13c) |
+| Lich | 5 | 13 | 10 | 11–13 | 30 | 6 | 3 | 550 | 848 | undead, shoots, 12 shots, death cloud (6.5.13d) |
+| Power Lich | 5 | 13 | 10 | 11–15 | 40 | 7 | 3 | 600 | 1079 | undead, shoots, 24 shots, death cloud (6.5.13d) |
+| Black Knight | 6 | 16 | 16 | 15–30 | 120 | 7 | 2 | 1200 | 2087 | undead, double-wide, curses |
+| Dread Knight | 6 | 18 | 18 | 15–30 | 120 | 9 | 2 | 1500 | 2382 | as the Black Knight, death blow (6.5.13e) |
+| Bone Dragon | 7 | 17 | 15 | 25–50 | 150 | 9 | 1 | 1800 | 3388 | undead, flies, double-wide, enemy morale −1, king of the first group |
+| Ghost Dragon | 7 | 19 | 17 | 25–50 | 200 | 14 | 1 | 3000 + 1 mercury | 4696 | as the Bone Dragon, aging (6.5.13f) |
+
+- Each basic creature gets `upgradesTo` its upgrade (both sources agree on the pairs).
+- Undead already does all it does here: −1 morale for an army with undead, no morale of their own, immune to mind spells, Destroy Undead, and the spells that leave undead out.
+- The Unearthed Graves' +6 Skeletons a week come with Necropolis's town.
+
+### The Knights' curse (6.5.13a)
+
+- The wiki ("Black Knight and Dread Knight", Special Ability: Curse): a 20% chance to put Advanced Curse on the struck stack for 3 rounds after attacking it.
+- The reference engine: a spell after the attack, Curse, with a chance of **25**, and no level or rounds given.
+- The battle's `spellAfterAttack` (the Unicorns' Blind, `game/heroes/battle.js:1245`) already casts any lasting spell with a chance, rounds and skill level, rolls the target's resistance and leaves out what is immune (undead can't be cursed, `notOnUndead` on Curse). So the curse is data: `{ "spell": "CURSE", "chance": 20, "rounds": 3, "skill": 2 }` (the wiki's 20%, agreed over the engine's 25%).
+
+### The Dragons' morale (6.5.13a)
+
+Checked against the wiki ("Bone Dragon and Ghost Dragon": the enemy's morale −1 "until the end of combat, even if all Ghost Dragons die", "not cumulative") and the engine's creature data (`MORALE` −1, battle-wide, on the opposite side, one bonus however many stacks).
+
+- An army facing Bone or Ghost Dragons has its morale lowered by 1 for the whole battle: −1 in all, however many stacks.
+- It counts with no hero too, for map monsters' Dragons against the player; the Dragons' own side is unchanged.
+- Counted when the battle starts, as the side's morale is now, so it lasts after the Dragons die (the wiki says so).
+- Stacks with no morale (undead, non-living, war machines) are unaffected, as for any morale.
+- Built as the Devils' luck is (`enemyLuckOf`, `game/heroes/battle.js:301`): a creature's `enemyMorale` (−1 on both Dragons), the lowest counting, added where the side's morale is worked out (`game/heroes/battle.js:337`). The battle's hero window (`game/heroes/battle-hero-window.js:24`) shows neither the Devils' luck nor this, as now.
+- Morale can go below 0 here and freeze a stack, unlike luck below 0, which does nothing.
+
+### Kings of the first group (Dragons, 6.5.13a)
+
+- Bone and Ghost Dragons are kings of the first group, as the Green and Gold Dragons: Slayer's Attack reaches them from Basic (the engine's `KING` 0 "affected by Slayer with no expertise"; the wiki's Slayer page lists dragons). `king: 1`, as on the Green Dragons.
+
+### How it is built (6.5.13a)
+
+- The creatures are entries in `game/data/monsters.json` with `faction: "NECROPOLIS"`, the abilities the battle already reads (`undead`, `flying`, `doubleWide`, `ranged`, `noRetaliation`, `shots`), `spellAfterAttack` on both Knights and `king: 1` and `enemyMorale: -1` on both Dragons.
+- `enemyMoraleOf` beside `enemyLuckOf` in `game/heroes/battle.js`.
+- The demo map gets Walking Dead, Wights, Vampires, Liches, Black Knights and Bone Dragons as map monsters near the Inferno ones (`node scripts/demo-map.mjs` for free tiles).
+- Tests:
+  - `tests/behavior/behavior.battle-morale-and-luck.test.js`, a `describe("the enemy's Bone Dragons")` beside the Devils' (`:393`), with a builder creature that has `enemyMorale: -1`.
+  - The curse: the Unicorns' `spellAfterAttack` tests (`tests/behavior/behavior.battle-blinding-attack.test.js`) cover the rule; one test that a creature whose attack casts Curse makes the struck stack do its minimum damage shows the ability isn't tied to Blind.
+  - No tests for the creature data itself (AGENTS.md).
+
+### Left for later (6.5.13a)
+
+- Regenerating and mana drain, life drain, the death cloud, the death blow and disease, aging: 6.5.13b to 6.5.13f.
+- The creature popup shows no abilities yet, so it lists none of these.
+- The battle hero window's morale and luck with the enemy's Devils and Dragons.
+- Necropolis's town (Unearthed Graves, Skeleton Transformer, Necromancy Amplifier, Cover of Darkness) and its heroes and map dwellings, Necromancy with them.
