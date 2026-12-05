@@ -220,6 +220,7 @@ function createStack({
     hates: definition.hates ?? [],
     ...turnStartTraitsOf(definition),
     spellAfterAttack: definition.spellAfterAttack ?? null,
+    deathBlowChance: definition.deathBlowChance,
     ...ownCastsOf(definition),
     luck,
     ...combatSkills,
@@ -1261,6 +1262,7 @@ export function planStackAttack(
           hexesWalked: path.length,
           random,
           luckRandom,
+          abilityRandom,
           castAfterHit: castAfterHit(arrived, { abilityRandom, resistanceRandom }),
           alsoHitTargetsOf: alsoHitTargetFinder(arrived.stacks, { attackerId: stack.id, fromHex })
         })
@@ -1386,12 +1388,20 @@ function describeDealt(attacker, damage, fireShield) {
 }
 
 // A Fire Shield's burst shows over the stack it shields as it burns the striker.
-function strikeEffects({ attackerId, lucky, fireShield }) {
+function strikeEffects({ attackerId, defenderId, lucky, deathBlow, fireShield }) {
   if (fireShield) {
     return [{ stackId: attackerId, kind: 'spellHit', spellName: 'Fire Shield' }]
   }
-  return lucky ? [{ stackId: attackerId, kind: 'goodLuck' }] : []
+  return [
+    ...(lucky ? [{ stackId: attackerId, kind: 'goodLuck' }] : []),
+    ...(deathBlow ? [{ stackId: defenderId, kind: 'deathBlow' }] : [])
+  ]
 }
+
+const describeDeathBlow = (attacker) =>
+  attacker.count === 1
+    ? `The ${attacker.name} does double damage!`
+    : `The ${attacker.name} do double damage!`
 
 // A shot saved before the death cloud keeps its burst as `fireball`.
 const areaShotOf = ({ areaShot, fireball }) =>
@@ -1469,7 +1479,7 @@ function applyStrike(battle, strike, retaliatorId) {
 }
 
 function strikeStack(battle, strike, retaliatorId) {
-  const { attackerId, defenderId, damage, lucky, fireShield, castsSpell } = strike
+  const { attackerId, defenderId, damage, lucky, deathBlow, fireShield, castsSpell } = strike
   const attacker = battle.stacks.find(({ id }) => id === attackerId)
   const hit = damageStack(battle, defenderId, damage)
   const { damaged } = hit
@@ -1502,13 +1512,14 @@ function strikeStack(battle, strike, retaliatorId) {
     }),
     effects: [
       ...battle.effects,
-      ...strikeEffects({ attackerId, lucky, fireShield }),
+      ...strikeEffects({ attackerId, defenderId, lucky, deathBlow, fireShield }),
       ...areaShotEffects(strike),
       ...(cast ? [{ stackId: defenderId, kind: 'spellHit', spellName: cast.spell.name }] : [])
     ],
     messages: [
       ...battle.messages,
       ...(lucky ? [`Good luck shines on the ${attacker.name}.`] : []),
+      ...(deathBlow ? [describeDeathBlow(attacker)] : []),
       ...describeDamage(dealt, losses),
       ...(binds ? [describeBinding(damaged)] : []),
       ...describeCastAfterHit(cast, damaged)
