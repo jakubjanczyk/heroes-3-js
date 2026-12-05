@@ -23,7 +23,7 @@ const BLASTER = aCreatureDefinition()
   .withSpeed(20)
   .withAbilities(['ranged', 'flying'])
   .withShots(10)
-  .withFireball(true)
+  .withAreaShot({ name: 'Fireball' })
   .build()
 
 const aPlodder = (overrides = {}) => ({

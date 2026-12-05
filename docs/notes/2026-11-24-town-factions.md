@@ -1535,3 +1535,37 @@ Checked against the Heroes 3 wiki's raw page source ("Vampire and Vampire Lord",
 
 - The creature popup lists no abilities yet.
 - Soul steal and the drain of other creatures (Horn of the Abyss) are left out.
+
+## 6.5.13d The Liches' death cloud
+
+### The rules
+
+Checked against the Heroes 3 wiki's raw page source ("Lich and Power Lich", Special Ability: Death Cloud, and the Restoration of Erathia manual quoted there: "always causes damage in the target hex but also attacks all non-undead creatures in adjacent hexes"; `Translation_Data/GENRLTXT.TXT` for the log) and the reference engine (the Liches' `SPELL_LIKE_ATTACK` with its `deathCloud` ability: range 0–1, damage, "not magical", and its target condition leaving out non-living, mechanical, siege weapons, undead and gargoyles). It is the Magogs' fireball (6.5.8d) with one difference: who the cloud spares.
+
+- **What it hits**: a shot of Liches or Power Liches also hits every stack on the six hexes around the struck hex, friend or foe, each stack once, a double-wide one standing on two of them too (both sources).
+- **Only the living around**: undead and non-living creatures (Golems, Gargoyles, later the Elementals) on the hexes around take nothing (the wiki's immunity list; the engine's target condition). Both sources also spare war machines; we decided against them (below). The struck stack itself always takes the shot, undead or not (the wiki: "the immunity only concerns the Cloud").
+- **Shots only**: Liches in melee and their strike back hit only their target (the wiki: "only works when they attack at range"; the engine, as for the Magogs).
+- **Not a spell**: spell immunity, magic resistance, the Golems' spell damage reduction and the Protection spells don't stop or lower it (the engine's "not magical"; the wiki says nothing beyond its immunity list).
+- **Damage**: each stack around takes its own roll against its own Defense, halved for distance and walls from where it stands; luck doubles only the target's; the stacks around are hit even when the shot kills the target; no strike back, no Fire Shield burn (as the fireball, the engine; the wiki: "the amount is calculated individually").
+- **Combat log**: as the Magogs': "The Liches do 90 damage." (`core.genrltxt.377`), then "12 creatures perish." (`378`, `379`) when a stack around was hit.
+- **The burst**: one cloud over the struck hex and the six around it (the engine's `SP04_`, the death cloud sound), labelled "Death Cloud".
+- **The computer's Liches** weigh a shot by the whole cloud, as the Magogs; their own undead stacks next to the target cost nothing.
+- Necropolis's arrow towers shoot without the cloud (the wiki); they come with Necropolis's town.
+
+### What we decided (6.5.13d)
+
+- Refactor first: the Magogs' `fireball: true` becomes `areaShot: { "name": "Fireball" }`, and the Liches get `areaShot: { "name": "Death Cloud", "livingOnly": true }`, so the two share one finder (`fireballTargetFinder`, `game/heroes/battle.js:1938`), one saved field (`fireball`, `game/heroes/battle-damage.js:305`, renamed `areaShot` with its hex and name) and one burst effect (`fireballEffects`, `game/heroes/battle.js:1397`, which hard-codes `'Fireball'`). Saved games keep loading: a saved `fireball` hex is read as a Fireball burst.
+- War machines on the hexes around are hit by the cloud, against both sources: the owner's call.
+- `livingOnly` leaves out the undead and the non-living around (not `isLiving`, `game/heroes/battle.js:1415`, which also leaves out war machines).
+
+### How it is built (6.5.13d)
+
+- Data: `areaShot` on `MAGOG`, `LICH`, `POWER_LICH` in `game/data/monsters.json`; read at `game/heroes/battle.js:219` in place of `fireball`.
+- The view: `areaBurst` (`app/heroes/modules/battle-view.module.js:1059`) already labels the burst with its `spellName`; a dark-green colour for the Death Cloud beside the fireball's CSS.
+- Tests: `tests/behavior/behavior.battle-death-cloud.test.js`, built as `behavior.battle-fireball.test.js` (`aFight`, `aCaster` from `battle-lasting-spells.fixtures.js`; `shootAt`, `readBattleStacks`, `readBattleEffects`, `readCombatMessages` from `battle.utils.js`), with a builder creature `.withAreaShot({ name: 'Death Cloud', livingOnly: true })`; the fireball tests move to `.withAreaShot({ name: 'Fireball' })`.
+
+### Left for later (6.5.13d)
+
+- The hover's damage estimate shows only the target's, as for the fireball.
+- The creature popup lists no abilities.
+- Necropolis's arrow towers (with its town).

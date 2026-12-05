@@ -1158,6 +1158,17 @@
   animation-name: spell-hit;
 }
 
+.battle-effect.area-burst[aria-label="Death Cloud"] {
+  background: radial-gradient(
+    ellipse,
+    rgb(200 230 170 / 90%) 0 14%,
+    rgb(90 140 60 / 85%) 32%,
+    rgb(40 80 30 / 70%) 52%,
+    rgb(20 40 15 / 35%) 64%,
+    transparent 72%
+  );
+}
+
 /* A shield ring where the spell would have burst. */
 .battle-effect.spell-resisted {
   inset-block-end: 20%;
