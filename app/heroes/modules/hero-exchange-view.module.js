@@ -1,4 +1,5 @@
 import { canDismissStack } from '../../../game/heroes/army-exchange.js'
+import { artifactDefinition } from '../../../game/heroes/artifacts.js'
 import { combinationQuestionAt } from '../../../game/heroes/combination-artifacts.js'
 import { describeCreatureWindow } from '../../../game/heroes/creature-window.js'
 import { getHeroArmy } from '../../../game/heroes/hero-army.js'
@@ -186,7 +187,7 @@ export const registerHeroExchangeViewModule = defineModule(
       }
       heldPicture.show(
         exchange.querySelector('.hero-exchange__window'),
-        definitions?.artifacts?.[held]
+        artifactDefinition(held, definitions)
       )
     }
 
@@ -215,7 +216,7 @@ export const registerHeroExchangeViewModule = defineModule(
       if (askAboutCombination(source)) {
         return
       }
-      const artifact = definitions?.artifacts?.[source.dataset.artifact]
+      const artifact = artifactDefinition(source.dataset.artifact, definitions)
       popup = renderDescriptionPopup(document, {
         title: artifact.name,
         description: artifact.description

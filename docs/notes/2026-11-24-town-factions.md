@@ -486,7 +486,7 @@ Checked against the Heroes 3 wiki's raw page source (Ranger, Druid, Hero class, 
 | Hero | Class | Skills | Spell | Starting army |
 |---|---|---|---|---|
 | Mephala | Ranger | Basic Leadership, Basic Armorer | – | Centaurs 12–24, Dwarves 3–5, Wood Elves 3–6 |
-| Ufretin | Ranger | Basic Luck, Basic Resistance (order: see below) | – | Dwarves 3–5, Dwarves 3–5, Dwarves 3–5 |
+| Ufretin | Ranger | Basic Luck, Basic Resistance  | – | Dwarves 3–5, Dwarves 3–5, Dwarves 3–5 |
 | Jenova | Ranger | Advanced Archery | – | Centaurs, Dwarves, Wood Elves |
 | Ryland | Ranger | Basic Leadership, Basic Diplomacy | – | Centaurs, Dwarves, Wood Elves |
 | Thorgrim | Ranger | Advanced Resistance | – | Centaurs, Dwarves, Wood Elves |
@@ -496,7 +496,7 @@ Checked against the Heroes 3 wiki's raw page source (Ranger, Druid, Hero class, 
 | Coronius | Druid | Basic Wisdom, Basic Scholar | Slayer | Centaurs, Dwarves, Wood Elves |
 | Uland | Druid | Advanced Wisdom, Basic Ballistics | Cure | Centaurs, Dwarves, Wood Elves |
 | Elleshar | Druid | Basic Wisdom, Basic Intelligence | Curse | Centaurs, Dwarves, Wood Elves |
-| Gem | Druid | Basic Wisdom, Basic First Aid (order: see below) | Summon Boat | Centaurs 12–24, First Aid Tent, Wood Elves 3–6 |
+| Gem | Druid | Basic Wisdom, Basic First Aid  | Summon Boat | Centaurs 12–24, First Aid Tent, Wood Elves 3–6 |
 | Malcom | Druid | Basic Wisdom, Basic Eagle Eye | Magic Arrow | Centaurs, Dwarves, Wood Elves |
 | Melodia | Druid | Basic Wisdom, Basic Luck | Fortune | Centaurs, Dwarves, Wood Elves |
 | Alagar | Druid | Basic Wisdom, Basic Sorcery | Ice Bolt | Centaurs, Dwarves, Wood Elves |
@@ -1100,3 +1100,162 @@ Checked against the Heroes 3 wiki's raw page source (Tower, its gallery's town b
 - The Artifact Merchants (the engine's `special1`, 674,276) with trading (7.16); the Grail's Skyship (7.11).
 - Animation (10.3) and real sprites (10.1).
 - Tower's heroes, classes and map dwellings: 6.5.10.
+
+## 6.5.10 Tower's heroes and map dwellings
+
+Tower's two hero classes, its sixteen heroes, and six of its seven creature dwellings on the adventure map. All data, as Rampart's (6.5.6) were.
+
+Checked against the Heroes 3 wiki's raw page source (Alchemist, Wizard, and each hero's page with its `nmb_` and `chance_` numbers, whose `{{swh|…|…}}` gives Horn of the Abyss's first and Shadow of Death's second; Golem Factory; Tower creature dwellings), the game's hero class and hero tables (`HCTRAITS.TXT` and `HOTRAITS.TXT`, an English copy of the original files on GitHub), the reference engine's hero class, Tower hero and dwelling configs, and the game's object table (homm3tools' copy) for the dwellings' footprints.
+
+### The hero classes
+
+| | Alchemist | Wizard |
+|---|---|---|
+| Kind | Might | Magic |
+| Attack / Defense / Power / Knowledge at the start | 1 / 1 / 2 / 2 | 0 / 0 / 2 / 3 |
+| A level up to 9 (Attack / Defense / Power / Knowledge, %) | 30 / 30 / 20 / 20 | 10 / 10 / 40 / 40 |
+| From level 10 | 30 / 30 / 20 / 20 | 30 / 20 / 20 / 30 |
+
+- Secondary skill weights (Alchemist / Wizard): Pathfinding 4 / 2, Archery 5 / 2, Logistics 6 / 2, Scouting 4 / 2, Diplomacy 3 / 4, Navigation 3 / 1, Leadership 3 / 4, Wisdom 6 / 10, Mysticism 4 / 8, Luck 2 / 4, Ballistics 6 / 4, Eagle Eye 3 / 8, Necromancy 0 / 0, Estates 4 / 5, Fire Magic 1 / 2, Air Magic 4 / 6, Water Magic 2 / 3, Earth Magic 3 / 3, Scholar 3 / 9, Tactics 4 / 1, Artillery 4 / 1, Learning 10 / 4, Offense 6 / 1, Armorer 8 / 1, Intelligence 4 / 10, Sorcery 3 / 8, Resistance 5 / 0, First Aid 2 / 7. The wiki and the game's table agree on every number (the wiki's Interference is Horn of the Abyss's and is left out).
+- **Alchemists are a might class that starts with a spell book** (the wiki's Alchemist page; every Alchemist has a spell in both the wiki and the engine). Nothing new in code: a hero's `spellBook` and `spells` in `heroes.json` already give it whatever the class. Being might, Wisdom is offered at least every 6 levels and a magic school every 4, as for Knights and Rangers.
+- The tavern's odds: the Alchemist and Wizard are 6 in a Castle, a Rampart and a Tower, as the Knight, Cleric, Ranger and Druid are (the game's class table), so the tavern's pick stays even; odds by town wait for Inferno's heroes, whose classes have 5 there.
+
+### The heroes
+
+| Hero | Class | Skills | Spell | Starting army (Shadow of Death) |
+|---|---|---|---|---|
+| Piquedram | Alchemist | Basic Mysticism, Basic Scouting | Shield | Stone Gargoyles 3–5 three times |
+| Thane | Alchemist | Advanced Scholar | Magic Arrow | the class's |
+| Josephine | Alchemist | Basic Mysticism, Basic Sorcery | Haste | Gremlins 30–40, Stone Golems 2, Stone Golems 2–3 |
+| Neela | Alchemist | Basic Scholar, Basic Armorer | Shield | Gremlins 30–40, Stone Gargoyles 3–5, Stone Golems 2–3 |
+| Torosar | Alchemist | Basic Mysticism, Basic Tactics | Magic Arrow | Gremlins 30–40, Ballista, Stone Golems 2–3 |
+| Fafner | Alchemist | Basic Scholar, Basic Resistance | Haste | the class's |
+| Rissa | Alchemist | Basic Mysticism, Basic Offense | Magic Arrow | the class's |
+| Iona | Alchemist | Basic Scholar, Basic Intelligence | Magic Arrow | the class's |
+| Astral | Wizard | Advanced Wisdom | Hypnotize | the class's |
+| Halon | Wizard | Basic Wisdom, Basic Mysticism | Stone Skin | the class's |
+| Serena | Wizard | Basic Eagle Eye, Basic Wisdom | Dispel | the class's |
+| Daremyth | Wizard | Basic Wisdom, Basic Intelligence | Fortune | the class's |
+| Theodorus | Wizard | Basic Wisdom, Basic Ballistics | Shield | the class's |
+| Solmyr | Wizard | Basic Wisdom, Basic Sorcery | Chain Lightning | the class's |
+| Cyra | Wizard | Basic Wisdom, Basic Diplomacy | Haste | the class's |
+| Aine | Wizard | Basic Wisdom, Basic Scholar | Curse | the class's |
+
+- The classes' army: Gremlins 30–40, Stone Gargoyles 3–5, Stone Golems 2–3 (the game's hero table; the wiki's Shadow of Death numbers on each hero's page). Horn of the Abyss's (Gargoyles 5–7, Golems 4–5) are left out.
+- Skills and spells: the wiki and the engine agree, except the order of two heroes' skills: the wiki lists Piquedram's Mysticism before Scouting and Serena's Eagle Eye before Wisdom, the engine the other way round. As with Ufretin and Gem, we take the wiki's order.
+- Josephine's second stack is 2 Stone Golems, never 3: both sources (the wiki calls it a Shadow of Death bug that Horn of the Abyss fixed).
+- **Neela's second stack differs**: the game's table (this copy) says 4 Stone Gargoyles, the wiki 3–5. We take the wiki's 3–5.
+- Torosar's Ballista comes on the second stack's roll (88 or less, the wiki's 88%), as Christian's does; war machines in a starting army already work (5.11.1).
+- Dracon, a Wizard of the campaigns, isn't offered in taverns (not in the engine's Tower heroes); left out.
+
+### The map dwellings
+
+| Dwelling | Creature | Guards | Footprint (bottom row last) |
+|---|---|---|---|
+| Workshop | Gremlin | – | `#E` |
+| Parapet | Stone Gargoyle | – | `#E` |
+| Mage Tower | Mage | – | `#E` |
+| Altar of Wishes | Genie | 9 | `#E` |
+| Golden Pavilion | Naga | 6 | `##` over `#E` |
+| Cloud Temple | Giant | 3 | `#.` over `#E` |
+
+- Footprints from the game's object table (homm3tools' copy), decoded as the earlier dwellings were (Marletto Tower `#E`, Centaur Stables `#E`, Dwarf Cottage `E#` as we have them).
+- Names and creatures: the game's object names and the engine's dwelling config agree.
+- Guards: three weeks of the creature for levels 5–7 (Genies 3, Nagas 2, Giants 1 a week), the rule of 7.4 the code already applies through `guards`.
+- **The Golem Factory is not a plain dwelling**: Tower has no single-creature map dwelling for Stone Golems; the Golem Factory sells Stone, Iron, Gold and Diamond Golems (growth 6 / 6 / 3 / 2), guarded by 9 Gold and 6 Diamond Golems (the wiki and the engine agree). It needs a dwelling with several creatures and the neutral Gold and Diamond Golems; left out (below).
+
+### What we decided
+
+- Neela's second stack: the wiki's 3–5.
+- Piquedram's and Serena's skills in the wiki's order (as decided for Ufretin and Gem).
+- The demo map gets the Workshop, the Parapet and the Cloud Temple south of Cloudspire (`town-3`, tile 42,35; row 41 is free). No Tower hero, as the tavern offers them.
+
+### How it is built
+
+- `game/data/hero-classes.json`: `ALCHEMIST` and `WIZARD` with `town: "TOWER"`, their start, chances, weights and `startingArmy` (`GREMLIN`, `STONE_GARGOYLE`, `STONE_GOLEM`).
+- `game/data/heroes.json`: the sixteen heroes, each with `spellBook: true` and `spells`; `startingArmy` only for Piquedram, Josephine, Neela and Torosar (`{ "warMachine": "BALLISTA" }` on the second stack, as Christian's).
+- `game/data/dwellings.json`: the six dwellings, `footprint` for the Golden Pavilion and Cloud Temple, `guards` for the top three.
+- `scenarios/scenario.json`: three `DWELLING` entities south of Cloudspire.
+- No code and no new tests: a town's heroes and dwellings that are all data need none ("Adding a town", step 8). Hiring a hero with a spell book (`tests/behavior/behavior.town-tavern.test.js:369`), a hero's own starting army and war machine (`:285`, `:326`), and dwellings with footprints and guards (`tests/behavior/behavior.map-dwellings.test.js`) are already tested. The screenshots show Solmyr or another Tower hero in a tavern, and the three dwellings on the demo map.
+
+### Left for later (6.5.10)
+
+- Specialties and portraits (4.4).
+- The Golem Factory: with a dwelling that sells several creatures, which the Elemental Conflux (Conflux) and the computer's dwelling choice also need, and the neutral Gold and Diamond Golems (with the neutral creatures, 5.1).
+- The tavern's class odds by town: with Inferno's heroes.
+
+## 6.5.13 Necropolis's creatures
+
+The first of Necropolis's three parts (Inferno's town and heroes, 6.5.11 and 6.5.12, are planned on another branch). Too large for one PR with every ability, so in six:
+
+- **6.5.13a The creatures**: the twelve creatures beside the Skeletons and Skeleton Warriors we have, with the abilities the battle already reads (undead, flying, shooting, shots, double-wide, no enemy retaliation, a spell after the attack), and two small rules that are new: the Bone and Ghost Dragons lowering the enemy's morale, and the Dragons as kings for Slayer.
+- **6.5.13b Regenerating and mana drain**: Wights and Wraiths back to full health at the start of their turn, the Wraiths taking 2 spell points from the enemy hero each round.
+- **6.5.13c The Vampire Lords' life drain**.
+- **6.5.13d The Liches' death cloud**.
+- **6.5.13e The Dread Knights' death blow and the Zombies' disease**.
+- **6.5.13f The Ghost Dragons' aging**.
+
+Until its part, a creature fights without that ability. The demo map gets a few stacks of Necropolis's creatures as map monsters, as it got the other factions'. Recruiting them comes with Necropolis's town and its map dwellings. Necromancy waits for Necropolis's heroes.
+
+### The creatures (6.5.13a)
+
+Checked against the Heroes 3 wiki's raw page source (each creature's `Template:Creature/<name>` and the pages "Black Knight and Dread Knight" and "Bone Dragon and Ghost Dragon") and the reference engine's Necropolis creature data (levels, upgrades, double-wide, shots and abilities). The engine's data holds no stats, so attack, defense, damage, health, speed, growth, cost and AI value are checked against the wiki only, as the other factions' were. Where the wiki gives a Horn of the Abyss value beside the original's, the original's is used (the Ghost Dragons' AI value: 4696, not 4919).
+
+| Creature | Tier | Att | Def | Damage | HP | Speed | Growth | Cost | AI value | Abilities |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Skeleton (have) | 1 | 5 | 4 | 1–3 | 6 | 4 | 12 | 60 | 60 | undead |
+| Skeleton Warrior (have) | 1 | 6 | 6 | 1–3 | 6 | 5 | 12 | 70 | 85 | undead |
+| Walking Dead | 2 | 5 | 5 | 2–3 | 15 | 3 | 8 | 100 | 98 | undead |
+| Zombie | 2 | 5 | 5 | 2–3 | 20 | 4 | 8 | 125 | 128 | undead, disease (6.5.13e) |
+| Wight | 3 | 7 | 7 | 3–5 | 18 | 5 | 7 | 200 | 252 | undead, flies, regenerating (6.5.13b) |
+| Wraith | 3 | 7 | 7 | 3–5 | 18 | 7 | 7 | 230 | 315 | as the Wight, mana drain (6.5.13b) |
+| Vampire | 4 | 10 | 9 | 5–8 | 30 | 6 | 4 | 360 | 555 | undead, flies, no enemy retaliation |
+| Vampire Lord | 4 | 10 | 10 | 5–8 | 40 | 9 | 4 | 500 | 783 | as the Vampire, life drain (6.5.13c) |
+| Lich | 5 | 13 | 10 | 11–13 | 30 | 6 | 3 | 550 | 848 | undead, shoots, 12 shots, death cloud (6.5.13d) |
+| Power Lich | 5 | 13 | 10 | 11–15 | 40 | 7 | 3 | 600 | 1079 | undead, shoots, 24 shots, death cloud (6.5.13d) |
+| Black Knight | 6 | 16 | 16 | 15–30 | 120 | 7 | 2 | 1200 | 2087 | undead, double-wide, curses |
+| Dread Knight | 6 | 18 | 18 | 15–30 | 120 | 9 | 2 | 1500 | 2382 | as the Black Knight, death blow (6.5.13e) |
+| Bone Dragon | 7 | 17 | 15 | 25–50 | 150 | 9 | 1 | 1800 | 3388 | undead, flies, double-wide, enemy morale −1, king of the first group |
+| Ghost Dragon | 7 | 19 | 17 | 25–50 | 200 | 14 | 1 | 3000 + 1 mercury | 4696 | as the Bone Dragon, aging (6.5.13f) |
+
+- Each basic creature gets `upgradesTo` its upgrade (both sources agree on the pairs).
+- Undead already does all it does here: −1 morale for an army with undead, no morale of their own, immune to mind spells, Destroy Undead, and the spells that leave undead out.
+- The Unearthed Graves' +6 Skeletons a week come with Necropolis's town.
+
+### The Knights' curse (6.5.13a)
+
+- The wiki ("Black Knight and Dread Knight", Special Ability: Curse): a 20% chance to put Advanced Curse on the struck stack for 3 rounds after attacking it.
+- The reference engine: a spell after the attack, Curse, with a chance of **25**, and no level or rounds given.
+- The battle's `spellAfterAttack` (the Unicorns' Blind, `game/heroes/battle.js:1245`) already casts any lasting spell with a chance, rounds and skill level, rolls the target's resistance and leaves out what is immune (undead can't be cursed, `notOnUndead` on Curse). So the curse is data: `{ "spell": "CURSE", "chance": 20, "rounds": 3, "skill": 2 }` (the wiki's 20%, agreed over the engine's 25%).
+
+### The Dragons' morale (6.5.13a)
+
+Checked against the wiki ("Bone Dragon and Ghost Dragon": the enemy's morale −1 "until the end of combat, even if all Ghost Dragons die", "not cumulative") and the engine's creature data (`MORALE` −1, battle-wide, on the opposite side, one bonus however many stacks).
+
+- An army facing Bone or Ghost Dragons has its morale lowered by 1 for the whole battle: −1 in all, however many stacks.
+- It counts with no hero too, for map monsters' Dragons against the player; the Dragons' own side is unchanged.
+- Counted when the battle starts, as the side's morale is now, so it lasts after the Dragons die (the wiki says so).
+- Stacks with no morale (undead, non-living, war machines) are unaffected, as for any morale.
+- Built as the Devils' luck is (`enemyLuckOf`, `game/heroes/battle.js:301`): a creature's `enemyMorale` (−1 on both Dragons), the lowest counting, added where the side's morale is worked out (`game/heroes/battle.js:337`). The battle's hero window (`game/heroes/battle-hero-window.js:24`) shows neither the Devils' luck nor this, as now.
+- Morale can go below 0 here and freeze a stack, unlike luck below 0, which does nothing.
+
+### Kings of the first group (Dragons, 6.5.13a)
+
+- Bone and Ghost Dragons are kings of the first group, as the Green and Gold Dragons: Slayer's Attack reaches them from Basic (the engine's `KING` 0 "affected by Slayer with no expertise"; the wiki's Slayer page lists dragons). `king: 1`, as on the Green Dragons.
+
+### How it is built (6.5.13a)
+
+- The creatures are entries in `game/data/monsters.json` with `faction: "NECROPOLIS"`, the abilities the battle already reads (`undead`, `flying`, `doubleWide`, `ranged`, `noRetaliation`, `shots`), `spellAfterAttack` on both Knights and `king: 1` and `enemyMorale: -1` on both Dragons.
+- `enemyMoraleOf` beside `enemyLuckOf` in `game/heroes/battle.js`.
+- The demo map gets Walking Dead, Wights, Vampires, Liches, Black Knights and Bone Dragons as map monsters near the Inferno ones (`node scripts/demo-map.mjs` for free tiles).
+- Tests:
+  - `tests/behavior/behavior.battle-morale-and-luck.test.js`, a `describe("the enemy's Bone Dragons")` beside the Devils' (`:393`), with a builder creature that has `enemyMorale: -1`.
+  - The curse: the Unicorns' `spellAfterAttack` tests (`tests/behavior/behavior.battle-blinding-attack.test.js`) cover the rule; one test that a creature whose attack casts Curse makes the struck stack do its minimum damage shows the ability isn't tied to Blind.
+  - No tests for the creature data itself (AGENTS.md).
+
+### Left for later (6.5.13a)
+
+- Regenerating and mana drain, life drain, the death cloud, the death blow and disease, aging: 6.5.13b to 6.5.13f.
+- The creature popup shows no abilities yet, so it lists none of these.
+- The battle hero window's morale and luck with the enemy's Devils and Dragons.
+- Necropolis's town (Unearthed Graves, Skeleton Transformer, Necromancy Amplifier, Cover of Darkness) and its heroes and map dwellings, Necromancy with them.

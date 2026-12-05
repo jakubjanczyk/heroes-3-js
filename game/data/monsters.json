@@ -349,6 +349,283 @@
     "abilities": ["undead"],
     "abilityText": "Undead."
   },
+  "WALKING_DEAD": {
+    "name": "Walking Dead",
+    "namePlural": "Walking Dead",
+    "faction": "NECROPOLIS",
+    "tier": 2,
+    "upgradesTo": "ZOMBIE",
+    "attack": 5,
+    "defense": 5,
+    "damage": {
+      "min": 2,
+      "max": 3
+    },
+    "health": 15,
+    "speed": 3,
+    "growth": 8,
+    "cost": {
+      "GOLD_PILE": 100
+    },
+    "aiValue": 98,
+    "abilities": ["undead"],
+    "abilityText": "Undead."
+  },
+  "ZOMBIE": {
+    "name": "Zombie",
+    "namePlural": "Zombies",
+    "faction": "NECROPOLIS",
+    "tier": 2,
+    "attack": 5,
+    "defense": 5,
+    "damage": {
+      "min": 2,
+      "max": 3
+    },
+    "health": 20,
+    "speed": 4,
+    "growth": 8,
+    "cost": {
+      "GOLD_PILE": 125
+    },
+    "aiValue": 128,
+    "abilities": ["undead"],
+    "abilityText": "Undead. Disease."
+  },
+  "WIGHT": {
+    "name": "Wight",
+    "namePlural": "Wights",
+    "faction": "NECROPOLIS",
+    "tier": 3,
+    "upgradesTo": "WRAITH",
+    "attack": 7,
+    "defense": 7,
+    "damage": {
+      "min": 3,
+      "max": 5
+    },
+    "health": 18,
+    "speed": 5,
+    "growth": 7,
+    "cost": {
+      "GOLD_PILE": 200
+    },
+    "aiValue": 252,
+    "abilities": ["undead", "flying"],
+    "abilityText": "Undead. Regenerates."
+  },
+  "WRAITH": {
+    "name": "Wraith",
+    "namePlural": "Wraiths",
+    "faction": "NECROPOLIS",
+    "tier": 3,
+    "attack": 7,
+    "defense": 7,
+    "damage": {
+      "min": 3,
+      "max": 5
+    },
+    "health": 18,
+    "speed": 7,
+    "growth": 7,
+    "cost": {
+      "GOLD_PILE": 230
+    },
+    "aiValue": 315,
+    "abilities": ["undead", "flying"],
+    "abilityText": "Undead. Regenerates. Drains enemy mana."
+  },
+  "VAMPIRE": {
+    "name": "Vampire",
+    "namePlural": "Vampires",
+    "faction": "NECROPOLIS",
+    "tier": 4,
+    "upgradesTo": "VAMPIRE_LORD",
+    "attack": 10,
+    "defense": 9,
+    "damage": {
+      "min": 5,
+      "max": 8
+    },
+    "health": 30,
+    "speed": 6,
+    "growth": 4,
+    "cost": {
+      "GOLD_PILE": 360
+    },
+    "aiValue": 555,
+    "abilities": ["undead", "flying", "noRetaliation"],
+    "abilityText": "Undead. No enemy retaliation."
+  },
+  "VAMPIRE_LORD": {
+    "name": "Vampire Lord",
+    "namePlural": "Vampire Lords",
+    "faction": "NECROPOLIS",
+    "tier": 4,
+    "attack": 10,
+    "defense": 10,
+    "damage": {
+      "min": 5,
+      "max": 8
+    },
+    "health": 40,
+    "speed": 9,
+    "growth": 4,
+    "cost": {
+      "GOLD_PILE": 500
+    },
+    "aiValue": 783,
+    "abilities": ["undead", "flying", "noRetaliation"],
+    "abilityText": "Undead. No enemy retaliation. Drains life."
+  },
+  "LICH": {
+    "name": "Lich",
+    "namePlural": "Liches",
+    "faction": "NECROPOLIS",
+    "tier": 5,
+    "upgradesTo": "POWER_LICH",
+    "attack": 13,
+    "defense": 10,
+    "damage": {
+      "min": 11,
+      "max": 13
+    },
+    "health": 30,
+    "speed": 6,
+    "growth": 3,
+    "cost": {
+      "GOLD_PILE": 550
+    },
+    "aiValue": 848,
+    "shots": 12,
+    "abilities": ["undead", "ranged"],
+    "abilityText": "Undead. Death cloud attack."
+  },
+  "POWER_LICH": {
+    "name": "Power Lich",
+    "namePlural": "Power Liches",
+    "faction": "NECROPOLIS",
+    "tier": 5,
+    "attack": 13,
+    "defense": 10,
+    "damage": {
+      "min": 11,
+      "max": 15
+    },
+    "health": 40,
+    "speed": 7,
+    "growth": 3,
+    "cost": {
+      "GOLD_PILE": 600
+    },
+    "aiValue": 1079,
+    "shots": 24,
+    "abilities": ["undead", "ranged"],
+    "abilityText": "Undead. Death cloud attack."
+  },
+  "BLACK_KNIGHT": {
+    "name": "Black Knight",
+    "namePlural": "Black Knights",
+    "faction": "NECROPOLIS",
+    "tier": 6,
+    "upgradesTo": "DREAD_KNIGHT",
+    "attack": 16,
+    "defense": 16,
+    "damage": {
+      "min": 15,
+      "max": 30
+    },
+    "health": 120,
+    "speed": 7,
+    "growth": 2,
+    "cost": {
+      "GOLD_PILE": 1200
+    },
+    "aiValue": 2087,
+    "spellAfterAttack": {
+      "spell": "CURSE",
+      "chance": 20,
+      "rounds": 3,
+      "skill": 2
+    },
+    "abilities": ["undead", "doubleWide"],
+    "abilityText": "Undead. Curses enemies."
+  },
+  "DREAD_KNIGHT": {
+    "name": "Dread Knight",
+    "namePlural": "Dread Knights",
+    "faction": "NECROPOLIS",
+    "tier": 6,
+    "attack": 18,
+    "defense": 18,
+    "damage": {
+      "min": 15,
+      "max": 30
+    },
+    "health": 120,
+    "speed": 9,
+    "growth": 2,
+    "cost": {
+      "GOLD_PILE": 1500
+    },
+    "aiValue": 2382,
+    "spellAfterAttack": {
+      "spell": "CURSE",
+      "chance": 20,
+      "rounds": 3,
+      "skill": 2
+    },
+    "abilities": ["undead", "doubleWide"],
+    "abilityText": "Undead. Curses enemies. Death blow."
+  },
+  "BONE_DRAGON": {
+    "name": "Bone Dragon",
+    "namePlural": "Bone Dragons",
+    "faction": "NECROPOLIS",
+    "tier": 7,
+    "upgradesTo": "GHOST_DRAGON",
+    "attack": 17,
+    "defense": 15,
+    "damage": {
+      "min": 25,
+      "max": 50
+    },
+    "health": 150,
+    "speed": 9,
+    "growth": 1,
+    "cost": {
+      "GOLD_PILE": 1800
+    },
+    "aiValue": 3388,
+    "king": 1,
+    "enemyMorale": -1,
+    "abilities": ["undead", "flying", "doubleWide"],
+    "abilityText": "Undead. -1 to enemy morale."
+  },
+  "GHOST_DRAGON": {
+    "name": "Ghost Dragon",
+    "namePlural": "Ghost Dragons",
+    "faction": "NECROPOLIS",
+    "tier": 7,
+    "attack": 19,
+    "defense": 17,
+    "damage": {
+      "min": 25,
+      "max": 50
+    },
+    "health": 200,
+    "speed": 14,
+    "growth": 1,
+    "cost": {
+      "GOLD_PILE": 3000,
+      "MERCURY_PILE": 1
+    },
+    "aiValue": 4696,
+    "king": 1,
+    "enemyMorale": -1,
+    "abilities": ["undead", "flying", "doubleWide"],
+    "abilityText": "Undead. -1 to enemy morale. Aging."
+  },
   "CENTAUR": {
     "name": "Centaur",
     "monthOfCreature": true,

@@ -510,7 +510,7 @@ In five parts. See `docs/notes/2026-11-06-adventure-map-spells.md`.
 - [x] 4.8.12 Mana artifacts: the Charm, Talisman and Mystic Orb of Mana give +1 / +2 / +3 spell points back each day; see `docs/notes/2026-12-04-mana-artifacts.md`
 - [x] 4.8.13 Tomes of Air, Earth, Fire and Water Magic: every spell of the school while worn; see `docs/notes/2026-12-04-tomes-of-magic.md`
 - [x] 4.8.14 Orbs of the Firmament, Silt, Tempestuous Fire and Driving Rain: +50% damage of the school's spells (same note)
-- [ ] 4.8.15 Spell scrolls (same note)
+- [x] 4.8.15 Spell scrolls: a scroll worn in a misc slot adds its spell to the spell book; see `docs/notes/2026-12-05-spell-scrolls.md`
 - [ ] Wizard's Well, with the other combinations (7.8.7)
 - [x] 4.8.16 Eagle Eye: the winning hero may learn the spells the beaten hero cast in battle, shown in a window like Scholar's; see `docs/notes/2026-12-04-eagle-eye.md`
 
@@ -946,7 +946,14 @@ In parts. See `docs/notes/2026-11-24-town-factions.md`.
   - [x] 6.5.9a Tower's town and its buildings: its dwellings, Hall, Mage Guild to level 5 with its spell odds, arrow towers, the Sculptor's Wings, the Wall of Knowledge, the Library's extra spell on each guild level and the Lookout Tower's sight of 20
   - [x] 6.5.9b The Tower's land mines in a siege, and the Golems taking less from them; see `docs/notes/2026-11-24-town-factions.md`, 6.5.9b
   - [x] 6.5.9c Tower's town picture: its snowy backdrop, its buildings' art and its Mage Guild window; see `docs/notes/2026-11-24-town-factions.md`, 6.5.9c
-- [ ] 6.5.10 Tower's heroes and hero classes, and its map dwellings
+- [x] 6.5.10 Tower's heroes and hero classes (Alchemists, who start with a spell book, and Wizards), and six of its seven map dwellings; the Golem Factory, which sells four kinds of golem, waits for a dwelling with several creatures; see `docs/notes/2026-11-24-town-factions.md`, 6.5.10
+- [ ] 6.5.13 Necropolis's creatures, in six parts; see `docs/notes/2026-11-24-town-factions.md`, 6.5.13:
+  - [x] 6.5.13a The twelve creatures beside the Skeletons, the Black and Dread Knights' curse, the Bone and Ghost Dragons lowering the enemy's morale by 1, and the Dragons as kings for Slayer
+  - [ ] 6.5.13b The Wights' and Wraiths' regeneration, and the Wraiths' mana drain
+  - [ ] 6.5.13c The Vampire Lords' life drain
+  - [ ] 6.5.13d The Liches' death cloud
+  - [ ] 6.5.13e The Dread Knights' death blow and the Zombies' disease
+  - [ ] 6.5.13f The Ghost Dragons' aging
 - [ ] The Titans' and Black Dragons' Hate, with Dungeon's creatures
 - [ ] Then each faction in three parts (its creatures; its town, special buildings, Mage Guild and walls; its heroes and map dwellings), in the order Rampart, Tower, Inferno, Necropolis, Dungeon, Stronghold, Fortress, Conflux
 - [ ] Each faction has unique buildings, creatures, and town view

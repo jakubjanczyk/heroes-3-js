@@ -1,3 +1,4 @@
+import { artifactDefinition } from '../../../../game/heroes/artifacts.js'
 import { typeToClass } from './shared.js'
 
 // No pictures yet: the artifact shows its name on its tile.
@@ -8,7 +9,7 @@ export function getEntityLayerStyle({ entity, map, definitions = {} }) {
     height: map.tileHeight,
     offsetX: -Math.round(map.tileWidth / 2),
     offsetY: -Math.round(map.tileHeight / 2),
-    label: definitions.artifacts?.[entity.type]?.name ?? null,
+    label: artifactDefinition(entity.type, definitions)?.name ?? null,
     dataset: { artifactType: entity.type }
   }
 }

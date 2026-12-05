@@ -1,6 +1,7 @@
 import {
   artifactBattleImmunities,
   artifactBonusTotal,
+  artifactDefinition,
   artifactsCancelInBattle
 } from './artifacts.js'
 import { bindStack, describeBinding, withoutBrokenBindings } from './battle-binding.js'
@@ -239,7 +240,7 @@ const warMachineStackId = (side, slot) => `${side}-${slot.toLowerCase().replaceA
 
 function heroWarMachines(artifacts, definitions) {
   return FIELD_WAR_MACHINE_SLOTS.flatMap((slot) => {
-    const creature = definitions?.artifacts?.[artifacts?.worn?.[slot]]?.creature
+    const creature = artifactDefinition(artifacts?.worn?.[slot], definitions)?.creature
     return creature ? [{ slot, creature }] : []
   })
 }
@@ -296,14 +297,17 @@ function catapultShootingOf(attacker, definitions) {
 
 const OPPOSING_SIDE = { attacker: 'defender', defender: 'attacker' }
 
-// Devils lower the luck of the army they fight by 1 however many stacks there are: the lowest counts.
-const enemyLuckOf = (army, definitions) =>
+// Devils lower the luck, and Bone and Ghost Dragons the morale, of the army they fight by 1
+// however many stacks there are: the lowest counts.
+const enemyTraitOf = (trait) => (army, definitions) =>
   Math.min(
     0,
     ...army.flatMap((stack) =>
-      stack ? [definitions?.monsters?.[stack.creature]?.enemyLuck ?? 0] : []
+      stack ? [definitions?.monsters?.[stack.creature]?.[trait] ?? 0] : []
     )
   )
+const enemyLuckOf = enemyTraitOf('enemyLuck')
+const enemyMoraleOf = enemyTraitOf('enemyMorale')
 
 // A side without a hero has its creatures' morale alone, and no luck. The defenders of a town also
 // have what its buildings give them (`defenderBonuses`), with a hero or without.
@@ -337,7 +341,7 @@ export function createBattle({
           entity,
           definitions,
           townModifiers: townModifiersOf(side, 'morale')
-        }).value
+        }).value + enemyMoraleOf(sides[OPPOSING_SIDE[side]].army, definitions)
       ),
       luck: inBattle(
         'luck',

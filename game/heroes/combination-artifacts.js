@@ -1,4 +1,11 @@
-import { ARTIFACT_SLOTS, BACKPACK_CAPACITY, kindOfSlot, layoutOf, partsOf } from './artifacts.js'
+import {
+  ARTIFACT_SLOTS,
+  artifactDefinition,
+  BACKPACK_CAPACITY,
+  kindOfSlot,
+  layoutOf,
+  partsOf
+} from './artifacts.js'
 
 // The worn slot of each part, or null when a part isn't worn.
 function wornLayout(artifacts, combinationId, definitions) {
@@ -25,7 +32,7 @@ export function combinationToAssemble(artifacts, artifactId, definitions) {
 
 export function assembleCombination(artifacts, combinationId, definitions) {
   const layout = wornLayout(artifacts, combinationId, definitions)
-  const kind = definitions?.artifacts?.[combinationId]?.slot
+  const kind = artifactDefinition(combinationId, definitions)?.slot
   const slotId = layout && Object.keys(layout).find((partSlotId) => kindOfSlot(partSlotId) === kind)
   if (!slotId) {
     return null

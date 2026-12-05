@@ -1,3 +1,4 @@
+import { artifactDefinition } from './artifacts.js'
 import { describeRecruit } from './creature-recruitment.js'
 
 export const ONLY_VISITING_HEROES = 'Only visiting heroes may use the Blacksmith.'
@@ -10,7 +11,7 @@ const hasWarMachine = (hero, artifactId) =>
 
 // The recruit window's offer: the war machine, one available unless the hero already has one.
 export function describeBlacksmith({ artifactId, hero, definitions, treasury }) {
-  const artifact = definitions.artifacts[artifactId]
+  const artifact = artifactDefinition(artifactId, definitions)
   const available = hasWarMachine(hero, artifactId) ? 0 : 1
   const recruit = describeRecruit({
     creature: artifact.creature,
@@ -26,4 +27,4 @@ export function describeBlacksmith({ artifactId, hero, definitions, treasury }) 
 }
 
 export const warMachineCost = (artifactId, definitions) =>
-  definitions.monsters[definitions.artifacts[artifactId].creature].cost ?? {}
+  definitions.monsters[artifactDefinition(artifactId, definitions).creature].cost ?? {}

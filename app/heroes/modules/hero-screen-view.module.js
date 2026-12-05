@@ -1,4 +1,5 @@
 import { canDismissStack } from '../../../game/heroes/army-exchange.js'
+import { artifactDefinition } from '../../../game/heroes/artifacts.js'
 import { combinationQuestionAt } from '../../../game/heroes/combination-artifacts.js'
 import { describeCreatureWindow } from '../../../game/heroes/creature-window.js'
 import { getHeroArmy } from '../../../game/heroes/hero-army.js'
@@ -286,7 +287,7 @@ export const registerHeroScreenViewModule = defineModule(
       })
       heldPicture.show(
         heroScreen.querySelector('.hero-screen__window'),
-        definitions?.artifacts?.[held]
+        artifactDefinition(held, definitions)
       )
     }
 
@@ -377,7 +378,7 @@ export const registerHeroScreenViewModule = defineModule(
           })
         )
       }
-      const artifact = definitions?.artifacts?.[source.dataset.artifact]
+      const artifact = artifactDefinition(source.dataset.artifact, definitions)
       if (artifact) {
         return renderDescriptionPopup(document, {
           title: artifact.name,
