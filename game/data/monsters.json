@@ -479,6 +479,7 @@
     },
     "aiValue": 783,
     "abilities": ["undead", "flying", "noRetaliation"],
+    "lifeDrain": 100,
     "abilityText": "Undead. No enemy retaliation. Drains life."
   },
   "LICH": {

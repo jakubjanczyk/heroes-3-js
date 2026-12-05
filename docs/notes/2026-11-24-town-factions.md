@@ -1401,7 +1401,7 @@ Checked against the Heroes 3 wiki's raw page source ("Vampire and Vampire Lord",
 - Data: `lifeDrain: 100` on `VAMPIRE_LORD` in `game/data/monsters.json`, read into the stack beside `regeneration` and `manaDrain` (`turnStartTraitsOf`, `game/heroes/battle.js:106`, or a trait of its own beside `binds`, `:215`).
 - `applyStrike` (`game/heroes/battle.js:1411`): when the striker has `lifeDrain`, the strike isn't a Fire Shield burn, the struck stack is living (not `undead`, `nonLiving` or `warMachine`) and the striker is wounded, drain `min(damage, health the struck stack had left) * lifeDrain / 100` with `raiseStack` (`:1780`, which caps at `initialCount`), push a `lifeDrain` effect on the striker and the log line after the damage line. Retaliation strikes go through the same function, so a retaliating Vampire Lord drains too (the engine runs the same after-attack step for a retaliation; the wiki says nothing; agreed with the user). A Clone counts as living and can be drained, capped at its health (agreed with the user).
 - The view: a `lifeDrain` entry beside `regeneration` in `app/heroes/modules/battle-view.module.js:85`, with its CSS.
-- Tests: `tests/behavior/behavior.battle-life-drain.test.js`, built like `behavior.battle-regeneration.test.js` (builder creatures with `withLifeDrain(100)`, `aFight` from `battle-lasting-spells.fixtures.js`, the count and health read from the creature window, the log with `readCombatMessages`, the animation with `readBattleEffects`).
+- Tests: `tests/behavior/behavior.battle-life-drain.test.js`: the player's stack (no retaliation of its own, so the drainers aren't wounded again) wounds builder drainers, which drain on their own turn.
 
 ### Left for later (6.5.13c)
 

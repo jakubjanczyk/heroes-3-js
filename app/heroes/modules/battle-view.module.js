@@ -83,7 +83,8 @@ const CHAIN_JUMP_MS = 300
 const PLAIN_EFFECTS = Object.freeze({
   firstAid: { className: 'spell-hit', label: 'First Aid' },
   regeneration: { className: 'regeneration', label: 'Regeneration' },
-  manaDrain: { className: 'mana-drain', label: 'Mana drain' }
+  manaDrain: { className: 'mana-drain', label: 'Mana drain' },
+  lifeDrain: { className: 'life-drain', label: 'Life drain' }
 })
 
 const EFFECTS = Object.freeze({
