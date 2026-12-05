@@ -77,14 +77,18 @@ export const getStackDefense = (stack) => (isFrenzied(stack) ? 0 : getDefenseBef
 export const getShotDamagePercent = (stack) =>
   Math.max(0, 100 + spellEffect(stack, 'shotDamagePercent'))
 
-// Only the stronger of the creature's own shield and the spell's counts; Sorcery raises only the
+// Only the stronger of the creature's own shield and the spell's counts; Sorcery and an Orb raise only the
 // spell's.
 export function getFireShield(stack) {
   const spellPercent = spellEffect(stack, 'fireShieldPercent')
   const ownPercent = stack.fireShieldPercent ?? 0
   return spellPercent > 0 && spellPercent >= ownPercent
-    ? { percent: spellPercent, sorceryPercent: spellEffect(stack, 'sorceryPercent') }
-    : { percent: ownPercent, sorceryPercent: 0 }
+    ? {
+        percent: spellPercent,
+        sorceryPercent: spellEffect(stack, 'sorceryPercent'),
+        orbPercent: spellEffect(stack, 'orbPercent')
+      }
+    : { percent: ownPercent, sorceryPercent: 0, orbPercent: 0 }
 }
 
 export const getDamageTakenPercent = (stack, { melee = false } = {}) =>

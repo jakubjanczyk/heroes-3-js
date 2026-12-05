@@ -21,7 +21,15 @@ import {
   readBattleStacks,
   readCombatMessages
 } from './battle.utils.js'
-import { aCreatureDefinition, aHero, aMoat, aScenario, aTown, aTownDefinition } from './builders.js'
+import {
+  aCreatureDefinition,
+  aHero,
+  aMoat,
+  anArtifactDefinition,
+  aScenario,
+  aTown,
+  aTownDefinition
+} from './builders.js'
 
 const aCreature = (name) =>
   aCreatureDefinition()
@@ -80,7 +88,14 @@ const definitionsWith = (monsters) => ({
   heroes: readGameData('heroes.json'),
   towns: { [TOWER]: aTownDefinition().withName('Tower').withMoat(LAND_MINES).build() },
   buildings: readGameData('buildings.json'),
-  tavern: readGameData('tavern.json')
+  tavern: readGameData('tavern.json'),
+  artifacts: {
+    FIRE_ORB: anArtifactDefinition()
+      .withName('Fire Orb')
+      .withSlot('MISC')
+      .withSpellDamagePercent({ FIRE: 50 })
+      .build()
+  }
 })
 
 const stack = (creature, count = 1) => ({ creature, count })
@@ -139,13 +154,14 @@ const anAttacker = (army) =>
     .withArmy(army)
     .at(4, 5)
 
-const aDefendingHero = ({ power, secondarySkills = [] }) =>
+const aDefendingHero = ({ power, secondarySkills = [], artifacts = [] }) =>
   aHero()
     .withId('hero-2')
     .withName('Valeska')
     .ownedBy('blue')
     .withPrimarySkills({ ...NO_SKILLS, power })
     .withSecondarySkills(secondarySkills)
+    .withArtifacts(artifacts)
     .withArmy([stack('SLUG')])
     .at(TOWN_ENTRANCE.x, TOWN_ENTRANCE.y)
 
@@ -415,6 +431,12 @@ describe('siege land mines behavior', () => {
       })
 
       expect(await minesOf(hero)).toEqual([MINE_HIT(236, 23, 'Waders')])
+    })
+
+    test("a Fire Orb worn by the defending hero raises the hero's figure by half", async () => {
+      const hero = aDefendingHero({ power: 15, artifacts: ['FIRE_ORB'] })
+
+      expect(await minesOf(hero)).toEqual([MINE_HIT(262, 26, 'Waders')])
     })
 
     test('a creature that takes half the damage of spells takes half', async () => {

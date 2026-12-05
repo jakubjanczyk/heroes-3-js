@@ -416,20 +416,22 @@ export const aCaster = ({
     .withArmy(army)
     .withArtifacts(artifacts)
 
-// `creatures` adds creature definitions to the game's.
+// `creatures` and `artifacts` add definitions to the game's.
 export const aFight = ({
   hero = aCaster(),
   monster = 'PIKEMAN',
   count = 50,
   stacks = 1,
-  creatures = {}
+  creatures = {},
+  artifacts = {}
 } = {}) =>
   aScenario()
     .withSize(3, 2)
     .withEntities(hero, aMonster().withType(monster).withCount(count).withStacks(stacks).at(1, 1))
     .withDefinitions({
       ...gameDefinitions,
-      monsters: { ...gameDefinitions.monsters, ...creatures }
+      monsters: { ...gameDefinitions.monsters, ...creatures },
+      artifacts: { ...gameDefinitions.artifacts, ...artifacts }
     })
 
 // The other side is `enemy`, a hero of another player, standing next to the hero.
