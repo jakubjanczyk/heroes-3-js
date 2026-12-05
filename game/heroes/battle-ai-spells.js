@@ -1,4 +1,4 @@
-import { castDamageSpell, castLastingSpell, getTurnSide } from './battle.js'
+import { castDamageSpell, castLastingSpell, castRemovingSpell, getTurnSide } from './battle.js'
 import { threatOf } from './battle-ai.js'
 import { fightsFor } from './battle-stats.js'
 import { healthOf, worthOfLoss } from './battle-worth.js'
@@ -65,17 +65,35 @@ const WEIGHED_EFFECTS = new Set([
   'attackAgainstKings',
   'kingsReached',
   'attackFromDefensePercent',
-  'extraRetaliations'
+  'extraRetaliations',
+  'blind',
+  'retaliationDamagePercent',
+  'shotDamagePercent',
+  'berserk',
+  'hypnotized'
 ])
 
 const isWeighedLasting = ({ lasting }) =>
   Boolean(lasting) && Object.keys(lasting.effects ?? {}).every((key) => WEIGHED_EFFECTS.has(key))
 
-const totalThreat = (battle, side) =>
+const sumOfThreats = (battle, side) =>
   battle.stacks.reduce((total, stack) => {
     const threat = threatOf(battle, stack)
     return fightsFor(stack) === side ? total + threat : total - threat
   }, 0)
+
+// The battle before a cast is weighed against every cast, so its threat is worked out once.
+const threatsBefore = new WeakMap()
+
+function totalThreat(battle, side) {
+  const known = threatsBefore.get(battle)?.[side]
+  if (known !== undefined) {
+    return known
+  }
+  const threat = sumOfThreats(battle, side)
+  threatsBefore.set(battle, { ...threatsBefore.get(battle), [side]: threat })
+  return threat
+}
 
 // Its own side's threat gained and the enemy's lost. No stack is taken to resist.
 function worthOfLastingCast(battle, { side, spellId, targetIds, effects, rounds }) {
@@ -87,6 +105,15 @@ function worthOfLastingCast(battle, { side, spellId, targetIds, effects, rounds 
     effects,
     rounds
   })
+  return leavesNoEnemy(after, side) ? 0 : totalThreat(after, side) - totalThreat(battle, side)
+}
+
+// Hypnotizing the enemy's last stack leaves nothing to win the battle against while it lasts.
+const leavesNoEnemy = (battle, side) =>
+  !battle.stacks.some((stack) => stack.count > 0 && !stack.warMachine && fightsFor(stack) !== side)
+
+function worthOfRemovingCast(battle, { side, targetIds }) {
+  const after = castRemovingSpell(battle, { heroName: '', spellName: '', targetIds })
   return totalThreat(after, side) - totalThreat(battle, side)
 }
 
@@ -94,6 +121,9 @@ function weighCast(battle, { cast, side, aim, spellId }) {
   const targets = chooseHeroSpellTargets(battle, cast, aim)
   if (!targets || targets.noOne) {
     return null
+  }
+  if (cast.spell.removesSpells) {
+    return worthOfRemovingCast(battle, { side, targetIds: targets.targetIds })
   }
   const detail = heroCastDetail(battle, cast, targets)
   if (cast.spell.lasting) {
@@ -116,7 +146,7 @@ const isBetter = (candidate, best) =>
 
 function castsOfSpell(battle, { hero, side, definitions }, spellId) {
   const spell = definitions.spells?.[spellId]
-  const weighed = spell?.damage || (spell && isWeighedLasting(spell))
+  const weighed = spell?.damage || spell?.removesSpells || (spell && isWeighedLasting(spell))
   if (!weighed || !canHeroCast(battle, { hero, spell, spellId, side, definitions })) {
     return []
   }
