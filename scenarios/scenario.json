@@ -193,7 +193,7 @@
     {"id": "chest-3", "kind": "TREASURE_CHEST", "type": "TREASURE_CHEST", "tier": 3, "tile": {"x": 9, "y": 6}},
     {"id": "artifact-1", "kind": "ARTIFACT", "type": "CENTAURS_AXE", "tile": {"x": 4, "y": 3}},
     {"id": "artifact-13", "kind": "ARTIFACT", "type": "ORB_OF_THE_FIRMAMENT", "tile": {"x": 6, "y": 3}},
-    {"id": "artifact-scroll-1", "kind": "ARTIFACT", "type": "SPELL_SCROLL", "spell": "SLOW", "tile": {"x": 2, "y": 0}},
+    {"id": "artifact-scroll-1", "kind": "ARTIFACT", "type": "SPELL_SCROLL", "spell": "SLOW", "tile": {"x": 5, "y": 0}},
     {"id": "artifact-2", "kind": "ARTIFACT", "type": "SWORD_OF_HELLFIRE", "tile": {"x": 3, "y": 1}},
     {"id": "artifact-3", "kind": "ARTIFACT", "type": "HELM_OF_THE_ALABASTER_UNICORN", "tile": {"x": 1, "y": 3}},
     {"id": "artifact-4", "kind": "ARTIFACT", "type": "QUIET_EYE_OF_THE_DRAGON", "tile": {"x": 3, "y": 5}},
