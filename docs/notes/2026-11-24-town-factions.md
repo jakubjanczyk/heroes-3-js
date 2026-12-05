@@ -1184,7 +1184,7 @@ Checked against the Heroes 3 wiki's raw page source (Alchemist, Wizard, and each
 - The Golem Factory: with a dwelling that sells several creatures, which the Elemental Conflux (Conflux) and the computer's dwelling choice also need, and the neutral Gold and Diamond Golems (with the neutral creatures, 5.1).
 - The tavern's class odds by town: with Inferno's heroes.
 
-## 6.5.11 Inferno's town (planned)
+## 6.5.11 Inferno's town
 
 The second of Inferno's three parts, in two:
 
@@ -1247,7 +1247,10 @@ The wiki's dwelling template gives the HotA cost first and the original's second
 
 - The Castle Gate comes with the town (6.5.11a) rather than in a part of its own: the town itself is all data and needs no tests, the gate is the part's rule.
 - The window is the Town Portal window's look (`index.html:680`, `town-portal-template`), with the gate's title and prompt.
-- The demo map (to agree): two new neutral Inferno towns, `town-5` and `town-6`, within the first hero's reach, one starting with a Castle Gate, so the gate can be shown once both are taken.
+- The demo map: two neutral Inferno towns, Brimstone (`town-5`, at 7,18, with a Castle Gate) and Ashenfell (`town-6`, at 15,19, with a Citadel, so the gate can be built there).
+- With no town to go to, the window opens with an empty list, as in the engine.
+- The lava moat hurts fire-immune creatures too, as the other moats do; the sources don't say otherwise.
+- Built: the gate's towns come from `game/heroes/town-gate.js`; `app/heroes/modules/town-gate.module.js` checks the click and the trip (`command.townGate.open.requested`, `command.townGate.requested`) and emits `fact.town.left`, `fact.hero.moved` (teleported) and `fact.town.visited`; the Town Portal window (`town-portal-view.module.js`) shows the gate's list under the title "Town Gate".
 
 ### How it is built (6.5.11a)
 

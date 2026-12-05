@@ -48,6 +48,7 @@ import { registerThievesGuildModule } from './modules/thieves-guild.module.js'
 import { registerThievesGuildViewModule } from './modules/thieves-guild-view.module.js'
 import { registerTownModule } from './modules/town.module.js'
 import { registerTownFortViewModule } from './modules/town-fort-view.module.js'
+import { registerTownGateModule } from './modules/town-gate.module.js'
 import { registerTownHallViewModule } from './modules/town-hall-view.module.js'
 import { registerTownListModule } from './modules/town-list.module.js'
 import { registerTownPortalViewModule } from './modules/town-portal-view.module.js'
@@ -90,6 +91,7 @@ export const heroesAppContent = Object.freeze({
     registerMageGuildModule,
     registerMarketplaceModule,
     registerBlacksmithModule,
+    registerTownGateModule,
     registerTownVisitBonusesModule,
     registerScholarModule,
     registerEagleEyeModule,

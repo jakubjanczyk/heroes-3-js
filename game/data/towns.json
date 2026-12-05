@@ -1113,5 +1113,395 @@
         "z": -1
       }
     }
+  },
+  "INFERNO": {
+    "name": "Inferno",
+    "blacksmith": "AMMO_CART",
+    "moat": {
+      "name": "Moat",
+      "from": "CITADEL",
+      "damage": 90,
+      "defensePenalty": 3,
+      "stopsWalkers": true,
+      "hitsOnEntering": true,
+      "hitsAsTurnStarts": true,
+      "affects": ["attacker", "defender"],
+      "hexes": [
+        { "row": 0, "column": 10 },
+        { "row": 1, "column": 10 },
+        { "row": 2, "column": 9 },
+        { "row": 3, "column": 9 },
+        { "row": 4, "column": 8 },
+        { "row": 6, "column": 8 },
+        { "row": 7, "column": 9 },
+        { "row": 8, "column": 9 },
+        { "row": 9, "column": 10 },
+        { "row": 10, "column": 10 }
+      ]
+    },
+    "arrowTowers": [
+      {
+        "tower": "KEEP",
+        "name": "Main Building",
+        "aimedAs": "keep",
+        "from": "CITADEL",
+        "damage": { "min": 10, "max": 20 },
+        "perStructure": { "min": 2, "max": 4 },
+        "hitPoints": 2,
+        "hex": { "row": 5, "column": 15 }
+      },
+      {
+        "tower": "UPPER_TOWER",
+        "name": "Upper Tower",
+        "aimedAs": "tower",
+        "from": "CASTLE",
+        "damage": { "min": 6, "max": 12 },
+        "perStructure": { "min": 2, "max": 4 },
+        "hitPoints": 2,
+        "halfTheStructures": true,
+        "hex": { "row": 0, "column": 11 },
+        "stands": "above"
+      },
+      {
+        "tower": "LOWER_TOWER",
+        "name": "Lower Tower",
+        "aimedAs": "tower",
+        "from": "CASTLE",
+        "damage": { "min": 6, "max": 12 },
+        "perStructure": { "min": 2, "max": 4 },
+        "hitPoints": 2,
+        "halfTheStructures": true,
+        "hex": { "row": 10, "column": 11 },
+        "stands": "below"
+      }
+    ],
+    "buildings": {
+      "BLACKSMITH": { "description": "The Blacksmith provides your armies with Ammo Carts." },
+      "RESOURCE_SILO": {
+        "description": "The Resource Silo provides you with an additional +1 mercury each day.",
+        "income": { "MERCURY_PILE": 1 }
+      },
+      "ORDER_OF_FIRE": {
+        "name": "Order of Fire",
+        "cost": { "WOOD_PILE": 5, "GOLD_PILE": 1000 },
+        "requires": ["MAGE_GUILD_1"],
+        "description": "The Order of Fire increases the Power skill of any visiting hero by +1.",
+        "visit": {
+          "visits": "oncePerHero",
+          "rewards": [{ "type": "primarySkills", "power": 1 }],
+          "messages": {
+            "gives": "The Order of Fire teaches you new ways to focus your magical powers (+1 Power)."
+          }
+        }
+      },
+      "BRIMSTONE_STORMCLOUDS": {
+        "name": "Brimstone Stormclouds",
+        "cost": { "SULFUR_PILE": 5, "GOLD_PILE": 1000 },
+        "requires": ["FORT"],
+        "description": "The Brimstone Stormclouds boost a garrison hero's power by +2 during any siege defense.",
+        "defenderBonuses": { "power": 2 }
+      },
+      "CASTLE_GATE": {
+        "name": "Castle Gate",
+        "cost": { "WOOD_PILE": 5, "ORE_PILE": 5, "GOLD_PILE": 10000 },
+        "requires": ["CITADEL"],
+        "description": {
+          "0": "A",
+          "1": "l",
+          "2": "l",
+          "3": "o",
+          "4": "w",
+          "5": "s",
+          "6": " ",
+          "7": "t",
+          "8": "r",
+          "9": "a",
+          "10": "v",
+          "11": "e",
+          "12": "l",
+          "13": " ",
+          "14": "b",
+          "15": "e",
+          "16": "t",
+          "17": "w",
+          "18": "e",
+          "19": "e",
+          "20": "n",
+          "21": " ",
+          "22": "I",
+          "23": "n",
+          "24": "f",
+          "25": "e",
+          "26": "r",
+          "27": "n",
+          "28": "o",
+          "29": " ",
+          "30": "t",
+          "31": "o",
+          "32": "w",
+          "33": "n",
+          "34": "s",
+          "35": " ",
+          "36": "c",
+          "37": "o",
+          "38": "n",
+          "39": "t",
+          "40": "a",
+          "41": "i",
+          "42": "n",
+          "43": "i",
+          "44": "n",
+          "45": "g",
+          "46": " ",
+          "47": "C",
+          "48": "a",
+          "49": "s",
+          "50": "t",
+          "51": "l",
+          "52": "e",
+          "53": " ",
+          "54": "G",
+          "55": "a",
+          "56": "t",
+          "57": "e",
+          "58": "s",
+          "59": ".",
+          "60": " ",
+          "61": "D",
+          "62": "e",
+          "63": "s",
+          "64": "t",
+          "65": "i",
+          "66": "n",
+          "67": "a",
+          "68": "t",
+          "69": "i",
+          "70": "o",
+          "71": "n",
+          "72": " ",
+          "73": "t",
+          "74": "o",
+          "75": "w",
+          "76": "n",
+          "77": " ",
+          "78": "m",
+          "79": "u",
+          "80": "s",
+          "81": "t",
+          "82": " ",
+          "83": "b",
+          "84": "e",
+          "85": " ",
+          "86": "u",
+          "87": "n",
+          "88": "o",
+          "89": "c",
+          "90": "c",
+          "91": "u",
+          "92": "p",
+          "93": "i",
+          "94": "e",
+          "95": "d",
+          "96": "."
+        },
+        "townGate": true
+      },
+      "BIRTHING_POOLS": {
+        "name": "Birthing Pools",
+        "description": "The Birthing Pools increase Imp production by 8 per week.",
+        "cost": { "GOLD_PILE": 1000 },
+        "requires": ["IMP_CRUCIBLE"],
+        "structure": false,
+        "horde": { "tier": 1, "amount": 8 }
+      },
+      "CAGES": {
+        "name": "Cages",
+        "description": "The Cages increase Hell Hound production by 3 per week.",
+        "cost": { "GOLD_PILE": 1000 },
+        "requires": ["KENNELS"],
+        "structure": false,
+        "horde": { "tier": 3, "amount": 3 }
+      },
+      "IMP_CRUCIBLE": {
+        "name": "Imp Crucible",
+        "description": "The Imp Crucible allows you to recruit Imps.",
+        "cost": { "WOOD_PILE": 5, "ORE_PILE": 5, "GOLD_PILE": 300 },
+        "requires": ["FORT"],
+        "creature": "IMP"
+      },
+      "UPG_IMP_CRUCIBLE": {
+        "name": "Upg. Imp Crucible",
+        "description": "The Imp Crucible allows you to recruit Familiars.",
+        "cost": { "GOLD_PILE": 1000 },
+        "requires": ["IMP_CRUCIBLE"],
+        "creature": "FAMILIAR",
+        "upgrades": "IMP_CRUCIBLE"
+      },
+      "HALL_OF_SINS": {
+        "name": "Hall of Sins",
+        "description": "The Hall of Sins allows you to recruit Gogs.",
+        "cost": { "ORE_PILE": 5, "GOLD_PILE": 1000 },
+        "requires": ["IMP_CRUCIBLE"],
+        "creature": "GOG"
+      },
+      "UPG_HALL_OF_SINS": {
+        "name": "Upg. Hall of Sins",
+        "description": "The Hall of Sins allows you to recruit Magogs.",
+        "cost": { "MERCURY_PILE": 5, "GOLD_PILE": 1500 },
+        "requires": ["HALL_OF_SINS"],
+        "creature": "MAGOG",
+        "upgrades": "HALL_OF_SINS"
+      },
+      "KENNELS": {
+        "name": "Kennels",
+        "description": "The Kennels allows you to recruit Hell Hounds.",
+        "cost": { "WOOD_PILE": 10, "GOLD_PILE": 1500 },
+        "requires": ["IMP_CRUCIBLE"],
+        "creature": "HELL_HOUND"
+      },
+      "UPG_KENNELS": {
+        "name": "Upg. Kennels",
+        "description": "The Kennels allows you to recruit Cerberi.",
+        "cost": { "SULFUR_PILE": 5, "GOLD_PILE": 1500 },
+        "requires": ["KENNELS"],
+        "creature": "CERBERUS",
+        "upgrades": "KENNELS"
+      },
+      "DEMON_GATE": {
+        "name": "Demon Gate",
+        "description": "The Demon Gate allows you to recruit Demons.",
+        "cost": { "WOOD_PILE": 5, "ORE_PILE": 5, "GOLD_PILE": 2000 },
+        "requires": ["HALL_OF_SINS"],
+        "creature": "DEMON"
+      },
+      "UPG_DEMON_GATE": {
+        "name": "Upg. Demon Gate",
+        "description": "The Demon Gate allows you to recruit Horned Demons.",
+        "cost": { "WOOD_PILE": 5, "ORE_PILE": 5, "GOLD_PILE": 2000 },
+        "requires": ["DEMON_GATE"],
+        "creature": "HORNED_DEMON",
+        "upgrades": "DEMON_GATE"
+      },
+      "HELL_HOLE": {
+        "name": "Hell Hole",
+        "description": "The Hell Hole allows you to recruit Pit Fiends.",
+        "cost": { "GOLD_PILE": 3000 },
+        "requires": ["DEMON_GATE"],
+        "creature": "PIT_FIEND"
+      },
+      "UPG_HELL_HOLE": {
+        "name": "Upg. Hell Hole",
+        "description": "The Hell Hole allows you to recruit Pit Lords.",
+        "cost": { "MERCURY_PILE": 5, "SULFUR_PILE": 5, "GOLD_PILE": 3000 },
+        "requires": ["HELL_HOLE", "MAGE_GUILD_2"],
+        "creature": "PIT_LORD",
+        "upgrades": "HELL_HOLE"
+      },
+      "FIRE_LAKE": {
+        "name": "Fire Lake",
+        "description": "The Fire Lake allows you to recruit Efreeti.",
+        "cost": {
+          "ORE_PILE": 10,
+          "MERCURY_PILE": 3,
+          "SULFUR_PILE": 3,
+          "GEMS_PILE": 3,
+          "GOLD_PILE": 4000
+        },
+        "requires": ["MAGE_GUILD_1", "DEMON_GATE"],
+        "creature": "EFREETI"
+      },
+      "UPG_FIRE_LAKE": {
+        "name": "Upg. Fire Lake",
+        "description": "The Fire Lake allows you to recruit Efreet Sultans.",
+        "cost": {
+          "ORE_PILE": 5,
+          "MERCURY_PILE": 5,
+          "SULFUR_PILE": 5,
+          "GEMS_PILE": 5,
+          "GOLD_PILE": 3000
+        },
+        "requires": ["FIRE_LAKE"],
+        "creature": "EFREET_SULTAN",
+        "upgrades": "FIRE_LAKE"
+      },
+      "FORSAKEN_PALACE": {
+        "name": "Forsaken Palace",
+        "description": "The Forsaken Palace allows you to recruit Devils.",
+        "cost": { "WOOD_PILE": 10, "ORE_PILE": 10, "MERCURY_PILE": 20, "GOLD_PILE": 15000 },
+        "requires": ["HELL_HOLE", "FIRE_LAKE"],
+        "creature": "DEVIL"
+      },
+      "UPG_FORSAKEN_PALACE": {
+        "name": "Upg. Forsaken Palace",
+        "description": "The Forsaken Palace allows you to recruit Arch Devils.",
+        "cost": { "WOOD_PILE": 5, "ORE_PILE": 5, "MERCURY_PILE": 20, "GOLD_PILE": 20000 },
+        "requires": ["FORSAKEN_PALACE"],
+        "creature": "ARCH_DEVIL",
+        "upgrades": "FORSAKEN_PALACE"
+      }
+    },
+    "hall": [
+      [
+        ["VILLAGE_HALL", "TOWN_HALL", "CITY_HALL", "CAPITOL"],
+        ["FORT", "CITADEL", "CASTLE"],
+        ["TAVERN"],
+        ["BLACKSMITH"]
+      ],
+      [
+        ["MARKETPLACE", "RESOURCE_SILO"],
+        ["MAGE_GUILD_1", "MAGE_GUILD_2", "MAGE_GUILD_3", "MAGE_GUILD_4", "MAGE_GUILD_5"],
+        ["ORDER_OF_FIRE"],
+        ["BRIMSTONE_STORMCLOUDS"]
+      ],
+      [["CASTLE_GATE"], ["BIRTHING_POOLS"], ["CAGES"]],
+      [
+        ["IMP_CRUCIBLE", "UPG_IMP_CRUCIBLE"],
+        ["HALL_OF_SINS", "UPG_HALL_OF_SINS"],
+        ["KENNELS", "UPG_KENNELS"],
+        ["DEMON_GATE", "UPG_DEMON_GATE"]
+      ],
+      [
+        ["HELL_HOLE", "UPG_HELL_HOLE"],
+        ["FIRE_LAKE", "UPG_FIRE_LAKE"],
+        ["FORSAKEN_PALACE", "UPG_FORSAKEN_PALACE"]
+      ]
+    ],
+    "picture": {
+      "VILLAGE_HALL": { "x": 0, "y": 174, "z": 0 },
+      "TOWN_HALL": { "x": 0, "y": 174, "z": 0 },
+      "CITY_HALL": { "x": 0, "y": 174, "z": 0 },
+      "CAPITOL": { "x": 0, "y": 131, "z": 0 },
+      "FORT": { "x": 222, "y": 44, "z": -2 },
+      "CITADEL": { "x": 222, "y": 44, "z": -2 },
+      "CASTLE": { "x": 222, "y": 18, "z": -2 },
+      "TAVERN": { "x": 105, "y": 219, "z": 1 },
+      "BLACKSMITH": { "x": 684, "y": 253, "z": 1 },
+      "MARKETPLACE": { "x": 511, "y": 301, "z": 4 },
+      "RESOURCE_SILO": { "x": 497, "y": 337, "z": 5 },
+      "MAGE_GUILD_1": { "x": 667, "y": 127, "z": 0 },
+      "MAGE_GUILD_2": { "x": 667, "y": 101, "z": 0 },
+      "MAGE_GUILD_3": { "x": 667, "y": 83, "z": 0 },
+      "MAGE_GUILD_4": { "x": 667, "y": 56, "z": 0 },
+      "MAGE_GUILD_5": { "x": 667, "y": 35, "z": 0 },
+      "BRIMSTONE_STORMCLOUDS": { "x": 297, "y": 0, "z": -4 },
+      "CASTLE_GATE": { "x": 227, "y": 174, "z": -1 },
+      "ORDER_OF_FIRE": { "x": 593, "y": 104, "z": -1 },
+      "BIRTHING_POOLS": { "x": 614, "y": 256, "z": 0 },
+      "CAGES": { "x": 10, "y": 301, "z": 0 },
+      "IMP_CRUCIBLE": { "x": 614, "y": 256, "z": 0 },
+      "UPG_IMP_CRUCIBLE": { "x": 614, "y": 221, "z": 0 },
+      "HALL_OF_SINS": { "x": 187, "y": 248, "z": 4 },
+      "UPG_HALL_OF_SINS": { "x": 187, "y": 212, "z": 4 },
+      "KENNELS": { "x": 9, "y": 325, "z": 0 },
+      "UPG_KENNELS": { "x": 9, "y": 273, "z": 0 },
+      "DEMON_GATE": { "x": 414, "y": 204, "z": 2 },
+      "UPG_DEMON_GATE": { "x": 412, "y": 197, "z": 2 },
+      "HELL_HOLE": { "x": 359, "y": 296, "z": 3 },
+      "UPG_HELL_HOLE": { "x": 359, "y": 244, "z": 3 },
+      "FIRE_LAKE": { "x": 220, "y": 350, "z": 5 },
+      "UPG_FIRE_LAKE": { "x": 220, "y": 282, "z": 5 },
+      "FORSAKEN_PALACE": { "x": 420, "y": 153, "z": -3 },
+      "UPG_FORSAKEN_PALACE": { "x": 420, "y": 105, "z": -3 }
+    }
   }
 }
