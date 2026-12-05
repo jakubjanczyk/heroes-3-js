@@ -12,7 +12,7 @@ import {
   startBattle
 } from './battle.utils.js'
 import { aCaster, aFight, ENEMY_HEX, OWN_HEX, stack } from './battle-lasting-spells.fixtures.js'
-import { aCreatureDefinition } from './builders.js'
+import { aCreatureDefinition, anArtifactDefinition } from './builders.js'
 
 const BRUTE_ATTACK = 20
 const BRUTES = 10
@@ -49,16 +49,27 @@ const anEmber = ({ speed = 20 } = {}) =>
 
 const CREATURES = { BRUTE: aBrute(), EMBER: anEmber() }
 
-const anEmberHero = ({ secondarySkills = [] } = {}) =>
+const FIRE_ORB = 'FIRE_ORB'
+const ARTIFACTS = {
+  [FIRE_ORB]: anArtifactDefinition()
+    .withName('Fire Orb')
+    .withSlot('MISC')
+    .withSpellDamagePercent({ FIRE: 50 })
+    .build()
+}
+const FIRE_ORB_BURN = Math.floor((OWN_SHIELD_BURN * 150) / 100)
+
+const anEmberHero = ({ secondarySkills = [], artifacts = [] } = {}) =>
   aCaster({
     knowledge: 4,
     spells: ['FIRE_SHIELD', 'CLONE', 'DISPEL'],
     secondarySkills,
+    artifacts,
     army: [stack('EMBER', 10)]
   })
 
 const aFightOfEmbers = (hero = anEmberHero()) =>
-  aFight({ hero, monster: 'BRUTE', count: BRUTES, creatures: CREATURES })
+  aFight({ hero, monster: 'BRUTE', count: BRUTES, creatures: CREATURES, artifacts: ARTIFACTS })
 
 const fireShieldLines = () =>
   readCombatMessages().filter((message) => message.startsWith('The Fire Shield'))
@@ -124,6 +135,23 @@ describe('battle creature fire shield behavior', () => {
     await takeTheBrutesAttack(user)
 
     expect(fireShieldLines()).toEqual([`The Fire Shield does ${ADVANCED_SORCERY_BURN} damage.`])
+  })
+
+  test("given a hero wearing a Fire Orb casts a Fire Shield as strong as the stack's own when an enemy stack attacks it then the damage back is raised by half", async () => {
+    const { user } = await startBattle(aFightOfEmbers(anEmberHero({ artifacts: [FIRE_ORB] })))
+
+    await castSpellAt(user, 'Fire Shield', OWN_HEX)
+    await takeTheBrutesAttack(user)
+
+    expect(fireShieldLines()).toEqual([`The Fire Shield does ${FIRE_ORB_BURN} damage.`])
+  })
+
+  test("given a hero wearing a Fire Orb has a stack with its own Fire Shield when an enemy stack attacks it then the Orb doesn't raise the damage back", async () => {
+    const { user } = await startBattle(aFightOfEmbers(anEmberHero({ artifacts: [FIRE_ORB] })))
+
+    await takeTheBrutesAttack(user)
+
+    expect(fireShieldLines()).toEqual([`The Fire Shield does ${OWN_SHIELD_BURN} damage.`])
   })
 
   test('given the hero clones a stack with its own Fire Shield when the enemy strikes back at the clone then the clone does no damage back', async () => {

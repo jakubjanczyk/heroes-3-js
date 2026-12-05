@@ -241,6 +241,14 @@ export const artifactSpellSchools = (artifacts, definitions) =>
     countedDefinitions(artifacts, definitions).flatMap((artifact) => artifact.spellSchools ?? [])
   )
 
+export const artifactSpellDamagePercent = (artifacts, schools, definitions) =>
+  Math.max(
+    0,
+    ...countedDefinitions(artifacts, definitions).flatMap((artifact) =>
+      schools.map((school) => artifact.spellDamagePercent?.[school] ?? 0)
+    )
+  )
+
 export const artifactGrantsSpellBook = (artifacts, definitions) =>
   countedDefinitions(artifacts, definitions).some((artifact) => artifact.grantsSpellBook)
 

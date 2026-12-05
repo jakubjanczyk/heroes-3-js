@@ -1066,6 +1066,41 @@ Checked against the Heroes 3 wiki's raw page source (Moat, its "Tower's Land Min
 - The explosion's animation and sound (10.3, 10.4).
 - The computer steering its attackers around mines it can't see: nothing to do; a computer defender gains nothing from them either.
 
+## 6.5.9c Tower's town picture
+
+The last of Tower's town parts. Stand-ins drawn in SVG, as the Castle's and Rampart's are, laid out after the game's Tower: its backdrop, each of its buildings' art at the places 6.5.9a gave them (`towns.json`, `TOWER.buildings.*.picture`, already the game's), and the view from its Mage Guild's window. Art only: no rule changes.
+
+Checked against the Heroes 3 wiki's raw page source (Tower, its gallery's town background `Tower-in-background.png`, 800 x 374; the building pages, Library, Lookout Tower, Golden Pavilion, Cloud Temple and the others, which have no renders of the original's buildings) and the reference engine's Tower town data (the backdrop, the structures and their places, no village houses and no extra animation, the Mage Guild room and window place).
+
+### What the game shows
+
+- **The backdrop**: snow-capped grey mountains on both sides under a blue sky with white clouds, a green valley far off between them, snow on the slopes and the ground, a blue lake in the bottom middle with rocks along its shore (the wiki's town background). Small stone houses with dark green roofs and chimneys stand on the slopes and the snow, left and right: they are part of the backdrop, as the Castle's houses are.
+- **No village houses with the hall**: the engine's Tower data has no house structures (Rampart's has them), and the backdrop already has its houses. So `houses` stays empty for Tower, as for the Castle.
+- **No extra animation** (Rampart's waterfall-like `extraAnimation`): the engine's Tower data has none.
+- **The buildings**: the wiki has no renders of the original's Tower buildings, so they are drawn after their names and the town's look (pale stone, blue and gold, domes and spires, the "white city" of Bracada): the castle a white keep with blue-roofed spires at the top middle (301,0), the halls a long stone hall with a golden roof at the bottom left (as the backdrop shows a hall there), the Mage Guild a slim tower gaining a storey per level (597,82 up to 593,14), the Library a domed building with books, the Wall of Knowledge a carved stone wall, the Lookout Tower a tall thin tower with a platform, the Workshop a workshop with gears, the Parapet a stone parapet on a cliff with Gargoyles, the Golem Factory a forge, the Mage Tower a tall blue-roofed tower, the Altar of Wishes an altar with a lamp, the Golden Pavilion a golden pavilion, the Cloud Temple a temple on a cloud, the Sculptor's Wings a sculptor's yard of stone wings beside the Parapet. Our choice; marked as such (no source shows them).
+- **The Mage Guild room is the same for every town**; only the window's view is the town's own (engine: Tower's `guildWindow` is its own picture, at the same place 332,76, as Rampart's). Ours is a small copy of the backdrop: snowy peaks over the lake (agreed for Rampart, same here).
+
+### What we decided
+
+- The backdrop is named "Tower's snowy peaks" for the player who can't see it (our wording), as "The Castle by the sea" and "Rampart's misty valley".
+- The Mage Guild window's view is named "View of Tower's peaks" (our wording).
+- Buildings the data has no place for (the Artifact Merchants, the Grail's Skyship) aren't drawn: they come with their parts.
+
+### How it is built
+
+- `app/heroes/presentation/tower-town-art.js` next to `rampart-town-art.js` (its shape, `app/heroes/presentation/rampart-town-art.js:417` to `:549`): `TOWER_TOWN_ART` with `backdropName`, `backdrop`, `buildings` keyed by the 34 building ids `TOWER.buildings` places (`game/data/towns.json`), no `houses`, and `guildWindow`. Shapes both towns use move to `town-art-shapes.js`.
+- Add `TOWER: TOWER_TOWN_ART` to `TOWN_ART` in `app/heroes/presentation/town-art.js:4`. The town screen (`app/heroes/modules/town-screen-view.module.js:194`, `:216`, `:231`) and the Mage Guild view (`app/heroes/modules/mage-guild-view.module.js:73`) already read it by type; no module changes.
+- Tests: `tests/behavior/behavior.town-picture.test.js` (a "Tower town" describe next to "a Rampart town", `:354`, with a Tower town built like `anElfwind`, `:123`, and `startInElfwind`, `:131`) and `tests/behavior/behavior.mage-guild.test.js:242` (next to the Rampart window test). Helpers already there: `readTownBackdrop`, `readTownHouses` (`tests/behavior/town-screen.utils.js:274`, `:280`) and `readMageGuildWindowView` (`:518`).
+- The demo map's Cloudspire (`town-3`, `scenarios/scenario.json:146`) is a Tower already, for the screenshots.
+
+### Left for later (6.5.9c)
+
+- Built as planned. The building art is our own (no source shows the original's buildings).
+
+- The Artifact Merchants (the engine's `special1`, 674,276) with trading (7.16); the Grail's Skyship (7.11).
+- Animation (10.3) and real sprites (10.1).
+- Tower's heroes, classes and map dwellings: 6.5.10.
+
 ## 6.5.10 Tower's heroes and map dwellings
 
 Tower's two hero classes, its sixteen heroes, and six of its seven creature dwellings on the adventure map. All data, as Rampart's (6.5.6) were.

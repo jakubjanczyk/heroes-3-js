@@ -509,7 +509,7 @@ In five parts. See `docs/notes/2026-11-06-adventure-map-spells.md`.
 - [x] Titan's Thunder's spell book and Titan's Lightning Bolt (see `docs/notes/2026-11-12-titans-thunder.md`)
 - [x] 4.8.12 Mana artifacts: the Charm, Talisman and Mystic Orb of Mana give +1 / +2 / +3 spell points back each day; see `docs/notes/2026-12-04-mana-artifacts.md`
 - [x] 4.8.13 Tomes of Air, Earth, Fire and Water Magic: every spell of the school while worn; see `docs/notes/2026-12-04-tomes-of-magic.md`
-- [ ] 4.8.14 Orbs of the Firmament, Silt, Tempestuous Fire and Driving Rain (same note)
+- [x] 4.8.14 Orbs of the Firmament, Silt, Tempestuous Fire and Driving Rain: +50% damage of the school's spells (same note)
 - [ ] 4.8.15 Spell scrolls (same note)
 - [ ] Wizard's Well, with the other combinations (7.8.7)
 - [x] 4.8.16 Eagle Eye: the winning hero may learn the spells the beaten hero cast in battle, shown in a window like Scholar's; see `docs/notes/2026-12-04-eagle-eye.md`
@@ -655,7 +655,10 @@ See `docs/notes/2026-10-20-combat-ai.md`.
   - [x] 5.7b.2 Wait and Defend: wait, or stay back, rather than walk into an enemy's first strike; defend with nothing better to do
   - [x] 5.7b.3 Positioning: walkers go for the enemy's shooters and block them; with nothing in reach a stack walks toward the enemy worth the most, not the nearest
   - [x] 5.7b.4 A computer hero casts damage spells, and the player's hero under Auto combat
-  - [ ] 5.7b.5 A computer hero casts its other spells, helpful and harmful
+  - [ ] 5.7b.5 A computer hero casts its other spells, helpful and harmful, in three parts:
+    - [x] 5.7b.5a Lasting spells: helpful ones on its own stacks, harmful ones on the enemy's
+    - [ ] 5.7b.5b Control spells: Blind, Berserk, Hypnotize, Forgetfulness, Dispel
+    - [ ] 5.7b.5c Healing and raising: Cure, Resurrection, Animate Dead, Sacrifice, Clone, the elementals
   - [ ] 5.7b.6 A computer hero retreats and surrenders, and accepts or refuses the player's surrender
   - [ ] 5.7b.7 Computer heroes learning spells in a Mage Guild, and weighing the Mage Guild, the School of Magic and spell points
 
@@ -939,10 +942,10 @@ In parts. See `docs/notes/2026-11-24-town-factions.md`.
   - [x] 6.5.8c The Cerberi's three-headed attack
   - [x] 6.5.8d The Magogs' fireball attack
   - [x] 6.5.8e The Pit Lords' demon summoning
-- [ ] 6.5.9 Tower's town, in three parts:
+- [x] 6.5.9 Tower's town, in three parts:
   - [x] 6.5.9a Tower's town and its buildings: its dwellings, Hall, Mage Guild to level 5 with its spell odds, arrow towers, the Sculptor's Wings, the Wall of Knowledge, the Library's extra spell on each guild level and the Lookout Tower's sight of 20
   - [x] 6.5.9b The Tower's land mines in a siege, and the Golems taking less from them; see `docs/notes/2026-11-24-town-factions.md`, 6.5.9b
-  - [ ] 6.5.9c Tower's town picture
+  - [x] 6.5.9c Tower's town picture: its snowy backdrop, its buildings' art and its Mage Guild window; see `docs/notes/2026-11-24-town-factions.md`, 6.5.9c
 - [x] 6.5.10 Tower's heroes and hero classes (Alchemists, who start with a spell book, and Wizards), and six of its seven map dwellings; the Golem Factory, which sells four kinds of golem, waits for a dwelling with several creatures; see `docs/notes/2026-11-24-town-factions.md`, 6.5.10
 - [ ] The Titans' and Black Dragons' Hate, with Dungeon's creatures
 - [ ] Then each faction in three parts (its creatures; its town, special buildings, Mage Guild and walls; its heroes and map dwellings), in the order Rampart, Tower, Inferno, Necropolis, Dungeon, Stronghold, Fortress, Conflux

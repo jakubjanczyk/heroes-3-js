@@ -141,6 +141,27 @@ async function startInElfwind(buildings) {
   return app
 }
 
+const aCloudspire = (buildings = []) =>
+  aTown()
+    .withId('town-4')
+    .withType('TOWER')
+    .named('Cloudspire')
+    .ownedByPlayer()
+    .withBuildings(buildings)
+
+async function startInCloudspire(buildings) {
+  const app = await setupMovementBehaviorApp({
+    loadGameOptions: aScenario()
+      .withSize(8, 7)
+      .withEntities(aHero().at(4, 5), aCloudspire(buildings).at(4, 3))
+      .withDefinitions(gameDefinitions)
+      .build(),
+    appConfig: { interactionModalTransitionMs: 0 }
+  })
+  await app.user.dblClick(getTownInTownList('Cloudspire'))
+  return app
+}
+
 async function startInWhitemoon(buildings, options = {}) {
   const app = await setupMovementBehaviorApp({
     loadGameOptions: aPictureScenario(buildings).build(),
@@ -408,6 +429,41 @@ describe('town picture behavior', () => {
       expect(readTownBackdrop()).toBe('The Castle by the sea')
     })
   })
+  describe('a Tower town', () => {
+    test("shows Tower's snowy peaks", async () => {
+      await startInCloudspire([])
+
+      expect(readTownBackdrop()).toBe("Tower's snowy peaks")
+    })
+
+    test.each([
+      { hall: 'Town Hall', built: ['TOWN_HALL'] },
+      { hall: 'City Hall', built: ['TOWN_HALL', 'CITY_HALL'] },
+      { hall: 'Capitol', built: ['TOWN_HALL', 'CITY_HALL', 'CAPITOL'] }
+    ])('with a $hall shows no village houses', async ({ built }) => {
+      await startInCloudspire(built)
+
+      expect(readTownHouses()).toBe(0)
+    })
+
+    test('a Castle town opened after it shows the Castle by the sea', async () => {
+      const { user } = await setupMovementBehaviorApp({
+        loadGameOptions: aScenario()
+          .withSize(16, 7)
+          .withEntities(aHero().at(0, 6), aWhitemoon().at(4, 3), aCloudspire().at(12, 3))
+          .withDefinitions(gameDefinitions)
+          .build(),
+        appConfig: { interactionModalTransitionMs: 0 }
+      })
+      await user.dblClick(getTownInTownList('Cloudspire'))
+      await leaveTown(user)
+
+      await user.dblClick(getTownInTownList('Whitemoon'))
+
+      expect(readTownBackdrop()).toBe('The Castle by the sea')
+    })
+  })
+
   describe('right-click', () => {
     test('holding the right button on a building shows its name and description', async () => {
       const { user } = await startInElmhollow(['MOONWELL'])
