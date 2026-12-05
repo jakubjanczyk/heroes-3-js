@@ -35,8 +35,10 @@ import {
   aMonster,
   aResource,
   aScenario,
-  aSpellDefinition
+  aSpellDefinition,
+  aTown
 } from './builders.js'
+import { GRASS, ROCK } from './terrain-codes.js'
 
 const VISIONS = aSpellDefinition()
   .withName('Visions')
@@ -91,13 +93,33 @@ const PAPER_TIGER = aCreatureDefinition()
   .withAiValue(1)
   .build()
 
+const OGRE = aCreatureDefinition()
+  .withName('Ogre')
+  .withNamePlural('Ogres')
+  .withAttack(0)
+  .withDefense(0)
+  .withHealth(10)
+  .withSpeed(2)
+  .withAiValue(1000)
+  .build()
+
 const definitions = {
   hero: readGameData('hero.json'),
   heroClasses: readGameData('hero-classes.json'),
   secondarySkills: readGameData('secondary-skills.json'),
   resources: readGameData('resources.json'),
   dwellings: readGameData('dwellings.json'),
-  monsters: { ...readGameData('monsters.json'), WEAKLING, STINGER, PRICED_STINGER, PAPER_TIGER },
+  monsters: {
+    ...readGameData('monsters.json'),
+    WEAKLING,
+    STINGER,
+    PRICED_STINGER,
+    PAPER_TIGER,
+    OGRE
+  },
+  towns: readGameData('towns.json'),
+  buildings: readGameData('buildings.json'),
+  tavern: readGameData('tavern.json'),
   spells: { VISIONS }
 }
 
@@ -105,6 +127,7 @@ const COMPUTER_TURN_MS = 2000
 const STEP_MS = 100
 
 const NO_SKILLS = { attack: 0, defense: 0, power: 1, knowledge: 1 }
+const SURE_OF_ITSELF = { ...NO_SKILLS, attack: 400, defense: 400 }
 
 // The player's hero at (15, 0) sees 4 tiles with Advanced Visions; blue's hero starts at (15, 2).
 // Too strong for blue's hero to attack, and walled in by rock, so no threat it keeps away from.
@@ -350,6 +373,35 @@ describe('computer heroes fighting monsters behavior', () => {
           aBlueHero([{ creature: 'SKELETON', count: 10 }]),
           aMonsterOf('PAPER_TIGER', 3).at(19, 2)
         )
+      )
+
+      await endTurn(user)
+
+      expect(getHeroEntity('hero-2')).toBeFalsy()
+      expectMonsterPresent()
+    })
+
+    test("blue's hero worth under a tenth of the monster it fights retreats: it leaves the map and the monster stays", async () => {
+      const rockAtX40 = Array.from({ length: 60 * 7 }, (_, index) =>
+        index % 60 === 40 ? ROCK : GRASS
+      )
+      const { user } = await setupApp(
+        aScenario()
+          .withSize(60, 7)
+          .withTiles(rockAtX40)
+          .withRockAround(15, 0)
+          .withEntities(
+            aSeer(),
+            aBlueHero([{ creature: 'STINGER', count: 10 }], SURE_OF_ITSELF),
+            aMonsterOf('OGRE', 10).at(19, 2),
+            aTown()
+              .withId('blue-town')
+              .named('Rockland')
+              .ownedBy('blue')
+              .withBuildings(['TAVERN'])
+              .at(55, 5)
+          )
+          .withDefinitions(definitions)
       )
 
       await endTurn(user)

@@ -12,7 +12,7 @@ Roadmap 5.7b, "Smarter combat AI". Follows `docs/notes/2026-10-20-combat-ai.md` 
    - **5.7b.5a Lasting spells**: the helpful ones on its own stacks and the harmful ones on the enemy's (Bless, Haste, Stone Skin, Curse, Slow, Weakness, ...), weighed by how they change the attacks each side can make.
    - **5.7b.5b Control spells**: Blind, Berserk, Hypnotize, Forgetfulness and Dispel.
    - **5.7b.5c Healing and raising**: Cure, Clone and Sacrifice. Resurrection, Animate Dead and the summoned elementals can't be cast by anyone yet; they come with those spells (5.8 later), weighed the same way.
-6. **5.7b.6 A computer hero retreats and surrenders** when the battle is lost, and accepts or refuses the player's surrender.
+6. **5.7b.6 A computer hero retreats** when the battle is lost; it never surrenders, and it accepts every surrender of the player's.
 7. **5.7b.7 Spells on the adventure map side**: a computer hero learning spells in a Mage Guild, and weighing the Mage Guild, the School of Magic, Knowledge and spell points (left out in 8.4.3, 8.4.7b and 8.4.8 until computer heroes cast).
 
 ## The game's rules
@@ -156,13 +156,45 @@ The original game's AI isn't documented (the wiki has no page on it). The rule b
 - Tests: `tests/behavior/behavior.battle-ai-spells.test.js`, a new `describe('healing and raising')`; Cure, Clone and Sacrifice built with `aSpellDefinition()` `.withHeals(...)`, `.withClones(...)`, `.withSacrifices(...)` as in `tests/behavior/battle-lasting-spells.fixtures.js:166`, `:325`, `:334`. The player's own casts of these are tested in `behavior.battle-cure.test.js`, `behavior.battle-clone.test.js`, `behavior.battle-sacrifice.test.js`; not repeated here.
 - In progress elsewhere: 6.5.13d (the Liches' death cloud) changes `game/heroes/battle.js` (shooting) and `monsters.json`; this part reads `battle.js` only.
 
+## 5.7b.6 Retreat
+
+### The rules
+
+Checked against the wiki's Combat page (raw source, "AI Retreat" and "Surrender") and the reference engine's battle AI (its check before each of its stacks acts, its retreat decision and its fighting strength of a side).
+
+- **A computer hero retreats; it never surrenders.** The wiki: "Same applies for enemy AI heroes, which however never surrender"; the engine's AI only ever retreats.
+- **When it is asked.** The engine asks before each of its stacks acts, after the hero's chance to cast (a cast lets the stack act instead). The wiki: "if the AI thinks the player is going to lose after the current move".
+- **When it retreats** (the engine only; the wiki says only "based on its estimation of state of the battle, and value of the hero"): its side's strength is under 5000 and under a tenth of the enemy side's. These are the engine's numbers for Normal difficulty; Easy is 2000 and a tenth, Hard and above 10000 and three tenths.
+- **A side's strength** (the engine): the worth of each living stack, times the hero's magic, `sqrt((1 + 0.05 × Knowledge × points / max points) × (1 + 0.05 × Power × points / max points))`, counted only when the hero has a spell book with a battle spell in it (1 otherwise). A side with no hero (monsters) has no magic factor.
+- **It never retreats** (the wiki and the engine agree): when its player has no town with a Tavern (the town being besieged doesn't count), or when the scenario is won by beating this hero.
+- **Difficulty** (the wiki only): never on Easy, "only 50% chance to consider retreating" on medium (Normal). The engine has no such roll. Our games are always Normal. Open question.
+- **The player's surrender.** The wiki: "The enemy may refuse a surrender" (not in Horn of the Abyss), with no rule for when; the engine never refuses. 8.4.6b agreed the computer always accepts; this part keeps that.
+- **Not built here:** the engine also retreats from a stalemate (30 rounds of its stacks defending, or without enemy losses); our own stalemate rule (`endStalemate`) already ends those battles. The wiki's "AI will always retreat from failed siege" (attacker, town with a Fort, drawbridge up, no breach, no flyers, shooters or catapult, every defender inside the walls) waits.
+
+### What we decided (built)
+
+- No 50% roll on Normal: we follow the engine, which has none, and its thresholds (5000 and a tenth).
+
+- A stack's worth is its creature's AI value times its count (`worthOf`, `game/heroes/battle-worth.js`), as 5.7b.1 weighs. The engine's newer combat value also takes in the hero's Attack and Defense; we leave them out.
+- Clones and summoned creatures count, as they fight (the engine counts every living stack).
+- Monsters, a garrison with no hero, and a hero defending a town never retreat (`canLeave`, `app/heroes/modules/battle.module.js:294`). The player's hero under Auto combat doesn't either (the wiki's prompt offering the player a retreat is left for later).
+- What happens after is what already happens when a hero leaves a battle: the retreating hero leaves the map for its player's tavern with its artifacts and one creature (8.1.10b, 8.4.6b), the winner gets the experience for the creatures it killed only (no 500), and the results window shows the player Victorious with "A glorious victory!" and "For valor in combat, … receives N experience". Unseen battles (8.4.5: a computer hero against monsters or another computer hero) retreat the same way, with no window; the monsters keep what is left.
+
+### For the build
+
+- A new `game/heroes/battle-retreat.js`: `sideStrength(battle, side, hero, definitions)` and `shouldRetreat(...)`, the two thresholds as named constants. Whether the player may retreat at all (a town with a Tavern other than the besieged one, `tavernCountOf`-like over `builtIn`, `game/heroes/state/towns.js:243`; the `defeatHero` goal, `victoryConditionOf`, `game/heroes/state/scenario-goal.js`) is worked out in the module from `state`.
+- `app/heroes/modules/battle.module.js` `continueBattle` (`:815`): when the active stack is the computer's (`!isPlayers(stack)`) on a side with a hero who may leave, and `castForTurnSide()` didn't cast, ask `shouldRetreat` before `playComputerTurn` (`:678`). A retreat emits `APP_FACT_BATTLE_FINISHED` with `{ outcome: BATTLE_OUTCOME_RETREATED, side }`, the computer's side, as `finishAs` (`:761`) does for the player; `finishBattle` (`:768`) closes it at once when unseen. `closeResults` (`:750`) then takes the existing paths: `defenderLeft` (`:607`) for a defender, `loseBattle` (`:592`) for an attacker. Check that `describeBattleResults` (`game/heroes/battle-results.js`) shows the player Victorious when the computer attacker retreats while the player defends, and the player's experience (`defendingHeroExperience`, `game/heroes/enemy-hero-battle.js:10`).
+- No new fact or event: the retreat is the saved `fact.battle.finished`, so a reload shows the results window again.
+- Tests: `tests/behavior/behavior.enemy-hero-battle.test.js` (red attacks blue) and `tests/behavior/behavior.computer-attacks.test.js` (blue attacks red; its `aWhitemoon` gives a town with a Tavern), a new `describe('blue retreating')` in each; `tests/behavior/behavior.computer-battles.test.js` for an unseen battle. Helpers already there: `waitForBattleResults`, `readBattleResultsSide`, `readBattleResultsMessage` (`tests/behavior/battle.utils.js:413`).
+- In progress elsewhere: 6.5.13e changes `game/heroes/battle.js`, `battle-damage.js` and the battle view; 6.5.14a is Necropolis's town. This part touches none of them.
+
 ## Left for later
 
 - Stacks guarding their own shooters, perhaps with computer heroes using Tactics. A shooter stepping away from an enemy next to it is left out: no source has it.
 - Pacing (10.3): a computer hero's cast is shown at once and its stack moves before the spell's animation ends; the computer's actions should wait for the one before to finish, with a short pause between them.
 - The Auto-Combat Options (Creatures, Spells, Catapult, Ballista, First Aid Tent) on the System options screen.
 - Mirth and Sorrow: morale is not weighed yet, so they are never cast.
-- Retreat and surrender (5.7b.6).
+- With 5.7b.6: the computer refusing a surrender (no source says when); the wiki's retreat from a failed siege; the prompt offering the player's hero under Auto combat a retreat; the Easy and Hard thresholds, once difficulty can be chosen.
 - Cure removing harmful spells (roadmap 4.8.4.4, "Cure removing harmful spells"): now that computer heroes put harmful spells on the player's stacks it can be built, and the computer's Cure would then also be worth the threat those spells took away.
 - A stack far from any stack it could attack well has no threat (its arrival is worth nothing against a stronger stack), so a control spell on it is worth nothing either. A stack's threat over more than its next move is for a later part.
 - Lasting spells, control spells included, are weighed as if they lasted; how many rounds they last isn't weighed yet.
