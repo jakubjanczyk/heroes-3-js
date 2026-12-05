@@ -486,7 +486,7 @@ Checked against the Heroes 3 wiki's raw page source (Ranger, Druid, Hero class, 
 | Hero | Class | Skills | Spell | Starting army |
 |---|---|---|---|---|
 | Mephala | Ranger | Basic Leadership, Basic Armorer | – | Centaurs 12–24, Dwarves 3–5, Wood Elves 3–6 |
-| Ufretin | Ranger | Basic Luck, Basic Resistance (order: see below) | – | Dwarves 3–5, Dwarves 3–5, Dwarves 3–5 |
+| Ufretin | Ranger | Basic Luck, Basic Resistance  | – | Dwarves 3–5, Dwarves 3–5, Dwarves 3–5 |
 | Jenova | Ranger | Advanced Archery | – | Centaurs, Dwarves, Wood Elves |
 | Ryland | Ranger | Basic Leadership, Basic Diplomacy | – | Centaurs, Dwarves, Wood Elves |
 | Thorgrim | Ranger | Advanced Resistance | – | Centaurs, Dwarves, Wood Elves |
@@ -496,7 +496,7 @@ Checked against the Heroes 3 wiki's raw page source (Ranger, Druid, Hero class, 
 | Coronius | Druid | Basic Wisdom, Basic Scholar | Slayer | Centaurs, Dwarves, Wood Elves |
 | Uland | Druid | Advanced Wisdom, Basic Ballistics | Cure | Centaurs, Dwarves, Wood Elves |
 | Elleshar | Druid | Basic Wisdom, Basic Intelligence | Curse | Centaurs, Dwarves, Wood Elves |
-| Gem | Druid | Basic Wisdom, Basic First Aid (order: see below) | Summon Boat | Centaurs 12–24, First Aid Tent, Wood Elves 3–6 |
+| Gem | Druid | Basic Wisdom, Basic First Aid  | Summon Boat | Centaurs 12–24, First Aid Tent, Wood Elves 3–6 |
 | Malcom | Druid | Basic Wisdom, Basic Eagle Eye | Magic Arrow | Centaurs, Dwarves, Wood Elves |
 | Melodia | Druid | Basic Wisdom, Basic Luck | Fortune | Centaurs, Dwarves, Wood Elves |
 | Alagar | Druid | Basic Wisdom, Basic Sorcery | Ice Bolt | Centaurs, Dwarves, Wood Elves |
@@ -1100,3 +1100,86 @@ Checked against the Heroes 3 wiki's raw page source (Tower, its gallery's town b
 - The Artifact Merchants (the engine's `special1`, 674,276) with trading (7.16); the Grail's Skyship (7.11).
 - Animation (10.3) and real sprites (10.1).
 - Tower's heroes, classes and map dwellings: 6.5.10.
+
+## 6.5.10 Tower's heroes and map dwellings
+
+Tower's two hero classes, its sixteen heroes, and six of its seven creature dwellings on the adventure map. All data, as Rampart's (6.5.6) were.
+
+Checked against the Heroes 3 wiki's raw page source (Alchemist, Wizard, and each hero's page with its `nmb_` and `chance_` numbers, whose `{{swh|…|…}}` gives Horn of the Abyss's first and Shadow of Death's second; Golem Factory; Tower creature dwellings), the game's hero class and hero tables (`HCTRAITS.TXT` and `HOTRAITS.TXT`, an English copy of the original files on GitHub), the reference engine's hero class, Tower hero and dwelling configs, and the game's object table (homm3tools' copy) for the dwellings' footprints.
+
+### The hero classes
+
+| | Alchemist | Wizard |
+|---|---|---|
+| Kind | Might | Magic |
+| Attack / Defense / Power / Knowledge at the start | 1 / 1 / 2 / 2 | 0 / 0 / 2 / 3 |
+| A level up to 9 (Attack / Defense / Power / Knowledge, %) | 30 / 30 / 20 / 20 | 10 / 10 / 40 / 40 |
+| From level 10 | 30 / 30 / 20 / 20 | 30 / 20 / 20 / 30 |
+
+- Secondary skill weights (Alchemist / Wizard): Pathfinding 4 / 2, Archery 5 / 2, Logistics 6 / 2, Scouting 4 / 2, Diplomacy 3 / 4, Navigation 3 / 1, Leadership 3 / 4, Wisdom 6 / 10, Mysticism 4 / 8, Luck 2 / 4, Ballistics 6 / 4, Eagle Eye 3 / 8, Necromancy 0 / 0, Estates 4 / 5, Fire Magic 1 / 2, Air Magic 4 / 6, Water Magic 2 / 3, Earth Magic 3 / 3, Scholar 3 / 9, Tactics 4 / 1, Artillery 4 / 1, Learning 10 / 4, Offense 6 / 1, Armorer 8 / 1, Intelligence 4 / 10, Sorcery 3 / 8, Resistance 5 / 0, First Aid 2 / 7. The wiki and the game's table agree on every number (the wiki's Interference is Horn of the Abyss's and is left out).
+- **Alchemists are a might class that starts with a spell book** (the wiki's Alchemist page; every Alchemist has a spell in both the wiki and the engine). Nothing new in code: a hero's `spellBook` and `spells` in `heroes.json` already give it whatever the class. Being might, Wisdom is offered at least every 6 levels and a magic school every 4, as for Knights and Rangers.
+- The tavern's odds: the Alchemist and Wizard are 6 in a Castle, a Rampart and a Tower, as the Knight, Cleric, Ranger and Druid are (the game's class table), so the tavern's pick stays even; odds by town wait for Inferno's heroes, whose classes have 5 there.
+
+### The heroes
+
+| Hero | Class | Skills | Spell | Starting army (Shadow of Death) |
+|---|---|---|---|---|
+| Piquedram | Alchemist | Basic Mysticism, Basic Scouting | Shield | Stone Gargoyles 3–5 three times |
+| Thane | Alchemist | Advanced Scholar | Magic Arrow | the class's |
+| Josephine | Alchemist | Basic Mysticism, Basic Sorcery | Haste | Gremlins 30–40, Stone Golems 2, Stone Golems 2–3 |
+| Neela | Alchemist | Basic Scholar, Basic Armorer | Shield | Gremlins 30–40, Stone Gargoyles 3–5, Stone Golems 2–3 |
+| Torosar | Alchemist | Basic Mysticism, Basic Tactics | Magic Arrow | Gremlins 30–40, Ballista, Stone Golems 2–3 |
+| Fafner | Alchemist | Basic Scholar, Basic Resistance | Haste | the class's |
+| Rissa | Alchemist | Basic Mysticism, Basic Offense | Magic Arrow | the class's |
+| Iona | Alchemist | Basic Scholar, Basic Intelligence | Magic Arrow | the class's |
+| Astral | Wizard | Advanced Wisdom | Hypnotize | the class's |
+| Halon | Wizard | Basic Wisdom, Basic Mysticism | Stone Skin | the class's |
+| Serena | Wizard | Basic Eagle Eye, Basic Wisdom | Dispel | the class's |
+| Daremyth | Wizard | Basic Wisdom, Basic Intelligence | Fortune | the class's |
+| Theodorus | Wizard | Basic Wisdom, Basic Ballistics | Shield | the class's |
+| Solmyr | Wizard | Basic Wisdom, Basic Sorcery | Chain Lightning | the class's |
+| Cyra | Wizard | Basic Wisdom, Basic Diplomacy | Haste | the class's |
+| Aine | Wizard | Basic Wisdom, Basic Scholar | Curse | the class's |
+
+- The classes' army: Gremlins 30–40, Stone Gargoyles 3–5, Stone Golems 2–3 (the game's hero table; the wiki's Shadow of Death numbers on each hero's page). Horn of the Abyss's (Gargoyles 5–7, Golems 4–5) are left out.
+- Skills and spells: the wiki and the engine agree, except the order of two heroes' skills: the wiki lists Piquedram's Mysticism before Scouting and Serena's Eagle Eye before Wisdom, the engine the other way round. As with Ufretin and Gem, we take the wiki's order.
+- Josephine's second stack is 2 Stone Golems, never 3: both sources (the wiki calls it a Shadow of Death bug that Horn of the Abyss fixed).
+- **Neela's second stack differs**: the game's table (this copy) says 4 Stone Gargoyles, the wiki 3–5. We take the wiki's 3–5.
+- Torosar's Ballista comes on the second stack's roll (88 or less, the wiki's 88%), as Christian's does; war machines in a starting army already work (5.11.1).
+- Dracon, a Wizard of the campaigns, isn't offered in taverns (not in the engine's Tower heroes); left out.
+
+### The map dwellings
+
+| Dwelling | Creature | Guards | Footprint (bottom row last) |
+|---|---|---|---|
+| Workshop | Gremlin | – | `#E` |
+| Parapet | Stone Gargoyle | – | `#E` |
+| Mage Tower | Mage | – | `#E` |
+| Altar of Wishes | Genie | 9 | `#E` |
+| Golden Pavilion | Naga | 6 | `##` over `#E` |
+| Cloud Temple | Giant | 3 | `#.` over `#E` |
+
+- Footprints from the game's object table (homm3tools' copy), decoded as the earlier dwellings were (Marletto Tower `#E`, Centaur Stables `#E`, Dwarf Cottage `E#` as we have them).
+- Names and creatures: the game's object names and the engine's dwelling config agree.
+- Guards: three weeks of the creature for levels 5–7 (Genies 3, Nagas 2, Giants 1 a week), the rule of 7.4 the code already applies through `guards`.
+- **The Golem Factory is not a plain dwelling**: Tower has no single-creature map dwelling for Stone Golems; the Golem Factory sells Stone, Iron, Gold and Diamond Golems (growth 6 / 6 / 3 / 2), guarded by 9 Gold and 6 Diamond Golems (the wiki and the engine agree). It needs a dwelling with several creatures and the neutral Gold and Diamond Golems; left out (below).
+
+### What we decided
+
+- Neela's second stack: the wiki's 3–5.
+- Piquedram's and Serena's skills in the wiki's order (as decided for Ufretin and Gem).
+- The demo map gets the Workshop, the Parapet and the Cloud Temple south of Cloudspire (`town-3`, tile 42,35; row 41 is free). No Tower hero, as the tavern offers them.
+
+### How it is built
+
+- `game/data/hero-classes.json`: `ALCHEMIST` and `WIZARD` with `town: "TOWER"`, their start, chances, weights and `startingArmy` (`GREMLIN`, `STONE_GARGOYLE`, `STONE_GOLEM`).
+- `game/data/heroes.json`: the sixteen heroes, each with `spellBook: true` and `spells`; `startingArmy` only for Piquedram, Josephine, Neela and Torosar (`{ "warMachine": "BALLISTA" }` on the second stack, as Christian's).
+- `game/data/dwellings.json`: the six dwellings, `footprint` for the Golden Pavilion and Cloud Temple, `guards` for the top three.
+- `scenarios/scenario.json`: three `DWELLING` entities south of Cloudspire.
+- No code and no new tests: a town's heroes and dwellings that are all data need none ("Adding a town", step 8). Hiring a hero with a spell book (`tests/behavior/behavior.town-tavern.test.js:369`), a hero's own starting army and war machine (`:285`, `:326`), and dwellings with footprints and guards (`tests/behavior/behavior.map-dwellings.test.js`) are already tested. The screenshots show Solmyr or another Tower hero in a tavern, and the three dwellings on the demo map.
+
+### Left for later (6.5.10)
+
+- Specialties and portraits (4.4).
+- The Golem Factory: with a dwelling that sells several creatures, which the Elemental Conflux (Conflux) and the computer's dwelling choice also need, and the neutral Gold and Diamond Golems (with the neutral creatures, 5.1).
+- The tavern's class odds by town: with Inferno's heroes.
