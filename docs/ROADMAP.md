@@ -943,7 +943,7 @@ In parts. See `docs/notes/2026-11-24-town-factions.md`.
   - [x] 6.5.9a Tower's town and its buildings: its dwellings, Hall, Mage Guild to level 5 with its spell odds, arrow towers, the Sculptor's Wings, the Wall of Knowledge, the Library's extra spell on each guild level and the Lookout Tower's sight of 20
   - [x] 6.5.9b The Tower's land mines in a siege, and the Golems taking less from them; see `docs/notes/2026-11-24-town-factions.md`, 6.5.9b
   - [ ] 6.5.9c Tower's town picture
-- [ ] 6.5.10 Tower's heroes and hero classes (Alchemists, who start with a spell book, and Wizards), and six of its seven map dwellings; the Golem Factory, which sells four kinds of golem, waits for a dwelling with several creatures; see `docs/notes/2026-11-24-town-factions.md`, 6.5.10
+- [x] 6.5.10 Tower's heroes and hero classes (Alchemists, who start with a spell book, and Wizards), and six of its seven map dwellings; the Golem Factory, which sells four kinds of golem, waits for a dwelling with several creatures; see `docs/notes/2026-11-24-town-factions.md`, 6.5.10
 - [ ] The Titans' and Black Dragons' Hate, with Dungeon's creatures
 - [ ] Then each faction in three parts (its creatures; its town, special buildings, Mage Guild and walls; its heroes and map dwellings), in the order Rampart, Tower, Inferno, Necropolis, Dungeon, Stronghold, Fortress, Conflux
 - [ ] Each faction has unique buildings, creatures, and town view
