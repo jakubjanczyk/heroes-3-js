@@ -618,10 +618,14 @@ function startNextTurn(battle) {
 }
 
 // Once a round, as with the moat: not when a stack that waited gets its turn back.
+const regenerates = (battle, stack) =>
+  stack.regeneration > 0 && !hasWaited(battle, stack.id) && healthLostOnTop(stack) > 0
+
 const regenerated = (battle, stack) =>
-  stack.regeneration > 0 && !hasWaited(battle, stack.id)
-    ? healTopCreature(stack, stack.regeneration)
-    : stack
+  regenerates(battle, stack) ? healTopCreature(stack, stack.regeneration) : stack
+
+const regenerationEffects = (battle, active) =>
+  regenerates(battle, active) ? [{ stackId: active.id, kind: 'regeneration' }] : []
 
 // A defending stack keeps its Defense bonus until its next turn starts.
 function startTurnOf(battle, active) {
@@ -631,6 +635,7 @@ function startTurnOf(battle, active) {
 
   return {
     ...battle,
+    effects: [...battle.effects, ...regenerationEffects(battle, active)],
     stacks: battle.stacks.map((stack) =>
       stack.id === active.id
         ? {
@@ -654,7 +659,8 @@ export function getManaDrain(battle, stack, enemyHeroSpellPoints) {
 
 export const drainSpellPoints = (battle, { stackId }) => ({
   ...battle,
-  drainedStackIds: [...(battle.drainedStackIds ?? []), stackId]
+  drainedStackIds: [...(battle.drainedStackIds ?? []), stackId],
+  effects: [...battle.effects, { stackId, kind: 'manaDrain' }]
 })
 
 // A spell cast for N rounds is gone as the (N + 1)th round from its cast starts. One with no
