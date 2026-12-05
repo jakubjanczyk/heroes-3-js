@@ -171,7 +171,7 @@ Checked against the wiki's Combat page (raw source, "AI Retreat" and "Surrender"
 - **The player's surrender.** The wiki: "The enemy may refuse a surrender" (not in Horn of the Abyss), with no rule for when; the engine never refuses. 8.4.6b agreed the computer always accepts; this part keeps that.
 - **Not built here:** the engine also retreats from a stalemate (30 rounds of its stacks defending, or without enemy losses); our own stalemate rule (`endStalemate`) already ends those battles. The wiki's "AI will always retreat from failed siege" (attacker, town with a Fort, drawbridge up, no breach, no flyers, shooters or catapult, every defender inside the walls) waits.
 
-### What we decided
+### What we decided (built)
 
 - No 50% roll on Normal: we follow the engine, which has none, and its thresholds (5000 and a tenth).
 

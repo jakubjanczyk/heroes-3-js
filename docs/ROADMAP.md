@@ -659,7 +659,7 @@ See `docs/notes/2026-10-20-combat-ai.md`.
     - [x] 5.7b.5a Lasting spells: helpful ones on its own stacks, harmful ones on the enemy's
     - [x] 5.7b.5b Control spells: Blind, Berserk, Hypnotize, Forgetfulness, Dispel
     - [x] 5.7b.5c Healing and raising: Cure, Clone and Sacrifice (Resurrection, Animate Dead and the elementals come with those spells, 5.8 later)
-  - [ ] 5.7b.6 A computer hero retreats when its battle is lost (it never surrenders, and accepts the player's surrender); see `docs/notes/2026-11-27-smarter-combat-ai.md`, 5.7b.6
+  - [x] 5.7b.6 A computer hero retreats when its battle is lost (it never surrenders, and accepts the player's surrender); see `docs/notes/2026-11-27-smarter-combat-ai.md`, 5.7b.6
   - [ ] 5.7b.7 Computer heroes learning spells in a Mage Guild, and weighing the Mage Guild, the School of Magic and spell points
 
 ### 5.8 Combat Spells

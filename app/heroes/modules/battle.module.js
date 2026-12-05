@@ -80,6 +80,7 @@ import {
   BATTLE_OUTCOME_WON,
   describeBattleResults
 } from '../../../game/heroes/battle-results.js'
+import { shouldRetreat } from '../../../game/heroes/battle-retreat.js'
 import { getCastTargets, planStackCast } from '../../../game/heroes/battle-spellcasters.js'
 import { battleSpellCostChange, isHelpful } from '../../../game/heroes/battle-spells.js'
 import { fightsFor, getSpellBalance, isBerserk } from '../../../game/heroes/battle-stats.js'
@@ -112,6 +113,8 @@ import {
 import { isResistible, rollResisted } from '../../../game/heroes/spell-resistance.js'
 import { heroById } from '../../../game/heroes/state/hero-details.js'
 import { resourcesOf } from '../../../game/heroes/state/kingdoms.js'
+import { victoryConditionOf } from '../../../game/heroes/state/scenario-goal.js'
+import { tavernCountOf } from '../../../game/heroes/state/towns.js'
 import { surrenderPrice } from '../../../game/heroes/surrender.js'
 import {
   armyAfterRetreat,
@@ -314,6 +317,9 @@ export const registerBattleModule = defineModule(
     function playerExperience() {
       if (playerSide === 'defender') {
         return outcome === BATTLE_OUTCOME_WON ? 0 : defendingHeroExperience(battle, outcome)
+      }
+      if (leavingSide === 'defender') {
+        return getExperienceForKills(battle, 'attacker')
       }
       return outcome === BATTLE_OUTCOME_WON ? experienceForWin() : 0
     }
@@ -765,6 +771,38 @@ export const registerBattleModule = defineModule(
       })
     }
 
+    // A computer hero on the open map leaves a lost battle, unless it has no tavern to go back to
+    // or beating it wins the scenario.
+    function mayRetreat(side, hero) {
+      const current = state.get()
+      if (!hero || side === playerSide || (side === 'defender' && defenderHeroOf()?.townId)) {
+        return false
+      }
+      const goal = victoryConditionOf(current)
+      if (goal?.type === 'defeatHero' && goal.hero === hero.id) {
+        return false
+      }
+      return tavernCountOf(current, heroOwner(current, hero.id)) > 0
+    }
+
+    function retreatsComputer() {
+      const side = getTurnSide(battle)
+      const enemySide = side === 'attacker' ? 'defender' : 'attacker'
+      const hero = side && heroOfSide(side)
+      if (!mayRetreat(side, hero)) {
+        return false
+      }
+      const enemyHero = heroOfSide(enemySide)
+      if (!shouldRetreat(battle, { side, hero, enemyHero, definitions })) {
+        return false
+      }
+      emit(APP_FACT_BATTLE_FINISHED, { outcome: BATTLE_OUTCOME_RETREATED, side })
+      if (isUnseen()) {
+        closeResults()
+      }
+      return true
+    }
+
     // An unseen battle has no results window to wait for.
     function finishBattle(battleOutcome) {
       emit(APP_FACT_BATTLE_FINISHED, { outcome: battleOutcome })
@@ -836,7 +874,7 @@ export const registerBattleModule = defineModule(
         return
       }
 
-      if ((!isPlayers(stack) || autoCombat) && !castForTurnSide()) {
+      if ((!isPlayers(stack) || autoCombat) && !castForTurnSide() && !retreatsComputer()) {
         playComputerTurn(stack)
       }
     }
