@@ -1226,7 +1226,7 @@ Checked against the Heroes 3 wiki's raw page source (each creature's `Template:C
 
 - The wiki ("Black Knight and Dread Knight", Special Ability: Curse): a 20% chance to put Advanced Curse on the struck stack for 3 rounds after attacking it.
 - The reference engine: a spell after the attack, Curse, with a chance of **25**, and no level or rounds given.
-- The battle's `spellAfterAttack` (the Unicorns' Blind, `game/heroes/battle.js:1245`) already casts any lasting spell with a chance, rounds and skill level, rolls the target's resistance and leaves out what is immune (undead can't be cursed, `notOnUndead` on Curse). So the curse is data: `{ "spell": "CURSE", "chance": 20, "rounds": 3, "skill": 2 }`, with the chance an open question.
+- The battle's `spellAfterAttack` (the Unicorns' Blind, `game/heroes/battle.js:1245`) already casts any lasting spell with a chance, rounds and skill level, rolls the target's resistance and leaves out what is immune (undead can't be cursed, `notOnUndead` on Curse). So the curse is data: `{ "spell": "CURSE", "chance": 20, "rounds": 3, "skill": 2 }` (the wiki's 20%, agreed over the engine's 25%).
 
 ### The Dragons' morale (6.5.13a)
 

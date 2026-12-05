@@ -948,7 +948,7 @@ In parts. See `docs/notes/2026-11-24-town-factions.md`.
   - [x] 6.5.9c Tower's town picture: its snowy backdrop, its buildings' art and its Mage Guild window; see `docs/notes/2026-11-24-town-factions.md`, 6.5.9c
 - [x] 6.5.10 Tower's heroes and hero classes (Alchemists, who start with a spell book, and Wizards), and six of its seven map dwellings; the Golem Factory, which sells four kinds of golem, waits for a dwelling with several creatures; see `docs/notes/2026-11-24-town-factions.md`, 6.5.10
 - [ ] 6.5.13 Necropolis's creatures, in six parts; see `docs/notes/2026-11-24-town-factions.md`, 6.5.13:
-  - [ ] 6.5.13a The twelve creatures beside the Skeletons, the Black and Dread Knights' curse, the Bone and Ghost Dragons lowering the enemy's morale by 1, and the Dragons as kings for Slayer
+  - [x] 6.5.13a The twelve creatures beside the Skeletons, the Black and Dread Knights' curse, the Bone and Ghost Dragons lowering the enemy's morale by 1, and the Dragons as kings for Slayer
   - [ ] 6.5.13b The Wights' and Wraiths' regeneration, and the Wraiths' mana drain
   - [ ] 6.5.13c The Vampire Lords' life drain
   - [ ] 6.5.13d The Liches' death cloud

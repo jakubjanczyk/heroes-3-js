@@ -511,6 +511,130 @@ describe('battle morale and luck behavior', () => {
     })
   })
 
+  describe("the enemy's Bone Dragons", () => {
+    // Dreads lower the morale of the army they fight by 1, as Bone and Ghost Dragons do.
+    const aDread = (name = 'Dread') =>
+      aCreatureDefinition()
+        .withName(name)
+        .withNamePlural(`${name}s`)
+        .withHealth(10)
+        .withSpeed(1)
+        .withEnemyMorale(-1)
+    const DREADS = {
+      DREAD: aDread().build(),
+      GHOST_DREAD: aDread('Ghost Dread').build(),
+      FLYING_DREAD: aDread('Flying Dread')
+        .withSpeed(20)
+        .withHealth(1000)
+        .withAbilities(['flying'])
+        .build()
+    }
+    const withDreads = { ...definitions, monsters: { ...definitions.monsters, ...DREADS } }
+
+    // Pikemen and Centaurs are of two towns: morale 0. The Centaurs act first.
+    const twoTowns = [stack('CENTAUR'), stack('PIKEMAN')]
+
+    const aFightAgainst = ({ army, skills = [], enemyArmy = [stack('DREAD', 1)] }) =>
+      aScenario()
+        .withSize(3)
+        .withEntities(
+          aHero().withArmy(army).withSecondarySkills(skills),
+          aHero().withId('hero-2').ownedBy('blue').withArmy(enemyArmy).at(1, 0)
+        )
+        .withDefinitions(withDreads)
+
+    const UNDER_ONE_IN_24 = () => 1 / 24 - 0.001
+    const UNDER_ONE_IN_12 = () => 2 / 24 - 0.001
+    const ONE_IN_12 = () => 2 / 24
+
+    test('given a stack with +1 morale against Bone Dragons when the roll is just under 1 in 24 then it does not act again', async () => {
+      const { user } = await startBattle(
+        aFightAgainst({ army: [stack('PIKEMAN'), stack('PIKEMAN')] }),
+        { appConfig: { moraleRandom: UNDER_ONE_IN_24 } }
+      )
+
+      await moveActiveStackTo(user, FIRST_PIKEMEN.row, 2)
+
+      expect(readActiveStack()).toEqual(SECOND_PIKEMEN)
+    })
+
+    test('given a stack with neutral morale against Bone Dragons when the roll is just under 1 in 12 then it freezes', async () => {
+      await startBattle(aFightAgainst({ army: twoTowns }), {
+        appConfig: { moraleRandom: UNDER_ONE_IN_12 }
+      })
+
+      expect(readCombatMessages()).toContain(LOW_MORALE('Centaurs'))
+    })
+
+    test('given a stack with neutral morale against two kinds of Bone Dragons when the roll is 1 in 12 then it does not freeze', async () => {
+      await startBattle(
+        aFightAgainst({
+          army: twoTowns,
+          enemyArmy: [stack('DREAD', 1), stack('GHOST_DREAD', 1)]
+        }),
+        { appConfig: { moraleRandom: ONE_IN_12 } }
+      )
+
+      expect(readActiveStack().stack).toBe('Centaurs 10')
+    })
+
+    // The Archangel kills the Dread; Angels lift the three towns' -1 to 0, and the Dread's -1
+    // stays for the Centaurs that act next.
+    test('given the Bone Dragons have died when the stack with neutral morale acts with a roll just under 1 in 12 then it still freezes', async () => {
+      const scenario = aFightAgainst({
+        army: [stack('ARCHANGEL', 1), ...threeTowns],
+        enemyArmy: [stack('DREAD', 1), stack('ARCHER', 50)]
+      })
+      const { user } = await startBattle(scenario, {
+        appConfig: { moraleRandom: UNDER_ONE_IN_12 }
+      })
+
+      await attackBattleHexFrom(user, 3, 15, 'left')
+
+      expect(readCombatMessages()).toContain(LOW_MORALE('Centaurs'))
+    })
+
+    test('given an undead stack against Bone Dragons when its turn comes then it acts', async () => {
+      await startBattle(aFightAgainst({ army: [stack('SKELETON')] }), {
+        appConfig: { moraleRandom: ALWAYS }
+      })
+
+      expect(readActiveStack().stack).toBe('Skeletons 10')
+    })
+
+    test("given the hero's own Bone Dragons when they act with +1 morale and a roll just under 1 in 24 then they act again", async () => {
+      const scenario = aFight({
+        army: [stack('FLYING_DREAD', 1)],
+        skills: [basic('LEADERSHIP')]
+      }).withDefinitions(withDreads)
+      const { user } = await startBattle(scenario, {
+        appConfig: { moraleRandom: UNDER_ONE_IN_24 }
+      })
+
+      await attackSkeletonsFromTheLeft(user)
+
+      expect(readCombatMessages().at(-1)).toBe(HIGH_MORALE('Flying Dread'))
+    })
+
+    test('given a stack with neutral morale against Bone Dragons when the page reloads then it still freezes on a roll just under 1 in 12', async () => {
+      const eventLog = createMemoryEventLog()
+      const scenario = aFightAgainst({ army: twoTowns })
+      const first = await startBattle(scenario, {
+        eventLog,
+        appConfig: { moraleRandom: () => 0.99 }
+      })
+      await clickBattleButton(first.user, 'Defend')
+      const { user } = await reloadBattle(scenario, {
+        eventLog,
+        appConfig: { moraleRandom: UNDER_ONE_IN_12 }
+      })
+
+      await clickBattleButton(user, 'Defend')
+
+      expect(readCombatMessages()).toContain(LOW_MORALE('Centaurs'))
+    })
+  })
+
   describe('indicators', () => {
     test('given a stack gets good morale then the good morale picture shows over it', async () => {
       const { user } = await startBattle(twoPikemen(), { appConfig: { moraleRandom: ALWAYS } })
