@@ -658,7 +658,7 @@ See `docs/notes/2026-10-20-combat-ai.md`.
   - [ ] 5.7b.5 A computer hero casts its other spells, helpful and harmful, in three parts:
     - [x] 5.7b.5a Lasting spells: helpful ones on its own stacks, harmful ones on the enemy's
     - [x] 5.7b.5b Control spells: Blind, Berserk, Hypnotize, Forgetfulness, Dispel
-    - [ ] 5.7b.5c Healing and raising: Cure, Resurrection, Animate Dead, Sacrifice, Clone, the elementals
+    - [ ] 5.7b.5c Healing and raising: Cure, Clone and Sacrifice (Resurrection, Animate Dead and the elementals come with those spells, 5.8 later)
   - [ ] 5.7b.6 A computer hero retreats and surrenders, and accepts or refuses the player's surrender
   - [ ] 5.7b.7 Computer heroes learning spells in a Mage Guild, and weighing the Mage Guild, the School of Magic and spell points
 
@@ -743,7 +743,7 @@ In three parts.
 - [x] The Resistance skill's chance a hostile spell fails on a stack: the player's spells on an enemy hero's army, and on the player's own stacks in the player's own area spells (8.1.7b). Against enemies that cast, it comes with them (8.3, 6.5)
 - [ ] Destroy Undead (planned in `docs/notes/2026-11-01-casting-in-battle.md`): not aimed, it hits every undead stack on both sides; "That spell will affect no one!" with no undead; its own combat log line
 - [ ] Fire Wall, Force Field, Quicksand, Land Mine and Remove Obstacle, with obstacles on the battlefield (5.3), and Expert Dispel clearing them; Earthquake with sieges (5.10)
-- [ ] The four Summon Elemental spells, Resurrection and Animate Dead, with the elementals and the dead counted
+- [ ] The four Summon Elemental spells, Resurrection and Animate Dead, with the elementals and the dead counted; a computer hero weighs them as 5.7b.5c weighs Cure, Clone and Sacrifice (`docs/notes/2026-11-27-smarter-combat-ai.md`)
   - First split the Pit Lords' `summonDemons` (`game/heroes/battle.js`, 6.5.8e): a general `addSummonedStack(battle, { side, creature, count, hex, permanent })` that puts a new stack on the battlefield with its side's traits, which the elementals use with `permanent: false`, and the corpse part (which corpses, the Demons taking the corpse's slot) calling it
 - [ ] Enemy heroes casting, and the combat AI and Auto combat casting (8.1, 5.7b)
 - [ ] Magic Mirror, with enemy heroes casting (8.1): it only turns back an enemy's spells
