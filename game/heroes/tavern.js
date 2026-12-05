@@ -64,13 +64,46 @@ export function armyAfterRetreat({ name, heroClass }, { heroes, heroClasses } = 
   return rollReplacementArmy(startingArmyOf({ heroClass, ...ownData }, heroClasses))
 }
 
-function rollHeroForHire({ pool, heroClasses, takenNames, isReplacement, random }) {
+function classOdds(classes, heroClasses, startingTownType) {
+  const odds = classes.map(
+    (heroClass) => heroClasses?.[heroClass]?.tavernChances?.[startingTownType]
+  )
+  return odds.every((chance) => chance > 0) ? odds : classes.map(() => 1)
+}
+
+function pickByOdds(items, odds, random) {
+  let roll = random() * odds.reduce((sum, chance) => sum + chance, 0)
+  const index = odds.findIndex((chance) => {
+    roll -= chance
+    return roll < 0
+  })
+  return items[index === -1 ? items.length - 1 : index]
+}
+
+// A class is picked by its odds in the town type the player started as, then one of its heroes.
+function pickHeroForHire(candidates, heroClasses, startingTownType, random) {
+  const classes = [...new Set(candidates.map(({ heroClass }) => heroClass))]
+  const heroClass = pickByOdds(classes, classOdds(classes, heroClasses, startingTownType), random)
+  return pick(
+    candidates.filter((hero) => hero.heroClass === heroClass),
+    random
+  )
+}
+
+function rollHeroForHire({
+  pool,
+  heroClasses,
+  takenNames,
+  isReplacement,
+  startingTownType,
+  random
+}) {
   const candidates = pool.filter((hero) => !takenNames.has(hero.name))
   if (candidates.length === 0) {
     return null
   }
 
-  const hero = pick(candidates, random)
+  const hero = pickHeroForHire(candidates, heroClasses, startingTownType, random)
   const { name, heroClass, heroId } = hero
   const startingArmy = startingArmyOf(hero, heroClasses)
   const { army, warMachines } = isReplacement
@@ -153,6 +186,7 @@ export function rollHeroesForHire({
       heroClasses,
       takenNames,
       isReplacement,
+      startingTownType,
       random
     })
     if (rolled) {

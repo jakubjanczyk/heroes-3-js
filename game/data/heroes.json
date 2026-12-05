@@ -601,5 +601,21 @@
   "THEODORUS": {"name": "Theodorus", "heroClass": "WIZARD", "secondarySkills": [{"skill": "WISDOM", "level": "BASIC"}, {"skill": "BALLISTICS", "level": "BASIC"}], "spellBook": true, "spells": ["SHIELD"]},
   "SOLMYR": {"name": "Solmyr", "heroClass": "WIZARD", "secondarySkills": [{"skill": "WISDOM", "level": "BASIC"}, {"skill": "SORCERY", "level": "BASIC"}], "spellBook": true, "spells": ["CHAIN_LIGHTNING"]},
   "CYRA": {"name": "Cyra", "heroClass": "WIZARD", "secondarySkills": [{"skill": "WISDOM", "level": "BASIC"}, {"skill": "DIPLOMACY", "level": "BASIC"}], "spellBook": true, "spells": ["HASTE"]},
-  "AINE": {"name": "Aine", "heroClass": "WIZARD", "secondarySkills": [{"skill": "WISDOM", "level": "BASIC"}, {"skill": "SCHOLAR", "level": "BASIC"}], "spellBook": true, "spells": ["CURSE"]}
+  "AINE": {"name": "Aine", "heroClass": "WIZARD", "secondarySkills": [{"skill": "WISDOM", "level": "BASIC"}, {"skill": "SCHOLAR", "level": "BASIC"}], "spellBook": true, "spells": ["CURSE"]},
+  "FIONA": { "name": "Fiona", "heroClass": "DEMONIAC", "secondarySkills": [{ "skill": "SCOUTING", "level": "ADVANCED" }], "startingArmy": [{ "creature": "IMP", "min": 15, "max": 25 }, { "creature": "HELL_HOUND", "min": 3, "max": 4 }, { "creature": "HELL_HOUND", "min": 3, "max": 4 }] },
+  "RASHKA": { "name": "Rashka", "heroClass": "DEMONIAC", "secondarySkills": [{ "skill": "SCHOLAR", "level": "BASIC" }, { "skill": "WISDOM", "level": "BASIC" }] },
+  "MARIUS": { "name": "Marius", "heroClass": "DEMONIAC", "secondarySkills": [{ "skill": "ARMORER", "level": "ADVANCED" }] },
+  "IGNATIUS": { "name": "Ignatius", "heroClass": "DEMONIAC", "secondarySkills": [{ "skill": "TACTICS", "level": "BASIC" }, { "skill": "RESISTANCE", "level": "BASIC" }], "startingArmy": [{ "creature": "IMP", "min": 15, "max": 25 }, { "creature": "IMP", "min": 15, "max": 25 }, { "creature": "IMP", "min": 15, "max": 25 }] },
+  "OCTAVIA": { "name": "Octavia", "heroClass": "DEMONIAC", "secondarySkills": [{ "skill": "SCHOLAR", "level": "BASIC" }, { "skill": "OFFENSE", "level": "BASIC" }] },
+  "CALH": { "name": "Calh", "heroClass": "DEMONIAC", "secondarySkills": [{ "skill": "ARCHERY", "level": "BASIC" }, { "skill": "SCOUTING", "level": "BASIC" }], "startingArmy": [{ "creature": "GOG", "min": 4, "max": 7 }, { "creature": "GOG", "min": 4, "max": 7 }, { "creature": "GOG", "min": 4, "max": 7 }] },
+  "PYRE": { "name": "Pyre", "heroClass": "DEMONIAC", "secondarySkills": [{ "skill": "LOGISTICS", "level": "BASIC" }, { "skill": "ARTILLERY", "level": "BASIC" }], "startingArmy": [{ "creature": "IMP", "min": 15, "max": 25 }, { "warMachine": "BALLISTA", "min": 1, "max": 1 }, { "creature": "HELL_HOUND", "min": 3, "max": 4 }] },
+  "NYMUS": { "name": "Nymus", "heroClass": "DEMONIAC", "secondarySkills": [{ "skill": "OFFENSE", "level": "ADVANCED" }] },
+  "AYDEN": { "name": "Ayden", "heroClass": "HERETIC", "secondarySkills": [{ "skill": "WISDOM", "level": "BASIC" }, { "skill": "INTELLIGENCE", "level": "BASIC" }], "spellBook": true, "spells": ["VIEW_EARTH"] },
+  "XYRON": { "name": "Xyron", "heroClass": "HERETIC", "secondarySkills": [{ "skill": "WISDOM", "level": "BASIC" }, { "skill": "SCHOLAR", "level": "BASIC" }], "spellBook": true, "spells": ["INFERNO"] },
+  "AXSIS": { "name": "Axsis", "heroClass": "HERETIC", "secondarySkills": [{ "skill": "WISDOM", "level": "BASIC" }, { "skill": "MYSTICISM", "level": "BASIC" }], "spellBook": true, "spells": ["PROTECTION_FROM_AIR"] },
+  "OLEMA": { "name": "Olema", "heroClass": "HERETIC", "secondarySkills": [{ "skill": "WISDOM", "level": "BASIC" }, { "skill": "BALLISTICS", "level": "BASIC" }], "spellBook": true, "spells": ["WEAKNESS"] },
+  "CALID": { "name": "Calid", "heroClass": "HERETIC", "secondarySkills": [{ "skill": "WISDOM", "level": "BASIC" }, { "skill": "LEARNING", "level": "BASIC" }], "spellBook": true, "spells": ["HASTE"] },
+  "ASH": { "name": "Ash", "heroClass": "HERETIC", "secondarySkills": [{ "skill": "WISDOM", "level": "BASIC" }, { "skill": "EAGLE_EYE", "level": "BASIC" }], "spellBook": true, "spells": ["BLOODLUST"] },
+  "ZYDAR": { "name": "Zydar", "heroClass": "HERETIC", "secondarySkills": [{ "skill": "WISDOM", "level": "BASIC" }, { "skill": "SORCERY", "level": "BASIC" }], "spellBook": true, "spells": ["STONE_SKIN"] },
+  "XARFAX": { "name": "Xarfax", "heroClass": "HERETIC", "secondarySkills": [{ "skill": "WISDOM", "level": "BASIC" }, { "skill": "LEADERSHIP", "level": "BASIC" }], "spellBook": true, "spells": ["FIREBALL"] }
 }
