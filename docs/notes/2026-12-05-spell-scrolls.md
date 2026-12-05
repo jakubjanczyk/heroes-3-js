@@ -43,3 +43,7 @@ Checked against the Heroes 3 wiki's raw page source (Spell scroll, `Translation_
 - Random scroll spells (a scroll whose spell the map doesn't set): with map randomness.
 - Selling scrolls at artifact merchants, and the Altar of Sacrifice refusing them (7.16).
 - Spells banned by the scenario: no part plans them yet.
+
+## Built
+
+- No behavior test for treasure chests: they roll only the Treasure class (`game/heroes/treasure-chest.js`), so the `SCROLL` class stays out without new code.
