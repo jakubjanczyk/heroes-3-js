@@ -142,7 +142,7 @@ Checked against the Heroes 3 wiki's raw page source (Wall of Knowledge, Order of
 
 ## 6.5.4 Rampart's creatures
 
-The first of Rampart's three parts. Too large for one PR with every ability, so in six:
+The first of Rampart's three parts. Too large for one PR with every ability, so in seven:
 
 - **6.5.4a The creatures**: the thirteen creatures not yet in `monsters.json` (the Centaur is), the Dragons' spell immunity, and the Dragons as kings for Slayer: data the battle already reads.
 - **6.5.4b Magic resistance**: the Dwarves' own, and the Unicorns' aura.
@@ -1395,14 +1395,15 @@ The game's class table gives each class its odds in each town type (out of 100);
 
 ## 6.5.13 Necropolis's creatures
 
-The first of Necropolis's three parts (Inferno's town and heroes, 6.5.11 and 6.5.12, are planned on another branch). Too large for one PR with every ability, so in six:
+The first of Necropolis's three parts (Inferno's town and heroes, 6.5.11 and 6.5.12, are planned on another branch). Too large for one PR with every ability, so in seven:
 
 - **6.5.13a The creatures**: the twelve creatures beside the Skeletons and Skeleton Warriors we have, with the abilities the battle already reads (undead, flying, shooting, shots, double-wide, no enemy retaliation, a spell after the attack), and two small rules that are new: the Bone and Ghost Dragons lowering the enemy's morale, and the Dragons as kings for Slayer.
 - **6.5.13b Regenerating and mana drain**: Wights and Wraiths back to full health at the start of their turn, the Wraiths taking 2 spell points from the enemy hero each round.
 - **6.5.13c The Vampire Lords' life drain**.
 - **6.5.13d The Liches' death cloud**.
-- **6.5.13e The Dread Knights' death blow and the Zombies' disease**.
-- **6.5.13f The Ghost Dragons' aging**.
+- **6.5.13e The Dread Knights' death blow**.
+- **6.5.13f The Zombies' disease**.
+- **6.5.13g The Ghost Dragons' aging**.
 
 Until its part, a creature fights without that ability. The demo map gets a few stacks of Necropolis's creatures as map monsters, as it got the other factions'. Recruiting them comes with Necropolis's town and its map dwellings. Necromancy waits for Necropolis's heroes.
 
@@ -1415,7 +1416,7 @@ Checked against the Heroes 3 wiki's raw page source (each creature's `Template:C
 | Skeleton (have) | 1 | 5 | 4 | 1–3 | 6 | 4 | 12 | 60 | 60 | undead |
 | Skeleton Warrior (have) | 1 | 6 | 6 | 1–3 | 6 | 5 | 12 | 70 | 85 | undead |
 | Walking Dead | 2 | 5 | 5 | 2–3 | 15 | 3 | 8 | 100 | 98 | undead |
-| Zombie | 2 | 5 | 5 | 2–3 | 20 | 4 | 8 | 125 | 128 | undead, disease (6.5.13e) |
+| Zombie | 2 | 5 | 5 | 2–3 | 20 | 4 | 8 | 125 | 128 | undead, disease (6.5.13f) |
 | Wight | 3 | 7 | 7 | 3–5 | 18 | 5 | 7 | 200 | 252 | undead, flies, regenerating (6.5.13b) |
 | Wraith | 3 | 7 | 7 | 3–5 | 18 | 7 | 7 | 230 | 315 | as the Wight, mana drain (6.5.13b) |
 | Vampire | 4 | 10 | 9 | 5–8 | 30 | 6 | 4 | 360 | 555 | undead, flies, no enemy retaliation |
@@ -1425,7 +1426,7 @@ Checked against the Heroes 3 wiki's raw page source (each creature's `Template:C
 | Black Knight | 6 | 16 | 16 | 15–30 | 120 | 7 | 2 | 1200 | 2087 | undead, double-wide, curses |
 | Dread Knight | 6 | 18 | 18 | 15–30 | 120 | 9 | 2 | 1500 | 2382 | as the Black Knight, death blow (6.5.13e) |
 | Bone Dragon | 7 | 17 | 15 | 25–50 | 150 | 9 | 1 | 1800 | 3388 | undead, flies, double-wide, enemy morale −1, king of the first group |
-| Ghost Dragon | 7 | 19 | 17 | 25–50 | 200 | 14 | 1 | 3000 + 1 mercury | 4696 | as the Bone Dragon, aging (6.5.13f) |
+| Ghost Dragon | 7 | 19 | 17 | 25–50 | 200 | 14 | 1 | 3000 + 1 mercury | 4696 | as the Bone Dragon, aging (6.5.13g) |
 
 - Each basic creature gets `upgradesTo` its upgrade (both sources agree on the pairs).
 - Undead already does all it does here: −1 morale for an army with undead, no morale of their own, immune to mind spells, Destroy Undead, and the spells that leave undead out.
@@ -1464,7 +1465,7 @@ Checked against the wiki ("Bone Dragon and Ghost Dragon": the enemy's morale −
 
 ### Left for later (6.5.13a)
 
-- Regenerating and mana drain, life drain, the death cloud, the death blow and disease, aging: 6.5.13b to 6.5.13f.
+- Regenerating and mana drain, life drain, the death cloud, the death blow and disease, aging: 6.5.13b to 6.5.13g.
 - The creature popup shows no abilities yet, so it lists none of these.
 - The battle hero window's morale and luck with the enemy's Devils and Dragons.
 - Necropolis's town (Unearthed Graves, Skeleton Transformer, Necromancy Amplifier, Cover of Darkness) and its heroes and map dwellings, Necromancy with them.
@@ -1569,3 +1570,52 @@ Checked against the Heroes 3 wiki's raw page source ("Lich and Power Lich", Spec
 - The hover's damage estimate shows only the target's, as for the fireball.
 - The creature popup lists no abilities.
 - Necropolis's arrow towers (with its town).
+
+## 6.5.13e The Dread Knights' death blow and 6.5.13f the Zombies' disease
+
+One section for both, built in two PRs: the death blow (6.5.13e), then the disease (6.5.13f). The rules, decisions and build steps below say which part each belongs to.
+
+### The rules
+
+Checked against the Heroes 3 wiki's raw page source ("Black Knight and Dread Knight", Special Ability: Death Blow; "Walking Dead and Zombie", Special Ability: Disease; the Restoration of Erathia manual quoted on both; `Translation_Data/GENRLTXT.TXT` for the log) and the reference engine (the Necropolis creature data: the Dread Knights' double damage chance 20, the Zombies' spell after the attack, Disease, chance 20; the Disease ability spell; the attack flags rolled for every attack and the damage factors).
+
+**Death blow** (Dread Knights, 6.5.13e):
+
+- Each attack has a 20% chance of doubling the **base** damage (both sources). The wiki: Offense, luck and the Attack-Defense difference are not doubled; the engine: one more +100% added beside luck's, not multiplied. So it is built as the Ballista's double damage and luck already are (`DOUBLED_BONUS`, `LUCKY_BONUS`, `game/heroes/battle-damage.js:20`): a lucky death blow does three times the base damage.
+- Rolled for every attack, the strike back included (the engine rolls the attack flags for each attack, a counter too; the wiki says "when attacking a creature stack" and nothing more).
+- The log, before the damage line, as the luck line is: "The Dread Knights do double damage!" / "The Dread Knight does double damage!" (`core.genrltxt.366` / `365`, the engine prints it before the hit).
+- The engine shows a death blow burst over the struck stack (its `DEATHBLO` sound).
+- It works on any target, undead and non-living too (neither source limits it).
+
+**Disease** (Zombies, 6.5.13f):
+
+- After a Zombie attack, a 20% chance that the struck stack falls ill: Attack −2 and Defense −2 for 3 rounds (both sources).
+- Before the struck stack strikes back (the wiki), so the sick stack strikes back with −2 Attack.
+- Living targets only: not undead, non-living or war machines (the wiki: "the living target"; the engine's Disease: not non-living, mechanical, undead or siege weapons).
+- It counts as a level 2 spell: creatures immune to level 2 spells are spared (the wiki; the engine's Disease is level 2). Removed by Cure and Dispel (the wiki), as any removable spell is here.
+- The log, after the damage line: "The Pikemen suddenly become very ill!" / "The Pikeman suddenly becomes very ill!" (`core.genrltxt.554` / `553`, the engine's Disease log lines).
+- The engine plays the Disease animation (`SP05_`) on the struck stack.
+
+### What we decided (6.5.13e, 6.5.13f)
+
+- Death blow is a creature's `deathBlowChance` (20 on the Dread Knights), not the Ballista's `doubleDamageChance`, which comes from the hero's Artillery and has no log line. Both add `DOUBLED_BONUS`; the strike saves `deathBlow: true` in `fact.battle.stack.attacked`, so the log line and the burst come back on reload with no new fact.
+- 6.5.13f: Disease is a spell entry `DISEASE` in `game/data/spells.json` with `special: true` (no spell book, Mage Guild, scroll or shrine gets it, as the Titans' bolt), `level: 2`, `livingOnly`, `notOnWarMachines`, `lasting.effects` `attack: -2`, `defense: -2`, and the Zombies' `spellAfterAttack: { "spell": "DISEASE", "chance": 20, "rounds": 3, "skill": 0 }`. The castMessage needs a singular form, so `castMessage` gets a one-creature text beside it (`castMessageOne`, or the message as `[one, many]`), read where `describeCastAfterHit` (`game/heroes/battle.js:1412`) names the stack.
+- 6.5.13f: the Unicorns' and Knights' spell after the attack already rolls the target's magic resistance (`castAfterHit`, `game/heroes/battle.js:1302`); Disease goes through the same, so Dwarves can resist it. Neither source says (open question).
+
+### How it is built (6.5.13e, 6.5.13f)
+
+- Data: `deathBlowChance: 20` on `DREAD_KNIGHT`, `spellAfterAttack` with Disease on `ZOMBIE` (`game/data/monsters.json:371`, `:392`), the `DISEASE` spell in `game/data/spells.json`.
+- `deathBlowChance` read into the stack beside `spellAfterAttack` (`game/heroes/battle.js:222`).
+- `rollStrike` (`game/heroes/battle-damage.js:104`) rolls `deathBlowChance` with `abilityRandom` and returns `deathBlow: true`. The melee `strike` (`:217`) doesn't pass `abilityRandom` yet (only shots do, for the Ballista); it does now, for the strike and the strike back.
+- `strikeStack` (`game/heroes/battle.js:1471`): the line before the damage line, beside the luck one, and a `deathBlow` effect on the struck stack in `strikeEffects` (`:1389`).
+- The view: a `deathBlow` entry beside `goodLuck` in `app/heroes/modules/battle-view.module.js:93` (label "Death blow"), with its CSS.
+- Tests, with builder creatures (`aCreatureDefinition().withDeathBlowChance(20)`, `.withSpellAfterAttack({ spell: 'DISEASE', ... })` and a builder Disease-like spell in the definitions if the real one isn't loaded), the roll set by `appConfig: { abilityRandom }` as in `tests/behavior/behavior.battle-ballista.test.js:171`, fights from `battle-lasting-spells.fixtures.js` (`aFight`, `aCaster`, `stack`):
+  - 6.5.13e: `tests/behavior/behavior.battle-death-blow.test.js`
+  - 6.5.13f: `tests/behavior/behavior.battle-disease.test.js`, built as `behavior.battle-blinding-attack.test.js`; the sick stack's Attack and Defense read from the creature window (`readCreatureWindowStats`, `readCreatureWindowSpells`, `tests/behavior/creature-window.utils.js:32`, `:38`).
+
+### Left for later (6.5.13e, 6.5.13f)
+
+- The computer doesn't weigh the death blow's or the disease's chance when it picks a target.
+- The hover's damage estimate leaves the death blow out, as it leaves luck out.
+- Disease's own picture over the stack and its sound (10.4).
+- The death blow's sound (10.4); its burst is drawn (6.5.13e).
