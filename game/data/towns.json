@@ -1405,5 +1405,545 @@
       "FORSAKEN_PALACE": { "x": 420, "y": 153, "z": -3 },
       "UPG_FORSAKEN_PALACE": { "x": 420, "y": 105, "z": -3 }
     }
+  },
+  "NECROPOLIS": {
+    "name": "Necropolis",
+    "blacksmith": "FIRST_AID_TENT",
+    "moat": {
+      "name": "Moat",
+      "from": "CITADEL",
+      "damage": 70,
+      "defensePenalty": 3,
+      "stopsWalkers": true,
+      "hitsOnEntering": true,
+      "hitsAsTurnStarts": true,
+      "affects": ["attacker", "defender"],
+      "hexes": [
+        {
+          "row": 0,
+          "column": 10
+        },
+        {
+          "row": 1,
+          "column": 10
+        },
+        {
+          "row": 2,
+          "column": 9
+        },
+        {
+          "row": 3,
+          "column": 9
+        },
+        {
+          "row": 4,
+          "column": 8
+        },
+        {
+          "row": 6,
+          "column": 8
+        },
+        {
+          "row": 7,
+          "column": 9
+        },
+        {
+          "row": 8,
+          "column": 9
+        },
+        {
+          "row": 9,
+          "column": 10
+        },
+        {
+          "row": 10,
+          "column": 10
+        }
+      ]
+    },
+    "arrowTowers": [
+      {
+        "tower": "KEEP",
+        "name": "Main Building",
+        "aimedAs": "keep",
+        "from": "CITADEL",
+        "damage": {
+          "min": 10,
+          "max": 20
+        },
+        "perStructure": {
+          "min": 2,
+          "max": 4
+        },
+        "hitPoints": 2,
+        "hex": {
+          "row": 5,
+          "column": 15
+        }
+      },
+      {
+        "tower": "UPPER_TOWER",
+        "name": "Upper Tower",
+        "aimedAs": "tower",
+        "from": "CASTLE",
+        "damage": {
+          "min": 6,
+          "max": 12
+        },
+        "perStructure": {
+          "min": 2,
+          "max": 4
+        },
+        "hitPoints": 2,
+        "halfTheStructures": true,
+        "hex": {
+          "row": 0,
+          "column": 11
+        },
+        "stands": "above"
+      },
+      {
+        "tower": "LOWER_TOWER",
+        "name": "Lower Tower",
+        "aimedAs": "tower",
+        "from": "CASTLE",
+        "damage": {
+          "min": 6,
+          "max": 12
+        },
+        "perStructure": {
+          "min": 2,
+          "max": 4
+        },
+        "hitPoints": 2,
+        "halfTheStructures": true,
+        "hex": {
+          "row": 10,
+          "column": 11
+        },
+        "stands": "below"
+      }
+    ],
+    "buildings": {
+      "BLACKSMITH": {
+        "description": "The Blacksmith provides your armies with First Aid Tents."
+      },
+      "RESOURCE_SILO": {
+        "description": "The Resource Silo provides you with an additional +1 wood and +1 ore each day.",
+        "income": {
+          "WOOD_PILE": 1,
+          "ORE_PILE": 1
+        }
+      },
+      "SKELETON_TRANSFORMER": {
+        "name": "Skeleton Transformer",
+        "cost": {
+          "GOLD_PILE": 1000
+        },
+        "requires": ["CURSED_TEMPLE"],
+        "description": "The Skeleton Transformer allows you to convert any creature into a skeleton.",
+        "skeletonTransformer": true
+      },
+      "NECROMANCY_AMPLIFIER": {
+        "name": "Necromancy Amplifier",
+        "cost": {
+          "GOLD_PILE": 1000
+        },
+        "requires": ["MAGE_GUILD_1"],
+        "description": "The Necromancy Amplifier increases the Necromancy skill of all heroes you control (with the Necromancy skill) by 10%."
+      },
+      "COVER_OF_DARKNESS": {
+        "name": "Cover of Darkness",
+        "cost": {
+          "GOLD_PILE": 1000
+        },
+        "requires": ["FORT"],
+        "description": "The Cover of Darkness covers your city with a permanent shroud to all other players."
+      },
+      "UNEARTHED_GRAVES": {
+        "name": "Unearthed Graves",
+        "description": "The Unearthed Graves increase Skeleton production by 6 per week.",
+        "cost": {
+          "GOLD_PILE": 1000
+        },
+        "requires": ["SKELETON_TRANSFORMER"],
+        "structure": false,
+        "horde": {
+          "tier": 1,
+          "amount": 6
+        }
+      },
+      "CURSED_TEMPLE": {
+        "name": "Cursed Temple",
+        "description": "The Cursed Temple allows you to recruit Skeletons.",
+        "cost": {
+          "WOOD_PILE": 5,
+          "ORE_PILE": 5,
+          "GOLD_PILE": 400
+        },
+        "requires": ["FORT"],
+        "creature": "SKELETON"
+      },
+      "UPG_CURSED_TEMPLE": {
+        "name": "Upg. Cursed Temple",
+        "description": "The Cursed Temple allows you to recruit Skeleton Warriors.",
+        "cost": {
+          "WOOD_PILE": 5,
+          "ORE_PILE": 5,
+          "GOLD_PILE": 1000
+        },
+        "requires": ["CURSED_TEMPLE"],
+        "creature": "SKELETON_WARRIOR",
+        "upgrades": "CURSED_TEMPLE"
+      },
+      "GRAVEYARD": {
+        "name": "Graveyard",
+        "description": "The Graveyard allows you to recruit Walking Dead.",
+        "cost": {
+          "ORE_PILE": 5,
+          "GOLD_PILE": 1000
+        },
+        "requires": ["CURSED_TEMPLE"],
+        "creature": "WALKING_DEAD"
+      },
+      "UPG_GRAVEYARD": {
+        "name": "Upg. Graveyard",
+        "description": "The Graveyard allows you to recruit Zombies.",
+        "cost": {
+          "WOOD_PILE": 5,
+          "ORE_PILE": 5,
+          "GOLD_PILE": 1000
+        },
+        "requires": ["GRAVEYARD"],
+        "creature": "ZOMBIE",
+        "upgrades": "GRAVEYARD"
+      },
+      "TOMB_OF_SOULS": {
+        "name": "Tomb of Souls",
+        "description": "The Tomb of Souls allows you to recruit Wights.",
+        "cost": {
+          "WOOD_PILE": 5,
+          "ORE_PILE": 5,
+          "GOLD_PILE": 1500
+        },
+        "requires": ["CURSED_TEMPLE"],
+        "creature": "WIGHT"
+      },
+      "UPG_TOMB_OF_SOULS": {
+        "name": "Upg. Tomb of Souls",
+        "description": "The Tomb of Souls allows you to recruit Wraiths.",
+        "cost": {
+          "MERCURY_PILE": 5,
+          "GOLD_PILE": 1500
+        },
+        "requires": ["TOMB_OF_SOULS"],
+        "creature": "WRAITH",
+        "upgrades": "TOMB_OF_SOULS"
+      },
+      "ESTATE": {
+        "name": "Estate",
+        "description": "The Estate allows you to recruit Vampires.",
+        "cost": {
+          "WOOD_PILE": 5,
+          "ORE_PILE": 5,
+          "GOLD_PILE": 2000
+        },
+        "requires": ["GRAVEYARD"],
+        "creature": "VAMPIRE"
+      },
+      "UPG_ESTATE": {
+        "name": "Upg. Estate",
+        "description": "The Estate allows you to recruit Vampire Lords.",
+        "cost": {
+          "WOOD_PILE": 10,
+          "CRYSTAL_PILE": 10,
+          "GEMS_PILE": 10,
+          "GOLD_PILE": 2000
+        },
+        "requires": ["ESTATE", "NECROMANCY_AMPLIFIER"],
+        "creature": "VAMPIRE_LORD",
+        "upgrades": "ESTATE"
+      },
+      "MAUSOLEUM": {
+        "name": "Mausoleum",
+        "description": "The Mausoleum allows you to recruit Liches.",
+        "cost": {
+          "ORE_PILE": 10,
+          "SULFUR_PILE": 10,
+          "GOLD_PILE": 2000
+        },
+        "requires": ["MAGE_GUILD_1", "GRAVEYARD"],
+        "creature": "LICH"
+      },
+      "UPG_MAUSOLEUM": {
+        "name": "Upg. Mausoleum",
+        "description": "The Mausoleum allows you to recruit Power Liches.",
+        "cost": {
+          "ORE_PILE": 5,
+          "SULFUR_PILE": 5,
+          "GOLD_PILE": 2000
+        },
+        "requires": ["MAUSOLEUM"],
+        "creature": "POWER_LICH",
+        "upgrades": "MAUSOLEUM"
+      },
+      "HALL_OF_DARKNESS": {
+        "name": "Hall of Darkness",
+        "description": "The Hall of Darkness allows you to recruit Black Knights.",
+        "cost": {
+          "WOOD_PILE": 10,
+          "ORE_PILE": 10,
+          "GOLD_PILE": 6000
+        },
+        "requires": ["ESTATE", "MAUSOLEUM"],
+        "creature": "BLACK_KNIGHT"
+      },
+      "UPG_HALL_OF_DARKNESS": {
+        "name": "Upg. Hall of Darkness",
+        "description": "The Hall of Darkness allows you to recruit Dread Knights.",
+        "cost": {
+          "ORE_PILE": 5,
+          "MERCURY_PILE": 2,
+          "SULFUR_PILE": 2,
+          "CRYSTAL_PILE": 2,
+          "GEMS_PILE": 2,
+          "GOLD_PILE": 3000
+        },
+        "requires": ["HALL_OF_DARKNESS"],
+        "creature": "DREAD_KNIGHT",
+        "upgrades": "HALL_OF_DARKNESS"
+      },
+      "DRAGON_VAULT": {
+        "name": "Dragon Vault",
+        "description": "The Dragon Vault allows you to recruit Bone Dragons.",
+        "cost": {
+          "WOOD_PILE": 5,
+          "ORE_PILE": 5,
+          "MERCURY_PILE": 5,
+          "SULFUR_PILE": 5,
+          "CRYSTAL_PILE": 5,
+          "GEMS_PILE": 5,
+          "GOLD_PILE": 10000
+        },
+        "requires": ["HALL_OF_DARKNESS"],
+        "creature": "BONE_DRAGON"
+      },
+      "UPG_DRAGON_VAULT": {
+        "name": "Upg. Dragon Vault",
+        "description": "The Dragon Vault allows you to recruit Ghost Dragons.",
+        "cost": {
+          "WOOD_PILE": 5,
+          "ORE_PILE": 5,
+          "MERCURY_PILE": 20,
+          "GOLD_PILE": 15000
+        },
+        "requires": ["DRAGON_VAULT"],
+        "creature": "GHOST_DRAGON",
+        "upgrades": "DRAGON_VAULT"
+      }
+    },
+    "hall": [
+      [
+        ["VILLAGE_HALL", "TOWN_HALL", "CITY_HALL", "CAPITOL"],
+        ["FORT", "CITADEL", "CASTLE"],
+        ["TAVERN"],
+        ["BLACKSMITH"]
+      ],
+      [
+        ["MARKETPLACE", "RESOURCE_SILO"],
+        ["MAGE_GUILD_1", "MAGE_GUILD_2", "MAGE_GUILD_3", "MAGE_GUILD_4", "MAGE_GUILD_5"],
+        ["NECROMANCY_AMPLIFIER"],
+        ["SHIPYARD"]
+      ],
+      [["COVER_OF_DARKNESS"], ["SKELETON_TRANSFORMER"], ["UNEARTHED_GRAVES"]],
+      [
+        ["CURSED_TEMPLE", "UPG_CURSED_TEMPLE"],
+        ["GRAVEYARD", "UPG_GRAVEYARD"],
+        ["TOMB_OF_SOULS", "UPG_TOMB_OF_SOULS"],
+        ["ESTATE", "UPG_ESTATE"]
+      ],
+      [
+        ["MAUSOLEUM", "UPG_MAUSOLEUM"],
+        ["HALL_OF_DARKNESS", "UPG_HALL_OF_DARKNESS"],
+        ["DRAGON_VAULT", "UPG_DRAGON_VAULT"]
+      ]
+    ],
+    "picture": {
+      "MAGE_GUILD_1": {
+        "x": 341,
+        "y": 116,
+        "z": -1
+      },
+      "MAGE_GUILD_2": {
+        "x": 341,
+        "y": 97,
+        "z": -1
+      },
+      "MAGE_GUILD_3": {
+        "x": 341,
+        "y": 78,
+        "z": -1
+      },
+      "MAGE_GUILD_4": {
+        "x": 340,
+        "y": 62,
+        "z": -1
+      },
+      "MAGE_GUILD_5": {
+        "x": 343,
+        "y": 35,
+        "z": -1
+      },
+      "TAVERN": {
+        "x": 508,
+        "y": 189,
+        "z": 0
+      },
+      "SHIPYARD": {
+        "x": 617,
+        "y": 265,
+        "z": -2
+      },
+      "FORT": {
+        "x": 138,
+        "y": 66,
+        "z": 0
+      },
+      "CITADEL": {
+        "x": 139,
+        "y": 66,
+        "z": 0
+      },
+      "CASTLE": {
+        "x": 34,
+        "y": 18,
+        "z": 0
+      },
+      "VILLAGE_HALL": {
+        "x": 468,
+        "y": 76,
+        "z": -2
+      },
+      "TOWN_HALL": {
+        "x": 482,
+        "y": 56,
+        "z": -2
+      },
+      "CITY_HALL": {
+        "x": 478,
+        "y": 26,
+        "z": -2
+      },
+      "CAPITOL": {
+        "x": 481,
+        "y": 26,
+        "z": -2
+      },
+      "MARKETPLACE": {
+        "x": 347,
+        "y": 215,
+        "z": 2
+      },
+      "RESOURCE_SILO": {
+        "x": 276,
+        "y": 185,
+        "z": 1
+      },
+      "BLACKSMITH": {
+        "x": 382,
+        "y": 252,
+        "z": 7
+      },
+      "COVER_OF_DARKNESS": {
+        "x": 18,
+        "y": 0,
+        "z": -1
+      },
+      "UNEARTHED_GRAVES": {
+        "x": 80,
+        "y": 222,
+        "z": 5
+      },
+      "NECROMANCY_AMPLIFIER": {
+        "x": 307,
+        "y": 61,
+        "z": -2
+      },
+      "SKELETON_TRANSFORMER": {
+        "x": 247,
+        "y": 275,
+        "z": 4
+      },
+      "CURSED_TEMPLE": {
+        "x": 80,
+        "y": 222,
+        "z": 5
+      },
+      "GRAVEYARD": {
+        "x": 502,
+        "y": 223,
+        "z": 1
+      },
+      "TOMB_OF_SOULS": {
+        "x": 0,
+        "y": 187,
+        "z": 8
+      },
+      "ESTATE": {
+        "x": 607,
+        "y": 212,
+        "z": 2
+      },
+      "MAUSOLEUM": {
+        "x": 206,
+        "y": 207,
+        "z": 3
+      },
+      "HALL_OF_DARKNESS": {
+        "x": 0,
+        "y": 31,
+        "z": -2
+      },
+      "DRAGON_VAULT": {
+        "x": 663,
+        "y": 25,
+        "z": 0
+      },
+      "UPG_CURSED_TEMPLE": {
+        "x": 64,
+        "y": 222,
+        "z": 5
+      },
+      "UPG_GRAVEYARD": {
+        "x": 498,
+        "y": 224,
+        "z": 1
+      },
+      "UPG_TOMB_OF_SOULS": {
+        "x": 0,
+        "y": 179,
+        "z": 8
+      },
+      "UPG_ESTATE": {
+        "x": 615,
+        "y": 193,
+        "z": 2
+      },
+      "UPG_MAUSOLEUM": {
+        "x": 222,
+        "y": 171,
+        "z": 3
+      },
+      "UPG_HALL_OF_DARKNESS": {
+        "x": 0,
+        "y": 30,
+        "z": -2
+      },
+      "UPG_DRAGON_VAULT": {
+        "x": 662,
+        "y": 23,
+        "z": 0
+      }
+    }
   }
 }

@@ -959,7 +959,7 @@ In parts. See `docs/notes/2026-11-24-town-factions.md`.
   - [ ] 6.5.13e The Dread Knights' death blow and the Zombies' disease
   - [ ] 6.5.13f The Ghost Dragons' aging
 - [ ] 6.5.14 Necropolis's town, in two parts; see `docs/notes/2026-11-24-town-factions.md`, 6.5.14:
-  - [ ] 6.5.14a Necropolis's town and its buildings: its dwellings, Hall, Mage Guild to level 5 with its spell odds, the moat and arrow towers, the Unearthed Graves, the Necromancy Amplifier and Cover of Darkness (built, their effects later), and the Skeleton Transformer turning the hero's or garrison's stacks into Skeletons (living dragons into Bone Dragons)
+  - [x] 6.5.14a Necropolis's town and its buildings: its dwellings, Hall, Mage Guild to level 5 with its spell odds, the moat and arrow towers, the Unearthed Graves, the Necromancy Amplifier and Cover of Darkness (built, their effects later), and the Skeleton Transformer turning the hero's or garrison's stacks into Skeletons (living dragons into Bone Dragons)
   - [ ] 6.5.14b Necropolis's town picture: its backdrop, its buildings' art and its Mage Guild window
 - [ ] 6.5.15 Necropolis's heroes and hero classes (Death Knights and Necromancers), Necromancy and the Necromancy Amplifier, and its map dwellings
 - [ ] The Titans' and Black Dragons' Hate, with Dungeon's creatures

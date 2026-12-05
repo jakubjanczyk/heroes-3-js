@@ -63,6 +63,9 @@ function openedBy(buildingId, building, monsters, town) {
   if (building.townGate) {
     return { opens: 'town-gate' }
   }
+  if (building.skeletonTransformer) {
+    return { opens: 'skeleton-transformer' }
+  }
 
   const tier = monsters?.[building.creature]?.tier ?? building.horde?.tier
   if (tier) {

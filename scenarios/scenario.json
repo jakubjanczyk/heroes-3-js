@@ -147,6 +147,7 @@
     {"id": "town-4", "kind": "TOWN", "type": "CASTLE", "name": "Kirkwall", "owner": "blue", "buildings": ["FORT"], "garrison": [{"creature": "PIKEMAN", "count": 15}, null, {"creature": "ARCHER", "count": 8}], "tile": {"x": 55, "y": 50}},
     {"id": "town-5", "kind": "TOWN", "type": "INFERNO", "name": "Brimstone", "buildings": ["FORT", "CITADEL", "CASTLE_GATE", "IMP_CRUCIBLE"], "tile": {"x": 7, "y": 18}},
     {"id": "town-6", "kind": "TOWN", "type": "INFERNO", "name": "Ashenfell", "buildings": ["FORT", "CITADEL"], "tile": {"x": 15, "y": 19}},
+    {"id": "town-7", "kind": "TOWN", "type": "NECROPOLIS", "name": "Gravemoor", "buildings": ["FORT", "CURSED_TEMPLE"], "tile": {"x": 17, "y": 24}},
     {"id": "monster-19", "kind": "MONSTER", "type": "SKELETON", "count": 12, "tile": {"x": 6, "y": 2}},
     {"id": "monster-20", "kind": "MONSTER", "type": "GRIFFIN", "count": 4, "tile": {"x": 1, "y": 1}},
     {"id": "monster-1", "kind": "MONSTER", "type": "ANGEL", "count": 3, "tile": {"x": 13, "y": 7}},
