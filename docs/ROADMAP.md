@@ -659,7 +659,7 @@ See `docs/notes/2026-10-20-combat-ai.md`.
     - [x] 5.7b.5a Lasting spells: helpful ones on its own stacks, harmful ones on the enemy's
     - [x] 5.7b.5b Control spells: Blind, Berserk, Hypnotize, Forgetfulness, Dispel
     - [x] 5.7b.5c Healing and raising: Cure, Clone and Sacrifice (Resurrection, Animate Dead and the elementals come with those spells, 5.8 later)
-  - [ ] 5.7b.6 A computer hero retreats and surrenders, and accepts or refuses the player's surrender
+  - [ ] 5.7b.6 A computer hero retreats when its battle is lost (it never surrenders, and accepts the player's surrender); see `docs/notes/2026-11-27-smarter-combat-ai.md`, 5.7b.6
   - [ ] 5.7b.7 Computer heroes learning spells in a Mage Guild, and weighing the Mage Guild, the School of Magic and spell points
 
 ### 5.8 Combat Spells
@@ -1616,7 +1616,7 @@ First: the game state store, steps 1 to 4 of `docs/notes/2026-10-25-game-state-s
 46. Victory conditions (8.5), in six parts: defeat all enemies, seven days without a town, the scenario's victory condition, its loss condition, the end in numbers, Scenario Info
 47. Siege combat (5.10)
 48. Town factions (6.5)
-49. Smarter combat AI (5.7b), in seven parts: targets by worth, Wait and Defend, positioning, the computer hero's damage spells, its other spells, retreat and surrender, Mage Guild spells
+49. Smarter combat AI (5.7b), in seven parts: targets by worth, Wait and Defend, positioning, the computer hero's damage spells, its other spells, retreat, Mage Guild spells
 
 ### Phase 7 - "Polish & Reusability"
 50. Engine public API (9.3)
