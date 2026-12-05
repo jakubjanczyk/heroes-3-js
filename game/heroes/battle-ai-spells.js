@@ -76,11 +76,24 @@ const WEIGHED_EFFECTS = new Set([
 const isWeighedLasting = ({ lasting }) =>
   Boolean(lasting) && Object.keys(lasting.effects ?? {}).every((key) => WEIGHED_EFFECTS.has(key))
 
-const totalThreat = (battle, side) =>
+const sumOfThreats = (battle, side) =>
   battle.stacks.reduce((total, stack) => {
     const threat = threatOf(battle, stack)
     return fightsFor(stack) === side ? total + threat : total - threat
   }, 0)
+
+// The battle before a cast is weighed against every cast, so its threat is worked out once.
+const threatsBefore = new WeakMap()
+
+function totalThreat(battle, side) {
+  const known = threatsBefore.get(battle)?.[side]
+  if (known !== undefined) {
+    return known
+  }
+  const threat = sumOfThreats(battle, side)
+  threatsBefore.set(battle, { ...threatsBefore.get(battle), [side]: threat })
+  return threat
+}
 
 // Its own side's threat gained and the enemy's lost. No stack is taken to resist.
 function worthOfLastingCast(battle, { side, spellId, targetIds, effects, rounds }) {

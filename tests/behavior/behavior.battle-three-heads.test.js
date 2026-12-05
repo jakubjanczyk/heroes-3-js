@@ -78,10 +78,11 @@ const aBitingFight = ({
   monster = 'PLODDER',
   count = 70,
   stacks = 7,
-  secondarySkills = []
+  secondarySkills = [],
+  spells = ['BLIND']
 }) =>
   aFight({
-    hero: aCaster({ army, spells: ['BLIND'], secondarySkills }),
+    hero: aCaster({ army, spells, secondarySkills }),
     monster,
     count,
     stacks,
@@ -286,7 +287,7 @@ describe('battle three heads behavior', () => {
   })
 
   test("given Auto combat when the Biters' turn comes then they attack from where the heads hit the most stacks", async () => {
-    const { user } = await startBattle(aBitingFight({ army: BITERS_AND_A_WAITER }), {
+    const { user } = await startBattle(aBitingFight({ army: BITERS_AND_A_WAITER, spells: [] }), {
       battleStepDelayMs: 30
     })
     await letThePloddersStepUp(user)
