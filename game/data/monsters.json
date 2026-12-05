@@ -398,6 +398,7 @@
     "faction": "NECROPOLIS",
     "tier": 3,
     "upgradesTo": "WRAITH",
+    "regeneration": 50,
     "attack": 7,
     "defense": 7,
     "damage": {
@@ -416,6 +417,8 @@
   },
   "WRAITH": {
     "name": "Wraith",
+    "regeneration": 50,
+    "manaDrain": 2,
     "namePlural": "Wraiths",
     "faction": "NECROPOLIS",
     "tier": 3,

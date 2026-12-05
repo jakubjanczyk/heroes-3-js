@@ -953,7 +953,7 @@ In parts. See `docs/notes/2026-11-24-town-factions.md`.
 - [ ] 6.5.12 Inferno's heroes and hero classes (Demoniacs and Heretics), and its map dwellings
 - [ ] 6.5.13 Necropolis's creatures, in six parts; see `docs/notes/2026-11-24-town-factions.md`, 6.5.13:
   - [x] 6.5.13a The twelve creatures beside the Skeletons, the Black and Dread Knights' curse, the Bone and Ghost Dragons lowering the enemy's morale by 1, and the Dragons as kings for Slayer
-  - [ ] 6.5.13b The Wights' and Wraiths' regeneration, and the Wraiths' mana drain
+  - [x] 6.5.13b The Wights' and Wraiths' regeneration, and the Wraiths' mana drain; see `docs/notes/2026-11-24-town-factions.md`, 6.5.13b
   - [ ] 6.5.13c The Vampire Lords' life drain
   - [ ] 6.5.13d The Liches' death cloud
   - [ ] 6.5.13e The Dread Knights' death blow and the Zombies' disease
