@@ -658,7 +658,7 @@ See `docs/notes/2026-10-20-combat-ai.md`.
   - [ ] 5.7b.5 A computer hero casts its other spells, helpful and harmful, in three parts:
     - [x] 5.7b.5a Lasting spells: helpful ones on its own stacks, harmful ones on the enemy's
     - [x] 5.7b.5b Control spells: Blind, Berserk, Hypnotize, Forgetfulness, Dispel
-    - [ ] 5.7b.5c Healing and raising: Cure, Clone and Sacrifice (Resurrection, Animate Dead and the elementals come with those spells, 5.8 later)
+    - [x] 5.7b.5c Healing and raising: Cure, Clone and Sacrifice (Resurrection, Animate Dead and the elementals come with those spells, 5.8 later)
   - [ ] 5.7b.6 A computer hero retreats and surrenders, and accepts or refuses the player's surrender
   - [ ] 5.7b.7 Computer heroes learning spells in a Mage Guild, and weighing the Mage Guild, the School of Magic and spell points
 

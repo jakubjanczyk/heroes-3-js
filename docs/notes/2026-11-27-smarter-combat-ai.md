@@ -109,6 +109,9 @@ Checked in the reference engine's battle AI (`attemptCastingSpell`): it has no r
   - a **hypnotized** stack counts on the side it fights for (`fightsFor`), so its threat moves from the enemy's sum to the caster's;
   - a **forgetful** shooter's shots are weighed at their halved damage, and one that can't shoot is weighed as a walker.
 - **Dispel** is worth the threat its removal changes: taking the enemy's harmful spells off its own stacks (Slow, Weakness, Blind, ...) is worth casting, taking its own helpful ones off nothing or less. A stack with no spell on it changes nothing.
+- **A clone's loss is worth nothing to its own side** when a stack's attack is weighed (the enemy still counts killing it): it vanishes at the first hit or when the battle ends. Without this a clone never attacks (the retaliation kills it) and the enemy's threat on it outweighs what it does.
+- **Clone is weighed with the enemy's threat as if the new clone weren't there**: the enemy's attack on it would count the whole stack killed, though it takes away only the clone's own threat.
+- **A clone fights for its caster's side** (fixed while building this part): it used to be put on the attacking side whoever cast it, so a defending hero's clone attacked its own stack.
 - **Picking, the cast itself, Auto combat**: as 5.7b.4 and 5.7b.5a (the cast the player's, "The %s cannot see!" for Blind, Auto combat casts them for the player's hero).
 - **Unchanged.** Frenzy is already weighed (5.7b.5a). The stacks' own turns: a stack still attacks a blind stack when that attack is worth the most, waking it.
 
@@ -137,6 +140,9 @@ The original game's AI isn't documented (the wiki has no page on it). The rule b
   - plus the worth of the health its own stacks gain (`worthOfLoss` of that health and the creatures it brings back), not counting a clone's;
   - less the worth its own stacks lose (the stack Sacrifice destroys), counted once: Sacrifice is a straight trade of the stack destroyed against the health raised (decided; the reference AI never casts Sacrifice, we let it).
 - **Cure** only heals the top creature here (removing harmful spells waits, roadmap 4.8.4.4), so it is worth the health of that creature, little; a damage spell that kills more is cast instead.
+- **A clone's loss is worth nothing to its own side** when a stack's attack is weighed (the enemy still counts killing it): it vanishes at the first hit or when the battle ends. Without this a clone never attacks (the retaliation kills it) and the enemy's threat on it outweighs what it does.
+- **Clone is weighed with the enemy's threat as if the new clone weren't there**: the enemy's attack on it would count the whole stack killed, though it takes away only the clone's own threat.
+- **A clone fights for its caster's side** (fixed while building this part): it used to be put on the attacking side whoever cast it, so a defending hero's clone attacked its own stack.
 - **Picking, the cast itself, Auto combat**: as 5.7b.4 and 5.7b.5a. The cast is the player's (`fact.battle.spell.cast`, its log line, "1 Swordsman rises from the dead!" for Sacrifice, the clone placed by `findCloneHex`), and the player's hero under Auto combat casts them too.
 - Resurrection, Animate Dead and the four Summon Elemental spells: no one casts them yet (5.8 later, `docs/ROADMAP.md` "The four Summon Elemental spells, Resurrection and Animate Dead"). With them, Resurrection and Animate Dead are weighed as Sacrifice's raising (health gained plus threat), the elementals as a clone (threat only, their health counts nothing).
 
