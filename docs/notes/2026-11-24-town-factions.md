@@ -1618,3 +1618,4 @@ Checked against the Heroes 3 wiki's raw page source ("Black Knight and Dread Kni
 - The computer doesn't weigh the death blow's or the disease's chance when it picks a target.
 - The hover's damage estimate leaves the death blow out, as it leaves luck out.
 - Disease's own picture over the stack and its sound (10.4).
+- The death blow's sound (10.4); its burst is drawn (6.5.13e).

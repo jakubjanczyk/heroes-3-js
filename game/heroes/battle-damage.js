@@ -97,8 +97,7 @@ const rollsLucky = (stack, luckRandom) => {
   return luck > 0 && luckRandom() < luck / LUCK_CHANCE_IN
 }
 
-const rollsDoubled = (stack, abilityRandom) =>
-  stack.doubleDamageChance > 0 && abilityRandom() * 100 < stack.doubleDamageChance
+const rollsChance = (chance, abilityRandom) => chance > 0 && abilityRandom() * 100 < chance
 
 function rollStrike({
   attacker,
@@ -112,7 +111,8 @@ function rollStrike({
   hexesWalked
 }) {
   const lucky = rollsLucky(attacker, luckRandom)
-  const doubled = rollsDoubled(attacker, abilityRandom)
+  const deathBlow = rollsChance(attacker.deathBlowChance, abilityRandom)
+  const doubled = deathBlow || rollsChance(attacker.doubleDamageChance, abilityRandom)
   const strike = { attacker, defender, melee, halved, lucky, doubled, dealtPercent, hexesWalked }
   const baseDamage = rollBaseDamage(attacker, random)
   return {
@@ -120,7 +120,8 @@ function rollStrike({
     defenderId: defender.id,
     damage: applyAttackAndDefense(baseDamage, strike),
     damageWithoutDefences: applyAttackAndDefense(baseDamage, { ...strike, withoutDefences: true }),
-    ...(lucky ? { lucky } : {})
+    ...(lucky ? { lucky } : {}),
+    ...(deathBlow ? { deathBlow } : {})
   }
 }
 
@@ -185,6 +186,7 @@ export function strikeSequence({
   hexesWalked = 0,
   random,
   luckRandom = NO_LUCK,
+  abilityRandom = NO_LUCK,
   castAfterHit = () => null,
   alsoHitTargetsOf = () => []
 }) {
@@ -220,6 +222,7 @@ export function strikeSequence({
       defender: to,
       random,
       luckRandom,
+      abilityRandom,
       melee: true,
       halved: from.meleePenalty,
       dealtPercent,
