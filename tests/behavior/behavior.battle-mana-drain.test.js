@@ -3,16 +3,24 @@ import { describe, expect, test } from 'vitest'
 
 import { createMemoryEventLog, waitMs } from './app.utils.js'
 import {
+  castSpellAt,
   clickBattleButton,
   holdRightButtonOnBattleHero,
   playOnToNextRound,
+  readBattleEffects,
   readBattleHeroSpellPoints,
   readBattleSpellPoints,
   reloadBattle,
   startBattle,
   winBattle
 } from './battle.utils.js'
-import { aCaster, aFight, aFightWithAHero, stack } from './battle-lasting-spells.fixtures.js'
+import {
+  aCaster,
+  aFight,
+  aFightWithAHero,
+  ENEMY_HEX,
+  stack
+} from './battle-lasting-spells.fixtures.js'
 import { aCreatureDefinition, aHero } from './builders.js'
 import { openSpellBookFromMap, readSpellBookSpellPoints } from './spell-book.utils.js'
 
@@ -32,7 +40,14 @@ const aDrainer = ({ name, drain = DRAIN, speed = 4, health = 10 }) =>
 const CREATURES = {
   WRAITH: aDrainer({ name: 'Wraith' }),
   GREEDY_WRAITH: aDrainer({ name: 'Greedy Wraith', drain: 12 }),
-  FAST_WRAITH: aDrainer({ name: 'Fast Wraith', speed: 20 })
+  FAST_WRAITH: aDrainer({ name: 'Fast Wraith', speed: 20 }),
+  REGENERATING_WRAITH: aCreatureDefinition()
+    .withName('Regenerating Wraith')
+    .withNamePlural('Regenerating Wraiths')
+    .withHealth(60)
+    .withRegeneration(50)
+    .withManaDrain(DRAIN)
+    .build()
 }
 
 const anEnemyHero = (army) =>
@@ -127,5 +142,29 @@ describe('battle mana drain behavior', () => {
     await openSpellBookFromMap(user)
 
     expect(readSpellBookSpellPoints()).toBe('0')
+  })
+
+  test('given a draining stack when its turn starts then it shows the mana drain animation', async () => {
+    const { user } = await startBattle(aFightAgainst([stack('WRAITH', 5)]))
+
+    await clickBattleButton(user, 'Defend')
+    await waitMs(100)
+
+    expect(readBattleEffects().map(({ effect }) => effect)).toEqual(['Mana drain'])
+  })
+
+  test('given a wounded stack that regenerates and drains when its turn starts then the mana drain animation follows the regeneration one', async () => {
+    const hero = aCaster({ spells: ['MAGIC_ARROW'] })
+    const { user } = await startBattle(aFightAgainst([stack('REGENERATING_WRAITH', 1)], hero))
+    await castSpellAt(user, 'Magic Arrow', ENEMY_HEX)
+    await waitMs(1000)
+
+    await clickBattleButton(user, 'Defend')
+    await waitMs(100)
+    const first = readBattleEffects().map(({ effect }) => effect)
+    await waitMs(1000)
+
+    expect(first).toEqual(['Regeneration'])
+    expect(readBattleEffects().map(({ effect }) => effect)).toEqual(['Mana drain'])
   })
 })

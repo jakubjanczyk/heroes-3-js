@@ -1277,7 +1277,7 @@ Checked against the Heroes 3 wiki's raw page source ("Wight and Wraith", "Regene
 
 - Both are checked as the stack's turn starts, before the bad morale roll, so a Wraith that freezes still regenerates and drains (the engine runs its turn effects before fear and morale).
 - A blind or paralysed stack gets no turn here, so it neither regenerates nor drains; the engine still regenerates it. Left as it is: our blind stacks are skipped in the turn order (open question to the user).
-- No animation or log line, as the game shows none in text; the effect animation waits with the battle's other effect pictures.
+- No log line, as the game shows none. Each has its own animation on the stack: green light rising for regeneration (only when the top creature was wounded), a violet swirl for the drain. A stack's animations play one after another, so the drain follows the regeneration.
 
 ### How it is built (6.5.13b)
 

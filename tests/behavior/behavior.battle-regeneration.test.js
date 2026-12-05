@@ -8,6 +8,7 @@ import {
   clickBattleHex,
   holdRightButtonOnBattleHex,
   playOnToNextRound,
+  readBattleEffects,
   readBattleStacks,
   readCombatMessages,
   reloadBattle,
@@ -147,5 +148,25 @@ describe('battle regeneration behavior', () => {
     await reloadBattle(scenario, { eventLog })
 
     expect(await readHealthLeftOf(user, 'Wight')).toBe('Health Left 60')
+  })
+
+  test('given a wounded regenerating stack when its turn starts then it shows the regeneration animation', async () => {
+    const { user } = await startBattle(aRegenerationFight())
+    await castSpellAt(user, 'Magic Arrow', ENEMY_HEX)
+    await waitMs(1000)
+
+    await clickBattleButton(user, 'Defend')
+    await waitMs(100)
+
+    expect(readBattleEffects().map(({ effect }) => effect)).toEqual(['Regeneration'])
+  })
+
+  test('given a regenerating stack at full health when its turn starts then no animation shows', async () => {
+    const { user } = await startBattle(aRegenerationFight())
+
+    await clickBattleButton(user, 'Defend')
+    await waitMs(100)
+
+    expect(readBattleEffects()).toEqual([])
   })
 })
