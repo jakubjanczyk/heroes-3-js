@@ -1406,3 +1406,36 @@ Checked against the Heroes 3 wiki's raw page source ("Wight and Wraith", "Regene
 
 - The Trolls' regeneration comes with Stronghold's creatures, and the Elixir of Life's with the combination artifacts that are still missing; both reuse `regeneration`.
 - The creature popup lists no abilities yet.
+
+## 6.5.13c The Vampire Lords' life drain
+
+### The rules
+
+Checked against the Heroes 3 wiki's raw page source ("Vampire and Vampire Lord", Special Ability: Life Drain; `Translation_Data/GENRLTXT.TXT`) and the reference engine (its Necropolis creature data, `lifeDrain` at 100%, and the script and battle log line that apply it).
+
+- After the Vampire Lords strike, and before the struck stack retaliates, they get back as much health as the strike did damage (100%): the top creature is healed, then dead Vampire Lords of the stack rise, never more than the stack started the battle with (both sources; the wiki likens it to Animate Dead / Resurrection, which `raiseStack` already does).
+- At most the health the struck stack had left can be drained (the wiki); damage beyond what kills it gives nothing.
+- Only from the living: nothing is drained from undead, non-living creatures (Golems, Gargoyles, Elementals) or war machines (wiki list; the engine counts only damage to living targets).
+- A stack at full health drains nothing and shows nothing (the engine).
+- Fire Shield burns the Vampire Lords after the drain, so it can kill risen ones (the wiki).
+- The log line (`core.genrltxt.361`/`362`, then `363`/`364` when some rise), naming the drainers by their count before the drain and the struck stack by what is left of it:
+  - "The Vampire Lord drains 25 life from the Pikemen." / "The Vampire Lords drain 40 life from the Pikemen."
+  - followed on the same line by " and one rises from the dead." or " and 2 rise from the dead." (the game's text begins with two spaces; we drop the first sentence's full stop: "...from the Pikemen and 2 rise from the dead.", agreed with the user).
+- The engine plays an animation (`SP06_`, the drain life sound) on the Vampire Lords.
+
+### What we decided (6.5.13c)
+
+- Worked out from the strikes already saved in `fact.battle.stack.attacked`, so no new fact: the drain is part of applying a strike, as binding and the spell after an attack are.
+- An animation on the Vampire Lords, a red light drawn in, as the regeneration's green one; only when something was drained.
+
+### How it is built (6.5.13c)
+
+- Data: `lifeDrain: 100` on `VAMPIRE_LORD` in `game/data/monsters.json`, read into the stack beside `regeneration` and `manaDrain` (`turnStartTraitsOf`, `game/heroes/battle.js:106`, or a trait of its own beside `binds`, `:215`).
+- `applyStrike` (`game/heroes/battle.js:1411`): when the striker has `lifeDrain`, the strike isn't a Fire Shield burn, the struck stack is living (not `undead`, `nonLiving` or `warMachine`) and the striker is wounded, drain `min(damage, health the struck stack had left) * lifeDrain / 100` with `raiseStack` (`:1780`, which caps at `initialCount`), push a `lifeDrain` effect on the striker and the log line after the damage line. Retaliation strikes go through the same function, so a retaliating Vampire Lord drains too (the engine runs the same after-attack step for a retaliation; the wiki says nothing; agreed with the user). A Clone counts as living and can be drained, capped at its health (agreed with the user).
+- The view: a `lifeDrain` entry beside `regeneration` in `app/heroes/modules/battle-view.module.js:85`, with its CSS.
+- Tests: `tests/behavior/behavior.battle-life-drain.test.js`: the player's stack (no retaliation of its own, so the drainers aren't wounded again) wounds builder drainers, which drain on their own turn.
+
+### Left for later (6.5.13c)
+
+- The creature popup lists no abilities yet.
+- Soul steal and the drain of other creatures (Horn of the Abyss) are left out.
