@@ -162,6 +162,27 @@ async function startInCloudspire(buildings) {
   return app
 }
 
+const aBrimstone = (buildings = []) =>
+  aTown()
+    .withId('town-5')
+    .withType('INFERNO')
+    .named('Brimstone')
+    .ownedByPlayer()
+    .withBuildings(buildings)
+
+async function startInBrimstone(buildings) {
+  const app = await setupMovementBehaviorApp({
+    loadGameOptions: aScenario()
+      .withSize(8, 7)
+      .withEntities(aHero().at(4, 5), aBrimstone(buildings).at(4, 3))
+      .withDefinitions(gameDefinitions)
+      .build(),
+    appConfig: { interactionModalTransitionMs: 0 }
+  })
+  await app.user.dblClick(getTownInTownList('Brimstone'))
+  return app
+}
+
 async function startInWhitemoon(buildings, options = {}) {
   const app = await setupMovementBehaviorApp({
     loadGameOptions: aPictureScenario(buildings).build(),
@@ -456,6 +477,41 @@ describe('town picture behavior', () => {
         appConfig: { interactionModalTransitionMs: 0 }
       })
       await user.dblClick(getTownInTownList('Cloudspire'))
+      await leaveTown(user)
+
+      await user.dblClick(getTownInTownList('Whitemoon'))
+
+      expect(readTownBackdrop()).toBe('The Castle by the sea')
+    })
+  })
+
+  describe('an Inferno town', () => {
+    test("shows Inferno's burning plain", async () => {
+      await startInBrimstone([])
+
+      expect(readTownBackdrop()).toBe("Inferno's burning plain")
+    })
+
+    test.each([
+      { hall: 'Town Hall', built: ['TOWN_HALL'] },
+      { hall: 'City Hall', built: ['TOWN_HALL', 'CITY_HALL'] },
+      { hall: 'Capitol', built: ['TOWN_HALL', 'CITY_HALL', 'CAPITOL'] }
+    ])('with a $hall shows no village houses', async ({ built }) => {
+      await startInBrimstone(built)
+
+      expect(readTownHouses()).toBe(0)
+    })
+
+    test('a Castle town opened after it shows the Castle by the sea', async () => {
+      const { user } = await setupMovementBehaviorApp({
+        loadGameOptions: aScenario()
+          .withSize(16, 7)
+          .withEntities(aHero().at(0, 6), aWhitemoon().at(4, 3), aBrimstone().at(12, 3))
+          .withDefinitions(gameDefinitions)
+          .build(),
+        appConfig: { interactionModalTransitionMs: 0 }
+      })
+      await user.dblClick(getTownInTownList('Brimstone'))
       await leaveTown(user)
 
       await user.dblClick(getTownInTownList('Whitemoon'))
