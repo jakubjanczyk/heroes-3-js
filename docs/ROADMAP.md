@@ -655,7 +655,10 @@ See `docs/notes/2026-10-20-combat-ai.md`.
   - [x] 5.7b.2 Wait and Defend: wait, or stay back, rather than walk into an enemy's first strike; defend with nothing better to do
   - [x] 5.7b.3 Positioning: walkers go for the enemy's shooters and block them; with nothing in reach a stack walks toward the enemy worth the most, not the nearest
   - [x] 5.7b.4 A computer hero casts damage spells, and the player's hero under Auto combat
-  - [ ] 5.7b.5 A computer hero casts its other spells, helpful and harmful
+  - [ ] 5.7b.5 A computer hero casts its other spells, helpful and harmful, in three parts:
+    - [ ] 5.7b.5a Lasting spells: helpful ones on its own stacks, harmful ones on the enemy's
+    - [ ] 5.7b.5b Control spells: Blind, Berserk, Hypnotize, Forgetfulness, Dispel
+    - [ ] 5.7b.5c Healing and raising: Cure, Resurrection, Animate Dead, Sacrifice, Clone, the elementals
   - [ ] 5.7b.6 A computer hero retreats and surrenders, and accepts or refuses the player's surrender
   - [ ] 5.7b.7 Computer heroes learning spells in a Mage Guild, and weighing the Mage Guild, the School of Magic and spell points
 
