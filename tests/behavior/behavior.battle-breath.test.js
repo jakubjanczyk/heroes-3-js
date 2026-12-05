@@ -311,6 +311,8 @@ describe('battle breath behavior', () => {
 
     await playTheBreathersByAutoCombat(user)
 
-    expect(readCombatMessages()[0]).toBe('The Breathers do 30 damage. 3 Pikemen perish.')
+    expect(readCombatMessages().find((line) => line.startsWith('The Breathers'))).toBe(
+      'The Breathers do 30 damage. 3 Pikemen perish.'
+    )
   })
 })

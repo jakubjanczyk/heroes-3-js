@@ -80,6 +80,9 @@ Checked in the reference engine's battle AI (`attemptCastingSpell` and its scori
 - **Auto combat.** The player's hero casts lasting spells too under Auto combat.
 - **Unchanged.** War machines, berserk stacks, the creatures' own casts (`game/heroes/battle-spellcasters.js`).
 
+- **Decided.** The caster's own stacks caught by Berserk count once, as the threat rule (not 4 times as own losses do for damage spells). No rule against attacking a stack just blinded. Berserk is weighed only on hexes whose area holds a stack.
+- **Scenarios** (`behavior.battle-ai-spells.test.js`, "control spells"): Blind on the worthiest stack; nothing more while it is still blind; Forgetfulness on the Archers, not the Pikemen; hypnotized Pikemen attack the hero's other stack; Berserk on two enemy stacks side by side, one attacks the other; Berserk not aimed where it takes in the Swordsmen; Dispel takes Slow off the Swordsmen; Advanced Dispel takes Bloodlust off the Pikemen; Blind chosen over a Bolt that kills little.
+
 ### For the build
 
 - `game/heroes/battle-ai-spells.js:69` `castsOfSpell` takes only `spell.damage`; it gains the lasting spells, each weighed by a new `worthOfLastingCast` with `heroCastDetail` (`game/heroes/hero-casts.js:122`) and `castLastingSpell` (`game/heroes/battle.js:1652`).
@@ -95,11 +98,36 @@ Checked in the reference engine's battle AI (`attemptCastingSpell` and its scori
 - Luck counts as its average (agreed): a stack's attack is weighed with its damage times one plus its luck chance (luck / 24, at most 3 / 24 under the hero's luck rules), so Fortune and Misfortune change the threat. Morale is left out, so Mirth and Sorrow are worth nothing and not cast in this part.
 - Frenzy and Counterstrike are weighed by the same threat rule (agreed).
 
+## 5.7b.5b Control spells
+
+Checked in the reference engine's battle AI (`attemptCastingSpell`): it has no rule of its own for a control spell. Every spell it can cast is cast on a copy of the battle and weighed like the others, by what the stacks can then do over the next turns and its model of each creature's worth with its bonuses (a blind stack doesn't act, a hypnotized one fights for the caster, a berserk one attacks the nearest stack). The original game's AI isn't documented (the wiki has no page on it). So the rule below is 5.7b.5a's threat rule carried over to the control spells (our own, as 5.7b.5a's).
+
+- **Which spells.** Blind, Forgetfulness and Hypnotize on the enemy's stacks, Berserk on a hex (either side's stacks in its area), Dispel on the stacks its level allows (own at Basic, either side's at Advanced, every stack at Expert). Each on every target the player could pick for it (Hypnotize's health limit, Forgetfulness's shooters only, Berserk's hexes with a stack it can go on, no undead for the mind spells), and weighed together with the damage and lasting spells, once a round, before a stack of the side acts.
+- **What a cast is worth.** As 5.7b.5a: the spell is put on its stacks on a copy of the battle (`castLastingSpell`, or `castRemovingSpell` for Dispel, no stack taken to resist), and the cast is worth its own stacks' threat gained and the enemy's lost, after against before. For that, a stack's threat (`threatOf`) learns the control spells:
+  - a **blind** stack has no threat (it doesn't act); the stacks attacking it weigh its weaker retaliation, as the attack is resolved with Blind on;
+  - a **berserk** stack's threat is the attack it will make, on the nearest stack of either side (its own rule, not the worthiest), weighed as what the side it fights for loses against what the other side loses, so a berserk enemy stack hitting its own side counts for the caster, and one of the caster's own stacks berserked counts against it;
+  - a **hypnotized** stack counts on the side it fights for (`fightsFor`), so its threat moves from the enemy's sum to the caster's;
+  - a **forgetful** shooter's shots are weighed at their halved damage, and one that can't shoot is weighed as a walker.
+- **Dispel** is worth the threat its removal changes: taking the enemy's harmful spells off its own stacks (Slow, Weakness, Blind, ...) is worth casting, taking its own helpful ones off nothing or less. A stack with no spell on it changes nothing.
+- **Picking, the cast itself, Auto combat**: as 5.7b.4 and 5.7b.5a (the cast the player's, "The %s cannot see!" for Blind, Auto combat casts them for the player's hero).
+- **Unchanged.** Frenzy is already weighed (5.7b.5a). The stacks' own turns: a stack still attacks a blind stack when that attack is worth the most, waking it.
+
+### For the build
+
+- `game/heroes/battle-ai-spells.js:51` `WEIGHED_EFFECTS` gains `blind`, `retaliationDamagePercent`, `shotDamagePercent`, `berserk` and `hypnotized`; `castsOfSpell` (`:112`) takes `removesSpells` too, and `weighCast` (`:93`) weighs a Dispel with `castRemovingSpell` (`game/heroes/battle.js:1815`) by the same threat change as `worthOfLastingCast` (`:81`).
+- `game/heroes/battle-ai.js:434` `threatOf`: nothing for a blind stack (`isBlind`, `game/heroes/battle-stats.js:33`); for a berserk one the attack `planNearestAttackOrMove` (`:399`) would make, weighed with `worthOfOutcome` (`:74`), or its arrival at the nearest stack.
+- `areEnemies` and `weighLosses` (`battle-ai.js:59`) already go by `fightsFor`, so a hypnotized stack's threat counts for the caster with no change; check it.
+- Berserk is an area spell (every hex is an aim, `aimsOf`, `:18`): weigh only hexes whose area holds a stack (`chooseHeroSpellTargets` returns `noOne` for the rest).
+- Tests: `tests/behavior/behavior.battle-ai-spells.test.js`, a new `describe` for the control spells; the spells built with `aSpellDefinition()` and their `lasting` / `removesSpells` as in `game/data/spells.json` (`BLIND`, `BERSERK`, `HYPNOTIZE`, `FORGETFULNESS`, `DISPEL`). The player's casts that the Dispel scenarios need come from `tests/behavior/battle.utils.js`.
+- In progress elsewhere: 4.8.15 (spell scrolls) changes the spell book and artifacts, 6.5.10 (Tower's heroes) the hero and dwelling data; this part touches neither.
+
 ## Left for later
 
 - Stacks guarding their own shooters, perhaps with computer heroes using Tactics. A shooter stepping away from an enemy next to it is left out: no source has it.
 - Pacing (10.3): a computer hero's cast is shown at once and its stack moves before the spell's animation ends; the computer's actions should wait for the one before to finish, with a short pause between them.
 - The Auto-Combat Options (Creatures, Spells, Catapult, Ballista, First Aid Tent) on the System options screen.
 - Mirth and Sorrow: morale is not weighed yet, so they are never cast.
-- Control spells (5.7b.5b), healing and raising (5.7b.5c), retreat and surrender (5.7b.6).
+- Healing and raising (5.7b.5c), retreat and surrender (5.7b.6).
+- A stack far from any stack it could attack well has no threat (its arrival is worth nothing against a stronger stack), so a control spell on it is worth nothing either. A stack's threat over more than its next move is for a later part.
+- Lasting spells, control spells included, are weighed as if they lasted; how many rounds they last isn't weighed yet.
 - Spells the reference engine's AI doesn't cast either or that only matter against an enemy hero's spells: Teleport, Force Field, Fire Wall, Quicksand, Land Mine, Remove Obstacle, Earthquake, Anti-Magic, Magic Mirror and the Protections.
