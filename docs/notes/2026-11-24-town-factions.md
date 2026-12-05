@@ -1357,7 +1357,8 @@ The game's class table gives each class its odds in each town type (out of 100);
 ### Left for later (6.5.12)
 
 - Specialties and portraits (4.4).
-- Never offering two heroes of one class at once (the engine's rule, not on the wiki): asked below in the plan; left out unless agreed.
+- Never offering two heroes of one class at once (the engine's rule, not on the wiki): left out.
+- The Demon Gate, Hell Hole and Forsaken Palace aren't on the demo map.
 - Necropolis's and the later classes' odds: with their heroes.
 
 ## 6.5.13 Necropolis's creatures
