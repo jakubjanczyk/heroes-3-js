@@ -1569,3 +1569,87 @@ Checked against the Heroes 3 wiki's raw page source ("Lich and Power Lich", Spec
 - The hover's damage estimate shows only the target's, as for the fireball.
 - The creature popup lists no abilities.
 - Necropolis's arrow towers (with its town).
+
+## 6.5.14 Necropolis's town
+
+The second of Necropolis's three parts, in two:
+
+- **6.5.14a Necropolis's town, its buildings and the Skeleton Transformer**: the town type in `towns.json` (its buildings, Hall, picture places, Mage Guild to level 5 with Necropolis's spell odds, the moat, arrow towers), so a Necropolis town can be built up and its creatures recruited; the Unearthed Graves as data; the Necromancy Amplifier and Cover of Darkness built with their descriptions only (below); and the one building no town has yet: the Skeleton Transformer. Drawn with the plain backdrop and blocks.
+- **6.5.14b Necropolis's town picture**: its backdrop, its buildings' art, its Mage Guild window.
+
+It needs only Necropolis's creatures from 6.5.13a, merged; the creatures' abilities still being built (6.5.13e on) change the battle, not the town.
+
+Checked against the Heroes 3 wiki's raw page source (Necropolis, the `NecropolisBuildingsDwellings` template, Skeleton Transformer, Unearthed Graves, Necromancy Amplifier, Cover of Darkness, Moat, the Spell probability table, `BldgSpec.txt`, `Walls.txt`, `GENRLTXT.TXT`) and the reference engine's Necropolis town data, moat data, creature data, Skeleton Transformer window and its transform code.
+
+### The buildings (6.5.14a)
+
+The wiki's dwelling template gives the HotA cost first and the original's second (`swh`); we take the original's, as for Inferno.
+
+| Building | Cost | Requires | Gives |
+|---|---|---|---|
+| Cursed Temple | 5 wood, 5 ore, 400 gold | Fort | Skeletons |
+| Upg. Cursed Temple | 5 wood, 5 ore, 1000 gold | Cursed Temple | Skeleton Warriors |
+| Graveyard | 5 ore, 1000 gold | Cursed Temple | Walking Dead |
+| Upg. Graveyard | 5 wood, 5 ore, 1000 gold | Graveyard | Zombies |
+| Tomb of Souls | 5 wood, 5 ore, 1500 gold | Cursed Temple | Wights |
+| Upg. Tomb of Souls | 5 mercury, 1500 gold | Tomb of Souls | Wraiths |
+| Estate | 5 wood, 5 ore, 2000 gold | Graveyard | Vampires |
+| Upg. Estate | 10 wood, 10 crystal, 10 gems, 2000 gold | Estate, Necromancy Amplifier | Vampire Lords |
+| Mausoleum | 10 ore, 10 sulfur, 2000 gold | Mage Guild 1, Graveyard | Liches |
+| Upg. Mausoleum | 5 ore, 5 sulfur, 2000 gold | Mausoleum | Power Liches |
+| Hall of Darkness | 10 wood, 10 ore, 6000 gold | Estate, Mausoleum | Black Knights |
+| Upg. Hall of Darkness | 5 ore, 2 mercury, 2 sulfur, 2 crystal, 2 gems, 3000 gold | Hall of Darkness | Dread Knights |
+| Dragon Vault | 5 wood, 5 ore, 5 of each rare resource, 10000 gold | Hall of Darkness | Bone Dragons |
+| Upg. Dragon Vault | 5 wood, 5 ore, 20 mercury, 15000 gold | Dragon Vault | Ghost Dragons |
+| Skeleton Transformer | 1000 gold | Cursed Temple | turns a stack into Skeletons (below) |
+| Unearthed Graves | 1000 gold | Skeleton Transformer | +6 Skeletons a week (horde) |
+| Necromancy Amplifier | 1000 gold | Mage Guild 1 | +10% Necromancy for every hero of the owner (with Necromancy, 6.5.15) |
+| Cover of Darkness | 1000 gold | Fort | shrouds 20 tiles around the town from the other players (later, below) |
+
+- Costs: the wiki (dwelling template and building pages). Requirements: the engine's town data and the wiki's building pages, which agree for the special buildings (the dwelling template has none). The Upg. Estate needing the Necromancy Amplifier is the engine's; the wiki's Estate page doesn't say (to check while building: the wiki's Vampire Lord / Estate page).
+- Hall, five rows (the engine): halls, forts, Tavern, Blacksmith; Marketplace and Resource Silo, Mage Guild 1–5, Necromancy Amplifier, Shipyard; Cover of Darkness, Skeleton Transformer, Unearthed Graves; dwellings 1–4; dwellings 5–7. Necropolis has a Shipyard (shared `buildings.json` entry).
+- The Blacksmith sells the First Aid Tent; the Resource Silo makes 1 wood and 1 ore a day, as the Castle's (engine data).
+- Descriptions (`BldgSpec.txt`): "The Skeleton Transformer allows you to convert any creature into a skeleton.", "The Unearthed Graves increase Skeleton production by 6 per week.", "The Necromancy Amplifier increases the Necromancy skill of all heroes you control (with the Necromancy skill) by 10%.", "The Cover of Darkness covers your city with a permanent shroud to all other players." Dwellings: "The <dwelling> allows you to recruit <creatures>." as the other towns'.
+- Structures for the arrow towers: Skeleton Transformer, Necromancy Amplifier and Cover of Darkness are; the Unearthed Graves say `structure: false` as the other hordes do.
+
+### Mage Guild
+
+- Up to level 5. Weights per slot: the wiki's Spell Slot Probabilities table, Necropolis's column (each level adds to 100). Never: Bless, Cure, Destroy Undead, Hypnotize, Prayer, Magic Mirror, Summon Fire and Water Elemental (the table's zeros and the wiki's Necropolis page agree).
+- Necropolis is the only town offering Death Ripple (50 of level 2) and Animate Dead (16 of level 3). Spells not castable yet are offered anyway, as before.
+
+### Walls
+
+- Moat (a boneyard): 70 damage, Defense -3, the Castle's hexes and rules (wiki Moat; engine moat data, same hexes as the Castle's). Named "Moat", the keep "Main Building" (`Walls.txt`, Necropolis's rows), as Inferno's.
+- Arrow towers as Rampart's and Inferno's.
+
+### The Skeleton Transformer
+
+Checked in the engine's transformer window and transform code; the wiki gives what each creature becomes. The original's window isn't described in any source we can read.
+
+- **Opening it.** Clicking the Skeleton Transformer on the town picture (or its Hall slot once built) opens the "Skeleton Transformer" window over the town screen. Its army is the visiting hero's; with no visiting hero, the town's garrison (the engine).
+- **The window.** Two areas: "Holding Area" on the left with "Move creatures to the Transformer to create Skeletons", "Skeleton Transformer" on the right with "Creatures in the Transformer will become Skeletons" (`core.genrltxt.485` to `488`). Each of the army's stacks starts in the holding area, its creature and count; clicking a stack moves it to the other side. Buttons: Move all (every stack to the transformer), Convert, Cancel. Their tooltips are the game's help texts, which can't be read from here: our wording.
+- **Convert.** Every stack in the transformer becomes the same number of Skeletons, in its slot. Green and Gold Dragons become Bone Dragons; Bone and Ghost Dragons become Skeletons, as every other creature does, Skeleton Warriors and other undead included (the wiki; the engine marks the living dragons, Hydras, Sea Serpents and Couatls, of which we have only the two Rampart dragons; a creature's data says what it becomes, so later dragons and Hydras are data).
+- It is free, and works any number of times a day.
+- After Convert the window stays open with the army redrawn, every stack back in the holding area (agreed with the user). Cancel closes it with nothing changed.
+- Saved as the army's change: `fact.hero.army.changed` or `fact.town.garrison.changed`, as the stack upgrade does (`app/heroes/modules/stack-upgrade.module.js:46`).
+
+### What we decided
+
+- The Transformer comes with the town (6.5.14a) rather than in a part of its own, as the Castle Gate came with Inferno's.
+- The Necromancy Amplifier is built and listed with its description, but does nothing until Necromancy exists (6.5.15). The Cover of Darkness likewise does nothing until another player's fog of war can be covered again (with the Cover of Darkness map object, 7.18): our computer players don't read fog yet beyond exploring.
+- The demo map: one neutral Necropolis town near the first hero with a Fort and Cursed Temple, so the Transformer can be built; place it with `node scripts/demo-map.mjs`.
+
+### How it is built (6.5.14a)
+
+- Necropolis is an entry in `towns.json` beside `INFERNO`; its dwellings, horde (`horde: { tier: 1, amount: 6 }`) and the two buildings with no effect yet are data. Its spells' weights are `mageGuildChances.NECROPOLIS` in `game/data/spells.json`; its moat is `moat` with `damage: 70`.
+- The Skeleton Transformer building has `skeletonTransformer: true`; `openedBy` in `game/heroes/town-picture.js:50` returns `{ opens: 'skeleton-transformer' }` for it, so the town screen marks it `data-town-action` (`app/heroes/modules/town-screen-view.module.js:211`), as the Castle Gate is.
+- What a creature becomes: `skeletonTransformsTo: "BONE_DRAGON"` on `GREEN_DRAGON` and `GOLD_DRAGON` in `monsters.json`; otherwise `SKELETON`. A pure rule in `game/heroes/skeleton-transformer.js` (the army after transforming the given slots).
+- A view module `app/heroes/modules/skeleton-transformer-view.module.js` (window in `index.html`, one `role="dialog"` section) listens for the click as `marketplace-view.module.js:207` does, and on Convert emits `command.skeletonTransformer.requested { townId, heroId, slots }`; a domain module `app/heroes/modules/skeleton-transformer.module.js` checks the town is the viewing player's, has the building, and the hero is visiting it, then emits the army's fact (`viewingPlayersArmy`, `game/heroes/state/armies.js:7`).
+- Tests: `tests/behavior/behavior.town-skeleton-transformer.test.js`, with a test town built with `aTownDefinition()` and a `skeletonTransformer` building, as `behavior.town-castle-gate.test.js` builds its gate town; helpers beside `clickBuildingOnPicture` (`tests/behavior/town-screen.utils.js:321`): `readTransformerHoldingArea()`, `readTransformerSide()`, `clickTransformerStack()`, `convertInTransformer()`; armies read with `readVisitingHeroArmy` and `readGarrison`.
+
+### Left for later (6.5.14)
+
+- Necropolis's town picture: 6.5.14b.
+- The Necromancy Amplifier's effect, with Necromancy: 6.5.15 (Necropolis's heroes and map dwellings).
+- The Cover of Darkness's shroud: with the Cover of Darkness map object (7.18).
+- The Grail's Soul Prison (7.11); the computer using the Transformer and weighing Necropolis's buildings (8.4).
