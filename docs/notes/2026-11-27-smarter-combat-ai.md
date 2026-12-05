@@ -8,7 +8,10 @@ Roadmap 5.7b, "Smarter combat AI". Follows `docs/notes/2026-10-20-combat-ai.md` 
 2. **5.7b.2 Wait and Defend.** A stack that can't attack this turn waits, or stays back, rather than walk into an enemy's first strike; it defends when it has nothing better to do.
 3. **5.7b.3 Positioning.** Walkers go for the enemy's shooters and stand where they block them, and a stack with nothing in reach walks toward the enemy worth the most rather than the nearest.
 4. **5.7b.4 A computer hero casts damage spells**, the spell and the target whose losses are worth the most, once a round.
-5. **5.7b.5 A computer hero casts its other spells**: helpful spells on its own stacks, harmful ones on the enemy's.
+5. **5.7b.5 A computer hero casts its other spells**, in three parts:
+   - **5.7b.5a Lasting spells**: the helpful ones on its own stacks and the harmful ones on the enemy's (Bless, Haste, Stone Skin, Curse, Slow, Weakness, ...), weighed by how they change the attacks each side can make.
+   - **5.7b.5b Control spells**: Blind, Berserk, Hypnotize, Forgetfulness and Dispel.
+   - **5.7b.5c Healing and raising**: Cure, Resurrection, Animate Dead, Sacrifice, Clone and the summoned elementals.
 6. **5.7b.6 A computer hero retreats and surrenders** when the battle is lost, and accepts or refuses the player's surrender.
 7. **5.7b.7 Spells on the adventure map side**: a computer hero learning spells in a Mage Guild, and weighing the Mage Guild, the School of Magic, Knowledge and spell points (left out in 8.4.3, 8.4.7b and 8.4.8 until computer heroes cast).
 
@@ -65,9 +68,38 @@ Checked in the reference engine's battle AI (its spell evaluation before each of
 
 Left out (agreed): the reference engine skips a cast when its stacks would win before the enemy acts again; here a spell worth casting is always cast.
 
+## 5.7b.5a Lasting spells
+
+Checked in the reference engine's battle AI (`attemptCastingSpell` and its scoring of spell effects): every spell it can cast is cast on a copy of the battle, on every target the player could pick, and the cast is worth the change it makes to what the stacks can do next, plus the health it takes or gives (an own stack's loss four times against it, as 5.7b.4). Its worth of what a stack can do comes from a model of each creature's combat value with its bonuses that we don't have; the rule below is our own, built on 5.7b.1's attack worth (agreed needed). The original game's AI isn't documented.
+
+- **Which spells.** The lasting spells the hero knows and can pay for: on its own stacks Bless, Bloodlust, Precision, Stone Skin, Prayer, Haste, Shield, Air Shield, Fire Shield, Counterstrike, Slayer, Frenzy, Fortune; on the enemy's Curse, Weakness, Disrupting Ray, Slow, Misfortune. Each on every stack the player could pick for it, or on all at once at Expert (`castsOnAllStacks`). They are weighed together with the damage spells of 5.7b.4, once a round, before a stack of the side acts.
+- **What a cast is worth.** The spell is put on its stacks on a copy of the battle (`castLastingSpell`, no stack taken to resist). For every living stack, its *threat* is the worth of its best attack (5.7b.1: what the other side loses less what its own side loses, the average of the lowest and highest rolls, nothing by chance); with no attack in reach this turn, the attack it would make on arrival at the enemy worth the most, divided by the turns it takes to get there (5.7b.3's arrival, without the share an ally nearer has). The cast is worth the sum of its own stacks' threat gained and the enemy's threat lost, after against before. So a Haste that brings a stack within reach, a Shield that makes the enemy's walkers' attacks worth less, or a Slow that leaves an enemy stack out of reach all count.
+- **Already on.** A spell the stack already has changes nothing, so it is worth nothing and not cast again (the reference engine also skips a spell with two or more rounds left).
+- **Picking.** As 5.7b.4: the cast worth the most among the damage and lasting casts, when worth more than nothing; on a tie the cheaper spell, then the order the hero knows its spells in, then the earlier target.
+- **The cast itself** is the player's: the same fact (`fact.battle.spell.cast` with its effects and rounds, `castSpellOn` in `app/heroes/modules/battle.module.js:1275`), log line, spell points spent, the stack's resistance and immunities rolled as for the player.
+- **Auto combat.** The player's hero casts lasting spells too under Auto combat.
+- **Unchanged.** War machines, berserk stacks, the creatures' own casts (`game/heroes/battle-spellcasters.js`).
+
+### For the build
+
+- `game/heroes/battle-ai-spells.js:69` `castsOfSpell` takes only `spell.damage`; it gains the lasting spells, each weighed by a new `worthOfLastingCast` with `heroCastDetail` (`game/heroes/hero-casts.js:122`) and `castLastingSpell` (`game/heroes/battle.js:1652`).
+- A stack's threat comes from `game/heroes/battle-ai.js`: `findAttackWorthMost` (`:102`) and `weighArrival` (`:171`) are exported through one `threatOf(battle, stack)`; nothing of their own plans changes.
+- `app/heroes/modules/battle.module.js:1258` `castForTurnSide` already casts any aim `planHeroCast` returns.
+- Speed: up to (stacks × spells) copies, each weighing every stack's best attack. If Auto combat gets slow in tests, weigh only the stacks whose threat the spell can change (those it lands on, and the enemy stacks that could attack them).
+- Tests: `tests/behavior/behavior.battle-ai-spells.test.js` (its `aFight`, `aBlueCaster`, `castsBy`; lasting spells built with `aSpellDefinition().withLasting(...)` in `tests/behavior/builders.js`), helpers from `tests/behavior/battle.utils.js`.
+- In progress elsewhere: 4.8.14 (the Orbs) changes spell damage in `game/heroes/battle-spells.js`/`spell-book.js`; this part reads them only.
+
+### Decided
+
+- The threat rule is our own (agreed).
+- Luck counts as its average (agreed): a stack's attack is weighed with its damage times one plus its luck chance (luck / 24, at most 3 / 24 under the hero's luck rules), so Fortune and Misfortune change the threat. Morale is left out, so Mirth and Sorrow are worth nothing and not cast in this part.
+- Frenzy and Counterstrike are weighed by the same threat rule (agreed).
+
 ## Left for later
 
 - Stacks guarding their own shooters, perhaps with computer heroes using Tactics. A shooter stepping away from an enemy next to it is left out: no source has it.
 - Pacing (10.3): a computer hero's cast is shown at once and its stack moves before the spell's animation ends; the computer's actions should wait for the one before to finish, with a short pause between them.
 - The Auto-Combat Options (Creatures, Spells, Catapult, Ballista, First Aid Tent) on the System options screen.
-- The other spells, retreat and surrender: 5.7b.5 and 5.7b.6.
+- Mirth and Sorrow: morale is not weighed yet, so they are never cast.
+- Control spells (5.7b.5b), healing and raising (5.7b.5c), retreat and surrender (5.7b.6).
+- Spells the reference engine's AI doesn't cast either or that only matter against an enemy hero's spells: Teleport, Force Field, Fire Wall, Quicksand, Land Mine, Remove Obstacle, Earthquake, Anti-Magic, Magic Mirror and the Protections.

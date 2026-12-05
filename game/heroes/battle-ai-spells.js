@@ -1,4 +1,5 @@
-import { castDamageSpell, getTurnSide } from './battle.js'
+import { castDamageSpell, castLastingSpell, getTurnSide } from './battle.js'
+import { threatOf } from './battle-ai.js'
 import { fightsFor } from './battle-stats.js'
 import { healthOf, worthOfLoss } from './battle-worth.js'
 import { BATTLEFIELD_COLUMNS, BATTLEFIELD_ROWS } from './battlefield.js'
@@ -46,13 +47,66 @@ function worthOfCast(battle, side, { hits, chained }) {
     }, 0)
 }
 
-function weighCast(battle, { cast, side, aim }) {
+// The effects a stack's threat answers to; a spell with any other effect is left out.
+const WEIGHED_EFFECTS = new Set([
+  'maximumDamage',
+  'minimumDamage',
+  'meleeAttack',
+  'rangedAttack',
+  'attack',
+  'defense',
+  'speed',
+  'speedPercent',
+  'luck',
+  'morale',
+  'meleeDamageTakenPercent',
+  'rangedDamageTakenPercent',
+  'fireShieldPercent',
+  'attackAgainstKings',
+  'kingsReached',
+  'attackFromDefensePercent',
+  'extraRetaliations'
+])
+
+const isWeighedLasting = ({ lasting }) =>
+  Boolean(lasting) && Object.keys(lasting.effects ?? {}).every((key) => WEIGHED_EFFECTS.has(key))
+
+const totalThreat = (battle, side) =>
+  battle.stacks.reduce((total, stack) => {
+    const threat = threatOf(battle, stack)
+    return fightsFor(stack) === side ? total + threat : total - threat
+  }, 0)
+
+// Its own side's threat gained and the enemy's lost. No stack is taken to resist.
+function worthOfLastingCast(battle, { side, spellId, targetIds, effects, rounds }) {
+  const after = castLastingSpell(battle, {
+    heroName: '',
+    spellName: '',
+    targetIds,
+    spellId,
+    effects,
+    rounds
+  })
+  return totalThreat(after, side) - totalThreat(battle, side)
+}
+
+function weighCast(battle, { cast, side, aim, spellId }) {
   const targets = chooseHeroSpellTargets(battle, cast, aim)
   if (!targets || targets.noOne) {
     return null
   }
-  const { hits } = heroCastDetail(battle, cast, targets)
-  return worthOfCast(battle, side, { hits, chained: Boolean(cast.spell.chain) })
+  const detail = heroCastDetail(battle, cast, targets)
+  if (cast.spell.lasting) {
+    const { effects, rounds } = detail
+    return worthOfLastingCast(battle, {
+      side,
+      spellId,
+      targetIds: targets.targetIds,
+      effects,
+      rounds
+    })
+  }
+  return worthOfCast(battle, side, { hits: detail.hits, chained: Boolean(cast.spell.chain) })
 }
 
 const isBetter = (candidate, best) =>
@@ -62,20 +116,22 @@ const isBetter = (candidate, best) =>
 
 function castsOfSpell(battle, { hero, side, definitions }, spellId) {
   const spell = definitions.spells?.[spellId]
-  if (!spell?.damage || !canHeroCast(battle, { hero, spell, spellId, side, definitions })) {
+  const weighed = spell?.damage || (spell && isWeighedLasting(spell))
+  if (!weighed || !canHeroCast(battle, { hero, spell, spellId, side, definitions })) {
     return []
   }
   const cast = { hero, spell, definitions, random: FIRST_OF_TIES }
   const cost = heroCastCost(battle, { hero, spell, side })
   return aimsOf(battle, cast).flatMap((aim) => {
-    const worth = weighCast(battle, { cast, side, aim })
+    const worth = weighCast(battle, { cast, side, aim, spellId })
     return worth === null ? [] : [{ spellId, ...aim, worth, cost }]
   })
 }
 
-// The damage spell and target that cost the enemy the most, less four times what the caster's own
-// side loses; on a tie the cheaper spell, then the hero's spells and targets in order. Nothing when
-// no cast is worth more than nothing.
+// The damage or lasting spell and target worth the most: a damage spell by what it costs the
+// enemy less four times what the caster's own side loses, a lasting one by the threat it changes.
+// On a tie the cheaper spell, then the hero's spells and targets in order. Nothing when no cast is
+// worth more than nothing.
 export function planHeroCast(battle, { hero, definitions }) {
   const side = getTurnSide(battle)
   if (!hero || !side) {

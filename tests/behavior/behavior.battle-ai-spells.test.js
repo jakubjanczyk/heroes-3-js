@@ -3,6 +3,7 @@ import { describe, expect, test } from 'vitest'
 
 import { createMemoryEventLog, readGameData, waitMs } from './app.utils.js'
 import {
+  getBattleButton,
   holdRightButtonOnBattleHero,
   playOnToNextRound,
   readBattleHeroSpellPoints,
@@ -24,6 +25,21 @@ const aDamageSpell = ({ name, level = 1, cost, damage }) =>
     .withDamage({ base: [damage, damage, damage, damage], perPower: 0 })
     .describedAs(`${name} description.`)
 
+const aLastingSpell = ({ name, cost, target, ...effects }) =>
+  aSpellDefinition()
+    .withName(name)
+    .withSchools(['FIRE'])
+    .withCosts([cost, cost, cost, cost])
+    .withLasting({
+      target,
+      allAtExpert: true,
+      effects: Object.fromEntries(
+        Object.entries(effects).map(([effect, value]) => [effect, [value, value, value, value]])
+      )
+    })
+    .describedAs(`${name} description.`)
+    .build()
+
 const spells = {
   BOLT: aDamageSpell({ name: 'Bolt', cost: 5, damage: 10 }).build(),
   COSTLY_BOLT: aDamageSpell({ name: 'Costly Bolt', cost: 8, damage: 10 }).build(),
@@ -31,7 +47,28 @@ const spells = {
   FIREBALL: aDamageSpell({ name: 'Fireball', cost: 10, damage: 15 })
     .withArea({ from: 0, to: 1 })
     .build(),
-  ARMAGEDDON: aDamageSpell({ name: 'Armageddon', cost: 10, damage: 30 }).withTargets('all').build()
+  ARMAGEDDON: aDamageSpell({ name: 'Armageddon', cost: 10, damage: 30 }).withTargets('all').build(),
+  TINY_BOLT: aDamageSpell({ name: 'Tiny Bolt', cost: 5, damage: 1 }).build(),
+  HUGE_BOLT: aDamageSpell({ name: 'Huge Bolt', cost: 5, damage: 500 }).build(),
+  BLOODLUST: aLastingSpell({ name: 'Bloodlust', cost: 5, target: 'own', meleeAttack: 6 }),
+  CHEAP_BLOODLUST: aLastingSpell({
+    name: 'Cheap Bloodlust',
+    cost: 3,
+    target: 'own',
+    meleeAttack: 6
+  }),
+  WEAKNESS: aLastingSpell({ name: 'Weakness', cost: 5, target: 'enemy', attack: -6 }),
+  HASTE: aLastingSpell({ name: 'Haste', cost: 5, target: 'own', speed: 5 }),
+  SLOW: aLastingSpell({ name: 'Slow', cost: 5, target: 'enemy', speedPercent: -50 }),
+  SHIELD: aLastingSpell({ name: 'Shield', cost: 5, target: 'own', meleeDamageTakenPercent: -30 }),
+  AIR_SHIELD: aLastingSpell({
+    name: 'Air Shield',
+    cost: 5,
+    target: 'own',
+    rangedDamageTakenPercent: -30
+  }),
+  FORTUNE: aLastingSpell({ name: 'Fortune', cost: 5, target: 'own', luck: 2 }),
+  MIRTH: aLastingSpell({ name: 'Mirth', cost: 5, target: 'own', morale: 2 })
 }
 
 const pikemen = (count) => ({ creature: 'PIKEMAN', count })
@@ -41,12 +78,19 @@ const swordsmen = (count) => ({ creature: 'SWORDSMAN', count })
 const aPlayersHero = (army = [pikemen(10)]) => aHero().withName('Lord Haart').withArmy(army)
 
 // Knowledge 2: 20 spell points. The Swordsmen (speed 5) act before the Pikemen (speed 4).
-const aBlueCaster = ({ knownSpells = ['BOLT'], knowledge = 2, army = [swordsmen(10)] } = {}) =>
+const aBlueCaster = ({
+  knownSpells = ['BOLT'],
+  knowledge = 2,
+  power = 1,
+  army = [swordsmen(10)],
+  secondarySkills = []
+} = {}) =>
   aHero()
     .withId('hero-2')
     .withName(ENEMY_HERO)
     .ownedBy('blue')
-    .withPrimarySkills({ attack: 0, defense: 0, power: 1, knowledge })
+    .withPrimarySkills({ attack: 0, defense: 0, power, knowledge })
+    .withSecondarySkills(secondarySkills)
     .withSpellBook(true)
     .withSpells(knownSpells)
     .withArmy(army)
@@ -225,6 +269,160 @@ describe('a computer hero casting damage spells behavior', () => {
       await playOnToNextRound(user)
 
       expect(castsBy(ENEMY_HERO)).toHaveLength(2)
+    })
+  })
+})
+
+describe('a computer hero casting lasting spells behavior', () => {
+  const castFirstRound = async (fight) => {
+    await startBattle(fight)
+    await waitMs(1000)
+    return castsBy(ENEMY_HERO)
+  }
+
+  describe('choosing the spell and its target', () => {
+    test("given Valeska knows Bloodlust when the Swordsmen's turn comes then she casts it on them", async () => {
+      const enemy = aBlueCaster({ knownSpells: ['BLOODLUST'] })
+
+      expect(await castFirstRound(aFight({ enemy }))).toEqual([
+        `${ENEMY_HERO} casts 'Bloodlust' on the Swordsmen.`
+      ])
+    })
+
+    test("given Valeska knows Weakness when the Swordsmen's turn comes then she casts it on the hero's Pikemen", async () => {
+      const enemy = aBlueCaster({ knownSpells: ['WEAKNESS'] })
+
+      expect(await castFirstRound(aFight({ enemy }))).toEqual([
+        `${ENEMY_HERO} casts 'Weakness' on the Pikemen.`
+      ])
+    })
+
+    test('given the Swordsmen are far from the Pikemen when Valeska knows Haste then she hastes the Swordsmen', async () => {
+      const enemy = aBlueCaster({ knownSpells: ['HASTE'] })
+
+      expect(await castFirstRound(aFight({ enemy }))).toEqual([
+        `${ENEMY_HERO} casts 'Haste' on the Swordsmen.`
+      ])
+    })
+
+    test('given 100 Pikemen are far from the Swordsmen when Valeska knows Slow then she slows the Pikemen', async () => {
+      const enemy = aBlueCaster({ knownSpells: ['SLOW'] })
+      const hero = aPlayersHero([pikemen(100)])
+
+      expect(await castFirstRound(aFight({ hero, enemy }))).toEqual([
+        `${ENEMY_HERO} casts 'Slow' on the Pikemen.`
+      ])
+    })
+
+    test("given the hero's Pikemen fight hand to hand when Valeska knows Shield then she shields the Swordsmen", async () => {
+      const enemy = aBlueCaster({ knownSpells: ['SHIELD'] })
+
+      expect(await castFirstRound(aFight({ enemy }))).toEqual([
+        `${ENEMY_HERO} casts 'Shield' on the Swordsmen.`
+      ])
+    })
+
+    test('given the hero has no shooters when Valeska knows only Air Shield then she casts nothing', async () => {
+      const enemy = aBlueCaster({ knownSpells: ['AIR_SHIELD'] })
+
+      expect(await castFirstRound(aFight({ enemy }))).toEqual([])
+    })
+
+    test('given Valeska knows Fortune when the Swordsmen take their turn then she casts it, as luck adds to their damage', async () => {
+      const enemy = aBlueCaster({ knownSpells: ['FORTUNE'] })
+
+      expect(await castFirstRound(aFight({ enemy }))).toEqual([
+        `${ENEMY_HERO} casts 'Fortune' on the Swordsmen.`
+      ])
+    })
+
+    test('given Valeska knows only Mirth when the Swordsmen take their turn then she casts nothing', async () => {
+      const enemy = aBlueCaster({ knownSpells: ['MIRTH'] })
+
+      expect(await castFirstRound(aFight({ enemy }))).toEqual([])
+    })
+
+    test('given Valeska knows Tiny Bolt and Bloodlust when she casts then she casts Bloodlust, worth more', async () => {
+      const enemy = aBlueCaster({ knownSpells: ['TINY_BOLT', 'BLOODLUST'] })
+
+      expect(await castFirstRound(aFight({ enemy }))).toEqual([
+        `${ENEMY_HERO} casts 'Bloodlust' on the Swordsmen.`
+      ])
+    })
+
+    test('given Valeska knows Bloodlust and Huge Bolt when she casts then she casts Huge Bolt, which kills the Pikemen', async () => {
+      const enemy = aBlueCaster({ knownSpells: ['BLOODLUST', 'HUGE_BOLT'] })
+
+      expect(await castFirstRound(aFight({ enemy }))).toEqual([
+        `${ENEMY_HERO} casts 'Huge Bolt' on the Pikemen.`
+      ])
+    })
+
+    test('given Valeska knows Bloodlust and Cheap Bloodlust when she casts then she casts the cheaper', async () => {
+      const enemy = aBlueCaster({ knownSpells: ['BLOODLUST', 'CHEAP_BLOODLUST'] })
+
+      expect(await castFirstRound(aFight({ enemy }))).toEqual([
+        `${ENEMY_HERO} casts 'Cheap Bloodlust' on the Swordsmen.`
+      ])
+    })
+
+    test('given Valeska has Expert Fire Magic when she casts Bloodlust then both her stacks have it', async () => {
+      const enemy = aBlueCaster({
+        knownSpells: ['BLOODLUST'],
+        army: [swordsmen(10), swordsmen(5)],
+        secondarySkills: [{ skill: 'FIRE_MAGIC', level: 'EXPERT' }]
+      })
+
+      expect(await castFirstRound(aFight({ enemy }))).toEqual([`${ENEMY_HERO} casts 'Bloodlust'.`])
+    })
+  })
+
+  describe('a spell already on', () => {
+    // Power 5: Bloodlust lasts 5 rounds.
+    test('given the Swordsmen still have Bloodlust when the next round comes then Valeska casts nothing more', async () => {
+      const enemy = aBlueCaster({ knownSpells: ['BLOODLUST'], power: 5 })
+      const { user } = await startBattle(aFight({ enemy }))
+      await waitMs(1000)
+
+      await playOnToNextRound(user)
+
+      expect(castsBy(ENEMY_HERO)).toHaveLength(1)
+    })
+  })
+
+  describe('spell points', () => {
+    test('when Valeska has cast Bloodlust then her spell points are 5 fewer', async () => {
+      const { user } = await startBattle(
+        aFight({ enemy: aBlueCaster({ knownSpells: ['BLOODLUST'] }) })
+      )
+      await waitMs(1000)
+
+      expect(await readEnemySpellPoints(user)).toBe('Spell Points 15/20')
+    })
+
+    test('given Valeska has cast Bloodlust when the page reloads then her spell points are still 5 fewer', async () => {
+      const eventLog = createMemoryEventLog()
+      const scenario = aFight({ enemy: aBlueCaster({ knownSpells: ['BLOODLUST'] }) })
+      await startBattle(scenario, { eventLog })
+      await waitMs(1000)
+      const { user } = await reloadBattle(scenario, { eventLog })
+
+      expect(await readEnemySpellPoints(user)).toBe('Spell Points 15/20')
+    })
+  })
+
+  describe('auto combat', () => {
+    test("given the hero knows Bloodlust when Auto combat plays the hero's turn then the hero casts it on the Pikemen", async () => {
+      const hero = aPlayersHero()
+        .withPrimarySkills({ attack: 0, defense: 0, power: 1, knowledge: 2 })
+        .withSpellBook(true)
+        .withSpells(['BLOODLUST'])
+      const { user } = await startBattle(aFight({ hero, enemy: aBlueCaster({ knownSpells: [] }) }))
+
+      await user.click(getBattleButton('Auto combat'))
+      await waitMs(1000)
+
+      expect(castsBy('Lord Haart')[0]).toBe("Lord Haart casts 'Bloodlust' on the Pikemen.")
     })
   })
 })

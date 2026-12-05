@@ -16,7 +16,7 @@ import {
 } from './battle.js'
 import { planSummonMost } from './battle-demons.js'
 import { getCastTargets, planStackCast } from './battle-spellcasters.js'
-import { areEnemies, getMovementRange, isBerserk } from './battle-stats.js'
+import { areEnemies, getMovementRange, getStackLuck, isBerserk } from './battle-stats.js'
 import { healthOf, worthOf, worthOfLoss } from './battle-worth.js'
 import { getHexDistance, getHexNeighbours, hexKey } from './battlefield.js'
 import { chooseSelfAimedTarget } from './self-aimed-shots.js'
@@ -31,6 +31,22 @@ const WEIGHING_ROLLS = [
 ]
 
 const averageOf = (values) => values.reduce((sum, value) => sum + value, 0) / values.length
+
+const LUCK_CHANCE_IN = 24
+const LUCKY = () => 0
+
+// Luck counts as its average: the lucky outcome weighed by its chance.
+function averageWithLuck(stack, weigh) {
+  const luckChance = getStackLuck(stack) / LUCK_CHANCE_IN
+  return averageOf(
+    WEIGHING_ROLLS.map((rolls) => {
+      const plain = weigh(rolls)
+      return luckChance > 0
+        ? (1 - luckChance) * plain + luckChance * weigh({ ...rolls, luckRandom: LUCKY })
+        : plain
+    })
+  )
+}
 
 function worthLostBy(battle, before, after) {
   const now = after.stacks.find(({ id }) => id === before.id)
@@ -84,18 +100,14 @@ const mostWorth = (candidates) =>
   candidates.reduce((best, candidate) => (isWorthMore(candidate, best) ? candidate : best), null)
 
 function weighAttack(battle, stack, { targetId, fromHex, distance }) {
-  const attacks = WEIGHING_ROLLS.map((rolls) =>
-    planStackAttack(battle, stack, { targetId, fromHex, ...rolls })
-  )
-  if (!attacks[0]) {
+  if (!planStackAttack(battle, stack, { targetId, fromHex, ...WEIGHING_ROLLS[0] })) {
     return null
   }
-  const worth = averageOf(
-    attacks.map((attack) => {
-      const after = resolveAttack(battle, { stackId: stack.id, targetId, ...attack })
-      return worthOfOutcome(battle, stack, after) + worthOfShootersBlocked(battle, stack, after)
-    })
-  )
+  const worth = averageWithLuck(stack, (rolls) => {
+    const attack = planStackAttack(battle, stack, { targetId, fromHex, ...rolls })
+    const after = resolveAttack(battle, { stackId: stack.id, targetId, ...attack })
+    return worthOfOutcome(battle, stack, after) + worthOfShootersBlocked(battle, stack, after)
+  })
   return { targetId, fromHex, distance, worth }
 }
 
@@ -172,20 +184,16 @@ function weighArrival(battle, stack, approach, allyDistances) {
   const { targetId, fromHex } = approach
   const arrived = standOn(battle, stack, approach.way.at(-1) ?? stack.hex)
   const attacker = arrived.stacks.find(({ id }) => id === stack.id)
-  const outcomes = WEIGHING_ROLLS.map((rolls) => {
-    const attack = planStackAttack(arrived, attacker, { targetId, fromHex, ...rolls })
-    return attack && resolveAttack(arrived, { stackId: stack.id, targetId, ...attack })
-  })
-  if (!outcomes[0]) {
+  if (!planStackAttack(arrived, attacker, { targetId, fromHex, ...WEIGHING_ROLLS[0] })) {
     return Number.NEGATIVE_INFINITY
   }
   const share = shareOfGain(battle, stack, approach, allyDistances)
-  return averageOf(
-    outcomes.map((after) => {
-      const { theirs, ours } = weighLosses(arrived, attacker, after)
-      return theirs * share - ours
-    })
-  )
+  return averageWithLuck(attacker, (rolls) => {
+    const attack = planStackAttack(arrived, attacker, { targetId, fromHex, ...rolls })
+    const after = resolveAttack(arrived, { stackId: stack.id, targetId, ...attack })
+    const { theirs, ours } = weighLosses(arrived, attacker, after)
+    return theirs * share - ours
+  })
 }
 
 const isBetterApproach = (candidate, best) =>
@@ -253,12 +261,10 @@ function findNearestShotTarget(battle, stack) {
 }
 
 function weighShot(battle, stack, { stackId: targetId }) {
-  const worth = averageOf(
-    WEIGHING_ROLLS.map((rolls) => {
-      const shot = planStackShot(battle, stack, { targetId, ...rolls })
-      return worthOfOutcome(battle, stack, resolveShot(battle, { stackId: stack.id, ...shot }))
-    })
-  )
+  const worth = averageWithLuck(stack, (rolls) => {
+    const shot = planStackShot(battle, stack, { targetId, ...rolls })
+    return worthOfOutcome(battle, stack, resolveShot(battle, { stackId: stack.id, ...shot }))
+  })
   return { stackId: targetId, distance: shotDistance(battle, stack, { stackId: targetId }), worth }
 }
 
@@ -410,4 +416,27 @@ function planNearestAttackOrMove(battle, stack, rolls) {
     ? planFlightToward(battle, stack, way.at(-1))
     : getWayThisTurn(battle, stack, way)
   return path?.length > 0 ? { path } : null
+}
+
+// What a stack's best attack is worth: in reach this turn, or else on arrival, shared over the
+// turns it takes to get there.
+function arrivalThreat(battle, stack) {
+  const noAllies = new Map()
+  return [...nearestApproachByTarget(getApproaches(battle, stack)).values()].reduce(
+    (best, approach) => {
+      const worth = weighArrival(battle, stack, approach, noAllies)
+      return Math.max(best, worth / turnsToCover(stack, approach.distance))
+    },
+    0
+  )
+}
+
+export function threatOf(battle, stack) {
+  if (stack.count <= 0 || stack.warMachine) {
+    return 0
+  }
+  if (canShoot(battle, stack)) {
+    return findShotWorthMost(battle, stack)?.worth ?? 0
+  }
+  return findAttackWorthMost(battle, stack)?.worth ?? arrivalThreat(battle, stack)
 }
