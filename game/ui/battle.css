@@ -1038,6 +1038,75 @@
   animation-name: spell-hit;
 }
 
+/* Regeneration: green light rising up the stack; mana drain: a violet swirl pulled in. */
+.battle-effect.regeneration,
+.battle-effect.mana-drain {
+  inset-block-end: 10%;
+  inline-size: 60px;
+  block-size: 72px;
+  padding: 0;
+  border: none;
+  box-shadow: none;
+}
+
+.battle-effect.regeneration {
+  border-radius: 40% 40% 50% 50%;
+  background:
+    radial-gradient(circle at 30% 70%, rgb(200 255 190 / 95%) 0 6%, transparent 9%),
+    radial-gradient(circle at 70% 45%, rgb(200 255 190 / 95%) 0 5%, transparent 8%),
+    radial-gradient(circle at 45% 25%, rgb(200 255 190 / 95%) 0 4%, transparent 7%),
+    linear-gradient(to top, rgb(90 255 120 / 95%), rgb(160 255 170 / 50%) 60%, rgb(60 220 90 / 0%));
+  filter: drop-shadow(0 0 6px rgb(120 255 140));
+  animation-name: regeneration;
+}
+
+@keyframes regeneration {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scaleY(0.6);
+  }
+
+  20%,
+  70% {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 0;
+    transform: translateY(-24px) scaleY(1.1);
+  }
+}
+
+.battle-effect.mana-drain {
+  border-radius: 50%;
+  block-size: 60px;
+  background: conic-gradient(
+    rgb(170 90 255 / 0%),
+    rgb(170 90 255 / 90%),
+    rgb(60 20 140 / 0%),
+    rgb(220 160 255 / 90%),
+    rgb(170 90 255 / 0%)
+  );
+  mask: radial-gradient(circle, transparent 0 18%, black 22%);
+  animation-name: mana-drain;
+}
+
+@keyframes mana-drain {
+  from {
+    opacity: 0;
+    transform: scale(1.6) rotate(0deg);
+  }
+
+  30% {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 0;
+    transform: scale(0.3) rotate(-540deg);
+  }
+}
+
 /* One ball over a hex and the six around it. */
 .battle-effect.area-burst {
   inset-block: auto;

@@ -154,6 +154,7 @@ export const APP_FACT_BATTLE_TOWER_SHOT = 'fact.battle.tower.shot'
 // that lasts, its effects and how many rounds they last; for Earthquake, `wallHits`: the parts of
 // the walls it hit and the damage each took.
 export const APP_FACT_BATTLE_SPELL_CAST = 'fact.battle.spell.cast'
+export const APP_FACT_BATTLE_SPELL_POINTS_DRAINED = 'fact.battle.spellPoints.drained'
 export const APP_FACT_MONSTER_DEFEATED = 'fact.monster.defeated'
 export const APP_FACT_MONSTER_COUNT_CHANGED = 'fact.monster.count.changed'
 export const APP_FACT_MONSTER_MOOD_ROLLED = 'fact.monster.mood.rolled'
@@ -300,6 +301,7 @@ const APP_PERSISTED_FACT_TYPES = new Set([
   APP_FACT_BATTLE_STACK_FROZE,
   APP_FACT_BATTLE_AUTO_COMBAT_CHANGED,
   APP_FACT_BATTLE_SPELL_CAST,
+  APP_FACT_BATTLE_SPELL_POINTS_DRAINED,
   APP_FACT_BATTLE_CATAPULT_SHOT,
   APP_FACT_BATTLE_TOWER_SHOT,
   APP_FACT_MONSTER_DEFEATED,
