@@ -27,6 +27,13 @@ export const BACKPACK_CAPACITY = 64
 export const hasFullBackpack = (artifacts) =>
   (artifacts?.backpack?.length ?? 0) >= BACKPACK_CAPACITY
 
+export function randomArtifactOfClass(definitions, artifactClass, random) {
+  const artifacts = Object.entries(definitions?.artifacts ?? {})
+    .filter(([, artifact]) => artifact.class === artifactClass)
+    .map(([artifactId]) => artifactId)
+  return artifacts[Math.floor(random() * artifacts.length)] ?? null
+}
+
 export const NO_ARTIFACTS = Object.freeze({ worn: Object.freeze({}), backpack: Object.freeze([]) })
 
 export const SPELL_SCROLL = 'SPELL_SCROLL'

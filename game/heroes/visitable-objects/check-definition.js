@@ -5,7 +5,11 @@ const PLACEHOLDERS = /\{(\w+)\}/g
 const ROLL_PERIODS = Object.freeze(['game', 'week'])
 
 function allRewards(definition) {
-  return [...(definition.rewards ?? []), ...(definition.choices ?? []).flat()]
+  return [
+    ...(definition.rewards ?? []),
+    ...(definition.choices ?? []).flat(),
+    ...(definition.rewardChances ?? []).flatMap(({ rewards }) => rewards)
+  ]
 }
 
 // The messages a visit can show, given what the object does.
@@ -19,6 +23,10 @@ function neededMessages(definition) {
     ...(definition.requires ?? []).map(({ message }) => message)
   ].filter(Boolean)
 }
+
+// '{artifact}' is the artifact the visit found.
+const isFoundValue = (definition, placeholder) =>
+  placeholder === 'artifact' && allRewards(definition).some(({ type }) => type === 'artifact')
 
 function placeholdersIn(definition) {
   const { name, ...rest } = definition
@@ -47,7 +55,7 @@ export function definitionProblems(definition) {
       .filter(([, roll]) => !ROLL_PERIODS.includes(roll.per))
       .map(([rollName]) => `roll "${rollName}" is not rolled per game or week`),
     ...[...new Set(placeholdersIn(definition))]
-      .filter((placeholder) => !rolls[placeholder])
+      .filter((placeholder) => !rolls[placeholder] && !isFoundValue(definition, placeholder))
       .map((placeholder) => `"{${placeholder}}" is not one of its rolls`)
   ]
 }

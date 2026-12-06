@@ -30,6 +30,8 @@ Bonus objects (7.6, 7.7) and resource generators (7.5) are data only: one module
 | `choices` | Lists of rewards the player picks one of, after the `offer` message. With a cost, the player can also leave. |
 | `asksFirst` | With a cost, ask yes or no first (the `offer` message), showing the rewards. A cost that comes out as nothing gives straight away. |
 | `rewards` | What the hero gets. See below. |
+| `rewardChances` | In place of `rewards`: `[{ chance, rewards }, …]`, one entry rolled on the visit (chances in percent; an entry with no rewards finds nothing). The Wagon. |
+| `standsBeside` | Bonus objects only: the hero stops beside it, as for `pickedUp`, but it stays on the map (the Corpse). |
 | `rolls` | Values drawn per object. `per`: `game` (when the game starts, unless the scenario's entity sets a value of that name, such as `"skill"` on a Witch Hut) or `week` (on the week's first visit that gives the rewards). Draws from `weighted` (`chance` in percent), `anyOf`, every secondary skill (`"as": "secondarySkill"`, with `except`) or every spell of a `level` (`"as": "spell"`). `as` also says how `{name}` reads in a message: `resources` ("2000 gold"), `secondarySkill` or `spell` (its name) or `number`. |
 | `statusText` | Shown after the name in place of "(Visited)", once a hero of the player has been inside ("({skill})" for the Witch Hut). |
 | `unseenStatusText` | Shown after the name before any hero of the player has been inside ("(Learn level 1 spell)"). |
@@ -53,6 +55,7 @@ Anywhere in `cost`, `rewards` or `requires`, a value written as `"{name}"` is th
 | `weekMovementPoints` | `amount` | Movement points now and on each new day until the week ends. |
 | `upgradeCreatures` | `upgrades: { CAVALIER: "CHAMPION" }` | Upgrades those creatures in the army; nothing when there are none. |
 | `resources` | `resources` (with `firstWeek`), `oneOf: [resources, …]`, or `anyOf: [type, …]` with `amount: { min, max }` and an optional `goldPerUnit` (gold for each unit rolled, the Campfire) | Resources to the hero's player. |
+| `artifact` | `class` (`TREASURE`, `MINOR`, …) and `fullBackpack` (resources given instead to a hero with a full backpack) | A random artifact of that class, put on or into the backpack; `{artifact}` in the message is its name, and `gives.artifact` the message. |
 
 A reward with `"everyVisit": true` is also given on a visit turned away because the hero has used the object (the Stables upgrade Cavaliers on every visit).
 
