@@ -219,6 +219,62 @@ Checked against the wiki's Combat page (raw source, "AI Retreat" and "Surrender"
 - Tests: `tests/behavior/behavior.computer-attacks.test.js` (blue's hero casting, `:343`, `startBlueAttack`, `readCombatMessages`); give blue a town with `MAGE_GUILD_1` near the fight and spells definitions with one level-1 damage spell, so the roll is known.
 - In progress elsewhere: 6.5.13f (battle abilities) and 6.5.14a (Necropolis's town, PR #303: buildings and town data). This part touches neither.
 
+## 5.7b.7b Weighing magic
+
+A computer hero now casts in battle (5.7b.4 to 5.7b.5c) and learns its town's spells (5.7b.7a), but the adventure map side still weighs a hero as if it had no magic: its strength counts only Attack and Defense, the School of Magic is never a target, a Magic Well's or Magic Spring's spell points are worth nothing, and a Mage Guild is worth nothing to build (left out in 8.4.3, 8.4.7b and 8.4.8, `docs/notes/2026-11-15-ai-decision-making.md`).
+
+### The rules
+
+The original game's AI is not documented (the wiki has no page on it), so these are our rules, checked against the reference engine's AI source:
+
+- **A hero's strength** (checked in its hero code, the hero strength its AI uses for every hero, its own and the enemy's): fighting strength × magic strength, times the army's total AI value. Fighting strength is today's √((1 + 0.05 × Attack) × (1 + 0.05 × Defense)). Magic strength is 1 for a hero with no spell book, or with no combat spell in it; otherwise √((1 + 0.05 × Knowledge × sp / max) × (1 + 0.05 × Spell Power × sp / max)), where sp is the hero's spell points and max its maximum. So a hero with no spell points left is as strong as one without magic.
+- **The Mage Guild to build** (its building evaluation): each guild level is worth a little of its own (a skill reward of 2 × its level), and a guild level no other town of the player has yet is worth the army cost of each of the player's heroes whose Spell Power and Knowledge add up to more than their Attack and Defense and whose maximum spell points are above 30.
+- **Spell points as a reward** (its stay-in-town reward, the one place it weighs spell points): its adventure-spell strength × 10000 × (1 − √(sp / max)). Its adventure-spell strength scores only the adventure spells, which our computer heroes don't cast.
+- **A choice of rewards** (its object visits): it takes the last option, whatever it is (the School of Magic's Knowledge, the Arena's Defense). We already take the lower of Attack and Defense instead (8.4.7b, agreed).
+
+### What we decide (proposed)
+
+- **Strength.** `heroStrength` (`game/heroes/computer-strength.js:12`) is multiplied by the magic strength above, for every hero weighed: a computer hero's own (monsters, guards, heroes, towns it attacks, `computer-heroes.js:58`, `:85`, `:119`, `:151`, `:253`, `:268`) and the player's heroes it fears or attacks (`computer-threats.js:11`). A combat spell is a known spell (`knownSpells`, `game/heroes/spell-book.js:37`) of `kind: "combat"`; spell points from `getHeroSpellPoints` (`game/heroes/spell-points.js:19`). The magic strength uses the hero's Spell Power and Knowledge with artifacts, as Attack and Defense do (`getHeroPrimarySkills`).
+- **Spell points as a reward** (Magic Well, Magic Spring): worth what the hero's strength gains, its army's AI value × fighting strength × (magic strength with the points − without), at the AI value's 1 for 1 gold as everywhere in 8.4.8. Our own rule: the reference engine's adventure-spell weighing doesn't fit, as our computer heroes cast only in battle. A hero with full points, no book or no combat spell gains nothing, so the Well is not a target for it.
+- **A choice of Spell Power or Knowledge** (the School of Magic): a hero with a spell book and a combat spell weighs it as it weighs Attack or Defense: of every primary skill on offer that it can use (Attack and Defense always; Spell Power and Knowledge only with a book and a combat spell), the lowest, ties to the earlier option. A hero with no book or no combat spell still leaves the School of Magic alone. `computerChoiceAt` (`game/heroes/computer-choices.js:7`), used by the visit (`app/heroes/modules/visitable-objects.module.js:208`) and the weighing (`computer-worth.js:127`, `computer-heroes.js:133`).
+- **The Mage Guild to build**: a guild level no other town of its owner has is worth, on top of the town's worth (`townDevelopmentWorth`, `computer-worth.js:175`), the army AI value of each of the owner's heroes whose Spell Power and Knowledge add up to more than their Attack and Defense and whose maximum spell points are above 30 (the reference engine's rule, with AI value for army cost, as 8.4.8 counts armies). The reference engine's 2 × level skill reward has no gold scale here and is left out. `buildingGoal` (`game/heroes/computer-towns.js:37`, called from `goalsOf`, `:86`) gains the owner's heroes and the guild levels its other towns have, through `context`.
+
+### Where it is built
+
+- `game/heroes/computer-strength.js`: `magicStrength(hero, definitions)` beside `heroStrength`; `heroStrength` = army × fighting × magic.
+- `game/heroes/computer-worth.js:98` `REWARD_WORTH` gains `spellPoints` (the reward's `spellPoints`, `game/heroes/visitable-objects/rewards.js:97`).
+- `game/heroes/computer-choices.js:7` `computerChoiceAt` takes Spell Power and Knowledge for a hero that can use them.
+- `game/heroes/computer-towns.js:37` `buildingGoal` and `app/heroes/modules/computer-players.module.js` (which builds the town's `context`) pass the owner's magic heroes and its other towns' guild levels.
+- Tests: `tests/behavior/behavior.computer-battles.test.js` or `behavior.computer-weighing.test.js` (strength against monsters), `behavior.computer-threats.test.js` (the player's hero's magic), `behavior.computer-objects.test.js:457` (the School of Magic test changes, Magic Well), `behavior.computer-towns.test.js` (the Mage Guild). Spells built with `aSpellDefinition()` in `tests/behavior/builders.js`.
+- In progress elsewhere: 6.5.14a (Necropolis's town, PR #303: towns, monsters and spells data, a new Skeleton Transformer module) and 7.12.1 (Campfire and Lean-To: pickups, `bonus-objects.json`). This part touches neither file; it reads `bonus-objects.json` only.
+
+### Scenarios (proposed)
+
+`behavior.computer-battles.test.js` (or `computer-weighing`), strength against a monster:
+- blue's hero with a spell book, Magic Arrow and full spell points attacks a monster it outmatches only with its magic;
+- the same hero with no spell points left leaves the monster alone;
+- the same hero with a spell book holding only an adventure spell leaves it alone.
+
+`behavior.computer-threats.test.js`:
+- blue's hero leaves alone the player's hero whose spell book and spell points make it stronger, which it would attack without them.
+
+`behavior.computer-objects.test.js`:
+- blue's hero with a spell book and a combat spell pays 1000 gold at a School of Magic and gains the lower of Spell Power and Knowledge;
+- blue's hero with no combat spell still leaves a School of Magic alone (the existing test, renamed);
+- blue's hero with spent spell points and a combat spell goes to a Magic Well before a nearer small pile;
+- blue's hero with full spell points walks past the Magic Well to the pile.
+
+`behavior.computer-towns.test.js`:
+- blue's town builds its Mage Guild before its Town Hall when blue has a hero whose Spell Power and Knowledge outweigh its Attack and Defense, with more than 30 spell points;
+- blue's town builds its Town Hall when blue's hero is a fighter;
+- blue's second town doesn't build a Mage Guild for that hero when blue's first town has one.
+
+### Open questions
+
+- Spell points as a reward: our rule (the strength gained) instead of the reference engine's adventure-spell rule.
+- The School of Magic choice: the lowest primary skill the hero can use, or always Spell Power / Knowledge for a magic hero.
+- The Mage Guild: a guild level counts a magic hero's whole army, every level the same (the reference engine), or only the first level.
+
 ## Left for later
 
 - Stacks guarding their own shooters, perhaps with computer heroes using Tactics. A shooter stepping away from an enemy next to it is left out: no source has it.
