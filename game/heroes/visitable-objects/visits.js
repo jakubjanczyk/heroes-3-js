@@ -4,7 +4,12 @@ import { hasSpellBook, maxLearnableSpellLevel } from '../spell-book.js'
 import { getHeroSpellPoints } from '../spell-points.js'
 import { heroById } from '../state/hero-details.js'
 import { resourcesOf } from '../state/kingdoms.js'
-import { hasBeenInside, visitableValues, wasVisitedThisWeek } from '../state/map-objects.js'
+import {
+  hasAnyoneBeenInside,
+  hasBeenInside,
+  visitableValues,
+  wasVisitedThisWeek
+} from '../state/map-objects.js'
 import { canAfford } from '../treasury.js'
 import {
   choicesOf,
@@ -33,6 +38,7 @@ const VISIT_LIMITS = Object.freeze({
     state.heroDetails[heroId]?.visitedBonusObjects.includes(entity.id) ?? false,
   // A hero can't take a bonus while one from an object of the same kind lasts.
   whileBonusLasts: ({ state, heroId, entity }) => hasLastingBonusFrom(state, heroId, entity.type),
+  oncePerGame: ({ state, entity }) => hasAnyoneBeenInside(state, entity.id),
   oncePerWeek: ({ state, entity, entrance }) => wasVisitedThisWeek(state, entity.id, entrance),
   oncePerDayOfKind: ({ state, heroId, entity }) =>
     state.heroDetails[heroId]?.drankToday?.includes(entity.type) ?? false,
@@ -260,6 +266,9 @@ export function visitedText(state, entity, definitions) {
   const definition = visitableDefinition(definitions, entity)
   if (definition.statusText) {
     return statusTextOf(state, entity, definition, definitions)
+  }
+  if (definition.visits === 'oncePerGame') {
+    return hasBeenInside(state, entity.id, viewingPlayer(state)) ? '(Visited)' : '(Not visited)'
   }
   const heroId = selectedHeroIdOf(state, viewingPlayer(state))
   if (!heroId || !LIMITS_OF_EACH_HERO.includes(definition.visits)) {
