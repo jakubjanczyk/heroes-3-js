@@ -98,3 +98,16 @@
   stroke: currentcolor;
   stroke-width: 2;
 }
+
+.skeleton-transformer__slot:empty {
+  display: grid;
+  grid-template-rows: var(--transformer-picture) 1fr;
+  gap: 2px;
+
+  &::before,
+  &::after {
+    content: "";
+    border: 1px solid var(--trim-gold-dark);
+    background: rgb(0 0 0 / 0.5);
+  }
+}
