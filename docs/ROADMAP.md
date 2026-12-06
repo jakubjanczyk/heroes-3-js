@@ -965,7 +965,7 @@ In parts. See `docs/notes/2026-11-24-town-factions.md`.
   - [x] 6.5.14a Necropolis's town and its buildings: its dwellings, Hall, Mage Guild to level 5 with its spell odds, the moat and arrow towers, the Unearthed Graves, the Necromancy Amplifier and Cover of Darkness (built, their effects later), and the Skeleton Transformer turning the hero's or garrison's stacks into Skeletons (living dragons into Bone Dragons)
   - [ ] 6.5.14b Necropolis's town picture: its backdrop, its buildings' art and its Mage Guild window
 - [ ] 6.5.15 Necropolis's heroes, map dwellings and Necromancy, in two parts; see `docs/notes/2026-11-24-town-factions.md`:
-  - [ ] 6.5.15a Necropolis's hero classes (Death Knights and Necromancers), its sixteen heroes and its map dwellings
+  - [x] 6.5.15a Necropolis's hero classes (Death Knights and Necromancers), its sixteen heroes and its map dwellings
   - [ ] 6.5.15b Necromancy and the Necromancy Amplifier
 - [ ] 6.5.16 Dungeon's creatures, in four parts; see `docs/notes/2026-12-06-dungeon-creatures.md`:
   - [x] 6.5.16a The fourteen creatures with the abilities the battle already reads, the Titans' and Black Dragons' Hate, the Troglodytes' immunity to Blind and the Minotaurs' morale of at least +1
