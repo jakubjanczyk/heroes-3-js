@@ -1217,8 +1217,9 @@ Sections 7.12 to 7.23 are objects and world rules the game has that were not yet
 Objects taken once by the first hero, then gone, like the resources and the Treasure Chest.
 In parts. See `docs/notes/2026-12-06-pickups.md`.
 - [x] 7.12.1 **Campfire** and **Lean-To**: resources for the first hero; the Campfire is then gone, the Lean-To stays empty
-- [ ] **Campfire**: gold and one other resource
-- [ ] **Lean-To**: a few of one resource
+- [x] **Campfire**: gold and one other resource
+- [x] **Lean-To**: a few of one resource
+- [ ] Bonus objects that show what they give in the side panel's "Resources found" box instead of a message, chosen in the object's data (`game/data/bonus-objects.json`), so moving an object there needs no code (the Campfire, if the game does it that way)
 - [ ] **Wagon**, **Skeleton**, **Corpse**: an artifact or resources, or nothing; the object stays, emptied
 - [ ] **Warrior's Tomb**: an artifact, with a morale penalty for the hero who robs it; asks first
 - [ ] **Pandora's Box**: whatever the scenario puts in it (experience, resources, creatures, spells, artifacts, primary or secondary skills), sometimes guarded; asks first
