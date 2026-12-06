@@ -41,5 +41,12 @@
   "DEMON_GATE": { "name": "Demon Gate", "creature": "DEMON" },
   "HELL_HOLE": { "name": "Hell Hole", "creature": "PIT_FIEND", "guards": 9 },
   "FIRE_LAKE": { "name": "Fire Lake", "creature": "EFREETI", "guards": 6, "footprint": [{ "x": 1, "y": 0 }] },
-  "FORSAKEN_PALACE": { "name": "Forsaken Palace", "creature": "DEVIL", "guards": 3 }
+  "FORSAKEN_PALACE": { "name": "Forsaken Palace", "creature": "DEVIL", "guards": 3 },
+  "CURSED_TEMPLE": {"name": "Cursed Temple", "creature": "SKELETON"},
+  "GRAVEYARD": {"name": "Graveyard", "creature": "WALKING_DEAD"},
+  "TOMB_OF_SOULS": {"name": "Tomb of Souls", "creature": "WIGHT", "footprint": [{"x": 1, "y": 0}]},
+  "ESTATE": {"name": "Estate", "creature": "VAMPIRE", "footprint": [{"x": 1, "y": 0}]},
+  "MAUSOLEUM": {"name": "Mausoleum", "creature": "LICH", "guards": 9},
+  "HALL_OF_DARKNESS": {"name": "Hall of Darkness", "creature": "BLACK_KNIGHT", "guards": 6},
+  "DRAGON_VAULT": {"name": "Dragon Vault", "creature": "BONE_DRAGON", "guards": 3, "footprint": [{"x": 1, "y": 0}]}
 }
