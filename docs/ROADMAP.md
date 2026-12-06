@@ -963,7 +963,7 @@ In parts. See `docs/notes/2026-11-24-town-factions.md`.
   - [x] 6.5.13g The Ghost Dragons' aging: a 20% chance to halve the struck stack's health for 3 rounds; see `docs/notes/2026-11-24-town-factions.md`, 6.5.13g
 - [ ] 6.5.14 Necropolis's town, in two parts; see `docs/notes/2026-11-24-town-factions.md`, 6.5.14:
   - [x] 6.5.14a Necropolis's town and its buildings: its dwellings, Hall, Mage Guild to level 5 with its spell odds, the moat and arrow towers, the Unearthed Graves, the Necromancy Amplifier and Cover of Darkness (built, their effects later), and the Skeleton Transformer turning the hero's or garrison's stacks into Skeletons (living dragons into Bone Dragons)
-  - [ ] 6.5.14b Necropolis's town picture: its backdrop, its buildings' art and its Mage Guild window
+  - [x] 6.5.14b Necropolis's town picture: its backdrop, its buildings' art, the village houses that come with the hall and its Mage Guild window; see `docs/notes/2026-11-24-town-factions.md`, 6.5.14b
 - [ ] 6.5.15 Necropolis's heroes, map dwellings and Necromancy, in two parts; see `docs/notes/2026-11-24-town-factions.md`:
   - [x] 6.5.15a Necropolis's hero classes (Death Knights and Necromancers), its sixteen heroes and its map dwellings
   - [ ] 6.5.15b Necromancy and the Necromancy Amplifier
@@ -1044,7 +1044,7 @@ Castle's seven dwellings only; other factions' come with them (6.5). Built in fo
 - [x] Level 1 (Pikemen) are free and get no recruit window: entering asks, under the dwelling's name as a title, "Would you like to recruit Pikemen?" with Yes and No (`core.advevent.35`); No leaves without recruiting; Yes adds them all to the army, then a message says "14 Pikemen join your army." (`core.genrltxt.423`); with no room, "The Pikemen would join your hero, but there aren't enough provisions to support them." (`core.genrltxt.425`) and none join; with none left this week, "There are no Pikemen here to recruit." (`core.genrltxt.422`)
 - [x] Levels 2-7 with a full army: the recruit window opens as usual, and Recruit is refused with "The Archers would join your hero, but there aren't enough provisions to support them." over it (the same text as level 1; not yet checked in the game)
 - [x] What was bought kept after a reload
-- [ ] The message boxes' titles: the game shows these messages without the dwelling's name over them
+- [x] The message boxes' titles: the game shows these messages without the dwelling's name over them; see "Untitled messages" in the note
 
 #### 7.4.3 Guards
 - [x] The Monastery, Training Grounds and Portal of Glory are guarded by three weeks of their non-upgraded creature: 9 Monks, 6 Cavaliers, 3 Angels, fighting as one stack
