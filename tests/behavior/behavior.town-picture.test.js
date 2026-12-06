@@ -170,6 +170,27 @@ const aBrimstone = (buildings = []) =>
     .ownedByPlayer()
     .withBuildings(buildings)
 
+const aGravemoor = (buildings = []) =>
+  aTown()
+    .withId('town-7')
+    .withType('NECROPOLIS')
+    .named('Gravemoor')
+    .ownedByPlayer()
+    .withBuildings(buildings)
+
+async function startInGravemoor(buildings) {
+  const app = await setupMovementBehaviorApp({
+    loadGameOptions: aScenario()
+      .withSize(8, 7)
+      .withEntities(aHero().at(4, 5), aGravemoor(buildings).at(4, 3))
+      .withDefinitions(gameDefinitions)
+      .build(),
+    appConfig: { interactionModalTransitionMs: 0 }
+  })
+  await app.user.dblClick(getTownInTownList('Gravemoor'))
+  return app
+}
+
 async function startInBrimstone(buildings) {
   const app = await setupMovementBehaviorApp({
     loadGameOptions: aScenario()
@@ -512,6 +533,42 @@ describe('town picture behavior', () => {
         appConfig: { interactionModalTransitionMs: 0 }
       })
       await user.dblClick(getTownInTownList('Brimstone'))
+      await leaveTown(user)
+
+      await user.dblClick(getTownInTownList('Whitemoon'))
+
+      expect(readTownBackdrop()).toBe('The Castle by the sea')
+    })
+  })
+
+  describe('a Necropolis town', () => {
+    test("shows Necropolis's graveyard at night", async () => {
+      await startInGravemoor([])
+
+      expect(readTownBackdrop()).toBe("Necropolis's graveyard at night")
+    })
+
+    test.each([
+      { hall: 'Village Hall', built: [], houses: 0 },
+      { hall: 'Town Hall', built: ['TOWN_HALL'], houses: 1 },
+      { hall: 'City Hall', built: ['TOWN_HALL', 'CITY_HALL'], houses: 2 },
+      { hall: 'Capitol', built: ['TOWN_HALL', 'CITY_HALL', 'CAPITOL'], houses: 3 }
+    ])('with a $hall shows $houses groups of village houses', async ({ built, houses }) => {
+      await startInGravemoor(built)
+
+      expect(readTownHouses()).toBe(houses)
+    })
+
+    test('a Castle town opened after it shows the Castle by the sea', async () => {
+      const { user } = await setupMovementBehaviorApp({
+        loadGameOptions: aScenario()
+          .withSize(16, 7)
+          .withEntities(aHero().at(0, 6), aWhitemoon().at(4, 3), aGravemoor().at(12, 3))
+          .withDefinitions(gameDefinitions)
+          .build(),
+        appConfig: { interactionModalTransitionMs: 0 }
+      })
+      await user.dblClick(getTownInTownList('Gravemoor'))
       await leaveTown(user)
 
       await user.dblClick(getTownInTownList('Whitemoon'))

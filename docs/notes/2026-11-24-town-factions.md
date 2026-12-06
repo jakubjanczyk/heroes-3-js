@@ -1774,6 +1774,57 @@ Checked in the engine's transformer window and transform code; the wiki gives wh
 
 - Built: the town is `NECROPOLIS` in `game/data/towns.json` (picture places from the game's town data, the Castle's moat hexes with 70 damage, Inferno's arrow towers); Necropolis's spell odds are `mageGuildChances.NECROPOLIS` in `spells.json`, checked against the wiki's slot table (each level adds to 100). The Transformer's rule is `game/heroes/skeleton-transformer.js`; `skeleton-transformer.module.js` answers `command.skeletonTransformer.open.requested` with `ui.skeletonTransformer.opened` and `command.skeletonTransformer.requested` with the army's fact, then reopens the window; `skeleton-transformer-view.module.js` draws the window (`skeleton-transformer-template` in `index.html`). Demo map: neutral Gravemoor (`town-7`, at 17,24) with a Fort and Cursed Temple.
 
+## 6.5.14b Necropolis's town picture
+
+The last of Necropolis's town parts. Stand-ins drawn in SVG, as the other four towns' are: its backdrop, each of its buildings' art at the places 6.5.14a gave them (`towns.json`, `NECROPOLIS.picture`, already the game's), the village houses that come with the hall, and the view from its Mage Guild's window. Art only: no rule changes.
+
+Checked against the Heroes 3 wiki's raw page source (Necropolis, its gallery's town background `Necropolis-in-background.png`, 800 x 374, and its renders of the Castle, Mage Guild and Town Hall) and the reference engine's Necropolis town data (backdrop, structures and their places, three village house groups, one extra animation, the Mage Guild window at 332,76, the same for every town).
+
+### What the game shows
+
+- **The backdrop** (checked against an in-game screenshot the user gave, 802 x 376): a night scene. A dark, stormy blue-grey sky with heavy clouds; dark mountains along the horizon; a tall jagged brown-grey crag on the right reaching the top of the picture; rocky slopes behind the buildings; and across the whole lower third a graveyard: grey tombstones, crosses and small crypts on dark earth, thickest at the bottom. The stone pier of the Shipyard runs into dark water at the bottom right.
+- **The village houses**: like Rampart, Necropolis adds groups of houses as the hall grows: one with the Town Hall (at 0,241), one with the City Hall (321,255) and one with the Capitol (475,257) (the engine's town data). Not clickable, not hovered, as Rampart's. Drawn as dark stone houses with grey roofs (our choice: no render).
+- **The buildings**, drawn after the user's in-game screenshot (every building in it, matched by the places in `NECROPOLIS.picture`):
+  - Cover of Darkness (18,0): a plume of grey-black smoke rising from the castle into the sky.
+  - Castle (34,18) and Fort/Citadel (138,66): a grey stone keep with tall square towers, pointed spires and arched gates, standing on the rocks left of centre.
+  - Hall of Darkness (0,31): a black gothic hall with spired towers and a big pointed window at the far left.
+  - Tomb of Souls (0,187): a ruined grey stone tower with tall arched windows at the bottom left.
+  - Cursed Temple (80,222): a pale stone temple with columns, a pediment and steps, skeletons at its sides; the Unearthed Graves are open graves in front of it.
+  - Mausoleum (222,171): a stepped stone pyramid with a great skull on top and glowing orange windows.
+  - Necromancy Amplifier (307,61): a slim tower with a glowing red glass column and a dome.
+  - Mage Guild (341,116 to 343,35): a stepped grey stone tower, each level a narrower storey with arched windows.
+  - Resource Silo (276,185) and Marketplace (347,215): small stone shrines and arched gateways below the Mage Guild.
+  - Blacksmith (382,252) and Skeleton Transformer (247,275): a glowing red altar/pit in the middle of the graveyard and a dark stone grinder.
+  - Halls (468,76 to 481,26): a dark gothic cathedral with a tall spire; the Capitol is the full cathedral.
+  - Tavern (508,189): a low stone house with lit, stained-glass windows.
+  - Graveyard (502,223): a fenced field of tombstones and coffins.
+  - Estate (607,212): a manor of pale stone with dark red, flared roofs on the right.
+  - Dragon Vault (663,25): a crypt cut into the crag at the top right, with a dragon's bones over its doors.
+  - Upgrades draw the same building bigger, as the other towns' do.
+  - Not drawn: the glowing obelisk with the golden pyramid in the middle, which is the Grail's Soul Prison (7.11).
+- **The Unearthed Graves**: the engine puts the horde at the Cursed Temple's own place (80,222), drawn over it: open graves around the temple. Our data has it there already. As for the other towns' hordes, its place over the upgraded temple (64,222) waits for buildings that upgrade themselves (6.1).
+- **The Shipyard** (617,265) is drawn as a stone pier, as the other towns' with a Shipyard.
+
+### What we decided (to agree)
+
+- The backdrop is named "Necropolis's graveyard at night" for the player who can't see it, and the Mage Guild window "View of Necropolis's graveyard" (our wording, as the other towns').
+- The Mage Guild window's view is a small copy of the backdrop (night sky, the crag, tombstones), as agreed for the other towns.
+- The houses come in this part, as Rampart's did.
+- The Grail's Soul Prison (the engine's place 410,88) isn't drawn: it comes with the Grail (7.11). The extra animation (25,279) waits for animation (10.3).
+
+### How it is built
+
+- `app/heroes/presentation/necropolis-town-art.js` next to `inferno-town-art.js` (its shape, `app/heroes/presentation/inferno-town-art.js:399`): `NECROPOLIS_TOWN_ART` with `backdropName`, `backdrop`, `buildings` keyed by the building ids `NECROPOLIS.picture` places (35), `houses` with `hallsShowingThem` as Rampart's (`app/heroes/presentation/rampart-town-art.js:460`), and `guildWindow`. Shapes it shares with the others come from `town-art-shapes.js`.
+- Add `NECROPOLIS: NECROPOLIS_TOWN_ART` to `TOWN_ART` in `app/heroes/presentation/town-art.js:6`. The town screen (`app/heroes/modules/town-screen-view.module.js:37`, `:194`, `:221`) and the Mage Guild view already read it by type; no module changes.
+- Tests: `tests/behavior/behavior.town-picture.test.js` (a "Necropolis town" describe after "an Inferno town", `:488`, with a town built like `aBrimstone`, `:165`, and `startInBrimstone`, `:173`; the houses' `test.each` as Rampart's, `:402`) and `tests/behavior/behavior.mage-guild.test.js` (next to the Inferno window test, `:260`). Helpers already there: `readTownBackdrop`, `readTownHouses` (`tests/behavior/town-screen.utils.js:274`, `:280`) and `readMageGuildWindowView` (`:518`).
+- The demo map's Gravemoor (`town-7`, `scenarios/scenario.json:150`) is a neutral Necropolis town; for the screenshots a hero walks in to take it, or the screenshot run gives it more buildings.
+
+### Left for later (6.5.14b)
+
+- The Unearthed Graves over the upgraded temple (6.1); the Soul Prison (7.11).
+- Animation (10.3) and real sprites (10.1).
+- Necropolis's heroes, classes, Necromancy and map dwellings: 6.5.15.
+
 ### Left for later (6.5.14)
 
 - Necropolis's town picture: 6.5.14b.
