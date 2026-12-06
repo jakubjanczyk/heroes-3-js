@@ -1640,9 +1640,9 @@
     "growth": 14,
     "cost": { "GOLD_PILE": 50 },
     "aiValue": 59,
-    "immuneToSpells": ["BLIND"],
+    "immuneToSpells": ["BLIND", "STONE_GAZE"],
     "abilities": [],
-    "abilityText": "Immune to Blind."
+    "abilityText": "Immune to Blind and Stone Gaze."
   },
   "INFERNAL_TROGLODYTE": {
     "name": "Infernal Troglodyte",
@@ -1657,9 +1657,9 @@
     "growth": 14,
     "cost": { "GOLD_PILE": 65 },
     "aiValue": 84,
-    "immuneToSpells": ["BLIND"],
+    "immuneToSpells": ["BLIND", "STONE_GAZE"],
     "abilities": [],
-    "abilityText": "Immune to Blind."
+    "abilityText": "Immune to Blind and Stone Gaze."
   },
   "HARPY": {
     "name": "Harpy",
@@ -1745,7 +1745,8 @@
     "aiValue": 517,
     "shots": 4,
     "abilities": ["ranged", "noMeleePenalty", "doubleWide"],
-    "abilityText": "No melee penalty."
+    "spellAfterAttack": { "spell": "STONE_GAZE", "chance": 20, "rounds": 3, "skill": 0 },
+    "abilityText": "No melee penalty. Stone Gaze."
   },
   "MEDUSA_QUEEN": {
     "name": "Medusa Queen",
@@ -1762,7 +1763,8 @@
     "aiValue": 577,
     "shots": 8,
     "abilities": ["ranged", "noMeleePenalty", "doubleWide"],
-    "abilityText": "No melee penalty."
+    "spellAfterAttack": { "spell": "STONE_GAZE", "chance": 20, "rounds": 3, "skill": 0 },
+    "abilityText": "No melee penalty. Stone Gaze."
   },
   "MINOTAUR": {
     "name": "Minotaur",

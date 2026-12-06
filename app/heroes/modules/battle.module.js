@@ -83,7 +83,12 @@ import {
 import { shouldRetreat } from '../../../game/heroes/battle-retreat.js'
 import { getCastTargets, planStackCast } from '../../../game/heroes/battle-spellcasters.js'
 import { battleSpellCostChange, isHelpful } from '../../../game/heroes/battle-spells.js'
-import { fightsFor, getSpellBalance, isBerserk } from '../../../game/heroes/battle-stats.js'
+import {
+  fightsFor,
+  getSpellBalance,
+  isBerserk,
+  isPetrified
+} from '../../../game/heroes/battle-stats.js'
 import { getHexDistance, isSameHex } from '../../../game/heroes/battlefield.js'
 import { describeBattleCreatureWindow } from '../../../game/heroes/creature-window.js'
 import { defendingHeroExperience } from '../../../game/heroes/enemy-hero-battle.js'
@@ -201,6 +206,7 @@ const withHexes = (stacks, definitions) =>
       ...stack,
       hexes: getStackHexes(stack),
       spellBalance: getSpellBalance(stack),
+      petrified: isPetrified(stack),
       creatureWindow: describeBattleCreatureWindow(stack, definitions)
     }))
 

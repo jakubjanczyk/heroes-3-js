@@ -8,7 +8,9 @@ import {
   getSpellDamageTaken,
   getStackAttack,
   getStackDefense,
-  getStackLuck
+  getStackLuck,
+  isPetrified,
+  withoutPetrification
 } from './battle-stats.js'
 
 // Kept in thousandths so the rounding is the game's, not the floating point's.
@@ -228,7 +230,7 @@ export function strikeSequence({
       dealtPercent,
       hexesWalked: walked
     })
-    const struck = takeDamage(to, rolled.damage)
+    const struck = withoutPetrification(takeDamage(to, rolled.damage))
     const others = hitAlso(from, to, dealtPercent)
     const enchanted = struck.count > 0 ? castAfterHit(from, struck) : null
     strikes.push({
@@ -246,10 +248,12 @@ export function strikeSequence({
   }
 
   const first = strike(attacker, defender, { walked: hexesWalked })
-  // A blind stack strikes back weaker, or not at all, blinded by the hit itself too.
+  // A blind stack strikes back weaker, or not at all, blinded by the hit itself too; one the hit
+  // turned to stone doesn't.
   const retaliationPercent = getRetaliationDamagePercent(first.struck)
   const retaliates =
     !attacker.blocksRetaliation &&
+    !isPetrified(first.struck) &&
     first.striker.count > 0 &&
     first.struck.count > 0 &&
     getRetaliationsLeft(first.struck) > 0 &&
@@ -257,7 +261,7 @@ export function strikeSequence({
   const { striker: target, struck: striker } = retaliates
     ? strike(first.struck, first.striker, { dealtPercent: retaliationPercent })
     : { striker: first.struck, struck: first.striker }
-  if (attacker.strikes > 1 && striker.count > 0 && target.count > 0) {
+  if (attacker.strikes > 1 && striker.count > 0 && target.count > 0 && !isPetrified(striker)) {
     strike(striker, target)
   }
 

@@ -221,12 +221,13 @@ export const registerBattleViewModule = defineModule(
 
     function drawStack(
       { stack: element, backHalf },
-      { name: creatureName, count, spellBalance, cloneOf, warMachine }
+      { name: creatureName, count, spellBalance, cloneOf, warMachine, petrified }
     ) {
       const name = cloneOf ? `${creatureName} (clone)` : creatureName
       const isDead = count === 0
       const label = isDead ? `${warMachine ? 'Destroyed' : 'Dead'} ${name}` : name
       element.classList.toggle('battle-stack--dead', isDead)
+      element.classList.toggle('battle-stack--petrified', Boolean(petrified) && !isDead)
       const creature = element.querySelector('.battle-stack__creature')
       creature.setAttribute('aria-label', label)
       creature.title = label
