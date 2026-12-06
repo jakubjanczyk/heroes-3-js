@@ -100,7 +100,14 @@ const spellTraitsOf = (definition, { immunities, magicResistance, mindless }) =>
   magicChanneler: definition.magicChanneler ?? 0,
   spellDamageReduction: definition.spellDamageReduction ?? 0,
   spellSchoolImmunity: definition.spellSchoolImmunity ?? [],
+  immuneToSpells: definition.immuneToSpells ?? [],
   fireShieldPercent: definition.fireShieldPercent ?? 0
+})
+
+const moraleTraitsOf = (definition, { morale, unaffectedByMorale }) => ({
+  morale: unaffectedByMorale ? 0 : morale,
+  unaffectedByMorale,
+  moraleAtLeast: definition.moraleAtLeast ?? null
 })
 
 const turnStartTraitsOf = ({ regeneration = 0, manaDrain = 0 }) => ({ regeneration, manaDrain })
@@ -202,8 +209,7 @@ function createStack({
     shooter,
     meleePenalty: shooter && !abilities.includes('noMeleePenalty'),
     noWallPenalty: abilities.includes('noWallPenalty'),
-    morale: unaffectedByMorale ? 0 : morale,
-    unaffectedByMorale,
+    ...moraleTraitsOf(definition, { morale, unaffectedByMorale }),
     undead,
     nonLiving: abilities.includes('nonLiving'),
     ...spellTraitsOf(definition, {
@@ -1305,7 +1311,13 @@ const castAfterHit =
   (battle, { abilityRandom, resistanceRandom }) =>
   (striker, struck) => {
     const cast = spellAfterAttackOf(battle, striker)
-    if (!cast || isImmuneTo(spellTargeting(cast.spell, cast.ability.skill), struck)) {
+    if (
+      !cast ||
+      isImmuneTo(
+        spellTargeting(cast.spell, cast.ability.skill, { spellId: cast.ability.spell }),
+        struck
+      )
+    ) {
       return null
     }
     if (abilityRandom() * 100 >= cast.ability.chance) {

@@ -161,9 +161,13 @@ function healthLimit({ hero, spell, definitions }) {
     : null
 }
 
+const spellIdOf = (spell, definitions) =>
+  Object.keys(definitions?.spells ?? {}).find((id) => definitions.spells[id] === spell) ?? null
+
 export const battleSpellTargeting = ({ hero, spell, definitions }) =>
   spellTargeting(spell, spellSkillLevel(hero, spell), {
-    healthBelow: healthLimit({ hero, spell, definitions })
+    healthBelow: healthLimit({ hero, spell, definitions }),
+    spellId: spellIdOf(spell, definitions)
   })
 
 function popupText(spell, description, damage) {

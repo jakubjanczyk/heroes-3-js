@@ -255,6 +255,53 @@ describe('battle spell immunities behavior', () => {
     })
   })
 
+  describe('creatures immune to one spell', () => {
+    const SIGHTLESS = {
+      SIGHTLESS: aCreatureDefinition()
+        .withName('Sightless')
+        .withNamePlural('Sightless')
+        .withImmuneToSpells(['BLIND'])
+        .build()
+    }
+
+    const aFightWithSightless = () =>
+      aFight({
+        hero: aCaster({ knowledge: 4, spells: ['BLIND', 'SLOW'] }),
+        monster: 'SIGHTLESS',
+        count: 50,
+        creatures: SIGHTLESS
+      })
+
+    test('given Blind is picked when the mouse is over enemy creatures immune to Blind then the status bar asks for a target and the cursor is blocked', async () => {
+      const { user } = await startBattleWithStyles(aFightWithSightless())
+      await pickSpell(user, 'Blind')
+
+      await hoverBattleHex(user, ENEMY_HEX.row, ENEMY_HEX.column)
+
+      expect(getBattleStatusBarText()).toBe('Select Spell Target')
+      expect(getCursorOver(getBattleHex(ENEMY_HEX.row, ENEMY_HEX.column))).toBe('battle-blocked')
+    })
+
+    test('given Blind is picked when enemy creatures immune to Blind are clicked then the spell is cancelled and no spell points are spent', async () => {
+      const { user } = await startBattle(aFightWithSightless())
+      await pickSpell(user, 'Blind')
+
+      await clickBattleHex(user, ENEMY_HEX.row, ENEMY_HEX.column)
+      const statusBar = getBattleStatusBarText()
+
+      expect(statusBar).toBe('Spell cancelled')
+      expect(await readBattleSpellPoints(user)).toBe('40')
+    })
+
+    test('given Slow is picked when enemy creatures immune only to Blind are clicked then they are slowed', async () => {
+      const { user } = await startBattle(aFightWithSightless())
+
+      await castSpellAt(user, 'Slow', ENEMY_HEX)
+
+      expect(readCombatMessages()).toContain("Lord Haart casts 'Slow' on the Sightless.")
+    })
+  })
+
   describe('creatures immune to spells up to a level', () => {
     const IMMUNE_CREATURES = {
       WYRM: aCreatureDefinition()
