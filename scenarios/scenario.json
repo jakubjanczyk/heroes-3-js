@@ -304,6 +304,8 @@
     {"id": "lean-to-1", "kind": "BONUS_OBJECT", "type": "LEAN_TO", "tile": {"x": 4, "y": 7}},
     {"id": "wagon-1", "kind": "BONUS_OBJECT", "type": "WAGON", "tile": {"x": 1, "y": 11}},
     {"id": "corpse-1", "kind": "BONUS_OBJECT", "type": "CORPSE", "tile": {"x": 3, "y": 11}},
+    {"id": "sign-1", "kind": "BONUS_OBJECT", "type": "SIGN", "message": "Welcome, traveller. Beware the griffins to the west.", "tile": {"x": 2, "y": 0}},
+    {"id": "sign-2", "kind": "BONUS_OBJECT", "type": "SIGN", "tile": {"x": 7, "y": 2}},
     {"id": "bonus-2", "kind": "BONUS_OBJECT", "type": "MERCENARY_CAMP", "tile": {"x": 4, "y": 1}},
     {"id": "bonus-3", "kind": "BONUS_OBJECT", "type": "MARLETTO_TOWER", "tile": {"x": 16, "y": 5}},
     {"id": "bonus-4", "kind": "BONUS_OBJECT", "type": "STAR_AXIS", "tile": {"x": 3, "y": 16}},
