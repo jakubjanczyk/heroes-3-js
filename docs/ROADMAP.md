@@ -660,7 +660,9 @@ See `docs/notes/2026-10-20-combat-ai.md`.
     - [x] 5.7b.5b Control spells: Blind, Berserk, Hypnotize, Forgetfulness, Dispel
     - [x] 5.7b.5c Healing and raising: Cure, Clone and Sacrifice (Resurrection, Animate Dead and the elementals come with those spells, 5.8 later)
   - [x] 5.7b.6 A computer hero retreats when its battle is lost (it never surrenders, and accepts the player's surrender); see `docs/notes/2026-11-27-smarter-combat-ai.md`, 5.7b.6
-  - [ ] 5.7b.7 Computer heroes learning spells in a Mage Guild, and weighing the Mage Guild, the School of Magic and spell points
+  - [ ] 5.7b.7 Computer heroes and magic on the adventure map, in two parts; see `docs/notes/2026-11-27-smarter-combat-ai.md`, 5.7b.7a:
+    - [ ] 5.7b.7a A computer hero learns its town's Mage Guild spells, and buys a spell book there
+    - [ ] 5.7b.7b Weighing the Mage Guild, the School of Magic, spell points and the hero's magic in its strength
 
 ### 5.8 Combat Spells
 Parts 3 to 7 of hero magic (4.8).
