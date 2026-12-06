@@ -970,7 +970,7 @@ In parts. See `docs/notes/2026-11-24-town-factions.md`.
 - [ ] 6.5.16 Dungeon's creatures, in four parts; see `docs/notes/2026-12-06-dungeon-creatures.md`:
   - [x] 6.5.16a The fourteen creatures with the abilities the battle already reads, the Titans' and Black Dragons' Hate, the Troglodytes' immunity to Blind and the Minotaurs' morale of at least +1
   - [x] 6.5.16b The Harpies' strike and return
-  - [ ] 6.5.16c The Medusas' Stone Gaze, and the Troglodytes' immunity to it
+  - [x] 6.5.16c The Medusas' Stone Gaze, and the Troglodytes' immunity to it
   - [ ] 6.5.16d The Scorpicores' Paralyzing Venom
 - [ ] Then each faction in three parts (its creatures; its town, special buildings, Mage Guild and walls; its heroes and map dwellings), in the order Rampart, Tower, Inferno, Necropolis, Dungeon, Stronghold, Fortress, Conflux
 - [ ] Each faction has unique buildings, creatures, and town view

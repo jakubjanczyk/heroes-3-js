@@ -32,6 +32,15 @@ export const areEnemies = (stack, other) => fightsFor(stack) !== fightsFor(other
 
 export const isBlind = (stack) => hasSpellEffect(stack, 'blind')
 
+export const isPetrified = (stack) => hasSpellEffect(stack, 'petrified')
+
+export const cannotAct = (stack) => isBlind(stack) || isPetrified(stack)
+
+export const withoutPetrification = (stack) => ({
+  ...stack,
+  spells: (stack.spells ?? []).filter(({ effects }) => effects.petrified === undefined)
+})
+
 export const getRetaliationsLeft = (stack) =>
   Math.max(
     0,

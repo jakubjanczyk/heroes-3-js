@@ -443,13 +443,20 @@ export const aFight = ({
     })
 
 // The other side is `enemy`, a hero of another player, standing next to the hero.
-export const aFightWithAHero = ({ hero = aCaster(), enemy, creatures = {}, artifacts = {} }) =>
+export const aFightWithAHero = ({
+  hero = aCaster(),
+  enemy,
+  creatures = {},
+  artifacts = {},
+  spells = {}
+}) =>
   aScenario()
     .withSize(3)
     .withEntities(hero, enemy.at(1, 0))
     .withDefinitions({
       ...gameDefinitions,
       monsters: { ...gameDefinitions.monsters, ...creatures },
+      spells: { ...gameDefinitions.spells, ...spells },
       artifacts: { ...gameDefinitions.artifacts, ...artifacts }
     })
 

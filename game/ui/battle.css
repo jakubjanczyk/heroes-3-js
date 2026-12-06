@@ -674,6 +674,10 @@
   z-index: 0;
 }
 
+.battle-stack--petrified .battle-stack__creature {
+  filter: grayscale(1) brightness(1.1);
+}
+
 /* A corpse lies flat and dark on its hexes, under any stack standing on it. */
 .battle-stack--dead .battle-stack__creature {
   inset-block-end: 25%;

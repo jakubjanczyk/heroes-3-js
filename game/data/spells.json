@@ -1767,6 +1767,44 @@
     ],
     "special": true
   },
+  "STONE_GAZE": {
+    "name": "Stone Gaze",
+    "level": 3,
+    "schools": [],
+    "kind": "combat",
+    "notOnWarMachines": true,
+    "resistible": false,
+    "costs": [0, 0, 0, 0],
+    "lasting": {
+      "target": "enemy",
+      "castMessage": "The %s have been turned to stone!",
+      "castMessageOne": "The %s has been turned to stone!",
+      "effects": {
+        "petrified": [1, 1, 1, 1],
+        "meleeDamageTakenPercent": [-50, -50, -50, -50],
+        "rangedDamageTakenPercent": [-50, -50, -50, -50]
+      }
+    },
+    "descriptions": [
+      {
+        "title": "Stone Gaze",
+        "text": "Turns the creatures to stone: they can't move or strike back, and take half damage until attacked."
+      },
+      {
+        "title": "Stone Gaze",
+        "text": "Turns the creatures to stone: they can't move or strike back, and take half damage until attacked."
+      },
+      {
+        "title": "Stone Gaze",
+        "text": "Turns the creatures to stone: they can't move or strike back, and take half damage until attacked."
+      },
+      {
+        "title": "Stone Gaze",
+        "text": "Turns the creatures to stone: they can't move or strike back, and take half damage until attacked."
+      }
+    ],
+    "special": true
+  },
   "COUNTERSTRIKE": {
     "name": "Counterstrike",
     "notOnWarMachines": true,

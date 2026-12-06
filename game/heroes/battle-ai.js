@@ -16,7 +16,7 @@ import {
 } from './battle.js'
 import { planSummonMost } from './battle-demons.js'
 import { getCastTargets, planStackCast } from './battle-spellcasters.js'
-import { areEnemies, getMovementRange, getStackLuck, isBerserk, isBlind } from './battle-stats.js'
+import { areEnemies, cannotAct, getMovementRange, getStackLuck, isBerserk } from './battle-stats.js'
 import { healthOf, worthOf, worthOfLoss } from './battle-worth.js'
 import { getHexDistance, getHexNeighbours, hexKey } from './battlefield.js'
 import { chooseSelfAimedTarget } from './self-aimed-shots.js'
@@ -443,7 +443,7 @@ function berserkThreat(battle, stack) {
 }
 
 export function threatOf(battle, stack) {
-  if (stack.count <= 0 || stack.warMachine || isBlind(stack)) {
+  if (stack.count <= 0 || stack.warMachine || cannotAct(stack)) {
     return 0
   }
   if (isBerserk(stack)) {

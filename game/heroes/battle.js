@@ -10,6 +10,7 @@ import { getDamageRange, shotSequence, strikeSequence, takeDamage } from './batt
 import { isImmuneTo, isSpellTarget, spellTargeting } from './battle-spells.js'
 import {
   areEnemies,
+  cannotAct,
   fightsFor,
   getMovementRange,
   getShotDamagePercent,
@@ -19,7 +20,6 @@ import {
   getStackMorale,
   getStackSpeed,
   isBerserk,
-  isBlind,
   isImmuneToSchools
 } from './battle-stats.js'
 import { findStacksBeside } from './battle-three-heads.js'
@@ -507,12 +507,14 @@ const livingStacks = (battle) => battle.stacks.filter(isAlive)
 const stacksTakingTurns = (battle) =>
   livingStacks(battle).filter((stack) => !stack.warMachine || stack.shooter || stack.healing > 0)
 
-// A blind stack loses its turns; once it can see again it takes its place by its speed.
-const actingStacks = (battle) => stacksTakingTurns(battle).filter((stack) => !isBlind(stack))
+// A blind or petrified stack loses its turns; once freed it takes its place by its speed.
+const actingStacks = (battle) => stacksTakingTurns(battle).filter((stack) => !cannotAct(stack))
 
 const wakeUp = (stack) => ({
   ...stack,
-  spells: (stack.spells ?? []).filter(({ effects }) => effects.blind === undefined)
+  spells: (stack.spells ?? []).filter(
+    ({ effects }) => effects.blind === undefined && effects.petrified === undefined
+  )
 })
 
 const shooterSide = (shooter) => (shooter === CATAPULT ? 'attacker' : 'defender')
@@ -592,7 +594,7 @@ export function getActiveStack(battle) {
   }
 
   const yetToAct = getTurnOrder(battle).filter(
-    (stack) => !isBlind(stack) && !battle.actedStackIds.includes(stack.id)
+    (stack) => !cannotAct(stack) && !battle.actedStackIds.includes(stack.id)
   )
   return yetToAct.find(({ id }) => !battle.waitedStackIds.includes(id)) ?? yetToAct.at(-1) ?? null
 }
@@ -1325,7 +1327,10 @@ const castAfterHit =
       return null
     }
     const stacks = battle.stacks.map((stack) => (stack.id === struck.id ? struck : stack))
-    if (rollResisted(stacks, [struck.id], resistanceRandom).length > 0) {
+    if (
+      cast.spell.resistible !== false &&
+      rollResisted(stacks, [struck.id], resistanceRandom).length > 0
+    ) {
       return null
     }
     return putSpellOn(struck, castAfterAttack(cast))
@@ -1997,7 +2002,7 @@ export function resolveAttack(battle, { stackId, targetId, path, strikes }) {
 
 function returnToStart(battle, stackId, startHex) {
   const stack = battle.stacks.find(({ id }) => id === stackId)
-  if (!stack?.returnsAfterStrike || !isAlive(stack) || isBlind(stack)) {
+  if (!stack?.returnsAfterStrike || !isAlive(stack) || cannotAct(stack)) {
     return battle
   }
 
