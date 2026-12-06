@@ -1282,7 +1282,9 @@ The Marketplace and the Trading Post first, then the services one part each. See
 - [ ] A gold mine taken by creatures: the hero fights them, then the mine is flagged like the others (3.3)
 
 ### 7.20 Signs and Ocean Bottles
-- [ ] A sign shows the scenario's message when visited; an Ocean Bottle (on water, 7.10) shows it and is gone
+See `docs/notes/2026-12-06-signs.md`.
+- [ ] A sign shows the scenario's message on every visit, or one of the game's 25 random texts drawn once when the game starts; it gives nothing and stays
+- [ ] An Ocean Bottle (on water, 7.10) shows it and is gone
 
 ### 7.21 Underground Level
 - [ ] A scenario with two levels, surface and underground, each with its own terrain, objects and fog of war
