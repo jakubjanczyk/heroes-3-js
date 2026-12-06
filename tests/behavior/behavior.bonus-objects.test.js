@@ -25,9 +25,11 @@ import {
   readGameData,
   setupMovementBehaviorApp
 } from './app.utils.js'
-import { aBonusObject, aHero, aScenario } from './builders.js'
+import { aBonusObject, aHero, anArtifactDefinition, aScenario } from './builders.js'
 import {
   clickHeroInHeroList,
+  closeHeroScreen,
+  readHeroScreenArtifacts,
   readHeroScreenBox,
   readHeroScreenPrimarySkills
 } from './hero-screen.utils.js'
@@ -477,5 +479,173 @@ describe('An object that is picked up', () => {
 
     expectResourceTotal('Gems', 6)
     expectResourceTotal('Gold', 600)
+  })
+})
+
+const WAGON_ARTIFACT = "Searching inside, you find the '{artifact}'."
+const WAGON_CARGO = 'You find some of the cargo still intact.'
+const WAGON_EMPTY = 'The wagon is empty.'
+const ARTIFACT_ROLL = () => 0
+const RESOURCES_ROLL = () => 0.6
+const NOTHING_ROLL = () => 0.99
+const FULL_BACKPACK_GOLD = 1000
+
+const chanceDefinitions = {
+  ...pickupDefinitions,
+  artifacts: {
+    AXE: anArtifactDefinition().withName("Centaur's Axe").withClass('MINOR').build(),
+    AMULET: anArtifactDefinition()
+      .withName('Amulet of the Undertaker')
+      .withSlot('NECKLACE')
+      .withClass('TREASURE')
+      .build()
+  },
+  bonusObjects: {
+    WAGON: {
+      name: 'Wagon',
+      visits: 'oncePerGame',
+      rewardChances: [
+        {
+          chance: 50,
+          rewards: [{ type: 'artifact', class: 'TREASURE', fullBackpack: { GOLD_PILE: 1000 } }]
+        },
+        {
+          chance: 30,
+          rewards: [{ type: 'resources', anyOf: ['ORE_PILE'], amount: { min: 2, max: 5 } }]
+        },
+        { chance: 20, rewards: [] }
+      ],
+      messages: {
+        'gives.artifact': WAGON_ARTIFACT,
+        'gives.resources': WAGON_CARGO,
+        gives: WAGON_EMPTY,
+        visited: WAGON_EMPTY
+      }
+    }
+  }
+}
+chanceDefinitions.bonusObjects.CORPSE = {
+  ...chanceDefinitions.bonusObjects.WAGON,
+  name: 'Corpse',
+  standsBeside: true
+}
+
+const foundMessage = (artifact) => WAGON_ARTIFACT.replace('{artifact}', artifact)
+
+// The object stands at (2, 1); the first hero is right below it, the second at (0, 2).
+function setupChanceMap(
+  type,
+  { random = ARTIFACT_ROLL, eventLog, hero = aHero().withName('Sir Christian') } = {}
+) {
+  return setupMovementBehaviorApp({
+    loadGameOptions: aScenario()
+      .withSize(5, 3)
+      .withEntities(
+        hero.at(2, 2),
+        aHero().withId('hero-2').withName('Valeska').at(0, 2),
+        aBonusObject().withType(type).at(2, 1)
+      )
+      .withDefinitions(chanceDefinitions)
+      .build(),
+    appConfig: { random },
+    eventLog
+  })
+}
+
+const setupWagon = (options) => setupChanceMap('WAGON', options)
+
+async function readWornArtifacts(user) {
+  await clickHeroInHeroList(user, 'Sir Christian')
+  const worn = readHeroScreenArtifacts()
+  await closeHeroScreen(user)
+  return worn
+}
+
+describe('An object with a chance of what it holds', () => {
+  test('rolled to its artifact, gives the hero an artifact of its class and names it', async () => {
+    await setupWagon({ random: ARTIFACT_ROLL })
+
+    await enterEntrance()
+
+    expect(readMessage()).toBe(foundMessage('Amulet of the Undertaker'))
+  })
+
+  test('the artifact found is on the hero screen, also after a reload', async () => {
+    const session = { eventLog: createMemoryEventLog() }
+    const { user } = await setupWagon(session)
+    await enterEntrance()
+    await closeMessageAndStepOff(user)
+
+    const { user: reloadedUser } = await setupWagon(session)
+
+    expect((await readWornArtifacts(reloadedUser)).Necklace).toBe('Amulet of the Undertaker')
+  })
+
+  test('rolled to its resources, gives them with that message and their pictures', async () => {
+    await setupWagon({ random: RESOURCES_ROLL })
+
+    await enterEntrance()
+
+    expect(readMessage()).toBe(WAGON_CARGO)
+    expect(readMessageRewards()).toEqual(['4 Ore'])
+    expectResourceTotal('Ore', 4)
+  })
+
+  test('rolled to nothing, gives nothing and says visited in the status bar', async () => {
+    const { user } = await setupWagon({ random: NOTHING_ROLL })
+
+    await enterEntrance()
+    expect(readMessage()).toBe(WAGON_EMPTY)
+    expectResourceTotal('Ore', 0)
+    await closeInteractionModal(user)
+    await walkTo(3, 2)
+    await hoverTile(user, 2, 1)
+
+    expectStatusBarText('Wagon (Visited)')
+  })
+
+  test('another hero visiting it later gets the visited message and nothing', async () => {
+    const { user } = await setupWagon({ random: RESOURCES_ROLL })
+    await enterEntrance()
+    await closeInteractionModal(user)
+    await walkTo(3, 2)
+
+    await visitWithSecondHero(user)
+
+    expect(readMessage()).toBe(WAGON_EMPTY)
+    expectResourceTotal('Ore', 4)
+  })
+
+  test('a hero with a full backpack gets its gold instead of the artifact', async () => {
+    await setupWagon({
+      hero: aHero().withName('Sir Christian').withArtifacts(new Array(65).fill('AXE'))
+    })
+
+    await enterEntrance()
+
+    expectResourceTotal('Gold', FULL_BACKPACK_GOLD)
+  })
+
+  test('one the hero stands beside: the hero stops next to it and it stays', async () => {
+    const { user } = await setupChanceMap('CORPSE')
+
+    await enterEntrance()
+    expectHeroAt(2, 2)
+    expect(readMessage()).toBe(foundMessage('Amulet of the Undertaker'))
+    await closeInteractionModal(user)
+
+    expect(getBonusObjectEntity()).not.toBeNull()
+  })
+
+  test('is still empty after a reload', async () => {
+    const session = { eventLog: createMemoryEventLog() }
+    const { user } = await setupWagon(session)
+    await enterEntrance()
+    await closeMessageAndStepOff(user)
+
+    await setupWagon(session)
+    await enterEntrance()
+
+    expect(readMessage()).toBe(WAGON_EMPTY)
   })
 })

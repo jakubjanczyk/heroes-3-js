@@ -23,6 +23,7 @@ import {
   APP_COMMAND_HERO_EXPERIENCE_GAIN_REQUESTED,
   APP_COMMAND_MAP_OBJECT_VISIT_REQUESTED,
   APP_COMMAND_TOWN_BUILDING_VISIT_REQUESTED,
+  APP_FACT_ARTIFACT_PICKED_UP,
   APP_FACT_HERO_ARMY_CHANGED,
   APP_FACT_HERO_BATTLE_BONUS_GAINED,
   APP_FACT_HERO_BONUS_OBJECT_VISITED,
@@ -85,6 +86,12 @@ const EVENTS_BY_GAIN = Object.freeze({
     {
       type: APP_FACT_HERO_SPELL_POINTS_RESTORED,
       detail: { heroId, entityId: entity.id, entityType: entity.type, spellPoints }
+    }
+  ],
+  artifact: ({ artifact }, { heroId, entity }) => [
+    {
+      type: APP_FACT_ARTIFACT_PICKED_UP,
+      detail: { heroId, entityId: entity.id, entityType: entity.type, artifact }
     }
   ],
   resources: ({ resources }, { player, entity }) => [
@@ -336,6 +343,7 @@ export const registerVisitableObjectsModule = defineModule(
       APP_UI_INTERACTION_MODAL_CONFIRMED
     ],
     produces: [
+      APP_FACT_ARTIFACT_PICKED_UP,
       APP_FACT_MAP_OBJECT_VISITED,
       APP_FACT_MAP_OBJECT_VALUES_ROLLED,
       APP_FACT_HERO_BONUS_OBJECT_VISITED,

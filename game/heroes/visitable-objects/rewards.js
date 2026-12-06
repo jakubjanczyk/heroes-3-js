@@ -1,4 +1,5 @@
 import { turnNumber } from '../../state/queries.js'
+import { hasFullBackpack, randomArtifactOfClass } from '../artifacts.js'
 import { calendarDateOfTurn } from '../calendar.js'
 import { experienceToNextLevel } from '../hero-experience.js'
 import { PRIMARY_SKILLS } from '../primary-skills.js'
@@ -105,6 +106,15 @@ const REWARD_TYPES = Object.freeze({
       type: 'spellPoints',
       spellPoints: spellPointsAtPercentOfMax(hero, definitions, percentOfMax)
     })
+  },
+  artifact: {
+    gain: (reward, { hero, definitions, random }) => {
+      if (hasFullBackpack(hero.artifacts)) {
+        return reward.fullBackpack ? { type: 'resources', resources: reward.fullBackpack } : null
+      }
+      const artifact = randomArtifactOfClass(definitions, reward.class, random)
+      return artifact && { type: 'artifact', artifact }
+    }
   },
   resources: {
     gain: (reward, context) => ({ type: 'resources', resources: rolledResources(reward, context) })

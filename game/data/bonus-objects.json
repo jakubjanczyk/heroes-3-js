@@ -472,5 +472,68 @@
       "gives": "You've found an abandoned lean-to. Poking about, you discover some resources hidden nearby.",
       "visited": "This lean-to is long abandoned. There is nothing of value here."
     }
+  },
+  "WAGON": {
+    "name": "Wagon",
+    "visits": "oncePerGame",
+    "rewardChances": [
+      {
+        "chance": 20,
+        "rewards": [
+          { "type": "artifact", "class": "TREASURE", "fullBackpack": { "GOLD_PILE": 1000 } }
+        ]
+      },
+      {
+        "chance": 20,
+        "rewards": [{ "type": "artifact", "class": "MINOR", "fullBackpack": { "GOLD_PILE": 1000 } }]
+      },
+      {
+        "chance": 50,
+        "rewards": [
+          {
+            "type": "resources",
+            "anyOf": [
+              "WOOD_PILE",
+              "ORE_PILE",
+              "MERCURY_PILE",
+              "SULFUR_PILE",
+              "CRYSTAL_PILE",
+              "GEMS_PILE"
+            ],
+            "amount": { "min": 2, "max": 5 }
+          }
+        ]
+      },
+      { "chance": 10, "rewards": [] }
+    ],
+    "messages": {
+      "gives.resources": "You come across an old wagon left by a trader who didn't quite make it to safe terrain.  Inside, you find some of the wagon's cargo still intact.",
+      "gives.artifact": "You come across an old wagon left by a trader who didn't quite make it to safe terrain.  Searching inside, you find the '{artifact}'.",
+      "gives": "You come across an old wagon left by a trader who didn't quite make it to safe terrain.  Unfortunately, others have found it first, and the wagon is empty.",
+      "visited": "You come across an old wagon left by a trader who didn't quite make it to safe terrain.  Unfortunately, others have found it first, and the wagon is empty."
+    }
+  },
+  "CORPSE": {
+    "name": "Corpse",
+    "visits": "oncePerGame",
+    "standsBeside": true,
+    "rewardChances": [
+      {
+        "chance": 10,
+        "rewards": [
+          { "type": "artifact", "class": "TREASURE", "fullBackpack": { "GOLD_PILE": 1000 } }
+        ]
+      },
+      {
+        "chance": 10,
+        "rewards": [{ "type": "artifact", "class": "MINOR", "fullBackpack": { "GOLD_PILE": 1000 } }]
+      },
+      { "chance": 80, "rewards": [] }
+    ],
+    "messages": {
+      "gives.artifact": "You come upon the remains of an unfortunate adventurer.  Searching through the scattered bones, you find the '{artifact}'.",
+      "gives": "You come upon the remains of an unfortunate adventurer.  Searching through the scattered bones, you find nothing.",
+      "visited": "You come upon the remains of an unfortunate adventurer.  Searching through the scattered bones, you find nothing."
+    }
   }
 }
