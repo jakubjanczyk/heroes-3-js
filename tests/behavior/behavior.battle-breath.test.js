@@ -17,7 +17,7 @@ import {
 import { aCaster, aFight, stack } from './battle-lasting-spells.fixtures.js'
 import { aCreatureDefinition } from './builders.js'
 
-const aBreather = ({ name = 'Breather', attack = 3, speed = 20, flying = true } = {}) =>
+const aBreather = ({ name = 'Breather', attack = 3, speed = 20, flying = true, hates = [] } = {}) =>
   aCreatureDefinition()
     .withName(name)
     .withNamePlural(`${name}s`)
@@ -27,10 +27,12 @@ const aBreather = ({ name = 'Breather', attack = 3, speed = 20, flying = true } 
     .withSpeed(speed)
     .withAbilities(flying ? ['flying', 'doubleWide'] : ['doubleWide'])
     .withBreath(true)
+    .withHates(hates)
     .build()
 
 const CREATURES = {
   BREATHER: aBreather(),
+  RUNNER_HATER: aBreather({ name: 'Runner Hater', hates: ['RUNNER'] }),
   SLOW_BREATHER: aBreather({ name: 'Slow Breather', attack: 5, speed: 2, flying: false }),
   RUNNER: aCreatureDefinition()
     .withName('Runner')
@@ -89,6 +91,12 @@ const A_FRIEND_BREATHERS_AND_A_WAITER = [
   stack('WAITER', 1)
 ]
 
+const A_RUNNER_RUNNER_HATERS_AND_A_WAITER = [
+  stack('RUNNER', 10),
+  stack('RUNNER_HATER', 3),
+  stack('WAITER', 1)
+]
+
 const SEVEN_STACKS_OF_TEN = { count: 70, stacks: 7 }
 
 const TARGET = { row: 6, column: 15 }
@@ -127,6 +135,7 @@ async function letThePikemenWalkUp(user) {
 const BEHIND_THE_WALKED_UP_PIKEMEN = { row: 6, column: 12 }
 
 const THREE_DIE_OF_TEN = 7
+const FOUR_DIE_OF_TEN = 6
 const WITHOUT_SPELLS = 'purple'
 const pikemenHits = () =>
   readCombatMessages().filter((message) => message.startsWith('The Pikemen do'))
@@ -150,6 +159,16 @@ describe('battle breath behavior', () => {
     await breatheOnTheTargetFrom(user, 'bottom-left')
 
     expect(stackOn(BEYOND_THE_TARGET_FROM_BOTTOM_LEFT)).toBe(`Runners ${THREE_DIE_OF_TEN}`)
+  })
+
+  test('given the breath reaches a stack the Breathers hate beyond the target then that stack takes 50% more base damage', async () => {
+    const { user } = await startBattle(aBreathFight({ army: A_RUNNER_RUNNER_HATERS_AND_A_WAITER }))
+    await moveTheRunnerTo(user, BEYOND_THE_TARGET_FROM_BOTTOM_LEFT)
+
+    await breatheOnTheTargetFrom(user, 'bottom-left')
+
+    expect(stackOn(TARGET)).toBe(`Pikemen ${THREE_DIE_OF_TEN}`)
+    expect(stackOn(BEYOND_THE_TARGET_FROM_BOTTOM_LEFT)).toBe(`Runners ${FOUR_DIE_OF_TEN}`)
   })
 
   test("given the hex beyond the target is empty then the log names the target's losses", async () => {

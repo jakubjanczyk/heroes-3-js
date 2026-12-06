@@ -511,6 +511,76 @@ describe('battle morale and luck behavior', () => {
     })
   })
 
+  describe('creatures whose morale is at least +1', () => {
+    const BULLS = {
+      BULL: aCreatureDefinition()
+        .withName('Bull')
+        .withNamePlural('Bulls')
+        .withFaction('DUNGEON')
+        .withSpeed(20)
+        .withHealth(100)
+        .withMoraleAtLeast(1)
+        .build(),
+      DREAD: aCreatureDefinition()
+        .withName('Dread')
+        .withNamePlural('Dreads')
+        .withEnemyMorale(-1)
+        .build()
+    }
+    const withBulls = { ...definitions, monsters: { ...definitions.monsters, ...BULLS } }
+
+    const aBullFight = ({ army, skills = [], enemyArmy = [stack('SKELETON', 100)] }) =>
+      aScenario()
+        .withSize(3)
+        .withEntities(
+          aHero().withArmy(army).withSecondarySkills(skills),
+          aHero().withId('hero-2').ownedBy('blue').withArmy(enemyArmy).at(1, 0)
+        )
+        .withDefinitions(withBulls)
+
+    // The Bulls and Pikemen are of two towns and the Skeletons undead: morale -1.
+    const bullsOfTwoTownsWithUndead = [stack('BULL'), stack('PIKEMAN'), stack('SKELETON')]
+    const UNDER_ONE_IN_24 = () => 1 / 24 - 0.001
+    const UNDER_TWO_IN_24 = () => 2 / 24 - 0.001
+
+    async function moveTheBulls(user) {
+      const { row } = readActiveStack()
+      await moveActiveStackTo(user, row, 2)
+    }
+
+    test('given a stack with morale at least +1 in an army with -1 morale when the roll is just under 1 in 24 then it acts again', async () => {
+      const { user } = await startBattle(aBullFight({ army: bullsOfTwoTownsWithUndead }), {
+        appConfig: { moraleRandom: UNDER_ONE_IN_24 }
+      })
+
+      await moveTheBulls(user)
+
+      expect(readCombatMessages()).toEqual([HIGH_MORALE('Bulls')])
+    })
+
+    test('given a stack with morale at least +1 against Bone Dragons when the roll is just under 1 in 12 then it does not freeze', async () => {
+      await startBattle(
+        aBullFight({ army: bullsOfTwoTownsWithUndead, enemyArmy: [stack('DREAD', 1)] }),
+        { appConfig: { moraleRandom: UNDER_TWO_IN_24 } }
+      )
+
+      expect(readCombatMessages()).not.toContain(LOW_MORALE('Bulls'))
+      expect(readActiveStack().stack).toBe('Bulls 10')
+    })
+
+    // One alignment and Basic Leadership: +2.
+    test('given a stack with morale at least +1 in an army with +2 morale when the roll is just under 2 in 24 then it acts again', async () => {
+      const { user } = await startBattle(
+        aBullFight({ army: [stack('BULL'), stack('BULL')], skills: [basic('LEADERSHIP')] }),
+        { appConfig: { moraleRandom: UNDER_TWO_IN_24 } }
+      )
+
+      await moveTheBulls(user)
+
+      expect(readCombatMessages()).toEqual([HIGH_MORALE('Bulls')])
+    })
+  })
+
   describe("the enemy's Bone Dragons", () => {
     // Dreads lower the morale of the army they fight by 1, as Bone and Ghost Dragons do.
     const aDread = (name = 'Dread') =>

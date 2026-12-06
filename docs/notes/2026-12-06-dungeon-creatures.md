@@ -64,7 +64,9 @@ Checked against the Heroes 3 wiki's raw page source (`Template:Creature/<name>` 
   - `tests/behavior/behavior.battle-spell-immunities.test.js`: a `describe('creatures immune to one spell')` beside "creatures immune to spells up to a level" (`:258`).
   - `tests/behavior/behavior.battle-blinding-attack.test.js`: the Blinders hitting a stack immune to Blind.
   - `tests/behavior/behavior.battle-morale-and-luck.test.js`: a `describe('creatures whose morale is at least +1')` beside "the enemy's Bone Dragons" (`:514`), with its `moraleRandom` rolls.
-  - `tests/behavior/behavior.battle-hate.test.js`: the breath reaching a hated stack.
+  - `tests/behavior/behavior.battle-breath.test.js`: the breath reaching a hated stack (its setup is there).
+  - `tests/behavior/behavior.battle-morale-and-luck-spells.test.js`: the morale floor under Sorrow and the Spirit of Oppression.
+- Built: the creature's spell id reaches `isImmuneTo` through `spellTargeting`'s `spellId` (`battleSpellTargeting` finds it in the definitions); the floor is `withMoraleFloor` in `game/heroes/battle-stats.js`.
   - No tests for the creature data itself (AGENTS.md).
 
 ## Left for later

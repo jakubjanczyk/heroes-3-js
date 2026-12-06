@@ -49,6 +49,11 @@ const CREATURES = {
     .withName('Colossus')
     .withNamePlural('Colossi')
     .withAbilities(['immuneToMindSpells'])
+    .build(),
+  SIGHTLESS: aCreatureDefinition()
+    .withName('Sightless')
+    .withNamePlural('Sightless')
+    .withImmuneToSpells(['BLIND'])
     .build()
 }
 
@@ -152,7 +157,8 @@ describe('battle blinding attack behavior', () => {
       monster: 'COLOSSUS',
       immunity: 'of creatures that are immune to mind spells',
       name: 'Colossi'
-    }
+    },
+    { monster: 'SIGHTLESS', immunity: 'immune to Blind', name: 'Sightless' }
   ])('given the Blinders hit a stack $immunity then it does not go blind', async ({
     monster,
     name
