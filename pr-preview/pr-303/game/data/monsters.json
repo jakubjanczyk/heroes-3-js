@@ -390,6 +390,7 @@
     },
     "aiValue": 128,
     "abilities": ["undead"],
+    "spellAfterAttack": { "spell": "DISEASE", "chance": 20, "rounds": 3, "skill": 0 },
     "abilityText": "Undead. Disease."
   },
   "WIGHT": {
@@ -581,6 +582,7 @@
       "rounds": 3,
       "skill": 2
     },
+    "deathBlowChance": 20,
     "abilities": ["undead", "doubleWide"],
     "abilityText": "Undead. Curses enemies. Death blow."
   },
@@ -630,6 +632,7 @@
     "king": 1,
     "enemyMorale": -1,
     "abilities": ["undead", "flying", "doubleWide"],
+    "spellAfterAttack": { "spell": "AGE", "chance": 20, "rounds": 3, "skill": 0 },
     "abilityText": "Undead. -1 to enemy morale. Aging."
   },
   "CENTAUR": {

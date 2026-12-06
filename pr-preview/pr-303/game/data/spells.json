@@ -1099,6 +1099,7 @@
     "heals": {
       "target": "own",
       "allAtExpert": true,
+      "removesHarmfulSpells": true,
       "base": [10, 10, 20, 30],
       "perPower": 5
     },
@@ -1719,6 +1720,50 @@
         "title": "Titan's Lightning Bolt",
         "text": "Does 600 points of damage at no spell cost to the spellcaster."
       }
+    ],
+    "special": true
+  },
+  "DISEASE": {
+    "name": "Disease",
+    "level": 2,
+    "schools": [],
+    "kind": "combat",
+    "livingOnly": true,
+    "notOnWarMachines": true,
+    "costs": [0, 0, 0, 0],
+    "lasting": {
+      "target": "enemy",
+      "castMessage": "The %s suddenly become very ill!",
+      "castMessageOne": "The %s suddenly becomes very ill!",
+      "effects": { "attack": [-2, -2, -2, -2], "defense": [-2, -2, -2, -2] }
+    },
+    "descriptions": [
+      { "title": "Disease", "text": "Lowers the creatures' attack and defense by 2." },
+      { "title": "Disease", "text": "Lowers the creatures' attack and defense by 2." },
+      { "title": "Disease", "text": "Lowers the creatures' attack and defense by 2." },
+      { "title": "Disease", "text": "Lowers the creatures' attack and defense by 2." }
+    ],
+    "special": true
+  },
+  "AGE": {
+    "name": "Age",
+    "level": 5,
+    "schools": [],
+    "kind": "combat",
+    "livingOnly": true,
+    "notOnWarMachines": true,
+    "costs": [0, 0, 0, 0],
+    "lasting": {
+      "target": "enemy",
+      "castMessage": "The %s shrivel with age, and lose %d hit points.",
+      "castMessageOne": "The %s shrivels with age, and loses %d hit points.",
+      "effects": { "healthPercent": [-50, -50, -50, -50] }
+    },
+    "descriptions": [
+      { "title": "Age", "text": "Halves the health of every creature in the stack." },
+      { "title": "Age", "text": "Halves the health of every creature in the stack." },
+      { "title": "Age", "text": "Halves the health of every creature in the stack." },
+      { "title": "Age", "text": "Halves the health of every creature in the stack." }
     ],
     "special": true
   },

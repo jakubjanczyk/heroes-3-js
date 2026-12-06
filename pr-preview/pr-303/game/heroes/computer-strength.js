@@ -1,5 +1,7 @@
 import { getArmyStrength } from './monster-stacks.js'
 import { getHeroPrimarySkills } from './primary-skills.js'
+import { hasSpellBook, knownSpells } from './spell-book.js'
+import { getHeroSpellPoints } from './spell-points.js'
 import { builtIn } from './state/towns.js'
 import { fortLevelOf } from './town-buildings.js'
 
@@ -9,13 +11,43 @@ const SAFE_ATTACK_RATIO = 1.1
 // By fort level: a Fort's walls count nothing, a Citadel's 4000 and a Castle's 10000.
 const WALLS_WORTH = [0, 0, 4000, 10000]
 
-export function heroStrength(hero, definitions) {
-  const skills = Object.fromEntries(
+function skillsOf(hero, definitions) {
+  return Object.fromEntries(
     getHeroPrimarySkills({ entity: hero, definitions }).map(({ key, value }) => [key, value])
   )
+}
+
+export function castsInBattle(hero, definitions) {
+  return (
+    hasSpellBook(hero) &&
+    knownSpells(hero, definitions).some((id) => definitions?.spells?.[id]?.kind === 'combat')
+  )
+}
+
+export function fightingStrength(hero, definitions) {
+  const skills = skillsOf(hero, definitions)
+  return Math.sqrt((1 + 0.05 * skills.attack) * (1 + 0.05 * skills.defense))
+}
+
+// With no spell points left a hero is as strong as one without magic.
+export function magicStrength(hero, definitions, spellPoints) {
+  if (!castsInBattle(hero, definitions)) {
+    return 1
+  }
+  const { value, max } = getHeroSpellPoints({ entity: hero, definitions })
+  if (max <= 0) {
+    return 1
+  }
+  const share = (spellPoints ?? value) / max
+  const skills = skillsOf(hero, definitions)
+  return Math.sqrt((1 + 0.05 * skills.knowledge * share) * (1 + 0.05 * skills.power * share))
+}
+
+export function heroStrength(hero, definitions) {
   return (
     getArmyStrength(hero.army, definitions) *
-    Math.sqrt((1 + 0.05 * skills.attack) * (1 + 0.05 * skills.defense))
+    fightingStrength(hero, definitions) *
+    magicStrength(hero, definitions)
   )
 }
 

@@ -92,8 +92,7 @@ export function createMovementSystem({
   }
 
   function isEntrance(tile) {
-    return entityBehaviors.getArrivalInteraction(occupancy.getObjectAt(tile))
-      ?.requiresSteppingIntoTarget
+    return entityBehaviors.entersTarget(occupancy.getObjectAt(tile), getArrivalContext())
   }
 
   // An entrance is entered and left from below or the sides, never through the row above it.

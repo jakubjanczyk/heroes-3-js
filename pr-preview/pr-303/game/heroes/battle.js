@@ -220,6 +220,7 @@ function createStack({
     hates: definition.hates ?? [],
     ...turnStartTraitsOf(definition),
     spellAfterAttack: definition.spellAfterAttack ?? null,
+    deathBlowChance: definition.deathBlowChance,
     ...ownCastsOf(definition),
     luck,
     ...combatSkills,
@@ -672,7 +673,7 @@ function countDownSpells(stack) {
       spell.roundsLeft === null ? spell : { ...spell, roundsLeft: spell.roundsLeft - 1 }
     )
     .filter(({ roundsLeft }) => roundsLeft === null || roundsLeft > 0)
-  return { ...stack, spells }
+  return settleHealth({ ...stack, spells })
 }
 
 // A new round also gives every stack its retaliations back, and the hero a spell to cast.
@@ -1261,6 +1262,7 @@ export function planStackAttack(
           hexesWalked: path.length,
           random,
           luckRandom,
+          abilityRandom,
           castAfterHit: castAfterHit(arrived, { abilityRandom, resistanceRandom }),
           alsoHitTargetsOf: alsoHitTargetFinder(arrived.stacks, { attackerId: stack.id, fromHex })
         })
@@ -1386,12 +1388,20 @@ function describeDealt(attacker, damage, fireShield) {
 }
 
 // A Fire Shield's burst shows over the stack it shields as it burns the striker.
-function strikeEffects({ attackerId, lucky, fireShield }) {
+function strikeEffects({ attackerId, defenderId, lucky, deathBlow, fireShield }) {
   if (fireShield) {
     return [{ stackId: attackerId, kind: 'spellHit', spellName: 'Fire Shield' }]
   }
-  return lucky ? [{ stackId: attackerId, kind: 'goodLuck' }] : []
+  return [
+    ...(lucky ? [{ stackId: attackerId, kind: 'goodLuck' }] : []),
+    ...(deathBlow ? [{ stackId: defenderId, kind: 'deathBlow' }] : [])
+  ]
 }
+
+const describeDeathBlow = (attacker) =>
+  attacker.count === 1
+    ? `The ${attacker.name} does double damage!`
+    : `The ${attacker.name} do double damage!`
 
 // A shot saved before the death cloud keeps its burst as `fireball`.
 const areaShotOf = ({ areaShot, fireball }) =>
@@ -1409,8 +1419,15 @@ function hitStack(damaged, { binds, cast, attackerId }) {
   return binds ? bindStack(enchanted, attackerId) : enchanted
 }
 
-const describeCastAfterHit = (cast, stack) =>
-  cast?.spell.lasting.castMessage ? [cast.spell.lasting.castMessage.replace('%s', stack.name)] : []
+function describeCastAfterHit(cast, stack) {
+  const { castMessage, castMessageOne } = cast?.spell.lasting ?? {}
+  const message = stack.count === 1 && castMessageOne ? castMessageOne : castMessage
+  if (!message) {
+    return []
+  }
+  const healthLost = stack.health - putSpellOn(stack, castAfterAttack(cast)).health
+  return [message.replace('%s', stack.name).replace('%d', healthLost)]
+}
 
 // A strike saved before the heads keeps the breath's one stack beyond as `breath`.
 const alsoHitsOf = ({ alsoHits, breath }) => alsoHits ?? (breath ? [breath] : [])
@@ -1469,7 +1486,7 @@ function applyStrike(battle, strike, retaliatorId) {
 }
 
 function strikeStack(battle, strike, retaliatorId) {
-  const { attackerId, defenderId, damage, lucky, fireShield, castsSpell } = strike
+  const { attackerId, defenderId, damage, lucky, deathBlow, fireShield, castsSpell } = strike
   const attacker = battle.stacks.find(({ id }) => id === attackerId)
   const hit = damageStack(battle, defenderId, damage)
   const { damaged } = hit
@@ -1502,13 +1519,14 @@ function strikeStack(battle, strike, retaliatorId) {
     }),
     effects: [
       ...battle.effects,
-      ...strikeEffects({ attackerId, lucky, fireShield }),
+      ...strikeEffects({ attackerId, defenderId, lucky, deathBlow, fireShield }),
       ...areaShotEffects(strike),
       ...(cast ? [{ stackId: defenderId, kind: 'spellHit', spellName: cast.spell.name }] : [])
     ],
     messages: [
       ...battle.messages,
       ...(lucky ? [`Good luck shines on the ${attacker.name}.`] : []),
+      ...(deathBlow ? [describeDeathBlow(attacker)] : []),
       ...describeDamage(dealt, losses),
       ...(binds ? [describeBinding(damaged)] : []),
       ...describeCastAfterHit(cast, damaged)
@@ -1591,13 +1609,31 @@ function putSpellOn(
   const roundsLeft = longerOf(rounds, earlier?.roundsLeft)
   const effects = addsUp ? addEffects(earlier?.effects, cast) : cast
   const kept = (stack.spells ?? []).filter((spell) => !isEndedBy(spell, { spellId, ...ending }))
-  return {
+  return settleHealth({
     ...stack,
     spells: [
       ...kept,
       { spellId, effects, roundsLeft, helpful, removable, endsOnOwnTurn, endsOnOwnAttack }
     ]
+  })
+}
+
+const ownHealthOf = (stack) => stack.ownHealth ?? stack.health
+
+// Age halves every creature's health: the top creature loses as much as each one, keeping at
+// least 1, and gets it back when Age is gone.
+function settleHealth(stack) {
+  const percent = (stack.spells ?? []).reduce(
+    (sum, { effects }) => sum + (effects.healthPercent ?? 0),
+    0
+  )
+  const ownHealth = ownHealthOf(stack)
+  const health = Math.max(1, Math.ceil((ownHealth * (100 + percent)) / 100))
+  if (health === stack.health) {
+    return stack
   }
+  const topHealth = Math.min(health, Math.max(1, stack.topHealth + health - stack.health))
+  return { ...stack, ownHealth, health, topHealth }
 }
 
 // A strike back is not the stack's own attack.
@@ -1615,10 +1651,19 @@ function endOwnAttackSpells(battle, stackId) {
   }
 }
 
-const removeSpellsFrom = (stack) => ({
-  ...stack,
-  spells: (stack.spells ?? []).filter(({ removable }) => removable === false)
-})
+const removeSpellsFrom = (stack) =>
+  settleHealth({
+    ...stack,
+    spells: (stack.spells ?? []).filter(({ removable }) => removable === false)
+  })
+
+const removeHarmfulSpellsFrom = (stack) =>
+  settleHealth({
+    ...stack,
+    spells: (stack.spells ?? []).filter(
+      (spell) => spell.curable === false || !isEndedBy(spell, { removesHarmful: true })
+    )
+  })
 
 // Only the top creature is healed: creatures already killed stay dead.
 const healTopCreature = (stack, healing) => ({
@@ -1915,8 +1960,11 @@ export function summonDemons(battle, { stackId, corpseId, count, hex }) {
 
 export const castRemovingSpell = (battle, cast) => castOnStacks(battle, cast, removeSpellsFrom)
 
-export const castHealingSpell = (battle, { healing, ...cast }) =>
-  castOnStacks(battle, cast, (stack) => healTopCreature(stack, healing))
+export const castHealingSpell = (battle, { healing, removesHarmful, ...cast }) =>
+  castOnStacks(battle, cast, (stack) => {
+    const healed = healTopCreature(stack, healing)
+    return removesHarmful ? removeHarmfulSpellsFrom(healed) : healed
+  })
 
 // The attack itself, before the attacker's turn ends.
 export function resolveAttack(battle, { stackId, targetId, path, strikes }) {
@@ -2090,5 +2138,5 @@ export function getArmyAfterBattle(battle, side, army) {
 export function getExperienceForKills(battle, winnerSide) {
   return battle.stacks
     .filter((stack) => stack.side !== winnerSide && !stack.cloneOf && !stack.warMachine)
-    .reduce((sum, stack) => sum + (stack.initialCount - stack.count) * stack.health, 0)
+    .reduce((sum, stack) => sum + (stack.initialCount - stack.count) * ownHealthOf(stack), 0)
 }
