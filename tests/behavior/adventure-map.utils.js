@@ -68,7 +68,7 @@ export function readResourceGeneratorName(entityId = 'generator-1') {
   return getResourceGeneratorEntity(entityId)?.textContent ?? null
 }
 
-function getBonusObjectEntity(entityId = 'bonus-1') {
+export function getBonusObjectEntity(entityId = 'bonus-1') {
   return document.querySelector(`.entity--bonus-object[data-entity-id="${entityId}"]`)
 }
 

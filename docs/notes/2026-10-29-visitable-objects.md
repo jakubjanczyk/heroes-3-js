@@ -23,7 +23,8 @@ Bonus objects (7.6, 7.7) and resource generators (7.5) are data only: one module
 | `footprint` | The tiles it blocks besides the entrance, as offsets from it (`y` negative upwards). Default: none. |
 | `entrances` | Bonus objects only: further entrance tiles, as offsets from the entrance; walking onto any of them visits the same object. A `oncePerWeek` object is used up at each entrance on its own (the Magic Spring's two drinking points). Default: none. |
 | `picture` | Resource generators only: `{ left, right, rows }` around the entrance when the picture covers more than the blocked tiles (the Windmill). |
-| `visits` | How often a hero can take the rewards: `oncePerHero`, `whileBonusLasts` (not while a bonus from an object of the same type lasts: until the next battle, or the week for the Stables), `oncePerWeek` (once a week, for whichever hero comes first), `untilHeroKnowsSpell` (until the hero knows the rolled `spell`) or `always`. |
+| `visits` | How often a hero can take the rewards: `oncePerHero`, `whileBonusLasts` (not while a bonus from an object of the same type lasts: until the next battle, or the week for the Stables), `oncePerWeek` (once a week, for whichever hero comes first), `oncePerGame` (once, for whichever hero of any player comes first; the Lean-To), `untilHeroKnowsSpell` (until the hero knows the rolled `spell`) or `always`. |
+| `pickedUp` | Bonus objects only: the hero stops beside it, takes it and it is gone from the map (the Campfire). Default: false. |
 | `requires` | Checks that turn the hero away, in order, each with the key of its `message`: `minimumHeroLevel` (`level`, `withDiplomacy`), `lacksSecondarySkill` (`skill`), `hasRoomForSecondarySkill`, `hasSpellBook`, `canLearnSpellLevel` (`level`, with the hero's Wisdom). |
 | `cost` | Resources paid for the rewards. A hero who can't pay gets `tooPoor`. |
 | `choices` | Lists of rewards the player picks one of, after the `offer` message. With a cost, the player can also leave. |
@@ -51,7 +52,7 @@ Anywhere in `cost`, `rewards` or `requires`, a value written as `"{name}"` is th
 | `endsMovement` | | Ends the hero's day. |
 | `weekMovementPoints` | `amount` | Movement points now and on each new day until the week ends. |
 | `upgradeCreatures` | `upgrades: { CAVALIER: "CHAMPION" }` | Upgrades those creatures in the army; nothing when there are none. |
-| `resources` | `resources` (with `firstWeek`), `oneOf: [resources, …]`, or `anyOf: [type, …]` with `amount: { min, max }` | Resources to the hero's player. |
+| `resources` | `resources` (with `firstWeek`), `oneOf: [resources, …]`, or `anyOf: [type, …]` with `amount: { min, max }` and an optional `goldPerUnit` (gold for each unit rolled, the Campfire) | Resources to the hero's player. |
 
 A reward with `"everyVisit": true` is also given on a visit turned away because the hero has used the object (the Stables upgrade Cavaliers on every visit).
 
