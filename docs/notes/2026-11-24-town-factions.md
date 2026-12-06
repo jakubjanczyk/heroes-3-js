@@ -1600,7 +1600,8 @@ Checked against the Heroes 3 wiki's raw page source ("Black Knight and Dread Kni
 
 - Death blow is a creature's `deathBlowChance` (20 on the Dread Knights), not the Ballista's `doubleDamageChance`, which comes from the hero's Artillery and has no log line. Both add `DOUBLED_BONUS`; the strike saves `deathBlow: true` in `fact.battle.stack.attacked`, so the log line and the burst come back on reload with no new fact.
 - 6.5.13f: Disease is a spell entry `DISEASE` in `game/data/spells.json` with `special: true` (no spell book, Mage Guild, scroll or shrine gets it, as the Titans' bolt), `level: 2`, `livingOnly`, `notOnWarMachines`, `lasting.effects` `attack: -2`, `defense: -2`, and the Zombies' `spellAfterAttack: { "spell": "DISEASE", "chance": 20, "rounds": 3, "skill": 0 }`. The castMessage needs a singular form, so `castMessage` gets a one-creature text beside it (`castMessageOne`, or the message as `[one, many]`), read where `describeCastAfterHit` (`game/heroes/battle.js:1412`) names the stack.
-- 6.5.13f: the Unicorns' and Knights' spell after the attack already rolls the target's magic resistance (`castAfterHit`, `game/heroes/battle.js:1302`); Disease goes through the same, so Dwarves can resist it. Neither source says (open question).
+- 6.5.13f: the Unicorns' and Knights' spell after the attack already rolls the target's magic resistance (`castAfterHit`, `game/heroes/battle.js:1302`); Disease goes through the same, so Dwarves can resist it. Neither source says; kept.
+- 6.5.13f: Cure now also takes harmful spells off (the wiki's Cure; held back in `2026-11-01-lasting-spells.md` while no own stack could carry one). A stack with a harmful spell can be cured at full health. The Dendroids' binding is not a spell Cure ends (`curable: false`), as tested with binding.
 
 ### How it is built (6.5.13e, 6.5.13f)
 
