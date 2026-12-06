@@ -21,7 +21,8 @@ import {
   getInteractionModalMessage,
   getTownInTownList,
   queryQuestion,
-  readArmySlots
+  readArmySlots,
+  readMessageTitle
 } from './adventure-panels.utils.js'
 import {
   createMemoryEventLog,
@@ -98,6 +99,8 @@ async function enterDwellingAt(x, y) {
 function getDwellingFlag(entityId = 'dwelling-1') {
   return within(getDwellingEntity(entityId)).queryByRole('img', { name: 'Red player flag' })
 }
+
+const RECRUIT_PIKEMEN = 'Would you like to recruit Pikemen?'
 
 describe('creature dwellings on the map', () => {
   test('shows each of the seven Castle dwellings on the map', async () => {
@@ -251,7 +254,7 @@ describe('creature dwellings on the map', () => {
     test('keeps one flag when the hero enters a dwelling the player already owns', async () => {
       const { user } = await setupMovementBehaviorApp({ loadGameOptions: aDwellingScenario() })
       await enterDwellingAt(2, 1)
-      await answerQuestion(user, 'Guardhouse', 'No')
+      await answerQuestion(user, RECRUIT_PIKEMEN, 'No')
       await enterDwellingAt(2, 2)
 
       await enterDwellingAt(2, 1)
@@ -427,6 +430,7 @@ describe('creature dwellings on the map', () => {
       expect(getInteractionModalMessage().textContent).toBe(
         "The Archers would join your hero, but there aren't enough provisions to support them."
       )
+      expect(readMessageTitle()).toBeNull()
     })
 
     test('with a full army of other creatures, Recruit buys nothing', async () => {
@@ -489,7 +493,7 @@ describe('creature dwellings on the map', () => {
 
     async function takePikemen(user) {
       await enterDwellingAt(2, 1)
-      await answerQuestion(user, 'Guardhouse', 'Yes')
+      await answerQuestion(user, RECRUIT_PIKEMEN, 'Yes')
     }
 
     function readMessage() {
@@ -501,8 +505,9 @@ describe('creature dwellings on the map', () => {
 
       await enterDwellingAt(2, 1)
 
-      expect(queryQuestion('Guardhouse')).toBeTruthy()
+      expect(queryQuestion(RECRUIT_PIKEMEN)).toBeTruthy()
       expect(readMessage()).toBe('Would you like to recruit Pikemen?')
+      expect(readMessageTitle()).toBeNull()
       expect(queryRecruitWindow()).toBeNull()
     })
 
@@ -529,22 +534,23 @@ describe('creature dwellings on the map', () => {
       await takePikemen(user)
 
       expect(readMessage()).toBe('14 Pikemen join your army.')
+      expect(readMessageTitle()).toBeNull()
     })
 
     test('No closes the question without any Pikemen joining', async () => {
       const { user } = await setupGuardhouse()
       await enterDwellingAt(2, 1)
 
-      await answerQuestion(user, 'Guardhouse', 'No')
+      await answerQuestion(user, RECRUIT_PIKEMEN, 'No')
 
-      expect(queryQuestion('Guardhouse')).toBeNull()
+      expect(queryQuestion(RECRUIT_PIKEMEN)).toBeNull()
       expect(readArmySlots(getHeroInfoBox())).toEqual(['Walkers 10', '', '', '', '', '', ''])
     })
 
     test('after No, entering again still gives all 14 Pikemen', async () => {
       const { user } = await setupGuardhouse()
       await enterDwellingAt(2, 1)
-      await answerQuestion(user, 'Guardhouse', 'No')
+      await answerQuestion(user, RECRUIT_PIKEMEN, 'No')
       await enterDwellingAt(2, 2)
 
       await takePikemen(user)
@@ -561,6 +567,7 @@ describe('creature dwellings on the map', () => {
       await takePikemen(user)
 
       expect(readMessage()).toBe('There are no Pikemen here to recruit.')
+      expect(readMessageTitle()).toBeNull()
     })
 
     test('with a full army of other creatures, the Pikemen cannot join', async () => {
@@ -571,6 +578,7 @@ describe('creature dwellings on the map', () => {
       expect(readMessage()).toBe(
         "The Pikemen would join your hero, but there aren't enough provisions to support them."
       )
+      expect(readMessageTitle()).toBeNull()
       expect(readArmySlots(getHeroInfoBox())).not.toContain('Pikemen 14')
     })
 
@@ -861,7 +869,7 @@ describe('creature dwellings on the map', () => {
 
     async function flagGuardhouse(user) {
       await enterDwellingAt(8, 5)
-      await answerQuestion(user, 'Guardhouse', 'No')
+      await answerQuestion(user, RECRUIT_PIKEMEN, 'No')
     }
 
     async function openWhitemoon(user) {
