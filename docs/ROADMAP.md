@@ -1219,7 +1219,6 @@ In parts. See `docs/notes/2026-12-06-pickups.md`.
 - [x] 7.12.1 **Campfire** and **Lean-To**: resources for the first hero; the Campfire is then gone, the Lean-To stays empty
 - [x] **Campfire**: gold and one other resource
 - [x] **Lean-To**: a few of one resource
-- [ ] Bonus objects that show what they give in the side panel's "Resources found" box instead of a message, chosen in the object's data (`game/data/bonus-objects.json`), so moving an object there needs no code (the Campfire, if the game does it that way)
 - [ ] **Wagon**, **Skeleton**, **Corpse**: an artifact or resources, or nothing; the object stays, emptied
 - [ ] **Warrior's Tomb**: an artifact, with a morale penalty for the hero who robs it; asks first
 - [ ] **Pandora's Box**: whatever the scenario puts in it (experience, resources, creatures, spells, artifacts, primary or secondary skills), sometimes guarded; asks first
@@ -1534,6 +1533,7 @@ Bigger features with no priority yet, kept here so they aren't forgotten. None i
 - **Replays**: watching a finished game again from its saved facts, since the game is already rebuilt from them
 - **Tutorial**: a small first scenario that points out the hero, the town and the end turn button the first time each matters
 - **Offline and installable**: the site as a Progressive Web App, playable without a network once loaded
+- **Pickups in the side panel**: bonus objects that show what they give in the side panel's "Resources found" box instead of a message, chosen in the object's data (`game/data/bonus-objects.json`), so moving an object there needs no code (the Campfire, if the game does it that way)
 - **Online multiplayer**: other players' turns from another browser, after hot-seat (8.2), by sending the facts each turn makes
 
 ---
