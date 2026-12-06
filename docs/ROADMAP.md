@@ -1038,7 +1038,7 @@ Castle's seven dwellings only; other factions' come with them (6.5). Built in fo
 - [x] Level 1 (Pikemen) are free and get no recruit window: entering asks, under the dwelling's name as a title, "Would you like to recruit Pikemen?" with Yes and No (`core.advevent.35`); No leaves without recruiting; Yes adds them all to the army, then a message says "14 Pikemen join your army." (`core.genrltxt.423`); with no room, "The Pikemen would join your hero, but there aren't enough provisions to support them." (`core.genrltxt.425`) and none join; with none left this week, "There are no Pikemen here to recruit." (`core.genrltxt.422`)
 - [x] Levels 2-7 with a full army: the recruit window opens as usual, and Recruit is refused with "The Archers would join your hero, but there aren't enough provisions to support them." over it (the same text as level 1; not yet checked in the game)
 - [x] What was bought kept after a reload
-- [ ] The message boxes' titles: the game shows these messages without the dwelling's name over them; see "Untitled messages" in the note
+- [x] The message boxes' titles: the game shows these messages without the dwelling's name over them; see "Untitled messages" in the note
 
 #### 7.4.3 Guards
 - [x] The Monastery, Training Grounds and Portal of Glory are guarded by three weeks of their non-upgraded creature: 9 Monks, 6 Cavaliers, 3 Angels, fighting as one stack

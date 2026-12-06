@@ -194,6 +194,11 @@ export function expectInteractionModalOpen(messageIncludes = null) {
   return modal
 }
 
+export function readMessageTitle() {
+  const title = getInteractionModal()?.querySelector('.interaction-modal__title')
+  return title && !title.hidden ? title.textContent : null
+}
+
 export function readMessage() {
   return getInteractionModalMessage()?.textContent ?? null
 }
