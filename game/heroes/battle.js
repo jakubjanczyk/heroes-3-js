@@ -202,6 +202,7 @@ function createStack({
     strikes: abilities.includes('strikesTwice') ? 2 : 1,
     retaliationsPerRound: warMachine ? 0 : getRetaliationsPerRound(abilities),
     blocksRetaliation: abilities.includes('noRetaliation'),
+    returnsAfterStrike: abilities.includes('returnsAfterStrike'),
     retaliationsUsed: 0,
     defenseBonus: 0,
     shots: shotsOf(definition, shooter),
@@ -1980,6 +1981,7 @@ export const castHealingSpell = (battle, { healing, removesHarmful, ...cast }) =
 
 // The attack itself, before the attacker's turn ends.
 export function resolveAttack(battle, { stackId, targetId, path, strikes }) {
+  const startHex = battle.stacks.find(({ id }) => id === stackId)?.hex
   const moved = path.length > 0 ? moveStack(battle, stackId, path) : battle
   const attacker = moved.stacks.find(({ id }) => id === stackId)
   if (attacker && !isAlive(attacker)) {
@@ -1989,7 +1991,22 @@ export function resolveAttack(battle, { stackId, targetId, path, strikes }) {
     (current, strike) => applyStrike(current, strike, targetId),
     moved
   )
-  return settleStacks(endOwnAttackSpells(attacked, stackId))
+  const returned = path.length > 0 ? returnToStart(attacked, stackId, startHex) : attacked
+  return settleStacks(endOwnAttackSpells(returned, stackId))
+}
+
+function returnToStart(battle, stackId, startHex) {
+  const stack = battle.stacks.find(({ id }) => id === stackId)
+  if (!stack?.returnsAfterStrike || !isAlive(stack) || isBlind(stack)) {
+    return battle
+  }
+
+  return {
+    ...battle,
+    stacks: battle.stacks.map((other) =>
+      other.id === stackId ? placeOn(battle, other, startHex) : other
+    )
+  }
 }
 
 export const attackStack = (battle, attack) => finishAction(resolveAttack(battle, attack), attack)
