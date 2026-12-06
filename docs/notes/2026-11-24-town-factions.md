@@ -1613,6 +1613,25 @@ Checked against the Heroes 3 wiki's raw page source ("Black Knight and Dread Kni
   - 6.5.13e: `tests/behavior/behavior.battle-death-blow.test.js`
   - 6.5.13f: `tests/behavior/behavior.battle-disease.test.js`, built as `behavior.battle-blinding-attack.test.js`; the sick stack's Attack and Defense read from the creature window (`readCreatureWindowStats`, `readCreatureWindowSpells`, `tests/behavior/creature-window.utils.js:32`, `:38`).
 
+### Planned scenarios (6.5.13f)
+
+`tests/behavior/behavior.battle-disease.test.js`, with a builder Zombie-like creature (`withSpellAfterAttack({ spell: 'DISEASE', chance: 20, rounds: 3, skill: 0 })`) and the roll set by `abilityRandom`:
+
+- the Zombies hit the Pikemen with the roll under 20%: the log says "The Pikemen suddenly become very ill!" after the damage line
+- the same with one Pikeman left: "The Pikeman suddenly becomes very ill!"
+- the roll at 20%: no disease line, and the Pikemen's creature window shows no Disease
+- the sick Pikemen's creature window shows Disease, Attack and Defense 2 lower
+- the sick Pikemen strike back at the Zombies with Attack 2 lower (the disease lands before the strike back)
+- the Swordsmen attack the Zombies and are struck back with the roll under 20%: the Swordsmen fall ill
+- the Zombies hit undead (Skeletons) or non-living (Golems) with the roll under 20%: no disease
+- a creature immune to level 2 spells is not made ill
+- the Zombies' hit kills the whole stack: no disease line
+- after three rounds the Pikemen are well again: their Attack and Defense are back, Disease gone from the creature window
+- Cure on the sick Pikemen takes the Disease off
+- the sick Pikemen after a reload: still ill, Attack and Defense still lower
+
+Disease never shows in a spell book, Mage Guild or scroll: `special: true` is already tested for the Titans' bolt, so no test of its own.
+
 ### Left for later (6.5.13e, 6.5.13f)
 
 - The computer doesn't weigh the death blow's or the disease's chance when it picks a target.
