@@ -1368,7 +1368,11 @@ export const registerBattleModule = defineModule(
         return castRemovingSpell(current, onStacks)
       }
       if (spell?.heals) {
-        return castHealingSpell(current, { ...onStacks, healing })
+        return castHealingSpell(current, {
+          ...onStacks,
+          healing,
+          removesHarmful: Boolean(spell.heals.removesHarmfulSpells)
+        })
       }
       return castDamageSpell(current, {
         ...named,

@@ -176,7 +176,11 @@ function castOnCopy(battle, { cast, targets, detail }) {
   const { spell } = cast
   const onStacks = { ...UNNAMED, targetIds: targets.targetIds }
   if (spell.heals) {
-    return castHealingSpell(battle, { ...onStacks, healing: detail.healing })
+    return castHealingSpell(battle, {
+      ...onStacks,
+      healing: detail.healing,
+      removesHarmful: Boolean(spell.heals.removesHarmfulSpells)
+    })
   }
   if (spell.sacrifices) {
     return sacrificeStack(battle, { ...onStacks, ...detail })

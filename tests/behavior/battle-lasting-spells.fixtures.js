@@ -163,7 +163,13 @@ const removingAndHealingSpellDefinitions = {
     .withName('Cure')
     .withSchools(['WATER'])
     .withCosts([6, 5, 5, 5])
-    .withHeals({ target: 'own', allAtExpert: true, base: [10, 10, 20, 30], perPower: 5 })
+    .withHeals({
+      target: 'own',
+      allAtExpert: true,
+      removesHarmfulSpells: true,
+      base: [10, 10, 20, 30],
+      perPower: 5
+    })
     .describedAs('Cure description.')
     .build()
 }
@@ -416,14 +422,15 @@ export const aCaster = ({
     .withArmy(army)
     .withArtifacts(artifacts)
 
-// `creatures` and `artifacts` add definitions to the game's.
+// `creatures`, `artifacts` and `spells` add definitions to the game's.
 export const aFight = ({
   hero = aCaster(),
   monster = 'PIKEMAN',
   count = 50,
   stacks = 1,
   creatures = {},
-  artifacts = {}
+  artifacts = {},
+  spells = {}
 } = {}) =>
   aScenario()
     .withSize(3, 2)
@@ -431,6 +438,7 @@ export const aFight = ({
     .withDefinitions({
       ...gameDefinitions,
       monsters: { ...gameDefinitions.monsters, ...creatures },
+      spells: { ...gameDefinitions.spells, ...spells },
       artifacts: { ...gameDefinitions.artifacts, ...artifacts }
     })
 

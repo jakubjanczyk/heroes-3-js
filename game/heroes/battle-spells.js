@@ -48,6 +48,11 @@ export const isHelpful = (spell) => spellTargetSide(spell) === 'own'
 
 const isHurt = (stack) => stack.topHealth < stack.health
 
+const hasHarmfulSpell = (stack) =>
+  (stack.spells ?? []).some(
+    (spell) => !spell.helpful && spell.removable !== false && spell.curable !== false
+  )
+
 export const hasRemovableSpell = (stack) =>
   (stack.spells ?? []).some(({ removable }) => removable !== false)
 
@@ -66,6 +71,7 @@ export const spellTargeting = (spell, skillLevel, { healthBelow = null } = {}) =
   targetSide: spellTargetSide(spell, skillLevel),
   shootersOnly: Boolean(spell?.lasting?.shootersOnly),
   hurtOnly: Boolean(spell?.heals),
+  orWithHarmfulSpell: Boolean(spell?.heals?.removesHarmfulSpells),
   withRemovableSpellOnly: Boolean(spell?.removesSpells),
   notOnUndead: Boolean(spell?.notOnUndead),
   livingOnly: Boolean(spell?.livingOnly),
@@ -107,7 +113,9 @@ export function isSpellTarget(targeting, target, casterSide) {
     (!(targeting.teleports || targeting.highestTierCloned) || !isBerserk(target)) &&
     (!targeting.highestTierCloned || canBeCloned(target, targeting.highestTierCloned)) &&
     (!targeting.shootersOnly || target.shooter) &&
-    (!targeting.hurtOnly || isHurt(target)) &&
+    (!targeting.hurtOnly ||
+      isHurt(target) ||
+      (targeting.orWithHarmfulSpell && hasHarmfulSpell(target))) &&
     (!targeting.withRemovableSpellOnly || hasRemovableSpell(target)) &&
     (!targeting.healthBelow || stackHealth(target) < targeting.healthBelow)
   )

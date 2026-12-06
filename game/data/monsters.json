@@ -390,6 +390,7 @@
     },
     "aiValue": 128,
     "abilities": ["undead"],
+    "spellAfterAttack": { "spell": "DISEASE", "chance": 20, "rounds": 3, "skill": 0 },
     "abilityText": "Undead. Disease."
   },
   "WIGHT": {

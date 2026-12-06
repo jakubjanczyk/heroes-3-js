@@ -1600,7 +1600,8 @@ Checked against the Heroes 3 wiki's raw page source ("Black Knight and Dread Kni
 
 - Death blow is a creature's `deathBlowChance` (20 on the Dread Knights), not the Ballista's `doubleDamageChance`, which comes from the hero's Artillery and has no log line. Both add `DOUBLED_BONUS`; the strike saves `deathBlow: true` in `fact.battle.stack.attacked`, so the log line and the burst come back on reload with no new fact.
 - 6.5.13f: Disease is a spell entry `DISEASE` in `game/data/spells.json` with `special: true` (no spell book, Mage Guild, scroll or shrine gets it, as the Titans' bolt), `level: 2`, `livingOnly`, `notOnWarMachines`, `lasting.effects` `attack: -2`, `defense: -2`, and the Zombies' `spellAfterAttack: { "spell": "DISEASE", "chance": 20, "rounds": 3, "skill": 0 }`. The castMessage needs a singular form, so `castMessage` gets a one-creature text beside it (`castMessageOne`, or the message as `[one, many]`), read where `describeCastAfterHit` (`game/heroes/battle.js:1412`) names the stack.
-- 6.5.13f: the Unicorns' and Knights' spell after the attack already rolls the target's magic resistance (`castAfterHit`, `game/heroes/battle.js:1302`); Disease goes through the same, so Dwarves can resist it. Neither source says (open question).
+- 6.5.13f: the Unicorns' and Knights' spell after the attack already rolls the target's magic resistance (`castAfterHit`, `game/heroes/battle.js:1302`); Disease goes through the same, so Dwarves can resist it. Neither source says; kept.
+- 6.5.13f: Cure now also takes harmful spells off (the wiki's Cure; held back in `2026-11-01-lasting-spells.md` while no own stack could carry one). A stack with a harmful spell can be cured at full health. The Dendroids' binding is not a spell Cure ends (`curable: false`), as tested with binding.
 
 ### How it is built (6.5.13e, 6.5.13f)
 
@@ -1612,6 +1613,25 @@ Checked against the Heroes 3 wiki's raw page source ("Black Knight and Dread Kni
 - Tests, with builder creatures (`aCreatureDefinition().withDeathBlowChance(20)`, `.withSpellAfterAttack({ spell: 'DISEASE', ... })` and a builder Disease-like spell in the definitions if the real one isn't loaded), the roll set by `appConfig: { abilityRandom }` as in `tests/behavior/behavior.battle-ballista.test.js:171`, fights from `battle-lasting-spells.fixtures.js` (`aFight`, `aCaster`, `stack`):
   - 6.5.13e: `tests/behavior/behavior.battle-death-blow.test.js`
   - 6.5.13f: `tests/behavior/behavior.battle-disease.test.js`, built as `behavior.battle-blinding-attack.test.js`; the sick stack's Attack and Defense read from the creature window (`readCreatureWindowStats`, `readCreatureWindowSpells`, `tests/behavior/creature-window.utils.js:32`, `:38`).
+
+### Planned scenarios (6.5.13f)
+
+`tests/behavior/behavior.battle-disease.test.js`, with a builder Zombie-like creature (`withSpellAfterAttack({ spell: 'DISEASE', chance: 20, rounds: 3, skill: 0 })`) and the roll set by `abilityRandom`:
+
+- the Zombies hit the Pikemen with the roll under 20%: the log says "The Pikemen suddenly become very ill!" after the damage line
+- the same with one Pikeman left: "The Pikeman suddenly becomes very ill!"
+- the roll at 20%: no disease line, and the Pikemen's creature window shows no Disease
+- the sick Pikemen's creature window shows Disease, Attack and Defense 2 lower
+- the sick Pikemen strike back at the Zombies with Attack 2 lower (the disease lands before the strike back)
+- the Swordsmen attack the Zombies and are struck back with the roll under 20%: the Swordsmen fall ill
+- the Zombies hit undead (Skeletons) or non-living (Golems) with the roll under 20%: no disease
+- a creature immune to level 2 spells is not made ill
+- the Zombies' hit kills the whole stack: no disease line
+- after three rounds the Pikemen are well again: their Attack and Defense are back, Disease gone from the creature window
+- Cure on the sick Pikemen takes the Disease off
+- the sick Pikemen after a reload: still ill, Attack and Defense still lower
+
+Disease never shows in a spell book, Mage Guild or scroll: `special: true` is already tested for the Titans' bolt, so no test of its own.
 
 ### Left for later (6.5.13e, 6.5.13f)
 
