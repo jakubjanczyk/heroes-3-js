@@ -11,7 +11,7 @@ import {
   startBattle
 } from './battle.utils.js'
 import { aCaster, aFight, ENEMY_HEX, OWN_HEX, stack } from './battle-lasting-spells.fixtures.js'
-import { aCreatureDefinition } from './builders.js'
+import { aCreatureDefinition, aSpellDefinition } from './builders.js'
 
 const aFlier = ({ name, abilities = ['flying', 'returnsAfterStrike'], health = 100 }) =>
   aCreatureDefinition()
@@ -35,6 +35,25 @@ const CREATURES = {
     .withNamePlural('Blinders')
     .withHealth(100)
     .withSpellAfterAttack({ spell: 'BLIND', chance: 20, rounds: 3, skill: 1 })
+    .build(),
+  GAZER: aCreatureDefinition()
+    .withName('Gazer')
+    .withNamePlural('Gazers')
+    .withHealth(100)
+    .withSpellAfterAttack({ spell: 'STONE_GAZE', chance: 20, rounds: 3, skill: 0 })
+    .build()
+}
+
+const SPELLS = {
+  STONE_GAZE: aSpellDefinition()
+    .withName('Stone Gaze')
+    .withLevel(3)
+    .withSpecial(true)
+    .withLasting({
+      target: 'enemy',
+      castMessage: 'The %s have been turned to stone!',
+      effects: { petrified: [1, 1, 1, 1] }
+    })
     .build()
 }
 
@@ -50,7 +69,8 @@ const aSwoopingFight = ({
     hero: aCaster({ army: [stack(creature, count)] }),
     monster,
     count: enemies,
-    creatures: CREATURES
+    creatures: CREATURES,
+    spells: SPELLS
   })
 
 const stackNamed = (name) => readBattleStacks().find(({ stack }) => stack.startsWith(`${name} `))
@@ -133,6 +153,16 @@ describe('battle strike and return behavior', () => {
 
   test('given the Swoopers are blinded by the strike back then they stay next to their target', async () => {
     const { user } = await startBattle(aSwoopingFight({ monster: 'BLINDER', enemies: 5 }), {
+      appConfig: { abilityRandom: blindsOnlyTheFirstTime(), resistanceRandom: () => 0.99 }
+    })
+
+    await attackBattleHexFrom(user, ENEMY_HEX.row, ENEMY_HEX.column, 'left')
+
+    expect(hexOf('Swoopers')).toEqual(NEXT_TO_THE_ENEMY)
+  })
+
+  test('given the Swoopers are turned to stone by the strike back then they stay next to their target', async () => {
+    const { user } = await startBattle(aSwoopingFight({ monster: 'GAZER', enemies: 5 }), {
       appConfig: { abilityRandom: blindsOnlyTheFirstTime(), resistanceRandom: () => 0.99 }
     })
 

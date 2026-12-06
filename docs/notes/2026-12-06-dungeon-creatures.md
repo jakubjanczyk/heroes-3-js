@@ -169,6 +169,8 @@ Checked against the Heroes 3 wiki's raw page source ("Medusa and Medusa Queen" w
 
 ### Left for later (6.5.16c)
 
+- Built: the stack turned to stone looks grey on the battlefield (`battle-stack--petrified`). The immunity case went into `behavior.battle-stone-gaze.test.js`, as Stone Gaze is never cast by a hero. Resistance is skipped by `resistible: false` on the spell.
+
 - The Basilisks (Fortress's creatures).
 - The Recanter's Cloak (artifact) and Cursed Ground (battlefield terrain) stopping it.
 - The computer doesn't weigh the petrify chance when it picks a target, nor see a petrified stack as one that won't strike back.

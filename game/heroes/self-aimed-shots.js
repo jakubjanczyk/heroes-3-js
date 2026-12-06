@@ -1,6 +1,6 @@
 import { canShoot, getApproaches } from './battle.js'
 import { takeDamage } from './battle-damage.js'
-import { getMovementRange, isBlind } from './battle-stats.js'
+import { cannotAct, getMovementRange } from './battle-stats.js'
 import { healthOf, worthOfLoss } from './battle-worth.js'
 import { isInsideTheWalls } from './siege-walls.js'
 
@@ -39,7 +39,7 @@ export function chooseSelfAimedTarget(battle, targets) {
   return targets
     .map(({ stack, damage }) => ({
       stack,
-      blind: isBlind(stack),
+      blind: cannotAct(stack),
       canStrike: canStrikeOnItsTurn(battle, stack),
       inside: isInsideTheWalls(stack),
       worth: worthLost(battle, stack, damage)

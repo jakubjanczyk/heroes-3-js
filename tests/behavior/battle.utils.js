@@ -130,6 +130,9 @@ export function getBattleHex(row, column) {
     .find((hex) => hex.getAttribute('aria-colindex') === String(column + 1))
 }
 
+export const isBattleStackTurnedToStone = (row, column) =>
+  Boolean(getBattleHex(row, column).querySelector('.battle-stack--petrified'))
+
 const BATTLE_EFFECT = '.battle-effect'
 const BATTLE_WALL = '.battlefield__wall'
 const BATTLE_MOAT = '.battlefield__moat'
