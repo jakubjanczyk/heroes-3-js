@@ -63,7 +63,10 @@ const grantingSpellBooks = (handlers) =>
 
 function detailsOf(hero, definitions) {
   const details = withGrantedSpellBook(startingDetailsOf(hero, definitions), definitions)
-  return { ...details, spellPoints: maxSpellPoints({ entity: details, definitions }) }
+  return {
+    ...details,
+    spellPoints: hero.spellPoints ?? maxSpellPoints({ entity: details, definitions })
+  }
 }
 
 // A scenario may give a hero a spell book; otherwise the game's hero of that name brings theirs.
