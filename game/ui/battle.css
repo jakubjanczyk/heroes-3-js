@@ -1136,6 +1136,45 @@
   }
 }
 
+/* Death blow: a dark slash with a red edge cutting across the stack. */
+.battle-effect.death-blow {
+  inset-block-end: 20%;
+  inline-size: 70px;
+  block-size: 70px;
+  padding: 0;
+  border: none;
+  box-shadow: none;
+  background:
+    linear-gradient(
+      135deg,
+      transparent 42%,
+      rgb(255 60 60 / 95%) 46%,
+      rgb(30 0 0 / 95%) 50%,
+      rgb(255 60 60 / 95%) 54%,
+      transparent 58%
+    ),
+    radial-gradient(circle, rgb(120 0 0 / 55%) 0 30%, transparent 65%);
+  filter: drop-shadow(0 0 8px rgb(200 0 20));
+  animation-name: death-blow;
+}
+
+@keyframes death-blow {
+  from {
+    opacity: 0;
+    transform: scale(1.6) rotate(-20deg);
+  }
+
+  25%,
+  70% {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
+
+  to {
+    opacity: 0;
+  }
+}
+
 /* One ball over a hex and the six around it. */
 .battle-effect.area-burst {
   inset-block: auto;

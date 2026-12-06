@@ -426,5 +426,51 @@
       "visited": "You have already visited the stables this week.",
       "visited.upgradeCreatures": "The stablemaster upgrades all your Cavaliers to Champions."
     }
+  },
+  "CAMPFIRE": {
+    "name": "Campfire",
+    "visits": "always",
+    "pickedUp": true,
+    "rewards": [
+      {
+        "type": "resources",
+        "anyOf": [
+          "WOOD_PILE",
+          "ORE_PILE",
+          "MERCURY_PILE",
+          "SULFUR_PILE",
+          "CRYSTAL_PILE",
+          "GEMS_PILE"
+        ],
+        "amount": { "min": 4, "max": 6 },
+        "goldPerUnit": 100
+      }
+    ],
+    "messages": {
+      "gives": "Ransacking an enemy camp, you discover a hidden cache of treasures."
+    }
+  },
+  "LEAN_TO": {
+    "name": "Lean-To",
+    "footprint": [{ "x": -1, "y": 0 }],
+    "visits": "oncePerGame",
+    "rewards": [
+      {
+        "type": "resources",
+        "anyOf": [
+          "WOOD_PILE",
+          "ORE_PILE",
+          "MERCURY_PILE",
+          "SULFUR_PILE",
+          "CRYSTAL_PILE",
+          "GEMS_PILE"
+        ],
+        "amount": { "min": 1, "max": 5 }
+      }
+    ],
+    "messages": {
+      "gives": "You've found an abandoned lean-to. Poking about, you discover some resources hidden nearby.",
+      "visited": "This lean-to is long abandoned. There is nothing of value here."
+    }
   }
 }

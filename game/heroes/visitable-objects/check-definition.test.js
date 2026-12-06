@@ -27,7 +27,7 @@ describe('bonus object and resource generator data', () => {
     }
 
     expect(definitionProblems(definition)).toEqual([
-      '"visits" is "twicePerHero", not one of always, oncePerHero, whileBonusLasts, oncePerWeek, oncePerDayOfKind, untilHeroKnowsSpell',
+      '"visits" is "twicePerHero", not one of always, oncePerHero, whileBonusLasts, oncePerGame, oncePerWeek, oncePerDayOfKind, untilHeroKnowsSpell',
       'reward type "charm" is unknown',
       'requirement type "knowsWisdom" is unknown',
       'message "tooPoor" is missing',

@@ -28,18 +28,28 @@ import {
   getBattleScreen,
   moveActiveStackTo,
   pickSpell,
+  queryBattleResults,
   readBattleResultsMessage,
   readBattleResultsSide,
   readBattleStacks,
   readCombatMessages,
   reloadBattle,
   retreat,
+  shootAt,
   startBattle,
   surrender,
   waitForBattleResults
 } from './battle.utils.js'
 import { aCaster, aFightWithAHero, HERO, stack } from './battle-lasting-spells.fixtures.js'
-import { ARMY_THAT_WINS, aHero, anArtifactDefinition, aScenario, aTown } from './builders.js'
+import {
+  ARMY_THAT_WINS,
+  aCreatureDefinition,
+  aHero,
+  anArtifactDefinition,
+  aScenario,
+  aSpellDefinition,
+  aTown
+} from './builders.js'
 import {
   clickHeroInHeroList,
   readHeroScreenArtifacts,
@@ -245,6 +255,85 @@ async function hireInWhitemoon(user, heroName) {
   await leaveTown(user)
   await clickHeroInHeroList(user, heroName)
 }
+
+const SPRINTERS_LEFT_AFTER_THE_SHOT = 10
+const BOWMEN_SHOOT = async (user) => {
+  await shootAt(user, 6, 15)
+  await waitMs(1000)
+}
+
+const aBowman = (aiValue) =>
+  aCreatureDefinition()
+    .withName('Bowman')
+    .withNamePlural('Bowmen')
+    .withAttack(0)
+    .withDamage({ min: 10, max: 10 })
+    .withSpeed(20)
+    .withAbilities(['ranged'])
+    .withShots(12)
+    .withAiValue(aiValue)
+    .build()
+
+const aSprinter = (aiValue) =>
+  aCreatureDefinition()
+    .withName('Sprinter')
+    .withNamePlural('Sprinters')
+    .withDefense(0)
+    .withSpeed(5)
+    .withAiValue(aiValue)
+    .build()
+
+const RED_WORTH_10000 = 1000
+const BLUE_WORTH_700 = 70
+
+const aBlueTown = (buildings = ['TAVERN']) =>
+  aTown().withId('blue-town').named('Rockland').ownedBy('blue').withBuildings(buildings).at(4, 3)
+
+const aLosingBlueHero = () =>
+  aBlueHero([stack('SPRINTER', 15)]).withPrimarySkills({ power: 10, knowledge: 10 })
+
+const aLosingFight = ({
+  redWorth = RED_WORTH_10000,
+  blueWorth = BLUE_WORTH_700,
+  enemy = aLosingBlueHero(),
+  blueTown = aBlueTown(),
+  spells = {}
+} = {}) =>
+  aScenario()
+    .withSize(9, 7)
+    .withEntities(
+      aHero()
+        .withName(HERO)
+        .withArmy([stack('BOWMAN', 10)])
+        .at(0, 0),
+      enemy.at(1, 0),
+      blueTown
+    )
+    .withDefinitions({
+      ...aFightWithAHero({
+        enemy,
+        creatures: { BOWMAN: aBowman(redWorth), SPRINTER: aSprinter(blueWorth) }
+      }).build().definitions,
+      spells: { ...readGameData('spells.json'), ...spells },
+      heroes: {},
+      tavern: readGameData('tavern.json'),
+      resources: readGameData('resources.json'),
+      towns: readGameData('towns.json'),
+      buildings: readGameData('buildings.json')
+    })
+
+async function shootAtLosingBlue(scenario, options) {
+  const started = await startBattle(scenario, options)
+  await BOWMEN_SHOOT(started.user)
+  return started
+}
+
+async function expectBlueFightsOn() {
+  await waitMs(2000)
+  expect(queryBattleResults()).toBeNull()
+}
+
+const SPELL_WITH_NOTHING_TO_CAST_ON = { QUIET: aSpellDefinition().withName('Quiet').build() }
 
 describe('attacking an enemy hero behavior', () => {
   describe('the battle', () => {
@@ -771,6 +860,89 @@ describe('attacking an enemy hero behavior', () => {
 
         expect(readCombatMessages()[1]).toBe(SWORDSMEN_STRIKE_BACK_WITH_ATTACK_0)
       })
+    })
+  })
+
+  describe('blue retreating', () => {
+    test('given blue is worth under 5000 and under a tenth of red when its stack acts then it retreats and red is victorious', async () => {
+      await shootAtLosingBlue(aLosingFight())
+
+      await waitForBattleResults()
+
+      expect(readBattleResultsSide('Attacker')).toEqual([HERO, 'Victorious'])
+    })
+
+    test('given blue retreated then red gets the experience for the creatures killed only', async () => {
+      await shootAtLosingBlue(aLosingFight())
+
+      await waitForBattleResults()
+
+      expect(readBattleResultsMessage()).toEqual([
+        'A glorious victory!',
+        `For valor in combat, ${HERO} receives ${(15 - SPRINTERS_LEFT_AFTER_THE_SHOT) * 10} experience`
+      ])
+    })
+
+    test('given blue retreated when the results close then its hero is gone from the map, also after a reload', async () => {
+      const eventLog = createMemoryEventLog()
+      const { user } = await shootAtLosingBlue(aLosingFight(), { eventLog })
+      await waitForBattleResults()
+      await closeBattleResults(user)
+      const goneBeforeReload = getHeroEntity('hero-2')
+
+      await reloadBattle(aLosingFight(), { eventLog })
+
+      expect(goneBeforeReload).toBeNull()
+      expect(getHeroEntity('hero-2')).toBeNull()
+    })
+
+    test('given blue retreated when the page reloads then the results window shows again', async () => {
+      const eventLog = createMemoryEventLog()
+      await shootAtLosingBlue(aLosingFight(), { eventLog })
+      await waitForBattleResults()
+
+      await reloadBattle(aLosingFight(), { eventLog })
+
+      expect(readBattleResultsSide('Defender')).toEqual([ENEMY_HERO, 'Defeated'])
+    })
+
+    test('given blue is under a tenth of red but worth 5000 or more then it fights on', async () => {
+      await shootAtLosingBlue(aLosingFight({ redWorth: 100000, blueWorth: 700 }))
+
+      await expectBlueFightsOn()
+    })
+
+    test('given blue is worth under 5000 but a tenth of red or more then it fights on', async () => {
+      await shootAtLosingBlue(aLosingFight({ redWorth: 100 }))
+
+      await expectBlueFightsOn()
+    })
+
+    test('given blue has no town with a Tavern then it fights to the end', async () => {
+      await shootAtLosingBlue(aLosingFight({ blueTown: aBlueTown([]) }))
+
+      await expectBlueFightsOn()
+    })
+
+    test('given beating the blue hero wins the scenario then it fights to the end', async () => {
+      const scenario = aLosingFight().withVictoryCondition({
+        type: 'defeatHero',
+        hero: 'hero-2',
+        standardVictory: true,
+        computerCanWin: false
+      })
+
+      await shootAtLosingBlue(scenario)
+
+      await expectBlueFightsOn()
+    })
+
+    test("given blue's hero has a spell book with a battle spell and full spell points then its magic keeps it fighting", async () => {
+      const enemy = aLosingBlueHero().withSpellBook(true).withSpells(['QUIET'])
+
+      await shootAtLosingBlue(aLosingFight({ enemy, spells: SPELL_WITH_NOTHING_TO_CAST_ON }))
+
+      await expectBlueFightsOn()
     })
   })
 

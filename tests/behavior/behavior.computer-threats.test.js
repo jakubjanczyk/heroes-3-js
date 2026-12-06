@@ -9,7 +9,14 @@ import {
 } from './adventure-map.utils.js'
 import { clickEndTurn } from './adventure-panels.utils.js'
 import { readGameData, setupMovementBehaviorApp, waitMs } from './app.utils.js'
-import { aCreatureDefinition, aHero, aResource, aScenario, aTown } from './builders.js'
+import {
+  aCreatureDefinition,
+  aHero,
+  aResource,
+  aScenario,
+  aSpellDefinition,
+  aTown
+} from './builders.js'
 
 // Worth 60 by its AI value.
 const WEAKLING = aCreatureDefinition()
@@ -34,7 +41,8 @@ const definitions = {
   heroes: readGameData('heroes.json'),
   towns: readGameData('towns.json'),
   buildings: readGameData('buildings.json'),
-  tavern: readGameData('tavern.json')
+  tavern: readGameData('tavern.json'),
+  spells: { COMBAT_SPELL: aSpellDefinition().withName('Combat Spell').withKind('combat').build() }
 }
 
 const COMPUTER_TURN_MS = 2000
@@ -103,6 +111,20 @@ describe('computer heroes keeping away from threats behavior', () => {
       await startBlueTurn(aRowScenario(aRedHero(0, weaklings(10)), aBlueHero(10, weaklings(11))))
 
       expectHeroAt(16, 0, 'hero-2')
+    })
+
+    // Spell Power 10 and Knowledge 10 at full spell points make the red hero's 600 worth 900.
+    test.each([
+      { magic: 'a spell book and spell points', spellBook: true, outcome: 'keeps away', tile: 16 },
+      { magic: 'no spell book', spellBook: false, outcome: 'attacks it', tile: 1 }
+    ])('a blue hero $outcome when the red hero has $magic', async ({ spellBook, tile }) => {
+      const redSpellcaster = aRedHero(0, weaklings(10))
+        .withPrimarySkills({ attack: 0, defense: 0, power: 10, knowledge: 10 })
+        .withSpellBook(spellBook)
+        .withSpells(['COMBAT_SPELL'])
+      await startBlueTurn(aRowScenario(redSpellcaster, aBlueHero(10, weaklings(12))))
+
+      expectHeroAt(tile, 0, 'hero-2')
     })
 
     test('a blue hero the red hero is too far to reach next turn goes on to its pile', async () => {

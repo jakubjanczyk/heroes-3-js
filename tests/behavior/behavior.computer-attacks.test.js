@@ -48,6 +48,7 @@ import {
   readBattleStacks,
   readCombatMessages,
   retreat,
+  shootAt,
   surrender,
   waitForBattleResults
 } from './battle.utils.js'
@@ -118,12 +119,44 @@ const DUMMY = aCreatureDefinition()
   .withAiValue(1)
   .build()
 
+const MITE = aCreatureDefinition()
+  .withName('Mite')
+  .withNamePlural('Mites')
+  .withAttack(0)
+  .withDefense(0)
+  .withDamage({ min: 1, max: 1 })
+  .withHealth(1)
+  .withSpeed(1)
+  .withAiValue(1)
+  .build()
+
+const CRUSHER = aCreatureDefinition()
+  .withName('Crusher')
+  .withNamePlural('Crushers')
+  .withAttack(0)
+  .withDefense(0)
+  .withDamage({ min: 10, max: 10 })
+  .withHealth(100)
+  .withSpeed(2)
+  .withAbilities(['ranged'])
+  .withShots(12)
+  .withAiValue(1000)
+  .build()
+
 const definitions = {
   hero: readGameData('hero.json'),
   heroClasses: readGameData('hero-classes.json'),
   secondarySkills: readGameData('secondary-skills.json'),
   resources: readGameData('resources.json'),
-  monsters: { ...readGameData('monsters.json'), WEAKLING, STINGER, PAPER_TIGER, DUMMY },
+  monsters: {
+    ...readGameData('monsters.json'),
+    WEAKLING,
+    STINGER,
+    PAPER_TIGER,
+    DUMMY,
+    MITE,
+    CRUSHER
+  },
   artifacts: {
     CAPE: anArtifactDefinition().withName('Cape of Conjuring').withSlot('CAPE').build()
   },
@@ -133,6 +166,7 @@ const definitions = {
       .withSchools(['AIR', 'EARTH', 'FIRE', 'WATER'])
       .withCosts([5, 4, 4, 4])
       .withDamage({ base: [10, 10, 20, 30], perPower: 10 })
+      .inMageGuildOf('CASTLE', 1)
       .build()
   },
   heroes: readGameData('heroes.json'),
@@ -693,6 +727,178 @@ describe('computer heroes attacking the player behavior', () => {
 
       expect(getHeroEntity('hero-1')).toBeNull()
       expect(getHeroEntity('hero-2')).not.toBeNull()
+    })
+  })
+
+  describe('blue retreating', () => {
+    const MITES = 600
+    const CRUSHERS = 10
+    const MITES_SHOT_THROUGH_DEFENSE_400 = 15
+    const SURE_OF_ITSELF = { ...NO_SKILLS, attack: 400, defense: 400 }
+
+    const aRocklandWithATavern = () =>
+      aTown()
+        .withId('blue-town')
+        .named('Rockland')
+        .ownedBy('blue')
+        .withBuildings(['TAVERN'])
+        .at(55, 5)
+
+    const aBlueHeroOfMites = () =>
+      aBlueHero([stack('MITE', MITES)]).withPrimarySkills(SURE_OF_ITSELF)
+
+    const ROCK_AT_X_40 = Array.from({ length: 60 * 7 }, (_, index) =>
+      index % 60 === 40 ? ROCK : GRASS
+    )
+
+    const aFightBlueLoses = (...entities) =>
+      aScenario()
+        .withSize(60, 7)
+        .withTiles(ROCK_AT_X_40)
+        .withEntities(...entities, aRocklandWithATavern())
+        .withDefinitions(definitions)
+        .withFogOfWar(false)
+
+    async function crushTheMites(user) {
+      await shootAt(user, 6, 1)
+      await waitMs(1000)
+    }
+
+    test("given blue's hero is crushed down to under a tenth of red's army then it retreats and the red hero is victorious, with the experience for the kills only", async () => {
+      const { user } = await startBlueAttack(
+        aFightBlueLoses(aRedHero([stack('CRUSHER', CRUSHERS)]), aBlueHeroOfMites())
+      )
+      await crushTheMites(user)
+      await waitForBattleResults()
+
+      expect(readBattleResultsSide('Defender')).toEqual([HERO, 'Victorious'])
+      expect(readBattleResultsMessage()).toEqual([
+        'A glorious victory!',
+        `For valor in combat, ${HERO} receives ${MITES_SHOT_THROUGH_DEFENSE_400} experience`
+      ])
+    })
+
+    test("given blue's hero is crushed down attacking a red town then it retreats and red keeps the town", async () => {
+      const whitemoon = aTown()
+        .named('Whitemoon')
+        .ownedByPlayer()
+        .withGarrison([stack('CRUSHER', CRUSHERS)])
+        .at(19, 3)
+      const { user } = await startBlueAttack(
+        aFightBlueLoses(whitemoon, aBlueHeroOfMites().at(15, 3))
+      )
+
+      await crushTheMites(user)
+      await waitForBattleResults()
+      await closeResultsAndWait(user)
+
+      expect(getHeroEntity('hero-2')).toBeNull()
+      expect(getTownInTownList('Whitemoon')).toBeTruthy()
+    })
+
+    test("given blue's hero could retreat when the red hero surrenders then blue accepts", async () => {
+      const { user } = await startBlueAttack(
+        aFightBlueLoses(
+          aRedHero([stack('PIKEMAN', 10)]),
+          aBlueHero([stack('WEAKLING', 20)]).withPrimarySkills(SURE_OF_ITSELF)
+        ).withStartingResources({ GOLD_PILE: 1000 })
+      )
+
+      await surrender(user)
+
+      expect(readBattleResultsMessage()).toEqual([
+        `${HERO} surrenders to the enemy, and departs in shame.`
+      ])
+    })
+  })
+
+  describe('blue learning spells', () => {
+    const blueTown = () =>
+      aTown()
+        .withId('blue-town')
+        .named('Rockland')
+        .ownedBy('blue')
+        .withBuildings(['MAGE_GUILD_1'])
+        .at(3, 2)
+
+    // Blue's hero stands in Rockland, two days' walk from the red hero, too far for the red hero to
+    // threaten the town, so blue's hero walks out and attacks on blue's second turn.
+    const aSpellScenario = ({ blueHero, town = blueTown(), definitionsUsed = definitions }) =>
+      aScenario()
+        .withSize(60, 4)
+        .withEntities(aRedHero([stack('PAPER_TIGER', 1)]).at(25, 3), blueHero.at(3, 2), town)
+        .withDefinitions(definitionsUsed)
+
+    const aBlueHeroInTown = () => aBlueHero([stack('WEAKLING', 10)]).withSpells([])
+
+    async function startBlueAttackFromTown(scenario, options) {
+      const app = await startBlueAttack(scenario, options)
+      await endTurn(app.user)
+      return app
+    }
+
+    async function fightARound(user) {
+      await moveActiveStackTo(user, 6, 10)
+      await waitMs(1000)
+    }
+
+    const CAST = `${BLUE_HERO} casts 'Magic Arrow' on the Paper Tiger.`
+
+    test("blue's hero with a spell book learns its town's guild spell and casts it", async () => {
+      const { user } = await startBlueAttackFromTown(
+        aSpellScenario({ blueHero: aBlueHeroInTown().withSpellBook(true) })
+      )
+
+      await fightARound(user)
+
+      expect(readCombatMessages()).toContain(CAST)
+    })
+
+    test("blue's hero without a spell book buys one in its town and casts the guild's spell", async () => {
+      const { user } = await startBlueAttackFromTown(
+        aSpellScenario({ blueHero: aBlueHeroInTown().withSpellBook(false) })
+      )
+
+      await fightARound(user)
+
+      expect(readCombatMessages()).toContain(CAST)
+    })
+
+    // Blue builds the Tavern first thing, which leaves it 400 of its 7500 gold.
+    test("blue's hero buys no spell book when blue can't spare 500 gold", async () => {
+      const { buildings, towns } = definitions
+      const priced = (ids) =>
+        Object.fromEntries(
+          Object.entries(ids).map(([id, building]) => [
+            id,
+            { ...building, cost: { GOLD_PILE: id === 'TAVERN' ? 7100 : 100000 } }
+          ])
+        )
+      const definitionsUsed = {
+        ...definitions,
+        buildings: priced(buildings),
+        towns: { ...towns, CASTLE: { ...towns.CASTLE, buildings: priced(towns.CASTLE.buildings) } }
+      }
+      const { user } = await startBlueAttackFromTown(
+        aSpellScenario({ blueHero: aBlueHeroInTown().withSpellBook(false), definitionsUsed })
+      )
+
+      await fightARound(user)
+
+      expect(readCombatMessages()).not.toContain(CAST)
+    })
+
+    test("blue's hero still casts the guild's spell after a reload", async () => {
+      const scenario = aSpellScenario({ blueHero: aBlueHeroInTown().withSpellBook(false) })
+      const eventLog = createMemoryEventLog()
+      await startBlueAttack(scenario, { eventLog })
+
+      const { user } = await setupApp(scenario, { eventLog })
+      await waitMs()
+      await endTurn(user)
+      await fightARound(user)
+
+      expect(readCombatMessages()).toContain(CAST)
     })
   })
 })

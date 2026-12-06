@@ -659,8 +659,10 @@ See `docs/notes/2026-10-20-combat-ai.md`.
     - [x] 5.7b.5a Lasting spells: helpful ones on its own stacks, harmful ones on the enemy's
     - [x] 5.7b.5b Control spells: Blind, Berserk, Hypnotize, Forgetfulness, Dispel
     - [x] 5.7b.5c Healing and raising: Cure, Clone and Sacrifice (Resurrection, Animate Dead and the elementals come with those spells, 5.8 later)
-  - [ ] 5.7b.6 A computer hero retreats and surrenders, and accepts or refuses the player's surrender
-  - [ ] 5.7b.7 Computer heroes learning spells in a Mage Guild, and weighing the Mage Guild, the School of Magic and spell points
+  - [x] 5.7b.6 A computer hero retreats when its battle is lost (it never surrenders, and accepts the player's surrender); see `docs/notes/2026-11-27-smarter-combat-ai.md`, 5.7b.6
+  - [x] 5.7b.7 Computer heroes and magic on the adventure map, in two parts; see `docs/notes/2026-11-27-smarter-combat-ai.md`, 5.7b.7a:
+    - [x] 5.7b.7a A computer hero learns its town's Mage Guild spells, and buys a spell book there
+    - [x] 5.7b.7b Weighing the Mage Guild, the School of Magic, spell points and the hero's magic in its strength
 
 ### 5.8 Combat Spells
 Parts 3 to 7 of hero magic (4.8).
@@ -951,13 +953,14 @@ In parts. See `docs/notes/2026-11-24-town-factions.md`.
   - [x] 6.5.11a Inferno's town and its buildings: its dwellings, Hall, Mage Guild to level 5 with its spell odds, the lava moat and arrow towers, the Birthing Pools, Cages, Brimstone Stormclouds and Order of Fire, and the Castle Gate taking a visiting hero to another Inferno town with one
   - [x] 6.5.11b Inferno's town picture: its backdrop, its buildings' art and its Mage Guild window; see `docs/notes/2026-11-24-town-factions.md`, 6.5.11b
 - [x] 6.5.12 Inferno's heroes and hero classes (Demoniacs and Heretics), and its map dwellings, and the tavern's class odds by the player's starting town type; see `docs/notes/2026-11-24-town-factions.md`, 6.5.12
-- [ ] 6.5.13 Necropolis's creatures, in six parts; see `docs/notes/2026-11-24-town-factions.md`, 6.5.13:
+- [x] 6.5.13 Necropolis's creatures, in seven parts; see `docs/notes/2026-11-24-town-factions.md`, 6.5.13:
   - [x] 6.5.13a The twelve creatures beside the Skeletons, the Black and Dread Knights' curse, the Bone and Ghost Dragons lowering the enemy's morale by 1, and the Dragons as kings for Slayer
   - [x] 6.5.13b The Wights' and Wraiths' regeneration, and the Wraiths' mana drain; see `docs/notes/2026-11-24-town-factions.md`, 6.5.13b
   - [x] 6.5.13c The Vampire Lords' life drain
   - [x] 6.5.13d The Liches' death cloud: their shot also hits the living stacks around the target, friend or foe; see `docs/notes/2026-11-24-town-factions.md`, 6.5.13d
-  - [ ] 6.5.13e The Dread Knights' death blow and the Zombies' disease
-  - [ ] 6.5.13f The Ghost Dragons' aging
+  - [x] 6.5.13e The Dread Knights' death blow; see `docs/notes/2026-11-24-town-factions.md`, 6.5.13e
+  - [x] 6.5.13f The Zombies' disease; see `docs/notes/2026-11-24-town-factions.md`, 6.5.13f
+  - [x] 6.5.13g The Ghost Dragons' aging: a 20% chance to halve the struck stack's health for 3 rounds; see `docs/notes/2026-11-24-town-factions.md`, 6.5.13g
 - [ ] 6.5.14 Necropolis's town, in two parts; see `docs/notes/2026-11-24-town-factions.md`, 6.5.14:
   - [x] 6.5.14a Necropolis's town and its buildings: its dwellings, Hall, Mage Guild to level 5 with its spell odds, the moat and arrow towers, the Unearthed Graves, the Necromancy Amplifier and Cover of Darkness (built, their effects later), and the Skeleton Transformer turning the hero's or garrison's stacks into Skeletons (living dragons into Bone Dragons)
   - [ ] 6.5.14b Necropolis's town picture: its backdrop, its buildings' art and its Mage Guild window
@@ -1216,8 +1219,10 @@ Sections 7.12 to 7.23 are objects and world rules the game has that were not yet
 
 ### 7.12 Pickups
 Objects taken once by the first hero, then gone, like the resources and the Treasure Chest.
-- [ ] **Campfire**: gold and one other resource
-- [ ] **Lean-To**: a few of one resource
+In parts. See `docs/notes/2026-12-06-pickups.md`.
+- [x] 7.12.1 **Campfire** and **Lean-To**: resources for the first hero; the Campfire is then gone, the Lean-To stays empty
+- [x] **Campfire**: gold and one other resource
+- [x] **Lean-To**: a few of one resource
 - [ ] **Wagon**, **Skeleton**, **Corpse**: an artifact or resources, or nothing; the object stays, emptied
 - [ ] **Warrior's Tomb**: an artifact, with a morale penalty for the hero who robs it; asks first
 - [ ] **Pandora's Box**: whatever the scenario puts in it (experience, resources, creatures, spells, artifacts, primary or secondary skills), sometimes guarded; asks first
@@ -1532,6 +1537,7 @@ Bigger features with no priority yet, kept here so they aren't forgotten. None i
 - **Replays**: watching a finished game again from its saved facts, since the game is already rebuilt from them
 - **Tutorial**: a small first scenario that points out the hero, the town and the end turn button the first time each matters
 - **Offline and installable**: the site as a Progressive Web App, playable without a network once loaded
+- **Pickups in the side panel**: bonus objects that show what they give in the side panel's "Resources found" box instead of a message, chosen in the object's data (`game/data/bonus-objects.json`), so moving an object there needs no code (the Campfire, if the game does it that way)
 - **Online multiplayer**: other players' turns from another browser, after hot-seat (8.2), by sending the facts each turn makes
 
 ---
@@ -1620,7 +1626,7 @@ First: the game state store, steps 1 to 4 of `docs/notes/2026-10-25-game-state-s
 46. Victory conditions (8.5), in six parts: defeat all enemies, seven days without a town, the scenario's victory condition, its loss condition, the end in numbers, Scenario Info
 47. Siege combat (5.10)
 48. Town factions (6.5)
-49. Smarter combat AI (5.7b), in seven parts: targets by worth, Wait and Defend, positioning, the computer hero's damage spells, its other spells, retreat and surrender, Mage Guild spells
+49. Smarter combat AI (5.7b), in seven parts: targets by worth, Wait and Defend, positioning, the computer hero's damage spells, its other spells, retreat, Mage Guild spells
 
 ### Phase 7 - "Polish & Reusability"
 50. Engine public API (9.3)

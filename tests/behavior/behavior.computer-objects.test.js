@@ -6,6 +6,7 @@ import {
   confirmMove,
   expectHeroAt,
   expectResourceNotPresent,
+  expectResourcePresent,
   getArtifactEntity,
   getHeroEntity,
   getTreasureChestEntity,
@@ -77,7 +78,10 @@ const definitions = {
     HELM: anArtifactDefinition().withName('Helm').withSlot('HELMET').build(),
     CROWN: anArtifactDefinition().withName('Crown').withSlot('HELMET').withCost(2500).build()
   },
-  spells: { VISIONS }
+  spells: {
+    VISIONS,
+    COMBAT_SPELL: aSpellDefinition().withName('Combat Spell').withKind('combat').build()
+  }
 }
 
 const WINDMILL_EMPTY =
@@ -111,6 +115,12 @@ const aBlueHero = ({ army = ONE_ANGEL_AT_PEASANT_PACE, primarySkills = NO_SKILLS
     .withSecondarySkills([])
     .withArmy(army)
     .at(10, 3)
+
+const aBlueSpellcaster = ({ primarySkills, spellPoints = 0 } = {}) =>
+  aBlueHero({ primarySkills })
+    .withSpellBook(true)
+    .withSpells(['COMBAT_SPELL'])
+    .withSpellPoints(spellPoints)
 
 // Blue's hero starts at (10, 3); an object's entrance is at (14, 2), its other tiles to the sides
 // and above it, so the hero walks along the bottom row and steps in from below. A hero walks 15
@@ -454,10 +464,50 @@ describe('computer heroes going for artifacts and map objects behavior', () => {
       expect((await readBluePrimarySkills(user)).slice(0, 2)).toEqual(['Attack 3', 'Defense 2'])
     })
 
-    test("blue's hero leaves a School of Magic alone", async () => {
+    test("blue's hero with a spell book and a combat spell pays 1000 gold at a School of Magic for its lower skill of Spell Power and Knowledge", async () => {
+      const { user } = await startBlueTurn(
+        anObjectScenario(
+          aBlueSpellcaster({ primarySkills: { attack: 5, defense: 5, power: 3, knowledge: 1 } }),
+          anObjectOf('SCHOOL_OF_MAGIC')
+        )
+      )
+
+      expect((await readBluePrimarySkills(user)).slice(2)).toEqual(['Power 3', 'Knowledge 2'])
+    })
+
+    test("blue's hero with no combat spell leaves a School of Magic alone", async () => {
       await startBlueTurn(anObjectScenario(aBlueHero(), anObjectOf('SCHOOL_OF_MAGIC')))
 
       expectHeroAt(10, 3, 'hero-2')
+    })
+
+    // Knowledge 10 and Spell Power 10 at full spell points make the hero half as strong again: the
+    // Well is worth half the Angel's and Peasant's AI value, 2517, twelve steps away. The gold, two
+    // steps away, is worth 100. After the Well the gold is too far for what is left of the day.
+    test.each([
+      { spent: 'spent', spellPoints: 0, goesTo: 'the Magic Well' },
+      { spent: 'full', spellPoints: 100, goesTo: 'the nearer pile' }
+    ])("blue's spellcaster with $spent spell points goes to $goesTo first", async ({
+      spellPoints,
+      goesTo
+    }) => {
+      await startBlueTurn(
+        anObjectScenario(
+          aBlueSpellcaster({
+            primarySkills: { attack: 0, defense: 0, power: 10, knowledge: 10 },
+            spellPoints
+          }),
+          anObjectOf('MAGIC_WELL', { x: 22, y: 2 }),
+          aResource().withId('gold').withType('GOLD_PILE').at(8, 3)
+        )
+      )
+
+      if (goesTo === 'the Magic Well') {
+        expectResourcePresent('gold')
+        expect(blueHeroTile().x).toBeGreaterThan(19)
+      } else {
+        expectResourceNotPresent('gold')
+      }
     })
 
     test("blue's hero learns a Witch Hut's skill", async () => {

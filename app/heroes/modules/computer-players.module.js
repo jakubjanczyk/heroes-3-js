@@ -14,7 +14,10 @@ import {
 import { threatenedTownIds } from '../../../game/heroes/computer-threats.js'
 import { decideTownBuilding } from '../../../game/heroes/computer-towns.js'
 import { MOVEMENT_INTERACTION_KIND_DWELLING_VISIT } from '../../../game/heroes/interaction-kinds.js'
-import { buildingContextOf } from '../../../game/heroes/state/building-context.js'
+import {
+  buildingContextOf,
+  guildWorthContextOf
+} from '../../../game/heroes/state/building-context.js'
 import { heroById } from '../../../game/heroes/state/hero-details.js'
 import { dailyIncomeOfPlayer, resourcesOf } from '../../../game/heroes/state/kingdoms.js'
 import { dwellingOwner } from '../../../game/heroes/state/map-objects.js'
@@ -39,6 +42,7 @@ import { createHeroRoutes } from '../../../game/systems/hero-routes.js'
 import {
   APP_COMMAND_DWELLING_RECRUIT_REQUESTED,
   APP_COMMAND_END_TURN_REQUESTED,
+  APP_COMMAND_MAGE_GUILD_LEARN_REQUESTED,
   APP_COMMAND_MOVE_REQUESTED,
   APP_COMMAND_TOWN_BUILD_REQUESTED,
   APP_COMMAND_TOWN_RECRUIT_REQUESTED,
@@ -144,6 +148,12 @@ export const registerComputerPlayersModule = defineModule(
       for (const move of moves) {
         emit(APP_COMMAND_TOWN_STACK_MOVE_REQUESTED, { entityId: townId, ...move })
       }
+
+      emit(APP_COMMAND_MAGE_GUILD_LEARN_REQUESTED, {
+        heroId,
+        entityId: townId,
+        treasury: spendableOf(townOwner(state.get(), townId))
+      })
     }
 
     function recruitAtDwelling(heroId, dwellingId) {
@@ -234,7 +244,11 @@ export const registerComputerPlayersModule = defineModule(
         })
         const decision = decideTownBuilding({
           catalogue: townBuildingsCatalogue(definitions, townType(state.get(), townId)),
-          context: { ...context, treasury: leftOver(context.treasury, kept ?? {}) },
+          context: {
+            ...context,
+            treasury: leftOver(context.treasury, kept ?? {}),
+            magic: guildWorthContextOf(state.get(), townId, definitions)
+          },
           definitions,
           income,
           maySave: kept === null,
@@ -359,6 +373,7 @@ export const registerComputerPlayersModule = defineModule(
     ],
     produces: [
       APP_COMMAND_MOVE_REQUESTED,
+      APP_COMMAND_MAGE_GUILD_LEARN_REQUESTED,
       APP_COMMAND_TOWN_BUILD_REQUESTED,
       APP_COMMAND_TOWN_RECRUIT_REQUESTED,
       APP_COMMAND_TOWN_STACK_MOVE_REQUESTED,

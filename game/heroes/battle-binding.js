@@ -20,6 +20,7 @@ export function bindStack(stack, binderId) {
         roundsLeft: null,
         helpful: false,
         removable: true,
+        curable: false,
         boundByIds
       }
     ]

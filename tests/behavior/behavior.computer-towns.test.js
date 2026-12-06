@@ -43,7 +43,11 @@ const gameDefinitions = {
   resources: readGameData('resources.json'),
   towns,
   buildings,
-  tavern: readGameData('tavern.json')
+  tavern: readGameData('tavern.json'),
+  hero: readGameData('hero.json'),
+  heroClasses: readGameData('hero-classes.json'),
+  heroes: readGameData('heroes.json'),
+  secondarySkills: readGameData('secondary-skills.json')
 }
 
 // Computer players start with 7500 gold, 10 wood, 10 ore and 4 of each rare resource, too little
@@ -128,6 +132,21 @@ async function readPictureOfTownTakenAt({ x, y }) {
   await waitMs(PLAYER_WALK_MS)
   return readTownPicture()
 }
+
+// An Angel's AI value of 5019 is worth more than the Mage Guild's 2000 gold, 5 wood and 5 ore.
+// Walled in by rock, blue's hero stays out of the way.
+const aBlueHeroWith = (primarySkills) =>
+  aHero()
+    .withId('hero-2')
+    .ownedBy('blue')
+    .withPrimarySkills(primarySkills)
+    .withSecondarySkills([])
+    .withArmy([{ creature: 'ANGEL', count: 1 }])
+    .at(28, 0)
+
+// Spell Power and Knowledge of 10 outweigh no Attack and Defense; Knowledge 5 gives 50 spell points.
+const aBlueSpellcaster = () => aBlueHeroWith({ attack: 0, defense: 0, power: 5, knowledge: 5 })
+const aBlueFighter = () => aBlueHeroWith({ attack: 5, defense: 5, power: 1, knowledge: 1 })
 
 describe('computer towns building behavior', () => {
   test("blue's town builds a Tavern on its first turn, on the way to its Town Hall", async () => {
@@ -508,6 +527,59 @@ describe('computer towns building behavior', () => {
       await holdRightButtonOn(user, GREENFIELD.x, GREENFIELD.y)
 
       expect(readTownBox(screen.getByRole('tooltip')).buildings).toEqual(['Fort'])
+    })
+  })
+
+  describe('building for spellcasters', () => {
+    test("blue's town builds its Mage Guild before its Town Hall when blue has a spellcaster", async () => {
+      const { user } = await setupApp(
+        aTownScenario(aBlueKirkwall().withBuildings(['TAVERN']), aBlueSpellcaster()).withRockAround(
+          28,
+          0
+        )
+      )
+
+      await endDays(user)
+
+      const picture = await readPictureOfTownTakenAt(KIRKWALL)
+      expect(picture).toContain('Mage Guild Level 1')
+      expect(picture).not.toContain('Town Hall')
+    })
+
+    test("blue's town builds its Town Hall when blue's hero is a fighter", async () => {
+      const { user } = await setupApp(
+        aTownScenario(aBlueKirkwall().withBuildings(['TAVERN']), aBlueFighter()).withRockAround(
+          28,
+          0
+        )
+      )
+
+      await endDays(user)
+
+      const picture = await readPictureOfTownTakenAt(KIRKWALL)
+      expect(picture).toContain('Town Hall')
+      expect(picture).not.toContain('Mage Guild Level 1')
+    })
+
+    test("blue's second town doesn't build a Mage Guild for its spellcaster when its first town has one", async () => {
+      const { user } = await setupApp(
+        aScenario()
+          .withSize(30, 7)
+          .withEntities(
+            aHero().at(12, 5),
+            aBlueKirkwall().withBuildings(['TAVERN', 'TOWN_HALL', 'MAGE_GUILD_1']),
+            aBlueGreenfield().withBuildings(['TAVERN']),
+            aBlueSpellcaster()
+          )
+          .withRockAround(28, 0)
+          .withDefinitions(gameDefinitions)
+      )
+
+      await endDays(user)
+
+      const picture = await readPictureOfTownTakenAt(GREENFIELD)
+      expect(picture).toContain('Town Hall')
+      expect(picture).not.toContain('Mage Guild Level 1')
     })
   })
 })

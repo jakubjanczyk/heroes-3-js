@@ -1,4 +1,5 @@
 import { resourcesWorth, townDevelopmentWorth } from './computer-worth.js'
+import { mageGuildLevel } from './mage-guild.js'
 import {
   BUILDING_STATUS,
   buildingStatus,
@@ -32,16 +33,30 @@ function addCosts(costs) {
   return total
 }
 
+// Each guild level no other town of the player has yet is worth the armies of its spellcasters.
+function newGuildLevelsWorth(
+  built,
+  steps,
+  { guildLevelElsewhere = 0, spellcastersWorth = 0 } = {}
+) {
+  const reached = Math.max(mageGuildLevel(built), guildLevelElsewhere)
+  const newLevels = Math.max(0, mageGuildLevel(new Set([...built, ...steps])) - reached)
+  return newLevels * spellcastersWorth
+}
+
 // A building with the steps to it, requirements first; what the town gains from them all, in
 // gold, and what they all cost, in gold and in resources.
-export function buildingGoal({ buildingId, catalogue, built, definitions }) {
+export function buildingGoal({ buildingId, catalogue, built, definitions, magic }) {
   const { buildings } = catalogue
   const steps = stepsTowards(buildingId, buildings, built)
   const worthWith = (standing) => townDevelopmentWorth({ buildings, built: standing, definitions })
   const resources = addCosts(steps.map((step) => buildings[step].cost))
   return {
     steps,
-    worth: worthWith(new Set([...built, ...steps])) - worthWith(built),
+    worth:
+      worthWith(new Set([...built, ...steps])) -
+      worthWith(built) +
+      newGuildLevelsWorth(built, steps, magic),
     cost: resourcesWorth(resources, definitions),
     resources
   }
@@ -89,7 +104,13 @@ function goalsOf({ catalogue, context, definitions }) {
     .flat(2)
     .filter((buildingId) => buildings[buildingId] && !context.town.built.has(buildingId))
     .map((buildingId) =>
-      buildingGoal({ buildingId, catalogue, built: context.town.built, definitions })
+      buildingGoal({
+        buildingId,
+        catalogue,
+        built: context.town.built,
+        definitions,
+        magic: context.magic
+      })
     )
     .filter((goal) => isWithinReach(goal, catalogue, context))
 }

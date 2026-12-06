@@ -144,12 +144,17 @@ export const visitableObjectsSlice = {
   key: 'visitableObjects',
   initial: ({ scenario, definitions }) =>
     Object.fromEntries([
-      ...(scenario?.entities ?? [])
-        .filter(isVisitableObject)
-        .map((entity) => [
-          entity.id,
-          freshVisits({ kind: entity.kind, type: entity.type }, scenarioValues(definitions, entity))
-        ]),
+      ...(scenario?.entities ?? []).filter(isVisitableObject).map((entity) => [
+        entity.id,
+        freshVisits(
+          {
+            kind: entity.kind,
+            type: entity.type,
+            ...(visitableDefinition(definitions, entity).pickedUp ? { pickedUp: true } : {})
+          },
+          scenarioValues(definitions, entity)
+        )
+      ]),
       ...visitedTownBuildings(scenario, definitions).map(({ id, ...entity }) => [
         id,
         freshVisits(entity)
@@ -303,6 +308,14 @@ const entranceKey = (entrance) => (entrance ? `${entrance.x},${entrance.y}` : 'm
 export function wasVisitedThisWeek(state, entityId, entrance) {
   const used = state.visitableObjects?.[entityId]?.entrancesUsedThisWeek ?? []
   return used.includes(entranceKey(entrance))
+}
+
+export function hasAnyoneBeenInside(state, entityId) {
+  return (state.visitableObjects?.[entityId]?.visitedBy.length ?? 0) > 0
+}
+
+export function isPickedUp(state, entityId) {
+  return state.visitableObjects?.[entityId]?.pickedUp === true
 }
 
 export function hasBeenInside(state, entityId, player) {

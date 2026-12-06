@@ -3,6 +3,7 @@ import { describe, expect, test } from 'vitest'
 import {
   confirmTileClickByDispatch,
   expectHeroAt,
+  getBonusObjectEntity,
   holdRightButtonOn,
   hoverTile,
   readBonusObjectName,
@@ -10,6 +11,7 @@ import {
 } from './adventure-map.utils.js'
 import {
   closeInteractionModal,
+  expectResourceTotal,
   expectStatusBarText,
   getHeroInfoBox,
   queryLevelUpPopup,
@@ -317,5 +319,163 @@ describe('Learning Stone, Mercenary Camp, Marletto Tower, Star Axis and Garden o
       expect(readMessage()).toBe(MERCENARY_CAMP_VISITED)
       expect(readPrimarySkills(getHeroInfoBox())[0]).toBe('Attack 3')
     })
+  })
+})
+
+const CACHE_GIVES = 'You find a cache of ore.'
+const CACHE_VISITED = 'The cache is empty.'
+const PILE_GIVES = 'You pick up the pile.'
+const LOWEST_ROLL = () => 0
+const HIGHEST_ROLL = () => 0.99
+
+const pickupDefinitions = {
+  hero: readGameData('hero.json'),
+  heroClasses: readGameData('hero-classes.json'),
+  heroes: readGameData('heroes.json'),
+  resources: readGameData('resources.json'),
+  bonusObjects: {
+    ORE_CACHE: {
+      name: 'Ore Cache',
+      visits: 'oncePerGame',
+      rewards: [{ type: 'resources', anyOf: ['ORE_PILE'], amount: { min: 1, max: 5 } }],
+      messages: { gives: CACHE_GIVES, visited: CACHE_VISITED }
+    },
+    GEMS_PILE_WITH_GOLD: {
+      name: 'Gem Pile',
+      footprint: [
+        { x: -1, y: 0 },
+        { x: 1, y: 0 }
+      ],
+      visits: 'always',
+      pickedUp: true,
+      rewards: [
+        { type: 'resources', anyOf: ['GEMS_PILE'], amount: { min: 4, max: 6 }, goldPerUnit: 100 }
+      ],
+      messages: { gives: PILE_GIVES }
+    }
+  }
+}
+
+// The object stands at (2, 1); the first hero is right below it, the second at (0, 2).
+function setupPickupMap(type, { random = LOWEST_ROLL, eventLog, heroTile = { x: 2, y: 2 } } = {}) {
+  return setupMovementBehaviorApp({
+    loadGameOptions: aScenario()
+      .withSize(5, 3)
+      .withEntities(
+        aHero().withName('Sir Christian').at(heroTile.x, heroTile.y),
+        aHero().withId('hero-2').withName('Valeska').at(0, 2),
+        aBonusObject().withType(type).at(2, 1)
+      )
+      .withDefinitions(pickupDefinitions)
+      .build(),
+    appConfig: { random },
+    eventLog
+  })
+}
+
+const setupOreCache = (options) => setupPickupMap('ORE_CACHE', options)
+const setupGemPile = (options) => setupPickupMap('GEMS_PILE_WITH_GOLD', options)
+
+async function visitWithSecondHero(user) {
+  await clickHeroInHeroList(user, 'Valeska')
+  await walkTo(1, 2)
+  await enterEntrance()
+}
+
+describe('An object used up once per game', () => {
+  test('gives its resources to the first hero who visits it, with its message', async () => {
+    await setupOreCache({ random: HIGHEST_ROLL })
+
+    await enterEntrance()
+
+    expect(readMessage()).toBe(CACHE_GIVES)
+    expectResourceTotal('Ore', 5)
+  })
+
+  test('another hero of the player later gets the visited message and no resources', async () => {
+    const { user } = await setupOreCache()
+    await enterEntrance()
+    await closeInteractionModal(user)
+    await walkTo(3, 2)
+
+    await visitWithSecondHero(user)
+
+    expect(readMessage()).toBe(CACHE_VISITED)
+    expectResourceTotal('Ore', 1)
+  })
+
+  test('says visited in the status bar once a hero of the player has been inside', async () => {
+    const { user } = await setupOreCache()
+    await enterEntrance()
+    await closeInteractionModal(user)
+    await walkTo(3, 2)
+    await clickHeroInHeroList(user, 'Valeska')
+
+    await hoverTile(user, 2, 1)
+
+    expectStatusBarText('Ore Cache (Visited)')
+  })
+
+  test('stays used up after a reload', async () => {
+    const session = { eventLog: createMemoryEventLog() }
+    const { user } = await setupOreCache(session)
+    await enterEntrance()
+    await closeMessageAndStepOff(user)
+
+    await setupOreCache(session)
+    await enterEntrance()
+
+    expect(readMessage()).toBe(CACHE_VISITED)
+    expectResourceTotal('Ore', 1)
+  })
+})
+
+describe('An object that is picked up', () => {
+  test('the hero stops next to it and gets its resources with its message', async () => {
+    await setupGemPile()
+
+    await enterEntrance()
+
+    expectHeroAt(2, 2)
+    expect(readMessage()).toBe(PILE_GIVES)
+    expectResourceTotal('Gems', 4)
+  })
+
+  test('a hero above it takes it too', async () => {
+    await setupGemPile({ heroTile: { x: 2, y: 0 } })
+
+    await enterEntrance()
+
+    expectHeroAt(2, 0)
+    expect(readMessage()).toBe(PILE_GIVES)
+  })
+
+  test('is gone from the map after the message', async () => {
+    const { user } = await setupGemPile()
+    await enterEntrance()
+
+    await closeInteractionModal(user)
+
+    expect(getBonusObjectEntity()).toBeNull()
+  })
+
+  test('is still gone after a reload', async () => {
+    const session = { eventLog: createMemoryEventLog() }
+    const { user } = await setupGemPile(session)
+    await enterEntrance()
+    await closeInteractionModal(user)
+
+    await setupGemPile(session)
+
+    expect(getBonusObjectEntity()).toBeNull()
+  })
+
+  test('gives gold for each unit of the rolled resource', async () => {
+    await setupGemPile({ random: HIGHEST_ROLL })
+
+    await enterEntrance()
+
+    expectResourceTotal('Gems', 6)
+    expectResourceTotal('Gold', 600)
   })
 })
