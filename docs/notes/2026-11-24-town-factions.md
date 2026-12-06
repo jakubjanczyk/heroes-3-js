@@ -1639,3 +1639,59 @@ Disease never shows in a spell book, Mage Guild or scroll: `special: true` is al
 - The hover's damage estimate leaves the death blow out, as it leaves luck out.
 - Disease's own picture over the stack and its sound (10.4).
 - The death blow's sound (10.4); its burst is drawn (6.5.13e).
+
+## 6.5.13g The Ghost Dragons' aging
+
+### The rules
+
+Checked against the Heroes 3 wiki's raw page source ("Bone Dragon and Ghost Dragon", Special Ability: Aging, and the Restoration of Erathia manual quoted there; `Translation_Data/GENRLTXT.TXT` for the log; `Translation_Data/SPTRAITS.TXT` for the name) and the reference engine (the Ghost Dragons' spell after the attack, Age, chance 20; the Age ability spell: level 5, −50% health to every creature, not on non-living, mechanical, war machines, undead or gargoyles; its log line takes the hit points one creature loses).
+
+- After a Ghost Dragon attack, a 20% chance that the struck stack is aged: every creature's health is halved, rounded up (200 → 100, 25 → 13), for 3 rounds (both sources).
+- Before the struck stack strikes back (the wiki), as Disease.
+- Health already lost stays lost: the top creature keeps what it had minus the hit points taken off each creature, never below 1 (the wiki's Angel: 200 health, 60 taken → 40 left; 130 taken → 1 left).
+- Living targets only: undead, non-living (Golems, Gargoyles, Elementals) and war machines are spared (both sources).
+- A level 5 spell (the engine; the wiki lists the Black Dragons, immune to spells up to level 5, among the immune). Removed by Cure and Dispel (the wiki).
+- The name is "Age" (`SPTRAITS.TXT`).
+- The log, after the damage line: "The Pikemen shrivel with age, and lose 5 hit points." / "The Pikeman shrivels with age, and loses 5 hit points." (`core.genrltxt.552` / `551`); the number is what one creature loses (old health − new health).
+- The engine plays the Age animation (`SP01_`) on the struck stack.
+
+### What we decided (6.5.13g)
+
+- Age is a spell entry `AGE` in `game/data/spells.json`, as Disease: `special: true`, `level: 5`, `livingOnly`, `notOnWarMachines`, `lasting.effects` `healthPercent: [-50, -50, -50, -50]`, and the Ghost Dragons' `spellAfterAttack: { "spell": "AGE", "chance": 20, "rounds": 3, "skill": 0 }`.
+- The stack's `health` is read in many places (damage, kills, healing, Sacrifice, experience). Rather than have them all read an effect, putting Age on changes the stack's own `health` and `topHealth` (`putSpellOn`, `game/heroes/battle.js:1590`), and taking it off (rounds over, `countDownSpells` `:668`; Cure, Dispel, `removeSpellsFrom` / `removeHarmfulSpellsFrom` `:1632`) gives them back. Experience and the losses after the battle use the creature's own health, not the aged one.
+- When Age ends the top creature gets back what it lost to Age, as the wiki's Cure example (min(200, 31 + 100) = 131). Neither source says what happens when the rounds run out; the engine works the same way there, so the same rule.
+- A stack aged again is not halved again: its rounds start over (the engine's timed spells don't add up). Neither source says it outright.
+- The cast message gets the number: `castMessage` "The %s shrivel with age, and lose %d hit points." and `castMessageOne`; `describeCastAfterHit` (`game/heroes/battle.js:1422`) fills `%d` with the hit points one creature lost.
+- Magic resistance is rolled as for Disease (`castAfterHit`, `:1304`): neither source says otherwise.
+
+### How it is built (6.5.13g)
+
+- Data: `spellAfterAttack` with Age on `GHOST_DRAGON` (`game/data/monsters.json:613`), the `AGE` spell in `game/data/spells.json` beside `DISEASE` (`:1682`).
+- `putSpellOn` and the three places spells come off (above) apply and undo `healthPercent` on `health` / `topHealth`; keep the creature's own health on the stack (`creatureHealth`, read from the definition at `game/heroes/battle.js:193`) for the undo and for experience (`:2112`).
+- The creature window shows "Health 200 (100)" through `withStackValue` (`game/heroes/creature-window.js:104`) with no change.
+- Tests: `tests/behavior/behavior.battle-aging.test.js`, built as `behavior.battle-disease.test.js`, with a builder Age spell and a builder dragon-like creature (`withSpellAfterAttack({ spell: 'AGE', chance: 20, rounds: 3, skill: 0 })`), the roll set by `appConfig: { abilityRandom }`; health read with `readCreatureWindowStats` (`tests/behavior/creature-window.utils.js:32`).
+
+### Planned scenarios (6.5.13g)
+
+`tests/behavior/behavior.battle-aging.test.js`:
+
+- the dragons hit 10 Pikemen (health 10) with the roll under 20%: the log says "The Pikemen shrivel with age, and lose 5 hit points." after the damage line
+- the same with one Pikeman left: "The Pikeman shrivels with age, and loses 5 hit points."
+- an odd health is rounded up: a creature with health 25 shows Health 25 (13)
+- the roll at 20%: no aging line, Health unchanged
+- the aged stack's creature window shows Age and Health halved
+- health already lost stays lost: a top creature at 60 of 200 keeps 60 − 100 → 1, one at 160 keeps 60
+- the next hit on the aged stack kills by the halved health: 10 damage to aged Pikemen (health 10 → 5) kills 2, not 1
+- the aged stack strikes back already aged: the struck-back attack kills by the halved health
+- the dragons hit undead or non-living creatures with the roll under 20%: no aging
+- after three rounds Health is back and the top creature has the lost hit points back
+- Cure on the aged stack takes Age off and gives the health back
+- aged a second time: still halved once, Age lasts three rounds from the second hit
+- after a reload: still aged, Health still halved
+
+### Left for later (6.5.13g)
+
+- The Wyvern Monarchs' poison, which halves health with Age (with Fortress's creatures).
+- The Black Dragons' immunity comes with Dungeon's creatures (their spell immunity already spares them by level).
+- The computer doesn't weigh Age's chance when it picks a target, nor see an aged stack as worth less.
+- Age's own picture over the stack and its sound (10.4).

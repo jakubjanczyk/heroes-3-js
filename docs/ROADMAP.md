@@ -958,7 +958,7 @@ In parts. See `docs/notes/2026-11-24-town-factions.md`.
   - [x] 6.5.13d The Liches' death cloud: their shot also hits the living stacks around the target, friend or foe; see `docs/notes/2026-11-24-town-factions.md`, 6.5.13d
   - [x] 6.5.13e The Dread Knights' death blow; see `docs/notes/2026-11-24-town-factions.md`, 6.5.13e
   - [x] 6.5.13f The Zombies' disease; see `docs/notes/2026-11-24-town-factions.md`, 6.5.13f
-  - [ ] 6.5.13g The Ghost Dragons' aging
+  - [ ] 6.5.13g The Ghost Dragons' aging: a 20% chance to halve the struck stack's health for 3 rounds; see `docs/notes/2026-11-24-town-factions.md`, 6.5.13g
 - [ ] The Titans' and Black Dragons' Hate, with Dungeon's creatures
 - [ ] Then each faction in three parts (its creatures; its town, special buildings, Mage Guild and walls; its heroes and map dwellings), in the order Rampart, Tower, Inferno, Necropolis, Dungeon, Stronghold, Fortress, Conflux
 - [ ] Each faction has unique buildings, creatures, and town view
