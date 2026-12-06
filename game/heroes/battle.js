@@ -673,7 +673,7 @@ function countDownSpells(stack) {
       spell.roundsLeft === null ? spell : { ...spell, roundsLeft: spell.roundsLeft - 1 }
     )
     .filter(({ roundsLeft }) => roundsLeft === null || roundsLeft > 0)
-  return { ...stack, spells }
+  return settleHealth({ ...stack, spells })
 }
 
 // A new round also gives every stack its retaliations back, and the hero a spell to cast.
@@ -1422,7 +1422,11 @@ function hitStack(damaged, { binds, cast, attackerId }) {
 function describeCastAfterHit(cast, stack) {
   const { castMessage, castMessageOne } = cast?.spell.lasting ?? {}
   const message = stack.count === 1 && castMessageOne ? castMessageOne : castMessage
-  return message ? [message.replace('%s', stack.name)] : []
+  if (!message) {
+    return []
+  }
+  const healthLost = stack.health - putSpellOn(stack, castAfterAttack(cast)).health
+  return [message.replace('%s', stack.name).replace('%d', healthLost)]
 }
 
 // A strike saved before the heads keeps the breath's one stack beyond as `breath`.
@@ -1605,13 +1609,31 @@ function putSpellOn(
   const roundsLeft = longerOf(rounds, earlier?.roundsLeft)
   const effects = addsUp ? addEffects(earlier?.effects, cast) : cast
   const kept = (stack.spells ?? []).filter((spell) => !isEndedBy(spell, { spellId, ...ending }))
-  return {
+  return settleHealth({
     ...stack,
     spells: [
       ...kept,
       { spellId, effects, roundsLeft, helpful, removable, endsOnOwnTurn, endsOnOwnAttack }
     ]
+  })
+}
+
+const ownHealthOf = (stack) => stack.ownHealth ?? stack.health
+
+// Age halves every creature's health: the top creature loses as much as each one, keeping at
+// least 1, and gets it back when Age is gone.
+function settleHealth(stack) {
+  const percent = (stack.spells ?? []).reduce(
+    (sum, { effects }) => sum + (effects.healthPercent ?? 0),
+    0
+  )
+  const ownHealth = ownHealthOf(stack)
+  const health = Math.max(1, Math.ceil((ownHealth * (100 + percent)) / 100))
+  if (health === stack.health) {
+    return stack
   }
+  const topHealth = Math.min(health, Math.max(1, stack.topHealth + health - stack.health))
+  return { ...stack, ownHealth, health, topHealth }
 }
 
 // A strike back is not the stack's own attack.
@@ -1629,17 +1651,19 @@ function endOwnAttackSpells(battle, stackId) {
   }
 }
 
-const removeSpellsFrom = (stack) => ({
-  ...stack,
-  spells: (stack.spells ?? []).filter(({ removable }) => removable === false)
-})
+const removeSpellsFrom = (stack) =>
+  settleHealth({
+    ...stack,
+    spells: (stack.spells ?? []).filter(({ removable }) => removable === false)
+  })
 
-const removeHarmfulSpellsFrom = (stack) => ({
-  ...stack,
-  spells: (stack.spells ?? []).filter(
-    (spell) => spell.curable === false || !isEndedBy(spell, { removesHarmful: true })
-  )
-})
+const removeHarmfulSpellsFrom = (stack) =>
+  settleHealth({
+    ...stack,
+    spells: (stack.spells ?? []).filter(
+      (spell) => spell.curable === false || !isEndedBy(spell, { removesHarmful: true })
+    )
+  })
 
 // Only the top creature is healed: creatures already killed stay dead.
 const healTopCreature = (stack, healing) => ({
@@ -2114,5 +2138,5 @@ export function getArmyAfterBattle(battle, side, army) {
 export function getExperienceForKills(battle, winnerSide) {
   return battle.stacks
     .filter((stack) => stack.side !== winnerSide && !stack.cloneOf && !stack.warMachine)
-    .reduce((sum, stack) => sum + (stack.initialCount - stack.count) * stack.health, 0)
+    .reduce((sum, stack) => sum + (stack.initialCount - stack.count) * ownHealthOf(stack), 0)
 }
