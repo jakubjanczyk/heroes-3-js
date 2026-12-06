@@ -69,9 +69,35 @@ Checked against the Heroes 3 wiki's raw page source (`Template:Creature/<name>` 
 - Built: the creature's spell id reaches `isImmuneTo` through `spellTargeting`'s `spellId` (`battleSpellTargeting` finds it in the definitions); the floor is `withMoraleFloor` in `game/heroes/battle-stats.js`.
   - No tests for the creature data itself (AGENTS.md).
 
+## The Harpies' strike and return (6.5.16b)
+
+Checked against the wiki's raw source ("Harpy and Harpy Hag", "Special Ability: Strike and Return"; the RoE manual's line "a swooping attack that returns them to the hex they started from") and the reference engine (its melee tests: a Harpy "returns after striking", even when berserk).
+
+- A Harpy or Harpy Hag flies next to its target, strikes, takes the retaliation (the Harpies; the Hags get none), then flies back to the hex it started its action from.
+- It returns whether or not the target died, and whether it moved at all: one already standing next to its target stays where it is.
+- It returns only if it is still alive after the retaliation (or a Fire Shield).
+- Berserk Harpies return too (engine).
+- Bound by a retaliating Dendroid: the wiki says the Harpies return and are bound after the return, and in the original game stay bound until attacked or dispelled (fixed in HotA). Our binding drops as soon as no binder is next to the bound stack (`withoutBrokenBindings`, `game/heroes/battle-binding.js:41`), so the returned Harpy is free at once, as in HotA (decided).
+- Blinded by the retaliation (Unicorns): it doesn't return; it stays next to its target (decided; the sources say nothing). The same for any effect that stops it acting (Stone Gaze in 6.5.16c).
+- HotA's choice to strike and stay is not built.
+- The `docs/notes/2026-11-24-town-factions.md` line "a bound Harpy doesn't fly back (engine)" was wrong against the wiki; it now points here.
+
+### How it is built (6.5.16b)
+
+- `game/data/monsters.json`: `"returnsAfterStrike"` in the abilities of `HARPY` (`:1662`) and `HARPY_HAG` (`:1678`), with their `abilityText`.
+- `game/heroes/battle.js`: `createStack` (`:159`) carries `returnsAfterStrike`; `resolveAttack` (`:1982`) remembers the attacker's hex before `moveStack`, and after the strikes puts a living attacker back there (`placeOn`, `:820`) when it moved. No new fact: the saved attack fact (its `path`) replays to the same place, and good morale is rolled on the resolved battle as now (`withGoodMoraleRoll`, `app/heroes/modules/battle.module.js:659`).
+- `app/heroes/modules/battle.module.js` `walkThenShow` (`:1065`): after the flight and the strike, the view flies the Harpy back along the reverse of its path with the same `moving` overlay, so the player sees the swoop. The computer's Harpies go the same way (`playComputerTurn`).
+- The demo map already has Harpies (6.5.16a).
+- Tests: a new `tests/behavior/behavior.battle-strike-and-return.test.js`, with `aCreatureDefinition().withAbilities(['flying', 'returnsAfterStrike'])` (the object builder's generated setter, `tests/behavior/builders.js:287`); helpers `startBattle`, `attackBattleHexFrom`, `readBattleStacks`, `reloadBattle`, `waitMs` (`tests/behavior/battle.utils.js`, `app.utils.js`). The Dendroid case goes in `tests/behavior/behavior.battle-binding.test.js`.
+
+### Left for later
+
+- The computer weighing a Harpy's safe return when it picks a target (5.7b).
+- HotA's strike without returning.
+
 ## Left for later
 
-- Strike and return, Stone Gaze, Paralyzing Venom: 6.5.16b to 6.5.16d.
+- Stone Gaze, Paralyzing Venom: 6.5.16c and 6.5.16d.
 - Dungeon's town (Mana Vortex, Portal of Summoning, Academy of Battle Scholars, Mushroom Rings' +7 Troglodytes) and its heroes and map dwellings.
 - The creature popup listing abilities; a stack's own morale (the Minotaurs') in the battle's popups.
 - Cursed Ground (magical terrain, not built).

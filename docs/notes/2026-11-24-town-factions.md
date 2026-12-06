@@ -266,7 +266,7 @@ Checked against the Heroes 3 wiki's raw page source (Dendroid Guard and Dendroid
 
 - The count box of a stack that is only bound shows the harmful spells' colour; the engine has a neutral picture for it, not checked against the game.
 
-- Harpies (Stronghold) striking Dendroids and flying back: a bound Harpy doesn't fly back (engine), with Stronghold's creatures.
+- Harpies (Dungeon) striking Dendroids and flying back: see `docs/notes/2026-12-06-dungeon-creatures.md`, 6.5.16b.
 - A creature window in battle showing the binding: not built for any spell yet.
 
 ## 6.5.4e and 6.5.4f Rampart's attack abilities (planned)

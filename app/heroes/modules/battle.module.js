@@ -1062,6 +1062,12 @@ export const registerBattleModule = defineModule(
       return stop === -1 ? path : path.slice(0, stop + 1)
     }
 
+    function withFlightBack(stack, path) {
+      const end = battle?.stacks.find(({ id }) => id === stack.id)?.hex
+      const returned = path.length > 0 && end && isSameHex(end, stack.hex)
+      return returned ? [...path, ...path.slice(0, -1).reverse(), stack.hex] : path
+    }
+
     async function walkThenShow({ stack, path, fact, detail }) {
       const walkingBattle = started
       passedTurns = 0
@@ -1073,7 +1079,7 @@ export const registerBattleModule = defineModule(
 
       moving = { stackId: stack.id, hex: stack.hex, battle }
       emit(fact, detail)
-      for (const to of walkedUntilStopped(stack.id, path)) {
+      for (const to of withFlightBack(stack, walkedUntilStopped(stack.id, path))) {
         const from = moving.hex
         moving.hex = to
         showBattle()

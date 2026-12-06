@@ -1675,7 +1675,8 @@
     "growth": 8,
     "cost": { "GOLD_PILE": 130 },
     "aiValue": 154,
-    "abilities": ["flying"]
+    "abilities": ["flying", "returnsAfterStrike"],
+    "abilityText": "Strike and return."
   },
   "HARPY_HAG": {
     "name": "Harpy Hag",
@@ -1690,8 +1691,8 @@
     "growth": 8,
     "cost": { "GOLD_PILE": 170 },
     "aiValue": 238,
-    "abilities": ["flying", "noRetaliation"],
-    "abilityText": "No enemy retaliation."
+    "abilities": ["flying", "noRetaliation", "returnsAfterStrike"],
+    "abilityText": "Strike and return. No enemy retaliation."
   },
   "BEHOLDER": {
     "name": "Beholder",
