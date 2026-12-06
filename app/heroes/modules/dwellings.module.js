@@ -31,10 +31,6 @@ export const registerDwellingsModule = defineModule(
       return state.get().dwellings[entityId] ?? null
     }
 
-    function dwellingName(dwelling) {
-      return definitions.dwellings?.[dwelling.type]?.name ?? 'Dwelling'
-    }
-
     function recruitOffer({ heroId, entityId }) {
       const current = state.get()
       const dwelling = dwellingOf(entityId)
@@ -57,8 +53,8 @@ export const registerDwellingsModule = defineModule(
       }
     }
 
-    function showMessage(dwelling, message) {
-      emit(APP_UI_NOTICE_OPENED, { title: dwellingName(dwelling), message })
+    function showMessage(message) {
+      emit(APP_UI_NOTICE_OPENED, { title: null, message })
     }
 
     function openRecruitWindow({ heroId, entityId }) {
@@ -97,7 +93,7 @@ export const registerDwellingsModule = defineModule(
       const { creature } = offer.recruit
       const army = addToArmy(hero.army, creature, count)
       if (!army) {
-        showMessage(offer.dwelling, noRoomMessage(describeStack({ creature, count }, definitions)))
+        showMessage(noRoomMessage(describeStack({ creature, count }, definitions)))
         return false
       }
 
@@ -113,9 +109,9 @@ export const registerDwellingsModule = defineModule(
       }
       const stack = describeStack({ creature: offer.recruit.creature, count }, definitions)
       if (count === 0) {
-        showMessage(offer.dwelling, `There are no ${stack.pluralName} here to recruit.`)
+        showMessage(`There are no ${stack.pluralName} here to recruit.`)
       } else if (joinArmy({ hero, entityId, offer, count, isFree: true })) {
-        showMessage(offer.dwelling, `${count} ${stack.name} join your army.`)
+        showMessage(`${count} ${stack.name} join your army.`)
       }
     }
 

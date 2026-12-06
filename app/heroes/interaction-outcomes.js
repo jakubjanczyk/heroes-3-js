@@ -326,7 +326,7 @@ export const heroesOutcomeEffects = Object.freeze({
         interactionKind: outcome.kind,
         entityId: outcome.entityId,
         entityType: outcome.entityType,
-        title: outcome.dwellingName,
+        title: null,
         message: `Would you like to recruit ${outcome.creaturePlural}?`,
         isQuestion: true
       },
