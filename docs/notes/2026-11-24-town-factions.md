@@ -1831,3 +1831,101 @@ Checked against the Heroes 3 wiki's raw page source (Necropolis, its gallery's t
 - The Necromancy Amplifier's effect, with Necromancy: 6.5.15 (Necropolis's heroes and map dwellings).
 - The Cover of Darkness's shroud: with the Cover of Darkness map object (7.18).
 - The Grail's Soul Prison (7.11); the computer using the Transformer and weighing Necropolis's buildings (8.4).
+
+## 6.5.15 Necropolis's heroes, map dwellings and Necromancy
+
+Too large for one PR with Necromancy, a battle rule of its own. Proposed split:
+
+- **6.5.15a Necropolis's heroes and map dwellings**: its two hero classes, its sixteen heroes and its seven creature dwellings on the adventure map, and Necropolis's column in every class's tavern odds. All data, as Inferno's (6.5.12) were.
+- **6.5.15b Necromancy and the Necromancy Amplifier**: raising Skeletons after a won battle, the Amplifier's +10%; planned with its own sources check when it comes.
+
+## 6.5.15a Necropolis's heroes and map dwellings
+
+Checked against the Heroes 3 wiki's raw page source (Death Knight, Necromancer, and each hero's page, `{{swh|…|…}}` giving Horn of the Abyss's first and Shadow of Death's second), the game's hero class and hero tables (`HCTRAITS.TXT` and `HOTRAITS.TXT`, an English copy of the original files on GitHub), the reference engine's Necropolis hero config, hero class config and dwelling config, and the game's object table (homm3tools' copy) for the dwellings' footprints.
+
+### The hero classes
+
+| | Death Knight | Necromancer |
+|---|---|---|
+| Kind | Might | Magic |
+| Attack / Defense / Power / Knowledge at the start | 1 / 2 / 2 / 1 | 1 / 0 / 2 / 2 |
+| A level up to 9 (Attack / Defense / Power / Knowledge, %) | 30 / 25 / 20 / 25 | 15 / 15 / 35 / 35 |
+| From level 10 | 25 / 25 / 25 / 25 | 25 / 25 / 25 / 25 |
+
+- Secondary skill weights (Death Knight / Necromancer): Pathfinding 4 / 6, Archery 5 / 2, Logistics 5 / 4, Scouting 4 / 2, Diplomacy 2 / 4, Navigation 8 / 5, Leadership 0 / 0, Wisdom 6 / 8, Mysticism 4 / 6, Luck 1 / 1, Ballistics 7 / 5, Eagle Eye 4 / 7, Necromancy 10 / 10, Estates 0 / 3, Fire Magic 1 / 2, Air Magic 2 / 3, Water Magic 3 / 3, Earth Magic 4 / 8, Scholar 2 / 6, Tactics 5 / 2, Artillery 5 / 3, Learning 4 / 4, Offense 7 / 3, Armorer 5 / 2, Intelligence 5 / 6, Sorcery 4 / 6, Resistance 5 / 1, First Aid 0 / 0. The wiki and the game's table agree on every number (the wiki's Interference is Horn of the Abyss's and is left out).
+- Leadership and First Aid at 0: a Necropolis hero is never offered them on level-up, by the weights alone (no rule of its own).
+- Unlike other might classes, every Death Knight starts with a spell book holding their spell (the wiki's class page; every Death Knight in the engine's config has a spell).
+- The class's army (both classes): Skeletons 20–30, Walking Dead 4–6, Wights 4–6 (the game's hero table and the wiki's Shadow of Death numbers agree; Horn of the Abyss gives Walking Dead 6–8).
+
+### The tavern's odds
+
+The game's class table, Necropolis's column (and the Inferno column the new classes need):
+
+| Class | Castle | Rampart | Tower | Inferno | Necropolis |
+|---|---|---|---|---|---|
+| Knight, Cleric, Ranger, Druid, Alchemist, Wizard | 6 | 6 | 6 | 5 | 5 |
+| Demoniac, Heretic | 5 | 5 | 5 | 6 | 6 |
+| Death Knight, Necromancer | 5 | 5 | 5 | 6 | 6 |
+
+The rule is 6.5.12's; only the data grows. The engine's `defaultTavern` of 5 for both classes is its fallback, not these odds.
+
+### The heroes
+
+| Hero | Class | Skills | Spell | Starting army (Shadow of Death) |
+|---|---|---|---|---|
+| Straker | Death Knight | Basic Necromancy, Basic Resistance | Haste | Walking Dead 4–6 three times |
+| Vokial | Death Knight | Basic Necromancy, Basic Artillery | Stone Skin | the class's |
+| Moandor | Death Knight | Basic Necromancy, Basic Learning | Slow | the class's |
+| Charna | Death Knight | Basic Necromancy, Basic Tactics | Magic Arrow | Skeletons 20–30, Wights 4–6, Wights 4–6 |
+| Tamika | Death Knight | Basic Necromancy, Basic Offense | Magic Arrow | the class's |
+| Isra | Death Knight | Advanced Necromancy | Magic Arrow | the class's |
+| Clavius | Death Knight | Basic Necromancy, Basic Offense | Magic Arrow | the class's |
+| Galthran | Death Knight | Basic Necromancy, Basic Armorer | Shield | Skeletons 20–30 three times |
+| Septienna | Necromancer | Basic Necromancy, Basic Scholar | Death Ripple | the class's |
+| Aislinn | Necromancer | Basic Necromancy, Basic Wisdom | Meteor Shower | the class's |
+| Sandro | Necromancer | Basic Necromancy, Basic Sorcery | Slow | the class's |
+| Nimbus | Necromancer | Basic Necromancy, Basic Eagle Eye | Shield | the class's |
+| Thant | Necromancer | Basic Necromancy, Basic Mysticism | Animate Dead | the class's |
+| Xsi | Necromancer | Basic Necromancy, Basic Learning | Stone Skin | the class's |
+| Vidomina | Necromancer | Advanced Necromancy | Curse | the class's |
+| Nagash | Necromancer | Basic Necromancy, Basic Intelligence | Protection from Air | the class's |
+
+- Skills, spells and armies: the wiki, the engine's config and the game's hero table agree on every hero (skill order too).
+- Necromancy shows on the hero screen with its description, and does nothing until 6.5.15b.
+- Specialties (Straker's Walking Dead, Isra's and Vidomina's Necromancy, Thant's Animate Dead, ...) wait for 4.4.
+
+### The map dwellings
+
+| Dwelling | Creature | Guards | Footprint (bottom row last) |
+|---|---|---|---|
+| Cursed Temple | Skeleton | – | `#E` |
+| Graveyard | Walking Dead | – | `#E` |
+| Tomb of Souls | Wight | – | `E#` |
+| Estate | Vampire | – | `E#` |
+| Mausoleum | Lich | 9 | `#E` |
+| Hall of Darkness | Black Knight | 6 | `#E` |
+| Dragon Vault | Bone Dragon | 3 | `E#` |
+
+- Footprints from the game's object table (homm3tools' copy), decoded as before (the decoder gives Marletto Tower `#E` and the Water Wheel `###` over `##E`).
+- Names and creatures: the game's object table and the engine's dwelling config agree.
+- Guards: three weeks of the creature for levels 5–7 (Liches 3, Black Knights 2, Bone Dragons 1 a week), the rule of 7.4.
+
+### What we decided
+
+- The demo map gets the Cursed Temple, the Graveyard, the Tomb of Souls and the Estate on row 28 south of Gravemoor (entrances 15,28, 18,28, 20,28 and 22,28; the row from x 13 to 23 is free, and row 29 below it too). No Necropolis hero, as the tavern offers them.
+
+### How it is built
+
+- `game/data/hero-classes.json`: `DEATH_KNIGHT` and `NECROMANCER` with `town: "NECROPOLIS"`, their start, chances, weights and `startingArmy` (`SKELETON` 20–30, `WALKING_DEAD` 4–6, `WIGHT` 4–6), `tavernChances` with the five columns above; every other class gets `"NECROPOLIS"` in its `tavernChances`.
+- `game/data/heroes.json`: the sixteen heroes after Inferno's (`:605`), all with `spellBook: true` and `spells` (`HASTE`, `STONE_SKIN`, `SLOW`, `MAGIC_ARROW`, `SHIELD`, `DEATH_RIPPLE`, `METEOR_SHOWER`, `ANIMATE_DEAD`, `CURSE`, `PROTECTION_FROM_AIR`); `startingArmy` only for Straker, Charna and Galthran.
+- `game/data/dwellings.json` (after `FORSAKEN_PALACE`, `:44`): the seven dwellings, `footprint` `[{ "x": 1, "y": 0 }]` for the Tomb of Souls, Estate and Dragon Vault, `guards` for the top three.
+- `scenarios/scenario.json`: four `DWELLING` entities (`dwelling-15` to `dwelling-18`) on row 28.
+- No code: the tavern's odds (`classOdds` in `game/heroes/tavern.js:67`) already read `tavernChances[startingTownType]`.
+- Tests: none ("Adding a town", step 8: a part that is all data needs no new tests). The full suite proves the data loads; the screenshots show a Necropolis hero in the tavern and a dwelling visited.
+
+### Left for later (6.5.15a)
+
+- Necromancy and the Amplifier: 6.5.15b.
+- Specialties and portraits (4.4).
+- The Mausoleum, Hall of Darkness and Dragon Vault aren't on the demo map.
+- Dungeon's and the later classes' odds: with their heroes.
