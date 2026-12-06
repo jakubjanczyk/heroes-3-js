@@ -232,7 +232,7 @@ The original game's AI is not documented (the wiki has no page on it), so these 
 - **Spell points as a reward** (its stay-in-town reward, the one place it weighs spell points): its adventure-spell strength × 10000 × (1 − √(sp / max)). Its adventure-spell strength scores only the adventure spells, which our computer heroes don't cast.
 - **A choice of rewards** (its object visits): it takes the last option, whatever it is (the School of Magic's Knowledge, the Arena's Defense). We already take the lower of Attack and Defense instead (8.4.7b, agreed).
 
-### What we decide (proposed)
+### What we decided
 
 - **Strength.** `heroStrength` (`game/heroes/computer-strength.js:12`) is multiplied by the magic strength above, for every hero weighed: a computer hero's own (monsters, guards, heroes, towns it attacks, `computer-heroes.js:58`, `:85`, `:119`, `:151`, `:253`, `:268`) and the player's heroes it fears or attacks (`computer-threats.js:11`). A combat spell is a known spell (`knownSpells`, `game/heroes/spell-book.js:37`) of `kind: "combat"`; spell points from `getHeroSpellPoints` (`game/heroes/spell-points.js:19`). The magic strength uses the hero's Spell Power and Knowledge with artifacts, as Attack and Defense do (`getHeroPrimarySkills`).
 - **Spell points as a reward** (Magic Well, Magic Spring): worth what the hero's strength gains, its army's AI value × fighting strength × (magic strength with the points − without), at the AI value's 1 for 1 gold as everywhere in 8.4.8. Our own rule: the reference engine's adventure-spell weighing doesn't fit, as our computer heroes cast only in battle. A hero with full points, no book or no combat spell gains nothing, so the Well is not a target for it.
@@ -248,7 +248,7 @@ The original game's AI is not documented (the wiki has no page on it), so these 
 - Tests: `tests/behavior/behavior.computer-battles.test.js` or `behavior.computer-weighing.test.js` (strength against monsters), `behavior.computer-threats.test.js` (the player's hero's magic), `behavior.computer-objects.test.js:457` (the School of Magic test changes, Magic Well), `behavior.computer-towns.test.js` (the Mage Guild). Spells built with `aSpellDefinition()` in `tests/behavior/builders.js`.
 - In progress elsewhere: 6.5.14a (Necropolis's town, PR #303: towns, monsters and spells data, a new Skeleton Transformer module) and 7.12.1 (Campfire and Lean-To: pickups, `bonus-objects.json`). This part touches neither file; it reads `bonus-objects.json` only.
 
-### Scenarios (proposed)
+### Scenarios
 
 `behavior.computer-battles.test.js` (or `computer-weighing`), strength against a monster:
 - blue's hero with a spell book, Magic Arrow and full spell points attacks a monster it outmatches only with its magic;
@@ -269,13 +269,11 @@ The original game's AI is not documented (the wiki has no page on it), so these 
 - blue's town builds its Town Hall when blue's hero is a fighter;
 - blue's second town doesn't build a Mage Guild for that hero when blue's first town has one.
 
-### Open questions
-
-- Spell points as a reward: our rule (the strength gained) instead of the reference engine's adventure-spell rule.
-- The School of Magic choice: the lowest primary skill the hero can use, or always Spell Power / Knowledge for a magic hero.
-- The Mage Guild: a guild level counts a magic hero's whole army, every level the same (the reference engine), or only the first level.
+Built as proposed. A scenario may now set a hero's starting spell points (`spellPoints`), so a test can start a hero with them spent.
 
 ## Left for later
+
+- Weighing magic: a computer hero's own choice between Spell Power and Knowledge on level-up (no such choice in the rules), hero roles (main hero or scout), and adventure spells cast by computer heroes.
 
 - Stacks guarding their own shooters, perhaps with computer heroes using Tactics. A shooter stepping away from an enemy next to it is left out: no source has it.
 - Pacing (10.3): a computer hero's cast is shown at once and its stack moves before the spell's animation ends; the computer's actions should wait for the one before to finish, with a short pause between them.

@@ -2,6 +2,7 @@ import { heroMovementPoints, heroOwner } from '../state/queries.js'
 import { artifactDefinition } from './artifacts.js'
 import { computerChoiceAt } from './computer-choices.js'
 import { dwellingRecruitCount, stacksLedOutOfTown } from './computer-recruiting.js'
+import { fightingStrength, magicStrength } from './computer-strength.js'
 import { recruitableCreaturesByTier, weeklyGrowthByTier } from './creature-recruitment.js'
 import { experienceToNextLevel } from './hero-experience.js'
 import {
@@ -25,7 +26,7 @@ import { builtIn, townOwner, townType } from './state/towns.js'
 import { townBuildingsCatalogue } from './town-buildings.js'
 import { dailyIncomeOfTown } from './town-income.js'
 import { openChest } from './treasure-chest.js'
-import { bonusOnTheDay } from './visitable-objects/rewards.js'
+import { bonusOnTheDay, spellPointsAtPercentOfMax } from './visitable-objects/rewards.js'
 import { visitOffer } from './visitable-objects/visits.js'
 
 // An income is worth this many days of it.
@@ -94,7 +95,20 @@ function movementWorth({ amount }, { maxMovementPoints }) {
   return (amountOf(amount) / maxMovementPoints) * DAY_OF_MOVEMENT_WORTH
 }
 
+// Spell points are worth the strength they give the hero back.
+function spellPointsWorth(reward, { hero, definitions }) {
+  const restored =
+    reward.spellPoints ?? spellPointsAtPercentOfMax(hero, definitions, reward.percentOfMax)
+  const gained = magicStrength(hero, definitions, restored) - magicStrength(hero, definitions)
+  return (
+    Math.max(0, gained) *
+    getArmyStrength(hero.army, definitions) *
+    fightingStrength(hero, definitions)
+  )
+}
+
 const REWARD_WORTH = Object.freeze({
+  spellPoints: spellPointsWorth,
   experience: ({ amount }) => amountOf(amount),
   level: (_reward, { hero }) => experienceToNextLevel(hero.experience ?? 0),
   primarySkills: (reward) =>

@@ -18,6 +18,7 @@ import { LOWEST_ROLLS } from './battle.utils.js'
 import {
   ARMY_THAT_WINS,
   aBonusObject,
+  aCreatureDefinition,
   aDwelling,
   aHero,
   aMine,
@@ -27,6 +28,7 @@ import {
   anObstacle,
   aResource,
   aScenario,
+  aSpellDefinition,
   aTown
 } from './builders.js'
 
@@ -38,13 +40,37 @@ const resources = {
   GEMS_PILE: { name: 'Gems', amount: 5, price: 500 }
 }
 
+// Both are worth 60 a creature by their AI value; the Champions win any fight against the Minnows.
+const CHAMPION = aCreatureDefinition()
+  .withName('Champion')
+  .withNamePlural('Champions')
+  .withAttack(50)
+  .withHealth(1000)
+  .withDamage({ min: 100, max: 100 })
+  .withSpeed(3)
+  .withAiValue(60)
+  .build()
+
+const MINNOW = aCreatureDefinition()
+  .withName('Minnow')
+  .withNamePlural('Minnows')
+  .withAttack(0)
+  .withHealth(1)
+  .withDamage({ min: 1, max: 1 })
+  .withAiValue(60)
+  .build()
+
+const COMBAT_SPELL = aSpellDefinition().withName('Combat Spell').withKind('combat').build()
+const ADVENTURE_SPELL = aSpellDefinition().withName('Adventure Spell').withKind('adventure').build()
+
 const definitions = {
   hero: readGameData('hero.json'),
   heroClasses: readGameData('hero-classes.json'),
   heroes: readGameData('heroes.json'),
   secondarySkills: readGameData('secondary-skills.json'),
   resources,
-  monsters: readGameData('monsters.json'),
+  monsters: { ...readGameData('monsters.json'), CHAMPION, MINNOW },
+  spells: { COMBAT_SPELL, ADVENTURE_SPELL },
   mines: readGameData('mines.json'),
   dwellings: readGameData('dwellings.json'),
   towns: readGameData('towns.json'),
@@ -396,5 +422,44 @@ describe('computer heroes exploring by what it reveals behavior', () => {
     )
 
     expect(blueHeroTile()).toEqual({ x: 5, y: 1 })
+  })
+})
+
+describe('computer heroes weighing magic behavior', () => {
+  // Ten Champions and ten Minnows are both worth 600. Spell Power 10 and Knowledge 10 at full
+  // spell points make the hero half as strong again, 900, more than the Minnows' 600 and a tenth.
+  const aBlueSpellcaster = ({ spells = ['COMBAT_SPELL'], spellPoints } = {}) => {
+    const hero = aHero()
+      .withId('hero-2')
+      .ownedBy('blue')
+      .withPrimarySkills({ attack: 0, defense: 0, power: 10, knowledge: 10 })
+      .withSecondarySkills([])
+      .withArmy([{ creature: 'CHAMPION', count: 10 }])
+      .withSpellBook(true)
+      .withSpells(spells)
+      .at(START.x, START.y)
+    return spellPoints === undefined ? hero : hero.withSpellPoints(spellPoints)
+  }
+
+  const minnows = () => aMonster().withType('MINNOW').withCount(10).at(20, 3)
+
+  test("blue's hero with a combat spell and full spell points attacks a monster it beats only with its magic", async () => {
+    await startBlueTurn(aWeighingScenario(aBlueSpellcaster(), minnows()))
+
+    expectMonsterNotPresent()
+  })
+
+  test("blue's hero with no spell points left leaves the monster alone", async () => {
+    await startBlueTurn(aWeighingScenario(aBlueSpellcaster({ spellPoints: 0 }), minnows()))
+
+    expect(blueHeroX()).toBeLessThan(19)
+  })
+
+  test("blue's hero with only an adventure spell in its book leaves the monster alone", async () => {
+    await startBlueTurn(
+      aWeighingScenario(aBlueSpellcaster({ spells: ['ADVENTURE_SPELL'] }), minnows())
+    )
+
+    expect(blueHeroX()).toBeLessThan(19)
   })
 })
