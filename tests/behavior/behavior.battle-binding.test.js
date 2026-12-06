@@ -41,6 +41,13 @@ const CREATURES = {
   SLOW_BINDER: aBinder({ name: 'Slow Binder', speed: 4 }),
   FRAIL_BINDER: aBinder({ name: 'Frail Binder', speed: 19, health: 25, defense: 50 }),
   WEAK_BINDER: aBinder({ name: 'Weak Binder', health: 10 }),
+  SWOOPER: aCreatureDefinition()
+    .withName('Swooper')
+    .withNamePlural('Swoopers')
+    .withSpeed(20)
+    .withHealth(100)
+    .withAbilities(['flying', 'returnsAfterStrike'])
+    .build(),
   SITTER: aCreatureDefinition().withName('Sitter').withNamePlural('Sitters').withSpeed(1).build(),
   GOLEM: aCreatureDefinition()
     .withName('Golem')
@@ -146,6 +153,17 @@ describe('battle binding behavior', () => {
     await waitMs(1000)
 
     expect(readCombatMessages()).not.toContain(BINDING_PIKEMEN)
+  })
+
+  test('given Swoopers attack the Binders and are struck back then they fly back to their start and can move on their next turn', async () => {
+    const hero = aBindingCaster({ army: [stack('SWOOPER', 5)] })
+    const { user } = await startBattle(aBindingFight({ hero, monster: 'SLOW_BINDER' }))
+
+    await attackBattleHexFrom(user, ENEMY_HEX.row, ENEMY_HEX.column, 'left')
+    await waitMs(1000)
+
+    expect(stackNamed('Swoopers')).toEqual({ stack: 'Swoopers 5', ...OWN_HEX })
+    expect(canWalkAwayFromTheStart()).toBe(true)
   })
 
   test('given the Swordsmen were bound then their turn still comes before slower stacks', async () => {

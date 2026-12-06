@@ -97,7 +97,7 @@ Checked against the wiki's raw source ("Harpy and Harpy Hag", "Special Ability: 
 
 ## Left for later
 
-- Strike and return, Stone Gaze, Paralyzing Venom: 6.5.16b to 6.5.16d.
+- Stone Gaze, Paralyzing Venom: 6.5.16c and 6.5.16d.
 - Dungeon's town (Mana Vortex, Portal of Summoning, Academy of Battle Scholars, Mushroom Rings' +7 Troglodytes) and its heroes and map dwellings.
 - The creature popup listing abilities; a stack's own morale (the Minotaurs') in the battle's popups.
 - Cursed Ground (magical terrain, not built).
