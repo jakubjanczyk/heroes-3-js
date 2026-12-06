@@ -1419,8 +1419,11 @@ function hitStack(damaged, { binds, cast, attackerId }) {
   return binds ? bindStack(enchanted, attackerId) : enchanted
 }
 
-const describeCastAfterHit = (cast, stack) =>
-  cast?.spell.lasting.castMessage ? [cast.spell.lasting.castMessage.replace('%s', stack.name)] : []
+function describeCastAfterHit(cast, stack) {
+  const { castMessage, castMessageOne } = cast?.spell.lasting ?? {}
+  const message = stack.count === 1 && castMessageOne ? castMessageOne : castMessage
+  return message ? [message.replace('%s', stack.name)] : []
+}
 
 // A strike saved before the heads keeps the breath's one stack beyond as `breath`.
 const alsoHitsOf = ({ alsoHits, breath }) => alsoHits ?? (breath ? [breath] : [])
@@ -1629,6 +1632,13 @@ function endOwnAttackSpells(battle, stackId) {
 const removeSpellsFrom = (stack) => ({
   ...stack,
   spells: (stack.spells ?? []).filter(({ removable }) => removable === false)
+})
+
+const removeHarmfulSpellsFrom = (stack) => ({
+  ...stack,
+  spells: (stack.spells ?? []).filter(
+    (spell) => spell.curable === false || !isEndedBy(spell, { removesHarmful: true })
+  )
 })
 
 // Only the top creature is healed: creatures already killed stay dead.
@@ -1926,8 +1936,11 @@ export function summonDemons(battle, { stackId, corpseId, count, hex }) {
 
 export const castRemovingSpell = (battle, cast) => castOnStacks(battle, cast, removeSpellsFrom)
 
-export const castHealingSpell = (battle, { healing, ...cast }) =>
-  castOnStacks(battle, cast, (stack) => healTopCreature(stack, healing))
+export const castHealingSpell = (battle, { healing, removesHarmful, ...cast }) =>
+  castOnStacks(battle, cast, (stack) => {
+    const healed = healTopCreature(stack, healing)
+    return removesHarmful ? removeHarmfulSpellsFrom(healed) : healed
+  })
 
 // The attack itself, before the attacker's turn ends.
 export function resolveAttack(battle, { stackId, targetId, path, strikes }) {
