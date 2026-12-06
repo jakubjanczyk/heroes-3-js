@@ -19,6 +19,7 @@ import { builtIn, townOwner } from '../../../game/heroes/state/towns.js'
 import { townBuildingsCatalogue } from '../../../game/heroes/town-buildings.js'
 import { activePlayer, heroIdAt } from '../../../game/state/queries.js'
 import {
+  APP_COMMAND_MAGE_GUILD_LEARN_REQUESTED,
   APP_COMMAND_MAGE_GUILD_OPEN_REQUESTED,
   APP_FACT_HERO_HIRED,
   APP_FACT_HERO_SPELL_BOOK_BOUGHT,
@@ -185,8 +186,8 @@ export const registerMageGuildModule = defineModule(
       open(townId)
     }
 
-    function buySpellBook(townId, heroId) {
-      if (goldOf(townId) < SPELL_BOOK_COST.GOLD_PILE || heroInTown(townId) !== heroId) {
+    function buySpellBook(townId, heroId, gold = goldOf(townId)) {
+      if (gold < SPELL_BOOK_COST.GOLD_PILE || heroInTown(townId) !== heroId) {
         return
       }
       emitAll([
@@ -202,6 +203,17 @@ export const registerMageGuildModule = defineModule(
         { type: APP_FACT_HERO_SPELL_BOOK_BOUGHT, detail: { heroId, entityId: townId } }
       ])
       rollAndTeach(townId, heroId)
+    }
+
+    function learnFor({ heroId, entityId, treasury }) {
+      if (!hasGuild(entityId)) {
+        return
+      }
+      if (!hasSpellBook(heroById(state.get(), heroId))) {
+        buySpellBook(entityId, heroId, treasury?.GOLD_PILE ?? 0)
+        return
+      }
+      rollAndTeach(entityId, heroId)
     }
 
     function answerSpellBookOffer({ choice, subject }) {
@@ -226,6 +238,10 @@ export const registerMageGuildModule = defineModule(
         {
           type: APP_COMMAND_MAGE_GUILD_OPEN_REQUESTED,
           handler: (event) => requestOpen(event.detail.entityId)
+        },
+        {
+          type: APP_COMMAND_MAGE_GUILD_LEARN_REQUESTED,
+          handler: (event) => learnFor(event.detail)
         },
         {
           type: APP_UI_INTERACTION_MODAL_CONFIRMED,
@@ -268,6 +284,7 @@ export const registerMageGuildModule = defineModule(
     consumes: [
       APP_FACT_WORLD_READY,
       APP_COMMAND_MAGE_GUILD_OPEN_REQUESTED,
+      APP_COMMAND_MAGE_GUILD_LEARN_REQUESTED,
       APP_UI_INTERACTION_MODAL_CONFIRMED,
       APP_FACT_TOWN_VISITED,
       APP_FACT_HERO_HIRED,

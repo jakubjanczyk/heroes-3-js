@@ -88,6 +88,7 @@ export const APP_COMMAND_TOWN_STACK_SPLIT_REQUESTED = 'command.town.stackSplit.r
 export const APP_COMMAND_TAVERN_OPEN_REQUESTED = 'command.tavern.open.requested'
 export const APP_COMMAND_TAVERN_HIRE_REQUESTED = 'command.tavern.hire.requested'
 export const APP_COMMAND_MAGE_GUILD_OPEN_REQUESTED = 'command.mageGuild.open.requested'
+export const APP_COMMAND_MAGE_GUILD_LEARN_REQUESTED = 'command.mageGuild.learn.requested'
 export const APP_COMMAND_MARKETPLACE_OPEN_REQUESTED = 'command.marketplace.open.requested'
 export const APP_COMMAND_MARKETPLACE_TRADE_REQUESTED = 'command.marketplace.trade.requested'
 export const APP_COMMAND_TOWN_GATE_OPEN_REQUESTED = 'command.townGate.open.requested'

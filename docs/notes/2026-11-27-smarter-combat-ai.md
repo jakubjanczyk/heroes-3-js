@@ -13,7 +13,9 @@ Roadmap 5.7b, "Smarter combat AI". Follows `docs/notes/2026-10-20-combat-ai.md` 
    - **5.7b.5b Control spells**: Blind, Berserk, Hypnotize, Forgetfulness and Dispel.
    - **5.7b.5c Healing and raising**: Cure, Clone and Sacrifice. Resurrection, Animate Dead and the summoned elementals can't be cast by anyone yet; they come with those spells (5.8 later), weighed the same way.
 6. **5.7b.6 A computer hero retreats** when the battle is lost; it never surrenders, and it accepts every surrender of the player's.
-7. **5.7b.7 Spells on the adventure map side**: a computer hero learning spells in a Mage Guild, and weighing the Mage Guild, the School of Magic, Knowledge and spell points (left out in 8.4.3, 8.4.7b and 8.4.8 until computer heroes cast).
+7. **5.7b.7 Spells on the adventure map side**, in two parts (left out in 8.4.3, 8.4.7b and 8.4.8 until computer heroes cast):
+   - **5.7b.7a Learning spells**: a computer hero learns its town's Mage Guild spells, and buys a spell book there.
+   - **5.7b.7b Weighing magic**: the Mage Guild as a building to build, the School of Magic's Power or Knowledge, spell points as a reward, and the hero's magic in its strength.
 
 ## The game's rules
 
@@ -83,7 +85,9 @@ Checked in the reference engine's battle AI (`attemptCastingSpell` and its scori
 - **Decided.** The caster's own stacks caught by Berserk count once, as the threat rule (not 4 times as own losses do for damage spells). No rule against attacking a stack just blinded. Berserk is weighed only on hexes whose area holds a stack.
 - **Scenarios** (`behavior.battle-ai-spells.test.js`, "control spells"): Blind on the worthiest stack; nothing more while it is still blind; Forgetfulness on the Archers, not the Pikemen; hypnotized Pikemen attack the hero's other stack; Berserk on two enemy stacks side by side, one attacks the other; Berserk not aimed where it takes in the Swordsmen; Dispel takes Slow off the Swordsmen; Advanced Dispel takes Bloodlust off the Pikemen; Blind chosen over a Bolt that kills little.
 
-### For the build
+- Not covered by a test: a computer hero walking into its town during its turn and learning there. It learns by the same command, sent each time the hero stands in its own town before a move, but no test map yet makes the computer choose to walk into its own town.
+
+### Where it is built
 
 - `game/heroes/battle-ai-spells.js:69` `castsOfSpell` takes only `spell.damage`; it gains the lasting spells, each weighed by a new `worthOfLastingCast` with `heroCastDetail` (`game/heroes/hero-casts.js:122`) and `castLastingSpell` (`game/heroes/battle.js:1652`).
 - A stack's threat comes from `game/heroes/battle-ai.js`: `findAttackWorthMost` (`:102`) and `weighArrival` (`:171`) are exported through one `threatOf(battle, stack)`; nothing of their own plans changes.
@@ -115,7 +119,9 @@ Checked in the reference engine's battle AI (`attemptCastingSpell`): it has no r
 - **Picking, the cast itself, Auto combat**: as 5.7b.4 and 5.7b.5a (the cast the player's, "The %s cannot see!" for Blind, Auto combat casts them for the player's hero).
 - **Unchanged.** Frenzy is already weighed (5.7b.5a). The stacks' own turns: a stack still attacks a blind stack when that attack is worth the most, waking it.
 
-### For the build
+- Not covered by a test: a computer hero walking into its town during its turn and learning there. It learns by the same command, sent each time the hero stands in its own town before a move, but no test map yet makes the computer choose to walk into its own town.
+
+### Where it is built
 
 - `game/heroes/battle-ai-spells.js:51` `WEIGHED_EFFECTS` gains `blind`, `retaliationDamagePercent`, `shotDamagePercent`, `berserk` and `hypnotized`; `castsOfSpell` (`:112`) takes `removesSpells` too, and `weighCast` (`:93`) weighs a Dispel with `castRemovingSpell` (`game/heroes/battle.js:1815`) by the same threat change as `worthOfLastingCast` (`:81`).
 - `game/heroes/battle-ai.js:434` `threatOf`: nothing for a blind stack (`isBlind`, `game/heroes/battle-stats.js:33`); for a berserk one the attack `planNearestAttackOrMove` (`:399`) would make, weighed with `worthOfOutcome` (`:74`), or its arrival at the nearest stack.
@@ -146,7 +152,9 @@ The original game's AI isn't documented (the wiki has no page on it). The rule b
 - **Picking, the cast itself, Auto combat**: as 5.7b.4 and 5.7b.5a. The cast is the player's (`fact.battle.spell.cast`, its log line, "1 Swordsman rises from the dead!" for Sacrifice, the clone placed by `findCloneHex`), and the player's hero under Auto combat casts them too.
 - Resurrection, Animate Dead and the four Summon Elemental spells: no one casts them yet (5.8 later, `docs/ROADMAP.md` "The four Summon Elemental spells, Resurrection and Animate Dead"). With them, Resurrection and Animate Dead are weighed as Sacrifice's raising (health gained plus threat), the elementals as a clone (threat only, their health counts nothing).
 
-### For the build
+- Not covered by a test: a computer hero walking into its town during its turn and learning there. It learns by the same command, sent each time the hero stands in its own town before a move, but no test map yet makes the computer choose to walk into its own town.
+
+### Where it is built
 
 - `game/heroes/battle-ai-spells.js:112` `castsOfSpell` takes `spell.heals`, `spell.clones` and `spell.sacrifices` too.
 - `aimsOf` (`:18`): for Sacrifice, a `{ targetId, sacrificedId }` for each pair `sacrificeTargetIds` (`game/heroes/battle-sacrifice.js:35`) and `canBeSacrificed` (`:26`) allow; `chooseHeroSpellTargets` (`game/heroes/hero-casts.js`) already checks the pair. `planHeroCast` returns `sacrificedId` with the aim, which `castSpell` (`app/heroes/modules/battle.module.js`, around `:1240`) already takes.
@@ -180,13 +188,36 @@ Checked against the wiki's Combat page (raw source, "AI Retreat" and "Surrender"
 - Monsters, a garrison with no hero, and a hero defending a town never retreat (`canLeave`, `app/heroes/modules/battle.module.js:294`). The player's hero under Auto combat doesn't either (the wiki's prompt offering the player a retreat is left for later).
 - What happens after is what already happens when a hero leaves a battle: the retreating hero leaves the map for its player's tavern with its artifacts and one creature (8.1.10b, 8.4.6b), the winner gets the experience for the creatures it killed only (no 500), and the results window shows the player Victorious with "A glorious victory!" and "For valor in combat, … receives N experience". Unseen battles (8.4.5: a computer hero against monsters or another computer hero) retreat the same way, with no window; the monsters keep what is left.
 
-### For the build
+- Not covered by a test: a computer hero walking into its town during its turn and learning there. It learns by the same command, sent each time the hero stands in its own town before a move, but no test map yet makes the computer choose to walk into its own town.
+
+### Where it is built
 
 - A new `game/heroes/battle-retreat.js`: `sideStrength(battle, side, hero, definitions)` and `shouldRetreat(...)`, the two thresholds as named constants. Whether the player may retreat at all (a town with a Tavern other than the besieged one, `tavernCountOf`-like over `builtIn`, `game/heroes/state/towns.js:243`; the `defeatHero` goal, `victoryConditionOf`, `game/heroes/state/scenario-goal.js`) is worked out in the module from `state`.
 - `app/heroes/modules/battle.module.js` `continueBattle` (`:815`): when the active stack is the computer's (`!isPlayers(stack)`) on a side with a hero who may leave, and `castForTurnSide()` didn't cast, ask `shouldRetreat` before `playComputerTurn` (`:678`). A retreat emits `APP_FACT_BATTLE_FINISHED` with `{ outcome: BATTLE_OUTCOME_RETREATED, side }`, the computer's side, as `finishAs` (`:761`) does for the player; `finishBattle` (`:768`) closes it at once when unseen. `closeResults` (`:750`) then takes the existing paths: `defenderLeft` (`:607`) for a defender, `loseBattle` (`:592`) for an attacker. Check that `describeBattleResults` (`game/heroes/battle-results.js`) shows the player Victorious when the computer attacker retreats while the player defends, and the player's experience (`defendingHeroExperience`, `game/heroes/enemy-hero-battle.js:10`).
 - No new fact or event: the retreat is the saved `fact.battle.finished`, so a reload shows the results window again.
 - Tests: `tests/behavior/behavior.enemy-hero-battle.test.js` (red attacks blue) and `tests/behavior/behavior.computer-attacks.test.js` (blue attacks red; its `aWhitemoon` gives a town with a Tavern), a new `describe('blue retreating')` in each; `tests/behavior/behavior.computer-battles.test.js` for an unseen battle. Helpers already there: `waitForBattleResults`, `readBattleResultsSide`, `readBattleResultsMessage` (`tests/behavior/battle.utils.js:413`).
 - In progress elsewhere: 6.5.13e changes `game/heroes/battle.js`, `battle-damage.js` and the battle view; 6.5.14a is Necropolis's town. This part touches none of them.
+
+## 5.7b.7a Learning spells
+
+### The rules
+
+- A hero with a spell book learns a guild's spells on walking into the town, when a guild level is built while it is there, and when hired there (`docs/notes/2026-10-31-mage-guild.md`); nothing in the rules is the player's alone. Today a computer hero learns nothing: `fact.town.visited` is `viewingPlayerOnly` (`app/heroes/interaction-outcomes.js:406`), so the Mage Guild module never hears of its visit. Hiring and building already teach it (`app/heroes/modules/mage-guild.module.js:243-252`).
+- **Buying the book** (reference engine's AI, checked in its source, `AIGateway` town visit): a hero without a spell book in a town with Mage Guild level 1 buys one when the player's free gold (beyond what it keeps back) is at least 500, then learns the spells at once. The engine buys only for its main hero; we have no hero roles, so every computer hero buys one (agreed). The original game's AI is not documented.
+
+### What we decided
+
+- A computer hero standing in its own town on its turn (walked in, or there when its turn's moves are played, as recruiting is, `recruitWhereHeroStands`, `app/heroes/modules/computer-players.module.js:162`) learns the guild's spells. The book is bought after recruiting, from what is left beyond what blue keeps for a building (`spendableOf`, `:110`), so the army comes first.
+- Learning and buying save the same facts as the player's (`fact.hero.spells.learned`, `fact.resources.spent`, `fact.hero.spellBook.bought`); nothing opens on the player's screen.
+- What the player sees: the computer hero casting the guild's spell in a battle against them, and blue's gold 500 lower in the Thieves' Guild.
+
+- Not covered by a test: a computer hero walking into its town during its turn and learning there. It learns by the same command, sent each time the hero stands in its own town before a move, but no test map yet makes the computer choose to walk into its own town.
+
+### Where it is built
+
+- `computer-players.module.js` emits a new `command.mageGuild.learnRequested` `{ heroId, entityId }` next to its recruit commands (`recruitInTown`, `:126`); `mage-guild.module.js` handles it: buys the book when asked and affordable (`SPELL_BOOK_COST`), then `rollAndTeach` (`:122`). The amount it may spend travels on the command (`treasury`), as the module doesn't know what is kept back.
+- Tests: `tests/behavior/behavior.computer-attacks.test.js` (blue's hero casting, `:343`, `startBlueAttack`, `readCombatMessages`); give blue a town with `MAGE_GUILD_1` near the fight and spells definitions with one level-1 damage spell, so the roll is known.
+- In progress elsewhere: 6.5.13f (battle abilities) and 6.5.14a (Necropolis's town, PR #303: buildings and town data). This part touches neither.
 
 ## Left for later
 

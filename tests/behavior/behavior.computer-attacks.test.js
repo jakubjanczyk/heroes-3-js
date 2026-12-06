@@ -166,6 +166,7 @@ const definitions = {
       .withSchools(['AIR', 'EARTH', 'FIRE', 'WATER'])
       .withCosts([5, 4, 4, 4])
       .withDamage({ base: [10, 10, 20, 30], perPower: 10 })
+      .inMageGuildOf('CASTLE', 1)
       .build()
   },
   heroes: readGameData('heroes.json'),
@@ -808,6 +809,96 @@ describe('computer heroes attacking the player behavior', () => {
       expect(readBattleResultsMessage()).toEqual([
         `${HERO} surrenders to the enemy, and departs in shame.`
       ])
+    })
+  })
+
+  describe('blue learning spells', () => {
+    const blueTown = () =>
+      aTown()
+        .withId('blue-town')
+        .named('Rockland')
+        .ownedBy('blue')
+        .withBuildings(['MAGE_GUILD_1'])
+        .at(3, 2)
+
+    // Blue's hero stands in Rockland, two days' walk from the red hero, too far for the red hero to
+    // threaten the town, so blue's hero walks out and attacks on blue's second turn.
+    const aSpellScenario = ({ blueHero, town = blueTown(), definitionsUsed = definitions }) =>
+      aScenario()
+        .withSize(60, 4)
+        .withEntities(aRedHero([stack('PAPER_TIGER', 1)]).at(25, 3), blueHero.at(3, 2), town)
+        .withDefinitions(definitionsUsed)
+
+    const aBlueHeroInTown = () => aBlueHero([stack('WEAKLING', 10)]).withSpells([])
+
+    async function startBlueAttackFromTown(scenario, options) {
+      const app = await startBlueAttack(scenario, options)
+      await endTurn(app.user)
+      return app
+    }
+
+    async function fightARound(user) {
+      await moveActiveStackTo(user, 6, 10)
+      await waitMs(1000)
+    }
+
+    const CAST = `${BLUE_HERO} casts 'Magic Arrow' on the Paper Tiger.`
+
+    test("blue's hero with a spell book learns its town's guild spell and casts it", async () => {
+      const { user } = await startBlueAttackFromTown(
+        aSpellScenario({ blueHero: aBlueHeroInTown().withSpellBook(true) })
+      )
+
+      await fightARound(user)
+
+      expect(readCombatMessages()).toContain(CAST)
+    })
+
+    test("blue's hero without a spell book buys one in its town and casts the guild's spell", async () => {
+      const { user } = await startBlueAttackFromTown(
+        aSpellScenario({ blueHero: aBlueHeroInTown().withSpellBook(false) })
+      )
+
+      await fightARound(user)
+
+      expect(readCombatMessages()).toContain(CAST)
+    })
+
+    // Blue builds the Tavern first thing, which leaves it 400 of its 7500 gold.
+    test("blue's hero buys no spell book when blue can't spare 500 gold", async () => {
+      const { buildings, towns } = definitions
+      const priced = (ids) =>
+        Object.fromEntries(
+          Object.entries(ids).map(([id, building]) => [
+            id,
+            { ...building, cost: { GOLD_PILE: id === 'TAVERN' ? 7100 : 100000 } }
+          ])
+        )
+      const definitionsUsed = {
+        ...definitions,
+        buildings: priced(buildings),
+        towns: { ...towns, CASTLE: { ...towns.CASTLE, buildings: priced(towns.CASTLE.buildings) } }
+      }
+      const { user } = await startBlueAttackFromTown(
+        aSpellScenario({ blueHero: aBlueHeroInTown().withSpellBook(false), definitionsUsed })
+      )
+
+      await fightARound(user)
+
+      expect(readCombatMessages()).not.toContain(CAST)
+    })
+
+    test("blue's hero still casts the guild's spell after a reload", async () => {
+      const scenario = aSpellScenario({ blueHero: aBlueHeroInTown().withSpellBook(false) })
+      const eventLog = createMemoryEventLog()
+      await startBlueAttack(scenario, { eventLog })
+
+      const { user } = await setupApp(scenario, { eventLog })
+      await waitMs()
+      await endTurn(user)
+      await fightARound(user)
+
+      expect(readCombatMessages()).toContain(CAST)
     })
   })
 })
