@@ -63,7 +63,8 @@ export const spellArea = (spell, skillLevel) =>
 // A health limit is worked out for every creature at full health, a wounded one too.
 const stackHealth = (stack) => stack.count * stack.health
 
-export const spellTargeting = (spell, skillLevel, { healthBelow = null } = {}) => ({
+export const spellTargeting = (spell, skillLevel, { healthBelow = null, spellId = null } = {}) => ({
+  spellId,
   area: spellArea(spell, skillLevel),
   // A spell that only goes on stacks needs one in its area; a damage spell may hit nothing.
   areaNeedsTarget: Boolean(spell?.lasting && spell.area),
@@ -102,6 +103,7 @@ export const isImmuneTo = (targeting, target) =>
   (targeting.notOnWarMachines && target.warMachine) ||
   (targeting.mind && target.mindSpellImmune) ||
   isImmuneToSchools(target, targeting.schools) ||
+  Boolean(target.immuneToSpells?.includes(targeting.spellId)) ||
   (!targeting.ignoresSpellLevelImmunity && targeting.spellLevel <= getSpellLevelImmunity(target))
 
 export function isSpellTarget(targeting, target, casterSide) {

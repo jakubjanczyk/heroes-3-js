@@ -1,4 +1,4 @@
-import { hasFullBackpack } from './artifacts.js'
+import { hasFullBackpack, randomArtifactOfClass } from './artifacts.js'
 
 export const TREASURE_CHEST_NAME = 'Treasure Chest'
 
@@ -38,13 +38,6 @@ function rollTier(random) {
 
 const pick = (items, random) => items[Math.floor(random() * items.length)]
 
-function rollArtifact(definitions, random) {
-  const artifacts = Object.entries(definitions?.artifacts ?? {})
-    .filter(([, artifact]) => artifact.class === ARTIFACT_CHEST_CLASS)
-    .map(([artifactId]) => artifactId)
-  return pick(artifacts, random) ?? null
-}
-
 export const isGoldChestTier = (tier) => GOLD_TIERS.includes(tier)
 
 // What the scenario says the chest holds, or nothing when the game is to roll it.
@@ -66,7 +59,7 @@ export function rollChestContents(contents, definitions, random) {
   }
   return {
     tier,
-    artifact: rollArtifact(definitions, random),
+    artifact: randomArtifactOfClass(definitions, ARTIFACT_CHEST_CLASS, random),
     fullBackpackTier: pick(GOLD_TIERS, random)
   }
 }
