@@ -38,13 +38,19 @@ function isFirstWeekOfGame(state) {
   return month === 1 && week === 1
 }
 
-export function rolledResources({ resources, firstWeek, oneOf, anyOf, amount }, { state, random }) {
+function rolledOneResource({ anyOf, amount, goldPerUnit }, random) {
+  const resourceType = anyOf[Math.floor(random() * anyOf.length)]
+  const rolled = amount.min + Math.floor(random() * (amount.max - amount.min + 1))
+  return { [resourceType]: rolled, ...(goldPerUnit ? { GOLD_PILE: rolled * goldPerUnit } : {}) }
+}
+
+export function rolledResources(reward, { state, random }) {
+  const { resources, firstWeek, oneOf, anyOf } = reward
   if (oneOf) {
     return oneOf[Math.floor(random() * oneOf.length)]
   }
   if (anyOf) {
-    const resourceType = anyOf[Math.floor(random() * anyOf.length)]
-    return { [resourceType]: amount.min + Math.floor(random() * (amount.max - amount.min + 1)) }
+    return rolledOneResource(reward, random)
   }
   return firstWeek && isFirstWeekOfGame(state) ? firstWeek : resources
 }
