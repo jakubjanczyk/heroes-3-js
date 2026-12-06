@@ -8,6 +8,9 @@ import {
   APP_UI_TOWN_UPDATED
 } from '../../events.js'
 import { defineModule } from '../../modules/shared/module-runtime.js'
+import { renderArmyStack } from '../presentation/hero-box.js'
+
+const ARMY_SLOTS = 7
 
 export const registerSkeletonTransformerViewModule = defineModule(
   ({ emit, env }) => {
@@ -22,24 +25,35 @@ export const registerSkeletonTransformerViewModule = defineModule(
       return backdrop.querySelector(selector)
     }
 
-    function renderStack({ slot, name, count }) {
-      const item = document.createElement('li')
+    function renderStack(slot, name, count) {
       const button = document.createElement('button')
       button.type = 'button'
-      button.className = 'skeleton-transformer__stack'
+      button.className = 'army-slot skeleton-transformer__stack'
       button.dataset.slot = String(slot)
-      button.textContent = `${name} ${count}`
-      item.append(button)
+      button.setAttribute('aria-label', `${name} ${count}`)
+      button.append(renderArmyStack(document, { name, count }))
+      return button
+    }
+
+    function renderSlot(slot, isInTransformer) {
+      const item = document.createElement('li')
+      item.className = 'skeleton-transformer__slot'
+      const stack = offer.stacks.find((candidate) => candidate.slot === slot)
+      if (stack && inTransformer.has(slot) === isInTransformer) {
+        const name = isInTransformer ? stack.becomes : stack.name
+        item.append(renderStack(slot, name, stack.count))
+      }
       return item
     }
 
+    function renderArea(isInTransformer) {
+      return Array.from({ length: ARMY_SLOTS }, (_, slot) => renderSlot(slot, isInTransformer))
+    }
+
     function render() {
-      const inArea = (isInTransformer) =>
-        offer.stacks
-          .filter(({ slot }) => inTransformer.has(slot) === isInTransformer)
-          .map(renderStack)
-      part('[data-transformer-area="holding"]').replaceChildren(...inArea(false))
-      part('[data-transformer-area="transformer"]').replaceChildren(...inArea(true))
+      part('[data-transformer-area="holding"]').replaceChildren(...renderArea(false))
+      part('[data-transformer-area="transformer"]').replaceChildren(...renderArea(true))
+      part('[data-transformer-action="convert"]').disabled = inTransformer.size === 0
     }
 
     function open(detail) {

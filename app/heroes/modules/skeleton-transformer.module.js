@@ -1,6 +1,7 @@
 import { isTown } from '../../../game/domain/entity-queries.js'
 import {
   hasSkeletonTransformer,
+  skeletonOf,
   transformedArmy
 } from '../../../game/heroes/skeleton-transformer.js'
 import { viewingPlayersArmy } from '../../../game/heroes/state/armies.js'
@@ -37,11 +38,16 @@ export const registerSkeletonTransformerModule = defineModule(
       return found ? { heroId, army: found.army ?? [] } : null
     }
 
+    function pluralName(creatureId) {
+      const creature = definitions.monsters?.[creatureId]
+      return creature?.namePlural ?? creature?.name ?? creatureId
+    }
+
     function describeStack(stack, slot) {
-      const creature = definitions.monsters?.[stack.creature]
       return {
         slot,
-        name: creature?.namePlural ?? creature?.name ?? stack.creature,
+        name: pluralName(stack.creature),
+        becomes: pluralName(skeletonOf(stack.creature, definitions.monsters)),
         count: stack.count
       }
     }

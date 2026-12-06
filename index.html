@@ -711,8 +711,12 @@
             </div>
           </div>
           <div class="building-window__buttons">
-            <button class="building-window__button skeleton-transformer__text-button" type="button" data-transformer-action="move-all" title="Move every stack into the Transformer">Move all</button>
-            <button class="building-window__button skeleton-transformer__text-button" type="button" data-transformer-action="convert" aria-keyshortcuts="Enter" title="Turn the creatures in the Transformer into Skeletons (Enter)">Convert</button>
+            <button class="building-window__button" type="button" data-transformer-action="move-all" aria-label="Move all" title="Move every stack into the Transformer">
+              <svg class="skeleton-transformer__icon" viewBox="0 0 24 16" aria-hidden="true"><path d="M3 4 L9 8 L3 12 M11 4 L17 8 L11 12 M19 3 L19 13" /></svg>
+            </button>
+            <button class="building-window__button" type="button" data-transformer-action="convert" aria-label="Convert" aria-keyshortcuts="Enter" title="Turn the creatures in the Transformer into Skeletons (Enter)" disabled>
+              <svg class="town-hall__check" viewBox="0 0 24 16" aria-hidden="true"><path d="M5 8.5 L9.5 13 L19 3" /></svg>
+            </button>
             <button class="building-window__button" type="button" data-transformer-action="cancel" aria-label="Cancel" aria-keyshortcuts="Escape" title="Leave the Transformer (Escape)">
               <svg class="town-hall__cross" viewBox="0 0 24 16" aria-hidden="true"><path d="M7 2 L17 14 M17 2 L7 14" /></svg>
             </button>

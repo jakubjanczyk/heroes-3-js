@@ -860,7 +860,7 @@ function readTransformerArea(areaName) {
   const area = within(getSkeletonTransformer()).getByRole('list', { name: areaName })
   return within(area)
     .queryAllByRole('button')
-    .map((stack) => stack.textContent)
+    .map((stack) => stack.getAttribute('aria-label'))
 }
 
 export function readTransformerHoldingArea() {
@@ -881,6 +881,10 @@ async function clickTransformerButton(user, name) {
 
 export async function moveAllIntoTransformer(user) {
   await clickTransformerButton(user, 'Move all')
+}
+
+export function getConvertButton() {
+  return within(getSkeletonTransformer()).getByRole('button', { name: 'Convert' })
 }
 
 export async function convertInTransformer(user) {

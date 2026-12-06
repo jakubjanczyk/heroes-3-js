@@ -9,6 +9,7 @@ import {
   clickBuildingOnPicture,
   clickTransformerStack,
   convertInTransformer,
+  getConvertButton,
   moveAllIntoTransformer,
   querySkeletonTransformer,
   readGarrison,
@@ -82,14 +83,14 @@ describe('Skeleton Transformer', () => {
     expect(readTransformerSide()).toEqual([])
   })
 
-  test('clicking a stack moves it to the transformer, and clicking it again moves it back', async () => {
+  test('clicking a stack moves it to the transformer, shown as the Skeletons it will become, and clicking it there moves it back', async () => {
     const { user } = await openTransformer()
 
     await clickTransformerStack(user, 'Archers 4')
     expect(readTransformerHoldingArea()).toEqual(['Pikemen 10'])
-    expect(readTransformerSide()).toEqual(['Archers 4'])
+    expect(readTransformerSide()).toEqual(['Skeletons 4'])
 
-    await clickTransformerStack(user, 'Archers 4')
+    await clickTransformerStack(user, 'Skeletons 4')
     expect(readTransformerHoldingArea()).toEqual(['Pikemen 10', 'Archers 4'])
     expect(readTransformerSide()).toEqual([])
   })
@@ -132,6 +133,7 @@ describe('Skeleton Transformer', () => {
     const { user } = await openTransformer(aTransformerScenario({ army: [greenDragons(2)] }))
 
     await moveAllIntoTransformer(user)
+    expect(readTransformerSide()).toEqual(['Bone Dragons 2'])
     await convertInTransformer(user)
 
     expect(readVisitingHeroArmy()[0]).toBe('Bone Dragons 2')
@@ -156,6 +158,12 @@ describe('Skeleton Transformer', () => {
     await convertInTransformer(user)
 
     expect(readGarrison()[0]).toBe('Skeletons 6')
+  })
+
+  test('Convert cannot be clicked while the transformer is empty', async () => {
+    await openTransformer()
+
+    expect(getConvertButton().disabled).toBe(true)
   })
 
   test('cancelling closes the window and leaves the army as it was', async () => {
