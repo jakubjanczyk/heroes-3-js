@@ -37,6 +37,8 @@ import { registerOwnerFlagViewModule } from './modules/owner-flag-view.module.js
 import { registerScenarioInfoModule } from './modules/scenario-info.module.js'
 import { registerScenarioInfoViewModule } from './modules/scenario-info-view.module.js'
 import { registerScholarModule } from './modules/scholar.module.js'
+import { registerSkeletonTransformerModule } from './modules/skeleton-transformer.module.js'
+import { registerSkeletonTransformerViewModule } from './modules/skeleton-transformer-view.module.js'
 import { registerSpellBookViewModule } from './modules/spell-book-view.module.js'
 import { registerStackDismissalModule } from './modules/stack-dismissal.module.js'
 import { registerStackUpgradeModule } from './modules/stack-upgrade.module.js'
@@ -92,6 +94,7 @@ export const heroesAppContent = Object.freeze({
     registerMarketplaceModule,
     registerBlacksmithModule,
     registerTownGateModule,
+    registerSkeletonTransformerModule,
     registerTownVisitBonusesModule,
     registerScholarModule,
     registerEagleEyeModule,
@@ -128,6 +131,7 @@ export const heroesAppContent = Object.freeze({
     registerHeroScreenViewModule,
     registerSpellBookViewModule,
     registerTownPortalViewModule,
+    registerSkeletonTransformerViewModule,
     registerHeroExchangeViewModule,
     registerMusicModule
   ])

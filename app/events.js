@@ -93,6 +93,9 @@ export const APP_COMMAND_MARKETPLACE_OPEN_REQUESTED = 'command.marketplace.open.
 export const APP_COMMAND_MARKETPLACE_TRADE_REQUESTED = 'command.marketplace.trade.requested'
 export const APP_COMMAND_TOWN_GATE_OPEN_REQUESTED = 'command.townGate.open.requested'
 export const APP_COMMAND_TOWN_GATE_REQUESTED = 'command.townGate.requested'
+export const APP_COMMAND_SKELETON_TRANSFORMER_OPEN_REQUESTED =
+  'command.skeletonTransformer.open.requested'
+export const APP_COMMAND_SKELETON_TRANSFORMER_REQUESTED = 'command.skeletonTransformer.requested'
 export const APP_COMMAND_BLACKSMITH_OPEN_REQUESTED = 'command.blacksmith.open.requested'
 export const APP_COMMAND_BLACKSMITH_BUY_REQUESTED = 'command.blacksmith.buy.requested'
 export const APP_COMMAND_THIEVES_GUILD_OPEN_REQUESTED = 'command.thievesGuild.open.requested'
@@ -252,6 +255,8 @@ export const APP_UI_ADVENTURE_SPELL_PICKED = 'ui.spellBook.adventureSpellPicked'
 // The towns Town Portal can go to, for the player to pick one.
 export const APP_UI_TOWN_PORTAL_TOWNS_OFFERED = 'ui.townPortal.townsOffered'
 export const APP_UI_TOWN_GATE_TOWNS_OFFERED = 'ui.townGate.townsOffered'
+// The army the Skeleton Transformer works on: the visiting hero's, or the garrison.
+export const APP_UI_SKELETON_TRANSFORMER_OPENED = 'ui.skeletonTransformer.opened'
 // The map waits for the player to pick a tile for `spellId`, until the aim ends.
 export const APP_UI_MAP_AIMING_STARTED = 'ui.mapAiming.started'
 export const APP_UI_MAP_AIMING_ENDED = 'ui.mapAiming.ended'
