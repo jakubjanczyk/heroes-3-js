@@ -105,7 +105,7 @@ As in H3, the popup is shown only while the right mouse button is held down and 
 See `docs/notes/2026-12-02-entity-metadata.md`.
 - [x] Entities support `metadata` field in scenario JSON: `{ title, description, image, links[], tags[] }`
 - [x] Metadata displayed in right-click panels (title, description, picture, `https` links in a new tab)
-- [ ] Metadata in interaction modals: with signs (7.20)
+- [x] Metadata in interaction modals: with signs (7.20)
 - [x] Entity `displayName` field (overrides type-based default name)
 - [x] Entity `flavor` field (short text shown on hover in bottom info bar)
 - [ ] Validation: scenario loader validates entity metadata schema (waits for scenarios from elsewhere, as AGENTS.md says of data checks)
@@ -1284,7 +1284,9 @@ The Marketplace and the Trading Post first, then the services one part each. See
 - [ ] A gold mine taken by creatures: the hero fights them, then the mine is flagged like the others (3.3)
 
 ### 7.20 Signs and Ocean Bottles
-- [ ] A sign shows the scenario's message when visited; an Ocean Bottle (on water, 7.10) shows it and is gone
+See `docs/notes/2026-12-06-signs.md`.
+- [x] A sign shows the scenario's message on every visit, or one of the game's 25 random texts drawn once when the game starts; it gives nothing and stays
+- [ ] An Ocean Bottle (on water, 7.10) shows it and is gone
 
 ### 7.21 Underground Level
 - [ ] A scenario with two levels, surface and underground, each with its own terrain, objects and fog of war

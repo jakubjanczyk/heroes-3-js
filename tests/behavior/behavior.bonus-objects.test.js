@@ -17,6 +17,7 @@ import {
   queryLevelUpPopup,
   readMessage,
   readMessageRewards,
+  readMessageTitle,
   readPrimarySkills
 } from './adventure-panels.utils.js'
 import {
@@ -647,5 +648,124 @@ describe('An object with a chance of what it holds', () => {
     await enterEntrance()
 
     expect(readMessage()).toBe(WAGON_EMPTY)
+  })
+})
+
+const OWN_MESSAGE = 'Turn back, traveller.'
+const FIRST_RANDOM_TEXT = 'Do Not Enter'
+const LAST_RANDOM_TEXT = 'Keep Out'
+const FIRST_TEXT_ROLL = () => 0
+const LAST_TEXT_ROLL = () => 0.99
+
+const signDefinitions = {
+  ...pickupDefinitions,
+  bonusObjects: {
+    SIGN: {
+      name: 'Sign',
+      visits: 'always',
+      standsBeside: true,
+      rolls: { message: { per: 'game', anyOf: [FIRST_RANDOM_TEXT, LAST_RANDOM_TEXT] } },
+      messages: { gives: '{message}' }
+    }
+  }
+}
+
+// The sign stands at (2, 1); the first hero is right below it, the second at (0, 2).
+function setupSignMap({ message, random = FIRST_TEXT_ROLL, eventLog } = {}) {
+  const sign = aBonusObject().withType('SIGN').at(2, 1)
+  return setupMovementBehaviorApp({
+    loadGameOptions: aScenario()
+      .withSize(5, 3)
+      .withEntities(
+        aHero().withName('Sir Christian').at(2, 2),
+        aHero().withId('hero-2').withName('Valeska').at(0, 2),
+        message === undefined ? sign : sign.withMessage(message)
+      )
+      .withDefinitions(signDefinitions)
+      .build(),
+    appConfig: { random },
+    eventLog
+  })
+}
+
+describe('Sign', () => {
+  test('the hero stops beside it and reads its message, untitled', async () => {
+    await setupSignMap({ message: OWN_MESSAGE })
+
+    await enterEntrance()
+
+    expectHeroAt(2, 2)
+    expect(readMessage()).toBe(OWN_MESSAGE)
+    expect(readMessageTitle()).toBeNull()
+  })
+
+  test('shows its message again on the next visit', async () => {
+    const { user } = await setupSignMap({ message: OWN_MESSAGE })
+    await enterEntrance()
+    await closeInteractionModal(user)
+
+    await enterEntrance()
+
+    expect(readMessage()).toBe(OWN_MESSAGE)
+  })
+
+  test("shows another of the player's heroes the same message", async () => {
+    const { user } = await setupSignMap({ message: OWN_MESSAGE })
+    await enterEntrance()
+    await closeInteractionModal(user)
+    await walkTo(3, 2)
+
+    await visitWithSecondHero(user)
+
+    expect(readMessage()).toBe(OWN_MESSAGE)
+  })
+
+  test('one with no message shows the random text drawn for it', async () => {
+    await setupSignMap({ random: LAST_TEXT_ROLL })
+
+    await enterEntrance()
+
+    expect(readMessage()).toBe(LAST_RANDOM_TEXT)
+  })
+
+  test('its random text is the same after a reload', async () => {
+    const eventLog = createMemoryEventLog()
+    await setupSignMap({ random: LAST_TEXT_ROLL, eventLog })
+
+    await setupSignMap({ random: FIRST_TEXT_ROLL, eventLog })
+    await enterEntrance()
+
+    expect(readMessage()).toBe(LAST_RANDOM_TEXT)
+  })
+
+  test('gives nothing and stays on the map', async () => {
+    const { user } = await setupSignMap({ message: OWN_MESSAGE })
+
+    await enterEntrance()
+    expect(readMessageRewards()).toEqual([])
+    await closeInteractionModal(user)
+
+    expect(getBonusObjectEntity()).not.toBeNull()
+    expectResourceTotal('Gold', 0)
+  })
+
+  test('the status bar names it without saying visited, also after visits', async () => {
+    const { user } = await setupSignMap({ message: OWN_MESSAGE })
+    await enterEntrance()
+    await closeInteractionModal(user)
+    await enterEntrance()
+    await closeInteractionModal(user)
+
+    await hoverTile(user, 2, 1)
+
+    expectStatusBarText('Sign')
+  })
+
+  test('the right-click popup says only its name', async () => {
+    const { user } = await setupSignMap({ message: OWN_MESSAGE })
+    await enterEntrance()
+    await closeInteractionModal(user)
+
+    expect(await readPopupOn(user, 2, 1)).toEqual(['Sign'])
   })
 })
