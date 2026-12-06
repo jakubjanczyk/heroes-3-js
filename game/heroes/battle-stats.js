@@ -146,8 +146,19 @@ const withSpells = (stack, kind) =>
 const withinLimits = (value) =>
   Math.max(-MORALE_AND_LUCK_LIMIT, Math.min(MORALE_AND_LUCK_LIMIT, value))
 
+// A morale that can't drop below a floor still gets no good morale where morale is cancelled.
+const withMoraleFloor = (stack, morale) => {
+  if (stack.moraleAtLeast === null || stack.moraleAtLeast === undefined) {
+    return morale
+  }
+  const floor = stack.cancelledInBattle?.includes('morale')
+    ? Math.min(0, stack.moraleAtLeast)
+    : stack.moraleAtLeast
+  return Math.max(floor, morale)
+}
+
 export const getStackMorale = (stack) =>
-  stack.unaffectedByMorale ? 0 : withinLimits(withSpells(stack, 'morale'))
+  stack.unaffectedByMorale ? 0 : withinLimits(withMoraleFloor(stack, withSpells(stack, 'morale')))
 
 // There is no bad luck: luck below 0 does nothing.
 export const getStackLuck = (stack) => Math.max(0, withinLimits(withSpells(stack, 'luck')))
