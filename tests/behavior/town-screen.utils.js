@@ -834,3 +834,63 @@ export async function goThroughTownGate(user, townName) {
 export async function cancelTownGate(user) {
   await user.click(within(getTownGate()).getByRole('button', { name: 'Cancel' }))
 }
+
+function getSkeletonTransformer() {
+  return screen.getByRole('dialog', { name: 'Skeleton Transformer' })
+}
+
+export function querySkeletonTransformer() {
+  return screen.queryByRole('dialog', { name: 'Skeleton Transformer' })
+}
+
+export function readSkeletonTransformerTexts() {
+  return within(getSkeletonTransformer())
+    .getAllByRole('paragraph')
+    .map((paragraph) => paragraph.textContent)
+}
+
+export function readSkeletonTransformerHeadings() {
+  return within(getSkeletonTransformer())
+    .getAllByRole('heading')
+    .map((heading) => heading.textContent)
+}
+
+// Each stack as "<creature plural> <count>", in slot order.
+function readTransformerArea(areaName) {
+  const area = within(getSkeletonTransformer()).getByRole('list', { name: areaName })
+  return within(area)
+    .queryAllByRole('button')
+    .map((stack) => stack.getAttribute('aria-label'))
+}
+
+export function readTransformerHoldingArea() {
+  return readTransformerArea('Holding Area')
+}
+
+export function readTransformerSide() {
+  return readTransformerArea('Skeleton Transformer')
+}
+
+export async function clickTransformerStack(user, stackText) {
+  await user.click(within(getSkeletonTransformer()).getByRole('button', { name: stackText }))
+}
+
+async function clickTransformerButton(user, name) {
+  await user.click(within(getSkeletonTransformer()).getByRole('button', { name }))
+}
+
+export async function moveAllIntoTransformer(user) {
+  await clickTransformerButton(user, 'Move all')
+}
+
+export function getConvertButton() {
+  return within(getSkeletonTransformer()).getByRole('button', { name: 'Convert' })
+}
+
+export async function convertInTransformer(user) {
+  await clickTransformerButton(user, 'Convert')
+}
+
+export async function cancelTransformer(user) {
+  await clickTransformerButton(user, 'Cancel')
+}
