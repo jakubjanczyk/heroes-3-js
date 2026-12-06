@@ -19,6 +19,7 @@ import {
   isVisitableObject,
   rollMissingValues,
   rollsPer,
+  rollWeighted,
   visitableDefinition
 } from './definitions.js'
 import { describeRewards, gainsOf, spellPointsAtPercentOfMax } from './rewards.js'
@@ -128,6 +129,23 @@ function refusalOf(definition, visitContext) {
   return hasCost(cost) && !canPay(visitContext, cost) ? refusal('tooPoor') : null
 }
 
+// An object with chances of what it holds rolls one of them on the visit.
+function rewardsRolled(definition, random) {
+  if (!definition.rewardChances) {
+    return definition.rewards
+  }
+  const weighted = definition.rewardChances.map(({ chance, rewards }) => ({
+    chance,
+    value: rewards
+  }))
+  return rollWeighted(weighted, random())
+}
+
+function foundValues(gains, definitions) {
+  const found = gains.find((gain) => gain.type === 'artifact')
+  return found ? { artifact: definitions?.artifacts?.[found.artifact]?.name ?? found.artifact } : {}
+}
+
 function decide(definition, visitContext) {
   const refused = refusalOf(definition, visitContext)
   if (refused) {
@@ -141,7 +159,7 @@ function decide(definition, visitContext) {
     const choices = definition.choices.map((rewards) => gainsOf(rewards, context))
     return { ...offer, outcome: 'choice', messageKey: 'offer', choices, gains: [] }
   }
-  const gains = gainsOf(definition.rewards, context)
+  const gains = gainsOf(rewardsRolled(definition, context.random), context)
   if (definition.asksFirst && hasCost(cost)) {
     return { ...offer, outcome: 'question', messageKey: 'offer', gains }
   }
@@ -166,7 +184,11 @@ export function resolveVisit({ state, definitions, entity, heroId, random, entra
 
   const definition = visitableDefinition(definitions, entity)
   const decision = decide(definition, context)
-  const values = { ...context.values, ...decision.rolledValues }
+  const values = {
+    ...context.values,
+    ...decision.rolledValues,
+    ...foundValues(decision.gains, definitions)
+  }
   const key = messageKeyFor(definition, decision.messageKey, decision.gains)
   return {
     rolledValues: {},

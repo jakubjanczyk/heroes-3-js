@@ -140,6 +140,14 @@ function visitedTownBuildings(scenario, definitions) {
 // Each bonus object, resource generator and town building a hero can visit: the values it rolled
 // (a Tree of Knowledge's price, a Witch Hut's skill, this week's luck of a Fountain of Fortune),
 // the players whose heroes have been inside and whether any hero has this week.
+// A hero takes an object picked up, or one that stays on the map, from the tile next to it.
+function standingBeside({ pickedUp, standsBeside }) {
+  if (pickedUp) {
+    return { pickedUp: true, standsBeside: true }
+  }
+  return standsBeside ? { standsBeside: true } : {}
+}
+
 export const visitableObjectsSlice = {
   key: 'visitableObjects',
   initial: ({ scenario, definitions }) =>
@@ -150,7 +158,7 @@ export const visitableObjectsSlice = {
           {
             kind: entity.kind,
             type: entity.type,
-            ...(visitableDefinition(definitions, entity).pickedUp ? { pickedUp: true } : {})
+            ...standingBeside(visitableDefinition(definitions, entity))
           },
           scenarioValues(definitions, entity)
         )
@@ -312,6 +320,10 @@ export function wasVisitedThisWeek(state, entityId, entrance) {
 
 export function hasAnyoneBeenInside(state, entityId) {
   return (state.visitableObjects?.[entityId]?.visitedBy.length ?? 0) > 0
+}
+
+export function isStoodBeside(state, entityId) {
+  return state.visitableObjects?.[entityId]?.standsBeside === true
 }
 
 export function isPickedUp(state, entityId) {

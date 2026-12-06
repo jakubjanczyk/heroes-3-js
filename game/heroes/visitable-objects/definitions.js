@@ -100,7 +100,7 @@ export function fillText(text, definition, values, definitions) {
   return complete ? filled : null
 }
 
-function rollWeighted(weighted, roll) {
+export function rollWeighted(weighted, roll) {
   let threshold = 0
   for (const { chance, value } of weighted) {
     threshold += chance
