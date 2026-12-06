@@ -1681,11 +1681,10 @@ Checked against the Heroes 3 wiki's raw page source ("Bone Dragon and Ghost Drag
 - the roll at 20%: no aging line, Health unchanged
 - the aged stack's creature window shows Age and Health halved
 - health already lost stays lost: a top creature at 60 of 200 keeps 60 − 100 → 1, one at 160 keeps 60
-- the next hit on the aged stack kills by the halved health: 10 damage to aged Pikemen (health 10 → 5) kills 2, not 1
-- the aged stack strikes back already aged: the struck-back attack kills by the halved health
+- the next hit on the aged stack kills by the halved health: the Ager's strike back of 6 on aged Pikemen (top creature 1, health 5) kills 2, not 1
 - the dragons hit undead or non-living creatures with the roll under 20%: no aging
 - after three rounds Health is back and the top creature has the lost hit points back
-- Cure on the aged stack takes Age off and gives the health back
+- Dispel on the aged stack takes Age off and gives the top creature its lost health back (Cure also heals, which would hide it)
 - aged a second time: still halved once, Age lasts three rounds from the second hit
 - after a reload: still aged, Health still halved
 
