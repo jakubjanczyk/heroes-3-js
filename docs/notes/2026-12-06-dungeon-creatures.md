@@ -95,6 +95,85 @@ Checked against the wiki's raw source ("Harpy and Harpy Hag", "Special Ability: 
 - The computer weighing a Harpy's safe return when it picks a target (5.7b).
 - HotA's strike without returning.
 
+## The Medusas' Stone Gaze (6.5.16c)
+
+Checked against the Heroes 3 wiki's raw page source ("Medusa and Medusa Queen" with the RoE manual quoted there; "Petrifying attack", which Stone Gaze and Petrification redirect to; "Basilisk and Greater Basilisk"; `Translation_Data/GENRLTXT.TXT` for the log; `Translation_Data/SPTRAITS.TXT` for the name) and the reference engine (the Medusas' spell after the attack, Stone Gaze, chance 20, melee only; the Stone Gaze ability spell: level 3, cannot act, no retaliation and 50% less damage, each until attacked or for its rounds, not on war machines, neither helpful nor harmful; the Troglodytes' immunity to it).
+
+### The rules
+
+- After a Medusa's or Medusa Queen's **melee** hit, a 20% chance to turn the struck stack to stone for 3 rounds (manual: "Their hand-to-hand attacks ... have a 20% chance of petrifying their targets for three rounds"; engine: chance 20, melee only). Their shots never petrify. The strike back counts too (wiki: "after they have attacked or retaliated").
+- A stack the hit kills isn't petrified (as the Unicorns' blinding).
+- A petrified stack can't act: it loses its turns as a blind stack does, and can't strike back (wiki: petrified by the Medusas' attack, "the target will not have a chance to retaliate"; engine: no retaliation).
+- Attacked while petrified (melee or shot): it takes half the damage, is freed, and strikes back at full strength (manual: "take 50% damage, and become unfrozen when attacked"; wiki: "takes half damage (both melee and ranged attacks) and retaliates at full strength").
+- It ends after 3 rounds, when attacked, or by Cure or Dispel (wiki).
+- Who can't be petrified (wiki's list, engine): war machines; Troglodytes and Infernal Troglodytes (`immuneToSpells`); Green, Gold, Red and Black Dragons, which is their level immunity since Stone Gaze is a level 3 spell (engine); Magic Elementals (not built). Undead and non-living creatures can be petrified (neither source spares them).
+- The log, after the damage line: "The Pikemen have been turned to stone!" / "The Pikeman has been turned to stone!" (`core.genrltxt.559` / `558`).
+- The name in the creature window: "Stone Gaze" (`SPTRAITS.TXT`).
+- The Basilisks (Fortress) have the same ability; with their faction it is only data.
+
+### What we decided (6.5.16c)
+
+- Stone Gaze is a spell entry `STONE_GAZE` in `game/data/spells.json` beside `DISEASE` and `AGE`: `special: true`, `level: 3`, `notOnWarMachines`, `lasting.effects` `petrified: [1, 1, 1, 1]`, `meleeDamageTakenPercent` and `rangedDamageTakenPercent` `[-50, ...]`, `castMessage` / `castMessageOne`. Description text in our own wording (the game's isn't in the sources): "Turns the creatures to stone: they can't move or strike back, and take half damage until attacked."
+- The Medusas' `spellAfterAttack: { "spell": "STONE_GAZE", "chance": 20, "rounds": 3, "skill": 0 }`; shots never call `castAfterHit` (only the melee `strikeSequence` does, `game/heroes/battle-damage.js:233`), so melee only comes for free.
+- `"STONE_GAZE"` joins `immuneToSpells` on both Troglodytes (`game/data/monsters.json:1643`, `:1660`).
+- A spell that wears off when the stack is attacked: today that is `wakeUp` (`game/heroes/battle.js:513`), which knows only `blind`. It takes `petrified` off too.
+- The strike back: a stack petrified before this attack is freed by the hit and strikes back at full strength; one petrified by this very hit doesn't strike back. So in `strikeSequence` (`game/heroes/battle-damage.js:243`) the struck stack loses an earlier petrification before the retaliation check, and the new one (the cast) blocks it.
+- A damage spell frees a petrified stack too (decided by the user; the sources only speak of attacks). It does its full damage: the halving is for attacks (engine). Breath, the death cloud, the heads' and other also-hit strikes are attacks: half damage, and they free it (as they wake a blind stack now).
+- Magic resistance: see the open question below.
+- Refactor first, small: the places that ask `isBlind` to mean "can't act" (`actingStacks` `game/heroes/battle.js:511`, the next stack `:595`, the Harpies' return `:2000`, the AI `game/heroes/battle-ai.js:446`, `game/heroes/self-aimed-shots.js:21`) ask one `cannotAct(stack)` in `game/heroes/battle-stats.js`, blind or petrified. The blind-only rule (retaliation at 50%) stays on `isBlind`.
+- A petrified Harpy doesn't return (6.5.16b decided so for any effect that stops it acting); the `cannotAct` check covers it.
+
+### How it is built (6.5.16c)
+
+- Data: `STONE_GAZE` in `game/data/spells.json` (beside `AGE`, `:1748`); `spellAfterAttack` on `MEDUSA` (`game/data/monsters.json:1732`) and `MEDUSA_QUEEN` (`:1750`); `immuneToSpells` on the Troglodytes.
+- `game/heroes/battle-stats.js`: `isPetrified`, `cannotAct`; the damage taken already reads `meleeDamageTakenPercent` / `rangedDamageTakenPercent` (`:95`).
+- `game/heroes/battle.js`: `wakeUp` (`:513`) also drops `petrified`; `hitStack` (`:1429`) and `describeCastAfterHit` (`:1435`) need no change; the `isBlind` call sites above become `cannotAct`.
+- `game/heroes/battle-damage.js` `strikeSequence` (`:243`): free an earlier petrification before the retaliation check; a fresh one (`castsSpell`) means no retaliation. The saved attack fact already carries `castsSpell`, so no new fact; a reload replays the same.
+- The view: the creature window lists Stone Gaze with its rounds as it lists Disease; the stack's picture greyed while petrified (a `petrified` class on the battle stack in `app/heroes/modules/battle-view.module.js`, beside the blind one if there is one, else new CSS).
+- The demo map already has Medusas (`scenarios/scenario.json:202`) and Troglodytes.
+- Tests: a new `tests/behavior/behavior.battle-stone-gaze.test.js`, built as `behavior.battle-disease.test.js` and `behavior.battle-blinding-attack.test.js`: a builder Medusa-like creature (`aCreatureDefinition().withSpellAfterAttack({ spell: 'STONE_GAZE', chance: 20, rounds: 3, skill: 0 })`), a builder Stone Gaze spell in the definitions, the roll set by `appConfig: { abilityRandom }`, fights from `battle-lasting-spells.fixtures.js`; creature window read with `readCreatureWindowStats` / `readCreatureWindowSpells` (`tests/behavior/creature-window.utils.js`). The immunity case goes in `tests/behavior/behavior.battle-spell-immunities.test.js` ("creatures immune to one spell"), the Harpy case in `behavior.battle-strike-and-return.test.js`.
+
+### Planned scenarios (6.5.16c)
+
+`tests/behavior/behavior.battle-stone-gaze.test.js`:
+
+- the Medusas hit the Pikemen in melee with the roll under 20%: the log says "The Pikemen have been turned to stone!" after the damage line
+- the same with one Pikeman left: "The Pikeman has been turned to stone!"
+- the roll at 20%: no stone line, the Pikemen strike back
+- the petrified Pikemen don't strike back at the Medusas' hit
+- the creature window of the petrified Pikemen lists Stone Gaze
+- the petrified Pikemen lose their turns: the next round passes them over
+- the Medusas shoot the Pikemen with the roll under 20%: no stone line (shots never petrify)
+- the Swordsmen attack the Medusas and are struck back with the roll under 20%: the Swordsmen are turned to stone
+- the Medusas' hit kills the whole stack: no stone line
+- the Swordsmen attack the petrified Pikemen: they take half the damage, are freed (Stone Gaze gone from the creature window) and strike back at full strength
+- a shot at the petrified Pikemen does half the damage and frees them
+- a Magic Arrow on the petrified Pikemen does its full damage and frees them
+- after three rounds the Pikemen act again
+- Cure on the petrified Pikemen frees them
+- the petrified Pikemen after a reload: still petrified, still pass their turns
+- the Medusas hit a war machine (First Aid Tent) with the roll under 20%: no stone line
+
+`tests/behavior/behavior.battle-spell-immunities.test.js` ("creatures immune to one spell"):
+
+- a creature immune to Stone Gaze (Troglodyte-like) is hit with the roll under 20%: not petrified, it strikes back
+
+`tests/behavior/behavior.battle-strike-and-return.test.js`:
+
+- the Harpies strike Medusas that turn them to stone with the strike back: they stay next to the Medusas
+
+### Decided with the user (6.5.16c)
+
+- Magic resistance: Disease and Age roll the target's resistance (decided in 6.5.13f, the sources silent). The engine counts Stone Gaze as neither helpful nor harmful, which its resistance skips, so Dwarves couldn't resist it; the wiki names only the Recanter's Cloak and Cursed Ground as stopping it. Decided: no resistance roll for Stone Gaze (a `resistible: false` on the spell).
+- A Crusader-like creature (strikes twice) turned to stone by the Medusas' strike back: it doesn't strike its second time (decided; the sources say nothing).
+
+### Left for later (6.5.16c)
+
+- The Basilisks (Fortress's creatures).
+- The Recanter's Cloak (artifact) and Cursed Ground (battlefield terrain) stopping it.
+- The computer doesn't weigh the petrify chance when it picks a target, nor see a petrified stack as one that won't strike back.
+- Stone Gaze's own animation and sound (10.3, 10.4).
+
 ## Left for later
 
 - Stone Gaze, Paralyzing Venom: 6.5.16c and 6.5.16d.
