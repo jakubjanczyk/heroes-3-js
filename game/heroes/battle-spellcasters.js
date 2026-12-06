@@ -47,7 +47,7 @@ export function getCasterSpellIds(battle, caster, target) {
       canCastInBattle(spell) &&
       isHelpful(spell) &&
       !hasSpell(target, spellId) &&
-      isSpellTarget(spellTargeting(spell, skillLevel), target, side) &&
+      isSpellTarget(spellTargeting(spell, skillLevel, { spellId }), target, side) &&
       isUseful(spell, { battle, side, target, enemies, spell, skillLevel })
     )
   })

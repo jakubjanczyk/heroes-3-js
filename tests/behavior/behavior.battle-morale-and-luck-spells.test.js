@@ -18,6 +18,7 @@ import {
   SWORDSMEN_CLOSE_BY,
   stack
 } from './battle-lasting-spells.fixtures.js'
+import { aCreatureDefinition } from './builders.js'
 
 const ALWAYS = () => 0
 const just = (chanceIn24) => () => chanceIn24 / 24 - 0.001
@@ -136,6 +137,44 @@ describe('battle morale and luck spells behavior', () => {
       await playOnToNextRound(user)
 
       expect(readCombatMessages()).not.toContain(LOW_MORALE('Pikemen'))
+    })
+  })
+
+  describe('creatures whose morale is at least +1', () => {
+    const BULLS = {
+      BULL: aCreatureDefinition()
+        .withName('Bull')
+        .withNamePlural('Bulls')
+        .withSpeed(3)
+        .withHealth(100)
+        .withMoraleAtLeast(1)
+        .build()
+    }
+
+    // Advanced Sorrow: -2 on the Bulls' morale.
+    test('given a monster stack with morale at least +1 under a spell that lowers morale when it acts with the roll just under 1 in 24 then it acts again', async () => {
+      const hero = aMoraleAndLuckCaster({ secondarySkills: [advanced('EARTH_MAGIC')] })
+      const { user } = await startBattle(
+        aFight({ hero, monster: 'BULL', count: 10, creatures: BULLS }),
+        { appConfig: { moraleRandom: just(1) } }
+      )
+      await castSpellAt(user, 'Sorrow', ENEMY_HEX)
+
+      await playOnToNextRound(user)
+
+      expect(readCombatMessages()).toContain(HIGH_MORALE('Bulls'))
+    })
+
+    test('given a hero wearing an artifact that cancels morale when a monster stack with morale at least +1 acts with the roll just under 1 in 24 then it does not act again', async () => {
+      const hero = aMoraleAndLuckCaster({ artifacts: ['SPIRIT'] })
+      const { user } = await startBattle(
+        aFight({ hero, monster: 'BULL', count: 10, creatures: BULLS }),
+        { appConfig: { moraleRandom: just(1) } }
+      )
+
+      await playOnToNextRound(user)
+
+      expect(readCombatMessages()).not.toContain(HIGH_MORALE('Bulls'))
     })
   })
 

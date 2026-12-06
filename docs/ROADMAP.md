@@ -965,7 +965,11 @@ In parts. See `docs/notes/2026-11-24-town-factions.md`.
   - [x] 6.5.14a Necropolis's town and its buildings: its dwellings, Hall, Mage Guild to level 5 with its spell odds, the moat and arrow towers, the Unearthed Graves, the Necromancy Amplifier and Cover of Darkness (built, their effects later), and the Skeleton Transformer turning the hero's or garrison's stacks into Skeletons (living dragons into Bone Dragons)
   - [ ] 6.5.14b Necropolis's town picture: its backdrop, its buildings' art and its Mage Guild window
 - [ ] 6.5.15 Necropolis's heroes and hero classes (Death Knights and Necromancers), Necromancy and the Necromancy Amplifier, and its map dwellings
-- [ ] The Titans' and Black Dragons' Hate, with Dungeon's creatures
+- [ ] 6.5.16 Dungeon's creatures, in four parts; see `docs/notes/2026-12-06-dungeon-creatures.md`:
+  - [x] 6.5.16a The fourteen creatures with the abilities the battle already reads, the Titans' and Black Dragons' Hate, the Troglodytes' immunity to Blind and the Minotaurs' morale of at least +1
+  - [ ] 6.5.16b The Harpies' strike and return
+  - [ ] 6.5.16c The Medusas' Stone Gaze, and the Troglodytes' immunity to it
+  - [ ] 6.5.16d The Scorpicores' Paralyzing Venom
 - [ ] Then each faction in three parts (its creatures; its town, special buildings, Mage Guild and walls; its heroes and map dwellings), in the order Rampart, Tower, Inferno, Necropolis, Dungeon, Stronghold, Fortress, Conflux
 - [ ] Each faction has unique buildings, creatures, and town view
 - [ ] Minimum viable: **Castle** faction fully implemented
