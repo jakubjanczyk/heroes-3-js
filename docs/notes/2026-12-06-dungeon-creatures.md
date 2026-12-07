@@ -176,9 +176,74 @@ Checked against the Heroes 3 wiki's raw page source ("Medusa and Medusa Queen" w
 - The computer doesn't weigh the petrify chance when it picks a target, nor see a petrified stack as one that won't strike back.
 - Stone Gaze's own animation and sound (10.3, 10.4).
 
+## The Scorpicores' Paralyzing Venom (6.5.16d)
+
+Checked against the Heroes 3 wiki's raw page source ("Manticore and Scorpicore", which Paralyzing venom and Paralyze redirect to, with the RoE manual quoted there; `Translation_Data/GENRLTXT.TXT` for the log; `Translation_Data/SPTRAITS.TXT` for the name) and the reference engine (the Scorpicores' spell after the attack, chance 20; the Paralyze ability spell: level 4, cannot act and no retaliation until attacked or for its rounds, its attack cut by 75% until after its next attack sequence, harmful, not on war machines).
+
+### The rules
+
+- After a Scorpicore's hit (it has no shot; the strike back counts, as the Medusas'), a 20% chance to paralyze the struck stack for 3 rounds (wiki: "the remainder of the current combat round and the two combat rounds thereafter"; engine: chance 20). Manticores don't have it.
+- A stack the hit kills isn't paralyzed.
+- A paralyzed stack can't act: it loses its turns as a blind or petrified stack does.
+- Unlike Stone Gaze it takes **full** damage (wiki: "Paralyzed creatures take full damage from attacks"; the manual's "take 50% damage" is copied from Petrification, the wiki says, and the engine has no damage reduction).
+- Attacked while paralyzed: it is freed and strikes back at a quarter of its strength (wiki: "retaliate at only a quarter of their strength"; engine: attack reduced by 75%).
+- It ends after 3 rounds, when attacked, or by Cure or Dispel (wiki).
+- Who can't be paralyzed: war machines; Gold and Black Dragons (their level immunity, Paralyze being level 4: Gold Dragons immune to levels 1 to 4, Black to all; Green and Red Dragons, immune to 1 to 3, can be); Magic Elementals (not built) (wiki's Resist list, engine). Troglodytes can (their immunity is to Blind and Stone Gaze, 6.5.16a).
+- The log, after the damage line: "The Pikemen are paralyzed and cannot move!" / "The Pikeman is paralyzed and cannot move!" (`core.genrltxt.564` / `563`).
+- The name in the creature window: "Paralyze" (`SPTRAITS.TXT`).
+
+### What we decided (6.5.16d)
+
+- `PARALYZE` in `game/data/spells.json` beside `STONE_GAZE` (`:1770`): `special: true`, `level: 4`, `notOnWarMachines`, `lasting.effects` `paralyzed: [1, 1, 1, 1]`, `retaliationDamagePercent: [-75, -75, -75, -75]`, `castMessage` / `castMessageOne`. Description in our own wording (the game's isn't in the sources): "Paralyzes the creatures: they can't move or strike back until attacked, then strike back at a quarter of their strength."
+- `SCORPICORE` (`game/data/monsters.json:1820`) gets `spellAfterAttack: { "spell": "PARALYZE", "chance": 20, "rounds": 3, "skill": 0 }` and "Paralyzing Venom." in its `abilityText`.
+- `game/heroes/battle-stats.js`: `isParalyzed`; `cannotAct` (`:37`) adds it. `wakeUp` (`game/heroes/battle.js:513`) drops `paralyzed` too, so an attack, shot, breath or damage spell frees it, as it frees a blind or petrified stack.
+- The quarter strike back comes free: the earlier paralysis stays on the stack until the sequence's `wakeUp`, so `getRetaliationDamagePercent` (`battle-stats.js:50`) reads its -75 as it reads Blind's -50.
+- A stack paralyzed by this very hit doesn't strike back (engine: no retaliation; wiki silent), as one turned to stone. In `strikeSequence` (`game/heroes/battle-damage.js:253`) the `!isPetrified(first.struck)` check also asks whether this hit paralyzed it (`first.castsSpell` and `isParalyzed`), since an earlier paralysis stays on the stack for the quarter strike back. Blind from the hit itself keeps its weaker strike back.
+- A Crusader-like creature paralyzed by the strike back doesn't strike its second time (as with Stone Gaze, line `:264`).
+- The battlefield: no picture of its own for now (the stone look is Stone Gaze's); the creature window lists Paralyze with its rounds.
+- The computer: a paralyzed stack is passed over by `cannotAct` in `game/heroes/battle-ai.js:446`; it doesn't weigh the paralyze chance.
+
+### How it is built (6.5.16d)
+
+- Data: `PARALYZE` in `game/data/spells.json`; `spellAfterAttack` and `abilityText` on `SCORPICORE`.
+- Code: `game/heroes/battle-stats.js` (`isParalyzed`, `cannotAct`), `game/heroes/battle.js` (`wakeUp`), `game/heroes/battle-damage.js` (`strikeSequence`, fresh-cast check). No new fact: the attack fact already carries `castsSpell`, a reload replays it.
+- Tests: a new `tests/behavior/behavior.battle-paralyzing-venom.test.js`, built as `behavior.battle-stone-gaze.test.js`: a builder Scorpicore-like creature ("Stingers", `aCreatureDefinition().withSpellAfterAttack({ spell: 'PARALYZE', chance: 20, rounds: 3, skill: 0 })`), a builder Paralyze spell in the definitions, the roll set by `appConfig: { abilityRandom }`, fights from `battle-lasting-spells.fixtures.js`; creature window read with `readCreatureWindowSpells` (`tests/behavior/creature-window.utils.js`).
+- The demo map: check for a Scorpicore with `node scripts/demo-map.mjs`; add a stack near the hero if there is none, so the screenshots can show it.
+
+### Planned scenarios (6.5.16d)
+
+`tests/behavior/behavior.battle-paralyzing-venom.test.js`:
+
+- the Stingers hit the Pikemen with the roll under 20%: the log says "The Pikemen are paralyzed and cannot move!" after the damage line
+- the same with one Pikeman left: "The Pikeman is paralyzed and cannot move!"
+- the roll at 20%: no paralysis line, the Pikemen strike back
+- the Pikemen paralyzed by the hit don't strike back
+- the creature window of the paralyzed Pikemen lists Paralyze
+- the paralyzed Pikemen lose their turns for three rounds and take their turn in the fourth
+- the Swordsmen attack the Stingers and are struck back with the roll under 20%: the Swordsmen are paralyzed
+- the Stingers' hit kills the whole stack: no paralysis line
+- the Stingers attack the paralyzed Pikemen again: full damage, freed (Paralyze gone from the creature window), and they strike back at a quarter of their damage
+- a shot at the paralyzed Pikemen does full damage and frees them
+- a Magic Arrow on the paralyzed Pikemen frees them
+- Cure on the paralyzed Swordsmen frees them
+- creatures immune to level 4 spells (Gold Dragon-like) hit with the roll under 20%: not paralyzed, they strike back
+- a First Aid Tent hit with the roll under 20%: not paralyzed
+- the paralyzed Pikemen after a reload: still lose their turn
+- (depends on the open question) Resisters hit with the roll under 20% and resistance rolled: not paralyzed / still paralyzed
+
+### Open questions (6.5.16d)
+
+- Magic resistance (Dwarves): the engine counts Paralyze as harmful, so its resistance applies; the wiki's Resist list doesn't name Dwarves. Disease and Age roll it (6.5.13f), Stone Gaze doesn't (6.5.16c, which the engine counts as neither). Proposed: roll it, as the engine does.
+- A stack paralyzed by the hit itself: no strike back (engine), as Stone Gaze; the wiki is silent.
+
+### Left for later (6.5.16d)
+
+- The Recanter's Cloak and Cursed Ground stopping it.
+- The computer doesn't weigh the paralyze chance or see a paralyzed stack as one striking back weaker.
+- Paralyze's own animation and sound (10.3, 10.4).
+
 ## Left for later
 
-- Stone Gaze, Paralyzing Venom: 6.5.16c and 6.5.16d.
 - Dungeon's town (Mana Vortex, Portal of Summoning, Academy of Battle Scholars, Mushroom Rings' +7 Troglodytes) and its heroes and map dwellings.
 - The creature popup listing abilities; a stack's own morale (the Minotaurs') in the battle's popups.
 - Cursed Ground (magical terrain, not built).
