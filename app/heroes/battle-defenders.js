@@ -52,8 +52,10 @@ import {
   APP_FACT_MONSTER_DEFEATED,
   APP_FACT_TOWN_CAPTURED,
   APP_FACT_TOWN_GARRISON_CHANGED,
-  APP_UI_DWELLING_RECRUIT_OPEN_REQUESTED
+  APP_UI_DWELLING_RECRUIT_OPEN_REQUESTED,
+  APP_UI_NOTICE_OPENED
 } from '../events.js'
+import { armyWithRaisedDead } from './necromancy-raising.js'
 
 const sumOf = (stacks) => stacks.reduce((sum, stack) => sum + stack.count, 0)
 
@@ -248,14 +250,23 @@ const enemyHero = {
     captureDefendedTown(fought)
   },
   lose(fought) {
-    const { emit, state, battle, started } = fought
+    const { emit, state, battle, started, definitions } = fought
     const { defender } = started
     const { army, ...armies } = enemyHeroArmy(state, defender)
     const after = splitGarrison({
       armyAfter: getArmyAfterBattle(battle, 'defender', army),
       ...armies
     })
-    emit(APP_FACT_HERO_ARMY_CHANGED, { heroId: defender.heroId, army: after.heroArmy })
+    const raised = armyWithRaisedDead({
+      state,
+      definitions,
+      battle,
+      heroId: defender.heroId,
+      beatenSide: 'attacker',
+      army: after.heroArmy
+    })
+    emit(APP_FACT_HERO_ARMY_CHANGED, { heroId: defender.heroId, army: raised.army })
+    raised.tell(emit)
     if (defender.townId) {
       emit(APP_FACT_TOWN_GARRISON_CHANGED, { entityId: defender.townId, garrison: after.garrison })
     }
@@ -343,5 +354,6 @@ export const battleDefenderEvents = Object.freeze([
   APP_FACT_MONSTER_DEFEATED,
   APP_FACT_TOWN_CAPTURED,
   APP_FACT_TOWN_GARRISON_CHANGED,
-  APP_UI_DWELLING_RECRUIT_OPEN_REQUESTED
+  APP_UI_DWELLING_RECRUIT_OPEN_REQUESTED,
+  APP_UI_NOTICE_OPENED
 ])
