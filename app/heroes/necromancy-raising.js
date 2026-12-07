@@ -8,6 +8,7 @@ import { heroById } from '../../game/heroes/state/hero-details.js'
 import { builtIn, townIdsOf } from '../../game/heroes/state/towns.js'
 import { heroOwner, viewingPlayer } from '../../game/state/queries.js'
 import { APP_UI_NOTICE_OPENED } from '../events.js'
+import { shortCreatureName } from './presentation/short-creature-name.js'
 
 function amplifiersOf(current, player) {
   return townIdsOf(current, player).filter((townId) =>
@@ -31,7 +32,13 @@ export function armyWithRaisedDead({ state, definitions, battle, heroId, beatenS
     emit(APP_UI_NOTICE_OPENED, {
       title: null,
       message: necromancyMessage({ count, name, namePlural }),
-      rewards: [{ label: count === 1 ? name : namePlural, caption: [String(count)] }]
+      rewards: [
+        {
+          label: count === 1 ? name : namePlural,
+          caption: [String(count)],
+          initials: shortCreatureName(name)
+        }
+      ]
     })
   }
   return { army: result.army, tell }
