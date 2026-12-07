@@ -265,7 +265,8 @@ function withoutLastingBonus(gains, { state, heroId, entity }) {
     : gains
 }
 
-// What saying yes to an object that asks on every visit gives. A rolled reward the hero can't
+// What saying yes to an object that asks on every visit gives; the message shows only what was
+// found, or the rewards given on every visit when nothing was. A rolled reward the hero can't
 // take (an artifact with a full backpack) leaves the object as it was for the next hero.
 function searched(definition, context) {
   const used = hasUsed(definition, context)
@@ -282,6 +283,7 @@ function searched(definition, context) {
     gains,
     visits: definition.visits,
     usesUp: !used && rolledGains.length === rolled.length,
+    shownGains: rolledGains.length > 0 ? rolledGains : gains,
     message: fillText(definition.messages?.[key], definition, values, context.definitions)
   }
 }
