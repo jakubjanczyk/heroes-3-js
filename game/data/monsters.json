@@ -1830,7 +1830,9 @@
     "growth": 2,
     "cost": { "GOLD_PILE": 1050 },
     "aiValue": 1589,
-    "abilities": ["flying", "doubleWide"]
+    "abilities": ["flying", "doubleWide"],
+    "spellAfterAttack": { "spell": "PARALYZE", "chance": 20, "rounds": 3, "skill": 0 },
+    "abilityText": "Paralyzing Venom."
   },
   "RED_DRAGON": {
     "name": "Red Dragon",
