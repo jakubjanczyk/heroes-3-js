@@ -199,7 +199,7 @@ export const registerVisitableObjectsModule = defineModule(
     function giveAndTell(visit, result) {
       const afterMessage = give(visit, result)
       if (isViewingPlayers(visit.heroId)) {
-        openMessage(result.message, rewardsOf(result.gains))
+        openMessage(result.message, rewardsOf(result.shownGains ?? result.gains))
       }
       emitAll(afterMessage)
     }

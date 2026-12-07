@@ -891,21 +891,20 @@ describe('An object that asks before every search', () => {
     expect(readMessage()).toBe(tombFinds('Amulet of the Undertaker'))
   })
 
-  test('saying yes gives an artifact of the rolled class, named, with the penalty under it', async () => {
+  test('saying yes gives an artifact of the rolled class and names it', async () => {
     const { user } = await setupTombMap({ random: MINOR_ROLL })
 
     await searchTomb(user)
 
     expect(readMessage()).toBe(tombFinds("Centaur's Axe"))
-    expect(readMessageRewards()).toEqual([`${MORALE_PENALTY} Morale`])
   })
 
-  test('the message shows the picture of the artifact found', async () => {
+  test('the message shows only the artifact found, not the penalty', async () => {
     const { user } = await setupTombMap({ random: MINOR_ROLL })
 
     await searchTomb(user)
 
-    expect(readMessagePictures()).toContain("Centaur's Axe")
+    expect(readMessagePictures()).toEqual(["Centaur's Axe"])
   })
 
   test("the penalty lowers the hero's morale, with the tomb's line in the morale popup", async () => {
