@@ -199,7 +199,7 @@ export const registerVisitableObjectsModule = defineModule(
     function giveAndTell(visit, result) {
       const afterMessage = give(visit, result)
       if (isViewingPlayers(visit.heroId)) {
-        openMessage(result.message, rewardsOf(result.gains))
+        openMessage(result.message, rewardsOf(result.shownGains ?? result.gains))
       }
       emitAll(afterMessage)
     }
@@ -250,6 +250,15 @@ export const registerVisitableObjectsModule = defineModule(
       })
     }
 
+    function saveVisit({ heroId, entity, player, result, entrance }) {
+      if (!result.asksEveryVisit) {
+        emit(APP_FACT_MAP_OBJECT_VISITED, visitedFact({ heroId, entity, player, result, entrance }))
+      }
+      if (hasAny(result.rolledValues)) {
+        emit(APP_FACT_MAP_OBJECT_VALUES_ROLLED, { values: { [entity.id]: result.rolledValues } })
+      }
+    }
+
     function visit(heroId, entity, tile) {
       const current = state.get()
       const player = heroOwner(current, heroId)
@@ -262,10 +271,7 @@ export const registerVisitableObjectsModule = defineModule(
         return
       }
 
-      emit(APP_FACT_MAP_OBJECT_VISITED, visitedFact({ heroId, entity, player, result, entrance }))
-      if (hasAny(result.rolledValues)) {
-        emit(APP_FACT_MAP_OBJECT_VALUES_ROLLED, { values: { [entity.id]: result.rolledValues } })
-      }
+      saveVisit({ heroId, entity, player, result, entrance })
       if (result.outcome === 'choice' || result.outcome === 'question') {
         if (isViewingPlayers(heroId)) {
           offer({ heroId, entity }, result)
@@ -290,9 +296,18 @@ export const registerVisitableObjectsModule = defineModule(
         choice: isQuestion ? null : choice,
         random
       })
-      if (accepted) {
-        emitAll(give({ heroId, entity }, accepted))
+      if (!accepted) {
+        return
       }
+      if (accepted.message === undefined) {
+        emitAll(give({ heroId, entity }, accepted))
+        return
+      }
+      if (accepted.usesUp) {
+        const player = heroOwner(state.get(), heroId)
+        emit(APP_FACT_MAP_OBJECT_VISITED, visitedFact({ heroId, entity, player, result: accepted }))
+      }
+      giveAndTell({ heroId, entity }, accepted)
     }
 
     return {

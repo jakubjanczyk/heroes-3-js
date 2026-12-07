@@ -1230,7 +1230,7 @@ In parts. See `docs/notes/2026-12-06-pickups.md`.
 - [x] **Campfire**: gold and one other resource
 - [x] **Lean-To**: a few of one resource
 - [x] 7.12.2 **Wagon** and **Corpse** (its messages say "Skeleton"; one object): an artifact or resources, or nothing; the object stays, emptied
-- [ ] **Warrior's Tomb**: an artifact, with a morale penalty for the hero who robs it; asks first
+- [x] 7.12.3 **Warrior's Tomb**: asks first, on every visit; an artifact for the first hero to search it, and -3 morale until the next battle for every hero who does
 - [ ] **Pandora's Box**: whatever the scenario puts in it (experience, resources, creatures, spells, artifacts, primary or secondary skills), sometimes guarded; asks first
 - [ ] On water (with boats, 7.10): **Sea Chest**, **Flotsam**, **Shipwreck Survivor**
 
