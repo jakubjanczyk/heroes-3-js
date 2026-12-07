@@ -973,7 +973,7 @@ In parts. See `docs/notes/2026-11-24-town-factions.md`.
   - [x] 6.5.16c The Medusas' Stone Gaze, and the Troglodytes' immunity to it
   - [ ] 6.5.16d The Scorpicores' Paralyzing Venom
 - [ ] 6.5.17 Dungeon's town, in two parts; see `docs/notes/2026-11-24-town-factions.md`, 6.5.17:
-  - [ ] 6.5.17a Dungeon's town and its buildings: its dwellings, Hall, Mage Guild to level 5 with its spell odds, the boiling oil moat and arrow towers, the Mushroom Rings, Mana Vortex and Academy of Battle Scholars, and the Portal of Summoning offering a creature from one of the owner's flagged dwellings each week
+  - [x] 6.5.17a Dungeon's town and its buildings: its dwellings, Hall, Mage Guild to level 5 with its spell odds, the boiling oil moat and arrow towers, the Mushroom Rings, Mana Vortex and Academy of Battle Scholars, and the Portal of Summoning offering a creature from one of the owner's flagged dwellings each week
   - [ ] 6.5.17b Dungeon's town picture: its backdrop, its buildings' art and its Mage Guild window
 - [ ] Then each faction in three parts (its creatures; its town, special buildings, Mage Guild and walls; its heroes and map dwellings), in the order Rampart, Tower, Inferno, Necropolis, Dungeon, Stronghold, Fortress, Conflux
 - [ ] Each faction has unique buildings, creatures, and town view
