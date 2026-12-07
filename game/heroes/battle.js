@@ -513,7 +513,10 @@ const actingStacks = (battle) => stacksTakingTurns(battle).filter((stack) => !ca
 const wakeUp = (stack) => ({
   ...stack,
   spells: (stack.spells ?? []).filter(
-    ({ effects }) => effects.blind === undefined && effects.petrified === undefined
+    ({ effects }) =>
+      effects.blind === undefined &&
+      effects.petrified === undefined &&
+      effects.paralyzed === undefined
   )
 })
 

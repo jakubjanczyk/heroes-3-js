@@ -231,12 +231,14 @@ Checked against the Heroes 3 wiki's raw page source ("Manticore and Scorpicore",
 - the paralyzed Pikemen after a reload: still lose their turn
 - (depends on the open question) Resisters hit with the roll under 20% and resistance rolled: not paralyzed / still paralyzed
 
-### Open questions (6.5.16d)
+### Decided with the user (6.5.16d)
 
 - Magic resistance (Dwarves): the engine counts Paralyze as harmful, so its resistance applies; the wiki's Resist list doesn't name Dwarves. Disease and Age roll it (6.5.13f), Stone Gaze doesn't (6.5.16c, which the engine counts as neither). Proposed: roll it, as the engine does.
 - A stack paralyzed by the hit itself: no strike back (engine), as Stone Gaze; the wiki is silent.
 
 ### Left for later (6.5.16d)
+
+- Built as planned, with both open questions decided as proposed: magic resistance rolls against Paralyze, and a stack paralyzed by the hit itself doesn't strike back. A Scorpicore stack is on the demo map at (41, 29).
 
 - The Recanter's Cloak and Cursed Ground stopping it.
 - The computer doesn't weigh the paralyze chance or see a paralyzed stack as one striking back weaker.
