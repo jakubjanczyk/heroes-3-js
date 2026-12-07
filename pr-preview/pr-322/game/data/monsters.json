@@ -1,0 +1,1993 @@
+{
+  "PIKEMAN": {
+    "name": "Pikeman",
+    "namePlural": "Pikemen",
+    "faction": "CASTLE",
+    "tier": 1,
+    "upgradesTo": "HALBERDIER",
+    "attack": 4,
+    "defense": 5,
+    "damage": {
+      "min": 1,
+      "max": 3
+    },
+    "health": 10,
+    "speed": 4,
+    "growth": 14,
+    "cost": {
+      "GOLD_PILE": 60
+    },
+    "aiValue": 80,
+    "abilities": ["immuneToJousting"]
+  },
+  "HALBERDIER": {
+    "name": "Halberdier",
+    "namePlural": "Halberdiers",
+    "faction": "CASTLE",
+    "tier": 1,
+    "attack": 6,
+    "defense": 5,
+    "damage": {
+      "min": 2,
+      "max": 3
+    },
+    "health": 10,
+    "speed": 5,
+    "growth": 14,
+    "cost": {
+      "GOLD_PILE": 75
+    },
+    "aiValue": 115,
+    "abilities": ["immuneToJousting"]
+  },
+  "ARCHER": {
+    "name": "Archer",
+    "namePlural": "Archers",
+    "faction": "CASTLE",
+    "tier": 2,
+    "upgradesTo": "MARKSMAN",
+    "attack": 6,
+    "defense": 3,
+    "damage": {
+      "min": 2,
+      "max": 3
+    },
+    "health": 10,
+    "speed": 4,
+    "growth": 9,
+    "cost": {
+      "GOLD_PILE": 100
+    },
+    "aiValue": 126,
+    "abilities": ["ranged"],
+    "shots": 12
+  },
+  "MARKSMAN": {
+    "name": "Marksman",
+    "namePlural": "Marksmen",
+    "faction": "CASTLE",
+    "tier": 2,
+    "attack": 6,
+    "defense": 3,
+    "damage": {
+      "min": 2,
+      "max": 3
+    },
+    "health": 10,
+    "speed": 6,
+    "growth": 9,
+    "cost": {
+      "GOLD_PILE": 150
+    },
+    "aiValue": 184,
+    "abilities": ["ranged", "shootsTwice"],
+    "shots": 24,
+    "abilityText": "Shoots twice."
+  },
+  "GRIFFIN": {
+    "name": "Griffin",
+    "monthOfCreature": true,
+    "namePlural": "Griffins",
+    "faction": "CASTLE",
+    "tier": 3,
+    "upgradesTo": "ROYAL_GRIFFIN",
+    "attack": 8,
+    "defense": 8,
+    "damage": {
+      "min": 3,
+      "max": 6
+    },
+    "health": 25,
+    "speed": 6,
+    "growth": 7,
+    "cost": {
+      "GOLD_PILE": 200
+    },
+    "aiValue": 351,
+    "abilities": ["flying", "doubleWide", "twoRetaliations"],
+    "abilityText": "Retaliates twice."
+  },
+  "ROYAL_GRIFFIN": {
+    "name": "Royal Griffin",
+    "namePlural": "Royal Griffins",
+    "faction": "CASTLE",
+    "tier": 3,
+    "attack": 9,
+    "defense": 9,
+    "damage": {
+      "min": 3,
+      "max": 6
+    },
+    "health": 25,
+    "speed": 9,
+    "growth": 7,
+    "cost": {
+      "GOLD_PILE": 240
+    },
+    "aiValue": 448,
+    "abilities": ["flying", "doubleWide", "unlimitedRetaliations"],
+    "abilityText": "Unlimited retaliations."
+  },
+  "SWORDSMAN": {
+    "name": "Swordsman",
+    "namePlural": "Swordsmen",
+    "faction": "CASTLE",
+    "tier": 4,
+    "upgradesTo": "CRUSADER",
+    "attack": 10,
+    "defense": 12,
+    "damage": {
+      "min": 6,
+      "max": 9
+    },
+    "health": 35,
+    "speed": 5,
+    "growth": 4,
+    "cost": {
+      "GOLD_PILE": 300
+    },
+    "aiValue": 445,
+    "abilities": []
+  },
+  "CRUSADER": {
+    "name": "Crusader",
+    "namePlural": "Crusaders",
+    "faction": "CASTLE",
+    "tier": 4,
+    "attack": 12,
+    "defense": 12,
+    "damage": {
+      "min": 7,
+      "max": 10
+    },
+    "health": 35,
+    "speed": 6,
+    "growth": 4,
+    "cost": {
+      "GOLD_PILE": 400
+    },
+    "aiValue": 588,
+    "abilities": ["strikesTwice"],
+    "abilityText": "Strikes twice."
+  },
+  "MONK": {
+    "name": "Monk",
+    "namePlural": "Monks",
+    "faction": "CASTLE",
+    "tier": 5,
+    "upgradesTo": "ZEALOT",
+    "attack": 12,
+    "defense": 7,
+    "damage": {
+      "min": 10,
+      "max": 12
+    },
+    "health": 30,
+    "speed": 5,
+    "growth": 3,
+    "cost": {
+      "GOLD_PILE": 400
+    },
+    "aiValue": 485,
+    "abilities": ["ranged"],
+    "shots": 12
+  },
+  "ZEALOT": {
+    "name": "Zealot",
+    "namePlural": "Zealots",
+    "faction": "CASTLE",
+    "tier": 5,
+    "attack": 12,
+    "defense": 10,
+    "damage": {
+      "min": 10,
+      "max": 12
+    },
+    "health": 30,
+    "speed": 7,
+    "growth": 3,
+    "cost": {
+      "GOLD_PILE": 450
+    },
+    "aiValue": 750,
+    "abilities": ["ranged", "noMeleePenalty"],
+    "shots": 24,
+    "abilityText": "No melee penalty."
+  },
+  "CAVALIER": {
+    "name": "Cavalier",
+    "namePlural": "Cavaliers",
+    "faction": "CASTLE",
+    "tier": 6,
+    "upgradesTo": "CHAMPION",
+    "attack": 15,
+    "defense": 15,
+    "damage": {
+      "min": 15,
+      "max": 25
+    },
+    "health": 100,
+    "speed": 7,
+    "growth": 2,
+    "cost": {
+      "GOLD_PILE": 1000
+    },
+    "aiValue": 1946,
+    "abilities": ["doubleWide", "jousting"],
+    "abilityText": "Jousting bonus."
+  },
+  "CHAMPION": {
+    "name": "Champion",
+    "namePlural": "Champions",
+    "faction": "CASTLE",
+    "tier": 6,
+    "attack": 16,
+    "defense": 16,
+    "damage": {
+      "min": 20,
+      "max": 25
+    },
+    "health": 100,
+    "speed": 9,
+    "growth": 2,
+    "cost": {
+      "GOLD_PILE": 1200
+    },
+    "aiValue": 2100,
+    "abilities": ["doubleWide", "jousting"],
+    "abilityText": "Jousting bonus."
+  },
+  "ANGEL": {
+    "name": "Angel",
+    "namePlural": "Angels",
+    "faction": "CASTLE",
+    "tier": 7,
+    "upgradesTo": "ARCHANGEL",
+    "attack": 20,
+    "defense": 20,
+    "damage": {
+      "min": 50,
+      "max": 50
+    },
+    "health": 200,
+    "speed": 12,
+    "growth": 1,
+    "cost": {
+      "GOLD_PILE": 3000,
+      "GEMS_PILE": 1
+    },
+    "aiValue": 5019,
+    "king": 2,
+    "hates": ["DEVIL", "ARCH_DEVIL"],
+    "abilities": ["flying", "raisesMorale"],
+    "abilityText": "Hates Devils."
+  },
+  "ARCHANGEL": {
+    "name": "Archangel",
+    "namePlural": "Archangels",
+    "faction": "CASTLE",
+    "tier": 7,
+    "attack": 30,
+    "defense": 30,
+    "damage": {
+      "min": 50,
+      "max": 50
+    },
+    "health": 250,
+    "speed": 18,
+    "growth": 1,
+    "cost": {
+      "GOLD_PILE": 5000,
+      "GEMS_PILE": 3
+    },
+    "aiValue": 8776,
+    "king": 2,
+    "hates": ["DEVIL", "ARCH_DEVIL"],
+    "abilities": ["flying", "doubleWide", "raisesMorale", "resurrects"],
+    "abilityText": "+1 morale.  Hates Devils. Resurrects allies."
+  },
+  "SKELETON": {
+    "name": "Skeleton",
+    "namePlural": "Skeletons",
+    "faction": "NECROPOLIS",
+    "tier": 1,
+    "upgradesTo": "SKELETON_WARRIOR",
+    "attack": 5,
+    "defense": 4,
+    "damage": {
+      "min": 1,
+      "max": 3
+    },
+    "health": 6,
+    "speed": 4,
+    "growth": 12,
+    "cost": {
+      "GOLD_PILE": 60
+    },
+    "aiValue": 60,
+    "abilities": ["undead"],
+    "abilityText": "Undead."
+  },
+  "SKELETON_WARRIOR": {
+    "name": "Skeleton Warrior",
+    "namePlural": "Skeleton Warriors",
+    "faction": "NECROPOLIS",
+    "tier": 1,
+    "attack": 6,
+    "defense": 6,
+    "damage": {
+      "min": 1,
+      "max": 3
+    },
+    "health": 6,
+    "speed": 5,
+    "growth": 12,
+    "cost": {
+      "GOLD_PILE": 70
+    },
+    "aiValue": 85,
+    "abilities": ["undead"],
+    "abilityText": "Undead."
+  },
+  "WALKING_DEAD": {
+    "name": "Walking Dead",
+    "namePlural": "Walking Dead",
+    "faction": "NECROPOLIS",
+    "tier": 2,
+    "upgradesTo": "ZOMBIE",
+    "attack": 5,
+    "defense": 5,
+    "damage": {
+      "min": 2,
+      "max": 3
+    },
+    "health": 15,
+    "speed": 3,
+    "growth": 8,
+    "cost": {
+      "GOLD_PILE": 100
+    },
+    "aiValue": 98,
+    "abilities": ["undead"],
+    "abilityText": "Undead."
+  },
+  "ZOMBIE": {
+    "name": "Zombie",
+    "namePlural": "Zombies",
+    "faction": "NECROPOLIS",
+    "tier": 2,
+    "attack": 5,
+    "defense": 5,
+    "damage": {
+      "min": 2,
+      "max": 3
+    },
+    "health": 20,
+    "speed": 4,
+    "growth": 8,
+    "cost": {
+      "GOLD_PILE": 125
+    },
+    "aiValue": 128,
+    "abilities": ["undead"],
+    "spellAfterAttack": { "spell": "DISEASE", "chance": 20, "rounds": 3, "skill": 0 },
+    "abilityText": "Undead. Disease."
+  },
+  "WIGHT": {
+    "name": "Wight",
+    "namePlural": "Wights",
+    "faction": "NECROPOLIS",
+    "tier": 3,
+    "upgradesTo": "WRAITH",
+    "regeneration": 50,
+    "attack": 7,
+    "defense": 7,
+    "damage": {
+      "min": 3,
+      "max": 5
+    },
+    "health": 18,
+    "speed": 5,
+    "growth": 7,
+    "cost": {
+      "GOLD_PILE": 200
+    },
+    "aiValue": 252,
+    "abilities": ["undead", "flying"],
+    "abilityText": "Undead. Regenerates."
+  },
+  "WRAITH": {
+    "name": "Wraith",
+    "regeneration": 50,
+    "manaDrain": 2,
+    "namePlural": "Wraiths",
+    "faction": "NECROPOLIS",
+    "tier": 3,
+    "attack": 7,
+    "defense": 7,
+    "damage": {
+      "min": 3,
+      "max": 5
+    },
+    "health": 18,
+    "speed": 7,
+    "growth": 7,
+    "cost": {
+      "GOLD_PILE": 230
+    },
+    "aiValue": 315,
+    "abilities": ["undead", "flying"],
+    "abilityText": "Undead. Regenerates. Drains enemy mana."
+  },
+  "VAMPIRE": {
+    "name": "Vampire",
+    "namePlural": "Vampires",
+    "faction": "NECROPOLIS",
+    "tier": 4,
+    "upgradesTo": "VAMPIRE_LORD",
+    "attack": 10,
+    "defense": 9,
+    "damage": {
+      "min": 5,
+      "max": 8
+    },
+    "health": 30,
+    "speed": 6,
+    "growth": 4,
+    "cost": {
+      "GOLD_PILE": 360
+    },
+    "aiValue": 555,
+    "abilities": ["undead", "flying", "noRetaliation"],
+    "abilityText": "Undead. No enemy retaliation."
+  },
+  "VAMPIRE_LORD": {
+    "name": "Vampire Lord",
+    "namePlural": "Vampire Lords",
+    "faction": "NECROPOLIS",
+    "tier": 4,
+    "attack": 10,
+    "defense": 10,
+    "damage": {
+      "min": 5,
+      "max": 8
+    },
+    "health": 40,
+    "speed": 9,
+    "growth": 4,
+    "cost": {
+      "GOLD_PILE": 500
+    },
+    "aiValue": 783,
+    "abilities": ["undead", "flying", "noRetaliation"],
+    "lifeDrain": 100,
+    "abilityText": "Undead. No enemy retaliation. Drains life."
+  },
+  "LICH": {
+    "name": "Lich",
+    "namePlural": "Liches",
+    "faction": "NECROPOLIS",
+    "tier": 5,
+    "upgradesTo": "POWER_LICH",
+    "attack": 13,
+    "defense": 10,
+    "damage": {
+      "min": 11,
+      "max": 13
+    },
+    "health": 30,
+    "speed": 6,
+    "growth": 3,
+    "cost": {
+      "GOLD_PILE": 550
+    },
+    "aiValue": 848,
+    "shots": 12,
+    "abilities": ["undead", "ranged"],
+    "areaShot": { "name": "Death Cloud", "livingOnly": true },
+    "abilityText": "Undead. Death cloud attack."
+  },
+  "POWER_LICH": {
+    "name": "Power Lich",
+    "namePlural": "Power Liches",
+    "faction": "NECROPOLIS",
+    "tier": 5,
+    "attack": 13,
+    "defense": 10,
+    "damage": {
+      "min": 11,
+      "max": 15
+    },
+    "health": 40,
+    "speed": 7,
+    "growth": 3,
+    "cost": {
+      "GOLD_PILE": 600
+    },
+    "aiValue": 1079,
+    "shots": 24,
+    "abilities": ["undead", "ranged"],
+    "areaShot": { "name": "Death Cloud", "livingOnly": true },
+    "abilityText": "Undead. Death cloud attack."
+  },
+  "BLACK_KNIGHT": {
+    "name": "Black Knight",
+    "namePlural": "Black Knights",
+    "faction": "NECROPOLIS",
+    "tier": 6,
+    "upgradesTo": "DREAD_KNIGHT",
+    "attack": 16,
+    "defense": 16,
+    "damage": {
+      "min": 15,
+      "max": 30
+    },
+    "health": 120,
+    "speed": 7,
+    "growth": 2,
+    "cost": {
+      "GOLD_PILE": 1200
+    },
+    "aiValue": 2087,
+    "spellAfterAttack": {
+      "spell": "CURSE",
+      "chance": 20,
+      "rounds": 3,
+      "skill": 2
+    },
+    "abilities": ["undead", "doubleWide"],
+    "abilityText": "Undead. Curses enemies."
+  },
+  "DREAD_KNIGHT": {
+    "name": "Dread Knight",
+    "namePlural": "Dread Knights",
+    "faction": "NECROPOLIS",
+    "tier": 6,
+    "attack": 18,
+    "defense": 18,
+    "damage": {
+      "min": 15,
+      "max": 30
+    },
+    "health": 120,
+    "speed": 9,
+    "growth": 2,
+    "cost": {
+      "GOLD_PILE": 1500
+    },
+    "aiValue": 2382,
+    "spellAfterAttack": {
+      "spell": "CURSE",
+      "chance": 20,
+      "rounds": 3,
+      "skill": 2
+    },
+    "deathBlowChance": 20,
+    "abilities": ["undead", "doubleWide"],
+    "abilityText": "Undead. Curses enemies. Death blow."
+  },
+  "BONE_DRAGON": {
+    "name": "Bone Dragon",
+    "namePlural": "Bone Dragons",
+    "faction": "NECROPOLIS",
+    "tier": 7,
+    "upgradesTo": "GHOST_DRAGON",
+    "attack": 17,
+    "defense": 15,
+    "damage": {
+      "min": 25,
+      "max": 50
+    },
+    "health": 150,
+    "speed": 9,
+    "growth": 1,
+    "cost": {
+      "GOLD_PILE": 1800
+    },
+    "aiValue": 3388,
+    "king": 1,
+    "enemyMorale": -1,
+    "abilities": ["undead", "flying", "doubleWide"],
+    "abilityText": "Undead. -1 to enemy morale."
+  },
+  "GHOST_DRAGON": {
+    "name": "Ghost Dragon",
+    "namePlural": "Ghost Dragons",
+    "faction": "NECROPOLIS",
+    "tier": 7,
+    "attack": 19,
+    "defense": 17,
+    "damage": {
+      "min": 25,
+      "max": 50
+    },
+    "health": 200,
+    "speed": 14,
+    "growth": 1,
+    "cost": {
+      "GOLD_PILE": 3000,
+      "MERCURY_PILE": 1
+    },
+    "aiValue": 4696,
+    "king": 1,
+    "enemyMorale": -1,
+    "abilities": ["undead", "flying", "doubleWide"],
+    "spellAfterAttack": { "spell": "AGE", "chance": 20, "rounds": 3, "skill": 0 },
+    "abilityText": "Undead. -1 to enemy morale. Aging."
+  },
+  "CENTAUR": {
+    "name": "Centaur",
+    "monthOfCreature": true,
+    "namePlural": "Centaurs",
+    "faction": "RAMPART",
+    "tier": 1,
+    "upgradesTo": "CENTAUR_CAPTAIN",
+    "attack": 5,
+    "defense": 3,
+    "damage": {
+      "min": 2,
+      "max": 3
+    },
+    "health": 8,
+    "speed": 6,
+    "growth": 14,
+    "cost": {
+      "GOLD_PILE": 70
+    },
+    "aiValue": 100,
+    "abilities": ["doubleWide"]
+  },
+  "CENTAUR_CAPTAIN": {
+    "name": "Centaur Captain",
+    "namePlural": "Centaur Captains",
+    "faction": "RAMPART",
+    "tier": 1,
+    "attack": 6,
+    "defense": 3,
+    "damage": {
+      "min": 2,
+      "max": 3
+    },
+    "health": 10,
+    "speed": 8,
+    "growth": 14,
+    "cost": {
+      "GOLD_PILE": 90
+    },
+    "aiValue": 138,
+    "abilities": ["doubleWide"]
+  },
+  "DWARF": {
+    "name": "Dwarf",
+    "namePlural": "Dwarves",
+    "faction": "RAMPART",
+    "tier": 2,
+    "upgradesTo": "BATTLE_DWARF",
+    "attack": 6,
+    "defense": 7,
+    "damage": {
+      "min": 2,
+      "max": 4
+    },
+    "health": 20,
+    "speed": 3,
+    "growth": 8,
+    "cost": {
+      "GOLD_PILE": 120
+    },
+    "aiValue": 138,
+    "magicResistance": 20,
+    "abilities": [],
+    "abilityText": "20% magic resistance."
+  },
+  "BATTLE_DWARF": {
+    "name": "Battle Dwarf",
+    "namePlural": "Battle Dwarves",
+    "faction": "RAMPART",
+    "tier": 2,
+    "attack": 7,
+    "defense": 7,
+    "damage": {
+      "min": 2,
+      "max": 4
+    },
+    "health": 20,
+    "speed": 5,
+    "growth": 8,
+    "cost": {
+      "GOLD_PILE": 150
+    },
+    "aiValue": 209,
+    "magicResistance": 40,
+    "abilities": [],
+    "abilityText": "40% magic resistance."
+  },
+  "WOOD_ELF": {
+    "name": "Wood Elf",
+    "namePlural": "Wood Elves",
+    "faction": "RAMPART",
+    "tier": 3,
+    "upgradesTo": "GRAND_ELF",
+    "attack": 9,
+    "defense": 5,
+    "damage": {
+      "min": 3,
+      "max": 5
+    },
+    "health": 15,
+    "speed": 6,
+    "growth": 7,
+    "cost": {
+      "GOLD_PILE": 200
+    },
+    "aiValue": 234,
+    "shots": 24,
+    "abilities": ["ranged"]
+  },
+  "GRAND_ELF": {
+    "name": "Grand Elf",
+    "namePlural": "Grand Elves",
+    "faction": "RAMPART",
+    "tier": 3,
+    "attack": 9,
+    "defense": 5,
+    "damage": {
+      "min": 3,
+      "max": 5
+    },
+    "health": 15,
+    "speed": 7,
+    "growth": 7,
+    "cost": {
+      "GOLD_PILE": 225
+    },
+    "aiValue": 331,
+    "shots": 24,
+    "abilities": ["ranged", "shootsTwice"],
+    "abilityText": "Shoots twice."
+  },
+  "PEGASUS": {
+    "name": "Pegasus",
+    "monthOfCreature": true,
+    "namePlural": "Pegasi",
+    "faction": "RAMPART",
+    "tier": 4,
+    "upgradesTo": "SILVER_PEGASUS",
+    "attack": 9,
+    "defense": 8,
+    "damage": {
+      "min": 5,
+      "max": 9
+    },
+    "health": 30,
+    "speed": 8,
+    "growth": 5,
+    "cost": {
+      "GOLD_PILE": 250
+    },
+    "aiValue": 518,
+    "abilities": ["flying", "doubleWide"],
+    "magicDamper": 2,
+    "abilityText": "Magic damper."
+  },
+  "SILVER_PEGASUS": {
+    "name": "Silver Pegasus",
+    "namePlural": "Silver Pegasi",
+    "faction": "RAMPART",
+    "tier": 4,
+    "attack": 9,
+    "defense": 10,
+    "damage": {
+      "min": 5,
+      "max": 9
+    },
+    "health": 30,
+    "speed": 12,
+    "growth": 5,
+    "cost": {
+      "GOLD_PILE": 275
+    },
+    "aiValue": 532,
+    "abilities": ["flying", "doubleWide"],
+    "magicDamper": 2,
+    "abilityText": "Magic damper."
+  },
+  "DENDROID_GUARD": {
+    "name": "Dendroid Guard",
+    "namePlural": "Dendroid Guards",
+    "faction": "RAMPART",
+    "tier": 5,
+    "upgradesTo": "DENDROID_SOLDIER",
+    "attack": 9,
+    "defense": 12,
+    "damage": {
+      "min": 10,
+      "max": 14
+    },
+    "health": 55,
+    "speed": 3,
+    "growth": 3,
+    "cost": {
+      "GOLD_PILE": 350
+    },
+    "aiValue": 517,
+    "abilities": [],
+    "binds": true,
+    "abilityText": "Binds enemies in place."
+  },
+  "DENDROID_SOLDIER": {
+    "name": "Dendroid Soldier",
+    "namePlural": "Dendroid Soldiers",
+    "faction": "RAMPART",
+    "tier": 5,
+    "attack": 9,
+    "defense": 12,
+    "damage": {
+      "min": 10,
+      "max": 14
+    },
+    "health": 65,
+    "speed": 4,
+    "growth": 3,
+    "cost": {
+      "GOLD_PILE": 425
+    },
+    "aiValue": 803,
+    "abilities": [],
+    "binds": true,
+    "abilityText": "Binds enemies in place."
+  },
+  "UNICORN": {
+    "name": "Unicorn",
+    "namePlural": "Unicorns",
+    "faction": "RAMPART",
+    "tier": 6,
+    "upgradesTo": "WAR_UNICORN",
+    "attack": 15,
+    "defense": 14,
+    "damage": {
+      "min": 18,
+      "max": 22
+    },
+    "health": 90,
+    "speed": 7,
+    "growth": 2,
+    "cost": {
+      "GOLD_PILE": 850
+    },
+    "aiValue": 1806,
+    "magicResistanceAura": 20,
+    "spellAfterAttack": {
+      "spell": "BLIND",
+      "chance": 20,
+      "rounds": 3,
+      "skill": 1
+    },
+    "abilities": ["doubleWide"],
+    "abilityText": "Aura of magic resistance.  Blinding attack."
+  },
+  "WAR_UNICORN": {
+    "name": "War Unicorn",
+    "namePlural": "War Unicorns",
+    "faction": "RAMPART",
+    "tier": 6,
+    "attack": 15,
+    "defense": 14,
+    "damage": {
+      "min": 18,
+      "max": 22
+    },
+    "health": 110,
+    "speed": 9,
+    "growth": 2,
+    "cost": {
+      "GOLD_PILE": 950
+    },
+    "aiValue": 2030,
+    "magicResistanceAura": 20,
+    "spellAfterAttack": {
+      "spell": "BLIND",
+      "chance": 20,
+      "rounds": 3,
+      "skill": 1
+    },
+    "abilities": ["doubleWide"],
+    "abilityText": "Aura of magic resistance. Blinding attack."
+  },
+  "GREEN_DRAGON": {
+    "skeletonTransformsTo": "BONE_DRAGON",
+    "name": "Green Dragon",
+    "namePlural": "Green Dragons",
+    "faction": "RAMPART",
+    "tier": 7,
+    "upgradesTo": "GOLD_DRAGON",
+    "attack": 18,
+    "defense": 18,
+    "damage": {
+      "min": 40,
+      "max": 50
+    },
+    "health": 180,
+    "speed": 10,
+    "growth": 1,
+    "cost": {
+      "GOLD_PILE": 2400,
+      "CRYSTAL_PILE": 1
+    },
+    "aiValue": 4872,
+    "king": 1,
+    "spellLevelImmunity": 3,
+    "breath": true,
+    "abilities": ["flying", "doubleWide"],
+    "abilityText": "Immune to spell levels 1-3."
+  },
+  "GOLD_DRAGON": {
+    "skeletonTransformsTo": "BONE_DRAGON",
+    "name": "Gold Dragon",
+    "namePlural": "Gold Dragons",
+    "faction": "RAMPART",
+    "tier": 7,
+    "attack": 27,
+    "defense": 27,
+    "damage": {
+      "min": 40,
+      "max": 50
+    },
+    "health": 250,
+    "speed": 16,
+    "growth": 1,
+    "cost": {
+      "GOLD_PILE": 4000,
+      "CRYSTAL_PILE": 2
+    },
+    "aiValue": 8613,
+    "king": 1,
+    "spellLevelImmunity": 4,
+    "breath": true,
+    "abilities": ["flying", "doubleWide"],
+    "abilityText": "Immune to spell levels 1-4."
+  },
+  "GREMLIN": {
+    "name": "Gremlin",
+    "monthOfCreature": true,
+    "namePlural": "Gremlins",
+    "faction": "TOWER",
+    "tier": 1,
+    "upgradesTo": "MASTER_GREMLIN",
+    "attack": 3,
+    "defense": 3,
+    "damage": {
+      "min": 1,
+      "max": 2
+    },
+    "health": 4,
+    "speed": 4,
+    "growth": 16,
+    "cost": {
+      "GOLD_PILE": 30
+    },
+    "aiValue": 44,
+    "abilities": []
+  },
+  "MASTER_GREMLIN": {
+    "name": "Master Gremlin",
+    "namePlural": "Master Gremlins",
+    "faction": "TOWER",
+    "tier": 1,
+    "attack": 4,
+    "defense": 4,
+    "damage": {
+      "min": 1,
+      "max": 2
+    },
+    "health": 4,
+    "speed": 5,
+    "growth": 16,
+    "cost": {
+      "GOLD_PILE": 40
+    },
+    "aiValue": 66,
+    "shots": 8,
+    "abilities": ["ranged"],
+    "abilityText": "Ranged attacker."
+  },
+  "STONE_GARGOYLE": {
+    "name": "Stone Gargoyle",
+    "namePlural": "Stone Gargoyles",
+    "faction": "TOWER",
+    "tier": 2,
+    "upgradesTo": "OBSIDIAN_GARGOYLE",
+    "attack": 6,
+    "defense": 6,
+    "damage": {
+      "min": 2,
+      "max": 3
+    },
+    "health": 16,
+    "speed": 6,
+    "growth": 9,
+    "cost": {
+      "GOLD_PILE": 130
+    },
+    "aiValue": 165,
+    "abilities": ["flying", "nonLiving"]
+  },
+  "OBSIDIAN_GARGOYLE": {
+    "name": "Obsidian Gargoyle",
+    "namePlural": "Obsidian Gargoyles",
+    "faction": "TOWER",
+    "tier": 2,
+    "attack": 7,
+    "defense": 7,
+    "damage": {
+      "min": 2,
+      "max": 3
+    },
+    "health": 16,
+    "speed": 9,
+    "growth": 9,
+    "cost": {
+      "GOLD_PILE": 160
+    },
+    "aiValue": 201,
+    "abilities": ["flying", "nonLiving"]
+  },
+  "STONE_GOLEM": {
+    "name": "Stone Golem",
+    "namePlural": "Stone Golems",
+    "faction": "TOWER",
+    "tier": 3,
+    "upgradesTo": "IRON_GOLEM",
+    "attack": 7,
+    "defense": 10,
+    "damage": {
+      "min": 4,
+      "max": 5
+    },
+    "health": 30,
+    "speed": 3,
+    "growth": 6,
+    "cost": {
+      "GOLD_PILE": 150
+    },
+    "aiValue": 260,
+    "spellDamageReduction": 50,
+    "abilities": ["nonLiving", "neutralMorale", "immuneToMindSpells"],
+    "abilityText": "Damage from spells reduced 50%."
+  },
+  "IRON_GOLEM": {
+    "name": "Iron Golem",
+    "namePlural": "Iron Golems",
+    "faction": "TOWER",
+    "tier": 3,
+    "attack": 9,
+    "defense": 10,
+    "damage": {
+      "min": 4,
+      "max": 5
+    },
+    "health": 35,
+    "speed": 5,
+    "growth": 6,
+    "cost": {
+      "GOLD_PILE": 200
+    },
+    "aiValue": 412,
+    "spellDamageReduction": 75,
+    "abilities": ["nonLiving", "neutralMorale", "immuneToMindSpells"],
+    "abilityText": "Damage from spells reduced 75%."
+  },
+  "MAGE": {
+    "name": "Mage",
+    "namePlural": "Magi",
+    "faction": "TOWER",
+    "tier": 4,
+    "upgradesTo": "ARCH_MAGE",
+    "attack": 11,
+    "defense": 8,
+    "damage": {
+      "min": 7,
+      "max": 9
+    },
+    "health": 25,
+    "speed": 5,
+    "growth": 4,
+    "cost": {
+      "GOLD_PILE": 350
+    },
+    "aiValue": 570,
+    "shots": 24,
+    "abilities": ["ranged", "noMeleePenalty", "noWallPenalty"],
+    "magicChanneler": 2,
+    "abilityText": "No melee penalty. Hero spells cost less."
+  },
+  "ARCH_MAGE": {
+    "name": "Arch Mage",
+    "namePlural": "Arch Magi",
+    "faction": "TOWER",
+    "tier": 4,
+    "attack": 12,
+    "defense": 9,
+    "damage": {
+      "min": 7,
+      "max": 9
+    },
+    "health": 30,
+    "speed": 7,
+    "growth": 4,
+    "cost": {
+      "GOLD_PILE": 450
+    },
+    "aiValue": 680,
+    "shots": 24,
+    "abilities": ["ranged", "noMeleePenalty", "noWallPenalty"],
+    "magicChanneler": 2,
+    "abilityText": "No melee penalty. Hero spells cost less."
+  },
+  "GENIE": {
+    "name": "Genie",
+    "namePlural": "Genies",
+    "faction": "TOWER",
+    "tier": 5,
+    "upgradesTo": "MASTER_GENIE",
+    "attack": 12,
+    "defense": 12,
+    "damage": {
+      "min": 13,
+      "max": 16
+    },
+    "health": 40,
+    "speed": 7,
+    "growth": 3,
+    "cost": {
+      "GOLD_PILE": 550
+    },
+    "aiValue": 884,
+    "hates": ["EFREETI", "EFREET_SULTAN"],
+    "abilities": ["flying"],
+    "abilityText": "Hates Efreet."
+  },
+  "MASTER_GENIE": {
+    "name": "Master Genie",
+    "namePlural": "Master Genies",
+    "faction": "TOWER",
+    "tier": 5,
+    "attack": 12,
+    "defense": 12,
+    "damage": {
+      "min": 13,
+      "max": 16
+    },
+    "health": 40,
+    "speed": 11,
+    "growth": 3,
+    "cost": {
+      "GOLD_PILE": 600
+    },
+    "aiValue": 942,
+    "casts": {
+      "times": 3,
+      "skillLevel": 2,
+      "power": 6,
+      "spells": [
+        "AIR_SHIELD",
+        "ANTI_MAGIC",
+        "BLESS",
+        "BLOODLUST",
+        "COUNTERSTRIKE",
+        "CURE",
+        "FIRE_SHIELD",
+        "FORTUNE",
+        "FRENZY",
+        "HASTE",
+        "MAGIC_MIRROR",
+        "MIRTH",
+        "PRAYER",
+        "PRECISION",
+        "PROTECTION_FROM_AIR",
+        "PROTECTION_FROM_EARTH",
+        "PROTECTION_FROM_FIRE",
+        "PROTECTION_FROM_WATER",
+        "SHIELD",
+        "SLAYER",
+        "STONE_SKIN"
+      ]
+    },
+    "hates": ["EFREETI", "EFREET_SULTAN"],
+    "abilities": ["flying"],
+    "abilityText": "Spellcaster: Random benefit. Hates Efreet."
+  },
+  "NAGA": {
+    "name": "Naga",
+    "namePlural": "Nagas",
+    "faction": "TOWER",
+    "tier": 6,
+    "upgradesTo": "NAGA_QUEEN",
+    "attack": 16,
+    "defense": 13,
+    "damage": {
+      "min": 20,
+      "max": 20
+    },
+    "health": 110,
+    "speed": 5,
+    "growth": 2,
+    "cost": {
+      "GOLD_PILE": 1100
+    },
+    "aiValue": 2016,
+    "abilities": ["doubleWide", "noRetaliation"],
+    "abilityText": "No enemy retaliation."
+  },
+  "NAGA_QUEEN": {
+    "name": "Naga Queen",
+    "namePlural": "Naga Queens",
+    "faction": "TOWER",
+    "tier": 6,
+    "attack": 16,
+    "defense": 13,
+    "damage": {
+      "min": 30,
+      "max": 30
+    },
+    "health": 110,
+    "speed": 7,
+    "growth": 2,
+    "cost": {
+      "GOLD_PILE": 1600
+    },
+    "aiValue": 2840,
+    "abilities": ["doubleWide", "noRetaliation"],
+    "abilityText": "No enemy retaliation."
+  },
+  "GIANT": {
+    "name": "Giant",
+    "namePlural": "Giants",
+    "faction": "TOWER",
+    "tier": 7,
+    "upgradesTo": "TITAN",
+    "attack": 19,
+    "defense": 16,
+    "damage": {
+      "min": 40,
+      "max": 60
+    },
+    "health": 150,
+    "speed": 7,
+    "growth": 1,
+    "cost": {
+      "GOLD_PILE": 2000,
+      "GEMS_PILE": 1
+    },
+    "aiValue": 3718,
+    "king": 3,
+    "abilities": ["immuneToMindSpells"],
+    "abilityText": "Mind spell immunity"
+  },
+  "TITAN": {
+    "name": "Titan",
+    "namePlural": "Titans",
+    "faction": "TOWER",
+    "tier": 7,
+    "attack": 24,
+    "defense": 24,
+    "damage": {
+      "min": 40,
+      "max": 60
+    },
+    "health": 300,
+    "speed": 11,
+    "growth": 1,
+    "cost": {
+      "GOLD_PILE": 5000,
+      "GEMS_PILE": 2
+    },
+    "aiValue": 7500,
+    "king": 3,
+    "shots": 24,
+    "abilities": ["ranged", "noMeleePenalty", "immuneToMindSpells"],
+    "hates": ["BLACK_DRAGON"],
+    "abilityText": "No melee penalty. Mind spell immunity.  Hates Black Dragons."
+  },
+  "IMP": {
+    "name": "Imp",
+    "namePlural": "Imps",
+    "faction": "INFERNO",
+    "tier": 1,
+    "upgradesTo": "FAMILIAR",
+    "attack": 2,
+    "defense": 3,
+    "damage": {
+      "min": 1,
+      "max": 2
+    },
+    "health": 4,
+    "speed": 5,
+    "growth": 15,
+    "cost": {
+      "GOLD_PILE": 50
+    },
+    "aiValue": 50,
+    "abilities": []
+  },
+  "FAMILIAR": {
+    "name": "Familiar",
+    "namePlural": "Familiars",
+    "faction": "INFERNO",
+    "tier": 1,
+    "attack": 4,
+    "defense": 4,
+    "damage": {
+      "min": 1,
+      "max": 2
+    },
+    "health": 4,
+    "speed": 7,
+    "growth": 15,
+    "cost": {
+      "GOLD_PILE": 60
+    },
+    "aiValue": 60,
+    "abilities": [],
+    "abilityText": "Magic channel."
+  },
+  "GOG": {
+    "name": "Gog",
+    "namePlural": "Gogs",
+    "faction": "INFERNO",
+    "tier": 2,
+    "upgradesTo": "MAGOG",
+    "attack": 6,
+    "defense": 4,
+    "damage": {
+      "min": 2,
+      "max": 4
+    },
+    "health": 13,
+    "speed": 4,
+    "growth": 8,
+    "cost": {
+      "GOLD_PILE": 125
+    },
+    "aiValue": 159,
+    "shots": 12,
+    "abilities": ["ranged"]
+  },
+  "MAGOG": {
+    "name": "Magog",
+    "namePlural": "Magogs",
+    "faction": "INFERNO",
+    "tier": 2,
+    "attack": 7,
+    "defense": 4,
+    "damage": {
+      "min": 2,
+      "max": 4
+    },
+    "health": 13,
+    "speed": 6,
+    "growth": 8,
+    "cost": {
+      "GOLD_PILE": 175
+    },
+    "aiValue": 240,
+    "shots": 24,
+    "areaShot": { "name": "Fireball" },
+    "abilities": ["ranged"],
+    "abilityText": "Fireball attack."
+  },
+  "HELL_HOUND": {
+    "name": "Hell Hound",
+    "namePlural": "Hell Hounds",
+    "faction": "INFERNO",
+    "tier": 3,
+    "upgradesTo": "CERBERUS",
+    "attack": 10,
+    "defense": 6,
+    "damage": {
+      "min": 2,
+      "max": 7
+    },
+    "health": 25,
+    "speed": 7,
+    "growth": 5,
+    "cost": {
+      "GOLD_PILE": 200
+    },
+    "aiValue": 357,
+    "abilities": ["doubleWide"]
+  },
+  "CERBERUS": {
+    "name": "Cerberus",
+    "namePlural": "Cerberi",
+    "faction": "INFERNO",
+    "tier": 3,
+    "attack": 10,
+    "defense": 8,
+    "damage": {
+      "min": 2,
+      "max": 7
+    },
+    "health": 25,
+    "speed": 8,
+    "growth": 5,
+    "cost": {
+      "GOLD_PILE": 250
+    },
+    "aiValue": 392,
+    "abilities": ["doubleWide", "noRetaliation"],
+    "threeHeads": true,
+    "abilityText": "3-headed attack. Enemies cannot retaliate."
+  },
+  "DEMON": {
+    "name": "Demon",
+    "namePlural": "Demons",
+    "faction": "INFERNO",
+    "tier": 4,
+    "upgradesTo": "HORNED_DEMON",
+    "attack": 10,
+    "defense": 10,
+    "damage": {
+      "min": 7,
+      "max": 9
+    },
+    "health": 35,
+    "speed": 5,
+    "growth": 4,
+    "cost": {
+      "GOLD_PILE": 250
+    },
+    "aiValue": 445,
+    "abilities": []
+  },
+  "HORNED_DEMON": {
+    "name": "Horned Demon",
+    "namePlural": "Horned Demons",
+    "faction": "INFERNO",
+    "tier": 4,
+    "attack": 10,
+    "defense": 10,
+    "damage": {
+      "min": 7,
+      "max": 9
+    },
+    "health": 40,
+    "speed": 6,
+    "growth": 4,
+    "cost": {
+      "GOLD_PILE": 270
+    },
+    "aiValue": 480,
+    "abilities": []
+  },
+  "PIT_FIEND": {
+    "name": "Pit Fiend",
+    "namePlural": "Pit Fiends",
+    "faction": "INFERNO",
+    "tier": 5,
+    "upgradesTo": "PIT_LORD",
+    "attack": 13,
+    "defense": 13,
+    "damage": {
+      "min": 13,
+      "max": 17
+    },
+    "health": 45,
+    "speed": 6,
+    "growth": 3,
+    "cost": {
+      "GOLD_PILE": 500
+    },
+    "aiValue": 765,
+    "abilities": []
+  },
+  "PIT_LORD": {
+    "name": "Pit Lord",
+    "namePlural": "Pit Lords",
+    "faction": "INFERNO",
+    "tier": 5,
+    "attack": 13,
+    "defense": 13,
+    "damage": {
+      "min": 13,
+      "max": 17
+    },
+    "health": 45,
+    "speed": 7,
+    "growth": 3,
+    "cost": {
+      "GOLD_PILE": 700
+    },
+    "aiValue": 1224,
+    "abilities": [],
+    "summonsDemons": {
+      "creature": "DEMON",
+      "healthPerCreature": 50,
+      "times": 1
+    },
+    "abilityText": "Summon demons from a dead ally."
+  },
+  "EFREETI": {
+    "name": "Efreeti",
+    "namePlural": "Efreet",
+    "faction": "INFERNO",
+    "tier": 6,
+    "upgradesTo": "EFREET_SULTAN",
+    "attack": 16,
+    "defense": 12,
+    "damage": {
+      "min": 16,
+      "max": 24
+    },
+    "health": 90,
+    "speed": 9,
+    "growth": 2,
+    "cost": {
+      "GOLD_PILE": 900
+    },
+    "aiValue": 1670,
+    "spellSchoolImmunity": ["FIRE"],
+    "hates": ["GENIE", "MASTER_GENIE"],
+    "abilities": ["flying"],
+    "abilityText": "Immune to fire.  Hates Genies."
+  },
+  "EFREET_SULTAN": {
+    "name": "Efreet Sultan",
+    "namePlural": "Efreet Sultans",
+    "faction": "INFERNO",
+    "tier": 6,
+    "attack": 16,
+    "defense": 14,
+    "damage": {
+      "min": 16,
+      "max": 24
+    },
+    "health": 90,
+    "speed": 13,
+    "growth": 2,
+    "cost": {
+      "GOLD_PILE": 1100
+    },
+    "aiValue": 1848,
+    "spellSchoolImmunity": ["FIRE"],
+    "fireShieldPercent": 20,
+    "hates": ["GENIE", "MASTER_GENIE"],
+    "abilities": ["flying"],
+    "abilityText": "Fire shield.  Immune to fire.  Hates Genies."
+  },
+  "DEVIL": {
+    "name": "Devil",
+    "namePlural": "Devils",
+    "faction": "INFERNO",
+    "tier": 7,
+    "upgradesTo": "ARCH_DEVIL",
+    "attack": 19,
+    "defense": 21,
+    "damage": {
+      "min": 30,
+      "max": 40
+    },
+    "health": 160,
+    "speed": 11,
+    "growth": 1,
+    "cost": {
+      "GOLD_PILE": 2700,
+      "MERCURY_PILE": 1
+    },
+    "aiValue": 5101,
+    "king": 2,
+    "enemyLuck": -1,
+    "hates": ["ANGEL", "ARCHANGEL"],
+    "abilities": ["flying", "noRetaliation"],
+    "abilityText": "-1 enemy luck. No enemy retaliation. Hates Angels."
+  },
+  "ARCH_DEVIL": {
+    "name": "Arch Devil",
+    "namePlural": "Arch Devils",
+    "faction": "INFERNO",
+    "tier": 7,
+    "attack": 26,
+    "defense": 28,
+    "damage": {
+      "min": 30,
+      "max": 40
+    },
+    "health": 200,
+    "speed": 17,
+    "growth": 1,
+    "cost": {
+      "GOLD_PILE": 4500,
+      "MERCURY_PILE": 2
+    },
+    "aiValue": 7115,
+    "king": 2,
+    "enemyLuck": -1,
+    "hates": ["ANGEL", "ARCHANGEL"],
+    "abilities": ["flying", "noRetaliation"],
+    "abilityText": "-1 enemy luck. No enemy retaliation. Hates Angels."
+  },
+  "TROGLODYTE": {
+    "name": "Troglodyte",
+    "namePlural": "Troglodytes",
+    "faction": "DUNGEON",
+    "tier": 1,
+    "upgradesTo": "INFERNAL_TROGLODYTE",
+    "attack": 4,
+    "defense": 3,
+    "damage": { "min": 1, "max": 3 },
+    "health": 5,
+    "speed": 4,
+    "growth": 14,
+    "cost": { "GOLD_PILE": 50 },
+    "aiValue": 59,
+    "immuneToSpells": ["BLIND", "STONE_GAZE"],
+    "abilities": [],
+    "abilityText": "Immune to Blind and Stone Gaze."
+  },
+  "INFERNAL_TROGLODYTE": {
+    "name": "Infernal Troglodyte",
+    "namePlural": "Infernal Troglodytes",
+    "faction": "DUNGEON",
+    "tier": 1,
+    "attack": 5,
+    "defense": 4,
+    "damage": { "min": 1, "max": 3 },
+    "health": 6,
+    "speed": 5,
+    "growth": 14,
+    "cost": { "GOLD_PILE": 65 },
+    "aiValue": 84,
+    "immuneToSpells": ["BLIND", "STONE_GAZE"],
+    "abilities": [],
+    "abilityText": "Immune to Blind and Stone Gaze."
+  },
+  "HARPY": {
+    "name": "Harpy",
+    "namePlural": "Harpies",
+    "faction": "DUNGEON",
+    "tier": 2,
+    "upgradesTo": "HARPY_HAG",
+    "attack": 6,
+    "defense": 5,
+    "damage": { "min": 1, "max": 4 },
+    "health": 14,
+    "speed": 6,
+    "growth": 8,
+    "cost": { "GOLD_PILE": 130 },
+    "aiValue": 154,
+    "abilities": ["flying", "returnsAfterStrike"],
+    "abilityText": "Strike and return."
+  },
+  "HARPY_HAG": {
+    "name": "Harpy Hag",
+    "namePlural": "Harpy Hags",
+    "faction": "DUNGEON",
+    "tier": 2,
+    "attack": 6,
+    "defense": 6,
+    "damage": { "min": 1, "max": 4 },
+    "health": 14,
+    "speed": 9,
+    "growth": 8,
+    "cost": { "GOLD_PILE": 170 },
+    "aiValue": 238,
+    "abilities": ["flying", "noRetaliation", "returnsAfterStrike"],
+    "abilityText": "Strike and return. No enemy retaliation."
+  },
+  "BEHOLDER": {
+    "name": "Beholder",
+    "namePlural": "Beholders",
+    "faction": "DUNGEON",
+    "tier": 3,
+    "upgradesTo": "EVIL_EYE",
+    "attack": 9,
+    "defense": 7,
+    "damage": { "min": 3, "max": 5 },
+    "health": 22,
+    "speed": 5,
+    "growth": 7,
+    "cost": { "GOLD_PILE": 250 },
+    "aiValue": 336,
+    "shots": 12,
+    "abilities": ["ranged", "noMeleePenalty"],
+    "abilityText": "No melee penalty."
+  },
+  "EVIL_EYE": {
+    "name": "Evil Eye",
+    "namePlural": "Evil Eyes",
+    "faction": "DUNGEON",
+    "tier": 3,
+    "attack": 10,
+    "defense": 8,
+    "damage": { "min": 3, "max": 5 },
+    "health": 22,
+    "speed": 7,
+    "growth": 7,
+    "cost": { "GOLD_PILE": 280 },
+    "aiValue": 367,
+    "shots": 24,
+    "abilities": ["ranged", "noMeleePenalty"],
+    "abilityText": "No melee penalty."
+  },
+  "MEDUSA": {
+    "name": "Medusa",
+    "namePlural": "Medusas",
+    "faction": "DUNGEON",
+    "tier": 4,
+    "upgradesTo": "MEDUSA_QUEEN",
+    "attack": 9,
+    "defense": 9,
+    "damage": { "min": 6, "max": 8 },
+    "health": 25,
+    "speed": 5,
+    "growth": 4,
+    "cost": { "GOLD_PILE": 300 },
+    "aiValue": 517,
+    "shots": 4,
+    "abilities": ["ranged", "noMeleePenalty", "doubleWide"],
+    "spellAfterAttack": { "spell": "STONE_GAZE", "chance": 20, "rounds": 3, "skill": 0 },
+    "abilityText": "No melee penalty. Stone Gaze."
+  },
+  "MEDUSA_QUEEN": {
+    "name": "Medusa Queen",
+    "namePlural": "Medusa Queens",
+    "faction": "DUNGEON",
+    "tier": 4,
+    "attack": 10,
+    "defense": 10,
+    "damage": { "min": 6, "max": 8 },
+    "health": 30,
+    "speed": 6,
+    "growth": 4,
+    "cost": { "GOLD_PILE": 330 },
+    "aiValue": 577,
+    "shots": 8,
+    "abilities": ["ranged", "noMeleePenalty", "doubleWide"],
+    "spellAfterAttack": { "spell": "STONE_GAZE", "chance": 20, "rounds": 3, "skill": 0 },
+    "abilityText": "No melee penalty. Stone Gaze."
+  },
+  "MINOTAUR": {
+    "name": "Minotaur",
+    "namePlural": "Minotaurs",
+    "faction": "DUNGEON",
+    "tier": 5,
+    "upgradesTo": "MINOTAUR_KING",
+    "attack": 14,
+    "defense": 12,
+    "damage": { "min": 12, "max": 20 },
+    "health": 50,
+    "speed": 6,
+    "growth": 3,
+    "cost": { "GOLD_PILE": 500 },
+    "aiValue": 835,
+    "moraleAtLeast": 1,
+    "abilities": [],
+    "abilityText": "Morale is always at least +1."
+  },
+  "MINOTAUR_KING": {
+    "name": "Minotaur King",
+    "namePlural": "Minotaur Kings",
+    "faction": "DUNGEON",
+    "tier": 5,
+    "attack": 15,
+    "defense": 15,
+    "damage": { "min": 12, "max": 20 },
+    "health": 50,
+    "speed": 8,
+    "growth": 3,
+    "cost": { "GOLD_PILE": 575 },
+    "aiValue": 1068,
+    "moraleAtLeast": 1,
+    "abilities": [],
+    "abilityText": "Morale is always at least +1."
+  },
+  "MANTICORE": {
+    "name": "Manticore",
+    "namePlural": "Manticores",
+    "faction": "DUNGEON",
+    "tier": 6,
+    "upgradesTo": "SCORPICORE",
+    "attack": 15,
+    "defense": 13,
+    "damage": { "min": 14, "max": 20 },
+    "health": 80,
+    "speed": 7,
+    "growth": 2,
+    "cost": { "GOLD_PILE": 850 },
+    "aiValue": 1547,
+    "abilities": ["flying", "doubleWide"]
+  },
+  "SCORPICORE": {
+    "name": "Scorpicore",
+    "namePlural": "Scorpicores",
+    "faction": "DUNGEON",
+    "tier": 6,
+    "attack": 16,
+    "defense": 14,
+    "damage": { "min": 14, "max": 20 },
+    "health": 80,
+    "speed": 11,
+    "growth": 2,
+    "cost": { "GOLD_PILE": 1050 },
+    "aiValue": 1589,
+    "abilities": ["flying", "doubleWide"],
+    "spellAfterAttack": { "spell": "PARALYZE", "chance": 20, "rounds": 3, "skill": 0 },
+    "abilityText": "Paralyzing Venom."
+  },
+  "RED_DRAGON": {
+    "name": "Red Dragon",
+    "namePlural": "Red Dragons",
+    "faction": "DUNGEON",
+    "tier": 7,
+    "upgradesTo": "BLACK_DRAGON",
+    "attack": 19,
+    "defense": 19,
+    "damage": { "min": 40, "max": 50 },
+    "health": 180,
+    "speed": 11,
+    "growth": 1,
+    "cost": { "GOLD_PILE": 2500, "SULFUR_PILE": 1 },
+    "aiValue": 4702,
+    "king": 1,
+    "spellLevelImmunity": 3,
+    "breath": true,
+    "abilities": ["flying", "doubleWide"],
+    "abilityText": "Immune to spell levels 1-3."
+  },
+  "BLACK_DRAGON": {
+    "name": "Black Dragon",
+    "namePlural": "Black Dragons",
+    "faction": "DUNGEON",
+    "tier": 7,
+    "attack": 25,
+    "defense": 25,
+    "damage": { "min": 40, "max": 50 },
+    "health": 300,
+    "speed": 15,
+    "growth": 1,
+    "cost": { "GOLD_PILE": 4000, "SULFUR_PILE": 2 },
+    "aiValue": 8721,
+    "king": 1,
+    "spellLevelImmunity": 5,
+    "breath": true,
+    "hates": ["TITAN"],
+    "abilities": ["flying", "doubleWide"],
+    "abilityText": "Immune to all spells.  Hates Titans."
+  },
+  "PEASANT": {
+    "name": "Peasant",
+    "namePlural": "Peasants",
+    "faction": "NEUTRAL",
+    "tier": 1,
+    "attack": 1,
+    "defense": 1,
+    "damage": {
+      "min": 1,
+      "max": 1
+    },
+    "health": 1,
+    "speed": 3,
+    "growth": 25,
+    "cost": {
+      "GOLD_PILE": 10
+    },
+    "aiValue": 15,
+    "abilities": []
+  },
+  "BALLISTA": {
+    "name": "Ballista",
+    "namePlural": "Ballistas",
+    "faction": "NEUTRAL",
+    "tier": 5,
+    "attack": 10,
+    "defense": 10,
+    "damage": {
+      "min": 2,
+      "max": 3
+    },
+    "health": 250,
+    "speed": 0,
+    "cost": {
+      "GOLD_PILE": 2500
+    },
+    "aiValue": 600,
+    "abilities": ["doubleWide", "warMachine", "ranged", "unlimitedShots", "damageTimesHeroAttack"],
+    "controlledBy": {
+      "skill": "ARTILLERY",
+      "shotsPerTurn": [1, 1, 2, 2],
+      "doubleDamageChance": [0, 50, 75, 100]
+    }
+  },
+  "AMMO_CART": {
+    "name": "Ammo Cart",
+    "namePlural": "Ammo Carts",
+    "faction": "NEUTRAL",
+    "tier": 1,
+    "attack": 0,
+    "defense": 5,
+    "damage": {
+      "min": 0,
+      "max": 0
+    },
+    "health": 100,
+    "speed": 0,
+    "cost": {
+      "GOLD_PILE": 1000
+    },
+    "aiValue": 400,
+    "abilities": ["warMachine", "suppliesShots"],
+    "abilityText": "Unlimited ammunition."
+  },
+  "FIRST_AID_TENT": {
+    "name": "First Aid Tent",
+    "namePlural": "First Aid Tents",
+    "faction": "NEUTRAL",
+    "tier": 1,
+    "attack": 0,
+    "defense": 0,
+    "damage": {
+      "min": 0,
+      "max": 0
+    },
+    "health": 75,
+    "speed": 0,
+    "cost": {
+      "GOLD_PILE": 750
+    },
+    "aiValue": 300,
+    "abilities": ["doubleWide", "warMachine", "heals"],
+    "controlledBy": {
+      "skill": "FIRST_AID",
+      "healing": [25, 50, 75, 100]
+    },
+    "abilityText": "Heals troops."
+  },
+  "CATAPULT": {
+    "name": "Catapult",
+    "namePlural": "Catapults",
+    "faction": "NEUTRAL",
+    "tier": 1,
+    "attack": 10,
+    "defense": 10,
+    "damage": {
+      "min": 0,
+      "max": 0
+    },
+    "health": 1000,
+    "speed": 0,
+    "aiValue": 500,
+    "abilities": ["doubleWide", "warMachine"],
+    "siegeShots": {
+      "skill": "BALLISTICS",
+      "shots": [1, 1, 2, 2],
+      "hitChance": {
+        "wall": [50, 60, 60, 75],
+        "drawbridge": [25, 30, 30, 40],
+        "keep": [5, 7, 7, 10],
+        "tower": [10, 15, 15, 20]
+      },
+      "damageChance": [[10, 60, 30], [0, 50, 50], [0, 50, 50], [0, 0, 100]]
+    },
+    "abilityText": "Attacks siege walls."
+  }
+}
