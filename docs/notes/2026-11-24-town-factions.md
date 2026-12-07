@@ -1929,3 +1929,47 @@ The rule is 6.5.12's; only the data grows. The engine's `defaultTavern` of 5 for
 - Specialties and portraits (4.4).
 - The Mausoleum, Hall of Darkness and Dragon Vault aren't on the demo map.
 - Dungeon's and the later classes' odds: with their heroes.
+
+## 6.5.15b Necromancy and the Necromancy Amplifier
+
+A hero with Necromancy who wins a battle raises some of the enemy's dead as Skeletons, which join the army. Each Necromancy Amplifier the hero's owner has adds to the skill.
+
+### Rules, as checked
+
+Checked against the Heroes 3 wiki's raw page source (Necromancy, Necromancy Amplifier, `Translation_Data/GENRLTXT.TXT`), the skill's descriptions already in `game/data/secondary-skills.json:110`, and an open-source engine's skill config (`skills.json`), Necropolis town config and its necromancy and battle result code.
+
+- **Percentage.** Basic 10%, Advanced 20%, Expert 30% (skill descriptions, engine config; the wiki gives these as the original game's, 5/10/15% being Horn of the Abyss's). Each Necromancy Amplifier the owner has built adds 10% (wiki: cumulative over towns; engine: a player-wide bonus per building). The total is capped at 100% (wiki, engine).
+- **Only with the skill.** The Amplifier does nothing for a hero without Necromancy (building description, engine).
+- **What is raised.** Skeletons. If the army has no free slot and no Skeletons but has Skeleton Warriors, Skeleton Warriors are raised at two thirds of the count. Otherwise nothing is raised (wiki, engine).
+- **How many.** Each killed enemy creature counts for its health over the Skeleton's (6), at most 1: a creature of 6 or more health counts fully, a 1-health one a sixth. Raised = killed × min(health / 6, 1) × percentage, summed over the killed creatures (engine). So the raised never outnumber the killed, nor have more health than they had (wiki). Rounded down, but at least 1 when anything was killed (engine; the wiki says "rounded towards 1").
+- **Which dead.** Every enemy creature killed in the battle, undead and war machines included (wiki: "all killed enemy creatures ... even war machines"). The killed are the net losses, so creatures resurrected during the battle don't count.
+- **When.** After a won battle, for the winning hero, whether attacker or defender, and also when the enemy hero retreated or surrendered (engine: the winner hero at the battle's result). The level counted is the one the hero had when the battle began: a level-up from the battle's experience doesn't count (wiki).
+- **Message** (shown after the results window): `core.genrltxt.145` "Practicing the dark arts of necromancy, your hero is able to raise %d of the enemy's dead to return under their service as %s." with the plural name, or `core.genrltxt.146` "Practicing the dark arts of necromancy, your hero is able to raise one of the enemy's dead to return under their service as a %s." with the singular name, for one. The window shows the creature's picture with the count (engine).
+
+Not checked / unclear:
+
+- Rounding: the wiki says the caps apply to each killed stack on its own; the engine sums every killed creature type's share and rounds once. They agree on the wiki's examples. Decided: sum, then round once, at least 1.
+- In the original game a computer hero always raises exactly 1 (wiki, a bug). Not copied: computer heroes raise by the rule.
+
+### Decided
+
+- The raised creatures go into the army in the same `fact.hero.army.changed` the battle already emits for the winner (`app/heroes/modules/battle.module.js:595`, `:631`; `app/heroes/battle-defenders.js:257` for a defending hero), so no new saved fact; the rule has no roll, so a reload gives the same army.
+- They join an existing Skeleton slot (the first), else the first free slot.
+- Clones (from Clone) don't count as killed; every other stack of the beaten side does.
+- Built: the rule in `game/heroes/necromancy.js`, the hero's share and the message in `app/heroes/necromancy-raising.js`, tests in `tests/behavior/behavior.necromancy.test.js`.
+- The message is shown only to the viewing player's hero; a computer hero raises silently.
+- The artifacts (Amulet of the Undertaker, Vampire's Cowl, Dead Man's Boots, Cloak of the Undead King) aren't in `artifacts.json` yet; they come with the artifacts that add to Necromancy (7.8 later).
+
+### Left for later
+
+- The Necromancy artifacts and the Cloak of the Undead King (raising Walking Dead, Wights, Liches): 7.8 later.
+- Necromancy as a specialty (Isra, Vidomina): 4.4.
+- The Soul Prison (Necropolis Grail building): 7.11.
+- The computer weighing Necromancy (raising as a reason to fight): 8.4, not planned.
+
+### For the build
+
+- Rule: new `game/heroes/necromancy.js`: the percentage from the skill level (`skillLevelOf`, used in `game/heroes/eagle-eye.js`) and the owner's Amplifier count, capped at 100; the raised creature and count from the beaten side's losses (`stack.initialCount - stack.count` per stack, as `getCasualties`, `game/heroes/battle-results.js:39`, with the creature's health as `ownHealthOf` in `getExperienceForKills`, `game/heroes/battle.js:2172`) and the army after battle; the army with them added; the message.
+- The Amplifier count: the hero owner's towns (`townIdsOf`, `builtIn` in `game/heroes/state/towns.js`) with `NECROMANCY_AMPLIFIER` (`game/data/towns.json:1483`) built.
+- Wiring: in `battle.module.js` `winBattle` (`:588`) and `defenderLeft` (`:621`) add the raised to `army` before the emit; in `battle-defenders.js` `enemyHero.lose` (`:250`) to `after.heroArmy` (the hero's own army, not the garrison). The hero and level are read before the experience command is emitted, so a level-up doesn't count. Then `APP_UI_NOTICE_OPENED` (as `app/heroes/modules/eagle-eye.module.js:34`) for the viewing player, with one picture: the creature, caption its count.
+- Tests: new `tests/behavior/behavior.necromancy.test.js`, built like `tests/behavior/behavior.eagle-eye.test.js`: `startBattle`, `closeBattleResults`, `retreat` (`tests/behavior/battle.utils.js`), `readMessage`, `readMessagePictures` (`tests/behavior/adventure-panels.utils.js`), `readArmySlots` (`adventure-panels.utils.js:38`); a town with the Amplifier from the builders. The computer-hero-defends case like `tests/behavior/behavior.computer-attacks.test.js`.
