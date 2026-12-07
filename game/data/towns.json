@@ -1684,5 +1684,572 @@
       "UPG_HALL_OF_DARKNESS": { "x": 0, "y": 30, "z": -2 },
       "UPG_DRAGON_VAULT": { "x": 662, "y": 23, "z": 0 }
     }
+  },
+  "DUNGEON": {
+    "name": "Dungeon",
+    "blacksmith": "BALLISTA",
+    "moat": {
+      "name": "Moat",
+      "from": "CITADEL",
+      "damage": 90,
+      "defensePenalty": 3,
+      "stopsWalkers": true,
+      "hitsOnEntering": true,
+      "hitsAsTurnStarts": true,
+      "affects": ["attacker", "defender"],
+      "hexes": [
+        {
+          "row": 0,
+          "column": 10
+        },
+        {
+          "row": 1,
+          "column": 10
+        },
+        {
+          "row": 2,
+          "column": 9
+        },
+        {
+          "row": 3,
+          "column": 9
+        },
+        {
+          "row": 4,
+          "column": 8
+        },
+        {
+          "row": 6,
+          "column": 8
+        },
+        {
+          "row": 7,
+          "column": 9
+        },
+        {
+          "row": 8,
+          "column": 9
+        },
+        {
+          "row": 9,
+          "column": 10
+        },
+        {
+          "row": 10,
+          "column": 10
+        }
+      ]
+    },
+    "arrowTowers": [
+      {
+        "tower": "KEEP",
+        "name": "Main Building",
+        "aimedAs": "keep",
+        "from": "CITADEL",
+        "damage": {
+          "min": 10,
+          "max": 20
+        },
+        "perStructure": {
+          "min": 2,
+          "max": 4
+        },
+        "hitPoints": 2,
+        "hex": {
+          "row": 5,
+          "column": 15
+        }
+      },
+      {
+        "tower": "UPPER_TOWER",
+        "name": "Upper Tower",
+        "aimedAs": "tower",
+        "from": "CASTLE",
+        "damage": {
+          "min": 6,
+          "max": 12
+        },
+        "perStructure": {
+          "min": 2,
+          "max": 4
+        },
+        "hitPoints": 2,
+        "halfTheStructures": true,
+        "hex": {
+          "row": 0,
+          "column": 11
+        },
+        "stands": "above"
+      },
+      {
+        "tower": "LOWER_TOWER",
+        "name": "Lower Tower",
+        "aimedAs": "tower",
+        "from": "CASTLE",
+        "damage": {
+          "min": 6,
+          "max": 12
+        },
+        "perStructure": {
+          "min": 2,
+          "max": 4
+        },
+        "hitPoints": 2,
+        "halfTheStructures": true,
+        "hex": {
+          "row": 10,
+          "column": 11
+        },
+        "stands": "below"
+      }
+    ],
+    "buildings": {
+      "BLACKSMITH": {
+        "description": "The Blacksmith provides your armies with Ballistas."
+      },
+      "RESOURCE_SILO": {
+        "description": "The Resource Silo provides you with an additional +1 sulfur each day.",
+        "income": {
+          "SULFUR_PILE": 1
+        }
+      },
+      "WARREN": {
+        "name": "Warren",
+        "description": "The Warren allows you to recruit Troglodytes.",
+        "cost": {
+          "WOOD_PILE": 10,
+          "GOLD_PILE": 400
+        },
+        "requires": ["FORT"],
+        "creature": "TROGLODYTE"
+      },
+      "UPG_WARREN": {
+        "name": "Upg. Warren",
+        "description": "The Warren allows you to recruit Infernal Troglodytes.",
+        "cost": {
+          "WOOD_PILE": 5,
+          "GOLD_PILE": 1000
+        },
+        "requires": ["WARREN"],
+        "creature": "INFERNAL_TROGLODYTE",
+        "upgrades": "WARREN"
+      },
+      "HARPY_LOFT": {
+        "name": "Harpy Loft",
+        "description": "The Harpy Loft allows you to recruit Harpies.",
+        "cost": {
+          "GOLD_PILE": 1000
+        },
+        "requires": ["WARREN"],
+        "creature": "HARPY"
+      },
+      "UPG_HARPY_LOFT": {
+        "name": "Upg. Harpy Loft",
+        "description": "The Harpy Loft allows you to recruit Harpy Hags.",
+        "cost": {
+          "SULFUR_PILE": 2,
+          "CRYSTAL_PILE": 2,
+          "GOLD_PILE": 1000
+        },
+        "requires": ["HARPY_LOFT"],
+        "creature": "HARPY_HAG",
+        "upgrades": "HARPY_LOFT"
+      },
+      "PILLAR_OF_EYES": {
+        "name": "Pillar of Eyes",
+        "description": "The Pillar of Eyes allows you to recruit Beholders.",
+        "cost": {
+          "WOOD_PILE": 1,
+          "ORE_PILE": 1,
+          "MERCURY_PILE": 1,
+          "SULFUR_PILE": 1,
+          "CRYSTAL_PILE": 1,
+          "GEMS_PILE": 1,
+          "GOLD_PILE": 1000
+        },
+        "requires": ["WARREN"],
+        "creature": "BEHOLDER"
+      },
+      "UPG_PILLAR_OF_EYES": {
+        "name": "Upg. Pillar of Eyes",
+        "description": "The Pillar of Eyes allows you to recruit Evil Eyes.",
+        "cost": {
+          "WOOD_PILE": 1,
+          "ORE_PILE": 1,
+          "MERCURY_PILE": 1,
+          "SULFUR_PILE": 1,
+          "CRYSTAL_PILE": 1,
+          "GEMS_PILE": 1,
+          "GOLD_PILE": 1000
+        },
+        "requires": ["PILLAR_OF_EYES"],
+        "creature": "EVIL_EYE",
+        "upgrades": "PILLAR_OF_EYES"
+      },
+      "CHAPEL_OF_STILLED_VOICES": {
+        "name": "Chapel of Stilled Voices",
+        "description": "The Chapel of Stilled Voices allows you to recruit Medusas.",
+        "cost": {
+          "WOOD_PILE": 5,
+          "ORE_PILE": 10,
+          "GOLD_PILE": 2000
+        },
+        "requires": ["HARPY_LOFT", "PILLAR_OF_EYES"],
+        "creature": "MEDUSA"
+      },
+      "UPG_CHAPEL_OF_STILLED_VOICES": {
+        "name": "Upg. Chapel of Stilled Voices",
+        "description": "The Chapel of Stilled Voices allows you to recruit Medusa Queens.",
+        "cost": {
+          "WOOD_PILE": 5,
+          "GOLD_PILE": 1500
+        },
+        "requires": ["CHAPEL_OF_STILLED_VOICES"],
+        "creature": "MEDUSA_QUEEN",
+        "upgrades": "CHAPEL_OF_STILLED_VOICES"
+      },
+      "LABYRINTH": {
+        "name": "Labyrinth",
+        "description": "The Labyrinth allows you to recruit Minotaurs.",
+        "cost": {
+          "ORE_PILE": 10,
+          "GEMS_PILE": 10,
+          "GOLD_PILE": 4000
+        },
+        "requires": ["CHAPEL_OF_STILLED_VOICES"],
+        "creature": "MINOTAUR"
+      },
+      "UPG_LABYRINTH": {
+        "name": "Upg. Labyrinth",
+        "description": "The Labyrinth allows you to recruit Minotaur Kings.",
+        "cost": {
+          "ORE_PILE": 5,
+          "GEMS_PILE": 5,
+          "GOLD_PILE": 3000
+        },
+        "requires": ["LABYRINTH"],
+        "creature": "MINOTAUR_KING",
+        "upgrades": "LABYRINTH"
+      },
+      "MANTICORE_LAIR": {
+        "name": "Manticore Lair",
+        "description": "The Manticore Lair allows you to recruit Manticores.",
+        "cost": {
+          "WOOD_PILE": 5,
+          "ORE_PILE": 5,
+          "MERCURY_PILE": 5,
+          "SULFUR_PILE": 5,
+          "GOLD_PILE": 5000
+        },
+        "requires": ["CHAPEL_OF_STILLED_VOICES"],
+        "creature": "MANTICORE"
+      },
+      "UPG_MANTICORE_LAIR": {
+        "name": "Upg. Manticore Lair",
+        "description": "The Manticore Lair allows you to recruit Scorpicores.",
+        "cost": {
+          "WOOD_PILE": 5,
+          "ORE_PILE": 5,
+          "MERCURY_PILE": 5,
+          "SULFUR_PILE": 5,
+          "GOLD_PILE": 3000
+        },
+        "requires": ["MANTICORE_LAIR"],
+        "creature": "SCORPICORE",
+        "upgrades": "MANTICORE_LAIR"
+      },
+      "DRAGON_CAVE": {
+        "name": "Dragon Cave",
+        "description": "The Dragon Cave allows you to recruit Red Dragons.",
+        "cost": {
+          "WOOD_PILE": 15,
+          "ORE_PILE": 15,
+          "SULFUR_PILE": 20,
+          "GOLD_PILE": 15000
+        },
+        "requires": ["MAGE_GUILD_2", "LABYRINTH", "MANTICORE_LAIR"],
+        "creature": "RED_DRAGON"
+      },
+      "UPG_DRAGON_CAVE": {
+        "name": "Upg. Dragon Cave",
+        "description": "The Dragon Cave allows you to recruit Black Dragons.",
+        "cost": {
+          "WOOD_PILE": 15,
+          "ORE_PILE": 15,
+          "SULFUR_PILE": 20,
+          "GOLD_PILE": 15000
+        },
+        "requires": ["DRAGON_CAVE", "MAGE_GUILD_3"],
+        "creature": "BLACK_DRAGON",
+        "upgrades": "DRAGON_CAVE"
+      },
+      "MUSHROOM_RINGS": {
+        "name": "Mushroom Rings",
+        "description": "The Mushroom Rings increase Troglodyte production by 7 per week.",
+        "cost": {
+          "GOLD_PILE": 1000
+        },
+        "requires": ["WARREN"],
+        "structure": false,
+        "horde": {
+          "tier": 1,
+          "amount": 7
+        }
+      },
+      "MANA_VORTEX": {
+        "name": "Mana Vortex",
+        "cost": {
+          "GOLD_PILE": 1000
+        },
+        "requires": ["MAGE_GUILD_1"],
+        "description": "The Mana Vortex temporarily doubles spell points for any garrison or visiting hero.",
+        "visit": {
+          "visits": "oncePerWeek",
+          "requires": [
+            {
+              "type": "spellPointsBelow",
+              "percentOfMax": 200
+            }
+          ],
+          "rewards": [
+            {
+              "type": "spellPoints",
+              "percentOfMax": 200
+            }
+          ],
+          "messages": {
+            "gives": "As you near the Mana Vortex your body is filled with new energy. You have doubled your normal spell points."
+          }
+        }
+      },
+      "PORTAL_OF_SUMMONING": {
+        "name": "Portal of Summoning",
+        "cost": {
+          "ORE_PILE": 5,
+          "GOLD_PILE": 2500
+        },
+        "description": "With the Portal of Summoning, you can recruit creatures from an externally flagged dwelling.",
+        "summoningPortal": true
+      },
+      "ACADEMY_OF_BATTLE_SCHOLARS": {
+        "name": "Academy of Battle Scholars",
+        "cost": {
+          "WOOD_PILE": 5,
+          "ORE_PILE": 5,
+          "GOLD_PILE": 1000
+        },
+        "description": "The Academy of Battle Scholars teaches new skills to any hero (+1000 experience) once.",
+        "visit": {
+          "visits": "oncePerHero",
+          "rewards": [
+            {
+              "type": "experience",
+              "amount": 1000
+            }
+          ],
+          "messages": {
+            "gives": "A visit to the Academy of Battle Scholars teaches you many new skills (+1000 Experience)."
+          }
+        }
+      }
+    },
+    "hall": [
+      [
+        ["VILLAGE_HALL", "TOWN_HALL", "CITY_HALL", "CAPITOL"],
+        ["FORT", "CITADEL", "CASTLE"],
+        ["TAVERN"],
+        ["BLACKSMITH"]
+      ],
+      [
+        ["MARKETPLACE", "RESOURCE_SILO"],
+        ["MAGE_GUILD_1", "MAGE_GUILD_2", "MAGE_GUILD_3", "MAGE_GUILD_4", "MAGE_GUILD_5"],
+        ["MANA_VORTEX"],
+        ["PORTAL_OF_SUMMONING"]
+      ],
+      [["ACADEMY_OF_BATTLE_SCHOLARS"], ["MUSHROOM_RINGS"]],
+      [
+        ["WARREN", "UPG_WARREN"],
+        ["HARPY_LOFT", "UPG_HARPY_LOFT"],
+        ["PILLAR_OF_EYES", "UPG_PILLAR_OF_EYES"],
+        ["CHAPEL_OF_STILLED_VOICES", "UPG_CHAPEL_OF_STILLED_VOICES"]
+      ],
+      [
+        ["LABYRINTH", "UPG_LABYRINTH"],
+        ["MANTICORE_LAIR", "UPG_MANTICORE_LAIR"],
+        ["DRAGON_CAVE", "UPG_DRAGON_CAVE"]
+      ]
+    ],
+    "picture": {
+      "DRAGON_CAVE": {
+        "x": 550,
+        "y": 0,
+        "z": -2
+      },
+      "UPG_DRAGON_CAVE": {
+        "x": 550,
+        "y": 0,
+        "z": -2
+      },
+      "MAGE_GUILD_1": {
+        "x": 164,
+        "y": 119,
+        "z": -1
+      },
+      "MAGE_GUILD_2": {
+        "x": 164,
+        "y": 93,
+        "z": -1
+      },
+      "MAGE_GUILD_3": {
+        "x": 164,
+        "y": 67,
+        "z": -1
+      },
+      "MAGE_GUILD_4": {
+        "x": 164,
+        "y": 41,
+        "z": -1
+      },
+      "MAGE_GUILD_5": {
+        "x": 164,
+        "y": 15,
+        "z": -1
+      },
+      "HARPY_LOFT": {
+        "x": 0,
+        "y": 26,
+        "z": -1
+      },
+      "UPG_HARPY_LOFT": {
+        "x": 0,
+        "y": 26,
+        "z": -1
+      },
+      "CHAPEL_OF_STILLED_VOICES": {
+        "x": 300,
+        "y": 29,
+        "z": -1
+      },
+      "UPG_CHAPEL_OF_STILLED_VOICES": {
+        "x": 300,
+        "y": 29,
+        "z": -1
+      },
+      "MANA_VORTEX": {
+        "x": 131,
+        "y": 26,
+        "z": 0
+      },
+      "FORT": {
+        "x": 363,
+        "y": 87,
+        "z": 0
+      },
+      "CITADEL": {
+        "x": 363,
+        "y": 87,
+        "z": 0
+      },
+      "CASTLE": {
+        "x": 363,
+        "y": 87,
+        "z": 0
+      },
+      "VILLAGE_HALL": {
+        "x": 0,
+        "y": 234,
+        "z": 1
+      },
+      "TOWN_HALL": {
+        "x": 0,
+        "y": 223,
+        "z": 1
+      },
+      "CITY_HALL": {
+        "x": 0,
+        "y": 223,
+        "z": 1
+      },
+      "CAPITOL": {
+        "x": 0,
+        "y": 203,
+        "z": 1
+      },
+      "LABYRINTH": {
+        "x": 551,
+        "y": 186,
+        "z": 1
+      },
+      "UPG_LABYRINTH": {
+        "x": 519,
+        "y": 172,
+        "z": 1
+      },
+      "PORTAL_OF_SUMMONING": {
+        "x": 687,
+        "y": 177,
+        "z": 1
+      },
+      "MANTICORE_LAIR": {
+        "x": 270,
+        "y": 253,
+        "z": 2
+      },
+      "UPG_MANTICORE_LAIR": {
+        "x": 270,
+        "y": 253,
+        "z": 2
+      },
+      "BLACKSMITH": {
+        "x": 544,
+        "y": 248,
+        "z": 2
+      },
+      "PILLAR_OF_EYES": {
+        "x": 118,
+        "y": 308,
+        "z": 3
+      },
+      "UPG_PILLAR_OF_EYES": {
+        "x": 118,
+        "y": 256,
+        "z": 3
+      },
+      "TAVERN": {
+        "x": 211,
+        "y": 297,
+        "z": 3
+      },
+      "ACADEMY_OF_BATTLE_SCHOLARS": {
+        "x": 313,
+        "y": 298,
+        "z": 3
+      },
+      "MARKETPLACE": {
+        "x": 590,
+        "y": 318,
+        "z": 4
+      },
+      "RESOURCE_SILO": {
+        "x": 624,
+        "y": 335,
+        "z": 5
+      },
+      "WARREN": {
+        "x": 0,
+        "y": 326,
+        "z": 6
+      },
+      "UPG_WARREN": {
+        "x": 0,
+        "y": 326,
+        "z": 6
+      },
+      "MUSHROOM_RINGS": {
+        "x": 0,
+        "y": 326,
+        "z": 7
+      }
+    }
   }
 }

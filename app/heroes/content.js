@@ -43,6 +43,7 @@ import { registerSpellBookViewModule } from './modules/spell-book-view.module.js
 import { registerStackDismissalModule } from './modules/stack-dismissal.module.js'
 import { registerStackUpgradeModule } from './modules/stack-upgrade.module.js'
 import { registerStatusBarModule } from './modules/status-bar.module.js'
+import { registerSummoningPortalModule } from './modules/summoning-portal.module.js'
 import { registerSystemOptionsModule } from './modules/system-options.module.js'
 import { registerTavernModule } from './modules/tavern.module.js'
 import { registerTavernViewModule } from './modules/tavern-view.module.js'
@@ -76,6 +77,7 @@ export const heroesAppContent = Object.freeze({
   modules: Object.freeze([
     registerTurnModule,
     registerTownWeeklyResourcesModule,
+    registerSummoningPortalModule,
     registerMinesModule,
     registerDwellingsModule,
     registerVisitableObjectsModule,

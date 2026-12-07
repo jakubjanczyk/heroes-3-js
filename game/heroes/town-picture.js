@@ -43,7 +43,8 @@ function weeklyResourcesMessage(buildingId, { buildings, producedThisWeek, resou
 // What clicking a building opens: the hall the Hall, the fort the Fort window, the Tavern the
 // tavern, the Mage Guild its screen, the Blacksmith its war machine's recruit window, the
 // Marketplace the trading window, a dwelling or its horde building (Griffin Bastion) the
-// dwelling's recruit window, the Castle Gate its town list, the Mystic Pond its message. The other buildings' screens don't
+// dwelling's recruit window, the Castle Gate its town list, the Portal of Summoning its creature's
+// recruit window, the Mystic Pond its message. The other buildings' screens don't
 // exist yet, so clicking them does nothing.
 const OPENED_BY_ID = { TAVERN: 'tavern', BLACKSMITH: 'blacksmith', MARKETPLACE: 'marketplace' }
 
@@ -65,6 +66,9 @@ function openedBy(buildingId, building, monsters, town) {
   }
   if (building.skeletonTransformer) {
     return { opens: 'skeleton-transformer' }
+  }
+  if (building.summoningPortal) {
+    return { opens: 'summoning-portal' }
   }
 
   const tier = monsters?.[building.creature]?.tier ?? building.horde?.tier

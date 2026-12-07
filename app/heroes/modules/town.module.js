@@ -1,7 +1,11 @@
 import { sameTile } from '../../../engine/tile-utils.js'
 import { isTown } from '../../../game/domain/entity-queries.js'
 import { canDismissStack, moveStack, splitStack } from '../../../game/heroes/army-exchange.js'
-import { addToArmy, describeTownCreatures } from '../../../game/heroes/creature-recruitment.js'
+import {
+  addToArmy,
+  describeRecruit,
+  describeTownCreatures
+} from '../../../game/heroes/creature-recruitment.js'
 import { describeCreatureWindows } from '../../../game/heroes/creature-window.js'
 import { getTownName } from '../../../game/heroes/entity-behaviors/town.js'
 import { describeFort } from '../../../game/heroes/fort-window.js'
@@ -18,11 +22,13 @@ import {
   hasBuiltToday,
   isDefendedAgainst,
   producedThisWeek,
+  summoningPortalOf,
   townGarrison,
   townIdsOf,
   townOwner,
   townType
 } from '../../../game/heroes/state/towns.js'
+import { NOTHING_TO_SUMMON } from '../../../game/heroes/summoning-portal.js'
 import {
   BUILDING_STATUS,
   buildingStatus,
@@ -125,8 +131,31 @@ export const registerTownModule = defineModule(
       })
     }
 
-    function recruit({ entityId, tier, creature, count }) {
-      const recruitable = creaturesOf(entityId)[tier - 1]?.recruits.find(
+    function portalOfferOf(townId) {
+      const portal = summoningPortalOf(state.get(), townId)
+      if (!portal) {
+        return null
+      }
+      return {
+        available: portal.count,
+        recruits: [
+          describeRecruit({
+            creature: portal.creature,
+            monsters: definitions.monsters,
+            resources: definitions.resources,
+            available: portal.count,
+            treasury: treasuryOf(townId)
+          })
+        ]
+      }
+    }
+
+    function offerOf(entityId, { tier, source }) {
+      return source === 'portal' ? portalOfferOf(entityId) : creaturesOf(entityId)[tier - 1]
+    }
+
+    function recruit({ entityId, tier, source, creature, count }) {
+      const recruitable = offerOf(entityId, { tier, source })?.recruits.find(
         (recruit) => recruit.creature === creature
       )
       if (
@@ -159,7 +188,7 @@ export const registerTownModule = defineModule(
         },
         {
           type: APP_FACT_TOWN_CREATURES_RECRUITED,
-          detail: { entityId, tier, creature, count }
+          detail: { entityId, tier, creature, count, ...(source ? { source } : {}) }
         },
         { type: APP_FACT_TOWN_GARRISON_CHANGED, detail: { entityId, garrison } }
       ])
@@ -281,6 +310,7 @@ export const registerTownModule = defineModule(
         goldIncome: dailyIncomeOf(current.towns.byId[openTownId], definitions).GOLD_PILE ?? 0,
         hallIcon: describeTownBox({ catalogue: catalogueOf(openTownId), built }).hall,
         creatures: creaturesOf(openTownId),
+        summoningPortal: { offer: portalOfferOf(openTownId), emptyMessage: NOTHING_TO_SUMMON },
         fort: describeFort({
           buildings: catalogueOf(openTownId).buildings,
           built,
