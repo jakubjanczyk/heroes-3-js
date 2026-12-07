@@ -193,6 +193,7 @@ import {
   siegeWallsOf,
   townDefenderBonusesOf
 } from '../battle-defenders.js'
+import { armyWithRaisedDead } from '../necromancy-raising.js'
 
 const DEFAULT_STEP_DELAY_MS = 180
 const DEFAULT_HERO_NAME = 'Hero'
@@ -589,10 +590,11 @@ export const registerBattleModule = defineModule(
       const fought = { emit, state, heroId, battle, started, definitions }
       const defender = battleDefenderOf(started)
       const experience = experienceForWin()
-      const army = getArmyAfterBattle(battle, 'attacker', heroById(state.get(), heroId)?.army ?? [])
+      const { army, tell } = attackerArmyWithRaisedDead()
       loseDestroyedWarMachines()
       emit(APP_FACT_BATTLE_ENDED, { entityId: started.entityId, heroId, winner: 'attacker' })
       emit(APP_FACT_HERO_ARMY_CHANGED, { heroId, army })
+      tell(emit)
       defender.win(fought)
       emit(APP_COMMAND_HERO_EXPERIENCE_GAIN_REQUESTED, { heroId, amount: experience })
       if (!isUnseen()) {
@@ -621,7 +623,7 @@ export const registerBattleModule = defineModule(
     function defenderLeft() {
       const leftId = defenderHeroOf().id
       const experience = getExperienceForKills(battle, 'attacker')
-      const army = getArmyAfterBattle(battle, 'attacker', heroById(state.get(), heroId)?.army ?? [])
+      const { army, tell } = attackerArmyWithRaisedDead()
       loseDestroyedWarMachines()
       emitAll([
         {
@@ -635,7 +637,19 @@ export const registerBattleModule = defineModule(
           detail: wentToTavern({ heroId: leftId, battle, outcome, side: 'defender' })
         }
       ])
+      tell(emit)
       emit(APP_COMMAND_HERO_EXPERIENCE_GAIN_REQUESTED, { heroId, amount: experience })
+    }
+
+    function attackerArmyWithRaisedDead() {
+      return armyWithRaisedDead({
+        state,
+        definitions,
+        battle,
+        heroId,
+        beatenSide: 'defender',
+        army: getArmyAfterBattle(battle, 'attacker', heroById(state.get(), heroId)?.army ?? [])
+      })
     }
 
     // The roll settles which tavern slot the hero takes when both are worth the same.
