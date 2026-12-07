@@ -52,6 +52,10 @@ const PICTURES_BY_GAIN = Object.freeze({
       caption: [signed(bonus[key])],
       picture: moraleOrLuckPictureUrl(key)
     })),
+  artifact: ({ artifact }, definitions) => {
+    const name = definitions.artifacts?.[artifact]?.name ?? artifact
+    return [{ label: name, caption: [name], isArtifact: true }]
+  },
   resources: ({ resources }, definitions) =>
     Object.entries(resources).map(([resourceType, amount]) => ({
       label: `${amount} ${definitions.resources?.[resourceType]?.name ?? resourceType}`,

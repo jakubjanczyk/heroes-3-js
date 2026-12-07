@@ -18,6 +18,7 @@ import {
   getHeroInfoBox,
   queryLevelUpPopup,
   readMessage,
+  readMessagePictures,
   readMessageRewards,
   readMessageTitle,
   readMoraleAndLuck,
@@ -897,6 +898,14 @@ describe('An object that asks before every search', () => {
 
     expect(readMessage()).toBe(tombFinds("Centaur's Axe"))
     expect(readMessageRewards()).toEqual([`${MORALE_PENALTY} Morale`])
+  })
+
+  test('the message shows the picture of the artifact found', async () => {
+    const { user } = await setupTombMap({ random: MINOR_ROLL })
+
+    await searchTomb(user)
+
+    expect(readMessagePictures()).toContain("Centaur's Axe")
   })
 
   test("the penalty lowers the hero's morale, with the tomb's line in the morale popup", async () => {
