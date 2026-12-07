@@ -1948,13 +1948,15 @@ Checked against the Heroes 3 wiki's raw page source (Necromancy, Necromancy Ampl
 
 Not checked / unclear:
 
-- Rounding: the wiki says the caps apply to each killed stack on its own; the engine sums every killed creature type's share and rounds once. They agree on the wiki's examples. Open question to the user.
+- Rounding: the wiki says the caps apply to each killed stack on its own; the engine sums every killed creature type's share and rounds once. They agree on the wiki's examples. Decided: sum, then round once, at least 1.
 - In the original game a computer hero always raises exactly 1 (wiki, a bug). Not copied: computer heroes raise by the rule.
 
 ### Decided
 
 - The raised creatures go into the army in the same `fact.hero.army.changed` the battle already emits for the winner (`app/heroes/modules/battle.module.js:595`, `:631`; `app/heroes/battle-defenders.js:257` for a defending hero), so no new saved fact; the rule has no roll, so a reload gives the same army.
 - They join an existing Skeleton slot (the first), else the first free slot.
+- Clones (from Clone) don't count as killed; every other stack of the beaten side does.
+- Built: the rule in `game/heroes/necromancy.js`, the hero's share and the message in `app/heroes/necromancy-raising.js`, tests in `tests/behavior/behavior.necromancy.test.js`.
 - The message is shown only to the viewing player's hero; a computer hero raises silently.
 - The artifacts (Amulet of the Undertaker, Vampire's Cowl, Dead Man's Boots, Cloak of the Undead King) aren't in `artifacts.json` yet; they come with the artifacts that add to Necromancy (7.8 later).
 

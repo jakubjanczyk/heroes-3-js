@@ -444,7 +444,7 @@ Each comes with the feature it changes; the note has every skill's numbers.
 - [x] Tactics (5.11.7), Ballistics (5.10), Artillery and First Aid (with war machines)
 - [x] Diplomacy (5.2, 5.7)
 - [ ] Wisdom, Mysticism, Intelligence, Eagle Eye, Scholar and the four schools of magic (4.8); Sorcery and Resistance (5.8)
-- [ ] Necromancy (with the Necropolis)
+- [x] Necromancy (with the Necropolis)
 
 ### 4.8 Hero Magic
 70 spells: 15 combat damage spells, 45 other combat spells and 10 adventure map spells, each with a level (1-5), a school (Air, Earth, Fire, Water; Magic Arrow and Visions are in all four) and a cost, lower with any level of the school's skill (Magic Arrow 5, or 4). The combat spells are 5.8. Built in eight parts; each part's note checks its rules.
@@ -964,9 +964,9 @@ In parts. See `docs/notes/2026-11-24-town-factions.md`.
 - [ ] 6.5.14 Necropolis's town, in two parts; see `docs/notes/2026-11-24-town-factions.md`, 6.5.14:
   - [x] 6.5.14a Necropolis's town and its buildings: its dwellings, Hall, Mage Guild to level 5 with its spell odds, the moat and arrow towers, the Unearthed Graves, the Necromancy Amplifier and Cover of Darkness (built, their effects later), and the Skeleton Transformer turning the hero's or garrison's stacks into Skeletons (living dragons into Bone Dragons)
   - [x] 6.5.14b Necropolis's town picture: its backdrop, its buildings' art, the village houses that come with the hall and its Mage Guild window; see `docs/notes/2026-11-24-town-factions.md`, 6.5.14b
-- [ ] 6.5.15 Necropolis's heroes, map dwellings and Necromancy, in two parts; see `docs/notes/2026-11-24-town-factions.md`:
+- [x] 6.5.15 Necropolis's heroes, map dwellings and Necromancy, in two parts; see `docs/notes/2026-11-24-town-factions.md`:
   - [x] 6.5.15a Necropolis's hero classes (Death Knights and Necromancers), its sixteen heroes and its map dwellings
-  - [ ] 6.5.15b Necromancy and the Necromancy Amplifier
+  - [x] 6.5.15b Necromancy and the Necromancy Amplifier
 - [ ] 6.5.16 Dungeon's creatures, in four parts; see `docs/notes/2026-12-06-dungeon-creatures.md`:
   - [x] 6.5.16a The fourteen creatures with the abilities the battle already reads, the Titans' and Black Dragons' Hate, the Troglodytes' immunity to Blind and the Minotaurs' morale of at least +1
   - [x] 6.5.16b The Harpies' strike and return
