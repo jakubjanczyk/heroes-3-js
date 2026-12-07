@@ -409,11 +409,13 @@
 }
 
 /* The weekly growth sits under the creature, centred. */
-.creature-growth .army-slot__creature {
+.creature-growth .army-slot__creature,
+.summoning-portal-growth .army-slot__creature {
   inset: 6% 20% 32%;
 }
 
-.creature-growth .army-slot__count {
+.creature-growth .army-slot__count,
+.summoning-portal-growth .army-slot__count {
   inset-inline: 0;
   inset-block-end: 4%;
   text-align: center;
@@ -430,7 +432,8 @@
   cursor: inherit;
 }
 
-.creature-growth {
+.creature-growth,
+.summoning-portal-growth {
   position: relative;
 }
 

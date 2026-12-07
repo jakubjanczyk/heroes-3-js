@@ -168,6 +168,31 @@ export const registerTownScreenViewModule = defineModule(
       })
     }
 
+    // The Portal of Summoning's creature fills the frame after the seven tiers, with how many it
+    // offers rather than a growth.
+    function showSummoningPortal(portal) {
+      const slot = townScreen.querySelector('.summoning-portal-growth')
+      const offer = portal?.offer
+      if (!offer) {
+        slot.setAttribute('aria-hidden', 'true')
+        slot.removeAttribute('data-status')
+        slot.replaceChildren()
+        return
+      }
+
+      const { name } = offer.recruits[0]
+      slot.removeAttribute('aria-hidden')
+      slot.dataset.status = `${offer.available} ${name} available`
+      const button = document.createElement('button')
+      button.type = 'button'
+      button.className = 'creature-growth__recruit'
+      button.dataset.townAction = 'summoning-portal'
+      button.setAttribute('aria-label', `Recruit ${name}`)
+      button.title = `Recruit ${name}`
+      button.append(renderArmyStack(document, { name, count: String(offer.available) }))
+      slot.replaceChildren(button)
+    }
+
     // Named after the town's fort, which shows its level; the frame stays empty without one.
     function showFortIcon(fort) {
       const icon = townScreen.querySelector('.town-panel__fort')
@@ -309,6 +334,7 @@ export const registerTownScreenViewModule = defineModule(
       goldIncome,
       hallIcon,
       creatures,
+      summoningPortal,
       fort,
       picture,
       townType,
@@ -350,6 +376,7 @@ export const registerTownScreenViewModule = defineModule(
       fillSlots(townScreen.querySelector('[aria-label="Garrison"]'), garrison)
       showPicture(picture, townType)
       showCreatures(creatures)
+      showSummoningPortal(summoningPortal)
       showFortIcon(fort)
       showVisitingHero(visitingHero)
       rearranging.showArmies(visitingHero ? { garrison, hero: visitingHero.army } : { garrison })

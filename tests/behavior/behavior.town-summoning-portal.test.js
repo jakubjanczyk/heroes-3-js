@@ -29,6 +29,8 @@ import {
   clickBuildingOnPicture,
   enterTownAt,
   leaveTown,
+  openRecruitWindow,
+  readCreatureGrowth,
   readGarrison,
   readTownMessage
 } from './town-screen.utils.js'
@@ -286,5 +288,44 @@ describe('Portal of Summoning', () => {
     const offer = readPortalOffer()
     expect(offer.window).toBe('Recruit Griffins')
     expect(offer.available).toBe(GRIFFINS_GROWTH)
+  })
+
+  describe('in the creature panel', () => {
+    test("shows the portal's creature and how many it offers after the seven tiers", async () => {
+      const { user } = await setupApp()
+
+      await openCavern(user)
+
+      expect(readCreatureGrowth()[7]).toBe(`Archers ${ARCHERS_GROWTH}`)
+    })
+
+    test('shows what is left after recruiting from it', async () => {
+      const { user } = await setupApp()
+      await clickPortal(user)
+      dragRecruitSlider(3)
+
+      await recruit(user)
+
+      expect(readCreatureGrowth()[7]).toBe(`Archers ${ARCHERS_GROWTH - 3}`)
+    })
+
+    test("clicking it opens the portal's recruit window", async () => {
+      const { user } = await setupApp()
+      await openCavern(user)
+
+      await openRecruitWindow(user, 'Archers')
+
+      expect(readAvailable()).toBe(ARCHERS_GROWTH)
+    })
+
+    test('with nothing to summon the panel shows only the seven tiers', async () => {
+      const { user } = await setupApp({
+        scenario: aPortalScenario({ dwellings: [anArcherPost()] })
+      })
+
+      await openCavern(user)
+
+      expect(readCreatureGrowth()).toHaveLength(7)
+    })
   })
 })
