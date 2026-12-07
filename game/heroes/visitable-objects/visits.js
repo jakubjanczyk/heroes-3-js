@@ -130,9 +130,9 @@ function refusalOf(definition, visitContext) {
 }
 
 // An object with chances of what it holds rolls one of them on the visit.
-function rewardsRolled(definition, random) {
+function rolledChance(definition, random) {
   if (!definition.rewardChances) {
-    return definition.rewards
+    return []
   }
   const weighted = definition.rewardChances.map(({ chance, rewards }) => ({
     chance,
@@ -141,12 +141,21 @@ function rewardsRolled(definition, random) {
   return rollWeighted(weighted, random())
 }
 
+function rewardsRolled(definition, random) {
+  return [...(definition.rewards ?? []), ...rolledChance(definition, random)]
+}
+
+const asksEveryVisit = (definition) => definition.asksFirst === 'always'
+
 function foundValues(gains, definitions) {
   const found = gains.find((gain) => gain.type === 'artifact')
   return found ? { artifact: definitions?.artifacts?.[found.artifact]?.name ?? found.artifact } : {}
 }
 
 function decide(definition, visitContext) {
+  if (asksEveryVisit(definition)) {
+    return { outcome: 'question', messageKey: 'offer', gains: [], cost: {}, rolledValues: {} }
+  }
   const refused = refusalOf(definition, visitContext)
   if (refused) {
     return refused
@@ -194,7 +203,8 @@ export function resolveVisit({ state, definitions, entity, heroId, random, entra
     rolledValues: {},
     ...decision,
     message: fillText(definition.messages?.[key], definition, values, definitions),
-    visits: definition.visits
+    visits: definition.visits,
+    asksEveryVisit: asksEveryVisit(definition)
   }
 }
 
@@ -235,6 +245,9 @@ export function visitOffer({ state, definitions, entity, heroId, treasury, seenB
 export function resolveAcceptedOffer({ state, definitions, entity, heroId, choice, random }) {
   const context = contextOf({ state, definitions, entity, heroId, random })
   const definition = visitableDefinition(definitions, entity)
+  if (context && asksEveryVisit(definition)) {
+    return searched(definition, context)
+  }
   if (!context || hasUsed(definition, context)) {
     return null
   }
@@ -244,6 +257,33 @@ export function resolveAcceptedOffer({ state, definitions, entity, heroId, choic
     return null
   }
   return { cost, gains: gainsOf(rewards, context), visits: definition.visits }
+}
+
+function withoutLastingBonus(gains, { state, heroId, entity }) {
+  return hasLastingBonusFrom(state, heroId, entity.type)
+    ? gains.filter((gain) => gain.type !== 'battleBonus')
+    : gains
+}
+
+// What saying yes to an object that asks on every visit gives. A rolled reward the hero can't
+// take (an artifact with a full backpack) leaves the object as it was for the next hero.
+function searched(definition, context) {
+  const used = hasUsed(definition, context)
+  const rolled = used ? [] : rolledChance(definition, context.random)
+  const rolledGains = gainsOf(rolled, context)
+  const gains = withoutLastingBonus(
+    [...everyVisitGains(definition, context), ...rolledGains],
+    context
+  )
+  const key = messageKeyFor(definition, used ? 'visited' : 'gives', gains)
+  const values = { ...context.values, ...foundValues(gains, context.definitions) }
+  return {
+    cost: {},
+    gains,
+    visits: definition.visits,
+    usesUp: !used && rolledGains.length === rolled.length,
+    message: fillText(definition.messages?.[key], definition, values, context.definitions)
+  }
 }
 
 // The popup's lines on what the object gives: its own description, or each reward's with its

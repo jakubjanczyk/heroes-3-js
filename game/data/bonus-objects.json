@@ -473,6 +473,25 @@
       "visited": "This lean-to is long abandoned. There is nothing of value here."
     }
   },
+  "WARRIORS_TOMB": {
+    "name": "Warrior's Tomb",
+    "footprint": [{ "x": -1, "y": 0 }],
+    "visits": "oncePerGame",
+    "asksFirst": "always",
+    "rewards": [{ "type": "battleBonus", "morale": -3, "everyVisit": true }],
+    "rewardChances": [
+      { "chance": 30, "rewards": [{ "type": "artifact", "class": "TREASURE" }] },
+      { "chance": 50, "rewards": [{ "type": "artifact", "class": "MINOR" }] },
+      { "chance": 15, "rewards": [{ "type": "artifact", "class": "MAJOR" }] },
+      { "chance": 5, "rewards": [{ "type": "artifact", "class": "RELIC" }] }
+    ],
+    "messages": {
+      "offer": "You have come upon the resting place of a nameless warrior.  Do you wish to search the tomb?",
+      "gives.artifact": "Reluctantly, your troops enter the tomb, finding the {artifact}, but such a despicable act has ruined your army's morale.",
+      "gives": "Reluctantly, your troops enter the tomb, finding nothing of value.  Such a despicable act has ruined your army's morale.",
+      "visited": "Reluctantly, your troops enter the tomb, finding nothing of value.  Such a despicable act has ruined your army's morale."
+    }
+  },
   "WAGON": {
     "name": "Wagon",
     "visits": "oncePerGame",
