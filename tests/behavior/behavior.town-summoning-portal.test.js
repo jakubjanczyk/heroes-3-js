@@ -50,7 +50,15 @@ const ARCHER_COST = 100
 
 const portalTownType = aTownDefinition()
   .withName('Den')
-  .withBuildings({ PORTAL: { name: PORTAL, cost: { GOLD_PILE: 2500 }, summoningPortal: true } })
+  .withBuildings({
+    PORTAL: { name: PORTAL, cost: { GOLD_PILE: 2500 }, summoningPortal: true },
+    ...Object.fromEntries(
+      ['PIKEMAN', 'ARCHER', 'GRIFFIN', 'SWORDSMAN', 'MONK', 'CAVALIER', 'ANGEL'].map((creature) => [
+        `${creature}_HOME`,
+        { name: `${creature} Home`, cost: {}, creature }
+      ])
+    )
+  })
   .withHall([[['VILLAGE_HALL'], ['PORTAL']]])
   .withPicture({ VILLAGE_HALL: { x: 100, y: 100 }, PORTAL: { x: 300, y: 100 } })
   .build()
@@ -291,8 +299,31 @@ describe('Portal of Summoning', () => {
   })
 
   describe('in the creature panel', () => {
-    test("shows the portal's creature and how many it offers after the seven tiers", async () => {
+    test("shows the portal's creature and how many it offers in the first frame", async () => {
       const { user } = await setupApp()
+
+      await openCavern(user)
+
+      expect(readCreatureGrowth()[0]).toBe(`Archers ${ARCHERS_GROWTH}`)
+    })
+
+    test('shows it in the first frame no dwelling of the town fills', async () => {
+      const { user } = await setupApp({
+        scenario: aPortalScenario({ town: aCavern(['PORTAL', 'PIKEMAN_HOME']) })
+      })
+
+      await openCavern(user)
+
+      expect(readCreatureGrowth()[1]).toBe(`Archers ${ARCHERS_GROWTH}`)
+    })
+
+    test('shows it after the seven tiers when the town has a dwelling of each', async () => {
+      const allTiers = ['PIKEMAN', 'ARCHER', 'GRIFFIN', 'SWORDSMAN', 'MONK', 'CAVALIER', 'ANGEL']
+      const { user } = await setupApp({
+        scenario: aPortalScenario({
+          town: aCavern(['PORTAL', ...allTiers.map((creature) => `${creature}_HOME`)])
+        })
+      })
 
       await openCavern(user)
 
@@ -306,7 +337,7 @@ describe('Portal of Summoning', () => {
 
       await recruit(user)
 
-      expect(readCreatureGrowth()[7]).toBe(`Archers ${ARCHERS_GROWTH - 3}`)
+      expect(readCreatureGrowth()[0]).toBe(`Archers ${ARCHERS_GROWTH - 3}`)
     })
 
     test("clicking it opens the portal's recruit window", async () => {
