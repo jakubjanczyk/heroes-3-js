@@ -225,6 +225,7 @@ function createStack({
     threeHeads: Boolean(definition.threeHeads),
     areaShot: definition.areaShot,
     hates: definition.hates ?? [],
+    ignoresDefensePercent: definition.ignoresDefensePercent ?? 0,
     ...turnStartTraitsOf(definition),
     spellAfterAttack: definition.spellAfterAttack ?? null,
     deathBlowChance: definition.deathBlowChance,
