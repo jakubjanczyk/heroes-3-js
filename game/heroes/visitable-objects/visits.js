@@ -305,8 +305,18 @@ function opened(definition, context) {
     visits: definition.visits,
     usesUp: true,
     removesEntity: true,
-    notices: groups.map(({ messageKey, gains }) => ({
-      message: fillText(definition.messages?.[messageKey], definition, values, context.definitions),
+    notices: groups.map(({ messageKeys, gains, values: groupValues }) => ({
+      message: messageKeys
+        .map((key) =>
+          fillText(
+            definition.messages?.[key],
+            definition,
+            { ...values, ...groupValues },
+            context.definitions
+          )
+        )
+        .join('')
+        .trim(),
       gains
     }))
   }

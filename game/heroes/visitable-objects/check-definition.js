@@ -33,7 +33,7 @@ function neededMessages(definition) {
 // '{artifact}' is the artifact the visit found, '{hero}' the hero who opened what the map filled.
 const isFoundValue = (definition, placeholder) =>
   (placeholder === 'artifact' && allRewards(definition).some(({ type }) => type === 'artifact')) ||
-  (placeholder === 'hero' && definition.holdsContents)
+  (['hero', 'creatures'].includes(placeholder) && definition.holdsContents)
 
 function placeholdersIn(definition) {
   const { name, ...rest } = definition
