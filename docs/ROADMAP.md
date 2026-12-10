@@ -967,11 +967,11 @@ In parts. See `docs/notes/2026-11-24-town-factions.md`.
 - [x] 6.5.15 Necropolis's heroes, map dwellings and Necromancy, in two parts; see `docs/notes/2026-11-24-town-factions.md`:
   - [x] 6.5.15a Necropolis's hero classes (Death Knights and Necromancers), its sixteen heroes and its map dwellings
   - [x] 6.5.15b Necromancy and the Necromancy Amplifier
-- [ ] 6.5.16 Dungeon's creatures, in four parts; see `docs/notes/2026-12-06-dungeon-creatures.md`:
+- [x] 6.5.16 Dungeon's creatures, in four parts; see `docs/notes/2026-12-06-dungeon-creatures.md`:
   - [x] 6.5.16a The fourteen creatures with the abilities the battle already reads, the Titans' and Black Dragons' Hate, the Troglodytes' immunity to Blind and the Minotaurs' morale of at least +1
   - [x] 6.5.16b The Harpies' strike and return
   - [x] 6.5.16c The Medusas' Stone Gaze, and the Troglodytes' immunity to it
-  - [ ] 6.5.16d The Scorpicores' Paralyzing Venom
+  - [x] 6.5.16d The Scorpicores' Paralyzing Venom
 - [ ] 6.5.17 Dungeon's town, in two parts; see `docs/notes/2026-11-24-town-factions.md`, 6.5.17:
   - [x] 6.5.17a Dungeon's town and its buildings: its dwellings, Hall, Mage Guild to level 5 with its spell odds, the boiling oil moat and arrow towers, the Mushroom Rings, Mana Vortex and Academy of Battle Scholars, and the Portal of Summoning offering a creature from one of the owner's flagged dwellings each week
   - [ ] 6.5.17b Dungeon's town picture: its backdrop, its buildings' art and its Mage Guild window
@@ -1233,7 +1233,7 @@ In parts. See `docs/notes/2026-12-06-pickups.md`.
 - [x] **Campfire**: gold and one other resource
 - [x] **Lean-To**: a few of one resource
 - [x] 7.12.2 **Wagon** and **Corpse** (its messages say "Skeleton"; one object): an artifact or resources, or nothing; the object stays, emptied
-- [ ] **Warrior's Tomb**: an artifact, with a morale penalty for the hero who robs it; asks first
+- [x] 7.12.3 **Warrior's Tomb**: asks first, on every visit; an artifact for the first hero to search it, and -3 morale until the next battle for every hero who does
 - [ ] **Pandora's Box**: whatever the scenario puts in it (experience, resources, creatures, spells, artifacts, primary or secondary skills), sometimes guarded; asks first
 - [ ] On water (with boats, 7.10): **Sea Chest**, **Flotsam**, **Shipwreck Survivor**
 

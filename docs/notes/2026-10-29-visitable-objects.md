@@ -28,9 +28,9 @@ Bonus objects (7.6, 7.7) and resource generators (7.5) are data only: one module
 | `requires` | Checks that turn the hero away, in order, each with the key of its `message`: `minimumHeroLevel` (`level`, `withDiplomacy`), `lacksSecondarySkill` (`skill`), `hasRoomForSecondarySkill`, `hasSpellBook`, `canLearnSpellLevel` (`level`, with the hero's Wisdom). |
 | `cost` | Resources paid for the rewards. A hero who can't pay gets `tooPoor`. |
 | `choices` | Lists of rewards the player picks one of, after the `offer` message. With a cost, the player can also leave. |
-| `asksFirst` | With a cost, ask yes or no first (the `offer` message), showing the rewards. A cost that comes out as nothing gives straight away. |
+| `asksFirst` | With a cost, ask yes or no first (the `offer` message), showing the rewards. A cost that comes out as nothing gives straight away. `"always"`: ask on every visit, with or without a cost and also once used up; nothing is rolled or saved until the player says yes, then the result message shows. The Warrior's Tomb. |
 | `rewards` | What the hero gets. See below. |
-| `rewardChances` | In place of `rewards`: `[{ chance, rewards }, …]`, one entry rolled on the visit (chances in percent; an entry with no rewards finds nothing). The Wagon. |
+| `rewardChances` | In place of `rewards`: `[{ chance, rewards }, …]`, one entry rolled on the visit (chances in percent; an entry with no rewards finds nothing). With `rewards` too, those are given with the rolled entry. The Wagon. |
 | `standsBeside` | Bonus objects only: the hero stops beside it, as for `pickedUp`, but it stays on the map (the Corpse). |
 | `rolls` | Values drawn per object. `per`: `game` (when the game starts, unless the scenario's entity sets a value of that name, such as `"skill"` on a Witch Hut) or `week` (on the week's first visit that gives the rewards). Draws from `weighted` (`chance` in percent), `anyOf`, every secondary skill (`"as": "secondarySkill"`, with `except`) or every spell of a `level` (`"as": "spell"`). `as` also says how `{name}` reads in a message: `resources` ("2000 gold"), `secondarySkill` or `spell` (its name) or `number`. |
 | `statusText` | Shown after the name in place of "(Visited)", once a hero of the player has been inside ("({skill})" for the Witch Hut). |

@@ -9,6 +9,7 @@ import {
   getStackAttack,
   getStackDefense,
   getStackLuck,
+  isParalyzed,
   isPetrified,
   withoutPetrification
 } from './battle-stats.js'
@@ -182,6 +183,8 @@ const describeAlsoHits = (others) =>
 // Attack, retaliation, then the second strike of a creature that strikes twice (Crusaders). A
 // Fire Shield burns the stack that struck it right after each strike, and so does one on a stack
 // the strike also hit when that stack stands next to the striker.
+const cannotActAfterStrikeBack = (striker) => isPetrified(striker) || isParalyzed(striker)
+
 export function strikeSequence({
   attacker,
   defender,
@@ -244,16 +247,18 @@ export function strikeSequence({
         (striker, { victim, burns }) => burnFrom(victim, striker, burns),
         burnFrom(to, from, damageWithoutDefences)
       )
-    return { striker: burnt, struck: enchanted ?? struck }
+    return { striker: burnt, struck: enchanted ?? struck, castsSpell: Boolean(enchanted) }
   }
 
   const first = strike(attacker, defender, { walked: hexesWalked })
   // A blind stack strikes back weaker, or not at all, blinded by the hit itself too; one the hit
-  // turned to stone doesn't.
+  // turned to stone or paralyzed doesn't. An earlier paralysis stays on until the hit's wake-up, so
+  // the stack strikes back at a quarter.
   const retaliationPercent = getRetaliationDamagePercent(first.struck)
   const retaliates =
     !attacker.blocksRetaliation &&
     !isPetrified(first.struck) &&
+    !(first.castsSpell && isParalyzed(first.struck)) &&
     first.striker.count > 0 &&
     first.struck.count > 0 &&
     getRetaliationsLeft(first.struck) > 0 &&
@@ -261,7 +266,12 @@ export function strikeSequence({
   const { striker: target, struck: striker } = retaliates
     ? strike(first.struck, first.striker, { dealtPercent: retaliationPercent })
     : { striker: first.struck, struck: first.striker }
-  if (attacker.strikes > 1 && striker.count > 0 && target.count > 0 && !isPetrified(striker)) {
+  if (
+    attacker.strikes > 1 &&
+    striker.count > 0 &&
+    target.count > 0 &&
+    !cannotActAfterStrikeBack(striker)
+  ) {
     strike(striker, target)
   }
 

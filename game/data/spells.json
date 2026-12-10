@@ -2102,6 +2102,42 @@
     ],
     "special": true
   },
+  "PARALYZE": {
+    "name": "Paralyze",
+    "level": 4,
+    "schools": [],
+    "kind": "combat",
+    "notOnWarMachines": true,
+    "costs": [0, 0, 0, 0],
+    "lasting": {
+      "target": "enemy",
+      "castMessage": "The %s are paralyzed and cannot move!",
+      "castMessageOne": "The %s is paralyzed and cannot move!",
+      "effects": {
+        "paralyzed": [1, 1, 1, 1],
+        "retaliationDamagePercent": [-75, -75, -75, -75]
+      }
+    },
+    "descriptions": [
+      {
+        "title": "Paralyze",
+        "text": "Paralyzes the creatures: they can't move or strike back until attacked, then strike back at a quarter of their strength."
+      },
+      {
+        "title": "Paralyze",
+        "text": "Paralyzes the creatures: they can't move or strike back until attacked, then strike back at a quarter of their strength."
+      },
+      {
+        "title": "Paralyze",
+        "text": "Paralyzes the creatures: they can't move or strike back until attacked, then strike back at a quarter of their strength."
+      },
+      {
+        "title": "Paralyze",
+        "text": "Paralyzes the creatures: they can't move or strike back until attacked, then strike back at a quarter of their strength."
+      }
+    ],
+    "special": true
+  },
   "COUNTERSTRIKE": {
     "name": "Counterstrike",
     "notOnWarMachines": true,

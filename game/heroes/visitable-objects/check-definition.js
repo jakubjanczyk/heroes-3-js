@@ -14,7 +14,10 @@ function allRewards(definition) {
 
 // The messages a visit can show, given what the object does.
 function neededMessages(definition) {
-  const asks = definition.choices || (definition.asksFirst && definition.cost)
+  const asks =
+    definition.choices ||
+    (definition.asksFirst && definition.cost) ||
+    definition.asksFirst === 'always'
   return [
     definition.visits === 'always' ? null : 'visited',
     definition.choices ? null : 'gives',

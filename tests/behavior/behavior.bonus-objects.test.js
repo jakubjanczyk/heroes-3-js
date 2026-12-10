@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { describe, expect, test } from 'vitest'
 import {
+  attackMonsterAt,
   confirmTileClickByDispatch,
   expectHeroAt,
   getBonusObjectEntity,
@@ -10,14 +11,17 @@ import {
   readInfoPopupLines
 } from './adventure-map.utils.js'
 import {
+  answerMessage,
   closeInteractionModal,
   expectResourceTotal,
   expectStatusBarText,
   getHeroInfoBox,
   queryLevelUpPopup,
   readMessage,
+  readMessagePictures,
   readMessageRewards,
   readMessageTitle,
+  readMoraleAndLuck,
   readPrimarySkills
 } from './adventure-panels.utils.js'
 import {
@@ -26,10 +30,20 @@ import {
   readGameData,
   setupMovementBehaviorApp
 } from './app.utils.js'
-import { aBonusObject, aHero, anArtifactDefinition, aScenario } from './builders.js'
+import { winBattle } from './battle.utils.js'
+import {
+  ARMY_THAT_WINS,
+  aBonusObject,
+  aHero,
+  aMonster,
+  anArtifactDefinition,
+  aScenario
+} from './builders.js'
 import {
   clickHeroInHeroList,
   closeHeroScreen,
+  getHeroScreen,
+  holdRightButtonOnHeroScreenBox,
   readHeroScreenArtifacts,
   readHeroScreenBox,
   readHeroScreenPrimarySkills
@@ -767,5 +781,224 @@ describe('Sign', () => {
     await closeInteractionModal(user)
 
     expect(await readPopupOn(user, 2, 1)).toEqual(['Sign'])
+  })
+})
+
+const TOMB_OFFER = 'You have come upon the resting place of a nameless warrior.'
+const TOMB_FINDS = 'Your troops find the {artifact}, but their morale is ruined.'
+const TOMB_EMPTY = 'Your troops find nothing of value, and their morale is ruined.'
+const TREASURE_ROLL = () => 0
+const MINOR_ROLL = () => 0.99
+const MORALE_PENALTY = -3
+const NO_MORALE_FROM_THE_ARMY = [
+  { creature: 'PIKEMAN', count: 10 },
+  { creature: 'CENTAUR', count: 10 }
+]
+// Ten Angels: +1 for an army of one town and +1 for Angels.
+const ANGELS_MORALE = 2
+
+const tombDefinitions = {
+  ...chanceDefinitions,
+  monsters: readGameData('monsters.json'),
+  bonusObjects: {
+    TOMB: {
+      name: 'Tomb',
+      visits: 'oncePerGame',
+      asksFirst: 'always',
+      rewards: [{ type: 'battleBonus', morale: MORALE_PENALTY, everyVisit: true }],
+      rewardChances: [
+        { chance: 60, rewards: [{ type: 'artifact', class: 'TREASURE' }] },
+        { chance: 40, rewards: [{ type: 'artifact', class: 'MINOR' }] }
+      ],
+      messages: {
+        offer: TOMB_OFFER,
+        'gives.artifact': TOMB_FINDS,
+        gives: TOMB_EMPTY,
+        visited: TOMB_EMPTY
+      }
+    }
+  }
+}
+
+const tombFinds = (artifact) => TOMB_FINDS.replace('{artifact}', artifact)
+const moraleText = (value) => `Morale ${value > 0 ? '+' : ''}${value}`
+
+const aTombHero = (army = NO_MORALE_FROM_THE_ARMY) =>
+  aHero().withName('Sir Christian').withArmy(army)
+
+// The tomb stands at (2, 1); the first hero is right below it, the second at (0, 2) and the
+// monster, when there is one, at (4, 2).
+function setupTombMap({ random = TREASURE_ROLL, eventLog, hero = aTombHero(), monster } = {}) {
+  return setupMovementBehaviorApp({
+    loadGameOptions: aScenario()
+      .withSize(5, 3)
+      .withEntities(
+        hero.at(2, 2),
+        aHero()
+          .withId('hero-2')
+          .withName('Valeska')
+          .withArmy(NO_MORALE_FROM_THE_ARMY)
+          .withSecondarySkills([])
+          .at(0, 2),
+        aBonusObject().withType('TOMB').at(2, 1),
+        ...(monster ? [monster.at(4, 2)] : [])
+      )
+      .withDefinitions(tombDefinitions)
+      .build(),
+    appConfig: { random, fadeOutMsByKind: { MONSTER: 0 } },
+    eventLog
+  })
+}
+
+async function searchTomb(user) {
+  await enterEntrance()
+  await answerMessage(user, 'Yes')
+}
+
+async function searchAndStepOff(user) {
+  await searchTomb(user)
+  await closeMessageAndStepOff(user)
+}
+
+async function readMorale(user, heroName = 'Sir Christian') {
+  await clickHeroInHeroList(user, heroName)
+  const [morale] = readMoraleAndLuck(getHeroScreen())
+  await closeHeroScreen(user)
+  return morale
+}
+
+describe('An object that asks before every search', () => {
+  test('visiting it asks first and gives nothing yet', async () => {
+    const { user } = await setupTombMap()
+
+    await enterEntrance()
+
+    expect(readMessage()).toBe(TOMB_OFFER)
+    await answerMessage(user, 'No')
+    expect((await readWornArtifacts(user)).Necklace).toBeUndefined()
+  })
+
+  test('saying no leaves morale as it was and the next hero finds the artifact', async () => {
+    const { user } = await setupTombMap()
+    await enterEntrance()
+    await answerMessage(user, 'No')
+    await walkTo(3, 2)
+    expect(await readMorale(user)).toBe(moraleText(0))
+
+    await visitWithSecondHero(user)
+    await answerMessage(user, 'Yes')
+
+    expect(readMessage()).toBe(tombFinds('Amulet of the Undertaker'))
+  })
+
+  test('saying yes gives an artifact of the rolled class and names it', async () => {
+    const { user } = await setupTombMap({ random: MINOR_ROLL })
+
+    await searchTomb(user)
+
+    expect(readMessage()).toBe(tombFinds("Centaur's Axe"))
+  })
+
+  test('the message shows only the artifact found, not the penalty', async () => {
+    const { user } = await setupTombMap({ random: MINOR_ROLL })
+
+    await searchTomb(user)
+
+    expect(readMessagePictures()).toEqual(["Centaur's Axe"])
+  })
+
+  test("the penalty lowers the hero's morale, with the tomb's line in the morale popup", async () => {
+    const { user } = await setupTombMap()
+    await searchAndStepOff(user)
+
+    expect(await readMorale(user)).toBe(moraleText(MORALE_PENALTY))
+    await clickHeroInHeroList(user, 'Sir Christian')
+    await holdRightButtonOnHeroScreenBox(user, 'Morale')
+    expect(readInfoPopupLines()).toContain(`Tomb Visit ${MORALE_PENALTY}`)
+  })
+
+  test("the penalty is gone after the hero's next battle", async () => {
+    const { user } = await setupTombMap({
+      hero: aTombHero(ARMY_THAT_WINS),
+      monster: aMonster().withType('SKELETON').withCount(1).withStacks(1)
+    })
+    await searchAndStepOff(user)
+
+    await attackMonsterAt(4, 2)
+    await winBattle(user)
+
+    expect(await readMorale(user)).toBe(moraleText(ANGELS_MORALE))
+  })
+
+  test('a second hero searching it later finds nothing and gets only the penalty', async () => {
+    const { user } = await setupTombMap()
+    await searchTomb(user)
+    await closeInteractionModal(user)
+    await walkTo(3, 2)
+
+    await visitWithSecondHero(user)
+    expect(readMessage()).toBe(TOMB_OFFER)
+    await answerMessage(user, 'Yes')
+
+    expect(readMessage()).toBe(TOMB_EMPTY)
+    expect(readMessageRewards()).toEqual([`${MORALE_PENALTY} Morale`])
+    await closeInteractionModal(user)
+    expect(await readMorale(user, 'Valeska')).toBe(moraleText(MORALE_PENALTY))
+  })
+
+  test('searching it twice before a battle lowers morale only once', async () => {
+    const { user } = await setupTombMap()
+    await searchAndStepOff(user)
+
+    await searchAndStepOff(user)
+
+    expect(await readMorale(user)).toBe(moraleText(MORALE_PENALTY))
+  })
+
+  test('a hero with a full backpack finds nothing and the next hero finds the artifact', async () => {
+    const { user } = await setupTombMap({
+      hero: aTombHero().withArtifacts(new Array(65).fill('AXE'))
+    })
+
+    await searchTomb(user)
+    expect(readMessage()).toBe(TOMB_EMPTY)
+    expect(readMessageRewards()).toEqual([`${MORALE_PENALTY} Morale`])
+    await closeMessageAndStepOff(user)
+    await walkTo(3, 2)
+    await visitWithSecondHero(user)
+    await answerMessage(user, 'Yes')
+
+    expect(readMessage()).toBe(tombFinds('Amulet of the Undertaker'))
+  })
+
+  test('after a reload the artifact, the penalty and the searched tomb are all kept', async () => {
+    const session = { eventLog: createMemoryEventLog() }
+    const { user } = await setupTombMap(session)
+    await searchAndStepOff(user)
+
+    const { user: reloadedUser } = await setupTombMap(session)
+
+    expect((await readWornArtifacts(reloadedUser)).Necklace).toBe('Amulet of the Undertaker')
+    expect(await readMorale(reloadedUser)).toBe(moraleText(MORALE_PENALTY))
+    await searchTomb(reloadedUser)
+    expect(readMessage()).toBe(TOMB_EMPTY)
+  })
+
+  test('the status bar says not visited, also after a no, and visited after a search', async () => {
+    const { user } = await setupTombMap()
+    await hoverTile(user, 2, 1)
+    expectStatusBarText('Tomb (Not visited)')
+    await enterEntrance()
+    await answerMessage(user, 'No')
+    await walkTo(3, 2)
+    await hoverTile(user, 2, 1)
+    expectStatusBarText('Tomb (Not visited)')
+
+    await walkTo(2, 2)
+    await searchAndStepOff(user)
+    await walkTo(3, 2)
+    await hoverTile(user, 2, 1)
+
+    expectStatusBarText('Tomb (Visited)')
   })
 })
