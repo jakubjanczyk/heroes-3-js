@@ -24,6 +24,7 @@ import {
   APP_COMMAND_MAP_OBJECT_VISIT_REQUESTED,
   APP_COMMAND_TOWN_BUILDING_VISIT_REQUESTED,
   APP_FACT_ARTIFACT_PICKED_UP,
+  APP_FACT_ENTITY_REMOVED,
   APP_FACT_HERO_ARMY_CHANGED,
   APP_FACT_HERO_BATTLE_BONUS_GAINED,
   APP_FACT_HERO_BONUS_OBJECT_VISITED,
@@ -196,10 +197,21 @@ export const registerVisitableObjectsModule = defineModule(
       return rewards.length > 0 ? { rewards } : {}
     }
 
+    function noticesOf(result) {
+      return (
+        result.notices ?? [{ message: result.message, gains: result.shownGains ?? result.gains }]
+      )
+    }
+
     function giveAndTell(visit, result) {
       const afterMessage = give(visit, result)
+      if (result.removesEntity) {
+        emit(APP_FACT_ENTITY_REMOVED, { entityId: visit.entity.id })
+      }
       if (isViewingPlayers(visit.heroId)) {
-        openMessage(result.message, rewardsOf(result.shownGains ?? result.gains))
+        for (const { message, gains } of noticesOf(result)) {
+          openMessage(message, rewardsOf(gains))
+        }
       }
       emitAll(afterMessage)
     }
@@ -299,7 +311,7 @@ export const registerVisitableObjectsModule = defineModule(
       if (!accepted) {
         return
       }
-      if (accepted.message === undefined) {
+      if (accepted.message === undefined && !accepted.notices) {
         emitAll(give({ heroId, entity }, accepted))
         return
       }
@@ -359,6 +371,7 @@ export const registerVisitableObjectsModule = defineModule(
     ],
     produces: [
       APP_FACT_ARTIFACT_PICKED_UP,
+      APP_FACT_ENTITY_REMOVED,
       APP_FACT_MAP_OBJECT_VISITED,
       APP_FACT_MAP_OBJECT_VALUES_ROLLED,
       APP_FACT_HERO_BONUS_OBJECT_VISITED,

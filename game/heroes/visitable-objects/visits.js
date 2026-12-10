@@ -11,6 +11,7 @@ import {
   wasVisitedThisWeek
 } from '../state/map-objects.js'
 import { canAfford } from '../treasury.js'
+import { boxContentsGroups } from './box-contents.js'
 import {
   choicesOf,
   describePrice,
@@ -245,6 +246,9 @@ export function visitOffer({ state, definitions, entity, heroId, treasury, seenB
 export function resolveAcceptedOffer({ state, definitions, entity, heroId, choice, random }) {
   const context = contextOf({ state, definitions, entity, heroId, random })
   const definition = visitableDefinition(definitions, entity)
+  if (context && definition.holdsContents) {
+    return opened(definition, context)
+  }
   if (context && asksEveryVisit(definition)) {
     return searched(definition, context)
   }
@@ -285,6 +289,26 @@ function searched(definition, context) {
     usesUp: !used && rolledGains.length === rolled.length,
     shownGains: rolledGains.length > 0 ? rolledGains : gains,
     message: fillText(definition.messages?.[key], definition, values, context.definitions)
+  }
+}
+
+// What opening an object that holds what the map put in it gives: each group of what it holds
+// comes with its own message, and the object is gone.
+function opened(definition, context) {
+  const { state, heroId, entity, hero } = context
+  const treasury = resourcesOf(state, heroOwner(state, heroId))
+  const groups = boxContentsGroups(entity.contents, context, treasury)
+  const values = { ...context.values, hero: hero.name }
+  return {
+    cost: {},
+    gains: groups.flatMap(({ gains }) => gains),
+    visits: definition.visits,
+    usesUp: true,
+    removesEntity: true,
+    notices: groups.map(({ messageKey, gains }) => ({
+      message: fillText(definition.messages?.[messageKey], definition, values, context.definitions),
+      gains
+    }))
   }
 }
 
