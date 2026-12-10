@@ -16,6 +16,7 @@ import {
   expectResourceTotal,
   expectStatusBarText,
   getHeroInfoBox,
+  getInteractionModal,
   queryLevelUpPopup,
   readMessage,
   readMessagePictures,
@@ -46,7 +47,8 @@ import {
   holdRightButtonOnHeroScreenBox,
   readHeroScreenArtifacts,
   readHeroScreenBox,
-  readHeroScreenPrimarySkills
+  readHeroScreenPrimarySkills,
+  readHeroScreenSecondarySkills
 } from './hero-screen.utils.js'
 import { releaseRightButton } from './town-screen.utils.js'
 
@@ -1000,5 +1002,310 @@ describe('An object that asks before every search', () => {
     await hoverTile(user, 2, 1)
 
     expectStatusBarText('Tomb (Visited)')
+  })
+})
+
+const BOX_OFFER = 'Do you wish to open the box?'
+const BOX_EMPTY = 'You peek inside.  Relieved, you discover the box is empty.'
+const SMALL_EXPERIENCE = 500
+const MAX_SPELL_POINTS = 10
+
+const boxDefinitions = {
+  ...chanceDefinitions,
+  monsters: readGameData('monsters.json'),
+  secondarySkills: readGameData('secondary-skills.json'),
+  bonusObjects: {
+    BOX: {
+      name: 'Box',
+      visits: 'oncePerGame',
+      asksFirst: 'always',
+      holdsContents: true,
+      messages: {
+        offer: BOX_OFFER,
+        empty: BOX_EMPTY,
+        learns: '{hero} learns something.',
+        'spellPoints.gained': '{hero} gains magical energy.',
+        'spellPoints.lost': '{hero} loses magical energy.',
+        'morale.rises': "{hero}'s spirits rise.",
+        'morale.drops': "{hero}'s spirits drop.",
+        'luck.rises': "{hero}'s luck increases.",
+        'luck.drops': "{hero}'s luck takes a turn for the worse.",
+        'resources.found': '{hero} has found treasure.',
+        'resources.lost': '{hero} has lost treasure.',
+        'artifacts.found': '{hero} has found treasure.'
+      }
+    }
+  }
+}
+
+const aBoxHero = () =>
+  aHero().withName('Sir Christian').withArmy(NO_MORALE_FROM_THE_ARMY).withSecondarySkills([])
+
+// The box stands at (2, 1), the hero right below it and the monster, when there is one, at (4, 2).
+function setupBoxMap({
+  contents = {},
+  hero = aBoxHero(),
+  monster,
+  startingResources = {},
+  eventLog
+} = {}) {
+  return setupMovementBehaviorApp({
+    loadGameOptions: aScenario()
+      .withSize(5, 3)
+      .withEntities(
+        hero.at(2, 2),
+        aBonusObject().withType('BOX').withContents(contents).at(2, 1),
+        ...(monster ? [monster.at(4, 2)] : [])
+      )
+      .withDefinitions(boxDefinitions)
+      .withStartingResources(startingResources)
+      .build(),
+    appConfig: { fadeOutMsByKind: { MONSTER: 0 } },
+    eventLog
+  })
+}
+
+async function openBox(user) {
+  await enterEntrance()
+  await answerMessage(user, 'Yes')
+}
+
+async function readHeroScreen(user, read) {
+  await clickHeroInHeroList(user, 'Sir Christian')
+  const value = read()
+  await closeHeroScreen(user)
+  return value
+}
+
+describe("Pandora's Box", () => {
+  test('asks before opening; saying no gives nothing and the box stays', async () => {
+    const { user } = await setupBoxMap({ contents: { experience: SMALL_EXPERIENCE } })
+
+    await enterEntrance()
+    expect(readMessage()).toBe(BOX_OFFER)
+    await answerMessage(user, 'No')
+
+    expect(getBonusObjectEntity()).toBeTruthy()
+    expect(await readHeroScreen(user, () => readHeroScreenBox('Experience'))).toBe('Experience 0')
+  })
+
+  test('an empty box says so and is gone', async () => {
+    const { user } = await setupBoxMap()
+
+    await openBox(user)
+    expect(readMessage()).toBe(BOX_EMPTY)
+    await closeInteractionModal(user)
+    await walkTo(3, 2)
+
+    expect(getBonusObjectEntity()).toBeFalsy()
+  })
+
+  test('experience: the hero learns something and gains it', async () => {
+    const { user } = await setupBoxMap({ contents: { experience: SMALL_EXPERIENCE } })
+
+    await openBox(user)
+    expect(readMessage()).toBe('Sir Christian learns something.')
+    expect(readMessageRewards()).toEqual([`${SMALL_EXPERIENCE} Experience`])
+    await closeInteractionModal(user)
+
+    expect(await readHeroScreen(user, () => readHeroScreenBox('Experience'))).toBe(
+      `Experience ${SMALL_EXPERIENCE}`
+    )
+  })
+
+  test('primary and secondary skills are learned and on the hero screen', async () => {
+    const { user } = await setupBoxMap({
+      contents: {
+        primarySkills: { attack: 2 },
+        secondarySkills: [{ skill: 'ARCHERY', level: 'ADVANCED' }]
+      }
+    })
+
+    await openBox(user)
+    expect(readMessage()).toBe('Sir Christian learns something.')
+    expect(readMessageRewards()).toEqual(['+2 Attack'])
+    expect(readMessagePictures()).toContain('Advanced Archery')
+    await closeInteractionModal(user)
+
+    expect(await readHeroScreen(user, () => readHeroScreenSecondarySkills()[0])).toBe(
+      'Advanced Archery'
+    )
+  })
+
+  test('a skill the hero has is raised to the box level, and a higher one stays', async () => {
+    const { user } = await setupBoxMap({
+      hero: aBoxHero().withSecondarySkills([
+        { skill: 'ARCHERY', level: 'BASIC' },
+        { skill: 'LOGISTICS', level: 'EXPERT' }
+      ]),
+      contents: {
+        secondarySkills: [
+          { skill: 'ARCHERY', level: 'ADVANCED' },
+          { skill: 'LOGISTICS', level: 'BASIC' }
+        ]
+      }
+    })
+
+    await openBox(user)
+    await closeInteractionModal(user)
+
+    const skills = await readHeroScreen(user, () => readHeroScreenSecondarySkills())
+    expect(skills[0]).toBe('Advanced Archery')
+    expect(skills[1]).toBe('Expert Logistics')
+  })
+
+  test('spell points gained go above the maximum', async () => {
+    const { user } = await setupBoxMap({ contents: { spellPoints: 15 } })
+
+    await openBox(user)
+    expect(readMessage()).toBe('Sir Christian gains magical energy.')
+    await closeInteractionModal(user)
+
+    expect(await readHeroScreen(user, () => readHeroScreenBox('Spell Points'))).toBe(
+      `Spell Points ${MAX_SPELL_POINTS + 15}/${MAX_SPELL_POINTS}`
+    )
+  })
+
+  test('spell points taken stop at none', async () => {
+    const { user } = await setupBoxMap({
+      hero: aBoxHero().withSpellPoints(5),
+      contents: { spellPoints: -20 }
+    })
+
+    await openBox(user)
+    expect(readMessage()).toBe('Sir Christian loses magical energy.')
+    await closeInteractionModal(user)
+
+    expect(await readHeroScreen(user, () => readHeroScreenBox('Spell Points'))).toBe(
+      `Spell Points 0/${MAX_SPELL_POINTS}`
+    )
+  })
+
+  test('morale up and luck down: the luck message, both shown under it', async () => {
+    const { user } = await setupBoxMap({ contents: { morale: 2, luck: -1 } })
+
+    await openBox(user)
+
+    expect(readMessage()).toBe("Sir Christian's luck takes a turn for the worse.")
+    expect(readMessageRewards()).toEqual(['+2 Morale', '-1 Luck'])
+  })
+
+  test('morale down alone says the spirits drop', async () => {
+    const { user } = await setupBoxMap({ contents: { morale: -2 } })
+
+    await openBox(user)
+
+    expect(readMessage()).toBe("Sir Christian's spirits drop.")
+  })
+
+  test('morale and luck are on the hero screen with the box line in the popup', async () => {
+    const { user } = await setupBoxMap({ contents: { morale: 2, luck: 1 } })
+    await openBox(user)
+    await closeInteractionModal(user)
+
+    const [morale, luck] = await readHeroScreen(user, () => readMoraleAndLuck(getHeroScreen()))
+    expect(morale).toBe('Morale +2')
+    expect(luck).toBe('Luck +1')
+    await clickHeroInHeroList(user, 'Sir Christian')
+    await holdRightButtonOnHeroScreenBox(user, 'Morale')
+    expect(readInfoPopupLines()).toContain('Box Visit +2')
+  })
+
+  test('morale and luck are gone after the next battle', async () => {
+    const { user } = await setupBoxMap({
+      hero: aBoxHero().withArmy(ARMY_THAT_WINS),
+      monster: aMonster().withType('SKELETON').withCount(1).withStacks(1),
+      contents: { luck: 1 }
+    })
+    await openBox(user)
+    await closeInteractionModal(user)
+
+    await attackMonsterAt(4, 2)
+    await winBattle(user)
+
+    expect(await readHeroScreen(user, () => readMoraleAndLuck(getHeroScreen())[1])).toBe('Luck 0')
+  })
+
+  test('resources found go to the resource bar', async () => {
+    const { user } = await setupBoxMap({ contents: { resources: { GOLD_PILE: 500 } } })
+
+    await openBox(user)
+
+    expect(readMessage()).toBe('Sir Christian has found treasure.')
+    expect(readMessageRewards()).toEqual(['500 Gold'])
+    expectResourceTotal('Gold', 500)
+  })
+
+  test('resources taken stop at none', async () => {
+    const { user } = await setupBoxMap({
+      startingResources: { GOLD_PILE: 300 },
+      contents: { resources: { GOLD_PILE: -500 } }
+    })
+
+    await openBox(user)
+
+    expect(readMessage()).toBe('Sir Christian has lost treasure.')
+    expect(readMessageRewards()).toEqual(['-300 Gold'])
+    expectResourceTotal('Gold', 0)
+  })
+
+  test('an artifact is found and is on the hero screen', async () => {
+    const { user } = await setupBoxMap({ contents: { artifacts: ['AMULET'] } })
+
+    await openBox(user)
+    expect(readMessage()).toBe('Sir Christian has found treasure.')
+    expect(readMessagePictures()).toEqual(['Amulet of the Undertaker'])
+    await closeInteractionModal(user)
+
+    expect((await readWornArtifacts(user)).Necklace).toBe('Amulet of the Undertaker')
+  })
+
+  test('several kinds come one message per group, in order', async () => {
+    const { user } = await setupBoxMap({
+      contents: {
+        primarySkills: { defense: 1 },
+        resources: { GOLD_PILE: 500 },
+        artifacts: ['AXE']
+      }
+    })
+
+    await openBox(user)
+    expect(readMessage()).toBe('Sir Christian learns something.')
+    await closeInteractionModal(user)
+    expect(readMessage()).toBe('Sir Christian has found treasure.')
+    expect(readMessageRewards()).toEqual(['500 Gold'])
+    await closeInteractionModal(user)
+    expect(readMessage()).toBe('Sir Christian has found treasure.')
+
+    expect(readMessagePictures()).toEqual(["Centaur's Axe"])
+  })
+
+  test('with a full backpack the artifact is lost and the rest is given', async () => {
+    const { user } = await setupBoxMap({
+      hero: aBoxHero().withArtifacts(new Array(65).fill('AXE')),
+      contents: { resources: { GOLD_PILE: 500 }, artifacts: ['AMULET'] }
+    })
+
+    await openBox(user)
+    expect(readMessage()).toBe('Sir Christian has found treasure.')
+    await closeInteractionModal(user)
+
+    expect(getInteractionModal()).toBeFalsy()
+    expectResourceTotal('Gold', 500)
+  })
+
+  test('after a reload the box is gone and the hero keeps what it gave', async () => {
+    const session = { eventLog: createMemoryEventLog() }
+    const contents = { experience: SMALL_EXPERIENCE }
+    const { user } = await setupBoxMap({ ...session, contents })
+    await openBox(user)
+    await closeInteractionModal(user)
+
+    const { user: reloadedUser } = await setupBoxMap({ ...session, contents })
+
+    expect(getBonusObjectEntity()).toBeFalsy()
+    expect(await readHeroScreen(reloadedUser, () => readHeroScreenBox('Experience'))).toBe(
+      `Experience ${SMALL_EXPERIENCE}`
+    )
   })
 })

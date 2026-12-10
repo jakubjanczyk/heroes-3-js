@@ -14,6 +14,9 @@ function allRewards(definition) {
 
 // The messages a visit can show, given what the object does.
 function neededMessages(definition) {
+  if (definition.holdsContents) {
+    return ['offer', 'empty']
+  }
   const asks =
     definition.choices ||
     (definition.asksFirst && definition.cost) ||
@@ -27,9 +30,10 @@ function neededMessages(definition) {
   ].filter(Boolean)
 }
 
-// '{artifact}' is the artifact the visit found.
+// '{artifact}' is the artifact the visit found, '{hero}' the hero who opened what the map filled.
 const isFoundValue = (definition, placeholder) =>
-  placeholder === 'artifact' && allRewards(definition).some(({ type }) => type === 'artifact')
+  (placeholder === 'artifact' && allRewards(definition).some(({ type }) => type === 'artifact')) ||
+  (placeholder === 'hero' && definition.holdsContents)
 
 function placeholdersIn(definition) {
   const { name, ...rest } = definition

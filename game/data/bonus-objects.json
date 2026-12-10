@@ -492,6 +492,26 @@
       "visited": "Reluctantly, your troops enter the tomb, finding nothing of value.  Such a despicable act has ruined your army's morale."
     }
   },
+  "PANDORAS_BOX": {
+    "name": "Pandora's Box",
+    "visits": "oncePerGame",
+    "asksFirst": "always",
+    "holdsContents": true,
+    "messages": {
+      "offer": "Do you wish to open the box?",
+      "empty": "You peek inside.  Relieved, you discover the box is empty.",
+      "learns": "{hero} learns something.",
+      "spellPoints.gained": "{hero} gains magical energy.",
+      "spellPoints.lost": "{hero} loses magical energy.",
+      "morale.rises": "{hero}'s spirits rise.",
+      "morale.drops": "{hero}'s spirits drop.",
+      "luck.rises": "{hero}'s luck increases.",
+      "luck.drops": "{hero}'s luck takes a turn for the worse.",
+      "resources.found": "{hero} has found treasure.",
+      "resources.lost": "{hero} has lost treasure.",
+      "artifacts.found": "{hero} has found treasure."
+    }
+  },
   "WAGON": {
     "name": "Wagon",
     "visits": "oncePerGame",

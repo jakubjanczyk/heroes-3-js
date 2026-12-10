@@ -56,6 +56,10 @@ const PICTURES_BY_GAIN = Object.freeze({
     const name = definitions.artifacts?.[artifact]?.name ?? artifact
     return [{ label: name, caption: [name], isArtifact: true }]
   },
+  spellPoints: ({ amount }) =>
+    amount === undefined
+      ? []
+      : [{ label: `${signed(amount)} Spell Points`, amount, caption: [signed(amount)] }],
   resources: ({ resources }, definitions) =>
     Object.entries(resources).map(([resourceType, amount]) => ({
       label: `${amount} ${definitions.resources?.[resourceType]?.name ?? resourceType}`,
