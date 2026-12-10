@@ -225,6 +225,7 @@ function createStack({
     threeHeads: Boolean(definition.threeHeads),
     areaShot: definition.areaShot,
     hates: definition.hates ?? [],
+    ignoresDefensePercent: definition.ignoresDefensePercent ?? 0,
     ...turnStartTraitsOf(definition),
     spellAfterAttack: definition.spellAfterAttack ?? null,
     deathBlowChance: definition.deathBlowChance,
@@ -513,7 +514,10 @@ const actingStacks = (battle) => stacksTakingTurns(battle).filter((stack) => !ca
 const wakeUp = (stack) => ({
   ...stack,
   spells: (stack.spells ?? []).filter(
-    ({ effects }) => effects.blind === undefined && effects.petrified === undefined
+    ({ effects }) =>
+      effects.blind === undefined &&
+      effects.petrified === undefined &&
+      effects.paralyzed === undefined
   )
 })
 

@@ -34,7 +34,9 @@ export const isBlind = (stack) => hasSpellEffect(stack, 'blind')
 
 export const isPetrified = (stack) => hasSpellEffect(stack, 'petrified')
 
-export const cannotAct = (stack) => isBlind(stack) || isPetrified(stack)
+export const isParalyzed = (stack) => hasSpellEffect(stack, 'paralyzed')
+
+export const cannotAct = (stack) => isBlind(stack) || isPetrified(stack) || isParalyzed(stack)
 
 export const withoutPetrification = (stack) => ({
   ...stack,

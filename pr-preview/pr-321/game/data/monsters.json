@@ -1830,7 +1830,9 @@
     "growth": 2,
     "cost": { "GOLD_PILE": 1050 },
     "aiValue": 1589,
-    "abilities": ["flying", "doubleWide"]
+    "abilities": ["flying", "doubleWide"],
+    "spellAfterAttack": { "spell": "PARALYZE", "chance": 20, "rounds": 3, "skill": 0 },
+    "abilityText": "Paralyzing Venom."
   },
   "RED_DRAGON": {
     "name": "Red Dragon",
@@ -1871,6 +1873,315 @@
     "hates": ["TITAN"],
     "abilities": ["flying", "doubleWide"],
     "abilityText": "Immune to all spells.  Hates Titans."
+  },
+  "GOBLIN": {
+    "name": "Goblin",
+    "namePlural": "Goblins",
+    "faction": "STRONGHOLD",
+    "tier": 1,
+    "upgradesTo": "HOBGOBLIN",
+    "attack": 4,
+    "defense": 2,
+    "damage": {
+      "min": 1,
+      "max": 2
+    },
+    "health": 5,
+    "speed": 5,
+    "growth": 15,
+    "cost": {
+      "GOLD_PILE": 40
+    },
+    "aiValue": 60,
+    "abilities": []
+  },
+  "HOBGOBLIN": {
+    "name": "Hobgoblin",
+    "namePlural": "Hobgoblins",
+    "faction": "STRONGHOLD",
+    "tier": 1,
+    "attack": 5,
+    "defense": 3,
+    "damage": {
+      "min": 1,
+      "max": 2
+    },
+    "health": 5,
+    "speed": 7,
+    "growth": 15,
+    "cost": {
+      "GOLD_PILE": 50
+    },
+    "aiValue": 68,
+    "abilities": []
+  },
+  "WOLF_RIDER": {
+    "name": "Wolf Rider",
+    "namePlural": "Wolf Riders",
+    "faction": "STRONGHOLD",
+    "tier": 2,
+    "upgradesTo": "WOLF_RAIDER",
+    "attack": 7,
+    "defense": 5,
+    "damage": {
+      "min": 2,
+      "max": 4
+    },
+    "health": 10,
+    "speed": 6,
+    "growth": 9,
+    "cost": {
+      "GOLD_PILE": 100
+    },
+    "aiValue": 130,
+    "abilities": ["doubleWide"]
+  },
+  "WOLF_RAIDER": {
+    "name": "Wolf Raider",
+    "namePlural": "Wolf Raiders",
+    "faction": "STRONGHOLD",
+    "tier": 2,
+    "attack": 8,
+    "defense": 5,
+    "damage": {
+      "min": 3,
+      "max": 4
+    },
+    "health": 10,
+    "speed": 8,
+    "growth": 9,
+    "cost": {
+      "GOLD_PILE": 140
+    },
+    "aiValue": 203,
+    "abilities": ["doubleWide", "strikesTwice"],
+    "abilityText": "Strikes twice."
+  },
+  "ORC": {
+    "name": "Orc",
+    "namePlural": "Orcs",
+    "faction": "STRONGHOLD",
+    "tier": 3,
+    "upgradesTo": "ORC_CHIEFTAIN",
+    "attack": 8,
+    "defense": 4,
+    "damage": {
+      "min": 2,
+      "max": 5
+    },
+    "health": 15,
+    "speed": 4,
+    "growth": 7,
+    "cost": {
+      "GOLD_PILE": 150
+    },
+    "aiValue": 192,
+    "shots": 12,
+    "abilities": ["ranged"]
+  },
+  "ORC_CHIEFTAIN": {
+    "name": "Orc Chieftain",
+    "namePlural": "Orc Chieftains",
+    "faction": "STRONGHOLD",
+    "tier": 3,
+    "attack": 8,
+    "defense": 4,
+    "damage": {
+      "min": 2,
+      "max": 5
+    },
+    "health": 20,
+    "speed": 5,
+    "growth": 7,
+    "cost": {
+      "GOLD_PILE": 165
+    },
+    "aiValue": 240,
+    "shots": 24,
+    "abilities": ["ranged"]
+  },
+  "OGRE": {
+    "name": "Ogre",
+    "namePlural": "Ogres",
+    "faction": "STRONGHOLD",
+    "tier": 4,
+    "upgradesTo": "OGRE_MAGE",
+    "attack": 13,
+    "defense": 7,
+    "damage": {
+      "min": 6,
+      "max": 12
+    },
+    "health": 40,
+    "speed": 4,
+    "growth": 4,
+    "cost": {
+      "GOLD_PILE": 300
+    },
+    "aiValue": 416,
+    "abilities": []
+  },
+  "OGRE_MAGE": {
+    "name": "Ogre Mage",
+    "namePlural": "Ogre Magi",
+    "faction": "STRONGHOLD",
+    "tier": 4,
+    "attack": 13,
+    "defense": 7,
+    "damage": {
+      "min": 6,
+      "max": 12
+    },
+    "health": 60,
+    "speed": 5,
+    "growth": 4,
+    "cost": {
+      "GOLD_PILE": 400
+    },
+    "aiValue": 672,
+    "casts": {
+      "times": 3,
+      "skillLevel": 2,
+      "power": 6,
+      "spells": ["BLOODLUST"]
+    },
+    "abilities": [],
+    "abilityText": "Spellcaster: Bloodlust."
+  },
+  "ROC": {
+    "name": "Roc",
+    "namePlural": "Rocs",
+    "faction": "STRONGHOLD",
+    "tier": 5,
+    "upgradesTo": "THUNDERBIRD",
+    "attack": 13,
+    "defense": 11,
+    "damage": {
+      "min": 11,
+      "max": 15
+    },
+    "health": 60,
+    "speed": 7,
+    "growth": 3,
+    "cost": {
+      "GOLD_PILE": 600
+    },
+    "aiValue": 1027,
+    "abilities": ["flying", "doubleWide"]
+  },
+  "THUNDERBIRD": {
+    "name": "Thunderbird",
+    "namePlural": "Thunderbirds",
+    "faction": "STRONGHOLD",
+    "tier": 5,
+    "attack": 13,
+    "defense": 11,
+    "damage": {
+      "min": 11,
+      "max": 15
+    },
+    "health": 60,
+    "speed": 11,
+    "growth": 3,
+    "cost": {
+      "GOLD_PILE": 700
+    },
+    "aiValue": 1106,
+    "abilities": ["flying", "doubleWide"],
+    "abilityText": "Lightning strike."
+  },
+  "CYCLOPS": {
+    "name": "Cyclops",
+    "namePlural": "Cyclopes",
+    "faction": "STRONGHOLD",
+    "tier": 6,
+    "upgradesTo": "CYCLOPS_KING",
+    "attack": 15,
+    "defense": 12,
+    "damage": {
+      "min": 16,
+      "max": 20
+    },
+    "health": 70,
+    "speed": 6,
+    "growth": 2,
+    "cost": {
+      "GOLD_PILE": 750
+    },
+    "aiValue": 1266,
+    "shots": 16,
+    "abilities": ["ranged"],
+    "abilityText": "Attacks siege walls."
+  },
+  "CYCLOPS_KING": {
+    "name": "Cyclops King",
+    "namePlural": "Cyclops Kings",
+    "faction": "STRONGHOLD",
+    "tier": 6,
+    "attack": 17,
+    "defense": 13,
+    "damage": {
+      "min": 16,
+      "max": 20
+    },
+    "health": 70,
+    "speed": 8,
+    "growth": 2,
+    "cost": {
+      "GOLD_PILE": 1100
+    },
+    "aiValue": 1433,
+    "shots": 24,
+    "abilities": ["ranged"],
+    "abilityText": "Attacks siege walls."
+  },
+  "BEHEMOTH": {
+    "name": "Behemoth",
+    "namePlural": "Behemoths",
+    "faction": "STRONGHOLD",
+    "tier": 7,
+    "upgradesTo": "ANCIENT_BEHEMOTH",
+    "attack": 17,
+    "defense": 17,
+    "damage": {
+      "min": 30,
+      "max": 50
+    },
+    "health": 160,
+    "speed": 6,
+    "growth": 1,
+    "cost": {
+      "GOLD_PILE": 1500
+    },
+    "aiValue": 3162,
+    "king": 1,
+    "ignoresDefensePercent": 40,
+    "abilities": ["doubleWide"],
+    "abilityText": "Target enemy's defense is reduced 40%."
+  },
+  "ANCIENT_BEHEMOTH": {
+    "name": "Ancient Behemoth",
+    "namePlural": "Ancient Behemoths",
+    "faction": "STRONGHOLD",
+    "tier": 7,
+    "attack": 19,
+    "defense": 19,
+    "damage": {
+      "min": 30,
+      "max": 50
+    },
+    "health": 300,
+    "speed": 9,
+    "growth": 1,
+    "cost": {
+      "GOLD_PILE": 3000,
+      "CRYSTAL_PILE": 1
+    },
+    "aiValue": 6168,
+    "king": 1,
+    "ignoresDefensePercent": 80,
+    "abilities": ["doubleWide"],
+    "abilityText": "Target enemy's defense is reduced 80%."
   },
   "PEASANT": {
     "name": "Peasant",
