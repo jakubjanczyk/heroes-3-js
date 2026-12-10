@@ -146,25 +146,64 @@ export const registerTownScreenViewModule = defineModule(
       })
     }
 
-    // Each tier's creature and weekly growth; clicking it opens its recruit window.
-    function showCreatures(creatures) {
-      townScreen.querySelectorAll('.creature-growth').forEach((slot, index) => {
+    function recruitButton({ name, count, action }) {
+      const button = document.createElement('button')
+      button.type = 'button'
+      button.className = 'creature-growth__recruit'
+      Object.assign(button.dataset, action)
+      button.setAttribute('aria-label', `Recruit ${name}`)
+      button.title = `Recruit ${name}`
+      button.append(renderArmyStack(document, { name, count }))
+      return button
+    }
+
+    // The Portal of Summoning's creature, with how many it offers rather than a growth, takes the
+    // first frame no tier fills; the eighth frame shows only then.
+    function frameContents(creatures, portalOffer) {
+      const frames = Array.from({ length: 8 }, (_, index) => {
         const tier = creatures[index]
-        if (!tier) {
+        return tier
+          ? {
+              status: describeAvailableCreatures(tier),
+              button: {
+                name: tier.name,
+                count: `+${tier.growth}`,
+                action: { recruitTier: String(index + 1) }
+              }
+            }
+          : null
+      })
+      const free = frames.indexOf(null)
+      if (portalOffer && free >= 0) {
+        const { name } = portalOffer.recruits[0]
+        frames[free] = {
+          status: `${portalOffer.available} ${name} available`,
+          button: {
+            name,
+            count: String(portalOffer.available),
+            action: { townAction: 'summoning-portal' }
+          }
+        }
+      }
+      return frames
+    }
+
+    function showCreatures(creatures, summoningPortal) {
+      const frames = frameContents(creatures, summoningPortal?.offer)
+      townScreen.querySelectorAll('.creature-growth').forEach((slot, index) => {
+        const frame = frames[index]
+        if (slot.classList.contains('creature-growth--spare') && frame) {
+          slot.removeAttribute('aria-hidden')
+        } else if (slot.classList.contains('creature-growth--spare')) {
+          slot.setAttribute('aria-hidden', 'true')
+        }
+        if (!frame) {
           slot.removeAttribute('data-status')
           slot.replaceChildren()
           return
         }
-
-        slot.dataset.status = describeAvailableCreatures(tier)
-        const button = document.createElement('button')
-        button.type = 'button'
-        button.className = 'creature-growth__recruit'
-        button.dataset.recruitTier = String(index + 1)
-        button.setAttribute('aria-label', `Recruit ${tier.name}`)
-        button.title = `Recruit ${tier.name}`
-        button.append(renderArmyStack(document, { name: tier.name, count: `+${tier.growth}` }))
-        slot.replaceChildren(button)
+        slot.dataset.status = frame.status
+        slot.replaceChildren(recruitButton(frame.button))
       })
     }
 
@@ -309,6 +348,7 @@ export const registerTownScreenViewModule = defineModule(
       goldIncome,
       hallIcon,
       creatures,
+      summoningPortal,
       fort,
       picture,
       townType,
@@ -349,7 +389,7 @@ export const registerTownScreenViewModule = defineModule(
       showHallIcon(hallIcon)
       fillSlots(townScreen.querySelector('[aria-label="Garrison"]'), garrison)
       showPicture(picture, townType)
-      showCreatures(creatures)
+      showCreatures(creatures, summoningPortal)
       showFortIcon(fort)
       showVisitingHero(visitingHero)
       rearranging.showArmies(visitingHero ? { garrison, hero: visitingHero.army } : { garrison })

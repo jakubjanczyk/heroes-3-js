@@ -102,7 +102,7 @@ function captureTown(towns, { entityId, owner = DEFAULT_PLAYER }) {
 
   return {
     ...towns,
-    byId: { ...towns.byId, [entityId]: { ...town, owner } },
+    byId: { ...towns.byId, [entityId]: { ...town, owner, portal: null } },
     idsByOwner: { ...idsByOwner, [owner]: [...(idsByOwner[owner] ?? []), entityId] },
     daysWithoutTown: countDaysAfterCapture(towns.daysWithoutTown, town.owner, owner, idsByOwner)
   }
@@ -138,8 +138,11 @@ function buildBuilding(towns, { entityId, buildingId }, { definitions }) {
   }))
 }
 
-function recruitCreatures(towns, { entityId, tier, count }) {
+function recruitCreatures(towns, { entityId, tier, count, source }) {
   return updateTown(towns, entityId, (town) => {
+    if (source === 'portal') {
+      return { portal: { ...town.portal, count: Math.max(0, (town.portal?.count ?? 0) - count) } }
+    }
     const available = [...town.available]
     available[tier - 1] = Math.max(0, (available[tier - 1] ?? 0) - count)
     return { available }
@@ -158,7 +161,8 @@ function endTurn(towns, { turnNumber }, { definitions, previousState }) {
         ...(isNewWeek
           ? {
               ...growCreaturesInWeek(town, definitions, mapDwellings, previousState, turnNumber),
-              producedThisWeek: null
+              producedThisWeek: null,
+              portal: null
             }
           : {})
       }
@@ -175,7 +179,8 @@ function initialTown(town, definitions, mapDwellings) {
     built: startingBuildingsOf(town),
     builtToday: false,
     garrison: town.garrison ?? [],
-    available: []
+    available: [],
+    portal: null
   }
   // The dwellings standing at the start of the game have a week of creatures.
   return { ...initial, ...growCreatures(initial, definitions, mapDwellings) }
@@ -210,6 +215,8 @@ export const townsSlice = {
       updateTown(towns, entityId, () => ({ garrison })),
     'fact.town.resources.produced': (towns, { entityId, resources }) =>
       updateTown(towns, entityId, () => ({ producedThisWeek: resources })),
+    'fact.town.portal.summoned': (towns, { entityId, creature, count }) =>
+      updateTown(towns, entityId, () => ({ portal: { creature, count } })),
     'fact.turn.ended': endTurn
   }
 }
@@ -291,6 +298,10 @@ export function weeklyInterestOf(townState, definitions, resources) {
 
 export function producedThisWeek(state, townId) {
   return state.towns.byId[townId]?.producedThisWeek ?? null
+}
+
+export function summoningPortalOf(state, townId) {
+  return state.towns.byId[townId]?.portal ?? null
 }
 
 export function townType(state, townId) {

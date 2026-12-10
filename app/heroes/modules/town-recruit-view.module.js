@@ -16,6 +16,7 @@ export const registerTownRecruitViewModule = defineModule(
     let recruitWindow = null
     let message = null
     let openTier = null
+    let isPortalOpen = false
 
     function cloneTemplate(id) {
       return document.getElementById(id).content.firstElementChild.cloneNode(true)
@@ -25,8 +26,26 @@ export const registerTownRecruitViewModule = defineModule(
       return gameShell.querySelector('.town-screen')
     }
 
-    function openTierOf(update) {
-      return update?.creatures?.[openTier - 1] ?? null
+    function openOfferOf(update) {
+      return isPortalOpen
+        ? (update?.summoningPortal?.offer ?? null)
+        : (update?.creatures?.[openTier - 1] ?? null)
+    }
+
+    function openRecruitWindowWith(offer, recruitedFrom) {
+      recruitWindow = openRecruitWindow({
+        document,
+        container: townScreen(),
+        offer,
+        onRecruit: ({ creature, count }) =>
+          emit(APP_COMMAND_TOWN_RECRUIT_REQUESTED, {
+            entityId: town.entityId,
+            ...recruitedFrom,
+            creature,
+            count
+          }),
+        onCancel: closeRecruitWindow
+      })
     }
 
     function openRecruitWindowFor(tierNumber) {
@@ -36,19 +55,21 @@ export const registerTownRecruitViewModule = defineModule(
       }
 
       openTier = tierNumber
-      recruitWindow = openRecruitWindow({
-        document,
-        container: townScreen(),
-        offer: tier,
-        onRecruit: ({ creature, count }) =>
-          emit(APP_COMMAND_TOWN_RECRUIT_REQUESTED, {
-            entityId: town.entityId,
-            tier: openTier,
-            creature,
-            count
-          }),
-        onCancel: closeRecruitWindow
-      })
+      openRecruitWindowWith(tier, { tier: tierNumber })
+    }
+
+    function openSummoningPortal() {
+      const portal = town?.summoningPortal
+      if (!portal || recruitWindow) {
+        return
+      }
+      if (!portal.offer) {
+        openMessage(portal.emptyMessage)
+        return
+      }
+
+      isPortalOpen = true
+      openRecruitWindowWith(portal.offer, { source: 'portal' })
     }
 
     function closeRecruitWindow() {
@@ -56,6 +77,7 @@ export const registerTownRecruitViewModule = defineModule(
       recruitWindow?.close()
       recruitWindow = null
       openTier = null
+      isPortalOpen = false
     }
 
     function openMessage(text) {
@@ -77,9 +99,9 @@ export const registerTownRecruitViewModule = defineModule(
       }
 
       town = update
-      const tier = openTierOf(town)
-      if (recruitWindow && tier) {
-        recruitWindow.update(tier)
+      const offer = openOfferOf(town)
+      if (recruitWindow && offer) {
+        recruitWindow.update(offer)
       } else if (recruitWindow) {
         closeRecruitWindow()
       }
@@ -91,6 +113,8 @@ export const registerTownRecruitViewModule = defineModule(
         closeMessage()
       } else if (target.closest('[data-town-message]')) {
         openMessage(target.closest('[data-town-message]').dataset.townMessage)
+      } else if (target.closest('[data-town-action="summoning-portal"]')) {
+        openSummoningPortal()
       } else if (target.closest('[data-recruit-tier]')) {
         openRecruitWindowFor(Number(target.closest('[data-recruit-tier]').dataset.recruitTier))
       }

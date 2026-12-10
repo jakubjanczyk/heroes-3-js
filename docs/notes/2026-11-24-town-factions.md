@@ -1973,3 +1973,100 @@ Not checked / unclear:
 - The Amplifier count: the hero owner's towns (`townIdsOf`, `builtIn` in `game/heroes/state/towns.js`) with `NECROMANCY_AMPLIFIER` (`game/data/towns.json:1483`) built.
 - Wiring: in `battle.module.js` `winBattle` (`:588`) and `defenderLeft` (`:621`) add the raised to `army` before the emit; in `battle-defenders.js` `enemyHero.lose` (`:250`) to `after.heroArmy` (the hero's own army, not the garrison). The hero and level are read before the experience command is emitted, so a level-up doesn't count. Then `APP_UI_NOTICE_OPENED` (as `app/heroes/modules/eagle-eye.module.js:34`) for the viewing player, with one picture: the creature, caption its count.
 - Tests: new `tests/behavior/behavior.necromancy.test.js`, built like `tests/behavior/behavior.eagle-eye.test.js`: `startBattle`, `closeBattleResults`, `retreat` (`tests/behavior/battle.utils.js`), `readMessage`, `readMessagePictures` (`tests/behavior/adventure-panels.utils.js`), `readArmySlots` (`adventure-panels.utils.js:38`); a town with the Amplifier from the builders. The computer-hero-defends case like `tests/behavior/behavior.computer-attacks.test.js`.
+
+## 6.5.17 Dungeon's town
+
+The second of Dungeon's three parts, in two:
+
+- **6.5.17a Dungeon's town, its buildings and the Portal of Summoning**: the town type in `towns.json` (its buildings, Hall, picture places, Mage Guild to level 5 with Dungeon's spell odds, the boiling oil moat, arrow towers), so a Dungeon town can be built up and its creatures recruited; the Mushroom Rings, Mana Vortex and Academy of Battle Scholars as data; and the one building no town has yet: the Portal of Summoning. Drawn with the plain backdrop and blocks.
+- **6.5.17b Dungeon's town picture**: its backdrop, its buildings' art, its Mage Guild window.
+
+It needs only Dungeon's creatures from 6.5.16a, merged; the Scorpicores' venom (6.5.16d, in progress) changes the battle, not the town.
+
+Checked against the Heroes 3 wiki's raw page source (Dungeon, the `DungeonBuildingsDwellings` template, Mana Vortex, Portal of Summoning, Battle Scholar Academy, Mushroom Rings, Artifact Merchants, Moat, the Spell probability table, `BldgSpec.txt`, `TCommand.txt`, `Walls.txt`, `GENRLTXT.TXT`) and the reference engine's Dungeon town data, moat data, town screen, new-week code and its Portal of Summoning code.
+
+### The buildings (6.5.17a)
+
+The dwelling template gives the HotA cost first and the original's second (`swh`) where they differ; we take the original's, as before.
+
+| Building | Cost | Requires | Gives |
+|---|---|---|---|
+| Warren | 10 wood, 400 gold | Fort | Troglodytes |
+| Upg. Warren | 5 wood, 1000 gold | Warren | Infernal Troglodytes |
+| Harpy Loft | 1000 gold | Warren | Harpies |
+| Upg. Harpy Loft | 2 sulfur, 2 crystal, 1000 gold | Harpy Loft | Harpy Hags |
+| Pillar of Eyes | 1 of each resource, 1000 gold | Warren | Beholders |
+| Upg. Pillar of Eyes | 1 of each resource, 1000 gold | Pillar of Eyes | Evil Eyes |
+| Chapel of Stilled Voices | 5 wood, 10 ore, 2000 gold | Harpy Loft, Pillar of Eyes | Medusas |
+| Upg. Chapel of Stilled Voices | 5 wood, 1500 gold | Chapel of Stilled Voices | Medusa Queens |
+| Labyrinth | 10 ore, 10 gems, 4000 gold | Chapel of Stilled Voices | Minotaurs |
+| Upg. Labyrinth | 5 ore, 5 gems, 3000 gold | Labyrinth | Minotaur Kings |
+| Manticore Lair | 5 wood, 5 ore, 5 mercury, 5 sulfur, 5000 gold | Chapel of Stilled Voices | Manticores |
+| Upg. Manticore Lair | 5 wood, 5 ore, 5 mercury, 5 sulfur, 3000 gold | Manticore Lair | Scorpicores |
+| Dragon Cave | 15 wood, 15 ore, 20 sulfur, 15000 gold | Mage Guild 2, Labyrinth, Manticore Lair | Red Dragons |
+| Upg. Dragon Cave | 15 wood, 15 ore, 20 sulfur, 15000 gold | Dragon Cave, Mage Guild 3 | Black Dragons |
+| Mushroom Rings | 1000 gold | Warren | +7 Troglodytes a week (horde) |
+| Mana Vortex | 1000 gold | Mage Guild 1 | spell points to twice the maximum, once a week (below) |
+| Portal of Summoning | 5 ore, 2500 gold | none | recruits from a flagged dwelling (below) |
+| Academy of Battle Scholars | 5 wood, 5 ore, 1000 gold | none | +1000 experience once per visiting hero |
+| Artifact Merchants | 10000 gold | Marketplace | left out, as Tower's (below) |
+
+- Costs: the wiki (dwelling template and building pages). Requirements: the engine's town data; the wiki's building pages agree for the special buildings, and its Dungeon page that the Pillar of Eyes is needed for every higher dwelling (the dwelling template has none).
+- Hall, five rows (the engine): halls, forts, Tavern, Blacksmith; Marketplace and Resource Silo, Mage Guild 1–5, Mana Vortex, Portal of Summoning; Artifact Merchants (left out until it exists), Academy of Battle Scholars, Mushroom Rings; dwellings 1–4; dwellings 5–7. No Shipyard (the engine has none for Dungeon).
+- The Blacksmith sells the Ballista; the Resource Silo makes 1 sulfur a day (engine data).
+- Descriptions (`BldgSpec.txt`): "The Mushroom Rings increase Troglodyte production by 7 per week.", "The Mana Vortex temporarily doubles spell points for any garrison or visiting hero.", "With the Portal of Summoning, you can recruit creatures from an externally flagged dwelling.", "The Academy of Battle Scholars teaches new skills to any hero (+1000 experience) once." Dwellings: "The <dwelling> allows you to recruit <creatures>." as the other towns'. The Mushroom Rings' text over an upgraded Warren says Infernal Troglodytes (`BldgSpec.txt` has both); ours keeps one description, as the other hordes do.
+- Messages (`GENRLTXT.TXT`): Mana Vortex `core.genrltxt.579` "As you near the Mana Vortex your body is filled with new energy. You have doubled your normal spell points."; Academy `core.genrltxt.583` "A visit to the Academy of Battle Scholars teaches you many new skills (+1000 Experience)."
+- Structures for the arrow towers: the Mana Vortex, Portal of Summoning and Academy are; the Mushroom Rings say `structure: false` as the other hordes do.
+
+### The Mana Vortex and the Academy
+
+Both are data in fields the town code already reads (6.5.3), and need no code:
+
+- The Academy: `visit: { visits: 'oncePerHero', rewards: [{ type: 'experience', amount: 1000 }] }` with its message, as the Order of Fire.
+- The Mana Vortex: `visits: 'oncePerWeek'` (keyed by the town's building, so one hero a week in that town; the engine resets its visitors each week; wiki "Only one hero per week can use this effect"), a `spellPointsBelow` 200% requirement and a `spellPoints` reward to 200% of the maximum, as the Magic Spring (`game/data/bonus-objects.json:205`). A hero already at twice their maximum gets nothing, with no message, and leaves it for another (the engine's limiter and its town code, which shows no text for it); a hero coming after the week's visitor likewise gets nothing and no message, as the other town buildings once used.
+- With two heroes in the town the wiki gives it to the garrisoned one; our town visit bonuses go to the hero visiting, as the Stables' do (6.5.3, left for later there).
+
+### Mage Guild
+
+- Up to level 5. Weights per slot: the wiki's Spell Slot Probabilities table, Dungeon's column (each level adds to 100, checked). Never: Death Ripple, Animate Dead, Prayer and Summon Air Elemental (the table's zeros; the wiki's Dungeon page lists the same four).
+- `mageGuildChances.DUNGEON` on every other spell in `game/data/spells.json`.
+
+### Walls
+
+- Moat (boiling oil): 90 damage, Defense -3, the Castle's hexes and rules (wiki Moat; engine moat data). Named "Moat", the keep "Main Building" (`Walls.txt`, Dungeon's rows), as Inferno's.
+- Arrow towers as the other towns'.
+
+### The Portal of Summoning
+
+Checked in the engine's new-week, building, capture and town screen code; the wiki gives the rule and a fan's account of the week.
+
+- **What it offers.** One creature, picked at random among the creatures of the map dwellings flying the town owner's flag (each creature once, however many of its dwellings are flagged: the engine draws from the set of creatures), with that creature's own growth, no Fort, Citadel or Castle bonus and no +1 per flagged dwelling (wiki, fan account; the engine).
+- **When it rolls.** At the start of each week, replacing what was left: unbought creatures are lost (engine; wiki fan account). When it is built, and when the owner flags a dwelling while the Portal is empty (no dwelling was flagged before), it rolls at once. When a player captures the town, it rolls again. A neutral town's Portal never rolls (the engine skips a town with no owner).
+- **The Plague** halves it: a Portal rolled in a Plague week gets half its creature's growth, at least 1 (engine). The wiki says the Portal "is not affected by the month of plague"; the engine halves it. We follow the engine (decided with the user).
+- **A creature's week or month** doesn't add to it (it isn't one of the town's dwellings; engine).
+- **Recruiting.** Clicking the Portal on the town picture (or its Hall slot once built) opens the recruit window with its creature and count, as a dwelling's does; recruits go where the town's recruits go (garrison or visiting hero, the town recruit rules). Buying from it doesn't take from the map dwelling (wiki).
+- **Empty.** With nothing to offer (no flagged dwelling), the click shows "An external creature dwelling must be flagged to summon creatures through the portal." (`TCommand.txt`; the engine's `core.tcommand.30`).
+- Saved as a new fact, the roll: `fact.town.portal.summoned { entityId, creature, count }`, emitted by a domain module as the Mystic Pond's roll is (`app/heroes/modules/town-weekly-resources.module.js`), so a reload replays it rather than rolling again.
+
+### What we decided
+
+- The Portal comes with the town (6.5.17a), as the Castle Gate and Skeleton Transformer came with theirs: the rest of the town is data and needs no tests.
+- The Artifact Merchants are left out of the Hall and the picture, as Tower's are (6.5.9), until artifact trading (7.16's Black Market).
+- The demo map: one neutral Dungeon town near the first hero with a Fort and a Portal of Summoning, so a player who takes it and flags a dwelling can buy from it; placed with `node scripts/demo-map.mjs`.
+
+### How it is built (6.5.17a)
+
+- Dungeon is an entry `DUNGEON` in `game/data/towns.json` beside `NECROPOLIS` (its shape: `blacksmith`, `moat`, `arrowTowers`, `buildings`, `hall`, `picture`). Picture places from the engine's town data (Warren 0,326; Harpy Loft 0,26; Pillar of Eyes 118,308 and upgraded 118,256; Chapel 300,29; Labyrinth 551,186 and upgraded 519,172; Manticore Lair 270,253; Dragon Cave 550,0; Mana Vortex 131,26; Portal 687,177; Academy 313,298; Mushroom Rings 0,326 over the Warren; Mage Guild 164,119 to 164,15; Fort 363,87; halls 0,234 / 0,223 / 0,223 / 0,203; Tavern 211,297; Marketplace 590,318; Silo 624,335; Blacksmith 544,248). Moat `damage: 90`; horde `{ tier: 1, amount: 7 }`.
+- The Portal building has `summoningPortal: true`. `openedBy` (`game/heroes/town-picture.js:50`) returns `{ opens: 'summoning-portal' }` for it, marked `data-town-action` by the town screen (`app/heroes/modules/town-screen-view.module.js:208`).
+- The roll: a pure rule in `game/heroes/summoning-portal.js` (the creatures on offer from the owner's flagged dwellings, via `flaggedDwellingCountsByCreature`, `game/heroes/map-dwellings.js:15`; the count with the Plague's half). A domain module `app/heroes/modules/summoning-portal.module.js` rolls it with `config.random` on a new week (`APP_FACT_TURN_ENDED`, day 1, after the week's name is known), on `fact.town.building.built` of the Portal, on `fact.dwelling.flagged` for an empty Portal of the flagging player and on `fact.town.captured`, skipping while restoring (`APP_UI_RESTORE_STARTED`/`COMPLETED`), and emits `fact.town.portal.summoned`. The towns slice (`game/heroes/state/towns.js`) keeps `portal: { creature, count }` on the town; recruiting from it lowers `count`.
+- Recruiting: the town recruit window (`app/heroes/modules/town-recruit-view.module.js`) opened for the Portal; `command.town.recruit.requested` with `source: 'portal'` in place of a tier, checked by the town module as a tier's recruit is, and `fact.town.creatures.recruited` with the same `source`.
+- Tests: `tests/behavior/behavior.town-summoning-portal.test.js`, with a test town built with `aTownDefinition()` and a `summoningPortal` building, as `behavior.town-skeleton-transformer.test.js` builds its town, and map dwellings with `aDwelling()`; helpers beside `clickBuildingOnPicture` (`tests/behavior/town-screen.utils.js:321`) and the recruit window's readers in `town-screen.utils.js`; the week passes by ending turns (`app.utils.js`); the random roll set through the app's seeded `random` config, as the Mystic Pond's tests do (`behavior.town-mystic-pond.test.js`).
+
+### Left for later (6.5.17)
+
+- Dungeon's town picture: 6.5.17b.
+- The Artifact Merchants: with artifact trading (7.16).
+- The Mana Vortex going to a garrisoned hero over a visiting one (the town's garrison hero, 6.4 later).
+- The Portal of Summoning in the Fort window's list (the engine adds it as an eighth row): later, with the Fort window's rows for special buildings.
+- The Grail's Guardian of Earth (7.11); the computer never builds or uses the Portal (wiki: "AI can not build or buy creatures from Portal of Summoning").
+- Dungeon's heroes, classes and map dwellings: 6.5.18.
