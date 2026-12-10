@@ -31,6 +31,9 @@ const NO_LUCK = () => 1
 // A shot at a target more than 10 hexes away, and a shooter's melee attack, do half damage.
 const HALVED = 500
 
+const defenseLeftAgainst = (attacker, defense) =>
+  Math.floor((defense * (100 - (attacker.ignoresDefensePercent ?? 0))) / 100)
+
 function applyAttackAndDefense(
   baseDamage,
   {
@@ -46,7 +49,8 @@ function applyAttackAndDefense(
   }
 ) {
   const advantage =
-    getStackAttack(attacker, { melee, against: defender }) - getStackDefense(defender)
+    getStackAttack(attacker, { melee, against: defender }) -
+    defenseLeftAgainst(attacker, getStackDefense(defender))
   const bonus =
     Math.min(Math.max(advantage, 0) * ATTACK_BONUS_PER_POINT, ATTACK_BONUS_CAP) +
     (lucky ? LUCKY_BONUS : 0) +
