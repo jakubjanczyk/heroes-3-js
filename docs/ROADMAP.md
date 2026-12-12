@@ -976,10 +976,10 @@ In parts. See `docs/notes/2026-11-24-town-factions.md`.
   - [x] 6.5.17a Dungeon's town and its buildings: its dwellings, Hall, Mage Guild to level 5 with its spell odds, the boiling oil moat and arrow towers, the Mushroom Rings, Mana Vortex and Academy of Battle Scholars, and the Portal of Summoning offering a creature from one of the owner's flagged dwellings each week
   - [x] 6.5.17b Dungeon's town picture: its backdrop, its buildings' art and its Mage Guild window; see `docs/notes/2026-11-24-town-factions.md`, 6.5.17b
 - [x] 6.5.18 Dungeon's heroes and hero classes (Overlords and Warlocks), its seven map dwellings and the tavern's Dungeon odds; see `docs/notes/2026-11-24-town-factions.md`, 6.5.18
-- [ ] 6.5.19 Stronghold's creatures, in three parts; see `docs/notes/2026-12-08-stronghold-creatures.md`:
+- [x] 6.5.19 Stronghold's creatures, in three parts; see `docs/notes/2026-12-08-stronghold-creatures.md`:
   - [x] 6.5.19a The fourteen creatures with the abilities the battle already reads, the Ogre Magi's Bloodlust, and the Behemoths ignoring 40% / 80% of their target's Defense
   - [x] 6.5.19b The Thunderbirds' lightning strike: a 20% chance after their attack of 10 damage per Thunderbird; see `docs/notes/2026-12-08-stronghold-creatures.md`, 6.5.19b
-  - [ ] 6.5.19c The Cyclopes battering the walls in a siege
+  - [x] 6.5.19c The Cyclopes battering the walls in a siege
 - [ ] 6.5.20 Stronghold's town, in four parts; see `docs/notes/2026-11-24-town-factions.md`, 6.5.20:
   - [x] 6.5.20a Stronghold's town and its buildings: its dwellings, Hall, Mage Guild to level 3 with its spell odds, the wooden spikes moat and arrow towers, the Mess Hall, Hall of Valhalla, the Blacksmith's Ammo Cart and the Ballista Yard selling the Ballista
   - [ ] 6.5.20b The Escape Tunnel: a hero defending the town may retreat
