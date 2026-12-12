@@ -36,6 +36,8 @@ import {
 const HERO = 'Sir Christian'
 const FORGEHOLD = 'FORGEHOLD'
 const TENTFIELD = 'TENTFIELD'
+const CARTSTEAD = 'CARTSTEAD'
+const CART_PRICE = 1000
 const BALLISTA_PRICE = 2500
 const TENT_PRICE = 750
 
@@ -51,9 +53,24 @@ const aWarMachineCreature = (name, gold) =>
 const aTownTypeSelling = (name, warMachine) =>
   aTownDefinition()
     .withName(name)
-    .withBlacksmith(warMachine)
+    .withBuildings({ BLACKSMITH: { warMachine } })
     .withHall([[['VILLAGE_HALL'], ['BLACKSMITH']]])
     .withPicture({ VILLAGE_HALL: { x: 100, y: 100 }, BLACKSMITH: { x: 300, y: 100 } })
+    .build()
+
+const aTownTypeWithABallistaYard = (name, blacksmithWarMachine) =>
+  aTownDefinition()
+    .withName(name)
+    .withBuildings({
+      BLACKSMITH: { warMachine: blacksmithWarMachine },
+      BALLISTA_YARD: { name: 'Ballista Yard', cost: {}, warMachine: 'BALLISTA' }
+    })
+    .withHall([[['VILLAGE_HALL'], ['BLACKSMITH'], ['BALLISTA_YARD']]])
+    .withPicture({
+      VILLAGE_HALL: { x: 100, y: 100 },
+      BLACKSMITH: { x: 300, y: 100 },
+      BALLISTA_YARD: { x: 500, y: 100 }
+    })
     .build()
 
 const gameDefinitions = {
@@ -65,11 +82,13 @@ const gameDefinitions = {
   },
   towns: {
     [FORGEHOLD]: aTownTypeSelling('Forgehold', 'BALLISTA'),
-    [TENTFIELD]: aTownTypeSelling('Tentfield', 'FIRST_AID_TENT')
+    [TENTFIELD]: aTownTypeSelling('Tentfield', 'FIRST_AID_TENT'),
+    [CARTSTEAD]: aTownTypeWithABallistaYard('Cartstead', 'AMMO_CART')
   },
   monsters: {
     BALLISTA: aWarMachineCreature('Ballista', BALLISTA_PRICE),
     FIRST_AID_TENT: aWarMachineCreature('First Aid Tent', TENT_PRICE),
+    AMMO_CART: aWarMachineCreature('Ammo Cart', CART_PRICE),
     SKELETON: aCreatureDefinition().withName('Skeleton').withNamePlural('Skeletons').build()
   },
   artifacts: {
@@ -82,6 +101,11 @@ const gameDefinitions = {
       .withName('First Aid Tent')
       .withSlot('FIRST_AID_TENT')
       .withCreature('FIRST_AID_TENT')
+      .build(),
+    AMMO_CART: aWarMachineDefinition()
+      .withName('Ammo Cart')
+      .withSlot('AMMO_CART')
+      .withCreature('AMMO_CART')
       .build()
   }
 }
@@ -96,7 +120,8 @@ const aBlacksmithScenario = ({
   type = FORGEHOLD,
   hero = aHeroAt(IN_THE_TOWN),
   gold = 5000,
-  monster
+  monster,
+  buildings = ['BLACKSMITH']
 } = {}) =>
   aScenario()
     .withSize(8, 7)
@@ -106,7 +131,7 @@ const aBlacksmithScenario = ({
         .withType(type)
         .named('Anvilton')
         .ownedByPlayer()
-        .withBuildings(['BLACKSMITH'])
+        .withBuildings(buildings)
         .at(IN_THE_TOWN.x, IN_THE_TOWN.y),
       ...(monster ? [monster] : [])
     )
@@ -123,17 +148,26 @@ async function startInTheTown(scenario = aBlacksmithScenario(), { eventLog } = {
   return app
 }
 
-async function startAtTheBlacksmith(scenario, options) {
+async function startAtTheBlacksmith(scenario, options, building = 'Blacksmith') {
   const app = await startInTheTown(scenario, options)
-  await clickBuildingOnPicture(app.user, 'Blacksmith')
+  await clickBuildingOnPicture(app.user, building)
   return app
 }
 
-async function buyAtTheBlacksmith(scenario, options) {
-  const app = await startAtTheBlacksmith(scenario, options)
+async function buyAtTheBlacksmith(scenario, options, building) {
+  const app = await startAtTheBlacksmith(scenario, options, building)
   await recruit(app.user)
   return app
 }
+
+const aBallistaYardScenario = (options) =>
+  aBlacksmithScenario({ type: CARTSTEAD, buildings: ['BLACKSMITH', 'BALLISTA_YARD'], ...options })
+
+const startAtTheBallistaYard = (scenario = aBallistaYardScenario(), options = {}) =>
+  startAtTheBlacksmith(scenario, options, 'Ballista Yard')
+
+const buyAtTheBallistaYard = (scenario = aBallistaYardScenario(), options = {}) =>
+  buyAtTheBlacksmith(scenario, options, 'Ballista Yard')
 
 describe('the Blacksmith', () => {
   test('clicking the Blacksmith with no hero in the town says only visiting heroes may use it', async () => {
@@ -257,5 +291,66 @@ describe('the Blacksmith', () => {
     await attackMonsterAt(5, 3)
 
     expect(readBattleStacks()).toContainEqual({ stack: 'Ballista 1', row: 4, column: 1 })
+  })
+})
+
+describe('the Ballista Yard', () => {
+  test('clicking the Ballista Yard with a hero in the town opens the recruit window for the Ballista with its cost', async () => {
+    await startAtTheBallistaYard()
+
+    expect(queryRecruitWindow('Recruit Ballista')).not.toBeNull()
+    expect(readCostPerTroop()).toEqual(['2500 Gold'])
+  })
+
+  test('clicking the Ballista Yard with no hero in the town says only visiting heroes may use the Blacksmith', async () => {
+    const { user } = await startInTheTown(
+      aBallistaYardScenario({ hero: aHeroAt(OUTSIDE_THE_TOWN) })
+    )
+
+    await clickBuildingOnPicture(user, 'Ballista Yard')
+
+    expect(readTownMessage()).toBe('Only visiting heroes may use the Blacksmith.')
+    expect(queryRecruitWindow()).toBeNull()
+  })
+
+  test('buying at the Ballista Yard puts a Ballista on the hero and spends its cost', async () => {
+    const { user } = await buyAtTheBallistaYard()
+    await leaveTown(user)
+
+    await clickHeroInHeroList(user, HERO)
+
+    expectResourceTotal('Gold', 5000 - BALLISTA_PRICE)
+    expect(readHeroScreenWarMachines()).toEqual({ Ballista: 'Ballista' })
+  })
+
+  test('a hero who already has a Ballista finds none available at the Ballista Yard', async () => {
+    await startAtTheBallistaYard(
+      aBallistaYardScenario({ hero: aHeroAt(IN_THE_TOWN, ['BALLISTA']) })
+    )
+
+    expect(readAvailable()).toBe(0)
+    expect(getRecruitButton().disabled).toBe(true)
+  })
+
+  test("in a town with a Ballista Yard the Blacksmith still sells the town's own war machine", async () => {
+    await startAtTheBlacksmith(aBallistaYardScenario())
+
+    expect(queryRecruitWindow('Recruit Ammo Cart')).not.toBeNull()
+    expect(readCostPerTroop()).toEqual(['1000 Gold'])
+  })
+
+  test('a Ballista bought at the Ballista Yard stays on the hero after a reload', async () => {
+    const eventLog = createMemoryEventLog()
+    const scenario = aBallistaYardScenario()
+    await buyAtTheBallistaYard(scenario, { eventLog })
+
+    const { user } = await setupMovementBehaviorApp({
+      loadGameOptions: scenario.build(),
+      appConfig: { interactionModalTransitionMs: 0 },
+      eventLog
+    })
+    await clickHeroInHeroList(user, HERO)
+
+    expect(readHeroScreenWarMachines()).toEqual({ Ballista: 'Ballista' })
   })
 })
