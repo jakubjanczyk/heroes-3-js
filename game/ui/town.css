@@ -1660,6 +1660,8 @@
 }
 
 .castle-scene {
+  /* The artwork stylesheet reveals the scene and its buttons together. */
+  display: none;
   position: relative;
   inline-size: min(100cqw, calc(100cqh * 1000 / 468));
   aspect-ratio: 1000 / 468;
