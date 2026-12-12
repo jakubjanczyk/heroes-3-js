@@ -80,12 +80,46 @@ Checked against the Heroes 3 wiki's raw page source (`Template:Creature/<name>` 
 
 ## The Thunderbirds' lightning strike (6.5.19b)
 
-Checked against the wiki ("Roc and Thunderbird", "Special Ability: Lightning Strike", the RoE manual) and the engine (`SPELL_AFTER_ATTACK` thunderbolt, chance 20; `SPECIFIC_SPELL_POWER` 10; thunderbolt a level 2 damage spell).
+Checked against the wiki ("Roc and Thunderbird", its "Special Ability: Lightning Strike" section, the RoE manual quoted there) and the engine (`config/creatures/stronghold.json`: `SPELL_AFTER_ATTACK` thunderbolt, val 20; `SPECIFIC_SPELL_POWER` thunderbolt 10; `config/spells/ability.json`: thunderbolt, level 2, no school, flags damage and negative).
 
-- When the Thunderbirds attack, a 20% chance that lightning strikes the target, before it strikes back, for 10 damage per attacking Thunderbird.
-- Neither Sorcery nor the Orb of the Firmament raises it.
+- When the Thunderbirds attack, a 20% chance that lightning strikes the target "before the enemy has a chance to retaliate", for 10 damage per attacking Thunderbird.
+- Neither Sorcery nor the Orb of the Firmament raises it (wiki); it has no school, so Protection from Air doesn't lessen it.
+- "Unaffected by most combat modifiers" (wiki): no Attack/Defense, luck or Stone Skin; it is a spell's damage, not a strike's.
 - The log: "A bolt of lightning strikes the %s!" (`core.genrltxt.367`).
-- To plan with this part: whether it also comes on their strike back (the manual says "when thunderbirds attack"), whether spell immunity (the Dragons' level immunity, as a level 2 spell), Magic Resistance and the Protections and Golems' reduction apply, and the log line for the damage and the dead.
+
+## What we decided (6.5.19b)
+
+- Data: a new ability spell `THUNDERBOLT` in `game/data/spells.json` (level 2, no school, `special: true` as the other creature spells, so no Mage Guild, book or scroll offers it), and on `THUNDERBIRD` `spellAfterAttack: { spell: "THUNDERBOLT", chance: 20, damagePerCreature: 10 }`.
+- The roll and its order are the other after-attack spells' (`castAfterHit`, `game/heroes/battle.js:1316`): rolled only when the hit leaves the target alive, after the strike's damage line and before the strike back; also on the Thunderbirds' own strike back, as the Medusas' and Scorpicores' (the engine casts after every attack of theirs).
+- Damage: 10 times the Thunderbirds' count when they strike (the count before any strike back). Lessened only by the target's `spellDamageReduction` (the Golems'), not by Protections (no school) or Sorcery.
+- Immunity and Magic Resistance as for the other after-attack spells: a target immune to level 2 spells (the Black Dragons, the Red and Gold Dragons' 1-3) gets no roll; a resisted bolt does nothing (open question 2).
+- Log: "A bolt of lightning strikes the Pikemen!" then "The lightning does 50 damage." and the losses (`describeDamage`, `:1594`), and the Lightning Bolt's hit effect (`spellHit`) on the target.
+- The status bar's damage on hover leaves the bolt out (a chance, not a sure thing). The computer doesn't weigh it (5.7b).
+
+## How it is built (6.5.19b)
+
+- `game/heroes/battle.js:1300` `spellAfterAttackOf` returns only `lasting` spells: add a damage branch (`ability.damagePerCreature`), so `castAfterHit` (`:1316`) yields either a spell put on the struck stack or a lightning damage; `game/heroes/battle-damage.js:242` (`strike`) takes the damage off the struck stack before the strike back (`:262`), and records it on the strike (beside `castsSpell`), so the saved strike replays the same on load.
+- `strikeStack` (`game/heroes/battle.js:1510`): the bolt's messages and `spellHit` effect after the strike's damage line, its losses through `damageStack`/`describeLossesOfAll`.
+- `game/heroes/battle-stats.js:126`: the Golems' reduction applied to the bolt's damage.
+- `game/data/monsters.json:2072` and `game/data/spells.json` (beside `LIGHTNING_BOLT`, `:572`).
+- Tests: a new `tests/behavior/behavior.battle-lightning-strike.test.js`, built as `tests/behavior/behavior.battle-paralyzing-venom.test.js` (builder creatures with `withSpellAfterAttack`, `aFight` from `tests/behavior/battle-lasting-spells.fixtures.js`, `appConfig: { abilityRandom, resistanceRandom }` with `startBattle`, `attackBattleHexFrom`, `reloadBattle`, `readCombatMessages`). Builders already have `withSpellLevelImmunity`, `withMagicResistance`; a `withSpellDamageReduction` if missing.
+
+## Planned scenarios (6.5.19b)
+
+`tests/behavior/behavior.battle-lightning-strike.test.js`:
+
+- given 5 Strikers hit the Pikemen when the roll is under 20%, then after the damage line the log says "A bolt of lightning strikes the Pikemen!" and that the lightning does 50 damage
+- given the bolt kills Pikemen, then the log says how many perish and the Pikemen's count drops by them
+- given the roll is 20%, then the log has no lightning line
+- given the bolt kills the rest of the stack, then there is no strike back
+- given the bolt leaves the Pikemen alive, then they strike back after it
+- given the Strikers' hit kills the whole stack, then the log has no lightning line
+- given the Swordsmen attack the Strikers and are struck back when the roll is under 20%, then lightning strikes the Swordsmen
+- given the target has high Defense and Stone Skin, then the lightning still does 10 per Striker
+- given the target takes 50% less from spells, then the lightning does half
+- given the target is immune to level 2 spells, then no lightning strikes it
+- given the target resists it, then no lightning strikes it
+- given the bolt struck, when the page reloads, then the Pikemen's count is the same as before
 
 ## The Cyclopes battering the walls (6.5.19c)
 
