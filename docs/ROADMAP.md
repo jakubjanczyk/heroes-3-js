@@ -983,7 +983,7 @@ In parts. See `docs/notes/2026-11-24-town-factions.md`.
 - [ ] 6.5.20 Stronghold's town, in four parts; see `docs/notes/2026-11-24-town-factions.md`, 6.5.20:
   - [x] 6.5.20a Stronghold's town and its buildings: its dwellings, Hall, Mage Guild to level 3 with its spell odds, the wooden spikes moat and arrow towers, the Mess Hall, Hall of Valhalla, the Blacksmith's Ammo Cart and the Ballista Yard selling the Ballista
   - [ ] 6.5.20b The Escape Tunnel: a hero defending the town may retreat
-  - [ ] 6.5.20c The Freelancer's Guild: a visiting hero sells creatures for resources, at a share of their gold cost set by the Marketplaces owned; see `docs/notes/2026-11-24-town-factions.md`, 6.5.20c
+  - [x] 6.5.20c The Freelancer's Guild: a visiting hero sells creatures for resources, at a share of their gold cost set by the Marketplaces owned; see `docs/notes/2026-11-24-town-factions.md`, 6.5.20c
   - [ ] 6.5.20d Stronghold's town picture: its backdrop, its buildings' art and its Mage Guild window
 - [ ] Then each faction in three parts (its creatures; its town, special buildings, Mage Guild and walls; its heroes and map dwellings), in the order Rampart, Tower, Inferno, Necropolis, Dungeon, Stronghold, Fortress, Conflux
 - [ ] Each faction has unique buildings, creatures, and town view

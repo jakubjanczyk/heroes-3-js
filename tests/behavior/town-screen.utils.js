@@ -710,8 +710,10 @@ export function queryMarketplace() {
   return screen.queryByRole('dialog', { name: 'Marketplace' })
 }
 
+const TRADING_WINDOWS = /^(Marketplace|Freelancer's Guild)$/
+
 function getMarketplace() {
-  const marketplace = queryMarketplace()
+  const marketplace = screen.queryByRole('dialog', { name: TRADING_WINDOWS })
   expect(marketplace).toBeTruthy()
   return marketplace
 }
@@ -805,6 +807,41 @@ export async function trade(user) {
 
 export async function closeMarketplace(user) {
   await user.click(within(getMarketplace()).getByRole('button', { name: 'Done' }))
+}
+
+export function queryFreelancersGuild() {
+  return screen.queryByRole('dialog', { name: "Freelancer's Guild" })
+}
+
+export async function openFreelancersGuild(user) {
+  await clickBuildingOnPicture(user, "Freelancer's Guild")
+}
+
+function getCreaturesToSell() {
+  return within(getMarketplace()).getByRole('group', { name: /'s Creatures$/ })
+}
+
+export function readCreaturesToSellTitle() {
+  return getCreaturesToSell().getAttribute('aria-label')
+}
+
+// Each "<creature> <count>" in the hero's slots, empty slots left out.
+export function readCreaturesToSell() {
+  return within(getCreaturesToSell())
+    .queryAllByRole('button')
+    .map((stack) => `${stack.getAttribute('aria-label')} ${stack.textContent}`.trim())
+}
+
+export async function pickCreaturesToSell(user, creatureName) {
+  await user.click(within(getCreaturesToSell()).getByRole('button', { name: creatureName }))
+}
+
+export function queryTradingWindowButton(buttonName) {
+  return within(getMarketplace()).queryByRole('button', { name: buttonName })
+}
+
+export async function switchTradingWindow(user, buttonName) {
+  await user.click(within(getMarketplace()).getByRole('button', { name: buttonName }))
 }
 
 export function queryTownGate() {

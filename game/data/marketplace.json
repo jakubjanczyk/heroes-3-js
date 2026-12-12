@@ -8,6 +8,8 @@
     "GEMS_PILE": "rare",
     "GOLD_PILE": "gold"
   },
+  "creatureShares": [30, 45, 50, 65, 70, 85, 90, 100],
+  "worths": { "basic": 250, "rare": 500, "gold": 1 },
   "rates": {
     "gold-basic": { "give": [2500, 1667, 1250, 1000, 833, 714, 625, 556, 500] },
     "gold-rare": { "give": [5000, 3333, 2500, 2000, 1667, 1429, 1250, 1111, 1000] },
