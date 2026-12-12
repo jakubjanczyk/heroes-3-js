@@ -239,10 +239,11 @@ export function strikeSequence({
     })
     const struck = withoutPetrification(takeDamage(to, rolled.damage))
     const others = hitAlso(from, to, dealtPercent)
-    const enchanted = struck.count > 0 ? castAfterHit(from, struck) : null
+    const cast = (struck.count > 0 ? castAfterHit(from, struck) : null) ?? { struck }
     strikes.push({
       ...rolled,
-      ...(enchanted ? { castsSpell: true } : {}),
+      ...(cast.castsSpell ? { castsSpell: true } : {}),
+      ...(cast.lightning ? { lightning: cast.lightning } : {}),
       ...describeAlsoHits(others)
     })
     const burnt = others
@@ -251,7 +252,7 @@ export function strikeSequence({
         (striker, { victim, burns }) => burnFrom(victim, striker, burns),
         burnFrom(to, from, damageWithoutDefences)
       )
-    return { striker: burnt, struck: enchanted ?? struck, castsSpell: Boolean(enchanted) }
+    return { striker: burnt, struck: cast.struck, castsSpell: Boolean(cast.castsSpell) }
   }
 
   const first = strike(attacker, defender, { walked: hexesWalked })

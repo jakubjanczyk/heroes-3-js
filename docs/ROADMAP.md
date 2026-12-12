@@ -978,7 +978,7 @@ In parts. See `docs/notes/2026-11-24-town-factions.md`.
 - [x] 6.5.18 Dungeon's heroes and hero classes (Overlords and Warlocks), its seven map dwellings and the tavern's Dungeon odds; see `docs/notes/2026-11-24-town-factions.md`, 6.5.18
 - [ ] 6.5.19 Stronghold's creatures, in three parts; see `docs/notes/2026-12-08-stronghold-creatures.md`:
   - [x] 6.5.19a The fourteen creatures with the abilities the battle already reads, the Ogre Magi's Bloodlust, and the Behemoths ignoring 40% / 80% of their target's Defense
-  - [ ] 6.5.19b The Thunderbirds' lightning strike
+  - [x] 6.5.19b The Thunderbirds' lightning strike: a 20% chance after their attack of 10 damage per Thunderbird; see `docs/notes/2026-12-08-stronghold-creatures.md`, 6.5.19b
   - [ ] 6.5.19c The Cyclopes battering the walls in a siege
 - [ ] Then each faction in three parts (its creatures; its town, special buildings, Mage Guild and walls; its heroes and map dwellings), in the order Rampart, Tower, Inferno, Necropolis, Dungeon, Stronghold, Fortress, Conflux
 - [ ] Each faction has unique buildings, creatures, and town view
