@@ -57,12 +57,19 @@ export function castlePicture(document, name) {
   return scene
 }
 
-export function loadCastleLandscape(document) {
+export function loadCastleLandscape(document, onLoad, onError) {
+  const preload = document.getElementById('castle-preload')
+  if (!preload) return null
+
   const link = document.createElement('link')
   link.rel = 'stylesheet'
-  link.href = new URL('../../../assets/castle-landscape.css', import.meta.url).href
+  link.href = preload.href
   link.fetchPriority = 'low'
-  link.onerror = () => link.remove()
+  link.onload = onLoad
+  link.onerror = () => {
+    link.remove()
+    onError()
+  }
   document.head.append(link)
   return link
 }

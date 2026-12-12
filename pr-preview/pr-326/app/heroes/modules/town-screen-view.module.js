@@ -65,7 +65,8 @@ export const registerTownScreenViewModule = defineModule(
     const document = env.document
     const gameShell = document?.querySelector('.game-shell')
     let townScreen = null
-    let landscapeLink = gameShell && loadCastleLandscape(document)
+    let pendingTown = null
+    let landscapeLink = gameShell && preloadLandscape()
     let rearranging = null
     let isVisitingHeroFramed = false
     let shownTownId = null
@@ -280,9 +281,6 @@ export const registerTownScreenViewModule = defineModule(
       const view = townScreen.querySelector('.town-screen__view')
       const art = townArt(townType)
       const painted = townType === 'CASTLE'
-      if (painted && !landscapeLink?.isConnected) {
-        landscapeLink = loadCastleLandscape(document)
-      }
       if (view.dataset.townType !== townType) {
         view.dataset.townType = townType
         view.classList.toggle('has-landscape', painted)
@@ -363,6 +361,45 @@ export const registerTownScreenViewModule = defineModule(
       )
     }
 
+    function preloadLandscape() {
+      return loadCastleLandscape(
+        document,
+        () => {
+          if (pendingTown) presentTown(pendingTown)
+        },
+        cancelPendingTown
+      )
+    }
+
+    function clearPendingTown() {
+      pendingTown = null
+      gameShell?.removeAttribute('aria-busy')
+    }
+
+    function cancelPendingTown() {
+      if (!pendingTown) return
+      clearPendingTown()
+      if (townScreen) {
+        emit(APP_COMMAND_TOWN_OPEN_REQUESTED, { entityId: shownTownId })
+      } else {
+        emit(APP_COMMAND_TOWN_LEAVE_REQUESTED, {})
+      }
+    }
+
+    function presentTown(town) {
+      if (!gameShell) return
+      if (town.townType === 'CASTLE' && landscapeLink) {
+        if (!landscapeLink.isConnected) landscapeLink = preloadLandscape()
+        if (!landscapeLink.sheet) {
+          pendingTown = town
+          gameShell.setAttribute('aria-busy', 'true')
+          return
+        }
+      }
+      clearPendingTown()
+      showTown(town)
+    }
+
     function showTown({
       entityId,
       name,
@@ -379,10 +416,6 @@ export const registerTownScreenViewModule = defineModule(
       creatureWindows: windows,
       upgrades: stackUpgrades
     }) {
-      if (!gameShell) {
-        return
-      }
-
       shownTownId = entityId
       creatureWindows = windows ?? { garrison: [], hero: [] }
       upgrades = stackUpgrades ?? { garrison: [], hero: [] }
@@ -428,6 +461,7 @@ export const registerTownScreenViewModule = defineModule(
     }
 
     function closeTown() {
+      clearPendingTown()
       if (!townScreen) {
         return
       }
@@ -444,10 +478,25 @@ export const registerTownScreenViewModule = defineModule(
 
     return {
       subscriptions: [
-        { type: APP_UI_TOWN_UPDATED, handler: (event) => showTown(event.detail) },
+        { type: APP_UI_TOWN_UPDATED, handler: (event) => presentTown(event.detail) },
         { type: APP_FACT_TOWN_LEFT, handler: closeTown }
       ],
       domSubscriptions: [
+        {
+          target: gameShell,
+          type: 'pointerdown',
+          options: { capture: true },
+          handler: (event) => {
+            if (pendingTown && !event.target.closest('.town-screen .town-list__town'))
+              cancelPendingTown()
+          }
+        },
+        {
+          target: env.window,
+          type: 'keydown',
+          options: { capture: true },
+          handler: cancelPendingTown
+        },
         {
           target: gameShell,
           type: 'pointerdown',
@@ -578,6 +627,7 @@ export const registerTownScreenViewModule = defineModule(
         }
       ],
       dispose: () => {
+        clearPendingTown()
         landscapeLink?.remove()
         closeStackDialog()
         townScreen?.remove()
