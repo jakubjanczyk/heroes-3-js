@@ -318,11 +318,19 @@
 
 .town-panel__growth {
   grid-area: growth;
+  container-type: size;
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 3px;
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  column-gap: 5px;
   margin: 0;
-  padding: 0;
+  padding-inline: 3px;
+  background: linear-gradient(
+    90deg,
+    var(--frame-mid),
+    color-mix(in oklab, var(--interface-color) 72%, var(--frame-dark)),
+    var(--frame-mid)
+  );
   list-style: none;
 }
 
@@ -408,18 +416,21 @@
     -1px 1px 0 black;
 }
 
-/* The weekly growth sits under the creature, centred. */
-.creature-growth .army-slot__creature {
-  inset: 6% 20% 32%;
+.creature-growth {
+  position: relative;
+  --growth-strip: clamp(11px, 12cqh, 1rem);
 }
 
-.creature-growth .army-slot__count {
-  inset-inline: 0;
-  inset-block-end: 4%;
-  text-align: center;
+.creature-growth::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 var(--growth-strip);
+  background: linear-gradient(135deg, #211710, #493325 60%, #281912);
+  border: 1px solid var(--trim-gold-dark);
+  box-shadow: inset 0 0 3px black;
 }
 
-/* The whole slot is the button that opens the creature's recruit window. */
+/* The portrait and its growth number share one click target. */
 .creature-growth__recruit {
   appearance: none;
   position: absolute;
@@ -430,8 +441,24 @@
   cursor: inherit;
 }
 
-.creature-growth {
-  position: relative;
+.town-panel .creature-growth .army-slot__creature {
+  inset: 1px 1px calc(var(--growth-strip) + 1px);
+  background: none;
+  border: 0;
+  border-radius: 0;
+  overflow: hidden;
+}
+
+.creature-growth [data-short-name]::after {
+  inset-block-start: 50%;
+  translate: 0 -50%;
+}
+
+.creature-growth .army-slot__count {
+  inset-inline: 0;
+  font-size: min(var(--font-size-xs), calc(var(--growth-strip) - 1px));
+  line-height: var(--growth-strip);
+  text-align: center;
 }
 
 .town-panel__side {
