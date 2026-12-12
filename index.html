@@ -6,6 +6,7 @@
     <title>Heroes 3 JS</title>
     <link rel="icon" href="data:," />
     <link rel="stylesheet" href="./styles.css" />
+    <link id="castle-preload" rel="preload" href="./assets/castle-landscape.css" as="style" fetchpriority="low" />
     <!-- Starts the game data downloads with the page instead of after all the JS has run. -->
     <link rel="preload" href="./scenarios/scenario.json" as="fetch" crossorigin="anonymous" />
     <link rel="preload" href="./game/data/hero.json" as="fetch" crossorigin="anonymous" />
@@ -302,14 +303,14 @@
               <span class="town-panel__frame town-panel__income" aria-label="Daily income" title="Daily income"></span>
             </div>
             <ul class="town-panel__growth" aria-label="Creature growth">
-              <li class="town-panel__frame creature-growth"></li>
-              <li class="town-panel__frame creature-growth"></li>
-              <li class="town-panel__frame creature-growth"></li>
-              <li class="town-panel__frame creature-growth"></li>
-              <li class="town-panel__frame creature-growth"></li>
-              <li class="town-panel__frame creature-growth"></li>
-              <li class="town-panel__frame creature-growth"></li>
-              <li class="town-panel__frame creature-growth creature-growth--spare" aria-hidden="true"></li>
+              <li class="creature-growth"></li>
+              <li class="creature-growth"></li>
+              <li class="creature-growth"></li>
+              <li class="creature-growth"></li>
+              <li class="creature-growth"></li>
+              <li class="creature-growth"></li>
+              <li class="creature-growth"></li>
+              <li class="creature-growth creature-growth--spare" aria-hidden="true"></li>
             </ul>
           </div>
           <div class="town-panel__armies">
@@ -354,7 +355,7 @@
 
     <!--
       The Hall, where a town builds: a window over the darkened town screen, with rows of building
-      slots, each a picture (a stand-in for now) over a bar whose colour says whether the building
+      slots, each a picture over a bar whose colour says whether the building
       stands, can be built, or why not.
     -->
     <template id="town-hall-template">

@@ -4,6 +4,7 @@ import {
   APP_UI_THIEVES_GUILD_UPDATED
 } from '../../events.js'
 import { defineModule } from '../../modules/shared/module-runtime.js'
+import { addGriffin } from '../presentation/griffin.js'
 import { createPlayerFlag } from '../presentation/player-flag.js'
 
 const CLOSING_KEYS = new Set(['Escape', 'Enter'])
@@ -86,7 +87,10 @@ export const registerThievesGuildViewModule = defineModule(
     }
 
     function monsterContent({ monster }) {
-      return monster ? [picture('thieves-guild__monster entity--monster', monster)] : []
+      if (!monster) return []
+      const portrait = picture('thieves-guild__monster entity--monster', monster)
+      addGriffin(document, portrait, monster)
+      return [portrait]
     }
 
     function playerBoxRow(name, boxes, placeCount, describe) {

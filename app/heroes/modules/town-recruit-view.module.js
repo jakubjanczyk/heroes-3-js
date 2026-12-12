@@ -6,6 +6,7 @@ import {
   APP_UI_TOWN_UPDATED
 } from '../../events.js'
 import { defineModule } from '../../modules/shared/module-runtime.js'
+import { buildingThumbnail } from '../presentation/building-picture.js'
 import { openRecruitWindow } from '../presentation/recruit-window.js'
 
 export const registerTownRecruitViewModule = defineModule(
@@ -80,10 +81,15 @@ export const registerTownRecruitViewModule = defineModule(
       isPortalOpen = false
     }
 
-    function openMessage(text) {
+    function openMessage(text, buildingId) {
       closeMessage()
       message = cloneTemplate('town-message-template')
       message.querySelector('.town-message__text').textContent = text
+      if (buildingId) {
+        message
+          .querySelector('.town-message')
+          .prepend(buildingThumbnail(document, town.townType, buildingId))
+      }
       townScreen()?.append(message)
       message.querySelector('.town-message').focus()
     }
@@ -112,7 +118,8 @@ export const registerTownRecruitViewModule = defineModule(
       if (target.closest('[data-town-message-action="close"]')) {
         closeMessage()
       } else if (target.closest('[data-town-message]')) {
-        openMessage(target.closest('[data-town-message]').dataset.townMessage)
+        const { townMessage, buildingId } = target.closest('[data-town-message]').dataset
+        openMessage(townMessage, buildingId)
       } else if (target.closest('[data-town-action="summoning-portal"]')) {
         openSummoningPortal()
       } else if (target.closest('[data-recruit-tier]')) {

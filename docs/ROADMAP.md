@@ -887,6 +887,7 @@ Stages, one PR each, done in this order:
 - [x] Clicking a card opens the recruit window over it; recruiting goes back to the Fort window with the new numbers
 
 #### 6.3.5 Buildings on the town picture (6.1, 2.3)
+- [x] Castle landscape prototype with clickable built sites and Griffin artwork. See `docs/notes/2026-10-23-town-picture.md`.
 - [x] Built buildings drawn on the town picture as stand-ins; a chain shows only its highest building (Castle replaces Citadel and Fort); see `docs/notes/2026-10-23-town-picture.md`
 - [x] Hovering a building highlights it and shows its name in the status bar
 - [x] Clicking a dwelling opens its recruit window, the fort the Fort window, the hall the Hall

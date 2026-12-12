@@ -318,11 +318,19 @@
 
 .town-panel__growth {
   grid-area: growth;
+  container-type: size;
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 3px;
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  column-gap: 5px;
   margin: 0;
-  padding: 0;
+  padding-inline: 3px;
+  background: linear-gradient(
+    90deg,
+    var(--frame-mid),
+    color-mix(in oklab, var(--interface-color) 72%, var(--frame-dark)),
+    var(--frame-mid)
+  );
   list-style: none;
 }
 
@@ -408,18 +416,21 @@
     -1px 1px 0 black;
 }
 
-/* The weekly growth sits under the creature, centred. */
-.creature-growth .army-slot__creature {
-  inset: 6% 20% 32%;
+.creature-growth {
+  position: relative;
+  --growth-strip: clamp(11px, 12cqh, 1rem);
 }
 
-.creature-growth .army-slot__count {
-  inset-inline: 0;
-  inset-block-end: 4%;
-  text-align: center;
+.creature-growth::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 var(--growth-strip);
+  background: linear-gradient(135deg, #211710, #493325 60%, #281912);
+  border: 1px solid var(--trim-gold-dark);
+  box-shadow: inset 0 0 3px black;
 }
 
-/* The whole slot is the button that opens the creature's recruit window. */
+/* The portrait and its growth number share one click target. */
 .creature-growth__recruit {
   appearance: none;
   position: absolute;
@@ -430,8 +441,24 @@
   cursor: inherit;
 }
 
-.creature-growth {
-  position: relative;
+.town-panel .creature-growth .army-slot__creature {
+  inset: 1px 1px calc(var(--growth-strip) + 1px);
+  background: none;
+  border: 0;
+  border-radius: 0;
+  overflow: hidden;
+}
+
+.creature-growth [data-short-name]::after {
+  inset-block-start: 50%;
+  translate: 0 -50%;
+}
+
+.creature-growth .army-slot__count {
+  inset-inline: 0;
+  font-size: min(var(--font-size-xs), calc(var(--growth-strip) - 1px));
+  line-height: var(--growth-strip);
+  text-align: center;
 }
 
 .town-panel__side {
@@ -686,7 +713,7 @@
   }
 }
 
-/* A stand-in for the building's picture: a landscape with a tower on it. */
+/* Fallback for towns without building artwork. */
 .town-hall__picture {
   display: block;
   aspect-ratio: 150 / 70;
@@ -867,7 +894,7 @@
 }
 
 /* A row as tall as the screen, so the window's max-block-size holds and its cards scroll. */
-.town-hall-backdrop:has(> .fort-window) {
+.town-hall-backdrop:has(> .town-hall) {
   grid-template-rows: minmax(0, 1fr);
 }
 
@@ -923,6 +950,7 @@
 
 /* An unbuilt dwelling's picture is darkened: there is nothing to recruit there. */
 .fort-card--unbuilt .fort-card__dwelling-picture {
+  background: linear-gradient(#647388, #cdcece 55%, #505948 75%);
   filter: grayscale(1) brightness(0.5);
 }
 
@@ -1622,4 +1650,102 @@
   .building-window__picture {
     inline-size: 30%;
   }
+}
+
+.game-shell[aria-busy="true"],
+.game-shell[aria-busy="true"] * {
+  cursor: progress;
+}
+
+.town-screen__view.has-landscape {
+  container-type: size;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(ellipse, #67482d, #241913 75%);
+}
+
+.castle-scene {
+  position: relative;
+  inline-size: min(100cqw, calc(100cqh * 1000 / 468));
+  aspect-ratio: 1000 / 468;
+  container-type: inline-size;
+  overflow: hidden;
+  box-shadow:
+    0 0 0 1px #a1814b,
+    0 0 12px black;
+}
+
+.castle-scene .town-screen__buildings,
+.castle-landscape {
+  position: absolute;
+  inline-size: 1000px;
+  block-size: 468px;
+  transform-origin: top left;
+  transform: translateZ(0) scale(tan(atan2(100cqw, 1000px)));
+}
+
+[data-castle-art] {
+  position: absolute;
+  inline-size: var(--piece-width);
+  block-size: var(--piece-height);
+}
+
+.castle-scene .town-building {
+  appearance: none;
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  cursor: inherit;
+  translate: -50% -100%;
+  transform-origin: bottom center;
+  scale: tan(atan2(var(--site-width), var(--piece-width)));
+
+  &:not(:hover, :focus-visible) {
+    filter: drop-shadow(2px 3px 2px #2419098c);
+  }
+}
+
+.town-hall__picture:has(> *) {
+  position: relative;
+  container-type: size;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 50% 91%, #544523 0%, transparent 42%),
+    linear-gradient(#386bb0, #cddff4 62%, #93a067 65%, #707636 80%, #97734a);
+
+  &:has([data-castle-art])::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    inline-size: var(--piece-width);
+    block-size: var(--piece-height);
+    transform-origin: top left;
+    scale: tan(atan2(100cqw, var(--piece-width))) tan(atan2(100cqh, var(--piece-height)));
+  }
+
+  & > [data-castle-art] {
+    left: 50%;
+    top: 50%;
+    translate: -50% -50%;
+    scale: min(tan(atan2(94cqw, var(--piece-width))), tan(atan2(94cqh, var(--piece-height))));
+    filter: drop-shadow(1px 2px 1px #24190988);
+  }
+
+  & > svg {
+    position: absolute;
+    inset: 3%;
+    inline-size: 94%;
+    block-size: 94%;
+  }
+}
+
+.building-thumbnail {
+  inline-size: 9rem;
+  border: 1px solid var(--trim-gold-dark);
+}
+
+.dwelling-box__pictures {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
 }

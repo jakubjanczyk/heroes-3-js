@@ -80,7 +80,7 @@ function renderSpells(document, spells = []) {
 
 function appendCreatureDetails(document, window, view) {
   const picture = element(document, 'div', 'army-slot creature-window__picture')
-  picture.append(renderArmyStack(document, { name: view.name }))
+  picture.append(renderArmyStack(document, { name: view.name }, 'standing'))
   const count = element(document, 'span', 'creature-window__count', String(view.count))
   count.setAttribute('aria-label', 'Number in the stack')
 

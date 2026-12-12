@@ -1,3 +1,4 @@
+import { addGriffin } from './griffin.js'
 import { showInfoBoxView } from './info-box-view.js'
 import { showMoraleOrLuck } from './morale-and-luck.js'
 import { shortCreatureName } from './short-creature-name.js'
@@ -47,8 +48,7 @@ function showSpellPoints(frame, spellPoints) {
   frame.textContent = String(spellPoints)
 }
 
-// No creature portraits yet: the creature is pictured as monsters are drawn on the map.
-export function renderArmyStack(document, { name, count }) {
+export function renderArmyStack(document, { name, count }, art = 'portrait') {
   const stack = document.createDocumentFragment()
 
   const picture = document.createElement('div')
@@ -58,6 +58,7 @@ export function renderArmyStack(document, { name, count }) {
   picture.title = name
   picture.dataset.shortName = shortCreatureName(name)
 
+  addGriffin(document, picture, name, art)
   stack.append(picture)
   if (count === undefined) {
     return stack

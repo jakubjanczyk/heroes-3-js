@@ -24,6 +24,7 @@ import {
 } from '../../events.js'
 import { defineModule } from '../../modules/shared/module-runtime.js'
 import { createMapObjects } from '../map-objects.js'
+import { addGriffin } from '../presentation/griffin.js'
 import { renderHeroBox } from '../presentation/hero-box.js'
 import { renderTownBox } from '../presentation/town-box.js'
 
@@ -136,12 +137,12 @@ export const registerInfoPopupModule = defineModule(
     }
 
     function fillLines(entity, tile) {
-      // No creature portraits yet: the monster is pictured as it is drawn on the map.
       if (entity?.kind === 'MONSTER') {
         const picture = document.createElement('div')
         picture.className = 'info-popup__picture entity--monster'
         picture.setAttribute('role', 'img')
         picture.setAttribute('aria-label', getEntityName({ entity, definitions }))
+        addGriffin(document, picture, entity.type)
         popup.appendChild(picture)
       }
 
