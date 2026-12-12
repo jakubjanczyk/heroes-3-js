@@ -985,6 +985,7 @@ In parts. See `docs/notes/2026-11-24-town-factions.md`.
   - [ ] 6.5.20b The Escape Tunnel: a hero defending the town may retreat
   - [ ] 6.5.20c The Freelancer's Guild: a visiting hero sells creatures for resources
   - [ ] 6.5.20d Stronghold's town picture: its backdrop, its buildings' art and its Mage Guild window
+- [ ] 6.5.21 Stronghold's heroes and hero classes (Barbarians and Battle Mages), its seven map dwellings and the tavern's Stronghold odds; see `docs/notes/2026-11-24-town-factions.md`, 6.5.21
 - [ ] Then each faction in three parts (its creatures; its town, special buildings, Mage Guild and walls; its heroes and map dwellings), in the order Rampart, Tower, Inferno, Necropolis, Dungeon, Stronghold, Fortress, Conflux
 - [ ] Each faction has unique buildings, creatures, and town view
 - [ ] Minimum viable: **Castle** faction fully implemented
