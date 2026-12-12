@@ -11,6 +11,7 @@ import {
   APP_UI_TOWN_UPDATED
 } from '../../events.js'
 import { defineModule } from '../../modules/shared/module-runtime.js'
+import { shortCreatureName } from '../presentation/short-creature-name.js'
 
 const INSPECT_OUR_WARES =
   'Please inspect our fine wares.  If you feel like offering a trade, click on the items you wish to trade with and for.'
@@ -141,6 +142,9 @@ export const registerMarketplaceViewModule = defineModule(
       )
       button.dataset.slot = String(stack.slot)
       button.dataset.creature = stack.creature
+      const picture = button.querySelector('.marketplace__icon')
+      picture.className = 'marketplace__icon marketplace__creature'
+      picture.dataset.creatureLabel = shortCreatureName(stack.name)
       button.setAttribute('aria-pressed', String(String(stack.slot) === given))
       return button
     }
