@@ -57,11 +57,12 @@ export function castlePicture(document, name) {
   return scene
 }
 
-export function loadCastleLandscape(document, ready) {
+export function loadCastleLandscape(document) {
   const link = document.createElement('link')
   link.rel = 'stylesheet'
   link.href = new URL('../../../assets/castle-landscape.css', import.meta.url).href
-  link.onload = ready
+  link.fetchPriority = 'low'
+  link.onerror = () => link.remove()
   document.head.append(link)
   return link
 }

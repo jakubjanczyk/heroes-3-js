@@ -65,8 +65,7 @@ export const registerTownScreenViewModule = defineModule(
     const document = env.document
     const gameShell = document?.querySelector('.game-shell')
     let townScreen = null
-    let landscapeLink
-    let landscapeReady = false
+    let landscapeLink = gameShell && loadCastleLandscape(document)
     let rearranging = null
     let isVisitingHeroFramed = false
     let shownTownId = null
@@ -277,28 +276,14 @@ export const registerTownScreenViewModule = defineModule(
       return houses
     }
 
-    function enableLandscape() {
-      landscapeReady = true
-      const view = townScreen?.querySelector('.town-screen__view')
-      if (view?.dataset.townType === 'CASTLE') {
-        showPicture([...pictureBuildings.values()], 'CASTLE')
-      }
-    }
-
     function showPicture(picture, townType) {
       const view = townScreen.querySelector('.town-screen__view')
       const art = townArt(townType)
-      if (townType === 'CASTLE') {
-        landscapeLink ??= loadCastleLandscape(document, enableLandscape)
+      const painted = townType === 'CASTLE'
+      if (painted && !landscapeLink?.isConnected) {
+        landscapeLink = loadCastleLandscape(document)
       }
-      const painted =
-        townType === 'CASTLE' &&
-        landscapeReady &&
-        picture.every(({ buildingId }) => castleSite(buildingId))
-      if (
-        view.dataset.townType !== townType ||
-        view.classList.contains('has-landscape') !== painted
-      ) {
+      if (view.dataset.townType !== townType) {
         view.dataset.townType = townType
         view.classList.toggle('has-landscape', painted)
         view.replaceChildren(
@@ -310,10 +295,13 @@ export const registerTownScreenViewModule = defineModule(
           .querySelector('.town-screen__houses')
           .replaceChildren(...housesShownWith(picture, art).map(renderHouses))
       }
+      const buildings = painted
+        ? picture.filter(({ buildingId }) => castleSite(buildingId))
+        : picture
       view
         .querySelector('.town-screen__buildings')
-        .replaceChildren(...picture.map((building) => renderBuilding(building, art, painted)))
-      pictureBuildings = new Map(picture.map((building) => [building.buildingId, building]))
+        .replaceChildren(...buildings.map((building) => renderBuilding(building, art, painted)))
+      pictureBuildings = new Map(buildings.map((building) => [building.buildingId, building]))
     }
 
     function openBuildingPopup(buildingElement) {
@@ -540,7 +528,7 @@ export const registerTownScreenViewModule = defineModule(
           }
         },
         {
-          // The buildings are SVG, which Enter and Space don't press as they do a button.
+          // SVG buildings need keyboard activation. Castle buildings use native buttons.
           target: gameShell,
           type: 'keydown',
           handler: (event) => {
