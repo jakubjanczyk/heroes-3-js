@@ -29,11 +29,11 @@ function installStyle(document, id, selector, background) {
 }
 
 function installSheet(document, kind) {
-  if (kind === 'recruit' || kind === 'standing' || kind === 'folded') {
+  if (kind === 'recruit' || kind === 'standing') {
     installStyle(
       document,
       'griffin-roost-art',
-      '.griffin--recruit::before, .griffin--standing::before, .griffin--folded::before',
+      '.griffin--recruit::before, .griffin--standing::before',
       () => pixelStrip(roostPalette, 132, roost)
     )
   }

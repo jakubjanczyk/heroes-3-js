@@ -11,7 +11,8 @@
       "TOWER": 5,
       "INFERNO": 5,
       "NECROPOLIS": 3,
-      "DUNGEON": 5
+      "DUNGEON": 5,
+      "STRONGHOLD": 5
     },
     "descriptions": [
       {
@@ -44,7 +45,8 @@
       "TOWER": 4,
       "INFERNO": 4,
       "NECROPOLIS": 4,
-      "DUNGEON": 4
+      "DUNGEON": 4,
+      "STRONGHOLD": 4
     },
     "descriptions": [
       {
@@ -82,7 +84,8 @@
       "TOWER": 2,
       "INFERNO": 4,
       "NECROPOLIS": 2,
-      "DUNGEON": 2
+      "DUNGEON": 2,
+      "STRONGHOLD": 2
     },
     "descriptions": [
       {
@@ -115,7 +118,8 @@
       "TOWER": 3,
       "INFERNO": 3,
       "NECROPOLIS": 3,
-      "DUNGEON": 3
+      "DUNGEON": 3,
+      "STRONGHOLD": 3
     },
     "descriptions": [
       {
@@ -148,7 +152,8 @@
       "TOWER": 2,
       "INFERNO": 4,
       "NECROPOLIS": 2,
-      "DUNGEON": 2
+      "DUNGEON": 2,
+      "STRONGHOLD": 2
     },
     "descriptions": [
       {
@@ -181,7 +186,8 @@
       "TOWER": 3,
       "INFERNO": 3,
       "NECROPOLIS": 3,
-      "DUNGEON": 3
+      "DUNGEON": 3,
+      "STRONGHOLD": 3
     },
     "descriptions": [
       {
@@ -354,7 +360,8 @@
       "TOWER": 6,
       "INFERNO": 4,
       "NECROPOLIS": 4,
-      "DUNGEON": 4
+      "DUNGEON": 4,
+      "STRONGHOLD": 6
     },
     "descriptions": [
       {
@@ -387,7 +394,8 @@
       "TOWER": 8,
       "INFERNO": 6,
       "NECROPOLIS": 8,
-      "DUNGEON": 12
+      "DUNGEON": 12,
+      "STRONGHOLD": 8
     },
     "descriptions": [
       {
@@ -420,7 +428,8 @@
       "TOWER": 8,
       "INFERNO": 2,
       "NECROPOLIS": 8,
-      "DUNGEON": 8
+      "DUNGEON": 8,
+      "STRONGHOLD": 4
     },
     "descriptions": [
       {
@@ -453,7 +462,8 @@
       "TOWER": 4,
       "INFERNO": 12,
       "NECROPOLIS": 4,
-      "DUNGEON": 4
+      "DUNGEON": 4,
+      "STRONGHOLD": 4
     },
     "descriptions": [
       {
@@ -487,7 +497,8 @@
       "TOWER": 4,
       "INFERNO": 6,
       "NECROPOLIS": 4,
-      "DUNGEON": 4
+      "DUNGEON": 4,
+      "STRONGHOLD": 4
     },
     "descriptions": [
       {
@@ -521,7 +532,8 @@
       "TOWER": 30,
       "INFERNO": 30,
       "NECROPOLIS": 30,
-      "DUNGEON": 30
+      "DUNGEON": 30,
+      "STRONGHOLD": 30
     },
     "descriptions": [
       {
@@ -549,7 +561,14 @@
     "kind": "combat",
     "costs": [8, 6, 6, 6],
     "damage": { "base": [10, 10, 20, 50], "perPower": 20 },
-    "mageGuildChances": { "CASTLE": 50, "RAMPART": 50, "TOWER": 6, "NECROPOLIS": 6, "DUNGEON": 6 },
+    "mageGuildChances": {
+      "CASTLE": 50,
+      "RAMPART": 50,
+      "TOWER": 6,
+      "NECROPOLIS": 6,
+      "DUNGEON": 6,
+      "STRONGHOLD": 4
+    },
     "descriptions": [
       {
         "title": "Ice Bolt",
@@ -582,7 +601,8 @@
       "TOWER": 50,
       "INFERNO": 20,
       "NECROPOLIS": 6,
-      "DUNGEON": 50
+      "DUNGEON": 50,
+      "STRONGHOLD": 50
     },
     "descriptions": [
       {
@@ -685,7 +705,8 @@
       "RAMPART": 16,
       "TOWER": 16,
       "NECROPOLIS": 12,
-      "DUNGEON": 12
+      "DUNGEON": 12,
+      "STRONGHOLD": 12
     },
     "descriptions": [
       {
@@ -720,7 +741,8 @@
       "TOWER": 8,
       "INFERNO": 50,
       "NECROPOLIS": 12,
-      "DUNGEON": 16
+      "DUNGEON": 16,
+      "STRONGHOLD": 12
     },
     "descriptions": [
       {
@@ -818,7 +840,8 @@
       "TOWER": 0,
       "INFERNO": 0,
       "NECROPOLIS": 50,
-      "DUNGEON": 0
+      "DUNGEON": 0,
+      "STRONGHOLD": 0
     },
     "name": "Death Ripple",
     "notOnWarMachines": true,
@@ -861,7 +884,8 @@
       "TOWER": 8,
       "INFERNO": 2,
       "NECROPOLIS": 0,
-      "DUNGEON": 4
+      "DUNGEON": 4,
+      "STRONGHOLD": 4
     },
     "descriptions": [
       {
@@ -928,7 +952,8 @@
       "TOWER": 5,
       "INFERNO": 3,
       "NECROPOLIS": 10,
-      "DUNGEON": 5
+      "DUNGEON": 5,
+      "STRONGHOLD": 5
     },
     "descriptions": [
       {
@@ -967,7 +992,8 @@
       "TOWER": 8,
       "INFERNO": 2,
       "NECROPOLIS": 4,
-      "DUNGEON": 4
+      "DUNGEON": 4,
+      "STRONGHOLD": 8
     },
     "descriptions": [
       {
@@ -1045,7 +1071,8 @@
       "TOWER": 2,
       "INFERNO": 4,
       "NECROPOLIS": 2,
-      "DUNGEON": 2
+      "DUNGEON": 2,
+      "STRONGHOLD": 2
     },
     "descriptions": [
       {
@@ -1084,7 +1111,8 @@
       "TOWER": 3,
       "INFERNO": 3,
       "NECROPOLIS": 3,
-      "DUNGEON": 3
+      "DUNGEON": 3,
+      "STRONGHOLD": 3
     },
     "descriptions": [
       {
@@ -1202,7 +1230,8 @@
       "TOWER": 8,
       "INFERNO": 4,
       "NECROPOLIS": 8,
-      "DUNGEON": 8
+      "DUNGEON": 8,
+      "STRONGHOLD": 12
     },
     "descriptions": [
       {
@@ -1240,7 +1269,8 @@
       "TOWER": 10,
       "INFERNO": 10,
       "NECROPOLIS": 10,
-      "DUNGEON": 10
+      "DUNGEON": 10,
+      "STRONGHOLD": 10
     },
     "descriptions": [
       {
@@ -1307,7 +1337,8 @@
       "TOWER": 5,
       "INFERNO": 5,
       "NECROPOLIS": 0,
-      "DUNGEON": 5
+      "DUNGEON": 5,
+      "STRONGHOLD": 5
     },
     "descriptions": [
       {
@@ -1369,7 +1400,8 @@
       "TOWER": 0,
       "INFERNO": 0,
       "NECROPOLIS": 16,
-      "DUNGEON": 0
+      "DUNGEON": 0,
+      "STRONGHOLD": 0
     },
     "name": "Animate Dead",
     "level": 3,
@@ -1436,7 +1468,14 @@
       "target": "own",
       "effects": { "maximumDamage": [0, 0, 1, 1] }
     },
-    "mageGuildChances": { "CASTLE": 10, "RAMPART": 5, "TOWER": 5, "NECROPOLIS": 0, "DUNGEON": 3 },
+    "mageGuildChances": {
+      "CASTLE": 10,
+      "RAMPART": 5,
+      "TOWER": 5,
+      "NECROPOLIS": 0,
+      "DUNGEON": 3,
+      "STRONGHOLD": 3
+    },
     "descriptions": [
       {
         "title": "Bless",
@@ -1486,11 +1525,17 @@
         "text": "Causes all enemy units to inflict less than their normal minimum damage in combat."
       }
     ],
-    "mageGuildChances": { "TOWER": 3, "INFERNO": 5, "NECROPOLIS": 10, "DUNGEON": 5 }
+    "mageGuildChances": {
+      "TOWER": 3,
+      "INFERNO": 5,
+      "NECROPOLIS": 10,
+      "DUNGEON": 5,
+      "STRONGHOLD": 0
+    }
   },
   "BLOODLUST": {
     "name": "Bloodlust",
-    "mageGuildChances": { "INFERNO": 10, "NECROPOLIS": 5, "DUNGEON": 5 },
+    "mageGuildChances": { "INFERNO": 10, "NECROPOLIS": 5, "DUNGEON": 5, "STRONGHOLD": 10 },
     "usefulWhen": "targetWalks",
     "notOnWarMachines": true,
     "level": 1,
@@ -1535,7 +1580,8 @@
       "TOWER": 4,
       "INFERNO": 8,
       "NECROPOLIS": 2,
-      "DUNGEON": 6
+      "DUNGEON": 6,
+      "STRONGHOLD": 4
     },
     "descriptions": [
       {
@@ -1573,7 +1619,8 @@
       "TOWER": 2,
       "INFERNO": 8,
       "NECROPOLIS": 4,
-      "DUNGEON": 4
+      "DUNGEON": 4,
+      "STRONGHOLD": 4
     },
     "descriptions": [
       {
@@ -1607,7 +1654,8 @@
       "TOWER": 10,
       "INFERNO": 5,
       "NECROPOLIS": 10,
-      "DUNGEON": 5
+      "DUNGEON": 5,
+      "STRONGHOLD": 10
     },
     "descriptions": [
       {
@@ -1647,7 +1695,8 @@
       "TOWER": 6,
       "INFERNO": 12,
       "NECROPOLIS": 4,
-      "DUNGEON": 6
+      "DUNGEON": 6,
+      "STRONGHOLD": 6
     },
     "descriptions": [
       {
@@ -1713,7 +1762,8 @@
       "TOWER": 4,
       "INFERNO": 2,
       "NECROPOLIS": 4,
-      "DUNGEON": 4
+      "DUNGEON": 4,
+      "STRONGHOLD": 12
     },
     "descriptions": [
       {
@@ -1786,7 +1836,8 @@
       "TOWER": 4,
       "INFERNO": 4,
       "NECROPOLIS": 2,
-      "DUNGEON": 2
+      "DUNGEON": 2,
+      "STRONGHOLD": 4
     },
     "descriptions": [
       {
@@ -1820,7 +1871,8 @@
       "TOWER": 4,
       "INFERNO": 6,
       "NECROPOLIS": 8,
-      "DUNGEON": 4
+      "DUNGEON": 4,
+      "STRONGHOLD": 4
     },
     "descriptions": [
       {
@@ -1855,7 +1907,8 @@
       "TOWER": 5,
       "INFERNO": 5,
       "NECROPOLIS": 5,
-      "DUNGEON": 10
+      "DUNGEON": 10,
+      "STRONGHOLD": 5
     },
     "descriptions": [
       {
@@ -1894,7 +1947,8 @@
       "TOWER": 10,
       "INFERNO": 10,
       "NECROPOLIS": 5,
-      "DUNGEON": 5
+      "DUNGEON": 5,
+      "STRONGHOLD": 5
     },
     "descriptions": [
       {
@@ -2102,6 +2156,32 @@
     ],
     "special": true
   },
+  "THUNDERBOLT": {
+    "name": "Thunderbolt",
+    "level": 2,
+    "schools": [],
+    "kind": "combat",
+    "costs": [0, 0, 0, 0],
+    "descriptions": [
+      {
+        "title": "Thunderbolt",
+        "text": "A bolt of lightning strikes the creatures for 10 damage per Thunderbird."
+      },
+      {
+        "title": "Thunderbolt",
+        "text": "A bolt of lightning strikes the creatures for 10 damage per Thunderbird."
+      },
+      {
+        "title": "Thunderbolt",
+        "text": "A bolt of lightning strikes the creatures for 10 damage per Thunderbird."
+      },
+      {
+        "title": "Thunderbolt",
+        "text": "A bolt of lightning strikes the creatures for 10 damage per Thunderbird."
+      }
+    ],
+    "special": true
+  },
   "PARALYZE": {
     "name": "Paralyze",
     "level": 4,
@@ -2242,7 +2322,8 @@
       "TOWER": 8,
       "INFERNO": 6,
       "NECROPOLIS": 0,
-      "DUNGEON": 8
+      "DUNGEON": 8,
+      "STRONGHOLD": 4
     },
     "descriptions": [
       {
@@ -2282,7 +2363,8 @@
       "TOWER": 4,
       "INFERNO": 4,
       "NECROPOLIS": 4,
-      "DUNGEON": 4
+      "DUNGEON": 4,
+      "STRONGHOLD": 4
     },
     "descriptions": [
       {
@@ -2321,7 +2403,8 @@
       "TOWER": 2,
       "INFERNO": 12,
       "NECROPOLIS": 4,
-      "DUNGEON": 4
+      "DUNGEON": 4,
+      "STRONGHOLD": 4
     },
     "descriptions": [
       {
@@ -2359,7 +2442,8 @@
       "TOWER": 8,
       "INFERNO": 8,
       "NECROPOLIS": 8,
-      "DUNGEON": 8
+      "DUNGEON": 8,
+      "STRONGHOLD": 8
     },
     "descriptions": [
       {
@@ -2392,7 +2476,8 @@
       "TOWER": 6,
       "INFERNO": 4,
       "NECROPOLIS": 4,
-      "DUNGEON": 4
+      "DUNGEON": 4,
+      "STRONGHOLD": 4
     },
     "descriptions": [
       {

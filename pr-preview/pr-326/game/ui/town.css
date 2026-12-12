@@ -713,7 +713,7 @@
   }
 }
 
-/* A stand-in for the building's picture: a landscape with a tower on it. */
+/* Fallback for towns without building artwork. */
 .town-hall__picture {
   display: block;
   aspect-ratio: 150 / 70;
@@ -894,7 +894,7 @@
 }
 
 /* A row as tall as the screen, so the window's max-block-size holds and its cards scroll. */
-.town-hall-backdrop:has(> .fort-window) {
+.town-hall-backdrop:has(> .town-hall) {
   grid-template-rows: minmax(0, 1fr);
 }
 
@@ -950,6 +950,7 @@
 
 /* An unbuilt dwelling's picture is darkened: there is nothing to recruit there. */
 .fort-card--unbuilt .fort-card__dwelling-picture {
+  background: linear-gradient(#647388, #cdcece 55%, #505948 75%);
   filter: grayscale(1) brightness(0.5);
 }
 
@@ -1669,6 +1670,7 @@
     0 0 12px black;
 }
 
+.castle-scene .town-screen__buildings,
 .castle-landscape {
   position: absolute;
   inline-size: 1000px;
@@ -1677,38 +1679,68 @@
   transform: translateZ(0) scale(tan(atan2(100cqw, 1000px)));
 }
 
-.castle-scene .town-building {
+[data-castle-art] {
   position: absolute;
+  inline-size: var(--piece-width);
+  block-size: var(--piece-height);
+}
+
+.castle-scene .town-building {
+  appearance: none;
   padding: 0;
   border: none;
-  background: transparent;
+  border-radius: 0;
   cursor: inherit;
-  border-radius: 40%;
+  translate: -50% -100%;
+  transform-origin: bottom center;
+  scale: tan(atan2(var(--site-width), var(--piece-width)));
 
-  &::after {
+  &:not(:hover, :focus-visible) {
+    filter: drop-shadow(2px 3px 2px #2419098c);
+  }
+}
+
+.town-hall__picture:has(> *) {
+  position: relative;
+  container-type: size;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 50% 91%, #544523 0%, transparent 42%),
+    linear-gradient(#386bb0, #cddff4 62%, #93a067 65%, #707636 80%, #97734a);
+
+  &:has([data-castle-art])::before {
     content: "";
     position: absolute;
-    bottom: 1%;
-    left: 50%;
-    width: clamp(5px, 0.75cqw, 10px);
-    aspect-ratio: 1;
-    transform: translateX(-50%) rotate(45deg);
-    background: linear-gradient(120deg, #fff5b8, #e1a032);
-    border: 1px solid #402008;
-    box-shadow:
-      0 0 0 1px #ffd78c,
-      1px 2px 3px #20130e;
+    inset: 0;
+    inline-size: var(--piece-width);
+    block-size: var(--piece-height);
+    transform-origin: top left;
+    scale: tan(atan2(100cqw, var(--piece-width))) tan(atan2(100cqh, var(--piece-height)));
   }
 
-  &:hover,
-  &:focus-visible {
-    background: radial-gradient(ellipse, #fff7b229 35%, transparent 72%);
-    filter: none;
-    &::after {
-      background: white;
-      box-shadow:
-        0 0 0 2px #ffd768,
-        0 0 8px 4px #ffcd53;
-    }
+  & > [data-castle-art] {
+    left: 50%;
+    top: 50%;
+    translate: -50% -50%;
+    scale: min(tan(atan2(94cqw, var(--piece-width))), tan(atan2(94cqh, var(--piece-height))));
+    filter: drop-shadow(1px 2px 1px #24190988);
   }
+
+  & > svg {
+    position: absolute;
+    inset: 3%;
+    inline-size: 94%;
+    block-size: 94%;
+  }
+}
+
+.building-thumbnail {
+  inline-size: 9rem;
+  border: 1px solid var(--trim-gold-dark);
+}
+
+.dwelling-box__pictures {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
 }

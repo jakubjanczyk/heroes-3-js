@@ -47,8 +47,10 @@ import {
   blocksStanding,
   CATAPULT_HEX,
   canTeleportBetween,
+  describeBoulderHit,
   describeCatapultShot,
   describeEarthquakeHit,
+  describeSegmentTargets,
   hasCatapultTarget,
   hitWall,
   isAffectedByTheMoat,
@@ -226,6 +228,7 @@ function createStack({
     areaShot: definition.areaShot,
     hates: definition.hates ?? [],
     ignoresDefensePercent: definition.ignoresDefensePercent ?? 0,
+    battersWalls: definition.battersWalls,
     ...turnStartTraitsOf(definition),
     spellAfterAttack: definition.spellAfterAttack ?? null,
     deathBlowChance: definition.deathBlowChance,
@@ -295,9 +298,8 @@ export function heroBattleSide(hero, definitions, { defendingTown = false } = {}
   }
 }
 
-function catapultShootingOf(attacker, definitions) {
-  const { skill, shots, hitChance, damageChance } = definitions.monsters.CATAPULT.siegeShots
-  const level = skillLevelOf(attacker, skill)
+function siegeShootingAt(siegeShots, level) {
+  const { shots, hitChance, damageChance } = siegeShots
   return {
     hasBallistics: level > 0,
     shots: shots[level],
@@ -306,6 +308,11 @@ function catapultShootingOf(attacker, definitions) {
     ),
     damageChance: damageChance[level]
   }
+}
+
+function catapultShootingOf(attacker, definitions) {
+  const { siegeShots } = definitions.monsters.CATAPULT
+  return siegeShootingAt(siegeShots, skillLevelOf(attacker, siegeShots.skill))
 }
 
 const OPPOSING_SIDE = { attacker: 'defender', defender: 'attacker' }
@@ -1303,6 +1310,21 @@ const spellAfterAttackOf = (battle, striker) => {
   return spell?.lasting ? { ability, spell } : null
 }
 
+const castableAfterAttackOf = (battle, striker) => {
+  const ability = striker.spellAfterAttack
+  const spell = battle.definitions?.spells?.[ability?.spell]
+  return spell && (spell.lasting || ability.damagePerCreature) ? { ability, spell } : null
+}
+
+// The lightning's damage is a spell's: only the stack's own cut to spell damage lessens it.
+function strikeWithSpell(cast, striker, struck) {
+  if (!cast.ability.damagePerCreature) {
+    return { struck: putSpellOn(struck, castAfterAttack(cast)), castsSpell: true }
+  }
+  const lightning = getSpellDamageTaken(struck, cast.ability.damagePerCreature * striker.count, [])
+  return { struck: takeDamage(struck, lightning), lightning }
+}
+
 const castAfterAttack = ({ ability, spell }) => ({
   spellId: ability.spell,
   effects: Object.fromEntries(
@@ -1317,7 +1339,7 @@ const castAfterAttack = ({ ability, spell }) => ({
 const castAfterHit =
   (battle, { abilityRandom, resistanceRandom }) =>
   (striker, struck) => {
-    const cast = spellAfterAttackOf(battle, striker)
+    const cast = castableAfterAttackOf(battle, striker)
     if (
       !cast ||
       isImmuneTo(
@@ -1337,7 +1359,7 @@ const castAfterHit =
     ) {
       return null
     }
-    return putSpellOn(struck, castAfterAttack(cast))
+    return strikeWithSpell(cast, striker, struck)
   }
 
 const CLONE_SPELL = 'CLONE'
@@ -1504,7 +1526,29 @@ function drainLife(battle, strike, struckBefore) {
 
 function applyStrike(battle, strike, retaliatorId) {
   const struckBefore = battle.stacks.find(({ id }) => id === strike.defenderId)
-  return drainLife(strikeStack(battle, strike, retaliatorId), strike, struckBefore)
+  const struck = strikeWithLightning(strikeStack(battle, strike, retaliatorId), strike)
+  return drainLife(struck, strike, struckBefore)
+}
+
+function strikeWithLightning(battle, { defenderId, lightning }) {
+  if (!lightning) {
+    return battle
+  }
+  const hit = damageStack(battle, defenderId, lightning)
+  const struckName = battle.stacks.find(({ id }) => id === defenderId).name
+  return {
+    ...battle,
+    stacks: battle.stacks.map((stack) => (stack.id === defenderId ? hit.damaged : stack)),
+    effects: [
+      ...battle.effects,
+      { stackId: defenderId, kind: 'spellHit', spellName: 'Lightning Bolt' }
+    ],
+    messages: [
+      ...battle.messages,
+      `A bolt of lightning strikes the ${struckName}!`,
+      ...describeDamage(`The lightning does ${lightning} damage.`, hit)
+    ]
+  }
 }
 
 function strikeStack(battle, strike, retaliatorId) {
@@ -2124,6 +2168,50 @@ export function shootCatapult(battle, shot) {
     messages: [...battle.messages, describeCatapultShot(battle.walls, shot).message]
   }
   return done ? endShootersTurn(battle, CATAPULT, fired) : afterRoundStartShot(fired)
+}
+
+const WALL_BATTERING_LEVELS = { BASIC: 1, ADVANCED: 2, EXPERT: 3 }
+
+// Only the attackers batter the walls, and only their segments.
+export function getWallBatteringTargets(battle, stack) {
+  if (!battle.walls || !stack?.battersWalls || stack.side !== 'attacker') {
+    return []
+  }
+  return describeSegmentTargets(battle.walls)
+}
+
+export function planWallBattering(battle, stack, part, random) {
+  const { siegeShots } = battle.definitions.monsters.CATAPULT
+  const { shots, ...chances } = siegeShootingAt(
+    siegeShots,
+    WALL_BATTERING_LEVELS[stack.battersWalls]
+  )
+  const throws = []
+  let walls = battle.walls
+  let aimed = part
+  for (let shot = 0; shot < shots; shot += 1) {
+    const thrown = planCatapultShot(walls, random, { ...chances, aimed })
+    if (!thrown) {
+      break
+    }
+    throws.push(thrown)
+    walls = hitWall(walls, thrown)
+    aimed = thrown.aim
+  }
+  return throws
+}
+
+export function batterWalls(battle, { stackId, throws }) {
+  const stack = battle.stacks.find(({ id }) => id === stackId)
+  const thrower =
+    stack.count === 1 ? { name: stack.singularName, single: true } : { name: stack.pluralName }
+  let walls = battle.walls
+  const messages = throws.map((shot) => {
+    const { message } = describeBoulderHit(walls, shot, thrower)
+    walls = hitWall(walls, shot)
+    return message
+  })
+  return endTurn({ ...battle, walls, messages: [...battle.messages, ...messages] }, stackId)
 }
 
 export function shootTower(battle, { tower, targetId, damage }) {
