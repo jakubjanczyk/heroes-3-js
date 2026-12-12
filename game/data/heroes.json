@@ -633,5 +633,21 @@
   "THANT": {"name": "Thant", "heroClass": "NECROMANCER", "secondarySkills": [{"skill": "NECROMANCY", "level": "BASIC"}, {"skill": "MYSTICISM", "level": "BASIC"}], "spellBook": true, "spells": ["ANIMATE_DEAD"]},
   "XSI": {"name": "Xsi", "heroClass": "NECROMANCER", "secondarySkills": [{"skill": "NECROMANCY", "level": "BASIC"}, {"skill": "LEARNING", "level": "BASIC"}], "spellBook": true, "spells": ["STONE_SKIN"]},
   "VIDOMINA": {"name": "Vidomina", "heroClass": "NECROMANCER", "secondarySkills": [{"skill": "NECROMANCY", "level": "ADVANCED"}], "spellBook": true, "spells": ["CURSE"]},
-  "NAGASH": {"name": "Nagash", "heroClass": "NECROMANCER", "secondarySkills": [{"skill": "NECROMANCY", "level": "BASIC"}, {"skill": "INTELLIGENCE", "level": "BASIC"}], "spellBook": true, "spells": ["PROTECTION_FROM_AIR"]}
+  "NAGASH": {"name": "Nagash", "heroClass": "NECROMANCER", "secondarySkills": [{"skill": "NECROMANCY", "level": "BASIC"}, {"skill": "INTELLIGENCE", "level": "BASIC"}], "spellBook": true, "spells": ["PROTECTION_FROM_AIR"]},
+  "LORELEI": {"name":"Lorelei","heroClass":"OVERLORD","secondarySkills":[{"skill":"SCOUTING","level":"BASIC"},{"skill":"LEADERSHIP","level":"BASIC"}],"startingArmy":[{"creature":"HARPY","min":4,"max":6},{"creature":"HARPY","min":4,"max":6},{"creature":"HARPY","min":4,"max":6}]},
+  "ARLACH": {"name":"Arlach","heroClass":"OVERLORD","secondarySkills":[{"skill":"ARTILLERY","level":"BASIC"},{"skill":"OFFENSE","level":"BASIC"}],"startingArmy":[{"creature":"TROGLODYTE","min":30,"max":40},{"warMachine":"BALLISTA","min":1,"max":1},{"creature":"BEHOLDER","min":3,"max":4}]},
+  "DACE": {"name":"Dace","heroClass":"OVERLORD","secondarySkills":[{"skill":"TACTICS","level":"BASIC"},{"skill":"OFFENSE","level":"BASIC"}]},
+  "AJIT": {"name":"Ajit","heroClass":"OVERLORD","secondarySkills":[{"skill":"LEADERSHIP","level":"BASIC"},{"skill":"RESISTANCE","level":"BASIC"}],"startingArmy":[{"creature":"TROGLODYTE","min":30,"max":40},{"creature":"BEHOLDER","min":3,"max":4},{"creature":"BEHOLDER","min":3,"max":4}]},
+  "DAMACON": {"name":"Damacon","heroClass":"OVERLORD","secondarySkills":[{"skill":"OFFENSE","level":"ADVANCED"}]},
+  "GUNNAR": {"name":"Gunnar","heroClass":"OVERLORD","secondarySkills":[{"skill":"LOGISTICS","level":"BASIC"},{"skill":"TACTICS","level":"BASIC"}]},
+  "SYNCA": {"name":"Synca","heroClass":"OVERLORD","secondarySkills":[{"skill":"LEADERSHIP","level":"BASIC"},{"skill":"SCHOLAR","level":"BASIC"}]},
+  "SHAKTI": {"name":"Shakti","heroClass":"OVERLORD","secondarySkills":[{"skill":"TACTICS","level":"BASIC"},{"skill":"OFFENSE","level":"BASIC"}],"startingArmy":[{"creature":"TROGLODYTE","min":30,"max":40},{"creature":"TROGLODYTE","min":30,"max":40},{"creature":"TROGLODYTE","min":30,"max":40}]},
+  "ALAMAR": {"name":"Alamar","heroClass":"WARLOCK","secondarySkills":[{"skill":"WISDOM","level":"BASIC"},{"skill":"SCHOLAR","level":"BASIC"}],"spellBook":true,"spells":["RESURRECTION"]},
+  "JAEGAR": {"name":"Jaegar","heroClass":"WARLOCK","secondarySkills":[{"skill":"WISDOM","level":"BASIC"},{"skill":"MYSTICISM","level":"BASIC"}],"spellBook":true,"spells":["SHIELD"]},
+  "MALEKITH": {"name":"Malekith","heroClass":"WARLOCK","secondarySkills":[{"skill":"WISDOM","level":"BASIC"},{"skill":"SORCERY","level":"BASIC"}],"spellBook":true,"spells":["BLOODLUST"]},
+  "JEDDITE": {"name":"Jeddite","heroClass":"WARLOCK","secondarySkills":[{"skill":"WISDOM","level":"ADVANCED"}],"spellBook":true,"spells":["RESURRECTION"]},
+  "GEON": {"name":"Geon","heroClass":"WARLOCK","secondarySkills":[{"skill":"WISDOM","level":"BASIC"},{"skill":"EAGLE_EYE","level":"BASIC"}],"spellBook":true,"spells":["SLOW"]},
+  "DEEMER": {"name":"Deemer","heroClass":"WARLOCK","secondarySkills":[{"skill":"WISDOM","level":"BASIC"},{"skill":"SCOUTING","level":"ADVANCED"}],"spellBook":true,"spells":["METEOR_SHOWER"]},
+  "SEPHINROTH": {"name":"Sephinroth","heroClass":"WARLOCK","secondarySkills":[{"skill":"WISDOM","level":"BASIC"},{"skill":"INTELLIGENCE","level":"BASIC"}],"spellBook":true,"spells":["PROTECTION_FROM_AIR"]},
+  "DARKSTORN": {"name":"Darkstorn","heroClass":"WARLOCK","secondarySkills":[{"skill":"WISDOM","level":"BASIC"},{"skill":"LEARNING","level":"BASIC"}],"spellBook":true,"spells":["STONE_SKIN"]}
 }

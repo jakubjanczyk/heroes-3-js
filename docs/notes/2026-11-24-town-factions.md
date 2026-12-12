@@ -2116,3 +2116,94 @@ Checked against the reference engine's Dungeon town data (structures and their p
 
 - The Mushroom Rings over the upgraded Warren (6.1); the Artifact Merchants (7.16); the Guardian of Earth (7.11).
 - Animation (10.3) and real sprites (10.1).
+
+## 6.5.18 Dungeon's heroes and map dwellings
+
+Dungeon's two hero classes, its sixteen heroes and its seven creature dwellings on the adventure map, and Dungeon's column in every class's tavern odds. All data, as Necropolis's (6.5.15a) were.
+
+Checked against the game's hero class and hero tables (`HCTRAITS.TXT` and `HOTRAITS.TXT`, an English copy of the original files on GitHub), the reference engine's hero class and Dungeon hero config, the Heroes 3 wiki's raw page source (Overlord, Warlock, and the heroes' pages, `{{swh|…|…}}` giving Shadow of Death's second), and the game's object table (homm3tools' copy) for the dwellings' footprints.
+
+### The hero classes
+
+| | Overlord | Warlock |
+|---|---|---|
+| Kind | Might | Magic |
+| Attack / Defense / Power / Knowledge at the start | 2 / 2 / 1 / 1 | 0 / 0 / 3 / 2 |
+| A level up to 9 (Attack / Defense / Power / Knowledge, %) | 35 / 35 / 15 / 15 | 10 / 10 / 50 / 30 |
+| From level 10 | 30 / 30 / 20 / 20 | 20 / 20 / 30 / 30 |
+
+- Secondary skill weights (Overlord / Warlock): Pathfinding 5 / 2, Archery 6 / 2, Logistics 8 / 2, Scouting 5 / 2, Diplomacy 3 / 4, Navigation 4 / 4, Leadership 8 / 3, Wisdom 3 / 10, Mysticism 3 / 8, Luck 1 / 2, Ballistics 7 / 6, Eagle Eye 2 / 8, Necromancy 0 / 0, Estates 4 / 5, Fire Magic 2 / 5, Air Magic 1 / 2, Water Magic 0 / 2, Earth Magic 3 / 5, Scholar 1 / 8, Tactics 10 / 1, Artillery 8 / 1, Learning 4 / 4, Offense 8 / 1, Armorer 6 / 1, Intelligence 1 / 8, Sorcery 2 / 10, Resistance 6 / 0, First Aid 1 / 6 (the game's class table).
+- Overlords start with no spell book (might class); every Warlock has one with their spell.
+- The class's army (both classes): Troglodytes 30–40, Harpies 4–6, Beholders 3–4.
+
+### The tavern's odds
+
+The game's class table, Dungeon's column (and the Necropolis column the new classes need):
+
+| Class | Castle | Rampart | Tower | Inferno | Necropolis | Dungeon |
+|---|---|---|---|---|---|---|
+| Knight, Cleric, Ranger, Druid, Alchemist, Wizard | 6 | 6 | 6 | 5 | 5 | 5 |
+| Demoniac, Heretic, Death Knight, Necromancer | 5 | 5 | 5 | 6 | 6 | 6 |
+| Overlord, Warlock | 5 | 5 | 5 | 6 | 6 | 6 |
+
+The rule is 6.5.12's; only the data grows.
+
+### The heroes
+
+| Hero | Class | Skills | Spell | Starting army |
+|---|---|---|---|---|
+| Lorelei | Overlord | Basic Scouting, Basic Leadership | – | Harpies 4–6 three times |
+| Arlach | Overlord | Basic Artillery, Basic Offense | – | Troglodytes 30–40, Ballista, Beholders 3–4 |
+| Dace | Overlord | Basic Tactics, Basic Offense | – | the class's |
+| Ajit | Overlord | Basic Leadership, Basic Resistance | – | Troglodytes 30–40, Beholders 3–4, Beholders 3–4 |
+| Damacon | Overlord | Advanced Offense | – | the class's |
+| Gunnar | Overlord | Basic Logistics, Basic Tactics | – | the class's |
+| Synca | Overlord | Basic Leadership, Basic Scholar | – | the class's |
+| Shakti | Overlord | Basic Tactics, Basic Offense | – | Troglodytes 30–40 three times |
+| Alamar | Warlock | Basic Wisdom, Basic Scholar | Resurrection | the class's |
+| Jaegar | Warlock | Basic Wisdom, Basic Mysticism | Shield | the class's |
+| Malekith | Warlock | Basic Wisdom, Basic Sorcery | Bloodlust | the class's |
+| Jeddite | Warlock | Advanced Wisdom | Resurrection | the class's |
+| Geon | Warlock | Basic Wisdom, Basic Eagle Eye | Slow | the class's |
+| Deemer | Warlock | Basic Wisdom, Advanced Scouting | Meteor Shower | the class's |
+| Sephinroth | Warlock | Basic Wisdom, Basic Intelligence | Protection from Air | the class's |
+| Darkstorn | Warlock | Basic Wisdom, Basic Learning | Stone Skin | the class's |
+
+- Skills and spells: the engine's config and the wiki agree on every hero. The skill order is the engine's; the wiki lists some the other way round (Arlach's Offense first, Deemer's Scouting first, Shakti's Offense first). Armies: the game's hero table and the wiki agree.
+- Deemer's Advanced Scouting is Shadow of Death's (Horn of the Abyss lowers it to Basic). Ajit's Resistance is Shadow of Death's (Horn of the Abyss gives Interference).
+- Arlach's Ballista is a war machine in the starting army, as Christian's and Torosar's (`{ "warMachine": "BALLISTA" }`), already working (5.11.1).
+- Specialties (Lorelei's Harpies, Arlach's Ballista, Shakti's Troglodytes, ...) wait for 4.4.
+
+### The map dwellings
+
+| Dwelling | Creature | Guards | Footprint (bottom row last) |
+|---|---|---|---|
+| Warren | Troglodyte | – | `#E` |
+| Harpy Loft | Harpy | – | `#E` |
+| Pillar of Eyes | Beholder | – | `E#` |
+| Chapel of Stilled Voices | Medusa | – | `#E` |
+| Labyrinth | Minotaur | 9 | `E#` |
+| Manticore Lair | Manticore | 6 | `#E` |
+| Dragon Cave | Red Dragon | 3 | `E#` |
+
+- Footprints from the game's object table (homm3tools' copy: `Warren0` 181, `Pillar of Eyes0` 182, `Harpy Loft0` 183, `Chapel of Stilled Voices0` 184, `Manticore Lair0` 185, `Labyrinth0` 186, `Dragon Cave0` 187), decoded as before (the decoder gives Marletto Tower `#E` and the Water Wheel `###` over `##E`).
+- Guards: three weeks of the creature for levels 5–7 (Minotaurs 3, Manticores 2, Red Dragons 1 a week, `game/data/monsters.json`), the rule of 7.4.
+
+### What we decided
+
+- The demo map gets the Warren, the Harpy Loft, the Pillar of Eyes and the Chapel of Stilled Voices on row 27, south-west of Shadowdeep (entrances about 11,27, 13,27, 14,27 and 17,27; row 27 from x 9 to 21 is free and row 26 above it mostly free; to be checked with `node scripts/demo-map.mjs 14,27` while building, keeping clear of the Necropolis dwellings on row 28). No Dungeon hero on the map, as the tavern offers them.
+
+### How it is built
+
+- `game/data/hero-classes.json`: `OVERLORD` and `WARLOCK` after `NECROMANCER` (`:299`), `town: "DUNGEON"`, their start, chances, weights and `startingArmy` (`TROGLODYTE` 30–40, `HARPY` 4–6, `BEHOLDER` 3–4), `tavernChances` with the six columns above; every other class gets `"DUNGEON"` in its `tavernChances` (5 for the Castle, Rampart and Tower classes, 6 for the Inferno and Necropolis ones).
+- `game/data/heroes.json`: the sixteen heroes after Nagash (`:636`); the Warlocks with `spellBook: true` and `spells` (`RESURRECTION`, `SHIELD`, `BLOODLUST`, `SLOW`, `METEOR_SHOWER`, `PROTECTION_FROM_AIR`, `STONE_SKIN`, all in `spells.json`); `startingArmy` only for Lorelei, Arlach, Ajit and Shakti.
+- `game/data/dwellings.json` (after `DRAGON_VAULT`): the seven dwellings, `footprint` `[{ "x": 1, "y": 0 }]` for the Pillar of Eyes, Labyrinth and Dragon Cave, `guards` for the top three.
+- `scenarios/scenario.json`: four `DWELLING` entities (`dwelling-19` to `dwelling-22`) on row 27.
+- No code: the tavern's odds (`classOdds` in `game/heroes/tavern.js`) already read `tavernChances[startingTownType]`.
+- Tests: none ("Adding a town", step 8: a part that is all data needs no new tests). Hiring a hero with a spell book, a hero's own starting army and war machine (`tests/behavior/behavior.town-tavern.test.js`), and dwellings with footprints and guards (`tests/behavior/behavior.map-dwellings.test.js`) are already tested. The full suite proves the data loads; the screenshots show a Dungeon hero in a tavern and a Dungeon dwelling visited.
+
+### Left for later (6.5.18)
+
+- Specialties and portraits (4.4).
+- The Labyrinth, Manticore Lair and Dragon Cave aren't on the demo map.
+- Stronghold's and the later classes' odds: with their heroes.
