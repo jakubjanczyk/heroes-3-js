@@ -1,5 +1,6 @@
 import { APP_FACT_TOWN_LEFT, APP_UI_TOWN_UPDATED } from '../../events.js'
 import { defineModule } from '../../modules/shared/module-runtime.js'
+import { showBuildingArt } from '../presentation/building-picture.js'
 import { addGriffin } from '../presentation/griffin.js'
 
 function formatDamage({ min, max }) {
@@ -54,6 +55,16 @@ export const registerTownFortViewModule = defineModule(
       article.querySelector('.fort-card__name').textContent = card.name
       article.querySelector('.fort-card__dwelling-name').textContent = card.dwelling
       article.querySelector('.fort-card__available').textContent = `Available: ${card.available}`
+      const dwelling = town.picture.find(
+        (building) => building.dwelling && building.action?.tier === card.tier
+      )
+      if (dwelling) {
+        showBuildingArt(
+          article.querySelector('.fort-card__dwelling-picture'),
+          town.townType,
+          dwelling.buildingId
+        )
+      }
       const picture = article.querySelector('.fort-card__creature')
       if (!addGriffin(document, picture, card.name, 'folded')) picture.textContent = card.name
       renderStats(article.querySelector('.fort-card__stats'), card.stats)

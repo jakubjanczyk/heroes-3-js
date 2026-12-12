@@ -320,7 +320,8 @@ export const registerTownScreenViewModule = defineModule(
       closeBuildingPopup()
       const building = pictureBuildings.get(buildingElement.dataset.buildingId)
       if (building) {
-        buildingPopup = renderBuildingPopup(document, building)
+        const { townType } = buildingElement.closest('[data-town-type]').dataset
+        buildingPopup = renderBuildingPopup(document, building, townType)
         showCreatureWindowUnder(gameShell, buildingElement, buildingPopup)
       }
     }

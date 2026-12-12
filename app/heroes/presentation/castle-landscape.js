@@ -1,49 +1,46 @@
-// The painted scene is 1000 by 468. Upgrades share the site of the base building.
+// Horizontal centre, ground line and width in the 1000 by 468 landscape.
 const sites = {
-  VILLAGE_HALL: [98, 287, 236, 164],
-  FORT: [708, 24, 219, 170],
-  TAVERN: [0, 340, 98, 118],
-  BROTHERHOOD_OF_THE_SWORD: [0, 289, 98, 51],
-  BLACKSMITH: [349, 319, 194, 139],
-  MARKETPLACE: [613, 353, 273, 109],
-  RESOURCE_SILO: [774, 306, 73, 47],
-  MAGE_GUILD_1: [929, 43, 69, 149],
-  SHIPYARD: [581, 170, 88, 52],
-  LIGHTHOUSE: [669, 158, 39, 61],
-  STABLES: [448, 233, 232, 78],
-  GRIFFIN_BASTION: [26, 148, 166, 53],
-  GUARDHOUSE: [361, 111, 84, 106],
-  ARCHERS_TOWER: [467, 137, 84, 80],
-  GRIFFIN_TOWER: [37, 3, 157, 145],
-  BARRACKS: [240, 129, 100, 89],
-  MONASTERY: [745, 201, 199, 100],
-  TRAINING_GROUNDS: [150, 218, 257, 69],
-  PORTAL_OF_GLORY: [485, 3, 86, 90]
-}
-
-const upgrades = {
-  TOWN_HALL: 'VILLAGE_HALL',
-  CITY_HALL: 'VILLAGE_HALL',
-  CAPITOL: 'VILLAGE_HALL',
-  CITADEL: 'FORT',
-  CASTLE: 'FORT'
+  VILLAGE_HALL: [240, 446, 163],
+  TOWN_HALL: [240, 446, 224],
+  FORT: [814, 186, 167],
+  CITADEL: [814, 186, 192],
+  CASTLE: [814, 186, 222],
+  TAVERN: [67, 442, 122],
+  BROTHERHOOD_OF_THE_SWORD: [83, 327, 90],
+  BLACKSMITH: [458, 443, 193],
+  MARKETPLACE: [746, 447, 288],
+  RESOURCE_SILO: [936, 432, 76],
+  MAGE_GUILD_1: [956, 178, 57],
+  SHIPYARD: [598, 226, 98],
+  LIGHTHOUSE: [673, 215, 34],
+  STABLES: [580, 306, 215],
+  GRIFFIN_BASTION: [120, 185, 91],
+  GUARDHOUSE: [364, 213, 116],
+  ARCHERS_TOWER: [461, 210, 67],
+  GRIFFIN_TOWER: [121, 143, 148],
+  BARRACKS: [258, 211, 96],
+  MONASTERY: [847, 294, 176],
+  TRAINING_GROUNDS: [290, 309, 248],
+  PORTAL_OF_GLORY: [525, 94, 86]
 }
 
 export function castleSite(buildingId) {
-  const base =
-    upgrades[buildingId] ??
-    buildingId.replace(/^UPG_/, '').replace(/^MAGE_GUILD_\d$/, 'MAGE_GUILD_1')
-  return sites[base]
+  const art = buildingId
+    .replace(/^UPG_/, '')
+    .replace(/^MAGE_GUILD_\d$/, 'MAGE_GUILD_1')
+    .replace(/^(CITY_HALL|CAPITOL)$/, 'TOWN_HALL')
+  return sites[art] && art
 }
 
 export function castleBuilding(document, buildingId) {
-  const [x, y, width, height] = castleSite(buildingId)
+  const art = castleSite(buildingId)
+  const [center, ground, width] = sites[art]
   const button = document.createElement('button')
   button.type = 'button'
-  button.style.left = `${x / 10}%`
-  button.style.top = `${(100 * y) / 468}%`
-  button.style.width = `${width / 10}%`
-  button.style.height = `${(100 * height) / 468}%`
+  button.dataset.castleArt = art
+  button.style.left = `${center}px`
+  button.style.top = `${ground}px`
+  button.style.setProperty('--site-width', `${width}px`)
   return button
 }
 

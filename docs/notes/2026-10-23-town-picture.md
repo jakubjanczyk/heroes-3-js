@@ -21,13 +21,15 @@ Roadmap 6.3.5: the town screen's picture draws the buildings the town has, and t
 ## Not yet
 
 - Clicking the other buildings: their screens don't exist yet, so clicking them does nothing. The Blacksmith opens its war machine's recruit window (5.11.6).
-- Right-click info on a building, and the fade-in of a building just built.
-- Other factions' pictures: only the Castle has drawings and spots; a building without a drawing would show as a plain block.
+- Fade in a building just built.
+- Add artwork for the remaining factions. Buildings without drawings still use placeholders.
 
 ## Castle landscape prototype
 
 The Castle screen loads `assets/castle-landscape.css` on its first visit. The landscape is a single HTML element with 468 horizontal CSS gradients. The previous drawing stays usable while the stylesheet loads, if it fails or if the picture includes an unknown site. Other factions keep their own art.
 
-The scene depicts the whole town even before construction. A gold diamond marks each built site, and that site's button uses the same actions, dwelling tier, status and information popup as the previous picture. An upgrade changes the button at the same site. Separate artwork for each construction stage is still to come.
+The land starts empty. Each building in the town's current picture adds one button painted with its own CSS gradients. Fort, Citadel and Castle have separate drawings, as do Village Hall and Town Hall. Later halls, Mage Guild levels and upgraded dwellings reuse their base artwork.
 
-The ordinary Griffin has a static army portrait, animated recruitment and combat poses, and a separate map sprite. The body stays still on the map while the wings move. The map uses the same CSS rules for every Griffin and only draws sprites in or just outside the viewport. The demo's starting armies and buildings are unchanged.
+The Hall cards, building windows, right-click information and built dwelling cards in the Fort reuse the same building drawings. Other factions use their own drawings where available.
+
+The ordinary Griffin has a static army portrait, animated recruitment and combat poses, and a separate map sprite. Only recruitment and creature details show the courtyard behind it. The body stays still on the map while the wings move. The map uses the same CSS rules for every Griffin and only draws sprites in or just outside the viewport. The demo's starting armies and buildings are unchanged.

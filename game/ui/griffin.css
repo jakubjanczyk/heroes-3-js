@@ -37,9 +37,10 @@
   }
 }
 .has-griffin {
-  background: radial-gradient(ellipse at 38% 30%, #7399a0, #2a4b60 53%, #121925);
-  border-color: #a17b4b;
-  border-radius: 2px;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
   overflow: hidden;
   &::after {
     display: none;
@@ -94,8 +95,6 @@
 }
 .battle-stack .has-griffin {
   overflow: visible;
-  background: none;
-  border: 0;
   inset-inline: 7%;
   block-size: 155%;
 }
@@ -166,7 +165,7 @@
     0 3px 6px #180c07;
 }
 /* Keep the courtyard stationary behind the animated creature. */
-:is(.griffin--recruit, .griffin--standing, .griffin--folded)::before {
+:is(.griffin--recruit, .griffin--standing)::before {
   inset: 0;
   content: "";
   position: absolute;
@@ -186,7 +185,7 @@
   inset: 3px 3px 1.4rem;
 }
 /* The warm masonry needs a little separation from the feathers. */
-:is(.griffin--recruit, .griffin--standing, .griffin--folded) .griffin-sprite {
+:is(.griffin--recruit, .griffin--standing) .griffin-sprite {
   filter: drop-shadow(0 1px 1px #21132ec9);
 }
 /* Leave room on either side for the lunge, even on narrow screens. */
