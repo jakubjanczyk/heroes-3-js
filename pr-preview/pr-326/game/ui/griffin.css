@@ -1,0 +1,320 @@
+.entity[data-sprite="griffin"] {
+  background: none;
+  border: 0;
+  box-shadow: none;
+}
+
+.entity[data-sprite="griffin"][data-nearby] {
+  &::before {
+    top: -7px;
+  }
+  &::after {
+    top: 2px;
+  }
+  &::before,
+  &::after {
+    content: "";
+    position: absolute;
+    pointer-events: none;
+    left: -3px;
+    width: 28px;
+    height: 23px;
+  }
+}
+@keyframes griffin-map-wings {
+  0%,
+  86%,
+  100% {
+    background-position-x: 0;
+  }
+  72%,
+  82% {
+    background-position-x: -28px;
+  }
+  75%,
+  79% {
+    background-position-x: -56px;
+  }
+}
+.has-griffin {
+  background: radial-gradient(ellipse at 38% 30%, #7399a0, #2a4b60 53%, #121925);
+  border-color: #a17b4b;
+  border-radius: 2px;
+  overflow: hidden;
+  &::after {
+    display: none;
+  }
+}
+.army-slot__creature.has-griffin {
+  inset: 0;
+}
+.creature-growth .army-slot__creature.has-griffin {
+  inset: 3% 15% 31%;
+}
+:is(
+    .creature-picture,
+    .fort-card__creature,
+    .dwelling-box__creature,
+    .thieves-guild__monster,
+    .info-popup__picture
+  ).has-griffin {
+  position: relative;
+}
+.creature-picture.has-griffin .creature-picture__name {
+  position: relative;
+  z-index: 1;
+}
+.creature-picture.has-griffin .griffin {
+  inset: 2% 2% 20%;
+}
+.griffin {
+  container-type: size;
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.griffin-sprite {
+  position: absolute;
+  width: 64px;
+  height: 64px;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  scale: tan(atan2(100cqmin, 64px));
+}
+.griffin--portrait .griffin-sprite {
+  scale: tan(atan2(105cqmax, 64px));
+}
+.battle-stack:not(.battle-stack--spell-target) .has-griffin {
+  box-shadow: none;
+}
+.battle-stack .has-griffin {
+  overflow: visible;
+  background: none;
+  border: 0;
+  inset-inline: 7%;
+  block-size: 155%;
+}
+.battle-stack--defender .griffin {
+  scale: -1 1;
+}
+.battle-stack--dead .has-griffin {
+  filter: grayscale(0.45) brightness(0.7);
+  inset-block-end: 12%;
+}
+.battle-stack--dead .griffin--battle .griffin-sprite {
+  background-position-x: -384px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .entity[data-sprite="griffin"][data-nearby]::before {
+    animation: griffin-map-wings 5.3s steps(1) infinite;
+  }
+  .entity[data-sprite="griffin"][data-nearby]:nth-child(4n + 1)::before {
+    animation-delay: -1.3s;
+  }
+  .entity[data-sprite="griffin"][data-nearby]:nth-child(4n + 2)::before {
+    animation-delay: -2.7s;
+  }
+  .entity[data-sprite="griffin"][data-nearby]:nth-child(4n + 3)::before {
+    animation-delay: -4s;
+  }
+  .battle-stack:not(.battle-stack--dead, .battle-stack--petrified) .griffin--battle {
+    transform-origin: 50% 100%;
+    animation: griffin-breathe 3.2s steps(2) infinite;
+  }
+  .battle-stack--dead .griffin {
+    animation: griffin-fall 260ms ease-in;
+  }
+}
+@keyframes griffin-fall {
+  from {
+    translate: 0 -25%;
+    rotate: -10deg;
+  }
+}
+@keyframes griffin-breathe {
+  0%,
+  100% {
+    transform: none;
+  }
+  50% {
+    transform: scaleY(0.965);
+  }
+}
+
+.battle-stack--active .has-griffin {
+  outline: none;
+  animation: none;
+}
+.battle-stack--active .griffin {
+  filter: drop-shadow(0 0 2px gold) drop-shadow(0 0 1px #fff4ad);
+}
+
+/* Recruitment has room for a three-times scale sprite above the nameplate. */
+.recruit-window__creature.has-griffin {
+  inline-size: min(274px, 55vw);
+  block-size: min(calc(199px + 1.4rem), 44vh);
+  aspect-ratio: auto;
+  box-shadow:
+    inset 0 0 0 2px #302017,
+    inset 0 0 0 3px #be944e,
+    inset 0 0 24px #151524bb,
+    0 3px 6px #180c07;
+}
+/* Keep the courtyard stationary behind the animated creature. */
+:is(.griffin--recruit, .griffin--standing, .griffin--folded)::before {
+  inset: 0;
+  content: "";
+  position: absolute;
+  inline-size: 132px;
+  block-size: 96px;
+  transform-origin: top left;
+  scale: tan(atan2(100cqw, 132px)) tan(atan2(100cqh, 96px));
+}
+.recruit-window__creature.has-griffin .creature-picture__name {
+  background: linear-gradient(#422d20, #1a0f0b);
+  border-top: 1px solid #bf985c;
+  color: #ffe6ad;
+  line-height: 1rem;
+  padding: 0.2rem;
+}
+.recruit-window__creature.has-griffin .griffin {
+  inset: 3px 3px 1.4rem;
+}
+/* The warm masonry needs a little separation from the feathers. */
+:is(.griffin--recruit, .griffin--standing, .griffin--folded) .griffin-sprite {
+  filter: drop-shadow(0 1px 1px #21132ec9);
+}
+/* Leave room on either side for the lunge, even on narrow screens. */
+.griffin--recruit .griffin-sprite {
+  z-index: 1;
+  scale: tan(atan2(min(100cqh, 76cqw), 64px));
+  top: auto;
+  bottom: 0;
+  transform-origin: 50% 100%;
+  translate: -50% 0;
+}
+.griffin--recruit::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 17%;
+  width: 58%;
+  height: 7%;
+  background: radial-gradient(ellipse, #221826dc 24%, #32202a88 52%, transparent 72%);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .griffin--recruit {
+    --practice-cycle: 3.6s;
+  }
+  .griffin--recruit .griffin-sprite {
+    animation:
+      griffin-practice var(--practice-cycle) steps(1) infinite,
+      griffin-lunge var(--practice-cycle) linear infinite;
+  }
+  .griffin--recruit::after {
+    animation: griffin-shadow var(--practice-cycle) linear infinite;
+  }
+}
+/* Stand, draw back, fly forward, strike and settle on the flagstones. */
+@keyframes griffin-practice {
+  0%,
+  63%,
+  100% {
+    background-position-x: 0;
+  }
+  21%,
+  57% {
+    background-position-x: -320px;
+  }
+  26%,
+  39%,
+  53% {
+    background-position-x: -64px;
+  }
+  29%,
+  36%,
+  50% {
+    background-position-x: -128px;
+  }
+  32% {
+    background-position-x: -192px;
+  }
+  42% {
+    background-position-x: -256px;
+  }
+}
+@keyframes griffin-lunge {
+  0%,
+  15%,
+  72%,
+  100% {
+    transform: none;
+  }
+  21% {
+    transform: translateX(-3px) scaleY(0.95);
+  }
+  26% {
+    transform: translate(-6px, -4px) scale(0.93);
+  }
+  32% {
+    transform: translate(-5px, -9px) scale(0.93);
+  }
+  39% {
+    transform: translate(-2px, -6px) scale(0.93);
+  }
+  45% {
+    transform: translate(10px, -2px);
+  }
+  48% {
+    transform: translate(9px, -1px);
+  }
+  53% {
+    transform: translate(3px, -5px) scale(0.93);
+  }
+  57% {
+    transform: translate(-1px, -1px);
+  }
+  61% {
+    transform: translateX(-3px) scaleY(0.91);
+  }
+  66% {
+    transform: translateX(-1px) scaleY(0.98);
+  }
+}
+@keyframes griffin-shadow {
+  0%,
+  17%,
+  66%,
+  100% {
+    transform: none;
+    opacity: 1;
+  }
+  33% {
+    transform: translateX(-8%) scale(0.7);
+    opacity: 0.5;
+  }
+  46% {
+    transform: translateX(24%) scale(0.9);
+    opacity: 0.8;
+  }
+  53% {
+    transform: translateX(10%) scale(0.8);
+    opacity: 0.6;
+  }
+}
+@media (min-width: 42rem) and (max-height: 34rem) {
+  .recruit-window:has(.recruit-window__creature.has-griffin:only-child) {
+    inline-size: min(42rem, calc(100% - 1rem));
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    & .recruit-window__creatures {
+      grid-column: 1;
+      grid-row: 1 / span 4;
+    }
+    & .recruit-window__creature {
+      inline-size: 14rem;
+      block-size: min(14rem, 65vh);
+    }
+  }
+}
