@@ -3,9 +3,10 @@ export const fadeOut = Object.freeze({
   durationMs: 220
 })
 
-export function getEntityLayerStyle() {
+export function getEntityLayerStyle({ entity }) {
   return {
     className: 'entity entity--monster',
+    dataset: entity.type === 'GRIFFIN' ? { sprite: 'griffin' } : undefined,
     width: 22,
     height: 22,
     offsetX: -11,

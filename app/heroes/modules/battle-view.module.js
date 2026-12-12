@@ -33,6 +33,8 @@ import {
   APP_COMMAND_BATTLE_TACTICS_NEXT_REQUESTED,
   APP_COMMAND_BATTLE_TACTICS_STACK_SELECT_REQUESTED,
   APP_FACT_BATTLE_ENDED,
+  APP_FACT_BATTLE_STACK_ATTACKED,
+  APP_FACT_BATTLE_STACK_SHOT,
   APP_FACT_WORLD_READY,
   APP_UI_ADVENTURE_MAP_COVERED,
   APP_UI_ADVENTURE_MAP_UNCOVERED,
@@ -49,6 +51,7 @@ import {
   renderCreatureWindow,
   showCreatureWindowUnder
 } from '../presentation/creature-window.js'
+import { addGriffin, animateGriffinStrikes, flyGriffin } from '../presentation/griffin.js'
 import { renderMoraleOrLuckIcon } from '../presentation/morale-and-luck.js'
 import { shortCreatureName } from '../presentation/short-creature-name.js'
 import {
@@ -200,9 +203,7 @@ export const registerBattleViewModule = defineModule(
       return hexes[row]?.[column + 1] ?? null
     }
 
-    // No creature pictures yet: a stack is drawn as monsters are on the map, with its count, and a
-    // war machine as itself. The back half of a double-wide creature only marks its hex for screen
-    // readers.
+    // The back half of a double-wide creature only marks its hex for screen readers.
     function createStack({ side, creature, doubleWide, cloneOf, warMachine }) {
       const stack = cloneTemplate('battle-stack-template')
       stack.classList.add(`battle-stack--${side}`)
@@ -213,6 +214,7 @@ export const registerBattleViewModule = defineModule(
         stack.classList.add('battle-stack--war-machine')
         stack.querySelector('.battle-stack__creature').append(picture)
       }
+      addGriffin(document, stack.querySelector('.battle-stack__creature'), creature, 'battle')
       const backHalf = document.createElement('div')
       backHalf.className = 'battle-stack__back-half'
       backHalf.setAttribute('role', 'img')
@@ -856,12 +858,14 @@ export const registerBattleViewModule = defineModule(
       const before = element.getBoundingClientRect()
       hexElement.append(element)
       const after = element.getBoundingClientRect()
+      const duration = shown.stepDelayMs * getHexDistance(from, to)
+      flyGriffin(element, duration)
       element.animate(
         [
           { translate: `${before.left - after.left}px ${before.top - after.top}px` },
           { translate: '0 0' }
         ],
-        { duration: shown.stepDelayMs * getHexDistance(from, to), easing: 'linear' }
+        { duration, easing: 'linear' }
       )
     }
 
@@ -1245,7 +1249,7 @@ export const registerBattleViewModule = defineModule(
           creature.setAttribute('role', 'img')
           creature.setAttribute('aria-label', name)
           creature.title = name
-          // No creature pictures yet, so the name says which creature the stand-in is.
+          addGriffin(document, creature, name)
           const caption = document.createElement('span')
           caption.className = 'battle-results__name-caption'
           caption.setAttribute('aria-hidden', 'true')
@@ -1497,8 +1501,14 @@ export const registerBattleViewModule = defineModule(
       }
     }
 
+    function showStrikes({ detail }) {
+      if (!isRestoring) animateGriffinStrikes(stackElements, detail.strikes)
+    }
+
     return {
       subscriptions: [
+        { type: APP_FACT_BATTLE_STACK_ATTACKED, handler: showStrikes },
+        { type: APP_FACT_BATTLE_STACK_SHOT, handler: showStrikes },
         {
           type: APP_FACT_WORLD_READY,
           handler: (event) => {
@@ -1645,6 +1655,8 @@ export const registerBattleViewModule = defineModule(
       APP_UI_RESTORE_COMPLETED,
       APP_UI_BATTLE_UPDATED,
       APP_UI_BATTLE_SPELL_PICKED,
+      APP_FACT_BATTLE_STACK_ATTACKED,
+      APP_FACT_BATTLE_STACK_SHOT,
       APP_FACT_BATTLE_ENDED
     ],
     produces: [

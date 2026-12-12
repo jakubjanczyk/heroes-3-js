@@ -23,3 +23,11 @@ Roadmap 6.3.5: the town screen's picture draws the buildings the town has, and t
 - Clicking the other buildings: their screens don't exist yet, so clicking them does nothing. The Blacksmith opens its war machine's recruit window (5.11.6).
 - Right-click info on a building, and the fade-in of a building just built.
 - Other factions' pictures: only the Castle has drawings and spots; a building without a drawing would show as a plain block.
+
+## Castle landscape prototype
+
+The Castle screen loads `assets/castle-landscape.css` on its first visit. The landscape is a single HTML element with 468 horizontal CSS gradients. The previous drawing stays usable while the stylesheet loads, if it fails or if the picture includes an unknown site. Other factions keep their own art.
+
+The scene depicts the whole town even before construction. A gold diamond marks each built site, and that site's button uses the same actions, dwelling tier, status and information popup as the previous picture. An upgrade changes the button at the same site. Separate artwork for each construction stage is still to come.
+
+The ordinary Griffin has a static army portrait, animated recruitment and combat poses, and a separate map sprite. The body stays still on the map while the wings move. The map uses the same CSS rules for every Griffin and only draws sprites in or just outside the viewport. The demo's starting armies and buildings are unchanged.

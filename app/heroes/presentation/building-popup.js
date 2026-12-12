@@ -1,3 +1,5 @@
+import { addGriffin } from './griffin.js'
+
 function element(document, tag, className, text) {
   const node = document.createElement(tag)
   node.className = className
@@ -40,7 +42,9 @@ function renderDwellingBox(document, { name, dwelling }) {
     element(document, 'p', 'info-popup__line', 'Cost Per Troop'),
     cost
   )
-  popup.querySelector('.dwelling-box__creature').setAttribute('aria-hidden', 'true')
+  const picture = popup.querySelector('.dwelling-box__creature')
+  addGriffin(document, picture, dwelling.creaturePlural, 'standing')
+  picture.setAttribute('aria-hidden', 'true')
   return popup
 }
 

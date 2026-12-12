@@ -11,6 +11,7 @@ import {
   APP_UI_RESTORE_STARTED
 } from '../events.js'
 import { defineModule } from './shared/module-runtime.js'
+import { observeVisibleSprites } from './visible-sprites.js'
 
 export const registerEntityViewModule = defineModule(
   ({ env, config, state }) => {
@@ -24,6 +25,7 @@ export const registerEntityViewModule = defineModule(
       : 220
     const fadeOutTimers = new Set()
 
+    let sprites
     let map = null
     let definitions = {}
     let scenarioEntities = null
@@ -90,6 +92,7 @@ export const registerEntityViewModule = defineModule(
         return
       }
 
+      sprites?.disconnect()
       renderEntityLayer({
         container: entityLayer,
         map,
@@ -97,6 +100,8 @@ export const registerEntityViewModule = defineModule(
         createElement,
         getEntityStyle: (args) => getEntityStyle({ ...args, definitions })
       })
+      presentation?.installSpriteStyles?.(env.document)
+      sprites = observeVisibleSprites(entityLayer)
       applyHeroRestoreMotionOverride()
     }
 
@@ -184,6 +189,7 @@ export const registerEntityViewModule = defineModule(
         }
       ],
       dispose: () => {
+        sprites?.disconnect()
         for (const timer of fadeOutTimers) {
           clearTimeout(timer)
         }

@@ -16,6 +16,12 @@ import { defineModule } from '../../modules/shared/module-runtime.js'
 import { createArmyRearranging } from '../presentation/army-rearranging.js'
 import { renderBuildingPopup } from '../presentation/building-popup.js'
 import {
+  castleBuilding,
+  castlePicture,
+  castleSite,
+  loadCastleLandscape
+} from '../presentation/castle-landscape.js'
+import {
   openCreatureDialog,
   renderCreatureWindow,
   showCreatureWindowUnder
@@ -59,6 +65,8 @@ export const registerTownScreenViewModule = defineModule(
     const document = env.document
     const gameShell = document?.querySelector('.game-shell')
     let townScreen = null
+    let landscapeLink
+    let landscapeReady = false
     let rearranging = null
     let isVisitingHeroFramed = false
     let shownTownId = null
@@ -236,14 +244,19 @@ export const registerTownScreenViewModule = defineModule(
 
     // What a building opens is marked as on the panel's buttons, so the Hall, Fort and recruit
     // windows open from the picture as from the panel.
-    function renderBuilding({ buildingId, name, x, y, action }, art) {
-      const building = document.createElementNS(SVG_NS, 'g')
+    function renderBuilding({ buildingId, name, x, y, action }, art, painted) {
+      const building = painted
+        ? castleBuilding(document, buildingId)
+        : document.createElementNS(SVG_NS, 'g')
       building.setAttribute('class', 'town-building')
       building.setAttribute('role', 'button')
       building.setAttribute('tabindex', '0')
       building.setAttribute('aria-label', name)
       building.dataset.buildingId = buildingId
-      building.setAttribute('transform', `translate(${x} ${y})`)
+      if (!painted) {
+        building.setAttribute('transform', `translate(${x} ${y})`)
+        building.innerHTML = (art.buildings[buildingId] ?? placeholderArt)()
+      }
       if (action?.opens === 'recruit') {
         building.setAttribute('data-recruit-tier', String(action.tier))
       } else if (action) {
@@ -252,7 +265,6 @@ export const registerTownScreenViewModule = defineModule(
       if (action?.opens === 'message') {
         building.setAttribute('data-town-message', action.message)
       }
-      building.innerHTML = (art.buildings[buildingId] ?? placeholderArt)()
       return building
     }
 
@@ -265,19 +277,42 @@ export const registerTownScreenViewModule = defineModule(
       return houses
     }
 
+    function enableLandscape() {
+      landscapeReady = true
+      const view = townScreen?.querySelector('.town-screen__view')
+      if (view?.dataset.townType === 'CASTLE') {
+        showPicture([...pictureBuildings.values()], 'CASTLE')
+      }
+    }
+
     function showPicture(picture, townType) {
       const view = townScreen.querySelector('.town-screen__view')
       const art = townArt(townType)
-      if (view.dataset.townType !== townType) {
+      if (townType === 'CASTLE') {
+        landscapeLink ??= loadCastleLandscape(document, enableLandscape)
+      }
+      const painted =
+        townType === 'CASTLE' &&
+        landscapeReady &&
+        picture.every(({ buildingId }) => castleSite(buildingId))
+      if (
+        view.dataset.townType !== townType ||
+        view.classList.contains('has-landscape') !== painted
+      ) {
         view.dataset.townType = townType
-        view.replaceChildren(createPicture(art))
+        view.classList.toggle('has-landscape', painted)
+        view.replaceChildren(
+          painted ? castlePicture(document, art.backdropName) : createPicture(art)
+        )
+      }
+      if (!painted) {
+        view
+          .querySelector('.town-screen__houses')
+          .replaceChildren(...housesShownWith(picture, art).map(renderHouses))
       }
       view
-        .querySelector('.town-screen__houses')
-        .replaceChildren(...housesShownWith(picture, art).map(renderHouses))
-      view
         .querySelector('.town-screen__buildings')
-        .replaceChildren(...picture.map((building) => renderBuilding(building, art)))
+        .replaceChildren(...picture.map((building) => renderBuilding(building, art, painted)))
       pictureBuildings = new Map(picture.map((building) => [building.buildingId, building]))
     }
 
@@ -509,7 +544,7 @@ export const registerTownScreenViewModule = defineModule(
           type: 'keydown',
           handler: (event) => {
             const building = buildingAt(event.target)
-            if (building && (event.key === 'Enter' || event.key === ' ')) {
+            if (building?.namespaceURI === SVG_NS && (event.key === 'Enter' || event.key === ' ')) {
               event.preventDefault()
               building.dispatchEvent(new env.window.MouseEvent('click', { bubbles: true }))
             }
@@ -554,6 +589,7 @@ export const registerTownScreenViewModule = defineModule(
         }
       ],
       dispose: () => {
+        landscapeLink?.remove()
         closeStackDialog()
         townScreen?.remove()
         townScreen = null

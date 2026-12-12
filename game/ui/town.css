@@ -1623,3 +1623,65 @@
     inline-size: 30%;
   }
 }
+
+.town-screen__view.has-landscape {
+  container-type: size;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(ellipse, #67482d, #241913 75%);
+}
+
+.castle-scene {
+  position: relative;
+  inline-size: min(100cqw, calc(100cqh * 1000 / 468));
+  aspect-ratio: 1000 / 468;
+  container-type: inline-size;
+  overflow: hidden;
+  box-shadow:
+    0 0 0 1px #a1814b,
+    0 0 12px black;
+}
+
+.castle-landscape {
+  position: absolute;
+  inline-size: 1000px;
+  block-size: 468px;
+  transform-origin: top left;
+  transform: translateZ(0) scale(tan(atan2(100cqw, 1000px)));
+}
+
+.castle-scene .town-building {
+  position: absolute;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: inherit;
+  border-radius: 40%;
+
+  &::after {
+    content: "";
+    position: absolute;
+    bottom: 1%;
+    left: 50%;
+    width: clamp(5px, 0.75cqw, 10px);
+    aspect-ratio: 1;
+    transform: translateX(-50%) rotate(45deg);
+    background: linear-gradient(120deg, #fff5b8, #e1a032);
+    border: 1px solid #402008;
+    box-shadow:
+      0 0 0 1px #ffd78c,
+      1px 2px 3px #20130e;
+  }
+
+  &:hover,
+  &:focus-visible {
+    background: radial-gradient(ellipse, #fff7b229 35%, transparent 72%);
+    filter: none;
+    &::after {
+      background: white;
+      box-shadow:
+        0 0 0 2px #ffd768,
+        0 0 8px 4px #ffcd53;
+    }
+  }
+}
