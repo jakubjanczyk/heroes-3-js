@@ -60,6 +60,12 @@ const PICTURES_BY_GAIN = Object.freeze({
     amount === undefined
       ? []
       : [{ label: `${signed(amount)} Spell Points`, amount, caption: [signed(amount)] }],
+  creatures: ({ joined }, definitions) =>
+    joined.map(({ creature, count }) => {
+      const monster = definitions.monsters?.[creature]
+      const name = (count === 1 ? monster?.name : monster?.namePlural) ?? creature
+      return { label: `${count} ${name}`, amount: count, initials: initialsOf(name) }
+    }),
   resources: ({ resources }, definitions) =>
     Object.entries(resources).map(([resourceType, amount]) => ({
       label: `${amount} ${definitions.resources?.[resourceType]?.name ?? resourceType}`,

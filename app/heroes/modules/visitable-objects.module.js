@@ -83,6 +83,9 @@ const EVENTS_BY_GAIN = Object.freeze({
   upgradeCreatures: ({ army }, { heroId }) => [
     { type: APP_FACT_HERO_ARMY_CHANGED, detail: { heroId, army } }
   ],
+  creatures: ({ army }, { heroId }) => [
+    { type: APP_FACT_HERO_ARMY_CHANGED, detail: { heroId, army } }
+  ],
   spellPoints: ({ spellPoints }, { heroId, entity }) => [
     {
       type: APP_FACT_HERO_SPELL_POINTS_RESTORED,

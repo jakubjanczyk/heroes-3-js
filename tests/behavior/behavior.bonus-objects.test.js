@@ -45,11 +45,17 @@ import {
   closeHeroScreen,
   getHeroScreen,
   holdRightButtonOnHeroScreenBox,
+  readHeroScreenArmy,
   readHeroScreenArtifacts,
   readHeroScreenBox,
   readHeroScreenPrimarySkills,
   readHeroScreenSecondarySkills
 } from './hero-screen.utils.js'
+import {
+  clickSpellBookControl,
+  openSpellBookFromMap,
+  readSpellBookSpellNames
+} from './spell-book.utils.js'
 import { releaseRightButton } from './town-screen.utils.js'
 
 const LEARNING_STONE_GIVES =
@@ -1008,12 +1014,17 @@ describe('An object that asks before every search', () => {
 const BOX_OFFER = 'Do you wish to open the box?'
 const BOX_EMPTY = 'You peek inside.  Relieved, you discover the box is empty.'
 const SMALL_EXPERIENCE = 500
+const WISDOM_TOO_LOW =
+  ' Unfortunately, you do not have the wisdom to understand the spell, and you are unable to learn it.'
+const NO_SPELL_BOOK = 'Unfortunately, you have no Spell Book to record the spell with.'
+const LEVEL_THREE_SPELL = 'FIREBALL'
 const MAX_SPELL_POINTS = 10
 
 const boxDefinitions = {
   ...chanceDefinitions,
   monsters: readGameData('monsters.json'),
   secondarySkills: readGameData('secondary-skills.json'),
+  spells: readGameData('spells.json'),
   bonusObjects: {
     BOX: {
       name: 'Box',
@@ -1032,14 +1043,25 @@ const boxDefinitions = {
         'luck.drops': "{hero}'s luck takes a turn for the worse.",
         'resources.found': '{hero} has found treasure.',
         'resources.lost': '{hero} has lost treasure.',
-        'artifacts.found': '{hero} has found treasure.'
+        'artifacts.found': '{hero} has found treasure.',
+        'spells.one': '{hero} learns a spell.',
+        'spells.many': '{hero} learns spells.',
+        'spells.tooHigh': WISDOM_TOO_LOW,
+        'spells.noBook': NO_SPELL_BOOK,
+        'creatures.one': "A {creatures} joins {hero}'s army.",
+        'creatures.many': "{creatures} join {hero}'s army."
       }
     }
   }
 }
 
 const aBoxHero = () =>
-  aHero().withName('Sir Christian').withArmy(NO_MORALE_FROM_THE_ARMY).withSecondarySkills([])
+  aHero()
+    .withName('Sir Christian')
+    .withArmy(NO_MORALE_FROM_THE_ARMY)
+    .withSecondarySkills([])
+    .withSpellBook(true)
+    .withSpells([])
 
 // The box stands at (2, 1), the hero right below it and the monster, when there is one, at (4, 2).
 function setupBoxMap({
@@ -1068,6 +1090,14 @@ function setupBoxMap({
 async function openBox(user) {
   await enterEntrance()
   await answerMessage(user, 'Yes')
+}
+
+async function readCombatSpells(user) {
+  await openSpellBookFromMap(user)
+  await clickSpellBookControl(user, 'Combat spells')
+  const spells = readSpellBookSpellNames()
+  await clickSpellBookControl(user, 'Close')
+  return spells
 }
 
 async function readHeroScreen(user, read) {
@@ -1307,5 +1337,195 @@ describe("Pandora's Box", () => {
     expect(await readHeroScreen(reloadedUser, () => readHeroScreenBox('Experience'))).toBe(
       `Experience ${SMALL_EXPERIENCE}`
     )
+  })
+  test('one spell: the hero learns a spell and it is in the spell book', async () => {
+    const { user } = await setupBoxMap({ contents: { spells: ['MAGIC_ARROW'] } })
+
+    await openBox(user)
+    expect(readMessage()).toBe('Sir Christian learns a spell.')
+    expect(readMessagePictures()).toEqual(['Magic Arrow'])
+    await closeInteractionModal(user)
+
+    expect(await readCombatSpells(user)).toEqual(['Magic Arrow'])
+  })
+
+  test('two spells: the hero learns spells and both are shown', async () => {
+    const { user } = await setupBoxMap({ contents: { spells: ['MAGIC_ARROW', 'LIGHTNING_BOLT'] } })
+
+    await openBox(user)
+    expect(readMessage()).toBe('Sir Christian learns spells.')
+    expect(readMessagePictures()).toEqual(['Magic Arrow', 'Lightning Bolt'])
+  })
+
+  test("a spell above the hero's Wisdom is not learnt and the message says so", async () => {
+    const { user } = await setupBoxMap({ contents: { spells: ['MAGIC_ARROW', LEVEL_THREE_SPELL] } })
+
+    await openBox(user)
+    expect(readMessage()).toBe(`Sir Christian learns a spell.${WISDOM_TOO_LOW}`)
+    expect(readMessagePictures()).toEqual(['Magic Arrow'])
+    await closeInteractionModal(user)
+
+    expect(await readCombatSpells(user)).toEqual(['Magic Arrow'])
+  })
+
+  test("only spells above the hero's Wisdom: the Wisdom sentence alone", async () => {
+    const { user } = await setupBoxMap({ contents: { spells: [LEVEL_THREE_SPELL] } })
+
+    await openBox(user)
+
+    expect(readMessage()).toBe(WISDOM_TOO_LOW.trim())
+  })
+
+  test('a level 3 spell is learnt with Basic Wisdom', async () => {
+    const { user } = await setupBoxMap({
+      hero: aBoxHero().withSecondarySkills([{ skill: 'WISDOM', level: 'BASIC' }]),
+      contents: { spells: [LEVEL_THREE_SPELL] }
+    })
+
+    await openBox(user)
+    expect(readMessage()).toBe('Sir Christian learns a spell.')
+    await closeInteractionModal(user)
+
+    expect(await readCombatSpells(user)).toEqual(['Fireball'])
+  })
+
+  test('with no spell book the hero is told so and learns nothing', async () => {
+    const { user } = await setupBoxMap({
+      hero: aBoxHero().withSpellBook(false),
+      contents: { spells: ['MAGIC_ARROW'] }
+    })
+
+    await openBox(user)
+    expect(readMessage()).toBe(NO_SPELL_BOOK)
+    await closeInteractionModal(user)
+
+    expect(getInteractionModal()).toBeFalsy()
+  })
+
+  test('a spell the hero knows gives no message, and the rest is given', async () => {
+    const { user } = await setupBoxMap({
+      hero: aBoxHero().withSpells(['MAGIC_ARROW']),
+      contents: { spells: ['MAGIC_ARROW'], resources: { GOLD_PILE: 500 } }
+    })
+
+    await openBox(user)
+    expect(readMessage()).toBe('Sir Christian has found treasure.')
+    await closeInteractionModal(user)
+
+    expect(getInteractionModal()).toBeFalsy()
+  })
+
+  test('one creature joins the army and is on the hero screen', async () => {
+    const { user } = await setupBoxMap({
+      contents: { creatures: [{ creature: 'GRIFFIN', count: 1 }] }
+    })
+
+    await openBox(user)
+    expect(readMessage()).toBe("A Griffin joins Sir Christian's army.")
+    expect(readMessageRewards()).toEqual(['1 Griffin'])
+    await closeInteractionModal(user)
+
+    expect(await readHeroScreen(user, readHeroScreenArmy)).toEqual([
+      'Pikemen 10',
+      'Centaurs 10',
+      'Griffin 1',
+      '',
+      '',
+      '',
+      ''
+    ])
+  })
+
+  test('creatures the hero has join that stack', async () => {
+    const { user } = await setupBoxMap({
+      contents: { creatures: [{ creature: 'PIKEMAN', count: 5 }] }
+    })
+
+    await openBox(user)
+    expect(readMessage()).toBe("Pikemen join Sir Christian's army.")
+    await closeInteractionModal(user)
+
+    expect((await readHeroScreen(user, readHeroScreenArmy))[0]).toBe('Pikemen 15')
+  })
+
+  test('two kinds join with both named', async () => {
+    const { user } = await setupBoxMap({
+      contents: {
+        creatures: [
+          { creature: 'ARCHER', count: 4 },
+          { creature: 'GRIFFIN', count: 2 }
+        ]
+      }
+    })
+
+    await openBox(user)
+    expect(readMessage()).toBe("Archers and Griffins join Sir Christian's army.")
+    expect(readMessageRewards()).toEqual(['4 Archers', '2 Griffins'])
+    await closeInteractionModal(user)
+
+    expect((await readHeroScreen(user, readHeroScreenArmy)).slice(2, 4)).toEqual([
+      'Archers 4',
+      'Griffins 2'
+    ])
+  })
+
+  test('with a full army only the kind the hero has joins', async () => {
+    const fullArmy = [
+      'PIKEMAN',
+      'CENTAUR',
+      'ARCHER',
+      'GRIFFIN',
+      'SWORDSMAN',
+      'MONK',
+      'CAVALIER'
+    ].map((creature) => ({ creature, count: 1 }))
+    const { user } = await setupBoxMap({
+      hero: aBoxHero().withArmy(fullArmy),
+      contents: {
+        creatures: [
+          { creature: 'ANGEL', count: 1 },
+          { creature: 'ARCHER', count: 3 }
+        ]
+      }
+    })
+
+    await openBox(user)
+    expect(readMessage()).toBe("Archers join Sir Christian's army.")
+    await closeInteractionModal(user)
+
+    expect(await readHeroScreen(user, readHeroScreenArmy)).not.toContain('Angel 1')
+    expect((await readHeroScreen(user, readHeroScreenArmy))[2]).toBe('Archers 4')
+  })
+
+  test('artifacts, spells and creatures come in that order', async () => {
+    const { user } = await setupBoxMap({
+      contents: {
+        artifacts: ['AXE'],
+        spells: ['MAGIC_ARROW'],
+        creatures: [{ creature: 'ARCHER', count: 2 }]
+      }
+    })
+
+    await openBox(user)
+    expect(readMessage()).toBe('Sir Christian has found treasure.')
+    await closeInteractionModal(user)
+    expect(readMessage()).toBe('Sir Christian learns a spell.')
+    await closeInteractionModal(user)
+
+    expect(readMessage()).toBe("Archers join Sir Christian's army.")
+  })
+
+  test('after a reload the spells are in the book and the creatures in the army', async () => {
+    const session = { eventLog: createMemoryEventLog() }
+    const contents = { spells: ['MAGIC_ARROW'], creatures: [{ creature: 'ARCHER', count: 2 }] }
+    const { user } = await setupBoxMap({ ...session, contents })
+    await openBox(user)
+    await closeInteractionModal(user)
+    await closeInteractionModal(user)
+
+    const { user: reloadedUser } = await setupBoxMap({ ...session, contents })
+
+    expect(await readCombatSpells(reloadedUser)).toEqual(['Magic Arrow'])
+    expect((await readHeroScreen(reloadedUser, readHeroScreenArmy))[2]).toBe('Archers 2')
   })
 })

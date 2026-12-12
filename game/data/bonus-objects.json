@@ -509,7 +509,13 @@
       "luck.drops": "{hero}'s luck takes a turn for the worse.",
       "resources.found": "{hero} has found treasure.",
       "resources.lost": "{hero} has lost treasure.",
-      "artifacts.found": "{hero} has found treasure."
+      "artifacts.found": "{hero} has found treasure.",
+      "spells.one": "{hero} learns a spell.",
+      "spells.many": "{hero} learns spells.",
+      "spells.tooHigh": " Unfortunately, you do not have the wisdom to understand the spell, and you are unable to learn it.",
+      "spells.noBook": "Unfortunately, you have no Spell Book to record the spell with.",
+      "creatures.one": "A {creatures} joins {hero}'s army.",
+      "creatures.many": "{creatures} join {hero}'s army."
     }
   },
   "WAGON": {

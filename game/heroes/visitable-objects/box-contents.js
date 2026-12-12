@@ -1,5 +1,7 @@
 import { hasFullBackpack } from '../artifacts.js'
+import { addToArmy } from '../creature-recruitment.js'
 import { MAX_SECONDARY_SKILLS } from '../secondary-skills.js'
+import { hasSpellBook, maxLearnableSpellLevel } from '../spell-book.js'
 import { getHeroSpellPoints } from '../spell-points.js'
 
 const hasAny = (object) => Object.keys(object ?? {}).length > 0
@@ -71,17 +73,76 @@ function artifactGains({ artifacts = [] }, { hero }) {
     : artifacts.map((artifact) => ({ type: 'artifact', artifact }))
 }
 
+function spellsKey(count) {
+  if (count === 0) {
+    return null
+  }
+  return count === 1 ? 'spells.one' : 'spells.many'
+}
+
+// With no spell book or too little Wisdom the message says why; a known spell is not mentioned.
+function spellsGroup({ spells = [] }, { hero, definitions }) {
+  if (spells.length === 0) {
+    return null
+  }
+  if (!hasSpellBook(hero)) {
+    return { messageKeys: ['spells.noBook'], gains: [] }
+  }
+  const unknown = spells.filter((spell) => !(hero.spells ?? []).includes(spell))
+  const maxLevel = maxLearnableSpellLevel(hero)
+  const learnable = unknown.filter((spell) => (definitions.spells?.[spell]?.level ?? 0) <= maxLevel)
+  const messageKeys = [
+    spellsKey(learnable.length),
+    learnable.length < unknown.length && 'spells.tooHigh'
+  ].filter(Boolean)
+  return { messageKeys, gains: learnable.map((spell) => ({ type: 'spell', spell })) }
+}
+
+function joinNames(names) {
+  return names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names.at(-1)}` : names[0]
+}
+
+// Creatures with neither a stack of their kind nor a free slot are lost.
+function creaturesGroup({ creatures = [] }, { hero, definitions }) {
+  let army = hero.army
+  const joined = []
+  for (const { creature, count } of creatures) {
+    const joinedArmy = addToArmy(army, creature, count)
+    if (joinedArmy) {
+      army = joinedArmy
+      joined.push({ creature, count })
+    }
+  }
+  if (joined.length === 0) {
+    return null
+  }
+  const single = joined.length === 1 && joined[0].count === 1
+  const nameOf = ({ creature }) =>
+    definitions.monsters?.[creature]?.[single ? 'name' : 'namePlural'] ?? creature
+  return {
+    messageKeys: [single ? 'creatures.one' : 'creatures.many'],
+    gains: [{ type: 'creatures', army, joined }],
+    values: { creatures: joinNames(joined.map(nameOf)) }
+  }
+}
+
 // What opening the box gives, one message for each group that gives something, in the order
 // they are shown; one 'empty' message when nothing is given.
 export function boxContentsGroups(contents = {}, context, treasury) {
   const resources = resourcesGains(contents, treasury)
   const groups = [
-    { messageKey: learningKey(contents), gains: learningGains(contents, context) },
+    { messageKeys: [learningKey(contents)], gains: learningGains(contents, context) },
     {
-      messageKey: total(resources[0]?.resources ?? {}) < 0 ? 'resources.lost' : 'resources.found',
+      messageKeys: [
+        total(resources[0]?.resources ?? {}) < 0 ? 'resources.lost' : 'resources.found'
+      ],
       gains: resources
     },
-    { messageKey: 'artifacts.found', gains: artifactGains(contents, context) }
+    { messageKeys: ['artifacts.found'], gains: artifactGains(contents, context) }
   ].filter(({ gains }) => gains.length > 0)
-  return groups.length > 0 ? groups : [{ messageKey: 'empty', gains: [] }]
+  const said = [spellsGroup(contents, context), creaturesGroup(contents, context)].filter(
+    (group) => group?.messageKeys.length > 0
+  )
+  const all = [...groups, ...said]
+  return all.length > 0 ? all : [{ messageKeys: ['empty'], gains: [] }]
 }
