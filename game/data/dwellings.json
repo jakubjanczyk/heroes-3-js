@@ -48,5 +48,12 @@
   "ESTATE": {"name": "Estate", "creature": "VAMPIRE", "footprint": [{"x": 1, "y": 0}]},
   "MAUSOLEUM": {"name": "Mausoleum", "creature": "LICH", "guards": 9},
   "HALL_OF_DARKNESS": {"name": "Hall of Darkness", "creature": "BLACK_KNIGHT", "guards": 6},
-  "DRAGON_VAULT": {"name": "Dragon Vault", "creature": "BONE_DRAGON", "guards": 3, "footprint": [{"x": 1, "y": 0}]}
+  "DRAGON_VAULT": {"name": "Dragon Vault", "creature": "BONE_DRAGON", "guards": 3, "footprint": [{"x": 1, "y": 0}]},
+  "WARREN": {"name":"Warren","creature":"TROGLODYTE"},
+  "HARPY_LOFT": {"name":"Harpy Loft","creature":"HARPY"},
+  "PILLAR_OF_EYES": {"name":"Pillar of Eyes","creature":"BEHOLDER","footprint":[{"x":1,"y":0}]},
+  "CHAPEL_OF_STILLED_VOICES": {"name":"Chapel of Stilled Voices","creature":"MEDUSA"},
+  "LABYRINTH": {"name":"Labyrinth","creature":"MINOTAUR","guards":9,"footprint":[{"x":1,"y":0}]},
+  "MANTICORE_LAIR": {"name":"Manticore Lair","creature":"MANTICORE","guards":6},
+  "DRAGON_CAVE": {"name":"Dragon Cave","creature":"RED_DRAGON","guards":3,"footprint":[{"x":1,"y":0}]}
 }
