@@ -130,16 +130,16 @@ Checked against the wiki ("Cyclops and Cyclops King", quoting the RoE manual: "B
 - Who: a stack of Cyclopes or Cyclops Kings of the attacking side, on its own turn, in a siege while a wall part stands. Its turn is spent on it as on a shot.
 - Chances, from the catapult's table at that level (`siegeShots` on `CATAPULT`, `game/data/monsters.json:2290`): the Cyclopes at Basic (one throw: segment 60%, drawbridge 30%, Keep 7%, tower 15%; damage 1 or 2 points, 50/50), the Kings at Advanced (two throws at the same chances; the second goes at the same part, or the nearest standing one if the first brought it down). The engine's ability holds the same numbers (60/30/7/15, half 1 and half 2 points; 1 throw, 2 at the next level).
 - A miss lands on the nearest standing segment, as any catapult shot (`landingOf`, `game/heroes/siege-walls.js:295`; the engine uses the catapult's own effect).
-- What it aims at: the engine lets the player click any standing part (segment, drawbridge, Keep, tower) with the catapult cursor. The wiki's Fortifications page says the Cyclopes "use the same 'fewest hitpoints remaining' rule, and always attack a wall segment, never the drawbridge or a tower". **The sources disagree; open question 1.**
-- Shots: the engine's wall throw doesn't use up one of the stack's shots; the wiki says nothing. **Open question 2.**
-- A Cyclops stack with an enemy next to it: the engine still offers the wall throw (its check is only "a siege, not the tactics phase"); the wiki says nothing. **Open question 3.**
+- What it aims at: the engine lets the player click any standing part (segment, drawbridge, Keep, tower) with the catapult cursor. The wiki's Fortifications page says the Cyclopes "use the same 'fewest hitpoints remaining' rule, and always attack a wall segment, never the drawbridge or a tower". The sources disagree; decided with the user: wall segments only, the throw going at the one clicked.
+- Shots: the engine's wall throw doesn't use up one of the stack's shots; the wiki says nothing. Decided: no shot used.
+- A Cyclops stack with an enemy next to it: the engine still offers the wall throw (its check is only "a siege, not the tactics phase"); the wiki says nothing. Decided: it can.
 - Not found in either source: a combat log line for the throw (the game logs no catapult hits, 5.10.5) and a status bar text over the wall.
 
-### Our decisions (proposed)
+### Our decisions
 
 - Data: `"battersWalls": "BASIC"` on `CYCLOPS` and `"ADVANCED"` on `CYCLOPS_KING` in `game/data/monsters.json` (`:2113` and the King below), read as an index into the catapult's `siegeShots` tables, so the Cyclopes take the catapult's chances, damage and throws.
 - The player's Cyclopes: on their turn, a standing wall part shows the catapult cursor and the status bar "Throw a boulder at the <part>" (our own wording, as "Shoot the Catapult at the …", `app/heroes/modules/battle-view.module.js:414`); a click throws, a boulder flies from the stack to the part as the catapult's stone does, the part shows its hit as now, the log uses the catapult's lines with the stack's name ("The Cyclopes hit the Upper Wall." etc., our own wording beside the catapult's). Over a stack the usual shot stays.
-- Saved: a new fact `fact.battle.wall_battered` (stack id, aim, part, damage per throw), replayed on load through `hitWall` (`game/heroes/siege-walls.js:359`) and ending the stack's turn.
+- Saved: a new fact `fact.battle.wall.battered` (stack id and its throws: aim, part, damage), replayed on load through `hitWall` (`game/heroes/siege-walls.js:359`) and ending the stack's turn.
 - The computer's Cyclopes and Auto combat: they keep shooting stacks; weighing a wall throw goes to Smarter combat AI (5.7b). The engine's own AI does the same (only its catapult throws).
 
 ### For the build
@@ -161,7 +161,7 @@ Checked against the wiki ("Cyclops and Cyclops King", quoting the RoE manual: "B
 - given a stack that batters at Advanced, when it clicks a segment, then two boulders fly, both at that segment
 - given the Advanced stack's first boulder brings the segment down, then the second goes at the nearest standing part
 - given the throw, then the stack's turn ends and the next stack acts
-- given the throw, then the stack's shots left are the same (if open question 2 goes that way)
+- given the throw, then the stack's shots left are the same
 - given a defending stack that batters walls, then over a wall it shows no catapult cursor
 - given all parts are down, then over the walls the usual cursor shows
 - given a non-siege battle, then the stack has no wall cursor
@@ -173,3 +173,8 @@ Checked against the wiki ("Cyclops and Cyclops King", quoting the RoE manual: "B
 - The computer weighing the Behemoths' reduction beyond the damage estimate it already reads (5.7b).
 
 - The computer weighing the Thunderbirds' lightning when it picks an attack, and the hover damage leaving it out as a chance (5.7b).
+
+### Left for later (6.5.19c)
+
+- The computer's Cyclopes, and Auto combat, never throw at the walls: Smarter combat AI (5.7b).
+- A wall throw doesn't roll for good morale (an extra turn), unlike a shot.
