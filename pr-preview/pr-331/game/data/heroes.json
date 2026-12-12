@@ -1,0 +1,653 @@
+{
+  "ORRIN": {
+    "name": "Orrin",
+    "heroClass": "KNIGHT",
+    "secondarySkills": [
+      {
+        "skill": "LEADERSHIP",
+        "level": "BASIC"
+      },
+      {
+        "skill": "ARCHERY",
+        "level": "BASIC"
+      }
+    ]
+  },
+  "VALESKA": {
+    "name": "Valeska",
+    "heroClass": "KNIGHT",
+    "secondarySkills": [
+      {
+        "skill": "LEADERSHIP",
+        "level": "BASIC"
+      },
+      {
+        "skill": "ARCHERY",
+        "level": "BASIC"
+      }
+    ],
+    "startingArmy": [
+      {
+        "creature": "ARCHER",
+        "min": 4,
+        "max": 7
+      },
+      {
+        "creature": "ARCHER",
+        "min": 4,
+        "max": 7
+      },
+      {
+        "creature": "ARCHER",
+        "min": 4,
+        "max": 7
+      }
+    ]
+  },
+  "EDRIC": {
+    "name": "Edric",
+    "heroClass": "KNIGHT",
+    "secondarySkills": [
+      {
+        "skill": "LEADERSHIP",
+        "level": "BASIC"
+      },
+      {
+        "skill": "ARMORER",
+        "level": "BASIC"
+      }
+    ],
+    "startingArmy": [
+      {
+        "creature": "PIKEMAN",
+        "min": 10,
+        "max": 20
+      },
+      {
+        "creature": "GRIFFIN",
+        "min": 2,
+        "max": 3
+      },
+      {
+        "creature": "GRIFFIN",
+        "min": 2,
+        "max": 3
+      }
+    ]
+  },
+  "SYLVIA": {
+    "name": "Sylvia",
+    "heroClass": "KNIGHT",
+    "secondarySkills": [
+      {
+        "skill": "LEADERSHIP",
+        "level": "BASIC"
+      },
+      {
+        "skill": "NAVIGATION",
+        "level": "BASIC"
+      }
+    ]
+  },
+  "LORD_HAART": {
+    "name": "Lord Haart",
+    "heroClass": "KNIGHT",
+    "secondarySkills": [
+      {
+        "skill": "LEADERSHIP",
+        "level": "BASIC"
+      },
+      {
+        "skill": "ESTATES",
+        "level": "BASIC"
+      }
+    ]
+  },
+  "SORSHA": {
+    "name": "Sorsha",
+    "heroClass": "KNIGHT",
+    "secondarySkills": [
+      {
+        "skill": "LEADERSHIP",
+        "level": "BASIC"
+      },
+      {
+        "skill": "OFFENSE",
+        "level": "BASIC"
+      }
+    ]
+  },
+  "CHRISTIAN": {
+    "name": "Christian",
+    "heroClass": "KNIGHT",
+    "secondarySkills": [
+      {
+        "skill": "LEADERSHIP",
+        "level": "BASIC"
+      },
+      {
+        "skill": "ARTILLERY",
+        "level": "BASIC"
+      }
+    ],
+    "startingArmy": [
+      {
+        "creature": "PIKEMAN",
+        "min": 10,
+        "max": 20
+      },
+      {
+        "warMachine": "BALLISTA",
+        "min": 1,
+        "max": 1
+      },
+      {
+        "creature": "GRIFFIN",
+        "min": 2,
+        "max": 3
+      }
+    ]
+  },
+  "TYRIS": {
+    "name": "Tyris",
+    "heroClass": "KNIGHT",
+    "secondarySkills": [
+      {
+        "skill": "LEADERSHIP",
+        "level": "BASIC"
+      },
+      {
+        "skill": "TACTICS",
+        "level": "BASIC"
+      }
+    ]
+  },
+  "RION": {
+    "name": "Rion",
+    "heroClass": "CLERIC",
+    "secondarySkills": [
+      {
+        "skill": "WISDOM",
+        "level": "BASIC"
+      },
+      {
+        "skill": "FIRST_AID",
+        "level": "BASIC"
+      }
+    ],
+    "spellBook": true,
+    "spells": ["STONE_SKIN"],
+    "startingArmy": [
+      {
+        "creature": "PIKEMAN",
+        "min": 10,
+        "max": 20
+      },
+      {
+        "warMachine": "FIRST_AID_TENT",
+        "min": 1,
+        "max": 1
+      },
+      {
+        "creature": "GRIFFIN",
+        "min": 2,
+        "max": 3
+      }
+    ]
+  },
+  "ADELA": {
+    "name": "Adela",
+    "heroClass": "CLERIC",
+    "secondarySkills": [
+      {
+        "skill": "WISDOM",
+        "level": "BASIC"
+      },
+      {
+        "skill": "DIPLOMACY",
+        "level": "BASIC"
+      }
+    ],
+    "spellBook": true,
+    "spells": ["BLESS"]
+  },
+  "CUTHBERT": {
+    "name": "Cuthbert",
+    "heroClass": "CLERIC",
+    "secondarySkills": [
+      {
+        "skill": "WISDOM",
+        "level": "BASIC"
+      },
+      {
+        "skill": "ESTATES",
+        "level": "BASIC"
+      }
+    ],
+    "spellBook": true,
+    "spells": ["WEAKNESS"]
+  },
+  "ADELAIDE": {
+    "name": "Adelaide",
+    "heroClass": "CLERIC",
+    "secondarySkills": [
+      {
+        "skill": "WISDOM",
+        "level": "ADVANCED"
+      }
+    ],
+    "spellBook": true,
+    "spells": ["FROST_RING"]
+  },
+  "INGHAM": {
+    "name": "Ingham",
+    "heroClass": "CLERIC",
+    "secondarySkills": [
+      {
+        "skill": "WISDOM",
+        "level": "BASIC"
+      },
+      {
+        "skill": "MYSTICISM",
+        "level": "BASIC"
+      }
+    ],
+    "spellBook": true,
+    "spells": ["CURSE"]
+  },
+  "SANYA": {
+    "name": "Sanya",
+    "heroClass": "CLERIC",
+    "secondarySkills": [
+      {
+        "skill": "WISDOM",
+        "level": "BASIC"
+      },
+      {
+        "skill": "EAGLE_EYE",
+        "level": "BASIC"
+      }
+    ],
+    "spellBook": true,
+    "spells": ["DISPEL"]
+  },
+  "LOYNIS": {
+    "name": "Loynis",
+    "heroClass": "CLERIC",
+    "secondarySkills": [
+      {
+        "skill": "WISDOM",
+        "level": "BASIC"
+      },
+      {
+        "skill": "LEARNING",
+        "level": "BASIC"
+      }
+    ],
+    "spellBook": true,
+    "spells": ["PRAYER"]
+  },
+  "CAITLIN": {
+    "name": "Caitlin",
+    "heroClass": "CLERIC",
+    "secondarySkills": [
+      {
+        "skill": "WISDOM",
+        "level": "BASIC"
+      },
+      {
+        "skill": "INTELLIGENCE",
+        "level": "BASIC"
+      }
+    ],
+    "spellBook": true,
+    "spells": ["CURE"]
+  },
+  "MEPHALA": {
+    "name": "Mephala",
+    "heroClass": "RANGER",
+    "secondarySkills": [
+      {
+        "skill": "LEADERSHIP",
+        "level": "BASIC"
+      },
+      {
+        "skill": "ARMORER",
+        "level": "BASIC"
+      }
+    ]
+  },
+  "UFRETIN": {
+    "name": "Ufretin",
+    "heroClass": "RANGER",
+    "secondarySkills": [
+      {
+        "skill": "RESISTANCE",
+        "level": "BASIC"
+      },
+      {
+        "skill": "LUCK",
+        "level": "BASIC"
+      }
+    ],
+    "startingArmy": [
+      {
+        "creature": "DWARF",
+        "min": 3,
+        "max": 5
+      },
+      {
+        "creature": "DWARF",
+        "min": 3,
+        "max": 5
+      },
+      {
+        "creature": "DWARF",
+        "min": 3,
+        "max": 5
+      }
+    ]
+  },
+  "JENOVA": {
+    "name": "Jenova",
+    "heroClass": "RANGER",
+    "secondarySkills": [
+      {
+        "skill": "ARCHERY",
+        "level": "ADVANCED"
+      }
+    ]
+  },
+  "RYLAND": {
+    "name": "Ryland",
+    "heroClass": "RANGER",
+    "secondarySkills": [
+      {
+        "skill": "LEADERSHIP",
+        "level": "BASIC"
+      },
+      {
+        "skill": "DIPLOMACY",
+        "level": "BASIC"
+      }
+    ]
+  },
+  "THORGRIM": {
+    "name": "Thorgrim",
+    "heroClass": "RANGER",
+    "secondarySkills": [
+      {
+        "skill": "RESISTANCE",
+        "level": "ADVANCED"
+      }
+    ]
+  },
+  "IVOR": {
+    "name": "Ivor",
+    "heroClass": "RANGER",
+    "secondarySkills": [
+      {
+        "skill": "ARCHERY",
+        "level": "BASIC"
+      },
+      {
+        "skill": "OFFENSE",
+        "level": "BASIC"
+      }
+    ],
+    "startingArmy": [
+      {
+        "creature": "CENTAUR",
+        "min": 12,
+        "max": 24
+      },
+      {
+        "creature": "WOOD_ELF",
+        "min": 3,
+        "max": 6
+      },
+      {
+        "creature": "WOOD_ELF",
+        "min": 3,
+        "max": 6
+      }
+    ]
+  },
+  "CLANCY": {
+    "name": "Clancy",
+    "heroClass": "RANGER",
+    "secondarySkills": [
+      {
+        "skill": "RESISTANCE",
+        "level": "BASIC"
+      },
+      {
+        "skill": "PATHFINDING",
+        "level": "BASIC"
+      }
+    ]
+  },
+  "KYRRE": {
+    "name": "Kyrre",
+    "heroClass": "RANGER",
+    "secondarySkills": [
+      {
+        "skill": "LOGISTICS",
+        "level": "BASIC"
+      },
+      {
+        "skill": "ARCHERY",
+        "level": "BASIC"
+      }
+    ]
+  },
+  "CORONIUS": {
+    "name": "Coronius",
+    "heroClass": "DRUID",
+    "secondarySkills": [
+      {
+        "skill": "WISDOM",
+        "level": "BASIC"
+      },
+      {
+        "skill": "SCHOLAR",
+        "level": "BASIC"
+      }
+    ],
+    "spellBook": true,
+    "spells": ["SLAYER"]
+  },
+  "ULAND": {
+    "name": "Uland",
+    "heroClass": "DRUID",
+    "secondarySkills": [
+      {
+        "skill": "WISDOM",
+        "level": "ADVANCED"
+      },
+      {
+        "skill": "BALLISTICS",
+        "level": "BASIC"
+      }
+    ],
+    "spellBook": true,
+    "spells": ["CURE"]
+  },
+  "ELLESHAR": {
+    "name": "Elleshar",
+    "heroClass": "DRUID",
+    "secondarySkills": [
+      {
+        "skill": "WISDOM",
+        "level": "BASIC"
+      },
+      {
+        "skill": "INTELLIGENCE",
+        "level": "BASIC"
+      }
+    ],
+    "spellBook": true,
+    "spells": ["CURSE"]
+  },
+  "GEM": {
+    "name": "Gem",
+    "heroClass": "DRUID",
+    "secondarySkills": [
+      {
+        "skill": "FIRST_AID",
+        "level": "BASIC"
+      },
+      {
+        "skill": "WISDOM",
+        "level": "BASIC"
+      }
+    ],
+    "spellBook": true,
+    "spells": ["SUMMON_BOAT"],
+    "startingArmy": [
+      {
+        "creature": "CENTAUR",
+        "min": 12,
+        "max": 24
+      },
+      {
+        "warMachine": "FIRST_AID_TENT",
+        "min": 1,
+        "max": 1
+      },
+      {
+        "creature": "WOOD_ELF",
+        "min": 3,
+        "max": 6
+      }
+    ]
+  },
+  "MALCOM": {
+    "name": "Malcom",
+    "heroClass": "DRUID",
+    "secondarySkills": [
+      {
+        "skill": "WISDOM",
+        "level": "BASIC"
+      },
+      {
+        "skill": "EAGLE_EYE",
+        "level": "BASIC"
+      }
+    ],
+    "spellBook": true,
+    "spells": ["MAGIC_ARROW"]
+  },
+  "MELODIA": {
+    "name": "Melodia",
+    "heroClass": "DRUID",
+    "secondarySkills": [
+      {
+        "skill": "WISDOM",
+        "level": "BASIC"
+      },
+      {
+        "skill": "LUCK",
+        "level": "BASIC"
+      }
+    ],
+    "spellBook": true,
+    "spells": ["FORTUNE"]
+  },
+  "ALAGAR": {
+    "name": "Alagar",
+    "heroClass": "DRUID",
+    "secondarySkills": [
+      {
+        "skill": "WISDOM",
+        "level": "BASIC"
+      },
+      {
+        "skill": "SORCERY",
+        "level": "BASIC"
+      }
+    ],
+    "spellBook": true,
+    "spells": ["ICE_BOLT"]
+  },
+  "AERIS": {
+    "name": "Aeris",
+    "heroClass": "DRUID",
+    "secondarySkills": [
+      {
+        "skill": "WISDOM",
+        "level": "BASIC"
+      },
+      {
+        "skill": "SCOUTING",
+        "level": "BASIC"
+      }
+    ],
+    "spellBook": true,
+    "spells": ["PROTECTION_FROM_AIR"]
+  },
+  "PIQUEDRAM": {"name": "Piquedram", "heroClass": "ALCHEMIST", "secondarySkills": [{"skill": "MYSTICISM", "level": "BASIC"}, {"skill": "SCOUTING", "level": "BASIC"}], "spellBook": true, "spells": ["SHIELD"], "startingArmy": [{"creature": "STONE_GARGOYLE", "min": 3, "max": 5}, {"creature": "STONE_GARGOYLE", "min": 3, "max": 5}, {"creature": "STONE_GARGOYLE", "min": 3, "max": 5}]},
+  "THANE": {"name": "Thane", "heroClass": "ALCHEMIST", "secondarySkills": [{"skill": "SCHOLAR", "level": "ADVANCED"}], "spellBook": true, "spells": ["MAGIC_ARROW"]},
+  "JOSEPHINE": {"name": "Josephine", "heroClass": "ALCHEMIST", "secondarySkills": [{"skill": "MYSTICISM", "level": "BASIC"}, {"skill": "SORCERY", "level": "BASIC"}], "spellBook": true, "spells": ["HASTE"], "startingArmy": [{"creature": "GREMLIN", "min": 30, "max": 40}, {"creature": "STONE_GOLEM", "min": 2, "max": 2}, {"creature": "STONE_GOLEM", "min": 2, "max": 3}]},
+  "NEELA": {"name": "Neela", "heroClass": "ALCHEMIST", "secondarySkills": [{"skill": "SCHOLAR", "level": "BASIC"}, {"skill": "ARMORER", "level": "BASIC"}], "spellBook": true, "spells": ["SHIELD"]},
+  "TOROSAR": {"name": "Torosar", "heroClass": "ALCHEMIST", "secondarySkills": [{"skill": "MYSTICISM", "level": "BASIC"}, {"skill": "TACTICS", "level": "BASIC"}], "spellBook": true, "spells": ["MAGIC_ARROW"], "startingArmy": [{"creature": "GREMLIN", "min": 30, "max": 40}, {"warMachine": "BALLISTA", "min": 1, "max": 1}, {"creature": "STONE_GOLEM", "min": 2, "max": 3}]},
+  "FAFNER": {"name": "Fafner", "heroClass": "ALCHEMIST", "secondarySkills": [{"skill": "SCHOLAR", "level": "BASIC"}, {"skill": "RESISTANCE", "level": "BASIC"}], "spellBook": true, "spells": ["HASTE"]},
+  "RISSA": {"name": "Rissa", "heroClass": "ALCHEMIST", "secondarySkills": [{"skill": "MYSTICISM", "level": "BASIC"}, {"skill": "OFFENSE", "level": "BASIC"}], "spellBook": true, "spells": ["MAGIC_ARROW"]},
+  "IONA": {"name": "Iona", "heroClass": "ALCHEMIST", "secondarySkills": [{"skill": "SCHOLAR", "level": "BASIC"}, {"skill": "INTELLIGENCE", "level": "BASIC"}], "spellBook": true, "spells": ["MAGIC_ARROW"]},
+  "ASTRAL": {"name": "Astral", "heroClass": "WIZARD", "secondarySkills": [{"skill": "WISDOM", "level": "ADVANCED"}], "spellBook": true, "spells": ["HYPNOTIZE"]},
+  "HALON": {"name": "Halon", "heroClass": "WIZARD", "secondarySkills": [{"skill": "WISDOM", "level": "BASIC"}, {"skill": "MYSTICISM", "level": "BASIC"}], "spellBook": true, "spells": ["STONE_SKIN"]},
+  "SERENA": {"name": "Serena", "heroClass": "WIZARD", "secondarySkills": [{"skill": "EAGLE_EYE", "level": "BASIC"}, {"skill": "WISDOM", "level": "BASIC"}], "spellBook": true, "spells": ["DISPEL"]},
+  "DAREMYTH": {"name": "Daremyth", "heroClass": "WIZARD", "secondarySkills": [{"skill": "WISDOM", "level": "BASIC"}, {"skill": "INTELLIGENCE", "level": "BASIC"}], "spellBook": true, "spells": ["FORTUNE"]},
+  "THEODORUS": {"name": "Theodorus", "heroClass": "WIZARD", "secondarySkills": [{"skill": "WISDOM", "level": "BASIC"}, {"skill": "BALLISTICS", "level": "BASIC"}], "spellBook": true, "spells": ["SHIELD"]},
+  "SOLMYR": {"name": "Solmyr", "heroClass": "WIZARD", "secondarySkills": [{"skill": "WISDOM", "level": "BASIC"}, {"skill": "SORCERY", "level": "BASIC"}], "spellBook": true, "spells": ["CHAIN_LIGHTNING"]},
+  "CYRA": {"name": "Cyra", "heroClass": "WIZARD", "secondarySkills": [{"skill": "WISDOM", "level": "BASIC"}, {"skill": "DIPLOMACY", "level": "BASIC"}], "spellBook": true, "spells": ["HASTE"]},
+  "AINE": {"name": "Aine", "heroClass": "WIZARD", "secondarySkills": [{"skill": "WISDOM", "level": "BASIC"}, {"skill": "SCHOLAR", "level": "BASIC"}], "spellBook": true, "spells": ["CURSE"]},
+  "FIONA": { "name": "Fiona", "heroClass": "DEMONIAC", "secondarySkills": [{ "skill": "SCOUTING", "level": "ADVANCED" }], "startingArmy": [{ "creature": "IMP", "min": 15, "max": 25 }, { "creature": "HELL_HOUND", "min": 3, "max": 4 }, { "creature": "HELL_HOUND", "min": 3, "max": 4 }] },
+  "RASHKA": { "name": "Rashka", "heroClass": "DEMONIAC", "secondarySkills": [{ "skill": "SCHOLAR", "level": "BASIC" }, { "skill": "WISDOM", "level": "BASIC" }] },
+  "MARIUS": { "name": "Marius", "heroClass": "DEMONIAC", "secondarySkills": [{ "skill": "ARMORER", "level": "ADVANCED" }] },
+  "IGNATIUS": { "name": "Ignatius", "heroClass": "DEMONIAC", "secondarySkills": [{ "skill": "TACTICS", "level": "BASIC" }, { "skill": "RESISTANCE", "level": "BASIC" }], "startingArmy": [{ "creature": "IMP", "min": 15, "max": 25 }, { "creature": "IMP", "min": 15, "max": 25 }, { "creature": "IMP", "min": 15, "max": 25 }] },
+  "OCTAVIA": { "name": "Octavia", "heroClass": "DEMONIAC", "secondarySkills": [{ "skill": "SCHOLAR", "level": "BASIC" }, { "skill": "OFFENSE", "level": "BASIC" }] },
+  "CALH": { "name": "Calh", "heroClass": "DEMONIAC", "secondarySkills": [{ "skill": "ARCHERY", "level": "BASIC" }, { "skill": "SCOUTING", "level": "BASIC" }], "startingArmy": [{ "creature": "GOG", "min": 4, "max": 7 }, { "creature": "GOG", "min": 4, "max": 7 }, { "creature": "GOG", "min": 4, "max": 7 }] },
+  "PYRE": { "name": "Pyre", "heroClass": "DEMONIAC", "secondarySkills": [{ "skill": "LOGISTICS", "level": "BASIC" }, { "skill": "ARTILLERY", "level": "BASIC" }], "startingArmy": [{ "creature": "IMP", "min": 15, "max": 25 }, { "warMachine": "BALLISTA", "min": 1, "max": 1 }, { "creature": "HELL_HOUND", "min": 3, "max": 4 }] },
+  "NYMUS": { "name": "Nymus", "heroClass": "DEMONIAC", "secondarySkills": [{ "skill": "OFFENSE", "level": "ADVANCED" }] },
+  "AYDEN": { "name": "Ayden", "heroClass": "HERETIC", "secondarySkills": [{ "skill": "WISDOM", "level": "BASIC" }, { "skill": "INTELLIGENCE", "level": "BASIC" }], "spellBook": true, "spells": ["VIEW_EARTH"] },
+  "XYRON": { "name": "Xyron", "heroClass": "HERETIC", "secondarySkills": [{ "skill": "WISDOM", "level": "BASIC" }, { "skill": "SCHOLAR", "level": "BASIC" }], "spellBook": true, "spells": ["INFERNO"] },
+  "AXSIS": { "name": "Axsis", "heroClass": "HERETIC", "secondarySkills": [{ "skill": "WISDOM", "level": "BASIC" }, { "skill": "MYSTICISM", "level": "BASIC" }], "spellBook": true, "spells": ["PROTECTION_FROM_AIR"] },
+  "OLEMA": { "name": "Olema", "heroClass": "HERETIC", "secondarySkills": [{ "skill": "WISDOM", "level": "BASIC" }, { "skill": "BALLISTICS", "level": "BASIC" }], "spellBook": true, "spells": ["WEAKNESS"] },
+  "CALID": { "name": "Calid", "heroClass": "HERETIC", "secondarySkills": [{ "skill": "WISDOM", "level": "BASIC" }, { "skill": "LEARNING", "level": "BASIC" }], "spellBook": true, "spells": ["HASTE"] },
+  "ASH": { "name": "Ash", "heroClass": "HERETIC", "secondarySkills": [{ "skill": "WISDOM", "level": "BASIC" }, { "skill": "EAGLE_EYE", "level": "BASIC" }], "spellBook": true, "spells": ["BLOODLUST"] },
+  "ZYDAR": { "name": "Zydar", "heroClass": "HERETIC", "secondarySkills": [{ "skill": "WISDOM", "level": "BASIC" }, { "skill": "SORCERY", "level": "BASIC" }], "spellBook": true, "spells": ["STONE_SKIN"] },
+  "XARFAX": { "name": "Xarfax", "heroClass": "HERETIC", "secondarySkills": [{ "skill": "WISDOM", "level": "BASIC" }, { "skill": "LEADERSHIP", "level": "BASIC" }], "spellBook": true, "spells": ["FIREBALL"] },
+  "STRAKER": {"name": "Straker", "heroClass": "DEATH_KNIGHT", "secondarySkills": [{"skill": "NECROMANCY", "level": "BASIC"}, {"skill": "RESISTANCE", "level": "BASIC"}], "spellBook": true, "spells": ["HASTE"], "startingArmy": [{"creature": "WALKING_DEAD", "min": 4, "max": 6}, {"creature": "WALKING_DEAD", "min": 4, "max": 6}, {"creature": "WALKING_DEAD", "min": 4, "max": 6}]},
+  "VOKIAL": {"name": "Vokial", "heroClass": "DEATH_KNIGHT", "secondarySkills": [{"skill": "NECROMANCY", "level": "BASIC"}, {"skill": "ARTILLERY", "level": "BASIC"}], "spellBook": true, "spells": ["STONE_SKIN"]},
+  "MOANDOR": {"name": "Moandor", "heroClass": "DEATH_KNIGHT", "secondarySkills": [{"skill": "NECROMANCY", "level": "BASIC"}, {"skill": "LEARNING", "level": "BASIC"}], "spellBook": true, "spells": ["SLOW"]},
+  "CHARNA": {"name": "Charna", "heroClass": "DEATH_KNIGHT", "secondarySkills": [{"skill": "NECROMANCY", "level": "BASIC"}, {"skill": "TACTICS", "level": "BASIC"}], "spellBook": true, "spells": ["MAGIC_ARROW"], "startingArmy": [{"creature": "SKELETON", "min": 20, "max": 30}, {"creature": "WIGHT", "min": 4, "max": 6}, {"creature": "WIGHT", "min": 4, "max": 6}]},
+  "TAMIKA": {"name": "Tamika", "heroClass": "DEATH_KNIGHT", "secondarySkills": [{"skill": "NECROMANCY", "level": "BASIC"}, {"skill": "OFFENSE", "level": "BASIC"}], "spellBook": true, "spells": ["MAGIC_ARROW"]},
+  "ISRA": {"name": "Isra", "heroClass": "DEATH_KNIGHT", "secondarySkills": [{"skill": "NECROMANCY", "level": "ADVANCED"}], "spellBook": true, "spells": ["MAGIC_ARROW"]},
+  "CLAVIUS": {"name": "Clavius", "heroClass": "DEATH_KNIGHT", "secondarySkills": [{"skill": "NECROMANCY", "level": "BASIC"}, {"skill": "OFFENSE", "level": "BASIC"}], "spellBook": true, "spells": ["MAGIC_ARROW"]},
+  "GALTHRAN": {"name": "Galthran", "heroClass": "DEATH_KNIGHT", "secondarySkills": [{"skill": "NECROMANCY", "level": "BASIC"}, {"skill": "ARMORER", "level": "BASIC"}], "spellBook": true, "spells": ["SHIELD"], "startingArmy": [{"creature": "SKELETON", "min": 20, "max": 30}, {"creature": "SKELETON", "min": 20, "max": 30}, {"creature": "SKELETON", "min": 20, "max": 30}]},
+  "SEPTIENNA": {"name": "Septienna", "heroClass": "NECROMANCER", "secondarySkills": [{"skill": "NECROMANCY", "level": "BASIC"}, {"skill": "SCHOLAR", "level": "BASIC"}], "spellBook": true, "spells": ["DEATH_RIPPLE"]},
+  "AISLINN": {"name": "Aislinn", "heroClass": "NECROMANCER", "secondarySkills": [{"skill": "NECROMANCY", "level": "BASIC"}, {"skill": "WISDOM", "level": "BASIC"}], "spellBook": true, "spells": ["METEOR_SHOWER"]},
+  "SANDRO": {"name": "Sandro", "heroClass": "NECROMANCER", "secondarySkills": [{"skill": "NECROMANCY", "level": "BASIC"}, {"skill": "SORCERY", "level": "BASIC"}], "spellBook": true, "spells": ["SLOW"]},
+  "NIMBUS": {"name": "Nimbus", "heroClass": "NECROMANCER", "secondarySkills": [{"skill": "NECROMANCY", "level": "BASIC"}, {"skill": "EAGLE_EYE", "level": "BASIC"}], "spellBook": true, "spells": ["SHIELD"]},
+  "THANT": {"name": "Thant", "heroClass": "NECROMANCER", "secondarySkills": [{"skill": "NECROMANCY", "level": "BASIC"}, {"skill": "MYSTICISM", "level": "BASIC"}], "spellBook": true, "spells": ["ANIMATE_DEAD"]},
+  "XSI": {"name": "Xsi", "heroClass": "NECROMANCER", "secondarySkills": [{"skill": "NECROMANCY", "level": "BASIC"}, {"skill": "LEARNING", "level": "BASIC"}], "spellBook": true, "spells": ["STONE_SKIN"]},
+  "VIDOMINA": {"name": "Vidomina", "heroClass": "NECROMANCER", "secondarySkills": [{"skill": "NECROMANCY", "level": "ADVANCED"}], "spellBook": true, "spells": ["CURSE"]},
+  "NAGASH": {"name": "Nagash", "heroClass": "NECROMANCER", "secondarySkills": [{"skill": "NECROMANCY", "level": "BASIC"}, {"skill": "INTELLIGENCE", "level": "BASIC"}], "spellBook": true, "spells": ["PROTECTION_FROM_AIR"]},
+  "LORELEI": {"name":"Lorelei","heroClass":"OVERLORD","secondarySkills":[{"skill":"SCOUTING","level":"BASIC"},{"skill":"LEADERSHIP","level":"BASIC"}],"startingArmy":[{"creature":"HARPY","min":4,"max":6},{"creature":"HARPY","min":4,"max":6},{"creature":"HARPY","min":4,"max":6}]},
+  "ARLACH": {"name":"Arlach","heroClass":"OVERLORD","secondarySkills":[{"skill":"ARTILLERY","level":"BASIC"},{"skill":"OFFENSE","level":"BASIC"}],"startingArmy":[{"creature":"TROGLODYTE","min":30,"max":40},{"warMachine":"BALLISTA","min":1,"max":1},{"creature":"BEHOLDER","min":3,"max":4}]},
+  "DACE": {"name":"Dace","heroClass":"OVERLORD","secondarySkills":[{"skill":"TACTICS","level":"BASIC"},{"skill":"OFFENSE","level":"BASIC"}]},
+  "AJIT": {"name":"Ajit","heroClass":"OVERLORD","secondarySkills":[{"skill":"LEADERSHIP","level":"BASIC"},{"skill":"RESISTANCE","level":"BASIC"}],"startingArmy":[{"creature":"TROGLODYTE","min":30,"max":40},{"creature":"BEHOLDER","min":3,"max":4},{"creature":"BEHOLDER","min":3,"max":4}]},
+  "DAMACON": {"name":"Damacon","heroClass":"OVERLORD","secondarySkills":[{"skill":"OFFENSE","level":"ADVANCED"}]},
+  "GUNNAR": {"name":"Gunnar","heroClass":"OVERLORD","secondarySkills":[{"skill":"LOGISTICS","level":"BASIC"},{"skill":"TACTICS","level":"BASIC"}]},
+  "SYNCA": {"name":"Synca","heroClass":"OVERLORD","secondarySkills":[{"skill":"LEADERSHIP","level":"BASIC"},{"skill":"SCHOLAR","level":"BASIC"}]},
+  "SHAKTI": {"name":"Shakti","heroClass":"OVERLORD","secondarySkills":[{"skill":"TACTICS","level":"BASIC"},{"skill":"OFFENSE","level":"BASIC"}],"startingArmy":[{"creature":"TROGLODYTE","min":30,"max":40},{"creature":"TROGLODYTE","min":30,"max":40},{"creature":"TROGLODYTE","min":30,"max":40}]},
+  "ALAMAR": {"name":"Alamar","heroClass":"WARLOCK","secondarySkills":[{"skill":"WISDOM","level":"BASIC"},{"skill":"SCHOLAR","level":"BASIC"}],"spellBook":true,"spells":["RESURRECTION"]},
+  "JAEGAR": {"name":"Jaegar","heroClass":"WARLOCK","secondarySkills":[{"skill":"WISDOM","level":"BASIC"},{"skill":"MYSTICISM","level":"BASIC"}],"spellBook":true,"spells":["SHIELD"]},
+  "MALEKITH": {"name":"Malekith","heroClass":"WARLOCK","secondarySkills":[{"skill":"WISDOM","level":"BASIC"},{"skill":"SORCERY","level":"BASIC"}],"spellBook":true,"spells":["BLOODLUST"]},
+  "JEDDITE": {"name":"Jeddite","heroClass":"WARLOCK","secondarySkills":[{"skill":"WISDOM","level":"ADVANCED"}],"spellBook":true,"spells":["RESURRECTION"]},
+  "GEON": {"name":"Geon","heroClass":"WARLOCK","secondarySkills":[{"skill":"WISDOM","level":"BASIC"},{"skill":"EAGLE_EYE","level":"BASIC"}],"spellBook":true,"spells":["SLOW"]},
+  "DEEMER": {"name":"Deemer","heroClass":"WARLOCK","secondarySkills":[{"skill":"WISDOM","level":"BASIC"},{"skill":"SCOUTING","level":"ADVANCED"}],"spellBook":true,"spells":["METEOR_SHOWER"]},
+  "SEPHINROTH": {"name":"Sephinroth","heroClass":"WARLOCK","secondarySkills":[{"skill":"WISDOM","level":"BASIC"},{"skill":"INTELLIGENCE","level":"BASIC"}],"spellBook":true,"spells":["PROTECTION_FROM_AIR"]},
+  "DARKSTORN": {"name":"Darkstorn","heroClass":"WARLOCK","secondarySkills":[{"skill":"WISDOM","level":"BASIC"},{"skill":"LEARNING","level":"BASIC"}],"spellBook":true,"spells":["STONE_SKIN"]}
+}
