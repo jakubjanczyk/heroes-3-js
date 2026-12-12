@@ -235,6 +235,14 @@ export const heroDetailsSlice = {
       spells: [...new Set([...hero.spells, ...spells])]
     })),
     'fact.hero.army.changed': updateHero((_hero, { army }) => ({ army })),
+    'fact.hero.creaturesSold': updateHero((hero, { slot, count }) => ({
+      army: hero.army.map((stack, index) => {
+        if (index !== slot || !stack) {
+          return stack
+        }
+        return stack.count > count ? { ...stack, count: stack.count - count } : null
+      })
+    })),
     'fact.hero.artifacts.changed': updateHero((_hero, { artifacts }) => ({ artifacts })),
     'fact.hero.artifacts.captured': captureArtifacts,
     'fact.artifact.pickedUp': (heroes, detail, { definitions }) =>

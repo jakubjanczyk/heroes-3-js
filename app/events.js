@@ -91,6 +91,10 @@ export const APP_COMMAND_MAGE_GUILD_OPEN_REQUESTED = 'command.mageGuild.open.req
 export const APP_COMMAND_MAGE_GUILD_LEARN_REQUESTED = 'command.mageGuild.learn.requested'
 export const APP_COMMAND_MARKETPLACE_OPEN_REQUESTED = 'command.marketplace.open.requested'
 export const APP_COMMAND_MARKETPLACE_TRADE_REQUESTED = 'command.marketplace.trade.requested'
+export const APP_COMMAND_FREELANCERS_GUILD_OPEN_REQUESTED =
+  'command.freelancersGuild.open.requested'
+export const APP_COMMAND_FREELANCERS_GUILD_SALE_REQUESTED =
+  'command.freelancersGuild.sale.requested'
 export const APP_COMMAND_TOWN_GATE_OPEN_REQUESTED = 'command.townGate.open.requested'
 export const APP_COMMAND_TOWN_GATE_REQUESTED = 'command.townGate.requested'
 export const APP_COMMAND_SKELETON_TRANSFORMER_OPEN_REQUESTED =
@@ -202,6 +206,7 @@ export const APP_FACT_HERO_EXPERIENCE_GAINED = 'fact.hero.experience.gained'
 export const APP_FACT_HERO_LEVELED_UP = 'fact.hero.leveledUp'
 export const APP_FACT_HERO_SECONDARY_SKILL_LEARNED = 'fact.hero.secondarySkill.learned'
 export const APP_FACT_HERO_ARMY_CHANGED = 'fact.hero.army.changed'
+export const APP_FACT_HERO_CREATURES_SOLD = 'fact.hero.creaturesSold'
 export const APP_FACT_HERO_ARTIFACTS_CHANGED = 'fact.hero.artifacts.changed'
 // A beaten hero's artifacts that found room on the winner; the rest are lost.
 export const APP_FACT_HERO_ARTIFACTS_CAPTURED = 'fact.hero.artifacts.captured'
@@ -347,6 +352,7 @@ const APP_PERSISTED_FACT_TYPES = new Set([
   APP_FACT_HERO_LEVELED_UP,
   APP_FACT_HERO_SECONDARY_SKILL_LEARNED,
   APP_FACT_HERO_ARMY_CHANGED,
+  APP_FACT_HERO_CREATURES_SOLD,
   APP_FACT_HERO_ARTIFACTS_CHANGED,
   APP_FACT_HERO_ARTIFACTS_CAPTURED,
   APP_FACT_HERO_HIRED,

@@ -2293,3 +2293,52 @@ The dwelling template gives the HotA cost first and the original's second (`swh`
 - The Grail's Warlords' Monument (+20 Attack while in the town; 7.11).
 - The Mess Hall over the upgraded Barracks (6.1), as the other hordes.
 - Stronghold's heroes, classes and map dwellings: 6.5.21.
+
+## 6.5.20c The Freelancer's Guild
+
+Checked against the Heroes 3 wiki's raw page source (Freelancer's Guild, `Translation_Data/GENRLTXT.TXT`) and the reference engine's market rules, its Freelancer's Guild window and its town screen's building clicks. The Marketplace's window and rules are in `docs/notes/2026-11-26-trading.md`.
+
+### Rules
+
+- **The building**: Freelancer's Guild, 1000 gold, requires the Marketplace (wiki; engine building data). Description (`BldgSpec.txt`, in the 6.5.20a table): "The Freelancer's Guild allows you to trade creatures for resources." In the Hall's third row before the Ballista Yard (engine, 6.5.20a above). Picture place 473,282.
+- **Who sells**: the hero visiting the town (standing on its tile). With no hero there, clicking it says "Only visiting heroes may use the Freelancer's Guild." (`core.genrltxt.273`, "Only visiting heroes may use the %s."; engine: every market building but the Marketplace asks for a hero). The town's garrison isn't for sale (engine: the window lists the hero's army).
+- **The price is a share of the creature's gold cost**, by the Marketplaces the player owns (wiki; engine, the same table): 1 → 30%, 2 → 45%, 3 → 50%, 4 → 65%, 5 → 70%, 6 → 85%, 7 → 90%, 8 or more → 100%. Only the gold part of the cost counts (wiki: a Titan sells for at most 5000 gold, not its gems).
+- **Other resources** at the Marketplace's worths, 250 for Wood and Ore and 500 for the rare ones (wiki: "a Titan sells for maximally 5000 gold or 10 magic resources or 20 wood/ore"). The engine's lots, as for resources: the creature's share is `price × share`; when it is worth more than one of the resource, one creature gives `ceil(share / worth)`; otherwise `round(worth / share)` creatures give one. A 100-gold creature at one Marketplace: 30 gold each; 8 for one Wood or Ore (833 / 100 = 8.3); 17 for one rare resource (1667 / 100 = 16.7). Worked out in whole numbers (`price × percent` against `worth × 100`) so no rounding slips in.
+- **A hero keeps at least one creature**: the slider of the hero's only stack stops one short (engine window and its check on the trade).
+- **A sale** is a whole number of lots, as a Marketplace trade: the creatures leave the hero's slot (an emptied slot is cleared) and the resources join the kingdom at once.
+
+### The window
+
+The engine's window for it, in the Marketplace's frame and layout:
+
+- Title **"Freelancer's Guild"**.
+- Left, **"<hero>'s Creatures"** (`core.genrltxt.272`, "%s's Creatures"): the hero's seven slots, each with its creature and count; empty slots are empty. Right, **"Available for Trade"** (`core.genrltxt.168`) with the seven resources, as in the Marketplace. Picking a stack shows each resource's rate in the Marketplace's way (`30` for Gold, `1/8` for Wood).
+- Merchant's line: "Please inspect our fine wares. …" (`core.genrltxt.163`) at first; with both picked, "I can offer you %d %s of %s for %d %s." (`core.genrltxt.269`): "I can offer you 30 units of Gold for 1 Pikeman.", "I can offer you 1 unit of Wood for 8 Pikemen." (the creature's name or plural); after a sale, "You have received quite a bargain. …" (`core.genrltxt.162`) and both picks cleared.
+- The strip under the panels, the slider (lots), Max, Trade and Done as in the Marketplace; the strip shows the creatures given and the resource received.
+- **Switching**: in a town with both buildings and a visiting hero, the Marketplace window has a Freelancer's Guild button and the Guild window a Marketplace button (engine's mode buttons, bottom right). With no hero the Marketplace shows no Guild button.
+
+### What we decided
+
+- One domain module serves both windows: the Marketplace's (`app/heroes/modules/marketplace.module.js`) gets a creature mode, with its own open and sell commands carrying `entityId` (the town); `game/heroes/marketplace.js` gets `creatureSaleRate(percentByMarketplaces, price, worth, count)`; the shares and worths go into `game/data/marketplace.json` (`creatureShares: [30, 45, 50, 65, 70, 85, 90, 100]`, `worths: { basic: 250, rare: 500, gold: 1 }`).
+- A sale is one saved fact, `fact.hero.creaturesSold` `{ player, heroId, slot, count, received: { [resource]: amount } }`, applied by the hero slice (`game/heroes/state/hero-details.js:237` beside `fact.hero.army.changed`) and the kingdom slice (`game/heroes/state/kingdoms.js:101` beside `fact.resources.traded`), so a reload keeps it.
+- The view: `app/heroes/modules/marketplace-view.module.js` draws the left half from the hero's stacks when the update says `mode: 'creatures'`; the rest of the window is shared.
+- Built as data: the building has `market: 'creatures'`; `openedBy` (`game/heroes/town-picture.js:49`) opens `freelancers-guild` for it.
+- Demo map: Rockfang (5,22) gets the Marketplace and the Freelancer's Guild.
+- The computer doesn't sell creatures (8.4).
+
+### How it is built (6.5.20c)
+
+- Events (`app/events.js`): beside `APP_COMMAND_MARKETPLACE_OPEN_REQUESTED` and `_TRADE_REQUESTED` (`:92`, `:93`) add the guild's open and sell commands; the new fact beside `APP_FACT_RESOURCES_TRADED` (`:187`) and in the saved facts list (`:336`); the existing `APP_UI_MARKETPLACE_UPDATED` (`:275`) carries the mode, hero name and stacks. The resource bar (`app/heroes/modules/hud.module.js`) refreshes on the new fact as on `fact.resources.traded`.
+- Visiting hero: `heroIdAt(state, town.tile)` as the Blacksmith does (`app/heroes/modules/blacksmith.module.js:46`); the message through `APP_UI_TOWN_MESSAGE_OPENED`.
+- Tests: `tests/behavior/behavior.town-freelancers-guild.test.js`, new, set up like `tests/behavior/behavior.town-marketplace.test.js` (`aMarketTown`, `openMarketplaceIn`, `pickTrade`, `:57`–`:91`), with a test town type holding the Marketplace and a building with `market: 'creatures'`, and test creatures built with round gold costs. Town helpers in `tests/behavior/town-screen.utils.js` (`clickBuildingOnPicture`, `readTownMessage`, `readVisitingHeroArmy`).
+
+### Left for later (6.5.20c)
+
+- The Freelancer's Guild as an adventure map object (Armageddon's Blade and Shadow of Death; always 70%): with 7.16's services.
+- Selling from the town's garrison hero once heroes can defend a town from the garrison (8.1, heroes defending towns): only the visiting hero now.
+- The Artifact Merchants' modes (Tower, Conflux; 7.16).
+
+### Not checked
+
+- The window's title: the engine shows the object's name, "Freelancer's Guild"; no screenshot of the game's window was found.
+- The rounding of a share: the engine uses floating point and the formula above; the wiki gives only the percentages.

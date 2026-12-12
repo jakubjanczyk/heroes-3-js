@@ -25,3 +25,22 @@ export function mostLots(rate, amountHeld) {
 export function tradeOf(rate, lots) {
   return { given: rate.give * lots, received: rate.receive * lots }
 }
+
+function shareOf(shares, marketplaceCount) {
+  return shares?.[Math.min(marketplaceCount, shares.length) - 1] ?? 0
+}
+
+// A creature's share of its gold cost, in hundredths of gold, against the resource's worth in the
+// same hundredths: whole numbers, so no lot comes out one off.
+export function creatureSaleRate(marketplace, marketplaceCount, goldCost, received) {
+  const percent = marketplaceCount < 1 ? 0 : shareOf(marketplace?.creatureShares, marketplaceCount)
+  const worth = (marketplace?.worths?.[marketplace?.kinds?.[received]] ?? 0) * 100
+  const share = (goldCost ?? 0) * percent
+  if (!share || !worth) {
+    return null
+  }
+  if (share >= worth) {
+    return { give: 1, receive: Math.ceil(share / worth) }
+  }
+  return { give: Math.floor((2 * worth + share) / (2 * share)), receive: 1 }
+}
