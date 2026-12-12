@@ -2281,6 +2281,12 @@ The dwelling template gives the HotA cost first and the original's second (`swh`
 - `STRONGHOLD` in `game/data/towns.json` after `DUNGEON` (same shape). Picture places from the engine's town data: Goblin Barracks 373,239 (upgraded 373,220); Wolf Pen 266,246 (266,225); Orc Tower 566,232 (566,158); Ogre Fort 197,204 (197,137); Cliff Nest 137,30 (129,15); Cyclops Cave 622,160 (616,93); Behemoth Lair 604,0 (604,0); Mess Hall over the Barracks 373,239; Hall of Valhalla 313,13; Ballista Yard 617,286; Escape Tunnel 550,229; Freelancer's Guild 473,282; Mage Guild 473,67 / 473,37 / 473,1; Fort 402,148, Citadel and Castle 402,114; halls 0,259 / 0,225 / 0,201 / 0,148; Tavern 170,280; Marketplace 397,308; Silo 458,248; Blacksmith 660,286. Moat `damage: 70`.
 - Tests: `tests/behavior/behavior.town-blacksmith.test.js` (its test town type `aTownTypeSelling`, `:51`, gets a second building with a `warMachine`; helpers `startAtTheBlacksmith` / `buyAtTheBlacksmith`, `:126`, `:132`, take the building to click; `clickBuildingOnPicture` in `tests/behavior/town-screen.utils.js`).
 
+### Built (6.5.20a)
+
+- The Blacksmith's war machine moved from the town type's `blacksmith` field into its building's `warMachine`; every building with one opens the war machine window, and the open and buy commands carry its `buildingId`.
+- Stronghold's Mage Guild odds: the wiki's Spell Slot Probabilities, Stronghold column (Protection from Water and Earth aren't in our spells yet, so levels 1 and 3 add to 97 and 96, as for the other towns).
+- Demo map: Rockfang, a neutral Stronghold town at 5,22 with a Fort, Blacksmith and Ballista Yard.
+
 ### Left for later (6.5.20)
 
 - The Escape Tunnel (6.5.20b), the Freelancer's Guild (6.5.20c), the town picture (6.5.20d).

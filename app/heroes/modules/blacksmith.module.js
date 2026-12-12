@@ -4,11 +4,12 @@ import {
   describeBlacksmith,
   ONLY_VISITING_HEROES,
   warMachineCost,
-  warMachineSoldIn
+  warMachineSoldBy
 } from '../../../game/heroes/blacksmith.js'
 import { heroById } from '../../../game/heroes/state/hero-details.js'
 import { resourcesOf } from '../../../game/heroes/state/kingdoms.js'
 import { builtIn, townOwner, townType } from '../../../game/heroes/state/towns.js'
+import { townBuildingsCatalogue } from '../../../game/heroes/town-buildings.js'
 import { activePlayer, heroIdAt } from '../../../game/state/queries.js'
 import {
   APP_COMMAND_BLACKSMITH_BUY_REQUESTED,
@@ -34,41 +35,47 @@ export const registerBlacksmithModule = defineModule(
       return townOwner(state.get(), townId) === activePlayer(state.get())
     }
 
-    function warMachineOf(townId) {
-      if (!townsById.has(townId) || !builtIn(state.get(), townId).has('BLACKSMITH')) {
+    function warMachineOf(townId, buildingId) {
+      if (!townsById.has(townId) || !builtIn(state.get(), townId).has(buildingId)) {
         return null
       }
-      return warMachineSoldIn(definitions, townType(state.get(), townId))
+      const { buildings } = townBuildingsCatalogue(definitions, townType(state.get(), townId))
+      return warMachineSoldBy(buildings[buildingId])
     }
 
     function visitingHeroOf(townId) {
       return heroById(state.get(), heroIdAt(state.get(), townsById.get(townId).tile))
     }
 
-    function offerFor(townId) {
+    function offerFor(townId, artifactId) {
       return describeBlacksmith({
-        artifactId: warMachineOf(townId),
+        artifactId,
         hero: visitingHeroOf(townId),
         definitions,
         treasury: treasuryOf(townId)
       })
     }
 
-    function open(townId) {
-      if (!warMachineOf(townId) || !isPlayersTurnIn(townId)) {
+    function open({ entityId: townId, buildingId }) {
+      const artifactId = warMachineOf(townId, buildingId)
+      if (!artifactId || !isPlayersTurnIn(townId)) {
         return
       }
       if (!visitingHeroOf(townId)) {
         emit(APP_UI_TOWN_MESSAGE_OPENED, { message: ONLY_VISITING_HEROES })
         return
       }
-      emit(APP_UI_BLACKSMITH_UPDATED, { entityId: townId, offer: offerFor(townId) })
+      emit(APP_UI_BLACKSMITH_UPDATED, {
+        entityId: townId,
+        buildingId,
+        offer: offerFor(townId, artifactId)
+      })
     }
 
-    function buy(townId) {
-      const artifactId = warMachineOf(townId)
+    function buy({ entityId: townId, buildingId }) {
+      const artifactId = warMachineOf(townId, buildingId)
       const hero = artifactId && isPlayersTurnIn(townId) && visitingHeroOf(townId)
-      if (!hero || offerFor(townId).recruits[0].maxCount < 1) {
+      if (!hero || offerFor(townId, artifactId).recruits[0].maxCount < 1) {
         return
       }
       const slot = artifactDefinition(artifactId, definitions).slot
@@ -100,11 +107,11 @@ export const registerBlacksmithModule = defineModule(
         },
         {
           type: APP_COMMAND_BLACKSMITH_OPEN_REQUESTED,
-          handler: (event) => open(event.detail.entityId)
+          handler: (event) => open(event.detail)
         },
         {
           type: APP_COMMAND_BLACKSMITH_BUY_REQUESTED,
-          handler: (event) => buy(event.detail.entityId)
+          handler: (event) => buy(event.detail)
         }
       ]
     }
