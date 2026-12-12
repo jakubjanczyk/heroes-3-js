@@ -1303,6 +1303,21 @@ const spellAfterAttackOf = (battle, striker) => {
   return spell?.lasting ? { ability, spell } : null
 }
 
+const castableAfterAttackOf = (battle, striker) => {
+  const ability = striker.spellAfterAttack
+  const spell = battle.definitions?.spells?.[ability?.spell]
+  return spell && (spell.lasting || ability.damagePerCreature) ? { ability, spell } : null
+}
+
+// The lightning's damage is a spell's: only the stack's own cut to spell damage lessens it.
+function strikeWithSpell(cast, striker, struck) {
+  if (!cast.ability.damagePerCreature) {
+    return { struck: putSpellOn(struck, castAfterAttack(cast)), castsSpell: true }
+  }
+  const lightning = getSpellDamageTaken(struck, cast.ability.damagePerCreature * striker.count, [])
+  return { struck: takeDamage(struck, lightning), lightning }
+}
+
 const castAfterAttack = ({ ability, spell }) => ({
   spellId: ability.spell,
   effects: Object.fromEntries(
@@ -1317,7 +1332,7 @@ const castAfterAttack = ({ ability, spell }) => ({
 const castAfterHit =
   (battle, { abilityRandom, resistanceRandom }) =>
   (striker, struck) => {
-    const cast = spellAfterAttackOf(battle, striker)
+    const cast = castableAfterAttackOf(battle, striker)
     if (
       !cast ||
       isImmuneTo(
@@ -1337,7 +1352,7 @@ const castAfterHit =
     ) {
       return null
     }
-    return putSpellOn(struck, castAfterAttack(cast))
+    return strikeWithSpell(cast, striker, struck)
   }
 
 const CLONE_SPELL = 'CLONE'
@@ -1504,7 +1519,29 @@ function drainLife(battle, strike, struckBefore) {
 
 function applyStrike(battle, strike, retaliatorId) {
   const struckBefore = battle.stacks.find(({ id }) => id === strike.defenderId)
-  return drainLife(strikeStack(battle, strike, retaliatorId), strike, struckBefore)
+  const struck = strikeWithLightning(strikeStack(battle, strike, retaliatorId), strike)
+  return drainLife(struck, strike, struckBefore)
+}
+
+function strikeWithLightning(battle, { defenderId, lightning }) {
+  if (!lightning) {
+    return battle
+  }
+  const hit = damageStack(battle, defenderId, lightning)
+  const struckName = battle.stacks.find(({ id }) => id === defenderId).name
+  return {
+    ...battle,
+    stacks: battle.stacks.map((stack) => (stack.id === defenderId ? hit.damaged : stack)),
+    effects: [
+      ...battle.effects,
+      { stackId: defenderId, kind: 'spellHit', spellName: 'Lightning Bolt' }
+    ],
+    messages: [
+      ...battle.messages,
+      `A bolt of lightning strikes the ${struckName}!`,
+      ...describeDamage(`The lightning does ${lightning} damage.`, hit)
+    ]
+  }
 }
 
 function strikeStack(battle, strike, retaliatorId) {
