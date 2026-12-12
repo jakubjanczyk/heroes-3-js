@@ -1805,7 +1805,7 @@ Checked against the Heroes 3 wiki's raw page source (Necropolis, its gallery's t
 - **The Unearthed Graves**: the engine puts the horde at the Cursed Temple's own place (80,222), drawn over it: open graves around the temple. Our data has it there already. As for the other towns' hordes, its place over the upgraded temple (64,222) waits for buildings that upgrade themselves (6.1).
 - **The Shipyard** (617,265) is drawn as a stone pier, as the other towns' with a Shipyard.
 
-### What we decided (to agree)
+### What we decided
 
 - The backdrop is named "Necropolis's graveyard at night" for the player who can't see it, and the Mage Guild window "View of Necropolis's graveyard" (our wording, as the other towns').
 - The Mage Guild window's view is a small copy of the backdrop (night sky, the crag, tombstones), as agreed for the other towns.
@@ -2070,3 +2070,49 @@ Checked in the engine's new-week, building, capture and town screen code; the wi
 - The Portal of Summoning in the Fort window's list (the engine adds it as an eighth row): later, with the Fort window's rows for special buildings.
 - The Grail's Guardian of Earth (7.11); the computer never builds or uses the Portal (wiki: "AI can not build or buy creatures from Portal of Summoning").
 - Dungeon's heroes, classes and map dwellings: 6.5.18.
+
+## 6.5.17b Dungeon's town picture
+
+The last of Dungeon's town parts. Stand-ins drawn in SVG, as the other five towns' are: its backdrop, each of its buildings' art at the places 6.5.17a gave them (`towns.json`, `DUNGEON.picture`) and the view from its Mage Guild's window. Art only: no rule changes.
+
+Checked against the reference engine's Dungeon town data (structures and their places, no village houses, the Grail at 562,24) and the Heroes 3 wiki's raw page source (Dungeon and its gallery's town background). The look follows an in-game screenshot from the user: a brown-grey cave of rough rock under a dark vault, lit by torches and lava-orange glows; a pale-gold castle in the middle, the Mage Guild's gold spires at the top left with the Mana Vortex's ring of light above them, the Chapel as a glowing orange shell of mushrooms in an arch at the top, the Dragon Cave a red dragon's head among gold hoards in the top right, the Portal a small red arch with pink lightning at the right, mud-dome huts (the Warren) across the floor, a green twisted tower and big mushrooms at the bottom left, and bones and skeletons by a dark cave mouth in the lower middle.
+
+### What the game shows
+
+- **The backdrop**: an underground cavern. A dark rock vault overhead with stalactites, purple-blue gloom, glowing violet and green crystals in the cave walls, a pale light falling through an opening at the top, rocky ledges and a dark cave floor with pools of lava-red light at the bottom. No sea: Dungeon has no Shipyard.
+- **No village houses**: the engine's Dungeon data has no hall extras (only Rampart's and Necropolis's do), so every hall shows none, as Castle's, Tower's and Inferno's.
+- **The buildings** (places from `DUNGEON.picture`; looks after the wiki's renders, to match against the screenshot):
+  - Warren (0,326): burrows dug into the rock at the bottom left; upgraded, more of them. The Mushroom Rings (0,326): a ring of big pale mushrooms over it.
+  - Harpy Loft (0,26): nests on a rock spire at the top left.
+  - Pillar of Eyes (118,308; upgraded 118,256): a stone pillar with glowing eyes, taller upgraded.
+  - Chapel of Stilled Voices (300,29): a dark chapel with a pointed roof high on a ledge.
+  - Labyrinth (551,186; upgraded 519,172): a squat stone maze-house with a dark doorway.
+  - Manticore Lair (270,253): a cave mouth with bones.
+  - Dragon Cave (550,0): a big cave mouth at the top right with red glow.
+  - Mana Vortex (131,26): a swirling blue-violet funnel of light.
+  - Portal of Summoning (687,177): a stone arch around a glowing green portal at the right.
+  - Academy of Battle Scholars (313,298): a pale stone hall with columns.
+  - Mage Guild (164,119 to 164,15): a crooked dark tower, each level a storey higher.
+  - Fort, Citadel, Castle (363,87): a dark fortress of spiky towers in the cavern's middle.
+  - Halls (0,234 to 0,203): a domed hall of purple stone at the left, bigger with each hall.
+  - Tavern (211,297), Marketplace (590,318), Resource Silo (624,335, a pile of yellow sulfur), Blacksmith (544,248, a forge with red glow).
+  - Upgrades draw the same building bigger, as the other towns' do.
+  - Not drawn: the Artifact Merchants (left out of the town, 6.5.17a) and the Grail's Guardian of Earth (7.11).
+
+### What we decided (to agree)
+
+- The backdrop is named "Dungeon's underground cavern" for the player who can't see it, and the Mage Guild window "View of Dungeon's cavern" (our wording, as the other towns').
+- The Mage Guild window's view is a small copy of the backdrop (rock vault, crystals), as agreed for the other towns.
+- Fixed the places in `DUNGEON.picture` that differ from the engine's town data: Mage Guild 2 to 4 at 164,97 / 164,77 / 164,61 (were 93, 67, 41), and the upgraded Warren at 0,300 (was 0,326). The guild's spires all stand on one ground line (y 195), so each level reaches higher. The Mushroom Rings over the upgraded Warren (engine 0,300) waits for buildings that upgrade themselves (6.1), as the other hordes.
+
+### How it is built
+
+- `app/heroes/presentation/dungeon-town-art.js` next to `necropolis-town-art.js` (its shape: `app/heroes/presentation/necropolis-town-art.js:412`): `DUNGEON_TOWN_ART` with `backdropName`, `backdrop`, `buildings` keyed by the ids `DUNGEON.picture` places, and `guildWindow`; no `houses`. Shared shapes from `town-art-shapes.js`.
+- Add `DUNGEON: DUNGEON_TOWN_ART` to `TOWN_ART` in `app/heroes/presentation/town-art.js:7`. No module changes.
+- Tests: `tests/behavior/behavior.town-picture.test.js` (a "Dungeon town" describe after "a Necropolis town", `:544`, with `aShadowdeep` and `startInShadowdeep` built as `aGravemoor`/`startInGravemoor`, `:172`, `:180`; the no-houses `test.each` as Inferno's, `:516`) and `tests/behavior/behavior.mage-guild.test.js` (after the Necropolis window test, `:269`, with `dungeon` read as `necropolis`, `:87`). Helpers already there: `readTownBackdrop`, `readTownHouses`, `readMageGuildWindowView` (`tests/behavior/town-screen.utils.js`).
+- The demo map's Shadowdeep (`town-6`, `scenarios/scenario.json:149`, Fort and Portal) is neutral; for the screenshots a hero walks in to take it, or the run gives it more buildings.
+
+### Left for later (6.5.17b)
+
+- The Mushroom Rings over the upgraded Warren (6.1); the Artifact Merchants (7.16); the Guardian of Earth (7.11).
+- Animation (10.3) and real sprites (10.1).

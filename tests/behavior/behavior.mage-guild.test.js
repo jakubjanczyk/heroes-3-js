@@ -85,6 +85,7 @@ const rampart = readGameData('towns.json').RAMPART
 const tower = readGameData('towns.json').TOWER
 const inferno = readGameData('towns.json').INFERNO
 const necropolis = readGameData('towns.json').NECROPOLIS
+const dungeon = readGameData('towns.json').DUNGEON
 
 const gameDefinitions = (spells = guildSpells, towns = { CASTLE: castle }) => ({
   hero: { name: 'Sir Christian' },
@@ -272,6 +273,14 @@ describe('mage guild behavior', () => {
       await startInMageGuild(aGuildScenario({ town: aTownOfType('NECROPOLIS'), definitions }))
 
       expect(readMageGuildWindowView()).toBe("View of Necropolis's graveyard")
+    })
+
+    test("a Dungeon town's Mage Guild looks out on Dungeon's cavern", async () => {
+      const definitions = gameDefinitions(guildSpells, { CASTLE: castle, DUNGEON: dungeon })
+
+      await startInMageGuild(aGuildScenario({ town: aTownOfType('DUNGEON'), definitions }))
+
+      expect(readMageGuildWindowView()).toBe("View of Dungeon's cavern")
     })
 
     test('a town type without art of its own looks out on a plain view', async () => {
