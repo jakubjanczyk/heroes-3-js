@@ -48,11 +48,6 @@
 .army-slot__creature.has-griffin {
   inset: 0;
 }
-.creature-growth .army-slot__creature.has-griffin {
-  background: none;
-  border: 0;
-  border-radius: 0;
-}
 
 /* Keep the eye and beak in view when the growth slot is wide. */
 .creature-growth .griffin--portrait .griffin-sprite {
