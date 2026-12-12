@@ -178,6 +178,27 @@ const aGravemoor = (buildings = []) =>
     .ownedByPlayer()
     .withBuildings(buildings)
 
+const aShadowdeep = (buildings = []) =>
+  aTown()
+    .withId('town-6')
+    .withType('DUNGEON')
+    .named('Shadowdeep')
+    .ownedByPlayer()
+    .withBuildings(buildings)
+
+async function startInShadowdeep(buildings) {
+  const app = await setupMovementBehaviorApp({
+    loadGameOptions: aScenario()
+      .withSize(8, 7)
+      .withEntities(aHero().at(4, 5), aShadowdeep(buildings).at(4, 3))
+      .withDefinitions(gameDefinitions)
+      .build(),
+    appConfig: { interactionModalTransitionMs: 0 }
+  })
+  await app.user.dblClick(getTownInTownList('Shadowdeep'))
+  return app
+}
+
 async function startInGravemoor(buildings) {
   const app = await setupMovementBehaviorApp({
     loadGameOptions: aScenario()
@@ -569,6 +590,41 @@ describe('town picture behavior', () => {
         appConfig: { interactionModalTransitionMs: 0 }
       })
       await user.dblClick(getTownInTownList('Gravemoor'))
+      await leaveTown(user)
+
+      await user.dblClick(getTownInTownList('Whitemoon'))
+
+      expect(readTownBackdrop()).toBe('The Castle by the sea')
+    })
+  })
+
+  describe('a Dungeon town', () => {
+    test("shows Dungeon's underground cavern", async () => {
+      await startInShadowdeep([])
+
+      expect(readTownBackdrop()).toBe("Dungeon's underground cavern")
+    })
+
+    test.each([
+      { hall: 'Town Hall', built: ['TOWN_HALL'] },
+      { hall: 'City Hall', built: ['TOWN_HALL', 'CITY_HALL'] },
+      { hall: 'Capitol', built: ['TOWN_HALL', 'CITY_HALL', 'CAPITOL'] }
+    ])('with a $hall shows no village houses', async ({ built }) => {
+      await startInShadowdeep(built)
+
+      expect(readTownHouses()).toBe(0)
+    })
+
+    test('a Castle town opened after it shows the Castle by the sea', async () => {
+      const { user } = await setupMovementBehaviorApp({
+        loadGameOptions: aScenario()
+          .withSize(16, 7)
+          .withEntities(aHero().at(0, 6), aWhitemoon().at(4, 3), aShadowdeep().at(12, 3))
+          .withDefinitions(gameDefinitions)
+          .build(),
+        appConfig: { interactionModalTransitionMs: 0 }
+      })
+      await user.dblClick(getTownInTownList('Shadowdeep'))
       await leaveTown(user)
 
       await user.dblClick(getTownInTownList('Whitemoon'))

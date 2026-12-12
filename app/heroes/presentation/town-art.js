@@ -1,4 +1,5 @@
 import { CASTLE_TOWN_ART } from './castle-town-art.js'
+import { DUNGEON_TOWN_ART } from './dungeon-town-art.js'
 import { INFERNO_TOWN_ART } from './inferno-town-art.js'
 import { NECROPOLIS_TOWN_ART } from './necropolis-town-art.js'
 import { RAMPART_TOWN_ART } from './rampart-town-art.js'
@@ -6,6 +7,7 @@ import { TOWER_TOWN_ART } from './tower-town-art.js'
 
 const TOWN_ART = {
   CASTLE: CASTLE_TOWN_ART,
+  DUNGEON: DUNGEON_TOWN_ART,
   INFERNO: INFERNO_TOWN_ART,
   NECROPOLIS: NECROPOLIS_TOWN_ART,
   RAMPART: RAMPART_TOWN_ART,

@@ -1805,7 +1805,7 @@ Checked against the Heroes 3 wiki's raw page source (Necropolis, its gallery's t
 - **The Unearthed Graves**: the engine puts the horde at the Cursed Temple's own place (80,222), drawn over it: open graves around the temple. Our data has it there already. As for the other towns' hordes, its place over the upgraded temple (64,222) waits for buildings that upgrade themselves (6.1).
 - **The Shipyard** (617,265) is drawn as a stone pier, as the other towns' with a Shipyard.
 
-### What we decided (to agree)
+### What we decided
 
 - The backdrop is named "Necropolis's graveyard at night" for the player who can't see it, and the Mage Guild window "View of Necropolis's graveyard" (our wording, as the other towns').
 - The Mage Guild window's view is a small copy of the backdrop (night sky, the crag, tombstones), as agreed for the other towns.
@@ -2103,7 +2103,7 @@ Checked against the reference engine's Dungeon town data (structures and their p
 
 - The backdrop is named "Dungeon's underground cavern" for the player who can't see it, and the Mage Guild window "View of Dungeon's cavern" (our wording, as the other towns').
 - The Mage Guild window's view is a small copy of the backdrop (rock vault, crystals), as agreed for the other towns.
-- Fix the places in `DUNGEON.picture` that differ from the engine's town data: Mage Guild 2 to 4 at 164,97 / 164,77 / 164,61 (ours 93, 67, 41), and the upgraded Warren at 0,300 (ours 0,326). The Mushroom Rings over the upgraded Warren (engine 0,300) waits for buildings that upgrade themselves (6.1), as the other hordes.
+- Fixed the places in `DUNGEON.picture` that differ from the engine's town data: Mage Guild 2 to 4 at 164,97 / 164,77 / 164,61 (were 93, 67, 41), and the upgraded Warren at 0,300 (was 0,326). The guild's spires all stand on one ground line (y 195), so each level reaches higher. The Mushroom Rings over the upgraded Warren (engine 0,300) waits for buildings that upgrade themselves (6.1), as the other hordes.
 
 ### How it is built
 
