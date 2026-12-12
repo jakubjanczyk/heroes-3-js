@@ -2207,3 +2207,89 @@ The rule is 6.5.12's; only the data grows.
 - Specialties and portraits (4.4).
 - The Labyrinth, Manticore Lair and Dragon Cave aren't on the demo map.
 - Stronghold's and the later classes' odds: with their heroes.
+
+## 6.5.20 Stronghold's town
+
+The second of Stronghold's three parts, in four:
+
+- **6.5.20a Stronghold's town, its buildings and the Ballista Yard**: the town type in `towns.json` (its buildings, Hall, picture places, Mage Guild to level 3 with Stronghold's spell odds, the wooden spikes moat, arrow towers), so a Stronghold town can be built up and its creatures recruited; the Mess Hall and Hall of Valhalla as data; the Blacksmith selling the Ammo Cart; and the Ballista Yard, a second war machine shop in one town. Drawn with the plain backdrop and blocks.
+- **6.5.20b The Escape Tunnel**: a hero defending a town with it may retreat (not surrender). It changes who may leave a siege battle (`app/heroes/modules/battle.module.js:304`), so it waits for the Thunderbirds' lightning (6.5.19b, in progress in the same module).
+- **6.5.20c The Freelancer's Guild**: a visiting hero sells creatures for resources, in the Marketplace's trading window.
+- **6.5.20d Stronghold's town picture**: its backdrop, its buildings' art, its Mage Guild window.
+
+It needs only Stronghold's creatures from 6.5.19a, merged.
+
+Checked against the Heroes 3 wiki's raw page source (Stronghold, the `StrongholdBuildingsDwellings` template, Mess Hall, Hall of Valhalla, Ballista Yard, Escape Tunnel, Freelancer's Guild, Blacksmith, Moat, Mage Guild and the Spell probability table, `BldgSpec.txt`, `GENRLTXT.TXT`), the reference engine's Stronghold town data and moat data, and a web search (fan wikis quoting the manual's building tree).
+
+### The buildings (6.5.20a)
+
+The dwelling template gives the HotA cost first and the original's second (`swh`) where they differ; we take the original's, as before.
+
+| Building | Cost | Requires | Gives |
+|---|---|---|---|
+| Goblin Barracks | 5 wood, 5 ore, 200 gold | Fort | Goblins |
+| Upg. Goblin Barracks | 5 wood, 5 ore, 1000 gold | Goblin Barracks | Hobgoblins |
+| Wolf Pen | 10 wood, 5 ore, 1000 gold | Goblin Barracks | Wolf Riders |
+| Upg. Wolf Pen | 5 wood, 5 ore, 1000 gold | Wolf Pen, Upg. Goblin Barracks | Wolf Raiders |
+| Orc Tower | 5 wood, 5 ore, 1000 gold | Goblin Barracks | Orcs |
+| Upg. Orc Tower | 2 wood, 2 ore, 1000 gold | Orc Tower, Blacksmith | Orc Chieftains |
+| Ogre Fort | 20 wood, 2000 gold | Orc Tower | Ogres |
+| Upg. Ogre Fort | 5 wood, 5 ore, 5 gems, 2000 gold | Ogre Fort, Mage Guild 1 | Ogre Magi |
+| Cliff Nest | 10 ore, 2500 gold | Wolf Pen | Rocs |
+| Upg. Cliff Nest | 5 wood, 5 ore, 2000 gold | Cliff Nest | Thunderbirds |
+| Cyclops Cave | 20 ore, 20 crystal, 3500 gold | Ogre Fort | Cyclopes |
+| Upg. Cyclops Cave | 5 wood, 5 ore, 3000 gold | Cyclops Cave | Cyclops Kings |
+| Behemoth Lair | 10 wood, 10 ore, 10 crystal, 10000 gold | Cliff Nest | Behemoths |
+| Upg. Behemoth Lair | 10 wood, 10 ore, 20 crystal, 15000 gold | Behemoth Lair | Ancient Behemoths |
+| Mess Hall | 1000 gold | Goblin Barracks | +8 Goblins a week (horde) |
+| Hall of Valhalla | 1000 gold | Fort | +1 Attack once per visiting hero |
+| Ballista Yard | 5 wood, 1000 gold | Blacksmith | sells the Ballista |
+| Escape Tunnel | 5 wood, 5 ore, 2000 gold | Fort | 6.5.20b |
+| Freelancer's Guild | 1000 gold | Marketplace | 6.5.20c |
+
+- Costs: the wiki (dwelling template, building pages). Requirements: the engine's town data; the fan wikis found by the web search agree for Cliff Nest (Wolf Pen), Cyclops Cave (Ogre Fort) and Behemoth Lair (Cliff Nest), the wiki's building pages for the special buildings.
+- The Cyclops Cave: the original costs 20 crystal and its upgrade none; HotA moved the crystal to the upgrade. We take the original's.
+- Hall, five rows (the engine): halls, forts, Tavern, Blacksmith; Marketplace and Resource Silo, Mage Guild 1–3, Hall of Valhalla, Escape Tunnel; Freelancer's Guild, Ballista Yard, Mess Hall; dwellings 1–4; dwellings 5–7. No Shipyard. The Escape Tunnel and Freelancer's Guild join the Hall with their parts.
+- The Blacksmith sells the Ammo Cart (wiki Blacksmith; engine). The Resource Silo makes 1 wood and 1 ore a day (`BldgSpec.txt`: "The Resource Silo provides you with an additional +1 wood and +1 ore each day."; engine).
+- Mess Hall: horde `{ tier: 1, amount: 8 }`, `structure: false` as the other hordes.
+- Descriptions (`BldgSpec.txt`): "The Mess Hall increases Goblin production by 8 per week.", "The Hall of Valhalla increases the Attack skill of any visiting hero by +1.", "This Blacksmith upgrade provides your armies with ballistas." (Ballista Yard), "The Escape Tunnel allows a garrison hero to flee from defending against a siege.", "The Freelancer's Guild allows you to trade creatures for resources." Dwellings: "The <dwelling> allows you to recruit <creatures>." as the other towns'.
+- Hall of Valhalla's message (`core.genrltxt.584`): "Some time spent at the Hall of Valhalla allows you to learn more effective combat skills (+1 Attack Skill)." Data only, as the Wall of Knowledge (`game/data/towns.json:703`): `visit: { visits: 'oncePerHero', rewards: [{ type: 'primarySkills', attack: 1 }] }`.
+
+### Mage Guild
+
+- Up to level 3 (wiki Mage Guild; engine `mageGuild: 3`): `MAGE_GUILD_1` to `3` only.
+- Weights per slot: the wiki's Spell Slot Probabilities table, Stronghold's column (levels 1–3 each add to 100, checked). Never: Curse, Death Ripple, Animate Dead (the table's zeros; the wiki's Stronghold page bans the same three). `mageGuildChances.STRONGHOLD` on every spell of levels 1–3 in `game/data/spells.json`.
+
+### Walls
+
+- Moat (wooden spikes): 70 damage, Defense -3, the Castle's hexes and rules (wiki Moat: "Stronghold has wooden spikes as a moat that cause 70 points of damage"; engine moat data 70, the same hexes). The wiki notes Stronghold had no moat before Shadow of Death; we follow the complete game, as the engine does. Named "Moat", the keep "Main Building", as the other towns.
+- Arrow towers as the other towns'.
+
+### The Ballista Yard
+
+- A second war machine shop in the town: clicking it with a hero in the town opens the recruit window for the Ballista, as the Blacksmith's does (one at most, none if the hero has one, its price), and with no hero says "Only visiting heroes may use the Blacksmith." (the Blacksmith's text; the engine opens the same war machine window for both).
+- Built as data: the building has `warMachine: "BALLISTA"`. `openedBy` (`game/heroes/town-picture.js:51`) opens `blacksmith` for any building with a `warMachine`, passing the building; the blacksmith module (`app/heroes/modules/blacksmith.module.js:37`) reads the war machine from the clicked building (the Blacksmith's from `towns.<type>.blacksmith` as now), and the open and buy commands carry `buildingId`. A refactor first: the Blacksmith gets `warMachine` in its data too, so one path serves both (the town type's `blacksmith` field goes).
+
+### What we decided
+
+- The Escape Tunnel and the Freelancer's Guild get their own parts (6.5.20b, c): each is a rule no town has, and the Escape Tunnel touches the battle module 6.5.19b is changing.
+- The demo map: one neutral Stronghold town near the first hero with a Fort, Blacksmith and Ballista Yard; placed with `node scripts/demo-map.mjs`.
+- The rest of the town is data and needs no tests (AGENTS.md); only the Ballista Yard gets tests.
+
+### How it is built (6.5.20a)
+
+- `STRONGHOLD` in `game/data/towns.json` after `DUNGEON` (same shape). Picture places from the engine's town data: Goblin Barracks 373,239 (upgraded 373,220); Wolf Pen 266,246 (266,225); Orc Tower 566,232 (566,158); Ogre Fort 197,204 (197,137); Cliff Nest 137,30 (129,15); Cyclops Cave 622,160 (616,93); Behemoth Lair 604,0 (604,0); Mess Hall over the Barracks 373,239; Hall of Valhalla 313,13; Ballista Yard 617,286; Escape Tunnel 550,229; Freelancer's Guild 473,282; Mage Guild 473,67 / 473,37 / 473,1; Fort 402,148, Citadel and Castle 402,114; halls 0,259 / 0,225 / 0,201 / 0,148; Tavern 170,280; Marketplace 397,308; Silo 458,248; Blacksmith 660,286. Moat `damage: 70`.
+- Tests: `tests/behavior/behavior.town-blacksmith.test.js` (its test town type `aTownTypeSelling`, `:51`, gets a second building with a `warMachine`; helpers `startAtTheBlacksmith` / `buyAtTheBlacksmith`, `:126`, `:132`, take the building to click; `clickBuildingOnPicture` in `tests/behavior/town-screen.utils.js`).
+
+### Built (6.5.20a)
+
+- The Blacksmith's war machine moved from the town type's `blacksmith` field into its building's `warMachine`; every building with one opens the war machine window, and the open and buy commands carry its `buildingId`.
+- Stronghold's Mage Guild odds: the wiki's Spell Slot Probabilities, Stronghold column (Protection from Water and Earth aren't in our spells yet, so levels 1 and 3 add to 97 and 96, as for the other towns).
+- Demo map: Rockfang, a neutral Stronghold town at 5,22 with a Fort, Blacksmith and Ballista Yard.
+
+### Left for later (6.5.20)
+
+- The Escape Tunnel (6.5.20b), the Freelancer's Guild (6.5.20c), the town picture (6.5.20d).
+- The Grail's Warlords' Monument (+20 Attack while in the town; 7.11).
+- The Mess Hall over the upgraded Barracks (6.1), as the other hordes.
+- Stronghold's heroes, classes and map dwellings: 6.5.21.

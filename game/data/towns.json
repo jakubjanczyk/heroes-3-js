@@ -1,7 +1,6 @@
 {
   "CASTLE": {
     "name": "Castle",
-    "blacksmith": "BALLISTA",
     "moat": {
       "name": "Moat",
       "from": "CITADEL",
@@ -61,7 +60,10 @@
       }
     ],
     "buildings": {
-      "BLACKSMITH": { "description": "The Blacksmith provides your armies with Ballistas." },
+      "BLACKSMITH": {
+        "description": "The Blacksmith provides your armies with Ballistas.",
+        "warMachine": "BALLISTA"
+      },
       "RESOURCE_SILO": {
         "description": "The Resource Silo provides you with an additional +1 wood and +1 ore each day.",
         "income": { "WOOD_PILE": 1, "ORE_PILE": 1 }
@@ -301,7 +303,6 @@
   },
   "RAMPART": {
     "name": "Rampart",
-    "blacksmith": "FIRST_AID_TENT",
     "moat": {
       "name": "Moat",
       "from": "CITADEL",
@@ -361,7 +362,10 @@
       }
     ],
     "buildings": {
-      "BLACKSMITH": { "description": "The Blacksmith provides your armies with First Aid Tents." },
+      "BLACKSMITH": {
+        "description": "The Blacksmith provides your armies with First Aid Tents.",
+        "warMachine": "FIRST_AID_TENT"
+      },
       "RESOURCE_SILO": {
         "description": "The Resource Silo provides you with an additional +1 crystal each day.",
         "income": { "CRYSTAL_PILE": 1 }
@@ -586,7 +590,6 @@
   },
   "TOWER": {
     "name": "Tower",
-    "blacksmith": "AMMO_CART",
     "moat": {
       "name": "Land Mine",
       "from": "CITADEL",
@@ -680,7 +683,10 @@
       }
     ],
     "buildings": {
-      "BLACKSMITH": { "description": "The Blacksmith provides your armies with Ammo Carts." },
+      "BLACKSMITH": {
+        "description": "The Blacksmith provides your armies with Ammo Carts.",
+        "warMachine": "AMMO_CART"
+      },
       "RESOURCE_SILO": {
         "description": "The Resource Silo provides you with an additional +1 gems each day.",
         "income": { "GEMS_PILE": 1 }
@@ -1116,7 +1122,6 @@
   },
   "INFERNO": {
     "name": "Inferno",
-    "blacksmith": "AMMO_CART",
     "moat": {
       "name": "Moat",
       "from": "CITADEL",
@@ -1176,7 +1181,10 @@
       }
     ],
     "buildings": {
-      "BLACKSMITH": { "description": "The Blacksmith provides your armies with Ammo Carts." },
+      "BLACKSMITH": {
+        "description": "The Blacksmith provides your armies with Ammo Carts.",
+        "warMachine": "AMMO_CART"
+      },
       "RESOURCE_SILO": {
         "description": "The Resource Silo provides you with an additional +1 mercury each day.",
         "income": { "MERCURY_PILE": 1 }
@@ -1408,7 +1416,6 @@
   },
   "NECROPOLIS": {
     "name": "Necropolis",
-    "blacksmith": "FIRST_AID_TENT",
     "moat": {
       "name": "Moat",
       "from": "CITADEL",
@@ -1468,7 +1475,10 @@
       }
     ],
     "buildings": {
-      "BLACKSMITH": { "description": "The Blacksmith provides your armies with First Aid Tents." },
+      "BLACKSMITH": {
+        "description": "The Blacksmith provides your armies with First Aid Tents.",
+        "warMachine": "FIRST_AID_TENT"
+      },
       "RESOURCE_SILO": {
         "description": "The Resource Silo provides you with an additional +1 wood and +1 ore each day.",
         "income": { "WOOD_PILE": 1, "ORE_PILE": 1 }
@@ -1687,7 +1697,6 @@
   },
   "DUNGEON": {
     "name": "Dungeon",
-    "blacksmith": "BALLISTA",
     "moat": {
       "name": "Moat",
       "from": "CITADEL",
@@ -1805,7 +1814,8 @@
     ],
     "buildings": {
       "BLACKSMITH": {
-        "description": "The Blacksmith provides your armies with Ballistas."
+        "description": "The Blacksmith provides your armies with Ballistas.",
+        "warMachine": "BALLISTA"
       },
       "RESOURCE_SILO": {
         "description": "The Resource Silo provides you with an additional +1 sulfur each day.",
@@ -2249,6 +2259,524 @@
         "x": 0,
         "y": 326,
         "z": 7
+      }
+    }
+  },
+  "STRONGHOLD": {
+    "name": "Stronghold",
+    "moat": {
+      "name": "Moat",
+      "from": "CITADEL",
+      "damage": 70,
+      "defensePenalty": 3,
+      "stopsWalkers": true,
+      "hitsOnEntering": true,
+      "hitsAsTurnStarts": true,
+      "affects": ["attacker", "defender"],
+      "hexes": [
+        {
+          "row": 0,
+          "column": 10
+        },
+        {
+          "row": 1,
+          "column": 10
+        },
+        {
+          "row": 2,
+          "column": 9
+        },
+        {
+          "row": 3,
+          "column": 9
+        },
+        {
+          "row": 4,
+          "column": 8
+        },
+        {
+          "row": 6,
+          "column": 8
+        },
+        {
+          "row": 7,
+          "column": 9
+        },
+        {
+          "row": 8,
+          "column": 9
+        },
+        {
+          "row": 9,
+          "column": 10
+        },
+        {
+          "row": 10,
+          "column": 10
+        }
+      ]
+    },
+    "arrowTowers": [
+      {
+        "tower": "KEEP",
+        "name": "Main Building",
+        "aimedAs": "keep",
+        "from": "CITADEL",
+        "damage": {
+          "min": 10,
+          "max": 20
+        },
+        "perStructure": {
+          "min": 2,
+          "max": 4
+        },
+        "hitPoints": 2,
+        "hex": {
+          "row": 5,
+          "column": 15
+        }
+      },
+      {
+        "tower": "UPPER_TOWER",
+        "name": "Upper Tower",
+        "aimedAs": "tower",
+        "from": "CASTLE",
+        "damage": {
+          "min": 6,
+          "max": 12
+        },
+        "perStructure": {
+          "min": 2,
+          "max": 4
+        },
+        "hitPoints": 2,
+        "halfTheStructures": true,
+        "hex": {
+          "row": 0,
+          "column": 11
+        },
+        "stands": "above"
+      },
+      {
+        "tower": "LOWER_TOWER",
+        "name": "Lower Tower",
+        "aimedAs": "tower",
+        "from": "CASTLE",
+        "damage": {
+          "min": 6,
+          "max": 12
+        },
+        "perStructure": {
+          "min": 2,
+          "max": 4
+        },
+        "hitPoints": 2,
+        "halfTheStructures": true,
+        "hex": {
+          "row": 10,
+          "column": 11
+        },
+        "stands": "below"
+      }
+    ],
+    "buildings": {
+      "BLACKSMITH": {
+        "description": "The Blacksmith provides your armies with Ammo Carts.",
+        "warMachine": "AMMO_CART"
+      },
+      "RESOURCE_SILO": {
+        "description": "The Resource Silo provides you with an additional +1 wood and +1 ore each day.",
+        "income": {
+          "WOOD_PILE": 1,
+          "ORE_PILE": 1
+        }
+      },
+      "GOBLIN_BARRACKS": {
+        "name": "Goblin Barracks",
+        "description": "The Goblin Barracks allows you to recruit Goblins.",
+        "cost": {
+          "WOOD_PILE": 5,
+          "ORE_PILE": 5,
+          "GOLD_PILE": 200
+        },
+        "requires": ["FORT"],
+        "creature": "GOBLIN"
+      },
+      "UPG_GOBLIN_BARRACKS": {
+        "name": "Upg. Goblin Barracks",
+        "description": "The Goblin Barracks allows you to recruit Hobgoblins.",
+        "cost": {
+          "WOOD_PILE": 5,
+          "ORE_PILE": 5,
+          "GOLD_PILE": 1000
+        },
+        "requires": ["GOBLIN_BARRACKS"],
+        "creature": "HOBGOBLIN",
+        "upgrades": "GOBLIN_BARRACKS"
+      },
+      "WOLF_PEN": {
+        "name": "Wolf Pen",
+        "description": "The Wolf Pen allows you to recruit Wolf Riders.",
+        "cost": {
+          "WOOD_PILE": 10,
+          "ORE_PILE": 5,
+          "GOLD_PILE": 1000
+        },
+        "requires": ["GOBLIN_BARRACKS"],
+        "creature": "WOLF_RIDER"
+      },
+      "UPG_WOLF_PEN": {
+        "name": "Upg. Wolf Pen",
+        "description": "The Wolf Pen allows you to recruit Wolf Raiders.",
+        "cost": {
+          "WOOD_PILE": 5,
+          "ORE_PILE": 5,
+          "GOLD_PILE": 1000
+        },
+        "requires": ["WOLF_PEN", "UPG_GOBLIN_BARRACKS"],
+        "creature": "WOLF_RAIDER",
+        "upgrades": "WOLF_PEN"
+      },
+      "ORC_TOWER": {
+        "name": "Orc Tower",
+        "description": "The Orc Tower allows you to recruit Orcs.",
+        "cost": {
+          "WOOD_PILE": 5,
+          "ORE_PILE": 5,
+          "GOLD_PILE": 1000
+        },
+        "requires": ["GOBLIN_BARRACKS"],
+        "creature": "ORC"
+      },
+      "UPG_ORC_TOWER": {
+        "name": "Upg. Orc Tower",
+        "description": "The Orc Tower allows you to recruit Orc Chieftains.",
+        "cost": {
+          "WOOD_PILE": 2,
+          "ORE_PILE": 2,
+          "GOLD_PILE": 1000
+        },
+        "requires": ["ORC_TOWER", "BLACKSMITH"],
+        "creature": "ORC_CHIEFTAIN",
+        "upgrades": "ORC_TOWER"
+      },
+      "OGRE_FORT": {
+        "name": "Ogre Fort",
+        "description": "The Ogre Fort allows you to recruit Ogres.",
+        "cost": {
+          "WOOD_PILE": 20,
+          "GOLD_PILE": 2000
+        },
+        "requires": ["ORC_TOWER"],
+        "creature": "OGRE"
+      },
+      "UPG_OGRE_FORT": {
+        "name": "Upg. Ogre Fort",
+        "description": "The Ogre Fort allows you to recruit Ogre Magi.",
+        "cost": {
+          "WOOD_PILE": 5,
+          "ORE_PILE": 5,
+          "GEMS_PILE": 5,
+          "GOLD_PILE": 2000
+        },
+        "requires": ["OGRE_FORT", "MAGE_GUILD_1"],
+        "creature": "OGRE_MAGE",
+        "upgrades": "OGRE_FORT"
+      },
+      "CLIFF_NEST": {
+        "name": "Cliff Nest",
+        "description": "The Cliff Nest allows you to recruit Rocs.",
+        "cost": {
+          "ORE_PILE": 10,
+          "GOLD_PILE": 2500
+        },
+        "requires": ["WOLF_PEN"],
+        "creature": "ROC"
+      },
+      "UPG_CLIFF_NEST": {
+        "name": "Upg. Cliff Nest",
+        "description": "The Cliff Nest allows you to recruit Thunderbirds.",
+        "cost": {
+          "WOOD_PILE": 5,
+          "ORE_PILE": 5,
+          "GOLD_PILE": 2000
+        },
+        "requires": ["CLIFF_NEST"],
+        "creature": "THUNDERBIRD",
+        "upgrades": "CLIFF_NEST"
+      },
+      "CYCLOPS_CAVE": {
+        "name": "Cyclops Cave",
+        "description": "The Cyclops Cave allows you to recruit Cyclopes.",
+        "cost": {
+          "ORE_PILE": 20,
+          "CRYSTAL_PILE": 20,
+          "GOLD_PILE": 3500
+        },
+        "requires": ["OGRE_FORT"],
+        "creature": "CYCLOPS"
+      },
+      "UPG_CYCLOPS_CAVE": {
+        "name": "Upg. Cyclops Cave",
+        "description": "The Cyclops Cave allows you to recruit Cyclops Kings.",
+        "cost": {
+          "WOOD_PILE": 5,
+          "ORE_PILE": 5,
+          "GOLD_PILE": 3000
+        },
+        "requires": ["CYCLOPS_CAVE"],
+        "creature": "CYCLOPS_KING",
+        "upgrades": "CYCLOPS_CAVE"
+      },
+      "BEHEMOTH_LAIR": {
+        "name": "Behemoth Lair",
+        "description": "The Behemoth Lair allows you to recruit Behemoths.",
+        "cost": {
+          "WOOD_PILE": 10,
+          "ORE_PILE": 10,
+          "CRYSTAL_PILE": 10,
+          "GOLD_PILE": 10000
+        },
+        "requires": ["CLIFF_NEST"],
+        "creature": "BEHEMOTH"
+      },
+      "UPG_BEHEMOTH_LAIR": {
+        "name": "Upg. Behemoth Lair",
+        "description": "The Behemoth Lair allows you to recruit Ancient Behemoths.",
+        "cost": {
+          "WOOD_PILE": 10,
+          "ORE_PILE": 10,
+          "CRYSTAL_PILE": 20,
+          "GOLD_PILE": 15000
+        },
+        "requires": ["BEHEMOTH_LAIR"],
+        "creature": "ANCIENT_BEHEMOTH",
+        "upgrades": "BEHEMOTH_LAIR"
+      },
+      "MESS_HALL": {
+        "name": "Mess Hall",
+        "description": "The Mess Hall increases Goblin production by 8 per week.",
+        "cost": {
+          "GOLD_PILE": 1000
+        },
+        "requires": ["GOBLIN_BARRACKS"],
+        "structure": false,
+        "horde": {
+          "tier": 1,
+          "amount": 8
+        }
+      },
+      "HALL_OF_VALHALLA": {
+        "name": "Hall of Valhalla",
+        "cost": {
+          "GOLD_PILE": 1000
+        },
+        "requires": ["FORT"],
+        "description": "The Hall of Valhalla increases the Attack skill of any visiting hero by +1.",
+        "visit": {
+          "visits": "oncePerHero",
+          "rewards": [
+            {
+              "type": "primarySkills",
+              "attack": 1
+            }
+          ],
+          "messages": {
+            "gives": "Some time spent at the Hall of Valhalla allows you to learn more effective combat skills (+1 Attack Skill)."
+          }
+        }
+      },
+      "BALLISTA_YARD": {
+        "name": "Ballista Yard",
+        "cost": {
+          "WOOD_PILE": 5,
+          "GOLD_PILE": 1000
+        },
+        "requires": ["BLACKSMITH"],
+        "description": "This Blacksmith upgrade provides your armies with ballistas.",
+        "warMachine": "BALLISTA"
+      }
+    },
+    "hall": [
+      [
+        ["VILLAGE_HALL", "TOWN_HALL", "CITY_HALL", "CAPITOL"],
+        ["FORT", "CITADEL", "CASTLE"],
+        ["TAVERN"],
+        ["BLACKSMITH"]
+      ],
+      [
+        ["MARKETPLACE", "RESOURCE_SILO"],
+        ["MAGE_GUILD_1", "MAGE_GUILD_2", "MAGE_GUILD_3"],
+        ["HALL_OF_VALHALLA"]
+      ],
+      [["BALLISTA_YARD"], ["MESS_HALL"]],
+      [
+        ["GOBLIN_BARRACKS", "UPG_GOBLIN_BARRACKS"],
+        ["WOLF_PEN", "UPG_WOLF_PEN"],
+        ["ORC_TOWER", "UPG_ORC_TOWER"],
+        ["OGRE_FORT", "UPG_OGRE_FORT"]
+      ],
+      [
+        ["CLIFF_NEST", "UPG_CLIFF_NEST"],
+        ["CYCLOPS_CAVE", "UPG_CYCLOPS_CAVE"],
+        ["BEHEMOTH_LAIR", "UPG_BEHEMOTH_LAIR"]
+      ]
+    ],
+    "picture": {
+      "BEHEMOTH_LAIR": {
+        "x": 604,
+        "y": 0,
+        "z": -2
+      },
+      "UPG_BEHEMOTH_LAIR": {
+        "x": 604,
+        "y": 0,
+        "z": -2
+      },
+      "CLIFF_NEST": {
+        "x": 137,
+        "y": 30,
+        "z": -1
+      },
+      "UPG_CLIFF_NEST": {
+        "x": 129,
+        "y": 15,
+        "z": -1
+      },
+      "HALL_OF_VALHALLA": {
+        "x": 313,
+        "y": 13,
+        "z": -1
+      },
+      "MAGE_GUILD_1": {
+        "x": 473,
+        "y": 67,
+        "z": 0
+      },
+      "MAGE_GUILD_2": {
+        "x": 473,
+        "y": 37,
+        "z": 0
+      },
+      "MAGE_GUILD_3": {
+        "x": 473,
+        "y": 1,
+        "z": 0
+      },
+      "CYCLOPS_CAVE": {
+        "x": 622,
+        "y": 160,
+        "z": 0
+      },
+      "UPG_CYCLOPS_CAVE": {
+        "x": 616,
+        "y": 93,
+        "z": 0
+      },
+      "OGRE_FORT": {
+        "x": 197,
+        "y": 204,
+        "z": 1
+      },
+      "UPG_OGRE_FORT": {
+        "x": 197,
+        "y": 137,
+        "z": 1
+      },
+      "FORT": {
+        "x": 402,
+        "y": 148,
+        "z": 1
+      },
+      "CITADEL": {
+        "x": 402,
+        "y": 114,
+        "z": 1
+      },
+      "CASTLE": {
+        "x": 402,
+        "y": 114,
+        "z": 1
+      },
+      "VILLAGE_HALL": {
+        "x": 0,
+        "y": 259,
+        "z": 2
+      },
+      "TOWN_HALL": {
+        "x": 0,
+        "y": 225,
+        "z": 2
+      },
+      "CITY_HALL": {
+        "x": 0,
+        "y": 201,
+        "z": 2
+      },
+      "CAPITOL": {
+        "x": 0,
+        "y": 148,
+        "z": 2
+      },
+      "ORC_TOWER": {
+        "x": 566,
+        "y": 232,
+        "z": 2
+      },
+      "UPG_ORC_TOWER": {
+        "x": 566,
+        "y": 158,
+        "z": 2
+      },
+      "WOLF_PEN": {
+        "x": 266,
+        "y": 246,
+        "z": 3
+      },
+      "UPG_WOLF_PEN": {
+        "x": 266,
+        "y": 225,
+        "z": 3
+      },
+      "GOBLIN_BARRACKS": {
+        "x": 373,
+        "y": 239,
+        "z": 3
+      },
+      "UPG_GOBLIN_BARRACKS": {
+        "x": 373,
+        "y": 220,
+        "z": 3
+      },
+      "MESS_HALL": {
+        "x": 373,
+        "y": 239,
+        "z": 4
+      },
+      "RESOURCE_SILO": {
+        "x": 458,
+        "y": 248,
+        "z": 4
+      },
+      "TAVERN": {
+        "x": 170,
+        "y": 280,
+        "z": 5
+      },
+      "MARKETPLACE": {
+        "x": 397,
+        "y": 308,
+        "z": 5
+      },
+      "BLACKSMITH": {
+        "x": 660,
+        "y": 286,
+        "z": 5
+      },
+      "BALLISTA_YARD": {
+        "x": 617,
+        "y": 286,
+        "z": 6
       }
     }
   }

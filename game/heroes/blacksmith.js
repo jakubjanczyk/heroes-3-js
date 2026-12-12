@@ -3,8 +3,7 @@ import { describeRecruit } from './creature-recruitment.js'
 
 export const ONLY_VISITING_HEROES = 'Only visiting heroes may use the Blacksmith.'
 
-export const warMachineSoldIn = (definitions, townType) =>
-  definitions?.towns?.[townType]?.blacksmith ?? null
+export const warMachineSoldBy = (building) => building?.warMachine ?? null
 
 const hasWarMachine = (hero, artifactId) =>
   Object.values(hero?.artifacts?.worn ?? {}).includes(artifactId)
