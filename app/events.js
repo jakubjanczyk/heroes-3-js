@@ -59,6 +59,7 @@ export const APP_COMMAND_BATTLE_STACK_HEAL_REQUESTED = 'command.battle.stackHeal
 export const APP_COMMAND_BATTLE_STACK_CAST_REQUESTED = 'command.battle.stackCast.requested'
 export const APP_COMMAND_BATTLE_DEMONS_SUMMON_REQUESTED = 'command.battle.demonsSummon.requested'
 export const APP_COMMAND_BATTLE_CATAPULT_AIM_REQUESTED = 'command.battle.catapultAim.requested'
+export const APP_COMMAND_BATTLE_WALL_BATTERING_REQUESTED = 'command.battle.wallBattering.requested'
 export const APP_COMMAND_BATTLE_STACK_WAIT_REQUESTED = 'command.battle.stackWait.requested'
 // In the tactics phase: the player picks one of their stacks to place, or the next one.
 export const APP_COMMAND_BATTLE_TACTICS_STACK_SELECT_REQUESTED =
@@ -152,6 +153,9 @@ export const APP_FACT_BATTLE_AUTO_COMBAT_CHANGED = 'fact.battle.autoCombat.chang
 // The part of the walls the attacker's catapult aimed at as the round started, the part it hit
 // and the damage it did.
 export const APP_FACT_BATTLE_CATAPULT_SHOT = 'fact.battle.catapult.shot'
+// A stack's boulders thrown at the walls on its turn: the part aimed at, hit and the damage done,
+// throw by throw.
+export const APP_FACT_BATTLE_WALL_BATTERED = 'fact.battle.wall.battered'
 // An arrow tower's shot as the round started: the tower, the stack it hit and the damage it did.
 export const APP_FACT_BATTLE_TOWER_SHOT = 'fact.battle.tower.shot'
 // The hero's spell, its target (`targetIds` for a spell that hit every stack), the spell points it cost, and the damage it did or, for a spell
@@ -311,6 +315,7 @@ const APP_PERSISTED_FACT_TYPES = new Set([
   APP_FACT_BATTLE_SPELL_CAST,
   APP_FACT_BATTLE_SPELL_POINTS_DRAINED,
   APP_FACT_BATTLE_CATAPULT_SHOT,
+  APP_FACT_BATTLE_WALL_BATTERED,
   APP_FACT_BATTLE_TOWER_SHOT,
   APP_FACT_MONSTER_DEFEATED,
   APP_FACT_MONSTER_COUNT_CHANGED,
