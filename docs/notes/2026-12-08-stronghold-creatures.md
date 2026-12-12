@@ -133,3 +133,4 @@ Checked against the wiki ("Cyclops and Cyclops King", the RoE manual: "Both can 
 - The Goblins' Mess Hall growth, the dwellings and recruiting: Stronghold's town (6.5.20) and map dwellings (6.5.21).
 - The computer weighing the Behemoths' reduction beyond the damage estimate it already reads (5.7b).
 
+- The computer weighing the Thunderbirds' lightning when it picks an attack, and the hover damage leaving it out as a chance (5.7b).

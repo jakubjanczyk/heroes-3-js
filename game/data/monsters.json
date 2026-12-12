@@ -2088,7 +2088,8 @@
     },
     "aiValue": 1106,
     "abilities": ["flying", "doubleWide"],
-    "abilityText": "Lightning strike."
+    "abilityText": "Lightning strike.",
+    "spellAfterAttack": { "spell": "THUNDERBOLT", "chance": 20, "damagePerCreature": 10 }
   },
   "CYCLOPS": {
     "name": "Cyclops",

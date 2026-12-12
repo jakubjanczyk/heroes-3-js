@@ -2102,6 +2102,32 @@
     ],
     "special": true
   },
+  "THUNDERBOLT": {
+    "name": "Thunderbolt",
+    "level": 2,
+    "schools": [],
+    "kind": "combat",
+    "costs": [0, 0, 0, 0],
+    "descriptions": [
+      {
+        "title": "Thunderbolt",
+        "text": "A bolt of lightning strikes the creatures for 10 damage per Thunderbird."
+      },
+      {
+        "title": "Thunderbolt",
+        "text": "A bolt of lightning strikes the creatures for 10 damage per Thunderbird."
+      },
+      {
+        "title": "Thunderbolt",
+        "text": "A bolt of lightning strikes the creatures for 10 damage per Thunderbird."
+      },
+      {
+        "title": "Thunderbolt",
+        "text": "A bolt of lightning strikes the creatures for 10 damage per Thunderbird."
+      }
+    ],
+    "special": true
+  },
   "PARALYZE": {
     "name": "Paralyze",
     "level": 4,
