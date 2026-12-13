@@ -100,6 +100,8 @@ export const kingdomsSlice = {
       changeResources(kingdoms, player, resources, -1),
     'fact.resources.traded': (kingdoms, { player, given, received }) =>
       changeResources(changeResources(kingdoms, player, given, -1), player, received),
+    'fact.hero.creaturesSold': (kingdoms, { player, received }) =>
+      changeResources(kingdoms, player, received),
     'fact.turn.ended': payIncome
   }
 }

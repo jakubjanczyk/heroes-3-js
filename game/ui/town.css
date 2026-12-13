@@ -1513,6 +1513,37 @@
   }
 }
 
+.marketplace__creature {
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--trim-gold-dark);
+  color: var(--trim-gold);
+  font-size: var(--font-size-xs);
+
+  .marketplace & {
+    inline-size: auto;
+    min-inline-size: 2rem;
+    padding-inline: 2px;
+  }
+
+  &::before {
+    content: attr(data-creature-label);
+  }
+}
+
+.marketplace__buttons > .marketplace__switch {
+  grid-column: 1;
+  grid-row: 1;
+  justify-self: start;
+  inline-size: auto;
+  aspect-ratio: auto;
+  padding-inline: var(--space-xs);
+  color: var(--trim-gold);
+  font: inherit;
+  font-size: var(--font-size-sm);
+  white-space: nowrap;
+}
+
 .marketplace__max,
 .marketplace__handshake {
   inline-size: 70%;
@@ -1608,6 +1639,10 @@
 
     & > .building-window__button {
       inline-size: 2.25rem;
+    }
+
+    & > .marketplace__switch {
+      inline-size: auto;
     }
   }
 }
