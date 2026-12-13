@@ -16,6 +16,7 @@ import {
   holdRightButtonOnHeroScreenBox,
   hoverOnHeroScreenBox,
   readHeroScreenBox,
+  readHeroScreenBoxPicture,
   readHeroScreenPopup,
   readHeroScreenStatusBar
 } from './hero-screen.utils.js'
@@ -85,6 +86,12 @@ describe('hero specialties behavior', () => {
       await openHeroScreenOf(GOLD_HERO, aScenarioWith(aGoldHero()))
 
       expect(readHeroScreenBox('Specialty')).toBe('+350 Gold')
+    })
+
+    test('given a hero with a resource a day when the hero screen opens then the Specialty box shows that resource', async () => {
+      await openHeroScreenOf(MERCURY_HERO, aScenarioWith(aMercuryHero()))
+
+      expect(readHeroScreenBoxPicture('Specialty')).toBe('Mercury')
     })
 
     test('hovering the Specialty box says View Special Ability Info', async () => {

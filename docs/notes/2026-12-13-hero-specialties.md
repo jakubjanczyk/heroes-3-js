@@ -20,7 +20,7 @@ Roadmap 4.4, work order 72. Every hero of the game has a specialty: a bonus of t
 - **4.4.2 Creature specialties**, the Ballista ones with them (the Ballista is built, 5.11.3).
 - **4.4.3 Secondary skill specialties**, for the skills whose effects are built; Mysticism's extra spell point.
 - **4.4.4 Spell specialties**, and Adela's Bless, Melodia's and Daremyth's Fortune.
-- **Later**: Sylvia's sea movement with boats (7.10); Fortress's and Conflux's heroes bring theirs with their factions (6.5); the specialty box in the meeting window (it has no frame yet, `2026-10-25-heroes-meeting.md`); specialty pictures (10.1).
+- **Later**: Sylvia's sea movement with boats (7.10); Fortress's and Conflux's heroes bring theirs with their factions (6.5); the specialty box in the meeting window (it has no frame yet, `2026-10-25-heroes-meeting.md`); pictures for creature, skill and spell specialties (with 4.4.2–4.4.4, or 10.1); resource specialties already show their resource.
 
 ## Decisions
 

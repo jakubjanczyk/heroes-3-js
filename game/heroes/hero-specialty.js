@@ -10,3 +10,8 @@ export function specialtyIncomeOf(heroes, definitions) {
     heroes.map((hero) => heroOfTheGame(definitions?.heroes, hero.name)?.dailyIncome ?? {})
   )
 }
+
+export function specialtyResourceOf(hero, definitions) {
+  const income = heroOfTheGame(definitions?.heroes, hero?.name)?.dailyIncome ?? {}
+  return Object.keys(income)[0] ?? null
+}

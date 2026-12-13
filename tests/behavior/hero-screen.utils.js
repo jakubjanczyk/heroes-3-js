@@ -344,3 +344,7 @@ export async function holdRightButtonOnHeroScreenDismissButton(user) {
 export async function clickHeroScreenBox(user, label) {
   await user.click(getHeroScreenBox(label))
 }
+
+export function readHeroScreenBoxPicture(label) {
+  return within(getHeroScreenBox(label)).queryByRole('img')?.getAttribute('aria-label') ?? null
+}
