@@ -83,6 +83,7 @@ export const APP_COMMAND_TOWN_RECRUIT_REQUESTED = 'command.town.recruit.requeste
 export const APP_COMMAND_DWELLING_RECRUIT_REQUESTED = 'command.dwelling.recruit.requested'
 // A hero entered a bonus object or a resource generator.
 export const APP_COMMAND_MAP_OBJECT_VISIT_REQUESTED = 'command.mapObject.visit.requested'
+export const APP_COMMAND_BOX_OPEN_REQUESTED = 'command.box.open.requested'
 export const APP_COMMAND_TOWN_BUILDING_VISIT_REQUESTED = 'command.townBuilding.visit.requested'
 export const APP_COMMAND_TOWN_STACK_MOVE_REQUESTED = 'command.town.stackMove.requested'
 export const APP_COMMAND_TOWN_STACK_SPLIT_REQUESTED = 'command.town.stackSplit.requested'
@@ -173,6 +174,7 @@ export const APP_FACT_MONSTER_MOOD_ROLLED = 'fact.monster.mood.rolled'
 export const APP_FACT_RESOURCE_COLLECTED = 'fact.resource.collected'
 export const APP_FACT_ARTIFACT_PICKED_UP = 'fact.artifact.pickedUp'
 export const APP_FACT_ARTIFACT_GUARDS_CHANGED = 'fact.artifact.guards.changed'
+export const APP_FACT_BOX_GUARDS_CHANGED = 'fact.box.guards.changed'
 export const APP_FACT_TOWN_VISITED = 'fact.town.visited'
 export const APP_FACT_TOWN_OPENED = 'fact.town.opened'
 export const APP_FACT_TOWN_LEFT = 'fact.town.left'
@@ -328,6 +330,7 @@ const APP_PERSISTED_FACT_TYPES = new Set([
   APP_FACT_RESOURCE_COLLECTED,
   APP_FACT_ARTIFACT_PICKED_UP,
   APP_FACT_ARTIFACT_GUARDS_CHANGED,
+  APP_FACT_BOX_GUARDS_CHANGED,
   APP_FACT_TOWN_VISITED,
   APP_FACT_TOWN_OPENED,
   APP_FACT_TOWN_LEFT,

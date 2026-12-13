@@ -20,11 +20,11 @@ import { heroDetailsSlice, heroStartingSecondarySkills } from './state/hero-deta
 import { kingdomsSlice } from './state/kingdoms.js'
 import { mageGuildsSlice } from './state/mage-guilds.js'
 import {
-  artifactGuardsSlice,
   dwellingsSlice,
   minesSlice,
   monsterCountsSlice,
   monsterMoodsSlice,
+  objectGuardsSlice,
   treasureChestsSlice,
   visitableObjectsSlice
 } from './state/map-objects.js'
@@ -70,7 +70,7 @@ export const heroesContent = Object.freeze({
     visitableObjectsSlice,
     monsterCountsSlice,
     monsterMoodsSlice,
-    artifactGuardsSlice,
+    objectGuardsSlice,
     treasureChestsSlice,
     kingdomsSlice,
     tavernSlice,

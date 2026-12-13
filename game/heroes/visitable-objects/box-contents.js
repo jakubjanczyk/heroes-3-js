@@ -128,6 +128,8 @@ function creaturesGroup({ creatures = [] }, { hero, definitions }) {
 
 // What opening the box gives, one message for each group that gives something, in the order
 // they are shown; one 'empty' message when nothing is given.
+export const BATTLE_DEFENDER_BOX_GUARDS = 'BOX_GUARDS'
+
 export function boxContentsGroups(contents = {}, context, treasury) {
   const resources = resourcesGains(contents, treasury)
   const groups = [
