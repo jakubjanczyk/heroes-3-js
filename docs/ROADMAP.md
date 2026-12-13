@@ -1462,6 +1462,7 @@ After every step of a battle the battle screen redraws more than changed. A test
 Visual and audio excellence. Last mile.
 
 ### 10.1 Entity Sprites
+- [x] [Griffin Studio](notes/2026-12-13-griffin-studio.md) — a shareable Griffin variant with its own local game
 - [ ] Sprite images for each entity type (hero, all creature types, towns, mines, resources, objects)
 - [ ] Sprite sheets for animated entities
 - [ ] Direction-aware hero sprite (facing direction of movement)

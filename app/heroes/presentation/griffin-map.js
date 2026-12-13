@@ -1,3 +1,4 @@
+import { griffinVariants } from './griffin-variant.js'
 import { pixelStrip } from './pixel-strip.js'
 
 const palette = {
@@ -128,8 +129,9 @@ const body = `
 +++4544+++4444+12a14141++
    --------------------`
 
-function pixels(...frames) {
-  return pixelStrip(palette, 28, ...frames.map((frame) => frame.slice(1)))
+export function mapStrips(strip = pixelStrip) {
+  const poses = [resting, lifting, raised].map((frame) => (frame + shoulders).slice(1))
+  return { wings: strip(palette, 28, ...poses), body: strip(palette, 28, body.slice(1)) }
 }
 
 export function installGriffinStyle(document) {
@@ -137,9 +139,9 @@ export function installGriffinStyle(document) {
   const style = document.createElement('style')
   style.id = 'griffin-map-art'
   const selector = '.entity[data-sprite="griffin"][data-nearby]'
-  const wings = pixels(resting + shoulders, lifting + shoulders, raised + shoulders)
+  const { wings, body } = griffinVariants.get(document)?.art ?? mapStrips()
   style.textContent = `
     ${selector}::before { background: ${wings} }
-    ${selector}::after { background: ${pixels(body)} }`
+    ${selector}::after { background: ${body} }`
   document.head.append(style)
 }

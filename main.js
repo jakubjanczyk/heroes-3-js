@@ -2,9 +2,29 @@ import { bootApp } from './app/boot-app.js'
 import { getSessionDbName } from './app/session-db-name.js'
 import { createEventLog } from './engine/eventlog.js'
 
-if (typeof window !== 'undefined' && typeof document !== 'undefined') {
+async function start() {
+  const dbName = getSessionDbName(window.location.pathname)
+  const text = new URLSearchParams(window.location.search).get('griffin')
+  let options = { dbName }
+  if (text !== null) {
+    try {
+      const { customGame } = await import('./app/heroes/creator/play.js')
+      options = await customGame(text, dbName)
+    } catch (error) {
+      const message = document.createElement('p')
+      message.textContent = error.message
+      const link = document.createElement('a')
+      link.href = './app/heroes/creator/'
+      link.textContent = 'Open Griffin Studio'
+      document.body.replaceChildren(message, link)
+      return
+    }
+  }
   await bootApp({
     busDebug: true,
-    eventLog: createEventLog({ dbName: getSessionDbName(window.location.pathname) })
+    config: options.config,
+    eventLog: createEventLog({ dbName: options.dbName })
   })
 }
+
+if (typeof window !== 'undefined' && typeof document !== 'undefined') await start()

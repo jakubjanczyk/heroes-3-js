@@ -11,9 +11,10 @@ import {
   up
 } from './griffin-art.js'
 import { roost, roostPalette } from './griffin-roost.js'
+import { griffinVariants } from './griffin-variant.js'
 import { pixelStrip } from './pixel-strip.js'
 
-const sheets = {
+export const sheets = {
   portrait: [portrait],
   standing: [standing],
   folded: [folded],
@@ -43,13 +44,16 @@ function installSheet(document, kind) {
   const selector =
     sheet === 'battle' ? ':is(.griffin--battle, .griffin--recruit)' : `.griffin--${sheet}`
   installStyle(document, `griffin-${sheet}-art`, `${selector} > .griffin-sprite`, () => {
+    const variant = griffinVariants.get(document)
+    if (variant) return variant.art[sheet]
     const frames = sheets[sheet].map(({ top, rows }) => '\n'.repeat(top) + rows)
     return pixelStrip(palette, 64, ...frames)
   })
 }
 
 export function addGriffin(document, frame, name, kind = 'portrait') {
-  if (name !== 'GRIFFIN' && name !== 'Griffin' && name !== 'Griffins') return false
+  const singular = griffinVariants.get(document)?.name ?? 'Griffin'
+  if (!['GRIFFIN', singular, `${singular}s`].includes(name)) return false
   installSheet(document, kind)
   const bird = document.createElement('span')
   bird.className = `griffin griffin--${kind}`

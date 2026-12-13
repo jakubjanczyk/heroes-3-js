@@ -1,10 +1,14 @@
 // One horizontal gradient per scanline keeps the number of layers independent of the frame count.
 export function pixelStrip(palette, width, ...frames) {
+  return coloredStrip((key) => palette[key], width, frames)
+}
+
+export function coloredStrip(colorAt, width, frames) {
   const strips = frames.map((frame) => frame.split('\n'))
   const rows = Array.from({ length: Math.max(...strips.map((strip) => strip.length)) }, (_, y) =>
     strips.flatMap((strip) =>
       Array.from({ length: width }, (_, x) => {
-        const color = palette[strip[y]?.[x]]
+        const color = colorAt(strip[y]?.[x], x, y)
         return color ? `#${color}` : 'transparent'
       })
     )
