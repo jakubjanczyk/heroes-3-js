@@ -32,6 +32,7 @@ import {
   APP_COMMAND_BATTLE_TACTICS_END_REQUESTED,
   APP_COMMAND_BATTLE_TACTICS_NEXT_REQUESTED,
   APP_COMMAND_BATTLE_TACTICS_STACK_SELECT_REQUESTED,
+  APP_COMMAND_BATTLE_WALL_BATTERING_REQUESTED,
   APP_FACT_BATTLE_ENDED,
   APP_FACT_WORLD_READY,
   APP_UI_ADVENTURE_MAP_COVERED,
@@ -415,6 +416,9 @@ export const registerBattleViewModule = defineModule(
       return target ? `Shoot the Catapult at the ${target.name}` : ''
     }
 
+    const findWallTarget = (hex) =>
+      shown.wallTargets?.find((target) => target.hexes.some((own) => isSameHex(own, hex))) ?? null
+
     function pickCatapultCursor(hex) {
       if (findCatapultTarget(hex, hoveredTower)) {
         return 'catapult'
@@ -614,6 +618,10 @@ export const registerBattleViewModule = defineModule(
 
     function describeActiveStackHex(hex) {
       const activeStack = findIdleActiveStack()
+      const wall = findWallTarget(hex)
+      if (wall) {
+        return `Throw a boulder at the ${wall.name}`
+      }
       if (findLivingStackOn(hex)) {
         return describeStackHex(hex, activeStack)
       }
@@ -666,6 +674,9 @@ export const registerBattleViewModule = defineModule(
 
     function pickActiveStackCursor(hex) {
       const activeStack = findIdleActiveStack()
+      if (findWallTarget(hex)) {
+        return 'catapult'
+      }
       const stack = findLivingStackOn(hex)
       if (stack) {
         return pickStackCursor(hex, stack, activeStack)
@@ -701,6 +712,10 @@ export const registerBattleViewModule = defineModule(
     }
 
     function findOrderHexes(hex) {
+      const wall = findWallTarget(hex)
+      if (wall) {
+        return wall.hexes
+      }
       const target = findLivingStackOn(hex)
       if (target) {
         const canHit =
@@ -970,7 +985,9 @@ export const registerBattleViewModule = defineModule(
     }
 
     function showCatapultStone(stone) {
-      const catapult = battlefield.querySelector('.battle-catapult')
+      const catapult = stone?.from
+        ? hexElementAt(stone.from)
+        : battlefield.querySelector('.battle-catapult')
       if (!stone || !catapult || battlefield.querySelector('.battle-catapult-stone')) {
         return
       }
@@ -1447,6 +1464,11 @@ export const registerBattleViewModule = defineModule(
     }
 
     function orderStackTo(hex) {
+      const wall = findWallTarget(hex)
+      if (wall) {
+        emit(APP_COMMAND_BATTLE_WALL_BATTERING_REQUESTED, { part: wall.part })
+        return
+      }
       const stack = findLivingStackOn(hex)
       const placing = shown.tactics && findIdleActiveStack()
       if (placing && stack && !areEnemies(stack, placing)) {
@@ -1650,6 +1672,7 @@ export const registerBattleViewModule = defineModule(
     produces: [
       APP_COMMAND_BATTLE_AUTO_COMBAT_REQUESTED,
       APP_COMMAND_BATTLE_CATAPULT_AIM_REQUESTED,
+      APP_COMMAND_BATTLE_WALL_BATTERING_REQUESTED,
       APP_COMMAND_BATTLE_RESULTS_CLOSE_REQUESTED,
       APP_COMMAND_BATTLE_RETREAT_REQUESTED,
       APP_COMMAND_BATTLE_SURRENDER_REQUESTED,

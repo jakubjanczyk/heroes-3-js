@@ -2112,6 +2112,7 @@
     "aiValue": 1266,
     "shots": 16,
     "abilities": ["ranged"],
+    "battersWalls": "BASIC",
     "abilityText": "Attacks siege walls."
   },
   "CYCLOPS_KING": {
@@ -2134,6 +2135,7 @@
     "aiValue": 1433,
     "shots": 24,
     "abilities": ["ranged"],
+    "battersWalls": "ADVANCED",
     "abilityText": "Attacks siege walls."
   },
   "BEHEMOTH": {
