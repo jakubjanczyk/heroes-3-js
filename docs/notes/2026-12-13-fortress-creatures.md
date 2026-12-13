@@ -79,8 +79,50 @@ Checked against the wiki's raw page source (`Template:Creature/<name>` for each,
 - `findStacksAdjacent` in `game/heroes/battle-three-heads.js`, picked in `alsoHitTargetFinder` (`game/heroes/battle.js`) when the striker `attacksAllAdjacent`. A two-hex Hydra standing as the attacker hits enemies next to its back half too, and a two-hex attacker may strike with its back half.
 - The demo map holds Gnolls, Lizardmen, Serpent Flies, Basilisks, Gorgons, Wyverns and a Hydra east of the Tower town (`node scripts/demo-map.mjs 46,36`).
 
+## The flies' dispelling and Weakness (6.5.22b)
+
+Checked against the wiki's raw page source ("Serpent Fly and Dragon Fly", quoting the SoD manual) and the reference engine (`config/creatures/fortress.json`, its `dispelHelpful` spell in `config/spells/ability.json`, and its after-attack casting in the server's battle code).
+
+- **When**: after every melee hit of either fly, also when they strike back (the engine casts after each attack, a strike back included, as the Medusas' Stone Gaze here). Chance 100% for both (engine: `SPELL_AFTER_ATTACK` val 100; wiki: "every time they attack"). Nothing when the hit kills the whole target. The flies don't shoot, so no ranged case.
+- **Dispelling**: removes every helpful spell from the target (the engine's dispel with `dispelPositive` only; wiki: "they can only dispel beneficial magic"), and only from the target, not from the stacks also hit. No stack is immune and it can't be resisted (wiki: "No creatures are immune to it and it can not be resisted in any way"; engine: `ignoreImmunity`). So it also takes Anti-Magic off (wiki: "thus enabling them to dispel Anti-Magic"). Harmful spells (Slow, Curse, binding, Weakness) stay; so does a spell that can't be removed. The clone isn't a spell put on a stack in the engine; it stays.
+- **Before the strike back**: the cast comes right after the hit, so a Blessed or Bloodlusted target strikes back without it (engine order: cast after the attack, then the strike back).
+- **Dragon Flies' Weakness**: cast on the target after the hit, for 3 rounds (wiki). Being a normal spell, it goes through immunity (a stack immune to level 2 spells, or Anti-Magic'd before the dispel takes it off) and magic resistance (the engine checks `canBeCastAt` and the spell's resistance; the wiki says only the dispel can't be resisted). The engine casts Weakness first, then the dispel (spells after an attack go in spell order, Weakness 61 before 78); as the dispel never takes off a harmful spell, the order changes nothing, except that a target with Anti-Magic stays protected from the Weakness of the hit that takes the Anti-Magic off.
+- **Log**: no line for either (the engine's ability caster writes no cast line, and neither spell has a line of its own, unlike Stone Gaze or Blind). The target flashes with the Weakness hit effect, as other spells after an attack do; the dispel flashes the target with Dispel's spell-hit effect (our call, approved: we don't have the engine's own animation, so the Dispel spell's flash stands in).
+
+## What we decided (6.5.22b)
+
+- `dispelsHelpfulAfterAttack: true` on `SERPENT_FLY` and `DRAGON_FLY`, carried by `createStack` (`game/heroes/battle.js:227`), applied in `castAfterHit` (`game/heroes/battle.js:1347`) before the spell's roll, so the struck stack passed to the strike back is already without its helpful spells. Being certain, it needs no saved roll: `strikeStack` (`:1562`) takes the helpful spells off the target again when the facts are replayed, from the attacker's ability, after the hit (target still alive).
+- `spellAfterAttack: { "spell": "WEAKNESS", "chance": 100, "rounds": 3, "skill": 2 }` on `DRAGON_FLY` (advanced, −6 Attack, as the wiki says; the engine's level 0 would be −3; approved): data only, the code already rolls, resists and saves it (`castsSpell`).
+
+## How it is built (6.5.22b)
+
+- `game/data/monsters.json:2272` (`SERPENT_FLY`), `:2295` (`DRAGON_FLY`).
+- `game/heroes/battle.js`: `createStack` (`:227`), `castAfterHit` (`:1347`), `strikeStack` (`:1562`); a `removeHelpfulSpellsFrom` beside `removeSpellsFrom` (`:1728`), filtering out `helpful` spells (`removable: false` stays).
+- Tests: a new `tests/behavior/behavior.battle-dispelling-attack.test.js`, built as `tests/behavior/behavior.battle-stone-gaze.test.js` and `behavior.battle-blinding-attack.test.js`: builder creatures (`aCreatureDefinition().withDispelsHelpfulAfterAttack(true)`, `.withSpellAfterAttack(...)`), the hero's casts from `tests/behavior/battle-lasting-spells.fixtures.js` (`aCaster`, `aFight`, `PIKEMEN_CLOSE_BY`, `attackPikemenAfter`), `startBattle`, `castSpellAt`, `attackBattleHexFrom`, `readBattleStacks`, `reloadBattle`, the creature window for the spells on a stack (`tests/behavior/battle.utils.js`).
+
+## Planned scenarios (6.5.22b)
+
+`tests/behavior/behavior.battle-dispelling-attack.test.js`:
+
+- given the Pikemen are Blessed and Hasted when the Dispellers hit them then neither spell is on them any more
+- given the Pikemen are Slowed and Blessed when the Dispellers hit them then Slow stays on them and Bless is gone
+- given the Pikemen have Anti-Magic when the Dispellers hit them then Anti-Magic is gone
+- given the Pikemen are Bloodlusted when the Dispellers attack them then the Pikemen strike back without Bloodlust's bonus
+- given the Swordsmen are Blessed when they attack the Dispellers and are struck back then Bless is gone from the Swordsmen
+- given the Dispellers' hit kills the whole stack then nothing more happens (no error, the log has only the damage line)
+- given the Dispellers hit a stack immune to spells then its helpful spells are gone all the same
+- given the Dispellers hit Resisters then resistance doesn't stop the dispelling
+- given the Dispellers took Bless off the Pikemen when the page reloads then Bless is still gone
+- given the Weakeners hit the Pikemen then the Pikemen have Weakness for three rounds and their Attack is lower by the spell's amount
+- given the Weakeners hit Resisters when the resistance roll succeeds then they get no Weakness
+- given the Weakeners hit a stack immune to level 2 spells then it gets no Weakness
+- given the Weakeners hit the Pikemen then the log has no line for the Weakness after the damage line
+- given the Weakeners weakened the Pikemen when the page reloads then the Pikemen still have Weakness
+
 ## Left for later (6.5.22)
 
-- 6.5.22b, c, d as above, each planned with its own sources check when it comes.
+- 6.5.22c, d as above, each planned with its own sources check when it comes.
 - The hover's damage estimate shows only the target's, as for the Cerberi.
 - The Gnolls' Captain's Quarters growth: with Fortress's town.
+- The flies' spells blocked on Cursed Ground and by Magic Plains' level: with the special battlefields (5.3).
+- The computer weighing the flies' dispel when picking a target: with the smarter combat AI's weighing (5.7b).
