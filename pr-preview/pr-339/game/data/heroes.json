@@ -1,0 +1,803 @@
+{
+  "ORRIN": {
+    "name": "Orrin",
+    "heroClass": "KNIGHT",
+    "secondarySkills": [
+      {
+        "skill": "LEADERSHIP",
+        "level": "BASIC"
+      },
+      {
+        "skill": "ARCHERY",
+        "level": "BASIC"
+      }
+    ],
+    "specialty": {
+      "name": "Archery",
+      "description": "Receives a 5% per level bonus to Archery skill percentage."
+    }
+  },
+  "VALESKA": {
+    "name": "Valeska",
+    "heroClass": "KNIGHT",
+    "secondarySkills": [
+      {
+        "skill": "LEADERSHIP",
+        "level": "BASIC"
+      },
+      {
+        "skill": "ARCHERY",
+        "level": "BASIC"
+      }
+    ],
+    "startingArmy": [
+      {
+        "creature": "ARCHER",
+        "min": 4,
+        "max": 7
+      },
+      {
+        "creature": "ARCHER",
+        "min": 4,
+        "max": 7
+      },
+      {
+        "creature": "ARCHER",
+        "min": 4,
+        "max": 7
+      }
+    ],
+    "specialty": {
+      "name": "Archers",
+      "description": "Increases the Attack and Defense skills of any Archers or Marksmen for each level attained after 2nd level."
+    }
+  },
+  "EDRIC": {
+    "name": "Edric",
+    "heroClass": "KNIGHT",
+    "secondarySkills": [
+      {
+        "skill": "LEADERSHIP",
+        "level": "BASIC"
+      },
+      {
+        "skill": "ARMORER",
+        "level": "BASIC"
+      }
+    ],
+    "startingArmy": [
+      {
+        "creature": "PIKEMAN",
+        "min": 10,
+        "max": 20
+      },
+      {
+        "creature": "GRIFFIN",
+        "min": 2,
+        "max": 3
+      },
+      {
+        "creature": "GRIFFIN",
+        "min": 2,
+        "max": 3
+      }
+    ],
+    "specialty": {
+      "name": "Griffins",
+      "description": "Increases the Attack and Defense skills of any Griffins or Royal Griffins or each level attained after 3rd level."
+    }
+  },
+  "SYLVIA": {
+    "name": "Sylvia",
+    "heroClass": "KNIGHT",
+    "secondarySkills": [
+      {
+        "skill": "LEADERSHIP",
+        "level": "BASIC"
+      },
+      {
+        "skill": "NAVIGATION",
+        "level": "BASIC"
+      }
+    ],
+    "specialty": {
+      "name": "Navigation",
+      "description": "Receives a 5% per level bonus to Navigation skill percentage."
+    }
+  },
+  "LORD_HAART": {
+    "name": "Lord Haart",
+    "heroClass": "KNIGHT",
+    "secondarySkills": [
+      {
+        "skill": "LEADERSHIP",
+        "level": "BASIC"
+      },
+      {
+        "skill": "ESTATES",
+        "level": "BASIC"
+      }
+    ],
+    "specialty": {
+      "name": "Estates",
+      "description": "Receives a 5% per level bonus to Estates skill."
+    }
+  },
+  "SORSHA": {
+    "name": "Sorsha",
+    "heroClass": "KNIGHT",
+    "secondarySkills": [
+      {
+        "skill": "LEADERSHIP",
+        "level": "BASIC"
+      },
+      {
+        "skill": "OFFENSE",
+        "level": "BASIC"
+      }
+    ],
+    "specialty": {
+      "name": "Swordsmen",
+      "description": "Increases the Attack and Defense skills of any Swordsmen or Crusaders for each level attained after 4th level."
+    }
+  },
+  "CHRISTIAN": {
+    "name": "Christian",
+    "heroClass": "KNIGHT",
+    "secondarySkills": [
+      {
+        "skill": "LEADERSHIP",
+        "level": "BASIC"
+      },
+      {
+        "skill": "ARTILLERY",
+        "level": "BASIC"
+      }
+    ],
+    "startingArmy": [
+      {
+        "creature": "PIKEMAN",
+        "min": 10,
+        "max": 20
+      },
+      {
+        "warMachine": "BALLISTA",
+        "min": 1,
+        "max": 1
+      },
+      {
+        "creature": "GRIFFIN",
+        "min": 2,
+        "max": 3
+      }
+    ],
+    "specialty": {
+      "name": "Ballista",
+      "description": "Increases the Attack and Defense skill of any Ballista for each level attained after 4th level."
+    }
+  },
+  "TYRIS": {
+    "name": "Tyris",
+    "heroClass": "KNIGHT",
+    "secondarySkills": [
+      {
+        "skill": "LEADERSHIP",
+        "level": "BASIC"
+      },
+      {
+        "skill": "TACTICS",
+        "level": "BASIC"
+      }
+    ],
+    "specialty": {
+      "name": "Cavaliers",
+      "description": "Increases the Attack and Defense skills of any Cavaliers or Champions for each level attained after 6th level."
+    }
+  },
+  "RION": {
+    "name": "Rion",
+    "heroClass": "CLERIC",
+    "secondarySkills": [
+      {
+        "skill": "WISDOM",
+        "level": "BASIC"
+      },
+      {
+        "skill": "FIRST_AID",
+        "level": "BASIC"
+      }
+    ],
+    "spellBook": true,
+    "spells": ["STONE_SKIN"],
+    "startingArmy": [
+      {
+        "creature": "PIKEMAN",
+        "min": 10,
+        "max": 20
+      },
+      {
+        "warMachine": "FIRST_AID_TENT",
+        "min": 1,
+        "max": 1
+      },
+      {
+        "creature": "GRIFFIN",
+        "min": 2,
+        "max": 3
+      }
+    ],
+    "specialty": {
+      "name": "First Aid",
+      "description": "Receives a 5% per level bonus to First Aid skill."
+    }
+  },
+  "ADELA": {
+    "name": "Adela",
+    "heroClass": "CLERIC",
+    "secondarySkills": [
+      {
+        "skill": "WISDOM",
+        "level": "BASIC"
+      },
+      {
+        "skill": "DIPLOMACY",
+        "level": "BASIC"
+      }
+    ],
+    "spellBook": true,
+    "spells": ["BLESS"],
+    "specialty": {
+      "name": "Bless",
+      "description": "Casts Bless with increased effect, based on hero level compared to the level of the target unit (the bonus is greater when used on weaker units)."
+    }
+  },
+  "CUTHBERT": {
+    "name": "Cuthbert",
+    "heroClass": "CLERIC",
+    "secondarySkills": [
+      {
+        "skill": "WISDOM",
+        "level": "BASIC"
+      },
+      {
+        "skill": "ESTATES",
+        "level": "BASIC"
+      }
+    ],
+    "spellBook": true,
+    "spells": ["WEAKNESS"],
+    "specialty": {
+      "name": "Weakness",
+      "description": "Casts Weakness with increased effect, based on hero level compared to the level of the target unit (the bonus is greater when used on weaker units)."
+    }
+  },
+  "ADELAIDE": {
+    "name": "Adelaide",
+    "heroClass": "CLERIC",
+    "secondarySkills": [
+      {
+        "skill": "WISDOM",
+        "level": "ADVANCED"
+      }
+    ],
+    "spellBook": true,
+    "spells": ["FROST_RING"],
+    "specialty": {
+      "name": "Frost Ring",
+      "description": "Casts Frost Ring with increased effect, based on hero level compared to the level of the target unit (the bonus is greater when used on weaker units)."
+    }
+  },
+  "INGHAM": {
+    "name": "Ingham",
+    "heroClass": "CLERIC",
+    "secondarySkills": [
+      {
+        "skill": "WISDOM",
+        "level": "BASIC"
+      },
+      {
+        "skill": "MYSTICISM",
+        "level": "BASIC"
+      }
+    ],
+    "spellBook": true,
+    "spells": ["CURSE"],
+    "specialty": {
+      "name": "Monks",
+      "description": "Increases the Attack and Defense skills of any Monks or Zealots for each level attained after 5th level."
+    }
+  },
+  "SANYA": {
+    "name": "Sanya",
+    "heroClass": "CLERIC",
+    "secondarySkills": [
+      {
+        "skill": "WISDOM",
+        "level": "BASIC"
+      },
+      {
+        "skill": "EAGLE_EYE",
+        "level": "BASIC"
+      }
+    ],
+    "spellBook": true,
+    "spells": ["DISPEL"],
+    "specialty": {
+      "name": "Eagle Eye",
+      "description": "Receives a 5% per level bonus to Eagle Eye skill percentage."
+    }
+  },
+  "LOYNIS": {
+    "name": "Loynis",
+    "heroClass": "CLERIC",
+    "secondarySkills": [
+      {
+        "skill": "WISDOM",
+        "level": "BASIC"
+      },
+      {
+        "skill": "LEARNING",
+        "level": "BASIC"
+      }
+    ],
+    "spellBook": true,
+    "spells": ["PRAYER"],
+    "specialty": {
+      "name": "Prayer",
+      "description": "Casts Prayer with increased effect, based on hero level compared to the level of the target unit (the bonus is greater when used on weaker units)."
+    }
+  },
+  "CAITLIN": {
+    "name": "Caitlin",
+    "heroClass": "CLERIC",
+    "secondarySkills": [
+      {
+        "skill": "WISDOM",
+        "level": "BASIC"
+      },
+      {
+        "skill": "INTELLIGENCE",
+        "level": "BASIC"
+      }
+    ],
+    "spellBook": true,
+    "spells": ["CURE"],
+    "specialty": {
+      "name": "+350 Gold",
+      "description": "Increases kingdom's income by 350 gold per day."
+    },
+    "dailyIncome": {
+      "GOLD_PILE": 350
+    }
+  },
+  "MEPHALA": {
+    "name": "Mephala",
+    "heroClass": "RANGER",
+    "secondarySkills": [
+      {
+        "skill": "LEADERSHIP",
+        "level": "BASIC"
+      },
+      {
+        "skill": "ARMORER",
+        "level": "BASIC"
+      }
+    ],
+    "specialty": {
+      "name": "Armorer",
+      "description": "Receives a 5% per level bonus to Armorer skill percentage."
+    }
+  },
+  "UFRETIN": {
+    "name": "Ufretin",
+    "heroClass": "RANGER",
+    "secondarySkills": [
+      {
+        "skill": "RESISTANCE",
+        "level": "BASIC"
+      },
+      {
+        "skill": "LUCK",
+        "level": "BASIC"
+      }
+    ],
+    "startingArmy": [
+      {
+        "creature": "DWARF",
+        "min": 3,
+        "max": 5
+      },
+      {
+        "creature": "DWARF",
+        "min": 3,
+        "max": 5
+      },
+      {
+        "creature": "DWARF",
+        "min": 3,
+        "max": 5
+      }
+    ],
+    "specialty": {
+      "name": "Dwarves",
+      "description": "Increases the Attack and Defense skills of any Dwarves of Battle Dwarves for each level attained after 2nd level."
+    }
+  },
+  "JENOVA": {
+    "name": "Jenova",
+    "heroClass": "RANGER",
+    "secondarySkills": [
+      {
+        "skill": "ARCHERY",
+        "level": "ADVANCED"
+      }
+    ],
+    "specialty": {
+      "name": "+350 Gold",
+      "description": "Increases kingdom's income by 350 gold per day."
+    },
+    "dailyIncome": {
+      "GOLD_PILE": 350
+    }
+  },
+  "RYLAND": {
+    "name": "Ryland",
+    "heroClass": "RANGER",
+    "secondarySkills": [
+      {
+        "skill": "LEADERSHIP",
+        "level": "BASIC"
+      },
+      {
+        "skill": "DIPLOMACY",
+        "level": "BASIC"
+      }
+    ],
+    "specialty": {
+      "name": "Dendroids",
+      "description": "Increases the Attack and Defense skills of any Dendroid Guards or Soldiers for each level attained after 5th level."
+    }
+  },
+  "THORGRIM": {
+    "name": "Thorgrim",
+    "heroClass": "RANGER",
+    "secondarySkills": [
+      {
+        "skill": "RESISTANCE",
+        "level": "ADVANCED"
+      }
+    ],
+    "specialty": {
+      "name": "Resistance",
+      "description": "Receives a 5% per level bonus to Resistance skill percentage."
+    }
+  },
+  "IVOR": {
+    "name": "Ivor",
+    "heroClass": "RANGER",
+    "secondarySkills": [
+      {
+        "skill": "ARCHERY",
+        "level": "BASIC"
+      },
+      {
+        "skill": "OFFENSE",
+        "level": "BASIC"
+      }
+    ],
+    "startingArmy": [
+      {
+        "creature": "CENTAUR",
+        "min": 12,
+        "max": 24
+      },
+      {
+        "creature": "WOOD_ELF",
+        "min": 3,
+        "max": 6
+      },
+      {
+        "creature": "WOOD_ELF",
+        "min": 3,
+        "max": 6
+      }
+    ],
+    "specialty": {
+      "name": "Elves",
+      "description": "Increases the Attack and Defense skills of any Wood Elves or Grand Elves for each level attained after 3rd level."
+    }
+  },
+  "CLANCY": {
+    "name": "Clancy",
+    "heroClass": "RANGER",
+    "secondarySkills": [
+      {
+        "skill": "RESISTANCE",
+        "level": "BASIC"
+      },
+      {
+        "skill": "PATHFINDING",
+        "level": "BASIC"
+      }
+    ],
+    "specialty": {
+      "name": "Unicorns",
+      "description": "Increases the Attack and Defense skills of any Unicorns or War Unicorns for each level attained after 6th level."
+    }
+  },
+  "KYRRE": {
+    "name": "Kyrre",
+    "heroClass": "RANGER",
+    "secondarySkills": [
+      {
+        "skill": "LOGISTICS",
+        "level": "BASIC"
+      },
+      {
+        "skill": "ARCHERY",
+        "level": "BASIC"
+      }
+    ],
+    "specialty": {
+      "name": "Logistics",
+      "description": "Receives a 5% per level bonus to Logistics skill percentage."
+    }
+  },
+  "CORONIUS": {
+    "name": "Coronius",
+    "heroClass": "DRUID",
+    "secondarySkills": [
+      {
+        "skill": "WISDOM",
+        "level": "BASIC"
+      },
+      {
+        "skill": "SCHOLAR",
+        "level": "BASIC"
+      }
+    ],
+    "spellBook": true,
+    "spells": ["SLAYER"],
+    "specialty": {
+      "name": "Slayer",
+      "description": "Casts Slayer with increased effect, based on hero level compared to the level of the target unit (the bonus is greater when used on weaker units)."
+    }
+  },
+  "ULAND": {
+    "name": "Uland",
+    "heroClass": "DRUID",
+    "secondarySkills": [
+      {
+        "skill": "WISDOM",
+        "level": "ADVANCED"
+      },
+      {
+        "skill": "BALLISTICS",
+        "level": "BASIC"
+      }
+    ],
+    "spellBook": true,
+    "spells": ["CURE"],
+    "specialty": {
+      "name": "Cure",
+      "description": "Casts Cure with increased effect, based on hero level compared to the level of the target unit (the bonus is greater when used on weaker units)."
+    }
+  },
+  "ELLESHAR": {
+    "name": "Elleshar",
+    "heroClass": "DRUID",
+    "secondarySkills": [
+      {
+        "skill": "WISDOM",
+        "level": "BASIC"
+      },
+      {
+        "skill": "INTELLIGENCE",
+        "level": "BASIC"
+      }
+    ],
+    "spellBook": true,
+    "spells": ["CURSE"],
+    "specialty": {
+      "name": "Intelligence",
+      "description": "Receives a 5% per level bonus to Intelligence skill percentage."
+    }
+  },
+  "GEM": {
+    "name": "Gem",
+    "heroClass": "DRUID",
+    "secondarySkills": [
+      {
+        "skill": "FIRST_AID",
+        "level": "BASIC"
+      },
+      {
+        "skill": "WISDOM",
+        "level": "BASIC"
+      }
+    ],
+    "spellBook": true,
+    "spells": ["SUMMON_BOAT"],
+    "startingArmy": [
+      {
+        "creature": "CENTAUR",
+        "min": 12,
+        "max": 24
+      },
+      {
+        "warMachine": "FIRST_AID_TENT",
+        "min": 1,
+        "max": 1
+      },
+      {
+        "creature": "WOOD_ELF",
+        "min": 3,
+        "max": 6
+      }
+    ],
+    "specialty": {
+      "name": "First Aid",
+      "description": "Receives a 5% per level bonus to First Aid skill."
+    }
+  },
+  "MALCOM": {
+    "name": "Malcom",
+    "heroClass": "DRUID",
+    "secondarySkills": [
+      {
+        "skill": "WISDOM",
+        "level": "BASIC"
+      },
+      {
+        "skill": "EAGLE_EYE",
+        "level": "BASIC"
+      }
+    ],
+    "spellBook": true,
+    "spells": ["MAGIC_ARROW"],
+    "specialty": {
+      "name": "Eagle Eye",
+      "description": "Receives a 5% per level bonus to Eagle Eye skill percentage."
+    }
+  },
+  "MELODIA": {
+    "name": "Melodia",
+    "heroClass": "DRUID",
+    "secondarySkills": [
+      {
+        "skill": "WISDOM",
+        "level": "BASIC"
+      },
+      {
+        "skill": "LUCK",
+        "level": "BASIC"
+      }
+    ],
+    "spellBook": true,
+    "spells": ["FORTUNE"],
+    "specialty": {
+      "name": "Fortune",
+      "description": "Casts Fortune with increased effect, based on hero level compared to the level of the target unit (the bonus is greater when used on weaker units)."
+    }
+  },
+  "ALAGAR": {
+    "name": "Alagar",
+    "heroClass": "DRUID",
+    "secondarySkills": [
+      {
+        "skill": "WISDOM",
+        "level": "BASIC"
+      },
+      {
+        "skill": "SORCERY",
+        "level": "BASIC"
+      }
+    ],
+    "spellBook": true,
+    "spells": ["ICE_BOLT"],
+    "specialty": {
+      "name": "Ice Bolt",
+      "description": "Casts Ice Bolt with increased effect, based on hero level compared to the level of the target unit (the bonus is greater when used on weaker units)."
+    }
+  },
+  "AERIS": {
+    "name": "Aeris",
+    "heroClass": "DRUID",
+    "secondarySkills": [
+      {
+        "skill": "WISDOM",
+        "level": "BASIC"
+      },
+      {
+        "skill": "SCOUTING",
+        "level": "BASIC"
+      }
+    ],
+    "spellBook": true,
+    "spells": ["PROTECTION_FROM_AIR"],
+    "specialty": {
+      "name": "Pegasi",
+      "description": "Increases the Attack and Defense skills of any Pegasi or Silver Pegasi for each level attained after 4th level."
+    }
+  },
+  "PIQUEDRAM": {"name": "Piquedram", "heroClass": "ALCHEMIST", "secondarySkills": [{"skill": "MYSTICISM", "level": "BASIC"}, {"skill": "SCOUTING", "level": "BASIC"}], "spellBook": true, "spells": ["SHIELD"], "startingArmy": [{"creature": "STONE_GARGOYLE", "min": 3, "max": 5}, {"creature": "STONE_GARGOYLE", "min": 3, "max": 5}, {"creature": "STONE_GARGOYLE", "min": 3, "max": 5}], "specialty": {"name": "Gargoyles", "description": "Increases the Attack and Defense skills of any Stone or Obsidian Gargoyles for each level attained after 2nd level."}},
+  "THANE": {"name": "Thane", "heroClass": "ALCHEMIST", "secondarySkills": [{"skill": "SCHOLAR", "level": "ADVANCED"}], "spellBook": true, "spells": ["MAGIC_ARROW"], "specialty": {"name": "Genies", "description": "Increases the Attack and Defense skills of any Genies or Master Genies for each level attained after 5th level."}},
+  "JOSEPHINE": {"name": "Josephine", "heroClass": "ALCHEMIST", "secondarySkills": [{"skill": "MYSTICISM", "level": "BASIC"}, {"skill": "SORCERY", "level": "BASIC"}], "spellBook": true, "spells": ["HASTE"], "startingArmy": [{"creature": "GREMLIN", "min": 30, "max": 40}, {"creature": "STONE_GOLEM", "min": 2, "max": 2}, {"creature": "STONE_GOLEM", "min": 2, "max": 3}], "specialty": {"name": "Golems", "description": "Increases the Attack and Defense skills of any Stone or Iron Golems for each level attained after 3rd level."}},
+  "NEELA": {"name": "Neela", "heroClass": "ALCHEMIST", "secondarySkills": [{"skill": "SCHOLAR", "level": "BASIC"}, {"skill": "ARMORER", "level": "BASIC"}], "spellBook": true, "spells": ["SHIELD"], "specialty": {"name": "Armorer", "description": "Receives a 5% per level bonus to Armorer skill percentage."}},
+  "TOROSAR": {"name": "Torosar", "heroClass": "ALCHEMIST", "secondarySkills": [{"skill": "MYSTICISM", "level": "BASIC"}, {"skill": "TACTICS", "level": "BASIC"}], "spellBook": true, "spells": ["MAGIC_ARROW"], "startingArmy": [{"creature": "GREMLIN", "min": 30, "max": 40}, {"warMachine": "BALLISTA", "min": 1, "max": 1}, {"creature": "STONE_GOLEM", "min": 2, "max": 3}], "specialty": {"name": "Ballista", "description": "Increases the Attack and Defense skill of any Ballista for each level attained after 4th level."}},
+  "FAFNER": {"name": "Fafner", "heroClass": "ALCHEMIST", "secondarySkills": [{"skill": "SCHOLAR", "level": "BASIC"}, {"skill": "RESISTANCE", "level": "BASIC"}], "spellBook": true, "spells": ["HASTE"], "specialty": {"name": "Nagas", "description": "Increases the Attack and Defense skills of any Nagas or Naga Queens for each level attained after 6th level."}},
+  "RISSA": {"name": "Rissa", "heroClass": "ALCHEMIST", "secondarySkills": [{"skill": "MYSTICISM", "level": "BASIC"}, {"skill": "OFFENSE", "level": "BASIC"}], "spellBook": true, "spells": ["MAGIC_ARROW"], "specialty": {"name": "+1 Mercury", "description": "Increases kingdom's mercury production by 1 per day."}, "dailyIncome": {"MERCURY_PILE": 1}},
+  "IONA": {"name": "Iona", "heroClass": "ALCHEMIST", "secondarySkills": [{"skill": "SCHOLAR", "level": "BASIC"}, {"skill": "INTELLIGENCE", "level": "BASIC"}], "spellBook": true, "spells": ["MAGIC_ARROW"], "specialty": {"name": "Genies", "description": "Increases the Attack and Defense skills of any Genies or Master Genies for each level attained after 5th level."}},
+  "ASTRAL": {"name": "Astral", "heroClass": "WIZARD", "secondarySkills": [{"skill": "WISDOM", "level": "ADVANCED"}], "spellBook": true, "spells": ["HYPNOTIZE"], "specialty": {"name": "Hypnotize", "description": "Casts Hypnotize with increased effect, based on hero level compared to the level of the target unit (the bonus is greater when used on weaker units)."}},
+  "HALON": {"name": "Halon", "heroClass": "WIZARD", "secondarySkills": [{"skill": "WISDOM", "level": "BASIC"}, {"skill": "MYSTICISM", "level": "BASIC"}], "spellBook": true, "spells": ["STONE_SKIN"], "specialty": {"name": "Mysticism", "description": "Receives a 5% per level bonus to Mysticism skill."}},
+  "SERENA": {"name": "Serena", "heroClass": "WIZARD", "secondarySkills": [{"skill": "EAGLE_EYE", "level": "BASIC"}, {"skill": "WISDOM", "level": "BASIC"}], "spellBook": true, "spells": ["DISPEL"], "specialty": {"name": "Eagle Eye", "description": "Receives a 5% per level bonus to Eagle Eye skill percentage."}},
+  "DAREMYTH": {"name": "Daremyth", "heroClass": "WIZARD", "secondarySkills": [{"skill": "WISDOM", "level": "BASIC"}, {"skill": "INTELLIGENCE", "level": "BASIC"}], "spellBook": true, "spells": ["FORTUNE"], "specialty": {"name": "Fortune", "description": "Casts Fortune with increased effect, based on hero level compared to the level of the target unit (the bonus is greater when used on weaker units)."}},
+  "THEODORUS": {"name": "Theodorus", "heroClass": "WIZARD", "secondarySkills": [{"skill": "WISDOM", "level": "BASIC"}, {"skill": "BALLISTICS", "level": "BASIC"}], "spellBook": true, "spells": ["SHIELD"], "specialty": {"name": "Magi", "description": "Increases the Attack and Defense skills of any Magi or Arch Magi for each level attained after 4th level."}},
+  "SOLMYR": {"name": "Solmyr", "heroClass": "WIZARD", "secondarySkills": [{"skill": "WISDOM", "level": "BASIC"}, {"skill": "SORCERY", "level": "BASIC"}], "spellBook": true, "spells": ["CHAIN_LIGHTNING"], "specialty": {"name": "Ch. Lightning", "description": "Casts Chain Lightning with increased effect, based on hero level compared to the level of the target unit (the bonus is greater when used on weaker units)."}},
+  "CYRA": {"name": "Cyra", "heroClass": "WIZARD", "secondarySkills": [{"skill": "WISDOM", "level": "BASIC"}, {"skill": "DIPLOMACY", "level": "BASIC"}], "spellBook": true, "spells": ["HASTE"], "specialty": {"name": "Haste", "description": "Casts Haste with increased effect, based on hero level compared to the level of the target unit (the bonus is greater when used on weaker units)."}},
+  "AINE": {"name": "Aine", "heroClass": "WIZARD", "secondarySkills": [{"skill": "WISDOM", "level": "BASIC"}, {"skill": "SCHOLAR", "level": "BASIC"}], "spellBook": true, "spells": ["CURSE"], "specialty": {"name": "+350 Gold", "description": "Increases kingdom's income by 350 gold per day."}, "dailyIncome": {"GOLD_PILE": 350}},
+  "FIONA": { "name": "Fiona", "heroClass": "DEMONIAC", "secondarySkills": [{ "skill": "SCOUTING", "level": "ADVANCED" }], "startingArmy": [{ "creature": "IMP", "min": 15, "max": 25 }, { "creature": "HELL_HOUND", "min": 3, "max": 4 }, { "creature": "HELL_HOUND", "min": 3, "max": 4 }], "specialty": {"name": "Hell Hounds", "description": "Increases the Attack and Defense skills of any Hell Hounds or Cerberi for each level attained after 3rd level."} },
+  "RASHKA": { "name": "Rashka", "heroClass": "DEMONIAC", "secondarySkills": [{ "skill": "SCHOLAR", "level": "BASIC" }, { "skill": "WISDOM", "level": "BASIC" }], "specialty": {"name": "Efreet", "description": "Increases the Attack and Defense skills of any Efreet or Efreet Sultans for each level attained after 6th level."} },
+  "MARIUS": { "name": "Marius", "heroClass": "DEMONIAC", "secondarySkills": [{ "skill": "ARMORER", "level": "ADVANCED" }], "specialty": {"name": "Demons", "description": "Increases the Attack and Defense skills of any Demons or Horned Demons for each level attained after 4th level."} },
+  "IGNATIUS": { "name": "Ignatius", "heroClass": "DEMONIAC", "secondarySkills": [{ "skill": "TACTICS", "level": "BASIC" }, { "skill": "RESISTANCE", "level": "BASIC" }], "startingArmy": [{ "creature": "IMP", "min": 15, "max": 25 }, { "creature": "IMP", "min": 15, "max": 25 }, { "creature": "IMP", "min": 15, "max": 25 }], "specialty": {"name": "Imps", "description": "Increases the Attack and Defense skills of any Imps or Familiars for each level attained after 1st level."} },
+  "OCTAVIA": { "name": "Octavia", "heroClass": "DEMONIAC", "secondarySkills": [{ "skill": "SCHOLAR", "level": "BASIC" }, { "skill": "OFFENSE", "level": "BASIC" }], "specialty": {"name": "+350 Gold", "description": "Increases kingdom's income by 350 gold per day."}, "dailyIncome": {"GOLD_PILE": 350} },
+  "CALH": { "name": "Calh", "heroClass": "DEMONIAC", "secondarySkills": [{ "skill": "ARCHERY", "level": "BASIC" }, { "skill": "SCOUTING", "level": "BASIC" }], "startingArmy": [{ "creature": "GOG", "min": 4, "max": 7 }, { "creature": "GOG", "min": 4, "max": 7 }, { "creature": "GOG", "min": 4, "max": 7 }], "specialty": {"name": "Gogs", "description": "Increases the Attack and Defense skills of any Gogs or Magogs for each level attained after 2nd level."} },
+  "PYRE": { "name": "Pyre", "heroClass": "DEMONIAC", "secondarySkills": [{ "skill": "LOGISTICS", "level": "BASIC" }, { "skill": "ARTILLERY", "level": "BASIC" }], "startingArmy": [{ "creature": "IMP", "min": 15, "max": 25 }, { "warMachine": "BALLISTA", "min": 1, "max": 1 }, { "creature": "HELL_HOUND", "min": 3, "max": 4 }], "specialty": {"name": "Ballista", "description": "Increases the Attack and Defense skill of any Ballista for each level attained after 4th level."} },
+  "NYMUS": { "name": "Nymus", "heroClass": "DEMONIAC", "secondarySkills": [{ "skill": "OFFENSE", "level": "ADVANCED" }], "specialty": {"name": "Pit Fiends", "description": "Increases the Attack and Defense skills of any Pit Fiends or Lords for each level attained after 5th level."} },
+  "AYDEN": { "name": "Ayden", "heroClass": "HERETIC", "secondarySkills": [{ "skill": "WISDOM", "level": "BASIC" }, { "skill": "INTELLIGENCE", "level": "BASIC" }], "spellBook": true, "spells": ["VIEW_EARTH"], "specialty": {"name": "Intelligence", "description": "Receives a 5% per level bonus to Intelligence skill percentage."} },
+  "XYRON": { "name": "Xyron", "heroClass": "HERETIC", "secondarySkills": [{ "skill": "WISDOM", "level": "BASIC" }, { "skill": "SCHOLAR", "level": "BASIC" }], "spellBook": true, "spells": ["INFERNO"], "specialty": {"name": "Inferno", "description": "Casts Inferno with increased effect, based on hero level compared to the level of the target unit (the bonus is greater when used on weaker units)."} },
+  "AXSIS": { "name": "Axsis", "heroClass": "HERETIC", "secondarySkills": [{ "skill": "WISDOM", "level": "BASIC" }, { "skill": "MYSTICISM", "level": "BASIC" }], "spellBook": true, "spells": ["PROTECTION_FROM_AIR"], "specialty": {"name": "Mysticism", "description": "Receives a 5% per level bonus to Mysticism skill."} },
+  "OLEMA": { "name": "Olema", "heroClass": "HERETIC", "secondarySkills": [{ "skill": "WISDOM", "level": "BASIC" }, { "skill": "BALLISTICS", "level": "BASIC" }], "spellBook": true, "spells": ["WEAKNESS"], "specialty": {"name": "Weakness", "description": "Casts Weakness with increased effect, based on hero level compared to the level of the target unit (the bonus is greater when used on weaker units)."} },
+  "CALID": { "name": "Calid", "heroClass": "HERETIC", "secondarySkills": [{ "skill": "WISDOM", "level": "BASIC" }, { "skill": "LEARNING", "level": "BASIC" }], "spellBook": true, "spells": ["HASTE"], "specialty": {"name": "+1 Sulfur", "description": "Increases kingdom's sulfur production by 1 per day."}, "dailyIncome": {"SULFUR_PILE": 1} },
+  "ASH": { "name": "Ash", "heroClass": "HERETIC", "secondarySkills": [{ "skill": "WISDOM", "level": "BASIC" }, { "skill": "EAGLE_EYE", "level": "BASIC" }], "spellBook": true, "spells": ["BLOODLUST"], "specialty": {"name": "Bloodlust", "description": "Casts Bloodlust with increased effect, based on hero level compared to the level of the target unit (the bonus is greater when used on weaker units)."} },
+  "ZYDAR": { "name": "Zydar", "heroClass": "HERETIC", "secondarySkills": [{ "skill": "WISDOM", "level": "BASIC" }, { "skill": "SORCERY", "level": "BASIC" }], "spellBook": true, "spells": ["STONE_SKIN"], "specialty": {"name": "Sorcery", "description": "Receives a 5% per level bonus to Sorcery skill percentage."} },
+  "XARFAX": { "name": "Xarfax", "heroClass": "HERETIC", "secondarySkills": [{ "skill": "WISDOM", "level": "BASIC" }, { "skill": "LEADERSHIP", "level": "BASIC" }], "spellBook": true, "spells": ["FIREBALL"], "specialty": {"name": "Fireball", "description": "Casts Fireball with increased effect, based on hero level compared to the level of the target unit (the bonus is greater when used on weaker units)."} },
+  "STRAKER": {"name": "Straker", "heroClass": "DEATH_KNIGHT", "secondarySkills": [{"skill": "NECROMANCY", "level": "BASIC"}, {"skill": "RESISTANCE", "level": "BASIC"}], "spellBook": true, "spells": ["HASTE"], "startingArmy": [{"creature": "WALKING_DEAD", "min": 4, "max": 6}, {"creature": "WALKING_DEAD", "min": 4, "max": 6}, {"creature": "WALKING_DEAD", "min": 4, "max": 6}], "specialty": {"name": "Walking Dead", "description": "Increases the Attack and Defense skills of any Walking Dead or Zombies for each level attained after 2nd level."}},
+  "VOKIAL": {"name": "Vokial", "heroClass": "DEATH_KNIGHT", "secondarySkills": [{"skill": "NECROMANCY", "level": "BASIC"}, {"skill": "ARTILLERY", "level": "BASIC"}], "spellBook": true, "spells": ["STONE_SKIN"], "specialty": {"name": "Vampires", "description": "Increases the Attack and Defense skills of any Vampires or Vampire Lords for each level attained after 4th level."}},
+  "MOANDOR": {"name": "Moandor", "heroClass": "DEATH_KNIGHT", "secondarySkills": [{"skill": "NECROMANCY", "level": "BASIC"}, {"skill": "LEARNING", "level": "BASIC"}], "spellBook": true, "spells": ["SLOW"], "specialty": {"name": "Liches", "description": "Increases the Attack and Defense skills of any Liches or Power Liches for each level attained after 5th level."}},
+  "CHARNA": {"name": "Charna", "heroClass": "DEATH_KNIGHT", "secondarySkills": [{"skill": "NECROMANCY", "level": "BASIC"}, {"skill": "TACTICS", "level": "BASIC"}], "spellBook": true, "spells": ["MAGIC_ARROW"], "startingArmy": [{"creature": "SKELETON", "min": 20, "max": 30}, {"creature": "WIGHT", "min": 4, "max": 6}, {"creature": "WIGHT", "min": 4, "max": 6}], "specialty": {"name": "Wights", "description": "Increases the Attack and Defense skills of any Wights or Wraiths for each level attained after 3rd level."}},
+  "TAMIKA": {"name": "Tamika", "heroClass": "DEATH_KNIGHT", "secondarySkills": [{"skill": "NECROMANCY", "level": "BASIC"}, {"skill": "OFFENSE", "level": "BASIC"}], "spellBook": true, "spells": ["MAGIC_ARROW"], "specialty": {"name": "Black Knights", "description": "Increases the Attack and Defense skills of any Black Knights or Dread Knights for each level attained after 6th level."}},
+  "ISRA": {"name": "Isra", "heroClass": "DEATH_KNIGHT", "secondarySkills": [{"skill": "NECROMANCY", "level": "ADVANCED"}], "spellBook": true, "spells": ["MAGIC_ARROW"], "specialty": {"name": "Necromancy", "description": "Receives a 5% per level bonus to Necromancy skill percentage."}},
+  "CLAVIUS": {"name": "Clavius", "heroClass": "DEATH_KNIGHT", "secondarySkills": [{"skill": "NECROMANCY", "level": "BASIC"}, {"skill": "OFFENSE", "level": "BASIC"}], "spellBook": true, "spells": ["MAGIC_ARROW"], "specialty": {"name": "+350 Gold", "description": "Increases kingdom's income by 350 gold per day."}, "dailyIncome": {"GOLD_PILE": 350}},
+  "GALTHRAN": {"name": "Galthran", "heroClass": "DEATH_KNIGHT", "secondarySkills": [{"skill": "NECROMANCY", "level": "BASIC"}, {"skill": "ARMORER", "level": "BASIC"}], "spellBook": true, "spells": ["SHIELD"], "startingArmy": [{"creature": "SKELETON", "min": 20, "max": 30}, {"creature": "SKELETON", "min": 20, "max": 30}, {"creature": "SKELETON", "min": 20, "max": 30}], "specialty": {"name": "Skeletons", "description": "Increases the Attack and Defense skills of any Skeletons or Skeleton Warriors for each level attained after 1st level."}},
+  "SEPTIENNA": {"name": "Septienna", "heroClass": "NECROMANCER", "secondarySkills": [{"skill": "NECROMANCY", "level": "BASIC"}, {"skill": "SCHOLAR", "level": "BASIC"}], "spellBook": true, "spells": ["DEATH_RIPPLE"], "specialty": {"name": "Death Ripple", "description": "Casts Death Ripple with increased effect, based on hero level compared to the level of the target unit (the bonus is greater when used on weaker units)."}},
+  "AISLINN": {"name": "Aislinn", "heroClass": "NECROMANCER", "secondarySkills": [{"skill": "NECROMANCY", "level": "BASIC"}, {"skill": "WISDOM", "level": "BASIC"}], "spellBook": true, "spells": ["METEOR_SHOWER"], "specialty": {"name": "Meteor Shower", "description": "Casts Meteor Shower with increased effect, based on hero level compared to the level of the target unit (the bonus is greater when used on weaker units)."}},
+  "SANDRO": {"name": "Sandro", "heroClass": "NECROMANCER", "secondarySkills": [{"skill": "NECROMANCY", "level": "BASIC"}, {"skill": "SORCERY", "level": "BASIC"}], "spellBook": true, "spells": ["SLOW"], "specialty": {"name": "Sorcery", "description": "Receives a 5% per level bonus to Sorcery skill percentage."}},
+  "NIMBUS": {"name": "Nimbus", "heroClass": "NECROMANCER", "secondarySkills": [{"skill": "NECROMANCY", "level": "BASIC"}, {"skill": "EAGLE_EYE", "level": "BASIC"}], "spellBook": true, "spells": ["SHIELD"], "specialty": {"name": "Eagle Eye", "description": "Receives a 5% per level bonus to Eagle Eye skill percentage."}},
+  "THANT": {"name": "Thant", "heroClass": "NECROMANCER", "secondarySkills": [{"skill": "NECROMANCY", "level": "BASIC"}, {"skill": "MYSTICISM", "level": "BASIC"}], "spellBook": true, "spells": ["ANIMATE_DEAD"], "specialty": {"name": "Animate Dead", "description": "Casts Animate Dead with increased effect, based on hero level compared to the level of the target unit (the bonus is greater when used on weaker units)."}},
+  "XSI": {"name": "Xsi", "heroClass": "NECROMANCER", "secondarySkills": [{"skill": "NECROMANCY", "level": "BASIC"}, {"skill": "LEARNING", "level": "BASIC"}], "spellBook": true, "spells": ["STONE_SKIN"], "specialty": {"name": "Stone Skin", "description": "Casts Stone Skin with increased effect, based on hero level compared to the level of the target unit (the bonus is greater when used on weaker units)."}},
+  "VIDOMINA": {"name": "Vidomina", "heroClass": "NECROMANCER", "secondarySkills": [{"skill": "NECROMANCY", "level": "ADVANCED"}], "spellBook": true, "spells": ["CURSE"], "specialty": {"name": "Necromancy", "description": "Receives a 5% per level bonus to Necromancy skill percentage."}},
+  "NAGASH": {"name": "Nagash", "heroClass": "NECROMANCER", "secondarySkills": [{"skill": "NECROMANCY", "level": "BASIC"}, {"skill": "INTELLIGENCE", "level": "BASIC"}], "spellBook": true, "spells": ["PROTECTION_FROM_AIR"], "specialty": {"name": "+350 Gold", "description": "Increases kingdom's income by 350 gold per day."}, "dailyIncome": {"GOLD_PILE": 350}},
+  "LORELEI": {"name":"Lorelei","heroClass":"OVERLORD","secondarySkills":[{"skill":"SCOUTING","level":"BASIC"},{"skill":"LEADERSHIP","level":"BASIC"}],"startingArmy":[{"creature":"HARPY","min":4,"max":6},{"creature":"HARPY","min":4,"max":6},{"creature":"HARPY","min":4,"max":6}], "specialty": {"name": "Harpies", "description": "Increases the Attack and Defense skills of any Harpies or Harpy Hags for each level attained after 2nd level."}},
+  "ARLACH": {"name":"Arlach","heroClass":"OVERLORD","secondarySkills":[{"skill":"ARTILLERY","level":"BASIC"},{"skill":"OFFENSE","level":"BASIC"}],"startingArmy":[{"creature":"TROGLODYTE","min":30,"max":40},{"warMachine":"BALLISTA","min":1,"max":1},{"creature":"BEHOLDER","min":3,"max":4}], "specialty": {"name": "Ballista", "description": "Increases the Attack and Defense skill of any Ballista for each level attained after 4th level."}},
+  "DACE": {"name":"Dace","heroClass":"OVERLORD","secondarySkills":[{"skill":"TACTICS","level":"BASIC"},{"skill":"OFFENSE","level":"BASIC"}], "specialty": {"name": "Minotaurs", "description": "Increases the Attack and Defense skills of any Minotaurs or Minotaur Kings for each level attained after 5th level."}},
+  "AJIT": {"name":"Ajit","heroClass":"OVERLORD","secondarySkills":[{"skill":"LEADERSHIP","level":"BASIC"},{"skill":"RESISTANCE","level":"BASIC"}],"startingArmy":[{"creature":"TROGLODYTE","min":30,"max":40},{"creature":"BEHOLDER","min":3,"max":4},{"creature":"BEHOLDER","min":3,"max":4}], "specialty": {"name": "Beholders", "description": "Increases the Attack and Defense skills of any Beholders or Evil Eyes for each level attained after 2nd level."}},
+  "DAMACON": {"name":"Damacon","heroClass":"OVERLORD","secondarySkills":[{"skill":"OFFENSE","level":"ADVANCED"}], "specialty": {"name": "+350 Gold", "description": "Increases kingdom's income by 350 gold per day."}, "dailyIncome": {"GOLD_PILE": 350}},
+  "GUNNAR": {"name":"Gunnar","heroClass":"OVERLORD","secondarySkills":[{"skill":"LOGISTICS","level":"BASIC"},{"skill":"TACTICS","level":"BASIC"}], "specialty": {"name": "Logistics", "description": "Receives a 5% per level bonus to Logistics skill percentage."}},
+  "SYNCA": {"name":"Synca","heroClass":"OVERLORD","secondarySkills":[{"skill":"LEADERSHIP","level":"BASIC"},{"skill":"SCHOLAR","level":"BASIC"}], "specialty": {"name": "Manticores", "description": "Increases the Attack and Defense skills of any Manticores or Scorpicores for each level attained after 6th level."}},
+  "SHAKTI": {"name":"Shakti","heroClass":"OVERLORD","secondarySkills":[{"skill":"TACTICS","level":"BASIC"},{"skill":"OFFENSE","level":"BASIC"}],"startingArmy":[{"creature":"TROGLODYTE","min":30,"max":40},{"creature":"TROGLODYTE","min":30,"max":40},{"creature":"TROGLODYTE","min":30,"max":40}], "specialty": {"name": "Troglodytes", "description": "Increases the Attack and Defense skills of any Troglodytes or Infernal Troglodytes for each level attained after 1st level."}},
+  "ALAMAR": {"name":"Alamar","heroClass":"WARLOCK","secondarySkills":[{"skill":"WISDOM","level":"BASIC"},{"skill":"SCHOLAR","level":"BASIC"}],"spellBook":true,"spells":["RESURRECTION"], "specialty": {"name": "Resurrection", "description": "Casts Resurrection with increased effect, based on his level compared to the level of the target unit (the bonus is greater when used on weaker units)."}},
+  "JAEGAR": {"name":"Jaegar","heroClass":"WARLOCK","secondarySkills":[{"skill":"WISDOM","level":"BASIC"},{"skill":"MYSTICISM","level":"BASIC"}],"spellBook":true,"spells":["SHIELD"], "specialty": {"name": "Mysticism", "description": "Receives a 5% per level bonus to Mysticism skill."}},
+  "MALEKITH": {"name":"Malekith","heroClass":"WARLOCK","secondarySkills":[{"skill":"WISDOM","level":"BASIC"},{"skill":"SORCERY","level":"BASIC"}],"spellBook":true,"spells":["BLOODLUST"], "specialty": {"name": "Sorcery", "description": "Receives a 5% per level bonus to Sorcery skill percentage."}},
+  "JEDDITE": {"name":"Jeddite","heroClass":"WARLOCK","secondarySkills":[{"skill":"WISDOM","level":"ADVANCED"}],"spellBook":true,"spells":["RESURRECTION"], "specialty": {"name": "Resurrection", "description": "Casts Resurrection with increased effect, based on his level compared to the level of the target unit (the bonus is greater when used on weaker units)."}},
+  "GEON": {"name":"Geon","heroClass":"WARLOCK","secondarySkills":[{"skill":"WISDOM","level":"BASIC"},{"skill":"EAGLE_EYE","level":"BASIC"}],"spellBook":true,"spells":["SLOW"], "specialty": {"name": "Eagle Eye", "description": "Receives a 5% per level bonus to Eagle Eye skill percentage."}},
+  "DEEMER": {"name":"Deemer","heroClass":"WARLOCK","secondarySkills":[{"skill":"WISDOM","level":"BASIC"},{"skill":"SCOUTING","level":"ADVANCED"}],"spellBook":true,"spells":["METEOR_SHOWER"], "specialty": {"name": "Meteor Shower", "description": "Casts Meteor Shower with increased effect, based on hero level compared to the level of the target unit (the bonus is greater when used on weaker units)."}},
+  "SEPHINROTH": {"name":"Sephinroth","heroClass":"WARLOCK","secondarySkills":[{"skill":"WISDOM","level":"BASIC"},{"skill":"INTELLIGENCE","level":"BASIC"}],"spellBook":true,"spells":["PROTECTION_FROM_AIR"], "specialty": {"name": "+1 Crystal", "description": "Increases kingdom's crystal production by 1 per day."}, "dailyIncome": {"CRYSTAL_PILE": 1}},
+  "DARKSTORN": {"name":"Darkstorn","heroClass":"WARLOCK","secondarySkills":[{"skill":"WISDOM","level":"BASIC"},{"skill":"LEARNING","level":"BASIC"}],"spellBook":true,"spells":["STONE_SKIN"], "specialty": {"name": "Stone Skin", "description": "Casts Stone Skin with increased effect, based on hero level compared to the level of the target unit (the bonus is greater when used on weaker units)."}},
+  "YOG": {"name":"Yog","heroClass":"BARBARIAN","secondarySkills":[{"skill":"OFFENSE","level":"BASIC"},{"skill":"BALLISTICS","level":"BASIC"}], "specialty": {"name": "Cyclopes", "description": "Increases the Attack and Defense skills of any Cyclopses or Cyclops Lords for each level attained after 6th level."}},
+  "GURNISSON": {"name":"Gurnisson","heroClass":"BARBARIAN","secondarySkills":[{"skill":"OFFENSE","level":"BASIC"},{"skill":"ARTILLERY","level":"BASIC"}],"startingArmy":[{"creature":"GOBLIN","min":15,"max":25},{"warMachine":"BALLISTA","min":1,"max":1},{"creature":"ORC","min":4,"max":6}], "specialty": {"name": "Ballista", "description": "Increases the Attack and Defense skill of any Ballista for each level attained after 4th level."}},
+  "JABARKAS": {"name":"Jabarkas","heroClass":"BARBARIAN","secondarySkills":[{"skill":"OFFENSE","level":"BASIC"},{"skill":"ARCHERY","level":"BASIC"}],"startingArmy":[{"creature":"GOBLIN","min":15,"max":25},{"creature":"ORC","min":4,"max":6},{"creature":"ORC","min":4,"max":6}], "specialty": {"name": "Orcs", "description": "Increases the Attack and Defense skills of any Orcs or Orc Chieftains for each level attained after 3rd level."}},
+  "SHIVA": {"name":"Shiva","heroClass":"BARBARIAN","secondarySkills":[{"skill":"OFFENSE","level":"BASIC"},{"skill":"SCOUTING","level":"BASIC"}], "specialty": {"name": "Rocs", "description": "Increases the Attack and Defense skills of any Rocs or Thunderbirds for each level attained after 5th level."}},
+  "GRETCHIN": {"name":"Gretchin","heroClass":"BARBARIAN","secondarySkills":[{"skill":"OFFENSE","level":"BASIC"},{"skill":"PATHFINDING","level":"BASIC"}],"startingArmy":[{"creature":"GOBLIN","min":15,"max":25},{"creature":"GOBLIN","min":15,"max":25},{"creature":"GOBLIN","min":15,"max":25}], "specialty": {"name": "Goblins", "description": "Increases the Attack and Defense skills of any Goblins or Hobgoblins for each level attained after 1st level."}},
+  "KRELLION": {"name":"Krellion","heroClass":"BARBARIAN","secondarySkills":[{"skill":"OFFENSE","level":"BASIC"},{"skill":"RESISTANCE","level":"BASIC"}], "specialty": {"name": "Ogres", "description": "Increases the Attack and Defense skills of any Ogres or Ogre Magi for each level attained after 4th level."}},
+  "CRAG_HACK": {"name":"Crag Hack","heroClass":"BARBARIAN","secondarySkills":[{"skill":"OFFENSE","level":"ADVANCED"}], "specialty": {"name": "Offense", "description": "Receives a 5% per level bonus to Offense skill percentage."}},
+  "TYRAXOR": {"name":"Tyraxor","heroClass":"BARBARIAN","secondarySkills":[{"skill":"OFFENSE","level":"BASIC"},{"skill":"TACTICS","level":"BASIC"}],"startingArmy":[{"creature":"WOLF_RIDER","min":5,"max":7},{"creature":"WOLF_RIDER","min":5,"max":7},{"creature":"WOLF_RIDER","min":5,"max":7}], "specialty": {"name": "Wolf Riders", "description": "Increases the Attack and Defense skills of any Wolf Riders or Raiders for each level attained after 2nd level."}},
+  "GIRD": {"name":"Gird","heroClass":"BATTLE_MAGE","secondarySkills":[{"skill":"WISDOM","level":"BASIC"},{"skill":"SORCERY","level":"BASIC"}],"spellBook":true,"spells":["BLOODLUST"], "specialty": {"name": "Sorcery", "description": "Receives a 5% per level bonus to Sorcery skill percentage."}},
+  "VEY": {"name":"Vey","heroClass":"BATTLE_MAGE","secondarySkills":[{"skill":"WISDOM","level":"BASIC"},{"skill":"LEADERSHIP","level":"BASIC"}],"spellBook":true,"spells":["MAGIC_ARROW"], "specialty": {"name": "Ogres", "description": "Increases the Attack and Defense skills of any Ogres or Ogre Magi for each level attained after 4th level."}},
+  "DESSA": {"name":"Dessa","heroClass":"BATTLE_MAGE","secondarySkills":[{"skill":"WISDOM","level":"BASIC"},{"skill":"LOGISTICS","level":"BASIC"}],"spellBook":true,"spells":["STONE_SKIN"], "specialty": {"name": "Logistics", "description": "Receives a 5% per level bonus to Logistics skill percentage."}},
+  "TEREK": {"name":"Terek","heroClass":"BATTLE_MAGE","secondarySkills":[{"skill":"WISDOM","level":"BASIC"},{"skill":"TACTICS","level":"BASIC"}],"spellBook":true,"spells":["HASTE"], "specialty": {"name": "Haste", "description": "Casts Haste with increased effect, based on hero level compared to the level of the target unit (the bonus is greater when used on weaker units)."}},
+  "ZUBIN": {"name":"Zubin","heroClass":"BATTLE_MAGE","secondarySkills":[{"skill":"WISDOM","level":"BASIC"},{"skill":"ARTILLERY","level":"BASIC"}],"spellBook":true,"spells":["PRECISION"], "specialty": {"name": "Precision", "description": "Casts Precision with increased effect, based on hero level compared to the level of the target unit (the bonus is greater when used on weaker units)."}},
+  "GUNDULA": {"name":"Gundula","heroClass":"BATTLE_MAGE","secondarySkills":[{"skill":"WISDOM","level":"BASIC"},{"skill":"OFFENSE","level":"BASIC"}],"spellBook":true,"spells":["SLOW"], "specialty": {"name": "Offense", "description": "Receives a 5% per level bonus to Offense skill percentage."}},
+  "ORIS": {"name":"Oris","heroClass":"BATTLE_MAGE","secondarySkills":[{"skill":"WISDOM","level":"BASIC"},{"skill":"EAGLE_EYE","level":"BASIC"}],"spellBook":true,"spells":["PROTECTION_FROM_AIR"], "specialty": {"name": "Eagle Eye", "description": "Receives a 5% per level bonus to Eagle Eye skill percentage."}},
+  "SAURUG": {"name":"Saurug","heroClass":"BATTLE_MAGE","secondarySkills":[{"skill":"WISDOM","level":"BASIC"},{"skill":"RESISTANCE","level":"BASIC"}],"spellBook":true,"spells":["BLOODLUST"], "specialty": {"name": "+1 Gems", "description": "Increases kingdom's gem production by 1 per day."}, "dailyIncome": {"GEMS_PILE": 1}}
+}
