@@ -2606,6 +2606,15 @@
         "requires": ["BLACKSMITH"],
         "description": "This Blacksmith upgrade provides your armies with ballistas.",
         "warMachine": "BALLISTA"
+      },
+      "FREELANCERS_GUILD": {
+        "name": "Freelancer's Guild",
+        "cost": {
+          "GOLD_PILE": 1000
+        },
+        "requires": ["MARKETPLACE"],
+        "description": "The Freelancer's Guild allows you to trade creatures for resources.",
+        "market": "creatures"
       }
     },
     "hall": [
@@ -2621,7 +2630,7 @@
         ["HALL_OF_VALHALLA"],
         ["ESCAPE_TUNNEL"]
       ],
-      [["BALLISTA_YARD"], ["MESS_HALL"]],
+      [["FREELANCERS_GUILD"], ["BALLISTA_YARD"], ["MESS_HALL"]],
       [
         ["GOBLIN_BARRACKS", "UPG_GOBLIN_BARRACKS"],
         ["WOLF_PEN", "UPG_WOLF_PEN"],
@@ -2794,6 +2803,11 @@
         "x": 617,
         "y": 286,
         "z": 6
+      },
+      "FREELANCERS_GUILD": {
+        "x": 473,
+        "y": 282,
+        "z": 5
       }
     }
   }
