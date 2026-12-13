@@ -2294,6 +2294,52 @@ The dwelling template gives the HotA cost first and the original's second (`swh`
 - The Mess Hall over the upgraded Barracks (6.1), as the other hordes.
 - Stronghold's heroes, classes and map dwellings: 6.5.21.
 
+## 6.5.20d Stronghold's town picture
+
+The last of Stronghold's town parts. Stand-ins drawn in SVG, as the other six towns' are: its backdrop, each of its buildings' art at the places 6.5.20a gave them (`towns.json`, `STRONGHOLD.picture`) and the view from its Mage Guild's window. Art only: no rule changes.
+
+Checked against the Heroes 3 wiki's raw page source (Stronghold: rough terrain, its gallery's town background) and the reference engine's Stronghold town data (structures and their places, no hall extras, the Grail's Warlords' Monument). The look is to be matched against an in-game screenshot from the user, as Dungeon's was.
+
+### What the game shows
+
+- **The backdrop**: a red-brown rocky canyon on rough ground under a hazy orange-yellow sky; mesas and cliffs at the back, the Cliff Nest's crag at the top left and the Behemoth Lair's rock at the top right, dusty ochre ground with boulders at the front. No sea: Stronghold has no Shipyard.
+- **No village houses**: the engine's Stronghold data has no hall extras (only Rampart's and Necropolis's do), so every hall shows none.
+- **The buildings** (places from `STRONGHOLD.picture`):
+  - Goblin Barracks (373,239; upgraded 373,220): crude wooden huts with hide roofs, more of them upgraded. The Mess Hall (373,239) over them: a long hut with a smoking cook-fire.
+  - Wolf Pen (266,246; 266,225): a stake palisade around a pen with wolves.
+  - Orc Tower (566,232; 566,158): a squat wooden watchtower, taller upgraded.
+  - Ogre Fort (197,204; 197,137): a rough stone-and-log fort.
+  - Cliff Nest (137,30; 129,15): a huge nest of branches on a crag at the top left.
+  - Cyclops Cave (622,160; 616,93): a cave mouth in the cliff at the right.
+  - Behemoth Lair (604,0): a big cave with bones at the top right.
+  - Hall of Valhalla (313,13): a hall with a horned roof high on a rock at the top.
+  - Mage Guild (473,67 / 473,37 / 473,1): a rough stone tower, each level a storey higher on one ground line.
+  - Fort (402,148), Citadel and Castle (402,114): a wooden-and-stone fortress behind spiked palisades in the middle.
+  - Halls (0,259 to 0,148): a big hide tent / long hall at the left, bigger with each hall.
+  - Tavern (170,280), Marketplace (397,308), Resource Silo (458,248, a pile of logs and ore), Blacksmith (660,286, a forge with red glow), Ballista Yard (617,286, a ballista on a platform), Freelancer's Guild (473,282, a tent with banners).
+  - Escape Tunnel (550,229): a dark tunnel mouth with timber props; drawn once 6.5.20b gives it its place.
+  - Upgrades draw the same building bigger, as the other towns' do.
+  - Not drawn: the Grail's Warlords' Monument (7.11).
+
+### What we decided (to agree)
+
+- The backdrop is named "Stronghold's rocky canyon" for the player who can't see it, and the Mage Guild window "View of Stronghold's canyon" (our wording, as the other towns').
+- The Mage Guild window's view is a small copy of the backdrop, as agreed for the other towns.
+- The places in `STRONGHOLD.picture` are rechecked against the engine's town data while drawing, and fixed where they differ, as Dungeon's were.
+
+### How it is built
+
+- `app/heroes/presentation/stronghold-town-art.js` next to `dungeon-town-art.js` (its shape: `app/heroes/presentation/dungeon-town-art.js:350`): `STRONGHOLD_TOWN_ART` with `backdropName`, `backdrop`, `buildings` keyed by the ids `STRONGHOLD.picture` places (plus `ESCAPE_TUNNEL`), and `guildWindow`; no `houses`. Shared shapes from `town-art-shapes.js`.
+- Add `STRONGHOLD: STRONGHOLD_TOWN_ART` to `TOWN_ART` in `app/heroes/presentation/town-art.js:8`. No module changes.
+- Tests: `tests/behavior/behavior.town-picture.test.js` (a "Stronghold town" describe after "a Dungeon town", `:601`, with `aRockfang` and `startInRockfang` built as `aShadowdeep`/`startInShadowdeep`, `:181`, `:189`) and `tests/behavior/behavior.mage-guild.test.js` (after the Dungeon window test, `:278`, with `stronghold` read as `dungeon`, `:88`). Helpers already there: `readTownBackdrop`, `readTownHouses`, `readMageGuildWindowView` (`tests/behavior/town-screen.utils.js`).
+- The demo map's Rockfang (`town-8`, `scenarios/scenario.json:151`, Fort, Blacksmith, Ballista Yard, Marketplace, Freelancer's Guild) is neutral; for the screenshots a hero walks in to take it, or the run gives it more buildings.
+- 6.5.20b (in progress) adds the Escape Tunnel to `STRONGHOLD` in `towns.json`; this part touches only its `picture` places if a fix is needed, so the two merge apart.
+
+### Left for later (6.5.20d)
+
+- The Mess Hall over the upgraded Barracks (6.1); the Warlords' Monument (7.11).
+- Animation (10.3) and real sprites (10.1).
+
 ## 6.5.20c The Freelancer's Guild
 
 Checked against the Heroes 3 wiki's raw page source (Freelancer's Guild, `Translation_Data/GENRLTXT.TXT`) and the reference engine's market rules, its Freelancer's Guild window and its town screen's building clicks. The Marketplace's window and rules are in `docs/notes/2026-11-26-trading.md`.
