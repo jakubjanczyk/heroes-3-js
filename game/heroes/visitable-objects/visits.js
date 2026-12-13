@@ -7,6 +7,7 @@ import { resourcesOf } from '../state/kingdoms.js'
 import {
   hasAnyoneBeenInside,
   hasBeenInside,
+  objectGuards,
   visitableValues,
   wasVisitedThisWeek
 } from '../state/map-objects.js'
@@ -247,7 +248,7 @@ export function resolveAcceptedOffer({ state, definitions, entity, heroId, choic
   const context = contextOf({ state, definitions, entity, heroId, random })
   const definition = visitableDefinition(definitions, entity)
   if (context && definition.holdsContents) {
-    return opened(definition, context)
+    return attacked(definition, context) ?? opened(definition, context)
   }
   if (context && asksEveryVisit(definition)) {
     return searched(definition, context)
@@ -290,6 +291,15 @@ function searched(definition, context) {
     shownGains: rolledGains.length > 0 ? rolledGains : gains,
     message: fillText(definition.messages?.[key], definition, values, context.definitions)
   }
+}
+
+// A box with guards left is fought for first; it opens once they are beaten.
+function attacked(definition, { state, entity }) {
+  const guards = objectGuards(state, entity.id)
+  if (guards.length === 0) {
+    return null
+  }
+  return { outcome: 'attacked', guards, message: definition.messages?.attacked }
 }
 
 // What opening an object that holds what the map put in it gives: each group of what it holds

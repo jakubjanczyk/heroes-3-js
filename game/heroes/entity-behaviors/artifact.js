@@ -4,7 +4,7 @@ import {
   MOVEMENT_INTERACTION_KIND_ARTIFACT_PICK_UP
 } from '../interaction-kinds.js'
 import { heroById } from '../state/hero-details.js'
-import { artifactGuards } from '../state/map-objects.js'
+import { objectGuards } from '../state/map-objects.js'
 
 export const artifactBehavior = Object.freeze({
   kind: 'ARTIFACT',
@@ -15,7 +15,7 @@ export const artifactBehavior = Object.freeze({
     definitionsKey: 'artifacts',
     defaultName: 'Artifact',
     resolveArrivalOutcome({ entity, tile, state, heroId }) {
-      const guards = state ? artifactGuards(state, entity.id) : []
+      const guards = state ? objectGuards(state, entity.id) : []
       const isGuarded = guards.length > 0
       const cannotCarry =
         !isGuarded && Boolean(state) && hasFullBackpack(heroById(state, heroId)?.artifacts)

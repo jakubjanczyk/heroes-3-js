@@ -29,9 +29,18 @@ import {
   createMemoryEventLog,
   flushMicrotasks,
   readGameData,
-  setupMovementBehaviorApp
+  setupMovementBehaviorApp,
+  waitMs
 } from './app.utils.js'
-import { winBattle } from './battle.utils.js'
+import {
+  clickBattleHex,
+  closeBattleResults,
+  LOWEST_ROLLS,
+  queryBattleScreen,
+  readBattleStacks,
+  retreat,
+  winBattle
+} from './battle.utils.js'
 import {
   ARMY_THAT_WINS,
   aBonusObject,
@@ -1014,6 +1023,7 @@ describe('An object that asks before every search', () => {
 const BOX_OFFER = 'Do you wish to open the box?'
 const BOX_EMPTY = 'You peek inside.  Relieved, you discover the box is empty.'
 const SMALL_EXPERIENCE = 500
+const BOX_ATTACKED = 'You should have known better - you are attacked!'
 const WISDOM_TOO_LOW =
   ' Unfortunately, you do not have the wisdom to understand the spell, and you are unable to learn it.'
 const NO_SPELL_BOOK = 'Unfortunately, you have no Spell Book to record the spell with.'
@@ -1049,7 +1059,8 @@ const boxDefinitions = {
         'spells.tooHigh': WISDOM_TOO_LOW,
         'spells.noBook': NO_SPELL_BOOK,
         'creatures.one': "A {creatures} joins {hero}'s army.",
-        'creatures.many': "{creatures} join {hero}'s army."
+        'creatures.many': "{creatures} join {hero}'s army.",
+        attacked: BOX_ATTACKED
       }
     }
   }
@@ -1068,6 +1079,9 @@ function setupBoxMap({
   contents = {},
   hero = aBoxHero(),
   monster,
+  guards = [],
+  random,
+  otherHeroes = [],
   startingResources = {},
   eventLog
 } = {}) {
@@ -1076,13 +1090,14 @@ function setupBoxMap({
       .withSize(5, 3)
       .withEntities(
         hero.at(2, 2),
-        aBonusObject().withType('BOX').withContents(contents).at(2, 1),
+        ...otherHeroes,
+        aBonusObject().withType('BOX').withContents(contents).withGuards(guards).at(2, 1),
         ...(monster ? [monster.at(4, 2)] : [])
       )
       .withDefinitions(boxDefinitions)
       .withStartingResources(startingResources)
       .build(),
-    appConfig: { fadeOutMsByKind: { MONSTER: 0 } },
+    appConfig: { ...(random ? { random } : {}), fadeOutMsByKind: { MONSTER: 0 } },
     eventLog
   })
 }
@@ -1527,5 +1542,190 @@ describe("Pandora's Box", () => {
 
     expect(await readCombatSpells(reloadedUser)).toEqual(['Magic Arrow'])
     expect((await readHeroScreen(reloadedUser, readHeroScreenArmy))[2]).toBe('Archers 2')
+  })
+})
+
+const NINE_MONKS = [{ creature: 'MONK', count: 9 }]
+
+const aBoxHeroThatWins = () => aBoxHero().withArmy(ARMY_THAT_WINS)
+
+const aBoxHeroWithMarksmen = () => aBoxHero().withArmy([{ creature: 'MARKSMAN', count: 20 }])
+
+const SECOND_HERO = () => aBoxHero().withId('hero-2').withName('Lord Haart').at(3, 2)
+
+async function fightBoxGuards(user) {
+  await openBox(user)
+  await closeInteractionModal(user)
+  await flushMicrotasks()
+}
+
+async function beatBoxGuards(user) {
+  await fightBoxGuards(user)
+  await winBattle(user)
+  await flushMicrotasks()
+}
+
+// The Marksmen, faster than the Monks, shoot first and kill one Monk (30 health) in two turns'
+// shooting at their lowest damage. The hero retreats on their next turn.
+const SURVIVING_MONKS = 'Monks 8'
+
+async function killSomeBoxGuardsAndRetreat(user) {
+  await fightBoxGuards(user)
+  await clickBattleHex(user, 6, 15)
+  await waitMs()
+  await retreat(user)
+  await closeBattleResults(user)
+  await flushMicrotasks()
+}
+
+function readGuardStacks() {
+  return readBattleStacks()
+    .filter(({ column }) => column >= 14)
+    .map(({ stack }) => stack)
+}
+
+describe("guarded Pandora's Box", () => {
+  test('saying yes to a guarded box says the hero is attacked', async () => {
+    const { user } = await setupBoxMap({ guards: NINE_MONKS })
+
+    await openBox(user)
+
+    expect(readMessage()).toBe(BOX_ATTACKED)
+  })
+
+  test('closing that message starts a battle against each guard stack the scenario sets', async () => {
+    const { user } = await setupBoxMap({
+      hero: aBoxHeroWithMarksmen(),
+      guards: [
+        { creature: 'MONK', count: 9 },
+        { creature: 'SWORDSMAN', count: 4 }
+      ]
+    })
+
+    await fightBoxGuards(user)
+
+    expect(readGuardStacks().sort()).toEqual(['Monks 9', 'Swordsmen 4'])
+  })
+
+  test('saying no gives nothing, starts no battle and leaves the box', async () => {
+    const { user } = await setupBoxMap({
+      guards: NINE_MONKS,
+      contents: { experience: SMALL_EXPERIENCE }
+    })
+
+    await enterEntrance()
+    await answerMessage(user, 'No')
+    await flushMicrotasks()
+
+    expect(queryBattleScreen()).toBeNull()
+    expect(getBonusObjectEntity()).toBeTruthy()
+    expect(await readHeroScreen(user, () => readHeroScreenBox('Experience'))).toBe('Experience 0')
+  })
+
+  test('winning, then closing the results, shows the box messages one after another and the box is gone', async () => {
+    const { user } = await setupBoxMap({
+      hero: aBoxHeroThatWins(),
+      guards: NINE_MONKS,
+      contents: { primarySkills: { attack: 2 }, resources: { GOLD_PILE: 1000 } }
+    })
+
+    await beatBoxGuards(user)
+    expect(readMessage()).toBe('Sir Christian learns something.')
+    expect(readMessageRewards()).toEqual(['+2 Attack'])
+    await closeInteractionModal(user)
+    expect(readMessage()).toBe('Sir Christian has found treasure.')
+    await closeInteractionModal(user)
+
+    expect(getBonusObjectEntity()).toBeFalsy()
+    expectResourceTotal('Gold', 1000)
+  })
+
+  test('winning against the guards of an empty box says it is empty and the box is gone', async () => {
+    const { user } = await setupBoxMap({ hero: aBoxHeroThatWins(), guards: NINE_MONKS })
+
+    await beatBoxGuards(user)
+    expect(readMessage()).toBe(BOX_EMPTY)
+    await closeInteractionModal(user)
+
+    expect(getBonusObjectEntity()).toBeFalsy()
+  })
+
+  // The battle gives the health of the creatures killed, 9 Monks of 30 each.
+  test('winning gives the battle experience as well as the box experience', async () => {
+    const { user } = await setupBoxMap({
+      hero: aBoxHeroThatWins(),
+      guards: NINE_MONKS,
+      contents: { experience: SMALL_EXPERIENCE }
+    })
+
+    await beatBoxGuards(user)
+    await closeInteractionModal(user)
+
+    expect(await readHeroScreen(user, () => readHeroScreenBox('Experience'))).toBe(
+      `Experience ${270 + SMALL_EXPERIENCE}`
+    )
+  })
+
+  test('retreating leaves the box on the map and the hero without its contents', async () => {
+    const { user } = await setupBoxMap({
+      hero: aBoxHeroWithMarksmen(),
+      random: LOWEST_ROLLS,
+      otherHeroes: [SECOND_HERO()],
+      guards: NINE_MONKS,
+      contents: { resources: { GOLD_PILE: 1000 } }
+    })
+
+    await killSomeBoxGuardsAndRetreat(user)
+
+    expect(getBonusObjectEntity()).toBeTruthy()
+    expectResourceTotal('Gold', 0)
+  })
+
+  test('after a retreat, another hero opening it fights only the guards that survived', async () => {
+    const { user } = await setupBoxMap({
+      hero: aBoxHeroWithMarksmen(),
+      random: LOWEST_ROLLS,
+      otherHeroes: [SECOND_HERO()],
+      guards: NINE_MONKS
+    })
+    await killSomeBoxGuardsAndRetreat(user)
+
+    await fightBoxGuards(user)
+
+    expect(readGuardStacks()).toEqual([SURVIVING_MONKS])
+  })
+
+  test('the guards that survived are still there after a reload', async () => {
+    const session = {
+      hero: aBoxHeroWithMarksmen(),
+      random: LOWEST_ROLLS,
+      otherHeroes: [SECOND_HERO()],
+      guards: NINE_MONKS,
+      eventLog: createMemoryEventLog()
+    }
+    const { user } = await setupBoxMap(session)
+    await killSomeBoxGuardsAndRetreat(user)
+
+    const reloaded = await setupBoxMap(session)
+    await fightBoxGuards(reloaded.user)
+
+    expect(readGuardStacks()).toEqual([SURVIVING_MONKS])
+  })
+
+  test('after a win, a reload shows the box gone and the hero keeping what it held', async () => {
+    const session = {
+      hero: aBoxHeroThatWins(),
+      guards: NINE_MONKS,
+      contents: { resources: { GOLD_PILE: 1000 } },
+      eventLog: createMemoryEventLog()
+    }
+    const { user } = await setupBoxMap(session)
+    await beatBoxGuards(user)
+    await closeInteractionModal(user)
+
+    await setupBoxMap(session)
+
+    expect(getBonusObjectEntity()).toBeFalsy()
+    expectResourceTotal('Gold', 1000)
   })
 })

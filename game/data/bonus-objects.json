@@ -515,7 +515,8 @@
       "spells.tooHigh": " Unfortunately, you do not have the wisdom to understand the spell, and you are unable to learn it.",
       "spells.noBook": "Unfortunately, you have no Spell Book to record the spell with.",
       "creatures.one": "A {creatures} joins {hero}'s army.",
-      "creatures.many": "{creatures} join {hero}'s army."
+      "creatures.many": "{creatures} join {hero}'s army.",
+      "attacked": "You should have known better - you are attacked!"
     }
   },
   "WAGON": {

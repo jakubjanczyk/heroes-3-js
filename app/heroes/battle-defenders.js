@@ -38,11 +38,14 @@ import {
   townCaptureExperience
 } from '../../game/heroes/town-garrison.js'
 import { NO_DEFENDER_BONUSES, townDefenderBonuses } from '../../game/heroes/town-visit-bonuses.js'
+import { BATTLE_DEFENDER_BOX_GUARDS } from '../../game/heroes/visitable-objects/box-contents.js'
 import { heroOwner } from '../../game/state/queries.js'
 import {
+  APP_COMMAND_BOX_OPEN_REQUESTED,
   APP_COMMAND_HERO_EXPERIENCE_GAIN_REQUESTED,
   APP_FACT_ARTIFACT_GUARDS_CHANGED,
   APP_FACT_ARTIFACT_PICKED_UP,
+  APP_FACT_BOX_GUARDS_CHANGED,
   APP_FACT_DWELLING_FLAGGED,
   APP_FACT_DWELLING_GUARDS_CHANGED,
   APP_FACT_ENTITY_REMOVED,
@@ -112,14 +115,21 @@ const dwellingGuards = {
   }
 }
 
-// The results window names an artifact's guards by their first stack. Beaten guards leave the
-// artifact to the hero, or on the map when the hero's backpack is full.
-const artifactGuards = {
+const survivingGuards = (survivors) =>
+  withoutRaisedDemons(survivors).map(({ creature, count }) => ({ creature, count }))
+
+// The results window names an object's guards by their first stack.
+const objectGuards = {
   named: (started) => started.defender.stacks[0],
   side: ({ started }) => ({
     army: started.defender.stacks.map(({ creature, count }) => ({ creature, count }))
   }),
-  surrenderRefusal: NEUTRAL_SURRENDER_REFUSAL,
+  surrenderRefusal: NEUTRAL_SURRENDER_REFUSAL
+}
+
+// Beaten guards leave the artifact to the hero, or on the map when the hero's backpack is full.
+const artifactGuards = {
+  ...objectGuards,
   win({ emit, state, heroId, started: { entityId, entityType, tile, artifact } }) {
     if (hasFullBackpack(heroById(state.get(), heroId)?.artifacts)) {
       emit(APP_FACT_ARTIFACT_GUARDS_CHANGED, { entityId, stacks: [] })
@@ -135,11 +145,21 @@ const artifactGuards = {
     emit(APP_FACT_ENTITY_REMOVED, { entityId })
   },
   lose({ emit, started: { entityId }, survivors }) {
-    const stacks = withoutRaisedDemons(survivors).map(({ creature, count }) => ({
-      creature,
-      count
-    }))
-    emit(APP_FACT_ARTIFACT_GUARDS_CHANGED, { entityId, stacks })
+    emit(APP_FACT_ARTIFACT_GUARDS_CHANGED, { entityId, stacks: survivingGuards(survivors) })
+  }
+}
+
+// Beaten guards leave the box to be opened once the results window closes.
+const boxGuards = {
+  ...objectGuards,
+  win({ emit, started: { entityId } }) {
+    emit(APP_FACT_BOX_GUARDS_CHANGED, { entityId, stacks: [] })
+  },
+  afterWin({ emit, heroId, started: { entityId } }) {
+    emit(APP_COMMAND_BOX_OPEN_REQUESTED, { heroId, entityId })
+  },
+  lose({ emit, started: { entityId }, survivors }) {
+    emit(APP_FACT_BOX_GUARDS_CHANGED, { entityId, stacks: survivingGuards(survivors) })
   }
 }
 
@@ -279,6 +299,7 @@ const aiValueOf = ({ creature }, definitions) => definitions?.monsters?.[creatur
 const defenders = {
   [BATTLE_DEFENDER_DWELLING_GUARDS]: dwellingGuards,
   [BATTLE_DEFENDER_ARTIFACT_GUARDS]: artifactGuards,
+  [BATTLE_DEFENDER_BOX_GUARDS]: boxGuards,
   [BATTLE_DEFENDER_TOWN_GARRISON]: townGarrison,
   [BATTLE_DEFENDER_ENEMY_HERO]: enemyHero
 }
@@ -356,8 +377,10 @@ export function battleDefenderName({ started, state, definitions }) {
 
 // Every event a defender's win or loss can emit, declared so the battle module may emit them.
 export const battleDefenderEvents = Object.freeze([
+  APP_COMMAND_BOX_OPEN_REQUESTED,
   APP_FACT_ARTIFACT_GUARDS_CHANGED,
   APP_FACT_ARTIFACT_PICKED_UP,
+  APP_FACT_BOX_GUARDS_CHANGED,
   APP_FACT_DWELLING_FLAGGED,
   APP_FACT_DWELLING_GUARDS_CHANGED,
   APP_FACT_ENTITY_REMOVED,
