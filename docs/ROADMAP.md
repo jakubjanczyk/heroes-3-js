@@ -1248,7 +1248,7 @@ In parts. See `docs/notes/2026-12-06-pickups.md`.
 - [ ] **Pandora's Box**: whatever the scenario puts in it (experience, resources, creatures, spells, artifacts, primary or secondary skills), sometimes guarded; asks first
   - [x] 7.12.4a The box, asked first, and what it holds of the kinds the bonus objects already give: experience, spell points, morale and luck until the next battle, resources gained or lost, primary and secondary skills, artifacts; then gone. See `docs/notes/2026-12-06-pickups.md`, 7.12.4
   - [x] 7.12.4b Spells (with the Wisdom and spell book messages) and creatures joining the army
-  - [ ] 7.12.4c Guarded boxes: the battle first, the contents after winning it
+  - [ ] 7.12.4c Guarded boxes: the battle first, the contents after winning it; see `docs/notes/2026-12-06-pickups.md`, 7.12.4c
 - [ ] On water (with boats, 7.10): **Sea Chest**, **Flotsam**, **Shipwreck Survivor**
 
 ### 7.13 Creature Banks
