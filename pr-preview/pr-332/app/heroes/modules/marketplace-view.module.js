@@ -1,3 +1,4 @@
+import { ARMY_SLOT_COUNT } from '../../../game/heroes/hero-army.js'
 import { mostLots } from '../../../game/heroes/marketplace.js'
 import {
   APP_COMMAND_FREELANCERS_GUILD_OPEN_REQUESTED,
@@ -149,6 +150,24 @@ export const registerMarketplaceViewModule = defineModule(
       return button
     }
 
+    function emptySlot() {
+      const slot = document.createElement('span')
+      slot.className = 'marketplace__resource marketplace__resource--empty'
+      const icon = document.createElement('span')
+      icon.className = 'marketplace__icon'
+      const caption = document.createElement('span')
+      caption.className = 'marketplace__caption'
+      slot.append(icon, caption)
+      return slot
+    }
+
+    function creatureSlots() {
+      return Array.from({ length: ARMY_SLOT_COUNT }, (_, slot) => {
+        const stack = market.stacks.find((candidate) => candidate.slot === slot)
+        return stack ? stackButton(stack) : emptySlot()
+      })
+    }
+
     function renderGivePanel() {
       const panel = part('[data-marketplace-panel="give"]')
       const title = sellsCreatures() ? `${market.heroName}'s Creatures` : 'Kingdom Resources'
@@ -156,7 +175,7 @@ export const registerMarketplaceViewModule = defineModule(
       part('.marketplace__half--give .marketplace__subtitle').textContent = title
       panel.replaceChildren(
         ...(sellsCreatures()
-          ? market.stacks.map(stackButton)
+          ? creatureSlots()
           : market.resources.map((resource) =>
               resourceButton(resource, 'give', String(resource.amount))
             ))

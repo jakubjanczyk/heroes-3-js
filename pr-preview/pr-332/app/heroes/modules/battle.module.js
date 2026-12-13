@@ -2,6 +2,7 @@ import { getTowerTargets, planTowerShot } from '../../../game/heroes/arrow-tower
 import { withoutWornIn } from '../../../game/heroes/artifacts.js'
 import {
   attackStack,
+  batterWalls,
   CATAPULT,
   canHeroAimCatapult,
   canHeroAimTowers,
@@ -38,6 +39,7 @@ import {
   getTacticsSide,
   getTacticsStack,
   getTurnSide,
+  getWallBatteringTargets,
   hasCastThisRound,
   hasLivingStacks,
   hasWaited,
@@ -52,6 +54,7 @@ import {
   planStackMove,
   planStackShot,
   planTacticsMove,
+  planWallBattering,
   resolveAttack,
   resolveShot,
   sacrificeStack,
@@ -99,6 +102,7 @@ import {
   heroCastDetail
 } from '../../../game/heroes/hero-casts.js'
 import {
+  describeBoulderHit,
   describeCatapultShot,
   describeCatapultTargets,
   describeEarthquakeHit,
@@ -107,6 +111,7 @@ import {
   describeWallPartHex,
   describeWalls,
   hasWallToShake,
+  hitWall,
   planEarthquake,
   towerOf
 } from '../../../game/heroes/siege-walls.js'
@@ -152,6 +157,7 @@ import {
   APP_COMMAND_BATTLE_TACTICS_END_REQUESTED,
   APP_COMMAND_BATTLE_TACTICS_NEXT_REQUESTED,
   APP_COMMAND_BATTLE_TACTICS_STACK_SELECT_REQUESTED,
+  APP_COMMAND_BATTLE_WALL_BATTERING_REQUESTED,
   APP_COMMAND_HERO_EXPERIENCE_GAIN_REQUESTED,
   APP_FACT_BATTLE_AUTO_COMBAT_CHANGED,
   APP_FACT_BATTLE_CATAPULT_SHOT,
@@ -173,6 +179,7 @@ import {
   APP_FACT_BATTLE_TACTICS_ENDED,
   APP_FACT_BATTLE_TOWER_SHOT,
   APP_FACT_BATTLE_TURN_ENDED,
+  APP_FACT_BATTLE_WALL_BATTERED,
   APP_FACT_ENTITY_REMOVED,
   APP_FACT_HERO_ARMY_CHANGED,
   APP_FACT_HERO_ARTIFACTS_CHANGED,
@@ -399,7 +406,8 @@ export const registerBattleModule = defineModule(
     function flightOf({ battle: shown, shot, arrow }) {
       const flightMs = stepDelayMs * FLIGHT_STEPS
       if (shot) {
-        return { catapultStone: { to: describeWallPartHex(shown.walls, shot.part), flightMs } }
+        const to = describeWallPartHex(shown.walls, shot.part)
+        return { catapultStone: { from: shot.from ?? null, to, flightMs } }
       }
       const { name, hex } = towerOf(shown.walls, arrow.tower)
       const target = shown.stacks.find(({ id }) => id === arrow.targetId)
@@ -443,6 +451,7 @@ export const registerBattleModule = defineModule(
         healTargetIds: [],
         castTargetIds: [],
         catapultTargets: [],
+        wallTargets: [],
         messages: shown.messages,
         effects: [],
         canWait: false,
@@ -462,7 +471,8 @@ export const registerBattleModule = defineModule(
       shotTargets: [],
       healTargetIds: [],
       castTargetIds: [],
-      catapultTargets: []
+      catapultTargets: [],
+      wallTargets: []
     }
 
     function tacticsStackView() {
@@ -503,7 +513,8 @@ export const registerBattleModule = defineModule(
         healTargetIds: getHealTargets(battle, activeStack).map(({ id }) => id),
         castTargetIds: getCastTargets(battle, activeStack).map(({ id }) => id),
         summonCorpseIds: getSummonCorpses(battle, activeStack).map(({ id }) => id),
-        catapultTargets: []
+        catapultTargets: [],
+        wallTargets: getWallBatteringTargets(battle, activeStack)
       }
     }
 
@@ -1049,6 +1060,41 @@ export const registerBattleModule = defineModule(
       continueBattle()
     }
 
+    function batterWallAt(part) {
+      const stack = getActiveStack(battle)
+      const canAim = getWallBatteringTargets(battle, stack).some((target) => target.part === part)
+      if (canAim) {
+        void throwBoulders(stack, planWallBattering(battle, stack, part, catapultRandom))
+      }
+    }
+
+    // Each boulder is shown in flight over the walls as they were before it landed.
+    async function throwBoulders(stack, throws) {
+      const throwingBattle = started
+      passedTurns = 0
+      const before = battle
+      let walls = before.walls
+      const hits = []
+      throwing = { battle: before, shot: { ...throws[0], from: stack.hex } }
+      emit(APP_FACT_BATTLE_WALL_BATTERED, { stackId: stack.id, throws })
+      for (const shot of throws) {
+        throwing = { battle: { ...before, walls }, shot: { ...shot, from: stack.hex } }
+        showBattle()
+        await sleep(stepDelayMs * FLIGHT_STEPS)
+        if (started !== throwingBattle) {
+          throwing = null
+          return
+        }
+        const { result } = describeBoulderHit(walls, shot, { name: stack.name })
+        hits.push({ ...describeWallPartHex(walls, shot.part), result })
+        walls = hitWall(walls, shot)
+      }
+      throwing = null
+      wallHits = hits
+      showBattle()
+      continueBattle()
+    }
+
     // The target is hit only once the arrow lands on it.
     async function shootArrow(arrow) {
       const shootingBattle = started
@@ -1586,6 +1632,17 @@ export const registerBattleModule = defineModule(
           }
         },
         {
+          type: APP_FACT_BATTLE_WALL_BATTERED,
+          handler: (event) => {
+            if (!battle) {
+              return
+            }
+
+            battle = batterWalls(battle, event.detail)
+            showBattle()
+          }
+        },
+        {
           type: APP_FACT_BATTLE_TOWER_SHOT,
           handler: (event) => {
             if (!battle) {
@@ -1816,6 +1873,14 @@ export const registerBattleModule = defineModule(
           }
         },
         {
+          type: APP_COMMAND_BATTLE_WALL_BATTERING_REQUESTED,
+          handler: (event) => {
+            if (isPlayersTurn()) {
+              batterWallAt(event.detail.part)
+            }
+          }
+        },
+        {
           type: APP_COMMAND_BATTLE_RETREAT_REQUESTED,
           handler: () => {
             if (!isLeadingHerosTurn() || !canLeave()) {
@@ -1890,6 +1955,7 @@ export const registerBattleModule = defineModule(
       APP_FACT_BATTLE_SPELL_CAST,
       APP_FACT_BATTLE_SPELL_POINTS_DRAINED,
       APP_FACT_BATTLE_CATAPULT_SHOT,
+      APP_FACT_BATTLE_WALL_BATTERED,
       APP_FACT_BATTLE_TOWER_SHOT,
       APP_FACT_BATTLE_FINISHED,
       APP_FACT_BATTLE_ENDED,
@@ -1907,6 +1973,7 @@ export const registerBattleModule = defineModule(
       APP_COMMAND_BATTLE_STACK_DEFEND_REQUESTED,
       APP_COMMAND_BATTLE_AUTO_COMBAT_REQUESTED,
       APP_COMMAND_BATTLE_CATAPULT_AIM_REQUESTED,
+      APP_COMMAND_BATTLE_WALL_BATTERING_REQUESTED,
       APP_COMMAND_BATTLE_RETREAT_REQUESTED,
       APP_COMMAND_BATTLE_SURRENDER_REQUESTED,
       APP_COMMAND_BATTLE_RESULTS_CLOSE_REQUESTED
@@ -1929,6 +1996,7 @@ export const registerBattleModule = defineModule(
       APP_FACT_BATTLE_SPELL_CAST,
       APP_FACT_BATTLE_SPELL_POINTS_DRAINED,
       APP_FACT_BATTLE_CATAPULT_SHOT,
+      APP_FACT_BATTLE_WALL_BATTERED,
       APP_FACT_BATTLE_TOWER_SHOT,
       APP_FACT_BATTLE_FINISHED,
       APP_FACT_BATTLE_ENDED,

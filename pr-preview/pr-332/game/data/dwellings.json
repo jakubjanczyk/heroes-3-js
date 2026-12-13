@@ -55,5 +55,12 @@
   "CHAPEL_OF_STILLED_VOICES": {"name":"Chapel of Stilled Voices","creature":"MEDUSA"},
   "LABYRINTH": {"name":"Labyrinth","creature":"MINOTAUR","guards":9,"footprint":[{"x":1,"y":0}]},
   "MANTICORE_LAIR": {"name":"Manticore Lair","creature":"MANTICORE","guards":6},
-  "DRAGON_CAVE": {"name":"Dragon Cave","creature":"RED_DRAGON","guards":3,"footprint":[{"x":1,"y":0}]}
+  "DRAGON_CAVE": {"name":"Dragon Cave","creature":"RED_DRAGON","guards":3,"footprint":[{"x":1,"y":0}]},
+  "GOBLIN_BARRACKS": {"name":"Goblin Barracks","creature":"GOBLIN"},
+  "WOLF_PEN": {"name":"Wolf Pen","creature":"WOLF_RIDER","footprint":[{"x":-1,"y":-1},{"x":-1,"y":0}]},
+  "ORC_TOWER": {"name":"Orc Tower","creature":"ORC"},
+  "OGRE_FORT": {"name":"Ogre Fort","creature":"OGRE","footprint":[{"x":-1,"y":-1},{"x":0,"y":-1},{"x":-1,"y":0}]},
+  "CLIFF_NEST": {"name":"Cliff Nest","creature":"ROC","guards":9},
+  "CYCLOPS_CAVE": {"name":"Cyclops Cave","creature":"CYCLOPS","guards":6},
+  "BEHEMOTH_CRAG": {"name":"Behemoth Crag","creature":"BEHEMOTH","guards":3}
 }
