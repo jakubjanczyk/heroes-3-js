@@ -215,7 +215,7 @@ function enemyHeroArmy(state, { heroId, townId }) {
   return { heroArmy, garrison, ...joinGarrison(heroArmy, garrison) }
 }
 
-function captureDefendedTown({ emit, state, heroId, started: { defender } }) {
+export function captureDefendedTown({ emit, state, heroId, started: { defender } }) {
   if (!defender.townId) {
     return
   }
@@ -322,6 +322,19 @@ export function siegeWallsOf({ started, state, definitions }) {
     moat: withHeroDamage(moatOfTown(moat, built), defendingHeroOf(started, state), definitions),
     towers: towersOfTown(arrowTowers, built, buildings)
   })
+}
+
+export function townLetsDefenderRetreat({ started, state, definitions }) {
+  const townId = battleDefenderOf(started).townId?.({ started })
+  if (!townId) {
+    return false
+  }
+  const { buildings } = townBuildingsCatalogue(definitions, townType(state.get(), townId))
+  return [...builtIn(state.get(), townId)].some((id) => buildings[id]?.defenderMayRetreat)
+}
+
+export function defendedTownExperience({ started: { defender }, state }) {
+  return defender.townId ? townCaptureExperience(builtIn(state.get(), defender.townId)) : 0
 }
 
 export function townDefenderBonusesOf({ started, state, definitions }) {
