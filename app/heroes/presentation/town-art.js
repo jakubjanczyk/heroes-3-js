@@ -3,6 +3,7 @@ import { DUNGEON_TOWN_ART } from './dungeon-town-art.js'
 import { INFERNO_TOWN_ART } from './inferno-town-art.js'
 import { NECROPOLIS_TOWN_ART } from './necropolis-town-art.js'
 import { RAMPART_TOWN_ART } from './rampart-town-art.js'
+import { STRONGHOLD_TOWN_ART } from './stronghold-town-art.js'
 import { TOWER_TOWN_ART } from './tower-town-art.js'
 
 const TOWN_ART = {
@@ -11,6 +12,7 @@ const TOWN_ART = {
   INFERNO: INFERNO_TOWN_ART,
   NECROPOLIS: NECROPOLIS_TOWN_ART,
   RAMPART: RAMPART_TOWN_ART,
+  STRONGHOLD: STRONGHOLD_TOWN_ART,
   TOWER: TOWER_TOWN_ART
 }
 
