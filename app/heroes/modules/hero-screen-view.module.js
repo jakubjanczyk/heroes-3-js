@@ -5,6 +5,7 @@ import { describeCreatureWindow } from '../../../game/heroes/creature-window.js'
 import { getHeroArmy } from '../../../game/heroes/hero-army.js'
 import { canDismissHero } from '../../../game/heroes/hero-dismissal.js'
 import { describeExperience, levelForExperience } from '../../../game/heroes/hero-experience.js'
+import { specialtyOf } from '../../../game/heroes/hero-specialty.js'
 import { getHeroLuck, getHeroMorale } from '../../../game/heroes/morale-and-luck.js'
 import {
   describePrimarySkill,
@@ -44,6 +45,7 @@ import {
   APP_UI_ADVENTURE_MAP_UNCOVERED,
   APP_UI_ADVENTURE_SPELL_PICKED,
   APP_UI_HERO_SCREEN_OPEN_REQUESTED,
+  APP_UI_NOTICE_OPENED,
   APP_UI_SELECTED_HERO_CLICKED,
   APP_UI_SPELL_BOOK_OPEN_REQUESTED
 } from '../../events.js'
@@ -124,9 +126,14 @@ function experienceAt(target) {
   return target?.closest?.('.hero-screen__experience') ?? null
 }
 
+function specialtyAt(target) {
+  return target?.closest?.('.hero-screen__specialty') ?? null
+}
+
 function popupSourceAt(target) {
   return (
     occupiedArmySlotAt(target) ??
+    specialtyAt(target) ??
     primarySkillAt(target) ??
     experienceAt(target) ??
     secondarySkillAt(target) ??
@@ -194,6 +201,8 @@ export const registerHeroScreenViewModule = defineModule(
       showPrimarySkills(hero)
       heroScreen.querySelector('.hero-screen__experience .hero-screen__box-value').textContent =
         String(hero?.experience ?? 0)
+      heroScreen.querySelector('.hero-screen__specialty .hero-screen__box-value').textContent =
+        specialtyOf(hero, definitions)?.name ?? ''
 
       showSecondarySkills(hero)
       showArtifacts(hero)
@@ -348,6 +357,16 @@ export const registerHeroScreenViewModule = defineModule(
       })
     }
 
+    function describeBox(source) {
+      if (specialtyAt(source)) {
+        return { description: specialtyOf(selectedHero(), definitions)?.description ?? '' }
+      }
+      if (experienceAt(source)) {
+        return describeExperience(selectedHero()?.experience ?? 0)
+      }
+      return null
+    }
+
     function renderPopupFor(source) {
       if (armySlotAt(source)) {
         const hero = selectedHero()
@@ -361,8 +380,9 @@ export const registerHeroScreenViewModule = defineModule(
       if (primarySkillAt(source)) {
         return renderPrimarySkillPopup(source.dataset.skill)
       }
-      if (experienceAt(source)) {
-        return renderDescriptionPopup(document, describeExperience(selectedHero()?.experience ?? 0))
+      const boxDescription = describeBox(source)
+      if (boxDescription) {
+        return renderDescriptionPopup(document, boxDescription)
       }
       const kind = source.dataset.moraleLuck
       if (kind) {
@@ -521,6 +541,13 @@ export const registerHeroScreenViewModule = defineModule(
       }
     }
 
+    function showSpecialtyMessage() {
+      const specialty = specialtyOf(selectedHero(), definitions)
+      if (specialty) {
+        emit(APP_UI_NOTICE_OPENED, { title: null, message: specialty.description })
+      }
+    }
+
     function clickControl(target) {
       if (target.closest('.hero-screen__spell-book')) {
         emit(APP_UI_SPELL_BOOK_OPEN_REQUESTED, { heroId: selectedHero()?.id })
@@ -530,6 +557,11 @@ export const registerHeroScreenViewModule = defineModule(
       const heroInList = heroInListAt(target)
       if (heroInList) {
         switchToHero(heroInList.dataset.heroId)
+        return true
+      }
+
+      if (specialtyAt(target)) {
+        showSpecialtyMessage()
         return true
       }
 
@@ -748,7 +780,8 @@ export const registerHeroScreenViewModule = defineModule(
       APP_COMMAND_STACK_UPGRADE_REQUESTED,
       APP_UI_ADVENTURE_MAP_COVERED,
       APP_UI_ADVENTURE_MAP_UNCOVERED,
-      APP_UI_SPELL_BOOK_OPEN_REQUESTED
+      APP_UI_SPELL_BOOK_OPEN_REQUESTED,
+      APP_UI_NOTICE_OPENED
     ]
   }
 )
