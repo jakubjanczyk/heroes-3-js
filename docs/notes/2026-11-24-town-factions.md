@@ -2293,3 +2293,96 @@ The dwelling template gives the HotA cost first and the original's second (`swh`
 - The Grail's Warlords' Monument (+20 Attack while in the town; 7.11).
 - The Mess Hall over the upgraded Barracks (6.1), as the other hordes.
 - Stronghold's heroes, classes and map dwellings: 6.5.21.
+
+## 6.5.21 Stronghold's heroes and map dwellings
+
+Stronghold's two hero classes, its sixteen heroes and its seven creature dwellings on the adventure map, and Stronghold's column in every class's tavern odds. All data, as Dungeon's (6.5.18) were. It needs only Stronghold's creatures (6.5.19a, merged); the town (6.5.20a) is merged too, so a Stronghold start can be tried.
+
+Checked against the game's hero class and hero tables (`HCTRAITS.TXT` and `HOTRAITS.TXT`, an English copy of the original files on GitHub: `szemcse/Heroes_3`, `Data/H3ab_bmp_lod/TXT/`), the reference engine's Stronghold hero config, the Heroes 3 wiki's raw page source (Barbarian, Battle Mage, Hero class, and the sixteen heroes' pages, `{{swh|…|…}}` giving Shadow of Death's second), and the game's object table (homm3tools' copy) for the dwellings' footprints.
+
+### The hero classes
+
+| | Barbarian | Battle Mage |
+|---|---|---|
+| Kind | Might | Magic |
+| Attack / Defense / Power / Knowledge at the start | 4 / 0 / 1 / 1 | 2 / 1 / 1 / 1 |
+| A level up to 9 (Attack / Defense / Power / Knowledge, %) | 55 / 35 / 5 / 5 | 30 / 20 / 25 / 25 |
+| From level 10 | 30 / 30 / 20 / 20 | 25 / 25 / 25 / 25 |
+
+- Secondary skill weights (Barbarian / Battle Mage): Pathfinding 8 / 4, Archery 7 / 4, Logistics 7 / 9, Scouting 8 / 4, Diplomacy 1 / 3, Navigation 2 / 0, Leadership 5 / 4, Wisdom 2 / 6, Mysticism 3 / 4, Luck 3 / 2, Ballistics 8 / 6, Eagle Eye 2 / 5, Necromancy 0 / 0, Estates 2 / 1, Fire Magic 2 / 3, Air Magic 3 / 3, Water Magic 0 / 3, Earth Magic 3 / 3, Scholar 1 / 4, Tactics 8 / 5, Artillery 8 / 4, Learning 4 / 4, Offense 10 / 8, Armorer 6 / 4, Intelligence 1 / 5, Sorcery 1 / 6, Resistance 6 / 4, First Aid 1 / 4 (the game's class table; the wiki's class pages agree on every value, its Interference being Horn of the Abyss's).
+- Barbarians start with no spell book (might class); every Battle Mage has one with their spell.
+- The class's army (both classes): Goblins 15–25, Wolf Riders 5–7, Orcs 4–6 (the game's hero table; the wiki's `nmb_` give Shadow of Death's the same, Horn of the Abyss's 20–30 and 5–6 first).
+
+### The tavern's odds
+
+The game's class table, Stronghold's column (and the Stronghold classes' row):
+
+| Class | Castle | Rampart | Tower | Inferno | Necropolis | Dungeon | Stronghold |
+|---|---|---|---|---|---|---|---|
+| Knight, Cleric, Ranger, Alchemist | 6 | 6 | 6 | 5 | 5 | 5 | 6 |
+| Druid, Wizard | 6 | 6 | 6 | 5 | 5 | 5 | 5 |
+| Demoniac, Death Knight, Overlord | 5 | 5 | 5 | 6 | 6 | 6 | 6 |
+| Heretic, Necromancer, Warlock | 5 | 5 | 5 | 6 | 6 | 6 | 5 |
+| Barbarian, Battle Mage | 6 | 6 | 6 | 6 | 6 | 6 | 6 |
+
+- Only the game's class table has these; the reference engine reads them from it and the wiki has no table of them (as for 6.5.18's odds).
+- The rule is 6.5.12's (`classOdds`, `game/heroes/tavern.js:67`); only the data grows. Until every class has a `STRONGHOLD` column a Stronghold start falls back to even odds (`:71`).
+
+### The heroes
+
+| Hero | Class | Skills | Spell | Starting army |
+|---|---|---|---|---|
+| Yog | Barbarian | Basic Offense, Basic Ballistics | – | the class's |
+| Gurnisson | Barbarian | Basic Offense, Basic Artillery | – | Goblins 15–25, Ballista, Orcs 4–6 |
+| Jabarkas | Barbarian | Basic Offense, Basic Archery | – | Goblins 15–25, Orcs 4–6, Orcs 4–6 |
+| Shiva | Barbarian | Basic Offense, Basic Scouting | – | the class's |
+| Gretchin | Barbarian | Basic Offense, Basic Pathfinding | – | Goblins 15–25 three times |
+| Krellion | Barbarian | Basic Offense, Basic Resistance | – | the class's |
+| Crag Hack | Barbarian | Advanced Offense | – | the class's |
+| Tyraxor | Barbarian | Basic Offense, Basic Tactics | – | Wolf Riders 5–7 three times |
+| Gird | Battle Mage | Basic Wisdom, Basic Sorcery | Bloodlust | the class's |
+| Vey | Battle Mage | Basic Wisdom, Basic Leadership | Magic Arrow | the class's |
+| Dessa | Battle Mage | Basic Wisdom, Basic Logistics | Stone Skin | the class's |
+| Terek | Battle Mage | Basic Wisdom, Basic Tactics | Haste | the class's |
+| Zubin | Battle Mage | Basic Wisdom, Basic Artillery | Precision | the class's |
+| Gundula | Battle Mage | Basic Wisdom, Basic Offense | Slow | the class's |
+| Oris | Battle Mage | Basic Wisdom, Basic Eagle Eye | Protection from Air | the class's |
+| Saurug | Battle Mage | Basic Wisdom, Basic Resistance | Bloodlust | the class's |
+
+- Skills and spells: the engine's config and the wiki agree on every hero. The skill order is the engine's; the wiki lists Yog's Ballistics first. Krellion's and Saurug's Resistance is Shadow of Death's (Horn of the Abyss gives Interference). Armies: the game's hero table and the wiki agree.
+- Gurnisson's Ballista is a war machine in the starting army, as Arlach's (`{ "warMachine": "BALLISTA" }`).
+- All seven spells are already in `game/data/spells.json`.
+- Specialties (Yog's Cyclopes, Gurnisson's Ballista, Crag Hack's Offense, ...) wait for 4.4.
+
+### The map dwellings
+
+| Dwelling | Creature | Guards | Footprint (bottom row last) |
+|---|---|---|---|
+| Goblin Barracks | Goblin | – | `#E` |
+| Wolf Pen | Wolf Rider | – | `#.` over `#E` |
+| Orc Tower | Orc | – | `#E` |
+| Ogre Fort | Ogre | – | `##` over `#E` |
+| Cliff Nest | Roc | 9 | `#E` |
+| Cyclops Cave | Cyclops | 6 | `#E` |
+| Behemoth Crag | Behemoth | 3 | `#E` |
+
+- Footprints from the game's object table (homm3tools' copy: `Wolf Pen0` 188, `Goblin Barracks0` 189, `Orc Tower0` 190, `Ogre Fort0` 191, `Cliff Nest0` 192, `Cyclops Cave0` 193, `Behemoth Crag0` 194), decoded as before (the decoder gives Marletto Tower `#E` and the Water Wheel `###` over `##E`). Names: the object table and the engine's dwelling config agree (the map's is the Behemoth Crag, the town's the Behemoth Lair).
+- Guards: three weeks of the creature for levels 5–7 (Rocs 3, Cyclopes 2, Behemoths 1 a week, `game/data/monsters.json`), the rule of 7.4.
+
+### What we decided
+
+- The demo map gets the Goblin Barracks, Wolf Pen, Orc Tower and Ogre Fort on row 31 (entrances about 10,31, 13,31, 15,31 and 20,31; row 31 from x 9 to 20 is free, and row 30 above the Wolf Pen's and Ogre Fort's top tiles; the resource at 18,30 keeps the Ogre Fort off x 17–18). To be checked with `node scripts/demo-map.mjs 14,31` while building. No Stronghold hero on the map, as the tavern offers them.
+
+### How it is built
+
+- `game/data/hero-classes.json`: `BARBARIAN` and `BATTLE_MAGE` after `WARLOCK` (`:301`), `town: "STRONGHOLD"`, their start, chances, weights and `startingArmy` (`GOBLIN` 15–25, `WOLF_RIDER` 5–7, `ORC` 4–6), `tavernChances` with the seven columns above; every other class gets `"STRONGHOLD"` in its `tavernChances` as the table says.
+- `game/data/heroes.json`: the sixteen heroes after Darkstorn (`:652`); the Battle Mages with `spellBook: true` and `spells` (`BLOODLUST`, `MAGIC_ARROW`, `STONE_SKIN`, `HASTE`, `PRECISION`, `SLOW`, `PROTECTION_FROM_AIR`); `startingArmy` only for Gurnisson, Jabarkas, Gretchin and Tyraxor.
+- `game/data/dwellings.json` (after `DRAGON_CAVE`, `:58`): the seven dwellings; `footprint` `[{ "x": -1, "y": -1 }, { "x": -1, "y": 0 }]` for the Wolf Pen (as the Guardhouse), `[{ "x": -1, "y": -1 }, { "x": 0, "y": -1 }, { "x": -1, "y": 0 }]` for the Ogre Fort, `guards` for the top three.
+- `scenarios/scenario.json`: four `DWELLING` entities (`dwelling-23` to `dwelling-26`) on row 31.
+- No code. Tests: none ("Adding a town", step 8: a part that is all data needs no new tests). Hiring a hero with a spell book, a hero's own starting army and war machine (`tests/behavior/behavior.town-tavern.test.js`), and dwellings with footprints and guards (`tests/behavior/behavior.map-dwellings.test.js`) are already tested. The full suite proves the data loads; the screenshots show a Stronghold hero in a tavern and a Stronghold dwelling visited.
+
+### Left for later (6.5.21)
+
+- Specialties and portraits (4.4).
+- The Cliff Nest, Cyclops Cave and Behemoth Crag aren't on the demo map.
+- Fortress's and Conflux's columns in the tavern odds: with their heroes.

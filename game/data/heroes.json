@@ -649,5 +649,21 @@
   "GEON": {"name":"Geon","heroClass":"WARLOCK","secondarySkills":[{"skill":"WISDOM","level":"BASIC"},{"skill":"EAGLE_EYE","level":"BASIC"}],"spellBook":true,"spells":["SLOW"]},
   "DEEMER": {"name":"Deemer","heroClass":"WARLOCK","secondarySkills":[{"skill":"WISDOM","level":"BASIC"},{"skill":"SCOUTING","level":"ADVANCED"}],"spellBook":true,"spells":["METEOR_SHOWER"]},
   "SEPHINROTH": {"name":"Sephinroth","heroClass":"WARLOCK","secondarySkills":[{"skill":"WISDOM","level":"BASIC"},{"skill":"INTELLIGENCE","level":"BASIC"}],"spellBook":true,"spells":["PROTECTION_FROM_AIR"]},
-  "DARKSTORN": {"name":"Darkstorn","heroClass":"WARLOCK","secondarySkills":[{"skill":"WISDOM","level":"BASIC"},{"skill":"LEARNING","level":"BASIC"}],"spellBook":true,"spells":["STONE_SKIN"]}
+  "DARKSTORN": {"name":"Darkstorn","heroClass":"WARLOCK","secondarySkills":[{"skill":"WISDOM","level":"BASIC"},{"skill":"LEARNING","level":"BASIC"}],"spellBook":true,"spells":["STONE_SKIN"]},
+  "YOG": {"name":"Yog","heroClass":"BARBARIAN","secondarySkills":[{"skill":"OFFENSE","level":"BASIC"},{"skill":"BALLISTICS","level":"BASIC"}]},
+  "GURNISSON": {"name":"Gurnisson","heroClass":"BARBARIAN","secondarySkills":[{"skill":"OFFENSE","level":"BASIC"},{"skill":"ARTILLERY","level":"BASIC"}],"startingArmy":[{"creature":"GOBLIN","min":15,"max":25},{"warMachine":"BALLISTA","min":1,"max":1},{"creature":"ORC","min":4,"max":6}]},
+  "JABARKAS": {"name":"Jabarkas","heroClass":"BARBARIAN","secondarySkills":[{"skill":"OFFENSE","level":"BASIC"},{"skill":"ARCHERY","level":"BASIC"}],"startingArmy":[{"creature":"GOBLIN","min":15,"max":25},{"creature":"ORC","min":4,"max":6},{"creature":"ORC","min":4,"max":6}]},
+  "SHIVA": {"name":"Shiva","heroClass":"BARBARIAN","secondarySkills":[{"skill":"OFFENSE","level":"BASIC"},{"skill":"SCOUTING","level":"BASIC"}]},
+  "GRETCHIN": {"name":"Gretchin","heroClass":"BARBARIAN","secondarySkills":[{"skill":"OFFENSE","level":"BASIC"},{"skill":"PATHFINDING","level":"BASIC"}],"startingArmy":[{"creature":"GOBLIN","min":15,"max":25},{"creature":"GOBLIN","min":15,"max":25},{"creature":"GOBLIN","min":15,"max":25}]},
+  "KRELLION": {"name":"Krellion","heroClass":"BARBARIAN","secondarySkills":[{"skill":"OFFENSE","level":"BASIC"},{"skill":"RESISTANCE","level":"BASIC"}]},
+  "CRAG_HACK": {"name":"Crag Hack","heroClass":"BARBARIAN","secondarySkills":[{"skill":"OFFENSE","level":"ADVANCED"}]},
+  "TYRAXOR": {"name":"Tyraxor","heroClass":"BARBARIAN","secondarySkills":[{"skill":"OFFENSE","level":"BASIC"},{"skill":"TACTICS","level":"BASIC"}],"startingArmy":[{"creature":"WOLF_RIDER","min":5,"max":7},{"creature":"WOLF_RIDER","min":5,"max":7},{"creature":"WOLF_RIDER","min":5,"max":7}]},
+  "GIRD": {"name":"Gird","heroClass":"BATTLE_MAGE","secondarySkills":[{"skill":"WISDOM","level":"BASIC"},{"skill":"SORCERY","level":"BASIC"}],"spellBook":true,"spells":["BLOODLUST"]},
+  "VEY": {"name":"Vey","heroClass":"BATTLE_MAGE","secondarySkills":[{"skill":"WISDOM","level":"BASIC"},{"skill":"LEADERSHIP","level":"BASIC"}],"spellBook":true,"spells":["MAGIC_ARROW"]},
+  "DESSA": {"name":"Dessa","heroClass":"BATTLE_MAGE","secondarySkills":[{"skill":"WISDOM","level":"BASIC"},{"skill":"LOGISTICS","level":"BASIC"}],"spellBook":true,"spells":["STONE_SKIN"]},
+  "TEREK": {"name":"Terek","heroClass":"BATTLE_MAGE","secondarySkills":[{"skill":"WISDOM","level":"BASIC"},{"skill":"TACTICS","level":"BASIC"}],"spellBook":true,"spells":["HASTE"]},
+  "ZUBIN": {"name":"Zubin","heroClass":"BATTLE_MAGE","secondarySkills":[{"skill":"WISDOM","level":"BASIC"},{"skill":"ARTILLERY","level":"BASIC"}],"spellBook":true,"spells":["PRECISION"]},
+  "GUNDULA": {"name":"Gundula","heroClass":"BATTLE_MAGE","secondarySkills":[{"skill":"WISDOM","level":"BASIC"},{"skill":"OFFENSE","level":"BASIC"}],"spellBook":true,"spells":["SLOW"]},
+  "ORIS": {"name":"Oris","heroClass":"BATTLE_MAGE","secondarySkills":[{"skill":"WISDOM","level":"BASIC"},{"skill":"EAGLE_EYE","level":"BASIC"}],"spellBook":true,"spells":["PROTECTION_FROM_AIR"]},
+  "SAURUG": {"name":"Saurug","heroClass":"BATTLE_MAGE","secondarySkills":[{"skill":"WISDOM","level":"BASIC"},{"skill":"RESISTANCE","level":"BASIC"}],"spellBook":true,"spells":["BLOODLUST"]}
 }
