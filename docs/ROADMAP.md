@@ -986,6 +986,11 @@ In parts. See `docs/notes/2026-11-24-town-factions.md`.
   - [x] 6.5.20c The Freelancer's Guild: a visiting hero sells creatures for resources, at a share of their gold cost set by the Marketplaces owned; see `docs/notes/2026-11-24-town-factions.md`, 6.5.20c
   - [ ] 6.5.20d Stronghold's town picture: its backdrop, its buildings' art and its Mage Guild window
 - [x] 6.5.21 Stronghold's heroes and hero classes (Barbarians and Battle Mages), its seven map dwellings and the tavern's Stronghold odds; see `docs/notes/2026-11-24-town-factions.md`, 6.5.21
+- [ ] 6.5.22 Fortress's creatures, in four parts; see `docs/notes/2026-12-13-fortress-creatures.md`:
+  - [ ] 6.5.22a The fourteen creatures with the abilities the battle already reads (the Basilisks' Stone Gaze among them), and the Hydras attacking all adjacent enemies
+  - [ ] 6.5.22b The Serpent Flies dispelling their target's beneficial spells, and the Dragon Flies' Weakness
+  - [ ] 6.5.22c The Mighty Gorgons' Death Stare
+  - [ ] 6.5.22d The Wyvern Monarchs' poison
 - [ ] Then each faction in three parts (its creatures; its town, special buildings, Mage Guild and walls; its heroes and map dwellings), in the order Rampart, Tower, Inferno, Necropolis, Dungeon, Stronghold, Fortress, Conflux
 - [ ] Each faction has unique buildings, creatures, and town view
 - [ ] Minimum viable: **Castle** faction fully implemented
