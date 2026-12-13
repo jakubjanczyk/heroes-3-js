@@ -2513,3 +2513,87 @@ The game's class table, Stronghold's column (and the Stronghold classes' row):
 - Specialties and portraits (4.4).
 - The Cliff Nest, Cyclops Cave and Behemoth Crag aren't on the demo map.
 - Fortress's and Conflux's columns in the tavern odds: with their heroes.
+
+## 6.5.23 Fortress's town
+
+The second of Fortress's three parts, in two:
+
+- **6.5.23a Fortress's town and its buildings**: the town type in `towns.json` (buildings, Hall, picture places, Mage Guild to level 3 with Fortress's spell odds, the two-hex tar moat, arrow towers), so a Fortress town can be built up and its creatures (6.5.22a, merged) recruited; the Captain's Quarters, Cage of Warlords, Glyphs of Fear and Blood Obelisk as data; the Blacksmith selling the First Aid Tent. Drawn with the plain backdrop and blocks.
+- **6.5.23b Fortress's town picture**: its backdrop, its buildings' art, its Mage Guild window. Art only.
+
+Every rule it needs is already built (hordes, once-per-hero visits, `defenderBonuses` skills, a moat wider than one column, the war machine shop), so 6.5.23a is data. It touches `towns.json`, `spells.json` (`mageGuildChances.FORTRESS`) and `scenarios/scenario.json`; 6.5.22b (in progress) touches `monsters.json` and the battle, 4.4.1 (PR #339) heroes, so they merge apart.
+
+Checked against the wiki's raw page source (Fortress, `Template:FortressBuildingsDwellings`, Captain's Quarters, Cage of Warlords, Glyphs of Fear, Blood Obelisk, Blacksmith, Moat, Mage Guild, `Template:Spell_probability_table`, `Translation_Data/BldgSpec.txt`), the reference engine's `config/factions/fortress.json` and `config/spells/moats.json`, and a web search (heroes.shoutwiki.com, strategywiki.org Fortress pages).
+
+### The buildings (6.5.23a)
+
+Costs from the wiki's dwelling template (the original's) and building pages; requirements from the engine's town data.
+
+| Building | Cost | Requires | Gives |
+|---|---|---|---|
+| Gnoll Hut | 10 wood, 400 gold | Fort | Gnolls |
+| Upg. Gnoll Hut | 10 wood, 1000 gold | Gnoll Hut, Tavern | Gnoll Marauders |
+| Lizard Den | 5 wood, 1000 gold | Gnoll Hut | Lizardmen |
+| Upg. Lizard Den | 5 wood, 1000 gold | Lizard Den | Lizard Warriors |
+| Serpent Fly Hive | 5 wood, 2 mercury, 2 sulfur, 1000 gold | Gnoll Hut | Serpent Flies |
+| Upg. Serpent Fly Hive | 2 mercury, 2 sulfur, 1000 gold | Serpent Fly Hive | Dragon Flies |
+| Basilisk Pit | 5 wood, 10 ore, 2000 gold | Serpent Fly Hive | Basilisks |
+| Upg. Basilisk Pit | 5 wood, 5 ore, 2000 gold | Basilisk Pit | Greater Basilisks |
+| Gorgon Lair | 10 wood, 10 ore, 5 mercury, 5 sulfur, 2500 gold | Lizard Den, Serpent Fly Hive | Gorgons |
+| Upg. Gorgon Lair | 5 wood, 5 ore, 2000 gold | Gorgon Lair, Resource Silo | Mighty Gorgons |
+| Wyvern Nest | 15 wood, 3500 gold | Lizard Den | Wyverns |
+| Upg. Wyvern Nest | 10 wood, 10 mercury, 3000 gold | Wyvern Nest | Wyvern Monarchs |
+| Hydra Pond | 10 wood, 10 ore, 10 sulfur, 10000 gold | Basilisk Pit, Wyvern Nest | Hydras |
+| Upg. Hydra Pond | 10 wood, 10 ore, 20 sulfur, 15000 gold | Hydra Pond | Chaos Hydras |
+| Captain's Quarters | 1000 gold | Gnoll Hut | +6 Gnolls a week (horde) |
+| Glyphs of Fear | 1000 gold | Fort | +2 to the defending hero (see below) |
+| Blood Obelisk | 1000 gold | Glyphs of Fear | +2 to the defending hero (see below) |
+| Cage of Warlords | 1000 gold | Town Hall, Glyphs of Fear | +1 Defense once per visiting hero |
+
+- Hall, five rows (engine `hallSlots`): halls, forts, Tavern, Blacksmith; Marketplace and Resource Silo, Mage Guild 1–3, Shipyard; Cage of Warlords, Glyphs of Fear then Blood Obelisk (one chain), Captain's Quarters; dwellings 1–4; dwellings 5–7. The Shipyard waits for water (7.10) and is left out, as in the other towns.
+- The Blacksmith sells the First Aid Tent (wiki Blacksmith: "First Aid Tent: Fortress, Rampart …"; engine `warMachine: firstAidTent`). Description as Rampart's: "The Blacksmith provides your armies with First Aid Tents."
+- Resource Silo: +1 wood and +1 ore a day (engine `produce`; as Stronghold's).
+- Captain's Quarters: `horde { tier: 1, amount: 6 }`, `structure: false` (wiki: "Increases weekly production of Gnolls and Gnoll Marauders by 6"; `BldgSpec.txt`: "The Captain's Quarters increase Gnoll production by 6 per week.").
+- Cage of Warlords: `visit` once per hero, `primarySkills defense: 1`; message `core.genrltxt.585` (6.5.3 lists it), description "The Cage of Warlords increases the Defense strength of any visiting hero by +1." (`BldgSpec.txt`; wiki and engine agree).
+- Descriptions (`BldgSpec.txt`): Glyphs of Fear "The Glyphs of Fear add +2 to a garrison hero's defense skill when defending against a siege.", Blood Obelisk "The presence of a Blood Obelisk adds +2 to a garrison hero's attack skill when defending against a siege." Dwellings "The <dwelling> allows you to recruit <creatures>." as the other towns'.
+- Picture places (engine): Gnoll Hut 641,168 (upg. 641,107), z 1; Lizard Den 141,178 (125,163); Serpent Fly Hive 192,85 (159,19); Basilisk Pit 0,292 (0,257), z 1; Gorgon Lair 15,127 (15,69), z -2; Wyvern Nest 0,4 (0,4); Hydra Pond 612,291 (587,263), z 5; Captain's Quarters 641,121 (over the upgraded hut 641,68), z 1; Cage of Warlords 703,36; Glyphs of Fear 341,174, z 0; Blood Obelisk 349,79, z -3; Mage Guild 0,200 / 0,177 / 0,135, z -1; Tavern 634,219, z 3; Fort 368,118, Citadel 368,98, Castle 368,55, z -2; halls 166,128 / 166,97 / 166,51 / 166,2, z 3; Marketplace 382,219, z 4; Silo 448,210, z 2; Blacksmith 360,160, z 1.
+
+### The Glyphs of Fear and the Blood Obelisk
+
+The sources disagree on which gives which:
+
+- The game's descriptions (`BldgSpec.txt`) and the manual-based wikis found by the web search (heroes.shoutwiki.com's Fortress page from the RoE manual): Glyphs of Fear +2 **Defense**, Blood Obelisk +2 **Attack**.
+- The wiki's building pages and the engine's town data: Glyphs of Fear +2 **Attack**, Blood Obelisk +2 **Defense**. 6.5.3 above already noted the swap.
+
+Decided with the user: follow what the game does (the wiki pages and the engine, both describing play): Glyphs of Fear +2 Attack, Blood Obelisk +2 Defense; the game's descriptions stay as they are. Either way both are data (`defenderBonuses: { attack: 2 }` / `{ defense: 2 }`).
+
+### Mage Guild
+
+- Up to level 3 (wiki Mage Guild; engine `mageGuild: 3`).
+- Weights: the wiki's Spell Slot Probabilities, Fortress column (eighth town column; checked against the repo's Stronghold weights, which the seventh column matches). Level 1: Magic Arrow 30, Cure, Dispel, Haste 10, Bless, Bloodlust, Shield, Slow, Stone Skin 5, Summon Boat, Protection from Fire, View Air, View Earth 3 (Protection from Water 3 is not in our spells). Level 2: Ice Bolt 50, Blind, Disrupting Ray, Quicksand 6, Fire Wall, Fortune, Lightning Bolt, Precision, Remove Obstacle, Scuttle Boat, Weakness 4, Protection from Air, Visions 2. Level 3: Earthquake 50, Anti-Magic, Teleport 10, Force Field, Forgetfulness, Frost Ring, Hypnotize, Air Shield 4, Destroy Undead, Fireball, Land Mine, Mirth, Misfortune 2. Each level adds to 100 on the wiki.
+- Never: Curse, Disguise, Death Ripple, Animate Dead, Protection from Earth (the table's zeros; the wiki's Fortress page bans the same five). `mageGuildChances.FORTRESS` of 0 or left out on these.
+
+### Walls
+
+- Moat (boiling tar): 90 damage, Defense -3, two hexes wide (wiki Moat: "Fortress has boiling tar as a moat that is 2 hexes wide and causes 90 points of damage"; engine `fortressMoat`: `moatDamage 90`, the same -3). From the Citadel, hits on entering and as turns start, both sides, as the other moats. Named "Moat".
+- Hexes (engine `moatHexes`, converted as the Castle's: engine hex n is row n div 17, column n mod 17 − 1): the Castle's ten plus the column in front of them: row 0 col 9, 10; row 1 col 9, 10; row 2 col 8, 9; row 3 col 8, 9; row 4 col 7, 8; row 5 col 8 (in front of the drawbridge); row 6 col 7, 8; row 7 col 8, 9; row 8 col 8, 9; row 9 col 9, 10; row 10 col 9, 10. Twenty-one hexes.
+- A wider moat is already built and tested (`tests/behavior/behavior.battle-siege-moat.test.js:450`; `game/heroes/battle.js:841`: stepping from one moat hex to the next is entering again). New is a moat hex in front of the drawbridge (`IN_FRONT_OF_THE_DRAWBRIDGE`, `game/heroes/siege-walls.js:22`): a stack standing there keeps the drawbridge open (`:150`), and the defender's walker going out through the gate lands in it.
+- Arrow towers as the other towns'.
+
+### What we decided
+
+- All data; tests only for the one new case, the moat in front of the drawbridge (a test town type with its own moat hexes, as `behavior.battle-siege-moat.test.js:440` builds).
+- Demo map: a neutral Fortress town near the Fortress monsters (east of the Tower town, `node scripts/demo-map.mjs 46,36`) with a Fort, Gnoll Hut, Captain's Quarters and Glyphs of Fear, placed on free tiles found with `scripts/demo-map.mjs`.
+
+### How it is built (6.5.23a)
+
+- `FORTRESS` in `game/data/towns.json` after `STRONGHOLD` (same shape: `name`, `moat`, `arrowTowers`, `buildings`, `hall`, `picture`). Blood Obelisk `upgrades` nothing: it is its own building in the Glyphs' Hall chain, as the engine's.
+- `mageGuildChances.FORTRESS` on the level 1–3 spells in `game/data/spells.json`.
+- Tests: `tests/behavior/behavior.battle-siege-moat.test.js`, beside "the moat is drawn on the hexes its town lists" (`:440`) and the wider-moat test (`:450`), with its `moveAndWait` / `defendAndWait` helpers (`:194`, `:199`).
+
+### Left for later (6.5.23)
+
+- The town picture (6.5.23b).
+- The Captain's Quarters over the upgraded hut (6.1), as the other hordes.
+- The Shipyard (7.10); the Grail's Carnivorous Plant (+10 Attack and Defense to defenders; 7.11).
+- Fortress's heroes, classes and map dwellings: 6.5.24.
