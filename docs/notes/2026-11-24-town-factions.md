@@ -2316,6 +2316,11 @@ Checked against the Heroes 3 wiki's raw page source (Escape Tunnel, Combat: Retr
 - The player defending (the computer attacks): the retreat path is `finishAs` with `side: 'defender'` (`:798`), which reaches `loseBattle`/`defender.lose` for the player's side; check that a retreating town defender ends in the town captured for the attacker, as `win` does for `enemyHero` (`app/heroes/battle-defenders.js:246`).
 - Tests: a new `tests/behavior/behavior.battle-escape-tunnel.test.js`, built from the scenarios of `behavior.computer-town-attacks.test.js` ("a red hero defends the town", `:506`; helpers `startBlueTurn`, `closeResultsAndWait`, `:187`–`:203`, local to that file, to move into `adventure-panels.utils.js` or `battle.utils.js` if shared) and of `behavior.town-hero-defence.test.js` / `behavior.computer-attacks.test.js:767` (a blue hero crushed below a tenth retreats).
 
+#### Built (6.5.20b)
+
+- `townLetsDefenderRetreat` and `defendedTownExperience` in `app/heroes/battle-defenders.js`; `canRetreat`, `mayRetreat` and `defenderLeft` in `app/heroes/modules/battle.module.js` use them. The besieged town's own Tavern doesn't count towards the computer hero's taverns to flee to.
+- Tests: `tests/behavior/behavior.battle-escape-tunnel.test.js`. The experience test has the player's hero defend rather than kill, so it checks the 500 for the Fort alone.
+
 #### Left for later
 
 - The Diplomat's Cloak letting a defender retreat (an SoD artifact, with the artifacts that change who may leave; Shackles of War neither).

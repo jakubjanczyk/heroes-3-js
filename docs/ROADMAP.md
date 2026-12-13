@@ -982,7 +982,7 @@ In parts. See `docs/notes/2026-11-24-town-factions.md`.
   - [x] 6.5.19c The Cyclopes battering the walls in a siege
 - [ ] 6.5.20 Stronghold's town, in four parts; see `docs/notes/2026-11-24-town-factions.md`, 6.5.20:
   - [x] 6.5.20a Stronghold's town and its buildings: its dwellings, Hall, Mage Guild to level 3 with its spell odds, the wooden spikes moat and arrow towers, the Mess Hall, Hall of Valhalla, the Blacksmith's Ammo Cart and the Ballista Yard selling the Ballista
-  - [ ] 6.5.20b The Escape Tunnel: a hero defending the town may retreat (not surrender); the attacker then takes the town; the computer's hero may flee its town too; see `docs/notes/2026-11-24-town-factions.md`, 6.5.20b
+  - [x] 6.5.20b The Escape Tunnel: a hero defending the town may retreat (not surrender); the attacker then takes the town; the computer's hero may flee its town too; see `docs/notes/2026-11-24-town-factions.md`, 6.5.20b
   - [ ] 6.5.20c The Freelancer's Guild: a visiting hero sells creatures for resources
   - [ ] 6.5.20d Stronghold's town picture: its backdrop, its buildings' art and its Mage Guild window
 - [x] 6.5.21 Stronghold's heroes and hero classes (Barbarians and Battle Mages), its seven map dwellings and the tavern's Stronghold odds; see `docs/notes/2026-11-24-town-factions.md`, 6.5.21

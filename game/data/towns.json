@@ -2586,6 +2586,17 @@
           }
         }
       },
+      "ESCAPE_TUNNEL": {
+        "name": "Escape Tunnel",
+        "cost": {
+          "WOOD_PILE": 5,
+          "ORE_PILE": 5,
+          "GOLD_PILE": 2000
+        },
+        "requires": ["FORT"],
+        "description": "The Escape Tunnel allows a garrison hero to flee from defending against a siege.",
+        "defenderMayRetreat": true
+      },
       "BALLISTA_YARD": {
         "name": "Ballista Yard",
         "cost": {
@@ -2607,7 +2618,8 @@
       [
         ["MARKETPLACE", "RESOURCE_SILO"],
         ["MAGE_GUILD_1", "MAGE_GUILD_2", "MAGE_GUILD_3"],
-        ["HALL_OF_VALHALLA"]
+        ["HALL_OF_VALHALLA"],
+        ["ESCAPE_TUNNEL"]
       ],
       [["BALLISTA_YARD"], ["MESS_HALL"]],
       [
@@ -2647,6 +2659,11 @@
         "x": 313,
         "y": 13,
         "z": -1
+      },
+      "ESCAPE_TUNNEL": {
+        "x": 550,
+        "y": 229,
+        "z": 0
       },
       "MAGE_GUILD_1": {
         "x": 473,

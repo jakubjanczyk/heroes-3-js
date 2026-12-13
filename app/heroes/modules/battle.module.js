@@ -124,7 +124,7 @@ import { isResistible, rollResisted } from '../../../game/heroes/spell-resistanc
 import { heroById } from '../../../game/heroes/state/hero-details.js'
 import { resourcesOf } from '../../../game/heroes/state/kingdoms.js'
 import { victoryConditionOf } from '../../../game/heroes/state/scenario-goal.js'
-import { tavernCountOf } from '../../../game/heroes/state/towns.js'
+import { builtIn, tavernCountOf } from '../../../game/heroes/state/towns.js'
 import { surrenderPrice } from '../../../game/heroes/surrender.js'
 import {
   armyAfterRetreat,
@@ -197,8 +197,11 @@ import {
   battleDefenderEvents,
   battleDefenderName,
   battleDefenderOf,
+  captureDefendedTown,
+  defendedTownExperience,
   siegeWallsOf,
-  townDefenderBonusesOf
+  townDefenderBonusesOf,
+  townLetsDefenderRetreat
 } from '../battle-defenders.js'
 import { armyWithRaisedDead } from '../necromancy-raising.js'
 
@@ -307,7 +310,12 @@ export const registerBattleModule = defineModule(
       return battleDefenderOf(started).surrenderRefusal ? null : defenderHeroOf()
     }
 
-    // Only a hero on the open map may leave the battle: one defending a town can't.
+    const townLetsRetreat = () => townLetsDefenderRetreat({ started, state, definitions })
+
+    // A hero defending a town may leave only through a building that lets it.
+    const canRetreat = () =>
+      playerSide === 'attacker' || !defenderHeroOf()?.townId || townLetsRetreat()
+
     const canLeave = () => playerSide === 'attacker' || !defenderHeroOf()?.townId
 
     // Only an enemy hero takes a surrender, for gold the player may not have.
@@ -328,12 +336,15 @@ export const registerBattleModule = defineModule(
       return getExperienceForKills(battle, 'attacker') + bonus
     }
 
+    const experienceForLeftDefender = () =>
+      getExperienceForKills(battle, 'attacker') + defendedTownExperience({ started, state })
+
     function playerExperience() {
       if (playerSide === 'defender') {
         return outcome === BATTLE_OUTCOME_WON ? 0 : defendingHeroExperience(battle, outcome)
       }
       if (leavingSide === 'defender') {
-        return getExperienceForKills(battle, 'attacker')
+        return experienceForLeftDefender()
       }
       return outcome === BATTLE_OUTCOME_WON ? experienceForWin() : 0
     }
@@ -568,7 +579,7 @@ export const registerBattleModule = defineModule(
       return {
         canWait: (canAct || isShootersTurn()) && !hasWaited(battle, turnStackId()),
         canDefend: canAct || isShootersTurn(),
-        canRetreat: canLeadHero && canLeave(),
+        canRetreat: canLeadHero && canRetreat(),
         surrenderRefusal:
           playerSide === 'attacker' ? battleDefenderOf(started).surrenderRefusal : null,
         surrender: canLeadHero ? surrenderOffer() : null,
@@ -633,7 +644,8 @@ export const registerBattleModule = defineModule(
     // creatures it killed only, and the defender leaves with its artifacts.
     function defenderLeft() {
       const leftId = defenderHeroOf().id
-      const experience = getExperienceForKills(battle, 'attacker')
+      const experience = experienceForLeftDefender()
+      const fought = { emit, state, heroId, started }
       const { army, tell } = attackerArmyWithRaisedDead()
       loseDestroyedWarMachines()
       emitAll([
@@ -649,6 +661,7 @@ export const registerBattleModule = defineModule(
         }
       ])
       tell(emit)
+      captureDefendedTown(fought)
       emit(APP_COMMAND_HERO_EXPERIENCE_GAIN_REQUESTED, { heroId, amount: experience })
     }
 
@@ -806,14 +819,16 @@ export const registerBattleModule = defineModule(
     // or beating it wins the scenario.
     function mayRetreat(side, hero) {
       const current = state.get()
-      if (!hero || side === playerSide || (side === 'defender' && defenderHeroOf()?.townId)) {
+      const townId = side === 'defender' ? defenderHeroOf()?.townId : null
+      if (!hero || side === playerSide || (townId && !townLetsRetreat())) {
         return false
       }
       const goal = victoryConditionOf(current)
       if (goal?.type === 'defeatHero' && goal.hero === hero.id) {
         return false
       }
-      return tavernCountOf(current, heroOwner(current, hero.id)) > 0
+      const besiegedTavern = townId && builtIn(current, townId).has('TAVERN') ? 1 : 0
+      return tavernCountOf(current, heroOwner(current, hero.id)) > besiegedTavern
     }
 
     function retreatsComputer() {
@@ -1883,7 +1898,7 @@ export const registerBattleModule = defineModule(
         {
           type: APP_COMMAND_BATTLE_RETREAT_REQUESTED,
           handler: () => {
-            if (!isLeadingHerosTurn() || !canLeave()) {
+            if (!isLeadingHerosTurn() || !canRetreat()) {
               return
             }
 
