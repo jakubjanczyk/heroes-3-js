@@ -22,7 +22,7 @@ import {
   isBerserk,
   isImmuneToSchools
 } from './battle-stats.js'
-import { findStacksBeside } from './battle-three-heads.js'
+import { findStacksAdjacent, findStacksBeside } from './battle-three-heads.js'
 import {
   BATTLEFIELD_COLUMNS,
   BATTLEFIELD_ROWS,
@@ -225,6 +225,7 @@ function createStack({
     lifeDrain: definition.lifeDrain ?? 0,
     breath: Boolean(definition.breath),
     threeHeads: Boolean(definition.threeHeads),
+    attacksAllAdjacent: Boolean(definition.attacksAllAdjacent),
     areaShot: definition.areaShot,
     hates: definition.hates ?? [],
     ignoresDefensePercent: definition.ignoresDefensePercent ?? 0,
@@ -1297,10 +1298,17 @@ function alsoHitTargetFinder(stacks, attack) {
     const found = striker.breath ? breathTargetOf(striker, struck) : null
     return found ? [{ stack: found, nextToStriker: false }] : []
   }
+  const findNextToStriker = (striker) => {
+    if (striker.attacksAllAdjacent) {
+      return findStacksAdjacent
+    }
+    return striker.threeHeads ? findStacksBeside : () => []
+  }
   const beside = (striker, struck) =>
-    striker.threeHeads
-      ? findStacksBeside(stacks, striker, struck).map((stack) => ({ stack, nextToStriker: true }))
-      : []
+    findNextToStriker(striker)(stacks, striker, struck).map((stack) => ({
+      stack,
+      nextToStriker: true
+    }))
   return (striker, struck) => [...beyond(striker, struck), ...beside(striker, struck)]
 }
 

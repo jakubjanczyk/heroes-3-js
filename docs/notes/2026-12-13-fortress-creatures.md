@@ -74,6 +74,11 @@ Checked against the wiki's raw page source (`Template:Creature/<name>` for each,
 - given the Biters' hit kills the whole target, then the other stacks next to them still lose creatures
 - given the Biters hit several stacks, when the page reloads, then all show the same counts
 
+## Built (6.5.22a)
+
+- `findStacksAdjacent` in `game/heroes/battle-three-heads.js`, picked in `alsoHitTargetFinder` (`game/heroes/battle.js`) when the striker `attacksAllAdjacent`. A two-hex Hydra standing as the attacker hits enemies next to its back half too, and a two-hex attacker may strike with its back half.
+- The demo map holds Gnolls, Lizardmen, Serpent Flies, Basilisks, Gorgons, Wyverns and a Hydra east of the Tower town (`node scripts/demo-map.mjs 46,36`).
+
 ## Left for later (6.5.22)
 
 - 6.5.22b, c, d as above, each planned with its own sources check when it comes.
