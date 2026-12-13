@@ -119,6 +119,12 @@ Checked against the wiki's raw page source ("Serpent Fly and Dragon Fly", quotin
 - given the Weakeners hit the Pikemen then the log has no line for the Weakness after the damage line
 - given the Weakeners weakened the Pikemen when the page reloads then the Pikemen still have Weakness
 
+## Built (6.5.22b)
+
+- `dispelsHelpfulAfterAttack` on both flies, read in `castAfterHit` (`game/heroes/battle.js`) after the spell after an attack, so Weakness is rolled against the stack as it was hit and the strike back sees the dispelled stack; `strikeStack` takes the helpful spells off again on replay and shows a Dispel flash over the target. A spell with `removable: false` stays.
+- The Dragon Flies' Weakness is data: `spellAfterAttack` at skill 2 (−6 Attack), 100%, 3 rounds.
+- The struck-back test gives the Swordsmen good morale every time, so they act again before the Dispellers' next attack and the spells can be read in between.
+
 ## Left for later (6.5.22)
 
 - 6.5.22c, d as above, each planned with its own sources check when it comes.

@@ -226,6 +226,7 @@ function createStack({
     breath: Boolean(definition.breath),
     threeHeads: Boolean(definition.threeHeads),
     attacksAllAdjacent: Boolean(definition.attacksAllAdjacent),
+    dispelsHelpfulAfterAttack: Boolean(definition.dispelsHelpfulAfterAttack),
     areaShot: definition.areaShot,
     hates: definition.hates ?? [],
     ignoresDefensePercent: definition.ignoresDefensePercent ?? 0,
@@ -1344,7 +1345,16 @@ const castAfterAttack = ({ ability, spell }) => ({
 })
 
 // Nothing is rolled for a stack the spell can't go on; one that resists it is left as it was.
-const castAfterHit =
+const castAfterHit = (battle, randoms) => (striker, struck) => {
+  const cast = castSpellAfterHit(battle, randoms)(striker, struck)
+  if (!striker.dispelsHelpfulAfterAttack) {
+    return cast
+  }
+  const { struck: enchanted, ...rest } = cast ?? { struck }
+  return { ...rest, struck: removeHelpfulSpellsFrom(enchanted) }
+}
+
+const castSpellAfterHit =
   (battle, { abilityRandom, resistanceRandom }) =>
   (striker, struck) => {
     const cast = castableAfterAttackOf(battle, striker)
@@ -1371,6 +1381,7 @@ const castAfterHit =
   }
 
 const CLONE_SPELL = 'CLONE'
+const DISPEL_FLASH = 'Dispel'
 
 // A clone is gone once it is hit, its original dies or its rounds are over.
 const isCloneGone = (clone, stacks) =>
@@ -1574,11 +1585,13 @@ function strikeStack(battle, strike, retaliatorId) {
 
   const binds = attacker.binds && !fireShield && isAlive(damaged)
   const cast = castsSpell ? spellAfterAttackOf(battle, attacker) : null
+  const dispels = attacker.dispelsHelpfulAfterAttack && !fireShield && isAlive(damaged)
   return {
     ...battle,
     stacks: battle.stacks.map((stack) => {
       if (stack.id === defenderId) {
-        return hitStack(damaged, { binds, cast, attackerId })
+        const struck = hitStack(damaged, { binds, cast, attackerId })
+        return dispels ? removeHelpfulSpellsFrom(struck) : struck
       }
 
       if (otherById.has(stack.id)) {
@@ -1595,7 +1608,8 @@ function strikeStack(battle, strike, retaliatorId) {
       ...battle.effects,
       ...strikeEffects({ attackerId, defenderId, lucky, deathBlow, fireShield }),
       ...areaShotEffects(strike),
-      ...(cast ? [{ stackId: defenderId, kind: 'spellHit', spellName: cast.spell.name }] : [])
+      ...(cast ? [{ stackId: defenderId, kind: 'spellHit', spellName: cast.spell.name }] : []),
+      ...(dispels ? [{ stackId: defenderId, kind: 'spellHit', spellName: DISPEL_FLASH }] : [])
     ],
     messages: [
       ...battle.messages,
@@ -1729,6 +1743,12 @@ const removeSpellsFrom = (stack) =>
   settleHealth({
     ...stack,
     spells: (stack.spells ?? []).filter(({ removable }) => removable === false)
+  })
+
+const removeHelpfulSpellsFrom = (stack) =>
+  settleHealth({
+    ...stack,
+    spells: (stack.spells ?? []).filter(({ helpful, removable }) => !helpful || removable === false)
   })
 
 const removeHarmfulSpellsFrom = (stack) =>
