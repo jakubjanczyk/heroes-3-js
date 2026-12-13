@@ -5,7 +5,7 @@ import { describeCreatureWindow } from '../../../game/heroes/creature-window.js'
 import { getHeroArmy } from '../../../game/heroes/hero-army.js'
 import { canDismissHero } from '../../../game/heroes/hero-dismissal.js'
 import { describeExperience, levelForExperience } from '../../../game/heroes/hero-experience.js'
-import { specialtyOf } from '../../../game/heroes/hero-specialty.js'
+import { specialtyOf, specialtyResourceOf } from '../../../game/heroes/hero-specialty.js'
 import { getHeroLuck, getHeroMorale } from '../../../game/heroes/morale-and-luck.js'
 import {
   describePrimarySkill,
@@ -66,6 +66,7 @@ import {
 import { renderArmyStack } from '../presentation/hero-box.js'
 import { renderMoraleOrLuckPopup, showMoraleOrLuck } from '../presentation/morale-and-luck.js'
 import { renderPrimarySkillPopupPicture } from '../presentation/primary-skill-icons.js'
+import { getResourceSpriteStyle } from '../presentation/resource-sprites.js'
 import {
   renderSecondarySkillIcon,
   secondarySkillStatusText
@@ -201,8 +202,7 @@ export const registerHeroScreenViewModule = defineModule(
       showPrimarySkills(hero)
       heroScreen.querySelector('.hero-screen__experience .hero-screen__box-value').textContent =
         String(hero?.experience ?? 0)
-      heroScreen.querySelector('.hero-screen__specialty .hero-screen__box-value').textContent =
-        specialtyOf(hero, definitions)?.name ?? ''
+      showSpecialty(hero)
 
       showSecondarySkills(hero)
       showArtifacts(hero)
@@ -539,6 +539,17 @@ export const registerHeroScreenViewModule = defineModule(
         coversMap = false
         emit(APP_UI_ADVENTURE_MAP_UNCOVERED, {})
       }
+    }
+
+    function showSpecialty(hero) {
+      heroScreen.querySelector('.hero-screen__specialty .hero-screen__box-value').textContent =
+        specialtyOf(hero, definitions)?.name ?? ''
+      const picture = heroScreen.querySelector('.hero-screen__specialty-picture')
+      const resource = specialtyResourceOf(hero, definitions)
+      picture.hidden = !resource
+      picture.setAttribute('aria-label', definitions?.resources?.[resource]?.name ?? resource ?? '')
+      const image = resource ? getResourceSpriteStyle(resource).backgroundImage : null
+      picture.style.backgroundImage = image ? `url("${image}")` : ''
     }
 
     function showSpecialtyMessage() {
