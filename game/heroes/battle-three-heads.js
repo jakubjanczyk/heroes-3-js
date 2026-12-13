@@ -32,3 +32,16 @@ export function findStacksBeside(stacks, striker, struck) {
       isOnAny(stack, beside)
   )
 }
+
+export function findStacksAdjacent(stacks, striker, struck) {
+  const strikerHexes = getOccupiedHexes(striker)
+  const around = strikerHexes.flatMap((hex) => getHexNeighbours(hex))
+  return stacks.filter(
+    (stack) =>
+      stack.count > 0 &&
+      stack.id !== striker.id &&
+      stack.id !== struck.id &&
+      areEnemies(stack, striker) &&
+      isOnAny(stack, around)
+  )
+}

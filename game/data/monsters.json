@@ -2186,6 +2186,322 @@
     "abilities": ["doubleWide"],
     "abilityText": "Target enemy's defense is reduced 80%."
   },
+  "GNOLL": {
+    "name": "Gnoll",
+    "namePlural": "Gnolls",
+    "faction": "FORTRESS",
+    "tier": 1,
+    "upgradesTo": "GNOLL_MARAUDER",
+    "attack": 3,
+    "defense": 5,
+    "damage": {
+      "min": 2,
+      "max": 3
+    },
+    "health": 6,
+    "speed": 4,
+    "growth": 12,
+    "cost": {
+      "GOLD_PILE": 50
+    },
+    "aiValue": 56,
+    "abilities": []
+  },
+  "GNOLL_MARAUDER": {
+    "name": "Gnoll Marauder",
+    "namePlural": "Gnoll Marauders",
+    "faction": "FORTRESS",
+    "tier": 1,
+    "attack": 4,
+    "defense": 6,
+    "damage": {
+      "min": 2,
+      "max": 3
+    },
+    "health": 6,
+    "speed": 5,
+    "growth": 12,
+    "cost": {
+      "GOLD_PILE": 70
+    },
+    "aiValue": 90,
+    "abilities": []
+  },
+  "LIZARDMAN": {
+    "name": "Lizardman",
+    "namePlural": "Lizardmen",
+    "faction": "FORTRESS",
+    "tier": 2,
+    "upgradesTo": "LIZARD_WARRIOR",
+    "attack": 5,
+    "defense": 6,
+    "damage": {
+      "min": 2,
+      "max": 3
+    },
+    "health": 14,
+    "speed": 4,
+    "growth": 9,
+    "cost": {
+      "GOLD_PILE": 110
+    },
+    "aiValue": 126,
+    "shots": 12,
+    "abilities": ["ranged"]
+  },
+  "LIZARD_WARRIOR": {
+    "name": "Lizard Warrior",
+    "namePlural": "Lizard Warriors",
+    "faction": "FORTRESS",
+    "tier": 2,
+    "attack": 6,
+    "defense": 8,
+    "damage": {
+      "min": 2,
+      "max": 5
+    },
+    "health": 15,
+    "speed": 5,
+    "growth": 9,
+    "cost": {
+      "GOLD_PILE": 140
+    },
+    "aiValue": 156,
+    "shots": 24,
+    "abilities": ["ranged"]
+  },
+  "SERPENT_FLY": {
+    "name": "Serpent Fly",
+    "namePlural": "Serpent Flies",
+    "faction": "FORTRESS",
+    "tier": 3,
+    "upgradesTo": "DRAGON_FLY",
+    "attack": 7,
+    "defense": 9,
+    "damage": {
+      "min": 2,
+      "max": 5
+    },
+    "health": 20,
+    "speed": 9,
+    "growth": 8,
+    "cost": {
+      "GOLD_PILE": 220
+    },
+    "aiValue": 268,
+    "abilities": ["flying"],
+    "abilityText": "Dispels beneficial spells."
+  },
+  "DRAGON_FLY": {
+    "name": "Dragon Fly",
+    "namePlural": "Dragon Flies",
+    "faction": "FORTRESS",
+    "tier": 3,
+    "attack": 8,
+    "defense": 10,
+    "damage": {
+      "min": 2,
+      "max": 5
+    },
+    "health": 20,
+    "speed": 13,
+    "growth": 8,
+    "cost": {
+      "GOLD_PILE": 240
+    },
+    "aiValue": 312,
+    "abilities": ["flying"],
+    "abilityText": "Dispels beneficial spells.  Weakens enemies."
+  },
+  "BASILISK": {
+    "name": "Basilisk",
+    "namePlural": "Basilisks",
+    "faction": "FORTRESS",
+    "tier": 4,
+    "upgradesTo": "GREATER_BASILISK",
+    "attack": 11,
+    "defense": 11,
+    "damage": {
+      "min": 6,
+      "max": 10
+    },
+    "health": 35,
+    "speed": 5,
+    "growth": 4,
+    "cost": {
+      "GOLD_PILE": 325
+    },
+    "aiValue": 552,
+    "spellAfterAttack": {
+      "spell": "STONE_GAZE",
+      "chance": 20,
+      "rounds": 3,
+      "skill": 0
+    },
+    "abilities": ["doubleWide"],
+    "abilityText": "Petrifying attack."
+  },
+  "GREATER_BASILISK": {
+    "name": "Greater Basilisk",
+    "namePlural": "Greater Basilisks",
+    "faction": "FORTRESS",
+    "tier": 4,
+    "attack": 12,
+    "defense": 12,
+    "damage": {
+      "min": 6,
+      "max": 10
+    },
+    "health": 40,
+    "speed": 7,
+    "growth": 4,
+    "cost": {
+      "GOLD_PILE": 400
+    },
+    "aiValue": 714,
+    "spellAfterAttack": {
+      "spell": "STONE_GAZE",
+      "chance": 20,
+      "rounds": 3,
+      "skill": 0
+    },
+    "abilities": ["doubleWide"],
+    "abilityText": "Petrifying attack."
+  },
+  "GORGON": {
+    "name": "Gorgon",
+    "namePlural": "Gorgons",
+    "faction": "FORTRESS",
+    "tier": 5,
+    "upgradesTo": "MIGHTY_GORGON",
+    "attack": 10,
+    "defense": 14,
+    "damage": {
+      "min": 12,
+      "max": 16
+    },
+    "health": 70,
+    "speed": 5,
+    "growth": 3,
+    "cost": {
+      "GOLD_PILE": 525
+    },
+    "aiValue": 890,
+    "abilities": ["doubleWide"]
+  },
+  "MIGHTY_GORGON": {
+    "name": "Mighty Gorgon",
+    "namePlural": "Mighty Gorgons",
+    "faction": "FORTRESS",
+    "tier": 5,
+    "attack": 11,
+    "defense": 16,
+    "damage": {
+      "min": 12,
+      "max": 16
+    },
+    "health": 70,
+    "speed": 6,
+    "growth": 3,
+    "cost": {
+      "GOLD_PILE": 600
+    },
+    "aiValue": 1028,
+    "abilities": ["doubleWide"],
+    "abilityText": "Death stare."
+  },
+  "WYVERN": {
+    "name": "Wyvern",
+    "namePlural": "Wyverns",
+    "faction": "FORTRESS",
+    "tier": 6,
+    "upgradesTo": "WYVERN_MONARCH",
+    "attack": 14,
+    "defense": 14,
+    "damage": {
+      "min": 14,
+      "max": 18
+    },
+    "health": 70,
+    "speed": 7,
+    "growth": 2,
+    "cost": {
+      "GOLD_PILE": 800
+    },
+    "aiValue": 1350,
+    "abilities": ["flying", "doubleWide"]
+  },
+  "WYVERN_MONARCH": {
+    "name": "Wyvern Monarch",
+    "namePlural": "Wyvern Monarchs",
+    "faction": "FORTRESS",
+    "tier": 6,
+    "attack": 14,
+    "defense": 14,
+    "damage": {
+      "min": 18,
+      "max": 22
+    },
+    "health": 70,
+    "speed": 11,
+    "growth": 2,
+    "cost": {
+      "GOLD_PILE": 1100
+    },
+    "aiValue": 1518,
+    "abilities": ["flying", "doubleWide"],
+    "abilityText": "Poisonous."
+  },
+  "HYDRA": {
+    "name": "Hydra",
+    "namePlural": "Hydras",
+    "faction": "FORTRESS",
+    "tier": 7,
+    "upgradesTo": "CHAOS_HYDRA",
+    "attack": 16,
+    "defense": 18,
+    "damage": {
+      "min": 25,
+      "max": 45
+    },
+    "health": 175,
+    "speed": 5,
+    "growth": 1,
+    "cost": {
+      "GOLD_PILE": 2200
+    },
+    "aiValue": 4120,
+    "king": 1,
+    "attacksAllAdjacent": true,
+    "skeletonTransformsTo": "BONE_DRAGON",
+    "abilities": ["doubleWide", "noRetaliation"],
+    "abilityText": "Attacks all adjacent enemies.  Enemies cannot retaliate."
+  },
+  "CHAOS_HYDRA": {
+    "name": "Chaos Hydra",
+    "namePlural": "Chaos Hydras",
+    "faction": "FORTRESS",
+    "tier": 7,
+    "attack": 18,
+    "defense": 20,
+    "damage": {
+      "min": 25,
+      "max": 45
+    },
+    "health": 250,
+    "speed": 7,
+    "growth": 1,
+    "cost": {
+      "GOLD_PILE": 3500,
+      "SULFUR_PILE": 1
+    },
+    "aiValue": 5931,
+    "king": 1,
+    "attacksAllAdjacent": true,
+    "skeletonTransformsTo": "BONE_DRAGON",
+    "abilities": ["doubleWide", "noRetaliation"],
+    "abilityText": "Attacks all adjacent enemies.  Enemies cannot retaliate."
+  },
   "PEASANT": {
     "name": "Peasant",
     "namePlural": "Peasants",
