@@ -21,6 +21,16 @@
     <link rel="preload" href="./game/data/bonus-objects.json" as="fetch" crossorigin="anonymous" />
   </head>
   <body>
+    <script>
+      if (new URLSearchParams(location.search).has('griffin')) {
+        const loading = document.createElement('div')
+        loading.id = 'griffin-loading'
+        loading.setAttribute('role', 'status')
+        loading.textContent = 'Preparing your Griffin and opening the map…'
+        loading.style.cssText = 'position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;background:#171312;color:#f6d79c;font:20px Georgia,serif'
+        document.body.append(loading)
+      }
+    </script>
     <div class="app">
       <div class="game-shell" data-player-color="red">
         <div class="adventure-frame">

@@ -20,11 +20,15 @@ async function start() {
       return
     }
   }
-  await bootApp({
-    busDebug: true,
-    config: options.config,
-    eventLog: createEventLog({ dbName: options.dbName })
-  })
+  try {
+    await bootApp({
+      busDebug: true,
+      config: options.config,
+      eventLog: createEventLog({ dbName: options.dbName })
+    })
+  } finally {
+    document.getElementById('griffin-loading')?.remove()
+  }
 }
 
 if (typeof window !== 'undefined' && typeof document !== 'undefined') await start()
