@@ -97,6 +97,9 @@ const inTheBattlesData = ({ row, column }) => ({ row: row - 1, column: column - 
 const TWO_COLUMNS_WIDE = MOAT.flatMap((hex) => [{ ...hex, column: hex.column - 1 }, hex])
 
 const IN_THE_MOAT = { row: 5, column: 9 }
+const IN_FRONT_OF_THE_DRAWBRIDGE = { row: 6, column: 9 }
+const BEHIND_THE_DRAWBRIDGE = { row: 6, column: 12 }
+const ACROSS_THE_DRAWBRIDGE = [...MOAT, IN_FRONT_OF_THE_DRAWBRIDGE]
 const IN_THE_WIDER_MOATS_OUTER = { row: 2, column: 10 }
 const IN_THE_WIDER_MOATS_INNER = { row: 2, column: 11 }
 const OUT_OF_THE_MOAT = { row: 3, column: 3 }
@@ -304,6 +307,49 @@ describe('siege moat behavior', () => {
       await moveAndWait(user, BEHIND_THE_WALLS)
 
       expect(stackAt('Flyers')).toEqual({ stack: 'Flyers 20', ...BEHIND_THE_WALLS })
+    })
+  })
+
+  describe('in front of the drawbridge', () => {
+    const acrossTheDrawbridge = () =>
+      aMoat().withDamage(90).withHexes(ACROSS_THE_DRAWBRIDGE.map(inTheBattlesData)).build()
+
+    test("the defender's walking stack that goes out through the drawbridge stops in the moat in front of it and takes the damage", async () => {
+      const { user } = await defendAgainstBlue(
+        aDefenceScenario({
+          garrison: [stack('WADER', 20), stack('SNAIL')],
+          blueArmy: [stack('BRUTE')],
+          moat: acrossTheDrawbridge()
+        })
+      )
+
+      await moveAndWait(user, IN_FRONT_OF_THE_DRAWBRIDGE)
+
+      expect(stackAt('Waders')).toEqual({ stack: 'Waders 11', ...IN_FRONT_OF_THE_DRAWBRIDGE })
+    })
+
+    test("the attacker's walking stack that walks in front of the drawbridge stops there and takes the damage", async () => {
+      const { user } = await attackTown(anAttackScenario({ moat: acrossTheDrawbridge() }))
+
+      await moveAndWait(user, IN_FRONT_OF_THE_DRAWBRIDGE)
+
+      expect(stackAt('Waders')).toEqual({ stack: 'Waders 11', ...IN_FRONT_OF_THE_DRAWBRIDGE })
+    })
+
+    test("the defender's stack in the moat in front of the drawbridge walks back in through it", async () => {
+      const { user } = await defendAgainstBlue(
+        aDefenceScenario({
+          garrison: [stack('WADER', 20), stack('SNAIL')],
+          blueArmy: [stack('BRUTE')],
+          moat: acrossTheDrawbridge()
+        })
+      )
+      await moveAndWait(user, IN_FRONT_OF_THE_DRAWBRIDGE)
+      await defendAndWait(user)
+
+      await moveAndWait(user, BEHIND_THE_DRAWBRIDGE)
+
+      expect(stackAt('Waders')).toMatchObject(BEHIND_THE_DRAWBRIDGE)
     })
   })
 

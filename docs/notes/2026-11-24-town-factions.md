@@ -2593,6 +2593,9 @@ Decided with the user: follow what the game does (the wiki pages and the engine,
 
 ### Left for later (6.5.23)
 
+6.5.23a is built: `FORTRESS` in `towns.json`, `mageGuildChances.FORTRESS`, the neutral town Mirefen on the demo map (entrance 54,35), and three moat tests for the hex in front of the drawbridge, which the existing rules already handled.
+
+
 - The town picture (6.5.23b).
 - The Captain's Quarters over the upgraded hut (6.1), as the other hordes.
 - The Shipyard (7.10); the Grail's Carnivorous Plant (+10 Attack and Defense to defenders; 7.11).
