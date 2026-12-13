@@ -832,6 +832,15 @@ export function readCreaturesToSell() {
     .map((stack) => `${stack.getAttribute('aria-label')} ${stack.textContent}`.trim())
 }
 
+// Each of the hero's seven slots: "<creature> <count>", or null when the slot is empty.
+export function readCreatureSlotsToSell() {
+  return Array.from(getCreaturesToSell().children, (slot) =>
+    slot.getAttribute('aria-label')
+      ? `${slot.getAttribute('aria-label')} ${slot.textContent}`.trim()
+      : null
+  )
+}
+
 export async function pickCreaturesToSell(user, creatureName) {
   await user.click(within(getCreaturesToSell()).getByRole('button', { name: creatureName }))
 }

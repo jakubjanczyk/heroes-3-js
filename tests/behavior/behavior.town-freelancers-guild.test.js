@@ -16,6 +16,7 @@ import {
   queryMarketplace,
   queryTownScreen,
   queryTradingWindowButton,
+  readCreatureSlotsToSell,
   readCreaturesToSell,
   readCreaturesToSellTitle,
   readMerchantLine,
@@ -155,6 +156,24 @@ describe("the Freelancer's Guild", () => {
 
       expect(readCreaturesToSellTitle()).toBe("Sir Christian's Creatures")
       expect(readCreaturesToSell()).toEqual(['Troll 10', 'Goblin 3'])
+    })
+
+    test("the left half always shows the hero's seven slots, the empty ones empty", async () => {
+      await startInTheGuild(
+        aGuildScenario({
+          army: [{ creature: 'TROLL', count: 10 }, null, { creature: 'GOBLIN', count: 3 }]
+        })
+      )
+
+      expect(readCreatureSlotsToSell()).toEqual([
+        'Troll 10',
+        null,
+        'Goblin 3',
+        null,
+        null,
+        null,
+        null
+      ])
     })
 
     test('with no hero in the town, clicking it says only visiting heroes may use it', async () => {
