@@ -2294,6 +2294,38 @@ The dwelling template gives the HotA cost first and the original's second (`swh`
 - The Mess Hall over the upgraded Barracks (6.1), as the other hordes.
 - Stronghold's heroes, classes and map dwellings: 6.5.21.
 
+### The Escape Tunnel (6.5.20b)
+
+Checked against the Heroes 3 wiki's raw page source (Escape Tunnel, Combat: Retreat, Surrender and AI Retreat; `BldgSpec.txt` for the description, above) and the reference engine (Stronghold's town data, its retreat permission and its battle results).
+
+- A hero defending a town with the Escape Tunnel may retreat, but not surrender (wiki Escape Tunnel: "Allows a garrison hero to retreat (but not surrender) while defending against a siege"; wiki Combat; the engine: the building lifts the town's ban on fleeing and leaves the ban on surrender). It needs the Fort, so the battle is always a siege.
+- What a retreat from the town means (the engine's battle results; the wiki's Retreat rules): the hero leaves with its artifacts and loses its army, the garrison that fought beside it included; the attacker wins and takes the town; the attacker gets the experience for the creatures it killed and 500 for the town with a Fort or better, but not the 500 for a beaten hero ("unless he escaped"). The hero waits in its owner's taverns as after any retreat (8.1.10b).
+- The computer's hero (wiki AI Retreat): it may retreat from its own town with the tunnel by the same rule as on the open map (`shouldRetreat`), but never when the besieged town is its owner's last town with a Tavern, nor when it is the hero the scenario's goal names.
+- Unchecked, our own reading: a hero in the town is the town's defender whether it came in as a visitor or was garrisoned, as everywhere else in the repo (`defender.townId`).
+
+#### What we decided
+
+- Data, so another town's building could do it too: the building gets `"defenderMayRetreat": true`. `ESCAPE_TUNNEL` goes into `STRONGHOLD.buildings` right after `HALL_OF_VALHALLA` (5 wood, 5 ore, 2000 gold, requires `FORT`, the description above), into the Hall row after `["HALL_OF_VALHALLA"]`, and its picture place (550,229) after Hall of Valhalla's. Not at the end of each list: 6.5.20c (PR #332) appends the Freelancer's Guild there, so the two PRs don't touch the same lines.
+- Tests build their own town type with a building carrying the field (AGENTS.md), not Stronghold's entry.
+
+#### How it is built (6.5.20b)
+
+- `app/heroes/modules/battle.module.js:311` `canLeave`: a defender in a town may leave when the town has a building with `defenderMayRetreat` built. `surrenderOffer` (`:314`) keeps its own town check, so Surrender stays disabled. A helper beside `townDefenderBonusesOf` in `app/heroes/battle-defenders.js:327` (`townLetsDefenderRetreat({ started, state, definitions })`) reads it.
+- `mayRetreat` (`:807`): the same check for the computer's town defender, and the tavern count leaves out the besieged town (`tavernCountOf`, `game/heroes/state/towns.js:249`).
+- `defenderLeft` (`:632`): after the defender left a town, empty its garrison and take the town (`captureDefendedTown`, `app/heroes/battle-defenders.js:218`, exported or moved into a defender hook such as `defender.left?.(fought)`), and add the town's capture experience (`townCaptureExperience`) to the kills' experience.
+- The player defending (the computer attacks): the retreat path is `finishAs` with `side: 'defender'` (`:798`), which reaches `loseBattle`/`defender.lose` for the player's side; check that a retreating town defender ends in the town captured for the attacker, as `win` does for `enemyHero` (`app/heroes/battle-defenders.js:246`).
+- Tests: a new `tests/behavior/behavior.battle-escape-tunnel.test.js`, built from the scenarios of `behavior.computer-town-attacks.test.js` ("a red hero defends the town", `:506`; helpers `startBlueTurn`, `closeResultsAndWait`, `:187`–`:203`, local to that file, to move into `adventure-panels.utils.js` or `battle.utils.js` if shared) and of `behavior.town-hero-defence.test.js` / `behavior.computer-attacks.test.js:767` (a blue hero crushed below a tenth retreats).
+
+#### Built (6.5.20b)
+
+- `townLetsDefenderRetreat` and `defendedTownExperience` in `app/heroes/battle-defenders.js`; `canRetreat`, `mayRetreat` and `defenderLeft` in `app/heroes/modules/battle.module.js` use them. The besieged town's own Tavern doesn't count towards the computer hero's taverns to flee to.
+- Tests: `tests/behavior/behavior.battle-escape-tunnel.test.js`. The experience test has the player's hero defend rather than kill, so it checks the 500 for the Fort alone.
+
+#### Left for later
+
+- The Diplomat's Cloak letting a defender retreat (an SoD artifact, with the artifacts that change who may leave; Shackles of War neither).
+- Showing the defender's retreat in the town picture: 6.5.20d.
+
 ## 6.5.20d Stronghold's town picture
 
 The last of Stronghold's town parts. Stand-ins drawn in SVG, as the other six towns' are: its backdrop, each of its buildings' art at the places 6.5.20a gave them (`towns.json`, `STRONGHOLD.picture`) and the view from its Mage Guild's window. Art only: no rule changes.
