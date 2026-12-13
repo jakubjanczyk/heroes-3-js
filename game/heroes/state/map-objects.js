@@ -247,25 +247,31 @@ export function monsterMood(state, entityId) {
   return state.monsterMoods?.[entityId] ?? null
 }
 
-// The stacks guarding each artifact the scenario guards, fewer after a battle the guards won.
-export const artifactGuardsSlice = {
-  key: 'artifactGuards',
+const GUARDED_KINDS = ['ARTIFACT', 'BONUS_OBJECT']
+
+const guardsChanged = (guards, { entityId, stacks }) => ({ ...guards, [entityId]: stacks })
+
+// The stacks guarding each artifact or box the scenario guards, fewer after a battle the guards
+// won.
+export const objectGuardsSlice = {
+  key: 'objectGuards',
   initial: ({ scenario }) =>
     Object.fromEntries(
       (scenario?.entities ?? [])
-        .filter((entity) => isEntityKind(entity, 'ARTIFACT') && entity.guards?.length > 0)
-        .map((artifact) => [artifact.id, artifact.guards])
+        .filter(
+          (entity) =>
+            GUARDED_KINDS.some((kind) => isEntityKind(entity, kind)) && entity.guards?.length > 0
+        )
+        .map((entity) => [entity.id, entity.guards])
     ),
   on: {
-    'fact.artifact.guards.changed': (guards, { entityId, stacks }) => ({
-      ...guards,
-      [entityId]: stacks
-    })
+    'fact.artifact.guards.changed': guardsChanged,
+    'fact.box.guards.changed': guardsChanged
   }
 }
 
-export function artifactGuards(state, artifactId) {
-  return state.artifactGuards?.[artifactId] ?? []
+export function objectGuards(state, entityId) {
+  return state.objectGuards?.[entityId] ?? []
 }
 
 export function mineOwner(state, mineId) {

@@ -1,8 +1,9 @@
 import { computerChoiceAt } from '../../../game/heroes/computer-choices.js'
 import { heroById } from '../../../game/heroes/state/hero-details.js'
-import { visitableValues } from '../../../game/heroes/state/map-objects.js'
+import { objectGuards, visitableValues } from '../../../game/heroes/state/map-objects.js'
 import { builtIn, townType } from '../../../game/heroes/state/towns.js'
 import { townBuildingVisitEntity } from '../../../game/heroes/town-visit-bonuses.js'
+import { BATTLE_DEFENDER_BOX_GUARDS } from '../../../game/heroes/visitable-objects/box-contents.js'
 import {
   entranceAt,
   isVisitableObject,
@@ -19,11 +20,13 @@ import {
   viewingPlayer
 } from '../../../game/state/queries.js'
 import {
+  APP_COMMAND_BOX_OPEN_REQUESTED,
   APP_COMMAND_GAME_SETUP_REQUESTED,
   APP_COMMAND_HERO_EXPERIENCE_GAIN_REQUESTED,
   APP_COMMAND_MAP_OBJECT_VISIT_REQUESTED,
   APP_COMMAND_TOWN_BUILDING_VISIT_REQUESTED,
   APP_FACT_ARTIFACT_PICKED_UP,
+  APP_FACT_BATTLE_STARTED,
   APP_FACT_ENTITY_REMOVED,
   APP_FACT_HERO_ARMY_CHANGED,
   APP_FACT_HERO_BATTLE_BONUS_GAINED,
@@ -46,6 +49,7 @@ import { defineModule } from '../../modules/shared/module-runtime.js'
 import { describeGains } from '../presentation/visit-rewards.js'
 
 const OFFER_SUBJECT = 'mapObject.offer'
+const ATTACKED_SUBJECT = 'mapObject.attacked'
 
 const hasAny = (object) => Object.keys(object ?? {}).length > 0
 
@@ -223,8 +227,12 @@ export const registerVisitableObjectsModule = defineModule(
       return heroOwner(state.get(), heroId) === viewingPlayer(state.get())
     }
 
-    // Another player's hero says yes to a price, and picks a choice by the computer's rule.
+    // Another player's hero says yes to a price, and picks a choice by the computer's rule. It
+    // leaves a guarded box alone.
     function answerForOtherPlayer({ heroId, entity }, result) {
+      if (objectGuards(state.get(), entity.id).length > 0) {
+        return
+      }
       const choice =
         result.outcome === 'choice'
           ? computerChoiceAt({
@@ -314,6 +322,10 @@ export const registerVisitableObjectsModule = defineModule(
       if (!accepted) {
         return
       }
+      if (accepted.outcome === 'attacked') {
+        openMessage(accepted.message, { subject: { kind: ATTACKED_SUBJECT, heroId, entityId } })
+        return
+      }
       if (accepted.message === undefined && !accepted.notices) {
         emitAll(give({ heroId, entity }, accepted))
         return
@@ -323,6 +335,17 @@ export const registerVisitableObjectsModule = defineModule(
         emit(APP_FACT_MAP_OBJECT_VISITED, visitedFact({ heroId, entity, player, result: accepted }))
       }
       giveAndTell({ heroId, entity }, accepted)
+    }
+
+    function fightGuards({ heroId, entityId }) {
+      const entity = entities.get(entityId)
+      emit(APP_FACT_BATTLE_STARTED, {
+        heroId,
+        entityId,
+        entityType: entity.type,
+        tile: entity.tile,
+        defender: { kind: BATTLE_DEFENDER_BOX_GUARDS, stacks: objectGuards(state.get(), entityId) }
+      })
     }
 
     return {
@@ -357,7 +380,14 @@ export const registerVisitableObjectsModule = defineModule(
             if (subject?.kind === OFFER_SUBJECT) {
               accept(subject, choice)
             }
+            if (subject?.kind === ATTACKED_SUBJECT) {
+              fightGuards(subject)
+            }
           }
+        },
+        {
+          type: APP_COMMAND_BOX_OPEN_REQUESTED,
+          handler: ({ detail }) => accept({ ...detail, isQuestion: true }, 'yes')
         }
       ]
     }
@@ -370,10 +400,12 @@ export const registerVisitableObjectsModule = defineModule(
       APP_COMMAND_GAME_SETUP_REQUESTED,
       APP_COMMAND_MAP_OBJECT_VISIT_REQUESTED,
       APP_COMMAND_TOWN_BUILDING_VISIT_REQUESTED,
-      APP_UI_INTERACTION_MODAL_CONFIRMED
+      APP_UI_INTERACTION_MODAL_CONFIRMED,
+      APP_COMMAND_BOX_OPEN_REQUESTED
     ],
     produces: [
       APP_FACT_ARTIFACT_PICKED_UP,
+      APP_FACT_BATTLE_STARTED,
       APP_FACT_ENTITY_REMOVED,
       APP_FACT_MAP_OBJECT_VISITED,
       APP_FACT_MAP_OBJECT_VALUES_ROLLED,

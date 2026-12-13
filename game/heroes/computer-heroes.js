@@ -32,11 +32,11 @@ import { getArmyStrength } from './monster-stacks.js'
 import { heroSightRadius } from './state/fog.js'
 import { heroById } from './state/hero-details.js'
 import {
-  artifactGuards,
   dwellingGuardsAgainst,
   dwellingOwner,
   mineOwner,
-  monsterCount
+  monsterCount,
+  objectGuards
 } from './state/map-objects.js'
 import { townGarrison, townIdAt, townOwner, townType } from './state/towns.js'
 import { townBuildingsCatalogue } from './town-buildings.js'
@@ -112,7 +112,7 @@ function isTownWorthGoingTo(state, target, context) {
 
 function canTakeArtifact(state, target, { heroId, definitions }) {
   const hero = heroById(state, heroId)
-  const guards = artifactGuards(state, target.id)
+  const guards = objectGuards(state, target.id)
   return (
     !isRemoved(state, target.id) &&
     !hasFullBackpack(hero.artifacts) &&
