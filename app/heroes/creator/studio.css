@@ -372,3 +372,19 @@ footer p {
     font-size: 11px;
   }
 }
+
+.town-options {
+  font: 14px system-ui;
+  color: #e5bd76;
+}
+.town-options select {
+  margin-left: 4px;
+}
+@media (max-width: 700px) {
+  header {
+    flex-wrap: wrap;
+  }
+  .town-options {
+    width: 100%;
+  }
+}

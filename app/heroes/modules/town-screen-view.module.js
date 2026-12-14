@@ -13,14 +13,11 @@ import {
   APP_UI_TOWN_UPDATED
 } from '../../events.js'
 import { defineModule } from '../../modules/shared/module-runtime.js'
+import { prepareCastle } from '../creator/castle.js'
 import { createArmyRearranging } from '../presentation/army-rearranging.js'
+import { showBuildingArt } from '../presentation/building-picture.js'
 import { renderBuildingPopup } from '../presentation/building-popup.js'
-import {
-  castleBuilding,
-  castlePicture,
-  castleSite,
-  loadCastleLandscape
-} from '../presentation/castle-landscape.js'
+import { castleBuilding, castlePicture, castleSite } from '../presentation/castle-landscape.js'
 import {
   openCreatureDialog,
   renderCreatureWindow,
@@ -66,7 +63,7 @@ export const registerTownScreenViewModule = defineModule(
     const gameShell = document?.querySelector('.game-shell')
     let townScreen = null
     let pendingTown = null
-    let landscapeLink = gameShell && preloadLandscape()
+    let landscape = gameShell && preloadLandscape()
     let rearranging = null
     let isVisitingHeroFramed = false
     let shownTownId = null
@@ -225,6 +222,25 @@ export const registerTownScreenViewModule = defineModule(
       icon.dataset.level = String(fort?.level ?? 0)
     }
 
+    function showPanelArt(townType, hall, fort) {
+      const wall = ['FORT', 'CITADEL', 'CASTLE'][fort?.level - 1]
+      const house = hall.level === 1 ? 'VILLAGE_HALL' : 'TOWN_HALL'
+      for (const [part, site] of [
+        ['picture', wall ?? house],
+        ['hall', house],
+        ['fort', wall]
+      ]) {
+        const icon = townScreen.querySelector(`.town-panel__${part}`)
+        icon.replaceChildren()
+        if (townType !== 'CASTLE' || !site) continue
+        const frame = document.createElement('span')
+        frame.className = 'town-hall__picture'
+        frame.setAttribute('aria-hidden', 'true')
+        showBuildingArt(frame, townType, site)
+        icon.append(frame)
+      }
+    }
+
     function showHallIcon(hall) {
       const icon = townScreen.querySelector('.town-panel__hall')
       icon.setAttribute('aria-label', hall.name)
@@ -362,13 +378,13 @@ export const registerTownScreenViewModule = defineModule(
     }
 
     function preloadLandscape() {
-      return loadCastleLandscape(
-        document,
-        () => {
-          if (pendingTown) presentTown(pendingTown)
-        },
-        cancelPendingTown
-      )
+      const art = prepareCastle(document)
+      if (!art) return null
+      art.onLoad = () => {
+        if (pendingTown) presentTown(pendingTown)
+      }
+      art.onError = cancelPendingTown
+      return art
     }
 
     function clearPendingTown() {
@@ -388,9 +404,9 @@ export const registerTownScreenViewModule = defineModule(
 
     function presentTown(town) {
       if (!gameShell) return
-      if (town.townType === 'CASTLE' && landscapeLink) {
-        if (!landscapeLink.isConnected) landscapeLink = preloadLandscape()
-        if (!landscapeLink.sheet) {
+      if (town.townType === 'CASTLE' && landscape) {
+        if (landscape.state === 'failed') landscape = preloadLandscape()
+        if (landscape.state !== 'ready') {
           pendingTown = town
           gameShell.setAttribute('aria-busy', 'true')
           return
@@ -448,6 +464,7 @@ export const registerTownScreenViewModule = defineModule(
       showPicture(picture, townType)
       showCreatures(creatures, summoningPortal)
       showFortIcon(fort)
+      showPanelArt(townType, hallIcon, fort)
       showVisitingHero(visitingHero)
       rearranging.showArmies(visitingHero ? { garrison, hero: visitingHero.army } : { garrison })
       frameVisitingHero(false)
@@ -628,7 +645,7 @@ export const registerTownScreenViewModule = defineModule(
       ],
       dispose: () => {
         clearPendingTown()
-        landscapeLink?.remove()
+        landscape?.dispose()
         closeStackDialog()
         townScreen?.remove()
         townScreen = null

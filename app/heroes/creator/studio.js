@@ -55,8 +55,27 @@ function read() {
   return parseRecipe(JSON.stringify({ ...data, version: 1 }))
 }
 
+const castle = byId('castle')
+const requestedStyle = new URLSearchParams(location.search).get('castle')
+if ([...castle.options].some((option) => option.value === requestedStyle))
+  castle.value = requestedStyle
+
+function withCastle(path) {
+  const url = new URL(path, location.href)
+  if (castle.value !== 'day') url.searchParams.set('castle', castle.value)
+  return url
+}
+
+function updateCastle() {
+  byId('standard').href = withCastle('../../../').href
+  byId('link').hidden = true
+}
+
+castle.onchange = updateCastle
+updateCastle()
+
 function shareUrl(recipe) {
-  const url = new URL('./', location.href)
+  const url = withCastle('./')
   url.searchParams.set('griffin', JSON.stringify(recipe))
   return url
 }
