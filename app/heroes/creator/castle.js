@@ -17,8 +17,8 @@ async function install(document, { drawings, style, image }) {
       atlas.decode(),
       view.CSS?.paintWorklet?.addModule(new URL('./castle-paint.js', import.meta.url))
     ])
-    const rules = drawings.map(({ kind, width, height, left, top, stride }) => {
-      const background = `url("${url}") ${-left}px ${-top * stride}px / ${atlas.naturalWidth}px ${atlas.naturalHeight * stride}px no-repeat`
+    const rules = drawings.map(({ kind, width, height, left, top }) => {
+      const background = `url("${url}") ${-left}px ${-top}px / ${atlas.naturalWidth}px ${atlas.naturalHeight}px no-repeat`
       return `${selector(kind)}{--piece-width:${width}px;--piece-height:${height}px;background:${background}}`
     })
     rules.push(`.castle-scene{--castle-season:${style}}`)

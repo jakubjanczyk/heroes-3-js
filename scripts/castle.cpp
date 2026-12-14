@@ -21,32 +21,6 @@ struct Pigment {
   }
 };
 
-// Deltas from the local light value for neutral stone, slate, sky,
-// pennants, vegetation, limestone, tile, timber, canvas and sandstone.
-static constexpr Pigment tones[] = {
-  {}, {0,0,0}, {6,-14,31}, {-10,0,17}, {-31,0,42}, {-57,0,95},
-  {-16,14,-16}, {14,14,-56}, {8,6,-29}, {11,-1,-15}, {33,-11,-24},
-  {73,-16,-69}, {55,0,-88}, {42,-9,-41}, {34,-1,-53}, {24,-4,-27}
-};
-
-static Pigment surface(int m, int light, int x, int y, bool land) {
-  int texture = grain(x,y) / 22 - 5;
-  if (m >= 6 && m <= 8) {
-    // Grass clumps and short blades.
-    texture += grain(x / 6, y / 2) / 16 - 8;
-  } else if (!land && (m == 9 || m == 15)) {
-    // Stagger the joints between courses of stone.
-    int joint = (x + (y / 5 % 2) * 5) % 11;
-    texture += y % 5 == 0 || joint == 0 ? -12 : 3;
-  } else if (!land && (m == 10 || m == 13)) {
-    texture += (x + y / 4 * 3) % 6 == 0 ? -12 : 2;
-  }
-  int chroma = clamp(light * 3);
-  if (light > 170) chroma = (255 - light) * 3;
-  if (m == 7 || m == 8) chroma = clamp(chroma + 30);
-  return Pigment{0,0,0}.blend(tones[m],chroma).lit(light + texture);
-}
-
 static Pigment sky(int x, int y, int cloud, int style) {
   int horizon = clamp(y * 255 / 209);
   Pigment clear = Pigment{49,96,189}.blend({152,194,249},horizon);
@@ -64,35 +38,52 @@ static Pigment sky(int x, int y, int cloud, int style) {
   return clear.blend(mist,cloud).lit(grain(x,y)/64-2);
 }
 
-extern "C" Color shade(int sample, int x, int y, int land, int style) {
-  int material = sample >> 4;
-  if (land && material >= 3 && material <= 5)
-    return sky(x,y,(sample-48)*255/47,style).rgb();
-  if (land && material == 2) {
-    int wave = (sample & 15)*17 + grain(x/11,y)/12 - 10;
-    if (style == 1) {
-      int distance = __builtin_abs(x-604);
-      return Pigment{wave-8,wave-52,wave+5}.blend({255,173,83},clamp(196-distance*5+grain(x,y)/4)).rgb();
-    }
-    return Pigment{wave-54,wave,wave+78}.rgb();
+static Pigment snow(Pigment color, int light, int red, int blue, int x, int y, bool land) {
+  Pigment cool = color.blend({45,65,112},60);
+  int frost = light + grain(x / 4,y / 3) / 8 - 16;
+  if (land) {
+    int grass = clamp((-blue + 1) * 14) * clamp((36-red)*9) / 255;
+    int cover = grass * clamp((frost - 36) * 4) / 255;
+    Pigment snow = Pigment{83,98,129}.blend({245,250,255},clamp(frost * 2 - 69));
+    return cool.blend(snow,cover);
   }
-  int light = (sample & 15) * 17;
-  Pigment color = surface(material,light,x,y,land);
+  int tiles = clamp((red - 24) * 14) * clamp((12 - blue) * 12) / 255;
+  return cool.blend({234,242,252},tiles*clamp((frost-100)*5)/255);
+}
+
+extern "C" Color shade(int light, int red, int blue, int x, int y, int land, int style) {
+  int green = light - (3 * red + 2 * blue) / 10;
+  Pigment color = {green + red, green, green + blue};
+  int noise = grain(x, y);
+  if (land && y < 192) {
+    int skyline = clamp((blue - red + 7) * 9) * clamp((light - 90) * 5) / 255;
+    if (y < 95 || (y < 132 && x > 218 && x < 955)) skyline = 255;
+    int base = 49 + 103 * y / 209;
+    int cloud = clamp(255 * (color.red - base) / (255 - base));
+    Pigment skyColor = style ? sky(x, y, cloud, style) : color;
+    if (skyline == 255) return skyColor.lit(noise / 85 - 1).rgb();
+    if (skyline > 0) {
+      Pigment rock = style == 1 ? color.blend({61,35,58},109) : color;
+      if (style == 2) rock = snow(color,light,red,blue,x,y,land);
+      return rock.blend(skyColor, skyline).lit(noise / 32 - 4).rgb();
+    }
+  }
+  if (land && y >= 192 && y < 235 && blue-red>30 && style==1) {
+    int distance = __builtin_abs(x-604);
+    return color.blend({252,173,83},clamp(196-distance*5+grain(x,y)/4)).rgb();
+  }
+  int texture = noise/15 - 8;
+  if (land && blue < -12 && red < 15) texture += grain(x/3,y/3)/19 - 6;
   if (style == 1) {
     int sun = clamp(light * 2 - 100);
     color = color.blend({36,24,65},143 - sun/3);
     color.red += sun/5;
     color.green += sun/24;
     color.blue -= sun/8;
-    if (!land && (material == 11 || material == 12) && light > 126)
+    if (!land && red > 40 && light > 126)
       color = {255,light+18,light/2};
   } else if (style == 2) {
-    int frost = light + grain(x/4,y/3)/6;
-    if (land && material >= 6 && material <= 8)
-      return Pigment{45,62,93}.blend({253,255,255},clamp(frost*2-55)).rgb();
-    if (!land && (material == 10 || material == 13) && frost>134)
-      return Pigment{96,135,182}.blend({252,255,255},clamp(frost*2-194)).rgb();
-    color = color.blend({light-14, light+4, light+29},96);
+    color = snow(color,light,red,blue,x,y,land);
   }
-  return color.rgb();
+  return color.lit(texture).rgb();
 }

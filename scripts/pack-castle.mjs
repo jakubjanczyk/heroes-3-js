@@ -1,175 +1,208 @@
 import { readFileSync, writeFileSync } from 'node:fs'
 import { gzipSync } from 'node:zlib'
-
 import { extendHall, WALL_WIDTH } from './town-hall-wall.mjs'
 
-// Import the original gradient drawings as sparse light and material samples.
-// The high nibble selects a material and the low nibble its light level.
-function sample(hex) {
-  const rgb = Number.parseInt(hex.slice(0, 6), 16)
-  const r = rgb >> 16
-  const g = (rgb >> 8) & 255
-  const b = rgb & 255
-  if (hex.length === 8 && Number.parseInt(hex.slice(6), 16) < 110) return 0
-  const light = (3 * r + 5 * g + 2 * b) / 10
-  const level = Math.min(15, Math.round(light / 17))
-  return 16 * material(r, g, b, light) + level
-}
-
-function material(r, g, b, light) {
-  const chroma = Math.max(r, g, b) - Math.min(r, g, b)
-  if (chroma < 11) return 1
-  if (b > r && b > g) {
-    if (r > g + 5) return 2
-    if (b - r < 42) return 3
-    return b - r < 94 ? 4 : 5
-  }
-  if (g > r + 6) return 6
-  if (b < g && r - g < (g - b) * 0.43) return g - b > light * 0.49 ? 7 : 8
-  return warmMaterial(r, g, b, light)
-}
-
-function warmMaterial(r, g, b, light) {
-  if (r - b < light * 0.27) return 9
-  if (r - g > (g - b) * 2) return 10
-  if (r - b > light * 0.91) return r - g > g - b ? 11 : 12
-  if (r - b > light * 0.59) return r - g > g - b ? 13 : 14
-  return 15
-}
-
-function simplify(points, limit) {
-  const result = [points[0]]
-  function visit(first, last) {
-    const a = points[first],
-      b = points[last]
-    let worst = limit,
-      split
-    for (let i = first + 1; i < last; i++) {
-      const p = points[i],
-        t = (p.x - a.x) / (b.x - a.x)
-      const error = Math.abs(p.light - a.light - (b.light - a.light) * t)
-      if (error > worst) {
-        worst = error
-        split = i
-      }
-    }
-    if (split) {
-      visit(first, split)
-      visit(split, last)
-    } else result.push(b)
-  }
-  if (points.length > 1) visit(0, points.length - 1)
-  return result
-}
-
-function landscapeSample(hex, y) {
-  const rgb = Number.parseInt(hex, 16)
-  const r = rgb >> 16
-  const g = (rgb >> 8) & 255
-  const b = rgb & 255
-  if (b > g && b - r > 31 && y >= 192 && y < 235) return 32 + Math.min(15, Math.round(g / 17))
-  if (b > g && b > 160 && b >= r && y < 192) {
-    const base = 49 + (103 * y) / 209
-    const cloud = Math.max(0, Math.min(1, (r - base) / (255 - base)))
-    return 48 + Math.round(cloud * 47)
-  }
-  const value = sample(hex)
-  return value >= 32 && value < 96 ? 16 + (value % 16) : value
-}
-
-function rowData(line, id, widthScale) {
-  const landscape = id === 'LAND' || id === 'CARD'
-  const y = Number(line.match(/\) 0 (\d+)px/)[1])
-  const stops = Array.from(line.matchAll(/#([\da-f]+) (\d+)\.5px/g), ([, hex, x]) => ({
+function stops(line, hall, y) {
+  const points = Array.from(line.matchAll(/#([\da-f]+) (\d+)\.5px/g), ([, hex, x]) => ({
     x: Number(x),
     hex
   }))
-  const drawing = id === 'TOWN_HALL' ? extendHall(stops, y) : stops
-  const points = drawing.map(({ x, hex }) => {
-    const value = landscape ? landscapeSample(hex, widthScale * y) : sample(hex)
-    const rgb = Number.parseInt(hex.slice(0, 6), 16)
-    const light = ((rgb >> 16) * 3 + ((rgb >> 8) & 255) * 5 + (rgb & 255) * 2) / 10
-    return { x, value, light: value ? light : -255 }
+  return (hall ? extendHall(points, y) : points).map(({ x, hex }) => {
+    const color = Number.parseInt(hex.slice(0, 6), 16)
+    const alpha = hex.length === 8 ? Number.parseInt(hex.slice(6), 16) : 255
+    return { x, channels: [color >> 16, (color >> 8) & 255, color & 255, alpha] }
   })
-  const terrainTolerance = y < 170 ? 16 : 34
-  const tolerance = landscape ? terrainTolerance : 44
-  return { y, points: simplify(points, tolerance) }
 }
 
-// Separate the repetitive position deltas from the material bytes for gzip.
-const headers = []
-const distances = []
-const materials = []
-
-function word(n) {
-  headers.push(n & 255, n >> 8)
-}
-
-function writeRow({ y, points }) {
-  word(y)
-  word(points.length)
-  let last = 0
-  for (const { x, value } of points) {
-    let delta = x - last
-    while (delta >= 255) {
-      distances.push(255)
-      delta -= 255
+function readRow(row, points) {
+  let i = 0
+  for (let x = 0; x < row.length / 4; x++) {
+    while (i + 1 < points.length && points[i + 1].x <= x) i++
+    const a = points[i]
+    const b = points[i + 1] ?? a
+    const t = Math.max(0, x - a.x) / Math.max(1, b.x - a.x)
+    const alpha = (1 - t) * a.channels[3] + t * b.channels[3]
+    if (alpha < 110) continue
+    for (let k = 0; k < 3; k++) {
+      row[4 * x + k] = Math.round(
+        ((1 - t) * a.channels[k] * a.channels[3] + t * b.channels[k] * b.channels[3]) / alpha
+      )
     }
-    distances.push(delta)
-    materials.push(value)
-    last = x
+    row[4 * x + 3] = 255
   }
 }
 
 function drawing(block) {
   const id =
     block.match(/data-castle-art="(\w+)"/)?.[1] ?? (block.startsWith('.castle') ? 'LAND' : 'CARD')
-  const width = Number(block.match(/--piece-width: (\d+)/)?.[1] ?? 1000)
+  const hall = id === 'TOWN_HALL'
+  const width = Number(block.match(/--piece-width: (\d+)/)?.[1] ?? 1000) + (hall ? WALL_WIDTH : 0)
   const height = Number(block.match(/--piece-height: (\d+)/)?.[1] ?? 468)
-  const rows = block
-    .split('\n')
-    .filter((line) => line.includes('linear-gradient('))
-    .map((line) => rowData(line, id, 1000 / width))
-    .filter(({ y }) => id !== 'LAND' || y % 2 === 0)
-  return { id, width: id === 'TOWN_HALL' ? width + WALL_WIDTH : width, height, rows }
+  const w = Math.ceil(width / 8) * 8,
+    h = Math.ceil(height / 8) * 8
+  const pixels = new Uint8Array(w * h * 4)
+  for (const line of block.split('\n').filter((line) => line.includes('linear-gradient('))) {
+    const y = Number(line.match(/\) 0 (\d+)px/)[1])
+    readRow(pixels.subarray(4 * y * w, 4 * (y * w + width)), stops(line, hall, y))
+  }
+  return { id, width, height, w, h, pixels }
+}
+
+function neighborMean(src, i, w) {
+  let sum = 0,
+    count = 0
+  for (const j of [i - w, i + w, i - 1, i + 1]) {
+    if (src[j] >= 0 && Math.abs((j % w) - (i % w)) <= 1) {
+      sum += src[j]
+      count++
+    }
+  }
+  return count ? sum / count : -1
+}
+
+function lightField({ w, h, pixels }) {
+  const levels = new Float32Array(w * h).fill(-1)
+  for (let i = 0; i < levels.length; i++) {
+    const j = i * 4
+    if (pixels[j + 3]) levels[i] = (3 * pixels[j] + 5 * pixels[j + 1] + 2 * pixels[j + 2]) / 10
+  }
+  // Extend the edge under transparent pixels to keep the silhouette sharp.
+  for (let pass = 0; pass < 5; pass++) {
+    const src = levels.slice()
+    for (let i = 0; i < src.length; i++) {
+      if (src[i] < 0) levels[i] = neighborMean(src, i, w)
+    }
+  }
+  return levels
+}
+
+function tint({ w, pixels }, x, y) {
+  let red = 0,
+    blue = 0,
+    count = 0
+  for (let v = y; v < y + 4; v++)
+    for (let u = x; u < x + 4; u++) {
+      const j = (v * w + u) * 4
+      if (!pixels[j + 3]) continue
+      red += pixels[j] - pixels[j + 1]
+      blue += pixels[j + 2] - pixels[j + 1]
+      count++
+    }
+  if (!count) return 0
+  const quantize = (v) => Math.max(0, Math.min(15, Math.round(v / count / 10) + 8))
+  return quantize(red) * 16 + quantize(blue)
+}
+
+const basis = Float64Array.from({ length: 64 }, (_, i) => {
+  const k = i >> 3
+  return (Math.cos(((2 * (i % 8) + 1) * k * Math.PI) / 16) * (k === 0 ? Math.SQRT1_2 : 1)) / 2
+})
+function lighting(src, w, start) {
+  const temp = new Float64Array(64)
+  const out = new Float64Array(64)
+  for (let y = 0; y < 8; y++)
+    for (let u = 0; u < 8; u++)
+      for (let x = 0; x < 8; x++) temp[y * 8 + u] += src[start + y * w + x] * basis[u * 8 + x]
+  for (let v = 0; v < 8; v++)
+    for (let u = 0; u < 8; u++)
+      for (let y = 0; y < 8; y++) out[v * 8 + u] += temp[y * 8 + u] * basis[v * 8 + y]
+  return out
+}
+
+function coverage({ pixels, w }, x, y) {
+  const mask = []
+  for (let v = y; v < y + 8; v++) {
+    let row = 0
+    for (let u = 0; u < 8; u++) if (pixels[(v * w + x + u) * 4 + 3]) row |= 1 << u
+    mask.push(row)
+  }
+  return mask
+}
+
+// Store the low frequencies more precisely than the fine texture.
+function steps(quality) {
+  return Array.from({ length: 64 }, (_, i) =>
+    i ? Math.round(quality * (0.62 + Math.hypot(i >> 3, i % 8) * 0.13)) : 10
+  )
+}
+
+function writeBlock(coeff, weights) {
+  for (let i = 0; i < 64; i++) {
+    const value = Math.round((coeff[i] - (i ? 0 : 1024)) / weights[i])
+    if (value < -128 || value > 127) throw new Error('Castle coefficient out of range')
+    bands[i].push(value)
+  }
+}
+
+function encode(art, weights) {
+  const levels = lightField(art)
+  for (let y = 0; y < art.h; y += 4) for (let x = 0; x < art.w; x += 4) colors.push(tint(art, x, y))
+  for (let y = 0; y < art.h; y += 8)
+    for (let x = 0; x < art.w; x += 8) {
+      const mask = coverage(art, x, y)
+      masks.push(...mask)
+      if (mask.some(Boolean)) writeBlock(lighting(levels, art.w, y * art.w + x), weights)
+    }
+}
+
+// Group coefficients by frequency so gzip sees similar values together.
+function sparseBands() {
+  const skips = [],
+    values = []
+  let zeros = 0
+  for (const band of bands)
+    for (const value of band) {
+      if (value === 0 && zeros < 255) zeros++
+      else {
+        skips.push(zeros)
+        values.push(value)
+        zeros = 0
+      }
+    }
+  return [Buffer.from(skips), Buffer.from(values)]
 }
 
 const drawings = readFileSync(process.argv[2], 'utf8').trim().split(/\n\n/).map(drawing)
 const width = 1000
 const shelves = []
 let height = 0
+const masks = []
+const colors = []
+const bands = Array.from({ length: 64 }, () => [])
+const layout = []
+const terrain = steps(47),
+  buildings = steps(39)
 for (const art of drawings.sort((a, b) => b.height - a.height)) {
-  const h = art.id === 'LAND' ? art.height / 2 : art.height
+  const h = art.height
   let shelf = shelves.find((row) => row.x + art.width <= width && h <= row.height)
   if (!shelf) {
     shelf = { x: 0, y: height, height: h }
     shelves.push(shelf)
     height += h + 2
   }
-  art.x = shelf.x
-  art.y = shelf.y
+  const land = ['LAND', 'CARD'].includes(art.id)
+  layout.push({ kind: art.id, width: art.width, height: h, left: shelf.x, top: shelf.y })
   shelf.x += art.width + 2
+  encode(art, land ? terrain : buildings)
 }
-
-word(width)
-word(height)
-for (const { id, width, height, x, y, rows } of drawings) {
-  word(id.length)
-  headers.push(...Buffer.from(id))
-  word(width)
-  word(height)
-  word(x)
-  word(y)
-  word(rows.length)
-  for (const row of rows) writeRow(row)
-}
-const offsets = Buffer.alloc(8)
-offsets.writeUInt32LE(8 + headers.length, 0)
-offsets.writeUInt32LE(8 + headers.length + distances.length, 4)
+const header = Buffer.from(
+  JSON.stringify({
+    width,
+    height,
+    layout,
+    terrain,
+    buildings,
+    maskSize: masks.length,
+    count: bands[0].length
+  })
+)
+const prefix = Buffer.alloc(4)
+prefix.writeUInt32LE(header.length)
 const pack = Buffer.concat([
-  offsets,
-  Buffer.from(headers),
-  Buffer.from(distances),
-  Buffer.from(materials)
+  prefix,
+  header,
+  Buffer.from(masks),
+  Buffer.from(colors),
+  ...sparseBands()
 ])
 writeFileSync('app/heroes/creator/castle.pack', gzipSync(pack, { level: 9 }))
