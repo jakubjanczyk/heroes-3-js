@@ -56,20 +56,3 @@ export function castlePicture(document, name) {
   scene.append(landscape, buildings)
   return scene
 }
-
-export function loadCastleLandscape(document, onLoad, onError) {
-  const preload = document.getElementById('castle-preload')
-  if (!preload) return null
-
-  const link = document.createElement('link')
-  link.rel = 'stylesheet'
-  link.href = preload.href
-  link.fetchPriority = 'low'
-  link.onload = onLoad
-  link.onerror = () => {
-    link.remove()
-    onError()
-  }
-  document.head.append(link)
-  return link
-}

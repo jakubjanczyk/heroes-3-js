@@ -1749,3 +1749,15 @@
   align-items: center;
   gap: var(--space-sm);
 }
+
+.town-panel__summary
+  :is(.town-panel__picture, .town-panel__hall, .town-panel__fort):has(> .town-hall__picture) {
+  background: none;
+}
+
+.town-panel__summary .town-hall__picture:has(> *) {
+  position: absolute;
+  inset: 0;
+  aspect-ratio: auto;
+  pointer-events: none;
+}

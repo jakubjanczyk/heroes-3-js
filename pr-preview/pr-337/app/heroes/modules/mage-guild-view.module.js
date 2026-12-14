@@ -71,9 +71,11 @@ export const registerMageGuildViewModule = defineModule(
     }
 
     function showWindowView(townType) {
-      const { name, art } = townArt(townType).guildWindow
+      const { name, art, className } = townArt(townType).guildWindow
       const view = part('.mage-guild__window')
       view.setAttribute('aria-label', name)
+      view.classList.toggle('castle-view', Boolean(className))
+      if (className) return view.replaceChildren()
       view.innerHTML = `<svg viewBox="0 0 138 198" preserveAspectRatio="xMidYMid slice">${art()}</svg>`
     }
 
