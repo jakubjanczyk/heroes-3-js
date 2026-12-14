@@ -64,7 +64,7 @@ static Pigment sky(int x, int y, int cloud, int style) {
   return clear.blend(mist,cloud).lit(grain(x,y)/64-2);
 }
 
-static Color shade(int sample, int x, int y, int land, int style) {
+extern "C" Color shade(int sample, int x, int y, int land, int style) {
   int material = sample >> 4;
   if (land && material >= 3 && material <= 5)
     return sky(x,y,(sample-48)*255/47,style).rgb();
@@ -95,38 +95,4 @@ static Color shade(int sample, int x, int y, int land, int style) {
     color = color.blend({light-14, light+4, light+29},96);
   }
   return color.rgb();
-}
-
-// One sample per column at most, plus a continuation byte every 255 columns.
-static unsigned char samples[2048];
-static char stops[18000];
-extern "C" unsigned char* input() { return samples; }
-extern "C" char* output() { return stops; }
-
-extern "C" int render(int size, int width, int y, int land, int style) {
-  if (size < 2 || size > 2048 || width <= 0 || width > 1000) return 0;
-  char* p = stops;
-  int x = 0;
-  int scale = land ? width : 1000;
-  for (int i = 0; i < size;) {
-    int step = samples[i++];
-    x += step;
-    if (x >= width || i == size) return 0;
-    if (step == 255) continue;
-    int sample = samples[i++];
-    if (p != stops) *p++ = ',';
-    *p++ = '#';
-    Color rgb = sample ? shade(sample,x*1000/scale,y*1000/scale,land,style) : 0;
-    for (int bit = sample ? 20 : 12; bit >= 0; bit -= 4)
-      *p++ = "0123456789abcdef"[(rgb >> bit) & 15];
-    *p++ = ' ';
-    if (x >= 100) *p++ = '0' + x / 100;
-    if (x >= 10) *p++ = '0' + (x / 10) % 10;
-    *p++ = '0' + x % 10;
-    *p++ = '.';
-    *p++ = '5';
-    *p++ = 'p';
-    *p++ = 'x';
-  }
-  return p - stops;
 }

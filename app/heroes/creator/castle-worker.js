@@ -4,33 +4,13 @@ async function download(path) {
   return response
 }
 
-function rowRenderer({ memory, input, output, render }, style) {
-  const samples = new Uint8Array(memory.buffer, input(), 2048)
-  const stops = new Uint8Array(memory.buffer, output(), 18000)
-  const decoder = new TextDecoder()
-  return (reader, width, kind) => {
-    const y = reader.word()
-    const data = reader.take(reader.word())
-    samples.set(data)
-    const length = render(data.length, width, y, kind === 'LAND' || kind === 'CARD', style)
-    if (!length) throw new Error('Invalid Castle row')
-    return `linear-gradient(90deg,${decoder.decode(stops.subarray(0, length))}) 0 ${y}px/${width}px 2px no-repeat`
-  }
-}
-
-function selector(kind) {
-  if (kind === 'LAND') return '.castle-landscape'
-  if (kind === 'CARD')
-    return '.town-hall__picture:has([data-castle-art])::before,.mage-guild__window.castle-view::before'
-  if (!/^[A-Z_0-9]+$/.test(kind)) throw new Error('Invalid building')
-  return `[data-castle-art="${kind}"]`
-}
-
-function paint(buffer, program, style) {
-  const drawRow = rowRenderer(program, style)
+function reader(buffer) {
   const view = new DataView(buffer)
   let offset = 0
-  const reader = {
+  return {
+    get done() {
+      return offset === view.byteLength
+    },
     word() {
       const n = view.getUint16(offset, true)
       offset += 2
@@ -42,30 +22,121 @@ function paint(buffer, program, style) {
       return data
     }
   }
+}
+
+function selector(kind) {
+  if (kind === 'LAND') return '.castle-landscape'
+  if (kind === 'CARD')
+    return '.town-hall__picture:has([data-castle-art])::before,.mage-guild__window.castle-view::before'
+  if (!/^[A-Z_0-9]+$/.test(kind)) throw new Error('Invalid building')
+  return `[data-castle-art="${kind}"]`
+}
+
+function palette(shade, style) {
+  const colors = ['#0000']
+  const indices = new Map()
+  function index(sample, x, y, land) {
+    if (!sample) return 0
+    const rgb = shade(sample, x, y, land, style)
+    if (!indices.has(rgb)) {
+      if (colors.length > 65535) throw new Error('Castle palette overflow')
+      indices.set(rgb, colors.length)
+      colors.push(`#${rgb.toString(16).padStart(6, '0')}`)
+    }
+    return indices.get(rgb)
+  }
+  return { colors, index }
+}
+
+function readRow(samples, width, y, land, paint) {
+  const scale = land ? 1000 / width : 1
+  const stops = []
+  let x = 0
+  for (let i = 0; i < samples.length; ) {
+    const step = samples[i++]
+    x += step
+    if (x >= width || i === samples.length) throw new Error('Invalid Castle row')
+    if (step === 255) continue
+    stops.push(x, paint.index(samples[i++], x * scale, y * scale, land))
+  }
+  return stops
+}
+
+// The worklet reads rows in drawing order. The source CSS lists the top layer first.
+function readDrawing(input, paint) {
+  const kind = new TextDecoder().decode(input.take(input.word()))
+  const width = input.word()
+  const height = input.word()
+  const land = kind === 'LAND' || kind === 'CARD'
+  const rows = Array.from({ length: input.word() }, () => {
+    const y = input.word()
+    const stops = readRow(input.take(input.word()), width, y, land, paint)
+    return [y, stops.length, ...stops]
+  })
+  return { kind, width, height, rows }
+}
+
+function gradients(rows, width, colors) {
+  return rows
+    .map(([y, , ...points]) => {
+      const stops = []
+      for (let i = 0; i < points.length; i += 2)
+        stops.push(`${colors[points[i + 1]]} ${points[i]}.5px`)
+      return `linear-gradient(90deg,${stops.join(',')}) 0 ${y}px/${width}px 2px no-repeat`
+    })
+    .join(',')
+}
+
+function render(buffer, shade, style, source) {
+  const paint = palette(shade, style)
+  const input = reader(buffer)
+  const drawings = {}
   const rules = []
-  while (offset < buffer.byteLength) {
-    const kind = new TextDecoder().decode(reader.take(reader.word()))
-    const width = reader.word()
-    const height = reader.word()
-    const count = reader.word()
-    const rows = Array.from({ length: count }, () => drawRow(reader, width, kind))
+  while (!input.done) {
+    const { kind, width, height, rows } = readDrawing(input, paint)
+    let background
+    if (source) {
+      const words = new Uint16Array(rows.reverse().flat())
+      drawings[kind] = [width, height, new Uint8Array(words.buffer).toBase64()]
+      background = 'paint(castle) no-repeat'
+    } else {
+      background = gradients(rows, width, paint.colors)
+    }
     rules.push(
-      `${selector(kind)}{--piece-width:${width}px;--piece-height:${height}px;background:${rows.join(',')}}`
+      `${selector(kind)}{--castle-piece:${kind};--piece-width:${width}px;--piece-height:${height}px;background:${background}}`
     )
   }
-  return new Blob(rules, { type: 'text/css' })
+  const module =
+    source &&
+    new Blob(
+      [
+        source,
+        '\ninstallCastle(',
+        JSON.stringify(paint.colors),
+        ',',
+        JSON.stringify(drawings),
+        ')'
+      ],
+      { type: 'text/javascript' }
+    )
+  return { module, css: rules.join('') }
 }
 
 self.onmessage = async ({ data }) => {
   try {
-    const [program, pack] = await Promise.all([download('castle.wasm'), download('castle.pack')])
-    const [wasm, buffer] = await Promise.all([
-      program.arrayBuffer().then((bytes) => WebAssembly.instantiate(bytes)),
-      new Response(pack.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()
+    const [program, pack, source] = await Promise.all([
+      download('castle.wasm')
+        .then((r) => r.arrayBuffer())
+        .then((bytes) => WebAssembly.instantiate(bytes)),
+      download('castle.pack').then((r) =>
+        new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()
+      ),
+      data.worklet ? download('castle-paint.js').then((r) => r.text()) : null
     ])
-    const style = Math.max(0, ['day', 'sunset', 'winter'].indexOf(data))
-    self.postMessage(paint(buffer, wasm.instance.exports, style))
-  } catch {
+    const style = Math.max(0, ['day', 'sunset', 'winter'].indexOf(data.style))
+    self.postMessage(render(pack, program.instance.exports.shade, style, source))
+  } catch (error) {
+    console.error(error)
     self.postMessage(null)
   }
 }

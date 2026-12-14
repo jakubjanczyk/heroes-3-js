@@ -17,7 +17,12 @@ import { prepareCastle } from '../creator/castle.js'
 import { createArmyRearranging } from '../presentation/army-rearranging.js'
 import { showBuildingArt } from '../presentation/building-picture.js'
 import { renderBuildingPopup } from '../presentation/building-popup.js'
-import { castleBuilding, castlePicture, castleSite } from '../presentation/castle-landscape.js'
+import {
+  castleBuilding,
+  castleGround,
+  castlePicture,
+  castleSite
+} from '../presentation/castle-landscape.js'
 import {
   openCreatureDialog,
   renderCreatureWindow,
@@ -312,9 +317,9 @@ export const registerTownScreenViewModule = defineModule(
       const buildings = painted
         ? picture.filter(({ buildingId }) => castleSite(buildingId))
         : picture
-      view
-        .querySelector('.town-screen__buildings')
-        .replaceChildren(...buildings.map((building) => renderBuilding(building, art, painted)))
+      const layer = view.querySelector('.town-screen__buildings')
+      if (painted) castleGround(layer, buildings)
+      layer.replaceChildren(...buildings.map((building) => renderBuilding(building, art, painted)))
       pictureBuildings = new Map(buildings.map((building) => [building.buildingId, building]))
     }
 

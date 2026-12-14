@@ -1,6 +1,8 @@
 import { readFileSync, writeFileSync } from 'node:fs'
 import { gzipSync } from 'node:zlib'
 
+import { extendHall, WALL_WIDTH } from './town-hall-wall.mjs'
+
 // Import the original gradient drawings as sparse light and material samples.
 // The high nibble selects a material and the low nibble its light level.
 function sample(hex) {
@@ -75,13 +77,19 @@ function landscapeSample(hex, y) {
   return value >= 32 && value < 96 ? 16 + (value % 16) : value
 }
 
-function rowData(line, landscape, widthScale) {
+function rowData(line, id, widthScale) {
+  const landscape = id === 'LAND' || id === 'CARD'
   const y = Number(line.match(/\) 0 (\d+)px/)[1])
-  const points = Array.from(line.matchAll(/#([\da-f]+) (\d+)\.5px/g), ([, hex, x]) => {
+  const stops = Array.from(line.matchAll(/#([\da-f]+) (\d+)\.5px/g), ([, hex, x]) => ({
+    x: Number(x),
+    hex
+  }))
+  const drawing = id === 'TOWN_HALL' ? extendHall(stops, y) : stops
+  const points = drawing.map(({ x, hex }) => {
     const value = landscape ? landscapeSample(hex, widthScale * y) : sample(hex)
     const rgb = Number.parseInt(hex.slice(0, 6), 16)
     const light = ((rgb >> 16) * 3 + ((rgb >> 8) & 255) * 5 + (rgb & 255) * 2) / 10
-    return { x: Number(x), value, light: value ? light : -255 }
+    return { x, value, light: value ? light : -255 }
   })
   let last = 0
   const data = []
@@ -113,11 +121,11 @@ for (const block of source.trim().split(/\n\n/)) {
   const height = Number(block.match(/--piece-height: (\d+)/)?.[1] ?? 468)
   word(id.length)
   chunks.push(Buffer.from(id))
-  word(width)
+  word(id === 'TOWN_HALL' ? width + WALL_WIDTH : width)
   word(height)
   word(rows.length)
   for (const line of rows) {
-    const [y, length, ...data] = rowData(line, id === 'LAND' || id === 'CARD', 1000 / width)
+    const [y, length, ...data] = rowData(line, id, 1000 / width)
     word(y)
     word(length)
     chunks.push(Buffer.from(data))
