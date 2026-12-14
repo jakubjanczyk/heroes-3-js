@@ -6,135 +6,150 @@ async function download(path) {
 
 function reader(buffer) {
   const view = new DataView(buffer)
-  let offset = 0
+  const bytes = new Uint8Array(buffer)
+  const headerEnd = view.getUint32(0, true)
+  const distanceEnd = view.getUint32(4, true)
+  let header = 8
+  let distance = headerEnd
+  let material = distanceEnd
+  function word() {
+    const n = view.getUint16(header, true)
+    header += 2
+    return n
+  }
   return {
     get done() {
-      return offset === view.byteLength
+      return header === headerEnd
     },
-    word() {
-      const n = view.getUint16(offset, true)
-      offset += 2
-      return n
+    word,
+    name() {
+      const n = word()
+      const name = new TextDecoder().decode(bytes.subarray(header, header + n))
+      header += n
+      if (!/^[A-Z_0-9]+$/.test(name)) throw new Error('Invalid building')
+      return name
     },
-    take(n) {
-      const data = new Uint8Array(buffer, offset, n)
-      offset += n
-      return data
+    step() {
+      let delta = 0
+      while (bytes[distance] === 255) {
+        distance++
+        delta += 255
+      }
+      if (distance >= distanceEnd) throw new Error('Invalid Castle position')
+      return delta + bytes[distance++]
+    },
+    sample() {
+      if (material >= bytes.length) throw new Error('Invalid Castle material')
+      return bytes[material++]
     }
   }
 }
 
-function selector(kind) {
-  if (kind === 'LAND') return '.castle-landscape'
-  if (kind === 'CARD')
-    return '.town-hall__picture:has([data-castle-art])::before,.mage-guild__window.castle-view::before'
-  if (!/^[A-Z_0-9]+$/.test(kind)) throw new Error('Invalid building')
-  return `[data-castle-art="${kind}"]`
+// A top-down BITMAPV4HEADER lets Chrome use the worker's BGRA rows as a
+// transparent CSS background without a canvas or an image encoder.
+function bitmap(width, height, pixels) {
+  const header = new DataView(new ArrayBuffer(122))
+  header.setUint16(0, 0x4d42, true)
+  header.setUint32(2, 122 + pixels.byteLength, true)
+  header.setUint32(10, 122, true)
+  header.setUint32(14, 108, true)
+  header.setUint32(18, width, true)
+  header.setInt32(22, -height, true)
+  header.setUint16(26, 1, true)
+  header.setUint16(28, 32, true)
+  header.setUint32(30, 3, true)
+  header.setUint32(34, pixels.byteLength, true)
+  header.setUint32(54, 0xff0000, true)
+  header.setUint32(58, 0xff00, true)
+  header.setUint32(62, 0xff, true)
+  header.setUint32(66, 0xff000000, true)
+  header.setUint32(70, 0x73524742, true)
+  return new Blob([header, pixels], { type: 'image/bmp' })
 }
 
-function palette(shade, style) {
-  const colors = ['#0000']
-  const indices = new Map()
-  function index(sample, x, y, land) {
-    if (!sample) return 0
-    const rgb = shade(sample, x, y, land, style)
-    if (!indices.has(rgb)) {
-      if (colors.length > 65535) throw new Error('Castle palette overflow')
-      indices.set(rgb, colors.length)
-      colors.push(`#${rgb.toString(16).padStart(6, '0')}`)
-    }
-    return indices.get(rgb)
+function span(pixels, start, end, a, b) {
+  if (!a && !b) return
+  const from = a || b & 0xffffff
+  const to = b || a & 0xffffff
+  const dr = ((to >> 16) & 255) - ((from >> 16) & 255)
+  const dg = ((to >> 8) & 255) - ((from >> 8) & 255)
+  const db = (to & 255) - (from & 255)
+  const da = (to >>> 24) - (from >>> 24)
+  for (let i = start; i < end; i++) {
+    const t = (i - start) / (end - start)
+    pixels[i] =
+      (Math.round((from >>> 24) + da * t) << 24) |
+      (Math.round(((from >> 16) & 255) + dr * t) << 16) |
+      (Math.round(((from >> 8) & 255) + dg * t) << 8) |
+      Math.round((from & 255) + db * t)
   }
-  return { colors, index }
 }
 
-function readRow(samples, width, y, land, paint) {
-  const scale = land ? 1000 / width : 1
-  const stops = []
+function renderRow(input, row, y, color) {
+  const count = input.word()
   let x = 0
-  for (let i = 0; i < samples.length; ) {
-    const step = samples[i++]
-    x += step
-    if (x >= width || i === samples.length) throw new Error('Invalid Castle row')
-    if (step === 255) continue
-    stops.push(x, paint.index(samples[i++], x * scale, y * scale, land))
+  let previous = 0
+  for (let i = 0; i < count; i++) {
+    const next = x + input.step()
+    if (next >= row.length) throw new Error('Invalid Castle row')
+    const value = input.sample()
+    const rgb = value ? color(value, next, y) | 0xff000000 : 0
+    span(row, x, next, i ? previous : rgb, rgb)
+    x = next
+    previous = rgb
   }
-  return stops
+  row.fill(previous, x)
 }
 
-// The worklet reads rows in drawing order. The source CSS lists the top layer first.
-function readDrawing(input, paint) {
-  const kind = new TextDecoder().decode(input.take(input.word()))
+function soften(row, fade) {
+  for (let x = 0; x < row.length; x++) {
+    row[x] = (row[x] & 0xffffff) | (((row[x] >>> 24) * fade) << 24)
+  }
+}
+
+function drawing(input, shade, style, atlas) {
+  const kind = input.name()
   const width = input.word()
   const height = input.word()
+  const left = input.word()
+  const top = input.word()
   const land = kind === 'LAND' || kind === 'CARD'
-  const rows = Array.from({ length: input.word() }, () => {
+  const scale = land ? 1000 / width : 1
+  const color = (sample, x, y) => shade(sample, x * scale, y * scale, land, style)
+  const stride = kind === 'LAND' ? 2 : 1
+
+  const count = input.word()
+  for (let i = 0; i < count; i++) {
     const y = input.word()
-    const stops = readRow(input.take(input.word()), width, y, land, paint)
-    return [y, stops.length, ...stops]
-  })
-  return { kind, width, height, rows }
-}
-
-function gradients(rows, width, colors) {
-  return rows
-    .map(([y, , ...points]) => {
-      const stops = []
-      for (let i = 0; i < points.length; i += 2)
-        stops.push(`${colors[points[i + 1]]} ${points[i]}.5px`)
-      return `linear-gradient(90deg,${stops.join(',')}) 0 ${y}px/${width}px 2px no-repeat`
-    })
-    .join(',')
-}
-
-function render(buffer, shade, style, source) {
-  const paint = palette(shade, style)
-  const input = reader(buffer)
-  const drawings = {}
-  const rules = []
-  while (!input.done) {
-    const { kind, width, height, rows } = readDrawing(input, paint)
-    let background
-    if (source) {
-      const words = new Uint16Array(rows.reverse().flat())
-      drawings[kind] = [width, height, new Uint8Array(words.buffer).toBase64()]
-      background = 'paint(castle) no-repeat'
-    } else {
-      background = gradients(rows, width, paint.colors)
+    const offset = (top + y / stride) * atlas.width + left
+    const row = atlas.pixels.subarray(offset, offset + width)
+    renderRow(input, row, y, color)
+    if (!land && kind !== 'PORTAL_OF_GLORY' && height - y < 4) {
+      soften(row, kind === 'LIGHTHOUSE' ? 0.8 : (height - y) / 4)
     }
-    rules.push(
-      `${selector(kind)}{--castle-piece:${kind};--piece-width:${width}px;--piece-height:${height}px;background:${background}}`
-    )
   }
-  const module =
-    source &&
-    new Blob(
-      [
-        source,
-        '\ninstallCastle(',
-        JSON.stringify(paint.colors),
-        ',',
-        JSON.stringify(drawings),
-        ')'
-      ],
-      { type: 'text/javascript' }
-    )
-  return { module, css: rules.join('') }
+  return { kind, width, height, left, top, stride }
 }
 
 self.onmessage = async ({ data }) => {
   try {
-    const [program, pack, source] = await Promise.all([
+    const [program, pack] = await Promise.all([
       download('castle.wasm')
         .then((r) => r.arrayBuffer())
         .then((bytes) => WebAssembly.instantiate(bytes)),
       download('castle.pack').then((r) =>
         new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()
-      ),
-      data.worklet ? download('castle-paint.js').then((r) => r.text()) : null
+      )
     ])
     const style = Math.max(0, ['day', 'sunset', 'winter'].indexOf(data.style))
-    self.postMessage(render(pack, program.instance.exports.shade, style, source))
+    const input = reader(pack)
+    const width = input.word()
+    const height = input.word()
+    if (!width || !height || width * height > 2048 * 2048) throw new Error('Invalid Castle size')
+    const atlas = { width, pixels: new Uint32Array(width * height) }
+    const drawings = []
+    while (!input.done) drawings.push(drawing(input, program.instance.exports.shade, style, atlas))
+    self.postMessage({ drawings, style, image: bitmap(width, height, atlas.pixels) })
   } catch (error) {
     console.error(error)
     self.postMessage(null)

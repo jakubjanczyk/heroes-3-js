@@ -1665,6 +1665,7 @@
 }
 
 .castle-scene {
+  contain: layout paint style;
   position: relative;
   inline-size: min(100cqw, calc(100cqh * 1000 / 468));
   aspect-ratio: 1000 / 468;
@@ -1681,7 +1682,7 @@
   inline-size: 1000px;
   block-size: 468px;
   transform-origin: top left;
-  transform: translateZ(0) scale(tan(atan2(100cqw, 1000px)));
+  transform: scale(tan(atan2(100cqw, 1000px)));
 }
 
 [data-castle-art] {
@@ -1693,12 +1694,9 @@
 .castle-scene .town-screen__buildings::before {
   content: "";
   position: absolute;
-  top: 316px;
-  left: 0;
-  inline-size: 600px;
-  block-size: 144px;
+  inset: 0;
   pointer-events: none;
-  background: paint(castle-street);
+  background: paint(castle-ground);
 }
 
 .castle-scene .town-building {
@@ -1719,25 +1717,6 @@
     inset: 0;
     pointer-events: auto;
     clip-path: var(--site-outline, inset(4%));
-  }
-
-  &:not([data-castle-art="PORTAL_OF_GLORY"]) {
-    mask-image: linear-gradient(black calc(100% - 4px), #000a 99%, transparent);
-  }
-
-  &[data-castle-art="LIGHTHOUSE"] {
-    mask-image: linear-gradient(black calc(100% - 3px), #000a);
-  }
-
-  &:not(:hover, :focus-visible):is(
-      [data-castle-art="TOWN_HALL"],
-      [data-castle-art="CASTLE"],
-      [data-castle-art="MARKETPLACE"],
-      [data-castle-art="STABLES"],
-      [data-castle-art="ARCHERS_TOWER"],
-      [data-castle-art="BARRACKS"]
-    ) {
-    filter: drop-shadow(1px 2px 1px #25180743);
   }
 }
 

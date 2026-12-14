@@ -40,7 +40,7 @@ const hulls = {
 }
 
 function shade(x, y, width, height, opacity = 0.78) {
-  return `radial-gradient(ellipse ${width / 2}px ${height / 2}px at ${x}px ${y}px, rgb(32 20 7 / ${opacity}) 12%, rgb(40 23 8 / ${opacity * 0.62}) 44%, transparent 72%)`
+  return [x, y, width, height, opacity].join(' ')
 }
 
 function groundShadow(site) {
@@ -66,7 +66,7 @@ function groundShadow(site) {
 
 export function castleGround(buildings, visible) {
   const active = visible.map(({ buildingId }) => castleSite(buildingId))
-  buildings.style.backgroundImage = active.flatMap(groundShadow).join(',')
+  buildings.style.setProperty('--castle-shadows', active.flatMap(groundShadow).join(','))
   buildings.style.setProperty(
     '--castle-street',
     active.filter((site) => ['TAVERN', 'TOWN_HALL', 'BLACKSMITH'].includes(site)).join(' ') ||
