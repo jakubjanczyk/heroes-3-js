@@ -1,19 +1,35 @@
 const preparations = new WeakMap()
 
-async function install(document, { module, css }) {
+function selector(kind) {
+  if (kind === 'LAND') return '.castle-landscape'
+  if (kind === 'CARD')
+    return '.town-hall__picture:has([data-castle-art])::before,.mage-guild__window.castle-view::before'
+  return `[data-castle-art="${kind}"]`
+}
+
+async function install(document, { drawings, style, image }) {
   const view = document.defaultView
-  if (module) {
-    const url = view.URL.createObjectURL(module)
-    try {
-      await view.CSS.paintWorklet.addModule(url)
-    } finally {
-      view.URL.revokeObjectURL(url)
-    }
+  const url = view.URL.createObjectURL(image)
+  try {
+    const atlas = new view.Image()
+    atlas.src = url
+    await Promise.all([
+      atlas.decode(),
+      view.CSS?.paintWorklet?.addModule(new URL('./castle-paint.js', import.meta.url))
+    ])
+    const rules = drawings.map(({ kind, width, height, left, top, stride }) => {
+      const background = `url("${url}") ${-left}px ${-top * stride}px / ${atlas.naturalWidth}px ${atlas.naturalHeight * stride}px no-repeat`
+      return `${selector(kind)}{--piece-width:${width}px;--piece-height:${height}px;background:${background}}`
+    })
+    rules.push(`.castle-scene{--castle-season:${style}}`)
+    const sheet = document.createElement('style')
+    sheet.dataset.castle = ''
+    sheet.textContent = rules.join('')
+    document.head.append(sheet)
+  } catch (error) {
+    view.URL.revokeObjectURL(url)
+    throw error
   }
-  const style = document.createElement('style')
-  style.dataset.castle = ''
-  style.textContent = css
-  document.head.append(style)
 }
 
 export function prepareCastle(document) {
@@ -55,8 +71,7 @@ export function prepareCastle(document) {
     worker.onmessage = finish
     worker.onerror = worker.onmessageerror = fail
     worker.postMessage({
-      style: new URLSearchParams(view.location.search).get('castle'),
-      worklet: Boolean(view.CSS?.paintWorklet && Uint8Array.fromBase64)
+      style: new URLSearchParams(view.location.search).get('castle')
     })
   } catch {
     queueMicrotask(fail)

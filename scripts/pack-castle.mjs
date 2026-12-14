@@ -91,44 +91,85 @@ function rowData(line, id, widthScale) {
     const light = ((rgb >> 16) * 3 + ((rgb >> 8) & 255) * 5 + (rgb & 255) * 2) / 10
     return { x, value, light: value ? light : -255 }
   })
-  let last = 0
-  const data = []
-  const tolerance = landscape && y < 170 ? 8 : 18
-  for (const { x, value } of simplify(points, tolerance)) {
-    let delta = x - last
-    while (delta >= 255) {
-      data.push(255)
-      delta -= 255
-    }
-    data.push(delta, value)
-    last = x
-  }
-  return [y, data.length, ...data]
+  const terrainTolerance = y < 170 ? 16 : 34
+  const tolerance = landscape ? terrainTolerance : 44
+  return { y, points: simplify(points, tolerance) }
 }
 
-const source = readFileSync(process.argv[2], 'utf8')
-const chunks = []
-function word(value) {
-  const buf = Buffer.alloc(2)
-  buf.writeUInt16LE(value)
-  chunks.push(buf)
+// Separate the repetitive position deltas from the material bytes for gzip.
+const headers = []
+const distances = []
+const materials = []
+
+function word(n) {
+  headers.push(n & 255, n >> 8)
 }
-for (const block of source.trim().split(/\n\n/)) {
-  const id =
-    block.match(/data-castle-art="(\w+)"/)?.[1] ?? (block.startsWith('.castle') ? 'LAND' : 'CARD')
-  const rows = block.split('\n').filter((line) => line.includes('linear-gradient('))
-  const width = Number(block.match(/--piece-width: (\d+)/)?.[1] ?? 1000)
-  const height = Number(block.match(/--piece-height: (\d+)/)?.[1] ?? 468)
-  word(id.length)
-  chunks.push(Buffer.from(id))
-  word(id === 'TOWN_HALL' ? width + WALL_WIDTH : width)
-  word(height)
-  word(rows.length)
-  for (const line of rows) {
-    const [y, length, ...data] = rowData(line, id, 1000 / width)
-    word(y)
-    word(length)
-    chunks.push(Buffer.from(data))
+
+function writeRow({ y, points }) {
+  word(y)
+  word(points.length)
+  let last = 0
+  for (const { x, value } of points) {
+    let delta = x - last
+    while (delta >= 255) {
+      distances.push(255)
+      delta -= 255
+    }
+    distances.push(delta)
+    materials.push(value)
+    last = x
   }
 }
-writeFileSync('app/heroes/creator/castle.pack', gzipSync(Buffer.concat(chunks), { level: 9 }))
+
+function drawing(block) {
+  const id =
+    block.match(/data-castle-art="(\w+)"/)?.[1] ?? (block.startsWith('.castle') ? 'LAND' : 'CARD')
+  const width = Number(block.match(/--piece-width: (\d+)/)?.[1] ?? 1000)
+  const height = Number(block.match(/--piece-height: (\d+)/)?.[1] ?? 468)
+  const rows = block
+    .split('\n')
+    .filter((line) => line.includes('linear-gradient('))
+    .map((line) => rowData(line, id, 1000 / width))
+    .filter(({ y }) => id !== 'LAND' || y % 2 === 0)
+  return { id, width: id === 'TOWN_HALL' ? width + WALL_WIDTH : width, height, rows }
+}
+
+const drawings = readFileSync(process.argv[2], 'utf8').trim().split(/\n\n/).map(drawing)
+const width = 1000
+const shelves = []
+let height = 0
+for (const art of drawings.sort((a, b) => b.height - a.height)) {
+  const h = art.id === 'LAND' ? art.height / 2 : art.height
+  let shelf = shelves.find((row) => row.x + art.width <= width && h <= row.height)
+  if (!shelf) {
+    shelf = { x: 0, y: height, height: h }
+    shelves.push(shelf)
+    height += h + 2
+  }
+  art.x = shelf.x
+  art.y = shelf.y
+  shelf.x += art.width + 2
+}
+
+word(width)
+word(height)
+for (const { id, width, height, x, y, rows } of drawings) {
+  word(id.length)
+  headers.push(...Buffer.from(id))
+  word(width)
+  word(height)
+  word(x)
+  word(y)
+  word(rows.length)
+  for (const row of rows) writeRow(row)
+}
+const offsets = Buffer.alloc(8)
+offsets.writeUInt32LE(8 + headers.length, 0)
+offsets.writeUInt32LE(8 + headers.length + distances.length, 4)
+const pack = Buffer.concat([
+  offsets,
+  Buffer.from(headers),
+  Buffer.from(distances),
+  Buffer.from(materials)
+])
+writeFileSync('app/heroes/creator/castle.pack', gzipSync(pack, { level: 9 }))
