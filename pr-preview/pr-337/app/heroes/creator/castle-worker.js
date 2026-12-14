@@ -4,47 +4,6 @@ async function download(path) {
   return response
 }
 
-function reader(buffer) {
-  const view = new DataView(buffer)
-  const bytes = new Uint8Array(buffer)
-  const headerEnd = view.getUint32(0, true)
-  const distanceEnd = view.getUint32(4, true)
-  let header = 8
-  let distance = headerEnd
-  let material = distanceEnd
-  function word() {
-    const n = view.getUint16(header, true)
-    header += 2
-    return n
-  }
-  return {
-    get done() {
-      return header === headerEnd
-    },
-    word,
-    name() {
-      const n = word()
-      const name = new TextDecoder().decode(bytes.subarray(header, header + n))
-      header += n
-      if (!/^[A-Z_0-9]+$/.test(name)) throw new Error('Invalid building')
-      return name
-    },
-    step() {
-      let delta = 0
-      while (bytes[distance] === 255) {
-        distance++
-        delta += 255
-      }
-      if (distance >= distanceEnd) throw new Error('Invalid Castle position')
-      return delta + bytes[distance++]
-    },
-    sample() {
-      if (material >= bytes.length) throw new Error('Invalid Castle material')
-      return bytes[material++]
-    }
-  }
-}
-
 // A top-down BITMAPV4HEADER lets Chrome use the worker's BGRA rows as a
 // transparent CSS background without a canvas or an image encoder.
 function bitmap(width, height, pixels) {
@@ -67,68 +26,144 @@ function bitmap(width, height, pixels) {
   return new Blob([header, pixels], { type: 'image/bmp' })
 }
 
-function span(pixels, start, end, a, b) {
-  if (!a && !b) return
-  const from = a || b & 0xffffff
-  const to = b || a & 0xffffff
-  const dr = ((to >> 16) & 255) - ((from >> 16) & 255)
-  const dg = ((to >> 8) & 255) - ((from >> 8) & 255)
-  const db = (to & 255) - (from & 255)
-  const da = (to >>> 24) - (from >>> 24)
-  for (let i = start; i < end; i++) {
-    const t = (i - start) / (end - start)
-    pixels[i] =
-      (Math.round((from >>> 24) + da * t) << 24) |
-      (Math.round(((from >> 16) & 255) + dr * t) << 16) |
-      (Math.round(((from >> 8) & 255) + dg * t) << 8) |
-      Math.round((from & 255) + db * t)
+// Orthonormal cosine basis shared with the packer.
+const basis = Float64Array.from({ length: 64 }, (_, i) => {
+  const k = i >> 3
+  return (Math.cos(((2 * (i % 8) + 1) * k * Math.PI) / 16) * (k === 0 ? Math.SQRT1_2 : 1)) / 2
+})
+
+function unpackBands(bytes, count) {
+  if (bytes.length % 2) throw new Error('Invalid Castle bands')
+  const size = bytes.length / 2
+  const bands = new Int8Array(count * 64)
+  let index = 0
+  for (let i = 0; i < size; i++) {
+    index += bytes[i]
+    if (index >= bands.length) throw new Error('Invalid Castle coefficients')
+    bands[index++] = bytes[size + i]
   }
+  return bands
 }
 
-function renderRow(input, row, y, color) {
-  const count = input.word()
-  let x = 0
-  let previous = 0
-  for (let i = 0; i < count; i++) {
-    const next = x + input.step()
-    if (next >= row.length) throw new Error('Invalid Castle row')
-    const value = input.sample()
-    const rgb = value ? color(value, next, y) | 0xff000000 : 0
-    span(row, x, next, i ? previous : rgb, rgb)
-    x = next
-    previous = rgb
-  }
-  row.fill(previous, x)
+function decode(buffer) {
+  const length = new DataView(buffer).getUint32(0, true)
+  const offset = length + 4
+  const header = JSON.parse(new TextDecoder().decode(new Uint8Array(buffer, 4, length)))
+  const { width, height, maskSize, count } = header
+  if (!width || !height || width * height > 2048 * 2048) throw new Error('Invalid Castle size')
+  const mask = new Uint8Array(buffer, offset, maskSize)
+  if (count > mask.length / 8) throw new Error('Invalid Castle mask')
+  const colors = new Uint8Array(buffer, offset + maskSize, maskSize / 2)
+  const bands = unpackBands(new Uint8Array(buffer, offset + maskSize + colors.length), count)
+  return { ...header, mask, colors, bands, block: 0, tile: 0 }
 }
 
-function soften(row, fade) {
-  for (let x = 0; x < row.length; x++) {
-    row[x] = (row[x] & 0xffffff) | (((row[x] >>> 24) * fade) << 24)
+// Inverse 8 × 8 cosine transform. The first coefficient holds the mean around mid-grey.
+function inverse(pack, weights, temp, light, start, stride) {
+  temp.fill(0)
+  for (let i = 0; i < 64; i++) {
+    const c = pack.bands[pack.tile + i * pack.count] * weights[i]
+    if (!c) continue
+    for (let y = 0; y < 8; y++) temp[y * 8 + (i % 8)] += c * basis[(i & 56) + y]
   }
+  for (let i = 0; i < 64; i++) {
+    if (!temp[i]) continue
+    const base = start + (i >> 3) * stride
+    for (let x = 0; x < 8; x++) light[base + x] += temp[i] * basis[(i % 8) * 8 + x]
+  }
+  pack.tile++
 }
 
-function drawing(input, shade, style, atlas) {
-  const kind = input.name()
-  const width = input.word()
-  const height = input.word()
-  const left = input.word()
-  const top = input.word()
-  const land = kind === 'LAND' || kind === 'CARD'
-  const scale = land ? 1000 / width : 1
-  const color = (sample, x, y) => shade(sample, x * scale, y * scale, land, style)
-  const stride = kind === 'LAND' ? 2 : 1
+// Blend small quantization seams across block boundaries, keeping strong edges intact.
+function smooth(light, i, step) {
+  const a = light[i - step],
+    b = light[i]
+  const diff = b - a
+  if (Math.abs(diff) > 26) return
+  const shift = (3 * diff + light[i - 2 * step] - light[i + step]) / 8
+  if (Math.abs(shift) > 9) return
+  light[i - step] += shift
+  light[i] -= shift
+  light[i - 2 * step] += shift * 0.4
+  light[i + step] -= shift * 0.4
+}
 
-  const count = input.word()
-  for (let i = 0; i < count; i++) {
-    const y = input.word()
-    const offset = (top + y / stride) * atlas.width + left
-    const row = atlas.pixels.subarray(offset, offset + width)
-    renderRow(input, row, y, color)
-    if (!land && kind !== 'PORTAL_OF_GLORY' && height - y < 4) {
-      soften(row, kind === 'LIGHTHOUSE' ? 0.8 : (height - y) / 4)
+function lighting(pack, weights, w, h) {
+  const light = new Float32Array(w * h).fill(128)
+  const temp = new Float32Array(64)
+  for (let y = 0; y < h; y += 8)
+    for (let x = 0; x < w; x += 8) {
+      const start = pack.block++ * 8
+      if (pack.mask.subarray(start, start + 8).some(Boolean))
+        inverse(pack, weights, temp, light, y * w + x, w)
+    }
+  for (let y = 0; y < h; y++) for (let x = 8; x < w; x += 8) smooth(light, y * w + x, 1)
+  for (let y = 8; y < h; y += 8) for (let x = 0; x < w; x++) smooth(light, y * w + x, w)
+  return light
+}
+
+function tint(field, w, h, x, y) {
+  x = Math.max(0, (x - 1.5) / 4)
+  y = Math.max(0, (y - 1.5) / 4)
+  const a = Math.floor(x),
+    b = Math.floor(y),
+    p = Math.min(a + 1, w - 1),
+    q = Math.min(b + 1, h - 1)
+  x -= a
+  y -= b
+  return Math.round(
+    (field[b * w + a] * (1 - x) + field[b * w + p] * x) * (1 - y) +
+      (field[q * w + a] * (1 - x) + field[q * w + p] * x) * y
+  )
+}
+
+function opacity(art, y) {
+  if (art.kind === 'PORTAL_OF_GLORY') return 255
+  return Math.min(255, (art.height - y) * 64)
+}
+
+function draw(art, pack, pixels, shade, style) {
+  const land = art.kind === 'LAND' || art.kind === 'CARD'
+  const scale = land ? 1000 / art.width : 1
+  const w = Math.ceil(art.width / 8) * 8,
+    h = Math.ceil(art.height / 8) * 8
+  const start = pack.block
+  const light = lighting(pack, land ? pack.terrain : pack.buildings, w, h)
+  const red = new Int8Array((w * h) / 16),
+    blue = new Int8Array((w * h) / 16)
+  for (let i = 0; i < red.length; i++) {
+    const code = pack.colors[4 * start + i]
+    if (!code) continue
+    red[i] = ((code >> 4) - 8) * 10
+    blue[i] = ((code & 15) - 8) * 10
+  }
+  for (let y = 0; y < art.height; y++) {
+    const alpha = land ? 255 : opacity(art, y)
+    const row = (art.top + y) * pack.width + art.left
+    const mask = start * 8 + (y >> 3) * w + (y % 8)
+    for (let x = 0; x < art.width; x++) {
+      if (!(pack.mask[mask + (x & ~7)] & (1 << (x % 8)))) continue
+      const r = tint(red, w / 4, h / 4, x, y)
+      const b = tint(blue, w / 4, h / 4, x, y)
+      const rgb = shade(light[y * w + x] + 0.5, r, b, x * scale, y * scale, land, style)
+      pixels[row + x] = rgb | (alpha << 24)
     }
   }
-  return { kind, width, height, left, top, stride }
+}
+
+function render(pack, shade, style) {
+  const { width, height, layout } = pack
+  const pixels = new Uint32Array(width * height)
+  for (const art of layout) {
+    if (
+      !/^[A-Z_0-9]+$/.test(art.kind) ||
+      art.left + art.width > width ||
+      art.top + art.height > height
+    )
+      throw new Error('Invalid Castle drawing')
+    draw(art, pack, pixels, shade, style)
+  }
+  return { drawings: layout, style, image: bitmap(width, height, pixels) }
 }
 
 self.onmessage = async ({ data }) => {
@@ -142,14 +177,7 @@ self.onmessage = async ({ data }) => {
       )
     ])
     const style = Math.max(0, ['day', 'sunset', 'winter'].indexOf(data.style))
-    const input = reader(pack)
-    const width = input.word()
-    const height = input.word()
-    if (!width || !height || width * height > 2048 * 2048) throw new Error('Invalid Castle size')
-    const atlas = { width, pixels: new Uint32Array(width * height) }
-    const drawings = []
-    while (!input.done) drawings.push(drawing(input, program.instance.exports.shade, style, atlas))
-    self.postMessage({ drawings, style, image: bitmap(width, height, atlas.pixels) })
+    self.postMessage(render(decode(pack), program.instance.exports.shade, style))
   } catch (error) {
     console.error(error)
     self.postMessage(null)

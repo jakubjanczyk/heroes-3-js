@@ -1,7 +1,7 @@
 const paving = [
   ['#725538', '#c2a478', '#907657', '#a28b66'],
-  ['#63412e', '#e79750', '#a85e3f', '#905138'],
-  ['#828ba1', '#e9eef8', '#bdcee2', '#a5b1c6']
+  ['#4e3034', '#ba8057', '#8e563d', '#885440'],
+  ['#655846', '#dfded5', '#89827a', '#a49484']
 ]
 
 function paintStreet(ctx, active, colors) {
@@ -20,7 +20,7 @@ function paintStreet(ctx, active, colors) {
       ctx.fillRect(Math.floor(mid - r - rand() * 3), y, Math.round(r * 2 + rand() * 6), 4)
       for (let x = mid - r - 5; x < mid + r + 5; x += 8 + rand() * 12) {
         ctx.fillStyle = colors[Math.floor(rand() * 3)]
-        ctx.fillRect(Math.round(x), y, Math.ceil(rand() * 6), 2)
+        ctx.fillRect(Math.round(x), y + Math.floor(rand() * 3), Math.ceil(rand() * 4), 2)
       }
     }
   }
@@ -41,7 +41,7 @@ function paintStreet(ctx, active, colors) {
       444,
       (t) => 99 + 65 * t + 12 * Math.sin(t * 5),
       (t) => 6 + 11 * t,
-      0.86
+      0.45
     )
   if (active.includes('BLACKSMITH'))
     road(
@@ -49,7 +49,7 @@ function paintStreet(ctx, active, colors) {
       453,
       () => 478,
       (t) => 75 + 28 * Math.sin(t * 2.9),
-      0.91
+      0.31
     )
   if (active.includes('TAVERN')) {
     bushes(10, 438, 4)
