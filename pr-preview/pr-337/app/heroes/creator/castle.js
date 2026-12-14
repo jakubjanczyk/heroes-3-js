@@ -1,56 +1,63 @@
 const preparations = new WeakMap()
 
+async function install(document, { module, css }) {
+  const view = document.defaultView
+  if (module) {
+    const url = view.URL.createObjectURL(module)
+    try {
+      await view.CSS.paintWorklet.addModule(url)
+    } finally {
+      view.URL.revokeObjectURL(url)
+    }
+  }
+  const style = document.createElement('style')
+  style.dataset.castle = ''
+  style.textContent = css
+  document.head.append(style)
+}
+
 export function prepareCastle(document) {
   const view = document.defaultView
   if (!view?.Worker) return null
   const previous = preparations.get(document)
   if (previous) return previous
 
-  const link = document.createElement('link')
-  link.rel = 'stylesheet'
-  link.dataset.castle = ''
   let worker
-  let url
   const painting = {
     state: 'pending',
     dispose() {
-      worker?.terminate()
-      link.remove()
-      if (url) view.URL.revokeObjectURL(url)
-      link.onload = link.onerror = null
-      preparations.delete(document)
-      painting.state = 'disposed'
+      // Paint registrations last for the document. Reuse them across game restarts.
+      painting.onLoad = painting.onError = null
     }
   }
   preparations.set(document, painting)
   function fail() {
     if (painting.state !== 'pending') return
-    painting.dispose()
+    worker?.terminate()
+    preparations.delete(document)
     painting.state = 'failed'
     painting.onError?.()
   }
-  function finish() {
-    if (painting.state !== 'pending') return
-    painting.state = 'ready'
-    view.URL.revokeObjectURL(url)
-    url = null
-    painting.onLoad?.()
-  }
-  function install({ data }) {
+  async function finish({ data }) {
     worker.terminate()
-    if (painting.state !== 'pending') return
     if (!data) return fail()
-    url = view.URL.createObjectURL(data)
-    link.onload = finish
-    link.onerror = fail
-    link.href = url
-    document.head.append(link)
+    try {
+      await install(document, data)
+    } catch (error) {
+      console.error(error)
+      return fail()
+    }
+    painting.state = 'ready'
+    painting.onLoad?.()
   }
   try {
     worker = new view.Worker(new URL('./castle-worker.js', import.meta.url), { type: 'module' })
-    worker.onmessage = install
+    worker.onmessage = finish
     worker.onerror = worker.onmessageerror = fail
-    worker.postMessage(new URLSearchParams(view.location.search).get('castle'))
+    worker.postMessage({
+      style: new URLSearchParams(view.location.search).get('castle'),
+      worklet: Boolean(view.CSS?.paintWorklet && Uint8Array.fromBase64)
+    })
   } catch {
     queueMicrotask(fail)
   }
