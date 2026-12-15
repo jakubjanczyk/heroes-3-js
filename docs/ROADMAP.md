@@ -327,6 +327,11 @@ The H3 hero screen, laid out as the game's; see `docs/notes/2026-10-23-hero-scre
 - [ ] Hero specialty: unique bonus (e.g. "+1 Attack per level", "Archery specialist")
   - [ ] Every hero's specialty in the data, by kind: a creature (bonus growing with level), a secondary skill, a spell, a resource a day, a primary skill per level, a war machine (5.11), speed; each kind built once, so a hero is only data
   - [ ] Shown in the hero screen's specialty frame and its right-click popup
+  - In parts; see `docs/notes/2026-12-13-hero-specialties.md`:
+    - [x] 4.4.1 The specialty shown in the hero screen (name, "View Special Ability Info", its description on right-click and in a message on click), and the heroes with +350 gold or +1 of a rare resource a day
+    - [ ] 4.4.2 Creature specialties: Attack and Defense growing with the hero's level, +1 Speed; the Ballista ones
+    - [ ] 4.4.3 Secondary skill specialties: +5% of the skill per level, for the skills built; Mysticism's extra spell point
+    - [ ] 4.4.4 Spell specialties; Adela's Bless, Melodia's and Daremyth's Fortune
 - [ ] Hero biography text (flavor)
 - [ ] Multiple hero types defined in hero data files
 
@@ -980,7 +985,7 @@ In parts. See `docs/notes/2026-11-24-town-factions.md`.
   - [x] 6.5.19a The fourteen creatures with the abilities the battle already reads, the Ogre Magi's Bloodlust, and the Behemoths ignoring 40% / 80% of their target's Defense
   - [x] 6.5.19b The Thunderbirds' lightning strike: a 20% chance after their attack of 10 damage per Thunderbird; see `docs/notes/2026-12-08-stronghold-creatures.md`, 6.5.19b
   - [x] 6.5.19c The Cyclopes battering the walls in a siege
-- [ ] 6.5.20 Stronghold's town, in four parts; see `docs/notes/2026-11-24-town-factions.md`, 6.5.20:
+- [x] 6.5.20 Stronghold's town, in four parts; see `docs/notes/2026-11-24-town-factions.md`, 6.5.20:
   - [x] 6.5.20a Stronghold's town and its buildings: its dwellings, Hall, Mage Guild to level 3 with its spell odds, the wooden spikes moat and arrow towers, the Mess Hall, Hall of Valhalla, the Blacksmith's Ammo Cart and the Ballista Yard selling the Ballista
   - [x] 6.5.20b The Escape Tunnel: a hero defending the town may retreat (not surrender); the attacker then takes the town; the computer's hero may flee its town too; see `docs/notes/2026-11-24-town-factions.md`, 6.5.20b
   - [x] 6.5.20c The Freelancer's Guild: a visiting hero sells creatures for resources, at a share of their gold cost set by the Marketplaces owned; see `docs/notes/2026-11-24-town-factions.md`, 6.5.20c

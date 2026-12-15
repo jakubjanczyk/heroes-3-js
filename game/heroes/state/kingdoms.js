@@ -1,6 +1,7 @@
 import { DEFAULT_PLAYER, playerColorsOf } from '../../state/core-slices.js'
 import { heroIdsOf, heroOwner, playerColors } from '../../state/queries.js'
 import { calendarDateOfTurn } from '../calendar.js'
+import { specialtyIncomeOf } from '../hero-specialty.js'
 import { dailyIncomeOfMines } from '../mine-income.js'
 import { estatesGoldOf } from '../secondary-skills.js'
 import { COMPUTER_STARTING_RESOURCES, startingResourcesOf } from '../starting-resources.js'
@@ -29,9 +30,11 @@ function finderOf(previousState, heroId) {
   return heroOwner(previousState, heroId) ?? DEFAULT_PLAYER
 }
 
-function estatesIncomeOf(state, player) {
-  const heroes = heroIdsOf(state, player).map((heroId) => heroById(state, heroId))
-  return { GOLD_PILE: estatesGoldOf(heroes.filter(Boolean)) }
+function heroesIncomeOf(state, player, definitions) {
+  const heroes = heroIdsOf(state, player)
+    .map((heroId) => heroById(state, heroId))
+    .filter(Boolean)
+  return sumIncomes([{ GOLD_PILE: estatesGoldOf(heroes) }, specialtyIncomeOf(heroes, definitions)])
 }
 
 export function dailyIncomeOfPlayer(state, player, definitions) {
@@ -42,7 +45,7 @@ export function dailyIncomeOfPlayer(state, player, definitions) {
     mines: mineIdsOf(state, player).map((mineId) => state.mines[mineId]),
     definitions
   })
-  return sumIncomes([...towns, mines, estatesIncomeOf(state, player)])
+  return sumIncomes([...towns, mines, heroesIncomeOf(state, player, definitions)])
 }
 
 // Counted on what the player holds as the week ends, before the new day's income.

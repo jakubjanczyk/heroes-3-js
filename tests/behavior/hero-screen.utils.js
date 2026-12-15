@@ -340,3 +340,11 @@ export async function hoverHeroScreenDismissButton(user) {
 export async function holdRightButtonOnHeroScreenDismissButton(user) {
   await user.pointer({ keys: '[MouseRight>]', target: getHeroScreenDismissButton() })
 }
+
+export async function clickHeroScreenBox(user, label) {
+  await user.click(getHeroScreenBox(label))
+}
+
+export function readHeroScreenBoxPicture(label) {
+  return within(getHeroScreenBox(label)).queryByRole('img')?.getAttribute('aria-label') ?? null
+}
