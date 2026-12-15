@@ -151,6 +151,15 @@ Checked against the wiki's raw page source ("Gorgon and Mighty Gorgon", its "Spe
 - `app/heroes/modules/battle-view.module.js:89`: a `deathStare` effect kind beside `deathBlow`.
 - Tests: a new `tests/behavior/behavior.battle-death-stare.test.js`, built as `behavior.battle-death-blow.test.js`: a builder creature with a new `.withDeathStareChance(10)` (`tests/behavior/builders.js`), `appConfig.abilityRandom` to fix the rolls, `startBattle`, `attackBattleHexFrom`, `readBattleStacks`, `readCombatMessages`, `readBattleEffects`, `reloadBattle` (`tests/behavior/battle.utils.js`), the fights in `tests/behavior/battle-lasting-spells.fixtures.js`.
 
+### Adding an ability that acts after a hit
+
+Refactored with this part, so a new one (the Wyvern Monarchs' poison, 6.5.22d) is an entry in two lists rather than edits across `strike` and `strikeStack`:
+
+- Its creature's numbers go into `strikeTraitsOf` (`game/heroes/battle.js`), which copies the strike abilities onto the battle stack.
+- If it rolls, a roller in `AFTER_HIT_ROLLS` (`game/heroes/battle-damage.js`) takes the striker, the struck stack and `abilityRandom`, and returns the struck stack after it and what to save on the strike, or null.
+- In `AFTER_HIT` (`game/heroes/battle.js`), an entry takes the saved strike and the struck stack, and returns `change` (the stack after it), its `effects` and its log `messages`, or null. The order of the list is the order of the log lines.
+- A new flash is an entry in `PLAIN_EFFECTS` (`app/heroes/modules/battle-view.module.js`) and its CSS in `game/ui/battle.css`.
+
 ## Scenarios (6.5.22c)
 
 `tests/behavior/behavior.battle-death-stare.test.js`, against test "Victims" (no strike back against them, so their own turn doesn't bring a second stare). Built as planned, except: the war machine and Anti-Magic cases are not tested on their own (war machines go through the same living check as the undead; the stare never looks at spells, shown by a target with full magic resistance).

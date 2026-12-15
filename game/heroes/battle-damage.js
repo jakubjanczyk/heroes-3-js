@@ -121,6 +121,27 @@ function rollDeathStare(starer, stared, abilityRandom) {
   return Math.min(successes, cap, stared.count)
 }
 
+const deathStareRoll = (starer, struck, abilityRandom) => {
+  const deathStare = rollDeathStare(starer, struck, abilityRandom)
+  return deathStare > 0
+    ? { struck: killTopCreatures(struck, deathStare), saved: { deathStare } }
+    : null
+}
+
+// Rolled on the struck stack right after the damage, in this order. What each one saves on the
+// strike is replayed when the strike is applied, without rolling again.
+const AFTER_HIT_ROLLS = [deathStareRoll]
+
+function rollAfterHit(striker, hit, abilityRandom) {
+  return AFTER_HIT_ROLLS.reduce(
+    (done, roll) => {
+      const result = roll(striker, done.struck, abilityRandom)
+      return result ? { struck: result.struck, saved: { ...done.saved, ...result.saved } } : done
+    },
+    { struck: hit, saved: {} }
+  )
+}
+
 // The stare kills the wounded top creature first, so the next one is at full health.
 export function killTopCreatures(stack, killed) {
   const count = stack.count - killed
@@ -259,13 +280,12 @@ export function strikeSequence({
       hexesWalked: walked
     })
     const hit = withoutPetrification(takeDamage(to, rolled.damage))
-    const deathStare = rollDeathStare(from, hit, abilityRandom)
-    const struck = deathStare > 0 ? killTopCreatures(hit, deathStare) : hit
+    const { struck, saved } = rollAfterHit(from, hit, abilityRandom)
     const others = hitAlso(from, to, dealtPercent)
     const cast = (struck.count > 0 ? castAfterHit(from, struck) : null) ?? { struck }
     strikes.push({
       ...rolled,
-      ...(deathStare > 0 ? { deathStare } : {}),
+      ...saved,
       ...(cast.castsSpell ? { castsSpell: true } : {}),
       ...(cast.lightning ? { lightning: cast.lightning } : {}),
       ...describeAlsoHits(others)
