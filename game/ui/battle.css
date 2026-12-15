@@ -1162,6 +1162,41 @@
   animation-name: death-blow;
 }
 
+/* Death stare: a cold green glare that narrows onto the stack. */
+.battle-effect.death-stare {
+  inset-block-end: 20%;
+  inline-size: 70px;
+  block-size: 70px;
+  padding: 0;
+  border: none;
+  box-shadow: none;
+  border-radius: 50%;
+  background:
+    radial-gradient(ellipse 50% 18%, rgb(20 0 30 / 95%) 0 35%, transparent 40%),
+    radial-gradient(ellipse 50% 30%, rgb(140 255 120 / 90%) 0 55%, transparent 70%),
+    radial-gradient(circle, rgb(20 120 40 / 55%) 0 35%, transparent 70%);
+  filter: drop-shadow(0 0 8px rgb(60 220 80));
+  animation-name: death-stare;
+}
+
+@keyframes death-stare {
+  from {
+    opacity: 0;
+    transform: scale(1.8);
+  }
+
+  30%,
+  70% {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  to {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+
 @keyframes death-blow {
   from {
     opacity: 0;

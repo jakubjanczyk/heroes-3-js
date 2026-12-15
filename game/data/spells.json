@@ -12,7 +12,8 @@
       "INFERNO": 5,
       "NECROPOLIS": 3,
       "DUNGEON": 5,
-      "STRONGHOLD": 5
+      "STRONGHOLD": 5,
+      "FORTRESS": 3
     },
     "descriptions": [
       {
@@ -46,7 +47,8 @@
       "INFERNO": 4,
       "NECROPOLIS": 4,
       "DUNGEON": 4,
-      "STRONGHOLD": 4
+      "STRONGHOLD": 4,
+      "FORTRESS": 4
     },
     "descriptions": [
       {
@@ -85,7 +87,8 @@
       "INFERNO": 4,
       "NECROPOLIS": 2,
       "DUNGEON": 2,
-      "STRONGHOLD": 2
+      "STRONGHOLD": 2,
+      "FORTRESS": 2
     },
     "descriptions": [
       {
@@ -119,7 +122,8 @@
       "INFERNO": 3,
       "NECROPOLIS": 3,
       "DUNGEON": 3,
-      "STRONGHOLD": 3
+      "STRONGHOLD": 3,
+      "FORTRESS": 3
     },
     "descriptions": [
       {
@@ -153,7 +157,8 @@
       "INFERNO": 4,
       "NECROPOLIS": 2,
       "DUNGEON": 2,
-      "STRONGHOLD": 2
+      "STRONGHOLD": 2,
+      "FORTRESS": 0
     },
     "descriptions": [
       {
@@ -187,7 +192,8 @@
       "INFERNO": 3,
       "NECROPOLIS": 3,
       "DUNGEON": 3,
-      "STRONGHOLD": 3
+      "STRONGHOLD": 3,
+      "FORTRESS": 3
     },
     "descriptions": [
       {
@@ -361,7 +367,8 @@
       "INFERNO": 4,
       "NECROPOLIS": 4,
       "DUNGEON": 4,
-      "STRONGHOLD": 6
+      "STRONGHOLD": 6,
+      "FORTRESS": 6
     },
     "descriptions": [
       {
@@ -395,7 +402,8 @@
       "INFERNO": 6,
       "NECROPOLIS": 8,
       "DUNGEON": 12,
-      "STRONGHOLD": 8
+      "STRONGHOLD": 8,
+      "FORTRESS": 2
     },
     "descriptions": [
       {
@@ -429,7 +437,8 @@
       "INFERNO": 2,
       "NECROPOLIS": 8,
       "DUNGEON": 8,
-      "STRONGHOLD": 4
+      "STRONGHOLD": 4,
+      "FORTRESS": 4
     },
     "descriptions": [
       {
@@ -463,7 +472,8 @@
       "INFERNO": 12,
       "NECROPOLIS": 4,
       "DUNGEON": 4,
-      "STRONGHOLD": 4
+      "STRONGHOLD": 4,
+      "FORTRESS": 4
     },
     "descriptions": [
       {
@@ -498,7 +508,8 @@
       "INFERNO": 6,
       "NECROPOLIS": 4,
       "DUNGEON": 4,
-      "STRONGHOLD": 4
+      "STRONGHOLD": 4,
+      "FORTRESS": 50
     },
     "descriptions": [
       {
@@ -533,7 +544,8 @@
       "INFERNO": 30,
       "NECROPOLIS": 30,
       "DUNGEON": 30,
-      "STRONGHOLD": 30
+      "STRONGHOLD": 30,
+      "FORTRESS": 30
     },
     "descriptions": [
       {
@@ -567,7 +579,8 @@
       "TOWER": 6,
       "NECROPOLIS": 6,
       "DUNGEON": 6,
-      "STRONGHOLD": 4
+      "STRONGHOLD": 4,
+      "FORTRESS": 50
     },
     "descriptions": [
       {
@@ -602,7 +615,8 @@
       "INFERNO": 20,
       "NECROPOLIS": 6,
       "DUNGEON": 50,
-      "STRONGHOLD": 50
+      "STRONGHOLD": 50,
+      "FORTRESS": 4
     },
     "descriptions": [
       {
@@ -706,7 +720,8 @@
       "TOWER": 16,
       "NECROPOLIS": 12,
       "DUNGEON": 12,
-      "STRONGHOLD": 12
+      "STRONGHOLD": 12,
+      "FORTRESS": 4
     },
     "descriptions": [
       {
@@ -742,7 +757,8 @@
       "INFERNO": 50,
       "NECROPOLIS": 12,
       "DUNGEON": 16,
-      "STRONGHOLD": 12
+      "STRONGHOLD": 12,
+      "FORTRESS": 2
     },
     "descriptions": [
       {
@@ -841,7 +857,8 @@
       "INFERNO": 0,
       "NECROPOLIS": 50,
       "DUNGEON": 0,
-      "STRONGHOLD": 0
+      "STRONGHOLD": 0,
+      "FORTRESS": 0
     },
     "name": "Death Ripple",
     "notOnWarMachines": true,
@@ -885,7 +902,8 @@
       "INFERNO": 2,
       "NECROPOLIS": 0,
       "DUNGEON": 4,
-      "STRONGHOLD": 4
+      "STRONGHOLD": 4,
+      "FORTRESS": 2
     },
     "descriptions": [
       {
@@ -953,7 +971,8 @@
       "INFERNO": 3,
       "NECROPOLIS": 10,
       "DUNGEON": 5,
-      "STRONGHOLD": 5
+      "STRONGHOLD": 5,
+      "FORTRESS": 5
     },
     "descriptions": [
       {
@@ -993,7 +1012,8 @@
       "INFERNO": 2,
       "NECROPOLIS": 4,
       "DUNGEON": 4,
-      "STRONGHOLD": 8
+      "STRONGHOLD": 8,
+      "FORTRESS": 4
     },
     "descriptions": [
       {
@@ -1072,7 +1092,8 @@
       "INFERNO": 4,
       "NECROPOLIS": 2,
       "DUNGEON": 2,
-      "STRONGHOLD": 2
+      "STRONGHOLD": 2,
+      "FORTRESS": 2
     },
     "descriptions": [
       {
@@ -1112,7 +1133,8 @@
       "INFERNO": 3,
       "NECROPOLIS": 3,
       "DUNGEON": 3,
-      "STRONGHOLD": 3
+      "STRONGHOLD": 3,
+      "FORTRESS": 3
     },
     "descriptions": [
       {
@@ -1151,7 +1173,8 @@
       "TOWER": 3,
       "INFERNO": 3,
       "NECROPOLIS": 3,
-      "DUNGEON": 3
+      "DUNGEON": 3,
+      "FORTRESS": 3
     },
     "descriptions": [
       {
@@ -1190,7 +1213,8 @@
       "TOWER": 4,
       "INFERNO": 2,
       "NECROPOLIS": 4,
-      "DUNGEON": 4
+      "DUNGEON": 4,
+      "FORTRESS": 0
     },
     "descriptions": [
       {
@@ -1231,7 +1255,8 @@
       "INFERNO": 4,
       "NECROPOLIS": 8,
       "DUNGEON": 8,
-      "STRONGHOLD": 12
+      "STRONGHOLD": 12,
+      "FORTRESS": 10
     },
     "descriptions": [
       {
@@ -1270,7 +1295,8 @@
       "INFERNO": 10,
       "NECROPOLIS": 10,
       "DUNGEON": 10,
-      "STRONGHOLD": 10
+      "STRONGHOLD": 10,
+      "FORTRESS": 10
     },
     "descriptions": [
       {
@@ -1338,7 +1364,8 @@
       "INFERNO": 5,
       "NECROPOLIS": 0,
       "DUNGEON": 5,
-      "STRONGHOLD": 5
+      "STRONGHOLD": 5,
+      "FORTRESS": 10
     },
     "descriptions": [
       {
@@ -1401,7 +1428,8 @@
       "INFERNO": 0,
       "NECROPOLIS": 16,
       "DUNGEON": 0,
-      "STRONGHOLD": 0
+      "STRONGHOLD": 0,
+      "FORTRESS": 0
     },
     "name": "Animate Dead",
     "level": 3,
@@ -1474,7 +1502,8 @@
       "TOWER": 5,
       "NECROPOLIS": 0,
       "DUNGEON": 3,
-      "STRONGHOLD": 3
+      "STRONGHOLD": 3,
+      "FORTRESS": 5
     },
     "descriptions": [
       {
@@ -1530,7 +1559,8 @@
       "INFERNO": 5,
       "NECROPOLIS": 10,
       "DUNGEON": 5,
-      "STRONGHOLD": 0
+      "STRONGHOLD": 0,
+      "FORTRESS": 0
     }
   },
   "BLOODLUST": {
@@ -1572,7 +1602,8 @@
       "allAtExpert": true,
       "target": "own",
       "shootersOnly": true,
-      "effects": { "rangedAttack": [3, 3, 6, 6] }
+      "effects": { "rangedAttack": [3, 3, 6, 6] },
+      "FORTRESS": 5
     },
     "mageGuildChances": {
       "CASTLE": 6,
@@ -1581,7 +1612,8 @@
       "INFERNO": 8,
       "NECROPOLIS": 2,
       "DUNGEON": 6,
-      "STRONGHOLD": 4
+      "STRONGHOLD": 4,
+      "FORTRESS": 4
     },
     "descriptions": [
       {
@@ -1620,7 +1652,8 @@
       "INFERNO": 8,
       "NECROPOLIS": 4,
       "DUNGEON": 4,
-      "STRONGHOLD": 4
+      "STRONGHOLD": 4,
+      "FORTRESS": 4
     },
     "descriptions": [
       {
@@ -1655,7 +1688,8 @@
       "INFERNO": 5,
       "NECROPOLIS": 10,
       "DUNGEON": 5,
-      "STRONGHOLD": 10
+      "STRONGHOLD": 10,
+      "FORTRESS": 5
     },
     "descriptions": [
       {
@@ -1696,7 +1730,8 @@
       "INFERNO": 12,
       "NECROPOLIS": 4,
       "DUNGEON": 6,
-      "STRONGHOLD": 6
+      "STRONGHOLD": 6,
+      "FORTRESS": 6
     },
     "descriptions": [
       {
@@ -1763,7 +1798,8 @@
       "INFERNO": 2,
       "NECROPOLIS": 4,
       "DUNGEON": 4,
-      "STRONGHOLD": 12
+      "STRONGHOLD": 12,
+      "FORTRESS": 2
     },
     "descriptions": [
       {
@@ -1837,7 +1873,8 @@
       "INFERNO": 4,
       "NECROPOLIS": 2,
       "DUNGEON": 2,
-      "STRONGHOLD": 4
+      "STRONGHOLD": 4,
+      "FORTRESS": 4
     },
     "descriptions": [
       {
@@ -1872,7 +1909,8 @@
       "INFERNO": 6,
       "NECROPOLIS": 8,
       "DUNGEON": 4,
-      "STRONGHOLD": 4
+      "STRONGHOLD": 4,
+      "FORTRESS": 2
     },
     "descriptions": [
       {
@@ -1908,7 +1946,8 @@
       "INFERNO": 5,
       "NECROPOLIS": 5,
       "DUNGEON": 10,
-      "STRONGHOLD": 5
+      "STRONGHOLD": 5,
+      "FORTRESS": 10
     },
     "descriptions": [
       {
@@ -1948,7 +1987,8 @@
       "INFERNO": 10,
       "NECROPOLIS": 5,
       "DUNGEON": 5,
-      "STRONGHOLD": 5
+      "STRONGHOLD": 5,
+      "FORTRESS": 5
     },
     "descriptions": [
       {
@@ -2323,7 +2363,8 @@
       "INFERNO": 6,
       "NECROPOLIS": 0,
       "DUNGEON": 8,
-      "STRONGHOLD": 4
+      "STRONGHOLD": 4,
+      "FORTRESS": 4
     },
     "descriptions": [
       {
@@ -2364,7 +2405,8 @@
       "INFERNO": 4,
       "NECROPOLIS": 4,
       "DUNGEON": 4,
-      "STRONGHOLD": 4
+      "STRONGHOLD": 4,
+      "FORTRESS": 4
     },
     "descriptions": [
       {
@@ -2404,7 +2446,8 @@
       "INFERNO": 12,
       "NECROPOLIS": 4,
       "DUNGEON": 4,
-      "STRONGHOLD": 4
+      "STRONGHOLD": 4,
+      "FORTRESS": 6
     },
     "descriptions": [
       {
@@ -2443,7 +2486,8 @@
       "INFERNO": 8,
       "NECROPOLIS": 8,
       "DUNGEON": 8,
-      "STRONGHOLD": 8
+      "STRONGHOLD": 8,
+      "FORTRESS": 10
     },
     "descriptions": [
       {
@@ -2477,7 +2521,8 @@
       "INFERNO": 4,
       "NECROPOLIS": 4,
       "DUNGEON": 4,
-      "STRONGHOLD": 4
+      "STRONGHOLD": 4,
+      "FORTRESS": 4
     },
     "descriptions": [
       {

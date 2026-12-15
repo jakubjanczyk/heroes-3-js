@@ -6,7 +6,13 @@ import {
 } from './artifacts.js'
 import { bindStack, describeBinding, withoutBrokenBindings } from './battle-binding.js'
 import { breathTargetFinder } from './battle-breath.js'
-import { getDamageRange, shotSequence, strikeSequence, takeDamage } from './battle-damage.js'
+import {
+  getDamageRange,
+  killTopCreatures,
+  shotSequence,
+  strikeSequence,
+  takeDamage
+} from './battle-damage.js'
 import { isImmuneTo, isSpellTarget, spellTargeting } from './battle-spells.js'
 import {
   areEnemies,
@@ -161,6 +167,22 @@ const ownCastsOf = ({ casts, summonsDemons }) => ({
 
 const NO_SPECIALTY_BONUS = Object.freeze({ attack: 0, defense: 0, speed: 0 })
 
+const strikeTraitsOf = (definition) => ({
+  binds: Boolean(definition.binds),
+  lifeDrain: definition.lifeDrain ?? 0,
+  breath: Boolean(definition.breath),
+  threeHeads: Boolean(definition.threeHeads),
+  attacksAllAdjacent: Boolean(definition.attacksAllAdjacent),
+  dispelsHelpfulAfterAttack: Boolean(definition.dispelsHelpfulAfterAttack),
+  areaShot: definition.areaShot,
+  hates: definition.hates ?? [],
+  ignoresDefensePercent: definition.ignoresDefensePercent ?? 0,
+  battersWalls: definition.battersWalls,
+  spellAfterAttack: definition.spellAfterAttack ?? null,
+  deathBlowChance: definition.deathBlowChance ?? 0,
+  deathStareChance: definition.deathStareChance ?? 0
+})
+
 function createStack({
   id,
   side,
@@ -226,19 +248,8 @@ function createStack({
       mindless: undead || warMachine || abilities.includes('immuneToMindSpells')
     }),
     king: definition.king ?? null,
-    binds: Boolean(definition.binds),
-    lifeDrain: definition.lifeDrain ?? 0,
-    breath: Boolean(definition.breath),
-    threeHeads: Boolean(definition.threeHeads),
-    attacksAllAdjacent: Boolean(definition.attacksAllAdjacent),
-    dispelsHelpfulAfterAttack: Boolean(definition.dispelsHelpfulAfterAttack),
-    areaShot: definition.areaShot,
-    hates: definition.hates ?? [],
-    ignoresDefensePercent: definition.ignoresDefensePercent ?? 0,
-    battersWalls: definition.battersWalls,
+    ...strikeTraitsOf(definition),
     ...turnStartTraitsOf(definition),
-    spellAfterAttack: definition.spellAfterAttack ?? null,
-    deathBlowChance: definition.deathBlowChance,
     ...ownCastsOf(definition),
     luck,
     ...combatSkills,
@@ -1469,6 +1480,12 @@ function strikeEffects({ attackerId, defenderId, lucky, deathBlow, fireShield })
   ]
 }
 
+// "One Pikeman dies under the terrible gaze of the Mighty Gorgons."
+const describeDeathStare = (starer, killed, nameFor) =>
+  killed === 1
+    ? `One ${nameFor(1)} dies under the terrible gaze of the ${starer.name}.`
+    : `${killed} ${nameFor(killed)} die under the terrible gaze of the ${starer.name}.`
+
 const describeDeathBlow = (attacker) =>
   attacker.count === 1
     ? `The ${attacker.name} does double damage!`
@@ -1482,12 +1499,6 @@ const areaShotOf = ({ areaShot, fireball }) =>
 function areaShotEffects(strike) {
   const areaShot = areaShotOf(strike)
   return areaShot ? [{ hex: areaShot.hex, kind: 'areaBurst', spellName: areaShot.name }] : []
-}
-
-function hitStack(damaged, { binds, cast, attackerId }) {
-  const woken = wakeUp(damaged)
-  const enchanted = cast ? putSpellOn(woken, castAfterAttack(cast)) : woken
-  return binds ? bindStack(enchanted, attackerId) : enchanted
 }
 
 function describeCastAfterHit(cast, stack) {
@@ -1578,11 +1589,73 @@ function strikeWithLightning(battle, { defenderId, lightning }) {
   }
 }
 
+// What a creature's hit does to the stack it struck once the damage is dealt, in this order: each
+// takes the stack as the ones before left it and gives back the stack after it, with its flashes
+// and log lines, or null when it does nothing on this strike.
+const deathStareAfterHit = ({ strike: { deathStare }, attacker, struck, nameFor }) =>
+  deathStare
+    ? {
+        change: (stack) => {
+          const stared = killTopCreatures(stack, deathStare)
+          return { ...stared, name: stared.count > 0 ? nameFor(stared.count) : stack.name }
+        },
+        effects: [{ stackId: struck.id, kind: 'deathStare' }],
+        messages: [describeDeathStare(attacker, deathStare, nameFor)]
+      }
+    : null
+
+const bindingAfterHit = ({ strike, attacker, struck }) =>
+  attacker.binds && !strike.fireShield && isAlive(struck)
+    ? {
+        change: (stack) => bindStack(stack, attacker.id),
+        effects: [],
+        messages: [describeBinding(struck)]
+      }
+    : null
+
+function spellAfterHit({ battle, strike, attacker, struck }) {
+  const cast = strike.castsSpell ? spellAfterAttackOf(battle, attacker) : null
+  if (!cast) {
+    return null
+  }
+  return {
+    change: (stack) => putSpellOn(stack, castAfterAttack(cast)),
+    effects: [{ stackId: struck.id, kind: 'spellHit', spellName: cast.spell.name }],
+    messages: describeCastAfterHit(cast, struck)
+  }
+}
+
+const dispelAfterHit = ({ strike, attacker, struck }) =>
+  attacker.dispelsHelpfulAfterAttack && !strike.fireShield && isAlive(struck)
+    ? {
+        change: removeHelpfulSpellsFrom,
+        effects: [{ stackId: struck.id, kind: 'spellHit', spellName: DISPEL_FLASH }],
+        messages: []
+      }
+    : null
+
+const AFTER_HIT = [deathStareAfterHit, bindingAfterHit, spellAfterHit, dispelAfterHit]
+
+function afterHit(battle, strike, attacker, { damaged, nameFor }) {
+  return AFTER_HIT.reduce(
+    (done, ability) => {
+      const result = ability({ battle, strike, attacker, struck: done.struck, nameFor })
+      return result
+        ? {
+            struck: result.change(done.struck),
+            effects: [...done.effects, ...result.effects],
+            messages: [...done.messages, ...result.messages]
+          }
+        : done
+    },
+    { struck: wakeUp(damaged), effects: [], messages: [] }
+  )
+}
+
 function strikeStack(battle, strike, retaliatorId) {
-  const { attackerId, defenderId, damage, lucky, deathBlow, fireShield, castsSpell } = strike
+  const { attackerId, defenderId, damage, lucky, deathBlow, fireShield } = strike
   const attacker = battle.stacks.find(({ id }) => id === attackerId)
   const hit = damageStack(battle, defenderId, damage)
-  const { damaged } = hit
   const others = alsoHitsOf(strike).map((other) =>
     damageStack(battle, other.defenderId, other.damage)
   )
@@ -1590,16 +1663,12 @@ function strikeStack(battle, strike, retaliatorId) {
   const dealt = describeDealt(attacker, damage + othersDamage, fireShield)
   const losses = describeLossesOfAll([hit, ...others])
   const otherById = new Map(others.map((other) => [other.damaged.id, other.damaged]))
-
-  const binds = attacker.binds && !fireShield && isAlive(damaged)
-  const cast = castsSpell ? spellAfterAttackOf(battle, attacker) : null
-  const dispels = attacker.dispelsHelpfulAfterAttack && !fireShield && isAlive(damaged)
+  const after = afterHit(battle, strike, attacker, hit)
   return {
     ...battle,
     stacks: battle.stacks.map((stack) => {
       if (stack.id === defenderId) {
-        const struck = hitStack(damaged, { binds, cast, attackerId })
-        return dispels ? removeHelpfulSpellsFrom(struck) : struck
+        return after.struck
       }
 
       if (otherById.has(stack.id)) {
@@ -1616,16 +1685,14 @@ function strikeStack(battle, strike, retaliatorId) {
       ...battle.effects,
       ...strikeEffects({ attackerId, defenderId, lucky, deathBlow, fireShield }),
       ...areaShotEffects(strike),
-      ...(cast ? [{ stackId: defenderId, kind: 'spellHit', spellName: cast.spell.name }] : []),
-      ...(dispels ? [{ stackId: defenderId, kind: 'spellHit', spellName: DISPEL_FLASH }] : [])
+      ...after.effects
     ],
     messages: [
       ...battle.messages,
       ...(lucky ? [`Good luck shines on the ${attacker.name}.`] : []),
       ...(deathBlow ? [describeDeathBlow(attacker)] : []),
       ...describeDamage(dealt, losses),
-      ...(binds ? [describeBinding(damaged)] : []),
-      ...describeCastAfterHit(cast, damaged)
+      ...after.messages
     ]
   }
 }
