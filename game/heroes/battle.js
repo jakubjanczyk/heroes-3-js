@@ -6,7 +6,13 @@ import {
 } from './artifacts.js'
 import { bindStack, describeBinding, withoutBrokenBindings } from './battle-binding.js'
 import { breathTargetFinder } from './battle-breath.js'
-import { getDamageRange, shotSequence, strikeSequence, takeDamage } from './battle-damage.js'
+import {
+  getDamageRange,
+  killTopCreatures,
+  shotSequence,
+  strikeSequence,
+  takeDamage
+} from './battle-damage.js'
 import { isImmuneTo, isSpellTarget, spellTargeting } from './battle-spells.js'
 import {
   areEnemies,
@@ -234,6 +240,7 @@ function createStack({
     ...turnStartTraitsOf(definition),
     spellAfterAttack: definition.spellAfterAttack ?? null,
     deathBlowChance: definition.deathBlowChance,
+    deathStareChance: definition.deathStareChance,
     ...ownCastsOf(definition),
     luck,
     ...combatSkills,
@@ -1461,6 +1468,24 @@ function strikeEffects({ attackerId, defenderId, lucky, deathBlow, fireShield })
   ]
 }
 
+function stareAt(hit, deathStare) {
+  if (!deathStare) {
+    return { ...hit, stared: [] }
+  }
+  const stared = killTopCreatures(hit.damaged, deathStare)
+  return {
+    ...hit,
+    damaged: { ...stared, name: stared.count > 0 ? hit.nameFor(stared.count) : hit.damaged.name },
+    stared: [{ stackId: hit.damaged.id, kind: 'deathStare' }]
+  }
+}
+
+// "One Pikeman dies under the terrible gaze of the Mighty Gorgons."
+const describeDeathStare = (starer, killed, nameFor) =>
+  killed === 1
+    ? `One ${nameFor(1)} dies under the terrible gaze of the ${starer.name}.`
+    : `${killed} ${nameFor(killed)} die under the terrible gaze of the ${starer.name}.`
+
 const describeDeathBlow = (attacker) =>
   attacker.count === 1
     ? `The ${attacker.name} does double damage!`
@@ -1572,9 +1597,10 @@ function strikeWithLightning(battle, { defenderId, lightning }) {
 
 function strikeStack(battle, strike, retaliatorId) {
   const { attackerId, defenderId, damage, lucky, deathBlow, fireShield, castsSpell } = strike
+  const { deathStare } = strike
   const attacker = battle.stacks.find(({ id }) => id === attackerId)
   const hit = damageStack(battle, defenderId, damage)
-  const { damaged } = hit
+  const { damaged, stared } = stareAt(hit, deathStare)
   const others = alsoHitsOf(strike).map((other) =>
     damageStack(battle, other.defenderId, other.damage)
   )
@@ -1607,6 +1633,7 @@ function strikeStack(battle, strike, retaliatorId) {
     effects: [
       ...battle.effects,
       ...strikeEffects({ attackerId, defenderId, lucky, deathBlow, fireShield }),
+      ...stared,
       ...areaShotEffects(strike),
       ...(cast ? [{ stackId: defenderId, kind: 'spellHit', spellName: cast.spell.name }] : []),
       ...(dispels ? [{ stackId: defenderId, kind: 'spellHit', spellName: DISPEL_FLASH }] : [])
@@ -1616,6 +1643,7 @@ function strikeStack(battle, strike, retaliatorId) {
       ...(lucky ? [`Good luck shines on the ${attacker.name}.`] : []),
       ...(deathBlow ? [describeDeathBlow(attacker)] : []),
       ...describeDamage(dealt, losses),
+      ...(deathStare ? [describeDeathStare(attacker, deathStare, hit.nameFor)] : []),
       ...(binds ? [describeBinding(damaged)] : []),
       ...describeCastAfterHit(cast, damaged)
     ]

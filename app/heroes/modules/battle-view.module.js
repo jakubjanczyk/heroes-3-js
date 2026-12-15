@@ -86,7 +86,8 @@ const PLAIN_EFFECTS = Object.freeze({
   regeneration: { className: 'regeneration', label: 'Regeneration' },
   manaDrain: { className: 'mana-drain', label: 'Mana drain' },
   lifeDrain: { className: 'life-drain', label: 'Life drain' },
-  deathBlow: { className: 'death-blow', label: 'Death blow' }
+  deathBlow: { className: 'death-blow', label: 'Death blow' },
+  deathStare: { className: 'death-stare', label: 'Death stare' }
 })
 
 const EFFECTS = Object.freeze({

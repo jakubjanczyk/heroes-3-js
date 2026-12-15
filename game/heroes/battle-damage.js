@@ -106,6 +106,27 @@ const rollsLucky = (stack, luckRandom) => {
 
 const rollsChance = (chance, abilityRandom) => chance > 0 && abilityRandom() * 100 < chance
 
+const isLiving = (stack) => !stack.undead && !stack.nonLiving && !stack.warMachine
+
+// Each creature in the stack rolls; at most a tenth of the stack, rounded up, kill.
+function rollDeathStare(starer, stared, abilityRandom) {
+  if (!starer.deathStareChance || stared.count === 0 || !isLiving(stared)) {
+    return 0
+  }
+  let successes = 0
+  for (let roll = 0; roll < starer.count; roll += 1) {
+    successes += rollsChance(starer.deathStareChance, abilityRandom) ? 1 : 0
+  }
+  const cap = Math.ceil((starer.count * starer.deathStareChance) / 100)
+  return Math.min(successes, cap, stared.count)
+}
+
+// The stare kills the wounded top creature first, so the next one is at full health.
+export function killTopCreatures(stack, killed) {
+  const count = stack.count - killed
+  return { ...stack, count, topHealth: count > 0 ? stack.health : 0 }
+}
+
 function rollStrike({
   attacker,
   defender,
@@ -237,11 +258,14 @@ export function strikeSequence({
       dealtPercent,
       hexesWalked: walked
     })
-    const struck = withoutPetrification(takeDamage(to, rolled.damage))
+    const hit = withoutPetrification(takeDamage(to, rolled.damage))
+    const deathStare = rollDeathStare(from, hit, abilityRandom)
+    const struck = deathStare > 0 ? killTopCreatures(hit, deathStare) : hit
     const others = hitAlso(from, to, dealtPercent)
     const cast = (struck.count > 0 ? castAfterHit(from, struck) : null) ?? { struck }
     strikes.push({
       ...rolled,
+      ...(deathStare > 0 ? { deathStare } : {}),
       ...(cast.castsSpell ? { castsSpell: true } : {}),
       ...(cast.lightning ? { lightning: cast.lightning } : {}),
       ...describeAlsoHits(others)

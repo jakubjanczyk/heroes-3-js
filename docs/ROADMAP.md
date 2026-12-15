@@ -994,7 +994,7 @@ In parts. See `docs/notes/2026-11-24-town-factions.md`.
 - [ ] 6.5.22 Fortress's creatures, in four parts; see `docs/notes/2026-12-13-fortress-creatures.md`:
   - [x] 6.5.22a The fourteen creatures with the abilities the battle already reads (the Basilisks' Stone Gaze among them), and the Hydras attacking all adjacent enemies
   - [x] 6.5.22b The Serpent Flies dispelling their target's beneficial spells, and the Dragon Flies' Weakness; see `docs/notes/2026-12-13-fortress-creatures.md`, 6.5.22b
-  - [ ] 6.5.22c The Mighty Gorgons' Death Stare: after their hit or strike back, each Gorgon a 10% chance to kill one creature, at most a tenth of the stack rounded up; see `docs/notes/2026-12-13-fortress-creatures.md`, 6.5.22c
+  - [x] 6.5.22c The Mighty Gorgons' Death Stare: after their hit or strike back, each Gorgon a 10% chance to kill one creature, at most a tenth of the stack rounded up; see `docs/notes/2026-12-13-fortress-creatures.md`, 6.5.22c
   - [ ] 6.5.22d The Wyvern Monarchs' poison
 - [ ] Then each faction in three parts (its creatures; its town, special buildings, Mage Guild and walls; its heroes and map dwellings), in the order Rampart, Tower, Inferno, Necropolis, Dungeon, Stronghold, Fortress, Conflux
 - [ ] Each faction has unique buildings, creatures, and town view

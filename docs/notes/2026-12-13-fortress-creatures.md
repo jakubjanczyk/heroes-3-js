@@ -140,7 +140,7 @@ Checked against the wiki's raw page source ("Gorgon and Mighty Gorgon", its "Spe
 ## What we decided (6.5.22c)
 
 - `deathStareChance: 10` on `MIGHTY_GORGON` (`game/data/monsters.json:2395`), carried by `createStack` (`game/heroes/battle.js:236`, beside `deathBlowChance`).
-- Rolled in `strikeSequence`'s `strike` (`game/heroes/battle-damage.js:228`) after `castAfterHit`, on the struck stack while it and the striker are alive and it is living: one `abilityRandom` draw per Gorgon. The count is saved on the strike as `deathStare`, so a reload replays it without rolling, and taken off the struck stack there, before the strike back is decided (`:260`).
+- Rolled in `strikeSequence`'s `strike` (`game/heroes/battle-damage.js`) right after the hit and before `castAfterHit`, on the struck stack while it and the striker are alive and it is living: one `abilityRandom` draw per Gorgon. The count is saved on the strike as `deathStare`, so a reload replays it without rolling, and taken off the struck stack there, before the strike back is decided (`:260`).
 - `strikeStack` (`game/heroes/battle.js:1573`) applies the saved count after the hit (count down, top creature at full health), adds the flash and the log line after the damage line.
 - The computer's weighing of the stare: with the smarter combat AI (5.7b). The hover's damage estimate leaves it out.
 
@@ -151,9 +151,9 @@ Checked against the wiki's raw page source ("Gorgon and Mighty Gorgon", its "Spe
 - `app/heroes/modules/battle-view.module.js:89`: a `deathStare` effect kind beside `deathBlow`.
 - Tests: a new `tests/behavior/behavior.battle-death-stare.test.js`, built as `behavior.battle-death-blow.test.js`: a builder creature with a new `.withDeathStareChance(10)` (`tests/behavior/builders.js`), `appConfig.abilityRandom` to fix the rolls, `startBattle`, `attackBattleHexFrom`, `readBattleStacks`, `readCombatMessages`, `readBattleEffects`, `reloadBattle` (`tests/behavior/battle.utils.js`), the fights in `tests/behavior/battle-lasting-spells.fixtures.js`.
 
-## Planned scenarios (6.5.22c)
+## Scenarios (6.5.22c)
 
-`tests/behavior/behavior.battle-death-stare.test.js`:
+`tests/behavior/behavior.battle-death-stare.test.js`, against test "Victims" (no strike back against them, so their own turn doesn't bring a second stare). Built as planned, except: the war machine and Anti-Magic cases are not tested on their own (war machines go through the same living check as the undead; the stare never looks at spells, shown by a target with full magic resistance).
 
 - given 10 Starers whose rolls all succeed attack the Pikemen, then one Pikeman more dies than the damage kills, and the log says "One Pikeman dies under the terrible gaze of the Starers."
 - given 11 Starers whose rolls all succeed, then two more die and the log says "2 Pikemen die under the terrible gaze of the Starers."
