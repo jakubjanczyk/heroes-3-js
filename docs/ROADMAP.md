@@ -329,7 +329,7 @@ The H3 hero screen, laid out as the game's; see `docs/notes/2026-10-23-hero-scre
   - [ ] Shown in the hero screen's specialty frame and its right-click popup
   - In parts; see `docs/notes/2026-12-13-hero-specialties.md`:
     - [x] 4.4.1 The specialty shown in the hero screen (name, "View Special Ability Info", its description on right-click and in a message on click), and the heroes with +350 gold or +1 of a rare resource a day
-    - [ ] 4.4.2 Creature specialties: Attack and Defense growing with the hero's level, +1 Speed; the Ballista ones
+    - [x] 4.4.2 Creature specialties: Attack and Defense growing with the hero's level, +1 Speed; the Ballista ones
     - [ ] 4.4.3 Secondary skill specialties: +5% of the skill per level, for the skills built; Mysticism's extra spell point
     - [ ] 4.4.4 Spell specialties; Adela's Bless, Melodia's and Daremyth's Fortune
 - [ ] Hero biography text (flavor)

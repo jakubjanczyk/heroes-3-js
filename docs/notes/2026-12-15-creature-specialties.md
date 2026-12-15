@@ -15,7 +15,7 @@ Roadmap 4.4.2, work order 72. The second part of hero specialties (`2026-12-13-h
 ## Decisions
 
 - Data: the specialty gets `"creature": "GRIFFIN"` (the basic creature; its `upgradesTo` is covered too). The creature's level is its `tier` in `monsters.json`, so the Ballista needs nothing more. A new hero of this kind is data only.
-- Where it shows: in battle (the stacks' Attack, Defense and Speed, so damage, turn order and reach), in the battle creature window ("8 (9)") and in the creature window opened from the hero's army on the adventure map (Attack, Defense and Speed with the stack's value in brackets, as Attack and Defense already show the hero's). The adventure creature window shows speed as a bare number today (`game/heroes/creature-window.js:56`); it gets the bracket when the value differs (open question below).
+- Where it shows: in battle (the stacks' Attack, Defense and Speed, so damage, turn order and reach), in the battle creature window ("8 (9)") and in the creature window opened from the hero's army on the adventure map (Attack, Defense and Speed with the stack's value in brackets, as Attack and Defense already show the hero's). The adventure creature window shows speed as a bare number today (`game/heroes/creature-window.js:56`); it now gets the bracket when the specialty raises it ("4 (5)"), as Attack and Defense do.
 - The computer's strength estimate (`computer-strength.js`, `battle-worth.js`) leaves the specialty out for now.
 
 ## Left for later

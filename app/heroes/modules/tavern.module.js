@@ -180,12 +180,18 @@ export const registerTavernModule = defineModule(
       if (hero.heroId && hero.turnNumber === turnNumber(current)) {
         return heroMovementPoints(current, hero.heroId)
       }
-      const skills = hero.heroId
-        ? heroById(current, hero.heroId).secondarySkills
+      const known = hero.heroId ? heroById(current, hero.heroId) : null
+      const skills = known
+        ? known.secondarySkills
         : startingSecondarySkills({ name: hero.name }, definitions)
       const max = fullMovementPoints(
-        { army: hero.army, secondarySkills: skills },
-        definitions.monsters
+        {
+          name: hero.name,
+          experience: known?.experience ?? hero.experience,
+          army: hero.army,
+          secondarySkills: skills
+        },
+        definitions
       )
       return { value: max, max }
     }
