@@ -2810,5 +2810,288 @@
         "z": 5
       }
     }
+  },
+  "FORTRESS": {
+    "name": "Fortress",
+    "moat": {
+      "name": "Moat",
+      "from": "CITADEL",
+      "damage": 90,
+      "defensePenalty": 3,
+      "stopsWalkers": true,
+      "hitsOnEntering": true,
+      "hitsAsTurnStarts": true,
+      "affects": ["attacker", "defender"],
+      "hexes": [
+        { "row": 0, "column": 9 },
+        { "row": 0, "column": 10 },
+        { "row": 1, "column": 9 },
+        { "row": 1, "column": 10 },
+        { "row": 2, "column": 8 },
+        { "row": 2, "column": 9 },
+        { "row": 3, "column": 8 },
+        { "row": 3, "column": 9 },
+        { "row": 4, "column": 7 },
+        { "row": 4, "column": 8 },
+        { "row": 5, "column": 8 },
+        { "row": 6, "column": 7 },
+        { "row": 6, "column": 8 },
+        { "row": 7, "column": 8 },
+        { "row": 7, "column": 9 },
+        { "row": 8, "column": 8 },
+        { "row": 8, "column": 9 },
+        { "row": 9, "column": 9 },
+        { "row": 9, "column": 10 },
+        { "row": 10, "column": 9 },
+        { "row": 10, "column": 10 }
+      ]
+    },
+    "arrowTowers": [
+      {
+        "tower": "KEEP",
+        "name": "Main Building",
+        "aimedAs": "keep",
+        "from": "CITADEL",
+        "damage": { "min": 10, "max": 20 },
+        "perStructure": { "min": 2, "max": 4 },
+        "hitPoints": 2,
+        "hex": { "row": 5, "column": 15 }
+      },
+      {
+        "tower": "UPPER_TOWER",
+        "name": "Upper Tower",
+        "aimedAs": "tower",
+        "from": "CASTLE",
+        "damage": { "min": 6, "max": 12 },
+        "perStructure": { "min": 2, "max": 4 },
+        "hitPoints": 2,
+        "halfTheStructures": true,
+        "hex": { "row": 0, "column": 11 },
+        "stands": "above"
+      },
+      {
+        "tower": "LOWER_TOWER",
+        "name": "Lower Tower",
+        "aimedAs": "tower",
+        "from": "CASTLE",
+        "damage": { "min": 6, "max": 12 },
+        "perStructure": { "min": 2, "max": 4 },
+        "hitPoints": 2,
+        "halfTheStructures": true,
+        "hex": { "row": 10, "column": 11 },
+        "stands": "below"
+      }
+    ],
+    "buildings": {
+      "BLACKSMITH": {
+        "description": "The Blacksmith provides your armies with First Aid Tents.",
+        "warMachine": "FIRST_AID_TENT"
+      },
+      "RESOURCE_SILO": {
+        "description": "The Resource Silo provides you with an additional +1 wood and +1 ore each day.",
+        "income": { "WOOD_PILE": 1, "ORE_PILE": 1 }
+      },
+      "GNOLL_HUT": {
+        "name": "Gnoll Hut",
+        "description": "The Gnoll Hut allows you to recruit Gnolls.",
+        "cost": { "WOOD_PILE": 10, "GOLD_PILE": 400 },
+        "requires": ["FORT"],
+        "creature": "GNOLL"
+      },
+      "UPG_GNOLL_HUT": {
+        "name": "Upg. Gnoll Hut",
+        "description": "The Gnoll Hut allows you to recruit Gnoll Marauders.",
+        "cost": { "WOOD_PILE": 10, "GOLD_PILE": 1000 },
+        "requires": ["GNOLL_HUT", "TAVERN"],
+        "creature": "GNOLL_MARAUDER",
+        "upgrades": "GNOLL_HUT"
+      },
+      "LIZARD_DEN": {
+        "name": "Lizard Den",
+        "description": "The Lizard Den allows you to recruit Lizardmen.",
+        "cost": { "WOOD_PILE": 5, "GOLD_PILE": 1000 },
+        "requires": ["GNOLL_HUT"],
+        "creature": "LIZARDMAN"
+      },
+      "UPG_LIZARD_DEN": {
+        "name": "Upg. Lizard Den",
+        "description": "The Lizard Den allows you to recruit Lizard Warriors.",
+        "cost": { "WOOD_PILE": 5, "GOLD_PILE": 1000 },
+        "requires": ["LIZARD_DEN"],
+        "creature": "LIZARD_WARRIOR",
+        "upgrades": "LIZARD_DEN"
+      },
+      "SERPENT_FLY_HIVE": {
+        "name": "Serpent Fly Hive",
+        "description": "The Serpent Fly Hive allows you to recruit Serpent Flies.",
+        "cost": { "WOOD_PILE": 5, "MERCURY_PILE": 2, "SULFUR_PILE": 2, "GOLD_PILE": 1000 },
+        "requires": ["GNOLL_HUT"],
+        "creature": "SERPENT_FLY"
+      },
+      "UPG_SERPENT_FLY_HIVE": {
+        "name": "Upg. Serpent Fly Hive",
+        "description": "The Serpent Fly Hive allows you to recruit Dragon Flies.",
+        "cost": { "MERCURY_PILE": 2, "SULFUR_PILE": 2, "GOLD_PILE": 1000 },
+        "requires": ["SERPENT_FLY_HIVE"],
+        "creature": "DRAGON_FLY",
+        "upgrades": "SERPENT_FLY_HIVE"
+      },
+      "BASILISK_PIT": {
+        "name": "Basilisk Pit",
+        "description": "The Basilisk Pit allows you to recruit Basilisks.",
+        "cost": { "WOOD_PILE": 5, "ORE_PILE": 10, "GOLD_PILE": 2000 },
+        "requires": ["SERPENT_FLY_HIVE"],
+        "creature": "BASILISK"
+      },
+      "UPG_BASILISK_PIT": {
+        "name": "Upg. Basilisk Pit",
+        "description": "The Basilisk Pit allows you to recruit Greater Basilisks.",
+        "cost": { "WOOD_PILE": 5, "ORE_PILE": 5, "GOLD_PILE": 2000 },
+        "requires": ["BASILISK_PIT"],
+        "creature": "GREATER_BASILISK",
+        "upgrades": "BASILISK_PIT"
+      },
+      "GORGON_LAIR": {
+        "name": "Gorgon Lair",
+        "description": "The Gorgon Lair allows you to recruit Gorgons.",
+        "cost": {
+          "WOOD_PILE": 10,
+          "ORE_PILE": 10,
+          "MERCURY_PILE": 5,
+          "SULFUR_PILE": 5,
+          "GOLD_PILE": 2500
+        },
+        "requires": ["LIZARD_DEN", "SERPENT_FLY_HIVE"],
+        "creature": "GORGON"
+      },
+      "UPG_GORGON_LAIR": {
+        "name": "Upg. Gorgon Lair",
+        "description": "The Gorgon Lair allows you to recruit Mighty Gorgons.",
+        "cost": { "WOOD_PILE": 5, "ORE_PILE": 5, "GOLD_PILE": 2000 },
+        "requires": ["GORGON_LAIR", "RESOURCE_SILO"],
+        "creature": "MIGHTY_GORGON",
+        "upgrades": "GORGON_LAIR"
+      },
+      "WYVERN_NEST": {
+        "name": "Wyvern Nest",
+        "description": "The Wyvern Nest allows you to recruit Wyverns.",
+        "cost": { "WOOD_PILE": 15, "GOLD_PILE": 3500 },
+        "requires": ["LIZARD_DEN"],
+        "creature": "WYVERN"
+      },
+      "UPG_WYVERN_NEST": {
+        "name": "Upg. Wyvern Nest",
+        "description": "The Wyvern Nest allows you to recruit Wyvern Monarchs.",
+        "cost": { "WOOD_PILE": 10, "MERCURY_PILE": 10, "GOLD_PILE": 3000 },
+        "requires": ["WYVERN_NEST"],
+        "creature": "WYVERN_MONARCH",
+        "upgrades": "WYVERN_NEST"
+      },
+      "HYDRA_POND": {
+        "name": "Hydra Pond",
+        "description": "The Hydra Pond allows you to recruit Hydras.",
+        "cost": { "WOOD_PILE": 10, "ORE_PILE": 10, "SULFUR_PILE": 10, "GOLD_PILE": 10000 },
+        "requires": ["BASILISK_PIT", "WYVERN_NEST"],
+        "creature": "HYDRA"
+      },
+      "UPG_HYDRA_POND": {
+        "name": "Upg. Hydra Pond",
+        "description": "The Hydra Pond allows you to recruit Chaos Hydras.",
+        "cost": { "WOOD_PILE": 10, "ORE_PILE": 10, "SULFUR_PILE": 20, "GOLD_PILE": 15000 },
+        "requires": ["HYDRA_POND"],
+        "creature": "CHAOS_HYDRA",
+        "upgrades": "HYDRA_POND"
+      },
+      "CAPTAINS_QUARTERS": {
+        "name": "Captain's Quarters",
+        "description": "The Captain's Quarters increase Gnoll production by 6 per week.",
+        "cost": { "GOLD_PILE": 1000 },
+        "requires": ["GNOLL_HUT"],
+        "structure": false,
+        "horde": { "tier": 1, "amount": 6 }
+      },
+      "GLYPHS_OF_FEAR": {
+        "name": "Glyphs of Fear",
+        "cost": { "GOLD_PILE": 1000 },
+        "requires": ["FORT"],
+        "description": "The Glyphs of Fear add +2 to a garrison hero's defense skill when defending against a siege.",
+        "defenderBonuses": { "attack": 2 }
+      },
+      "BLOOD_OBELISK": {
+        "name": "Blood Obelisk",
+        "cost": { "GOLD_PILE": 1000 },
+        "requires": ["GLYPHS_OF_FEAR"],
+        "description": "The presence of a Blood Obelisk adds +2 to a garrison hero's attack skill when defending against a siege.",
+        "defenderBonuses": { "defense": 2 }
+      },
+      "CAGE_OF_WARLORDS": {
+        "name": "Cage of Warlords",
+        "cost": { "GOLD_PILE": 1000 },
+        "requires": ["TOWN_HALL", "GLYPHS_OF_FEAR"],
+        "description": "The Cage of Warlords increases the Defense strength of any visiting hero by +1.",
+        "visit": {
+          "visits": "oncePerHero",
+          "rewards": [{ "type": "primarySkills", "defense": 1 }],
+          "messages": {
+            "gives": "Spending time in the Cage of Warlords, the experienced warriors therein teach you additional defensive skills (+1 Defense)."
+          }
+        }
+      }
+    },
+    "hall": [
+      [
+        ["VILLAGE_HALL", "TOWN_HALL", "CITY_HALL", "CAPITOL"],
+        ["FORT", "CITADEL", "CASTLE"],
+        ["TAVERN"],
+        ["BLACKSMITH"]
+      ],
+      [["MARKETPLACE", "RESOURCE_SILO"], ["MAGE_GUILD_1", "MAGE_GUILD_2", "MAGE_GUILD_3"]],
+      [["CAGE_OF_WARLORDS"], ["GLYPHS_OF_FEAR", "BLOOD_OBELISK"], ["CAPTAINS_QUARTERS"]],
+      [
+        ["GNOLL_HUT", "UPG_GNOLL_HUT"],
+        ["LIZARD_DEN", "UPG_LIZARD_DEN"],
+        ["SERPENT_FLY_HIVE", "UPG_SERPENT_FLY_HIVE"],
+        ["BASILISK_PIT", "UPG_BASILISK_PIT"]
+      ],
+      [
+        ["GORGON_LAIR", "UPG_GORGON_LAIR"],
+        ["WYVERN_NEST", "UPG_WYVERN_NEST"],
+        ["HYDRA_POND", "UPG_HYDRA_POND"]
+      ]
+    ],
+    "picture": {
+      "GNOLL_HUT": { "x": 641, "y": 168, "z": 1 },
+      "UPG_GNOLL_HUT": { "x": 641, "y": 107, "z": 1 },
+      "LIZARD_DEN": { "x": 141, "y": 178, "z": 0 },
+      "UPG_LIZARD_DEN": { "x": 125, "y": 163, "z": 0 },
+      "SERPENT_FLY_HIVE": { "x": 192, "y": 85, "z": 0 },
+      "UPG_SERPENT_FLY_HIVE": { "x": 159, "y": 19, "z": 0 },
+      "BASILISK_PIT": { "x": 0, "y": 292, "z": 1 },
+      "UPG_BASILISK_PIT": { "x": 0, "y": 257, "z": 1 },
+      "GORGON_LAIR": { "x": 15, "y": 127, "z": -2 },
+      "UPG_GORGON_LAIR": { "x": 15, "y": 69, "z": -2 },
+      "WYVERN_NEST": { "x": 0, "y": 4, "z": 0 },
+      "UPG_WYVERN_NEST": { "x": 0, "y": 4, "z": 0 },
+      "HYDRA_POND": { "x": 612, "y": 291, "z": 5 },
+      "UPG_HYDRA_POND": { "x": 587, "y": 263, "z": 5 },
+      "CAPTAINS_QUARTERS": { "x": 641, "y": 121, "z": 1 },
+      "CAGE_OF_WARLORDS": { "x": 703, "y": 36, "z": 0 },
+      "GLYPHS_OF_FEAR": { "x": 341, "y": 174, "z": 0 },
+      "BLOOD_OBELISK": { "x": 349, "y": 79, "z": -3 },
+      "MAGE_GUILD_1": { "x": 0, "y": 200, "z": -1 },
+      "MAGE_GUILD_2": { "x": 0, "y": 177, "z": -1 },
+      "MAGE_GUILD_3": { "x": 0, "y": 135, "z": -1 },
+      "TAVERN": { "x": 634, "y": 219, "z": 3 },
+      "FORT": { "x": 368, "y": 118, "z": -2 },
+      "CITADEL": { "x": 368, "y": 98, "z": -2 },
+      "CASTLE": { "x": 368, "y": 55, "z": -2 },
+      "VILLAGE_HALL": { "x": 166, "y": 128, "z": 3 },
+      "TOWN_HALL": { "x": 166, "y": 97, "z": 3 },
+      "CITY_HALL": { "x": 166, "y": 51, "z": 3 },
+      "CAPITOL": { "x": 166, "y": 2, "z": 3 },
+      "MARKETPLACE": { "x": 382, "y": 219, "z": 4 },
+      "RESOURCE_SILO": { "x": 448, "y": 210, "z": 2 },
+      "BLACKSMITH": { "x": 360, "y": 160, "z": 1 }
+    }
   }
 }

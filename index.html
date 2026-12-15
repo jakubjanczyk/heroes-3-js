@@ -106,6 +106,7 @@
     <link rel="modulepreload" href="./game/heroes/battle-binding.js" />
     <link rel="modulepreload" href="./game/heroes/battlefield.js" />
     <link rel="modulepreload" href="./game/heroes/state/kingdoms.js" />
+    <link rel="modulepreload" href="./game/heroes/hero-specialty.js" />
     <link rel="modulepreload" href="./game/heroes/mine-income.js" />
     <link rel="modulepreload" href="./game/heroes/starting-resources.js" />
     <link rel="modulepreload" href="./game/heroes/entity-behaviors/obstacle.js" />
@@ -232,6 +233,8 @@
     <link rel="modulepreload" href="./app/heroes/modules/hero-screen-view.module.js" />
     <link rel="modulepreload" href="./game/heroes/state/armies.js" />
     <link rel="modulepreload" href="./game/heroes/creature-upgrade.js" />
+    <link rel="modulepreload" href="./app/heroes/presentation/resource-sprites.js" />
+    <link rel="modulepreload" href="./app/heroes/presentation/homm3-resource-atlas.js" />
     <link rel="modulepreload" href="./app/heroes/modules/hud.module.js" />
     <link rel="modulepreload" href="./app/heroes/modules/info-box.module.js" />
     <link rel="modulepreload" href="./app/heroes/presentation/captured-mine-box.js" />
@@ -282,8 +285,6 @@
     <link rel="modulepreload" href="./app/heroes/modules/stack-dismissal.module.js" />
     <link rel="modulepreload" href="./app/heroes/modules/stack-upgrade.module.js" />
     <link rel="modulepreload" href="./app/heroes/presentation/visit-rewards.js" />
-    <link rel="modulepreload" href="./app/heroes/presentation/resource-sprites.js" />
-    <link rel="modulepreload" href="./app/heroes/presentation/homm3-resource-atlas.js" />
     <link rel="modulepreload" href="./app/heroes/modules/status-bar.module.js" />
     <link rel="modulepreload" href="./app/heroes/modules/summoning-portal.module.js" />
     <link rel="modulepreload" href="./game/heroes/summoning-portal.js" />
@@ -1242,7 +1243,10 @@
               <span class="hero-screen__skill-value"></span>
             </li>
           </ul>
-          <div class="hero-screen__box hero-screen__specialty" aria-hidden="true"></div>
+          <div class="hero-screen__box hero-screen__specialty" role="group" aria-label="Specialty" data-status="View Special Ability Info">
+            <span class="hero-screen__specialty-picture" role="img" hidden></span>
+            <span class="hero-screen__box-value"></span>
+          </div>
           <div class="hero-screen__box hero-screen__morale"></div>
           <div class="hero-screen__box hero-screen__luck"></div>
           <div class="hero-screen__box hero-screen__experience" role="group" aria-label="Experience" data-status="View Experience Info">
