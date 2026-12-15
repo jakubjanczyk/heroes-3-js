@@ -125,9 +125,62 @@ Checked against the wiki's raw page source ("Serpent Fly and Dragon Fly", quotin
 - The Dragon Flies' Weakness is data: `spellAfterAttack` at skill 2 (−6 Attack), 100%, 3 rounds.
 - The struck-back test gives the Swordsmen good morale every time, so they act again before the Dispellers' next attack and the spells can be read in between.
 
+## The Mighty Gorgons' Death Stare (6.5.22c)
+
+Checked against the wiki's raw page source ("Gorgon and Mighty Gorgon", its "Special Ability: Death Stare" section and the RoE manual quoted there; the texts in `Translation_Data/GENRLTXT.TXT`) and the reference engine (`config/creatures/fortress.json`: `deathStare`, val 10, melee; its death stare battle event script; the `deathStare` spell in `config/spells/ability.json` and its damage script's log lines).
+
+- **When**: after the Mighty Gorgons' melee hit, and after their strike back (wiki: "after the Mighty Gorgons attack or retaliate"; the engine runs it after every attack, a strike back included). Not when the hit already killed the whole target, nor when the Gorgons are dead by then (engine). They don't shoot. Only the target, never a stack also hit.
+- **How many die**: each Mighty Gorgon in the stack rolls 10%; the creatures killed are the successes, capped at a tenth of the stack rounded up (1–10 Gorgons kill at most 1, 11–20 at most 2). Wiki and engine agree (binomial, cap `ceil(count × 10 / 100)`).
+- **Which creatures**: the wiki says the top creature (the wounded one) dies and the new top creature has full health ("Death Stare will always kill the topmost unit(s)"). The engine instead deals `killed × the creature's health` as damage, which leaves the next creature wounded when the top one was. We follow the wiki's rule.
+- **Who is immune**: only living stacks (wiki: "living units", immune Golems, Gargoyles, Elementals, War Machines; engine: not non-living, undead, mechanical, siege weapon or Gargoyle). Here: `undead`, `nonLiving` and war machines. Not stopped by magic resistance, spell immunity or Anti-Magic (the engine's spell is level 0 and neither helpful nor harmful; the wiki lists no other immunity).
+- **Before the strike back**: the creatures die right after the hit, so fewer strike back (engine: after-attack effects, then the strike back). A stack it wipes out doesn't strike back.
+- **Log** (`core.genrltxt.118`, `.119`), after the damage line: "One %s dies under the terrible gaze of the %s." (one creature, singular name) or "%d %s die under the terrible gaze of the %s." (several, plural), the second `%s` the Gorgons' stack name: "One Pikeman dies under the terrible gaze of the Mighty Gorgons."
+- **Flash**: an effect of its own over the target, as the death blow's (the engine plays the spell's own animation; we have none; our call).
+
+## What we decided (6.5.22c)
+
+- `deathStareChance: 10` on `MIGHTY_GORGON` (`game/data/monsters.json:2395`), carried by `createStack` (`game/heroes/battle.js:236`, beside `deathBlowChance`).
+- Rolled in `strikeSequence`'s `strike` (`game/heroes/battle-damage.js`) right after the hit and before `castAfterHit`, on the struck stack while it and the striker are alive and it is living: one `abilityRandom` draw per Gorgon. The count is saved on the strike as `deathStare`, so a reload replays it without rolling, and taken off the struck stack there, before the strike back is decided (`:260`).
+- `strikeStack` (`game/heroes/battle.js:1573`) applies the saved count after the hit (count down, top creature at full health), adds the flash and the log line after the damage line.
+- The computer's weighing of the stare: with the smarter combat AI (5.7b). The hover's damage estimate leaves it out.
+
+## How it is built (6.5.22c)
+
+- `game/heroes/battle-damage.js`: a `rollDeathStare` beside `rollsChance` (`:111`), used in `strike` (`:228`).
+- `game/heroes/battle.js`: `createStack` (`:236`), `strikeStack` (`:1573`), a `describeDeathStare` beside `describeDeathBlow` (`:1463`), `strikeEffects` (`:1454`).
+- `app/heroes/modules/battle-view.module.js:89`: a `deathStare` effect kind beside `deathBlow`.
+- Tests: a new `tests/behavior/behavior.battle-death-stare.test.js`, built as `behavior.battle-death-blow.test.js`: a builder creature with a new `.withDeathStareChance(10)` (`tests/behavior/builders.js`), `appConfig.abilityRandom` to fix the rolls, `startBattle`, `attackBattleHexFrom`, `readBattleStacks`, `readCombatMessages`, `readBattleEffects`, `reloadBattle` (`tests/behavior/battle.utils.js`), the fights in `tests/behavior/battle-lasting-spells.fixtures.js`.
+
+### Adding an ability that acts after a hit
+
+Refactored with this part, so a new one (the Wyvern Monarchs' poison, 6.5.22d) is an entry in two lists rather than edits across `strike` and `strikeStack`:
+
+- Its creature's numbers go into `strikeTraitsOf` (`game/heroes/battle.js`), which copies the strike abilities onto the battle stack.
+- If it rolls, a roller in `AFTER_HIT_ROLLS` (`game/heroes/battle-damage.js`) takes the striker, the struck stack and `abilityRandom`, and returns the struck stack after it and what to save on the strike, or null.
+- In `AFTER_HIT` (`game/heroes/battle.js`), an entry takes the saved strike and the struck stack, and returns `change` (the stack after it), its `effects` and its log `messages`, or null. The order of the list is the order of the log lines.
+- A new flash is an entry in `PLAIN_EFFECTS` (`app/heroes/modules/battle-view.module.js`) and its CSS in `game/ui/battle.css`.
+
+## Scenarios (6.5.22c)
+
+`tests/behavior/behavior.battle-death-stare.test.js`, against test "Victims" (no strike back against them, so their own turn doesn't bring a second stare). Built as planned, except: the war machine and Anti-Magic cases are not tested on their own (war machines go through the same living check as the undead; the stare never looks at spells, shown by a target with full magic resistance).
+
+- given 10 Starers whose rolls all succeed attack the Pikemen, then one Pikeman more dies than the damage kills, and the log says "One Pikeman dies under the terrible gaze of the Starers."
+- given 11 Starers whose rolls all succeed, then two more die and the log says "2 Pikemen die under the terrible gaze of the Starers."
+- given 25 Starers whose rolls succeed for only 2 of them, then two more die (below the cap of 3)
+- given the Starers' rolls all fail, then only the damage kills and the log has no gaze line
+- given the hit leaves the top Pikeman wounded and the stare kills one, then the Pikemen's top creature has full health
+- given the stare kills creatures, then fewer Pikemen strike back (the strike back's damage)
+- given the stare kills the last Pikemen the hit left, then nobody strikes back
+- given the Swordsmen attack the Starers, when the Starers strike back, then the stare kills a Swordsman too
+- given the Starers attack undead, non-living creatures or a war machine, then the stare kills none
+- given the target resists spells or has Anti-Magic, then the stare kills all the same
+- given the stare kills a Pikeman, then a death stare flash shows over the Pikemen
+- given the stare killed a Pikeman, when the page reloads, then the Pikemen's count and the log line are the same
+
 ## Left for later (6.5.22)
 
-- 6.5.22c, d as above, each planned with its own sources check when it comes.
+- 6.5.22d as above, planned with its own sources check when it comes.
+- The Mighty Gorgons' stare under Berserk kills their own side's creatures as any berserk attack hits them; nothing of its own.
 - The hover's damage estimate shows only the target's, as for the Cerberi.
 - The Gnolls' Captain's Quarters growth: with Fortress's town.
 - The flies' spells blocked on Cursed Ground and by Magic Plains' level: with the special battlefields (5.3).
