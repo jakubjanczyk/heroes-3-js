@@ -2411,6 +2411,7 @@
     },
     "aiValue": 1028,
     "abilities": ["doubleWide"],
+    "deathStareChance": 10,
     "abilityText": "Death stare."
   },
   "WYVERN": {
