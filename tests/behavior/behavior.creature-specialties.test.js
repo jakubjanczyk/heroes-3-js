@@ -17,7 +17,14 @@ import {
   aWarMachineDefinition
 } from './builders.js'
 import { readCreatureWindowStats } from './creature-window.utils.js'
-import { clickHeroInHeroList, holdRightButtonOnHeroScreenArmySlot } from './hero-screen.utils.js'
+import {
+  clickHeroInHeroList,
+  holdRightButtonOnHeroScreenArmySlot,
+  holdRightButtonOnHeroScreenBox,
+  readHeroScreenBoxPicture,
+  readHeroScreenPopup,
+  readHeroScreenPopupPicture
+} from './hero-screen.utils.js'
 
 const SPECIALIST = 'Guardmaster'
 const BALLISTA_SPECIALIST = 'Boltmaster'
@@ -273,6 +280,43 @@ describe('creature specialties behavior', () => {
       expect(statOf('Attack')).toBe('Attack 8 (9)')
       expect(statOf('Defense')).toBe('Defense 8 (9)')
       expect(statOf('Speed')).toBe('Speed 4 (5)')
+    })
+  })
+
+  describe('the specialty box', () => {
+    const openHeroScreenOf = async (hero) => {
+      const app = await setupMovementBehaviorApp({
+        loadGameOptions: aScenario()
+          .withSize(4)
+          .withEntities(hero)
+          .withDefinitions(definitions)
+          .build(),
+        appConfig: { interactionModalTransitionMs: 0 }
+      })
+      await clickHeroInHeroList(app.user, hero.build().name)
+      return app
+    }
+
+    test("given a creature specialist then the Specialty box shows the creature's picture", async () => {
+      await openHeroScreenOf(aSpecialist())
+
+      expect(readHeroScreenBoxPicture('Specialty')).toBe('Guard')
+    })
+
+    test("given a Ballista specialist then the Specialty box shows the Ballista's picture", async () => {
+      await openHeroScreenOf(aSpecialist({ name: BALLISTA_SPECIALIST }))
+
+      expect(readHeroScreenBoxPicture('Specialty')).toBe('Ballista')
+    })
+
+    test('holding the right button on the Specialty box shows the specialty with its title and picture', async () => {
+      const { user } = await openHeroScreenOf(aSpecialist())
+
+      await holdRightButtonOnHeroScreenBox(user, 'Specialty')
+
+      expect(readHeroScreenPopup().title).toBe('Guards')
+      expect(readHeroScreenPopup().lines).toEqual(['Guards get better.'])
+      expect(readHeroScreenPopupPicture()).toBe('Guard')
     })
   })
 })

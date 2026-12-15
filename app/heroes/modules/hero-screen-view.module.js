@@ -359,7 +359,7 @@ export const registerHeroScreenViewModule = defineModule(
 
     function describeBox(source) {
       if (specialtyAt(source)) {
-        return { description: specialtyOf(selectedHero(), definitions)?.description ?? '' }
+        return describeSpecialty(selectedHero())
       }
       if (experienceAt(source)) {
         return describeExperience(selectedHero()?.experience ?? 0)
@@ -541,10 +541,45 @@ export const registerHeroScreenViewModule = defineModule(
       }
     }
 
+    function specialtyCreatureName(hero) {
+      const creature = specialtyOf(hero, definitions)?.creature
+      return creature ? (definitions?.monsters?.[creature]?.name ?? null) : null
+    }
+
+    function describeSpecialty(hero) {
+      const specialty = specialtyOf(hero, definitions)
+      const creatureName = specialtyCreatureName(hero)
+      if (!creatureName) {
+        return { title: specialty?.name, description: specialty?.description ?? '' }
+      }
+      const picture = document.createElement('div')
+      picture.className = 'army-slot info-popup__creature'
+      picture.append(renderArmyStack(document, { name: creatureName }))
+      return { title: specialty?.name, description: specialty?.description ?? '', picture }
+    }
+
+    function showSpecialtyCreature(picture, hero) {
+      const creatureName = specialtyCreatureName(hero)
+      picture.replaceChildren()
+      if (creatureName) {
+        picture.append(renderArmyStack(document, { name: creatureName }))
+        picture.firstChild.removeAttribute('role')
+      }
+      return creatureName
+    }
+
     function showSpecialty(hero) {
       heroScreen.querySelector('.hero-screen__specialty .hero-screen__box-value').textContent =
         specialtyOf(hero, definitions)?.name ?? ''
       const picture = heroScreen.querySelector('.hero-screen__specialty-picture')
+      const creatureName = showSpecialtyCreature(picture, hero)
+      picture.classList.toggle('hero-screen__specialty-picture--creature', Boolean(creatureName))
+      if (creatureName) {
+        picture.hidden = false
+        picture.setAttribute('aria-label', creatureName)
+        picture.style.backgroundImage = ''
+        return
+      }
       const resource = specialtyResourceOf(hero, definitions)
       picture.hidden = !resource
       picture.setAttribute('aria-label', definitions?.resources?.[resource]?.name ?? resource ?? '')

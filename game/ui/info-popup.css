@@ -290,3 +290,15 @@
   padding: 0;
   list-style: none;
 }
+
+.info-popup__creature {
+  position: relative;
+  inline-size: 3.5rem;
+  block-size: 3.5rem;
+  margin-block-end: var(--space-2xs);
+
+  & .army-slot__creature {
+    inline-size: 100%;
+    block-size: 100%;
+  }
+}
