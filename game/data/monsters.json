@@ -2290,6 +2290,7 @@
     },
     "aiValue": 268,
     "abilities": ["flying"],
+    "dispelsHelpfulAfterAttack": true,
     "abilityText": "Dispels beneficial spells."
   },
   "DRAGON_FLY": {
@@ -2311,6 +2312,8 @@
     },
     "aiValue": 312,
     "abilities": ["flying"],
+    "dispelsHelpfulAfterAttack": true,
+    "spellAfterAttack": { "spell": "WEAKNESS", "chance": 100, "rounds": 3, "skill": 2 },
     "abilityText": "Dispels beneficial spells.  Weakens enemies."
   },
   "BASILISK": {
