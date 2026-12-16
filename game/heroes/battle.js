@@ -47,6 +47,7 @@ import {
   isSameHex
 } from './battlefield.js'
 import { describeStack } from './hero-army.js'
+import { specialtyCreatureBonus } from './hero-specialty.js'
 import { getHeroLuck, getHeroMorale } from './morale-and-luck.js'
 import { getHeroPrimarySkills } from './primary-skills.js'
 import {
@@ -164,6 +165,8 @@ const ownCastsOf = ({ casts, summonsDemons }) => ({
   summonsLeft: summonsDemons?.times ?? 0
 })
 
+const NO_SPECIALTY_BONUS = Object.freeze({ attack: 0, defense: 0, speed: 0 })
+
 const strikeTraitsOf = (definition) => ({
   binds: Boolean(definition.binds),
   lifeDrain: definition.lifeDrain ?? 0,
@@ -195,9 +198,11 @@ function createStack({
   magicResistance = 0,
   heroSkillLevelOf = () => 0,
   combatSkills = NO_COMBAT_SKILLS,
+  specialtyBonusOf = () => NO_SPECIALTY_BONUS,
   definitions
 }) {
   const definition = { ...UNKNOWN_CREATURE, ...definitions?.monsters?.[creature] }
+  const specialty = specialtyBonusOf(creature)
   const { abilities } = definition
   const warMachine = abilities.includes('warMachine')
   const shooter = abilities.includes('ranged')
@@ -208,7 +213,7 @@ function createStack({
     side,
     ...describeStack({ creature, count }, definitions),
     initialCount: count,
-    speed: definition.speed + (warMachine ? 0 : speedBonus),
+    speed: definition.speed + (warMachine ? 0 : speedBonus) + specialty.speed,
     tier: definition.tier ?? 1,
     flying: abilities.includes('flying'),
     doubleWide: abilities.includes('doubleWide'),
@@ -216,8 +221,8 @@ function createStack({
     immuneToJousting: abilities.includes('immuneToJousting'),
     warMachine,
     suppliesShots: abilities.includes('suppliesShots'),
-    attack: definition.attack + (skills?.attack ?? 0),
-    defense: definition.defense + (skills?.defense ?? 0),
+    attack: definition.attack + specialty.attack + (skills?.attack ?? 0),
+    defense: definition.defense + specialty.defense + (skills?.defense ?? 0),
     damage: abilities.includes('damageTimesHeroAttack')
       ? timesHeroAttack(definition.damage, skills)
       : definition.damage,
@@ -307,7 +312,9 @@ export function heroBattleSide(hero, definitions, { defendingTown = false } = {}
     skills: Object.fromEntries(skills.map(({ key, value }) => [key, value])),
     secondarySkills: hero?.secondarySkills,
     battleBonuses: hero?.battleBonuses,
-    artifacts: hero?.artifacts
+    artifacts: hero?.artifacts,
+    specialtyBonusOf: (creature) =>
+      hero ? specialtyCreatureBonus(hero, creature, definitions) : NO_SPECIALTY_BONUS
   }
 }
 
@@ -384,7 +391,8 @@ export function createBattle({
       cancelledInBattle,
       immunities: artifactBattleImmunities(entity.artifacts, definitions),
       speedBonus: artifactBonusTotal(entity.artifacts, 'creatureSpeed', definitions),
-      magicResistance: heroMagicResistance(entity)
+      magicResistance: heroMagicResistance(entity),
+      specialtyBonusOf: entity.specialtyBonusOf
     }
   }
   const sideTraits = { attacker: traitsOf('attacker'), defender: traitsOf('defender') }

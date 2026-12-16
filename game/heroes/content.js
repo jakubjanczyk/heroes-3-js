@@ -53,8 +53,8 @@ export const heroesContent = Object.freeze({
   movementRules: heroesMovementRules,
   startingMovementPoints: ({ hero, definitions }) => {
     const max = fullMovementPoints(
-      { army: hero.army, secondarySkills: heroStartingSecondarySkills(hero, definitions) },
-      definitions?.monsters
+      { ...hero, secondarySkills: heroStartingSecondarySkills(hero, definitions) },
+      definitions
     )
     const artifacts = startingArtifacts(hero.artifacts, definitions)
     return { value: max + artifactLandMovementPoints(artifacts, definitions), max }
