@@ -106,37 +106,48 @@ function playPoses(sprite, poses, timing) {
   sprite.animate(frames, timing)
 }
 
-export function animateCreatureMove(stack, duration) {
+export function animateCreatureMove(stack, duration, foot) {
   const sprite = stack.querySelector('.creature-art__sprite')
   if (!canAnimate(sprite)) return
+  // A ground step takes one hex. Alternate the leading foot across consecutive steps.
+  if (stack.querySelector('[data-motion="walk"], [data-motion="shoot"]')) {
+    playPoses(sprite, [foot, 2, 4 - foot], { duration })
+    sprite.animate(
+      [{ transform: 'none' }, { transform: 'translateY(-1px)' }, { transform: 'none' }],
+      { duration, easing: 'ease-in-out' }
+    )
+    return
+  }
   const beats = Math.max(1, Math.round(duration / 350))
   playPoses(sprite, [1, 2, 3, 2, 1], { duration: duration / beats, iterations: beats })
 }
-export function animateCreatureStrikes(stacks, strikes = []) {
+export function animateCreatureStrikes(stacks, strikes, duration) {
   function react(id, distance, delay) {
     const stack = stacks.get(id)?.stack
     const frame = stack?.querySelector('.has-creature-art')
     if (!canAnimate(frame) || stack.classList.contains('battle-stack--dead')) return
-    playPoses(frame.querySelector('.creature-art__sprite'), [distance > 0 ? 4 : 5, 0], {
-      duration: 180,
+    const striking = distance > 0
+    playPoses(frame.querySelector('.creature-art__sprite'), striking ? [0, 4, 4, 0] : [5, 0], {
+      duration,
       delay
     })
     const direction = stack.classList.contains('battle-stack--attacker') ? 1 : -1
     const motion = frame.querySelector('.creature-art')?.dataset.motion
-    if (motion === 'shoot' && distance > 0) distance = 4
+    if (motion === 'shoot' && striking) distance = 4
     const lift = motion === 'fly' ? '-9%' : '0'
     frame.animate(
       [
         { translate: '0 0' },
-        { translate: `${direction * distance}% ${lift}` },
+        { translate: striking ? `${-direction * 5}% 0` : '0 0', offset: 0.2 },
+        { translate: `${direction * distance}% ${lift}`, offset: 0.45 },
         { translate: '0 0' }
       ],
-      { duration: 200, delay, easing: 'ease-out' }
+      { duration, delay }
     )
   }
   strikes.forEach(({ attackerId, defenderId, fireShield, alsoHits = [] }, i) => {
-    if (!fireShield) react(attackerId, 32, i * 200)
-    react(defenderId, -16, i * 200 + 85)
-    for (const hit of alsoHits) react(hit.defenderId, -16, i * 200 + 85)
+    if (!fireShield) react(attackerId, 32, i * duration)
+    react(defenderId, -16, (i + 0.45) * duration)
+    for (const hit of alsoHits) react(hit.defenderId, -16, (i + 0.45) * duration)
   })
 }

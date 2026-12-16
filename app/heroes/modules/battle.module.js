@@ -421,7 +421,7 @@ export const registerBattleModule = defineModule(
       return { shown: moving.battle, stacks, activeStackId: moving.stackId }
     }
 
-    function showBusyBattle() {
+    function showBusyBattle(strikes) {
       const { shown, stacks, activeStackId, catapultStone = null, towerArrow = null } = busyView()
       emit(APP_UI_BATTLE_UPDATED, {
         tile: started.tile,
@@ -437,6 +437,7 @@ export const registerBattleModule = defineModule(
         activeStackId,
         activeTower: null,
         moving: true,
+        strikes,
         reachableHexes: [],
         attackTargets: [],
         shotTargets: [],
@@ -1082,10 +1083,28 @@ export const registerBattleModule = defineModule(
       return stop === -1 ? path : path.slice(0, stop + 1)
     }
 
-    function withFlightBack(stack, path) {
+    // A returning flyer makes contact at the far end of its path.
+    function* movementFrames(stack, path, strikes) {
+      const steps = walkedUntilStopped(stack.id, path)
+      for (const to of steps) yield { to }
+      if (strikes?.length && stepDelayMs > 0) yield { strikes }
       const end = battle?.stacks.find(({ id }) => id === stack.id)?.hex
-      const returned = path.length > 0 && end && isSameHex(end, stack.hex)
-      return returned ? [...path, ...path.slice(0, -1).reverse(), stack.hex] : path
+      if (steps.length && end && isSameHex(end, stack.hex)) {
+        for (const to of steps.slice(0, -1).reverse()) yield { to }
+        yield { to: stack.hex }
+      }
+    }
+
+    function showMovementFrame({ to, strikes }) {
+      if (strikes) {
+        showBusyBattle(strikes)
+        // Each blow takes one beat, then leave half a beat for the final recoil.
+        return stepDelayMs * (strikes.length + 0.5)
+      }
+      const from = moving.hex
+      moving.hex = to
+      showBattle()
+      return stepDelayMs * getHexDistance(from, to)
     }
 
     async function walkThenShow({ stack, path, fact, detail }) {
@@ -1099,11 +1118,8 @@ export const registerBattleModule = defineModule(
 
       moving = { stackId: stack.id, hex: stack.hex, battle }
       emit(fact, detail)
-      for (const to of withFlightBack(stack, walkedUntilStopped(stack.id, path))) {
-        const from = moving.hex
-        moving.hex = to
-        showBattle()
-        await sleep(stepDelayMs * getHexDistance(from, to))
+      for (const frame of movementFrames(stack, path, detail.strikes)) {
+        await sleep(showMovementFrame(frame))
         if (started !== walkingBattle) {
           moving = null
           return

@@ -449,3 +449,72 @@
     rotate: 1turn;
   }
 }
+
+/* The Pikeman's long diagonal reach leaves extra air above his standing pose. */
+.battle-stack:not(.battle-stack--dead) [data-creature-art="pikeman"] .creature-art__sprite {
+  scale: tan(atan2(124cqmin, 64px));
+  translate: -50% calc(-50% - 12cqmin);
+}
+.hero-box [data-creature-art="pikeman"] .creature-art__sprite {
+  top: auto;
+  bottom: 0;
+  translate: -50% 0;
+  scale: tan(atan2(88cqmin, 64px));
+  transform-origin: 50% 100%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .battle-stack:not(.battle-stack--dead, .battle-stack--petrified) [data-creature-art="pikeman"] {
+    animation: pikeman-idle 2.8s ease-in-out infinite;
+  }
+  .creature-art--recruit[data-creature-art="pikeman"] .creature-art__sprite {
+    animation:
+      pikeman-drill 3.2s steps(1) infinite,
+      pikeman-shift 3.2s ease-in-out infinite;
+  }
+}
+@keyframes pikeman-idle {
+  50% {
+    transform: translateY(-1%);
+  }
+}
+@keyframes pikeman-drill {
+  0%,
+  35%,
+  58%,
+  100% {
+    background-position-x: 0;
+  }
+  38% {
+    background-position-x: -64px;
+  }
+  42% {
+    background-position-x: -128px;
+  }
+  46%,
+  54% {
+    background-position-x: -192px;
+  }
+  49% {
+    background-position-x: -256px;
+  }
+}
+@keyframes pikeman-shift {
+  0%,
+  30%,
+  64%,
+  100% {
+    transform: none;
+  }
+  37% {
+    transform: translateX(-3px);
+  }
+  43% {
+    transform: translate(1px, -1px);
+  }
+  51% {
+    transform: translateX(7px);
+  }
+  56% {
+    transform: translateX(3px);
+  }
+}

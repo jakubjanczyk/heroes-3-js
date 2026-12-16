@@ -33,8 +33,6 @@ import {
   APP_COMMAND_BATTLE_TACTICS_NEXT_REQUESTED,
   APP_COMMAND_BATTLE_TACTICS_STACK_SELECT_REQUESTED,
   APP_FACT_BATTLE_ENDED,
-  APP_FACT_BATTLE_STACK_ATTACKED,
-  APP_FACT_BATTLE_STACK_SHOT,
   APP_FACT_WORLD_READY,
   APP_UI_ADVENTURE_MAP_COVERED,
   APP_UI_ADVENTURE_MAP_UNCOVERED,
@@ -176,6 +174,7 @@ export const registerBattleViewModule = defineModule(
     let statusBar = null
     let battlefield = null
     let stackElements = new Map()
+    let nextFoot = 1
     const stackEffectsEndAt = new Map()
     let shown = null
     let reachableKeys = new Set()
@@ -863,7 +862,8 @@ export const registerBattleViewModule = defineModule(
       hexElement.append(element)
       const after = element.getBoundingClientRect()
       const duration = shown.stepDelayMs * getHexDistance(from, to)
-      animateCreatureMove(element, duration)
+      animateCreatureMove(element, duration, nextFoot)
+      nextFoot = 4 - nextFoot
       element.animate(
         [
           { translate: `${before.left - after.left}px ${before.top - after.top}px` },
@@ -1008,6 +1008,10 @@ export const registerBattleViewModule = defineModule(
       }
     }
 
+    function showStrikes({ strikes, stepDelayMs }) {
+      if (strikes && !isRestoring) animateCreatureStrikes(stackElements, strikes, stepDelayMs)
+    }
+
     function showBattle(battle) {
       if (!gameShell) {
         return
@@ -1022,6 +1026,8 @@ export const registerBattleViewModule = defineModule(
       reachableKeys = new Set(battle.reachableHexes.map(hexKey))
 
       showStacks(battle, previous)
+      if (!battle.moving) nextFoot = 1
+      showStrikes(battle)
       showWalls(battle.walls)
       showMoat(battle.moat)
       showObstacles(battle.obstacles)
@@ -1317,6 +1323,7 @@ export const registerBattleViewModule = defineModule(
       hexes = []
       battlefield = null
       stackElements = new Map()
+      nextFoot = 1
       stackEffectsEndAt.clear()
       shown = null
       reachableKeys = new Set()
@@ -1505,14 +1512,8 @@ export const registerBattleViewModule = defineModule(
       }
     }
 
-    function showStrikes({ detail }) {
-      if (!isRestoring) animateCreatureStrikes(stackElements, detail.strikes)
-    }
-
     return {
       subscriptions: [
-        { type: APP_FACT_BATTLE_STACK_ATTACKED, handler: showStrikes },
-        { type: APP_FACT_BATTLE_STACK_SHOT, handler: showStrikes },
         {
           type: APP_FACT_WORLD_READY,
           handler: (event) => {
@@ -1659,8 +1660,6 @@ export const registerBattleViewModule = defineModule(
       APP_UI_RESTORE_COMPLETED,
       APP_UI_BATTLE_UPDATED,
       APP_UI_BATTLE_SPELL_PICKED,
-      APP_FACT_BATTLE_STACK_ATTACKED,
-      APP_FACT_BATTLE_STACK_SHOT,
       APP_FACT_BATTLE_ENDED
     ],
     produces: [
