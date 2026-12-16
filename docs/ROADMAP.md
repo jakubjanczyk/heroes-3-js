@@ -995,7 +995,7 @@ In parts. See `docs/notes/2026-11-24-town-factions.md`.
   - [x] 6.5.22a The fourteen creatures with the abilities the battle already reads (the Basilisks' Stone Gaze among them), and the Hydras attacking all adjacent enemies
   - [x] 6.5.22b The Serpent Flies dispelling their target's beneficial spells, and the Dragon Flies' Weakness; see `docs/notes/2026-12-13-fortress-creatures.md`, 6.5.22b
   - [x] 6.5.22c The Mighty Gorgons' Death Stare: after their hit or strike back, each Gorgon a 10% chance to kill one creature, at most a tenth of the stack rounded up; see `docs/notes/2026-12-13-fortress-creatures.md`, 6.5.22c
-  - [ ] 6.5.22d The Wyvern Monarchs' poison
+  - [ ] 6.5.22d The Wyvern Monarchs' poison: a 30% chance after their hit or strike back to lower the target's health by 10% a round for three rounds, removed only by Cure; see `docs/notes/2026-12-13-fortress-creatures.md`, 6.5.22d
 - [ ] 6.5.23 Fortress's town, in two parts; see `docs/notes/2026-11-24-town-factions.md`, 6.5.23:
   - [x] 6.5.23a Fortress's town and its buildings: its dwellings, Hall, Mage Guild to level 3 with its spell odds, the two-hex tar moat (90 damage) and arrow towers, the Captain's Quarters, Cage of Warlords, Glyphs of Fear and Blood Obelisk, and the Blacksmith's First Aid Tent
   - [ ] 6.5.23b Fortress's town picture: its backdrop, its buildings' art and its Mage Guild window
