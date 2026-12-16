@@ -1,3 +1,4 @@
+import { levelForExperience } from './hero-experience.js'
 import { heroOfTheGame } from './secondary-skills.js'
 import { sumIncomes } from './town-income.js'
 
@@ -14,4 +15,28 @@ export function specialtyIncomeOf(heroes, definitions) {
 export function specialtyResourceOf(hero, definitions) {
   const income = heroOfTheGame(definitions?.heroes, hero?.name)?.dailyIncome ?? {}
   return Object.keys(income)[0] ?? null
+}
+
+const NO_CREATURE_BONUS = Object.freeze({ attack: 0, defense: 0, speed: 0 })
+const PERCENT_PER_STEP = 5
+
+const percentOf = (value, percent) => Math.ceil((value * percent) / 100)
+
+// The specialty's creature and its upgrade gain 5% of their own Attack and Defense for every n
+// levels of the hero, n being the creature's level, and +1 Speed at any level.
+export function specialtyCreatureBonus(hero, creature, definitions) {
+  const specialCreature = specialtyOf(hero, definitions)?.creature
+  const monsters = definitions?.monsters ?? {}
+  const special = monsters[specialCreature]
+  if (!special || (creature !== specialCreature && creature !== special.upgradesTo)) {
+    return NO_CREATURE_BONUS
+  }
+  const { attack, defense, abilities = [] } = monsters[creature] ?? special
+  const steps = Math.floor(levelForExperience(hero.experience ?? 0) / (special.tier ?? 1))
+  const percent = steps * PERCENT_PER_STEP
+  return {
+    attack: percentOf(attack, percent),
+    defense: percentOf(defense, percent),
+    speed: abilities.includes('warMachine') ? 0 : 1
+  }
 }

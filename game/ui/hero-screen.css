@@ -222,6 +222,15 @@
   }
 }
 
+.hero-screen__specialty-picture--creature {
+  position: relative;
+
+  & .army-slot__creature {
+    position: absolute;
+    inset: 0;
+  }
+}
+
 .hero-screen__morale {
   --x: 175;
   --y: 179;
