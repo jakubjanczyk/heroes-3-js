@@ -1097,6 +1097,8 @@ export const registerBattleModule = defineModule(
 
     function showMovementFrame({ to, strikes }) {
       if (strikes) {
+        // Publish the combat log on contact, including during a return flight.
+        moving.battle = { ...moving.battle, messages: battle.messages }
         showBusyBattle(strikes)
         // Each blow takes one beat, then leave half a beat for the final recoil.
         return stepDelayMs * (strikes.length + 0.5)
