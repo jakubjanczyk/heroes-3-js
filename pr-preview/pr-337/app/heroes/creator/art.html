@@ -22,6 +22,11 @@
     #portrait { width: 128px; height: 128px }
     #standing { width: 72px; height: 72px }
     #map { width: 22px; height: 22px; margin-block: 25px }
+    #sizes { align-items: flex-end; margin-top: 18px }
+    #sizes div { width: 64px; height: 64px }
+    #sizes .hero-box div { width: 48px; height: 48px }
+    #sizes .creature-growth div { width: 57px; height: 36px }
+    #sizes .casualties div { width: 32px; height: 32px }
     #poses { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(204px,100%),1fr)); margin-top: 18px; row-gap: 24px }
     #poses figure > div { width: 160px; height: 160px }
     #roster { display: grid; grid-template-columns: repeat(auto-fit,minmax(124px,1fr)); margin-block: 18px; gap: 20px 8px }
@@ -50,6 +55,14 @@
       <figure><div id="portrait"></div><figcaption>Army portrait · 2×</figcaption></figure>
       <figure><div id="standing"></div><figcaption>Details</figcaption></figure>
       <figure><div id="map" class="entity entity--monster" data-nearby></div><figcaption>Map · 1×</figcaption></figure>
+    </section>
+    <section id="sizes" aria-label="Compare creature frames">
+      <figure class="hero-box"><div data-kind="portrait"></div><figcaption>Hero panel</figcaption></figure>
+      <figure class="creature-growth"><div data-kind="portrait"></div><figcaption>Town growth</figcaption></figure>
+      <figure><div data-kind="portrait"></div><figcaption>Army</figcaption></figure>
+      <figure><div data-kind="folded"></div><figcaption>Fort / split</figcaption></figure>
+      <figure class="battle-stack battle-stack--double-wide"><div data-kind="battle"></div><figcaption>Battle</figcaption></figure>
+      <figure class="casualties"><div data-kind="portrait"></div><figcaption>Casualties</figcaption></figure>
     </section>
     <section id="poses" aria-label="Battle poses"></section>
     <section id="roster" aria-label="All creatures"></section>
@@ -103,6 +116,9 @@
     document.querySelector('#map').dataset.sprite = mapSprite(select.value)
     for (const kind of ['recruit', 'portrait', 'standing']) {
       addCreatureArt(document, document.getElementById(kind), select.value, kind)
+    }
+    for (const frame of document.querySelectorAll('#sizes [data-kind]')) {
+      addCreatureArt(document, frame, select.value, frame.dataset.kind)
     }
     const moves = roster.find(entry => entry.id === select.value).motion === 'fly' ? ['Wings up', 'Glide', 'Wings down'] : ['Stride', 'Passing step', 'Stride']
     const labels = ['Ready', ...moves, 'Attack', 'Recoil', 'Fallen']
