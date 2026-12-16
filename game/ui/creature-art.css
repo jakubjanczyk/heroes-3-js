@@ -243,12 +243,12 @@
       griffin-practice var(--practice-cycle) steps(1) infinite,
       griffin-lunge var(--practice-cycle) linear infinite;
   }
-  .creature-art--recruit:not([data-creature-art="griffin"]) .creature-art__sprite {
+  .creature-art--recruit:not([data-motion="fly"]) .creature-art__sprite {
     animation:
       creature-drill var(--practice-cycle) steps(1) infinite,
       creature-step var(--practice-cycle) ease-in-out infinite;
   }
-  .creature-art--recruit[data-creature-art="griffin"]::after {
+  .creature-art--recruit[data-motion="fly"]::after {
     animation: griffin-shadow var(--practice-cycle) linear infinite;
   }
 }
@@ -391,5 +391,61 @@
       inline-size: 14rem;
       block-size: min(14rem, 65vh);
     }
+  }
+}
+
+.recruit-window__creature.has-creature-art:not(:only-child) {
+  inline-size: min(12rem, 37vw);
+  block-size: min(10rem, 34vh);
+  &[aria-pressed="true"] {
+    outline: 2px solid #ffd36d;
+    outline-offset: 1px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .creature-art--recruit[data-motion="shoot"] .creature-art__sprite {
+    animation: creature-drill var(--practice-cycle) steps(1) infinite;
+  }
+}
+
+.entity[data-mine-type="GOLD_MINE"],
+.entity[data-sprite="windmill"] {
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  background: none;
+  font-size: 0;
+  text-shadow: none;
+  image-rendering: pixelated;
+}
+.entity[data-mine-type="GOLD_MINE"]::before {
+  inset: auto 0 0;
+  height: 56px;
+  filter: none;
+  box-shadow: none;
+}
+.entity[data-sprite="windmill"] {
+  &::before,
+  &::after {
+    content: "";
+    position: absolute;
+    left: 12px;
+    bottom: 0;
+    width: 40px;
+    height: 48px;
+  }
+  &::after {
+    height: 40px;
+    bottom: 9px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .entity[data-sprite="windmill"][data-nearby]::after {
+    animation: turn-sails 9s linear infinite;
+  }
+}
+@keyframes turn-sails {
+  to {
+    rotate: 1turn;
   }
 }

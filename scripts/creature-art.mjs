@@ -8,11 +8,24 @@ const monsters = JSON.parse(readFileSync('game/data/monsters.json', 'utf8'))
 const alphabet =
   '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ!#%&()*+,-./:;<=>?@[]^_{}|~'
 
-function brief(name) {
+function motion({ abilities = [] }) {
+  if (abilities.includes('flying')) return 'fly'
+  if (abilities.includes('ranged')) return 'shoot'
+  if (abilities.includes('jousting')) return 'ride'
+  return 'walk'
+}
+
+function brief({ name, abilities }) {
+  const movement = {
+    fly: 'wings high, gliding, wings down',
+    ride: 'galloping, gathering, extending',
+    walk: 'left stride, passing step, right stride',
+    shoot: 'left stride, passing step, right stride'
+  }[motion({ abilities })]
   return `Original ${name} for a late 1990s fantasy strategy game. Transparent square PNG, 3 × 3 equal square cells separated by clear gutters. No text, lines, shadows or scenery. Same clothing, proportions and scale in every full-body drawing. Realistic proportions, strong silhouette, hand-painted pixel clusters, deep cool shadows, warm highlights, bright glints and restrained team colours. Design for 64 × 64 pixels. Face right and keep the whole figure and equipment inside each cell.
 Row 1: close-up bust, standing ready, second idle pose with feet planted.
-Row 2: left stride, passing step, right stride.
-Row 3: attacking, recoiling, lying fallen.
+Row 2: ${movement}.
+Row 3: ${abilities?.includes('ranged') ? 'shooting' : 'attacking'}, recoiling, lying fallen.
 Keep the eyes of the portrait just above centre. Leave transparent margins even at the edges.`
 }
 
@@ -113,12 +126,7 @@ function frames(sheet, cells, width, height, margin) {
   })
 }
 
-function compile(sheet) {
-  const [bust, ...bodies] = Array.from({ length: 9 }, (_, cell) => bounds(sheet, cell))
-  const poses = [...frames(sheet, [bust], 64, 64, 0), ...frames(sheet, bodies, 64, 64, 2)]
-  const map = frames(sheet, bodies.slice(0, 2), 28, 32, 2)
-  // Quantize all poses together to keep the highlights steady during movement.
-  const input = Buffer.concat([...poses, ...map])
+function indexedRows(input) {
   const pixels = magick(
     [
       '-size',
@@ -158,6 +166,16 @@ function compile(sheet) {
     if (!drawing.trim()) throw Error('A pose vanished at game scale.')
     return drawing
   }
+  return { palette, rows }
+}
+
+function compile(sheet) {
+  const [bust, ...bodies] = Array.from({ length: 9 }, (_, cell) => bounds(sheet, cell))
+  const poses = [...frames(sheet, [bust], 64, 64, 0), ...frames(sheet, bodies, 64, 64, 2)]
+  const map = frames(sheet, bodies.slice(0, 2), 28, 32, 2)
+  // Quantize all poses together to keep the highlights steady during movement.
+  const input = Buffer.concat([...poses, ...map])
+  const { palette, rows } = indexedRows(input)
   const [portrait, stand, idle, left, pass, right, strike, recoil, fallen] = poses.map(() =>
     rows(64, 64)
   )
@@ -188,12 +206,63 @@ function register(id, art) {
   const imports = ids.map((key) => `import ${key} from './${key}.js'`)
   const entries = ids.map((key) => {
     const { name, namePlural } = monsters[key]
-    return `{... ${key},id:'${key}',name:${JSON.stringify(name)},namePlural:${JSON.stringify(namePlural)}}`
+    return `{... ${key},motion:'${motion(monsters[key])}',id:'${key}',name:${JSON.stringify(name)},namePlural:${JSON.stringify(namePlural)}}`
   })
   const index = format(`${imports.join('\n')}\n\nexport const creatures=[${entries.join(',')}]\n`)
   const module = format(`export default ${JSON.stringify(art)}\n`)
   writeFileSync(join(output, `${id}.js`), module)
   writeFileSync(join(output, 'index.js'), index)
+}
+
+// The top half holds the mine. The lower squares hold the tower and its detachable sails.
+function landmarks(file) {
+  const sheet = decode(readFileSync(file))
+  const half = Math.floor(sheet.size / 2)
+  function crop(left, top, width, w, h) {
+    return magick(
+      [
+        '-size',
+        `${sheet.size}x${sheet.size}`,
+        '-depth',
+        '8',
+        'rgba:-',
+        '-crop',
+        `${width}x${half}+${left}+${top}`,
+        '+repage',
+        '-channel',
+        'A',
+        '-threshold',
+        '50%',
+        '+channel',
+        '-trim',
+        '+repage',
+        '-resize',
+        `${w}x${h}!`,
+        '-unsharp',
+        '0x0.65+0.9+0.02',
+        '-modulate',
+        '110,125,100',
+        '-channel',
+        'A',
+        '-threshold',
+        '40%',
+        '+channel',
+        '-depth',
+        '8',
+        'rgba:-'
+      ],
+      sheet.pixels
+    )
+  }
+  const { palette, rows } = indexedRows(
+    Buffer.concat([
+      crop(0, 0, sheet.size, 96, 56),
+      crop(0, half, half, 40, 48),
+      crop(half, half, half, 40, 40)
+    ])
+  )
+  const art = { palette, mine: rows(96, 56), tower: rows(40, 48), sails: rows(40, 40) }
+  writeFileSync(join(output, '../landmarks.js'), format(`export default ${JSON.stringify(art)}`))
 }
 
 function main() {
@@ -202,13 +271,18 @@ function main() {
     values
   } = parseArgs({
     allowPositionals: true,
-    options: { brief: { type: 'boolean' }, replace: { type: 'boolean' } }
+    options: {
+      landmarks: { type: 'string' },
+      brief: { type: 'boolean' },
+      replace: { type: 'boolean' }
+    }
   })
+  if (values.landmarks) return landmarks(values.landmarks)
   if (!Object.hasOwn(monsters, id) || !/^[A-Z][A-Z0-9_]*$/.test(id) || id === 'GRIFFIN')
     throw Error(
       'Choose an existing creature ID from game/data/monsters.json. Griffin has its own Studio template.'
     )
-  if (values.brief) return console.log(brief(monsters[id].name))
+  if (values.brief) return console.log(brief(monsters[id]))
   if (!file) throw Error('Usage: node scripts/creature-art.mjs ID sheet.png [--replace]')
   mkdirSync(output, { recursive: true })
   const path = join(output, `${id}.js`)

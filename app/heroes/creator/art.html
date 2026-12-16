@@ -24,6 +24,14 @@
     #map { width: 22px; height: 22px; margin-block: 25px }
     #poses { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(204px,100%),1fr)); margin-top: 18px; row-gap: 24px }
     #poses figure > div { width: 160px; height: 160px }
+    #roster { display: grid; grid-template-columns: repeat(auto-fit,minmax(124px,1fr)); margin-block: 18px; gap: 20px 8px }
+    #roster a { margin: 0; text-decoration: none; display: grid; justify-content: center; grid-template-columns: 64px 64px; text-align: center; row-gap: 6px }
+    #roster a:hover { color: white; text-decoration: underline }
+    #roster a > span:first-child, #roster a > span:nth-child(2) { position: relative; width: 64px; height: 64px }
+    #roster strong { grid-column: span 2; font-weight: normal }
+    #objects div { width: 64px; height: 32px; margin-top: 32px }
+    #objects [data-mine-type] { width: 96px; height: 64px; margin-top: 0 }
+    #objects [data-mine-type]::before { content: ""; position: absolute }
   </style>
 </head>
 <body>
@@ -43,6 +51,11 @@
       <figure><div id="map" class="entity entity--monster" data-nearby></div><figcaption>Map · 1×</figcaption></figure>
     </section>
     <section id="poses" aria-label="Battle poses"></section>
+    <section id="roster" aria-label="All creatures"></section>
+    <section id="objects" aria-label="Adventure map objects">
+      <figure><div class="entity" data-mine-type="GOLD_MINE"></div><figcaption>Gold Mine</figcaption></figure>
+      <figure><div class="entity" data-sprite="windmill" data-nearby></div><figcaption>Windmill</figcaption></figure>
+    </section>
   </main>
   <script type="module">
     import { addCreatureArt, installCreatureStyles, mapSprite } from '../presentation/creature-art.js'
@@ -50,12 +63,30 @@
 
     const select = document.querySelector('select')
     const button = document.querySelector('button')
-    for (const { id, name } of creatures) select.add(new Option(name, id))
-    select.add(new Option('Griffin', 'GRIFFIN'))
+    const roster = [...creatures, { name: 'Griffin', id: 'GRIFFIN', motion: 'fly' }]
+    // Show each base unit above its upgrade at full width.
+    const order = ['PIKEMAN', 'ARCHER', 'GRIFFIN', 'SWORDSMAN', 'MONK', 'CAVALIER', 'ANGEL',
+      'HALBERDIER', 'MARKSMAN', 'ROYAL_GRIFFIN', 'CRUSADER', 'ZEALOT', 'CHAMPION', 'ARCHANGEL']
+    const rank = ({ id }) => order.includes(id) ? order.indexOf(id) : order.length
+    roster.sort((a, b) => rank(a) - rank(b))
+    for (const { id, name } of roster) {
+      select.add(new Option(name, id))
+      const link = document.createElement('a')
+      link.href = `#${id}`
+      for (const kind of ['portrait', 'battle']) {
+        const frame = document.createElement('span')
+        addCreatureArt(document, frame, id, kind)
+        link.append(frame)
+      }
+      const label = document.createElement('strong')
+      label.textContent = name
+      link.append(label)
+      document.querySelector('#roster').append(link)
+    }
     const id = location.hash.slice(1)
     if (mapSprite(id)) select.value = id
     select.onchange = () => { location.hash = select.value }
-    window.onhashchange = () => location.reload()
+    window.onhashchange = () => { window.scrollTo(0, 0); location.reload() }
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) button.hidden = true
     let paused = false
     button.onclick = () => {
@@ -71,7 +102,7 @@
     for (const kind of ['recruit', 'portrait', 'standing']) {
       addCreatureArt(document, document.getElementById(kind), select.value, kind)
     }
-    const moves = select.value === 'GRIFFIN' ? ['Wings up', 'Glide', 'Wings down'] : ['Stride', 'Passing step', 'Stride']
+    const moves = roster.find(entry => entry.id === select.value).motion === 'fly' ? ['Wings up', 'Glide', 'Wings down'] : ['Stride', 'Passing step', 'Stride']
     const labels = ['Ready', ...moves, 'Attack', 'Recoil', 'Fallen']
     if (select.value !== 'GRIFFIN') labels.push('On guard')
     labels.forEach((text, index) => {

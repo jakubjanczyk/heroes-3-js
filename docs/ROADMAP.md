@@ -1462,7 +1462,7 @@ After every step of a battle the battle screen redraws more than changed. A test
 Visual and audio excellence. Last mile.
 
 ### 10.1 Entity Sprites
-- [x] [Walking creature art](notes/creature-art.md) — import and preview the Pikeman’s map, portrait, recruitment and battle poses
+- [x] [Castle creature art](notes/creature-art.md) — all seven tiers and upgrades, plus the Gold Mine and Windmill on the map
 - [x] [Castle lighting and materials](notes/2026-12-13-castle-renderer.md) — cache the town and building views in Chrome and use CSS Paint for ground details
 - [x] [Griffin Studio](notes/2026-12-13-griffin-studio.md) — a shareable Griffin variant with its own local game
 - [ ] Sprite images for each entity type (hero, all creature types, towns, mines, resources, objects)

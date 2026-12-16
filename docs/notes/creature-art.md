@@ -1,20 +1,20 @@
 # Creature art
 
-To try the first walking unit, open [Creature studies](../../app/heroes/creator/art.html#PIKEMAN) on the running site. Switch between Pikeman and Griffin. **Pause** freezes the recruitment and map loops while the pose gallery stays still. In the demo, inspect Lord Haart’s first army slot or open Whitemoon’s Guardhouse to recruit Pikemen.
+Open [Creature studies](../../app/heroes/creator/art.html#PIKEMAN) on the running site. Pick any of the 14 Castle units. The gallery pairs each base unit with its upgrade on wide screens. Scroll down to see the Gold Mine and Windmill. **Pause** freezes the recruitment and map loops while the pose gallery stays still. In the demo, inspect Lord Haart’s first army slot or open Whitemoon’s Guardhouse to recruit Pikemen.
 
 ## Make another set
 
-Ask for `$creature-art Swordsman` in a chat that has this repository’s skills. The importer can also run independently. It needs the repository’s npm dependencies and ImageMagick 7 (`magick`) on the artist’s computer. Players need only a browser.
+Ask for `$creature-art Goblin` in a chat that has this repository’s skills. The importer can also run independently. It needs the repository’s npm dependencies and ImageMagick 7 (`magick`) on the artist’s computer. Players need only a browser.
 
 Run these commands from the repository root, substituting a creature ID from `game/data/monsters.json` and your own sheet.
 
 ```sh
-node scripts/creature-art.mjs SWORDSMAN --brief
-node scripts/creature-art.mjs SWORDSMAN /path/to/swordsman.png
+node scripts/creature-art.mjs GOBLIN --brief
+node scripts/creature-art.mjs GOBLIN /path/to/goblin.png
 npm run dev:static
 ```
 
-Open [the local preview](http://127.0.0.1:8080/app/heroes/creator/art.html#SWORDSMAN). To revise an existing set, repeat the import with `--replace`. The ID and both display names come from the game database. The importer writes `app/heroes/presentation/creatures/ID.js` and rebuilds the index beside it. Commit both files. The Pages build needs no art tools.
+Open [the local preview](http://127.0.0.1:8080/app/heroes/creator/art.html#GOBLIN). To revise an existing set, repeat the import with `--replace`. The ID and both display names come from the game database. The importer writes `app/heroes/presentation/creatures/ID.js` and rebuilds the index beside it. Commit both files. The Pages build needs no art tools.
 
 ## Drawing contract
 
@@ -32,4 +32,8 @@ The compiler aligns the feet, scales the poses together, and reduces them to one
 
 The source PNG stays outside the site. JavaScript turns the indexed rows into temporary transparent bitmaps shared across stacks. CSS selects a pose by moving the background. Every nearby map stack can animate. Static portraits use a transparent background. Details and recruitment reuse the Castle courtyard. Recruitment and combat share a pose strip. Reduced motion keeps the poses still.
 
-The current template covers walking melee units. Flying, mounted or ranged animation may need different poses or timing. Griffin keeps its separate flight, map wings and Studio colour controls. Importing art leaves gameplay, stats, upgrades and saves unchanged.
+The importer reads the creature’s abilities. For flyers, draw raised wings, a glide and lowered wings in row two. For riders use three phases of a gallop. For shooters draw the release in the attack cell. Griffin keeps its separate flight, map wings and Studio colour controls. Importing art leaves gameplay, stats, upgrades and saves unchanged.
+
+## Adventure map objects
+
+Run `node scripts/creature-art.mjs --landmarks /path/to/landmarks.png` to replace both drawings in `app/heroes/presentation/landmarks.js`. Use a transparent square with the Gold Mine in the top half, the Windmill tower in the lower left and sails in the lower right. Leave clear gutters. Centre the hub of the sails in their visible bounds so they turn in place. Both landmarks retain their original tile footprints. The mine’s ownership flag is drawn separately. Only the sails rotate, and only near the viewport with motion enabled.
