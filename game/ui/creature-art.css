@@ -1,4 +1,4 @@
-.entity[data-sprite="griffin"] {
+.entity--monster[data-sprite] {
   background: none;
   border: 0;
   box-shadow: none;
@@ -22,6 +22,26 @@
     height: 23px;
   }
 }
+.entity--monster[data-sprite]:not([data-sprite="griffin"])[data-nearby]::before {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  top: -7px;
+  left: -3px;
+  width: 28px;
+  height: 32px;
+  image-rendering: pixelated;
+}
+@keyframes creature-watch {
+  0%,
+  86%,
+  100% {
+    background-position-x: 0;
+  }
+  70% {
+    background-position-x: -28px;
+  }
+}
 @keyframes griffin-map-wings {
   0%,
   86%,
@@ -37,7 +57,7 @@
     background-position-x: -56px;
   }
 }
-.has-griffin {
+.has-creature-art {
   background: none;
   border: 0;
   border-radius: 0;
@@ -47,12 +67,12 @@
     display: none;
   }
 }
-.army-slot__creature.has-griffin {
+.army-slot__creature.has-creature-art {
   inset: 0;
 }
 
-/* Keep the eye and beak in view when the growth slot is wide. */
-.creature-growth .griffin--portrait .griffin-sprite {
+/* Keep the eyes in view when the growth slot is wide. */
+.creature-growth .creature-art--portrait .creature-art__sprite {
   top: 20%;
   translate: -50% -20%;
   transform-origin: 50% 20%;
@@ -63,24 +83,24 @@
     .dwelling-box__creature,
     .thieves-guild__monster,
     .info-popup__picture
-  ).has-griffin {
+  ).has-creature-art {
   position: relative;
 }
-.creature-picture.has-griffin .creature-picture__name {
+.creature-picture.has-creature-art .creature-picture__name {
   position: relative;
   z-index: 1;
 }
-.creature-picture.has-griffin .griffin {
+.creature-picture.has-creature-art .creature-art {
   inset: 2% 2% 20%;
 }
-.griffin {
+.creature-art {
   image-rendering: pixelated;
   container-type: size;
   position: absolute;
   inset: 0;
   pointer-events: none;
 }
-.griffin-sprite {
+.creature-art__sprite {
   position: absolute;
   width: 64px;
   height: 64px;
@@ -89,55 +109,61 @@
   translate: -50% -50%;
   scale: tan(atan2(100cqmin, 64px));
 }
-.griffin--portrait .griffin-sprite {
+.creature-art--portrait .creature-art__sprite {
   scale: tan(atan2(105cqmax, 64px));
 }
-.battle-stack:not(.battle-stack--spell-target) .has-griffin {
+.battle-stack:not(.battle-stack--spell-target) .has-creature-art {
   box-shadow: none;
 }
-.battle-stack .has-griffin {
+.battle-stack .has-creature-art {
   overflow: visible;
   inset-inline: 7%;
   block-size: 155%;
 }
-.battle-stack--defender .griffin {
+.battle-stack:not(.battle-stack--double-wide) .creature-art--battle {
+  inset-inline: -32%;
+}
+.battle-stack--defender .creature-art {
   scale: -1 1;
 }
-.battle-stack--dead .has-griffin {
+.battle-stack--dead .has-creature-art {
   filter: grayscale(0.45) brightness(0.7);
   inset-block-end: 12%;
 }
-.battle-stack--dead .griffin--battle .griffin-sprite {
+.battle-stack--dead .creature-art--battle .creature-art__sprite {
   background-position-x: -384px;
 }
 @media (prefers-reduced-motion: no-preference) {
+  .entity--monster[data-sprite][data-nearby]::before {
+    animation: creature-watch 5.3s steps(1) infinite;
+  }
   .entity[data-sprite="griffin"][data-nearby]::before {
     animation: griffin-map-wings 5.3s steps(1) infinite;
   }
-  .entity[data-sprite="griffin"][data-nearby]:nth-child(4n + 1)::before {
+  .entity--monster[data-sprite][data-nearby]:nth-child(4n + 1)::before {
     animation-delay: -1.3s;
   }
-  .entity[data-sprite="griffin"][data-nearby]:nth-child(4n + 2)::before {
+  .entity--monster[data-sprite][data-nearby]:nth-child(4n + 2)::before {
     animation-delay: -2.7s;
   }
-  .entity[data-sprite="griffin"][data-nearby]:nth-child(4n + 3)::before {
+  .entity--monster[data-sprite][data-nearby]:nth-child(4n + 3)::before {
     animation-delay: -4s;
   }
-  .battle-stack:not(.battle-stack--dead, .battle-stack--petrified) .griffin--battle {
+  .battle-stack:not(.battle-stack--dead, .battle-stack--petrified) .creature-art--battle {
     transform-origin: 50% 100%;
-    animation: griffin-breathe 3.2s steps(2) infinite;
+    animation: creature-breathe 3.2s steps(2) infinite;
   }
-  .battle-stack--dead .griffin {
-    animation: griffin-fall 260ms ease-in;
+  .battle-stack--dead .creature-art {
+    animation: creature-fall 260ms ease-in;
   }
 }
-@keyframes griffin-fall {
+@keyframes creature-fall {
   from {
     translate: 0 -25%;
     rotate: -10deg;
   }
 }
-@keyframes griffin-breathe {
+@keyframes creature-breathe {
   0%,
   100% {
     transform: none;
@@ -147,16 +173,16 @@
   }
 }
 
-.battle-stack--active .has-griffin {
+.battle-stack--active .has-creature-art {
   outline: none;
   animation: none;
 }
-.battle-stack--active .griffin {
+.battle-stack--active .creature-art {
   filter: drop-shadow(0 0 2px gold) drop-shadow(0 0 1px #fff4ad);
 }
 
 /* Recruitment has room for a three-times scale sprite above the nameplate. */
-.recruit-window__creature.has-griffin {
+.recruit-window__creature.has-creature-art {
   inline-size: min(274px, 55vw);
   block-size: min(calc(199px + 1.4rem), 44vh);
   aspect-ratio: auto;
@@ -167,7 +193,7 @@
     0 3px 6px #180c07;
 }
 /* Keep the courtyard stationary behind the animated creature. */
-:is(.griffin--recruit, .griffin--standing)::before {
+:is(.creature-art--recruit, .creature-art--standing)::before {
   inset: 0;
   content: "";
   position: absolute;
@@ -176,22 +202,22 @@
   transform-origin: top left;
   scale: tan(atan2(100cqw, 132px)) tan(atan2(100cqh, 96px));
 }
-.recruit-window__creature.has-griffin .creature-picture__name {
+.recruit-window__creature.has-creature-art .creature-picture__name {
   background: linear-gradient(#422d20, #1a0f0b);
   border-top: 1px solid #bf985c;
   color: #ffe6ad;
   line-height: 1rem;
   padding: 0.2rem;
 }
-.recruit-window__creature.has-griffin .griffin {
+.recruit-window__creature.has-creature-art .creature-art {
   inset: 3px 3px 1.4rem;
 }
-/* The warm masonry needs a little separation from the feathers. */
-:is(.griffin--recruit, .griffin--standing) .griffin-sprite {
+/* The warm masonry needs a little separation from the silhouette. */
+:is(.creature-art--recruit, .creature-art--standing) .creature-art__sprite {
   filter: drop-shadow(0 1px 1px #21132ec9);
 }
 /* Leave room on either side for the lunge, even on narrow screens. */
-.griffin--recruit .griffin-sprite {
+.creature-art--recruit .creature-art__sprite {
   z-index: 1;
   scale: tan(atan2(min(100cqh, 76cqw), 64px));
   top: auto;
@@ -199,7 +225,7 @@
   transform-origin: 50% 100%;
   translate: -50% 0;
 }
-.griffin--recruit::after {
+.creature-art--recruit::after {
   content: "";
   position: absolute;
   bottom: 0;
@@ -209,16 +235,60 @@
   background: radial-gradient(ellipse, #221826dc 24%, #32202a88 52%, transparent 72%);
 }
 @media (prefers-reduced-motion: no-preference) {
-  .griffin--recruit {
+  .creature-art--recruit {
     --practice-cycle: 3.6s;
   }
-  .griffin--recruit .griffin-sprite {
+  .creature-art--recruit .creature-art__sprite {
     animation:
       griffin-practice var(--practice-cycle) steps(1) infinite,
       griffin-lunge var(--practice-cycle) linear infinite;
   }
-  .griffin--recruit::after {
+  .creature-art--recruit:not([data-creature-art="griffin"]) .creature-art__sprite {
+    animation:
+      creature-drill var(--practice-cycle) steps(1) infinite,
+      creature-step var(--practice-cycle) ease-in-out infinite;
+  }
+  .creature-art--recruit[data-creature-art="griffin"]::after {
     animation: griffin-shadow var(--practice-cycle) linear infinite;
+  }
+}
+@keyframes creature-drill {
+  0%,
+  46%,
+  72%,
+  100% {
+    background-position-x: 0;
+  }
+  17%,
+  61% {
+    background-position-x: -448px;
+  }
+  28% {
+    background-position-x: -64px;
+  }
+  34% {
+    background-position-x: -128px;
+  }
+  40% {
+    background-position-x: -192px;
+  }
+  50% {
+    background-position-x: -256px;
+  }
+}
+@keyframes creature-step {
+  0%,
+  27%,
+  74%,
+  100% {
+    transform: none;
+  }
+  46% {
+    transform: translateX(4px);
+  }
+  52%,
+  57% {
+    transform: translateX(10px);
   }
 }
 /* Stand, draw back, fly forward, strike and settle on the flagstones. */
@@ -309,7 +379,7 @@
   }
 }
 @media (min-width: 42rem) and (max-height: 34rem) {
-  .recruit-window:has(.recruit-window__creature.has-griffin:only-child) {
+  .recruit-window:has(.recruit-window__creature.has-creature-art:only-child) {
     inline-size: min(42rem, calc(100% - 1rem));
     grid-template-columns: auto 1fr;
     align-items: center;

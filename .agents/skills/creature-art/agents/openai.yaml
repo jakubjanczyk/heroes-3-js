@@ -1,0 +1,4 @@
+interface:
+  display_name: "Creature Art"
+  short_description: "Make and preview a full set of creature sprites"
+  default_prompt: "Use $creature-art to create a walking creature’s artwork and check it in the game."

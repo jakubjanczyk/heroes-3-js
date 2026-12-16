@@ -47,11 +47,15 @@ import {
 import { defineModule } from '../../modules/shared/module-runtime.js'
 import { renderBattleHeroWindow } from '../presentation/battle-hero-window.js'
 import {
+  addCreatureArt,
+  animateCreatureMove,
+  animateCreatureStrikes
+} from '../presentation/creature-art.js'
+import {
   openCreatureDialog,
   renderCreatureWindow,
   showCreatureWindowUnder
 } from '../presentation/creature-window.js'
-import { addGriffin, animateGriffinStrikes, flyGriffin } from '../presentation/griffin.js'
 import { renderMoraleOrLuckIcon } from '../presentation/morale-and-luck.js'
 import { shortCreatureName } from '../presentation/short-creature-name.js'
 import {
@@ -214,7 +218,7 @@ export const registerBattleViewModule = defineModule(
         stack.classList.add('battle-stack--war-machine')
         stack.querySelector('.battle-stack__creature').append(picture)
       }
-      addGriffin(document, stack.querySelector('.battle-stack__creature'), creature, 'battle')
+      addCreatureArt(document, stack.querySelector('.battle-stack__creature'), creature, 'battle')
       const backHalf = document.createElement('div')
       backHalf.className = 'battle-stack__back-half'
       backHalf.setAttribute('role', 'img')
@@ -859,7 +863,7 @@ export const registerBattleViewModule = defineModule(
       hexElement.append(element)
       const after = element.getBoundingClientRect()
       const duration = shown.stepDelayMs * getHexDistance(from, to)
-      flyGriffin(element, duration)
+      animateCreatureMove(element, duration)
       element.animate(
         [
           { translate: `${before.left - after.left}px ${before.top - after.top}px` },
@@ -1249,7 +1253,7 @@ export const registerBattleViewModule = defineModule(
           creature.setAttribute('role', 'img')
           creature.setAttribute('aria-label', name)
           creature.title = name
-          addGriffin(document, creature, name)
+          addCreatureArt(document, creature, name)
           const caption = document.createElement('span')
           caption.className = 'battle-results__name-caption'
           caption.setAttribute('aria-hidden', 'true')
@@ -1502,7 +1506,7 @@ export const registerBattleViewModule = defineModule(
     }
 
     function showStrikes({ detail }) {
-      if (!isRestoring) animateGriffinStrikes(stackElements, detail.strikes)
+      if (!isRestoring) animateCreatureStrikes(stackElements, detail.strikes)
     }
 
     return {

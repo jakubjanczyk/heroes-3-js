@@ -1,5 +1,5 @@
 import { buildingThumbnail } from './building-picture.js'
-import { addGriffin } from './griffin.js'
+import { addCreatureArt } from './creature-art.js'
 
 function element(document, tag, className, text) {
   const node = document.createElement(tag)
@@ -46,7 +46,7 @@ function renderDwellingBox(document, { name, dwelling }, thumbnail) {
     element(document, 'p', 'info-popup__line', 'Cost Per Troop'),
     cost
   )
-  addGriffin(document, picture, dwelling.creaturePlural, 'folded')
+  addCreatureArt(document, picture, dwelling.creaturePlural, 'folded')
   picture.setAttribute('aria-hidden', 'true')
   return popup
 }

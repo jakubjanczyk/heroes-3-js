@@ -1,4 +1,4 @@
-import { addGriffin } from './griffin.js'
+import { addCreatureArt } from './creature-art.js'
 export function openRecruitWindow({ document, container, offer, onRecruit, onCancel }) {
   const backdrop = document.getElementById('recruit-window-template').content.firstElementChild
   const recruitWindow = backdrop.cloneNode(true)
@@ -36,7 +36,7 @@ export function openRecruitWindow({ document, container, offer, onRecruit, onCan
     choice.setAttribute('aria-label', recruit.name)
     choice.title = recruit.name
     choice.setAttribute('aria-pressed', String(recruit.creature === chosenCreature))
-    addGriffin(document, choice, recruit.creature, 'recruit')
+    addCreatureArt(document, choice, recruit.creature, 'recruit')
     const caption = document.createElement('span')
     caption.className = 'creature-picture__name'
     caption.textContent = recruit.name
