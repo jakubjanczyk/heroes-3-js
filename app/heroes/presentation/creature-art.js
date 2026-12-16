@@ -1,3 +1,4 @@
+import { campfire, campfirePalette } from './campfire.js'
 import { creatures } from './creatures/index.js'
 import { griffinSheet } from './griffin.js'
 import { installGriffinStyle } from './griffin-map.js'
@@ -28,6 +29,12 @@ function installStyle(document, id, selector, background) {
 export function installCreatureStyles(document) {
   if (!document?.head) return
   installGriffinStyle(document)
+  installStyle(
+    document,
+    'campfire-map-art',
+    '.entity[data-bonus-object-type="CAMPFIRE"]::before',
+    () => pixelStrip(campfirePalette, 28, campfire)
+  )
   for (const [part, selector, width] of [
     ['mine', '.entity[data-mine-type="GOLD_MINE"]::before', 96],
     ['tower', '.entity[data-sprite="windmill"]::before', 40],

@@ -1,6 +1,6 @@
 # Creature art
 
-Open [Creature studies](../../app/heroes/creator/art.html#PIKEMAN) on the running site. Pick any of the 14 Castle units. The gallery pairs each base unit with its upgrade on wide screens. Scroll down to see the Gold Mine and Windmill. **Pause** freezes the recruitment and map loops while the pose gallery stays still. In the demo, inspect Lord Haart’s first army slot or open Whitemoon’s Guardhouse to recruit Pikemen.
+Open [Creature studies](../../app/heroes/creator/art.html#PIKEMAN) on the running site. Pick any of the 14 Castle units. The gallery pairs each base unit with its upgrade on wide screens. Scroll down to see the Gold Mine, Windmill and Campfire. **Pause** freezes the recruitment and map loops while the pose gallery stays still. In the demo, inspect Lord Haart’s first army slot or open Whitemoon’s Guardhouse to recruit Pikemen.
 
 ## Make another set
 
@@ -36,4 +36,4 @@ The importer reads the creature’s abilities. For flyers, draw raised wings, a 
 
 ## Adventure map objects
 
-Run `node scripts/creature-art.mjs --landmarks /path/to/landmarks.png` to replace both drawings in `app/heroes/presentation/landmarks.js`. Use a transparent square with the Gold Mine in the top half, the Windmill tower in the lower left and sails in the lower right. Leave clear gutters. Centre the hub of the sails in their visible bounds so they turn in place. Both landmarks retain their original tile footprints. The mine’s ownership flag is drawn separately. Only the sails rotate, and only near the viewport with motion enabled.
+Run `node scripts/creature-art.mjs --landmarks /path/to/landmarks.png` to replace both drawings in `app/heroes/presentation/landmarks.js`. Use a transparent square with the Gold Mine in the top half, the Windmill tower in the lower left and sails in the lower right. Leave clear gutters. Centre the hub of the sails in their visible bounds so they turn in place. Both landmarks retain their original tile footprints. The mine stays unflagged until capture. Its pennant uses the owner’s colour. The Windmill fits its entrance tile so a pickup can sit beside it. The Campfire uses a hand-drawn palette in `app/heroes/presentation/campfire.js`. Only the sails rotate, and only near the viewport with motion enabled.
