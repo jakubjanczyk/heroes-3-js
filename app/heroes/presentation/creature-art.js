@@ -50,7 +50,7 @@ export function installCreatureStyles(document) {
       document,
       `${key}-map-art`,
       `.entity[data-sprite="${key}"][data-nearby]::before`,
-      () => pixelStrip(palette, 28, ...map)
+      () => pixelStrip(palette, 40, ...map)
     )
   }
 }
@@ -87,6 +87,9 @@ export function addCreatureArt(document, frame, name, kind = 'portrait') {
   const art = document.createElement('span')
   art.className = `creature-art creature-art--${kind}`
   art.dataset.creatureArt = key
+  if (creature && kind !== 'portrait') {
+    art.style.setProperty('--ready-height', creature.readyHeight)
+  }
   art.dataset.motion = creature?.motion ?? 'fly'
   art.dataset.sheet = installSheet(document, kind, key, creature)
   art.setAttribute('aria-hidden', 'true')

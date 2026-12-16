@@ -106,7 +106,7 @@ function frames(sheet, cells, width, height, margin) {
       '-channel',
       'A',
       '-threshold',
-      width === 28 ? '22%' : '34%',
+      width === 40 ? '22%' : '34%',
       '+channel',
       '-background',
       'none',
@@ -172,7 +172,7 @@ function indexedRows(input) {
 function compile(sheet) {
   const [bust, ...bodies] = Array.from({ length: 9 }, (_, cell) => bounds(sheet, cell))
   const poses = [...frames(sheet, [bust], 64, 64, 0), ...frames(sheet, bodies, 64, 64, 2)]
-  const map = frames(sheet, bodies.slice(0, 2), 28, 32, 2)
+  const map = frames(sheet, bodies.slice(0, 2), 40, 48, 4)
   // Quantize all poses together to keep the highlights steady during movement.
   const input = Buffer.concat([...poses, ...map])
   const { palette, rows } = indexedRows(input)
@@ -181,9 +181,11 @@ function compile(sheet) {
   )
   return {
     palette,
+    // The full strip has room for attacks. Size the unit by the standing silhouette.
+    readyHeight: stand.trim().split('\n').length,
     portrait: [portrait],
     battle: [stand, left, pass, right, strike, recoil, fallen, idle],
-    map: map.map(() => rows(28, 32))
+    map: map.map(() => rows(40, 48))
   }
 }
 

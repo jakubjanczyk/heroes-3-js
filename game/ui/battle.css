@@ -588,7 +588,6 @@
 .battle-stack {
   position: absolute;
   inset: 0;
-  z-index: 1;
   pointer-events: none;
 }
 
@@ -613,6 +612,7 @@
 
 .battle-stack__creature {
   position: absolute;
+  z-index: 1;
   inset-inline: 15%;
   inset-block-end: 20%;
   block-size: 130%;
@@ -647,8 +647,12 @@
 
 .battle-stack__count {
   position: absolute;
-  inset-block-end: 4%;
-  min-inline-size: 70%;
+  /* Keep labels above adjoining ranks and inside the stack’s front hex. */
+  z-index: 2;
+  inset-block-end: 0;
+  inset-inline-start: 50%;
+  translate: -50% 0;
+  min-inline-size: calc(var(--hex-width) * 0.7);
   padding-inline: 2px;
   background: #5a2aa8;
   border: 1px solid #c9a6ff;
@@ -689,20 +693,12 @@
   display: none;
 }
 
-.battle-stack--attacker .battle-stack__count {
-  inset-inline-start: 65%;
-}
-
-.battle-stack--defender .battle-stack__count {
-  inset-inline-end: 65%;
-}
-
 .battle-stack--double-wide.battle-stack--attacker .battle-stack__count {
-  inset-inline-start: 82%;
+  inset-inline-start: 75%;
 }
 
 .battle-stack--double-wide.battle-stack--defender .battle-stack__count {
-  inset-inline-end: 82%;
+  inset-inline-start: 25%;
 }
 
 .battle-bar {

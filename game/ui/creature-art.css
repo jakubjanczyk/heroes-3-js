@@ -7,9 +7,11 @@
 .entity[data-sprite="griffin"][data-nearby] {
   &::before {
     top: -7px;
+    transform-origin: 50% 32px;
   }
   &::after {
     top: 2px;
+    transform-origin: 50% 23px;
   }
   &::before,
   &::after {
@@ -18,6 +20,7 @@
     pointer-events: none;
     left: -3px;
     image-rendering: pixelated;
+    scale: 1.3;
     width: 28px;
     height: 23px;
   }
@@ -26,11 +29,17 @@
   content: "";
   position: absolute;
   pointer-events: none;
-  top: -7px;
-  left: -3px;
-  width: 28px;
-  height: 32px;
+  /* Keep the same 22px target and put the feet just inside the tile. */
+  bottom: -5px;
+  left: 50%;
+  translate: -50% 0;
+  width: 40px;
+  height: 48px;
+  transform-origin: bottom;
   image-rendering: pixelated;
+}
+.entity--monster:is([data-sprite="royal_griffin"], [data-sprite="archangel"])[data-nearby]::before {
+  scale: 1.1;
 }
 @keyframes creature-watch {
   0%,
@@ -39,7 +48,7 @@
     background-position-x: 0;
   }
   70% {
-    background-position-x: -28px;
+    background-position-x: -40px;
   }
 }
 @keyframes griffin-map-wings {
@@ -71,12 +80,6 @@
   inset: 0;
 }
 
-/* Keep the eyes in view when the growth slot is wide. */
-.creature-growth .creature-art--portrait .creature-art__sprite {
-  top: 20%;
-  translate: -50% -20%;
-  transform-origin: 50% 20%;
-}
 :is(
     .creature-picture,
     .fort-card__creature,
@@ -94,6 +97,8 @@
   inset: 2% 2% 20%;
 }
 .creature-art {
+  /* Size the whole strip by the ready pose. Studio Griffins use 60px. */
+  --ready-height: 60;
   image-rendering: pixelated;
   container-type: size;
   position: absolute;
@@ -110,7 +115,37 @@
   scale: tan(atan2(100cqmin, 64px));
 }
 .creature-art--portrait .creature-art__sprite {
-  scale: tan(atan2(105cqmax, 64px));
+  top: auto;
+  bottom: 0;
+  translate: -50% 0;
+  transform-origin: bottom;
+  scale: tan(atan2(min(100cqw, 97cqh), 64px));
+}
+:is(.hero-box, .town-box) .creature-art--portrait .creature-art__sprite {
+  scale: tan(atan2(88cqmin, 64px));
+}
+:is(.hero-box, .town-box) .has-creature-art + .army-slot__count {
+  background: #100d0b99;
+  padding-inline: 1px;
+}
+/* Crop the shoulders in the wide growth cells, never the helmet. */
+.creature-growth .creature-art--portrait .creature-art__sprite {
+  top: 0;
+  bottom: auto;
+  transform-origin: top;
+  scale: tan(atan2(min(96cqw, 118cqh), 64px));
+}
+:is(.creature-art--standing, .creature-art--folded) .creature-art__sprite {
+  top: auto;
+  bottom: 4%;
+  translate: -50% 0;
+  transform-origin: bottom;
+  scale: tan(atan2(min(98cqw, 87cqh * 64 / var(--ready-height)), 64px));
+}
+.battle-stack:not(.battle-stack--dead) .creature-art--battle .creature-art__sprite {
+  --size: min(128cqmin, 96cqmin * 64 / var(--ready-height));
+  scale: tan(atan2(var(--size), 64px));
+  translate: -50% calc(-50% + (100cqmin - var(--size)) / 2);
 }
 .battle-stack:not(.battle-stack--spell-target) .has-creature-art {
   box-shadow: none;
@@ -119,6 +154,9 @@
   overflow: visible;
   inset-inline: 7%;
   block-size: 155%;
+}
+.battle-stack--double-wide .has-creature-art {
+  block-size: 133%;
 }
 .battle-stack:not(.battle-stack--double-wide) .creature-art--battle {
   inset-inline: -32%;
@@ -219,7 +257,7 @@
 /* Leave room on either side for the lunge, even on narrow screens. */
 .creature-art--recruit .creature-art__sprite {
   z-index: 1;
-  scale: tan(atan2(min(100cqh, 76cqw), 64px));
+  scale: tan(atan2(min(99cqh, 76cqw, 84cqh * 64 / var(--ready-height)), 64px));
   top: auto;
   bottom: 0;
   transform-origin: 50% 100%;
@@ -491,18 +529,6 @@
   }
 }
 
-/* The Pikeman's long diagonal reach leaves extra air above his standing pose. */
-.battle-stack:not(.battle-stack--dead) [data-creature-art="pikeman"] .creature-art__sprite {
-  scale: tan(atan2(124cqmin, 64px));
-  translate: -50% calc(-50% - 12cqmin);
-}
-.hero-box [data-creature-art="pikeman"] .creature-art__sprite {
-  top: auto;
-  bottom: 0;
-  translate: -50% 0;
-  scale: tan(atan2(88cqmin, 64px));
-  transform-origin: 50% 100%;
-}
 @media (prefers-reduced-motion: no-preference) {
   .battle-stack:not(.battle-stack--dead, .battle-stack--petrified) [data-creature-art="pikeman"] {
     animation: pikeman-idle 2.8s ease-in-out infinite;
