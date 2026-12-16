@@ -1,4 +1,4 @@
-import { addGriffin } from './griffin.js'
+import { addCreatureArt } from './creature-art.js'
 import { showInfoBoxView } from './info-box-view.js'
 import { showMoraleOrLuck } from './morale-and-luck.js'
 import { shortCreatureName } from './short-creature-name.js'
@@ -58,7 +58,7 @@ export function renderArmyStack(document, { name, count }, art = 'portrait') {
   picture.title = name
   picture.dataset.shortName = shortCreatureName(name)
 
-  addGriffin(document, picture, name, art)
+  addCreatureArt(document, picture, name, art)
   stack.append(picture)
   if (count === undefined) {
     return stack

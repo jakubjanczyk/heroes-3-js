@@ -1,0 +1,129 @@
+import { creatures } from './creatures/index.js'
+import { griffinSheet } from './griffin.js'
+import { installGriffinStyle } from './griffin-map.js'
+import { roost, roostPalette } from './griffin-roost.js'
+import { griffinVariants } from './griffin-variant.js'
+import { pixelStrip, stripBackground } from './pixel-strip.js'
+
+const byName = new Map()
+const byId = new Map([['GRIFFIN', 'griffin']])
+for (const creature of creatures) {
+  for (const key of [creature.id, creature.name, creature.namePlural]) byName.set(key, creature)
+  byId.set(creature.id, creature.id.toLowerCase())
+}
+
+export function mapSprite(id) {
+  return byId.get(id)
+}
+
+function installStyle(document, id, selector, background) {
+  if (document.getElementById(id)) return
+  const style = document.createElement('style')
+  style.id = id
+  style.textContent = `@layer ui { ${selector} { background: ${stripBackground(document, background())} } }`
+  document.head.append(style)
+}
+
+export function installCreatureStyles(document) {
+  if (!document?.head) return
+  installGriffinStyle(document)
+  for (const { id, palette, map } of creatures) {
+    const key = mapSprite(id)
+    installStyle(
+      document,
+      `${key}-map-art`,
+      `.entity[data-sprite="${key}"][data-nearby]::before`,
+      () => pixelStrip(palette, 28, ...map)
+    )
+  }
+}
+
+function installSheet(document, kind, key, creature) {
+  if (kind === 'recruit' || kind === 'standing') {
+    installStyle(
+      document,
+      'creature-courtyard-art',
+      ':is(.creature-art--recruit, .creature-art--standing)::before',
+      () => pixelStrip(roostPalette, 132, roost)
+    )
+  }
+  // Walkers use the first battle pose in the two static full-body views.
+  let sheet = kind === 'recruit' ? 'battle' : kind
+  if (creature && kind !== 'portrait') sheet = 'battle'
+  installStyle(
+    document,
+    `${key}-${sheet}-art`,
+    `[data-creature-art="${key}"]:where([data-sheet="${sheet}"]) > .creature-art__sprite`,
+    () => {
+      if (!creature) return griffinSheet(document, sheet)
+      return pixelStrip(creature.palette, 64, ...creature[sheet])
+    }
+  )
+  return sheet
+}
+
+export function addCreatureArt(document, frame, name, kind = 'portrait') {
+  const creature = byName.get(name)
+  const singular = griffinVariants.get(document)?.name ?? 'Griffin'
+  if (!creature && !['GRIFFIN', singular, `${singular}s`].includes(name)) return false
+  const key = mapSprite(creature?.id ?? 'GRIFFIN')
+  const art = document.createElement('span')
+  art.className = `creature-art creature-art--${kind}`
+  art.dataset.creatureArt = key
+  art.dataset.sheet = installSheet(document, kind, key, creature)
+  art.setAttribute('aria-hidden', 'true')
+  const sprite = document.createElement('span')
+  sprite.className = 'creature-art__sprite'
+  art.append(sprite)
+  frame.classList.add('has-creature-art')
+  frame.append(art)
+  return true
+}
+
+function canAnimate(element) {
+  return (
+    element?.animate &&
+    !element.ownerDocument.defaultView.matchMedia('(prefers-reduced-motion: reduce)').matches
+  )
+}
+
+function playPoses(sprite, poses, timing) {
+  const frames = poses.map((pose) => ({
+    backgroundPositionX: `${-64 * pose}px`,
+    easing: 'steps(1)'
+  }))
+  sprite.animate(frames, timing)
+}
+
+export function animateCreatureMove(stack, duration) {
+  const sprite = stack.querySelector('.creature-art__sprite')
+  if (!canAnimate(sprite)) return
+  const beats = Math.max(1, Math.round(duration / 350))
+  playPoses(sprite, [1, 2, 3, 2, 1], { duration: duration / beats, iterations: beats })
+}
+export function animateCreatureStrikes(stacks, strikes = []) {
+  function react(id, distance, delay) {
+    const stack = stacks.get(id)?.stack
+    const frame = stack?.querySelector('.has-creature-art')
+    if (!canAnimate(frame) || stack.classList.contains('battle-stack--dead')) return
+    playPoses(frame.querySelector('.creature-art__sprite'), [distance > 0 ? 4 : 5, 0], {
+      duration: 180,
+      delay
+    })
+    const direction = stack.classList.contains('battle-stack--attacker') ? 1 : -1
+    const lift = frame.querySelector('[data-creature-art="griffin"]') ? '-9%' : '0'
+    frame.animate(
+      [
+        { translate: '0 0' },
+        { translate: `${direction * distance}% ${lift}` },
+        { translate: '0 0' }
+      ],
+      { duration: 200, delay, easing: 'ease-out' }
+    )
+  }
+  strikes.forEach(({ attackerId, defenderId, fireShield, alsoHits = [] }, i) => {
+    if (!fireShield) react(attackerId, 32, i * 200)
+    react(defenderId, -16, i * 200 + 85)
+    for (const hit of alsoHits) react(hit.defenderId, -16, i * 200 + 85)
+  })
+}
