@@ -233,6 +233,13 @@ Proposed, pending the open questions:
 - if the wiki is followed: given the Pikemen are poisoned again after the first poison ended then Health goes down 10% more, never below half
 - if multiplied: given the Pikemen are aged and poisoned then Health is 10 → 5 → 5 × 0.9
 
+## Built (6.5.22d)
+
+- Approved answers: the lost health stays after the poison ends (`lingeringHealthPercent` on the stack, at most −50 with later poisonings); poisoned again while poisoned loses nothing at once and the rounds start over; Age and Poison multiply in `settleHealth`; the spell's level 1 and magic resistance count; it grows at each round's start.
+- `POISON` in `game/data/spells.json` (`curedOnly`, `growsEachRound: { healthPercent: -10, until: -30 }`), the Wyvern Monarchs' `spellAfterAttack`. A `curedOnly` spell is kept by Dispel, Anti-Magic and the flies' dispel (`removable: false`); Cure takes it and the lingering loss off.
+- The tests read the immediate loss while a slow stand-by stack of the hero's has its turn; the Swordsmen's cases are read once the next round started (−20%).
+- The demo map's Wyverns are Wyvern Monarchs.
+
 ## Left for later (6.5.22d)
 
 - The computer weighing the poison when picking a target: with the smarter combat AI (5.7b).
