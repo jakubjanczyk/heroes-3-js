@@ -3,6 +3,7 @@ import { griffinSheet } from './griffin.js'
 import { installGriffinStyle } from './griffin-map.js'
 import { roost, roostPalette } from './griffin-roost.js'
 import { griffinVariants } from './griffin-variant.js'
+import landmarks from './landmarks.js'
 import { pixelStrip, stripBackground } from './pixel-strip.js'
 
 const byName = new Map()
@@ -27,6 +28,15 @@ function installStyle(document, id, selector, background) {
 export function installCreatureStyles(document) {
   if (!document?.head) return
   installGriffinStyle(document)
+  for (const [part, selector, width] of [
+    ['mine', '.entity[data-mine-type="GOLD_MINE"]::before', 96],
+    ['tower', '.entity[data-sprite="windmill"]::before', 40],
+    ['sails', '.entity[data-sprite="windmill"]::after', 40]
+  ]) {
+    installStyle(document, `${part}-map-art`, selector, () =>
+      pixelStrip(landmarks.palette, width, landmarks[part])
+    )
+  }
   for (const { id, palette, map } of creatures) {
     const key = mapSprite(id)
     installStyle(
@@ -47,7 +57,7 @@ function installSheet(document, kind, key, creature) {
       () => pixelStrip(roostPalette, 132, roost)
     )
   }
-  // Walkers use the first battle pose in the two static full-body views.
+  // Imported creatures use the first battle pose in the two static full-body views.
   let sheet = kind === 'recruit' ? 'battle' : kind
   if (creature && kind !== 'portrait') sheet = 'battle'
   installStyle(
@@ -70,6 +80,7 @@ export function addCreatureArt(document, frame, name, kind = 'portrait') {
   const art = document.createElement('span')
   art.className = `creature-art creature-art--${kind}`
   art.dataset.creatureArt = key
+  art.dataset.motion = creature?.motion ?? 'fly'
   art.dataset.sheet = installSheet(document, kind, key, creature)
   art.setAttribute('aria-hidden', 'true')
   const sprite = document.createElement('span')
@@ -111,7 +122,9 @@ export function animateCreatureStrikes(stacks, strikes = []) {
       delay
     })
     const direction = stack.classList.contains('battle-stack--attacker') ? 1 : -1
-    const lift = frame.querySelector('[data-creature-art="griffin"]') ? '-9%' : '0'
+    const motion = frame.querySelector('.creature-art')?.dataset.motion
+    if (motion === 'shoot' && distance > 0) distance = 4
+    const lift = motion === 'fly' ? '-9%' : '0'
     frame.animate(
       [
         { translate: '0 0' },

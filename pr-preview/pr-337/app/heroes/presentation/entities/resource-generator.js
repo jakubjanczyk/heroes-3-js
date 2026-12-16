@@ -20,7 +20,7 @@ function pictureBox(definitions, entity) {
   }
 }
 
-// No pictures yet: the object shows its name across its tiles.
+// Keep the name as a fallback for objects without artwork.
 export function getEntityLayerStyle({ entity, map, definitions = {} }) {
   const box = pictureBox(definitions, entity)
   const width = map.tileWidth * (box.left + 1 + box.right)
@@ -32,6 +32,9 @@ export function getEntityLayerStyle({ entity, map, definitions = {} }) {
     offsetX: -Math.round(map.tileWidth * (box.left + 0.5)),
     offsetY: -Math.round(height - map.tileHeight / 2),
     label: definitions.resourceGenerators?.[entity.type]?.name ?? null,
-    dataset: { resourceGeneratorType: entity.type }
+    dataset: {
+      resourceGeneratorType: entity.type,
+      ...(entity.type === 'WINDMILL' && { sprite: 'windmill' })
+    }
   }
 }
