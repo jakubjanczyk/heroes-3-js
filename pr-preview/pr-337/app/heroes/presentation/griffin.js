@@ -12,7 +12,7 @@ import {
 } from './griffin-art.js'
 import { roost, roostPalette } from './griffin-roost.js'
 import { griffinVariants } from './griffin-variant.js'
-import { pixelStrip } from './pixel-strip.js'
+import { pixelStrip, stripBackground } from './pixel-strip.js'
 
 export const sheets = {
   portrait: [portrait],
@@ -25,7 +25,7 @@ function installStyle(document, id, selector, background) {
   if (document.getElementById(id)) return
   const style = document.createElement('style')
   style.id = id
-  style.textContent = `@layer ui { ${selector} { background: ${background()} } }`
+  style.textContent = `@layer ui { ${selector} { background: ${stripBackground(document, background())} } }`
   document.head.append(style)
 }
 

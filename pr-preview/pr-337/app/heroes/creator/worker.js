@@ -6,15 +6,8 @@ import { coloredStrip } from '../presentation/pixel-strip.js'
 function buildArt(instance, { coat, wings, crest, pattern }) {
   const pigments = [coat, wings, crest].map((hex) => Number.parseInt(hex.slice(1), 16))
   function strip(colors, width, ...frames) {
-    return coloredStrip(
-      (key, x, y) => {
-        const hex = colors[key]
-        if (hex?.length !== 6) return hex
-        const color = instance.exports.shade(Number.parseInt(hex, 16), ...pigments, pattern, x, y)
-        return color.toString(16).padStart(6, '0')
-      },
-      width,
-      frames
+    return coloredStrip(colors, width, frames, (rgb, x, y) =>
+      instance.exports.shade(rgb, ...pigments, pattern, x, y)
     )
   }
   const art = mapStrips(strip)

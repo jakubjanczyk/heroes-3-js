@@ -1,5 +1,5 @@
 import { roost, roostPalette } from '../presentation/griffin-roost.js'
-import { pixelStrip } from '../presentation/pixel-strip.js'
+import { pixelStrip, stripBackground } from '../presentation/pixel-strip.js'
 import { generate } from './generate.js'
 import { parseRecipe, ranges } from './recipe.js'
 
@@ -45,6 +45,7 @@ const library = byId('library')
 const storageKey = `griffin-studio-v1:${location.pathname}`
 const status = byId('status')
 const artKeys = ['coat', 'wings', 'crest', 'pattern']
+const previewUrls = []
 let lastArt
 let request = 0
 let timer
@@ -98,8 +99,10 @@ async function preview(recipe, id, key) {
   try {
     const art = await generate(recipe)
     if (request !== id) return
+    for (const url of previewUrls) URL.revokeObjectURL(url)
+    previewUrls.length = 0
     for (const name of ['battle', 'portrait', 'body', 'wings'])
-      scene.style.setProperty(`--${name}`, art[name])
+      scene.style.setProperty(`--${name}`, stripBackground(document, art[name], previewUrls))
     lastArt = key
     status.textContent = ''
     byId('play').disabled = false
@@ -219,7 +222,7 @@ function pause(value) {
 }
 byId('pause').onclick = () => pause(!document.body.classList.contains('paused'))
 pause(matchMedia('(prefers-reduced-motion: reduce)').matches)
-scene.style.setProperty('--roost', pixelStrip(roostPalette, 132, roost))
+scene.style.setProperty('--roost', stripBackground(document, pixelStrip(roostPalette, 132, roost)))
 populate(designs())
 const shared = new URLSearchParams(location.search).get('griffin')
 const recipe = parseRecipe(shared)

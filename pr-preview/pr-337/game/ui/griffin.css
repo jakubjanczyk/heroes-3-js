@@ -17,6 +17,7 @@
     position: absolute;
     pointer-events: none;
     left: -3px;
+    image-rendering: pixelated;
     width: 28px;
     height: 23px;
   }
@@ -73,6 +74,7 @@
   inset: 2% 2% 20%;
 }
 .griffin {
+  image-rendering: pixelated;
   container-type: size;
   position: absolute;
   inset: 0;

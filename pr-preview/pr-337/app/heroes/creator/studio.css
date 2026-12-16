@@ -68,6 +68,11 @@ form {
   display: grid;
   gap: 19px;
 }
+#scene,
+#portrait,
+#map {
+  image-rendering: pixelated;
+}
 #scene {
   position: relative;
   flex: 1;

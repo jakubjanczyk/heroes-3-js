@@ -1,5 +1,5 @@
 import { griffinVariants } from './griffin-variant.js'
-import { pixelStrip } from './pixel-strip.js'
+import { pixelStrip, stripBackground } from './pixel-strip.js'
 
 const palette = {
   0: '280603',
@@ -141,7 +141,7 @@ export function installGriffinStyle(document) {
   const selector = '.entity[data-sprite="griffin"][data-nearby]'
   const { wings, body } = griffinVariants.get(document)?.art ?? mapStrips()
   style.textContent = `
-    ${selector}::before { background: ${wings} }
-    ${selector}::after { background: ${body} }`
+    ${selector}::before { background: ${stripBackground(document, wings)} }
+    ${selector}::after { background: ${stripBackground(document, body)} }`
   document.head.append(style)
 }
