@@ -50,7 +50,8 @@ const isHurt = (stack) => stack.topHealth < stack.health
 
 const hasHarmfulSpell = (stack) =>
   (stack.spells ?? []).some(
-    (spell) => !spell.helpful && spell.removable !== false && spell.curable !== false
+    (spell) =>
+      spell.curedOnly || (!spell.helpful && spell.removable !== false && spell.curable !== false)
   )
 
 export const hasRemovableSpell = (stack) =>

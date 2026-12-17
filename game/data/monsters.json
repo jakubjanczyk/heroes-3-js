@@ -2454,6 +2454,7 @@
     },
     "aiValue": 1518,
     "abilities": ["flying", "doubleWide"],
+    "spellAfterAttack": { "spell": "POISON", "chance": 30, "rounds": 3, "skill": 0 },
     "abilityText": "Poisonous."
   },
   "HYDRA": {

@@ -709,12 +709,36 @@ export const drainSpellPoints = (battle, { stackId }) => ({
 // A spell cast for N rounds is gone as the (N + 1)th round from its cast starts. One with no
 // rounds lasts until the battle ends.
 function countDownSpells(stack) {
-  const spells = (stack.spells ?? [])
-    .map((spell) =>
-      spell.roundsLeft === null ? spell : { ...spell, roundsLeft: spell.roundsLeft - 1 }
+  const spells = (stack.spells ?? []).map((spell) =>
+    spell.roundsLeft === null ? spell : { ...spell, roundsLeft: spell.roundsLeft - 1 }
+  )
+  const ended = spells.filter(({ roundsLeft }) => roundsLeft !== null && roundsLeft <= 0)
+  return settleHealth({
+    ...stack,
+    lingeringHealthPercent: lingeringAfter(stack, ended),
+    spells: spells.filter(({ roundsLeft }) => roundsLeft === null || roundsLeft > 0).map(grow)
+  })
+}
+
+// Poison's loss stays once it ends, and a later poisoning takes the health down to half at most.
+const LINGERING_HEALTH_LIMIT = -50
+
+const lingeringAfter = (stack, ended) =>
+  ended
+    .filter(({ growsEachRound }) => growsEachRound)
+    .reduce(
+      (lingering, { effects }) =>
+        Math.max(LINGERING_HEALTH_LIMIT, lingering + (effects.healthPercent ?? 0)),
+      stack.lingeringHealthPercent ?? 0
     )
-    .filter(({ roundsLeft }) => roundsLeft === null || roundsLeft > 0)
-  return settleHealth({ ...stack, spells })
+
+function grow(spell) {
+  if (!spell.growsEachRound) {
+    return spell
+  }
+  const { healthPercent, until } = spell.growsEachRound
+  const grown = Math.max(until, (spell.effects.healthPercent ?? 0) + healthPercent)
+  return { ...spell, effects: { ...spell.effects, healthPercent: grown } }
 }
 
 // A new round also gives every stack its retaliations back, and the hero a spell to cast.
@@ -1360,7 +1384,9 @@ const castAfterAttack = ({ ability, spell }) => ({
   ),
   rounds: ability.rounds,
   helpful: false,
-  removable: !spell.lasting.cannotBeRemoved
+  removable: !spell.lasting.cannotBeRemoved && !spell.lasting.curedOnly,
+  ...(spell.lasting.curedOnly ? { curedOnly: true } : {}),
+  ...(spell.lasting.growsEachRound ? { growsEachRound: spell.lasting.growsEachRound } : {})
 })
 
 // Nothing is rolled for a stack the spell can't go on; one that resists it is left as it was.
@@ -1765,33 +1791,62 @@ function putSpellOn(
     removable,
     endsOnOwnTurn,
     endsOnOwnAttack,
+    curedOnly,
+    growsEachRound,
     ...ending
   }
 ) {
   const earlier = (stack.spells ?? []).find((spell) => spell.spellId === spellId)
   const roundsLeft = longerOf(rounds, earlier?.roundsLeft)
-  const effects = addsUp ? addEffects(earlier?.effects, cast) : cast
+  const effects = effectsOnTopOf(earlier, { cast, addsUp, growsEachRound })
   const kept = (stack.spells ?? []).filter((spell) => !isEndedBy(spell, { spellId, ...ending }))
   return settleHealth({
     ...stack,
     spells: [
       ...kept,
-      { spellId, effects, roundsLeft, helpful, removable, endsOnOwnTurn, endsOnOwnAttack }
+      {
+        spellId,
+        effects,
+        roundsLeft,
+        helpful,
+        removable,
+        endsOnOwnTurn,
+        endsOnOwnAttack,
+        ...(curedOnly ? { curedOnly } : {}),
+        ...(growsEachRound ? { growsEachRound } : {})
+      }
     ]
   })
 }
 
+// Poisoned again while poisoned, a stack loses nothing more at once; only the rounds start over.
+function effectsOnTopOf(earlier, { cast, addsUp, growsEachRound }) {
+  if (growsEachRound && earlier) {
+    return earlier.effects
+  }
+  return addsUp ? addEffects(earlier?.effects, cast) : cast
+}
+
 const ownHealthOf = (stack) => stack.ownHealth ?? stack.health
 
+const sumHealthPercent = (spells) =>
+  spells.reduce((sum, { effects }) => sum + (effects.healthPercent ?? 0), 0)
+
 // Age halves every creature's health: the top creature loses as much as each one, keeping at
-// least 1, and gets it back when Age is gone.
+// least 1, and gets it back when Age is gone. Poison takes its part of what Age left.
 function settleHealth(stack) {
-  const percent = (stack.spells ?? []).reduce(
-    (sum, { effects }) => sum + (effects.healthPercent ?? 0),
-    0
+  const spells = stack.spells ?? []
+  const percent = sumHealthPercent(spells.filter(({ growsEachRound }) => !growsEachRound))
+  const poisonPercent = Math.max(
+    LINGERING_HEALTH_LIMIT,
+    (stack.lingeringHealthPercent ?? 0) +
+      sumHealthPercent(spells.filter(({ growsEachRound }) => growsEachRound))
   )
   const ownHealth = ownHealthOf(stack)
-  const health = Math.max(1, Math.ceil((ownHealth * (100 + percent)) / 100))
+  const health = Math.max(
+    1,
+    Math.ceil((ownHealth * (100 + percent) * (100 + poisonPercent)) / 10000)
+  )
   if (health === stack.health) {
     return stack
   }
@@ -1826,13 +1881,18 @@ const removeHelpfulSpellsFrom = (stack) =>
     spells: (stack.spells ?? []).filter(({ helpful, removable }) => !helpful || removable === false)
   })
 
-const removeHarmfulSpellsFrom = (stack) =>
-  settleHealth({
+const removeHarmfulSpellsFrom = (stack) => {
+  const spells = stack.spells ?? []
+  const cured = spells.some(({ curedOnly }) => curedOnly)
+  return settleHealth({
     ...stack,
-    spells: (stack.spells ?? []).filter(
-      (spell) => spell.curable === false || !isEndedBy(spell, { removesHarmful: true })
+    ...(cured ? { lingeringHealthPercent: 0 } : {}),
+    spells: spells.filter(
+      (spell) =>
+        !spell.curedOnly && (spell.curable === false || !isEndedBy(spell, { removesHarmful: true }))
     )
   })
+}
 
 // Only the top creature is healed: creatures already killed stay dead.
 const healTopCreature = (stack, healing) => ({
