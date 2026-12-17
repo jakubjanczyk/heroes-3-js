@@ -1462,6 +1462,8 @@ export const registerBattleModule = defineModule(
             defenderBonuses = townDefenderBonusesOf({ started, state, definitions })
             const walls = siegeWallsOf({ started, state, definitions })
             battle = createBattle({
+              // Saved paths depend on which half started in the formation column.
+              formationAnchor: started.formationAnchor ?? 'front',
               attacker: heroBattleSide(hero, definitions),
               defender: battleDefenderOf(started).side({
                 started,
