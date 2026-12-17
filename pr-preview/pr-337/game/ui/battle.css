@@ -30,15 +30,17 @@
   border: 2px solid var(--trim-gold-dark);
   box-shadow: inset 0 0 0 1px black;
 
-  /* Pointy-top hexes: as tall as 2/√3 of their width, rows overlapping by a quarter. Under the
-     sky, the 11 rows (8.5 hexes tall) and a strip of half a hex below them for the lower arrow
-     tower: 9 hexes in 85% of the height. */
-  --hex-width: min(calc(100cqw / 17.5), calc(85cqh / 9 / 1.1547));
-  --hex-height: calc(var(--hex-width) * 1.1547);
+  /* Leave room for the skyline and the lower tower. On wide screens
+     give the ranks more horizontal space without stretching the figures. */
+  --hex-width: min(calc(100cqw / 17.5), calc(85cqh / 9));
+  --hex-height: min(calc(var(--hex-width) * 1.1547), calc(85cqh / 9));
 }
 
 .battle-screen__ground {
   position: absolute;
+  background-image:
+    radial-gradient(ellipse at 42% 34%, #ffe7a32b, transparent 70%),
+    linear-gradient(#211e1899, transparent 40%, #171a2466);
   inset: 0;
 }
 
@@ -49,7 +51,7 @@
   block-size: 15%;
   background:
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 30'%3E%3Cpath d='M4 30L10 6L16 30ZM19 30L27 0L35 30ZM38 30L43 12L48 30ZM49 30L55 4L61 30Z' fill='rgb(38,78,58)'/%3E%3C/svg%3E")
-    0 100% / auto 70% repeat-x,
+    0 100% / auto 36% repeat-x,
     linear-gradient(180deg, oklch(0.82 0.05 230), oklch(0.9 0.03 200) 70%, transparent);
 }
 
@@ -126,13 +128,13 @@
   inline-size: var(--hex-width);
   block-size: var(--hex-height);
   background:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 115.47' preserveAspectRatio='none'%3E%3Cpolygon points='50,1 99,29 99,86.5 50,114.5 1,86.5 1,29' fill='rgba(0,0,0,0.12)' stroke='rgba(214,224,110,0.6)' stroke-width='1.5' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E")
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 115.47' preserveAspectRatio='none'%3E%3Cpolygon points='50,1 99,29 99,86.5 50,114.5 1,86.5 1,29' fill='rgba(0,0,0,0.04)' stroke='rgba(214,224,110,0.24)' stroke-width='1' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E")
     center / 100% 100% no-repeat;
 }
 
 .battlefield__hex--reachable {
   background:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 115.47' preserveAspectRatio='none'%3E%3Cpolygon points='50,1 99,29 99,86.5 50,114.5 1,86.5 1,29' fill='rgba(0,0,0,0.38)' stroke='rgba(214,224,110,0.6)' stroke-width='1.5' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E")
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 115.47' preserveAspectRatio='none'%3E%3Cpolygon points='50,1 99,29 99,86.5 50,114.5 1,86.5 1,29' fill='rgba(0,0,0,0.32)' stroke='rgba(214,224,110,0.24)' stroke-width='1' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E")
     center / 100% 100% no-repeat;
 }
 
@@ -647,19 +649,19 @@
 
 .battle-stack__count {
   position: absolute;
-  /* Keep labels above adjoining ranks and inside the stack’s front hex. */
+  /* Count beside the feet, relative to the front hex even for two-hex stacks. */
   z-index: 2;
-  inset-block-end: 0;
-  inset-inline-start: 50%;
+  inset-block-end: var(--count-bottom, 21%);
+  inset-inline-start: calc(var(--front, 50%) + var(--count-offset, 0px));
   translate: -50% 0;
-  min-inline-size: calc(var(--hex-width) * 0.7);
+  min-inline-size: calc(var(--hex-width) * 0.67);
   padding-inline: 2px;
   background: #5a2aa8;
   border: 1px solid #c9a6ff;
   color: white;
-  font-size: clamp(0.5rem, calc(var(--hex-width) * 0.3), 0.8125rem);
+  font-size: clamp(0.5rem, calc(var(--hex-width) * 0.26), 0.8125rem);
   font-variant-numeric: tabular-nums;
-  line-height: 1.2;
+  line-height: 1;
   text-align: center;
 }
 
@@ -693,12 +695,36 @@
   display: none;
 }
 
-.battle-stack--double-wide.battle-stack--attacker .battle-stack__count {
-  inset-inline-start: 75%;
+.battle-stack--double-wide.battle-stack--attacker {
+  --front: 75%;
+  --badge-distance: 0.72;
+}
+.battle-stack--double-wide.battle-stack--defender {
+  --front: 25%;
+  --badge-distance: 0.72;
+}
+.battle-stack--attacker {
+  --count-offset: calc(var(--hex-width) * var(--badge-distance, 0.86));
+}
+.battle-stack--defender {
+  --count-offset: calc(-1 * var(--hex-width) * var(--badge-distance, 0.86));
+}
+/* Two opposing badges can compete for the same empty hex between stacks. */
+.battle-stack--count-below {
+  --count-offset: 0px;
+  --count-bottom: 0;
 }
 
-.battle-stack--double-wide.battle-stack--defender .battle-stack__count {
-  inset-inline-start: 25%;
+/* In staggered ranks the next figure can stand directly under the leading
+   foot. Tuck that number below the rear foot, still within the same stack. */
+.battlefield__row:nth-child(even) .battle-stack--packed.battle-stack--attacker,
+.battlefield__row:nth-child(odd) .battle-stack--packed.battle-stack--defender {
+  --front: 25%;
+  --count-offset: 0px;
+  --count-bottom: 0;
+}
+.battlefield__row:nth-child(odd) .battle-stack--packed.battle-stack--defender {
+  --front: 75%;
 }
 
 .battle-bar {

@@ -873,6 +873,29 @@ export const registerBattleViewModule = defineModule(
       )
     }
 
+    function arrangeStackArt(element, stack) {
+      // A neighbouring stack or its count can use the space beside the feet.
+      const direction = stack.side === 'attacker' ? 1 : -1
+      const { row, column } = stack.hex
+      const next = column + direction
+      const beyond = findLivingStackOn({ row, column: next + direction })
+      const crowded =
+        next < 0 ||
+        next >= BATTLEFIELD_COLUMNS ||
+        findLivingStackOn({ row, column: next }) ||
+        (beyond && beyond.side !== stack.side)
+      element.classList.toggle('battle-stack--count-below', Boolean(crowded))
+
+      // Stagger only packed ranks. A lone rider should travel straight from hex to hex.
+      const packed =
+        stack.doubleWide &&
+        [-1, 1].some((offset) => {
+          const neighbour = findLivingStackOn({ row: row + offset, column })
+          return neighbour?.doubleWide && neighbour.hex.column === column
+        })
+      element.classList.toggle('battle-stack--packed', Boolean(packed))
+    }
+
     function showStack(stack, { from, isActive }) {
       let elements = stackElements.get(stack.id)
       if (!elements) {
@@ -893,6 +916,7 @@ export const registerBattleViewModule = defineModule(
         elements.backHalf.remove()
       }
 
+      arrangeStackArt(element, stack)
       element.classList.toggle('battle-stack--active', isActive)
       const creature = element.querySelector('.battle-stack__creature')
       if (isActive) {
