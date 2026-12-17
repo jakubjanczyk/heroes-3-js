@@ -143,7 +143,20 @@ describe('battle teleport behavior', () => {
   })
 
   describe('double-wide stacks', () => {
-    // An attacker's back half stands on the hex to the left of its front.
+    test('Teleport rejects a landing with the rear half outside the grid', async () => {
+      const { user } = await startBattle(
+        aFight({ hero: aTeleporter({ army: [stack('CAVALIER', 5)] }) })
+      )
+      const cavaliers = stackNamed('Cavaliers 5')
+      await pickSpell(user, 'Teleport')
+      await clickBattleHex(user, cavaliers.row, cavaliers.column)
+
+      await hoverBattleHex(user, 4, 1)
+      expect(getBattleStatusBarText()).toBe('Invalid Teleport Destination')
+      await hoverBattleHex(user, 4, 2)
+      expect(getBattleStatusBarText()).toBe('Teleport Here')
+    })
+
     test('given the Cavaliers are picked to teleport when the player points next to the right of the Pikemen then it is invalid, and a hex further on is not', async () => {
       const { user } = await startBattle(
         aFight({ hero: aTeleporter({ army: [stack('CAVALIER', 5)] }) })

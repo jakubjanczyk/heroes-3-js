@@ -602,7 +602,7 @@ See `docs/notes/2026-10-20-battle-turns-and-movement.md`.
 - [x] Pathfinding on hex grid (around other stacks; obstacles when there are some)
 - [x] Movement range highlighted (reachable hexes)
 - [x] Flying creatures ignore ground obstacles, can move to any hex in range
-- [x] Double-wide creatures (e.g. Cavalier) occupy 2 hexes, the back half behind them; edge columns past each side take only back halves
+- [x] Double-wide creatures (e.g. Cavalier) occupy 2 hexes, the back half behind them; both halves stay inside the playable grid
 - [x] Click to move stack to hex
 - [x] Movement animation (stack slides across hexes)
 - [x] Status bar over a reachable hex: "Move Skeletons here" / "Fly Angels here"

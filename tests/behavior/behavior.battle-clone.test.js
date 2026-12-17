@@ -281,9 +281,9 @@ describe('battle clone behavior', () => {
         {
           stack: 'Cavaliers (clone) (back half)',
           row: OWN_HEX.row - 1,
-          column: OWN_HEX.column - 1
+          column: OWN_HEX.column
         },
-        { stack: 'Cavaliers (clone) 2', row: OWN_HEX.row - 1, column: OWN_HEX.column }
+        { stack: 'Cavaliers (clone) 2', row: OWN_HEX.row - 1, column: OWN_HEX.column + 1 }
       ]
     )
   })

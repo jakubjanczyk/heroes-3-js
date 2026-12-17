@@ -154,10 +154,8 @@ describe('battle behavior', () => {
 
     await attackMonsterAt(1, 0)
 
-    expect(readBattleStacks().filter(({ column }) => column === 1)).toEqual([
-      { stack: 'Marksmen 12', row: 3, column: 1 },
-      { stack: 'Royal Griffin 1', row: 9, column: 1 }
-    ])
+    expect(readBattleStacks()).toContainEqual({ stack: 'Marksmen 12', row: 3, column: 1 })
+    expect(readBattleStacks()).toContainEqual({ stack: 'Royal Griffin 1', row: 9, column: 2 })
   })
 
   test('given a monster of 37 Pikemen when battle opens then they stand on the right side showing 37', async () => {

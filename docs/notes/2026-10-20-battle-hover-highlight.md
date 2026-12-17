@@ -10,4 +10,4 @@ The combat options have a Cursor Shadow setting that shades the hex under the mo
 
 - `battle-view.module.js` works out the lit hexes from the hex under the mouse, with the same rules as the cursor and the status bar, and marks them `battlefield__hex--highlighted`. Before, CSS `:hover` lit reachable hexes only.
 - A tap lights nothing: on a touch screen the next stack would get its turn with the tapped enemy still lit. Moving a mouse or pen lights hexes again on a device with both.
-- The edge columns past each side stay unmarked, so the back half of a double-wide enemy standing there is not lit.
+- The edge columns past each side stay unmarked, so the back half of a war machine standing there is not lit.

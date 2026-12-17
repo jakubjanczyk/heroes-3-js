@@ -151,7 +151,7 @@ describe('battle control spells behavior', () => {
       await waitMs(1000)
 
       expect(readActiveStack()).toEqual({ stack: 'Archers 5', row: 3, column: 1 })
-      expect(readBattleStacks()).toContainEqual({ stack: 'Cavaliers 2', row: 3, column: 2 })
+      expect(readBattleStacks()).toContainEqual({ stack: 'Cavaliers 2', row: 2, column: 2 })
     })
 
     test('given the Pikemen are blind when Magic Arrow hits them then they take their turn again', async () => {
