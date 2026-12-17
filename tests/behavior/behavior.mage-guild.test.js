@@ -87,6 +87,7 @@ const inferno = readGameData('towns.json').INFERNO
 const necropolis = readGameData('towns.json').NECROPOLIS
 const dungeon = readGameData('towns.json').DUNGEON
 const stronghold = readGameData('towns.json').STRONGHOLD
+const fortress = readGameData('towns.json').FORTRESS
 
 const gameDefinitions = (spells = guildSpells, towns = { CASTLE: castle }) => ({
   hero: { name: 'Sir Christian' },
@@ -290,6 +291,14 @@ describe('mage guild behavior', () => {
       await startInMageGuild(aGuildScenario({ town: aTownOfType('STRONGHOLD'), definitions }))
 
       expect(readMageGuildWindowView()).toBe("View of Stronghold's canyon")
+    })
+
+    test("a Fortress town's Mage Guild looks out on Fortress's swamp", async () => {
+      const definitions = gameDefinitions(guildSpells, { CASTLE: castle, FORTRESS: fortress })
+
+      await startInMageGuild(aGuildScenario({ town: aTownOfType('FORTRESS'), definitions }))
+
+      expect(readMageGuildWindowView()).toBe("View of Fortress's swamp")
     })
 
     test('a town type without art of its own looks out on a plain view', async () => {

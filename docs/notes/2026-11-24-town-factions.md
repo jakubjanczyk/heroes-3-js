@@ -2628,7 +2628,7 @@ Checked against the wiki's raw page source (Fortress: built at the edge of swamp
   - Upgrades draw the same building bigger, as the other towns' do.
   - Not drawn: the Shipyard (7.10), the Grail's Carnivorous Plant (7.11), the Captain's Quarters over the upgraded hut (6.1: the engine's 641,68).
 
-### What we decided (to agree)
+### What we decided
 
 - The backdrop is named "Fortress's swamp" for the player who can't see it, and the Mage Guild window "View of Fortress's swamp" (our wording, as the other towns').
 - The Mage Guild window's view is a small copy of the backdrop, as agreed for the other towns.
