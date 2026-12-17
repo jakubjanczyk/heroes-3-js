@@ -194,6 +194,27 @@ const aRockfang = (buildings = []) =>
     .ownedByPlayer()
     .withBuildings(buildings)
 
+const aMirefen = (buildings = []) =>
+  aTown()
+    .withId('town-9')
+    .withType('FORTRESS')
+    .named('Mirefen')
+    .ownedByPlayer()
+    .withBuildings(buildings)
+
+async function startInMirefen(buildings) {
+  const app = await setupMovementBehaviorApp({
+    loadGameOptions: aScenario()
+      .withSize(8, 7)
+      .withEntities(aHero().at(4, 5), aMirefen(buildings).at(4, 3))
+      .withDefinitions(gameDefinitions)
+      .build(),
+    appConfig: { interactionModalTransitionMs: 0 }
+  })
+  await app.user.dblClick(getTownInTownList('Mirefen'))
+  return app
+}
+
 async function startInRockfang(buildings) {
   const app = await setupMovementBehaviorApp({
     loadGameOptions: aScenario()
@@ -681,6 +702,41 @@ describe('town picture behavior', () => {
         appConfig: { interactionModalTransitionMs: 0 }
       })
       await user.dblClick(getTownInTownList('Rockfang'))
+      await leaveTown(user)
+
+      await user.dblClick(getTownInTownList('Whitemoon'))
+
+      expect(readTownBackdrop()).toBe('The Castle by the sea')
+    })
+  })
+
+  describe('a Fortress town', () => {
+    test("shows Fortress's swamp", async () => {
+      await startInMirefen([])
+
+      expect(readTownBackdrop()).toBe("Fortress's swamp")
+    })
+
+    test.each([
+      { hall: 'Town Hall', built: ['TOWN_HALL'] },
+      { hall: 'City Hall', built: ['TOWN_HALL', 'CITY_HALL'] },
+      { hall: 'Capitol', built: ['TOWN_HALL', 'CITY_HALL', 'CAPITOL'] }
+    ])('with a $hall shows no village houses', async ({ built }) => {
+      await startInMirefen(built)
+
+      expect(readTownHouses()).toBe(0)
+    })
+
+    test('a Castle town opened after it shows the Castle by the sea', async () => {
+      const { user } = await setupMovementBehaviorApp({
+        loadGameOptions: aScenario()
+          .withSize(16, 7)
+          .withEntities(aHero().at(0, 6), aWhitemoon().at(4, 3), aMirefen().at(12, 3))
+          .withDefinitions(gameDefinitions)
+          .build(),
+        appConfig: { interactionModalTransitionMs: 0 }
+      })
+      await user.dblClick(getTownInTownList('Mirefen'))
       await leaveTown(user)
 
       await user.dblClick(getTownInTownList('Whitemoon'))
