@@ -33,6 +33,8 @@
     #roster a { margin: 0; text-decoration: none; display: grid; justify-content: center; grid-template-columns: 64px 64px; text-align: center; row-gap: 6px }
     #roster a:hover { color: white; text-decoration: underline }
     #roster a > span:first-child, #roster a > span:nth-child(2) { position: relative; width: 64px; height: 64px }
+    #roster .creature-art--battle .creature-art__sprite { bottom: 0; top: auto; translate: -50% 0; transform-origin: bottom; scale: tan(atan2(min(100cqw, 75cqh * var(--body-height)), 64px)) }
+    #sizes .battle-stack div { overflow: visible }
     #roster strong { grid-column: span 2; font-weight: normal }
     #objects div { width: 32px; height: 32px; margin-top: 32px }
     #objects [data-bonus-object-type] { display: grid; place-items: center }

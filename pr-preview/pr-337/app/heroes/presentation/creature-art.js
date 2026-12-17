@@ -18,11 +18,11 @@ export function mapSprite(id) {
   return byId.get(id)
 }
 
-function installStyle(document, id, selector, background) {
+function installStyle(document, id, selector, background, properties = '') {
   if (document.getElementById(id)) return
   const style = document.createElement('style')
   style.id = id
-  style.textContent = `@layer ui { ${selector} { background: ${stripBackground(document, background())} } }`
+  style.textContent = `@layer ui { ${selector} { ${properties} background: ${stripBackground(document, background())} } }`
   document.head.append(style)
 }
 
@@ -50,7 +50,8 @@ export function installCreatureStyles(document) {
       document,
       `${key}-map-art`,
       `.entity[data-sprite="${key}"][data-nearby]::before`,
-      () => pixelStrip(palette, 40, ...map)
+      () => pixelStrip(palette, 40, ...map),
+      `--map-height: ${map[0].trim().split('\n').length};`
     )
   }
 }
