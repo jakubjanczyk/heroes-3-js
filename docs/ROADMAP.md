@@ -999,7 +999,7 @@ In parts. See `docs/notes/2026-11-24-town-factions.md`.
 - [ ] 6.5.23 Fortress's town, in two parts; see `docs/notes/2026-11-24-town-factions.md`, 6.5.23:
   - [x] 6.5.23a Fortress's town and its buildings: its dwellings, Hall, Mage Guild to level 3 with its spell odds, the two-hex tar moat (90 damage) and arrow towers, the Captain's Quarters, Cage of Warlords, Glyphs of Fear and Blood Obelisk, and the Blacksmith's First Aid Tent
   - [ ] 6.5.23b Fortress's town picture: its backdrop, its buildings' art and its Mage Guild window
-- [ ] 6.5.24 Fortress's heroes and hero classes (Beastmasters and Witches) with their specialties, its seven map dwellings and the tavern's Fortress odds; see `docs/notes/2026-11-24-town-factions.md`, 6.5.24
+- [x] 6.5.24 Fortress's heroes and hero classes (Beastmasters and Witches) with their specialties, its seven map dwellings and the tavern's Fortress odds; see `docs/notes/2026-11-24-town-factions.md`, 6.5.24
 - [ ] Then each faction in three parts (its creatures; its town, special buildings, Mage Guild and walls; its heroes and map dwellings), in the order Rampart, Tower, Inferno, Necropolis, Dungeon, Stronghold, Fortress, Conflux
 - [ ] Each faction has unique buildings, creatures, and town view
 - [ ] Minimum viable: **Castle** faction fully implemented
