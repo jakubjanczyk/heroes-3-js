@@ -187,7 +187,7 @@
   scale: tan(atan2(min(98cqw, 75cqh * var(--body-height)), 64px));
 }
 .battle-stack:not(.battle-stack--dead) .creature-art--battle .creature-art__sprite {
-  --size: min(144cqh, 96cqh * var(--body-height));
+  --size: min(166cqh, 112cqh * var(--body-height));
   scale: tan(atan2(var(--size), 64px));
   translate: -50% calc(-50% + (100cqh - var(--size)) / 2);
 }
@@ -198,10 +198,24 @@
   overflow: visible;
   inset-inline: 7%;
   block-size: 133%;
+  inset-block-end: 25%;
+}
+.battle-stack:not(.battle-stack--dead) .has-creature-art::before {
+  content: "";
+  position: absolute;
+  inset: 88% -8% -4%;
+  background: radial-gradient(ellipse, #151009a8, transparent 70%);
 }
 
 .battle-stack:not(.battle-stack--double-wide) .creature-art--battle {
   inset-inline: -32%;
+}
+/* Stagger two-hex figures within their footprint like the rows beneath them. */
+.battlefield__row:nth-child(odd) .battle-stack--packed .has-creature-art {
+  translate: 16% 0;
+}
+.battlefield__row:nth-child(even) .battle-stack--packed .has-creature-art {
+  translate: -16% 0;
 }
 .battle-stack--defender .creature-art {
   scale: -1 1;
@@ -228,6 +242,9 @@
   }
   .entity--monster[data-sprite][data-nearby]:nth-child(4n + 3)::before {
     animation-delay: -4s;
+  }
+  .battle-stack--double-wide .has-creature-art {
+    transition: translate 150ms ease-out;
   }
   .battle-stack:not(.battle-stack--dead, .battle-stack--petrified) .creature-art--battle {
     transform-origin: 50% 100%;
