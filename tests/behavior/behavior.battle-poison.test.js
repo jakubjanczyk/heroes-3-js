@@ -97,22 +97,28 @@ const aPoisonFight = ({ poisoner = 'POISONER', monster = 'PIKEMAN', count = 10, 
 const POISONS = 0.299
 const SPARES = 0.3
 
-function aRoll(poisons = true) {
-  const roll = { poisons }
-  roll.random = () => (roll.poisons ? POISONS : SPARES)
-  return roll
+function poisonsOnRolls(...poisoningRolls) {
+  let rolls = 0
+  return () => {
+    rolls += 1
+    return poisoningRolls.includes(rolls) ? POISONS : SPARES
+  }
 }
 
-const startPoisoning = (scenario, roll, { eventLog } = {}) =>
+const POISONS_ONCE = () => poisonsOnRolls(1)
+const NEVER_POISONS = () => SPARES
+const ALWAYS_POISONS = () => POISONS
+const POISONS_ON_BOTH_ATTACKS = () => poisonsOnRolls(1, 2)
+
+const startPoisoning = (scenario, abilityRandom, { eventLog } = {}) =>
   startBattle(scenario, {
     eventLog,
-    appConfig: { abilityRandom: roll.random, resistanceRandom: () => 0.99 }
+    appConfig: { abilityRandom, resistanceRandom: () => 0.99 }
   })
 
-async function attackTheEnemy(user, roll) {
+async function attackTheEnemy(user) {
   await attackBattleHexFrom(user, ENEMY_HEX.row, ENEMY_HEX.column, 'left')
   await waitMs(1000)
-  roll.poisons = false
 }
 
 async function readStackAt(user, hex) {
@@ -151,22 +157,21 @@ const aFightAgainstPoisoners = () =>
 const SWORDSMEN_NEXT_TO_THE_POISONERS = { row: 6, column: 8 }
 const SWORDSMEN_POISONED_INTO_THE_NEXT_ROUND = 'Health 35 (28)'
 
-async function attackThePoisoners(user, roll) {
+async function attackThePoisoners(user) {
   await moveActiveStackTo(user, 6, 5)
   await waitMs(1000)
   await attackBattleHexFrom(user, PIKEMEN_CLOSE_BY.row, PIKEMEN_CLOSE_BY.column, 'left')
   await waitMs(1000)
-  roll.poisons = false
 }
 
 const readSwordsmen = (user) => readStackAt(user, SWORDSMEN_NEXT_TO_THE_POISONERS)
 
 describe('battle poison behavior', () => {
   test('given the Poisoners hit the Pikemen when the roll is under 30% then the log says the Pikemen writhe in pain after the damage line', async () => {
-    const roll = aRoll()
-    const { user } = await startPoisoning(aPoisonFight(), roll)
+    const rolls = POISONS_ONCE()
+    const { user } = await startPoisoning(aPoisonFight(), rolls)
 
-    await attackTheEnemy(user, roll)
+    await attackTheEnemy(user)
 
     const messages = readCombatMessages()
     const damageLine = messages.findIndex((message) => message.startsWith('The Poisoner does'))
@@ -174,10 +179,10 @@ describe('battle poison behavior', () => {
   })
 
   test('given one Pikeman is hit when the roll is under 30% then the log says the Pikeman writhes in pain', async () => {
-    const roll = aRoll()
-    const { user } = await startPoisoning(aPoisonFight({ count: 1 }), roll)
+    const rolls = POISONS_ONCE()
+    const { user } = await startPoisoning(aPoisonFight({ count: 1 }), rolls)
 
-    await attackTheEnemy(user, roll)
+    await attackTheEnemy(user)
 
     expect(readCombatMessages()).toContain(
       'The Pikeman writhes in pain as the poison courses through its veins.'
@@ -185,20 +190,20 @@ describe('battle poison behavior', () => {
   })
 
   test('given the roll is 30% then the log has no poison line and the Health is unchanged', async () => {
-    const roll = aRoll(false)
-    const { user } = await startPoisoning(aPoisonFight(), roll)
+    const rolls = NEVER_POISONS
+    const { user } = await startPoisoning(aPoisonFight(), rolls)
 
-    await attackTheEnemy(user, roll)
+    await attackTheEnemy(user)
 
     expect(readCombatMessages()).not.toContain(PIKEMEN_POISONED)
     expect(statOf((await readEnemy(user)).stats, 'Health')).toBe('Health 10')
   })
 
   test('given the Pikemen are poisoned then their creature window shows Poison and Health lowered by a tenth', async () => {
-    const roll = aRoll()
-    const { user } = await startPoisoning(aPoisonFight({ monster: 'BIG' }), roll)
+    const rolls = POISONS_ONCE()
+    const { user } = await startPoisoning(aPoisonFight({ monster: 'BIG' }), rolls)
 
-    await attackTheEnemy(user, roll)
+    await attackTheEnemy(user)
 
     const { stats, spells } = await readEnemy(user)
     expect(spells.some(isPoison)).toBe(true)
@@ -207,9 +212,9 @@ describe('battle poison behavior', () => {
   })
 
   test('given the Bigs were poisoned when the next two rounds start then their Health drops by a tenth more each time', async () => {
-    const roll = aRoll()
-    const { user } = await startPoisoning(aPoisonFight({ monster: 'BIG' }), roll)
-    await attackTheEnemy(user, roll)
+    const rolls = POISONS_ONCE()
+    const { user } = await startPoisoning(aPoisonFight({ monster: 'BIG' }), rolls)
+    await attackTheEnemy(user)
 
     await endTheRound(user)
     const secondRound = statOf((await readEnemy(user)).stats, 'Health')
@@ -221,9 +226,9 @@ describe('battle poison behavior', () => {
   })
 
   test('given the Bigs were poisoned when the fourth round starts then Poison is gone and the lost health stays lost', async () => {
-    const roll = aRoll()
-    const { user } = await startPoisoning(aPoisonFight({ monster: 'BIG' }), roll)
-    await attackTheEnemy(user, roll)
+    const rolls = POISONS_ONCE()
+    const { user } = await startPoisoning(aPoisonFight({ monster: 'BIG' }), rolls)
+    await attackTheEnemy(user)
 
     await endTheRound(user)
     await playRounds(user, 2)
@@ -234,20 +239,20 @@ describe('battle poison behavior', () => {
   })
 
   test('given the Pikemen were poisoned when they are struck back then the hit kills by their lowered health', async () => {
-    const roll = aRoll()
-    const { user } = await startPoisoning(aPoisonFight({ poisoner: 'POISONER_TAKING_19' }), roll)
+    const rolls = POISONS_ONCE()
+    const { user } = await startPoisoning(aPoisonFight({ poisoner: 'POISONER_TAKING_19' }), rolls)
 
-    await attackTheEnemy(user, roll)
+    await attackTheEnemy(user)
     await playOnToNextRound(user)
 
     expect(readCombatMessages().some((line) => line.endsWith('3 Pikemen perish.'))).toBe(true)
   })
 
   test('given the Swordsmen attack the Poisoners and are struck back when the roll is under 30% then the Swordsmen are poisoned', async () => {
-    const roll = aRoll()
-    const { user } = await startPoisoning(aFightAgainstPoisoners(), roll)
+    const rolls = POISONS_ONCE()
+    const { user } = await startPoisoning(aFightAgainstPoisoners(), rolls)
 
-    await attackThePoisoners(user, roll)
+    await attackThePoisoners(user)
 
     const { stats, spells } = await readSwordsmen(user)
     expect(spells.some(isPoison)).toBe(true)
@@ -261,30 +266,30 @@ describe('battle poison behavior', () => {
     monster,
     name
   }) => {
-    const roll = aRoll()
-    const { user } = await startPoisoning(aPoisonFight({ monster, count: 20 }), roll)
+    const rolls = POISONS_ONCE()
+    const { user } = await startPoisoning(aPoisonFight({ monster, count: 20 }), rolls)
 
-    await attackTheEnemy(user, roll)
+    await attackTheEnemy(user)
 
     expect(readCombatMessages().some((line) => line.startsWith(`The ${name} writhe`))).toBe(false)
   })
 
   test("given the Poisoners' hit kills the whole stack then there is no poison line", async () => {
-    const roll = aRoll()
+    const rolls = POISONS_ONCE()
     const { user } = await startPoisoning(
       aPoisonFight({ poisoner: 'KILLING_POISONER', count: 1 }),
-      roll
+      rolls
     )
 
-    await attackTheEnemy(user, roll)
+    await attackTheEnemy(user)
 
     expect(readCombatMessages().some((line) => line.includes('writhes in pain'))).toBe(false)
   })
 
   test('given the Swordsmen are poisoned when the hero casts Cure on them then Poison is gone and their health is back', async () => {
-    const roll = aRoll()
-    const { user } = await startPoisoning(aFightAgainstPoisoners(), roll)
-    await attackThePoisoners(user, roll)
+    const rolls = POISONS_ONCE()
+    const { user } = await startPoisoning(aFightAgainstPoisoners(), rolls)
+    await attackThePoisoners(user)
 
     await castSpellAt(user, 'Cure', SWORDSMEN_NEXT_TO_THE_POISONERS)
 
@@ -297,9 +302,9 @@ describe('battle poison behavior', () => {
     'Dispel',
     'Anti-Magic'
   ])('given the Swordsmen are poisoned when the hero casts %s on them then Poison stays', async (spell) => {
-    const roll = aRoll()
-    const { user } = await startPoisoning(aFightAgainstPoisoners(), roll)
-    await attackThePoisoners(user, roll)
+    const rolls = POISONS_ONCE()
+    const { user } = await startPoisoning(aFightAgainstPoisoners(), rolls)
+    await attackThePoisoners(user)
 
     await castSpellAt(user, spell, SWORDSMEN_NEXT_TO_THE_POISONERS)
 
@@ -309,13 +314,12 @@ describe('battle poison behavior', () => {
   })
 
   test('given the Bigs are poisoned again while poisoned then they lose no more at once and the rounds start over', async () => {
-    const roll = aRoll()
-    const { user } = await startPoisoning(aPoisonFight({ monster: 'BIG' }), roll)
-    await attackTheEnemy(user, roll)
+    const rolls = POISONS_ON_BOTH_ATTACKS()
+    const { user } = await startPoisoning(aPoisonFight({ monster: 'BIG' }), rolls)
+    await attackTheEnemy(user)
     await endTheRound(user)
-    roll.poisons = true
 
-    await attackTheEnemy(user, roll)
+    await attackTheEnemy(user)
     const poisonedAgain = statOf((await readEnemy(user)).stats, 'Health')
     await playRounds(user, 2)
 
@@ -326,14 +330,13 @@ describe('battle poison behavior', () => {
   })
 
   test('given the Bigs are poisoned again after the first poison ended then their Health goes down further but never below half', async () => {
-    const roll = aRoll()
-    const { user } = await startPoisoning(aPoisonFight({ monster: 'BIG' }), roll)
-    await attackTheEnemy(user, roll)
+    const rolls = POISONS_ON_BOTH_ATTACKS()
+    const { user } = await startPoisoning(aPoisonFight({ monster: 'BIG' }), rolls)
+    await attackTheEnemy(user)
     await endTheRound(user)
     await playRounds(user, 2)
-    roll.poisons = true
 
-    await attackTheEnemy(user, roll)
+    await attackTheEnemy(user)
     const poisonedAgain = statOf((await readEnemy(user)).stats, 'Health')
     await endTheRound(user)
     await playRounds(user, 1)
@@ -345,10 +348,10 @@ describe('battle poison behavior', () => {
   test('given the Bigs are aged and then poisoned then the poison takes a tenth of the halved health', async () => {
     const { user } = await startPoisoning(
       aPoisonFight({ monster: 'BIG', army: [stack('AGER', 1), stack('POISONER', 1), STAND_BY] }),
-      aRoll()
+      ALWAYS_POISONS
     )
 
-    await attackTheEnemy(user, aRoll())
+    await attackTheEnemy(user)
     await attackBattleHexFrom(user, ENEMY_HEX.row, ENEMY_HEX.column, 'top-left')
     await waitMs(1000)
 
@@ -358,9 +361,9 @@ describe('battle poison behavior', () => {
   test('given the Bigs were poisoned when the page reloads then they still have Poison and the lowered Health', async () => {
     const eventLog = createMemoryEventLog()
     const scenario = aPoisonFight({ monster: 'BIG' })
-    const roll = aRoll()
-    const { user } = await startPoisoning(scenario, roll, { eventLog })
-    await attackTheEnemy(user, roll)
+    const rolls = POISONS_ONCE()
+    const { user } = await startPoisoning(scenario, rolls, { eventLog })
+    await attackTheEnemy(user)
 
     const { user: reloadedUser } = await reloadBattle(scenario, { eventLog })
 
