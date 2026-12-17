@@ -249,11 +249,11 @@ describe('battle breath behavior', () => {
         count: 3
       })
     )
-    await moveTheRunnerTo(user, { row: 6, column: 13 })
+    await moveTheRunnerTo(user, { row: 6, column: 12 })
 
-    await breatheOnTheTargetFrom(user, 'left')
+    await breatheOnTheTargetFrom(user, 'left', { row: 6, column: 14 })
 
-    expect(stackOn({ row: 6, column: 13 })).toBe(`Runners ${THREE_DIE_OF_TEN}`)
+    expect(stackOn({ row: 6, column: 12 })).toBe(`Runners ${THREE_DIE_OF_TEN}`)
   })
 
   test.each([
