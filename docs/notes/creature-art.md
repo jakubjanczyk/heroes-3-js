@@ -30,7 +30,7 @@ The compiler aligns the feet, scales the poses together, and reduces them to one
 
 ## Runtime
 
-The compiler records the visible height of the ready pose. CSS uses it to size the whole animation strip so a wider attack never shrinks the standing figure. Map guards keep their original interaction area and can extend above the tile. The Studio Griffin still uses separate 28-pixel-wide body and wing layers with a shared anchor.
+The compiler records the visible height of the ready pose. Each Castle unit and its upgrade share a relative height in `creature-art.css`. The map measures its own first pose once per sheet. Portraits use the available frame independently. CSS uses it to size the whole animation strip so a wider attack never shrinks the standing figure. Map guards keep their original interaction area and can extend above the tile. The Studio Griffin still uses separate 28-pixel-wide body and wing layers with a shared anchor.
 
 The source PNG stays outside the site. JavaScript turns the indexed rows into temporary transparent bitmaps shared across stacks. CSS selects a pose by moving the background. Every nearby map stack can animate. Static portraits use a transparent background. Details and recruitment reuse the Castle courtyard. Recruitment and combat share a pose strip. Reduced motion keeps the poses still.
 

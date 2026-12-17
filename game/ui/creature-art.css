@@ -1,3 +1,48 @@
+/* Relative standing height. Upgrades keep the stature of their base unit.
+   Map artwork has its own transparent padding, measured in the first pose. */
+[data-sprite="pikeman"],
+[data-sprite="halberdier"],
+[data-creature-art="pikeman"],
+[data-creature-art="halberdier"] {
+  --stature: 0.85;
+}
+[data-sprite="archer"],
+[data-sprite="marksman"],
+[data-creature-art="archer"],
+[data-creature-art="marksman"] {
+  --stature: 0.8;
+}
+[data-sprite="griffin"],
+[data-sprite="royal_griffin"],
+[data-creature-art="griffin"],
+[data-creature-art="royal_griffin"] {
+  --stature: 0.9;
+}
+[data-sprite="swordsman"],
+[data-sprite="crusader"],
+[data-creature-art="swordsman"],
+[data-creature-art="crusader"] {
+  --stature: 0.85;
+}
+[data-sprite="monk"],
+[data-sprite="zealot"],
+[data-creature-art="monk"],
+[data-creature-art="zealot"] {
+  --stature: 0.78;
+}
+[data-sprite="cavalier"],
+[data-sprite="champion"],
+[data-creature-art="cavalier"],
+[data-creature-art="champion"] {
+  --stature: 1.1;
+}
+[data-sprite="angel"],
+[data-sprite="archangel"],
+[data-creature-art="angel"],
+[data-creature-art="archangel"] {
+  --stature: 1.15;
+}
+
 .entity--monster[data-sprite] {
   background: none;
   border: 0;
@@ -20,7 +65,7 @@
     pointer-events: none;
     left: -3px;
     image-rendering: pixelated;
-    scale: 1.3;
+    scale: calc(1.3 * var(--stature));
     width: 28px;
     height: 23px;
   }
@@ -33,13 +78,11 @@
   bottom: -5px;
   left: 50%;
   translate: -50% 0;
+  scale: calc(40 * var(--stature, 1) / var(--map-height, 44));
   width: 40px;
   height: 48px;
   transform-origin: bottom;
   image-rendering: pixelated;
-}
-.entity--monster:is([data-sprite="royal_griffin"], [data-sprite="archangel"])[data-nearby]::before {
-  scale: 1.1;
 }
 @keyframes creature-watch {
   0%,
@@ -99,6 +142,7 @@
 .creature-art {
   /* Size the whole strip by the ready pose. Studio Griffins use 60px. */
   --ready-height: 60;
+  --body-height: calc(var(--stature, 1) * 64 / var(--ready-height));
   image-rendering: pixelated;
   container-type: size;
   position: absolute;
@@ -140,12 +184,12 @@
   bottom: 4%;
   translate: -50% 0;
   transform-origin: bottom;
-  scale: tan(atan2(min(98cqw, 87cqh * 64 / var(--ready-height)), 64px));
+  scale: tan(atan2(min(98cqw, 75cqh * var(--body-height)), 64px));
 }
 .battle-stack:not(.battle-stack--dead) .creature-art--battle .creature-art__sprite {
-  --size: min(128cqmin, 96cqmin * 64 / var(--ready-height));
+  --size: min(144cqh, 96cqh * var(--body-height));
   scale: tan(atan2(var(--size), 64px));
-  translate: -50% calc(-50% + (100cqmin - var(--size)) / 2);
+  translate: -50% calc(-50% + (100cqh - var(--size)) / 2);
 }
 .battle-stack:not(.battle-stack--spell-target) .has-creature-art {
   box-shadow: none;
@@ -153,11 +197,9 @@
 .battle-stack .has-creature-art {
   overflow: visible;
   inset-inline: 7%;
-  block-size: 155%;
-}
-.battle-stack--double-wide .has-creature-art {
   block-size: 133%;
 }
+
 .battle-stack:not(.battle-stack--double-wide) .creature-art--battle {
   inset-inline: -32%;
 }
@@ -257,7 +299,7 @@
 /* Leave room on either side for the lunge, even on narrow screens. */
 .creature-art--recruit .creature-art__sprite {
   z-index: 1;
-  scale: tan(atan2(min(99cqh, 76cqw, 84cqh * 64 / var(--ready-height)), 64px));
+  scale: tan(atan2(min(99cqh, 76cqw, 74cqh * var(--body-height)), 64px));
   top: auto;
   bottom: 0;
   transform-origin: 50% 100%;
