@@ -2600,3 +2600,48 @@ Decided with the user: follow what the game does (the wiki pages and the engine,
 - The Captain's Quarters over the upgraded hut (6.1), as the other hordes.
 - The Shipyard (7.10); the Grail's Carnivorous Plant (+10 Attack and Defense to defenders; 7.11).
 - Fortress's heroes, classes and map dwellings: 6.5.24.
+
+## 6.5.23b Fortress's town picture
+
+The last of Fortress's town parts. Stand-ins drawn in SVG, as the other seven towns' are: its backdrop, each of its buildings' art at the places 6.5.23a gave them (`towns.json`, `FORTRESS.picture`) and the view from its Mage Guild's window. Art only: no rule changes.
+
+Checked against the wiki's raw page source (Fortress: built at the edge of swamps, native terrain Swamp, its gallery's town background) and the reference engine's `config/factions/fortress.json` (structures and their places, background `TBFRBACK`, guild window `TPMAGEFR`, no hall extras, native terrain swamp, the Grail at 468,260). Every place in `FORTRESS.picture` matches the engine's. The look is to be matched against an in-game screenshot from the user, as Dungeon's was.
+
+### What the game shows
+
+- **The backdrop**: a murky swamp under a hazy green-grey sky; dark twisted trees and reeds, still green-brown water and mud banks, a rise of mossy rock behind the fortress. No sea drawn: the Shipyard (197,294) waits for water (7.10).
+- **No village houses**: the engine's Fortress data has no hall extras, so every hall shows none.
+- **The buildings** (places from `FORTRESS.picture`):
+  - Gnoll Hut (641,168; upgraded 641,107): reed-and-mud huts on stilts, more of them upgraded. Captain's Quarters (641,121): a bigger hut with a banner.
+  - Lizard Den (141,178; 125,163): a mound den in the mud with a dark mouth.
+  - Serpent Fly Hive (192,85; 159,19): a tall papery hive hung in a dead tree, bigger upgraded.
+  - Basilisk Pit (0,292; 0,257): a rocky pit at the front left.
+  - Gorgon Lair (15,127; 15,69): a stone pen of the swamp at the left, taller upgraded.
+  - Wyvern Nest (0,4): a nest on a high crag at the top left; the same place upgraded, drawn bigger.
+  - Hydra Pond (612,291; 587,263): a dark pool with ruined stone at the front right.
+  - Cage of Warlords (703,36): an iron cage on a pole at the top right.
+  - Glyphs of Fear (341,174): carved standing stones in front of the fortress. Blood Obelisk (349,79): a red-stained obelisk rising behind it.
+  - Mage Guild (0,200 / 0,177 / 0,135): a mud-and-reed tower at the left, a storey higher each level.
+  - Fort (368,118), Citadel (368,98), Castle (368,55): a squat stone fortress with wooden palisades, more towers with each.
+  - Halls (166,128 to 166,2): a long stilt hall, bigger and taller with each.
+  - Tavern (634,219), Marketplace (382,219), Resource Silo (448,210, timber and ore), Blacksmith (360,160, a forge with red glow).
+  - Upgrades draw the same building bigger, as the other towns' do.
+  - Not drawn: the Shipyard (7.10), the Grail's Carnivorous Plant (7.11), the Captain's Quarters over the upgraded hut (6.1: the engine's 641,68).
+
+### What we decided
+
+- The backdrop is named "Fortress's swamp" for the player who can't see it, and the Mage Guild window "View of Fortress's swamp" (our wording, as the other towns').
+- The Mage Guild window's view is a small copy of the backdrop, as agreed for the other towns.
+
+### How it is built
+
+- `app/heroes/presentation/fortress-town-art.js` next to `stronghold-town-art.js` (its shape: `app/heroes/presentation/stronghold-town-art.js:348`): `FORTRESS_TOWN_ART` with `backdropName`, `backdrop`, `buildings` keyed by the ids `FORTRESS.picture` places, and `guildWindow`; no `houses`. Shared shapes from `town-art-shapes.js`.
+- Add `FORTRESS: FORTRESS_TOWN_ART` to `TOWN_ART` in `app/heroes/presentation/town-art.js:9`. No module changes.
+- Tests: `tests/behavior/behavior.town-picture.test.js` (a "Fortress town" describe after "a Stronghold town", `:657`–`:690`, with `aMirefen` and `startInMirefen` built as `aRockfang`/`startInRockfang`, `:189`, `:197`) and `tests/behavior/behavior.mage-guild.test.js` (after the Stronghold window test, `:287`, with `fortress` read as `stronghold`, `:89`). Helpers already there: `readTownBackdrop`, `readTownHouses`, `readMageGuildWindowView` (`tests/behavior/town-screen.utils.js`).
+- The demo map's Mirefen (`town-9`, `scenarios/scenario.json:152`, Fort, Gnoll Hut, Captain's Quarters, Glyphs of Fear) is neutral; for the screenshots a hero walks in to take it, or the run gives it more buildings.
+- 6.5.22d (in progress) touches the Wyvern Monarchs and the battle; this part touches only the town art, so the two merge apart.
+
+### Left for later (6.5.23b)
+
+- The Captain's Quarters over the upgraded hut (6.1); the Shipyard (7.10); the Carnivorous Plant (7.11).
+- Animation (10.3) and real sprites (10.1).
