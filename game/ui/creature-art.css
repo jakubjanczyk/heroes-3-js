@@ -558,22 +558,31 @@
   height: 28px;
 }
 
-/* Only the entrance tile belongs to the mill. Its neighbour can hold a pickup. */
+/* Leave the right half of the two-tile Lean-To clear for the sails below. */
+.entity[data-bonus-object-type="LEAN_TO"] {
+  place-items: start;
+}
+
+/* Anchor the mill over its entrance, clear of the pickup to its right. */
 .entity[data-sprite="windmill"] {
+  --mill-scale: 1.1;
+  z-index: calc(var(--z-entity-resource-generator) + 1);
   &::before,
   &::after {
     content: "";
     position: absolute;
-    left: -4px;
+    left: -8px;
     bottom: 0;
-    scale: 0.65;
+    scale: var(--mill-scale);
+    pointer-events: none;
     transform-origin: bottom center;
     width: 40px;
     height: 48px;
   }
   &::after {
     height: 40px;
-    bottom: -1px;
+    /* The axle is 29px above the base in the original 40 × 48 drawing. */
+    bottom: calc(29px * var(--mill-scale) - 20px);
     transform-origin: center;
   }
 }
