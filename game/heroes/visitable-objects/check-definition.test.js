@@ -35,4 +35,21 @@ describe('bonus object and resource generator data', () => {
       '"{spell}" is not one of its rolls'
     ])
   })
+
+  test('a bank with no levels or messages is reported', () => {
+    const definition = {
+      name: 'Bank',
+      visits: 'oncePerGame',
+      asksFirst: 'always',
+      bank: { creature: 'IMP' },
+      messages: {}
+    }
+
+    expect(definitionProblems(definition)).toEqual([
+      'its bank has no levels',
+      'message "visited" is missing',
+      'message "gives" is missing',
+      'message "offer" is missing'
+    ])
+  })
 })

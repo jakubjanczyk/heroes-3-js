@@ -30,7 +30,7 @@ Checked against the Heroes 3 wiki's raw page source (`Creature_Bank`, `Cyclops_S
 | Dwarven Treasury | 10 / 15 / 20 / 30 Dwarves | Battle Dwarf | 2500 gold + 2 Crystal / 4000 + 3 / 5000 + 5 / 7500 + 10 | no | `#E#` |
 | Imp Cache | 20 / 30 / 40 / 60 Imps | Familiar | 1000 gold + 2 Mercury / 1500 + 3 / 2000 + 4 / 3000 + 6 | no | `#E` |
 | Medusa Stores | 4 / 6 / 8 / 10 Medusas | Medusa Queen | 2000 gold + 5 Sulfur / 3000 + 6 / 4000 + 8 / 5000 + 10 | yes | `E#` |
-| Naga Bank | 2 / 3 / 4 / 6 Nagas | Naga Queen | 4000 gold + 8 Sulfur or Gems (?) / 6000 + 12 / 8000 + 16 / 12000 + 24 | yes | `E#` |
+| Naga Bank | 2 / 3 / 4 / 6 Nagas | Naga Queen | 4000 gold + 8 Sulfur / 6000 + 12 / 8000 + 16 / 12000 + 24 | yes | `E#` |
 
 Footprints are one row, `E` the entrance (the game's object table, homm3tools' copy): the Cyclops Stockpile, Medusa Stores and Naga Bank block the tile right of the entrance, the Imp Cache the tile left of it, the Dwarven Treasury both.
 
@@ -46,11 +46,15 @@ Footprints are one row, `E` the entrance (the game's object table, homm3tools' c
 ## Decisions
 
 - Banks are bonus objects (`"kind": "BONUS_OBJECT"`), data in `game/data/bonus-objects.json`: `visits: "oncePerGame"`, `asksFirst: "always"`, a `rolls.level` per game (`weighted` 30/30/30/10, or the scenario's `level`), and a new `bank` field: `{ "layout": "bank", "levels": [{ "guards": { "creature", "count" }, "upgrade", "resources" }, …] }`. A new bank of a built kind is data only.
-- The level and whether the third stack is upgraded are rolled when the game starts, like the other per-game rolls, and become the bank's guards in `objectGuardsSlice` (`game/heroes/state/map-objects.js:256`), so they're saved and losing saves survivors with the existing `fact.box.guards.changed`.
+- The level (`level`) and whether the third stack is upgraded (`upgraded`) are rolled when the game starts, like the other per-game rolls; a scenario can set either. Until the guards first fight, they are worked out from those values (`game/heroes/visitable-objects/banks.js`); after a battle `objectGuardsSlice` holds what is left (`fact.box.guards.changed`), none once beaten.
 - The battle gets a `layout: 'bank'` from the defender: start hexes by slot for both sides, no obstacles, no war machine stacks, no Tactics phase.
 - The results window names the guards by their first stack, as for other object guards.
 - The computer's heroes say No to a bank for now (8.4).
 - The demo map gets a Cyclops Stockpile near the starting hero.
+
+## Left for later
+
+- A computer hero never walks to a bank yet (nothing weighs one), and says No if it ends a move on one; 8.4 makes it weigh a bank.
 
 ## For the build
 

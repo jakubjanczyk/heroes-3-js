@@ -5,6 +5,7 @@ import { getHeroSpellPoints } from '../spell-points.js'
 import { heroById } from '../state/hero-details.js'
 import { resourcesOf } from '../state/kingdoms.js'
 import {
+  foughtObjectGuards,
   hasAnyoneBeenInside,
   hasBeenInside,
   objectGuards,
@@ -12,6 +13,13 @@ import {
   wasVisitedThisWeek
 } from '../state/map-objects.js'
 import { canAfford } from '../treasury.js'
+import {
+  bankTreasure,
+  describeLoot,
+  isBank,
+  startingBankGuards,
+  strongestGuardsName
+} from './banks.js'
 import { boxContentsGroups } from './box-contents.js'
 import {
   choicesOf,
@@ -155,6 +163,9 @@ function foundValues(gains, definitions) {
 }
 
 function decide(definition, visitContext) {
+  if (isBank(definition) && hasUsed(definition, visitContext)) {
+    return refusal('visited')
+  }
   if (asksEveryVisit(definition)) {
     return { outcome: 'question', messageKey: 'offer', gains: [], cost: {}, rolledValues: {} }
   }
@@ -247,6 +258,9 @@ export function visitOffer({ state, definitions, entity, heroId, treasury, seenB
 export function resolveAcceptedOffer({ state, definitions, entity, heroId, choice, random }) {
   const context = contextOf({ state, definitions, entity, heroId, random })
   const definition = visitableDefinition(definitions, entity)
+  if (context && isBank(definition)) {
+    return bankAttacked(definition, context) ?? looted(definition, context)
+  }
   if (context && definition.holdsContents) {
     return attacked(definition, context) ?? opened(definition, context)
   }
@@ -300,6 +314,42 @@ function attacked(definition, { state, entity }) {
     return null
   }
   return { outcome: 'attacked', guards, message: definition.messages?.attacked }
+}
+
+export function bankGuardsLeft({ state, definitions, entity }) {
+  const definition = visitableDefinition(definitions, entity)
+  return (
+    foughtObjectGuards(state, entity.id) ??
+    startingBankGuards(definition, visitableValues(state, entity.id), definitions)
+  )
+}
+
+// A bank's guards fight as soon as the hero says yes.
+function bankAttacked(_definition, context) {
+  const guards = bankGuardsLeft(context)
+  return guards.length > 0 ? { outcome: 'attacked', guards, fightsAtOnce: true } : null
+}
+
+// The beaten bank gives its treasure once; the message names the guards by their strongest stack.
+function looted(definition, context) {
+  if (hasUsed(definition, context)) {
+    return null
+  }
+  const { values, definitions } = context
+  const resources = bankTreasure(definition, values)
+  const gains = [{ type: 'resources', resources }]
+  const found = {
+    ...values,
+    guards: strongestGuardsName(startingBankGuards(definition, values, definitions), definitions),
+    loot: describeLoot(resources, definitions)
+  }
+  return {
+    cost: {},
+    gains,
+    visits: definition.visits,
+    usesUp: true,
+    message: fillText(definition.messages?.gives, definition, found, definitions)
+  }
 }
 
 // What opening an object that holds what the map put in it gives: each group of what it holds
