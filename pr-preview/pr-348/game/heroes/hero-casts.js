@@ -1,0 +1,139 @@
+import {
+  areaTargetIds,
+  chainTargetIds,
+  getStackHexes,
+  getTurnSide,
+  hasCastThisRound,
+  spellTargetIds
+} from './battle.js'
+import { canBeSacrificed, sacrificeTargetIds } from './battle-sacrifice.js'
+import { battleSpellCostChange, canCastInBattle } from './battle-spells.js'
+import { getSpellDamageTaken } from './battle-stats.js'
+import { isOnBattlefield, isSameHex } from './battlefield.js'
+import {
+  battleSpellTargeting,
+  castsOnAllStacks,
+  cloneRounds,
+  hasSpellBook,
+  knownSpells,
+  sacrificeHealing,
+  spellCost,
+  spellDamage,
+  spellHealing,
+  spellLasting,
+  spellSkillLevel
+} from './spell-book.js'
+import { getHeroSpellPoints } from './spell-points.js'
+
+export const heroCastCost = (battle, { hero, spell, side }) =>
+  spellCost(hero, spell, battleSpellCostChange(battle.stacks, side))
+
+export function canHeroCast(battle, { hero, spell, spellId, side, definitions }) {
+  return (
+    !hasCastThisRound(battle, side) &&
+    hasSpellBook(hero) &&
+    knownSpells(hero, definitions).includes(spellId) &&
+    canCastInBattle(spell) &&
+    heroCastCost(battle, { hero, spell, side }) <=
+      getHeroSpellPoints({ entity: hero, definitions }).value
+  )
+}
+
+function chooseAreaTargets(battle, targeting, hex) {
+  if (!hex || !isOnBattlefield(hex)) {
+    return null
+  }
+  const inArea = areaTargetIds(battle, targeting, hex)
+  if (!targeting.areaNeedsTarget) {
+    return { hex, targetIds: inArea }
+  }
+  const targetIds = spellTargetIds(battle, targeting).filter((id) => inArea.includes(id))
+  return targetIds.length > 0 ? { targetIds } : null
+}
+
+function chooseSacrificeTargets(battle, targeting, { targetId, sacrificedId }) {
+  const aim = { targeting, casterSide: getTurnSide(battle) }
+  const sacrificed = battle.stacks.find(({ id }) => id === sacrificedId)
+  return sacrificeTargetIds(battle.stacks, aim).includes(targetId) &&
+    sacrificed &&
+    canBeSacrificed(sacrificed, { ...aim, raisedId: targetId })
+    ? { targetIds: [targetId], sacrificedId }
+    : null
+}
+
+function chainOf(battle, { hero, spell, random }, { targeting, targetId, hex }) {
+  const target = battle.stacks.find(({ id }) => id === targetId)
+  const landedOn =
+    hex && getStackHexes(target).some((own) => isSameHex(own, hex)) ? hex : target.hex
+  const strikes = spell.chain.strikes[spellSkillLevel(hero, spell)]
+  return chainTargetIds(battle, { targeting, targetId, hex: landedOn, strikes, random })
+}
+
+// The stacks a hero's spell hits when aimed at a stack or a hex: null when it can't be aimed
+// there, `noOne` for a spell on every stack that finds none.
+export function chooseHeroSpellTargets(battle, cast, { targetId, hex, sacrificedId }) {
+  const { hero, spell, definitions } = cast
+  const targeting = battleSpellTargeting({ hero, spell, definitions })
+  if (spell.sacrifices) {
+    return chooseSacrificeTargets(battle, targeting, { targetId, sacrificedId })
+  }
+  if (targeting.area) {
+    return chooseAreaTargets(battle, targeting, hex)
+  }
+  const targetIds = spellTargetIds(battle, targeting)
+  if (castsOnAllStacks(hero, spell)) {
+    return targetIds.length === 0 ? { noOne: true } : { targetIds }
+  }
+  if (!targetIds.includes(targetId)) {
+    return null
+  }
+  return spell.chain
+    ? { targetIds: chainOf(battle, cast, { targeting, targetId, hex }) }
+    : { targetIds: [targetId] }
+}
+
+function castDetail({ hero, spell, definitions }) {
+  if (spell.clones) {
+    return { rounds: cloneRounds(hero, definitions) }
+  }
+  if (spell.lasting) {
+    return spellLasting({ hero, spell, definitions })
+  }
+  if (spell.heals) {
+    return { healing: spellHealing({ hero, spell, definitions }) }
+  }
+  return {}
+}
+
+// The damage each stack hit takes, as it was when cast.
+// Each jump of a chain spell halves what the stack before it took.
+function damageHits(battle, { hero, spell, definitions }, targetIds) {
+  const damage = spellDamage({ hero, spell, definitions })
+  const factor = spell.chain?.factor ?? 1
+  return targetIds.map((stackId, place) => {
+    const stack = battle.stacks.find(({ id }) => id === stackId)
+    const lessened = getSpellDamageTaken(stack, damage, spell.schools ?? [])
+    return { stackId, damage: Math.floor(lessened * factor ** place) }
+  })
+}
+
+// What a hero's cast on the chosen stacks saves: the damage, healing or lasting effects as cast.
+export function heroCastDetail(battle, cast, { hex, targetIds, sacrificedId }) {
+  const { hero, spell, definitions } = cast
+  if (spell.sacrifices) {
+    const sacrificed = battle.stacks.find(({ id }) => id === sacrificedId)
+    const healing = sacrificeHealing({ hero, spell, definitions, sacrificed })
+    return { targetId: targetIds[0], sacrificedId, healing }
+  }
+  if (spell.damage) {
+    const hits = damageHits(battle, cast, targetIds)
+    if (hex || castsOnAllStacks(hero, spell)) {
+      return hex ? { hex, hits } : { hits }
+    }
+    return { targetId: targetIds[0], hits }
+  }
+  const detail = castDetail(cast)
+  return targetIds.length === 1 && !castsOnAllStacks(hero, spell)
+    ? { targetId: targetIds[0], ...detail }
+    : { targetIds, ...detail }
+}
