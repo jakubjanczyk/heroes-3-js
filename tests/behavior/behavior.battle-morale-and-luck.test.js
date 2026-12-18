@@ -716,13 +716,12 @@ describe('battle morale and luck behavior', () => {
       ])
     })
 
-    // With three stacks the Centaurs, second in the army, start on row 6, column 1.
     test('given a stack freezes then the bad morale picture shows over it', async () => {
       await startBattle(aFight({ army: threeTowns }), {
         appConfig: { moraleRandom: rollsInTurn(0, 0.99) }
       })
 
-      expect(readBattleEffects()).toEqual([{ effect: 'Bad morale', row: 6, column: 1 }])
+      expect(readBattleEffects()).toEqual([{ effect: 'Bad morale', row: 6, column: 2 }])
     })
 
     test('given a stack strikes lucky then the good luck picture shows over it', async () => {

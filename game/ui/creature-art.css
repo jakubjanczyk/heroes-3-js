@@ -1,0 +1,655 @@
+/* Relative standing height. Upgrades keep the stature of their base unit.
+   Map artwork has its own transparent padding, measured in the first pose. */
+[data-sprite="pikeman"],
+[data-sprite="halberdier"],
+[data-creature-art="pikeman"],
+[data-creature-art="halberdier"] {
+  --stature: 0.85;
+}
+[data-sprite="archer"],
+[data-sprite="marksman"],
+[data-creature-art="archer"],
+[data-creature-art="marksman"] {
+  --stature: 0.8;
+}
+[data-sprite="griffin"],
+[data-sprite="royal_griffin"],
+[data-creature-art="griffin"],
+[data-creature-art="royal_griffin"] {
+  --stature: 0.9;
+}
+[data-sprite="swordsman"],
+[data-sprite="crusader"],
+[data-creature-art="swordsman"],
+[data-creature-art="crusader"] {
+  --stature: 0.85;
+}
+[data-sprite="monk"],
+[data-sprite="zealot"],
+[data-creature-art="monk"],
+[data-creature-art="zealot"] {
+  --stature: 0.78;
+}
+[data-sprite="cavalier"],
+[data-sprite="champion"],
+[data-creature-art="cavalier"],
+[data-creature-art="champion"] {
+  --stature: 1.1;
+}
+[data-sprite="angel"],
+[data-sprite="archangel"],
+[data-creature-art="angel"],
+[data-creature-art="archangel"] {
+  --stature: 1.15;
+}
+
+.entity--monster[data-sprite] {
+  background: none;
+  border: 0;
+  box-shadow: none;
+}
+
+.entity[data-sprite="griffin"][data-nearby] {
+  &::before {
+    top: -7px;
+    transform-origin: 50% 32px;
+  }
+  &::after {
+    top: 2px;
+    transform-origin: 50% 23px;
+  }
+  &::before,
+  &::after {
+    content: "";
+    position: absolute;
+    pointer-events: none;
+    left: -3px;
+    image-rendering: pixelated;
+    scale: calc(1.3 * var(--stature));
+    width: 28px;
+    height: 23px;
+  }
+}
+.entity--monster[data-sprite]:not([data-sprite="griffin"])[data-nearby]::before {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  /* Keep the same 22px target and put the feet just inside the tile. */
+  bottom: -5px;
+  left: 50%;
+  translate: -50% 0;
+  scale: calc(40 * var(--stature, 1) / var(--map-height, 44));
+  width: 40px;
+  height: 48px;
+  transform-origin: bottom;
+  image-rendering: pixelated;
+}
+@keyframes creature-watch {
+  0%,
+  86%,
+  100% {
+    background-position-x: 0;
+  }
+  70% {
+    background-position-x: -40px;
+  }
+}
+@keyframes griffin-map-wings {
+  0%,
+  86%,
+  100% {
+    background-position-x: 0;
+  }
+  72%,
+  82% {
+    background-position-x: -28px;
+  }
+  75%,
+  79% {
+    background-position-x: -56px;
+  }
+}
+.has-creature-art {
+  background: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  overflow: hidden;
+  &::after {
+    display: none;
+  }
+}
+.army-slot__creature.has-creature-art {
+  inset: 0;
+}
+
+:is(
+    .creature-picture,
+    .fort-card__creature,
+    .dwelling-box__creature,
+    .thieves-guild__monster,
+    .info-popup__picture
+  ).has-creature-art {
+  position: relative;
+}
+.creature-picture.has-creature-art .creature-picture__name {
+  position: relative;
+  z-index: 1;
+}
+.creature-picture.has-creature-art .creature-art {
+  inset: 2% 2% 20%;
+}
+.creature-art {
+  /* Size the whole strip by the ready pose. Studio Griffins use 60px. */
+  --ready-height: 60;
+  --body-height: calc(var(--stature, 1) * 64 / var(--ready-height));
+  image-rendering: pixelated;
+  container-type: size;
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.creature-art__sprite {
+  position: absolute;
+  width: 64px;
+  height: 64px;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  scale: tan(atan2(100cqmin, 64px));
+}
+.creature-art--portrait .creature-art__sprite {
+  top: auto;
+  bottom: 0;
+  translate: -50% 0;
+  transform-origin: bottom;
+  scale: tan(atan2(min(100cqw, 97cqh), 64px));
+}
+:is(.hero-box, .town-box) .creature-art--portrait .creature-art__sprite {
+  scale: tan(atan2(88cqmin, 64px));
+}
+:is(.hero-box, .town-box) .has-creature-art + .army-slot__count {
+  background: #100d0b99;
+  padding-inline: 1px;
+}
+/* Crop the shoulders in the wide growth cells, never the helmet. */
+.creature-growth .creature-art--portrait .creature-art__sprite {
+  top: 0;
+  bottom: auto;
+  transform-origin: top;
+  scale: tan(atan2(min(96cqw, 118cqh), 64px));
+}
+:is(.creature-art--standing, .creature-art--folded) .creature-art__sprite {
+  top: auto;
+  bottom: 4%;
+  translate: -50% 0;
+  transform-origin: bottom;
+  scale: tan(atan2(min(98cqw, 75cqh * var(--body-height)), 64px));
+}
+.battle-stack:not(.battle-stack--dead) .creature-art--battle .creature-art__sprite {
+  --size: min(166cqh, 112cqh * var(--body-height));
+  scale: tan(atan2(var(--size), 64px));
+  translate: -50% calc(-50% + (100cqh - var(--size)) / 2);
+}
+.battle-stack:not(.battle-stack--spell-target) .has-creature-art {
+  box-shadow: none;
+}
+.battle-stack .has-creature-art {
+  overflow: visible;
+  inset-inline: 7%;
+  block-size: 133%;
+  inset-block-end: 25%;
+}
+.battle-stack:not(.battle-stack--dead) .has-creature-art::before {
+  content: "";
+  position: absolute;
+  inset: 88% -8% -4%;
+  background: radial-gradient(ellipse, #151009a8, transparent 70%);
+}
+
+.battle-stack:not(.battle-stack--double-wide) .creature-art--battle {
+  inset-inline: -32%;
+}
+/* Stagger two-hex figures within their footprint like the rows beneath them. */
+.battlefield__row:nth-child(odd) .battle-stack--packed .has-creature-art {
+  translate: 16% 0;
+}
+.battlefield__row:nth-child(even) .battle-stack--packed .has-creature-art {
+  translate: -16% 0;
+}
+.battle-stack--defender .creature-art {
+  scale: -1 1;
+}
+.battle-stack--dead .has-creature-art {
+  filter: grayscale(0.45) brightness(0.7);
+  inset-block-end: 12%;
+}
+.battle-stack--dead .creature-art--battle .creature-art__sprite {
+  background-position-x: -384px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .entity--monster[data-sprite][data-nearby]::before {
+    animation: creature-watch 5.3s steps(1) infinite;
+  }
+  .entity[data-sprite="griffin"][data-nearby]::before {
+    animation: griffin-map-wings 5.3s steps(1) infinite;
+  }
+  .entity--monster[data-sprite][data-nearby]:nth-child(4n + 1)::before {
+    animation-delay: -1.3s;
+  }
+  .entity--monster[data-sprite][data-nearby]:nth-child(4n + 2)::before {
+    animation-delay: -2.7s;
+  }
+  .entity--monster[data-sprite][data-nearby]:nth-child(4n + 3)::before {
+    animation-delay: -4s;
+  }
+  .battle-stack--double-wide .has-creature-art {
+    transition: translate 150ms ease-out;
+  }
+  .battle-stack:not(.battle-stack--dead, .battle-stack--petrified) .creature-art--battle {
+    transform-origin: 50% 100%;
+    animation: creature-breathe 3.2s steps(2) infinite;
+  }
+  .battle-stack--dead .creature-art {
+    animation: creature-fall 260ms ease-in;
+  }
+}
+@keyframes creature-fall {
+  from {
+    translate: 0 -25%;
+    rotate: -10deg;
+  }
+}
+@keyframes creature-breathe {
+  0%,
+  100% {
+    transform: none;
+  }
+  50% {
+    transform: scaleY(0.965);
+  }
+}
+
+.battle-stack--active .has-creature-art {
+  outline: none;
+  animation: none;
+}
+.battle-stack--active .creature-art {
+  filter: drop-shadow(0 0 2px gold) drop-shadow(0 0 1px #fff4ad);
+}
+
+/* Recruitment has room for a three-times scale sprite above the nameplate. */
+.recruit-window__creature.has-creature-art {
+  inline-size: min(274px, 55vw);
+  block-size: min(calc(199px + 1.4rem), 44vh);
+  aspect-ratio: auto;
+  box-shadow:
+    inset 0 0 0 2px #302017,
+    inset 0 0 0 3px #be944e,
+    inset 0 0 24px #151524bb,
+    0 3px 6px #180c07;
+}
+/* Keep the courtyard stationary behind the animated creature. */
+:is(.creature-art--recruit, .creature-art--standing)::before {
+  inset: 0;
+  content: "";
+  position: absolute;
+  inline-size: 132px;
+  block-size: 96px;
+  transform-origin: top left;
+  scale: tan(atan2(100cqw, 132px)) tan(atan2(100cqh, 96px));
+}
+.recruit-window__creature.has-creature-art .creature-picture__name {
+  background: linear-gradient(#422d20, #1a0f0b);
+  border-top: 1px solid #bf985c;
+  color: #ffe6ad;
+  line-height: 1rem;
+  padding: 0.2rem;
+}
+.recruit-window__creature.has-creature-art .creature-art {
+  inset: 3px 3px 1.4rem;
+}
+/* The warm masonry needs a little separation from the silhouette. */
+:is(.creature-art--recruit, .creature-art--standing) .creature-art__sprite {
+  filter: drop-shadow(0 1px 1px #21132ec9);
+}
+/* Leave room on either side for the lunge, even on narrow screens. */
+.creature-art--recruit .creature-art__sprite {
+  z-index: 1;
+  scale: tan(atan2(min(99cqh, 76cqw, 74cqh * var(--body-height)), 64px));
+  top: auto;
+  bottom: 0;
+  transform-origin: 50% 100%;
+  translate: -50% 0;
+}
+.creature-art--recruit::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 17%;
+  width: 58%;
+  height: 7%;
+  background: radial-gradient(ellipse, #221826dc 24%, #32202a88 52%, transparent 72%);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .creature-art--recruit {
+    --practice-cycle: 3.6s;
+  }
+  .creature-art--recruit .creature-art__sprite {
+    animation:
+      griffin-practice var(--practice-cycle) steps(1) infinite,
+      griffin-lunge var(--practice-cycle) linear infinite;
+  }
+  .creature-art--recruit:not([data-motion="fly"]) .creature-art__sprite {
+    animation:
+      creature-drill var(--practice-cycle) steps(1) infinite,
+      creature-step var(--practice-cycle) ease-in-out infinite;
+  }
+  .creature-art--recruit[data-motion="fly"]::after {
+    animation: griffin-shadow var(--practice-cycle) linear infinite;
+  }
+}
+@keyframes creature-drill {
+  0%,
+  46%,
+  72%,
+  100% {
+    background-position-x: 0;
+  }
+  17%,
+  61% {
+    background-position-x: -448px;
+  }
+  28% {
+    background-position-x: -64px;
+  }
+  34% {
+    background-position-x: -128px;
+  }
+  40% {
+    background-position-x: -192px;
+  }
+  50% {
+    background-position-x: -256px;
+  }
+}
+@keyframes creature-step {
+  0%,
+  27%,
+  74%,
+  100% {
+    transform: none;
+  }
+  46% {
+    transform: translateX(4px);
+  }
+  52%,
+  57% {
+    transform: translateX(10px);
+  }
+}
+/* Stand, draw back, fly forward, strike and settle on the flagstones. */
+@keyframes griffin-practice {
+  0%,
+  63%,
+  100% {
+    background-position-x: 0;
+  }
+  21%,
+  57% {
+    background-position-x: -320px;
+  }
+  26%,
+  39%,
+  53% {
+    background-position-x: -64px;
+  }
+  29%,
+  36%,
+  50% {
+    background-position-x: -128px;
+  }
+  32% {
+    background-position-x: -192px;
+  }
+  42% {
+    background-position-x: -256px;
+  }
+}
+@keyframes griffin-lunge {
+  0%,
+  15%,
+  72%,
+  100% {
+    transform: none;
+  }
+  21% {
+    transform: translateX(-3px) scaleY(0.95);
+  }
+  26% {
+    transform: translate(-6px, -4px) scale(0.93);
+  }
+  32% {
+    transform: translate(-5px, -9px) scale(0.93);
+  }
+  39% {
+    transform: translate(-2px, -6px) scale(0.93);
+  }
+  45% {
+    transform: translate(10px, -2px);
+  }
+  48% {
+    transform: translate(9px, -1px);
+  }
+  53% {
+    transform: translate(3px, -5px) scale(0.93);
+  }
+  57% {
+    transform: translate(-1px, -1px);
+  }
+  61% {
+    transform: translateX(-3px) scaleY(0.91);
+  }
+  66% {
+    transform: translateX(-1px) scaleY(0.98);
+  }
+}
+@keyframes griffin-shadow {
+  0%,
+  17%,
+  66%,
+  100% {
+    transform: none;
+    opacity: 1;
+  }
+  33% {
+    transform: translateX(-8%) scale(0.7);
+    opacity: 0.5;
+  }
+  46% {
+    transform: translateX(24%) scale(0.9);
+    opacity: 0.8;
+  }
+  53% {
+    transform: translateX(10%) scale(0.8);
+    opacity: 0.6;
+  }
+}
+@media (min-width: 42rem) and (max-height: 34rem) {
+  .recruit-window:has(.recruit-window__creature.has-creature-art:only-child) {
+    inline-size: min(42rem, calc(100% - 1rem));
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    & .recruit-window__creatures {
+      grid-column: 1;
+      grid-row: 1 / span 4;
+    }
+    & .recruit-window__creature {
+      inline-size: 14rem;
+      block-size: min(14rem, 65vh);
+    }
+  }
+}
+
+.recruit-window__creature.has-creature-art:not(:only-child) {
+  inline-size: min(12rem, 37vw);
+  block-size: min(10rem, 34vh);
+  &[aria-pressed="true"] {
+    outline: 2px solid #ffd36d;
+    outline-offset: 1px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .creature-art--recruit[data-motion="shoot"] .creature-art__sprite {
+    animation: creature-drill var(--practice-cycle) steps(1) infinite;
+  }
+}
+
+.entity[data-bonus-object-type="CAMPFIRE"],
+.entity[data-mine-type="GOLD_MINE"],
+.entity[data-sprite="windmill"] {
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  background: none;
+  font-size: 0;
+  text-shadow: none;
+  image-rendering: pixelated;
+}
+.entity[data-mine-type="GOLD_MINE"]::before {
+  inset: auto 0 0;
+  height: 56px;
+  filter: none;
+  box-shadow: none;
+}
+/* The pole ends in the rock above the left arch. Keep the existing player colour. */
+.entity[data-mine-type="GOLD_MINE"] .owner-flag {
+  inset: 1px auto auto 20px;
+  width: 3px;
+  height: 28px;
+  border: none;
+  border-top: 3px solid #ffdc72;
+  box-shadow: none;
+  background-image: linear-gradient(to right, #885123 1px, #ffdb86 1px 2px, #613514 2px);
+  filter: drop-shadow(1px 1px 0 #21160e) drop-shadow(-1px 0 0 #21160e);
+
+  &::before {
+    content: "";
+    position: absolute;
+    left: 3px;
+    width: 18px;
+    height: 12px;
+    background-color: inherit;
+    background-image: linear-gradient(
+      110deg,
+      #fff5,
+      transparent 38%,
+      #170a234d 58%,
+      transparent 85%
+    );
+    clip-path: polygon(0 0, 40% 0, 60% 15%, 100% 15%, 78% 53%, 100% 100%, 55% 100%, 35% 83%, 0 83%);
+  }
+}
+
+.entity[data-bonus-object-type="CAMPFIRE"]::before {
+  content: "";
+  position: absolute;
+  width: 28px;
+  height: 28px;
+}
+
+/* Leave the right half of the two-tile Lean-To clear for the sails below. */
+.entity[data-bonus-object-type="LEAN_TO"] {
+  place-items: start;
+}
+
+/* Anchor the mill over its entrance, clear of the pickup to its right. */
+.entity[data-sprite="windmill"] {
+  --mill-scale: 1.1;
+  z-index: calc(var(--z-entity-resource-generator) + 1);
+  &::before,
+  &::after {
+    content: "";
+    position: absolute;
+    left: -8px;
+    bottom: 0;
+    scale: var(--mill-scale);
+    pointer-events: none;
+    transform-origin: bottom center;
+    width: 40px;
+    height: 48px;
+  }
+  &::after {
+    height: 40px;
+    /* The axle is 29px above the base in the original 40 × 48 drawing. */
+    bottom: calc(29px * var(--mill-scale) - 20px);
+    transform-origin: center;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .entity[data-sprite="windmill"][data-nearby]::after {
+    animation: turn-sails 9s linear infinite;
+  }
+}
+@keyframes turn-sails {
+  to {
+    rotate: 1turn;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .battle-stack:not(.battle-stack--dead, .battle-stack--petrified) [data-creature-art="pikeman"] {
+    animation: pikeman-idle 2.8s ease-in-out infinite;
+  }
+  .creature-art--recruit[data-creature-art="pikeman"] .creature-art__sprite {
+    animation:
+      pikeman-drill 3.2s steps(1) infinite,
+      pikeman-shift 3.2s ease-in-out infinite;
+  }
+}
+@keyframes pikeman-idle {
+  50% {
+    transform: translateY(-1%);
+  }
+}
+@keyframes pikeman-drill {
+  0%,
+  35%,
+  58%,
+  100% {
+    background-position-x: 0;
+  }
+  38% {
+    background-position-x: -64px;
+  }
+  42% {
+    background-position-x: -128px;
+  }
+  46%,
+  54% {
+    background-position-x: -192px;
+  }
+  49% {
+    background-position-x: -256px;
+  }
+}
+@keyframes pikeman-shift {
+  0%,
+  30%,
+  64%,
+  100% {
+    transform: none;
+  }
+  37% {
+    transform: translateX(-3px);
+  }
+  43% {
+    transform: translate(1px, -1px);
+  }
+  51% {
+    transform: translateX(7px);
+  }
+  56% {
+    transform: translateX(3px);
+  }
+}

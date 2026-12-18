@@ -1665,6 +1665,7 @@
 }
 
 .castle-scene {
+  contain: layout paint style;
   position: relative;
   inline-size: min(100cqw, calc(100cqh * 1000 / 468));
   aspect-ratio: 1000 / 468;
@@ -1681,13 +1682,21 @@
   inline-size: 1000px;
   block-size: 468px;
   transform-origin: top left;
-  transform: translateZ(0) scale(tan(atan2(100cqw, 1000px)));
+  transform: scale(tan(atan2(100cqw, 1000px)));
 }
 
 [data-castle-art] {
   position: absolute;
   inline-size: var(--piece-width);
   block-size: var(--piece-height);
+}
+
+.castle-scene .town-screen__buildings::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: paint(castle-ground);
 }
 
 .castle-scene .town-building {
@@ -1700,8 +1709,14 @@
   transform-origin: bottom center;
   scale: tan(atan2(var(--site-width), var(--piece-width)));
 
-  &:not(:hover, :focus-visible) {
-    filter: drop-shadow(2px 3px 2px #2419098c);
+  pointer-events: none;
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: auto;
+    clip-path: var(--site-outline, inset(4%));
   }
 }
 
@@ -1748,4 +1763,16 @@
   display: flex;
   align-items: center;
   gap: var(--space-sm);
+}
+
+.town-panel__summary
+  :is(.town-panel__picture, .town-panel__hall, .town-panel__fort):has(> .town-hall__picture) {
+  background: none;
+}
+
+.town-panel__summary .town-hall__picture:has(> *) {
+  position: absolute;
+  inset: 0;
+  aspect-ratio: auto;
+  pointer-events: none;
 }

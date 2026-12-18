@@ -239,3 +239,15 @@ describe('battle strikes saved before the heads', () => {
     expect(replayed.messages.at(-1)).toBe('The Biters do 60 damage. 6 creatures perish.')
   })
 })
+
+test('replaying a battle saved with front-aligned armies preserves its opening positions', () => {
+  const battle = createBattle({
+    attacker: { army: [{ creature: 'CAVALIER', count: 1 }] },
+    defender: { army: [{ creature: 'GRIFFIN', count: 1 }] },
+    formationAnchor: 'front',
+    definitions: { monsters }
+  })
+
+  expect(findStack(battle, 'attacker').hex.column).toBe(0)
+  expect(findStack(battle, 'defender').hex.column).toBe(14)
+})

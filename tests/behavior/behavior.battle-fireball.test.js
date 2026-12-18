@@ -73,8 +73,9 @@ const STEPPED_UP_TARGET = { row: 6, column: 14 }
 const ABOVE_THE_STEPPED_UP_TARGET = { row: 5, column: 14 }
 const BELOW_THE_STEPPED_UP_TARGET = { row: 7, column: 14 }
 
-const STEPPED_UP_BACK_HALF = { row: 6, column: 15 }
-const NEXT_TO_THE_STEPPED_UP_FRONT = { row: 6, column: 13 }
+const STEPPED_UP_WIDE_FRONT = { row: 6, column: 13 }
+const STEPPED_UP_BACK_HALF = { row: 6, column: 14 }
+const NEXT_TO_THE_STEPPED_UP_FRONT = { row: 6, column: 12 }
 
 const NEXT_TO_THE_PLODDERS = { row: 5, column: 13 }
 const PLODDERS_NEXT_TO_THE_BLASTERS = { row: 5, column: 14 }
@@ -218,7 +219,7 @@ describe('battle fireball behavior', () => {
 
     await shootTheTarget(user, STEPPED_UP_BACK_HALF)
 
-    expect(stackOn(STEPPED_UP_TARGET)).toBe(`Plodders ${HALVED_FIREBALL_KILLS_THREE_OF_TEN}`)
+    expect(stackOn(STEPPED_UP_WIDE_FRONT)).toBe(`Plodders ${HALVED_FIREBALL_KILLS_THREE_OF_TEN}`)
     expect(stackOn(NEXT_TO_THE_STEPPED_UP_FRONT)).toBe('Hitters 10')
   })
 

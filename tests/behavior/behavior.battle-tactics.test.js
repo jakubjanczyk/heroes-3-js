@@ -120,7 +120,6 @@ const BAND_OF = {
 // Two stacks start in rows 3 and 9 of the first column, three in rows 3, 6 and 9.
 const FIRST_OF_TWO = { row: 3, column: 1 }
 const SECOND_OF_TWO = { row: 9, column: 1 }
-const ALONE = { row: 6, column: 1 }
 
 const aRedHero = ({ army = [stack('RUNNER'), stack('SLUG')], tactics = 'BASIC' } = {}) =>
   aHero()
@@ -218,7 +217,7 @@ describe('Tactics in battle behavior', () => {
 
       await place(user, { row: 6, column: 4 })
 
-      expect(hexOf(stackNamed('Hulk 1'))).toEqual(ALONE)
+      expect(hexOf(stackNamed('Hulk 1'))).toEqual({ row: 6, column: 2 })
     })
 
     test('a placed stack stands there when the first round starts', async () => {
