@@ -218,7 +218,7 @@
     {"id": "monster-66", "kind": "MONSTER", "type": "SERPENT_FLY", "count": 10, "tile": {"x": 50, "y": 39}},
     {"id": "monster-67", "kind": "MONSTER", "type": "BASILISK", "count": 5, "tile": {"x": 50, "y": 42}},
     {"id": "monster-68", "kind": "MONSTER", "type": "GORGON", "count": 3, "tile": {"x": 43, "y": 38}},
-    {"id": "monster-69", "kind": "MONSTER", "type": "WYVERN", "count": 2, "tile": {"x": 41, "y": 37}},
+    {"id": "monster-69", "kind": "MONSTER", "type": "WYVERN_MONARCH", "count": 2, "tile": {"x": 41, "y": 37}},
     {"id": "monster-70", "kind": "MONSTER", "type": "HYDRA", "count": 1, "tile": {"x": 46, "y": 32}},
     {"id": "chest-1", "kind": "TREASURE_CHEST", "type": "TREASURE_CHEST", "tier": 2, "tile": {"x": 8, "y": 3}},
     {"id": "chest-2", "kind": "TREASURE_CHEST", "type": "TREASURE_CHEST", "tier": 1, "tile": {"x": 2, "y": 7}},

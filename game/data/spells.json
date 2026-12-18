@@ -2158,6 +2158,30 @@
     ],
     "special": true
   },
+  "POISON": {
+    "name": "Poison",
+    "level": 1,
+    "schools": [],
+    "kind": "combat",
+    "livingOnly": true,
+    "notOnWarMachines": true,
+    "costs": [0, 0, 0, 0],
+    "lasting": {
+      "target": "enemy",
+      "castMessage": "The %s writhe in pain as the poison courses through their veins.",
+      "castMessageOne": "The %s writhes in pain as the poison courses through its veins.",
+      "curedOnly": true,
+      "growsEachRound": { "healthPercent": -10, "until": -30 },
+      "effects": { "healthPercent": [-10, -10, -10, -10] }
+    },
+    "descriptions": [
+      { "title": "Poison", "text": "Lowers the health of every creature by 10% each round." },
+      { "title": "Poison", "text": "Lowers the health of every creature by 10% each round." },
+      { "title": "Poison", "text": "Lowers the health of every creature by 10% each round." },
+      { "title": "Poison", "text": "Lowers the health of every creature by 10% each round." }
+    ],
+    "special": true
+  },
   "STONE_GAZE": {
     "name": "Stone Gaze",
     "level": 3,

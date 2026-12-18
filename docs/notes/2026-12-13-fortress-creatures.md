@@ -177,9 +177,77 @@ Refactored with this part, so a new one (the Wyvern Monarchs' poison, 6.5.22d) i
 - given the stare kills a Pikeman, then a death stare flash shows over the Pikemen
 - given the stare killed a Pikeman, when the page reloads, then the Pikemen's count and the log line are the same
 
+## The Wyvern Monarchs' poison (6.5.22d)
+
+Checked against the wiki's raw page source ("Wyvern and Wyvern Monarch" with the RoE manual quoted there, "Poisonous", "Cure", "Dispel"; the log texts in `Translation_Data/GENRLTXT.TXT`, the name in `Translation_Data/SPTRAITS.TXT`) and the reference engine (`config/creatures/fortress.json`: `SPELL_AFTER_ATTACK` poison, val 30; the `poison` ability spell in `config/spells/ability.json`; the poison's growth at a stack's turn in the server's battle flow).
+
+- **When**: after the Wyvern Monarchs' melee hit, and after their strike back (wiki: "after they have attacked or retaliated"; the engine casts after every attack). Chance 30% (both). Not when the hit killed the whole target, nor when the Monarchs are dead by then (engine). Only the target.
+- **Before the strike back** (wiki: "after the attack and before the stack has chance to retaliate"; engine order the same).
+- **Who is immune**: living stacks only: not undead, non-living (Golems, Gargoyles, Elementals) or war machines (both).
+- **What it does**: every creature's health is lowered by 10% of the creature's own health at once, the top creature losing the same (wiki: "10% of previous maximum health is reduced, and the amount of health left is reduced by the same amount"; engine: −10% at the cast). Then 10% more at each of the next rounds, for three rounds in all: −30% (wiki: "10% for every combat round for three rounds ... after three rounds ... lost 30%"; engine: −10% more at each of the stack's turns while poisoned, at most −30, once a round, not again after waiting).
+- **Removed only by Cure** (RoE manual: "Poisoning can only be removed by the cure spell"; wiki's Cure and Dispel pages list it as untouched by Dispel). So neither Dispel, Anti-Magic nor the flies' dispel take it off.
+- **Log**, after the damage line: "The Pikemen writhe in pain as the poison courses through their veins." / "The Pikeman writhes in pain as the poison courses through its veins." (`core.genrltxt.562` / `561`, the engine's poison log lines). No line when it grows (the engine writes none; the wiki says nothing).
+- **Name**: "Poison" (`SPTRAITS.TXT`). Its description in the creature window is our own wording ("Lowers the health of every creature by 10% each round."), nobody's text being found.
+
+Where the sources disagree (open questions, below):
+
+- **After the three rounds**: the wiki says the health stays lowered for the rest of the battle ("After three rounds, the creature is no longer poisoned, but the maximum health remains decreased"), and a stack poisoned again loses more, at most 50% in all. The engine gives the health back when the poison ends and never goes past 30%.
+- **Poisoned again while poisoned**: the wiki: "There is no change even if it takes a poisonous effect again" (no new 10% at once); the engine restarts the effect. Proposed: no new loss, the rounds start over (as Age).
+- **With Age**: the wiki says the two multiply ("the creature stack's health could potentially be quartered"); our Age adds percentages (`settleHealth`, `game/heroes/battle.js:1788`), as the engine does. Proposed: multiply, as the wiki.
+- **Spell immunity and magic resistance**: the engine gives the poison level 1, so creatures immune to level 1 spells (Green and Gold Dragons, Black Dragons) are spared, and the cast goes through resistance like any spell after an attack; the wiki's immune list names only the not-living ones and says nothing on resistance. Proposed: as Disease and Age, the spell's level (1) counts and resistance is rolled.
+
+## What we decided (6.5.22d)
+
+Proposed, pending the open questions:
+
+- A spell entry `POISON` in `game/data/spells.json` beside `AGE` (`:2139`): `special: true`, `level: 1`, `livingOnly`, `notOnWarMachines`, its log lines as `castMessage` / `castMessageOne`, `lasting.effects.healthPercent` −10, and a new `lasting.curedOnly: true` (kept by Dispel, Anti-Magic and the flies' dispel, taken off by Cure). The Wyvern Monarchs' `spellAfterAttack: { "spell": "POISON", "chance": 30, "rounds": 3, "skill": 0 }` (`game/data/monsters.json:2438`): rolled, resisted, saved and replayed by the code the Knights' curse and Age use.
+- Growth: a new `lasting.growsEachRound: { "healthPercent": -10 }`, applied in `countDownSpells` (`game/heroes/battle.js:711`) to a spell still on the stack, so −10 at the hit, −20 and −30 at the next two round starts, then it ends. It grows at the round's start rather than at the stack's turn (the engine): the same three steps, and it needs no turn hook.
+- If the wiki is followed: as the poison ends, what it took stays as the stack's lasting health loss (`poisonedPercent`, at most −50 with later poisonings), read by `settleHealth`; Cure while poisoned gives all of it back.
+
+## How it is built (6.5.22d)
+
+- `game/data/spells.json`, `game/data/monsters.json` as above.
+- `game/heroes/battle.js`: `castAfterAttack` (`:1356`) carries `curedOnly` and `growsEachRound` onto the stack's spell; `putSpellOn` (`:1757`) keeps the effects and resets the rounds for a stack already poisoned; `countDownSpells` (`:711`) grows it; `removeSpellsFrom` / `removeHelpfulSpellsFrom` / `removeHarmfulSpellsFrom` (`:1818`-`:1836`) and `isEndedBy` (`:1752`, Anti-Magic) keep a `curedOnly` spell, Cure takes it; `settleHealth` (`:1788`) multiplies the health changes if agreed.
+- The creature window shows "Health 70 (63)" and Poison in its spells with no change (`withStackValue`, `game/heroes/creature-window.js:108`).
+- Tests: a new `tests/behavior/behavior.battle-poison.test.js`, built as `tests/behavior/behavior.battle-aging.test.js`: a builder Poison spell (`aSpellDefinition().withLasting({ ..., curedOnly: true, growsEachRound: ... })`), a builder creature `withSpellAfterAttack({ spell: 'POISON', chance: 30, rounds: 3, skill: 0 })`, the roll set by `appConfig: { abilityRandom }`, the fixtures of `tests/behavior/battle-lasting-spells.fixtures.js` (`aCaster` with Cure, Dispel, Anti-Magic), `attackBattleHexFrom`, `castSpellAt`, `playOnToNextRound`, `readCombatMessages`, `reloadBattle` (`tests/behavior/battle.utils.js`), `readCreatureWindowStats`, `readCreatureWindowSpells` (`tests/behavior/creature-window.utils.js`).
+- `scenarios/scenario.json:221`: the Wyverns map monster becomes Wyvern Monarchs, so the player can be poisoned by their strike back in the real app.
+
+## Planned scenarios (6.5.22d)
+
+`tests/behavior/behavior.battle-poison.test.js`, against Pikemen with health 10 (Health read from the creature window):
+
+- given the Poisoners hit the Pikemen when the roll is under 30% then the log says "The Pikemen writhe in pain as the poison courses through their veins." after the damage line
+- given one Pikeman is hit when the roll is under 30% then the log says "The Pikeman writhes in pain as the poison courses through its veins."
+- given the roll is 30% then the log has no poison line and Health is unchanged
+- given the Pikemen are poisoned then their creature window shows Poison and Health 10 (9), and the top creature lost 1
+- given the Pikemen were poisoned when the next round starts then Health is 10 (8), and the round after 10 (7)
+- given the Pikemen were poisoned when the fourth round starts then Poison is gone from the creature window (and Health stays 10 (7), or is back to 10, by the answer)
+- given the poisoned Pikemen strike back then they strike back with the lowered health (a hit kills by it)
+- given the Swordsmen attack the Poisoners and are struck back with the roll under 30% then the Swordsmen are poisoned
+- given the Poisoners hit undead or non-living creatures when the roll is under 30% then nothing is poisoned
+- given the Poisoners' hit kills the whole stack then there is no poison line
+- given the Swordsmen are poisoned when the hero casts Cure then Poison is gone and their health is back
+- given the Swordsmen are poisoned when the hero casts Dispel or Anti-Magic on them then Poison stays
+- given the Pikemen are poisoned again while poisoned then they lose no more at once and the rounds start over
+- given the Pikemen were poisoned when the page reloads then Poison and the lowered Health are the same
+- if the wiki is followed: given the Pikemen are poisoned again after the first poison ended then Health goes down 10% more, never below half
+- if multiplied: given the Pikemen are aged and poisoned then Health is 10 → 5 → 5 × 0.9
+
+## Built (6.5.22d)
+
+- Approved answers: the lost health stays after the poison ends (`lingeringHealthPercent` on the stack, at most −50 with later poisonings); poisoned again while poisoned loses nothing at once and the rounds start over; Age and Poison multiply in `settleHealth`; the spell's level 1 and magic resistance count; it grows at each round's start.
+- `POISON` in `game/data/spells.json` (`curedOnly`, `growsEachRound: { healthPercent: -10, until: -30 }`), the Wyvern Monarchs' `spellAfterAttack`. A `curedOnly` spell is kept by Dispel, Anti-Magic and the flies' dispel (`removable: false`); Cure takes it and the lingering loss off.
+- The tests read the immediate loss while a slow stand-by stack of the hero's has its turn; the Swordsmen's cases are read once the next round started (−20%).
+- The demo map's Wyverns are Wyvern Monarchs.
+
+## Left for later (6.5.22d)
+
+- The computer weighing the poison when picking a target: with the smarter combat AI (5.7b).
+- The poison's own picture over the stack and its sound (10.4): the spell-hit flash stands in, as for Age.
+- Resurrecting a poisoned stack by its lowered health: with Resurrection, if not already so through `health`.
+
 ## Left for later (6.5.22)
 
-- 6.5.22d as above, planned with its own sources check when it comes.
 - The Mighty Gorgons' stare under Berserk kills their own side's creatures as any berserk attack hits them; nothing of its own.
 - The hover's damage estimate shows only the target's, as for the Cerberi.
 - The Gnolls' Captain's Quarters growth: with Fortress's town.
