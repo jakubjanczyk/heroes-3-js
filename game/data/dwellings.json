@@ -62,5 +62,12 @@
   "OGRE_FORT": {"name":"Ogre Fort","creature":"OGRE","footprint":[{"x":-1,"y":-1},{"x":0,"y":-1},{"x":-1,"y":0}]},
   "CLIFF_NEST": {"name":"Cliff Nest","creature":"ROC","guards":9},
   "CYCLOPS_CAVE": {"name":"Cyclops Cave","creature":"CYCLOPS","guards":6},
-  "BEHEMOTH_CRAG": {"name":"Behemoth Crag","creature":"BEHEMOTH","guards":3}
+  "BEHEMOTH_CRAG": {"name":"Behemoth Crag","creature":"BEHEMOTH","guards":3},
+  "GNOLL_HUT": {"name":"Gnoll Hut","creature":"GNOLL","footprint":[{"x":-1,"y":0}]},
+  "LIZARD_DEN": {"name":"Lizard Den","creature":"LIZARDMAN","footprint":[{"x":-1,"y":0}]},
+  "SERPENT_FLY_HIVE": {"name":"Serpent Fly Hive","creature":"SERPENT_FLY","footprint":[{"x":-1,"y":0}]},
+  "BASILISK_PIT": {"name":"Basilisk Pit","creature":"BASILISK","footprint":[{"x":-1,"y":0}]},
+  "GORGON_LAIR": {"name":"Gorgon Lair","creature":"GORGON","guards":9,"footprint":[{"x":-1,"y":0}]},
+  "WYVERN_NEST": {"name":"Wyvern Nest","creature":"WYVERN","guards":6,"footprint":[{"x":1,"y":0}]},
+  "HYDRA_POND": {"name":"Hydra Pond","creature":"HYDRA","guards":3,"footprint":[{"x":1,"y":0}]}
 }

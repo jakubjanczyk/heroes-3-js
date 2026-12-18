@@ -2645,3 +2645,114 @@ Checked against the wiki's raw page source (Fortress: built at the edge of swamp
 
 - The Captain's Quarters over the upgraded hut (6.1); the Shipyard (7.10); the Carnivorous Plant (7.11).
 - Animation (10.3) and real sprites (10.1).
+
+## 6.5.24 Fortress's heroes and map dwellings
+
+Fortress's two hero classes, its sixteen heroes with their specialties, its seven creature dwellings on the adventure map, and Fortress's column in every class's tavern odds. All data, as Stronghold's (6.5.21) were. It needs only Fortress's creatures (6.5.22a, merged) and town (6.5.23a, merged). It touches `hero-classes.json`, `heroes.json`, `dwellings.json` and `scenarios/scenario.json`; 6.5.22d (in progress) touches `monsters.json` and the battle, 6.5.23b (in progress) the town picture, so they merge apart.
+
+Checked against the game's hero class and hero tables (`HcTraits.txt` and `HoTraits.txt`, an English copy on GitHub: `szemcse/Heroes_3`, `Data/H3ab_bmp_lod/TXT/`), the wiki's copy of `HeroSpec.txt` (one row per hero, in the game's hero order), the reference engine's Fortress hero config and map dwelling config, the Heroes 3 wiki's raw page source (Beastmaster, Witch, and the sixteen heroes' pages, `{{swh|…|…}}` giving Shadow of Death's second), and the game's object table (homm3tools' copy) for the dwellings' footprints.
+
+### The hero classes
+
+| | Beastmaster | Witch |
+|---|---|---|
+| Kind | Might | Magic |
+| Attack / Defense / Power / Knowledge at the start | 0 / 4 / 1 / 1 | 0 / 1 / 2 / 2 |
+| A level up to 9 (Attack / Defense / Power / Knowledge, %) | 30 / 50 / 10 / 10 | 5 / 15 / 40 / 40 |
+| From level 10 | 30 / 30 / 20 / 20 | 20 / 20 / 30 / 30 |
+
+- Secondary skill weights (Beastmaster / Witch): Pathfinding 8 / 2, Archery 7 / 3, Logistics 8 / 3, Scouting 7 / 2, Diplomacy 1 / 2, Navigation 8 / 6, Leadership 5 / 1, Wisdom 2 / 8, Mysticism 2 / 8, Luck 2 / 4, Ballistics 7 / 8, Eagle Eye 1 / 10, Necromancy 0 / 0, Estates 1 / 1, Fire Magic 0 / 3, Air Magic 1 / 3, Water Magic 2 / 3, Earth Magic 3 / 3, Scholar 1 / 7, Tactics 6 / 1, Artillery 8 / 1, Learning 4 / 4, Offense 5 / 2, Armorer 10 / 4, Intelligence 1 / 7, Sorcery 1 / 8, Resistance 5 / 0, First Aid 6 / 8 (the game's class table; the wiki's class pages agree on every skill they list, their Interference being Horn of the Abyss's).
+- Beastmasters start with no spell book (might class); every Witch has one with her spell.
+- The class's army (both classes): Gnolls 10–20, Lizardmen 4–7, Serpent Flies 2–4 (the game's hero table and the wiki's `nmb_`, Shadow of Death's numbers; Horn of the Abyss's 15–25 and 3–4 left out).
+
+### The tavern's odds
+
+The game's class table, Fortress's column (and the Fortress classes' row):
+
+| Class | Castle | Rampart | Tower | Inferno | Necropolis | Dungeon | Stronghold | Fortress |
+|---|---|---|---|---|---|---|---|---|
+| Knight, Cleric, Druid, Wizard, Heretic, Necromancer, Warlock, Battle Mage | | | | | | | | 6 |
+| Ranger, Alchemist, Demoniac, Death Knight, Overlord, Barbarian | | | | | | | | 5 |
+| Beastmaster | 6 | 6 | 6 | 6 | 6 | 6 | 6 | 6 |
+| Witch | 6 | 6 | 6 | 6 | 6 | 6 | 5 | 6 |
+
+- The other classes' existing columns don't change. Only the game's class table has these (as for 6.5.18's and 6.5.21's odds). The rule is 6.5.12's (`classOdds`, `game/heroes/tavern.js:67`); only the data grows.
+
+### The heroes
+
+| Hero | Class | Skills | Spell | Starting army | Specialty (short name / its data) |
+|---|---|---|---|---|---|
+| Bron | Beastmaster | Basic Armorer, Basic Resistance | – | Gnolls 10–20, Basilisks 4–7, Serpent Flies 2–4 | Basilisks / `creature: BASILISK` |
+| Drakon | Beastmaster | Basic Armorer, Basic Leadership | – | Gnolls 10–20 three times | Gnolls / `creature: GNOLL` |
+| Wystan | Beastmaster | Basic Armorer, Basic Archery | – | Lizardmen 4–7 three times | Lizardmen / `creature: LIZARDMAN` |
+| Tazar | Beastmaster | Advanced Armorer | – | the class's | Armorer / text only (4.4.3) |
+| Alkin | Beastmaster | Basic Armorer, Basic Offense | – | the class's | Gorgons / `creature: GORGON` |
+| Korbac | Beastmaster | Basic Armorer, Basic Pathfinding | – | Gnolls 10–20, Serpent Flies 2–4 twice (open question) | Serpent Flies / `creature: SERPENT_FLY` |
+| Gerwulf | Beastmaster | Basic Armorer, Basic Artillery | – | Gnolls 10–20, Ballista, Serpent Flies 2–4 | Ballista / `creature: BALLISTA` |
+| Broghild | Beastmaster | Basic Armorer, Basic Scouting | – | the class's | Wyverns / `creature: WYVERN` |
+| Mirlanda | Witch | Advanced Wisdom | Weakness | the class's | Weakness / text only (4.4.4) |
+| Rosic | Witch | Basic Wisdom, Basic Mysticism | Magic Arrow | the class's | Mysticism / text only (4.4.3) |
+| Voy | Witch | Basic Wisdom, Basic Navigation | Slow | the class's | Navigation / text only (7.10) |
+| Verdish | Witch | Basic Wisdom, Basic First Aid | Protection from Fire | Gnolls 10–20, First Aid Tent, Serpent Flies 2–4 | First Aid / text only (4.4.3) |
+| Merist | Witch | Basic Wisdom, Basic Learning | Stone Skin | the class's | Stone Skin / text only (4.4.4) |
+| Styg | Witch | Basic Wisdom, Basic Sorcery | Shield | the class's | Sorcery / text only (4.4.3) |
+| Andra | Witch | Basic Wisdom, Basic Intelligence | Dispel | the class's | Intelligence / text only (4.4.3) |
+| Tiva | Witch | Basic Wisdom, Basic Eagle Eye | Stone Skin | the class's | Eagle Eye / text only (4.4.3) |
+
+- Skills and spells: the engine's config and the wiki agree on every hero. Bron's Resistance is Shadow of Death's (Horn of the Abyss gives Interference).
+- Armies: the wiki and the game's hero table agree on the counts; the table's creature column is marked "reference only". They differ on two creatures:
+  - Bron's second stack: Basilisks on the wiki and in the engine's config, Lizardmen in the table's reference column. Taken as Basilisks (two sources).
+  - Korbac's third stack: Serpent Flies on the wiki, Dragon Flies in the table's reference column; the engine's config gives him the class's army. Open question; Serpent Flies twice proposed.
+- Gerwulf's Ballista and Verdish's First Aid Tent are war machines in the starting army, as Gurnisson's and Rion's (`{ "warMachine": "BALLISTA" }`, `{ "warMachine": "FIRST_AID_TENT" }`).
+- Specialties: the short name and right-click text word for word from `HeroSpec.txt` (rows 112–127, Bron first, as the engine's hero indices); the engine's config agrees on each kind. The creature ones (Bron, Drakon, Wystan, Alkin, Korbac, Broghild, and Gerwulf's Ballista) work at once through 4.4.2's rule (`specialtyCreatureBonus`, `game/heroes/hero-specialty.js:27`): the creature and its upgrade, 5% of Attack and Defense per creature-level steps of the hero's level, +1 Speed. The texts:
+  - Bron: "Increases the Attack and Defense skills of any Basilisks or Greater Basilisks for each level attained after 4th level."
+  - Drakon: "Increases the Attack and Defense skills of any Gnolls or Gnoll Marauders for each level attained after 1st level."
+  - Wystan: "Increases the Attack and Defense skills of any Lizardmen or Lizard Warriors for each level attained after 2nd level."
+  - Tazar: "Tazar receives a 5% per level bonus to his Armorer skill percentage."
+  - Alkin: "Increases the Attack and Defense skills of any Gorgons or Mighty Gorgons for each level attained after 5th level."
+  - Korbac: "Increases the Attack and Defense skills of any Serpent or Dragon Flies for each level attained after 3rd level."
+  - Gerwulf: "Increases the Attack and Defense skill of any Ballista for each level attained after 4th level."
+  - Broghild: "Increases the Attack and Defense skills of any Wyverns or Wyvern Monarchs for each level attained after 6th level."
+  - Mirlanda: "Casts Weakness with increased effect, based on hero level compared to the level of the target unit (the bonus is greater when used on weaker units)."
+  - Rosic: "Receives a 5% per level bonus to Mysticism skill."
+  - Voy: "Receives a 5% per level bonus to Navigation skill percentage."
+  - Verdish: "Receives a 5% per level bonus to First Aid skill."
+  - Merist: "Casts Stone Skin with increased effect, based on her level compared to the level of the target unit (the bonus is greater when used on weaker units)."
+  - Styg: "Receives a 5% per level bonus to Sorcery skill percentage."
+  - Andra: "Receives a 5% per level bonus to Intelligence skill percentage."
+  - Tiva: "Receives a 5% per level bonus to Eagle Eye skill percentage."
+- All seven spells and both war machines are already in the data.
+
+### The map dwellings
+
+| Dwelling | Creature | Guards | Footprint (bottom row last) |
+|---|---|---|---|
+| Gnoll Hut | Gnoll | – | `#E` |
+| Lizard Den | Lizardman | – | `#E` |
+| Serpent Fly Hive | Serpent Fly | – | `#E` |
+| Basilisk Pit | Basilisk | – | `#E` |
+| Gorgon Lair | Gorgon | 9 | `#E` |
+| Wyvern Nest | Wyvern | 6 | `E#` |
+| Hydra Pond | Hydra | 3 | `E#` |
+
+- Footprints from the game's object table (homm3tools' copy: `Lizard Den0` 195, `Basilisk Pit0` 196, `Gorgon Lair0` 197, `Wyvern Nest0` 198, `Hydra Pond0` 199, `Gnoll Hut0` 205, `Serpent Fly Hive0` 206), decoded as before (the decoder gives Marletto Tower `#E`, the Wolf Pen `#.` over `#E` and the Ogre Fort `##` over `#E`, as in the repo). The Wyvern Nest and Hydra Pond block the tile right of the entrance, as the Labyrinth (`{ "x": 1, "y": 0 }`). Names: the object table and the engine's dwelling config agree.
+- Guards: three weeks of the creature for levels 5–7 (Gorgons 3, Wyverns 2, Hydras 1 a week, `game/data/monsters.json`), the rule of 7.4.
+
+### What we decided
+
+- The demo map gets the Gnoll Hut, Lizard Den, Serpent Fly Hive and Basilisk Pit on row 38 below Mirefen, entrances about 54,38, 56,38, 58,38 and 60,38 (row 38 from x 48 to 60 is free). To be checked with `node scripts/demo-map.mjs 56,38` while building. No Fortress hero on the map, as the tavern offers them.
+- The skill and spell specialties get their text only, as Crag Hack's and Gird's did; their effects come with 4.4.3 and 4.4.4.
+
+### How it is built
+
+- `game/data/hero-classes.json`: `BEASTMASTER` and `WITCH` after `BATTLE_MAGE` (`:303`), `town: "FORTRESS"`, their start, chances, weights and `startingArmy` (`GNOLL` 10–20, `LIZARDMAN` 4–7, `SERPENT_FLY` 2–4), `tavernChances` with the eight columns above; every other class gets `"FORTRESS"` in its `tavernChances` as the table says.
+- `game/data/heroes.json`: the sixteen heroes after Saurug (`:813`) in the table's order; the Witches with `spellBook: true` and `spells` (`WEAKNESS`, `MAGIC_ARROW`, `SLOW`, `PROTECTION_FROM_FIRE`, `STONE_SKIN`, `SHIELD`, `DISPEL`); `startingArmy` only for Bron, Drakon, Wystan, Korbac, Gerwulf and Verdish; `specialty` `{ name, description }` with `creature` for the creature ones.
+- `game/data/dwellings.json` (after `BEHEMOTH_CRAG`, `:65`): the seven dwellings; `footprint` `[{ "x": 1, "y": 0 }]` for the Wyvern Nest and Hydra Pond, `guards` for the top three.
+- `scenarios/scenario.json`: four `DWELLING` entities (`dwelling-27` to `dwelling-30`) on row 38 (after `dwelling-26`, `:326`).
+- No code. Tests: none ("Adding a town", step 8: a part that is all data needs no new tests). Hiring a hero with a spell book, a hero's own starting army and war machine (`tests/behavior/behavior.town-tavern.test.js`), dwellings with footprints and guards (`tests/behavior/behavior.map-dwellings.test.js`), and the specialty box and creature specialties (`tests/behavior/behavior.hero-specialties.test.js`, `behavior.creature-specialties.test.js`) are already tested. The full suite proves the data loads; the screenshots show a Fortress hero in a tavern with the specialty in the hero screen, and a Fortress dwelling visited.
+
+### Left for later (6.5.24)
+
+- The skill and spell specialties' effects (4.4.3, 4.4.4); Voy's Navigation with boats (7.10); portraits (4.4).
+- The Gorgon Lair, Wyvern Nest and Hydra Pond aren't on the demo map.
+- Conflux's column in the tavern odds: with its heroes.
