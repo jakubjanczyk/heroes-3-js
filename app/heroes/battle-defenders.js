@@ -5,7 +5,7 @@ import {
   hasFullBackpack,
   withoutWarMachines
 } from '../../game/heroes/artifacts.js'
-import { getArmyAfterBattle, heroBattleSide } from '../../game/heroes/battle.js'
+import { BATTLE_LAYOUT_BANK, getArmyAfterBattle, heroBattleSide } from '../../game/heroes/battle.js'
 import { BATTLE_OUTCOME_LOST } from '../../game/heroes/battle-results.js'
 import {
   BATTLE_DEFENDER_ENEMY_HERO,
@@ -38,6 +38,7 @@ import {
   townCaptureExperience
 } from '../../game/heroes/town-garrison.js'
 import { NO_DEFENDER_BONUSES, townDefenderBonuses } from '../../game/heroes/town-visit-bonuses.js'
+import { BATTLE_DEFENDER_BANK_GUARDS } from '../../game/heroes/visitable-objects/banks.js'
 import { BATTLE_DEFENDER_BOX_GUARDS } from '../../game/heroes/visitable-objects/box-contents.js'
 import { heroOwner } from '../../game/state/queries.js'
 import {
@@ -162,6 +163,9 @@ const boxGuards = {
     emit(APP_FACT_BOX_GUARDS_CHANGED, { entityId, stacks: survivingGuards(survivors) })
   }
 }
+
+// A creature bank's guards stand around the hero's army; once beaten, the bank gives its treasure.
+const bankGuards = { ...boxGuards, layout: BATTLE_LAYOUT_BANK }
 
 // The results window names a garrison by its strongest creature. Beating it takes the town; the
 // hero stays on the tile next to its gate.
@@ -300,6 +304,7 @@ const defenders = {
   [BATTLE_DEFENDER_DWELLING_GUARDS]: dwellingGuards,
   [BATTLE_DEFENDER_ARTIFACT_GUARDS]: artifactGuards,
   [BATTLE_DEFENDER_BOX_GUARDS]: boxGuards,
+  [BATTLE_DEFENDER_BANK_GUARDS]: bankGuards,
   [BATTLE_DEFENDER_TOWN_GARRISON]: townGarrison,
   [BATTLE_DEFENDER_ENEMY_HERO]: enemyHero
 }
