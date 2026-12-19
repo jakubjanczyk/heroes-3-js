@@ -119,6 +119,20 @@
   }
 }
 
+.hill-fort__upgrade--done:disabled {
+  filter: none;
+  background: linear-gradient(180deg, #f5dc63, #d2a52a 55%, #8f6a12);
+}
+
+.hill-fort__check {
+  block-size: 1.2rem;
+  fill: none;
+  stroke: #2b1a05;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
 .hill-fort__arrows {
   block-size: 1.2rem;
   fill: #f2d23c;

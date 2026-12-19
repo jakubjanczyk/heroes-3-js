@@ -14,7 +14,6 @@ import {
 } from '../../events.js'
 import { defineModule } from '../../modules/shared/module-runtime.js'
 
-const ALREADY_UPGRADED = 'This creature is already upgraded.'
 const CANT_AFFORD = 'You cannot afford to upgrade this creature.'
 const ALL_ALREADY_UPGRADED = 'All creatures are already upgraded.'
 const CANT_AFFORD_ALL = 'You cannot afford to upgrade all creatures.'
@@ -131,12 +130,10 @@ export const registerHillFortModule = defineModule(
 
     function upgradeOne(visitor, upgrades, slot) {
       const upgrade = upgrades[slot]
-      if (!visitor.hero.army?.[slot]) {
+      if (!upgrade) {
         return
       }
-      if (!upgrade) {
-        notify(ALREADY_UPGRADED)
-      } else if (!canPay(upgrade.cost)) {
+      if (!canPay(upgrade.cost)) {
         notify(CANT_AFFORD)
       } else {
         pay(

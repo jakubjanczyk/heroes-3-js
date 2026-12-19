@@ -2568,6 +2568,13 @@
       "GOLD_PILE": 250
     },
     "aiValue": 356,
+    "spellVulnerability": [
+      "LIGHTNING_BOLT",
+      "CHAIN_LIGHTNING",
+      "TITANS_LIGHTNING_BOLT",
+      "ARMAGEDDON"
+    ],
+    "opposes": ["EARTH_ELEMENTAL", "MAGMA_ELEMENTAL"],
     "immuneToSpells": ["METEOR_SHOWER"],
     "abilities": ["nonLiving", "neutralMorale", "immuneToMindSpells"],
     "abilityText": "Lightning and firestorm vulnerability."
@@ -2590,6 +2597,13 @@
       "GOLD_PILE": 275
     },
     "aiValue": 486,
+    "spellVulnerability": [
+      "LIGHTNING_BOLT",
+      "CHAIN_LIGHTNING",
+      "TITANS_LIGHTNING_BOLT",
+      "ARMAGEDDON"
+    ],
+    "opposes": ["EARTH_ELEMENTAL", "MAGMA_ELEMENTAL"],
     "immuneToSpells": ["METEOR_SHOWER"],
     "casts": {
       "times": 3,
@@ -2620,6 +2634,8 @@
       "GOLD_PILE": 300
     },
     "aiValue": 315,
+    "spellVulnerability": ["FIREBALL", "INFERNO", "ARMAGEDDON"],
+    "opposes": ["FIRE_ELEMENTAL", "ENERGY_ELEMENTAL"],
     "immuneToSpells": ["ICE_BOLT", "FROST_RING"],
     "abilities": ["nonLiving", "neutralMorale", "immuneToMindSpells", "doubleWide"],
     "abilityText": "Immune to ice. Vulnerable to fire."
@@ -2642,6 +2658,8 @@
       "GOLD_PILE": 375
     },
     "aiValue": 380,
+    "spellVulnerability": ["FIREBALL", "INFERNO", "ARMAGEDDON"],
+    "opposes": ["FIRE_ELEMENTAL", "ENERGY_ELEMENTAL"],
     "immuneToSpells": ["ICE_BOLT", "FROST_RING"],
     "casts": {
       "times": 3,
@@ -2672,6 +2690,8 @@
       "GOLD_PILE": 350
     },
     "aiValue": 345,
+    "spellVulnerability": ["ICE_BOLT", "FROST_RING"],
+    "opposes": ["WATER_ELEMENTAL", "ICE_ELEMENTAL"],
     "spellSchoolImmunity": ["FIRE"],
     "abilities": ["nonLiving", "neutralMorale", "immuneToMindSpells"],
     "abilityText": "Immune to fire. Vulnerable to ice."
@@ -2694,6 +2714,8 @@
       "GOLD_PILE": 400
     },
     "aiValue": 470,
+    "spellVulnerability": ["ICE_BOLT", "FROST_RING"],
+    "opposes": ["WATER_ELEMENTAL", "ICE_ELEMENTAL"],
     "spellSchoolImmunity": ["FIRE"],
     "casts": {
       "times": 3,
@@ -2723,6 +2745,8 @@
       "GOLD_PILE": 400
     },
     "aiValue": 330,
+    "spellVulnerability": ["METEOR_SHOWER"],
+    "opposes": ["AIR_ELEMENTAL", "STORM_ELEMENTAL"],
     "immuneToSpells": ["LIGHTNING_BOLT", "CHAIN_LIGHTNING", "TITANS_LIGHTNING_BOLT", "ARMAGEDDON"],
     "abilities": ["nonLiving", "neutralMorale", "immuneToMindSpells"],
     "abilityText": "Meteor shower vulnerability."
@@ -2745,6 +2769,8 @@
       "GOLD_PILE": 500
     },
     "aiValue": 490,
+    "spellVulnerability": ["METEOR_SHOWER"],
+    "opposes": ["AIR_ELEMENTAL", "STORM_ELEMENTAL"],
     "immuneToSpells": ["LIGHTNING_BOLT", "CHAIN_LIGHTNING", "TITANS_LIGHTNING_BOLT", "ARMAGEDDON"],
     "casts": {
       "times": 3,
@@ -2774,6 +2800,7 @@
       "GOLD_PILE": 750
     },
     "aiValue": 1669,
+    "halfDamageAgainst": "mindImmune",
     "attacksAllAdjacent": true,
     "abilities": ["nonLiving", "neutralMorale", "immuneToMindSpells", "noRetaliation"],
     "abilityText": "Attacks all adjacent enemies w/o retaliation. Mind spell immunity."
@@ -2796,6 +2823,7 @@
       "GOLD_PILE": 800
     },
     "aiValue": 2012,
+    "halfDamageAgainst": "spellImmune",
     "spellLevelImmunity": 5,
     "attacksAllAdjacent": true,
     "abilities": ["nonLiving", "neutralMorale", "immuneToMindSpells", "noRetaliation"],

@@ -107,12 +107,12 @@ function castDetail({ hero, spell, definitions }) {
 
 // The damage each stack hit takes, as it was when cast.
 // Each jump of a chain spell halves what the stack before it took.
-function damageHits(battle, { hero, spell, definitions }, targetIds) {
+function damageHits(battle, { hero, spell, spellId, definitions }, targetIds) {
   const damage = spellDamage({ hero, spell, definitions })
   const factor = spell.chain?.factor ?? 1
   return targetIds.map((stackId, place) => {
     const stack = battle.stacks.find(({ id }) => id === stackId)
-    const lessened = getSpellDamageTaken(stack, damage, spell.schools ?? [])
+    const lessened = getSpellDamageTaken(stack, damage, spell.schools ?? [], spellId)
     return { stackId, damage: Math.floor(lessened * factor ** place) }
   })
 }
