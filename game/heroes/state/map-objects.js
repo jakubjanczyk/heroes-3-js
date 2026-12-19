@@ -274,6 +274,11 @@ export function objectGuards(state, entityId) {
   return state.objectGuards?.[entityId] ?? []
 }
 
+// Null until the object's guards have fought, for an object whose guards the game sets.
+export function foughtObjectGuards(state, entityId) {
+  return state.objectGuards?.[entityId] ?? null
+}
+
 export function mineOwner(state, mineId) {
   return state.mines[mineId]?.owner ?? null
 }
