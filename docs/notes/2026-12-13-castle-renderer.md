@@ -18,7 +18,7 @@ The left ridge, bay, keep and market follow the Castle town references. The empt
 
 ## Size and lifetime
 
-The pack is 163,088 bytes. The WebAssembly module is 3,141 bytes. Together with the loader, worker, shared bitmap helper and ground painter the files total 178,711 bytes before HTTP compression. The worker terminates after sending the sheet and its layout to the page. Chrome keeps the 4.45 MB bitmap URL for the lifetime of the document. All Castle towns, including their previews, reuse it across visits and game restarts. A failed installation revokes its URL. The bitmap size excludes the browser's own decoded copy and other renderer allocations.
+The pack is 166,988 bytes. The WebAssembly module is 3,141 bytes. Together with the loader, worker, shared bitmap helper and ground painter the files total 182,611 bytes before HTTP compression. The worker terminates after sending the sheet and its layout to the page. Chrome keeps the 4.46 MB bitmap URL for the lifetime of the document. All Castle towns, including their previews, reuse it across visits and game restarts. A failed installation revokes its URL. The bitmap size excludes the browser's own decoded copy and other renderer allocations.
 
 ## Rebuild
 
@@ -27,6 +27,8 @@ Pages publishes the checked-in pack and module. Run `sh scripts/build-castle.sh`
 ```sh
 node scripts/pack-castle.mjs /path/to/illustrations
 ```
+
+Each outline includes the parts hidden by neighbouring buildings. Where the illustration lacks a wall, `extendFacade` continues bays, windows and stonework from the same building during packing. The town layers the complete drawings by their baselines. Cards and popups display each drawing on its own.
 
 To change a boundary, edit the polygon in `scripts/castle-layers.mjs`. Coordinates use the 1000 × 468 scene. Set the corresponding centre, baseline and width in `app/heroes/presentation/castle-landscape.js`. Inspect the site with and without its neighbours and check the same cutout in the Hall and the info popup.
 
