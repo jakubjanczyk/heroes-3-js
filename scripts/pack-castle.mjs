@@ -1,52 +1,6 @@
-import { readFileSync, writeFileSync } from 'node:fs'
+import { writeFileSync } from 'node:fs'
 import { gzipSync } from 'node:zlib'
-import { extendHall, WALL_WIDTH } from './town-hall-wall.mjs'
-
-function stops(line, hall, y) {
-  const points = Array.from(line.matchAll(/#([\da-f]+) (\d+)\.5px/g), ([, hex, x]) => ({
-    x: Number(x),
-    hex
-  }))
-  return (hall ? extendHall(points, y) : points).map(({ x, hex }) => {
-    const color = Number.parseInt(hex.slice(0, 6), 16)
-    const alpha = hex.length === 8 ? Number.parseInt(hex.slice(6), 16) : 255
-    return { x, channels: [color >> 16, (color >> 8) & 255, color & 255, alpha] }
-  })
-}
-
-function readRow(row, points) {
-  let i = 0
-  for (let x = 0; x < row.length / 4; x++) {
-    while (i + 1 < points.length && points[i + 1].x <= x) i++
-    const a = points[i]
-    const b = points[i + 1] ?? a
-    const t = Math.max(0, x - a.x) / Math.max(1, b.x - a.x)
-    const alpha = (1 - t) * a.channels[3] + t * b.channels[3]
-    if (alpha < 110) continue
-    for (let k = 0; k < 3; k++) {
-      row[4 * x + k] = Math.round(
-        ((1 - t) * a.channels[k] * a.channels[3] + t * b.channels[k] * b.channels[3]) / alpha
-      )
-    }
-    row[4 * x + 3] = 255
-  }
-}
-
-function drawing(block) {
-  const id =
-    block.match(/data-castle-art="(\w+)"/)?.[1] ?? (block.startsWith('.castle') ? 'LAND' : 'CARD')
-  const hall = id === 'TOWN_HALL'
-  const width = Number(block.match(/--piece-width: (\d+)/)?.[1] ?? 1000) + (hall ? WALL_WIDTH : 0)
-  const height = Number(block.match(/--piece-height: (\d+)/)?.[1] ?? 468)
-  const w = Math.ceil(width / 8) * 8,
-    h = Math.ceil(height / 8) * 8
-  const pixels = new Uint8Array(w * h * 4)
-  for (const line of block.split('\n').filter((line) => line.includes('linear-gradient('))) {
-    const y = Number(line.match(/\) 0 (\d+)px/)[1])
-    readRow(pixels.subarray(4 * y * w, 4 * (y * w + width)), stops(line, hall, y))
-  }
-  return { id, width, height, w, h, pixels }
-}
+import { castleLayers } from './castle-layers.mjs'
 
 function neighborMean(src, i, w) {
   let sum = 0,
@@ -162,7 +116,7 @@ function sparseBands() {
   return [Buffer.from(skips), Buffer.from(values)]
 }
 
-const drawings = readFileSync(process.argv[2], 'utf8').trim().split(/\n\n/).map(drawing)
+const drawings = castleLayers(process.argv[2])
 const width = 1000
 const shelves = []
 let height = 0
@@ -170,8 +124,8 @@ const masks = []
 const colors = []
 const bands = Array.from({ length: 64 }, () => [])
 const layout = []
-const terrain = steps(47),
-  buildings = steps(39)
+const terrain = steps(42),
+  buildings = steps(31)
 for (const art of drawings.sort((a, b) => b.height - a.height)) {
   const h = art.height
   let shelf = shelves.find((row) => row.x + art.width <= width && h <= row.height)
@@ -181,7 +135,14 @@ for (const art of drawings.sort((a, b) => b.height - a.height)) {
     height += h + 2
   }
   const land = ['LAND', 'CARD'].includes(art.id)
-  layout.push({ kind: art.id, width: art.width, height: h, left: shelf.x, top: shelf.y })
+  layout.push({
+    kind: art.id,
+    outline: art.outline,
+    width: art.width,
+    height: h,
+    left: shelf.x,
+    top: shelf.y
+  })
   shelf.x += art.width + 2
   encode(art, land ? terrain : buildings)
 }

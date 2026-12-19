@@ -21,6 +21,20 @@ struct Pigment {
   }
 };
 
+// Lift the midtones without flattening dark arches or clipping sunlit stone.
+static Pigment daylight(Pigment color, int light, int red, int blue, bool land) {
+  int level = clamp(light);
+  int sun = level * (255 - level) / 560;
+  // The hillside has more yellow than the russet timber and roof tiles.
+  int grass = land ? clamp((-blue - 8) * 9) * clamp((30 - red) * 12) / 255 : 0;
+  int leaf = grass * sun / 255;
+  return {
+    color.red + sun + (color.red - light) / 3 - leaf / 2,
+    color.green + sun + (color.green - light) / 3 + leaf / 2,
+    color.blue + sun + (color.blue - light) / 2
+  };
+}
+
 static Pigment sky(int x, int y, int cloud, int style) {
   int horizon = clamp(y * 255 / 209);
   Pigment clear = Pigment{49,96,189}.blend({152,194,249},horizon);
@@ -51,24 +65,44 @@ static Pigment snow(Pigment color, int light, int red, int blue, int x, int y, b
   return cool.blend({234,242,252},tiles*clamp((frost-100)*5)/255);
 }
 
+// Elevations sampled across the bare hillside, at 32-pixel intervals.
+// Feather the edge across rocks, treetops and the distant mountain ridge.
+static int skyCoverage(int x, int y) {
+  static const unsigned char horizon[] = {
+    146, 141, 135, 125, 115, 115, 132, 150, 160, 169, 178,
+    184, 193, 198, 208, 211, 216, 219, 224, 214, 209, 198,
+    216, 222, 209, 202, 195, 199, 205, 211, 214, 210, 206
+  };
+  if (y < 100) return 255;
+  int i = x / 32;
+  int edge = mix(horizon[i], horizon[i+1], (x % 32)*8);
+  return clamp(128 + (edge-y)*19);
+}
+
 extern "C" Color shade(int light, int red, int blue, int x, int y, int land, int style) {
   int green = light - (3 * red + 2 * blue) / 10;
   Pigment color = {green + red, green, green + blue};
+  if (style == 0) color = daylight(color, light, red, blue, land);
   int noise = grain(x, y);
-  if (land && y < 192) {
-    int skyline = clamp((blue - red + 7) * 9) * clamp((light - 90) * 5) / 255;
-    if (y < 95 || (y < 132 && x > 218 && x < 955)) skyline = 255;
-    int base = 49 + 103 * y / 209;
-    int cloud = clamp(255 * (color.red - base) / (255 - base));
-    Pigment skyColor = style ? sky(x, y, cloud, style) : color;
-    if (skyline == 255) return skyColor.lit(noise / 85 - 1).rgb();
-    if (skyline > 0) {
-      Pigment rock = style == 1 ? color.blend({61,35,58},109) : color;
-      if (style == 2) rock = snow(color,light,red,blue,x,y,land);
-      return rock.blend(skyColor, skyline).lit(noise / 32 - 4).rgb();
+  if (land && style && y < 246) {
+    int coverage = skyCoverage(x, y);
+    if (coverage) {
+      int base = 49 + 103 * y / 209;
+      int cloud = clamp(255 * (color.red - base) / (255 - base));
+      Pigment skyColor = sky(x, y, cloud, style);
+      if (coverage == 255) return skyColor.lit(noise / 85 - 1).rgb();
+      Pigment rock = style == 1 ? color.blend({61,35,58},109)
+                                : snow(color,light,red,blue,x,y,land);
+      return rock.blend(skyColor,coverage).lit(noise / 32 - 4).rgb();
     }
   }
-  if (land && y >= 192 && y < 235 && blue-red>30 && style==1) {
+  if (land && !style && y < 192) {
+    int skyline = clamp((blue - red + 7) * 9) * clamp((light - 90) * 5) / 255;
+    if (y < 95 || (y < 132 && x > 218 && x < 955)) skyline = 255;
+    if (skyline == 255) return color.lit(noise / 85 - 1).rgb();
+    if (skyline > 0) return color.lit(noise / 32 - 4).rgb();
+  }
+  if (land && y >= 242 && y < 282 && blue-red>30 && style==1) {
     int distance = __builtin_abs(x-604);
     return color.blend({252,173,83},clamp(196-distance*5+grain(x,y)/4)).rgb();
   }
