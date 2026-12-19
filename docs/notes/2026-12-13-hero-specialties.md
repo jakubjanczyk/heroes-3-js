@@ -35,3 +35,51 @@ Roadmap 4.4, work order 72. Every hero of the game has a specialty: a bonus of t
 - Income: `dailyIncomeOfPlayer` (`game/heroes/state/kingdoms.js:37`) sums towns, mines and `estatesIncomeOf` (`kingdoms.js:32`); add the specialty income of `heroIdsOf(state, player)` the same way. Paid in `payIncome` (`kingdoms.js:57`) on `fact.turn.ended`. No new fact.
 - Hero screen: the box is `index.html:903` (`hero-screen__specialty`, `aria-hidden` now: give it `role="group"`, `aria-label="Specialty"`, `data-status="View Special Ability Info"` and a value span like Experience at `index.html:905`); drawn in `app/heroes/modules/hero-screen-view.module.js` near the experience box (`:195`); popups through `popupSourceAt` (`:127`) and `renderPopupFor` (`:350`) with `renderDescriptionPopup`. CSS `game/ui/hero-screen.css:196`.
 - Tests: `tests/behavior/behavior.hero-specialties.test.js` (new), with `readHeroScreenBox`, `hoverOnHeroScreen`, `holdRightButtonOnHeroScreenBox` (`tests/behavior/hero-screen.utils.js:45, 57, 130`) and `endTurns` / `expectResourceTotal` (`adventure-panels.utils.js`), set up like `behavior.estates.test.js`. The heroes' definitions are built in the test (a `heroes` entry with a made-up hero and specialty), not read from `heroes.json`.
+
+## 4.4.3 Secondary skill specialties (planned)
+
+Thirty-seven heroes in the data specialise in a secondary skill (Orrin's Archery, Crag Hack's Offense, Sandro's Sorcery, ...). Their specialty has had its text only since 4.4.1; this part makes it work for the eleven skills whose effects are built. It needs nothing unmerged: 6.5.25c (in progress) touches `battle.js`'s deaths and `monsters.json`, 6.5.26a the town data, 7.13.2 the creature banks; this part touches `battle.js` only at `combatSkillsOf` (`:157`).
+
+### The rules, as checked
+
+- **The skill's effect grows by 5% of itself per hero level**: effect × (1 + 0.05 × level), only while the hero has the skill (a specialist without it gets nothing). Level 20 with Expert Offense: 30% × 2 = 60%. Checked against the wiki's `Hero specialty` raw page ("Common secondary skill specialties", the formula and that example), the heroes' pages (`s_text`, e.g. Orrin "Receives a 5% per level bonus to Archery skill percentage.") and the reference engine (a skill specialty is 5 per level, a percent added to the bonus that skill gives, and to no other source of the same bonus; `specialtySecondarySkillGrowth: 5`).
+- **Which part of the skill grows**, per the reference engine's skill config (its `specialty` list) and the wiki's list of common specialties, which agree:
+  - Offense (melee damage +10/20/30%), Archery (shot damage +10/25/50%), Armorer (damage taken −5/10/15%);
+  - Resistance (5/10/20% chance to resist), Logistics (land movement +10/20/30%), Intelligence (spell points +25/50/100%), Sorcery (spell damage +5/10/15%);
+  - Eagle Eye: the chance to learn (40/50/60%), not the highest spell level;
+  - Necromancy: the skill's 10/20/30%, not the Necromancy Amplifiers' 10% each; the 100% cap stays;
+  - Estates: the gold a day (125/250/500);
+  - Mysticism: the spell points back a day (2/3/4).
+- **Mysticism specialists** (Halon, Axsis, Jaegar, Rosic) also get 1 more spell point back a day: the reference engine's config gives each of them a flat +1 beside the 5% per level. The wiki's pages say only "5% per level bonus to Mysticism skill". One source: open question.
+- **Rounding**:
+  - Estates: the wiki's Lord Haart table rounds to the nearest gold (125 at level 3 is 143.75 → 144; level 2 137.5 → 138). The reference engine rounds down (143). Proposed: nearest, as the wiki's table — open question.
+  - Percent skills (Offense, Archery, Armorer, Resistance, Logistics, Intelligence, Sorcery, Eagle Eye, Necromancy): the percent is not rounded; the amount it makes is rounded as each skill already rounds it (damage, movement points `Math.floor`, spell points `Math.floor`, skeletons). The reference engine rounds the percent down to a whole number first (Basic Archery at level 5: 12, not 12.5). Proposed: the wiki's formula, unrounded — open question.
+  - Mysticism: the spell points rounded down (Basic at level 9: 2 × 1.45 = 2.9 → 2, +1 = 3).
+
+### Left for later
+
+- First Aid (Rion, Gem, Verdish): the skill's effect on the First Aid Tent isn't built (5.11); their specialty comes with it.
+- Navigation (Sylvia, Voy): with boats (7.10).
+- Learning and Diplomacy have no specialist among the 128 heroes built; Learning's would work by the same rule once a hero has it (Conflux's heroes, 6.5.27, to be checked then).
+- The skill's popup text stays the skill's own (the game doesn't show the boosted number there).
+- Pictures for skill specialties in the Specialty box (10.1).
+
+### What we decided
+
+- Data: the thirty-seven heroes get `"secondarySkill": "ARCHERY"` (etc.) in `specialty`, as creature heroes have `creature`; Mysticism specialists also `"spellPointsBackADay": 1`. First Aid and Navigation heroes get the field too (their skill's effect just isn't built), so 5.11 and 7.10 need no data change.
+- One rule in `game/heroes/hero-specialty.js`: `specialtySkillPercent(hero, skill, definitions)` gives 5 × level when the specialty is that skill (0 otherwise), and the skills apply `effect × (100 + it) / 100` to their own number. Each skill's call site gets `definitions` where it has none yet.
+
+### For the build
+
+- Hero level: `levelForExperience(hero.experience)` (`game/heroes/hero-experience.js`), as `specialtyCreatureBonus` does (`hero-specialty.js:28`).
+- Call sites:
+  - Offense, Archery, Armorer: `combatSkillsOf(hero)` (`game/heroes/battle.js:157`), percents `OFFENSE_PERCENT`, `ARCHERY_PERCENT`, `ARMORER_PERCENT` (`:152-154`); find its callers for `definitions`.
+  - Resistance: `heroMagicResistance(hero)` (`game/heroes/spell-resistance.js:8`).
+  - Logistics: `fullMovementPoints(hero, definitions)` (`game/heroes/movement-points.js:33`), definitions already there.
+  - Intelligence and Mysticism: `maxSpellPoints` and `spellPointsOnNewDay` (`game/heroes/spell-points.js:11, 25`), definitions already there.
+  - Sorcery: `sorceryPercentOf(hero)` (`game/heroes/spell-book.js:94`), its caller `spellDamage` has definitions.
+  - Eagle Eye: `spellsLearnedByEagleEye` (`game/heroes/eagle-eye.js:18`), `CHANCES` (`:5`).
+  - Necromancy: `necromancyPercent(hero, amplifiers)` (`game/heroes/necromancy.js:13`).
+  - Estates: `estatesGoldOf(heroes)` (`game/heroes/secondary-skills.js:160`), read by `estatesIncomeOf` (`game/heroes/state/kingdoms.js:32`).
+- Data: `game/data/heroes.json`, the thirty-seven heroes listed by `specialty.name` (Archery, Navigation, Estates, First Aid, Eagle Eye, Armorer, Resistance, Logistics, Intelligence, Mysticism, Sorcery, Necromancy, Offense).
+- Tests: `tests/behavior/behavior.skill-specialties.test.js` (new), with made-up heroes in `definitions.heroes` as `behavior.creature-specialties.test.js` and `behavior.hero-specialties.test.js:41` do; helpers from `battle.utils.js` (`startBattle`, the combat log), `adventure-panels.utils.js` (`readMovementPointsOf`, `endTurns`, `expectResourceTotal`), `hero-screen.utils.js` (`readHeroScreenBox` for spell points); set-ups copied from `behavior.battle-combat-skills.test.js`, `behavior.logistics.test.js`, `behavior.estates.test.js`, `behavior.spell-points.test.js`, `behavior.eagle-eye.test.js`, `behavior.necromancy.test.js`, `behavior.battle-magic-resistance.test.js`.
