@@ -1273,7 +1273,7 @@ In parts. See `docs/notes/2026-12-06-pickups.md`.
 A guarded object: beating its guards gives its treasure once, rolled from a few levels per bank.
 In three parts; see `docs/notes/2026-12-18-creature-banks.md`:
 - [x] 7.13.1 The bank's battle and its resources: the visit asks first, naming the bank; the battle against its guards set out around the hero's army (no obstacles, war machines or Tactics); the resources after a win, and the bank deserted afterwards; Cyclops Stockpile, Dwarven Treasury, Imp Cache, Medusa Stores, Naga Bank
-- [ ] 7.13.2 Creatures as the treasure: Griffin Conservatory, Dragon Fly Hive
+- [x] 7.13.2 Creatures as the treasure: Griffin Conservatory, Dragon Fly Hive
 - [ ] 7.13.3 Artifacts as the treasure: Crypt, Dragon Utopia; the right-click popup says whether the bank has been visited
 - [ ] Graveyard, Shipwreck and Derelict Ship (on water, 7.10), which take morale from the hero who robs them
 - [ ] The computer weighing a bank against its guards (8.4)
