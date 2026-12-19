@@ -330,7 +330,7 @@ The H3 hero screen, laid out as the game's; see `docs/notes/2026-10-23-hero-scre
   - In parts; see `docs/notes/2026-12-13-hero-specialties.md`:
     - [x] 4.4.1 The specialty shown in the hero screen (name, "View Special Ability Info", its description on right-click and in a message on click), and the heroes with +350 gold or +1 of a rare resource a day
     - [x] 4.4.2 Creature specialties: Attack and Defense growing with the hero's level, +1 Speed; the Ballista ones
-    - [ ] 4.4.3 Secondary skill specialties: +5% of the skill per level for Offense, Archery, Armorer, Resistance, Logistics, Intelligence, Sorcery, Eagle Eye, Necromancy, Estates and Mysticism, with the Mysticism heroes' extra spell point; First Aid with the First Aid Tent's skill (5.11), Navigation with boats (7.10); see `docs/notes/2026-12-13-hero-specialties.md`, 4.4.3
+    - [x] 4.4.3 Secondary skill specialties: +5% of the skill per level for Offense, Archery, Armorer, Resistance, Logistics, Intelligence, Sorcery, Eagle Eye, Necromancy, Estates and Mysticism, with the Mysticism heroes' extra spell point; First Aid with the First Aid Tent's skill (5.11), Navigation with boats (7.10); see `docs/notes/2026-12-13-hero-specialties.md`, 4.4.3
     - [ ] 4.4.4 Spell specialties; Adela's Bless, Melodia's and Daremyth's Fortune
 - [ ] Hero biography text (flavor)
 - [ ] Multiple hero types defined in hero data files

@@ -1,12 +1,6 @@
 import { spellTargetSide } from './battle-spells.js'
 import { fightsFor } from './battle-stats.js'
 import { getHexNeighbours, getOccupiedHexes, isSameHex } from './battlefield.js'
-import { secondarySkillLevel } from './secondary-skills.js'
-
-const RESISTANCE_PERCENT = Object.freeze({ BASIC: 5, ADVANCED: 10, EXPERT: 20 })
-
-export const heroMagicResistance = (hero) =>
-  RESISTANCE_PERCENT[secondarySkillLevel(hero, 'RESISTANCE')] ?? 0
 
 // Every damage spell and every spell that goes on enemy stacks is hostile; Dispel isn't.
 export const isResistible = (spell) =>

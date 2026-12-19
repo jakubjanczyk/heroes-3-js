@@ -63,6 +63,21 @@ const aResistedCaster = ({ army, power = 2, secondarySkills = [] } = {}) =>
 const aMonsterFight = ({ hero = aResistedCaster(), monster, count = 10, creatures = CREATURES }) =>
   aFight({ hero, monster, count, creatures })
 
+const aSkillSpecialist = (name, skill, extra = {}) => ({
+  name,
+  heroClass: 'KNIGHT',
+  specialty: {
+    name: skill,
+    description: 'Receives a 5% per level bonus.',
+    secondarySkill: skill,
+    ...extra
+  }
+})
+
+const RESISTANCE_SPECIALIST = 'Warder'
+const LEVEL_20_EXPERIENCE = 81961
+const RESISTANCE_SPECIALISTS = { WARDER: aSkillSpecialist(RESISTANCE_SPECIALIST, 'RESISTANCE') }
+
 const aBlueHero = (army) =>
   aHero().withId('hero-2').withName('Valeska').ownedBy('blue').withArmy(army)
 
@@ -326,6 +341,27 @@ describe('battle magic resistance behavior', () => {
       await reloadBattle(scenario, { eventLog })
 
       expect(readBattleStacks()).toContainEqual(stackAt('Resisters 10', 6, 15))
+    })
+  })
+
+  describe('a hero who specialises in Resistance', () => {
+    test('given a Resistance specialist at level 20 with Expert Resistance when the roll is under 40% then their stack resists Magic Arrow', async () => {
+      const army = [stack('PIKEMAN', 10)]
+      const enemy = aBlueHero(army)
+        .withName(RESISTANCE_SPECIALIST)
+        .withExperience(LEVEL_20_EXPERIENCE)
+        .withSecondarySkills([{ skill: 'RESISTANCE', level: 'EXPERT' }])
+      const scenario = aFightWithAHero({
+        hero: aResistedCaster(),
+        enemy,
+        heroes: RESISTANCE_SPECIALISTS,
+        creatures: CREATURES
+      })
+      const { user } = await startResisting(scenario, () => 0.399)
+
+      await castSpellAt(user, 'Magic Arrow', ENEMY_HEX)
+
+      expect(readBattleStacks()).toContainEqual(stackAt('Pikemen 10', 6, 15))
     })
   })
 })

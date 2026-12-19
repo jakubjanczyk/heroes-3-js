@@ -51,7 +51,21 @@ const CREATURES = {
   DUMMY: aCreature('Dummy').withNamePlural('Dummies').withHealth(10).withSpeed(3).build()
 }
 
+const SPECIALIST = 'Specialist'
+const LEVEL_10_EXPERIENCE = 14700
+
+const aSkillSpecialist = (skill) => ({
+  name: SPECIALIST,
+  heroClass: 'KNIGHT',
+  specialty: { name: skill, description: 'Receives a 5% per level bonus.', secondarySkill: skill }
+})
+
 const definitions = {
+  heroes: {
+    OFFENSE_SPECIALIST: aSkillSpecialist('OFFENSE'),
+    ARCHERY_SPECIALIST: { ...aSkillSpecialist('ARCHERY'), name: 'Archer' },
+    ARMORER_SPECIALIST: { ...aSkillSpecialist('ARMORER'), name: 'Armorer' }
+  },
   monsters: { ...readGameData('monsters.json'), ...CREATURES },
   secondarySkills: readGameData('secondary-skills.json'),
   spells: readGameData('spells.json')
@@ -65,13 +79,10 @@ const aHeroLeading = (creature, skills = []) =>
     .withSpells(['SHIELD'])
     .withArmy([{ creature, count: STACK_SIZE }])
 
-const aFight = ({ army, skills = [], monster, count = 100 }) =>
+const aFight = ({ army, skills = [], monster, count = 100, hero = aHeroLeading(army, skills) }) =>
   aScenario()
     .withSize(3)
-    .withEntities(
-      aHeroLeading(army, skills),
-      aMonster().withType(monster).withCount(count).withStacks(1).at(1, 0)
-    )
+    .withEntities(hero, aMonster().withType(monster).withCount(count).withStacks(1).at(1, 0))
     .withDefinitions(definitions)
 
 const skill = (name, level) => [{ skill: name, level }]
@@ -263,5 +274,49 @@ describe('battle Archery, Offense and Armorer behavior', () => {
     await pointAtBattleHexSide(user, THE_MONSTER.row, THE_MONSTER.column, 'left')
 
     expect(getBattleStatusBarText()).toBe('Attack Dummies (damage 85)')
+  })
+
+  describe('a hero who specialises in the skill', () => {
+    const aLevel10Specialist = (name, army, skills) =>
+      aHeroLeading(army, skills).withName(name).withExperience(LEVEL_10_EXPERIENCE)
+
+    test('given an Offense specialist at level 10 with Basic Offense when their stack attacks then it does 15% more', async () => {
+      const hero = aLevel10Specialist(SPECIALIST, 'FIGHTER', skill('OFFENSE', 'BASIC'))
+      const { user } = await startBattle(aFight({ hero, monster: 'DUMMY' }))
+
+      await attackTheMonster(user)
+
+      expect(readCombatMessages()[0]).toBe('The Fighters do 115 damage. 11 Dummies perish.')
+    })
+
+    test('given an Offense specialist without Offense when their stack attacks then the damage is as usual', async () => {
+      const hero = aLevel10Specialist(SPECIALIST, 'FIGHTER', [])
+      const { user } = await startBattle(aFight({ hero, monster: 'DUMMY' }))
+
+      await attackTheMonster(user)
+
+      expect(readCombatMessages()[0]).toBe(
+        `The Fighters do ${FULL_STACK_DAMAGE} damage. 10 Dummies perish.`
+      )
+    })
+
+    test('given an Archery specialist at level 10 with Expert Archery when their shooter shoots then it does 75% more', async () => {
+      const hero = aLevel10Specialist('Archer', 'BOWMAN', skill('ARCHERY', 'EXPERT'))
+      const { user } = await startBattle(aFight({ hero, monster: 'DUMMY' }))
+
+      await shootTheMonster(user)
+
+      expect(readCombatMessages()[0]).toBe(
+        `The Bowmen do ${HALVED_SHOT(175)} damage. 8 Dummies perish.`
+      )
+    })
+
+    test("given an Armorer specialist at level 10 with Basic Armorer when a monster attacks the hero's stack then it does 7.5% less", async () => {
+      const hero = aLevel10Specialist('Armorer', 'FIGHTER', skill('ARMORER', 'BASIC'))
+      const { user } = await startBattle(aFight({ hero, monster: 'RAIDER', count: 10 }))
+      await bringTheMonsterToAttack(user)
+
+      expect(readCombatMessages()[0]).toBe('The Raiders do 92 damage.')
+    })
   })
 })

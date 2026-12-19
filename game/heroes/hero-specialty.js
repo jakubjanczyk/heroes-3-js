@@ -40,3 +40,19 @@ export function specialtyCreatureBonus(hero, creature, definitions) {
     speed: abilities.includes('warMachine') ? 0 : 1
   }
 }
+
+const SKILL_PERCENT_PER_LEVEL = 5
+
+export function specialtySkillPercent(hero, skill, definitions) {
+  if (specialtyOf(hero, definitions)?.secondarySkill !== skill) {
+    return 0
+  }
+  return SKILL_PERCENT_PER_LEVEL * levelForExperience(hero.experience ?? 0)
+}
+
+export const withSkillSpecialty = (hero, skill, definitions, effect) =>
+  (effect * (100 + specialtySkillPercent(hero, skill, definitions))) / 100
+
+export function specialtySpellPointsBackADay(hero, definitions) {
+  return specialtyOf(hero, definitions)?.spellPointsBackADay ?? 0
+}

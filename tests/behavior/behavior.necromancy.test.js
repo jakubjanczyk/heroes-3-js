@@ -64,7 +64,17 @@ const BRUTE = aCreatureDefinition()
   .withAiValue(1000000)
   .build()
 
+const aSkillSpecialist = (name, skill) => ({
+  name,
+  heroClass: 'KNIGHT',
+  specialty: { name: skill, description: 'Receives a 5% per level bonus.', secondarySkill: skill }
+})
+
+const NECROMANCER = 'Gravecaller'
+const LEVEL_10_EXPERIENCE = 14700
+
 const definitions = {
+  heroes: { GRAVECALLER: aSkillSpecialist(NECROMANCER, 'NECROMANCY') },
   hero: readGameData('hero.json'),
   heroClasses: readGameData('hero-classes.json'),
   secondarySkills: readGameData('secondary-skills.json'),
@@ -309,6 +319,16 @@ describe('Necromancy behavior', () => {
       await waitMs()
 
       expect(readMessage()).toBe(raisedMessage(10, 'Skeletons'))
+    })
+  })
+
+  describe('a hero who specialises in Necromancy', () => {
+    test('given a Necromancy specialist at level 10 with Basic Necromancy when the hero beats 100 ten-health creatures then 15 are raised', async () => {
+      const hero = aNecromancer().withName(NECROMANCER).withExperience(LEVEL_10_EXPERIENCE)
+
+      await fight(aFight({ hero }))
+
+      expect(readMessage()).toBe(raisedMessage(15, 'Skeletons'))
     })
   })
 })
