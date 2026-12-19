@@ -2258,7 +2258,7 @@ export function rebirthStack(battle, { stackId, count }) {
   return {
     ...battle,
     stacks,
-    effects: [...battle.effects, { stackId, kind: 'spellHit', spellName: 'Rebirth' }],
+    effects: [...battle.effects, { stackId, kind: 'rebirth' }],
     messages: [...battle.messages, describeRisen(count, reborn, battle.definitions)]
   }
 }

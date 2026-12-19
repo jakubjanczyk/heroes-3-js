@@ -10,6 +10,7 @@ import {
   closeBattleResults,
   queryBattleResults,
   readBattleCasualties,
+  readBattleEffects,
   readBattleStacks,
   readCombatMessages,
   reloadBattle,
@@ -97,6 +98,15 @@ async function shootTheBirds(user) {
   await waitMs(1000)
 }
 
+async function effectsSeenWithin(ms) {
+  const seen = []
+  for (let waited = 0; waited < ms; waited += 50) {
+    seen.push(...readBattleEffects())
+    await waitMs(50)
+  }
+  return seen
+}
+
 const stackOn = ({ row, column }) =>
   readBattleStacks().find((shown) => shown.row === row && shown.column === column)?.stack
 
@@ -117,6 +127,15 @@ describe('battle rebirth behavior', () => {
 
     expect(stackOn(ENEMY_HEX)).toBe('Phoenixes 2')
     expect(rebirthLines()).toEqual(['2 Phoenixes rise from the dead!'])
+  })
+
+  test('given the birds are killed and rise then the rebirth plays over their hex', async () => {
+    const { user } = await startWith(aBirdFight(), ALL_RISE)
+
+    await attackBattleHexFrom(user, ENEMY_HEX.row, ENEMY_HEX.column, 'left')
+    const seen = await effectsSeenWithin(1000)
+
+    expect(seen).toContainEqual({ effect: 'Rebirth', ...ENEMY_HEX })
   })
 
   test('given 5 birds are killed then one rises and the log says so', async () => {
