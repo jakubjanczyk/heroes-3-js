@@ -54,6 +54,7 @@ Footprints are one row, `E` the entrance (the game's object table, homm3tools' c
 
 ## Left for later
 
+- A full army loses a bank's creatures; the exchange window that lets the player make room comes later in 5.2.
 - A computer hero never walks to a bank yet (nothing weighs one), and says No if it ends a move on one; 8.4 makes it weigh a bank.
 
 ## For the build
@@ -78,7 +79,7 @@ Checked against the wiki's raw page source (`Griffin_Conservatory`, `Dragon_Fly_
 - The Dragon Fly Hive's guards are Dragon Flies, the upgraded creature, in every stack; there is no upgraded third stack (both sources). Our data: a bank with no `upgrade` roll, or a creature with no `upgradesTo`, keeps five plain stacks; the Hive gets no `upgraded` roll.
 - Messages as the other banks: `advevent` 32, 33, 34. In the win message `{loot}` names the creatures, "2 Angels", "1 Angel" (the engine fills it from the reward's creatures; the game's own wording for creatures isn't online, so this is **our wording**: the count and the creature's name, singular for one).
 - The creatures join the hero's army when the message closes: onto a stack of the same creature, else the first free slot (the engine's join rule). They show under the message as joined creatures do (the Pandora's Box picture).
-- **A full army** (no stack of that creature, no free slot): the engine opens an exchange window to make room; the wiki says nothing, and no source tells what the original game does. Proposed until the exchange window comes (5.2 later): the creatures are lost, as for a Pandora's Box and for monsters joining a full army; the message is still shown. Open question for the user.
+- **A full army** (no stack of that creature, no free slot): the engine opens an exchange window to make room; the wiki says nothing, and no source tells what the original game does. Proposed until the exchange window comes (5.2 later): the creatures are lost, as for a Pandora's Box and for monsters joining a full army; the message is still shown. Agreed with the user.
 - Experience as usual (the wiki's XP column is the guards' total health).
 
 ## Decisions (7.13.2)

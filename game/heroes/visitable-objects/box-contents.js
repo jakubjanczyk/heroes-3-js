@@ -1,5 +1,5 @@
 import { hasFullBackpack } from '../artifacts.js'
-import { addToArmy } from '../creature-recruitment.js'
+import { joinCreatures } from '../creature-recruitment.js'
 import { MAX_SECONDARY_SKILLS } from '../secondary-skills.js'
 import { hasSpellBook, maxLearnableSpellLevel } from '../spell-book.js'
 import { getHeroSpellPoints } from '../spell-points.js'
@@ -104,15 +104,7 @@ function joinNames(names) {
 
 // Creatures with neither a stack of their kind nor a free slot are lost.
 function creaturesGroup({ creatures = [] }, { hero, definitions }) {
-  let army = hero.army
-  const joined = []
-  for (const { creature, count } of creatures) {
-    const joinedArmy = addToArmy(army, creature, count)
-    if (joinedArmy) {
-      army = joinedArmy
-      joined.push({ creature, count })
-    }
-  }
+  const { army, joined } = joinCreatures(hero.army, creatures)
   if (joined.length === 0) {
     return null
   }

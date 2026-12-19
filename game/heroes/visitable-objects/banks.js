@@ -34,7 +34,10 @@ export function startingBankGuards(definition, values, definitions) {
   }))
 }
 
-export const bankTreasure = (definition, values) => bankLevel(definition, values).resources ?? {}
+export function bankTreasure(definition, values) {
+  const { resources = {}, creatures = [] } = bankLevel(definition, values)
+  return { resources, creatures }
+}
 
 const aiValueOf = ({ creature }, definitions) => definitions?.monsters?.[creature]?.aiValue ?? 0
 
@@ -45,11 +48,18 @@ export function strongestGuardsName(guards, definitions) {
   return describeStack(strongest, definitions).name
 }
 
-export function describeLoot(resources, definitions) {
-  return RESOURCE_ORDER.filter((resourceType) => resources[resourceType] > 0)
-    .map(
-      (resourceType) =>
-        `${resources[resourceType]} ${definitions?.resources?.[resourceType]?.name ?? resourceType}`
-    )
-    .join(', ')
+function describeCreatures({ creature, count }, definitions) {
+  const monster = definitions?.monsters?.[creature]
+  return `${count} ${(count === 1 ? monster?.name : monster?.namePlural) ?? creature}`
+}
+
+export function describeLoot({ resources, creatures }, definitions) {
+  const resourceNames = RESOURCE_ORDER.filter((resourceType) => resources[resourceType] > 0).map(
+    (resourceType) =>
+      `${resources[resourceType]} ${definitions?.resources?.[resourceType]?.name ?? resourceType}`
+  )
+  return [
+    ...resourceNames,
+    ...creatures.map((stack) => describeCreatures(stack, definitions))
+  ].join(', ')
 }

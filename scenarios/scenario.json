@@ -350,6 +350,8 @@
     {"id": "sign-2", "kind": "BONUS_OBJECT", "type": "SIGN", "tile": {"x": 12, "y": 15}},
     {"id": "bonus-2", "kind": "BONUS_OBJECT", "type": "MERCENARY_CAMP", "tile": {"x": 4, "y": 1}},
     {"id": "bank-1", "kind": "BONUS_OBJECT", "type": "CYCLOPS_STOCKPILE", "tile": {"x": 1, "y": 0}},
+    {"id": "bank-2", "kind": "BONUS_OBJECT", "type": "GRIFFIN_CONSERVATORY", "tile": {"x": 1, "y": 6}},
+    {"id": "bank-3", "kind": "BONUS_OBJECT", "type": "DRAGON_FLY_HIVE", "tile": {"x": 8, "y": 2}},
     {"id": "bonus-3", "kind": "BONUS_OBJECT", "type": "MARLETTO_TOWER", "tile": {"x": 16, "y": 5}},
     {"id": "bonus-4", "kind": "BONUS_OBJECT", "type": "STAR_AXIS", "tile": {"x": 3, "y": 16}},
     {"id": "bonus-5", "kind": "BONUS_OBJECT", "type": "GARDEN_OF_REVELATION", "tile": {"x": 18, "y": 3}},

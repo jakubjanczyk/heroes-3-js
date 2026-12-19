@@ -6,7 +6,9 @@ import {
   answerMessage,
   closeInteractionModal,
   expectResourceTotal,
-  readMessage
+  readInfoBoxArmy,
+  readMessage,
+  readMessageRewards
 } from './adventure-panels.utils.js'
 import {
   createMemoryEventLog,
@@ -75,13 +77,37 @@ const bankDefinition = (creature) => ({
   }
 })
 
+const TWO_PIKEMEN = { creature: 'PIKEMAN', count: 2 }
+
+const creatureBankDefinition = (creature) => {
+  const definition = bankDefinition(creature)
+  const [, levelTwo, levelThree] = definition.bank.levels
+  return {
+    ...definition,
+    bank: {
+      creature,
+      levels: [
+        { count: LEVEL_ONE_MONKS, creatures: [TWO_PIKEMEN] },
+        { ...levelTwo, resources: undefined, creatures: [{ creature: 'PIKEMAN', count: 1 }] },
+        { ...levelThree, creatures: [TWO_PIKEMEN] },
+        { count: 1, creatures: [{ creature: 'ANGEL', count: 2 }] }
+      ]
+    }
+  }
+}
+
 const definitions = {
   monsters: readGameData('monsters.json'),
   resources: readGameData('resources.json'),
   artifacts: readGameData('artifacts.json'),
   secondarySkills: readGameData('secondary-skills.json'),
   battleObstacles: { ONE_ROCK },
-  bonusObjects: { BANK: bankDefinition('MONK'), WIDE_BANK: bankDefinition('MEDUSA') }
+  bonusObjects: {
+    BANK: bankDefinition('MONK'),
+    WIDE_BANK: bankDefinition('MEDUSA'),
+    CREATURE_BANK: creatureBankDefinition('MONK'),
+    PLAIN_CREATURE_BANK: creatureBankDefinition('DRAGON_FLY')
+  }
 }
 
 const aBankHero = () =>
@@ -385,5 +411,104 @@ describe('creature banks', () => {
 
     expect(guardHexes()).toEqual(GUARD_HEXES)
     expect(heroStacksByHex()).toEqual({ '4,6': 'Angels 10' })
+  })
+})
+
+const aCreatureBank = (options = {}) => aBank({ type: 'CREATURE_BANK', ...options })
+
+const FULL_ARMY = Array(7).fill({ creature: 'ANGEL', count: 10 })
+
+describe('creature banks: creatures as the treasure', () => {
+  test('winning a bank whose treasure is creatures names the guards and the creatures found', async () => {
+    const { user } = await setupBankMap({ bank: aCreatureBank() })
+
+    await beatBank(user)
+
+    expect(readMessage()).toBe('Having defeated the Monks, you discover 2 Pikemen.')
+  })
+
+  test('a single creature is named in the singular', async () => {
+    const { user } = await setupBankMap({ bank: aCreatureBank({ level: 2 }) })
+
+    await beatBank(user)
+
+    expect(readMessage()).toBe('Having defeated the Monks, you discover 1 Pikeman.')
+  })
+
+  test('the creatures join the army in the first free slot', async () => {
+    const { user } = await setupBankMap({ bank: aCreatureBank() })
+    await beatBank(user)
+
+    await closeInteractionModal(user)
+
+    expect(readInfoBoxArmy()[1]).toBe('Pikemen 2')
+  })
+
+  test('the creatures join a stack of the same creature already in the army', async () => {
+    const { user } = await setupBankMap({ bank: aCreatureBank({ level: 4 }) })
+    await beatBank(user)
+
+    await closeInteractionModal(user)
+
+    expect(readInfoBoxArmy()[0]).toBe('Angels 12')
+    expect(readInfoBoxArmy()[1]).toBe('')
+  })
+
+  test('the creatures that joined are shown under the message', async () => {
+    const { user } = await setupBankMap({ bank: aCreatureBank() })
+
+    await beatBank(user)
+
+    expect(readMessageRewards()).toEqual(['2 Pikemen'])
+  })
+
+  test('a bank with both resources and creatures gives both, the resources named first', async () => {
+    const { user } = await setupBankMap({ bank: aCreatureBank({ level: 3 }) })
+    await beatBank(user)
+
+    expect(readMessage()).toBe(
+      'Having defeated the Monks, you discover 6 Wood, 300 Gold, 2 Pikemen.'
+    )
+    await closeInteractionModal(user)
+    expectResourceTotal('Gold', 300)
+    expect(readInfoBoxArmy()[1]).toBe('Pikemen 2')
+  })
+
+  test('with a full army and no stack of that creature, none join and the message is still shown', async () => {
+    const { user } = await setupBankMap({
+      hero: aBankHero().withArmy(FULL_ARMY),
+      bank: aCreatureBank()
+    })
+    await beatBank(user)
+
+    expect(readMessage()).toBe('Having defeated the Monks, you discover 2 Pikemen.')
+    expect(readMessageRewards()).toEqual([])
+    await closeInteractionModal(user)
+    expect(readInfoBoxArmy().filter((stack) => stack.startsWith('Pikem'))).toEqual([])
+  })
+
+  test('a bank whose creature has no upgrade fights five plain stacks, even with the upgrade rolled', async () => {
+    const { user } = await setupBankMap({
+      bank: aBank({ type: 'PLAIN_CREATURE_BANK', upgraded: true })
+    })
+
+    await attackBank(user)
+
+    expect(guardStacks()).toEqual(fiveOf(`Dragon Flies ${LEVEL_ONE_MONKS}`))
+  })
+
+  test('after a reload, the joined creatures are still in the army and the bank is deserted', async () => {
+    const session = { bank: aCreatureBank(), eventLog: createMemoryEventLog() }
+    const { user } = await setupBankMap(session)
+    await beatBank(user)
+    await closeInteractionModal(user)
+    await walkTo(2, 2)
+
+    await setupBankMap(session)
+    await enterBank()
+
+    expect(readMessage()).toBe(BANK_DESERTED)
+    await closeInteractionModal(user)
+    expect(readInfoBoxArmy()[1]).toBe('Pikemen 2')
   })
 })

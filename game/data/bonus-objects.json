@@ -834,5 +834,172 @@
       "gives": "Having defeated the {guards}, you discover {loot}.",
       "visited": "You have found what was once a Naga Bank, but it has been deserted for some time."
     }
+  },
+  "GRIFFIN_CONSERVATORY": {
+    "name": "Griffin Conservatory",
+    "footprint": [
+      {
+        "x": -1,
+        "y": 0
+      }
+    ],
+    "visits": "oncePerGame",
+    "asksFirst": "always",
+    "rolls": {
+      "level": {
+        "per": "game",
+        "weighted": [
+          {
+            "chance": 30,
+            "value": 1
+          },
+          {
+            "chance": 30,
+            "value": 2
+          },
+          {
+            "chance": 30,
+            "value": 3
+          },
+          {
+            "chance": 10,
+            "value": 4
+          }
+        ]
+      },
+      "upgraded": {
+        "per": "game",
+        "weighted": [
+          {
+            "chance": 50,
+            "value": false
+          },
+          {
+            "chance": 50,
+            "value": true
+          }
+        ]
+      }
+    },
+    "bank": {
+      "creature": "GRIFFIN",
+      "levels": [
+        {
+          "count": 10,
+          "creatures": [
+            {
+              "creature": "ANGEL",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "count": 20,
+          "creatures": [
+            {
+              "creature": "ANGEL",
+              "count": 2
+            }
+          ]
+        },
+        {
+          "count": 30,
+          "creatures": [
+            {
+              "creature": "ANGEL",
+              "count": 3
+            }
+          ]
+        },
+        {
+          "count": 40,
+          "creatures": [
+            {
+              "creature": "ANGEL",
+              "count": 4
+            }
+          ]
+        }
+      ]
+    },
+    "messages": {
+      "offer": "You have found a Griffin Conservatory.  Do you wish to attack the guards?",
+      "gives": "Having defeated the {guards}, you discover {loot}.",
+      "visited": "You have found what was once a Griffin Conservatory, but it has been deserted for some time."
+    }
+  },
+  "DRAGON_FLY_HIVE": {
+    "name": "Dragon Fly Hive",
+    "visits": "oncePerGame",
+    "asksFirst": "always",
+    "rolls": {
+      "level": {
+        "per": "game",
+        "weighted": [
+          {
+            "chance": 30,
+            "value": 1
+          },
+          {
+            "chance": 30,
+            "value": 2
+          },
+          {
+            "chance": 30,
+            "value": 3
+          },
+          {
+            "chance": 10,
+            "value": 4
+          }
+        ]
+      }
+    },
+    "bank": {
+      "creature": "DRAGON_FLY",
+      "levels": [
+        {
+          "count": 6,
+          "creatures": [
+            {
+              "creature": "WYVERN",
+              "count": 4
+            }
+          ]
+        },
+        {
+          "count": 9,
+          "creatures": [
+            {
+              "creature": "WYVERN",
+              "count": 6
+            }
+          ]
+        },
+        {
+          "count": 12,
+          "creatures": [
+            {
+              "creature": "WYVERN",
+              "count": 8
+            }
+          ]
+        },
+        {
+          "count": 18,
+          "creatures": [
+            {
+              "creature": "WYVERN",
+              "count": 12
+            }
+          ]
+        }
+      ]
+    },
+    "messages": {
+      "offer": "You have found a Dragon Fly Hive.  Do you wish to attack the guards?",
+      "gives": "Having defeated the {guards}, you discover {loot}.",
+      "visited": "You have found what was once a Dragon Fly Hive, but it has been deserted for some time."
+    }
   }
 }
