@@ -31,6 +31,7 @@ import {
   getGoodMoraleChance,
   getHealTargets,
   getManaDrain,
+  getRebirthStacks,
   getRoundStartShooter,
   getShotTargets,
   getStackHexes,
@@ -55,8 +56,10 @@ import {
   planStackShot,
   planTacticsMove,
   planWallBattering,
+  rebirthStack,
   resolveAttack,
   resolveShot,
+  rollRebirth,
   sacrificeStack,
   selectNextTacticsStack,
   selectTacticsStack,
@@ -173,6 +176,7 @@ import {
   APP_FACT_BATTLE_STACK_HEALED,
   APP_FACT_BATTLE_STACK_MOVED,
   APP_FACT_BATTLE_STACK_PLACED,
+  APP_FACT_BATTLE_STACK_REBORN,
   APP_FACT_BATTLE_STACK_SHOT,
   APP_FACT_BATTLE_STACK_WAITED,
   APP_FACT_BATTLE_STARTED,
@@ -897,6 +901,7 @@ export const registerBattleModule = defineModule(
     }
 
     function continueBattle() {
+      rebirthDeadStacks()
       if (isOver()) {
         return
       }
@@ -944,6 +949,15 @@ export const registerBattleModule = defineModule(
 
       emit(APP_FACT_BATTLE_TACTICS_ENDED, {})
       continueBattle()
+    }
+
+    function rebirthDeadStacks() {
+      for (const stack of getRebirthStacks(battle)) {
+        emit(APP_FACT_BATTLE_STACK_REBORN, {
+          stackId: stack.id,
+          count: rollRebirth(stack, abilityRandom)
+        })
+      }
     }
 
     function drainEnemyHero(stack) {
@@ -1682,6 +1696,17 @@ export const registerBattleModule = defineModule(
           }
         },
         {
+          type: APP_FACT_BATTLE_STACK_REBORN,
+          handler: (event) => {
+            if (!battle) {
+              return
+            }
+
+            battle = rebirthStack(battle, event.detail)
+            showBattle()
+          }
+        },
+        {
           type: APP_FACT_BATTLE_SPELL_POINTS_DRAINED,
           handler: (event) => {
             if (!battle) {
@@ -1964,6 +1989,7 @@ export const registerBattleModule = defineModule(
       APP_FACT_BATTLE_STACK_HEALED,
       APP_FACT_BATTLE_STACK_CAST,
       APP_FACT_BATTLE_DEMONS_SUMMONED,
+      APP_FACT_BATTLE_STACK_REBORN,
       APP_FACT_BATTLE_TURN_ENDED,
       APP_FACT_BATTLE_STACK_WAITED,
       APP_FACT_BATTLE_STACK_DEFENDED,
@@ -2005,6 +2031,7 @@ export const registerBattleModule = defineModule(
       APP_FACT_BATTLE_STACK_HEALED,
       APP_FACT_BATTLE_STACK_CAST,
       APP_FACT_BATTLE_DEMONS_SUMMONED,
+      APP_FACT_BATTLE_STACK_REBORN,
       APP_FACT_BATTLE_TURN_ENDED,
       APP_FACT_BATTLE_STACK_WAITED,
       APP_FACT_BATTLE_STACK_DEFENDED,

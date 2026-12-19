@@ -2876,6 +2876,7 @@
     "king": 1,
     "breath": true,
     "spellSchoolImmunity": ["FIRE"],
+    "rebirthPercent": 20,
     "abilities": ["flying", "doubleWide"],
     "abilityText": "Breath attack.  Fire spell immunity.  Rebirth."
   },

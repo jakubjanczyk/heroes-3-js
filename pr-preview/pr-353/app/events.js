@@ -148,6 +148,8 @@ export const APP_FACT_BATTLE_STACK_HEALED = 'fact.battle.stack.healed'
 export const APP_FACT_BATTLE_STACK_CAST = 'fact.battle.stack.cast'
 // A summoning stack's turn: the dead stack it raised, and the Demons' count and hex.
 export const APP_FACT_BATTLE_DEMONS_SUMMONED = 'fact.battle.demons.summoned'
+// A dead stack that comes back once a battle: how many rose, 0 when every roll failed.
+export const APP_FACT_BATTLE_STACK_REBORN = 'fact.battle.stack.reborn'
 export const APP_FACT_BATTLE_TURN_ENDED = 'fact.battle.turn.ended'
 export const APP_FACT_BATTLE_STACK_WAITED = 'fact.battle.stack.waited'
 export const APP_FACT_BATTLE_STACK_DEFENDED = 'fact.battle.stack.defended'
@@ -315,6 +317,7 @@ const APP_PERSISTED_FACT_TYPES = new Set([
   APP_FACT_BATTLE_STACK_HEALED,
   APP_FACT_BATTLE_STACK_CAST,
   APP_FACT_BATTLE_DEMONS_SUMMONED,
+  APP_FACT_BATTLE_STACK_REBORN,
   APP_FACT_BATTLE_TURN_ENDED,
   APP_FACT_BATTLE_STACK_WAITED,
   APP_FACT_BATTLE_STACK_DEFENDED,
