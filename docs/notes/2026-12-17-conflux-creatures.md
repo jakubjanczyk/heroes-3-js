@@ -87,11 +87,12 @@ Checked (2026-12-19) against the wiki's raw `Firebird and Phoenix` (section "Spe
 - `game/heroes/battle-damage.js:52-58`: the opposing bonus and the halving.
 - Tests: a new `tests/behavior/behavior.battle-elementals.test.js`, built as `behavior.battle-hate.test.js` and `behavior.battle-spell-immunities.test.js` (builder creatures with the new fields, `startBattle`, casting from the hero's spell book, `readCombatMessages`).
 
-## Open questions (6.5.25c)
+## Answered (6.5.25c)
 
-- No retaliation in the round it came back: only the engine says so; the wiki is silent. Planned as the engine has it.
-- Does the reborn stack still take its turn this round if it hadn't acted? Neither source says; planned: it keeps its place in the turn order.
-- "Each of the remaining": the wiki can be read as every creature after the sure ones (12 → 2 sure, 10 more at 20%); the engine rolls only the left-over below a multiple of five (12 → 2 sure, 2 more at 20%). The wiki's own example ("5 always rebirths one") fits the engine's reading. Planned as the engine has it.
+- No retaliation in the round it came back, as the engine has it.
+- The reborn stack keeps its place in the turn order: if it hadn't acted, it still does that round.
+- The 20% chance goes only to the creatures left over beyond the last multiple of five (12 → 2 sure, 2 more at 20%), as the engine has it.
+- A stack raised again later doesn't get a second roll.
 
 ## How it is built (6.5.25c)
 

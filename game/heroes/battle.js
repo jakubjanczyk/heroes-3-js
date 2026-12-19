@@ -184,7 +184,8 @@ const strikeTraitsOf = (definition) => ({
   battersWalls: definition.battersWalls,
   spellAfterAttack: definition.spellAfterAttack ?? null,
   deathBlowChance: definition.deathBlowChance ?? 0,
-  deathStareChance: definition.deathStareChance ?? 0
+  deathStareChance: definition.deathStareChance ?? 0,
+  rebirthPercent: definition.rebirthPercent ?? 0
 })
 
 function createStack({
@@ -2210,6 +2211,56 @@ export function summonDemons(battle, { stackId, corpseId, count, hex }) {
     messages: [...battle.messages, describeRisen(count, demons, battle.definitions)]
   }
   return endTurn(summoned, stackId)
+}
+
+// Once a battle, a dead stack comes back: one in every hundred-over-the-percent of the creatures it
+// started with for sure, and each of those left over with the percent's chance.
+export const getRebirthStacks = (battle) =>
+  battle.stacks.filter(
+    (stack) =>
+      stack.rebirthPercent > 0 &&
+      !isAlive(stack) &&
+      !stack.rebirthSpent &&
+      !stack.cloneOf &&
+      !stack.sacrificed &&
+      !stack.raisedAs
+  )
+
+export function rollRebirth(stack, abilityRandom) {
+  const sure = Math.floor((stack.initialCount * stack.rebirthPercent) / 100)
+  const leftOver = stack.initialCount - Math.round((sure * 100) / stack.rebirthPercent)
+  const lucky = Array.from({ length: leftOver }, () => abilityRandom() * 100 < stack.rebirthPercent)
+  return sure + lucky.filter(Boolean).length
+}
+
+// The stack comes back at full health and free of spells, and doesn't strike back that round.
+export function rebirthStack(battle, { stackId, count }) {
+  const stacks = battle.stacks.map((stack) => {
+    if (stack.id !== stackId) {
+      return stack
+    }
+    const spent = { ...stack, rebirthSpent: true }
+    return count > 0
+      ? {
+          ...spent,
+          count,
+          topHealth: stack.health,
+          name: describeStack({ creature: stack.creature, count }, battle.definitions).name,
+          spells: [],
+          retaliationsUsed: stack.retaliationsPerRound
+        }
+      : spent
+  })
+  if (count === 0) {
+    return { ...battle, stacks }
+  }
+  const reborn = stacks.find(({ id }) => id === stackId)
+  return {
+    ...battle,
+    stacks,
+    effects: [...battle.effects, { stackId, kind: 'spellHit', spellName: 'Rebirth' }],
+    messages: [...battle.messages, describeRisen(count, reborn, battle.definitions)]
+  }
 }
 
 export const castRemovingSpell = (battle, cast) => castOnStacks(battle, cast, removeSpellsFrom)

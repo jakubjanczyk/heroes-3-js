@@ -1003,7 +1003,7 @@ In parts. See `docs/notes/2026-11-24-town-factions.md`.
 - [ ] 6.5.25 Conflux's creatures, in three parts; see `docs/notes/2026-12-17-conflux-creatures.md`:
   - [x] 6.5.25a The fourteen creatures with the abilities the battle already reads (flying, shooting, attacking all adjacent, breath, fire and spell immunities, the elementals' Protection spells)
   - [x] 6.5.25b The elementals' damage rules: double damage from the spells they are vulnerable to and against their opposite elementals, the Psychic and Magic Elementals' half damage against immune creatures
-  - [ ] 6.5.25c The Phoenixes' Rebirth: a killed stack comes back once a battle with a fifth of the count it started with, and each of the rest a 20% chance; see `docs/notes/2026-12-17-conflux-creatures.md`, 6.5.25c
+  - [x] 6.5.25c The Phoenixes' Rebirth: a killed stack comes back once a battle with a fifth of the count it started with, and each one left over a 20% chance; see `docs/notes/2026-12-17-conflux-creatures.md`, 6.5.25c
 - [ ] Then each faction in three parts (its creatures; its town, special buildings, Mage Guild and walls; its heroes and map dwellings), in the order Rampart, Tower, Inferno, Necropolis, Dungeon, Stronghold, Fortress, Conflux
 - [ ] Each faction has unique buildings, creatures, and town view
 - [ ] Minimum viable: **Castle** faction fully implemented
