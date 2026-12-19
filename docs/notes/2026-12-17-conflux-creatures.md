@@ -54,13 +54,25 @@ Checked against the wiki's raw page source (`Template:Creature/<name>` for each,
 
 ## The Phoenixes' Rebirth (6.5.25c)
 
-- Wiki: "causes part of them to 'rise from the ashes' if the whole stack is killed ... permanent ... only once per combat per stack. The number reborn is the number in the initial stack divided by 5. Each of the remaining phoenixes has a 20% chance to be reborn." The engine: `BATTLE_EVENT_TRIGGER rebirth 20`, `CASTS 1`.
+Checked (2026-12-19) against the wiki's raw `Firebird and Phoenix` (section "Special Ability: Rebirth"), the reference engine's `config/creatures/conflux.json` (`BATTLE_EVENT_TRIGGER rebirth 20`, `CASTS 1`), its `scripts/battleEvent/rebirth.lua` and its `test/server/battles/RebirthTest.cpp`, and the game's texts (`Translation_Data/GENRLTXT.TXT`).
+
+- **When**: the whole stack is killed, by a strike, a shot, a spell or anything else (the engine's tests: a melee kill and Implosion). Once per battle per stack (wiki: "only once per combat per stack"; the engine marks it spent). Permanent, like Resurrection (wiki).
+- **How many**: of the stack's count at the start of the battle, one in five comes back for sure, and each of the rest (the count less five per sure one) has a 20% chance (the engine: `floor(base × 20%)` plus a binomial roll on `base − 5 × that`). The wiki's examples agree: 5 always gives one, 4 gives one with 41%, two 15.4%, three 2.6%, all four 0.2%; 10 always gives two. They come back at full health, never more than the stack started with.
+- **The killing attack ends there**: a second strike of the same attack (a double attack, a second shot) doesn't hit the reborn stack (the engine's `TheKillingHitEndsItsAttack`).
+- **No retaliation in the round it came back** (the engine gives it no retaliation for a turn, `AnswersNobodyDuringTheRoundItCameBackIn`). The wiki says nothing; see the questions.
+- **A clone doesn't come back** (the engine; a clone has no corpse). Clones are removed on death here already.
+- **Combat log**: `core.genrltxt.116` "%d %s rise from the dead!" and `core.genrltxt.117` "%d %s rises from the dead!" (the engine uses them for Rebirth; checked in the wiki's copy of `GENRLTXT.TXT`, rows 116 and 117). So "2 Phoenixes rise from the dead!", "1 Phoenix rises from the dead!".
+- **Battle end**: a side whose last stack was the Phoenixes has not lost while they are reborn.
 
 ## What we decided
 
 - Data only for 6.5.25a, as Fortress's 6.5.22a was apart from the Hydras: every ability listed is already read (`createStack`, `game/heroes/battle.js:105-113`, `:161-178`).
 - 6.5.25b data: `spellVulnerability: [spell ids]` doubling the spell damage in `getSpellDamageTaken` (`game/heroes/battle-stats.js:121`) before the stack's own reduction; `opposes: [creature ids]` at `DOUBLED_BONUS` beside `HATE_BONUS` (`game/heroes/battle-damage.js:58`); `halfDamageAgainst: "mindImmune" | "spellImmune"` as a halving factor in `applyAttackAndDefense` (`:38`), the mind-immune test being `mindless` (`battle.js:248`), the spell-immune one `spellLevelImmunity >= 5`.
-- 6.5.25c: planned with its own source check when it comes (who counts as "the initial stack", the log line, saving the roll).
+- 6.5.25c data: `rebirthPercent: 20` on the Phoenix, carried by `createStack` (`game/heroes/battle.js:190`, beside `deathStareChance` at `:187`).
+- 6.5.25c: the rebirth is its own saved fact, `fact.battle.stack.reborn` `{ stackId, count }`, emitted by the battle module once the action that killed the stack has been applied, as the Mana drain is (`drainEnemyHero`, `app/heroes/modules/battle.module.js:949`, emitted from `continueBattle` at `:899`). The count is rolled then, with `abilityRandom` (`:249`), and replayed from the fact on load. One place covers every way a stack dies (strike, shot, spell, Fire Shield, Death Stare, the moat, land mines), rather than a roll in each of them, and the strikes already planned for the killing attack stop at a dead target (`shotSequence`, `game/heroes/battle-damage.js:359`), which is the "attack ends there" rule.
+- The fact is emitted even when the roll is 0, so a stack is rolled for once and a reload doesn't roll again. A stack raised again later (Resurrection, Sacrifice) that dies once more doesn't get a second roll, where the engine would give one after a roll of 0.
+- `continueBattle` looks for a stack to rebirth before `isOver()` (`:878`), so the battle doesn't end on the Phoenixes' death.
+- The reborn stack keeps its hex and its place in the turn order, with its spells gone as on any death, at full health, and `retaliationsUsed` set to its `retaliationsPerRound` until the next round (`battle.js:769-794` gives them back).
 
 ## How it is built (6.5.25a)
 
@@ -74,6 +86,22 @@ Checked against the wiki's raw page source (`Template:Creature/<name>` for each,
 - `game/heroes/battle-stats.js:121`: `getSpellDamageTaken` gets the spell id (its callers pass schools today) and doubles for a vulnerable stack.
 - `game/heroes/battle-damage.js:52-58`: the opposing bonus and the halving.
 - Tests: a new `tests/behavior/behavior.battle-elementals.test.js`, built as `behavior.battle-hate.test.js` and `behavior.battle-spell-immunities.test.js` (builder creatures with the new fields, `startBattle`, casting from the hero's spell book, `readCombatMessages`).
+
+## Answered (6.5.25c)
+
+- No retaliation in the round it came back, as the engine has it.
+- The reborn stack keeps its place in the turn order: if it hadn't acted, it still does that round.
+- The 20% chance goes only to the creatures left over beyond the last multiple of five (12 → 2 sure, 2 more at 20%), as the engine has it.
+- A stack raised again later doesn't get a second roll.
+
+## How it is built (6.5.25c)
+
+- `game/data/monsters.json` (`PHOENIX`, `:2857`): `rebirthPercent: 20`; the ability text already says "Rebirth."
+- `game/heroes/battle.js`: `rebirthPercent` and `rebirthSpent` on the stack in `createStack`; `getRebirths(battle)` (dead, not a clone, not spent, `rebirthPercent > 0`); `rollRebirth(stack, abilityRandom)`; `rebirthStack(battle, { stackId, count })` bringing it back, adding the effect (`spellHit` "Rebirth", as `summonDemons` at `:2179` does) and the log line.
+- `app/events.js`: `APP_FACT_BATTLE_STACK_REBORN = 'fact.battle.stack.reborn'`, in the saved facts list (beside `APP_FACT_BATTLE_DEMONS_SUMMONED`, `:148` and `:314`); the battle module produces and consumes it (`battle.module.js:1958`, `:2007`).
+- `app/heroes/modules/battle.module.js` `continueBattle` (`:899`): emit the rebirths first.
+- `scenarios/scenario.json`: a few Phoenixes as a map monster near the Firebirds, for the screenshots and recording (a hero strong enough to kill them, or Phoenixes in the hero's army against a big stack).
+- Tests: a new `tests/behavior/behavior.battle-rebirth.test.js`, built as `behavior.battle-death-stare.test.js` (builder creatures with `rebirthPercent`, `aFight`/`startBattle` from `battle-lasting-spells.fixtures.js`, `abilityRandom` through `appConfig`, `readBattleStacks`, `readCombatMessages`, `reloadBattle`).
 
 ## Planned scenarios
 
@@ -93,7 +121,21 @@ Checked against the wiki's raw page source (`Template:Creature/<name>` for each,
 - given a vulnerable stack attacked by a Fire Shield stack (Water-like against Efreet Sultans), then the returned damage is not doubled
 - given a stack took doubled spell damage, when the page reloads, then the counts are the same
 
-6.5.25c: planned with its part.
+6.5.25c, `tests/behavior/behavior.battle-rebirth.test.js`:
+
+- given a stack of 10 reborn creatures is killed by a melee attack, then 2 of them stand on the same hex and the log says "2 Phoenix-likes rise from the dead!"
+- given a stack of 5 is killed, then one comes back and the log says "1 … rises from the dead!"
+- given a stack of 12 is killed and the two left over both roll under 20%, then 4 come back; when they roll over, 2
+- given a stack of 4 is killed and every roll fails, then it stays dead and the log has no rebirth line
+- given the reborn stack is killed again, then it stays dead
+- given the reborn creatures are the defender's last stack, when they are killed, then the battle goes on; when the reborn stack is killed again, then the battle is won
+- given a stack that took losses earlier in the battle is killed, then the number reborn comes from its count at the start of the battle
+- given the stack is killed by the hero's damage spell, then it comes back
+- given a double-attacking stack kills it with its first strike, then the second strike doesn't hit the reborn stack
+- given the reborn stack is attacked again in the same round, then it doesn't strike back; in the next round it does
+- given the hero's own reborn creatures die and come back, then after the battle the hero's army has the reborn count
+- given a stack came back, when the page reloads, then the same number stand there and the log line is kept; given every roll failed, when the page reloads, then it is still dead
+- given the battle had a rebirth, then the battle results count the losses as the start count less the reborn (one test for the results window, to show it reads the end count)
 
 ## Left for later
 

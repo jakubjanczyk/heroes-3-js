@@ -1,4 +1,5 @@
 import { heroOwner, selectedHeroIdOf, viewingPlayer } from '../../state/queries.js'
+import { joinCreatures } from '../creature-recruitment.js'
 import { MAX_SECONDARY_SKILLS } from '../secondary-skills.js'
 import { hasSpellBook, maxLearnableSpellLevel } from '../spell-book.js'
 import { getHeroSpellPoints } from '../spell-points.js'
@@ -330,18 +331,26 @@ function bankAttacked(_definition, context) {
   return guards.length > 0 ? { outcome: 'attacked', guards, fightsAtOnce: true } : null
 }
 
+function joiningCreatures(heroArmy, creatures) {
+  const { army, joined } = joinCreatures(heroArmy, creatures)
+  return joined.length > 0 ? [{ type: 'creatures', army, joined }] : []
+}
+
 // The beaten bank gives its treasure once; the message names the guards by their strongest stack.
 function looted(definition, context) {
   if (hasUsed(definition, context)) {
     return null
   }
-  const { values, definitions } = context
-  const resources = bankTreasure(definition, values)
-  const gains = [{ type: 'resources', resources }]
+  const { values, definitions, hero } = context
+  const treasure = bankTreasure(definition, values)
+  const gains = [
+    { type: 'resources', resources: treasure.resources },
+    ...joiningCreatures(hero.army, treasure.creatures)
+  ]
   const found = {
     ...values,
     guards: strongestGuardsName(startingBankGuards(definition, values, definitions), definitions),
-    loot: describeLoot(resources, definitions)
+    loot: describeLoot(treasure, definitions)
   }
   return {
     cost: {},
