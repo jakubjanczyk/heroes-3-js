@@ -697,3 +697,67 @@ export function readScenarioInfoPlayers() {
     hero: text(row, '.scenario-info__hero-name')
   }))
 }
+
+export function queryHillFort() {
+  return screen.queryByRole('dialog', { name: 'Hill Fort' })
+}
+
+function getHillFort() {
+  return screen.getByRole('dialog', { name: 'Hill Fort' })
+}
+
+export function readHillFortTitle() {
+  return within(getHillFort()).getByRole('heading').textContent
+}
+
+export function readHillFortHero() {
+  return within(getHillFort())
+    .getByRole('img', { name: /portrait$/ })
+    .getAttribute('aria-label')
+    .replace(/ portrait$/, '')
+}
+
+export function readHillFortArmy() {
+  return readArmySlots(getHillFort(), 'Army')
+}
+
+function readCostBoxes(list) {
+  return within(list)
+    .getAllByRole('listitem')
+    .map((box) => box.getAttribute('aria-label'))
+    .filter(Boolean)
+}
+
+// Per army slot, what its upgrade costs as "<resource> <amount>" boxes, e.g. ['Gold 1000', 'Crystal 1'].
+export function readHillFortCosts() {
+  const costs = within(getHillFort()).getByRole('list', { name: 'Upgrade costs' })
+  return [...costs.children].map((slot) => readCostBoxes(slot.querySelector('ul')))
+}
+
+export function readHillFortTotal() {
+  return readCostBoxes(within(getHillFort()).getByRole('list', { name: 'Total cost' }))
+}
+
+export function readHillFortStatus() {
+  return within(getHillFort()).getByRole('status').textContent
+}
+
+function getUpgradeButtons() {
+  return within(getHillFort()).getAllByRole('button', { name: /^Upgrade slot/ })
+}
+
+export async function hoverUpgradeButton(user, slot) {
+  await user.hover(getUpgradeButtons()[slot - 1])
+}
+
+export async function upgradeSlot(user, slot) {
+  await user.click(getUpgradeButtons()[slot - 1])
+}
+
+export async function upgradeAll(user) {
+  await user.click(within(getHillFort()).getByRole('button', { name: 'Upgrade All Creatures' }))
+}
+
+export async function closeHillFort(user) {
+  await user.click(within(getHillFort()).getByRole('button', { name: 'OK' }))
+}

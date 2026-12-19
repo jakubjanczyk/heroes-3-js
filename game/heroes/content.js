@@ -3,6 +3,7 @@ import { artifactBehavior } from './entity-behaviors/artifact.js'
 import { bonusObjectBehavior } from './entity-behaviors/bonus-object.js'
 import { dwellingBehavior } from './entity-behaviors/dwelling.js'
 import { heroBehavior } from './entity-behaviors/hero.js'
+import { hillFortBehavior } from './entity-behaviors/hill-fort.js'
 import { marketBehavior } from './entity-behaviors/market.js'
 import { mineBehavior } from './entity-behaviors/mine.js'
 import { monsterBehavior } from './entity-behaviors/monster.js'
@@ -41,6 +42,7 @@ export const heroesContent = Object.freeze({
     bonusObjectBehavior,
     dwellingBehavior,
     heroBehavior,
+    hillFortBehavior,
     marketBehavior,
     mineBehavior,
     monsterBehavior,

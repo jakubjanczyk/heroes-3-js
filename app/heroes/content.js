@@ -22,6 +22,8 @@ import { registerHeroExchangeViewModule } from './modules/hero-exchange-view.mod
 import { registerHeroLevelsModule } from './modules/hero-levels.module.js'
 import { registerHeroPanelModule } from './modules/hero-panel.module.js'
 import { registerHeroScreenViewModule } from './modules/hero-screen-view.module.js'
+import { registerHillFortModule } from './modules/hill-fort.module.js'
+import { registerHillFortViewModule } from './modules/hill-fort-view.module.js'
 import { registerHudModule } from './modules/hud.module.js'
 import { registerInfoBoxModule } from './modules/info-box.module.js'
 import { registerInfoPopupModule } from './modules/info-popup.module.js'
@@ -94,6 +96,7 @@ export const heroesAppContent = Object.freeze({
     registerThievesGuildModule,
     registerMageGuildModule,
     registerMarketplaceModule,
+    registerHillFortModule,
     registerBlacksmithModule,
     registerTownGateModule,
     registerSkeletonTransformerModule,
@@ -129,6 +132,7 @@ export const heroesAppContent = Object.freeze({
     registerThievesGuildViewModule,
     registerMageGuildViewModule,
     registerMarketplaceViewModule,
+    registerHillFortViewModule,
     registerBlacksmithViewModule,
     registerHeroScreenViewModule,
     registerSpellBookViewModule,

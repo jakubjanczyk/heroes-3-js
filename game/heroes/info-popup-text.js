@@ -22,6 +22,10 @@ export function getInfoPopupLines({
     ]
   }
 
+  if (entity?.kind === 'HILL_FORT') {
+    return [getEntityName({ entity, definitions }), definitions.hillForts[entity.type].description]
+  }
+
   const name = describeTile({ entity, terrainName, definitions, exactCount })
   return ownerColorName ? [name, `(${ownerColorName})`] : [name]
 }

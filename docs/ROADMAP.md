@@ -909,7 +909,7 @@ Stages, one PR each, done in this order:
 - [x] Split a stack (Shift+click, or the Split button, onto an empty slot or a stack of the same creature, then pick the counts); see `docs/notes/2026-10-23-stack-splitting.md`
 
 #### 6.3 later
-- [ ] Upgrading creatures already in an army (Upg. dwelling + Hill Fort)
+- [x] Upgrading creatures already in an army (Upg. dwelling + Hill Fort)
 - [ ] "Week of the X" (+5 growth) and plague weeks, in two parts; see `docs/notes/2026-12-03-special-weeks-and-months.md`
   - [x] 6.3.5 Special weeks: every week named in a window, a creature's week giving its town dwellings +5
   - [x] 6.3.6 Special months: a creature's month doubling its town dwellings, the Plague halving them all
@@ -1289,7 +1289,7 @@ A guarded object: beating its guards gives its treasure once, rolled from a few 
 The Marketplace and the Trading Post first, then the services one part each. See `docs/notes/2026-11-26-trading.md`.
 - [x] 7.16.1 **Marketplace** (6.2): clicking it on the town picture opens the trading window; one resource traded for another in whole lots, at a rate set by how many Marketplaces the player owns
 - [x] 7.16.2 **Trading Post**: a hero visiting it opens the same window, at the rate of five Marketplaces
-- [ ] 7.16.3 **Hill Fort**: a visiting hero upgrades their army's creatures in its window, free at level 1, 25%, 50% and 75% of the town's price at levels 2-4, the full price above; see `docs/notes/2026-11-26-trading.md`, 7.16.3
+- [x] 7.16.3 **Hill Fort**: a visiting hero upgrades their army's creatures in its window, free at level 1, 25%, 50% and 75% of the town's price at levels 2-4, the full price above; see `docs/notes/2026-11-26-trading.md`, 7.16.3
 - [ ] **Black Market**: sells a few artifacts, rolled at the start and again each month
 - [ ] **University**: teaches a few secondary skills for gold
 - [ ] **Refugee Camp**: creatures for hire, a new kind each week
