@@ -3093,5 +3093,493 @@
       "RESOURCE_SILO": { "x": 448, "y": 210, "z": 2 },
       "BLACKSMITH": { "x": 360, "y": 160, "z": 1 }
     }
+  },
+  "CONFLUX": {
+    "name": "Conflux",
+    "moat": {
+      "name": "Moat",
+      "from": "CITADEL",
+      "damage": 70,
+      "defensePenalty": 3,
+      "stopsWalkers": true,
+      "hitsOnEntering": true,
+      "hitsAsTurnStarts": true,
+      "affects": ["attacker", "defender"],
+      "hexes": [
+        {
+          "row": 0,
+          "column": 10
+        },
+        {
+          "row": 1,
+          "column": 10
+        },
+        {
+          "row": 2,
+          "column": 9
+        },
+        {
+          "row": 3,
+          "column": 9
+        },
+        {
+          "row": 4,
+          "column": 8
+        },
+        {
+          "row": 6,
+          "column": 8
+        },
+        {
+          "row": 7,
+          "column": 9
+        },
+        {
+          "row": 8,
+          "column": 9
+        },
+        {
+          "row": 9,
+          "column": 10
+        },
+        {
+          "row": 10,
+          "column": 10
+        }
+      ]
+    },
+    "arrowTowers": [
+      {
+        "tower": "KEEP",
+        "name": "Keep",
+        "aimedAs": "keep",
+        "from": "CITADEL",
+        "damage": {
+          "min": 10,
+          "max": 20
+        },
+        "perStructure": {
+          "min": 2,
+          "max": 4
+        },
+        "hitPoints": 2,
+        "hex": {
+          "row": 5,
+          "column": 15
+        }
+      },
+      {
+        "tower": "UPPER_TOWER",
+        "name": "Upper Tower",
+        "aimedAs": "tower",
+        "from": "CASTLE",
+        "damage": {
+          "min": 6,
+          "max": 12
+        },
+        "perStructure": {
+          "min": 2,
+          "max": 4
+        },
+        "hitPoints": 2,
+        "halfTheStructures": true,
+        "hex": {
+          "row": 0,
+          "column": 11
+        },
+        "stands": "above"
+      },
+      {
+        "tower": "LOWER_TOWER",
+        "name": "Lower Tower",
+        "aimedAs": "tower",
+        "from": "CASTLE",
+        "damage": {
+          "min": 6,
+          "max": 12
+        },
+        "perStructure": {
+          "min": 2,
+          "max": 4
+        },
+        "hitPoints": 2,
+        "halfTheStructures": true,
+        "hex": {
+          "row": 10,
+          "column": 11
+        },
+        "stands": "below"
+      }
+    ],
+    "buildings": {
+      "BLACKSMITH": {
+        "description": "The Blacksmith provides your armies with Ballistas.",
+        "warMachine": "BALLISTA"
+      },
+      "RESOURCE_SILO": {
+        "description": "The Resource Silo provides you with an additional +1 mercury each day.",
+        "income": {
+          "MERCURY_PILE": 1
+        }
+      },
+      "MAGIC_LANTERN": {
+        "name": "Magic Lantern",
+        "description": "The Magic Lantern allows you to recruit Pixies.",
+        "cost": {
+          "WOOD_PILE": 5,
+          "ORE_PILE": 5,
+          "GOLD_PILE": 300
+        },
+        "requires": ["FORT"],
+        "creature": "PIXIE"
+      },
+      "UPG_MAGIC_LANTERN": {
+        "name": "Upg. Magic Lantern",
+        "description": "The Magic Lantern allows you to recruit Sprites.",
+        "cost": {
+          "GOLD_PILE": 1000
+        },
+        "requires": ["MAGIC_LANTERN"],
+        "creature": "SPRITE",
+        "upgrades": "MAGIC_LANTERN"
+      },
+      "ALTAR_OF_AIR": {
+        "name": "Altar of Air",
+        "description": "The Altar of Air allows you to recruit Air Elementals.",
+        "cost": {
+          "ORE_PILE": 5,
+          "GOLD_PILE": 1500
+        },
+        "requires": ["MAGIC_LANTERN", "MAGE_GUILD_1"],
+        "creature": "AIR_ELEMENTAL"
+      },
+      "UPG_ALTAR_OF_AIR": {
+        "name": "Upg. Altar of Air",
+        "description": "The Altar of Air allows you to recruit Storm Elementals.",
+        "cost": {
+          "WOOD_PILE": 2,
+          "MERCURY_PILE": 2,
+          "GEMS_PILE": 2,
+          "GOLD_PILE": 1500
+        },
+        "requires": ["ALTAR_OF_AIR"],
+        "creature": "STORM_ELEMENTAL",
+        "upgrades": "ALTAR_OF_AIR"
+      },
+      "ALTAR_OF_WATER": {
+        "name": "Altar of Water",
+        "description": "The Altar of Water allows you to recruit Water Elementals.",
+        "cost": {
+          "ORE_PILE": 5,
+          "GOLD_PILE": 1500
+        },
+        "requires": ["MAGIC_LANTERN", "MAGE_GUILD_1"],
+        "creature": "WATER_ELEMENTAL"
+      },
+      "UPG_ALTAR_OF_WATER": {
+        "name": "Upg. Altar of Water",
+        "description": "The Altar of Water allows you to recruit Ice Elementals.",
+        "cost": {
+          "ORE_PILE": 5,
+          "MERCURY_PILE": 5,
+          "GOLD_PILE": 2000
+        },
+        "requires": ["ALTAR_OF_WATER"],
+        "creature": "ICE_ELEMENTAL",
+        "upgrades": "ALTAR_OF_WATER"
+      },
+      "ALTAR_OF_FIRE": {
+        "name": "Altar of Fire",
+        "description": "The Altar of Fire allows you to recruit Fire Elementals.",
+        "cost": {
+          "WOOD_PILE": 5,
+          "ORE_PILE": 5,
+          "GOLD_PILE": 2000
+        },
+        "requires": ["ALTAR_OF_AIR"],
+        "creature": "FIRE_ELEMENTAL"
+      },
+      "UPG_ALTAR_OF_FIRE": {
+        "name": "Upg. Altar of Fire",
+        "description": "The Altar of Fire allows you to recruit Energy Elementals.",
+        "cost": {
+          "ORE_PILE": 5,
+          "MERCURY_PILE": 5,
+          "GOLD_PILE": 2000
+        },
+        "requires": ["ALTAR_OF_FIRE", "UPG_ALTAR_OF_AIR"],
+        "creature": "ENERGY_ELEMENTAL",
+        "upgrades": "ALTAR_OF_FIRE"
+      },
+      "ALTAR_OF_EARTH": {
+        "name": "Altar of Earth",
+        "description": "The Altar of Earth allows you to recruit Earth Elementals.",
+        "cost": {
+          "ORE_PILE": 10,
+          "GOLD_PILE": 2000
+        },
+        "requires": ["ALTAR_OF_WATER"],
+        "creature": "EARTH_ELEMENTAL"
+      },
+      "UPG_ALTAR_OF_EARTH": {
+        "name": "Upg. Altar of Earth",
+        "description": "The Altar of Earth allows you to recruit Magma Elementals.",
+        "cost": {
+          "SULFUR_PILE": 5,
+          "GOLD_PILE": 1000
+        },
+        "requires": ["ALTAR_OF_EARTH"],
+        "creature": "MAGMA_ELEMENTAL",
+        "upgrades": "ALTAR_OF_EARTH"
+      },
+      "ALTAR_OF_THOUGHT": {
+        "name": "Altar of Thought",
+        "description": "The Altar of Thought allows you to recruit Psychic Elementals.",
+        "cost": {
+          "WOOD_PILE": 5,
+          "ORE_PILE": 5,
+          "MERCURY_PILE": 2,
+          "SULFUR_PILE": 2,
+          "CRYSTAL_PILE": 2,
+          "GEMS_PILE": 2,
+          "GOLD_PILE": 3000
+        },
+        "requires": ["ALTAR_OF_FIRE", "ALTAR_OF_EARTH"],
+        "creature": "PSYCHIC_ELEMENTAL"
+      },
+      "UPG_ALTAR_OF_THOUGHT": {
+        "name": "Upg. Altar of Thought",
+        "description": "The Altar of Thought allows you to recruit Magic Elementals.",
+        "cost": {
+          "MERCURY_PILE": 3,
+          "SULFUR_PILE": 3,
+          "CRYSTAL_PILE": 3,
+          "GEMS_PILE": 3,
+          "GOLD_PILE": 3000
+        },
+        "requires": ["ALTAR_OF_THOUGHT", "MAGE_GUILD_2"],
+        "creature": "MAGIC_ELEMENTAL",
+        "upgrades": "ALTAR_OF_THOUGHT"
+      },
+      "PYRE": {
+        "name": "Pyre",
+        "description": "The Pyre allows you to recruit Firebirds.",
+        "cost": {
+          "WOOD_PILE": 10,
+          "ORE_PILE": 10,
+          "MERCURY_PILE": 10,
+          "GOLD_PILE": 10000
+        },
+        "requires": ["ALTAR_OF_THOUGHT"],
+        "creature": "FIREBIRD"
+      },
+      "UPG_PYRE": {
+        "name": "Upg. Pyre",
+        "description": "The Pyre allows you to recruit Phoenixes.",
+        "cost": {
+          "WOOD_PILE": 10,
+          "ORE_PILE": 10,
+          "MERCURY_PILE": 20,
+          "GOLD_PILE": 15000
+        },
+        "requires": ["PYRE"],
+        "creature": "PHOENIX",
+        "upgrades": "PYRE"
+      },
+      "GARDEN_OF_LIFE": {
+        "name": "Garden of Life",
+        "description": "The Garden of Life increases Pixie production by 10 per week.",
+        "cost": {
+          "GOLD_PILE": 1000
+        },
+        "requires": ["MAGIC_LANTERN"],
+        "structure": false,
+        "horde": {
+          "tier": 1,
+          "amount": 10
+        }
+      }
+    },
+    "hall": [
+      [
+        ["VILLAGE_HALL", "TOWN_HALL", "CITY_HALL", "CAPITOL"],
+        ["FORT", "CITADEL", "CASTLE"],
+        ["TAVERN"],
+        ["BLACKSMITH"]
+      ],
+      [
+        ["MARKETPLACE", "RESOURCE_SILO"],
+        ["MAGE_GUILD_1", "MAGE_GUILD_2", "MAGE_GUILD_3", "MAGE_GUILD_4", "MAGE_GUILD_5"]
+      ],
+      [["GARDEN_OF_LIFE"]],
+      [
+        ["MAGIC_LANTERN", "UPG_MAGIC_LANTERN"],
+        ["ALTAR_OF_AIR", "UPG_ALTAR_OF_AIR"],
+        ["ALTAR_OF_WATER", "UPG_ALTAR_OF_WATER"],
+        ["ALTAR_OF_FIRE", "UPG_ALTAR_OF_FIRE"]
+      ],
+      [
+        ["ALTAR_OF_EARTH", "UPG_ALTAR_OF_EARTH"],
+        ["ALTAR_OF_THOUGHT", "UPG_ALTAR_OF_THOUGHT"],
+        ["PYRE", "UPG_PYRE"]
+      ]
+    ],
+    "picture": {
+      "MAGIC_LANTERN": {
+        "x": 689,
+        "y": 250,
+        "z": 9
+      },
+      "UPG_MAGIC_LANTERN": {
+        "x": 689,
+        "y": 250,
+        "z": 9
+      },
+      "ALTAR_OF_AIR": {
+        "x": 630,
+        "y": 50,
+        "z": 0
+      },
+      "UPG_ALTAR_OF_AIR": {
+        "x": 630,
+        "y": 50,
+        "z": 0
+      },
+      "ALTAR_OF_WATER": {
+        "x": 709,
+        "y": 210,
+        "z": 5
+      },
+      "UPG_ALTAR_OF_WATER": {
+        "x": 709,
+        "y": 210,
+        "z": 5
+      },
+      "ALTAR_OF_FIRE": {
+        "x": 108,
+        "y": 131,
+        "z": 1
+      },
+      "UPG_ALTAR_OF_FIRE": {
+        "x": 108,
+        "y": 131,
+        "z": 1
+      },
+      "ALTAR_OF_EARTH": {
+        "x": 264,
+        "y": 168,
+        "z": 0
+      },
+      "UPG_ALTAR_OF_EARTH": {
+        "x": 264,
+        "y": 168,
+        "z": 0
+      },
+      "ALTAR_OF_THOUGHT": {
+        "x": 394,
+        "y": 283,
+        "z": 9
+      },
+      "UPG_ALTAR_OF_THOUGHT": {
+        "x": 394,
+        "y": 283,
+        "z": 9
+      },
+      "PYRE": {
+        "x": 34,
+        "y": 16,
+        "z": 0
+      },
+      "UPG_PYRE": {
+        "x": 34,
+        "y": 0,
+        "z": 0
+      },
+      "GARDEN_OF_LIFE": {
+        "x": 689,
+        "y": 250,
+        "z": 9
+      },
+      "MAGE_GUILD_1": {
+        "x": 206,
+        "y": 58,
+        "z": 7
+      },
+      "MAGE_GUILD_2": {
+        "x": 206,
+        "y": 58,
+        "z": 7
+      },
+      "MAGE_GUILD_3": {
+        "x": 206,
+        "y": 58,
+        "z": 7
+      },
+      "MAGE_GUILD_4": {
+        "x": 206,
+        "y": 58,
+        "z": 7
+      },
+      "MAGE_GUILD_5": {
+        "x": 206,
+        "y": 58,
+        "z": 7
+      },
+      "TAVERN": {
+        "x": 553,
+        "y": 203,
+        "z": 7
+      },
+      "FORT": {
+        "x": 349,
+        "y": 101,
+        "z": 1
+      },
+      "CITADEL": {
+        "x": 349,
+        "y": 101,
+        "z": 1
+      },
+      "CASTLE": {
+        "x": 349,
+        "y": 101,
+        "z": 1
+      },
+      "VILLAGE_HALL": {
+        "x": -1,
+        "y": 164,
+        "z": 8
+      },
+      "TOWN_HALL": {
+        "x": 0,
+        "y": 165,
+        "z": 8
+      },
+      "CITY_HALL": {
+        "x": 0,
+        "y": 165,
+        "z": 8
+      },
+      "CAPITOL": {
+        "x": 0,
+        "y": 164,
+        "z": 8
+      },
+      "MARKETPLACE": {
+        "x": 347,
+        "y": 216,
+        "z": 8
+      },
+      "RESOURCE_SILO": {
+        "x": 372,
+        "y": 171,
+        "z": 7
+      },
+      "BLACKSMITH": {
+        "x": 449,
+        "y": 151,
+        "z": 5
+      }
+    }
   }
 }
