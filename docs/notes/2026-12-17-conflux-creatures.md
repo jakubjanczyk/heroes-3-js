@@ -1,6 +1,6 @@
 # Conflux's creatures (6.5.25)
 
-The first of Conflux's three parts (`docs/notes/2026-11-24-town-factions.md` holds the plan for every faction: creatures, then town, then heroes and map dwellings). It touches no town, building, hero or spell data: only `monsters.json`, the battle's damage rules and the demo map's monsters. In progress elsewhere: 6.5.23b Fortress's town picture (PR #345: town art) and 6.5.24 Fortress's heroes and map dwellings (`heroes.json`, `hero-classes.json`, `dwellings.json`); neither touches these files. Both add a line under 6.5.23 in `docs/ROADMAP.md`, so the roadmap may need a one-line merge.
+The first of Conflux's three parts (`docs/notes/2026-11-24-town-factions.md` holds the plan for every faction: creatures, then town, then heroes and map dwellings). It touches no town, building, hero or spell data: only `monsters.json`, the battle's damage rules and the demo map's monsters. In progress elsewhere when 6.5.25b was planned: 7.16.3 Hill Fort (adventure map object and its upgrade window); it touches no battle file.
 
 In three parts:
 
@@ -43,7 +43,14 @@ Checked against the wiki's raw page source (`Template:Creature/<name>` for each,
 
 - **Vulnerable to spells: double damage.** The engine's `MORE_DAMAGE_FROM_SPELL` 100%; the wiki: "Vulnerable to". Air and Storm: Lightning Bolt, Chain Lightning, Titan's Lightning Bolt, Armageddon. Water and Ice: Fireball, Inferno, Armageddon (the engine adds Fire Shield and Fire Wall; see the questions). Fire and Energy: Ice Bolt, Frost Ring. Earth and Magma: Meteor Shower.
 - **Opposite elementals: 200% base damage** (the wiki on each; the engine's `HATE` 100): Air/Storm against Earth/Magma and back, Water/Ice against Fire/Energy and back. Added to the attack bonus as the hate bonus is, at +100% instead of +50%.
-- **Half damage**: the Psychic Elementals against creatures immune to mind spells (every elemental, the undead, Golems, ...), the Magic Elementals against creatures immune to all spells (Black Dragons, Magic Elementals) (the wiki's creature page; the engine has none of it).
+- **Half damage**: the Psychic Elementals against creatures immune to mind spells (every elemental, the undead, Golems, ...), the Magic Elementals against creatures immune to all spells (Black Dragons, Magic Elementals) (the wiki's creature page and `Psychic Elemental and Magic Elemental`; the engine has none of it). Not halved against a stack under Anti-Magic (the wiki), so the test is the creature's own immunity, not the spells on it.
+- Rechecked for 6.5.25b (2026-12-19) against `Template:Creature/<name>` on the wiki and `config/creatures/conflux.json`: the vulnerabilities and the 200% base damage agree, except Fire Shield and Fire Wall for Water and Ice Elementals (engine only). Every spell named is in `spells.json`.
+
+## Decided (6.5.25b)
+
+- Water and Ice Elementals take the usual damage from Fire Shield's return damage (and Fire Wall when it comes): the wiki's list (Fireball, Inferno, Armageddon) is followed, not the engine's.
+- The doubling comes first, on the spell's damage, then a school's Protection, then the stack's own reduction (the engine's order).
+- The half damage goes by the stack's mind-spell immunity and its spell level immunity of 5 as the battle builds them (the creature's own, or a hero's artifact), not by spells on it, so Anti-Magic doesn't halve it.
 
 ## The Phoenixes' Rebirth (6.5.25c)
 
@@ -76,12 +83,14 @@ Checked against the wiki's raw page source (`Template:Creature/<name>` for each,
 
 - given the hero casts Lightning Bolt on a stack vulnerable to it, then the log names twice the damage it names against a stack that isn't
 - given the hero casts a spell the stack is not vulnerable to, then it takes the usual damage
-- given a vulnerable stack under its school's Protection, then the damage is doubled after the protection and before its own reduction
+- given a vulnerable stack with its own spell damage reduction, then the damage is doubled before the reduction (the hero can't cast Protection on an enemy stack, so the order is tested with the stack's own reduction)
 - given the Air-like stack attacks a stack it opposes, then it does twice the damage of the same attack on a stack it doesn't
 - given the opposed stack strikes back, then it also does double damage
 - given the Psychic-like stack attacks a stack immune to mind spells, then it does half the damage it does to a living stack
 - given the Magic-like stack attacks a stack immune to all spells, then it does half damage; against one immune to mind spells only, full damage
 - given the attack-all-adjacent stack hits a mind-immune and a living stack at once, then only the mind-immune one takes half
+- given the hero casts Armageddon on the battlefield, then a vulnerable stack takes double and the others the usual damage
+- given a vulnerable stack attacked by a Fire Shield stack (Water-like against Efreet Sultans), then the returned damage is not doubled
 - given a stack took doubled spell damage, when the page reloads, then the counts are the same
 
 6.5.25c: planned with its part.
