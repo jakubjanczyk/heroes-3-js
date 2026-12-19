@@ -1367,7 +1367,7 @@ export const registerBattleModule = defineModule(
       { hero, side } = { hero: castingHero(), side: playerSide }
     ) {
       const spell = definitions.spells?.[spellId]
-      const cast = { hero, spell, definitions, random }
+      const cast = { hero, spell, spellId, definitions, random }
       const targets = canCastNow(hero, spell, spellId, side)
         ? chooseHeroSpellTargets(battle, cast, { targetId, hex, sacrificedId })
         : null

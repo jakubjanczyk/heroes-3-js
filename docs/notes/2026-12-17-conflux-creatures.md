@@ -46,10 +46,11 @@ Checked against the wiki's raw page source (`Template:Creature/<name>` for each,
 - **Half damage**: the Psychic Elementals against creatures immune to mind spells (every elemental, the undead, Golems, ...), the Magic Elementals against creatures immune to all spells (Black Dragons, Magic Elementals) (the wiki's creature page and `Psychic Elemental and Magic Elemental`; the engine has none of it). Not halved against a stack under Anti-Magic (the wiki), so the test is the creature's own immunity, not the spells on it.
 - Rechecked for 6.5.25b (2026-12-19) against `Template:Creature/<name>` on the wiki and `config/creatures/conflux.json`: the vulnerabilities and the 200% base damage agree, except Fire Shield and Fire Wall for Water and Ice Elementals (engine only). Every spell named is in `spells.json`.
 
-## Open questions (6.5.25b)
+## Decided (6.5.25b)
 
-- Water and Ice Elementals against Fire Shield's return damage and Fire Wall: the engine doubles both, the wiki lists only Fireball, Inferno and Armageddon. Proposed: follow the wiki (Fire Wall casts nothing yet here; Fire Shield's return (`battle-damage.js:188`) stays undoubled).
-- Doubled spell damage and a Protection spell, or Golem-like reduction: the order isn't stated by either source. Proposed: the engine's order, the doubling on the spell's damage before the stack's own reductions (one rounding).
+- Water and Ice Elementals take the usual damage from Fire Shield's return damage (and Fire Wall when it comes): the wiki's list (Fireball, Inferno, Armageddon) is followed, not the engine's.
+- The doubling comes first, on the spell's damage, then a school's Protection, then the stack's own reduction (the engine's order).
+- The half damage goes by the stack's mind-spell immunity and its spell level immunity of 5 as the battle builds them (the creature's own, or a hero's artifact), not by spells on it, so Anti-Magic doesn't halve it.
 
 ## The Phoenixes' Rebirth (6.5.25c)
 
@@ -82,7 +83,7 @@ Checked against the wiki's raw page source (`Template:Creature/<name>` for each,
 
 - given the hero casts Lightning Bolt on a stack vulnerable to it, then the log names twice the damage it names against a stack that isn't
 - given the hero casts a spell the stack is not vulnerable to, then it takes the usual damage
-- given a vulnerable stack under its school's Protection, then the damage is doubled after the protection and before its own reduction
+- given a vulnerable stack with its own spell damage reduction, then the damage is doubled before the reduction (the hero can't cast Protection on an enemy stack, so the order is tested with the stack's own reduction)
 - given the Air-like stack attacks a stack it opposes, then it does twice the damage of the same attack on a stack it doesn't
 - given the opposed stack strikes back, then it also does double damage
 - given the Psychic-like stack attacks a stack immune to mind spells, then it does half the damage it does to a living stack

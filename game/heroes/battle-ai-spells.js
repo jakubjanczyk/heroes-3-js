@@ -239,7 +239,7 @@ function castsOfSpell(battle, { hero, side, definitions }, spellId) {
   if (!weighed || !canHeroCast(battle, { hero, spell, spellId, side, definitions })) {
     return []
   }
-  const cast = { hero, spell, definitions, random: FIRST_OF_TIES }
+  const cast = { hero, spell, spellId, definitions, random: FIRST_OF_TIES }
   const cost = heroCastCost(battle, { hero, spell, side })
   return aimsOf(battle, cast).flatMap((aim) => {
     const worth = weighCast(battle, { cast, side, aim, spellId })
