@@ -153,6 +153,7 @@ export async function loadGame({
     scoreRanks,
     marketplace,
     markets,
+    hillForts,
     factions,
     battleObstacles
   ] = await Promise.all([
@@ -176,6 +177,7 @@ export async function loadGame({
     fetchJsonOrEmpty(fetch, `${normalizedDataBaseUrl}/score-ranks.json`),
     fetchJsonOrEmpty(fetch, `${normalizedDataBaseUrl}/marketplace.json`),
     fetchJsonOrEmpty(fetch, `${normalizedDataBaseUrl}/markets.json`),
+    fetchJsonOrEmpty(fetch, `${normalizedDataBaseUrl}/hill-forts.json`),
     fetchJsonOrEmpty(fetch, `${normalizedDataBaseUrl}/factions.json`),
     fetchJsonOrEmpty(fetch, `${normalizedDataBaseUrl}/battle-obstacles.json`)
   ])
@@ -208,6 +210,7 @@ export async function loadGame({
     scoreRanks,
     marketplace,
     markets,
+    hillForts,
     factions,
     battleObstacles
   }

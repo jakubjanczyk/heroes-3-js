@@ -40,6 +40,7 @@
     <link rel="preload" href="./game/ui/spell-book.css" as="style" />
     <link rel="preload" href="./game/ui/town-portal.css" as="style" />
     <link rel="preload" href="./game/ui/skeleton-transformer.css" as="style" />
+    <link rel="preload" href="./game/ui/hill-fort.css" as="style" />
     <link rel="preload" href="./game/ui/mage-guild.css" as="style" />
     <link rel="preload" href="./game/ui/secondary-skill-icon.css" as="style" />
     <link rel="preload" href="./game/ui/morale-luck.css" as="style" />
@@ -93,6 +94,7 @@
     <link rel="modulepreload" href="./game/heroes/entity-behaviors/bonus-object.js" />
     <link rel="modulepreload" href="./game/heroes/entity-behaviors/dwelling.js" />
     <link rel="modulepreload" href="./game/heroes/entity-behaviors/hero.js" />
+    <link rel="modulepreload" href="./game/heroes/entity-behaviors/hill-fort.js" />
     <link rel="modulepreload" href="./game/heroes/entity-behaviors/market.js" />
     <link rel="modulepreload" href="./game/heroes/entity-behaviors/mine.js" />
     <link rel="modulepreload" href="./game/heroes/entity-behaviors/monster.js" />
@@ -236,6 +238,8 @@
     <link rel="modulepreload" href="./game/heroes/creature-upgrade.js" />
     <link rel="modulepreload" href="./app/heroes/presentation/resource-sprites.js" />
     <link rel="modulepreload" href="./app/heroes/presentation/homm3-resource-atlas.js" />
+    <link rel="modulepreload" href="./app/heroes/modules/hill-fort.module.js" />
+    <link rel="modulepreload" href="./app/heroes/modules/hill-fort-view.module.js" />
     <link rel="modulepreload" href="./app/heroes/modules/hud.module.js" />
     <link rel="modulepreload" href="./app/heroes/modules/info-box.module.js" />
     <link rel="modulepreload" href="./app/heroes/presentation/captured-mine-box.js" />
@@ -321,6 +325,7 @@
     <link rel="modulepreload" href="./app/heroes/presentation/entities/bonus-object.js" />
     <link rel="modulepreload" href="./app/heroes/presentation/entities/dwelling.js" />
     <link rel="modulepreload" href="./app/heroes/presentation/entities/hero.js" />
+    <link rel="modulepreload" href="./app/heroes/presentation/entities/hill-fort.js" />
     <link rel="modulepreload" href="./app/heroes/presentation/entities/market.js" />
     <link rel="modulepreload" href="./app/heroes/presentation/entities/mine.js" />
     <link rel="modulepreload" href="./app/heroes/presentation/entities/monster.js" />
@@ -1036,6 +1041,28 @@
               <svg class="town-hall__cross" viewBox="0 0 24 16" aria-hidden="true"><path d="M7 2 L17 14 M17 2 L7 14" /></svg>
             </button>
           </div>
+        </section>
+      </div>
+    </template>
+
+    <template id="hill-fort-template">
+      <div class="town-hall-backdrop">
+        <section class="hill-fort message-box" role="dialog" aria-modal="true" aria-label="Hill Fort" tabindex="-1">
+          <h2 class="hill-fort__title"></h2>
+          <div class="hill-fort__columns">
+            <div class="hill-fort__portrait" role="img"></div>
+            <ul class="hill-fort__row" data-hill-fort="army" aria-label="Army"></ul>
+            <ul class="hill-fort__row" data-hill-fort="costs" aria-label="Upgrade costs"></ul>
+            <ul class="hill-fort__row" data-hill-fort="buttons" aria-label="Upgrade buttons"></ul>
+          </div>
+          <div class="hill-fort__band">
+            <button class="hill-fort__upgrade-all" type="button" data-hill-fort="upgrade-all" aria-label="Upgrade All Creatures" data-status-text="Upgrade All Creatures"></button>
+            <ul class="hill-fort__total" data-hill-fort="total" aria-label="Total cost"></ul>
+          </div>
+          <button class="building-window__button hill-fort__ok" type="button" data-hill-fort="ok" aria-label="OK" aria-keyshortcuts="Enter Escape">
+            <svg class="town-hall__check" viewBox="0 0 24 16" aria-hidden="true"><path d="M5 8.5 L9.5 13 L19 3" /></svg>
+          </button>
+          <p class="hill-fort__status" role="status" aria-label="Hill Fort status">(Upgrade creatures)</p>
         </section>
       </div>
     </template>
