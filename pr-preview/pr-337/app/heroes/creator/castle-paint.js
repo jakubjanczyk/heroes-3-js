@@ -37,32 +37,32 @@ function paintStreet(ctx, active, colors) {
   }
   if (active.includes('TAVERN') || active.includes('TOWN_HALL'))
     road(
-      322,
-      444,
-      (t) => 99 + 65 * t + 12 * Math.sin(t * 5),
+      409,
+      468,
+      (t) => 154 - 58 * t + 12 * Math.sin(t * 5),
       (t) => 6 + 11 * t,
       0.45
     )
   if (active.includes('BLACKSMITH'))
     road(
-      412,
-      453,
-      () => 478,
+      442,
+      468,
+      () => 434,
       (t) => 75 + 28 * Math.sin(t * 2.9),
       0.31
     )
   if (active.includes('TAVERN')) {
-    bushes(10, 438, 4)
-    bushes(125, 437, 4)
+    bushes(10, 461, 4)
+    bushes(108, 442, 4)
   }
   if (active.includes('TOWN_HALL')) {
-    bushes(159, 443, 10)
-    bushes(361, 444, 8)
-    bushes(371, 445, 5)
+    bushes(125, 432, 10)
+    bushes(252, 387, 8)
+    bushes(265, 381, 5)
   }
   if (active.includes('BLACKSMITH')) {
-    bushes(390, 430, 7)
-    bushes(566, 427, 5)
+    bushes(345, 440, 7)
+    bushes(522, 436, 5)
   }
 }
 
