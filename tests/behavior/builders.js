@@ -231,6 +231,13 @@ export const aBonusObject = () =>
 export const aMarket = () =>
   builder({ id: 'market-1', kind: 'MARKET', type: 'TRADING_POST', tile: { x: 1, y: 0 } }, placeable)
 
+// HILL_FORT; the tile is its entrance, the right of its two tiles.
+export const aHillFort = () =>
+  builder(
+    { id: 'hill-fort-1', kind: 'HILL_FORT', type: 'HILL_FORT', tile: { x: 1, y: 0 } },
+    placeable
+  )
+
 // The tile is the bottom-right corner of the obstacle's picture; its type is a key of the
 // scenario's own `obstacles` definitions.
 export const anObstacle = () =>

@@ -2,6 +2,7 @@ import * as artifact from './artifact.js'
 import * as bonusObject from './bonus-object.js'
 import * as dwelling from './dwelling.js'
 import * as hero from './hero.js'
+import * as hillFort from './hill-fort.js'
 import * as market from './market.js'
 import * as mine from './mine.js'
 import * as monster from './monster.js'
@@ -16,6 +17,7 @@ const presentationByKind = Object.freeze({
   BONUS_OBJECT: bonusObject,
   DWELLING: dwelling,
   HERO: hero,
+  HILL_FORT: hillFort,
   MARKET: market,
   MINE: mine,
   MONSTER: monster,

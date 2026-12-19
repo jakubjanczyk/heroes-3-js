@@ -70,6 +70,7 @@ describe('bootstrap', () => {
       scoreRanks: { Imp: { from: 1, to: 4 } },
       marketplace: { kinds: { GOLD_PILE: 'gold' }, rates: {} },
       markets: { TRADING_POST: { name: 'Trading Post', marketplaces: 5 } },
+      hillForts: { HILL_FORT: { name: 'Hill Fort', upgradeCostPercent: [0, 25] } },
       factions: { TOWER: { nativeTerrain: 'snow' } },
       battleObstacles: { OBDINO1: { terrains: ['dirt'], width: 2, height: 1, blocked: [0, 1] } }
     }
@@ -95,6 +96,7 @@ describe('bootstrap', () => {
       './game/data/score-ranks.json': definitions.scoreRanks,
       './game/data/marketplace.json': definitions.marketplace,
       './game/data/markets.json': definitions.markets,
+      './game/data/hill-forts.json': definitions.hillForts,
       './game/data/factions.json': definitions.factions,
       './game/data/battle-obstacles.json': definitions.battleObstacles
     })

@@ -695,6 +695,28 @@
       </div>
     </template>
 
+    <template id="hill-fort-template">
+      <div class="town-hall-backdrop">
+        <section class="hill-fort message-box" role="dialog" aria-modal="true" aria-label="Hill Fort" tabindex="-1">
+          <h2 class="hill-fort__title"></h2>
+          <div class="hill-fort__columns">
+            <div class="hill-fort__portrait" role="img"></div>
+            <ul class="hill-fort__row" data-hill-fort="army" aria-label="Army"></ul>
+            <ul class="hill-fort__row" data-hill-fort="costs" aria-label="Upgrade costs"></ul>
+            <ul class="hill-fort__row" data-hill-fort="buttons" aria-label="Upgrade buttons"></ul>
+          </div>
+          <div class="hill-fort__band">
+            <button class="hill-fort__upgrade-all" type="button" data-hill-fort="upgrade-all" aria-label="Upgrade All Creatures" data-status-text="Upgrade All Creatures"></button>
+            <ul class="hill-fort__total" data-hill-fort="total" aria-label="Total cost"></ul>
+          </div>
+          <button class="building-window__button hill-fort__ok" type="button" data-hill-fort="ok" aria-label="OK" aria-keyshortcuts="Enter Escape">
+            <svg class="town-hall__check" viewBox="0 0 24 16" aria-hidden="true"><path d="M5 8.5 L9.5 13 L19 3" /></svg>
+          </button>
+          <p class="hill-fort__status" role="status" aria-label="Hill Fort status">(Upgrade creatures)</p>
+        </section>
+      </div>
+    </template>
+
     <template id="skeleton-transformer-template">
       <div class="town-hall-backdrop">
         <section class="skeleton-transformer message-box" role="dialog" aria-modal="true" aria-label="Skeleton Transformer" tabindex="-1">

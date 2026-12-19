@@ -11,6 +11,7 @@ const DEFINITIONS_KEY_BY_KIND = Object.freeze({
   RESOURCE_GENERATOR: 'resourceGenerators',
   BONUS_OBJECT: 'bonusObjects',
   MARKET: 'markets',
+  HILL_FORT: 'hillForts',
   TOWN: 'towns'
 })
 
