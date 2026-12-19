@@ -64,3 +64,31 @@ Footprints are one row, `E` the entrance (the game's object table, homm3tools' c
 - Starting the battle: `app/heroes/modules/visitable-objects.module.js:347` (the box's `fact.battle.started` with `BATTLE_DEFENDER_BOX_GUARDS`); a bank defender beside `boxGuards` in `app/heroes/battle-defenders.js:153` (`afterWin` asks to loot it, as `APP_COMMAND_BOX_OPEN_REQUESTED`), registered at `:302`.
 - Battle layout: `createBattle` (`game/heroes/battle.js:354`), `createStacks` (`:262`, start hexes from `getStartHexes`, `game/heroes/battlefield.js:22`), war machines (`:309`, `:406`), Tactics (`tacticsOf`, `:1084`); obstacles passed at `app/heroes/modules/battle.module.js:1516`. The layout has to survive a reload (`reloadBattle`): it comes from `fact.battle.started`'s defender.
 - Tests: `tests/behavior/behavior.creature-banks.test.js` (new), with `aBonusObject()` (`tests/behavior/builders.js:224`) and a made-up bank definition; battle helpers from `battle.utils.js` (`readBattleStacks`, `readBattleObstacles`, `waitForBattleResults`, `closeBattleResults`, `retreat`, `reloadBattle`); the guarded box tests (`behavior.bonus-objects.test.js:1587`) show the flow.
+
+## The rules (7.13.2)
+
+Checked against the wiki's raw page source (`Griffin_Conservatory`, `Dragon_Fly_Hive`, `Creature_Bank`, `Translation_Data/advevent.txt`) and the open-source engine's creature bank config and reward code. Footprints from the game's object table (homm3tools' copy).
+
+| Bank | Guards (each of 5 stacks), levels 1-4 | Upgrade | Treasure, levels 1-4 | Wide | Footprint |
+|---|---|---|---|---|---|
+| Griffin Conservatory | 10 / 20 / 30 / 40 Griffins | Royal Griffin | 1 / 2 / 3 / 4 Angels | yes | `#E` |
+| Dragon Fly Hive | 6 / 9 / 12 / 18 Dragon Flies | none (the wiki's `noupgrade`; the engine has no upgrade chance) | 4 / 6 / 8 / 12 Wyverns | no | `E` |
+
+- Levels rolled 30/30/30/10 as the other banks (both sources). The wiki gives the guards as totals (50/100/150/200, 30/45/60/90); the engine as five equal stacks; they agree.
+- The Dragon Fly Hive's guards are Dragon Flies, the upgraded creature, in every stack; there is no upgraded third stack (both sources). Our data: a bank with no `upgrade` roll, or a creature with no `upgradesTo`, keeps five plain stacks; the Hive gets no `upgraded` roll.
+- Messages as the other banks: `advevent` 32, 33, 34. In the win message `{loot}` names the creatures, "2 Angels", "1 Angel" (the engine fills it from the reward's creatures; the game's own wording for creatures isn't online, so this is **our wording**: the count and the creature's name, singular for one).
+- The creatures join the hero's army when the message closes: onto a stack of the same creature, else the first free slot (the engine's join rule). They show under the message as joined creatures do (the Pandora's Box picture).
+- **A full army** (no stack of that creature, no free slot): the engine opens an exchange window to make room; the wiki says nothing, and no source tells what the original game does. Proposed until the exchange window comes (5.2 later): the creatures are lost, as for a Pandora's Box and for monsters joining a full army; the message is still shown. Open question for the user.
+- Experience as usual (the wiki's XP column is the guards' total health).
+
+## Decisions (7.13.2)
+
+- A bank level gets `creatures: [{ "creature", "count" }]` beside or instead of `resources`; `bankTreasure` returns both, `describeLoot` lists resources then creatures. A new creature bank is data only.
+- `looted` (`game/heroes/visitable-objects/visits.js:334`) adds a `creatures` gain `{ type: 'creatures', army, joined }` built with `addToArmy` (`game/heroes/creature-recruitment.js:87`), the same gain the box gives (`box-contents.js:106`); the module already turns it into the army fact (`app/heroes/modules/visitable-objects.module.js:95`) and its picture (`app/heroes/presentation/visit-rewards.js:63`). With no room, no creatures gain.
+- `startingBankGuards` (`game/heroes/visitable-objects/banks.js:27`) already keeps the plain creature when there is no upgrade; the Hive's data simply has no `upgraded` roll.
+- Both banks go into `game/data/bonus-objects.json` with their footprints (`{x:-1,y:0}` for the Conservatory, none for the Hive).
+
+## For the build (7.13.2)
+
+- Tests: `tests/behavior/behavior.creature-banks.test.js` (the bank builder and `beatBank` helper at `:125-135`), a made-up bank whose level gives creatures.
+- Data checker: `game/heroes/visitable-objects/check-definition.js:35` (`loot` placeholder already allowed for banks).
