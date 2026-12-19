@@ -14,6 +14,7 @@ import {
   hoverUpgradeButton,
   queryHillFort,
   readHillFortArmy,
+  readHillFortButtons,
   readHillFortCosts,
   readHillFortHero,
   readHillFortStatus,
@@ -299,12 +300,10 @@ describe('hill fort behavior', () => {
     test.each([
       ['an already upgraded creature', 'LEVEL_2_UPGRADED'],
       ['a creature with no upgrade', 'NEUTRAL']
-    ])('%s is already upgraded', async (_case, creature) => {
-      const { user } = await startWithArmy([stack(creature, 3)])
+    ])("%s gets an Upgraded button that can't be clicked", async (_case, creature) => {
+      await startWithArmy([stack(creature, 3), stack('LEVEL_2', 3)])
 
-      await upgradeSlot(user, 1)
-
-      expect(readMessage()).toBe('This creature is already upgraded.')
+      expect(readHillFortButtons().slice(0, 2)).toEqual(['Upgraded (disabled)', 'Upgrade'])
     })
 
     test("a stack the player can't pay for still shows its cost, and isn't upgraded", async () => {

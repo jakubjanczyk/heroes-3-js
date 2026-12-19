@@ -69,12 +69,25 @@ export const registerHillFortViewModule = defineModule(
       const button = element('button', 'hill-fort__upgrade')
       button.type = 'button'
       button.dataset.slot = String(slot)
-      button.dataset.statusText = upgradeText(stack)
-      button.setAttribute('aria-label', `Upgrade slot ${slot + 1}`)
-      button.disabled = !stack
-      button.append(arrows(1))
+      const isUpgraded = Boolean(stack) && !stack.cost
+      button.classList.toggle('hill-fort__upgrade--done', isUpgraded)
+      button.setAttribute('aria-label', isUpgraded ? 'Upgraded' : 'Upgrade')
+      button.dataset.statusText = isUpgraded ? '' : upgradeText(stack)
+      button.disabled = !stack || isUpgraded
+      button.append(isUpgraded ? checkMark() : arrows(1))
       item.append(button)
       return item
+    }
+
+    function checkMark() {
+      const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg')
+      svg.setAttribute('viewBox', '0 0 24 16')
+      svg.setAttribute('aria-hidden', 'true')
+      svg.classList.add('hill-fort__check')
+      const path = document.createElementNS('http://www.w3.org/2000/svg', 'path')
+      path.setAttribute('d', 'M5 8.5 L9.5 13 L19 3')
+      svg.append(path)
+      return svg
     }
 
     function arrows(count) {

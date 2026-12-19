@@ -743,7 +743,17 @@ export function readHillFortStatus() {
 }
 
 function getUpgradeButtons() {
-  return within(getHillFort()).getAllByRole('button', { name: /^Upgrade slot/ })
+  const buttons = within(getHillFort()).getByRole('list', { name: 'Upgrade buttons' })
+  return within(buttons).getAllByRole('button')
+}
+
+// Per army slot, its button's name, e.g. ['Upgrade', 'Upgraded (disabled)', '(disabled)'].
+export function readHillFortButtons() {
+  return getUpgradeButtons().map((button) =>
+    [button.getAttribute('aria-label'), button.disabled ? '(disabled)' : '']
+      .filter(Boolean)
+      .join(' ')
+  )
 }
 
 export async function hoverUpgradeButton(user, slot) {
