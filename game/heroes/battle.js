@@ -111,6 +111,7 @@ const spellTraitsOf = (definition, { immunities, magicResistance, mindless }) =>
   spellDamageReduction: definition.spellDamageReduction ?? 0,
   spellSchoolImmunity: definition.spellSchoolImmunity ?? [],
   immuneToSpells: definition.immuneToSpells ?? [],
+  spellVulnerability: definition.spellVulnerability ?? [],
   fireShieldPercent: definition.fireShieldPercent ?? 0
 })
 
@@ -177,6 +178,8 @@ const strikeTraitsOf = (definition) => ({
   dispelsHelpfulAfterAttack: Boolean(definition.dispelsHelpfulAfterAttack),
   areaShot: definition.areaShot,
   hates: definition.hates ?? [],
+  opposes: definition.opposes ?? [],
+  halfDamageAgainst: definition.halfDamageAgainst ?? null,
   ignoresDefensePercent: definition.ignoresDefensePercent ?? 0,
   battersWalls: definition.battersWalls,
   spellAfterAttack: definition.spellAfterAttack ?? null,
