@@ -2756,3 +2756,79 @@ The game's class table, Fortress's column (and the Fortress classes' row):
 - The skill and spell specialties' effects (4.4.3, 4.4.4); Voy's Navigation with boats (7.10); portraits (4.4).
 - The Gorgon Lair, Wyvern Nest and Hydra Pond aren't on the demo map.
 - Conflux's column in the tavern odds: with its heroes.
+
+## 6.5.26 Conflux's town
+
+The second of Conflux's three parts, in three:
+
+- **6.5.26a Conflux's town and its buildings**: the town type in `towns.json` (buildings, Hall, picture places, Mage Guild to level 5 with Conflux's spell odds, the Castle's water moat, arrow towers), so a Conflux town can be built up and its creatures (6.5.25a, merged) recruited; the Garden of Life as data; the Blacksmith selling the Ballista; the Resource Silo's mercury. Drawn with the plain backdrop and blocks.
+- **6.5.26b The Magic University**: the one building no town has yet. A hero in the town buys Basic Air, Fire, Earth or Water Magic for 2000 gold each, not a school their class bans, in the same window as the map's University (7.16). Planned on its own, once the University's window is settled.
+- **6.5.26c Conflux's town picture**: its backdrop, its buildings' art, its Mage Guild window. Art only.
+
+Every rule 6.5.26a needs is already built (hordes, a Mage Guild to level 5, a dwelling needing two buildings, the Castle's moat and towers, the war machine shop), so it is data. It touches `towns.json`, `spells.json` (`mageGuildChances.CONFLUX`) and `scenarios/scenario.json`; 6.5.25c (in progress) touches the battle and `monsters.json`, 7.13.2 (in progress) the creature banks, so they merge apart.
+
+Checked against the wiki's raw page source (Conflux, `Template:ConfluxBuildingsDwellings`, Garden of Life, Magic University, Blacksmith, Resource Silo, Moat, `Template:Spell_probability_table`, `Translation_Data/BldgSpec.txt`) and the reference engine's `config/factions/conflux.json`. Where the wiki gives two numbers (`{{swh|…|…}}`), the first is the fan expansion's and the second the game's (the Magic University's 2000 gold "and 5 resources" vs 2000 gold shows which is which); we take the second.
+
+### The buildings (6.5.26a)
+
+Costs from the wiki's dwelling template and building pages; requirements from the engine's town data only (the wiki's dwelling pages give none, strategywiki is not reachable from the session).
+
+| Building | Cost | Requires | Gives |
+|---|---|---|---|
+| Magic Lantern | 5 wood, 5 ore, 300 gold | Fort | Pixies |
+| Upg. Magic Lantern | 1000 gold | Magic Lantern | Sprites |
+| Altar of Air | 5 ore, 1500 gold | Magic Lantern, Mage Guild 1 | Air Elementals |
+| Upg. Altar of Air | 2 wood, 2 mercury, 2 gems, 1500 gold | Altar of Air | Storm Elementals |
+| Altar of Water | 5 ore, 1500 gold | Magic Lantern, Mage Guild 1 | Water Elementals |
+| Upg. Altar of Water | 5 ore, 5 mercury, 2000 gold | Altar of Water | Ice Elementals |
+| Altar of Fire | 5 wood, 5 ore, 2000 gold | Altar of Air | Fire Elementals |
+| Upg. Altar of Fire | 5 ore, 5 mercury, 2000 gold | Altar of Fire, Upg. Altar of Air | Energy Elementals |
+| Altar of Earth | 10 ore, 2000 gold | Altar of Water | Earth Elementals |
+| Upg. Altar of Earth | 5 sulfur, 1000 gold | Altar of Earth | Magma Elementals |
+| Altar of Thought | 5 wood, 5 ore, 2 each of mercury, sulfur, crystal, gems, 3000 gold | Altar of Fire, Altar of Earth | Psychic Elementals |
+| Upg. Altar of Thought | 3 each of mercury, sulfur, crystal, gems, 3000 gold | Altar of Thought, Mage Guild 2 | Magic Elementals |
+| Pyre | 10 wood, 10 ore, 10 mercury, 10000 gold | Altar of Thought | Firebirds |
+| Upg. Pyre | 10 wood, 10 ore, 20 mercury, 15000 gold | Pyre | Phoenixes |
+| Garden of Life | 1000 gold | Magic Lantern | +10 Pixies a week (horde) |
+| Magic University | 10 wood, 10 ore, 5000 gold | Mage Guild 1 | 6.5.26b |
+
+- Hall, five rows (engine `hallSlots`): halls, forts, Tavern, Blacksmith; Marketplace and Resource Silo, Mage Guild 1–5, Shipyard; Magic University, Artifact Merchants, Garden of Life; dwellings 1–4; dwellings 5–7. The Shipyard waits for water (7.10) and the Artifact Merchants for artifact trading (7.16), left out as in the other towns. The Magic University is left out of 6.5.26a's Hall too and comes with 6.5.26b.
+- Blacksmith sells the Ballista (wiki Blacksmith: "Ballista: Castle, Dungeon and Conflux"; engine `warMachine: ballista`). Description as Castle's.
+- Resource Silo: +1 mercury a day (wiki Resource Silo; engine `produce mercury 1`). Description "The Resource Silo provides you with an additional +1 mercury each day." (our wording, as the other towns').
+- Garden of Life: `horde { tier: 1, amount: 10 }`, `structure: false` (wiki Garden of Life: "Increases weekly Pixie/Sprite production by 10"; `BldgSpec.txt`: "This structure increases weekly production of Pixies by 10 per week."). The engine's separate upgraded Garden is one building here, as the other hordes.
+- Dwelling descriptions "The <dwelling> allows you to recruit <creatures>." as the other towns'.
+- Picture places (engine): Magic Lantern 689,250 (upg. same), z 9; Altar of Air 630,50, z 0; Altar of Water 709,210, z 5; Altar of Fire 108,131, z 1; Altar of Earth 264,168, z 0; Altar of Thought 394,283, z 9; Pyre 34,16 (upg. 34,0), z 0; Garden of Life 689,250, z 9 (over the lantern); Magic University 104,170, z 6; Mage Guild 1–5 206,58, z 7; Tavern 553,203, z 7; Fort/Citadel/Castle 349,101, z 1; Village Hall -1,164, Town Hall 0,165, City Hall 0,165, Capitol 0,164, z 8; Marketplace 347,216, z 8; Silo 372,171, z 7; Blacksmith 449,151, z 5.
+
+### Mage Guild
+
+- Up to level 5 (engine `mageGuild: 5`; wiki Mage Guild).
+- Weights: the wiki's Spell Slot Probabilities, Conflux column (ninth; the eighth is Fortress, matching the repo's `mageGuildChances.FORTRESS`). Each level adds to 100.
+  - Level 1: Magic Arrow 30, Dispel, Haste, Slow 10, Bless, Bloodlust, Cure, Shield, Stone Skin 5, Protection from Fire, Protection from Water, Summon Boat, View Air, View Earth 3.
+  - Level 2: Ice Bolt, Lightning Bolt 25, Blind, Disrupting Ray, Fire Wall 8, Quicksand, Remove Obstacle, Scuttle Boat, Weakness 4, Disguise, Fortune, Precision, Protection from Air, Visions 2.
+  - Level 3: Anti-Magic, Fireball, Frost Ring, Hypnotize 12, Teleport, Force Field, Forgetfulness 8, Air Shield, Destroy Undead, Earthquake, Land Mine, Mirth, Misfortune, Protection from Earth 4.
+  - Level 4: Chain Lightning, Clone, Inferno, Meteor Shower, Town Portal, Water Walk 10, Berserk, Counterstrike, Fire Shield, Frenzy, Prayer, Resurrection, Slayer, Sorrow 5.
+  - Level 5: Dimension Door, Fly, Implosion, Magic Mirror 13, Summon Air, Earth, Fire, Water Elemental 12.
+- Never: Curse, Death Ripple, Animate Dead, Armageddon, Sacrifice (the table's zeros; the wiki's Conflux page bans the same five). Paralyze, Age and Titan's Lightning Bolt are not guild spells (no weight anywhere).
+- Not checked against a second source: the engine's spell weights were not found in its spell configs.
+
+### Walls
+
+- Moat: water, 70 damage, Defense -3, the Castle's ten hexes (wiki Moat: "Castle, Conflux … have water as a moat that causes 70 points of damage"; engine `moatAbility: castleMoat`). Copy of `CASTLE.moat`.
+- Arrow towers as the Castle's.
+
+### What we decided (to agree)
+
+- 6.5.26a is all data; no new tests ("Adding a town", step 8). The full suite proves the data loads; screenshots show the town built up and its Hall.
+- Demo map: a neutral Conflux town near the Conflux monsters (x 53–60, y 30–41) on free tiles found with `node scripts/demo-map.mjs 62,33`, with a Fort, Magic Lantern, Garden of Life and Mage Guild 1.
+
+### How it is built (6.5.26a)
+
+- `CONFLUX` in `game/data/towns.json` after `FORTRESS` (same shape: `name`, `moat`, `arrowTowers`, `buildings`, `hall`, `picture`; `MAGE_GUILD_1`…`_5` places as Tower's at `towns.json:537`/`:569`).
+- `mageGuildChances.CONFLUX` on the spells above in `game/data/spells.json`.
+- The town in `scenarios/scenario.json` after `town-9` (`:152`).
+
+### Left for later (6.5.26)
+
+- The Magic University (6.5.26b), the town picture (6.5.26c).
+- The Artifact Merchants (7.16); the Shipyard (7.10); the Aurora Borealis (+50% growth, +5000 gold a day, every spell in the Mage Guild; 7.11).
+- Conflux's heroes, classes, map dwellings and tavern odds: 6.5.27.

@@ -1004,6 +1004,10 @@ In parts. See `docs/notes/2026-11-24-town-factions.md`.
   - [x] 6.5.25a The fourteen creatures with the abilities the battle already reads (flying, shooting, attacking all adjacent, breath, fire and spell immunities, the elementals' Protection spells)
   - [x] 6.5.25b The elementals' damage rules: double damage from the spells they are vulnerable to and against their opposite elementals, the Psychic and Magic Elementals' half damage against immune creatures
   - [ ] 6.5.25c The Phoenixes' Rebirth
+- [ ] 6.5.26 Conflux's town, in three parts; see `docs/notes/2026-11-24-town-factions.md`, 6.5.26:
+  - [ ] 6.5.26a Conflux's town and its buildings: its dwellings, Hall, Mage Guild to level 5 with its spell odds, the Castle's moat (70 damage) and arrow towers, the Garden of Life, and the Blacksmith's Ballista
+  - [ ] 6.5.26b The Magic University: a hero in the town buys Air, Fire, Earth or Water Magic for 2000 gold, with the University window (7.16)
+  - [ ] 6.5.26c Conflux's town picture: its backdrop, its buildings' art and its Mage Guild window
 - [ ] Then each faction in three parts (its creatures; its town, special buildings, Mage Guild and walls; its heroes and map dwellings), in the order Rampart, Tower, Inferno, Necropolis, Dungeon, Stronghold, Fortress, Conflux
 - [ ] Each faction has unique buildings, creatures, and town view
 - [ ] Minimum viable: **Castle** faction fully implemented
