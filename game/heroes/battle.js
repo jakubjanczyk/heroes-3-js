@@ -34,6 +34,7 @@ import {
   BATTLEFIELD_ROWS,
   findHexPath,
   getAreaHexes,
+  getBankStartHex,
   getFrontHexFor,
   getHexDistance,
   getHexNeighbours,
@@ -259,13 +260,31 @@ function createStack({
   }
 }
 
-function createStacks({ side, army, ...shared }) {
+const isDoubleWide = (creature, definitions) =>
+  definitions?.monsters?.[creature]?.abilities?.includes('doubleWide') ?? false
+
+function startHexesOf({ side, stacks, layout, definitions }) {
+  if (layout !== BATTLE_LAYOUT_BANK) {
+    return getStartHexes({ side, stackCount: stacks.length })
+  }
+  return stacks.map(({ creature, slot }, index) =>
+    getBankStartHex({
+      side,
+      index: side === 'attacker' ? slot : index,
+      doubleWide: isDoubleWide(creature, definitions)
+    })
+  )
+}
+
+function createStacks({ side, army, layout, ...shared }) {
   const stacks = army.flatMap((stack, slot) => (stack ? [{ ...stack, slot }] : []))
-  const startHexes = getStartHexes({ side, stackCount: stacks.length })
+  const startHexes = startHexesOf({ side, stacks, layout, definitions: shared.definitions })
   return stacks.map(({ creature, count, slot }, index) =>
     createStack({ id: `${side}-${slot}`, side, creature, count, hex: startHexes[index], ...shared })
   )
 }
+
+export const BATTLE_LAYOUT_BANK = 'bank'
 
 const CATAPULT_STACK_ID = 'attacker-catapult'
 const FIELD_WAR_MACHINE_SLOTS = ['AMMO_CART', 'BALLISTA', 'FIRST_AID_TENT']
@@ -357,6 +376,7 @@ export function createBattle({
   walls = null,
   obstacles = [],
   defenderBonuses = NO_DEFENDER_BONUSES,
+  layout = null,
   definitions
 }) {
   const sides = {
@@ -401,9 +421,11 @@ export function createBattle({
     heroSkillLevelOf: (skill) => skillLevelOf(sides[side], skill),
     definitions
   })
+  // A creature bank's battle has no war machines on the field and no Tactics phase.
+  const warMachinesOf = (side) => (layout ? [] : sides[side].warMachines)
   const stacksOf = (side) => [
-    ...createStacks({ side, army: sides[side].army, ...sharedOf(side) }),
-    ...createWarMachineStacks({ side, warMachines: sides[side].warMachines, ...sharedOf(side) })
+    ...createStacks({ side, army: sides[side].army, layout, ...sharedOf(side) }),
+    ...createWarMachineStacks({ side, warMachines: warMachinesOf(side), ...sharedOf(side) })
   ]
   const catapult = walls
     ? [
@@ -445,7 +467,7 @@ export function createBattle({
     sideTraits,
     definitions
   }
-  const tactics = tacticsOf(sides)
+  const tactics = layout ? null : tacticsOf(sides)
   return tactics ? startTactics(battle, tactics) : battle
 }
 

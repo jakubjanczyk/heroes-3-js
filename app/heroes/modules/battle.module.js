@@ -1504,6 +1504,7 @@ export const registerBattleModule = defineModule(
             const hero = heroById(state.get(), heroId)
             defenderBonuses = townDefenderBonusesOf({ started, state, definitions })
             const walls = siegeWallsOf({ started, state, definitions })
+            const { layout = null } = battleDefenderOf(started)
             battle = createBattle({
               attacker: heroBattleSide(hero, definitions),
               defender: battleDefenderOf(started).side({
@@ -1513,8 +1514,9 @@ export const registerBattleModule = defineModule(
                 definitions
               }),
               walls,
-              obstacles: walls ? [] : battlefieldObstaclesOf(started),
+              obstacles: walls || layout ? [] : battlefieldObstaclesOf(started),
               defenderBonuses,
+              layout,
               definitions
             })
             showBattle()

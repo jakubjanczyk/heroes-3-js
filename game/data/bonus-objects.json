@@ -619,5 +619,220 @@
       }
     },
     "messages": { "gives": "{message}" }
+  },
+  "CYCLOPS_STOCKPILE": {
+    "name": "Cyclops Stockpile",
+    "footprint": [{ "x": 1, "y": 0 }],
+    "visits": "oncePerGame",
+    "asksFirst": "always",
+    "rolls": {
+      "level": {
+        "per": "game",
+        "weighted": [
+          { "chance": 30, "value": 1 },
+          { "chance": 30, "value": 2 },
+          { "chance": 30, "value": 3 },
+          { "chance": 10, "value": 4 }
+        ]
+      },
+      "upgraded": {
+        "per": "game",
+        "weighted": [{ "chance": 50, "value": false }, { "chance": 50, "value": true }]
+      }
+    },
+    "bank": {
+      "creature": "CYCLOPS",
+      "levels": [
+        {
+          "count": 4,
+          "resources": {
+            "WOOD_PILE": 4,
+            "MERCURY_PILE": 4,
+            "ORE_PILE": 4,
+            "SULFUR_PILE": 4,
+            "CRYSTAL_PILE": 4,
+            "GEMS_PILE": 4
+          }
+        },
+        {
+          "count": 6,
+          "resources": {
+            "WOOD_PILE": 6,
+            "MERCURY_PILE": 6,
+            "ORE_PILE": 6,
+            "SULFUR_PILE": 6,
+            "CRYSTAL_PILE": 6,
+            "GEMS_PILE": 6
+          }
+        },
+        {
+          "count": 8,
+          "resources": {
+            "WOOD_PILE": 8,
+            "MERCURY_PILE": 8,
+            "ORE_PILE": 8,
+            "SULFUR_PILE": 8,
+            "CRYSTAL_PILE": 8,
+            "GEMS_PILE": 8
+          }
+        },
+        {
+          "count": 10,
+          "resources": {
+            "WOOD_PILE": 10,
+            "MERCURY_PILE": 10,
+            "ORE_PILE": 10,
+            "SULFUR_PILE": 10,
+            "CRYSTAL_PILE": 10,
+            "GEMS_PILE": 10
+          }
+        }
+      ]
+    },
+    "messages": {
+      "offer": "You have found a Cyclops Stockpile.  Do you wish to attack the guards?",
+      "gives": "Having defeated the {guards}, you discover {loot}.",
+      "visited": "You have found what was once a Cyclops Stockpile, but it has been deserted for some time."
+    }
+  },
+  "DWARVEN_TREASURY": {
+    "name": "Dwarven Treasury",
+    "footprint": [{ "x": -1, "y": 0 }, { "x": 1, "y": 0 }],
+    "visits": "oncePerGame",
+    "asksFirst": "always",
+    "rolls": {
+      "level": {
+        "per": "game",
+        "weighted": [
+          { "chance": 30, "value": 1 },
+          { "chance": 30, "value": 2 },
+          { "chance": 30, "value": 3 },
+          { "chance": 10, "value": 4 }
+        ]
+      },
+      "upgraded": {
+        "per": "game",
+        "weighted": [{ "chance": 50, "value": false }, { "chance": 50, "value": true }]
+      }
+    },
+    "bank": {
+      "creature": "DWARF",
+      "levels": [
+        { "count": 10, "resources": { "GOLD_PILE": 2500, "CRYSTAL_PILE": 2 } },
+        { "count": 15, "resources": { "GOLD_PILE": 4000, "CRYSTAL_PILE": 3 } },
+        { "count": 20, "resources": { "GOLD_PILE": 5000, "CRYSTAL_PILE": 5 } },
+        { "count": 30, "resources": { "GOLD_PILE": 7500, "CRYSTAL_PILE": 10 } }
+      ]
+    },
+    "messages": {
+      "offer": "You have found a Dwarven Treasury.  Do you wish to attack the guards?",
+      "gives": "Having defeated the {guards}, you discover {loot}.",
+      "visited": "You have found what was once a Dwarven Treasury, but it has been deserted for some time."
+    }
+  },
+  "IMP_CACHE": {
+    "name": "Imp Cache",
+    "footprint": [{ "x": -1, "y": 0 }],
+    "visits": "oncePerGame",
+    "asksFirst": "always",
+    "rolls": {
+      "level": {
+        "per": "game",
+        "weighted": [
+          { "chance": 30, "value": 1 },
+          { "chance": 30, "value": 2 },
+          { "chance": 30, "value": 3 },
+          { "chance": 10, "value": 4 }
+        ]
+      },
+      "upgraded": {
+        "per": "game",
+        "weighted": [{ "chance": 50, "value": false }, { "chance": 50, "value": true }]
+      }
+    },
+    "bank": {
+      "creature": "IMP",
+      "levels": [
+        { "count": 20, "resources": { "GOLD_PILE": 1000, "MERCURY_PILE": 2 } },
+        { "count": 30, "resources": { "GOLD_PILE": 1500, "MERCURY_PILE": 3 } },
+        { "count": 40, "resources": { "GOLD_PILE": 2000, "MERCURY_PILE": 4 } },
+        { "count": 60, "resources": { "GOLD_PILE": 3000, "MERCURY_PILE": 6 } }
+      ]
+    },
+    "messages": {
+      "offer": "You have found a Imp Cache.  Do you wish to attack the guards?",
+      "gives": "Having defeated the {guards}, you discover {loot}.",
+      "visited": "You have found what was once a Imp Cache, but it has been deserted for some time."
+    }
+  },
+  "MEDUSA_STORES": {
+    "name": "Medusa Stores",
+    "footprint": [{ "x": 1, "y": 0 }],
+    "visits": "oncePerGame",
+    "asksFirst": "always",
+    "rolls": {
+      "level": {
+        "per": "game",
+        "weighted": [
+          { "chance": 30, "value": 1 },
+          { "chance": 30, "value": 2 },
+          { "chance": 30, "value": 3 },
+          { "chance": 10, "value": 4 }
+        ]
+      },
+      "upgraded": {
+        "per": "game",
+        "weighted": [{ "chance": 50, "value": false }, { "chance": 50, "value": true }]
+      }
+    },
+    "bank": {
+      "creature": "MEDUSA",
+      "levels": [
+        { "count": 4, "resources": { "GOLD_PILE": 2000, "SULFUR_PILE": 5 } },
+        { "count": 6, "resources": { "GOLD_PILE": 3000, "SULFUR_PILE": 6 } },
+        { "count": 8, "resources": { "GOLD_PILE": 4000, "SULFUR_PILE": 8 } },
+        { "count": 10, "resources": { "GOLD_PILE": 5000, "SULFUR_PILE": 10 } }
+      ]
+    },
+    "messages": {
+      "offer": "You have found a Medusa Stores.  Do you wish to attack the guards?",
+      "gives": "Having defeated the {guards}, you discover {loot}.",
+      "visited": "You have found what was once a Medusa Stores, but it has been deserted for some time."
+    }
+  },
+  "NAGA_BANK": {
+    "name": "Naga Bank",
+    "footprint": [{ "x": 1, "y": 0 }],
+    "visits": "oncePerGame",
+    "asksFirst": "always",
+    "rolls": {
+      "level": {
+        "per": "game",
+        "weighted": [
+          { "chance": 30, "value": 1 },
+          { "chance": 30, "value": 2 },
+          { "chance": 30, "value": 3 },
+          { "chance": 10, "value": 4 }
+        ]
+      },
+      "upgraded": {
+        "per": "game",
+        "weighted": [{ "chance": 50, "value": false }, { "chance": 50, "value": true }]
+      }
+    },
+    "bank": {
+      "creature": "NAGA",
+      "levels": [
+        { "count": 2, "resources": { "GOLD_PILE": 4000, "SULFUR_PILE": 8 } },
+        { "count": 3, "resources": { "GOLD_PILE": 6000, "SULFUR_PILE": 12 } },
+        { "count": 4, "resources": { "GOLD_PILE": 8000, "SULFUR_PILE": 16 } },
+        { "count": 6, "resources": { "GOLD_PILE": 12000, "SULFUR_PILE": 24 } }
+      ]
+    },
+    "messages": {
+      "offer": "You have found a Naga Bank.  Do you wish to attack the guards?",
+      "gives": "Having defeated the {guards}, you discover {loot}.",
+      "visited": "You have found what was once a Naga Bank, but it has been deserted for some time."
+    }
   }
 }

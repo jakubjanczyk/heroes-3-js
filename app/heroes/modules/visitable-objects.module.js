@@ -3,11 +3,16 @@ import { heroById } from '../../../game/heroes/state/hero-details.js'
 import { objectGuards, visitableValues } from '../../../game/heroes/state/map-objects.js'
 import { builtIn, townType } from '../../../game/heroes/state/towns.js'
 import { townBuildingVisitEntity } from '../../../game/heroes/town-visit-bonuses.js'
+import {
+  BATTLE_DEFENDER_BANK_GUARDS,
+  isBank
+} from '../../../game/heroes/visitable-objects/banks.js'
 import { BATTLE_DEFENDER_BOX_GUARDS } from '../../../game/heroes/visitable-objects/box-contents.js'
 import {
   entranceAt,
   isVisitableObject,
-  rollMissingValues
+  rollMissingValues,
+  visitableDefinition
 } from '../../../game/heroes/visitable-objects/definitions.js'
 import {
   resolveAcceptedOffer,
@@ -228,9 +233,12 @@ export const registerVisitableObjectsModule = defineModule(
     }
 
     // Another player's hero says yes to a price, and picks a choice by the computer's rule. It
-    // leaves a guarded box alone.
+    // leaves a guarded box and a creature bank alone.
     function answerForOtherPlayer({ heroId, entity }, result) {
-      if (objectGuards(state.get(), entity.id).length > 0) {
+      if (
+        objectGuards(state.get(), entity.id).length > 0 ||
+        isBank(visitableDefinition(definitions, entity))
+      ) {
         return
       }
       const choice =
@@ -323,7 +331,7 @@ export const registerVisitableObjectsModule = defineModule(
         return
       }
       if (accepted.outcome === 'attacked') {
-        openMessage(accepted.message, { subject: { kind: ATTACKED_SUBJECT, heroId, entityId } })
+        attackedBy({ heroId, entityId }, accepted)
         return
       }
       if (accepted.message === undefined && !accepted.notices) {
@@ -337,14 +345,26 @@ export const registerVisitableObjectsModule = defineModule(
       giveAndTell({ heroId, entity }, accepted)
     }
 
-    function fightGuards({ heroId, entityId }) {
+    function attackedBy({ heroId, entityId }, accepted) {
+      if (accepted.fightsAtOnce) {
+        fightGuards({ heroId, entityId }, accepted.guards, BATTLE_DEFENDER_BANK_GUARDS)
+        return
+      }
+      openMessage(accepted.message, { subject: { kind: ATTACKED_SUBJECT, heroId, entityId } })
+    }
+
+    function fightGuards(
+      { heroId, entityId },
+      stacks = objectGuards(state.get(), entityId),
+      kind = BATTLE_DEFENDER_BOX_GUARDS
+    ) {
       const entity = entities.get(entityId)
       emit(APP_FACT_BATTLE_STARTED, {
         heroId,
         entityId,
         entityType: entity.type,
         tile: entity.tile,
-        defender: { kind: BATTLE_DEFENDER_BOX_GUARDS, stacks: objectGuards(state.get(), entityId) }
+        defender: { kind, stacks }
       })
     }
 

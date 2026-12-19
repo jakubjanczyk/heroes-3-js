@@ -32,6 +32,7 @@ function neededMessages(definition) {
 
 // '{artifact}' is the artifact the visit found, '{hero}' the hero who opened what the map filled.
 const isFoundValue = (definition, placeholder) =>
+  (['guards', 'loot'].includes(placeholder) && Boolean(definition.bank)) ||
   (placeholder === 'artifact' && allRewards(definition).some(({ type }) => type === 'artifact')) ||
   (['hero', 'creatures'].includes(placeholder) && definition.holdsContents)
 
@@ -46,6 +47,7 @@ export function definitionProblems(definition) {
   const rolls = definition.rolls ?? {}
   return [
     ...(definition.name ? [] : ['it has no name']),
+    ...(definition.bank && !definition.bank.levels?.length ? ['its bank has no levels'] : []),
     ...(VISIT_LIMIT_NAMES.includes(definition.visits)
       ? []
       : [`"visits" is "${definition.visits}", not one of ${VISIT_LIMIT_NAMES.join(', ')}`]),
