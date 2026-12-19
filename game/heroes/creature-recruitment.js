@@ -96,6 +96,20 @@ export function addToArmy(army, creature, count) {
   return slots
 }
 
+// Creatures with neither a stack of their kind nor a free slot are left out.
+export function joinCreatures(army, creatures) {
+  let joinedArmy = army
+  const joined = []
+  for (const { creature, count } of creatures) {
+    const next = addToArmy(joinedArmy, creature, count)
+    if (next) {
+      joinedArmy = next
+      joined.push({ creature, count })
+    }
+  }
+  return { army: joinedArmy, joined }
+}
+
 export function describeAvailableCreatures({ available, name, singularName, growth }) {
   return `${available} ${available === 1 ? singularName : name} available, +${growth} growth`
 }
