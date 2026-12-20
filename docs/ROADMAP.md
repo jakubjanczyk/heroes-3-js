@@ -334,7 +334,7 @@ The H3 hero screen, laid out as the game's; see `docs/notes/2026-10-23-hero-scre
     - [x] 4.4.4 Spell specialties; Adela's Bless, Melodia's and Daremyth's Fortune
       - [x] 4.4.4a Spells that do more by level: damage spells, Cure and Hypnotize, by the hero's level over the target's
       - [x] 4.4.4b Spells with extra points: Haste, Prayer, Weakness, Precision, Stone Skin, Bloodlust, Slayer by the target's level; Adela's Bless; the Fortune heroes' +3 luck
-    - [ ] 4.4.5 First Aid specialty (Rion, Gem, Verdish): the First Aid Tent heals up to 5% more per hero level when the hero has First Aid; see `docs/notes/2026-12-13-hero-specialties.md`, 4.4.5
+    - [x] 4.4.5 First Aid specialty (Rion, Gem, Verdish): the First Aid Tent heals up to 5% more per hero level when the hero has First Aid; see `docs/notes/2026-12-13-hero-specialties.md`, 4.4.5
 - [ ] Hero biography text (flavor)
 - [ ] Multiple hero types defined in hero data files
 

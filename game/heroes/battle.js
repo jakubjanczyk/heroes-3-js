@@ -138,14 +138,16 @@ function shotsOf({ abilities, shots }, shooter) {
 
 // A hero with the skill at any level aims the war machine; the level sets its shots, chances and
 // healing.
-function heroControlOf({ controlledBy, abilities }, heroSkillLevelOf) {
+function heroControlOf({ controlledBy, abilities }, heroSkillLevelOf, specialtySkillPercentOf) {
   const level = controlledBy ? heroSkillLevelOf(controlledBy.skill) : 0
+  const healing = controlledBy?.healing?.[level] ?? 0
+  const healingPercent = level > 0 ? 100 + specialtySkillPercentOf(controlledBy.skill) : 100
   return {
     aimedByHero: level > 0,
     shotsPerTurn:
       controlledBy?.shotsPerTurn?.[level] ?? (abilities.includes('shootsTwice') ? 2 : 1),
     doubleDamageChance: controlledBy?.doubleDamageChance?.[level] ?? 0,
-    healing: abilities.includes('heals') ? (controlledBy?.healing?.[level] ?? 0) : 0
+    healing: abilities.includes('heals') ? Math.floor((healing * healingPercent) / 100) : 0
   }
 }
 
@@ -207,6 +209,7 @@ function createStack({
   immunities = { mindSpells: false, spellLevel: 0 },
   magicResistance = 0,
   heroSkillLevelOf = () => 0,
+  specialtySkillPercentOf = () => 0,
   combatSkills = NO_COMBAT_SKILLS,
   specialtyBonusOf = () => NO_SPECIALTY_BONUS,
   definitions
@@ -245,7 +248,7 @@ function createStack({
     retaliationsUsed: 0,
     defenseBonus: 0,
     shots: shotsOf(definition, shooter),
-    ...heroControlOf(definition, heroSkillLevelOf),
+    ...heroControlOf(definition, heroSkillLevelOf, specialtySkillPercentOf),
     shooter,
     meleePenalty: shooter && !abilities.includes('noMeleePenalty'),
     noWallPenalty: abilities.includes('noWallPenalty'),
@@ -429,6 +432,7 @@ export function createBattle({
   const sharedOf = (side) => ({
     ...sideTraits[side],
     heroSkillLevelOf: (skill) => skillLevelOf(sides[side], skill),
+    specialtySkillPercentOf: (skill) => sides[side].specialtySkillPercentOf?.(skill) ?? 0,
     definitions
   })
   // A creature bank's battle has no war machines on the field and no Tactics phase.
