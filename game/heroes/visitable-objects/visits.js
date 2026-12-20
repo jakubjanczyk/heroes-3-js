@@ -18,6 +18,7 @@ import {
   bankTreasure,
   describeLoot,
   isBank,
+  rollBankArtifacts,
   startingBankGuards,
   strongestGuardsName
 } from './banks.js'
@@ -165,7 +166,10 @@ function foundValues(gains, definitions) {
 
 function decide(definition, visitContext) {
   if (isBank(definition) && hasUsed(definition, visitContext)) {
-    return refusal('visited')
+    return refusal(
+      'visited',
+      withoutLastingBonus(everyVisitGains(definition, visitContext), visitContext)
+    )
   }
   if (asksEveryVisit(definition)) {
     return { outcome: 'question', messageKey: 'offer', gains: [], cost: {}, rolledValues: {} }
@@ -342,10 +346,12 @@ function looted(definition, context) {
     return null
   }
   const { values, definitions, hero } = context
-  const treasure = bankTreasure(definition, values)
+  const rolled = bankTreasure(definition, values)
+  const treasure = { ...rolled, artifacts: rollBankArtifacts(rolled.artifacts, context) }
   const gains = [
     { type: 'resources', resources: treasure.resources },
-    ...joiningCreatures(hero.army, treasure.creatures)
+    ...joiningCreatures(hero.army, treasure.creatures),
+    ...treasure.artifacts.map((artifact) => ({ type: 'artifact', artifact }))
   ]
   const found = {
     ...values,
