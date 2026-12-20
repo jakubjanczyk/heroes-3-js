@@ -58,7 +58,7 @@ Thirty-seven heroes in the data specialise in a secondary skill (Orrin's Archery
 
 ### Left for later
 
-- First Aid (Rion, Gem, Verdish): the skill's effect on the First Aid Tent isn't built (5.11); their specialty comes with it.
+- First Aid (Rion, Gem, Verdish): built in 4.4.5, once the First Aid Tent (5.11.4) was.
 - Navigation (Sylvia, Voy): with boats (7.10).
 - Learning and Diplomacy have no specialist among the 128 heroes built; Learning's would work by the same rule once a hero has it (Conflux's heroes, 6.5.27, to be checked then).
 - The skill's popup text stays the skill's own (the game doesn't show the boosted number there).
@@ -148,3 +148,25 @@ The rules are under "4.4.4 Spell specialties, The rules, as checked" above; noth
 - Applied: `castLastingSpell` (`game/heroes/battle.js:2058`) → `putSpellOn` (`battle.js:1815`); AI path `battle-ai-spells.js:122`, `:214`; the module's fact handler `app/heroes/modules/battle.module.js` (imports at `:13`, `:105`).
 - Stats: `battle-stats.js` (`spellEffect`, `getStackLuck` `:180`, `getCreatureDamage` `:136`); damage `game/heroes/battle-damage.js:60–85`.
 - Tests: `tests/behavior/behavior.spell-specialties.test.js` (new describes), made-up heroes as there; stats with `readCreatureWindowStats` / `readCreatureWindowMoraleAndLuck` (`tests/behavior/creature-window.utils.js:32, 47`), damage via `readCombatMessages` and `getBattleStatusBarText`, set-ups after `battle-lasting-spells.fixtures.js` (Slayer `:282`).
+
+## 4.4.5 First Aid specialty
+
+Rion, Gem and Verdish specialise in First Aid. Their data has had `"secondarySkill": "FIRST_AID"` since 4.4.3; the First Aid Tent is built (5.11.4), so this part makes their specialty work. Independent of the one part in progress (7.13.3, creature banks' artifacts): this touches `battle.js` only where a war machine gets its healing (`heroControlOf`).
+
+### The rules, as checked
+
+- **The most the tent heals grows by 5% per hero level**, the skill's 50/75/100 × (1 + 0.05 × level), only while the hero has First Aid. The roll stays 1 to that most, and never more than the top creature lost. Checked against the wiki (Rion's page `s_text`: "Receives a 5% per level bonus to First Aid skill."; the `First Aid` page lists Rion, Gem and Verdish as "Increase Healing by 5% per level") and the reference engine (the skill's `specialty` list is `main`, the healing number 50/75/100; the hero config is `"specialty": { "secondary": "firstAid" }`, the same 5 per level as the other skill specialties).
+- **Without the skill** the tent heals its own 1–25 and the specialty adds nothing, as for every skill specialty (4.4.3): the 5% is of the skill's effect.
+- **Rounding**: the most is rounded down to a whole number (Basic at level 1: 52.5 → 52). The wiki doesn't say; the reference engine works in whole numbers and rounds down. We round down.
+
+### What we decided
+
+- No data change. `heroControlOf` (`game/heroes/battle.js:141`) takes the side's `specialtySkillPercentOf` (built in 4.4.3, `battle.js:346`) and gives the tent `Math.floor(healing × (100 + percent) / 100)` for its `controlledBy.skill` when the hero has that skill; the stack is built at `battle.js:248` from the side passed at `:431` (`heroSkillLevelOf`). Applying it through `controlledBy.skill` keeps it generic: any war machine's controlling skill specialty.
+- A tent rolled and saved before this part keeps its saved healing (the roll is in the fact), so old saves replay as they were.
+- Nothing new shown: the skill's popup and the tent's info window keep their texts (as 4.4.3 decided for the other skills).
+
+### For the build
+
+- Rule: `heroControlOf` (`game/heroes/battle.js:141-149`), its caller `:248`, side built by `heroBattleSide` (`:333`), skill level lookup at `:431`. `specialtySkillPercent` in `game/heroes/hero-specialty.js:47`.
+- Roll: `planStackHeal` (`battle.js:1953`) uses `stack.healing`; nothing to change there.
+- Tests: `tests/behavior/behavior.battle-first-aid-tent.test.js` (set-up: `TEST_TENT` with `healing: [25, 50, 75, 100]`, `aRedHero({ skills: FIRST_AID(level) })`, `HIGHEST_ROLLS`, `healStackOn`, `tentLines`), plus a made-up specialist in `definitions.heroes` and a hero with experience for a level, as `behavior.creature-specialties.test.js:95` does.
