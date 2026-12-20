@@ -230,6 +230,8 @@ export const APP_FACT_TAVERN_HEROES_OFFERED = 'fact.tavern.heroesOffered'
 export const APP_FACT_HERO_WENT_TO_TAVERN = 'fact.hero.wentToTavern'
 // The spells a town's Mage Guild has at one level, drawn the first time they are needed.
 export const APP_FACT_MAGE_GUILD_SPELLS_ROLLED = 'fact.mageGuild.spellsRolled'
+// The four skills a University on the map offers, drawn on its first visit.
+export const APP_FACT_UNIVERSITY_SKILLS_ROLLED = 'fact.university.skillsRolled'
 export const APP_FACT_HERO_SPELL_BOOK_BOUGHT = 'fact.hero.spellBook.bought'
 export const APP_FACT_HERO_SPELLS_LEARNED = 'fact.hero.spells.learned'
 export const APP_FACT_HERO_ADVENTURE_SPELL_CAST = 'fact.hero.adventureSpell.cast'
@@ -376,6 +378,7 @@ const APP_PERSISTED_FACT_TYPES = new Set([
   APP_FACT_HERO_WENT_TO_TAVERN,
   APP_FACT_TAVERN_HEROES_OFFERED,
   APP_FACT_MAGE_GUILD_SPELLS_ROLLED,
+  APP_FACT_UNIVERSITY_SKILLS_ROLLED,
   APP_FACT_HERO_SPELL_BOOK_BOUGHT,
   APP_FACT_HERO_SPELLS_LEARNED,
   APP_FACT_HERO_ADVENTURE_SPELL_CAST

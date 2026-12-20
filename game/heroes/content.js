@@ -12,6 +12,7 @@ import { resourceBehavior } from './entity-behaviors/resource.js'
 import { resourceGeneratorBehavior } from './entity-behaviors/resource-generator.js'
 import { townBehavior } from './entity-behaviors/town.js'
 import { treasureChestBehavior } from './entity-behaviors/treasure-chest.js'
+import { universityBehavior } from './entity-behaviors/university.js'
 import { fullMovementPoints } from './movement-points.js'
 import { heroesMovementRules } from './movement-rules.js'
 import { PRIMARY_SKILLS } from './primary-skills.js'
@@ -33,6 +34,7 @@ import { nativeTerrainsSlice } from './state/native-terrains.js'
 import { scenarioGoalSlice } from './state/scenario-goal.js'
 import { tavernSlice } from './state/tavern.js'
 import { townsSlice } from './state/towns.js'
+import { universitiesSlice } from './state/universities.js'
 import { weekNameSlice } from './state/week-name.js'
 import { heroesTerrainTypes } from './terrain-types.js'
 
@@ -50,7 +52,8 @@ export const heroesContent = Object.freeze({
     resourceBehavior,
     resourceGeneratorBehavior,
     townBehavior,
-    treasureChestBehavior
+    treasureChestBehavior,
+    universityBehavior
   ]),
   movementRules: heroesMovementRules,
   startingMovementPoints: ({ hero, definitions }) => {
@@ -77,6 +80,7 @@ export const heroesContent = Object.freeze({
     kingdomsSlice,
     tavernSlice,
     mageGuildsSlice,
+    universitiesSlice,
     nativeTerrainsSlice,
     fogSlice,
     scenarioGoalSlice
