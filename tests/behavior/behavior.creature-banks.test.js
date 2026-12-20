@@ -1,14 +1,22 @@
 // @vitest-environment jsdom
 import { screen } from '@testing-library/dom'
 import { describe, expect, test } from 'vitest'
-import { confirmTileClickByDispatch, getBonusObjectEntity } from './adventure-map.utils.js'
+import {
+  attackMonsterAt,
+  confirmTileClickByDispatch,
+  getBonusObjectEntity,
+  holdRightButtonOn,
+  readInfoPopupLines
+} from './adventure-map.utils.js'
 import {
   answerMessage,
   closeInteractionModal,
   expectResourceTotal,
   readInfoBoxArmy,
   readMessage,
-  readMessageRewards
+  readMessagePictures,
+  readMessageRewards,
+  readMoraleAndLuck
 } from './adventure-panels.utils.js'
 import {
   createMemoryEventLog,
@@ -28,7 +36,23 @@ import {
   retreat,
   winBattle
 } from './battle.utils.js'
-import { ARMY_THAT_WINS, aBonusObject, aHero, aScenario } from './builders.js'
+import {
+  ARMY_THAT_WINS,
+  aBonusObject,
+  aHero,
+  aMonster,
+  anArtifactDefinition,
+  aScenario
+} from './builders.js'
+import {
+  clickHeroInHeroList,
+  closeHeroScreen,
+  getHeroScreen,
+  holdRightButtonOnHeroScreenBox,
+  readHeroScreenArtifacts,
+  readHeroScreenBackpack
+} from './hero-screen.utils.js'
+import { releaseRightButton } from './town-screen.utils.js'
 
 const BANK_OFFER = 'You have found a Monk Bank.  Do you wish to attack the guards?'
 const BANK_DESERTED =
@@ -129,13 +153,14 @@ function setupBankMap({
   bank = aBank(),
   otherHeroes = [],
   random = LOWEST_ROLLS,
-  eventLog
+  eventLog,
+  gameDefinitions = definitions
 } = {}) {
   return setupMovementBehaviorApp({
     loadGameOptions: aScenario()
       .withSize(5, 3)
       .withEntities(hero.at(2, 2), ...otherHeroes, bank)
-      .withDefinitions(definitions)
+      .withDefinitions(gameDefinitions)
       .build(),
     appConfig: { random, fadeOutMsByKind: { MONSTER: 0 } },
     eventLog
@@ -510,5 +535,319 @@ describe('creature banks: creatures as the treasure', () => {
     expect(readMessage()).toBe(BANK_DESERTED)
     await closeInteractionModal(user)
     expect(readInfoBoxArmy()[1]).toBe('Pikemen 2')
+  })
+})
+
+const CRYPT_OFFER = 'You approach the crypt.  Do you want to search the graves?'
+const CRYPT_FINDS = 'You search the graves and find something!'
+const CRYPT_DESPOILED = 'You find nothing.  Such a despicable act reduces your morale.'
+const CRYPT_MORALE = -1
+const ANGELS_MORALE = 2
+
+const MIXED_GUARDS = [
+  { creature: 'MONK', count: 3 },
+  { creature: 'ZEALOT', count: 2 },
+  { creature: 'PIKEMAN', count: 4 },
+  { creature: 'MONK', count: 1 },
+  { creature: 'PIKEMAN', count: 5 }
+]
+const FOUR_MIXED_GUARDS = MIXED_GUARDS.slice(0, 4)
+const WIDE_GUARDS = [
+  { creature: 'MEDUSA', count: 1 },
+  { creature: 'MEDUSA', count: 2 },
+  { creature: 'MEDUSA', count: 3 },
+  { creature: 'MEDUSA', count: 4 }
+]
+
+const LEVEL_ONE_GOLD = 500
+const LEVEL_TWO_GOLD = 1000
+const CRYPT_GOLD = 1500
+
+const mixedBankDefinition = (levels) => {
+  const { bank, ...definition } = bankDefinition('MONK')
+  return { ...definition, bank: { levels } }
+}
+
+const cryptDefinition = () => ({
+  ...mixedBankDefinition([
+    { guards: FOUR_MIXED_GUARDS, resources: { GOLD_PILE: CRYPT_GOLD }, artifacts: ['TREASURE'] }
+  ]),
+  name: 'Crypt',
+  rolls: {},
+  rewards: [{ type: 'battleBonus', morale: CRYPT_MORALE, everyVisit: true }],
+  messages: { offer: CRYPT_OFFER, gives: CRYPT_FINDS, visited: CRYPT_DESPOILED }
+})
+
+const artifactBankDefinitions = {
+  ...definitions,
+  artifacts: {
+    BADGE: anArtifactDefinition().withName('Badge').withClass('TREASURE').build(),
+    AXE: anArtifactDefinition().withName('Axe').withClass('MINOR').build(),
+    FIRST_RELIC: anArtifactDefinition().withName('First Relic').withClass('RELIC').build(),
+    SECOND_RELIC: anArtifactDefinition().withName('Second Relic').withClass('RELIC').build()
+  },
+  bonusObjects: {
+    MIXED_BANK: mixedBankDefinition([
+      { guards: MIXED_GUARDS, resources: { GOLD_PILE: 100 } },
+      { guards: FOUR_MIXED_GUARDS, resources: { GOLD_PILE: 100 } }
+    ]),
+    WIDE_MIXED_BANK: mixedBankDefinition([{ guards: WIDE_GUARDS, resources: {} }]),
+    ARTIFACT_BANK: mixedBankDefinition([
+      {
+        guards: FOUR_MIXED_GUARDS,
+        resources: { GOLD_PILE: LEVEL_ONE_GOLD },
+        artifacts: ['TREASURE', 'MINOR']
+      },
+      {
+        guards: FOUR_MIXED_GUARDS,
+        resources: { GOLD_PILE: LEVEL_TWO_GOLD },
+        artifacts: ['RELIC', 'RELIC']
+      }
+    ]),
+    CRYPT: cryptDefinition()
+  }
+}
+
+const setupArtifactBankMap = (options) =>
+  setupBankMap({ gameDefinitions: artifactBankDefinitions, ...options })
+
+const aBankOf = (type, options = {}) => aBank({ type, ...options })
+
+function guardsByHex() {
+  return Object.fromEntries(
+    readBattleStacks()
+      .filter(({ stack }) => isGuard(stack))
+      .map((placed) => [atHex(placed), placed.stack])
+  )
+}
+
+async function readMorale(user) {
+  await clickHeroInHeroList(user, 'Sir Christian')
+  const [morale] = readMoraleAndLuck(getHeroScreen())
+  await closeHeroScreen(user)
+  return morale
+}
+
+async function readHeroArtifacts(user) {
+  await clickHeroInHeroList(user, 'Sir Christian')
+  const artifacts = [...Object.values(readHeroScreenArtifacts()), ...readHeroScreenBackpack()]
+  await closeHeroScreen(user)
+  return artifacts
+}
+
+async function readPopupOn(user, x, y) {
+  await holdRightButtonOn(user, x, y)
+  const lines = readInfoPopupLines()
+  await releaseRightButton(user)
+  return lines
+}
+
+const moraleText = (value) => `Morale ${value > 0 ? '+' : ''}${value}`
+
+async function beatCryptAndStepOff(user) {
+  await beatBank(user)
+  await closeInteractionModal(user)
+  await walkTo(2, 2)
+}
+
+async function revisitCrypt(user) {
+  await enterBank()
+  await closeInteractionModal(user)
+  await walkTo(2, 2)
+}
+
+describe('creature banks: artifacts as the treasure', () => {
+  test("a level that lists its stacks fights them, in order on the bank's hexes", async () => {
+    const { user } = await setupArtifactBankMap({ bank: aBankOf('MIXED_BANK') })
+
+    await attackBank(user)
+
+    expect(guardsByHex()).toEqual({
+      '1,15': 'Monks 3',
+      '11,15': 'Zealots 2',
+      '11,2': 'Pikemen 4',
+      '1,2': 'Monk 1',
+      '6,15': 'Pikemen 5'
+    })
+  })
+
+  test('a level with four stacks leaves the middle of the right side empty', async () => {
+    const { user } = await setupArtifactBankMap({ bank: aBankOf('MIXED_BANK', { level: 2 }) })
+
+    await attackBank(user)
+
+    expect(guardHexes()).toEqual(GUARD_HEXES.filter((hex) => hex !== '6,15'))
+  })
+
+  test('a level that lists its stacks has no upgraded stack, even with the upgrade rolled', async () => {
+    const { user } = await setupArtifactBankMap({
+      bank: aBankOf('MIXED_BANK', { upgraded: true })
+    })
+
+    await attackBank(user)
+
+    expect(guardStacks()).toEqual(
+      ['Monks 3', 'Zealots 2', 'Pikemen 4', 'Monk 1', 'Pikemen 5'].sort()
+    )
+  })
+
+  test('double-wide listed stacks stand one column further left', async () => {
+    const { user } = await setupArtifactBankMap({ bank: aBankOf('WIDE_MIXED_BANK') })
+
+    await attackBank(user)
+
+    expect(guardHexes()).toEqual(WIDE_GUARD_HEXES.filter((hex) => hex !== '6,14'))
+  })
+
+  test("winning gives the level's gold and an artifact of each class, named after the gold", async () => {
+    const { user } = await setupArtifactBankMap({ bank: aBankOf('ARTIFACT_BANK') })
+
+    await beatBank(user)
+
+    expect(readMessage()).toBe(
+      `Having defeated the Zealots, you discover ${LEVEL_ONE_GOLD} Gold, Badge, Axe.`
+    )
+    await closeInteractionModal(user)
+    expectResourceTotal('Gold', LEVEL_ONE_GOLD)
+  })
+
+  test('the artifacts found are shown under the message and the hero has them', async () => {
+    const { user } = await setupArtifactBankMap({ bank: aBankOf('ARTIFACT_BANK') })
+    await beatBank(user)
+
+    expect(readMessagePictures()).toEqual(expect.arrayContaining(['Badge', 'Axe']))
+    await closeInteractionModal(user)
+    expect(await readHeroArtifacts(user)).toEqual(['Badge', 'Axe'])
+  })
+
+  test('one treasure never holds the same artifact twice', async () => {
+    const { user } = await setupArtifactBankMap({ bank: aBankOf('ARTIFACT_BANK', { level: 2 }) })
+    await beatBank(user)
+    await closeInteractionModal(user)
+
+    expect(await readHeroArtifacts(user)).toEqual(['First Relic', 'Second Relic'])
+  })
+
+  test('a hero with a full backpack gets the gold and no artifacts, and the bank is deserted', async () => {
+    const { user } = await setupArtifactBankMap({
+      hero: aBankHero().withArtifacts(new Array(65).fill('AXE')),
+      bank: aBankOf('ARTIFACT_BANK')
+    })
+    await beatBank(user)
+
+    expect(readMessagePictures()).not.toContain('Badge')
+    await closeInteractionModal(user)
+    expectResourceTotal('Gold', LEVEL_ONE_GOLD)
+    await walkTo(2, 2)
+    await enterBank()
+    expect(readMessage()).toBe(BANK_DESERTED)
+  })
+
+  test('a win message that names nothing shows its text with the gold and artifact under it', async () => {
+    const { user } = await setupArtifactBankMap({ bank: aBankOf('CRYPT') })
+
+    await beatBank(user)
+
+    expect(readMessage()).toBe(CRYPT_FINDS)
+    expect(readMessagePictures()).toEqual(expect.arrayContaining(['Badge']))
+  })
+
+  test('the visit that loots the bank lowers no morale', async () => {
+    const { user } = await setupArtifactBankMap({ bank: aBankOf('CRYPT') })
+
+    await beatCryptAndStepOff(user)
+
+    expect(await readMorale(user)).toBe(moraleText(ANGELS_MORALE))
+  })
+
+  test('visiting a beaten crypt again shows its message with no question and lowers morale', async () => {
+    const { user } = await setupArtifactBankMap({ bank: aBankOf('CRYPT') })
+    await beatCryptAndStepOff(user)
+
+    await enterBank()
+
+    expect(readMessage()).toBe(CRYPT_DESPOILED)
+    expect(screen.queryByRole('button', { name: 'Yes' })).toBeNull()
+    await closeInteractionModal(user)
+    expect(await readMorale(user)).toBe(moraleText(ANGELS_MORALE + CRYPT_MORALE))
+  })
+
+  test("the morale popup has the crypt's line", async () => {
+    const { user } = await setupArtifactBankMap({ bank: aBankOf('CRYPT') })
+    await beatCryptAndStepOff(user)
+    await revisitCrypt(user)
+
+    await clickHeroInHeroList(user, 'Sir Christian')
+    await holdRightButtonOnHeroScreenBox(user, 'Morale')
+
+    expect(readInfoPopupLines()).toContain(`Crypt Visit ${CRYPT_MORALE}`)
+  })
+
+  test('visiting it a second time does not lower morale further', async () => {
+    const { user } = await setupArtifactBankMap({ bank: aBankOf('CRYPT') })
+    await beatCryptAndStepOff(user)
+    await revisitCrypt(user)
+
+    await revisitCrypt(user)
+
+    expect(await readMorale(user)).toBe(moraleText(ANGELS_MORALE + CRYPT_MORALE))
+  })
+
+  test('visiting a second beaten crypt does not lower morale further', async () => {
+    const { user } = await setupArtifactBankMap({
+      bank: aBankOf('CRYPT'),
+      otherHeroes: [aBankOf('CRYPT').withId('crypt-2').at(1, 1)]
+    })
+    await beatCryptAndStepOff(user)
+    await walkTo(1, 1)
+    await answerMessage(user, 'Yes')
+    await flushMicrotasks()
+    await winBattle(user)
+    await flushMicrotasks()
+    await closeInteractionModal(user)
+    await walkTo(2, 2)
+    await revisitCrypt(user)
+
+    await walkTo(1, 1)
+    await closeInteractionModal(user)
+
+    expect(await readMorale(user)).toBe(moraleText(ANGELS_MORALE + CRYPT_MORALE))
+  })
+
+  test('the morale loss is gone after the next battle', async () => {
+    const { user } = await setupArtifactBankMap({
+      bank: aBankOf('CRYPT'),
+      otherHeroes: [aMonster().withType('SKELETON').withCount(1).withStacks(1).at(4, 2)]
+    })
+    await beatCryptAndStepOff(user)
+    await revisitCrypt(user)
+
+    await attackMonsterAt(4, 2)
+    await winBattle(user)
+
+    expect(await readMorale(user)).toBe(moraleText(ANGELS_MORALE))
+  })
+
+  test('the right-click popup says whether the bank has been visited', async () => {
+    const { user } = await setupArtifactBankMap({ bank: aBankOf('CRYPT') })
+    expect(await readPopupOn(user, 2, 1)).toEqual(['Crypt', '(Not visited)'])
+
+    await beatCryptAndStepOff(user)
+
+    expect(await readPopupOn(user, 2, 1)).toEqual(['Crypt', '(Visited)'])
+  })
+
+  test('after a reload, the hero still has the artifacts and the bank is deserted', async () => {
+    const session = { bank: aBankOf('ARTIFACT_BANK'), eventLog: createMemoryEventLog() }
+    const { user } = await setupArtifactBankMap(session)
+    await beatBank(user)
+    await closeInteractionModal(user)
+    await walkTo(2, 2)
+
+    const { user: reloadedUser } = await setupArtifactBankMap(session)
+
+    expect(await readHeroArtifacts(reloadedUser)).toEqual(['Badge', 'Axe'])
+    await enterBank()
+    expect(readMessage()).toBe(BANK_DESERTED)
   })
 })

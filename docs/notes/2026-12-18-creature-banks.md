@@ -156,12 +156,14 @@ Wiki and engine agree.
 - A level's `artifacts: ["TREASURE", …]` (classes). `bankTreasure` returns them; `looted` (`visits.js:334`) rolls each into an `{ type: 'artifact' }` gain unless the backpack is full; `describeLoot` lists resources, creatures, then artifact names.
 - The Crypt's later-visit morale is its `rewards: [{ "type": "battleBonus", "morale": -1, "everyVisit": true }]`, as the Warrior's Tomb's; the `visited` refusal already gives `everyVisit` rewards (`visits.js:133`) and `withoutLastingBonus` keeps it from adding up. `looted` must not give it.
 - `messages.gives` with no placeholders is allowed (the Crypt's).
-- Demo map: a Crypt near the start; a Dragon Utopia somewhere the hero can reach (its battle can't be won with the starting army, but its offer and popup can be shown).
+- Demo map: a Crypt at (12, 11), south of the town; a Dragon Utopia at (33, 2) (its battle can't be won with the starting army, but its offer and popup can be shown).
+- Found artifacts are picked up as any other: worn when their slot is free, else into the backpack.
 
 ## Left for later (7.13.3)
 
 - The other banks with artifacts that come with water (Shipwreck, Derelict Ship, 7.10).
-- The game's own morale popup lines for object bonuses ("Sepulcher Visited", "Warrior Tomb Visited") if the user wants them now (open question).
+- The game's own morale popup lines for object bonuses ("Sepulcher Visited", "Warrior Tomb Visited"): the generic "<name> Visit" stays for now.
+- A backpack with room for fewer artifacts than the treasure holds keeps the first ones listed; the rest are lost until the exchange window (5.2).
 
 ## For the build (7.13.3)
 
