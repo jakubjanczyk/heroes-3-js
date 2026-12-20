@@ -74,7 +74,19 @@ const definitions = {
   secondarySkills: readGameData('secondary-skills.json'),
   resources: readGameData('resources.json'),
   spells: readGameData('spells.json'),
-  heroes: readGameData('heroes.json'),
+  heroes: {
+    ...readGameData('heroes.json'),
+    HEALER: {
+      name: 'Healer',
+      heroClass: 'CLERIC',
+      specialty: { name: 'First Aid', description: 'Heals more.', secondarySkill: 'FIRST_AID' }
+    },
+    SCHOLAR: {
+      name: 'Scholar',
+      heroClass: 'CLERIC',
+      specialty: { name: 'Archery', description: 'Shoots better.', secondarySkill: 'ARCHERY' }
+    }
+  },
   towns: readGameData('towns.json'),
   buildings: readGameData('buildings.json'),
   tavern: readGameData('tavern.json'),
@@ -112,9 +124,18 @@ const OWN_STACK = { row: 6, column: 1 }
 const OWN_TENT = { row: 10, column: 1 }
 const ENEMY_STACK = { row: 6, column: 15 }
 
-const aRedHero = ({ army = [stack('PATIENT')], warMachines = [TENT], skills = [] } = {}) =>
+const EXPERIENCE_OF_LEVEL = { 1: 0, 10: 14700 }
+
+const aRedHero = ({
+  army = [stack('PATIENT')],
+  warMachines = [TENT],
+  skills = [],
+  name = 'Lord Haart',
+  level = 1
+} = {}) =>
   aHero()
-    .withName('Lord Haart')
+    .withName(name)
+    .withExperience(EXPERIENCE_OF_LEVEL[level])
     .withPrimarySkills(SKILLS)
     .withSecondarySkills(skills)
     .withSpellBook(true)
@@ -148,6 +169,7 @@ const aFightWithAHero = ({ hero = aRedHero(), enemy }) =>
     .withDefinitions(definitions)
 
 const HIGHEST_ROLLS = () => 0.99
+const TOP_ROLL_OF_150 = () => 0.999
 
 const fight = (scenario, options) =>
   startBattle(scenario, { battleStepDelayMs: 0, random: HIGHEST_ROLLS, ...options })
@@ -409,6 +431,70 @@ describe('the First Aid Tent in battle behavior', () => {
       expect(tentLines()[0]).toBe(
         'The First Aid Tent heals the Patient removing 30 points of damage.'
       )
+    })
+  })
+
+  describe('a First Aid specialist', () => {
+    const aSpecialistFight = ({ name = 'Healer', level = 1, skills = FIRST_AID('BASIC') } = {}) =>
+      aFightWithSnipers({ hero: aRedHero({ name, level, skills }), count: 300 })
+
+    test('with Basic First Aid at level 1, the tent heals up to 5% more, rounded down', async () => {
+      const { user } = await fight(aSpecialistFight())
+      await defend(user)
+
+      await healStackOn(user, OWN_STACK)
+
+      expect(tentLines()).toEqual([
+        'The First Aid Tent heals the Patient removing 52 points of damage.'
+      ])
+    })
+
+    test('with Expert First Aid at level 10, the tent heals up to 50% more', async () => {
+      const { user } = await fight(aSpecialistFight({ level: 10, skills: FIRST_AID('EXPERT') }), {
+        random: TOP_ROLL_OF_150
+      })
+      await defend(user)
+
+      await healStackOn(user, OWN_STACK)
+
+      expect(tentLines()).toEqual([
+        'The First Aid Tent heals the Patient removing 150 points of damage.'
+      ])
+    })
+
+    test('without First Aid, the tent heals only its own most, with no bonus', async () => {
+      const { user } = await fight(aSpecialistFight({ level: 10, skills: [] }))
+
+      await defend(user)
+
+      expect(tentLines()).toEqual([
+        'The First Aid Tent heals the Patient removing 25 points of damage.'
+      ])
+    })
+
+    test('a hero specialising in another skill heals the plain amount of their First Aid', async () => {
+      const { user } = await fight(aSpecialistFight({ name: 'Scholar', level: 10 }))
+      await defend(user)
+
+      await healStackOn(user, OWN_STACK)
+
+      expect(tentLines()).toEqual([
+        'The First Aid Tent heals the Patient removing 50 points of damage.'
+      ])
+    })
+
+    test("after a reload, the specialist's heal stays as it was rolled", async () => {
+      const eventLog = createMemoryEventLog()
+      const scenario = aSpecialistFight()
+      const { user } = await fight(scenario, { eventLog })
+      await defend(user)
+      await healStackOn(user, OWN_STACK)
+
+      await reloadBattle(scenario, { eventLog })
+
+      expect(tentLines()).toEqual([
+        'The First Aid Tent heals the Patient removing 52 points of damage.'
+      ])
     })
   })
 })
