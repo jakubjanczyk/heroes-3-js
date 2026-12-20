@@ -2057,10 +2057,10 @@ function castOnStacks(
 
 export const castLastingSpell = (
   battle,
-  { heroName, spellName, targetIds, castMessage, resistedIds, ...spell }
+  { heroName, spellName, targetIds, castMessage, resistedIds, effectsByTarget, ...spell }
 ) =>
   castOnStacks(battle, { heroName, spellName, targetIds, castMessage, resistedIds }, (stack) =>
-    putSpellOn(stack, spell)
+    putSpellOn(stack, { ...spell, effects: effectsByTarget?.[stack.id] ?? spell.effects })
   )
 
 // Taken into the moat, it isn't hit by it; a mine it lands on goes off.
