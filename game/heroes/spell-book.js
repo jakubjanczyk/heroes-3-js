@@ -5,7 +5,7 @@ import {
   artifactSpells
 } from './artifacts.js'
 import { castRuleOf, spellTargeting } from './battle-spells.js'
-import { withSkillSpecialty } from './hero-specialty.js'
+import { specialtySpellPercent, withSkillSpecialty } from './hero-specialty.js'
 import { getHeroPrimarySkills } from './primary-skills.js'
 import { secondarySkillLevel } from './secondary-skills.js'
 import { getHeroSpellPoints } from './spell-points.js'
@@ -103,7 +103,7 @@ const sorceryPercentOf = (hero, definitions) =>
 const orbPercentOf = (hero, spell, definitions) =>
   artifactSpellDamagePercent(hero.artifacts, spell.schools ?? [], definitions)
 
-const raiseByPercent = (value, percent) => Math.floor((value * (100 + percent)) / 100)
+export const raiseByPercent = (value, percent) => Math.floor((value * (100 + percent)) / 100)
 
 // No skill in the school casts as Basic: the data repeats Basic's base for it.
 export function spellDamage({ hero, spell, definitions }) {
@@ -171,11 +171,24 @@ function healthLimit({ hero, spell, definitions }) {
 const spellIdOf = (spell, definitions) =>
   Object.keys(definitions?.spells ?? {}).find((id) => definitions.spells[id] === spell) ?? null
 
-export const battleSpellTargeting = ({ hero, spell, definitions }) =>
-  spellTargeting(spell, spellSkillLevel(hero, spell), {
-    healthBelow: healthLimit({ hero, spell, definitions }),
-    spellId: spellIdOf(spell, definitions)
+const HIGHEST_TIER = 7
+
+function healthLimitByTier({ hero, spell, definitions }, spellId) {
+  const limit = healthLimit({ hero, spell, definitions })
+  return limit
+    ? Array.from({ length: HIGHEST_TIER }, (_, index) =>
+        raiseByPercent(limit, specialtySpellPercent(hero, spellId, index + 1, definitions))
+      )
+    : null
+}
+
+export function battleSpellTargeting({ hero, spell, definitions }) {
+  const spellId = spellIdOf(spell, definitions)
+  return spellTargeting(spell, spellSkillLevel(hero, spell), {
+    healthBelowByTier: healthLimitByTier({ hero, spell, definitions }, spellId),
+    spellId
   })
+}
 
 function popupText(spell, description, damage) {
   return damage > 0 && !spell.damageInDescription

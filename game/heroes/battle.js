@@ -2271,9 +2271,10 @@ export function rebirthStack(battle, { stackId, count }) {
 
 export const castRemovingSpell = (battle, cast) => castOnStacks(battle, cast, removeSpellsFrom)
 
-export const castHealingSpell = (battle, { healing, removesHarmful, ...cast }) =>
+// A cast saved before each stack had its own healing gives every stack the same.
+export const castHealingSpell = (battle, { healing, healings, removesHarmful, ...cast }) =>
   castOnStacks(battle, cast, (stack) => {
-    const healed = healTopCreature(stack, healing)
+    const healed = healTopCreature(stack, healings?.[stack.id] ?? healing)
     return removesHarmful ? removeHarmfulSpellsFrom(healed) : healed
   })
 
