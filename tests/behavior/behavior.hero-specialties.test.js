@@ -18,6 +18,7 @@ import {
   readHeroScreenBox,
   readHeroScreenBoxPicture,
   readHeroScreenPopup,
+  readHeroScreenPopupPicture,
   readHeroScreenStatusBar
 } from './hero-screen.utils.js'
 
@@ -33,6 +34,13 @@ const MERCURY_SPECIALTY = {
   description: "Increases kingdom's mercury production by 1 per day."
 }
 
+const ARCHER = 'Bowyer'
+const ARCHERY_SPECIALTY = {
+  name: 'Archery',
+  description: 'Receives a 5% per level bonus to Archery skill percentage.',
+  secondarySkill: 'ARCHERY'
+}
+
 const gameDefinitions = {
   hero: readGameData('hero.json'),
   heroClasses: readGameData('hero-classes.json'),
@@ -45,6 +53,7 @@ const gameDefinitions = {
       specialty: GOLD_SPECIALTY,
       dailyIncome: { GOLD_PILE: 350 }
     },
+    BOWYER: { name: ARCHER, heroClass: 'KNIGHT', specialty: ARCHERY_SPECIALTY },
     QUICKHAND: {
       name: MERCURY_HERO,
       heroClass: 'KNIGHT',
@@ -92,6 +101,20 @@ describe('hero specialties behavior', () => {
       await openHeroScreenOf(MERCURY_HERO, aScenarioWith(aMercuryHero()))
 
       expect(readHeroScreenBoxPicture('Specialty')).toBe('Mercury')
+    })
+
+    test("given a skill specialist when the hero screen opens then the Specialty box shows the skill's picture", async () => {
+      await openHeroScreenOf(ARCHER, aScenarioWith(aHero().withName(ARCHER)))
+
+      expect(readHeroScreenBoxPicture('Specialty')).toBe('Archery')
+    })
+
+    test("holding the right button on a skill specialist's Specialty box shows the skill's picture", async () => {
+      const { user } = await openHeroScreenOf(ARCHER, aScenarioWith(aHero().withName(ARCHER)))
+
+      await holdRightButtonOnHeroScreenBox(user, 'Specialty')
+
+      expect(readHeroScreenPopupPicture()).toBe('Archery')
     })
 
     test('hovering the Specialty box says View Special Ability Info', async () => {

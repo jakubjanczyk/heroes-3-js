@@ -231,6 +231,10 @@
   }
 }
 
+.hero-screen__specialty-picture--skill .secondary-skill-icon {
+  block-size: 100%;
+}
+
 .hero-screen__morale {
   --x: 175;
   --y: 179;

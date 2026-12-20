@@ -20,7 +20,7 @@ Roadmap 4.4, work order 72. Every hero of the game has a specialty: a bonus of t
 - **4.4.2 Creature specialties**, the Ballista ones with them (the Ballista is built, 5.11.3).
 - **4.4.3 Secondary skill specialties**, for the skills whose effects are built; Mysticism's extra spell point.
 - **4.4.4 Spell specialties**, and Adela's Bless, Melodia's and Daremyth's Fortune.
-- **Later**: Sylvia's sea movement with boats (7.10); Fortress's and Conflux's heroes bring theirs with their factions (6.5); the specialty box in the meeting window (it has no frame yet, `2026-10-25-heroes-meeting.md`); pictures for creature, skill and spell specialties (with 4.4.2–4.4.4, or 10.1); resource specialties already show their resource.
+- **Later**: Sylvia's sea movement with boats (7.10); Fortress's and Conflux's heroes bring theirs with their factions (6.5); the specialty box in the meeting window (it has no frame yet, `2026-10-25-heroes-meeting.md`); pictures for spell specialties (with 4.4.4, or 10.1); resource specialties already show their resource.
 
 ## Decisions
 
@@ -62,12 +62,13 @@ Thirty-seven heroes in the data specialise in a secondary skill (Orrin's Archery
 - Navigation (Sylvia, Voy): with boats (7.10).
 - Learning and Diplomacy have no specialist among the 128 heroes built; Learning's would work by the same rule once a hero has it (Conflux's heroes, 6.5.27, to be checked then).
 - The skill's popup text stays the skill's own (the game doesn't show the boosted number there).
-- Pictures for skill specialties in the Specialty box (10.1).
 
 ### What we decided
 
 - Data: the thirty-seven heroes get `"secondarySkill": "ARCHERY"` (etc.) in `specialty`, as creature heroes have `creature`; Mysticism specialists also `"spellPointsBackADay": 1`. First Aid and Navigation heroes get the field too (their skill's effect just isn't built), so 5.11 and 7.10 need no data change.
 - One rule in `game/heroes/hero-specialty.js`: `specialtySkillPercent(hero, skill, definitions)` gives 5 × level when the specialty is that skill (0 otherwise), and the skills apply `effect × (100 + it) / 100` to their own number. Each skill's call site gets `definitions` where it has none yet.
+
+- The Specialty box and its popup show the skill's icon, the same one the hero's skill slots show (its initials until there are skill pictures).
 
 ### For the build
 
