@@ -93,3 +93,80 @@ Checked against the wiki's raw page source (`Griffin_Conservatory`, `Dragon_Fly_
 
 - Tests: `tests/behavior/behavior.creature-banks.test.js` (the bank builder and `beatBank` helper at `:125-135`), a made-up bank whose level gives creatures.
 - Data checker: `game/heroes/visitable-objects/check-definition.js:35` (`loot` placeholder already allowed for banks).
+
+## The rules (7.13.3)
+
+Checked against the wiki's raw page source (`Crypt`, `Dragon_Utopia`, `Creature_Bank`, `Translation_Data/advevent.txt`, `Translation_Data/ARRAYTXT.TXT`) and the open-source engine's creature bank config (`objects/creatureBanks.json`), its battle layouts (`gameConfig.json`) and its rewardable object code. Footprints from the game's object table (homm3tools' copy). The engine's message numbers count `advevent` rows from 0 one row later than the note's 7.13.1 numbers; the texts below are quoted, so the numbering doesn't matter.
+
+These two banks differ from the earlier ones: their guards are **mixed stacks of different creatures** (four or five, by level), never upgraded (the wiki's `noupgrade`, no upgrade chance in the engine), and their treasure holds **artifacts of a class**, rolled like the Warrior's Tomb's.
+
+### Crypt
+
+| Level (chance) | Stacks A-E | Treasure |
+|---|---|---|
+| 1 (30%) | 10 Skeletons, 10 Walking Dead, 10 Walking Dead, 10 Skeletons, 10 Skeletons | 1500 gold |
+| 2 (30%) | 13 Skeletons, 10 Walking Dead, 5 Wights, 10 Walking Dead, 12 Skeletons | 2000 gold |
+| 3 (30%) | 20 Skeletons, 20 Walking Dead, 10 Wights, 5 Vampires | 2500 gold, 1 Treasure artifact |
+| 4 (10%) | 20 Skeletons, 20 Walking Dead, 10 Wights, 10 Vampires | 5000 gold, 1 Treasure artifact |
+
+The wiki's per-hex list and the engine's guard lists agree stack by stack.
+
+- Offer: "You tentatively approach the burial crypt of ancient warriors.  Do you want to search the graves?" (both sources; the game shows it under the title "Crypt").
+- Winning, at every level: "Upon defeating the undead guardians you search the graves and find something!" — no `{guards}` or `{loot}`; the gold and artifact show as pictures under it.
+- Visiting the beaten Crypt again: "Upon defeating the undead guardians you spend several hours searching the graves and find nothing.  Such a despicable act reduces your army's morale." with **-1 morale until the next battle**, no question asked. It does not add up: a hero who already has it, from this Crypt or another, gets no more (wiki: "Visiting additional crypts will not further decrease morale"; engine: one stacking key for all crypts). The hero who beat the guards gets it too on a later visit; the visit that loots it does not (engine: the morale is on `onVisited` only).
+- The morale popup line, in the game: "Sepulcher Visited -1" (`ARRAYTXT`; the engine points the bonus at it). Ours today reads "<object name> Visit" for every such bonus (the Warrior's Tomb shows "Warrior's Tomb Visit", the game "Warrior Tomb Visited -3"). See the open questions.
+- Narrow layout: the same hexes as the other banks (the engine's `creatureBankNarrow`); levels 3 and 4 leave the fifth hex (middle right) empty.
+- Footprint: `#E#` (the tiles left and right of the entrance), same in every terrain variant.
+
+### Dragon Utopia
+
+| Level (chance) | Stacks A-D | Treasure |
+|---|---|---|
+| 1 (30%) | 8 Green, 5 Red, 2 Gold, 1 Black Dragons | 20000 gold; 1 Treasure, 1 Minor, 1 Major, 1 Relic artifact |
+| 2 (30%) | 8 Green, 6 Red, 3 Gold, 2 Black | 30000 gold; 1 Minor, 1 Major, 2 Relic |
+| 3 (30%) | 8 Green, 6 Red, 4 Gold, 3 Black | 40000 gold; 1 Major, 3 Relic |
+| 4 (10%) | 8 Green, 7 Red, 6 Gold, 5 Black | 50000 gold; 4 Relic |
+
+Wiki and engine agree.
+
+- Offer: "You stand before the Dragon Utopia, a place off-limits to mere humans.  Do you wish to violate this rule and challenge the Dragons to a fight?" (title "Dragon Utopia").
+- Winning: "Having defeated the {guards}, you discover {loot}." as the other banks; `{guards}` the strongest stack (the Black Dragons). `{loot}`: **our wording**, the gold then each artifact's name, ", " between ("20000 Gold, Badge of Courage, …"); how the game lists artifacts there isn't online.
+- Beaten: "You have found what was once a Dragon Utopia, but it has been deserted for some time." No morale loss.
+- Wide layout: the dragons are double-wide; the four stacks stand on the first four bank hexes, moved one column left as the Medusas' and Nagas' (7.13.1's rule).
+- Footprint (bottom row last):
+
+  ```
+  ..####
+  #####.
+  ..##E.
+  ```
+
+  As offsets from the entrance: `{-2,0} {-1,0}`, `{-4,-1} … {0,-1}`, `{-2,-2} … {1,-2}`.
+
+### Both
+
+- Artifacts rolled when the bank is looted, one per class listed, as the Warrior's Tomb rolls its own (`randomArtifactOfClass`). Our decision: no artifact twice in one treasure (the sources don't say; four Relics with a repeat would look like a bug).
+- They go into the hero's backpack, shown under the message as found artifacts are. A hero with a full backpack (64) gets the gold and no artifacts, as for the Pandora's Box; the bank is looted all the same.
+- Right-click popup and status bar: "(Not visited)" until a hero of the player has been inside, "(Visited)" after (the engine's `VISIT_ONCE` tooltip, per player). This already follows from `visits: "oncePerGame"` (`game/heroes/visitable-objects/visits.js:437`); 7.13.3 only adds a test for a bank.
+- Experience as usual.
+
+## Decisions (7.13.3)
+
+- A bank level can list its stacks: `guards: [{ "creature", "count" }, …]` in place of the bank's `creature` and the level's `count`. `startingBankGuards` (`game/heroes/visitable-objects/banks.js:27`) returns that list as it is (no upgraded stack); the older banks keep their data.
+- A level's `artifacts: ["TREASURE", …]` (classes). `bankTreasure` returns them; `looted` (`visits.js:334`) rolls each into an `{ type: 'artifact' }` gain unless the backpack is full; `describeLoot` lists resources, creatures, then artifact names.
+- The Crypt's later-visit morale is its `rewards: [{ "type": "battleBonus", "morale": -1, "everyVisit": true }]`, as the Warrior's Tomb's; the `visited` refusal already gives `everyVisit` rewards (`visits.js:133`) and `withoutLastingBonus` keeps it from adding up. `looted` must not give it.
+- `messages.gives` with no placeholders is allowed (the Crypt's).
+- Demo map: a Crypt near the start; a Dragon Utopia somewhere the hero can reach (its battle can't be won with the starting army, but its offer and popup can be shown).
+
+## Left for later (7.13.3)
+
+- The other banks with artifacts that come with water (Shipwreck, Derelict Ship, 7.10).
+- The game's own morale popup lines for object bonuses ("Sepulcher Visited", "Warrior Tomb Visited") if the user wants them now (open question).
+
+## For the build (7.13.3)
+
+- Data: `game/data/bonus-objects.json`, two entries after the Dragon Fly Hive (`:958`); `check-definition.js:35` (placeholders; a bank level with `guards` and no bank `creature`).
+- Rules: `banks.js` (`startingBankGuards`, `bankTreasure`, `describeLoot`), `visits.js` (`looted` `:334`, `refusalOf` `:131`), `randomArtifactOfClass` and `hasFullBackpack` (`game/heroes/artifacts.js:27-35`).
+- The artifact gain is already turned into its fact (`app/heroes/modules/visitable-objects.module.js:104`) and its picture (`app/heroes/presentation/visit-rewards.js:55`).
+- Morale popup line: `objectBonusModifiers` (`game/heroes/morale-and-luck.js:103`).
+- Tests: `tests/behavior/behavior.creature-banks.test.js`, a third `describe` with made-up banks: a mixed-stack bank (e.g. Monks and Zealots) and one whose levels give artifact classes; test artifact definitions with one artifact per class so the roll is known. `setupBankMap`, `beatBank`, `guardStacks`, `GUARD_HEXES` at `:86-200`.
