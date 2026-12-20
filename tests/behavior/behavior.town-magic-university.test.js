@@ -1,24 +1,15 @@
 // @vitest-environment jsdom
 import { describe, expect, test } from 'vitest'
 
-import { getResourceBarItems, getTownInTownList } from './adventure-panels.utils.js'
-import { createMemoryEventLog, readGameData, setupMovementBehaviorApp } from './app.utils.js'
-import { aHero, aScenario, aTown, aTownDefinition } from './builders.js'
-import {
-  clickHeroInHeroList,
-  closeHeroScreen,
-  readHeroScreenPopup,
-  readHeroScreenSecondarySkills
-} from './hero-screen.utils.js'
 import {
   cancelUniversityConfirm,
-  clickBuildingOnPicture,
   clickUniversitySkill,
   closeUniversity,
+  getResourceBarItems,
+  getTownInTownList,
   getUniversityPurchaseButton,
   holdRightButtonOnUniversitySkill,
   hoverOnUniversitySkill,
-  leaveTown,
   purchaseInUniversity,
   queryUniversity,
   queryUniversityConfirm,
@@ -27,7 +18,16 @@ import {
   readUniversitySpeech,
   readUniversityStatus,
   readUniversityTitle
-} from './town-screen.utils.js'
+} from './adventure-panels.utils.js'
+import { createMemoryEventLog, readGameData, setupMovementBehaviorApp } from './app.utils.js'
+import { aHero, aScenario, aTown, aTownDefinition } from './builders.js'
+import {
+  clickHeroInHeroList,
+  closeHeroScreen,
+  readHeroScreenPopup,
+  readHeroScreenSecondarySkills
+} from './hero-screen.utils.js'
+import { clickBuildingOnPicture, leaveTown } from './town-screen.utils.js'
 
 const UNIVERSITY = 'Magic University'
 const TUITION = 2000
