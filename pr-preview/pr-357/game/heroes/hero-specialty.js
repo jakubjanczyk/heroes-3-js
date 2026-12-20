@@ -68,3 +68,38 @@ export function specialtySpellPercent(hero, spellId, targetTier, definitions) {
   const level = levelForExperience(hero.experience ?? 0)
   return SPELL_PERCENT_PER_LEVEL * Math.floor(level / Math.max(1, targetTier ?? 1))
 }
+
+const POINTS_BY_TIER = [3, 3, 2, 2, 1, 1, 0]
+
+const tierIndex = (targetTier) => Math.min(Math.max(1, targetTier ?? 1), 7) - 1
+
+const withPoints = (effects, points, keys = Object.keys(effects)) =>
+  Object.fromEntries(
+    Object.entries(effects).map(([key, value]) => [
+      key,
+      keys.includes(key) && value !== 0 ? value + Math.sign(value) * points : value
+    ])
+  )
+
+function specialtyEffects(specialty, { hero, effects, targetTier }) {
+  if (specialty === 'points') {
+    return withPoints(effects, POINTS_BY_TIER[tierIndex(targetTier)])
+  }
+  if (specialty === 'damagePercent') {
+    const level = levelForExperience(hero.experience ?? 0)
+    const percent = SPELL_PERCENT_PER_LEVEL * Math.floor(level / Math.max(1, targetTier ?? 1))
+    return { ...effects, damagePercent: percent }
+  }
+  if (specialty?.points) {
+    return withPoints(effects, specialty.points[tierIndex(targetTier)] ?? 0, specialty.effects)
+  }
+  return specialty?.fixed ? { ...effects, ...specialty.fixed } : effects
+}
+
+export function withSpellSpecialty(hero, spellId, effects, targetTier, definitions) {
+  const specialty = definitions?.spells?.[spellId]?.specialty
+  if (!specialty || specialty === 'scaling' || specialtyOf(hero, definitions)?.spell !== spellId) {
+    return effects
+  }
+  return specialtyEffects(specialty, { hero, effects, targetTier })
+}

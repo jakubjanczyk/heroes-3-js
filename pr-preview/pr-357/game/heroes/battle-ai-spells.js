@@ -118,13 +118,17 @@ function totalThreat(battle, side) {
 }
 
 // Its own side's threat gained and the enemy's lost. No stack is taken to resist.
-function worthOfLastingCast(battle, { side, spellId, targetIds, effects, rounds }) {
+function worthOfLastingCast(
+  battle,
+  { side, spellId, targetIds, effects, effectsByTarget, rounds }
+) {
   const after = castLastingSpell(battle, {
     heroName: '',
     spellName: '',
     targetIds,
     spellId,
     effects,
+    effectsByTarget,
     rounds
   })
   return leavesNoEnemy(after, side) ? 0 : totalThreat(after, side) - totalThreat(battle, side)
@@ -216,12 +220,13 @@ function weighCast(battle, { cast, side, aim, spellId }) {
     return worthOfRaisingCast(battle, { side, cast, targets, detail })
   }
   if (cast.spell.lasting) {
-    const { effects, rounds } = detail
+    const { effects, effectsByTarget, rounds } = detail
     return worthOfLastingCast(battle, {
       side,
       spellId,
       targetIds: targets.targetIds,
       effects,
+      effectsByTarget,
       rounds
     })
   }
