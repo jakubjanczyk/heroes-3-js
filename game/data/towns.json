@@ -3386,6 +3386,17 @@
         "creature": "PHOENIX",
         "upgrades": "PYRE"
       },
+      "MAGIC_UNIVERSITY": {
+        "name": "Magic University",
+        "description": "At the Magic University, you can pay to learn any, or all, of the four schools of magic.",
+        "cost": {
+          "WOOD_PILE": 10,
+          "ORE_PILE": 10,
+          "GOLD_PILE": 5000
+        },
+        "requires": ["MAGE_GUILD_1"],
+        "university": ["AIR_MAGIC", "FIRE_MAGIC", "EARTH_MAGIC", "WATER_MAGIC"]
+      },
       "GARDEN_OF_LIFE": {
         "name": "Garden of Life",
         "description": "The Garden of Life increases Pixie production by 10 per week.",
@@ -3411,7 +3422,7 @@
         ["MARKETPLACE", "RESOURCE_SILO"],
         ["MAGE_GUILD_1", "MAGE_GUILD_2", "MAGE_GUILD_3", "MAGE_GUILD_4", "MAGE_GUILD_5"]
       ],
-      [["GARDEN_OF_LIFE"]],
+      [["MAGIC_UNIVERSITY"], ["GARDEN_OF_LIFE"]],
       [
         ["MAGIC_LANTERN", "UPG_MAGIC_LANTERN"],
         ["ALTAR_OF_AIR", "UPG_ALTAR_OF_AIR"],
@@ -3494,6 +3505,11 @@
         "x": 34,
         "y": 0,
         "z": 0
+      },
+      "MAGIC_UNIVERSITY": {
+        "x": 104,
+        "y": 170,
+        "z": 6
       },
       "GARDEN_OF_LIFE": {
         "x": 689,
