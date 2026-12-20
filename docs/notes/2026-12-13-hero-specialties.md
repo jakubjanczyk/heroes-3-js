@@ -84,3 +84,40 @@ Thirty-seven heroes in the data specialise in a secondary skill (Orrin's Archery
   - Estates: `estatesGoldOf(heroes)` (`game/heroes/secondary-skills.js:160`), read by `estatesIncomeOf` (`game/heroes/state/kingdoms.js:32`).
 - Data: `game/data/heroes.json`, the thirty-seven heroes listed by `specialty.name` (Archery, Navigation, Estates, First Aid, Eagle Eye, Armorer, Resistance, Logistics, Intelligence, Mysticism, Sorcery, Necromancy, Offense).
 - Tests: in each skill's own behavior test file (`behavior.battle-combat-skills`, `battle-magic-resistance`, `battle-spells`, `logistics`, `spell-points`, `estates`, `necromancy`, `eagle-eye`), where its set-up already is. Built: the battle side carries `specialtySkillPercentOf` beside `specialtyBonusOf`, and Resistance's percent moved into `battle.js` with the combat skills. Was planned as `tests/behavior/behavior.skill-specialties.test.js` (new), with made-up heroes in `definitions.heroes` as `behavior.creature-specialties.test.js` and `behavior.hero-specialties.test.js:41` do; helpers from `battle.utils.js` (`startBattle`, the combat log), `adventure-panels.utils.js` (`readMovementPointsOf`, `endTurns`, `expectResourceTotal`), `hero-screen.utils.js` (`readHeroScreenBox` for spell points); set-ups copied from `behavior.battle-combat-skills.test.js`, `behavior.logistics.test.js`, `behavior.estates.test.js`, `behavior.spell-points.test.js`, `behavior.eagle-eye.test.js`, `behavior.necromancy.test.js`, `behavior.battle-magic-resistance.test.js`.
+
+## 4.4.4 Spell specialties
+
+Twenty-eight heroes built so far specialise in a spell (`specialty.name` in `game/data/heroes.json` is the spell's name; each already starts with that spell in `spells`, as the wiki's "All heroes who specialize in a spell start with it" says). Their specialty has had its text only since 4.4.1. Too big for one PR (damage and healing per target, then the lasting spells' points), so two parts. Neither touches what is in progress: 6.5.26b (the Magic University) works in the town screen and secondary skills; these parts touch the hero's battle casts.
+
+### The rules, as checked
+
+- **The bonus depends on each target's level**, so a spell on several stacks (Fireball, Chain Lightning, Prayer at Expert) gives each its own bonus. A war machine counts as level 1. Checked against the wiki's `Hero specialty` raw page and the reference engine (`getSpellBonus` with the affected stack, its timed-spell script per unit).
+- **Common spell specialty** (Ice Bolt: Alagar; Frost Ring: Adelaide; Fireball: Xarfax; Inferno: Xyron; Meteor Shower: Aislinn, Deemer; Chain Lightning: Solmyr; Death Ripple: Septienna; Hypnotize: Astral; Cure: Uland; Resurrection: Alamar, Jeddite; Animate Dead: Thant): the spell's effect, after Power, the school skill, Sorcery and the orbs, is raised by 3% per hero level divided by the target's level. Wiki: `C × (1 + 0.03 × L / n)`. Reference engine: `3 × floor(L / n)` percent ("divide-first rounding", its comments call it the game's), `specialtySpellScaling: 3`. They disagree on the rounding; **decided: round the level ratio down first**, `3 × floor(L / n)` percent. For damage it applies before the target's own protection (Protection from…, Magic Plains, spell damage reduction), as the hero's other damage bonuses do. For Hypnotize it raises the health limit the target must be under; for Cure the hit points healed.
+- **The spell book's popup** ("Does N points of damage") stays without the specialty: the reference engine works it out with no target, so no target level and no bonus.
+- **Fixed points by the target's level, whatever the hero's level** (wiki, Shadow of Death values, and the reference engine's default bracket, which agree):
+  - Haste (Cyra, Terek), Prayer (Loynis), Weakness (Cuthbert, Olema, Mirlanda), Precision (Zubin), Stone Skin (Xsi, Darkstorn, Merist), Bloodlust (Ash): +3 points to each number the spell changes for level 1–2 targets, +2 for 3–4, +1 for 5–6, none for 7. Weakness takes 3/2/1 more Attack away (the sign follows the spell). Prayer gets it on Attack, Defense and Speed alike.
+  - Slayer (Coronius): +4 Attack for level 1 targets, +3 level 2, +2 level 3, +1 level 4, none above (wiki SoD; reference engine `spellFixedValues: [4, 3, 2, 1, 0, 0, 0]`). Added to the Attack Slayer gives against the kings.
+- **Bless (Adela)**: besides the maximum damage, the blessed stack does 3% more damage per hero level divided by its level (wiki: level 18 Adela gives Halberdiers +54%, Crusaders +13.5%, Archangels "7.1%"; reference engine: `3 × floor(L / n)`, 6% for the Archangels). Rounded down the same way (decided).
+- **Fortune (Melodia, Daremyth)**: always +3 luck, whatever the Air Magic level or hero level (wiki; reference engine replaces the spell's value with 3).
+- A spell from a scroll or a combination artifact (Armor of the Damned's Weakness for Cuthbert, ...) is still the hero's cast and gets the bonus (wiki); built casts already go through the same path.
+
+### The parts
+
+- **4.4.4a Spells that do more by level**: the common specialty for the damage spells (seven), Cure's healing and Hypnotize's health limit.
+- **4.4.4b Spells with extra points**: Haste, Prayer, Weakness, Precision, Stone Skin, Bloodlust, Slayer, Adela's Bless and the Fortune heroes.
+- **Later**: Resurrection and Animate Dead specialties (Alamar, Jeddite, Thant) with those spells (5.8, roadmap line "The four Summon Elemental spells, Resurrection and Animate Dead"); a computer hero weighing its own specialty when choosing a spell (5.7b); specialty pictures (10.1).
+
+### What we decided
+
+- Data: each spell hero gets `"spell": "ICE_BOLT"` (etc.) in `specialty`, as skill heroes have `secondarySkill`. The kind of bonus is the spell's, not the hero's: `spells.json` marks it (`"specialty": "scaling"` on the common ones, `"specialty": "points"` on the 3/2/1 ones, Slayer's own `[4, 3, 2, 1]`, Bless `"damagePercent"`, Fortune `"fixed": 3`), so a new specialist is only hero data.
+- Rules in `game/heroes/hero-specialty.js`: `specialtySpellPercent(hero, spellId, targetLevel, definitions)` and `specialtySpellPoints(...)`.
+- The cast's saved fact holds each target's own amount (damage already does, per hit); healing and lasting effects move from one value for the cast to one per target. Facts saved before keep replaying: a fact with the one value gives it to every target.
+
+### For the build
+
+- Damage: `damageHits` (`game/heroes/hero-casts.js:109`) takes one `spellDamage` (`game/heroes/spell-book.js:109`) for all; raise it per stack (its `tier`, `game/heroes/battle.js:227`) before `getSpellDamageTaken`, and before the chain's halving.
+- Healing: `castDetail` (`hero-casts.js:98`) → `spellHealing` (`spell-book.js:125`); applied by `healTopCreature` (`battle.js:1930`, the Cure handler near `:1967`).
+- Hypnotize: `healthLimit` (`spell-book.js:164`) into `spellTargeting.healthBelow` (`game/heroes/battle-spells.js:67`), checked per target at `battle-spells.js:123`; the limit becomes a function of the target there.
+- Lasting (4.4.4b): `spellLasting` / `lastingAt` (`spell-book.js:145`), put on stacks by `putSpellOn` (`battle.js:1815`); Bless's damage in `battle-stats.js:137`, luck `getStackLuck` (`battle-stats.js:180`).
+- Hero level: `levelForExperience` (`game/heroes/hero-experience.js`), as `specialtyCreatureBonus` (`hero-specialty.js:28`).
+- Tests: `tests/behavior/behavior.spell-specialties.test.js` (new), made-up heroes in `definitions.heroes` and made-up spells as `behavior.creature-specialties.test.js` does; casts with `pickSpell`, `castSpellAt`, `readCombatMessages`, `readBattleStacks` (`tests/behavior/battle.utils.js`), set-ups after `behavior.battle-damage-spells.test.js` and `battle-lasting-spells.fixtures.js`.
