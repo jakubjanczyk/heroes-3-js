@@ -579,6 +579,7 @@
     ]
   },
   "ICE_BOLT": {
+    "specialty": "scaling",
     "name": "Ice Bolt",
     "level": 2,
     "schools": ["WATER"],
@@ -686,6 +687,7 @@
     ]
   },
   "CHAIN_LIGHTNING": {
+    "specialty": "scaling",
     "name": "Chain Lightning",
     "level": 4,
     "schools": ["AIR"],
@@ -721,6 +723,7 @@
     ]
   },
   "FROST_RING": {
+    "specialty": "scaling",
     "name": "Frost Ring",
     "level": 3,
     "schools": ["WATER"],
@@ -758,6 +761,7 @@
     ]
   },
   "FIREBALL": {
+    "specialty": "scaling",
     "name": "Fireball",
     "level": 3,
     "schools": ["FIRE"],
@@ -796,6 +800,7 @@
     ]
   },
   "INFERNO": {
+    "specialty": "scaling",
     "name": "Inferno",
     "level": 4,
     "schools": ["FIRE"],
@@ -831,6 +836,7 @@
     ]
   },
   "METEOR_SHOWER": {
+    "specialty": "scaling",
     "name": "Meteor Shower",
     "level": 4,
     "schools": ["EARTH"],
@@ -866,6 +872,7 @@
     ]
   },
   "DEATH_RIPPLE": {
+    "specialty": "scaling",
     "mageGuildChances": {
       "CASTLE": 0,
       "RAMPART": 0,
@@ -1371,6 +1378,7 @@
     ]
   },
   "CURE": {
+    "specialty": "scaling",
     "name": "Cure",
     "level": 1,
     "schools": ["WATER"],
@@ -2408,6 +2416,7 @@
     ]
   },
   "HYPNOTIZE": {
+    "specialty": "scaling",
     "name": "Hypnotize",
     "level": 3,
     "schools": ["AIR"],

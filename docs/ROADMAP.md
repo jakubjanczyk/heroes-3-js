@@ -332,7 +332,7 @@ The H3 hero screen, laid out as the game's; see `docs/notes/2026-10-23-hero-scre
     - [x] 4.4.2 Creature specialties: Attack and Defense growing with the hero's level, +1 Speed; the Ballista ones
     - [x] 4.4.3 Secondary skill specialties: +5% of the skill per level for Offense, Archery, Armorer, Resistance, Logistics, Intelligence, Sorcery, Eagle Eye, Necromancy, Estates and Mysticism, with the Mysticism heroes' extra spell point; First Aid with the First Aid Tent's skill (5.11), Navigation with boats (7.10); see `docs/notes/2026-12-13-hero-specialties.md`, 4.4.3
     - [ ] 4.4.4 Spell specialties; Adela's Bless, Melodia's and Daremyth's Fortune
-      - [ ] 4.4.4a Spells that do more by level: damage spells, Cure and Hypnotize, by the hero's level over the target's
+      - [x] 4.4.4a Spells that do more by level: damage spells, Cure and Hypnotize, by the hero's level over the target's
       - [ ] 4.4.4b Spells with extra points: Haste, Prayer, Weakness, Precision, Stone Skin, Bloodlust, Slayer by the target's level; Adela's Bless; the Fortune heroes' +3 luck
 - [ ] Hero biography text (flavor)
 - [ ] Multiple hero types defined in hero data files

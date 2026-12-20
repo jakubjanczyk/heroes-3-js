@@ -1435,6 +1435,7 @@ export const registerBattleModule = defineModule(
         effects,
         rounds,
         healing,
+        healings,
         destination,
         sacrificedId,
         resistedIds = []
@@ -1472,6 +1473,7 @@ export const registerBattleModule = defineModule(
         return castHealingSpell(current, {
           ...onStacks,
           healing,
+          healings,
           removesHarmful: Boolean(spell.heals.removesHarmfulSpells)
         })
       }

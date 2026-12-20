@@ -64,12 +64,20 @@ export const spellArea = (spell, skillLevel) =>
 // A health limit is worked out for every creature at full health, a wounded one too.
 const stackHealth = (stack) => stack.count * stack.health
 
-export const spellTargeting = (spell, skillLevel, { healthBelow = null, spellId = null } = {}) => ({
+const isUnderHealthLimit = ({ healthBelowByTier }, target) =>
+  !healthBelowByTier ||
+  stackHealth(target) < healthBelowByTier[Math.min(target.tier ?? 1, healthBelowByTier.length) - 1]
+
+export const spellTargeting = (
+  spell,
+  skillLevel,
+  { healthBelowByTier = null, spellId = null } = {}
+) => ({
   spellId,
   area: spellArea(spell, skillLevel),
   // A spell that only goes on stacks needs one in its area; a damage spell may hit nothing.
   areaNeedsTarget: Boolean(spell?.lasting && spell.area),
-  healthBelow,
+  healthBelowByTier,
   targetSide: spellTargetSide(spell, skillLevel),
   shootersOnly: Boolean(spell?.lasting?.shootersOnly),
   hurtOnly: Boolean(spell?.heals),
@@ -120,6 +128,6 @@ export function isSpellTarget(targeting, target, casterSide) {
       isHurt(target) ||
       (targeting.orWithHarmfulSpell && hasHarmfulSpell(target))) &&
     (!targeting.withRemovableSpellOnly || hasRemovableSpell(target)) &&
-    (!targeting.healthBelow || stackHealth(target) < targeting.healthBelow)
+    isUnderHealthLimit(targeting, target)
   )
 }

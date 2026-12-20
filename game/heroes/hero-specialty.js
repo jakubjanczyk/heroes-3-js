@@ -56,3 +56,15 @@ export const withSkillSpecialty = (hero, skill, definitions, effect) =>
 export function specialtySpellPointsBackADay(hero, definitions) {
   return specialtyOf(hero, definitions)?.spellPointsBackADay ?? 0
 }
+
+const SPELL_PERCENT_PER_LEVEL = 3
+
+// The hero's level is divided by the target's and rounded down before the percent is taken.
+export function specialtySpellPercent(hero, spellId, targetTier, definitions) {
+  const spell = definitions?.spells?.[spellId]
+  if (spell?.specialty !== 'scaling' || specialtyOf(hero, definitions)?.spell !== spellId) {
+    return 0
+  }
+  const level = levelForExperience(hero.experience ?? 0)
+  return SPELL_PERCENT_PER_LEVEL * Math.floor(level / Math.max(1, targetTier ?? 1))
+}

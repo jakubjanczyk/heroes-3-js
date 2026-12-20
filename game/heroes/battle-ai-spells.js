@@ -179,6 +179,7 @@ function castOnCopy(battle, { cast, targets, detail }) {
     return castHealingSpell(battle, {
       ...onStacks,
       healing: detail.healing,
+      healings: detail.healings,
       removesHarmful: Boolean(spell.heals.removesHarmfulSpells)
     })
   }

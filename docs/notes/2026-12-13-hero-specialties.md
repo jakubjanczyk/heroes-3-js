@@ -109,6 +109,7 @@ Twenty-eight heroes built so far specialise in a spell (`specialty.name` in `gam
 
 ### What we decided
 
+- Built in 4.4.4a: all twenty-eight spell heroes have `specialty.spell`; the nine common-specialty spells have `"specialty": "scaling"`; `specialtySpellPercent` in `hero-specialty.js`; damage raised per stack in `damageHits`, Cure saves `healings` per stack id (an older fact's one `healing` still goes to every stack, `castHealingSpell` in `battle.js`), Hypnotize's targeting holds `healthBelowByTier`. Tests in `tests/behavior/behavior.spell-specialties.test.js`; the old-fact replay isn't a behavior test (a behavior test can't write a saved fact).
 - Data: each spell hero gets `"spell": "ICE_BOLT"` (etc.) in `specialty`, as skill heroes have `secondarySkill`. The kind of bonus is the spell's, not the hero's: `spells.json` marks it (`"specialty": "scaling"` on the common ones, `"specialty": "points"` on the 3/2/1 ones, Slayer's own `[4, 3, 2, 1]`, Bless `"damagePercent"`, Fortune `"fixed": 3`), so a new specialist is only hero data.
 - Rules in `game/heroes/hero-specialty.js`: `specialtySpellPercent(hero, spellId, targetLevel, definitions)` and `specialtySpellPoints(...)`.
 - The cast's saved fact holds each target's own amount (damage already does, per hit); healing and lasting effects move from one value for the cast to one per target. Facts saved before keep replaying: a fact with the one value gives it to every target.
