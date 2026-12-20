@@ -546,16 +546,38 @@ export const registerHeroScreenViewModule = defineModule(
       return creature ? (definitions?.monsters?.[creature]?.name ?? null) : null
     }
 
+    function specialtySkillName(hero) {
+      const skill = specialtyOf(hero, definitions)?.secondarySkill
+      return skill ? (definitions?.secondarySkills?.[skill]?.name ?? null) : null
+    }
+
+    function renderSkillPicture(skillName) {
+      const picture = renderSecondarySkillIcon(document, { name: skillName })
+      picture.setAttribute('role', 'img')
+      picture.setAttribute('aria-label', skillName)
+      return picture
+    }
+
+    function specialtyPopupPicture(hero) {
+      const creatureName = specialtyCreatureName(hero)
+      if (creatureName) {
+        const picture = document.createElement('div')
+        picture.className = 'army-slot info-popup__creature'
+        picture.append(renderArmyStack(document, { name: creatureName }))
+        return picture
+      }
+      const skillName = specialtySkillName(hero)
+      return skillName ? renderSkillPicture(skillName) : undefined
+    }
+
     function describeSpecialty(hero) {
       const specialty = specialtyOf(hero, definitions)
-      const creatureName = specialtyCreatureName(hero)
-      if (!creatureName) {
-        return { title: specialty?.name, description: specialty?.description ?? '' }
+      const picture = specialtyPopupPicture(hero)
+      return {
+        title: specialty?.name,
+        description: specialty?.description ?? '',
+        ...(picture ? { picture } : {})
       }
-      const picture = document.createElement('div')
-      picture.className = 'army-slot info-popup__creature'
-      picture.append(renderArmyStack(document, { name: creatureName }))
-      return { title: specialty?.name, description: specialty?.description ?? '', picture }
     }
 
     function showSpecialtyCreature(picture, hero) {
@@ -568,15 +590,26 @@ export const registerHeroScreenViewModule = defineModule(
       return creatureName
     }
 
+    function showSpecialtySkill(picture, hero) {
+      const skillName = specialtySkillName(hero)
+      if (skillName) {
+        const icon = renderSecondarySkillIcon(document, { name: skillName })
+        picture.append(icon)
+      }
+      return skillName
+    }
+
     function showSpecialty(hero) {
       heroScreen.querySelector('.hero-screen__specialty .hero-screen__box-value').textContent =
         specialtyOf(hero, definitions)?.name ?? ''
       const picture = heroScreen.querySelector('.hero-screen__specialty-picture')
       const creatureName = showSpecialtyCreature(picture, hero)
+      const skillName = creatureName ? null : showSpecialtySkill(picture, hero)
       picture.classList.toggle('hero-screen__specialty-picture--creature', Boolean(creatureName))
-      if (creatureName) {
+      picture.classList.toggle('hero-screen__specialty-picture--skill', Boolean(skillName))
+      if (creatureName || skillName) {
         picture.hidden = false
-        picture.setAttribute('aria-label', creatureName)
+        picture.setAttribute('aria-label', creatureName ?? skillName)
         picture.style.backgroundImage = ''
         return
       }

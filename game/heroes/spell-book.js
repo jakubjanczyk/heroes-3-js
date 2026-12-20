@@ -5,6 +5,7 @@ import {
   artifactSpells
 } from './artifacts.js'
 import { castRuleOf, spellTargeting } from './battle-spells.js'
+import { withSkillSpecialty } from './hero-specialty.js'
 import { getHeroPrimarySkills } from './primary-skills.js'
 import { secondarySkillLevel } from './secondary-skills.js'
 import { getHeroSpellPoints } from './spell-points.js'
@@ -91,7 +92,13 @@ export function spellCost(hero, spell, costChange = 0) {
 const powerOf = (hero, definitions) =>
   getHeroPrimarySkills({ entity: hero, definitions }).find(({ key }) => key === 'power').value
 
-const sorceryPercentOf = (hero) => SORCERY_BONUS_PERCENT[secondarySkillLevel(hero, 'SORCERY')] ?? 0
+const sorceryPercentOf = (hero, definitions) =>
+  withSkillSpecialty(
+    hero,
+    'SORCERY',
+    definitions,
+    SORCERY_BONUS_PERCENT[secondarySkillLevel(hero, 'SORCERY')] ?? 0
+  )
 
 const orbPercentOf = (hero, spell, definitions) =>
   artifactSpellDamagePercent(hero.artifacts, spell.schools ?? [], definitions)
@@ -107,7 +114,7 @@ export function spellDamage({ hero, spell, definitions }) {
   const { base, perPower } = spell.damage
   const raisedBySorcery = raiseByPercent(
     base[spellSkillLevel(hero, spell)] + perPower * power,
-    sorceryPercentOf(hero)
+    sorceryPercentOf(hero, definitions)
   )
   return raiseByPercent(raisedBySorcery, orbPercentOf(hero, spell, definitions))
 }
@@ -150,7 +157,7 @@ export const spellLasting = ({ hero, spell, definitions }) =>
   lastingAt(spell, {
     skillLevel: spellSkillLevel(hero, spell),
     power: powerOf(hero, definitions),
-    sorceryPercent: sorceryPercentOf(hero),
+    sorceryPercent: sorceryPercentOf(hero, definitions),
     orbPercent: orbPercentOf(hero, spell, definitions)
   })
 

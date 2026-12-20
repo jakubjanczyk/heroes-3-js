@@ -1,4 +1,4 @@
-import { specialtyCreatureBonus } from './hero-specialty.js'
+import { specialtyCreatureBonus, withSkillSpecialty } from './hero-specialty.js'
 import { secondarySkillLevel } from './secondary-skills.js'
 
 const LOGISTICS_PERCENT = Object.freeze({ BASIC: 10, ADVANCED: 20, EXPERT: 30 })
@@ -32,7 +32,12 @@ function armyBaseMovementPoints(hero, definitions) {
 
 export function fullMovementPoints(hero, definitions) {
   const base = armyBaseMovementPoints(hero, definitions)
-  const percent = LOGISTICS_PERCENT[secondarySkillLevel(hero, 'LOGISTICS')] ?? 0
+  const percent = withSkillSpecialty(
+    hero,
+    'LOGISTICS',
+    definitions,
+    LOGISTICS_PERCENT[secondarySkillLevel(hero, 'LOGISTICS')] ?? 0
+  )
   return base + Math.floor((base * percent) / 100)
 }
 
