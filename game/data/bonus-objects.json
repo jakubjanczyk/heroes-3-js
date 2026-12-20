@@ -1001,5 +1001,340 @@
       "gives": "Having defeated the {guards}, you discover {loot}.",
       "visited": "You have found what was once a Dragon Fly Hive, but it has been deserted for some time."
     }
+  },
+  "CRYPT": {
+    "name": "Crypt",
+    "footprint": [
+      {
+        "x": -1,
+        "y": 0
+      },
+      {
+        "x": 1,
+        "y": 0
+      }
+    ],
+    "visits": "oncePerGame",
+    "asksFirst": "always",
+    "rolls": {
+      "level": {
+        "per": "game",
+        "weighted": [
+          {
+            "chance": 30,
+            "value": 1
+          },
+          {
+            "chance": 30,
+            "value": 2
+          },
+          {
+            "chance": 30,
+            "value": 3
+          },
+          {
+            "chance": 10,
+            "value": 4
+          }
+        ]
+      }
+    },
+    "rewards": [
+      {
+        "type": "battleBonus",
+        "morale": -1,
+        "everyVisit": true
+      }
+    ],
+    "bank": {
+      "levels": [
+        {
+          "guards": [
+            {
+              "creature": "SKELETON",
+              "count": 10
+            },
+            {
+              "creature": "WALKING_DEAD",
+              "count": 10
+            },
+            {
+              "creature": "WALKING_DEAD",
+              "count": 10
+            },
+            {
+              "creature": "SKELETON",
+              "count": 10
+            },
+            {
+              "creature": "SKELETON",
+              "count": 10
+            }
+          ],
+          "resources": {
+            "GOLD_PILE": 1500
+          }
+        },
+        {
+          "guards": [
+            {
+              "creature": "SKELETON",
+              "count": 13
+            },
+            {
+              "creature": "WALKING_DEAD",
+              "count": 10
+            },
+            {
+              "creature": "WIGHT",
+              "count": 5
+            },
+            {
+              "creature": "WALKING_DEAD",
+              "count": 10
+            },
+            {
+              "creature": "SKELETON",
+              "count": 12
+            }
+          ],
+          "resources": {
+            "GOLD_PILE": 2000
+          }
+        },
+        {
+          "guards": [
+            {
+              "creature": "SKELETON",
+              "count": 20
+            },
+            {
+              "creature": "WALKING_DEAD",
+              "count": 20
+            },
+            {
+              "creature": "WIGHT",
+              "count": 10
+            },
+            {
+              "creature": "VAMPIRE",
+              "count": 5
+            }
+          ],
+          "resources": {
+            "GOLD_PILE": 2500
+          },
+          "artifacts": ["TREASURE"]
+        },
+        {
+          "guards": [
+            {
+              "creature": "SKELETON",
+              "count": 20
+            },
+            {
+              "creature": "WALKING_DEAD",
+              "count": 20
+            },
+            {
+              "creature": "WIGHT",
+              "count": 10
+            },
+            {
+              "creature": "VAMPIRE",
+              "count": 10
+            }
+          ],
+          "resources": {
+            "GOLD_PILE": 5000
+          },
+          "artifacts": ["TREASURE"]
+        }
+      ]
+    },
+    "messages": {
+      "offer": "You tentatively approach the burial crypt of ancient warriors.  Do you want to search the graves?",
+      "gives": "Upon defeating the undead guardians you search the graves and find something!",
+      "visited": "Upon defeating the undead guardians you spend several hours searching the graves and find nothing.  Such a despicable act reduces your army's morale."
+    }
+  },
+  "DRAGON_UTOPIA": {
+    "name": "Dragon Utopia",
+    "footprint": [
+      {
+        "x": -2,
+        "y": 0
+      },
+      {
+        "x": -1,
+        "y": 0
+      },
+      {
+        "x": -4,
+        "y": -1
+      },
+      {
+        "x": -3,
+        "y": -1
+      },
+      {
+        "x": -2,
+        "y": -1
+      },
+      {
+        "x": -1,
+        "y": -1
+      },
+      {
+        "x": 0,
+        "y": -1
+      },
+      {
+        "x": -2,
+        "y": -2
+      },
+      {
+        "x": -1,
+        "y": -2
+      },
+      {
+        "x": 0,
+        "y": -2
+      },
+      {
+        "x": 1,
+        "y": -2
+      }
+    ],
+    "visits": "oncePerGame",
+    "asksFirst": "always",
+    "rolls": {
+      "level": {
+        "per": "game",
+        "weighted": [
+          {
+            "chance": 30,
+            "value": 1
+          },
+          {
+            "chance": 30,
+            "value": 2
+          },
+          {
+            "chance": 30,
+            "value": 3
+          },
+          {
+            "chance": 10,
+            "value": 4
+          }
+        ]
+      }
+    },
+    "bank": {
+      "levels": [
+        {
+          "guards": [
+            {
+              "creature": "GREEN_DRAGON",
+              "count": 8
+            },
+            {
+              "creature": "RED_DRAGON",
+              "count": 5
+            },
+            {
+              "creature": "GOLD_DRAGON",
+              "count": 2
+            },
+            {
+              "creature": "BLACK_DRAGON",
+              "count": 1
+            }
+          ],
+          "resources": {
+            "GOLD_PILE": 20000
+          },
+          "artifacts": ["TREASURE", "MINOR", "MAJOR", "RELIC"]
+        },
+        {
+          "guards": [
+            {
+              "creature": "GREEN_DRAGON",
+              "count": 8
+            },
+            {
+              "creature": "RED_DRAGON",
+              "count": 6
+            },
+            {
+              "creature": "GOLD_DRAGON",
+              "count": 3
+            },
+            {
+              "creature": "BLACK_DRAGON",
+              "count": 2
+            }
+          ],
+          "resources": {
+            "GOLD_PILE": 30000
+          },
+          "artifacts": ["MINOR", "MAJOR", "RELIC", "RELIC"]
+        },
+        {
+          "guards": [
+            {
+              "creature": "GREEN_DRAGON",
+              "count": 8
+            },
+            {
+              "creature": "RED_DRAGON",
+              "count": 6
+            },
+            {
+              "creature": "GOLD_DRAGON",
+              "count": 4
+            },
+            {
+              "creature": "BLACK_DRAGON",
+              "count": 3
+            }
+          ],
+          "resources": {
+            "GOLD_PILE": 40000
+          },
+          "artifacts": ["MAJOR", "RELIC", "RELIC", "RELIC"]
+        },
+        {
+          "guards": [
+            {
+              "creature": "GREEN_DRAGON",
+              "count": 8
+            },
+            {
+              "creature": "RED_DRAGON",
+              "count": 7
+            },
+            {
+              "creature": "GOLD_DRAGON",
+              "count": 6
+            },
+            {
+              "creature": "BLACK_DRAGON",
+              "count": 5
+            }
+          ],
+          "resources": {
+            "GOLD_PILE": 50000
+          },
+          "artifacts": ["RELIC", "RELIC", "RELIC", "RELIC"]
+        }
+      ]
+    },
+    "messages": {
+      "offer": "You stand before the Dragon Utopia, a place off-limits to mere humans.  Do you wish to violate this rule and challenge the Dragons to a fight?",
+      "gives": "Having defeated the {guards}, you discover {loot}.",
+      "visited": "You have found what was once a Dragon Utopia, but it has been deserted for some time."
+    }
   }
 }

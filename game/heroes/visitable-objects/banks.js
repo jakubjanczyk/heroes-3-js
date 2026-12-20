@@ -1,3 +1,4 @@
+import { BACKPACK_CAPACITY } from '../artifacts.js'
 import { describeStack } from '../hero-army.js'
 
 export const BATTLE_DEFENDER_BANK_GUARDS = 'bankGuards'
@@ -22,11 +23,14 @@ function bankLevel(definition, values) {
   return levels[(values.level ?? 1) - 1] ?? levels[0]
 }
 
-// Five stacks of the bank's creature at its level's count; the third is the upgraded creature
-// when the bank rolled it.
+// Five stacks of the bank's creature at its level's count, the third the upgraded creature when
+// the bank rolled it; a level that lists its stacks fights those, never upgraded.
 export function startingBankGuards(definition, values, definitions) {
   const { creature } = definition.bank
-  const { count } = bankLevel(definition, values)
+  const { count, guards } = bankLevel(definition, values)
+  if (guards) {
+    return guards.map((stack) => ({ ...stack }))
+  }
   const upgrade = definitions?.monsters?.[creature]?.upgradesTo
   return Array.from({ length: GUARD_STACKS }, (_, index) => ({
     creature: values.upgraded && upgrade && index === UPGRADED_STACK ? upgrade : creature,
@@ -35,8 +39,8 @@ export function startingBankGuards(definition, values, definitions) {
 }
 
 export function bankTreasure(definition, values) {
-  const { resources = {}, creatures = [] } = bankLevel(definition, values)
-  return { resources, creatures }
+  const { resources = {}, creatures = [], artifacts = [] } = bankLevel(definition, values)
+  return { resources, creatures, artifacts }
 }
 
 const aiValueOf = ({ creature }, definitions) => definitions?.monsters?.[creature]?.aiValue ?? 0
@@ -53,13 +57,32 @@ function describeCreatures({ creature, count }, definitions) {
   return `${count} ${(count === 1 ? monster?.name : monster?.namePlural) ?? creature}`
 }
 
-export function describeLoot({ resources, creatures }, definitions) {
+export function describeLoot({ resources, creatures, artifacts = [] }, definitions) {
   const resourceNames = RESOURCE_ORDER.filter((resourceType) => resources[resourceType] > 0).map(
     (resourceType) =>
       `${resources[resourceType]} ${definitions?.resources?.[resourceType]?.name ?? resourceType}`
   )
   return [
     ...resourceNames,
-    ...creatures.map((stack) => describeCreatures(stack, definitions))
+    ...creatures.map((stack) => describeCreatures(stack, definitions)),
+    ...artifacts.map((artifact) => definitions?.artifacts?.[artifact]?.name ?? artifact)
   ].join(', ')
+}
+
+function rollArtifactOfClass(artifactClass, taken, definitions, random) {
+  const artifacts = Object.entries(definitions?.artifacts ?? {})
+    .filter(
+      ([artifactId, artifact]) => artifact.class === artifactClass && !taken.includes(artifactId)
+    )
+    .map(([artifactId]) => artifactId)
+  return artifacts[Math.floor(random() * artifacts.length)]
+}
+
+// One artifact of each class the level lists, none twice, as many as the backpack has room for.
+export function rollBankArtifacts(classes, { definitions, random, hero }) {
+  const room = BACKPACK_CAPACITY - (hero.artifacts?.backpack?.length ?? 0)
+  return classes.slice(0, Math.max(room, 0)).reduce((taken, artifactClass) => {
+    const artifact = rollArtifactOfClass(artifactClass, taken, definitions, random)
+    return artifact ? [...taken, artifact] : taken
+  }, [])
 }
