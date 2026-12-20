@@ -122,3 +122,29 @@ Twenty-eight heroes built so far specialise in a spell (`specialty.name` in `gam
 - Lasting (4.4.4b): `spellLasting` / `lastingAt` (`spell-book.js:145`), put on stacks by `putSpellOn` (`battle.js:1815`); Bless's damage in `battle-stats.js:137`, luck `getStackLuck` (`battle-stats.js:180`).
 - Hero level: `levelForExperience` (`game/heroes/hero-experience.js`), as `specialtyCreatureBonus` (`hero-specialty.js:28`).
 - Tests: `tests/behavior/behavior.spell-specialties.test.js` (new), made-up heroes in `definitions.heroes` and made-up spells as `behavior.creature-specialties.test.js` does; casts with `pickSpell`, `castSpellAt`, `readCombatMessages`, `readBattleStacks` (`tests/behavior/battle.utils.js`), set-ups after `behavior.battle-damage-spells.test.js` and `battle-lasting-spells.fixtures.js`.
+
+## 4.4.4b Spells with extra points (plan)
+
+The rules are under "4.4.4 Spell specialties, The rules, as checked" above; nothing new was needed. Picked on 2026-12-20; in progress elsewhere: 7.13.3 (creature banks' artifacts, bonus objects and battle rewards), which this part doesn't touch.
+
+### What the player sees
+
+- Cyra's Haste, Loynis's Prayer, Cuthbert's Weakness, Zubin's Precision, Xsi's Stone Skin and Ash's Bloodlust change each target's numbers by 3 more for a level 1–2 stack, 2 for level 3–4, 1 for level 5–6, none for level 7: shown in the stack's creature window and felt in damage and turn order. Weakness takes more away. Prayer at Expert gives each stack its own amount.
+- Coronius's Slayer gives 4/3/2/1 more Attack against the kings to a level 1/2/3/4 stack.
+- Adela's Bless also raises the stack's damage by 3 × floor(level / stack level) percent.
+- Melodia's and Daremyth's Fortune gives +3 luck at any skill level (the creature window's luck).
+- Recast on a stack that has it, the specialist's spell keeps the new amount as any recast does; another hero's cast of the same spell has no bonus.
+
+### What we decided
+
+- `spells.json`: `"specialty": "points"` on the six; Slayer `"specialty": { "points": [4, 3, 2, 1, 0, 0, 0] }`; Bless `"specialty": "damagePercent"`; Fortune `"specialty": { "fixed": { "luck": 3 } }`. The 3/2/1 table (`[3, 3, 2, 2, 1, 1, 0]` by level) lives in `hero-specialty.js` as `specialtySpellPoints(hero, spellId, targetTier, definitions)`; the points go on every number the spell's `effects` changes, with its sign (Slayer: `attackAgainstKings` only, not `kingsReached`).
+- Bless's percent is a new lasting effect `damagePercent`, read where the damage is dealt (`dealtPercent` in `battle-damage.js:79`), for melee and shots alike.
+- The saved cast holds `effectsByTarget` (stack id → effects) when the specialty changes them, besides `effects`; `castLastingSpell` takes a stack's own effects, else `effects`, so older facts replay unchanged.
+- An enemy hero's casts get it too: computer casts go through the same `heroCastDetail`.
+
+### For the build
+
+- Detail: `castDetail` (`game/heroes/hero-casts.js:113`), the `spell.lasting` branch → `spellLasting` (`spell-book.js:156`); add per-target effects like `healingsOf` (`hero-casts.js:100`).
+- Applied: `castLastingSpell` (`game/heroes/battle.js:2058`) → `putSpellOn` (`battle.js:1815`); AI path `battle-ai-spells.js:122`, `:214`; the module's fact handler `app/heroes/modules/battle.module.js` (imports at `:13`, `:105`).
+- Stats: `battle-stats.js` (`spellEffect`, `getStackLuck` `:180`, `getCreatureDamage` `:136`); damage `game/heroes/battle-damage.js:60–85`.
+- Tests: `tests/behavior/behavior.spell-specialties.test.js` (new describes), made-up heroes as there; stats with `readCreatureWindowStats` / `readCreatureWindowMoraleAndLuck` (`tests/behavior/creature-window.utils.js:32, 47`), damage via `readCombatMessages` and `getBattleStatusBarText`, set-ups after `battle-lasting-spells.fixtures.js` (Slayer `:282`).
