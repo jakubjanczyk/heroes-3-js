@@ -1,4 +1,5 @@
 import {
+  blessedPercent,
   getCreatureDamage,
   getDamageTakenPercent,
   getFireShield,
@@ -69,7 +70,8 @@ function applyAttackAndDefense(
     (doubled ? DOUBLED_BONUS : 0) +
     bonusAgainstCreature(attacker, defender) +
     (attacker.jousting && !defender.immuneToJousting ? hexesWalked * JOUSTING_BONUS_PER_HEX : 0) +
-    (melee ? (attacker.offensePercent ?? 0) : (attacker.archeryPercent ?? 0)) * 10
+    (melee ? (attacker.offensePercent ?? 0) : (attacker.archeryPercent ?? 0)) * 10 +
+    blessedPercent(attacker) * 10
   const reduction = withoutDefences
     ? 0
     : Math.min(Math.max(-advantage, 0) * DEFENSE_REDUCTION_PER_POINT, DEFENSE_REDUCTION_CAP)

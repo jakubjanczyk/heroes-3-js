@@ -10,7 +10,7 @@ import { canBeSacrificed, sacrificeTargetIds } from './battle-sacrifice.js'
 import { battleSpellCostChange, canCastInBattle } from './battle-spells.js'
 import { getSpellDamageTaken } from './battle-stats.js'
 import { isOnBattlefield, isSameHex } from './battlefield.js'
-import { specialtySpellPercent } from './hero-specialty.js'
+import { specialtySpellPercent, withSpellSpecialty } from './hero-specialty.js'
 import {
   battleSpellTargeting,
   castsOnAllStacks,
@@ -111,13 +111,25 @@ function healingsOf(battle, cast, targetIds) {
   )
 }
 
+function lastingWithSpecialty(battle, cast, targetIds) {
+  const { hero, spellId, definitions } = cast
+  const lasting = spellLasting(cast)
+  const byTarget = targetIds.map((id) => {
+    const stack = battle.stacks.find((candidate) => candidate.id === id)
+    return [id, withSpellSpecialty(hero, spellId, lasting.effects, stack?.tier, definitions)]
+  })
+  return byTarget.every(([, effects]) => effects === lasting.effects)
+    ? lasting
+    : { ...lasting, effectsByTarget: Object.fromEntries(byTarget) }
+}
+
 function castDetail(battle, cast, targetIds) {
   const { hero, spell, definitions } = cast
   if (spell.clones) {
     return { rounds: cloneRounds(hero, definitions) }
   }
   if (spell.lasting) {
-    return spellLasting({ hero, spell, definitions })
+    return lastingWithSpecialty(battle, cast, targetIds)
   }
   if (spell.heals) {
     return { healings: healingsOf(battle, cast, targetIds) }

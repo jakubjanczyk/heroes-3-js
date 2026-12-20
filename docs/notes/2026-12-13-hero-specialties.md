@@ -123,7 +123,7 @@ Twenty-eight heroes built so far specialise in a spell (`specialty.name` in `gam
 - Hero level: `levelForExperience` (`game/heroes/hero-experience.js`), as `specialtyCreatureBonus` (`hero-specialty.js:28`).
 - Tests: `tests/behavior/behavior.spell-specialties.test.js` (new), made-up heroes in `definitions.heroes` and made-up spells as `behavior.creature-specialties.test.js` does; casts with `pickSpell`, `castSpellAt`, `readCombatMessages`, `readBattleStacks` (`tests/behavior/battle.utils.js`), set-ups after `behavior.battle-damage-spells.test.js` and `battle-lasting-spells.fixtures.js`.
 
-## 4.4.4b Spells with extra points (plan)
+## 4.4.4b Spells with extra points (built)
 
 The rules are under "4.4.4 Spell specialties, The rules, as checked" above; nothing new was needed. Picked on 2026-12-20; in progress elsewhere: 7.13.3 (creature banks' artifacts, bonus objects and battle rewards), which this part doesn't touch.
 
@@ -137,7 +137,7 @@ The rules are under "4.4.4 Spell specialties, The rules, as checked" above; noth
 
 ### What we decided
 
-- `spells.json`: `"specialty": "points"` on the six; Slayer `"specialty": { "points": [4, 3, 2, 1, 0, 0, 0] }`; Bless `"specialty": "damagePercent"`; Fortune `"specialty": { "fixed": { "luck": 3 } }`. The 3/2/1 table (`[3, 3, 2, 2, 1, 1, 0]` by level) lives in `hero-specialty.js` as `specialtySpellPoints(hero, spellId, targetTier, definitions)`; the points go on every number the spell's `effects` changes, with its sign (Slayer: `attackAgainstKings` only, not `kingsReached`).
+- `spells.json`: `"specialty": "points"` on the six; Slayer `"specialty": { "points": [4, 3, 2, 1, 0, 0, 0], "effects": ["attackAgainstKings"] }`; Bless `"specialty": "damagePercent"`; Fortune `"specialty": { "fixed": { "luck": 3 } }`. The 3/2/1 table (`[3, 3, 2, 2, 1, 1, 0]` by level) lives in `hero-specialty.js` as `specialtySpellPoints(hero, spellId, targetTier, definitions)`; the points go on every number the spell's `effects` changes, with its sign (Slayer: `attackAgainstKings` only, not `kingsReached`).
 - Bless's percent is a new lasting effect `damagePercent`, read where the damage is dealt (`dealtPercent` in `battle-damage.js:79`), for melee and shots alike.
 - The saved cast holds `effectsByTarget` (stack id → effects) when the specialty changes them, besides `effects`; `castLastingSpell` takes a stack's own effects, else `effects`, so older facts replay unchanged.
 - An enemy hero's casts get it too: computer casts go through the same `heroCastDetail`.
