@@ -251,6 +251,17 @@ export const aUniversity = () =>
     })
   )
 
+export const aWarMachineFactory = () =>
+  builder(
+    {
+      id: 'war-machine-factory-1',
+      kind: 'WAR_MACHINE_FACTORY',
+      type: 'WAR_MACHINE_FACTORY',
+      tile: { x: 2, y: 2 }
+    },
+    placeable
+  )
+
 // The tile is the bottom-right corner of the obstacle's picture; its type is a key of the
 // scenario's own `obstacles` definitions.
 export const anObstacle = () =>
