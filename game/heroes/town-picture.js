@@ -44,7 +44,7 @@ function weeklyResourcesMessage(buildingId, { buildings, producedThisWeek, resou
 // tavern, the Mage Guild its screen, the Blacksmith or Ballista Yard its war machine's recruit window, the
 // Marketplace the trading window, the Freelancer's Guild its creature-selling window, a dwelling or its horde building (Griffin Bastion) the
 // dwelling's recruit window, the Castle Gate its town list, the Portal of Summoning its creature's
-// recruit window, the Mystic Pond its message. The other buildings' screens don't
+// recruit window, the Mystic Pond its message, the Magic University its University window. The other buildings' screens don't
 // exist yet, so clicking them does nothing.
 const OPENED_BY_ID = { TAVERN: 'tavern', MARKETPLACE: 'marketplace' }
 
@@ -75,6 +75,9 @@ function openedBy(buildingId, building, monsters, town) {
   }
   if (building.summoningPortal) {
     return { opens: 'summoning-portal' }
+  }
+  if (building.university) {
+    return { opens: 'university' }
   }
 
   const tier = monsters?.[building.creature]?.tier ?? building.horde?.tier

@@ -940,3 +940,82 @@ export async function convertInTransformer(user) {
 export async function cancelTransformer(user) {
   await clickTransformerButton(user, 'Cancel')
 }
+
+function getUniversity() {
+  return screen.getByRole('dialog', { name: /University$/ })
+}
+
+export function queryUniversity() {
+  return screen.queryByRole('dialog', { name: /University$/ })
+}
+
+export function readUniversityTitle() {
+  return within(getUniversity()).getByRole('heading').textContent
+}
+
+export function readUniversitySpeech() {
+  return getUniversity().querySelector('.university__speech').textContent
+}
+
+// Each skill as "<skill>, <can learn | known | cannot learn>", in the window's order.
+export function readUniversitySkills() {
+  const skills = within(getUniversity()).getByRole('list', { name: 'Skills' })
+  return within(skills)
+    .getAllByRole('button')
+    .map((button) => button.getAttribute('aria-label'))
+}
+
+function getUniversitySkill(skillName) {
+  const skills = within(getUniversity()).getByRole('list', { name: 'Skills' })
+  return within(skills).getByRole('button', { name: new RegExp(`^${skillName},`) })
+}
+
+export async function clickUniversitySkill(user, skillName) {
+  await user.click(getUniversitySkill(skillName))
+}
+
+export async function hoverOnUniversitySkill(user, skillName) {
+  await user.hover(getUniversitySkill(skillName))
+}
+
+export async function holdRightButtonOnUniversitySkill(user, skillName) {
+  await user.pointer({ keys: '[MouseRight>]', target: getUniversitySkill(skillName) })
+}
+
+export function readUniversityStatus() {
+  return within(getUniversity()).getByRole('status', { name: 'University status' }).textContent
+}
+
+export async function closeUniversity(user) {
+  await user.click(within(getUniversity()).getByRole('button', { name: 'OK' }))
+}
+
+function getUniversityConfirm() {
+  return screen.getByRole('dialog', { name: /^Basic / })
+}
+
+export function queryUniversityConfirm() {
+  return screen.queryByRole('dialog', { name: /^Basic / })
+}
+
+// The skill, its level, the gold it costs and the clerk's line.
+export function readUniversityConfirm() {
+  const confirm = getUniversityConfirm()
+  return {
+    title: confirm.getAttribute('aria-label'),
+    cost: within(confirm).getByLabelText('Gold').textContent,
+    speech: confirm.querySelector('.university-confirm__speech').textContent
+  }
+}
+
+export function getUniversityPurchaseButton() {
+  return within(getUniversityConfirm()).getByRole('button', { name: 'Purchase' })
+}
+
+export async function purchaseInUniversity(user) {
+  await user.click(getUniversityPurchaseButton())
+}
+
+export async function cancelUniversityConfirm(user) {
+  await user.click(within(getUniversityConfirm()).getByRole('button', { name: 'Cancel' }))
+}

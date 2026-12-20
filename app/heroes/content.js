@@ -63,6 +63,8 @@ import { registerTownVisitBonusesModule } from './modules/town-visit-bonuses.mod
 import { registerTownWeeklyResourcesModule } from './modules/town-weekly-resources.module.js'
 import { registerTreasureChestsModule } from './modules/treasure-chests.module.js'
 import { registerTurnModule } from './modules/turn.module.js'
+import { registerUniversityModule } from './modules/university.module.js'
+import { registerUniversityViewModule } from './modules/university-view.module.js'
 import { registerVisitableObjectsModule } from './modules/visitable-objects.module.js'
 import { getEntityFadeOutSpec, getEntityLayerStyle } from './presentation/entities/registry.js'
 
@@ -97,6 +99,7 @@ export const heroesAppContent = Object.freeze({
     registerMageGuildModule,
     registerMarketplaceModule,
     registerHillFortModule,
+    registerUniversityModule,
     registerBlacksmithModule,
     registerTownGateModule,
     registerSkeletonTransformerModule,
@@ -133,6 +136,7 @@ export const heroesAppContent = Object.freeze({
     registerMageGuildViewModule,
     registerMarketplaceViewModule,
     registerHillFortViewModule,
+    registerUniversityViewModule,
     registerBlacksmithViewModule,
     registerHeroScreenViewModule,
     registerSpellBookViewModule,

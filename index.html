@@ -717,6 +717,38 @@
       </div>
     </template>
 
+    <template id="university-template">
+      <div class="town-hall-backdrop">
+        <section class="university message-box" role="dialog" aria-modal="true" aria-label="University" tabindex="-1">
+          <h2 class="university__title window-title">University</h2>
+          <p class="university__speech">Your hero's footsteps echo through the quiet halls of this ancient university.  A clerk informs you that while here, your hero may receive instruction on the following subjects.</p>
+          <ul class="university__skills" data-university="skills" aria-label="Skills"></ul>
+          <button class="building-window__button university__ok" type="button" data-university="ok" aria-label="OK" aria-keyshortcuts="Enter Escape">
+            <svg class="town-hall__check" viewBox="0 0 24 16" aria-hidden="true"><path d="M5 8.5 L9.5 13 L19 3" /></svg>
+          </button>
+          <p class="university__status" role="status" aria-label="University status"></p>
+        </section>
+      </div>
+    </template>
+
+    <template id="university-confirm-template">
+      <section class="university-confirm message-box" role="dialog" aria-modal="true" tabindex="-1">
+        <div class="university-confirm__picture" data-university-confirm="picture"></div>
+        <p class="university-confirm__name" data-university-confirm="name"></p>
+        <p class="university-confirm__level">Basic</p>
+        <p class="university-confirm__cost" aria-label="Gold"><span class="resource-icon" data-resource="GOLD_PILE" aria-hidden="true"></span><span data-university-confirm="cost"></span></p>
+        <p class="university-confirm__speech" data-university-confirm="speech"></p>
+        <div class="building-window__buttons">
+          <button class="building-window__button" type="button" data-university-confirm="purchase" aria-label="Purchase" aria-keyshortcuts="Enter">
+            <svg class="town-hall__check" viewBox="0 0 24 16" aria-hidden="true"><path d="M5 8.5 L9.5 13 L19 3" /></svg>
+          </button>
+          <button class="building-window__button" type="button" data-university-confirm="cancel" aria-label="Cancel" aria-keyshortcuts="Escape" title="Cancel (Escape)">
+            <svg class="town-hall__cross" viewBox="0 0 24 16" aria-hidden="true"><path d="M7 2 L17 14 M17 2 L7 14" /></svg>
+          </button>
+        </div>
+      </section>
+    </template>
+
     <template id="skeleton-transformer-template">
       <div class="town-hall-backdrop">
         <section class="skeleton-transformer message-box" role="dialog" aria-modal="true" aria-label="Skeleton Transformer" tabindex="-1">

@@ -2762,7 +2762,7 @@ The game's class table, Fortress's column (and the Fortress classes' row):
 The second of Conflux's three parts, in three:
 
 - **6.5.26a Conflux's town and its buildings**: the town type in `towns.json` (buildings, Hall, picture places, Mage Guild to level 5 with Conflux's spell odds, the Castle's water moat, arrow towers), so a Conflux town can be built up and its creatures (6.5.25a, merged) recruited; the Garden of Life as data; the Blacksmith selling the Ballista; the Resource Silo's mercury. Drawn with the plain backdrop and blocks.
-- **6.5.26b The Magic University**: the one building no town has yet. A hero in the town buys Basic Air, Fire, Earth or Water Magic for 2000 gold each, not a school their class bans, in the same window as the map's University (7.16). Planned on its own, once the University's window is settled.
+- **6.5.26b The Magic University**: the one building no town has yet. A hero in the town buys Basic Air, Fire, Earth or Water Magic for 2000 gold each, not a school their class bans, in the same window as the map's University (7.16). Planned in `docs/notes/2026-12-20-magic-university.md`, which builds the University's window too.
 - **6.5.26c Conflux's town picture**: its backdrop, its buildings' art, its Mage Guild window. Art only.
 
 Every rule 6.5.26a needs is already built (hordes, a Mage Guild to level 5, a dwelling needing two buildings, the Castle's moat and towers, the war machine shop), so it is data. It touches `towns.json`, `spells.json` (`mageGuildChances.CONFLUX`) and `scenarios/scenario.json`; 6.5.25c (in progress) touches the battle and `monsters.json`, 7.13.2 (in progress) the creature banks, so they merge apart.
