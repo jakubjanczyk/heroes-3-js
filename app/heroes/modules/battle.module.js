@@ -1433,6 +1433,7 @@ export const registerBattleModule = defineModule(
         damage,
         hits,
         effects,
+        effectsByTarget,
         rounds,
         healing,
         healings,
@@ -1453,6 +1454,7 @@ export const registerBattleModule = defineModule(
           ...onStacks,
           spellId,
           effects,
+          effectsByTarget,
           rounds,
           ...lastingRule(spell)
         })

@@ -3,6 +3,8 @@ import { isBound } from './battle-binding.js'
 const spellEffect = (stack, key) =>
   (stack.spells ?? []).reduce((sum, { effects }) => sum + (effects[key] ?? 0), 0)
 
+export const blessedPercent = (stack) => spellEffect(stack, 'damagePercent')
+
 export const getStackSpeed = (stack) =>
   Math.floor(
     ((stack.speed + spellEffect(stack, 'speed')) * (100 + spellEffect(stack, 'speedPercent'))) / 100

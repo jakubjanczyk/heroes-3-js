@@ -20,7 +20,11 @@ import {
   startBattle
 } from './battle.utils.js'
 import { aCreatureDefinition, aHero, aMonster, aScenario, aSpellDefinition } from './builders.js'
-import { readCreatureWindowStats, releaseRightButton } from './creature-window.utils.js'
+import {
+  readCreatureWindowMoraleAndLuck,
+  readCreatureWindowStats,
+  releaseRightButton
+} from './creature-window.utils.js'
 import {
   clickSpellBookControl,
   holdRightButtonOnSpell,
@@ -38,12 +42,45 @@ const aCreature = (name, namePlural, tier, health = 1) =>
     .withDefense(0)
     .build()
 
+const aBrawnyCreature = (tier) =>
+  aCreatureDefinition()
+    .withName(`Brawny ${tier}`)
+    .withNamePlural(`Brawnies ${tier}`)
+    .withTier(tier)
+    .withHealth(10)
+    .withAttack(10)
+    .withDefense(10)
+    .withSpeed(20)
+    .withDamage({ min: 10, max: 10 })
+    .build()
+
 const monsters = {
   TINY: aCreature('Tiny', 'Tinies', 1),
   MIDDLING: aCreature('Middling', 'Middlings', 2),
   MIGHTY: aCreature('Mighty', 'Mighties', 5),
   BIG: aCreature('Big', 'Bigs', 1, 500),
-  HUGE: aCreature('Huge', 'Huges', 5, 500)
+  HUGE: aCreature('Huge', 'Huges', 5, 500),
+  ...Object.fromEntries([1, 2, 3, 5, 7].map((tier) => [`BRAWNY_${tier}`, aBrawnyCreature(tier)])),
+  ARCHER: aCreatureDefinition()
+    .withName('Archer')
+    .withNamePlural('Archers')
+    .withTier(1)
+    .withAttack(0)
+    .withDefense(0)
+    .withDamage({ min: 10, max: 10 })
+    .withSpeed(5)
+    .withShots(12)
+    .withAbilities(['ranged'])
+    .build(),
+  KING: aCreatureDefinition()
+    .withName('King')
+    .withNamePlural('Kings')
+    .withTier(1)
+    .withHealth(1)
+    .withAttack(0)
+    .withDefense(0)
+    .withKing(1)
+    .build()
 }
 
 const aSpecialtySpell = ({ name, schools, level = 1, costs = [5, 5, 5, 5] }) =>
@@ -54,6 +91,17 @@ const aSpecialtySpell = ({ name, schools, level = 1, costs = [5, 5, 5, 5] }) =>
     .withCosts(costs)
     .withSpecialty('scaling')
     .describedAs(`${name} description.`)
+
+const aPointsSpell = ({ name, target = 'own', effects, specialty = 'points', ...lasting }) =>
+  aSpellDefinition()
+    .withName(name)
+    .withLevel(1)
+    .withSchools(['EARTH'])
+    .withCosts([5, 5, 5, 5])
+    .withSpecialty(specialty)
+    .withLasting({ target, allAtExpert: true, effects, ...lasting })
+    .describedAs(`${name} description.`)
+    .build()
 
 const spells = {
   ICE_BOLT: aSpecialtySpell({ name: 'Ice Bolt', schools: ['WATER'] })
@@ -92,7 +140,40 @@ const spells = {
       effects: { waterSpellDamageTakenPercent: [-30, -30, -50, -50] }
     })
     .describedAs('Protection from Water description.')
-    .build()
+    .build(),
+  STONE_SKIN: aPointsSpell({ name: 'Stone Skin', effects: { defense: [3, 3, 6, 6] } }),
+  HASTE: aPointsSpell({ name: 'Haste', effects: { speed: [3, 3, 5, 5] } }),
+  PRAYER: aPointsSpell({
+    name: 'Prayer',
+    effects: { attack: [2, 2, 4, 4], defense: [2, 2, 4, 4], speed: [2, 2, 4, 4] }
+  }),
+  WEAKNESS: aPointsSpell({
+    name: 'Weakness',
+    target: 'enemy',
+    effects: { attack: [-3, -3, -6, -6] }
+  }),
+  BLOODLUST: aPointsSpell({ name: 'Bloodlust', effects: { meleeAttack: [3, 3, 6, 6] } }),
+  PRECISION: aPointsSpell({
+    name: 'Precision',
+    shootersOnly: true,
+    effects: { rangedAttack: [3, 3, 6, 6] }
+  }),
+  SLAYER: aPointsSpell({
+    name: 'Slayer',
+    allAtExpert: false,
+    specialty: { points: [4, 3, 2, 1, 0, 0, 0], effects: ['attackAgainstKings'] },
+    effects: { attackAgainstKings: [8, 8, 8, 8], kingsReached: [1, 1, 2, 3] }
+  }),
+  BLESS: aPointsSpell({
+    name: 'Bless',
+    specialty: 'damagePercent',
+    effects: { maximumDamage: [0, 0, 1, 1] }
+  }),
+  FORTUNE: aPointsSpell({
+    name: 'Fortune',
+    specialty: { fixed: { luck: 3 } },
+    effects: { luck: [1, 1, 2, 2] }
+  })
 }
 
 const FROST_MAGE = 'Frost Mage'
@@ -101,6 +182,20 @@ const STORM_MAGE = 'Storm Mage'
 const HEALER = 'Healer'
 const MESMER = 'Mesmer'
 const NO_SPECIALIST = 'Lord Haart'
+
+const POINTS_SPELLS = [
+  'STONE_SKIN',
+  'HASTE',
+  'PRAYER',
+  'WEAKNESS',
+  'BLOODLUST',
+  'PRECISION',
+  'SLAYER',
+  'BLESS',
+  'FORTUNE'
+]
+
+const specialistOf = (spell) => `${spell} Specialist`
 
 const aSpellSpecialist = (name, spell) => ({
   name,
@@ -119,7 +214,13 @@ const definitions = {
     FIRE_MAGE: aSpellSpecialist(FIRE_MAGE, 'FIREBALL'),
     STORM_MAGE: aSpellSpecialist(STORM_MAGE, 'CHAIN_LIGHTNING'),
     HEALER: aSpellSpecialist(HEALER, 'CURE'),
-    MESMER: aSpellSpecialist(MESMER, 'HYPNOTIZE')
+    MESMER: aSpellSpecialist(MESMER, 'HYPNOTIZE'),
+    ...Object.fromEntries(
+      POINTS_SPELLS.map((spell) => [
+        `${spell}_SPECIALIST`,
+        aSpellSpecialist(specialistOf(spell), spell)
+      ])
+    )
   }
 }
 
@@ -133,7 +234,8 @@ const aCaster = ({
   power = 5,
   knowledge = 4,
   secondarySkills = [],
-  army = [stack('TINY', 1000)]
+  army = [stack('TINY', 1000)],
+  spellIds = Object.keys(spells).filter((spell) => !POINTS_SPELLS.includes(spell))
 } = {}) =>
   aHero()
     .withName(name)
@@ -141,7 +243,7 @@ const aCaster = ({
     .withPrimarySkills({ attack: 0, defense: 0, power, knowledge })
     .withSecondarySkills(secondarySkills)
     .withSpellBook(true)
-    .withSpells(Object.keys(spells))
+    .withSpells(spellIds)
     .withArmy(army)
 
 const aFight = ({ hero = aCaster(), monster = 'TINY', count = 1000, stacks = 1 } = {}) =>
@@ -359,6 +461,187 @@ describe('spell specialties behavior', () => {
       await hoverBattleHex(user, ENEMY_HEX.row, ENEMY_HEX.column)
 
       expect(getBattleStatusBarText()).toBe(text)
+    })
+  })
+
+  describe('spells with extra points', () => {
+    const aBuffedFight = ({ spell, army, skill, monster = 'TINY', name = specialistOf(spell) }) =>
+      aFight({
+        monster,
+        hero: aCaster({
+          name,
+          secondarySkills: skill ? [{ skill: 'EARTH_MAGIC', level: skill }] : [],
+          army,
+          spellIds: [spell]
+        })
+      })
+
+    async function statsAt(user, hex) {
+      await holdRightButtonOnBattleHex(user, hex.row, hex.column)
+      const stats = readCreatureWindowStats()
+      await releaseRightButton(user)
+      return stats
+    }
+
+    const statOf = (stats, name) => stats.find((stat) => stat.startsWith(name))
+
+    test.each([
+      [1, 'Defense 10 (16)'],
+      [3, 'Defense 10 (15)'],
+      [5, 'Defense 10 (14)'],
+      [7, 'Defense 10 (13)']
+    ])('given a Stone Skin specialist when they cast it on a level %i stack then its Defense shows %s', async (tier, defense) => {
+      const { user } = await startBattle(
+        aBuffedFight({ spell: 'STONE_SKIN', army: [stack(`BRAWNY_${tier === 7 ? 7 : tier}`, 10)] })
+      )
+
+      await castSpellAt(user, 'Stone Skin', OWN_HEX)
+
+      expect(statOf(await statsAt(user, OWN_HEX), 'Defense')).toBe(defense)
+    })
+
+    test("given another spell's specialist when they cast Stone Skin then it gives its plain 3 Defense", async () => {
+      const { user } = await startBattle(
+        aBuffedFight({
+          spell: 'STONE_SKIN',
+          name: specialistOf('HASTE'),
+          army: [stack('BRAWNY_1', 10)]
+        })
+      )
+
+      await castSpellAt(user, 'Stone Skin', OWN_HEX)
+
+      expect(statOf(await statsAt(user, OWN_HEX), 'Defense')).toBe('Defense 10 (13)')
+    })
+
+    test('given a Weakness specialist when they cast it on an enemy level 1 stack then its Attack drops by 6', async () => {
+      const { user } = await startBattle(
+        aBuffedFight({ spell: 'WEAKNESS', monster: 'BRAWNY_1', army: [stack('TINY', 10)] })
+      )
+
+      await castSpellAt(user, 'Weakness', ENEMY_HEX)
+
+      expect(statOf(await statsAt(user, ENEMY_HEX), 'Attack')).toBe('Attack 10 (4)')
+    })
+
+    test('given a Haste specialist when they cast it on a level 1 stack then its Speed is 6 more', async () => {
+      const { user } = await startBattle(
+        aBuffedFight({ spell: 'HASTE', army: [stack('BRAWNY_1', 10)] })
+      )
+
+      await castSpellAt(user, 'Haste', OWN_HEX)
+
+      expect(statOf(await statsAt(user, OWN_HEX), 'Speed')).toBe('Speed 20 (26)')
+    })
+
+    test('given a Prayer specialist when they cast it on a level 2 stack then Attack, Defense and Speed are each 5 more', async () => {
+      const { user } = await startBattle(
+        aBuffedFight({ spell: 'PRAYER', army: [stack('BRAWNY_2', 10)] })
+      )
+
+      await castSpellAt(user, 'Prayer', OWN_HEX)
+
+      const stats = await statsAt(user, OWN_HEX)
+      expect(statOf(stats, 'Attack')).toBe('Attack 10 (15)')
+      expect(statOf(stats, 'Defense')).toBe('Defense 10 (15)')
+      expect(statOf(stats, 'Speed')).toBe('Speed 20 (25)')
+    })
+
+    test('given an Expert Prayer specialist when they cast it on a level 1 and a level 5 stack then each gets its own amount', async () => {
+      const { user } = await startBattle(
+        aBuffedFight({
+          spell: 'PRAYER',
+          skill: 'EXPERT',
+          army: SEVEN_STACKS_WITH(stack('TINY', 1), stack('BRAWNY_1', 10), stack('BRAWNY_5', 10))
+        })
+      )
+
+      await castSpellAt(user, 'Prayer', OWN_HEX)
+
+      expect(statOf(await statsAt(user, hexAt(6, 1)), 'Attack')).toBe('Attack 10 (17)')
+      expect(statOf(await statsAt(user, hexAt(7, 1)), 'Attack')).toBe('Attack 10 (15)')
+    })
+
+    test('given a Bloodlust specialist cast it on a level 1 stack when the player points at an enemy then the damage uses 6 more Attack', async () => {
+      const { user } = await startBattle(
+        aBuffedFight({ spell: 'BLOODLUST', army: [stack('BRAWNY_1', 10)] })
+      )
+      await castSpellAt(user, 'Bloodlust', OWN_HEX)
+
+      await hoverBattleHex(user, ENEMY_HEX.row, ENEMY_HEX.column)
+
+      expect(getBattleStatusBarText()).toContain('damage 180')
+    })
+
+    test('given a Precision specialist cast it on level 1 shooters when the player points at an enemy then the shot uses 6 more Attack', async () => {
+      const { user } = await startBattle(
+        aBuffedFight({ spell: 'PRECISION', army: [stack('ARCHER', 10)] })
+      )
+      await castSpellAt(user, 'Precision', OWN_HEX)
+
+      await hoverBattleHex(user, ENEMY_HEX.row, ENEMY_HEX.column)
+
+      expect(getBattleStatusBarText()).toContain('damage 65')
+    })
+
+    test.each([
+      ['BRAWNY_1', 'damage 210'],
+      ['BRAWNY_5', 'damage 190']
+    ])('given a Slayer specialist cast it on a %s stack when the player points at a king then the damage shows %s', async (creature, damage) => {
+      const { user } = await startBattle(
+        aBuffedFight({ spell: 'SLAYER', monster: 'KING', army: [stack(creature, 10)] })
+      )
+      await castSpellAt(user, 'Slayer', OWN_HEX)
+
+      await hoverBattleHex(user, ENEMY_HEX.row, ENEMY_HEX.column)
+
+      expect(getBattleStatusBarText()).toContain(damage)
+    })
+
+    test.each([
+      ['BLESS_SPECIALIST', 'BRAWNY_1', 'damage 180'],
+      ['BLESS_SPECIALIST', 'BRAWNY_3', 'damage 159'],
+      ['HASTE_SPECIALIST', 'BRAWNY_1', 'damage 150']
+    ])('given %s Blessed a %s stack when the player points at an enemy then the status bar shows %s', async (hero, creature, damage) => {
+      const name = specialistOf(hero.replace('_SPECIALIST', ''))
+      const { user } = await startBattle(
+        aBuffedFight({ spell: 'BLESS', name, army: [stack(creature, 10)] })
+      )
+      await castSpellAt(user, 'Bless', OWN_HEX)
+
+      await hoverBattleHex(user, ENEMY_HEX.row, ENEMY_HEX.column)
+
+      expect(getBattleStatusBarText()).toContain(damage)
+    })
+
+    test.each([
+      ['FORTUNE', 'Luck +3'],
+      ['HASTE', 'Luck +1']
+    ])('given the %s specialist cast Fortune with no Air Magic then the stack shows %s', async (specialty, luck) => {
+      const { user } = await startBattle(
+        aBuffedFight({
+          spell: 'FORTUNE',
+          name: specialistOf(specialty),
+          army: [stack('BRAWNY_1', 10)]
+        })
+      )
+
+      await castSpellAt(user, 'Fortune', OWN_HEX)
+
+      await holdRightButtonOnBattleHex(user, OWN_HEX.row, OWN_HEX.column)
+      expect(readCreatureWindowMoraleAndLuck()[1]).toBe(luck)
+      await releaseRightButton(user)
+    })
+
+    test('given a Stone Skin specialist cast it on a level 1 stack when the battle is reloaded then its Defense still shows 6 more', async () => {
+      const eventLog = createMemoryEventLog()
+      const scenario = aBuffedFight({ spell: 'STONE_SKIN', army: [stack('BRAWNY_1', 10)] })
+      const { user } = await startBattle(scenario, { eventLog })
+      await castSpellAt(user, 'Stone Skin', OWN_HEX)
+
+      const reloaded = await reloadBattle(scenario, { eventLog })
+
+      expect(statOf(await statsAt(reloaded.user, OWN_HEX), 'Defense')).toBe('Defense 10 (16)')
     })
   })
 })
