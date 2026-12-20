@@ -45,7 +45,7 @@ export const registerEagleEyeModule = defineModule(
       const learned = spellsLearnedByEagleEye({
         hero,
         castSpellIds: casts.filter((cast) => cast.heroId === loserId).map((cast) => cast.spellId),
-        spells: definitions.spells,
+        definitions,
         random
       })
       if (learned.length === 0) {

@@ -1,7 +1,7 @@
 import { DEFAULT_PLAYER, playerColorsOf } from '../../state/core-slices.js'
 import { heroIdsOf, heroOwner, playerColors } from '../../state/queries.js'
 import { calendarDateOfTurn } from '../calendar.js'
-import { specialtyIncomeOf } from '../hero-specialty.js'
+import { specialtyIncomeOf, withSkillSpecialty } from '../hero-specialty.js'
 import { dailyIncomeOfMines } from '../mine-income.js'
 import { estatesGoldOf } from '../secondary-skills.js'
 import { COMPUTER_STARTING_RESOURCES, startingResourcesOf } from '../starting-resources.js'
@@ -34,7 +34,12 @@ function heroesIncomeOf(state, player, definitions) {
   const heroes = heroIdsOf(state, player)
     .map((heroId) => heroById(state, heroId))
     .filter(Boolean)
-  return sumIncomes([{ GOLD_PILE: estatesGoldOf(heroes) }, specialtyIncomeOf(heroes, definitions)])
+  const estatesGold = heroes.reduce(
+    (total, hero) =>
+      total + Math.round(withSkillSpecialty(hero, 'ESTATES', definitions, estatesGoldOf([hero]))),
+    0
+  )
+  return sumIncomes([{ GOLD_PILE: estatesGold }, specialtyIncomeOf(heroes, definitions)])
 }
 
 export function dailyIncomeOfPlayer(state, player, definitions) {

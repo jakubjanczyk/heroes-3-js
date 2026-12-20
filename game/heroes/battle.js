@@ -48,7 +48,7 @@ import {
   isSameHex
 } from './battlefield.js'
 import { describeStack } from './hero-army.js'
-import { specialtyCreatureBonus } from './hero-specialty.js'
+import { specialtyCreatureBonus, specialtySkillPercent } from './hero-specialty.js'
 import { getHeroLuck, getHeroMorale } from './morale-and-luck.js'
 import { getHeroPrimarySkills } from './primary-skills.js'
 import {
@@ -71,7 +71,7 @@ import {
   withoutMoatHexes
 } from './siege-walls.js'
 import { skillLevelOf } from './spell-book.js'
-import { heroMagicResistance, rollResisted } from './spell-resistance.js'
+import { rollResisted } from './spell-resistance.js'
 import { addedSkills, NO_DEFENDER_BONUSES } from './town-visit-bonuses.js'
 
 const MORALE_CHANCE_IN = 24
@@ -154,10 +154,15 @@ const ARCHERY_PERCENT = Object.freeze([0, 10, 25, 50])
 const ARMORER_PERCENT = Object.freeze([0, 5, 10, 15])
 const NO_COMBAT_SKILLS = Object.freeze({ offensePercent: 0, archeryPercent: 0, armorerPercent: 0 })
 
-const combatSkillsOf = (hero) => ({
-  offensePercent: OFFENSE_PERCENT[skillLevelOf(hero, 'OFFENSE')],
-  archeryPercent: ARCHERY_PERCENT[skillLevelOf(hero, 'ARCHERY')],
-  armorerPercent: ARMORER_PERCENT[skillLevelOf(hero, 'ARMORER')]
+const RESISTANCE_PERCENT = Object.freeze([0, 5, 10, 20])
+
+const skillPercentOf = (side, skill, percents) =>
+  (percents[skillLevelOf(side, skill)] * (100 + (side.specialtySkillPercentOf?.(skill) ?? 0))) / 100
+
+const combatSkillsOf = (side) => ({
+  offensePercent: skillPercentOf(side, 'OFFENSE', OFFENSE_PERCENT),
+  archeryPercent: skillPercentOf(side, 'ARCHERY', ARCHERY_PERCENT),
+  armorerPercent: skillPercentOf(side, 'ARMORER', ARMORER_PERCENT)
 })
 
 const ownCastsOf = ({ casts, summonsDemons }) => ({
@@ -337,7 +342,8 @@ export function heroBattleSide(hero, definitions, { defendingTown = false } = {}
     battleBonuses: hero?.battleBonuses,
     artifacts: hero?.artifacts,
     specialtyBonusOf: (creature) =>
-      hero ? specialtyCreatureBonus(hero, creature, definitions) : NO_SPECIALTY_BONUS
+      hero ? specialtyCreatureBonus(hero, creature, definitions) : NO_SPECIALTY_BONUS,
+    specialtySkillPercentOf: (skill) => (hero ? specialtySkillPercent(hero, skill, definitions) : 0)
   }
 }
 
@@ -415,7 +421,7 @@ export function createBattle({
       cancelledInBattle,
       immunities: artifactBattleImmunities(entity.artifacts, definitions),
       speedBonus: artifactBonusTotal(entity.artifacts, 'creatureSpeed', definitions),
-      magicResistance: heroMagicResistance(entity),
+      magicResistance: skillPercentOf(entity, 'RESISTANCE', RESISTANCE_PERCENT),
       specialtyBonusOf: entity.specialtyBonusOf
     }
   }

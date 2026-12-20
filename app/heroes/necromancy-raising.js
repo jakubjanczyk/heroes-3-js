@@ -21,7 +21,7 @@ export function armyWithRaisedDead({ state, definitions, battle, heroId, beatenS
   const current = state.get()
   const hero = heroById(current, heroId)
   const owner = heroOwner(current, heroId)
-  const percent = hero ? necromancyPercent(hero, amplifiersOf(current, owner)) : 0
+  const percent = hero ? necromancyPercent(hero, amplifiersOf(current, owner), definitions) : 0
   const result = raiseDead({ battle, beatenSide, army, percent })
   const tell = (emit) => {
     if (!result.raised || owner !== viewingPlayer(state.get())) {
