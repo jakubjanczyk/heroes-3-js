@@ -1303,7 +1303,7 @@ The Marketplace and the Trading Post first, then the services one part each. See
 - [x] 7.16.2 **Trading Post**: a hero visiting it opens the same window, at the rate of five Marketplaces
 - [x] 7.16.3 **Hill Fort**: a visiting hero upgrades their army's creatures in its window, free at level 1, 25%, 50% and 75% of the town's price at levels 2-4, the full price above; see `docs/notes/2026-11-26-trading.md`, 7.16.3
 - [ ] **Black Market**: sells a few artifacts, rolled at the start and again each month
-- [ ] **University**: teaches a few secondary skills for gold, in the window 6.5.26b builds; see `docs/notes/2026-12-20-magic-university.md`
+- [x] 7.16.4 **University**: teaches four secondary skills, rolled on the first visit (never Necromancy), for 2000 gold each, in the window 6.5.26b built; its popup names them once visited; see `docs/notes/2026-11-26-trading.md`, 7.16.4
 - [ ] **Refugee Camp**: creatures for hire, a new kind each week
 - [ ] **Sanctuary**: a hero standing in it can't be attacked
 - [ ] **Den of Thieves**: opens the Thieves' Guild screen (8.1)

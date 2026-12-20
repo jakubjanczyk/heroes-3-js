@@ -11,6 +11,7 @@ import * as resource from './resource.js'
 import * as resourceGenerator from './resource-generator.js'
 import * as town from './town.js'
 import * as treasureChest from './treasure-chest.js'
+import * as university from './university.js'
 
 const presentationByKind = Object.freeze({
   ARTIFACT: artifact,
@@ -25,7 +26,8 @@ const presentationByKind = Object.freeze({
   RESOURCE: resource,
   RESOURCE_GENERATOR: resourceGenerator,
   TOWN: town,
-  TREASURE_CHEST: treasureChest
+  TREASURE_CHEST: treasureChest,
+  UNIVERSITY: university
 })
 
 export function getEntityPresentation(entity) {
