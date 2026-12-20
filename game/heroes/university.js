@@ -15,6 +15,16 @@ function stateOf(skill, { hero, heroClass }) {
   return 'learnable'
 }
 
+export function rollUniversitySkills({ skills, count, neverOffers = [], random }) {
+  const pool = skills.filter((skill) => !neverOffers.includes(skill))
+  const picked = new Set()
+  while (picked.size < count && pool.length > 0) {
+    const [skill] = pool.splice(Math.floor(random() * pool.length), 1)
+    picked.add(skill)
+  }
+  return skills.filter((skill) => picked.has(skill))
+}
+
 export function universitySkillStates({ hero, heroClass, skills }) {
   return skills.map((skill) => ({ skill, state: stateOf(skill, { hero, heroClass }) }))
 }

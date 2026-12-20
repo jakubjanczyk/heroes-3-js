@@ -10,6 +10,7 @@ import { getHeroPrimarySkills } from '../../../game/heroes/primary-skills.js'
 import { getHeroSpellPoints } from '../../../game/heroes/spell-points.js'
 import { flaggedObjectOwner, visitableValues } from '../../../game/heroes/state/map-objects.js'
 import { builtIn, isViewingPlayersTown, tavernCountOf } from '../../../game/heroes/state/towns.js'
+import { universitySkillsOf } from '../../../game/heroes/state/universities.js'
 import { capitalize, getEntityName } from '../../../game/heroes/status-bar-text.js'
 import { describeTownBox, townBuildingsCatalogue } from '../../../game/heroes/town-buildings.js'
 import { seenThroughVisions } from '../../../game/heroes/visions.js'
@@ -69,6 +70,12 @@ export const registerInfoPopupModule = defineModule(
       const window = env.window
       popup.style.left = `${clamp(left, SCREEN_MARGIN_PX, window.innerWidth - width - SCREEN_MARGIN_PX)}px`
       popup.style.top = `${clamp(top, SCREEN_MARGIN_PX, window.innerHeight - height - SCREEN_MARGIN_PX)}px`
+    }
+
+    function universitySkillNamesOf(entity) {
+      const skills =
+        entity?.kind === 'UNIVERSITY' ? universitySkillsOf(state.get(), entity.id) : null
+      return skills?.map((skill) => definitions.secondarySkills?.[skill]?.name ?? skill) ?? null
     }
 
     function describeOwnHero(entity) {
@@ -153,7 +160,8 @@ export const registerInfoPopupModule = defineModule(
         ownerColorName: owner ? capitalize(owner) : null,
         visitedText: visitedText(state.get(), entity, definitions),
         values: entity ? visitableValues(state.get(), entity.id) : {},
-        exactCount: seenThroughVisions(state.get(), entity, definitions)
+        exactCount: seenThroughVisions(state.get(), entity, definitions),
+        universitySkillNames: universitySkillNamesOf(entity)
       })
       for (const line of lines) {
         fillLine(line)

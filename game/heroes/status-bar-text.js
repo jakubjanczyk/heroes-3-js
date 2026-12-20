@@ -12,6 +12,7 @@ const DEFINITIONS_KEY_BY_KIND = Object.freeze({
   BONUS_OBJECT: 'bonusObjects',
   MARKET: 'markets',
   HILL_FORT: 'hillForts',
+  UNIVERSITY: 'universities',
   TOWN: 'towns'
 })
 

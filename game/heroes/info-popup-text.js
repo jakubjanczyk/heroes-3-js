@@ -12,7 +12,8 @@ export function getInfoPopupLines({
   ownerColorName = null,
   visitedText = null,
   values = {},
-  exactCount = false
+  exactCount = false,
+  universitySkillNames = null
 }) {
   if (isVisitableObject(entity)) {
     return [
@@ -24,6 +25,14 @@ export function getInfoPopupLines({
 
   if (entity?.kind === 'HILL_FORT') {
     return [getEntityName({ entity, definitions }), definitions.hillForts[entity.type].description]
+  }
+
+  if (entity?.kind === 'UNIVERSITY') {
+    return [
+      getEntityName({ entity, definitions }),
+      definitions.universities[entity.type].description,
+      ...(universitySkillNames ? [universitySkillNames.join(', ')] : [])
+    ]
   }
 
   const name = describeTile({ entity, terrainName, definitions, exactCount })

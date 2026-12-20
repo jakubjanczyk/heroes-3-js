@@ -238,6 +238,19 @@ export const aHillFort = () =>
     placeable
   )
 
+// UNIVERSITY; the tile is its entrance, third from the left on the bottom row of its 4 x 3 block.
+// With no skills set, it rolls its four on the first visit.
+export const aUniversity = () =>
+  builder(
+    { id: 'university-1', kind: 'UNIVERSITY', type: 'UNIVERSITY', tile: { x: 2, y: 2 } },
+    (entity) => ({
+      ...placeable(entity),
+      offering(...skills) {
+        entity.skills = skills
+      }
+    })
+  )
+
 // The tile is the bottom-right corner of the obstacle's picture; its type is a key of the
 // scenario's own `obstacles` definitions.
 export const anObstacle = () =>

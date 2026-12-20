@@ -139,7 +139,8 @@
 
 .entity--bonus-object,
 .entity--market,
-.entity--hill-fort {
+.entity--hill-fort,
+.entity--university {
   z-index: var(--z-entity-bonus-object);
   pointer-events: none;
   display: grid;
