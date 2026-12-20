@@ -30,8 +30,8 @@ function createEntityElement(entityEl, entity, entityStyle, center) {
   setStyleVar(entityEl, '--entity-center-y', `${center.y}px`)
   setStyleVar(entityEl, '--entity-offset-x', `${entityStyle.offsetX}px`)
   setStyleVar(entityEl, '--entity-offset-y', `${entityStyle.offsetY}px`)
-  if (entityStyle.clipPath) {
-    entityEl.style.clipPath = entityStyle.clipPath
+  for (const [name, value] of Object.entries(entityStyle.styleVars ?? {})) {
+    setStyleVar(entityEl, name, value)
   }
   if (entityStyle.label) {
     entityEl.textContent = entityStyle.label
