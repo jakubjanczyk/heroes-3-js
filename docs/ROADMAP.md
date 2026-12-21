@@ -1307,7 +1307,7 @@ The Marketplace and the Trading Post first, then the services one part each. See
 - [x] 7.16.6 **Black Market**: sells seven artifacts (three treasure, three minor, one major) for 2.5 times their cost, rolled on the first visit and never restocked; see `docs/notes/2026-12-20-black-market.md`
 - [x] 7.16.4 **University**: teaches four secondary skills, rolled on the first visit (never Necromancy), for 2000 gold each, in the window 6.5.26b built; its popup names them once visited; see `docs/notes/2026-11-26-trading.md`, 7.16.4
 - [ ] **Refugee Camp**: creatures for hire, a new kind each week
-- [ ] 7.16.8 **Sanctuary**: a hero standing in it can't be attacked by enemy heroes; see `docs/notes/2026-12-21-sanctuary.md`
+- [x] 7.16.8 **Sanctuary**: a hero standing in it can't be attacked by enemy heroes; see `docs/notes/2026-12-21-sanctuary.md`
 - [ ] **Den of Thieves**: opens the Thieves' Guild screen (8.1)
 - [ ] **Altar of Sacrifice**: trades artifacts or creatures for experience
 - [x] 7.16.5 **War Machine Factory**: a visiting hero is asked whether to buy war machines, then the recruit window offers the Ballista, the First Aid Tent and the Ammo Cart, one of each the hero lacks, at the Blacksmith's prices; see `docs/notes/2026-11-26-trading.md`, 7.16.5

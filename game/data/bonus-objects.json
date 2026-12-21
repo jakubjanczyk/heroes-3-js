@@ -582,6 +582,15 @@
       "visited": "You come upon the remains of an unfortunate adventurer.  Searching through the scattered bones, you find nothing."
     }
   },
+  "SANCTUARY": {
+    "name": "Sanctuary",
+    "footprint": [{ "x": -1, "y": 0 }],
+    "visits": "always",
+    "sanctuary": true,
+    "messages": {
+      "gives": "You enter the sanctuary and immediately feel as if a great weight has been lifted off your shoulders.  You feel safe here."
+    }
+  },
   "SIGN": {
     "name": "Sign",
     "visits": "always",
