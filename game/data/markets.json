@@ -3,5 +3,12 @@
     "name": "Trading Post",
     "footprint": [{ "x": -1, "y": 0 }],
     "marketplaces": 5
+  },
+  "BLACK_MARKET": {
+    "name": "Black Market",
+    "footprint": [{ "x": -1, "y": 0 }],
+    "marketplaces": 5,
+    "sells": "artifacts",
+    "stock": ["TREASURE", "TREASURE", "TREASURE", "MINOR", "MINOR", "MINOR", "MAJOR"]
   }
 }

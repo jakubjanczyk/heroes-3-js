@@ -38,6 +38,7 @@ import {
   APP_COMMAND_HEROES_ARTIFACTS_SWAP_REQUESTED,
   APP_COMMAND_HEROES_BACKPACK_SCROLL_REQUESTED,
   APP_FACT_ARTIFACT_PICKED_UP,
+  APP_FACT_BLACK_MARKET_ARTIFACT_BOUGHT,
   APP_FACT_HERO_ARTIFACTS_CAPTURED,
   APP_FACT_HERO_ARTIFACTS_CHANGED,
   APP_FACT_TREASURE_CHEST_OPENED,
@@ -285,6 +286,10 @@ export const registerHeroArtifactsModule = defineModule(
           handler: ({ detail }) => offerAfterPickUp(detail)
         },
         {
+          type: APP_FACT_BLACK_MARKET_ARTIFACT_BOUGHT,
+          handler: ({ detail }) => offerAfterPickUp(detail)
+        },
+        {
           type: APP_FACT_HERO_ARTIFACTS_CAPTURED,
           handler: ({ detail }) => tellCaptured(detail)
         },
@@ -360,6 +365,7 @@ export const registerHeroArtifactsModule = defineModule(
     consumes: [
       APP_FACT_WORLD_READY,
       APP_FACT_ARTIFACT_PICKED_UP,
+      APP_FACT_BLACK_MARKET_ARTIFACT_BOUGHT,
       APP_FACT_TREASURE_CHEST_OPENED,
       APP_FACT_HERO_ARTIFACTS_CAPTURED,
       APP_UI_INTERACTION_MODAL_CONFIRMED,

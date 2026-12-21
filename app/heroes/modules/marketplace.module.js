@@ -1,4 +1,12 @@
-import { creatureSaleRate, mostLots, tradeOf, tradeRate } from '../../../game/heroes/marketplace.js'
+import { canWear, hasFullBackpack, randomArtifactOfClass } from '../../../game/heroes/artifacts.js'
+import {
+  artifactPrice,
+  creatureSaleRate,
+  mostLots,
+  tradeOf,
+  tradeRate
+} from '../../../game/heroes/marketplace.js'
+import { blackMarketStockOf } from '../../../game/heroes/state/black-markets.js'
 import { heroById } from '../../../game/heroes/state/hero-details.js'
 import { resourcesOf } from '../../../game/heroes/state/kingdoms.js'
 import {
@@ -10,22 +18,29 @@ import {
 import { townBuildingsCatalogue } from '../../../game/heroes/town-buildings.js'
 import { heroIdAt, heroOwner, viewingPlayer } from '../../../game/state/queries.js'
 import {
+  APP_COMMAND_BLACK_MARKET_PURCHASE_REQUESTED,
   APP_COMMAND_FREELANCERS_GUILD_OPEN_REQUESTED,
   APP_COMMAND_FREELANCERS_GUILD_SALE_REQUESTED,
   APP_COMMAND_MARKETPLACE_OPEN_REQUESTED,
   APP_COMMAND_MARKETPLACE_TRADE_REQUESTED,
+  APP_FACT_BLACK_MARKET_ARTIFACT_BOUGHT,
+  APP_FACT_BLACK_MARKET_STOCKED,
   APP_FACT_HERO_CREATURES_SOLD,
   APP_FACT_RESOURCES_TRADED,
   APP_FACT_WORLD_READY,
   APP_UI_MARKETPLACE_UPDATED,
+  APP_UI_NOTICE_OPENED,
   APP_UI_TOWN_MESSAGE_OPENED
 } from '../../events.js'
 import { defineModule } from '../../modules/shared/module-runtime.js'
 
+const NO_ROOM_IN_BACKPACK = 'There is not enough room in your backpack.'
+
 const isFilled = (stack) => Boolean(stack?.creature) && stack.count > 0
 
 export const registerMarketplaceModule = defineModule(
-  ({ emit, state }) => {
+  ({ emit, config, state }) => {
+    const random = typeof config?.random === 'function' ? config.random : Math.random
     let definitions = {}
     let markets = new Map()
     let towns = new Map()
@@ -135,6 +150,96 @@ export const registerMarketplaceModule = defineModule(
       show(entityId, { traded: true })
     }
 
+    function blackMarketOf(current, entityId) {
+      const market = markets.get(entityId)
+      const definition = definitions.markets?.[market?.type]
+      const trader = definition?.sells === 'artifacts' && marketTraderOf(current, market)
+      return trader ? { ...trader, market, definition } : null
+    }
+
+    function stockOnFirstVisit(entityId) {
+      const current = state.get()
+      const blackMarket = blackMarketOf(current, entityId)
+      if (!blackMarket || blackMarketStockOf(current, entityId)) {
+        return
+      }
+      const { market, definition } = blackMarket
+      emit(APP_FACT_BLACK_MARKET_STOCKED, {
+        entityId,
+        artifacts:
+          market.artifacts ??
+          definition.stock.map((artifactClass) =>
+            randomArtifactOfClass(definitions, artifactClass, random)
+          )
+      })
+    }
+
+    function priceOf({ marketplaces }, artifactId, given) {
+      const cost = definitions.artifacts?.[artifactId]?.cost
+      return artifactPrice(definitions.marketplace, marketplaces, cost, given)
+    }
+
+    function showBlackMarket(entityId, { traded = false } = {}) {
+      const current = state.get()
+      const blackMarket = blackMarketOf(current, entityId)
+      if (!blackMarket) {
+        return
+      }
+      const stock = blackMarketStockOf(current, entityId)
+      const resources = resourcesHeld(current, blackMarket.player)
+      emit(APP_UI_MARKETPLACE_UPDATED, {
+        entityId,
+        mode: 'artifacts',
+        title: blackMarket.definition.name,
+        traded,
+        resources,
+        artifacts: stock.map(
+          (artifactId) =>
+            artifactId && { name: definitions.artifacts?.[artifactId]?.name ?? artifactId }
+        ),
+        prices: Object.fromEntries(
+          resources.map(({ resourceType }) => [
+            resourceType,
+            stock.map((artifactId) => priceOf(blackMarket, artifactId, resourceType))
+          ])
+        ),
+        switchTo: null
+      })
+    }
+
+    function buyArtifact({ entityId, index, given }) {
+      const current = state.get()
+      const blackMarket = blackMarketOf(current, entityId)
+      const artifact = blackMarket && blackMarketStockOf(current, entityId)?.[index]
+      const price = artifact && priceOf(blackMarket, artifact, given)
+      if (!price || (resourcesOf(current, blackMarket.player)[given] ?? 0) < price) {
+        return
+      }
+      const hero = heroById(current, heroIdAt(current, blackMarket.market.tile))
+      if (hasFullBackpack(hero.artifacts) && !canWear(hero.artifacts, artifact, definitions)) {
+        emit(APP_UI_NOTICE_OPENED, { title: null, message: NO_ROOM_IN_BACKPACK })
+        return
+      }
+      emit(APP_FACT_BLACK_MARKET_ARTIFACT_BOUGHT, {
+        entityId,
+        player: blackMarket.player,
+        heroId: hero.id,
+        index,
+        artifact,
+        given: { [given]: price }
+      })
+      showBlackMarket(entityId, { traded: true })
+    }
+
+    function open(entityId) {
+      if (blackMarketOf(state.get(), entityId)) {
+        stockOnFirstVisit(entityId)
+        showBlackMarket(entityId)
+      } else {
+        show(entityId)
+      }
+    }
+
     function saleRate(player, creature, received) {
       const goldCost = definitions.monsters?.[creature]?.cost?.GOLD_PILE
       const marketplaces = marketplaceCountOf(state.get(), player)
@@ -241,11 +346,15 @@ export const registerMarketplaceModule = defineModule(
         },
         {
           type: APP_COMMAND_MARKETPLACE_OPEN_REQUESTED,
-          handler: (event) => show(event.detail.entityId)
+          handler: (event) => open(event.detail.entityId)
         },
         {
           type: APP_COMMAND_MARKETPLACE_TRADE_REQUESTED,
           handler: (event) => trade(event.detail)
+        },
+        {
+          type: APP_COMMAND_BLACK_MARKET_PURCHASE_REQUESTED,
+          handler: (event) => buyArtifact(event.detail)
         },
         {
           type: APP_COMMAND_FREELANCERS_GUILD_OPEN_REQUESTED,
@@ -265,12 +374,16 @@ export const registerMarketplaceModule = defineModule(
       APP_FACT_WORLD_READY,
       APP_COMMAND_MARKETPLACE_OPEN_REQUESTED,
       APP_COMMAND_MARKETPLACE_TRADE_REQUESTED,
+      APP_COMMAND_BLACK_MARKET_PURCHASE_REQUESTED,
       APP_COMMAND_FREELANCERS_GUILD_OPEN_REQUESTED,
       APP_COMMAND_FREELANCERS_GUILD_SALE_REQUESTED
     ],
     produces: [
       APP_UI_MARKETPLACE_UPDATED,
+      APP_UI_NOTICE_OPENED,
       APP_UI_TOWN_MESSAGE_OPENED,
+      APP_FACT_BLACK_MARKET_STOCKED,
+      APP_FACT_BLACK_MARKET_ARTIFACT_BOUGHT,
       APP_FACT_RESOURCES_TRADED,
       APP_FACT_HERO_CREATURES_SOLD
     ]

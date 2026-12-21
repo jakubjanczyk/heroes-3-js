@@ -231,6 +231,19 @@ export const aBonusObject = () =>
 export const aMarket = () =>
   builder({ id: 'market-1', kind: 'MARKET', type: 'TRADING_POST', tile: { x: 1, y: 0 } }, placeable)
 
+// The tile is its entrance, the right of its two tiles. With no artifacts set, it rolls its seven on
+// the first visit.
+export const aBlackMarket = () =>
+  builder(
+    { id: 'black-market-1', kind: 'MARKET', type: 'BLACK_MARKET', tile: { x: 1, y: 0 } },
+    (entity) => ({
+      ...placeable(entity),
+      offering(...artifacts) {
+        entity.artifacts = artifacts
+      }
+    })
+  )
+
 // HILL_FORT; the tile is its entrance, the right of its two tiles.
 export const aHillFort = () =>
   builder(

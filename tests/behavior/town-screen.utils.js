@@ -710,7 +710,11 @@ export function queryMarketplace() {
   return screen.queryByRole('dialog', { name: 'Marketplace' })
 }
 
-const TRADING_WINDOWS = /^(Marketplace|Freelancer's Guild)$/
+export function queryBlackMarket() {
+  return screen.queryByRole('dialog', { name: 'Black Market' })
+}
+
+const TRADING_WINDOWS = /^(Marketplace|Freelancer's Guild|Black Market)$/
 
 function getMarketplace() {
   const marketplace = screen.queryByRole('dialog', { name: TRADING_WINDOWS })
@@ -756,6 +760,24 @@ export async function pickResourceToGive(user, resourceName) {
 
 export async function pickResourceToReceive(user, resourceName) {
   await user.click(getMarketplaceResource('Available for Trade', resourceName))
+}
+
+export async function pickArtifactToBuy(user, artifactName) {
+  await user.click(getMarketplaceResource('Available for Trade', artifactName))
+}
+
+// Each "<artifact>", with its price once a resource is picked; a bought one's empty place is null.
+export function readArtifactPlaces() {
+  return Array.from(getMarketplacePanel('Available for Trade').children, (place) => {
+    const price = place.querySelector('[aria-label="Price"]')?.textContent ?? ''
+    return place.getAttribute('aria-label')
+      ? `${place.getAttribute('aria-label')} ${price}`.trim()
+      : null
+  })
+}
+
+export function readArtifactsForSale() {
+  return readArtifactPlaces().filter(Boolean)
 }
 
 function readPickedResource(panelName) {
