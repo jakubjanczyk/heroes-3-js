@@ -120,6 +120,15 @@ const spells = {
     .withDamage({ base: [25, 25, 50, 100], perPower: 40 })
     .withChain({ strikes: [4, 4, 5, 5], factor: 0.5 })
     .build(),
+  MAGIC_ARROW: aSpellDefinition()
+    .withName('Magic Arrow')
+    .withLevel(1)
+    .withSchools(['AIR', 'EARTH', 'FIRE', 'WATER'])
+    .withCosts([5, 5, 5, 5])
+    .withSpecialty({ damagePercent: 50 })
+    .withDamage({ base: [10, 10, 20, 30], perPower: 10 })
+    .describedAs('Magic Arrow description.')
+    .build(),
   CURE: aSpecialtySpell({ name: 'Cure', schools: ['WATER'] })
     .withHeals({ target: 'own', allAtExpert: true, base: [10, 10, 20, 30], perPower: 5 })
     .build(),
@@ -173,12 +182,22 @@ const spells = {
     name: 'Fortune',
     specialty: { fixed: { luck: 3 } },
     effects: { luck: [1, 1, 2, 2] }
+  }),
+  DISRUPTING_RAY: aPointsSpell({
+    name: 'Disrupting Ray',
+    target: 'enemy',
+    allAtExpert: false,
+    untilBattleEnds: true,
+    addsUp: true,
+    specialty: { points: [2, 2, 2, 2, 2, 2, 2], effects: ['defense'] },
+    effects: { defense: [-3, -3, -4, -5] }
   })
 }
 
 const FROST_MAGE = 'Frost Mage'
 const FIRE_MAGE = 'Fire Mage'
 const STORM_MAGE = 'Storm Mage'
+const ARROW_MAGE = 'Arrow Mage'
 const HEALER = 'Healer'
 const MESMER = 'Mesmer'
 const NO_SPECIALIST = 'Lord Haart'
@@ -192,7 +211,8 @@ const POINTS_SPELLS = [
   'PRECISION',
   'SLAYER',
   'BLESS',
-  'FORTUNE'
+  'FORTUNE',
+  'DISRUPTING_RAY'
 ]
 
 const specialistOf = (spell) => `${spell} Specialist`
@@ -213,6 +233,7 @@ const definitions = {
     FROST_MAGE: aSpellSpecialist(FROST_MAGE, 'ICE_BOLT'),
     FIRE_MAGE: aSpellSpecialist(FIRE_MAGE, 'FIREBALL'),
     STORM_MAGE: aSpellSpecialist(STORM_MAGE, 'CHAIN_LIGHTNING'),
+    ARROW_MAGE: aSpellSpecialist(ARROW_MAGE, 'MAGIC_ARROW'),
     HEALER: aSpellSpecialist(HEALER, 'CURE'),
     MESMER: aSpellSpecialist(MESMER, 'HYPNOTIZE'),
     ...Object.fromEntries(
@@ -224,7 +245,7 @@ const definitions = {
   }
 }
 
-const EXPERIENCE_OF_LEVEL = { 5: 4600, 10: 14700 }
+const EXPERIENCE_OF_LEVEL = { 1: 0, 5: 4600, 10: 14700 }
 
 const stack = (creature, count) => ({ creature, count })
 
@@ -369,10 +390,10 @@ describe('spell specialties behavior', () => {
       expect(readEnemy()).toBe('Middlings 884')
     })
 
-    test('given an Ice Bolt specialist when the player holds the right button on Ice Bolt in the spell book then the popup shows the damage without the bonus', async () => {
+    async function openCombatSpellsOf(hero) {
       const scenario = aScenario()
         .withSize(4)
-        .withEntities(aCaster().at(0, 0))
+        .withEntities(hero.at(0, 0))
         .withDefinitions(definitions)
       const { user } = await setupMovementBehaviorApp({
         loadGameOptions: scenario.build(),
@@ -380,10 +401,49 @@ describe('spell specialties behavior', () => {
       })
       await openSpellBookFromMap(user)
       await clickSpellBookControl(user, 'Combat spells')
+      return user
+    }
+
+    test('given an Ice Bolt specialist when the player holds the right button on Ice Bolt in the spell book then the popup shows the damage without the bonus', async () => {
+      const user = await openCombatSpellsOf(aCaster())
 
       await holdRightButtonOnSpell(user, 'Ice Bolt')
 
       expect(readSpellPopup()[1]).toBe('Ice Bolt description. Does 110 points of damage.')
+    })
+
+    test.each([
+      { level: 1, monster: 'TINY', left: 'Tinies 910' },
+      { level: 10, monster: 'TINY', left: 'Tinies 910' },
+      { level: 1, monster: 'MIGHTY', left: 'Mighties 910' },
+      { level: 10, monster: 'MIGHTY', left: 'Mighties 910' }
+    ])('given a level $level Magic Arrow specialist when they cast it on a $monster stack then it does 50% more damage', async ({
+      level,
+      monster,
+      left
+    }) => {
+      const hero = aCaster({ name: ARROW_MAGE, level })
+      const { user } = await startBattle(aFight({ hero, monster }))
+
+      await castSpellAt(user, 'Magic Arrow', ENEMY_HEX)
+
+      expect(readEnemy()).toBe(left)
+    })
+
+    test("given another spell's specialist when they cast Magic Arrow then it does its normal damage", async () => {
+      const { user } = await startBattle(aFight({ hero: aCaster({ name: FIRE_MAGE }) }))
+
+      await castSpellAt(user, 'Magic Arrow', ENEMY_HEX)
+
+      expect(readEnemy()).toBe('Tinies 940')
+    })
+
+    test('given a Magic Arrow specialist when the player holds the right button on it in the spell book then the popup shows the damage with the bonus', async () => {
+      const user = await openCombatSpellsOf(aCaster({ name: ARROW_MAGE }))
+
+      await holdRightButtonOnSpell(user, 'Magic Arrow')
+
+      expect(readSpellPopup()[1]).toBe('Magic Arrow description. Does 90 points of damage.')
     })
   })
 
@@ -522,6 +582,51 @@ describe('spell specialties behavior', () => {
       await castSpellAt(user, 'Weakness', ENEMY_HEX)
 
       expect(statOf(await statsAt(user, ENEMY_HEX), 'Attack')).toBe('Attack 10 (4)')
+    })
+
+    test.each([
+      'BRAWNY_1',
+      'BRAWNY_7'
+    ])('given a Disrupting Ray specialist when they cast it on an enemy %s stack then its Defense drops by 5', async (monster) => {
+      const { user } = await startBattle(
+        aBuffedFight({ spell: 'DISRUPTING_RAY', monster, army: [stack('TINY', 10)] })
+      )
+
+      await castSpellAt(user, 'Disrupting Ray', ENEMY_HEX)
+
+      expect(statOf(await statsAt(user, ENEMY_HEX), 'Defense')).toBe('Defense 10 (5)')
+    })
+
+    test('given a Disrupting Ray specialist when they cast it on the same stack in two rounds then its Defense drops by 10', async () => {
+      const { user } = await startBattle(
+        aBuffedFight({
+          spell: 'DISRUPTING_RAY',
+          monster: 'BRAWNY_1',
+          army: [stack('HUGE', 1000)]
+        })
+      )
+      await castSpellAt(user, 'Disrupting Ray', ENEMY_HEX)
+      await playOnToNextRound(user)
+      const { row, column } = enemyStacks()[0]
+
+      await castSpellAt(user, 'Disrupting Ray', hexAt(row, column))
+
+      expect(statOf(await statsAt(user, hexAt(row, column)), 'Defense')).toBe('Defense 10 (0)')
+    })
+
+    test("given another spell's specialist when they cast Disrupting Ray then the Defense drops by 3", async () => {
+      const { user } = await startBattle(
+        aBuffedFight({
+          spell: 'DISRUPTING_RAY',
+          name: specialistOf('HASTE'),
+          monster: 'BRAWNY_1',
+          army: [stack('TINY', 10)]
+        })
+      )
+
+      await castSpellAt(user, 'Disrupting Ray', ENEMY_HEX)
+
+      expect(statOf(await statsAt(user, ENEMY_HEX), 'Defense')).toBe('Defense 10 (7)')
     })
 
     test('given a Haste specialist when they cast it on a level 1 stack then its Speed is 6 more', async () => {

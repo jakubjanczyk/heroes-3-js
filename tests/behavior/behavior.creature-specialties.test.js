@@ -4,7 +4,9 @@ import { describe, expect, test } from 'vitest'
 import { readMovementPointsOf } from './adventure-panels.utils.js'
 import { createMemoryEventLog, readGameData, setupMovementBehaviorApp } from './app.utils.js'
 import {
+  getBattleStatusBarText,
   holdRightButtonOnBattleHex,
+  hoverBattleHex,
   isBattleHexReachable,
   reloadBattle,
   startBattle
@@ -28,6 +30,8 @@ import {
 
 const SPECIALIST = 'Guardmaster'
 const BALLISTA_SPECIALIST = 'Boltmaster'
+const FIXED_BONUS_SPECIALIST = 'Drillmaster'
+const FIXED_DAMAGE_SPECIALIST = 'Falconer'
 
 const GUARD_SPEED = 4
 const GUARD_ATTACK = 8
@@ -61,6 +65,13 @@ const SLOW_FOOTMAN = aCreatureDefinition()
   .withNamePlural('Slow Footmen')
   .withSpeed(GUARD_SPEED - 1)
   .build()
+const FALCON = aCreatureDefinition()
+  .withName('Falcon')
+  .withNamePlural('Falcons')
+  .withAttack(5)
+  .withDamage({ min: 1, max: 3 })
+  .withSpeed(20)
+  .build()
 const BALLISTA_ATTACK = 10
 const TEST_BALLISTA = aCreatureDefinition()
   .withName('Ballista')
@@ -83,6 +94,7 @@ const definitions = {
     ROYAL_GUARD,
     FOOTMAN,
     SLOW_FOOTMAN,
+    FALCON,
     TEST_BALLISTA
   },
   artifacts: {
@@ -106,6 +118,26 @@ const definitions = {
         description: 'The Ballista gets better.',
         creature: 'TEST_BALLISTA'
       }
+    },
+    DRILLMASTER: {
+      name: FIXED_BONUS_SPECIALIST,
+      heroClass: 'KNIGHT',
+      specialty: {
+        name: 'Guards',
+        description: 'Guards receive +2 Att, +1 Def, and +5 Dmg.',
+        creature: 'GUARD',
+        creatureBonus: { attack: 2, defense: 1, damage: 5 }
+      }
+    },
+    FALCONER: {
+      name: FIXED_DAMAGE_SPECIALIST,
+      heroClass: 'KNIGHT',
+      specialty: {
+        name: 'Falcons',
+        description: 'Falcons receive +5 Dmg.',
+        creature: 'FALCON',
+        creatureBonus: { damage: 5 }
+      }
     }
   }
 }
@@ -114,6 +146,7 @@ const EXPERIENCE_OF_LEVEL = { 1: 0, 2: 1000, 3: 2000, 4: 3200, 5: 4600, 6: 6200 
 const NO_SKILLS = { attack: 0, defense: 0, power: 1, knowledge: 1 }
 
 const OWN_HEX = { row: 6, column: 1 }
+const ENEMY_HEX = { row: 6, column: 15 }
 const OWN_BALLISTA = { row: 4, column: 1 }
 
 const stack = (creature, count = 10) => ({ creature, count })
@@ -130,6 +163,8 @@ const aSpecialist = ({
     .withSecondarySkills([])
     .withExperience(EXPERIENCE_OF_LEVEL[level])
     .withArmy(army)
+
+const aFixedBonusSpecialist = (changes) => aSpecialist({ name: FIXED_BONUS_SPECIALIST, ...changes })
 
 const aFight = (hero) =>
   aScenario()
@@ -225,6 +260,52 @@ describe('creature specialties behavior', () => {
       expect(statOf('Attack')).toBe('Attack 10')
     })
 
+    test("given a fixed-bonus specialist at level 1 then their creature's window shows the raised Attack, Defense and Damage", async () => {
+      await openBattleWindowOf(aFixedBonusSpecialist({ level: 1 }))
+
+      expect(statOf('Attack')).toBe('Attack 8 (10)')
+      expect(statOf('Defense')).toBe('Defense 8 (9)')
+      expect(statOf('Damage')).toBe('Damage 6 - 8')
+    })
+
+    test('given a fixed-bonus specialist then the upgrade of their creature gets the same bonus', async () => {
+      await openBattleWindowOf(aFixedBonusSpecialist({ army: [stack('ROYAL_GUARD')] }))
+
+      expect(statOf('Attack')).toBe('Attack 20 (22)')
+      expect(statOf('Defense')).toBe('Defense 20 (21)')
+      expect(statOf('Damage')).toBe('Damage 6 - 8')
+    })
+
+    test('given a fixed-bonus specialist at a high level then the bonus is the same as at level 1', async () => {
+      await openBattleWindowOf(aFixedBonusSpecialist({ level: 6 }))
+
+      expect(statOf('Attack')).toBe('Attack 8 (10)')
+      expect(statOf('Defense')).toBe('Defense 8 (9)')
+      expect(statOf('Damage')).toBe('Damage 6 - 8')
+    })
+
+    test('given a fixed-bonus specialist then their creatures reach no further than their own speed', async () => {
+      await startBattle(aFight(aFixedBonusSpecialist()))
+
+      expect(canReachInRow(GUARD_SPEED)).toBe(true)
+      expect(canReachInRow(GUARD_SPEED + 1)).toBe(false)
+    })
+
+    test("given a fixed-bonus specialist then their other creatures' Damage is unchanged", async () => {
+      await openBattleWindowOf(aFixedBonusSpecialist({ army: [stack('FOOTMAN')] }))
+
+      expect(statOf('Damage')).toBe('Damage 1 - 3')
+    })
+
+    test('given a fixed-bonus specialist when the player points at an enemy then the damage shown uses the raised damage', async () => {
+      const falconer = aSpecialist({ name: FIXED_DAMAGE_SPECIALIST, army: [stack('FALCON', 10)] })
+      const { user } = await startBattle(aFight(falconer))
+
+      await hoverBattleHex(user, ENEMY_HEX.row, ENEMY_HEX.column)
+
+      expect(getBattleStatusBarText()).toBe('Attack Footmen (damage 60-80)')
+    })
+
     test("the specialty's bonuses are still there after a reload", async () => {
       const scenario = aFight(aSpecialist({ level: LEVEL_3_GUARD }))
       const eventLog = createMemoryEventLog()
@@ -280,6 +361,15 @@ describe('creature specialties behavior', () => {
       expect(statOf('Attack')).toBe('Attack 8 (9)')
       expect(statOf('Defense')).toBe('Defense 8 (9)')
       expect(statOf('Speed')).toBe('Speed 4 (5)')
+    })
+
+    test("given a fixed-bonus specialist then the hero screen's creature window shows the raised Damage", async () => {
+      const { user } = await setupApp(aFixedBonusSpecialist())
+      await clickHeroInHeroList(user, FIXED_BONUS_SPECIALIST)
+
+      await holdRightButtonOnHeroScreenArmySlot(user, 1)
+
+      expect(statOf('Damage')).toBe('Damage 6 - 8')
     })
   })
 
