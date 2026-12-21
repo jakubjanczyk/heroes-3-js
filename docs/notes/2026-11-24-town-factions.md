@@ -2832,3 +2832,43 @@ Costs from the wiki's dwelling template and building pages; requirements from th
 - The Magic University (6.5.26b), the town picture (6.5.26c).
 - The Artifact Merchants (7.16); the Shipyard (7.10); the Aurora Borealis (+50% growth, +5000 gold a day, every spell in the Mage Guild; 7.11).
 - Conflux's heroes, classes, map dwellings and tavern odds: 6.5.27.
+
+## 6.5.26c Conflux's town picture
+
+The last of Conflux's town parts. Stand-ins drawn in SVG, as the other eight towns' are: its backdrop, its village houses, each of its buildings' art at the places 6.5.26a gave them (`towns.json`, `CONFLUX.picture`) and the view from its Mage Guild's window. Art only: no rule changes. Independent of the one part in progress (7.16.4, the map's University: a map object and its window), which touches no town art.
+
+Checked against the wiki's raw page source (Conflux: a town of the elemental planes, native terrain Grass) and the reference engine's `config/factions/conflux.json` (structures and their places, background `TBELBACK`, guild window `TPMAGEEL`, native terrain grass, hall extras). Every place in `CONFLUX.picture` matches the engine's. The look is to be matched against an in-game screenshot from the user, as Dungeon's and Fortress's were.
+
+### What the game shows
+
+- **The backdrop**: a grassy plain under a magical twilight sky, purple to blue with a glow at the horizon; floating rocks in the sky and crystal outcrops on the ground, the four elements hinted around the town (a waterfall, a flame, wind clouds, earth). The engine's two backdrop animations (23,218 and 682,183) are drawn still. No sea drawn: the Shipyard (239,215) waits for water (7.10).
+- **Village houses**: Conflux has hall extras, as Rampart and Necropolis do: a group with the Town Hall (232,205), another with the City Hall (516,223) and a third with the Capitol (0,252). Small crystal-roofed houses.
+- **The buildings** (places from `CONFLUX.picture`):
+  - Magic Lantern (689,250; upgraded the same place, drawn bigger): a glowing lantern on a post at the front right. Garden of Life (689,250, over the lantern): flowering bushes around it.
+  - Altar of Air (630,50): a cloud-wreathed altar high at the top right. Altar of Water (709,210): a basin altar with a fountain at the right. Altar of Fire (108,131): a burning altar at the left. Altar of Earth (264,168): a stone altar with crystals in the middle. Upgrades drawn bigger, with more of their element.
+  - Altar of Thought (394,283): a violet crystal altar at the front middle; upgraded bigger.
+  - Pyre (34,16; upgraded 34,0): a fiery nest on a tall rock at the top left, taller upgraded.
+  - Magic University (104,170): a domed hall with four coloured towers, one per element.
+  - Mage Guild (206,58, every level at the same place): a crystal spire, a storey higher each level.
+  - Fort, Citadel, Castle (349,101): a palace of white stone and crystal spires, more spires with each.
+  - Halls (-1,164 to 0,164): a domed hall at the left, bigger with each.
+  - Tavern (553,203), Marketplace (347,216), Resource Silo (372,171, mercury flasks), Blacksmith (449,151, a forge).
+  - Not drawn: the Shipyard (7.10), the Artifact Merchants (284,246; 7.16), the Grail's Aurora Borealis (307,2; 7.11).
+
+### What we decided (to agree)
+
+- The backdrop is named "Conflux's elemental plain" for the player who can't see it, and the Mage Guild window "View of Conflux's elemental plain" (our wording, as the other towns').
+- The Mage Guild window's view is a small copy of the backdrop, as agreed for the other towns.
+- The houses follow the engine's three hall extras, so 0, 1, 2 or 3 groups by hall, as Necropolis's.
+
+### How it is built
+
+- `app/heroes/presentation/conflux-town-art.js` shaped as `fortress-town-art.js` (`:349`, `FORTRESS_TOWN_ART`), with `houses` as `necropolis-town-art.js:339` (`HOUSES`: `hallsShowingThem`, `x`, `y`, `art`); buildings keyed by the ids `CONFLUX.picture` places. Shared shapes from `town-art-shapes.js`.
+- Add `CONFLUX: CONFLUX_TOWN_ART` to `TOWN_ART` in `app/heroes/presentation/town-art.js:10`. No module changes.
+- Tests: `tests/behavior/behavior.town-picture.test.js` (a "Conflux town" describe after "a Fortress town", `:713`–`:746`, with `aStarcrest` and `startInStarcrest` built as `aMirefen`/`startInMirefen`, `:196`, `:204`; the houses as the Necropolis test's `test.each`, `:614`–`:623`) and `tests/behavior/behavior.mage-guild.test.js` (after the Fortress window test, `:296`, with `conflux` read as `fortress`, `:90`). Helpers already there: `readTownBackdrop`, `readTownHouses`, `readMageGuildWindowView` (`tests/behavior/town-screen.utils.js`).
+- The demo map's Starcrest (`town-10`, `scenarios/scenario.json:153`: Fort, Mage Guild 1, Magic Lantern, Garden of Life, Magic University) is neutral; for the screenshots a hero walks in to take it, or the run gives it more buildings.
+
+### Left for later (6.5.26c)
+
+- The Shipyard (7.10); the Artifact Merchants (7.16); the Aurora Borealis (7.11).
+- Animation (10.3), the backdrop's two animations among it, and real sprites (10.1).

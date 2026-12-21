@@ -805,7 +805,7 @@ The Ballista, the Ammo Cart, the First Aid Tent and the Catapult, and placing th
 - [x] 5.11.4 **First Aid Tent**: heals a stack's top creature on its turn after the Ballista's, by 1–25; First Aid aims it and heals up to 50, 75 or 100 (4.7)
 - [x] 5.11.5 **Ammo Cart**: the hero's shooters never run out of shots while it stands
 - [x] 5.11.6 Bought at the town's Blacksmith (6.2), in its recruit window: one of the town's war machine, none when the hero has it; a standing war machine adds half its price to the surrender price
-- [ ] The War Machine Factory on the map (7.16), and the war machine specialties (4.4)
+- [x] The War Machine Factory on the map (7.16.5); the war machine specialties are built (4.4.2 the Ballista, 4.4.5 the First Aid Tent)
 - [x] 5.11.7 **Tactics**: a hero with Tactics places their stacks before the first round, in their side's first 3, 5 or 7 columns, each level of the enemy hero's Tactics cancelling one of theirs; Next and End Tactics Phase in the bar; Retreat and Surrender allowed, no spells; in sieges too (4.7)
 
 ---
@@ -1003,14 +1003,14 @@ In parts. See `docs/notes/2026-11-24-town-factions.md`.
   - [x] 6.5.23a Fortress's town and its buildings: its dwellings, Hall, Mage Guild to level 3 with its spell odds, the two-hex tar moat (90 damage) and arrow towers, the Captain's Quarters, Cage of Warlords, Glyphs of Fear and Blood Obelisk, and the Blacksmith's First Aid Tent
   - [x] 6.5.23b Fortress's town picture: its backdrop, its buildings' art and its Mage Guild window
 - [x] 6.5.24 Fortress's heroes and hero classes (Beastmasters and Witches) with their specialties, its seven map dwellings and the tavern's Fortress odds; see `docs/notes/2026-11-24-town-factions.md`, 6.5.24
-- [ ] 6.5.25 Conflux's creatures, in three parts; see `docs/notes/2026-12-17-conflux-creatures.md`:
+- [x] 6.5.25 Conflux's creatures, in three parts; see `docs/notes/2026-12-17-conflux-creatures.md`:
   - [x] 6.5.25a The fourteen creatures with the abilities the battle already reads (flying, shooting, attacking all adjacent, breath, fire and spell immunities, the elementals' Protection spells)
   - [x] 6.5.25b The elementals' damage rules: double damage from the spells they are vulnerable to and against their opposite elementals, the Psychic and Magic Elementals' half damage against immune creatures
   - [x] 6.5.25c The Phoenixes' Rebirth: a killed stack comes back once a battle with a fifth of the count it started with, and each one left over a 20% chance; see `docs/notes/2026-12-17-conflux-creatures.md`, 6.5.25c
-- [ ] 6.5.26 Conflux's town, in three parts; see `docs/notes/2026-11-24-town-factions.md`, 6.5.26:
+- [x] 6.5.26 Conflux's town, in three parts; see `docs/notes/2026-11-24-town-factions.md`, 6.5.26:
   - [x] 6.5.26a Conflux's town and its buildings: its dwellings, Hall, Mage Guild to level 5 with its spell odds, the Castle's moat (70 damage) and arrow towers, the Garden of Life, and the Blacksmith's Ballista
   - [x] 6.5.26b The Magic University: a hero in the town buys Air, Fire, Earth or Water Magic for 2000 gold, with the University window (7.16); see `docs/notes/2026-12-20-magic-university.md`
-  - [ ] 6.5.26c Conflux's town picture: its backdrop, its buildings' art and its Mage Guild window
+  - [x] 6.5.26c Conflux's town picture: its backdrop, its buildings' art and its Mage Guild window; see `docs/notes/2026-11-24-town-factions.md`, 6.5.26c
 - [ ] Then each faction in three parts (its creatures; its town, special buildings, Mage Guild and walls; its heroes and map dwellings), in the order Rampart, Tower, Inferno, Necropolis, Dungeon, Stronghold, Fortress, Conflux
 - [ ] Each faction has unique buildings, creatures, and town view
 - [ ] Minimum viable: **Castle** faction fully implemented
@@ -1308,7 +1308,7 @@ The Marketplace and the Trading Post first, then the services one part each. See
 - [ ] **Sanctuary**: a hero standing in it can't be attacked
 - [ ] **Den of Thieves**: opens the Thieves' Guild screen (8.1)
 - [ ] **Altar of Sacrifice**: trades artifacts or creatures for experience
-- [ ] **War Machine Factory**: sells the war machines (5.11)
+- [x] 7.16.5 **War Machine Factory**: a visiting hero is asked whether to buy war machines, then the recruit window offers the Ballista, the First Aid Tent and the Ammo Cart, one of each the hero lacks, at the Blacksmith's prices; see `docs/notes/2026-11-26-trading.md`, 7.16.5
 - [ ] **Shipyard** on the map, with boats (7.10)
 
 ### 7.17 Map Garrisons

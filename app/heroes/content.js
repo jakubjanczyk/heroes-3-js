@@ -66,6 +66,8 @@ import { registerTurnModule } from './modules/turn.module.js'
 import { registerUniversityModule } from './modules/university.module.js'
 import { registerUniversityViewModule } from './modules/university-view.module.js'
 import { registerVisitableObjectsModule } from './modules/visitable-objects.module.js'
+import { registerWarMachineFactoryModule } from './modules/war-machine-factory.module.js'
+import { registerWarMachineFactoryViewModule } from './modules/war-machine-factory-view.module.js'
 import { getEntityFadeOutSpec, getEntityLayerStyle } from './presentation/entities/registry.js'
 
 export const heroesAppContent = Object.freeze({
@@ -101,6 +103,7 @@ export const heroesAppContent = Object.freeze({
     registerHillFortModule,
     registerUniversityModule,
     registerBlacksmithModule,
+    registerWarMachineFactoryModule,
     registerTownGateModule,
     registerSkeletonTransformerModule,
     registerTownVisitBonusesModule,
@@ -138,6 +141,7 @@ export const heroesAppContent = Object.freeze({
     registerHillFortViewModule,
     registerUniversityViewModule,
     registerBlacksmithViewModule,
+    registerWarMachineFactoryViewModule,
     registerHeroScreenViewModule,
     registerSpellBookViewModule,
     registerTownPortalViewModule,
