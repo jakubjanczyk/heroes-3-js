@@ -289,6 +289,13 @@ export const aWarMachineFactory = () =>
     placeable
   )
 
+// The tile is its entrance, the right of its two tiles.
+export const aRefugeeCamp = () =>
+  builder(
+    { id: 'refugee-camp-1', kind: 'REFUGEE_CAMP', type: 'REFUGEE_CAMP', tile: { x: 1, y: 0 } },
+    placeable
+  )
+
 // The tile is the bottom-right corner of the obstacle's picture; its type is a key of the
 // scenario's own `obstacles` definitions.
 export const anObstacle = () =>

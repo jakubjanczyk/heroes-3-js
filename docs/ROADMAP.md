@@ -1307,7 +1307,7 @@ The Marketplace and the Trading Post first, then the services one part each. See
 - [x] 7.16.3 **Hill Fort**: a visiting hero upgrades their army's creatures in its window, free at level 1, 25%, 50% and 75% of the town's price at levels 2-4, the full price above; see `docs/notes/2026-11-26-trading.md`, 7.16.3
 - [x] 7.16.6 **Black Market**: sells seven artifacts (three treasure, three minor, one major) for 2.5 times their cost, rolled on the first visit and never restocked; see `docs/notes/2026-12-20-black-market.md`
 - [x] 7.16.4 **University**: teaches four secondary skills, rolled on the first visit (never Necromancy), for 2000 gold each, in the window 6.5.26b built; its popup names them once visited; see `docs/notes/2026-11-26-trading.md`, 7.16.4
-- [ ] **Refugee Camp**: creatures for hire, a new kind each week
+- [x] 7.16.7 **Refugee Camp**: any visiting hero can hire one kind of creature, picked at random each week, as many as its weekly growth, at a town's price; see `docs/notes/2026-12-21-refugee-camp.md`
 - [ ] **Sanctuary**: a hero standing in it can't be attacked
 - [x] 7.16.9 **Den of Thieves**: tells the hero of its secret entrance, then opens the Thieves' Guild screen (8.1) with every row filled in, as with five Taverns; see `docs/notes/2026-12-21-den-of-thieves.md`
 - [ ] **Altar of Sacrifice**: trades artifacts or creatures for experience
