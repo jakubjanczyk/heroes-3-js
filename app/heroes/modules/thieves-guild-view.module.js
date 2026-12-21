@@ -1,6 +1,8 @@
 import {
   APP_FACT_HERO_HIRED,
   APP_FACT_TOWN_LEFT,
+  APP_UI_ADVENTURE_MAP_COVERED,
+  APP_UI_ADVENTURE_MAP_UNCOVERED,
   APP_UI_THIEVES_GUILD_UPDATED
 } from '../../events.js'
 import { defineModule } from '../../modules/shared/module-runtime.js'
@@ -9,10 +11,11 @@ import { createPlayerFlag } from '../presentation/player-flag.js'
 const CLOSING_KEYS = new Set(['Escape', 'Enter'])
 
 export const registerThievesGuildViewModule = defineModule(
-  ({ env }) => {
+  ({ emit, env }) => {
     const document = env.document
     const gameShell = document?.querySelector('.game-shell')
     let guildWindow = null
+    let coversAdventureMap = false
 
     function element(tagName, className, text) {
       const created = document.createElement(tagName)
@@ -122,6 +125,10 @@ export const registerThievesGuildViewModule = defineModule(
     function close() {
       guildWindow?.remove()
       guildWindow = null
+      if (coversAdventureMap) {
+        coversAdventureMap = false
+        emit(APP_UI_ADVENTURE_MAP_UNCOVERED, {})
+      }
     }
 
     function onClick(event) {
@@ -152,8 +159,13 @@ export const registerThievesGuildViewModule = defineModule(
       guildWindow.addEventListener('keydown', onKeyDown)
       guildWindow.addEventListener('mouseover', onMouseOver)
       render(report)
-      gameShell.querySelector('.town-screen')?.append(guildWindow)
+      const townScreen = gameShell.querySelector('.town-screen')
+      ;(townScreen ?? gameShell).append(guildWindow)
       guildWindow.querySelector('.thieves-guild').focus()
+      if (!townScreen) {
+        coversAdventureMap = true
+        emit(APP_UI_ADVENTURE_MAP_COVERED, {})
+      }
     }
 
     return {
@@ -169,6 +181,6 @@ export const registerThievesGuildViewModule = defineModule(
     id: 'thieves-guild-view',
     phase: 'view',
     consumes: [APP_UI_THIEVES_GUILD_UPDATED, APP_FACT_HERO_HIRED, APP_FACT_TOWN_LEFT],
-    produces: []
+    produces: [APP_UI_ADVENTURE_MAP_COVERED, APP_UI_ADVENTURE_MAP_UNCOVERED]
   }
 )
