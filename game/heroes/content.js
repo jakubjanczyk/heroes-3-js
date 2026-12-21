@@ -14,6 +14,7 @@ import { resourceGeneratorBehavior } from './entity-behaviors/resource-generator
 import { townBehavior } from './entity-behaviors/town.js'
 import { treasureChestBehavior } from './entity-behaviors/treasure-chest.js'
 import { universityBehavior } from './entity-behaviors/university.js'
+import { warMachineFactoryBehavior } from './entity-behaviors/war-machine-factory.js'
 import { fullMovementPoints } from './movement-points.js'
 import { heroesMovementRules } from './movement-rules.js'
 import { PRIMARY_SKILLS } from './primary-skills.js'
@@ -55,7 +56,8 @@ export const heroesContent = Object.freeze({
     resourceGeneratorBehavior,
     townBehavior,
     treasureChestBehavior,
-    universityBehavior
+    universityBehavior,
+    warMachineFactoryBehavior
   ]),
   movementRules: heroesMovementRules,
   startingMovementPoints: ({ hero, definitions }) => {

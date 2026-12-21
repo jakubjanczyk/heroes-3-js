@@ -141,7 +141,8 @@
 .entity--market,
 .entity--hill-fort,
 .entity--university,
-.entity--border-guard {
+.entity--border-guard,
+.entity--war-machine-factory {
   z-index: var(--z-entity-bonus-object);
   pointer-events: none;
   display: grid;

@@ -156,6 +156,7 @@ export async function loadGame({
     hillForts,
     universities,
     borderGuards,
+    warMachineFactories,
     factions,
     battleObstacles
   ] = await Promise.all([
@@ -182,6 +183,7 @@ export async function loadGame({
     fetchJsonOrEmpty(fetch, `${normalizedDataBaseUrl}/hill-forts.json`),
     fetchJsonOrEmpty(fetch, `${normalizedDataBaseUrl}/universities.json`),
     fetchJsonOrEmpty(fetch, `${normalizedDataBaseUrl}/border-guards.json`),
+    fetchJsonOrEmpty(fetch, `${normalizedDataBaseUrl}/war-machine-factories.json`),
     fetchJsonOrEmpty(fetch, `${normalizedDataBaseUrl}/factions.json`),
     fetchJsonOrEmpty(fetch, `${normalizedDataBaseUrl}/battle-obstacles.json`)
   ])
@@ -217,6 +219,7 @@ export async function loadGame({
     hillForts,
     universities,
     borderGuards,
+    warMachineFactories,
     factions,
     battleObstacles
   }

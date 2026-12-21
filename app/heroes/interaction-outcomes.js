@@ -15,7 +15,8 @@ import {
   INTERACTION_OUTCOME_KIND_RESOURCE_GENERATOR_VISITED,
   INTERACTION_OUTCOME_KIND_TOWN_VISITED,
   INTERACTION_OUTCOME_KIND_TREASURE_CHEST_FOUND,
-  INTERACTION_OUTCOME_KIND_UNIVERSITY_VISITED
+  INTERACTION_OUTCOME_KIND_UNIVERSITY_VISITED,
+  INTERACTION_OUTCOME_KIND_WAR_MACHINE_FACTORY_VISITED
 } from '../../game/heroes/interaction-kinds.js'
 import { BATTLE_DEFENDER_DWELLING_GUARDS } from '../../game/heroes/map-dwellings.js'
 import { describeMonsterGroupInText } from '../../game/heroes/monster-count.js'
@@ -30,6 +31,7 @@ import {
   APP_COMMAND_MAP_OBJECT_VISIT_REQUESTED,
   APP_COMMAND_MARKETPLACE_OPEN_REQUESTED,
   APP_COMMAND_UNIVERSITY_OPEN_REQUESTED,
+  APP_COMMAND_WAR_MACHINE_FACTORY_OPEN_REQUESTED,
   APP_FACT_ARTIFACT_PICKED_UP,
   APP_FACT_BATTLE_STARTED,
   APP_FACT_ENTITY_REMOVED,
@@ -330,6 +332,7 @@ export const heroesOutcomeEvents = Object.freeze([
   APP_COMMAND_MAP_OBJECT_VISIT_REQUESTED,
   APP_COMMAND_HILL_FORT_OPEN_REQUESTED,
   APP_COMMAND_UNIVERSITY_OPEN_REQUESTED,
+  APP_COMMAND_WAR_MACHINE_FACTORY_OPEN_REQUESTED,
   APP_COMMAND_MARKETPLACE_OPEN_REQUESTED,
   APP_UI_HERO_EXCHANGE_OPEN_REQUESTED,
   APP_COMMAND_HEROES_SPELLS_TEACH_REQUESTED
@@ -412,6 +415,25 @@ export const heroesOutcomeEffects = Object.freeze({
   }),
   [INTERACTION_OUTCOME_KIND_UNIVERSITY_VISITED]: (outcome) => ({
     facts: [{ type: APP_COMMAND_UNIVERSITY_OPEN_REQUESTED, detail: { entityId: outcome.entityId } }]
+  }),
+  [INTERACTION_OUTCOME_KIND_WAR_MACHINE_FACTORY_VISITED]: (outcome) => ({
+    modal: {
+      interactionKind: outcome.kind,
+      entityId: outcome.entityId,
+      entityType: outcome.entityType,
+      title: null,
+      message: 'Would you like to purchase War Machines?',
+      isQuestion: true
+    },
+    factsOnModalClosed: [],
+    eventsByChoice: {
+      yes: [
+        {
+          type: APP_COMMAND_WAR_MACHINE_FACTORY_OPEN_REQUESTED,
+          detail: { heroId: outcome.heroId, entityId: outcome.entityId }
+        }
+      ]
+    }
   }),
   [INTERACTION_OUTCOME_KIND_MARKET_VISITED]: (outcome) => ({
     facts: [
