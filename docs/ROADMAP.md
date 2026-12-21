@@ -1311,7 +1311,7 @@ The Marketplace and the Trading Post first, then the services one part each. See
 - [ ] **Sanctuary**: a hero standing in it can't be attacked
 - [ ] **Den of Thieves**: opens the Thieves' Guild screen (8.1)
 - [ ] 7.16.10 **Altar of Sacrifice**: trades artifacts or creatures for experience, by the hero's alignment, in two parts; see `docs/notes/2026-12-21-altar-of-sacrifice.md`
-  - [ ] 7.16.10a Artifacts: the altar on the map, and its window where good and neutral heroes give up artifacts for 1000 to 6000 experience each
+  - [x] 7.16.10a Artifacts: the altar on the map, and its window where good and neutral heroes give up artifacts for 1000 to 6000 experience each
   - [ ] 7.16.10b Creatures: evil and neutral heroes give up creatures for experience by their AI value; neutral heroes switch between the two windows
 - [x] 7.16.5 **War Machine Factory**: a visiting hero is asked whether to buy war machines, then the recruit window offers the Ballista, the First Aid Tent and the Ammo Cart, one of each the hero lacks, at the Blacksmith's prices; see `docs/notes/2026-11-26-trading.md`, 7.16.5
 - [ ] **Shipyard** on the map, with boats (7.10)

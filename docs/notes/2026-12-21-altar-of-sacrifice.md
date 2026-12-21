@@ -54,6 +54,8 @@ Checked against the Heroes 3 wiki's raw page source (Altar of Sacrifice, Alignme
 - **An evil hero's visit opens nothing until 7.16.10b.** Neutral heroes get the artifacts window with no switch until then.
 - What is on the altar isn't saved: a reload closes the window with every artifact still the hero's.
 - **Sacrificing** saves the existing `fact.hero.artifacts.changed` with what is left, then asks for the experience with `command.hero.experience.gain.requested`, which adds Learning and opens the level-up windows. No new saved fact, and every screen that shows artifacts already follows that one.
+- A hero who learns Learning on the level-up a sacrifice gives sees the other artifacts' experience go up at once.
+- **Enter and Escape** go to the message on top first: the shared shortcuts (`app/modules/keyboard-shortcuts.module.js`) now look at an open message before the windows behind it. Before, Enter on the level-up popup also pressed the altar's Done.
 - The computer's heroes don't visit it (8.4).
 
 ## Left for later
@@ -62,14 +64,11 @@ Checked against the Heroes 3 wiki's raw page source (Altar of Sacrifice, Alignme
 - The computer using it (8.4). Its picture (10.1) and sounds (10.4).
 - Status bar help inside the window (the engine's help texts for its buttons aren't in the wiki's text files, so ours are our own wording).
 
-## For the build (7.16.10a)
+## How it is built
 
-- **Rules**, new `game/heroes/altar-of-sacrifice.js`: `maySacrificeArtifacts(hero, definitions)`, `artifactExperience(artifactId, hero, definitions)` (with `experienceWithLearning`, `game/heroes/secondary-skills.js:153`), the hero's artifacts as a list of places (`{ slot }` or `{ backpack }`, as `takeArtifact` in `game/heroes/artifacts.js:321` takes them), and the artifacts without a set of places (backpack frames from the last to the first, so the others keep their numbers). Definitions through `artifactDefinition` (`:64`), war machines through `isWarMachine` (`:73`). To the next level: `experienceToNextLevel` (`game/heroes/hero-experience.js:7`).
-- **Domain**, new `app/heroes/modules/altar-of-sacrifice.module.js`, shaped like `war-machine-factory.module.js` (`visitorOf`): it also listens to `command.marketplace.open.requested`, which the visit already sends for a `MARKET` (`app/heroes/interaction-outcomes.js:438`), and answers only for a market with `sacrifices`. `marketplace.module.js` ignores such a market, as it has no `marketplaces` (`marketTraderOf`).
-- **View**, new `app/heroes/modules/altar-of-sacrifice-view.module.js`: keeps which places are on the altar and sums their experience; covers and uncovers the adventure map and leaves Enter and Escape to a message on top, as `marketplace-view.module.js` does (`mount`, `close`, `onKeyDown`). Artifact pictures and popup from `app/heroes/presentation/artifacts.js`. A new `<template>` in `index.html` and `game/ui/altar-of-sacrifice.css`, imported in `styles.css`.
-- **Events** in `app/events.js`: `command.altar.sacrifice.requested { entityId, places }`, `ui.altar.updated`. Both modules registered in `app/heroes/content.js`.
-- **Tests**: new `tests/behavior/behavior.altar-of-sacrifice.test.js`, set up as `behavior.black-market.test.js` (its own `ARTIFACTS`, `walkTo`), with `aMarket()` given the altar's type and made-up classes and factions. Helpers for the window in `tests/behavior/adventure-panels.utils.js`; `readHeroScreenArtifacts` and `readHeroScreenBackpack` (`hero-screen.utils.js:143`, `:153`), `queryLevelUpPopup` (`adventure-panels.utils.js:260`) and `createMemoryEventLog` exist.
-- **Demo map**: entrance (9, 13), blocked tile (8, 13), both free today, right beside Valeska at (10, 13), who wears three relics; clear of the parts in progress (Refugee Camp (3, 15), Sanctuary (11, 16), Den of Thieves (8, 15)). Check again with `node scripts/demo-map.mjs 8,13`.
+- Rules: `game/heroes/altar-of-sacrifice.js`. Domain: `app/heroes/modules/altar-of-sacrifice.module.js`, which answers `command.marketplace.open.requested` for a market with `sacrifices`. View: `app/heroes/modules/altar-of-sacrifice-view.module.js`, which alone knows what is on the altar.
+- Tests: `tests/behavior/behavior.altar-of-sacrifice.test.js`.
+- Demo map: entrance (9, 13), beside Valeska, who wears three relics.
 
 ## For 7.16.10b
 

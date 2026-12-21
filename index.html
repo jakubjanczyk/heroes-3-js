@@ -717,6 +717,34 @@
       </div>
     </template>
 
+    <template id="altar-of-sacrifice-template">
+      <div class="town-hall-backdrop">
+        <section class="altar message-box" role="dialog" aria-modal="true" aria-label="Altar of Sacrifice" tabindex="-1">
+          <h2 class="altar__title window-title">Altar of Sacrifice</h2>
+          <div class="altar__half">
+            <h3 class="altar__subtitle" data-altar="hero-title"></h3>
+            <ul class="altar__artifacts" data-altar="hero"></ul>
+          </div>
+          <div class="altar__half">
+            <h3 class="altar__subtitle">Sacrifice artifacts for experience</h3>
+            <ul class="altar__artifacts" data-altar="altar" aria-label="Altar"></ul>
+          </div>
+          <dl class="altar__experience">
+            <div><dt id="altar-next-level">Experience needed to reach next level</dt><dd data-altar="next-level" aria-labelledby="altar-next-level"></dd></div>
+            <div><dt id="altar-total">Total experience on the Altar</dt><dd data-altar="total" aria-labelledby="altar-total"></dd></div>
+          </dl>
+          <div class="altar__buttons">
+            <button class="building-window__button altar__button" type="button" data-altar-action="all">All artifacts</button>
+            <button class="building-window__button altar__button" type="button" data-altar-action="backpack">Backpack</button>
+            <button class="building-window__button altar__button" type="button" data-altar-action="sacrifice">Sacrifice</button>
+            <button class="building-window__button" type="button" data-altar-action="done" aria-label="Done" aria-keyshortcuts="Enter Escape" title="Done (Enter)">
+              <svg class="town-hall__check" viewBox="0 0 24 16" aria-hidden="true"><path d="M5 8.5 L9.5 13 L19 3" /></svg>
+            </button>
+          </div>
+        </section>
+      </div>
+    </template>
+
     <template id="university-template">
       <div class="town-hall-backdrop">
         <section class="university message-box" role="dialog" aria-modal="true" aria-label="University" tabindex="-1">
