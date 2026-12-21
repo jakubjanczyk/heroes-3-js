@@ -17,24 +17,31 @@ export function specialtyResourceOf(hero, definitions) {
   return Object.keys(income)[0] ?? null
 }
 
-const NO_CREATURE_BONUS = Object.freeze({ attack: 0, defense: 0, speed: 0 })
+export const NO_SPECIALTY_BONUS = Object.freeze({ attack: 0, defense: 0, speed: 0, damage: 0 })
 const PERCENT_PER_STEP = 5
 
 const percentOf = (value, percent) => Math.ceil((value * percent) / 100)
 
+export const raiseDamage = ({ min, max }, bonus) => ({ min: min + bonus, max: max + bonus })
+
 // The specialty's creature and its upgrade gain 5% of their own Attack and Defense for every n
-// levels of the hero, n being the creature's level, and +1 Speed at any level.
+// levels of the hero, n being the creature's level, and +1 Speed at any level, unless the specialty
+// has a fixed bonus.
 export function specialtyCreatureBonus(hero, creature, definitions) {
-  const specialCreature = specialtyOf(hero, definitions)?.creature
+  const { creature: specialCreature, creatureBonus } = specialtyOf(hero, definitions) ?? {}
   const monsters = definitions?.monsters ?? {}
   const special = monsters[specialCreature]
   if (!special || (creature !== specialCreature && creature !== special.upgradesTo)) {
-    return NO_CREATURE_BONUS
+    return NO_SPECIALTY_BONUS
+  }
+  if (creatureBonus) {
+    return { ...NO_SPECIALTY_BONUS, ...creatureBonus }
   }
   const { attack, defense, abilities = [] } = monsters[creature] ?? special
   const steps = Math.floor(levelForExperience(hero.experience ?? 0) / (special.tier ?? 1))
   const percent = steps * PERCENT_PER_STEP
   return {
+    ...NO_SPECIALTY_BONUS,
     attack: percentOf(attack, percent),
     defense: percentOf(defense, percent),
     speed: abilities.includes('warMachine') ? 0 : 1
@@ -67,6 +74,12 @@ export function specialtySpellPercent(hero, spellId, targetTier, definitions) {
   }
   const level = levelForExperience(hero.experience ?? 0)
   return SPELL_PERCENT_PER_LEVEL * Math.floor(level / Math.max(1, targetTier ?? 1))
+}
+
+export function specialtySpellDamagePercent(hero, spellId, definitions) {
+  return specialtyOf(hero, definitions)?.spell === spellId
+    ? (definitions?.spells?.[spellId]?.specialty?.damagePercent ?? 0)
+    : 0
 }
 
 const POINTS_BY_TIER = [3, 3, 2, 2, 1, 1, 0]
