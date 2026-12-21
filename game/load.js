@@ -155,6 +155,7 @@ export async function loadGame({
     markets,
     hillForts,
     universities,
+    borderGuards,
     warMachineFactories,
     factions,
     battleObstacles
@@ -181,6 +182,7 @@ export async function loadGame({
     fetchJsonOrEmpty(fetch, `${normalizedDataBaseUrl}/markets.json`),
     fetchJsonOrEmpty(fetch, `${normalizedDataBaseUrl}/hill-forts.json`),
     fetchJsonOrEmpty(fetch, `${normalizedDataBaseUrl}/universities.json`),
+    fetchJsonOrEmpty(fetch, `${normalizedDataBaseUrl}/border-guards.json`),
     fetchJsonOrEmpty(fetch, `${normalizedDataBaseUrl}/war-machine-factories.json`),
     fetchJsonOrEmpty(fetch, `${normalizedDataBaseUrl}/factions.json`),
     fetchJsonOrEmpty(fetch, `${normalizedDataBaseUrl}/battle-obstacles.json`)
@@ -216,6 +218,7 @@ export async function loadGame({
     markets,
     hillForts,
     universities,
+    borderGuards,
     warMachineFactories,
     factions,
     battleObstacles
