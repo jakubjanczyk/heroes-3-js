@@ -356,6 +356,7 @@
     {"id": "corpse-1", "kind": "BONUS_OBJECT", "type": "CORPSE", "tile": {"x": 3, "y": 11}},
     {"id": "sign-1", "kind": "BONUS_OBJECT", "type": "SIGN", "message": "Welcome, traveller. The town lies just to the north.", "tile": {"x": 9, "y": 11}},
     {"id": "sign-2", "kind": "BONUS_OBJECT", "type": "SIGN", "tile": {"x": 12, "y": 15}},
+    {"id": "sanctuary-1", "kind": "BONUS_OBJECT", "type": "SANCTUARY", "tile": {"x": 11, "y": 16}},
     {"id": "bonus-2", "kind": "BONUS_OBJECT", "type": "MERCENARY_CAMP", "tile": {"x": 4, "y": 1}},
     {"id": "bank-1", "kind": "BONUS_OBJECT", "type": "CYCLOPS_STOCKPILE", "tile": {"x": 1, "y": 0}},
     {"id": "bank-2", "kind": "BONUS_OBJECT", "type": "GRIFFIN_CONSERVATORY", "tile": {"x": 3, "y": 8}},

@@ -203,7 +203,11 @@ export function createMovementSystem({
     return (
       !destinationOccupant ||
       destinationOccupant.id === hero.id ||
-      entityBehaviors.isArrivalInteractionEntity(destinationOccupant)
+      (entityBehaviors.isArrivalInteractionEntity(destinationOccupant) &&
+        !entityBehaviors.isSheltered(destinationOccupant, {
+          ...getArrivalContext(),
+          standsOn: occupancy.getObjectAt(toTile)
+        }))
     )
   }
 
