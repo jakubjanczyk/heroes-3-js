@@ -1,0 +1,14 @@
+import { dwellingCreature, isFreeDwelling } from '../map-dwellings.js'
+import { dwellingAvailable } from './map-objects.js'
+
+export function creaturesForHireAt(state, entityId, definitions) {
+  const type = state.dwellings[entityId]?.type
+  const creature = dwellingCreature(type, definitions)?.creature
+  return creature
+    ? {
+        creature,
+        available: dwellingAvailable(state, entityId),
+        isFree: isFreeDwelling(type, definitions)
+      }
+    : null
+}
