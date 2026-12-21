@@ -6,7 +6,7 @@ import {
   getStackMorale,
   getStackSpeed
 } from './battle-stats.js'
-import { specialtyCreatureBonus } from './hero-specialty.js'
+import { NO_SPECIALTY_BONUS, raiseDamage, specialtyCreatureBonus } from './hero-specialty.js'
 import { describeMoraleOrLuckValue, getHeroLuck, getHeroMorale } from './morale-and-luck.js'
 import { getHeroPrimarySkills } from './primary-skills.js'
 
@@ -42,9 +42,7 @@ function statRows({ attack, defense, shots = '', damage, health, healthLeft = ''
 
 function statsOf(creature, definition, hero, definitions) {
   const shooter = definition.abilities?.includes('ranged')
-  const specialty = hero
-    ? specialtyCreatureBonus(hero, creature, definitions)
-    : { attack: 0, defense: 0, speed: 0 }
+  const specialty = hero ? specialtyCreatureBonus(hero, creature, definitions) : NO_SPECIALTY_BONUS
   return statRows({
     attack: withStackValue(
       definition.attack,
@@ -55,7 +53,7 @@ function statsOf(creature, definition, hero, definitions) {
       definition.defense + specialty.defense + heroSkill(hero, 'defense', definitions)
     ),
     shots: shooter ? String(definition.shots ?? 0) : '',
-    damage: damageText(definition.damage),
+    damage: damageText(raiseDamage(definition.damage, specialty.damage)),
     health: String(definition.health),
     speed: withStackValue(definition.speed, definition.speed + specialty.speed)
   })
