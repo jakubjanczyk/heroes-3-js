@@ -32,27 +32,14 @@ Checked against the Heroes 3 wiki's raw page source (Refugee Camp, `Translation_
 - Recruiting closes the window, as at a dwelling.
 - The popup has a second line, "9 Archers", once visited this week; the name alone before that and when none are left. The wording is ours.
 - The computer's heroes don't visit it (8.4).
-- On the demo map: entrance at (3, 15), blocked tile (2, 15), south of the start near the War Machine Factory. Both were free on 2026-12-21 (`node scripts/demo-map.mjs 2,17`); check again at build time, and that a hero can walk there.
+- On the demo map: entrance at (3, 15), blocked tile (2, 15), south of the start near the War Machine Factory.
 
-## Refactor first
+## How it works
 
-Two small commits at the start of the PR, both covered by existing behavior tests:
-
-- `app/heroes/modules/dwellings.module.js:34` (`recruitOffer`) reads the creature, the number left and whether it is free straight from the dwelling. Move that into one lookup by entity id returning `{ creature, available, isFree }`, which the camp then also answers, so the recruit window, payment and the no-room message are shared.
-- The map drawing of the Hill Fort, University, market and War Machine Factory (`app/heroes/presentation/entities/`) is the same footprint arithmetic four times. Move it into `shared.js` there, so the camp isn't a fifth copy.
-
-## For the build
-
-- Behaviour: like `game/heroes/entity-behaviors/war-machine-factory.js`, registered in `game/heroes/content.js:59`; kinds in `game/heroes/interaction-kinds.js:14,30`; the outcome in `app/heroes/interaction-outcomes.js` beside `:397`, sending a new `command.refugeeCamp.visit.requested { heroId, entityId }` (also in the list at `:314`).
-- Data: `game/load.js:158,219` and its fetch list (`refugeeCamps`), `tests/behavior/app.utils.js:200`; the name in `DEFINITIONS_KEY_BY_KIND` (`game/heroes/status-bar-text.js:16`); drawing registered in `app/heroes/presentation/entities/registry.js:32`, CSS in `game/ui/entities.css:144`.
-- Roll: a pure `rollCampCreature({ monsters, random })` in a new `game/heroes/refugee-camp.js`; `random` from the module config, as `university.module.js` does.
-- State: a new slice `game/heroes/state/refugee-camps.js`, `{ [entityId]: { creature, available } }`:
-  - `fact.refugeeCamp.creatureRolled { entityId, creature, count }` (new, saved: `app/events.js` beside `:239` and `:390`) sets it;
-  - `fact.dwelling.creatures.recruited` lowers `available` for an id it knows (the dwellings slice ignores ids it doesn't, `game/heroes/state/map-objects.js:87`);
-  - `fact.turn.ended` on day 1 empties it, as `renewWeeklyGrowth` (`map-objects.js:51`) finds the day.
-- Domain module `app/heroes/modules/refugee-camp.module.js`: on a visit by the viewing player's hero, rolls if the week has no creature, then opens the deserted message or the question (`ui.notice.opened` with `isQuestion` and a `subject`, as `stack-upgrade.module.js:31`). On Yes it emits `ui.dwelling.recruit.openRequested`, which the dwellings module answers. `dwelling-recruit-view.module.js` needs no change. Register it in `app/heroes/content.js:106`.
-- Popup: `game/heroes/info-popup-text.js:30` and `app/heroes/modules/info-popup.module.js:75`, as the University's skills.
-- Tests: a new `tests/behavior/behavior.refugee-camp.test.js`, set up like `behavior.war-machine-factory.test.js`, with an `aRefugeeCamp()` builder beside `aWarMachineFactory()` (`tests/behavior/builders.js:267`), a few creatures of its own as `monsters`, and `random` in `appConfig` to pick one. Helpers: `recruit-window.utils.js`, `answerQuestion`, `endTurns`, `readArmySlots`, `expectResourceTotal` (`adventure-panels.utils.js`).
+- `game/heroes/refugee-camp.js` rolls the creature; `fact.refugeeCamp.creatureRolled { entityId, creature, count }` saves it, and the `refugeeCamps` slice keeps what is left until the week ends.
+- `app/heroes/modules/refugee-camp.module.js` rolls on the week's first visit and asks the question. On Yes it opens the dwellings' recruit window.
+- `creaturesForHireAt` (`game/heroes/state/recruit-sources.js`) says which creature, how many and whether free, for a dwelling or a camp alike, so the window, the payment and the no-room message are shared. Hiring at a camp saves the dwellings' `fact.dwelling.creatures.recruited`.
+- Recruiting itself and a full army are tested at the dwellings (`behavior.map-dwellings.test.js`); `behavior.refugee-camp.test.js` tests what the camp does differently.
 
 ## Left for later
 

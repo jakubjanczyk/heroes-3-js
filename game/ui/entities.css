@@ -142,6 +142,7 @@
 .entity--hill-fort,
 .entity--university,
 .entity--border-guard,
+.entity--refugee-camp,
 .entity--war-machine-factory {
   z-index: var(--z-entity-bonus-object);
   pointer-events: none;
