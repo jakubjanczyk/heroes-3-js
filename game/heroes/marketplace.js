@@ -44,3 +44,15 @@ export function creatureSaleRate(marketplace, marketplaceCount, goldCost, receiv
   }
   return { give: Math.floor((2 * worth + share) / (2 * share)), receive: 1 }
 }
+
+// Gold pays an artifact's cost over its share of it; any other resource counts for half its worth.
+export function artifactPrice(marketplace, marketplaceCount, cost, given) {
+  const percent = shareOf(marketplace?.artifactShares, marketplaceCount)
+  const kind = marketplace?.kinds?.[given]
+  const worth = marketplace?.worths?.[kind] ?? 0
+  const paidWorth = kind === 'gold' ? worth : worth / 2
+  if (!cost || !percent || !paidWorth) {
+    return null
+  }
+  return Math.max(1, Math.round((cost * 100) / (percent * paidWorth)))
+}

@@ -32,8 +32,9 @@ Checked against the Heroes 3 wiki's raw page source (Black Market, Artifact Merc
 
 - The Black Market is a `MARKET` (the Trading Post's kind, as the trading note foresaw): `game/data/markets.json` gets `BLACK_MARKET: { name: "Black Market", footprint: [{x:-1,y:0}], marketplaces: 5, sells: "artifacts", stock: ["TREASURE","TREASURE","TREASURE","MINOR","MINOR","MINOR","MAJOR"] }`. The map behaviour, drawing, status bar name and visit outcome are the Trading Post's, so no new entity kind.
 - **When the artifacts are rolled**: on the first visit, as the University's skills (7.16.4): nobody sees them before, so it looks the same as rolling on day 1 and needs no game-start roll. Saved as a new fact `fact.blackMarket.stocked { entityId, artifacts }` in a new state slice `game/heroes/state/black-markets.js`. A scenario entity can set `"artifacts"` (seven ids) to fix them (tests, the demo map); still saved by the same fact on the first visit.
-- **A purchase is one fact**, `fact.blackMarket.artifactBought { entityId, player, heroId, artifact, slot, given: { GOLD_PILE: 2500 } }`: the black-market slice empties that place, the kingdoms slice takes the resource, the hero slice puts the artifact on (`putOnArtifact`). One fact per decision (9.5).
-- The marketplace domain module opens the window in a third mode, `artifacts`, for a market whose data `sells` artifacts; only the viewing player's hero standing on the entrance can buy, as at the Trading Post. Prices are worked out in `game/heroes/black-market.js` (pure): `artifactPrice(cost, resourceType)` and `rollBlackMarketStock(stock, definitions, random)`, which uses `randomArtifactOfClass` (`game/heroes/artifacts.js:30`).
+- **A purchase is one fact**, `fact.blackMarket.artifactBought { entityId, player, heroId, index, artifact, given: { GOLD_PILE: 2500 } }` (`index` is its place among the seven, as the same artifact can be there twice): the black-market slice empties that place, the kingdoms slice takes the resource, the hero slice puts the artifact on (`putOnArtifact`). One fact per decision (9.5).
+- The marketplace domain module opens the window in a third mode, `artifacts`, for a market whose data `sells` artifacts; only the viewing player's hero standing on the entrance can buy, as at the Trading Post. The price is `artifactPrice` in `game/heroes/marketplace.js`, from `artifactShares` in `marketplace.json` (by Marketplaces, ready for the Artifact Merchants).
+- A purchase counts as any other artifact gained: it can complete a combination, whose question opens over the window, and win a scenario whose goal is that artifact.
 - The view draws the seven artifacts by name (no artifact pictures yet, as elsewhere) in the right panel, with the price under each once a resource is picked.
 - Paying with any resource and allowing doubles follow the engine.
 - The popup shows the name only.
@@ -47,15 +48,6 @@ Checked against the Heroes 3 wiki's raw page source (Black Market, Artifact Merc
 - Artifact pictures (10.1).
 - The computer using it (8.4).
 - Artifacts the scenario disallows not being rolled (scenario options, 9.1).
-
-## For the build
-
-- Data: `game/data/markets.json` (entry above); `tests/behavior/behavior.trading-post.test.js:34` shows a test passing its own `markets` definitions.
-- Domain: `app/heroes/modules/marketplace.module.js`: `marketTraderOf` `:41`, `show` `:100` (branch to an `showArtifacts` for `sells: "artifacts"`), `trade` `:120` (a new `command.blackMarket.purchase.requested { entityId, artifactIndex, given }`), `entitiesOfKind` `:224`; random from the module config as `app/heroes/modules/visitable-objects.module.js:134` does.
-- Facts: `app/events.js` beside `APP_FACT_UNIVERSITY_SKILLS_ROLLED` (`:234`) and in the saved facts list; slice like `game/heroes/state/universities.js`; hero side like `fact.artifact.pickedUp` (`game/heroes/state/hero-details.js:248`); resources in `game/heroes/state/kingdoms.js` (as `fact.resources.traded`).
-- Full backpack: `hasFullBackpack` and `canWear` (`game/heroes/artifacts.js:27`, `:191`); message in the window's own message box as the view shows others.
-- View: `app/heroes/modules/marketplace-view.module.js` (`sellsCreatures` `:53`, title `:246`): a third mode; markup in `index.html`'s marketplace dialog.
-- Tests: new `tests/behavior/behavior.black-market.test.js`, set up like `behavior.trading-post.test.js` with `aMarket().ofType('BLACK_MARKET')` or an `aBlackMarket()` builder beside `aMarket()` (`tests/behavior/builders.js:232`) with `offering(...artifacts)`; trading-window helpers in `tests/behavior/town-screen.utils.js:709-860` (`queryMarketplace`, `readMerchantLine`, `pickResourceToGive`, `trade`, `closeMarketplace`), plus new `pickArtifactToBuy` / `readArtifactsForSale` there; hero screen helpers to see the bought artifact.
 
 ## Not checked
 

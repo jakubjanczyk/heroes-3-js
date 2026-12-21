@@ -302,6 +302,12 @@ export async function answerQuestion(user, title, answer) {
   await user.click(within(question).getByRole('button', { name: answer }))
 }
 
+// The browser moves the focus to an opened message's OK; jsdom doesn't.
+export async function pressEnterOnMessage(user) {
+  within(getInteractionModal()).getByRole('button', { name: 'OK' }).focus()
+  await user.keyboard('{Enter}')
+}
+
 export async function closeInteractionModal(user) {
   const okButton = getInteractionModalOkButton()
   expect(okButton).toBeTruthy()

@@ -17,6 +17,7 @@ import { fullMovementPoints } from './movement-points.js'
 import { heroesMovementRules } from './movement-rules.js'
 import { PRIMARY_SKILLS } from './primary-skills.js'
 import { heroesRoadTypes } from './road-types.js'
+import { blackMarketsSlice } from './state/black-markets.js'
 import { fogSlice } from './state/fog.js'
 import { heroDetailsSlice, heroStartingSecondarySkills } from './state/hero-details.js'
 import { kingdomsSlice } from './state/kingdoms.js'
@@ -81,6 +82,7 @@ export const heroesContent = Object.freeze({
     tavernSlice,
     mageGuildsSlice,
     universitiesSlice,
+    blackMarketsSlice,
     nativeTerrainsSlice,
     fogSlice,
     scenarioGoalSlice

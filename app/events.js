@@ -97,6 +97,7 @@ export const APP_COMMAND_UNIVERSITY_OPEN_REQUESTED = 'command.university.open.re
 export const APP_COMMAND_UNIVERSITY_LEARN_REQUESTED = 'command.university.learn.requested'
 export const APP_COMMAND_MARKETPLACE_OPEN_REQUESTED = 'command.marketplace.open.requested'
 export const APP_COMMAND_MARKETPLACE_TRADE_REQUESTED = 'command.marketplace.trade.requested'
+export const APP_COMMAND_BLACK_MARKET_PURCHASE_REQUESTED = 'command.blackMarket.purchase.requested'
 export const APP_COMMAND_FREELANCERS_GUILD_OPEN_REQUESTED =
   'command.freelancersGuild.open.requested'
 export const APP_COMMAND_FREELANCERS_GUILD_SALE_REQUESTED =
@@ -232,6 +233,9 @@ export const APP_FACT_HERO_WENT_TO_TAVERN = 'fact.hero.wentToTavern'
 export const APP_FACT_MAGE_GUILD_SPELLS_ROLLED = 'fact.mageGuild.spellsRolled'
 // The four skills a University on the map offers, drawn on its first visit.
 export const APP_FACT_UNIVERSITY_SKILLS_ROLLED = 'fact.university.skillsRolled'
+// The artifacts a Black Market offers, drawn on its first visit; it is never restocked.
+export const APP_FACT_BLACK_MARKET_STOCKED = 'fact.blackMarket.stocked'
+export const APP_FACT_BLACK_MARKET_ARTIFACT_BOUGHT = 'fact.blackMarket.artifactBought'
 export const APP_FACT_HERO_SPELL_BOOK_BOUGHT = 'fact.hero.spellBook.bought'
 export const APP_FACT_HERO_SPELLS_LEARNED = 'fact.hero.spells.learned'
 export const APP_FACT_HERO_ADVENTURE_SPELL_CAST = 'fact.hero.adventureSpell.cast'
@@ -379,6 +383,8 @@ const APP_PERSISTED_FACT_TYPES = new Set([
   APP_FACT_TAVERN_HEROES_OFFERED,
   APP_FACT_MAGE_GUILD_SPELLS_ROLLED,
   APP_FACT_UNIVERSITY_SKILLS_ROLLED,
+  APP_FACT_BLACK_MARKET_STOCKED,
+  APP_FACT_BLACK_MARKET_ARTIFACT_BOUGHT,
   APP_FACT_HERO_SPELL_BOOK_BOUGHT,
   APP_FACT_HERO_SPELLS_LEARNED,
   APP_FACT_HERO_ADVENTURE_SPELL_CAST
