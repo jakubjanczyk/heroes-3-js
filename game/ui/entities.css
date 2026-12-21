@@ -140,7 +140,8 @@
 .entity--bonus-object,
 .entity--market,
 .entity--hill-fort,
-.entity--university {
+.entity--university,
+.entity--war-machine-factory {
   z-index: var(--z-entity-bonus-object);
   pointer-events: none;
   display: grid;
