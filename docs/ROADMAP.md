@@ -752,7 +752,7 @@ In three parts.
 #### 5.8 later
 - [x] The Resistance skill's chance a hostile spell fails on a stack: the player's spells on an enemy hero's army, and on the player's own stacks in the player's own area spells (8.1.7b). Against enemies that cast, it comes with them (8.3, 6.5)
 - [ ] Destroy Undead (planned in `docs/notes/2026-11-01-casting-in-battle.md`): not aimed, it hits every undead stack on both sides; "That spell will affect no one!" with no undead; its own combat log line
-- [ ] Fire Wall, Force Field, Quicksand, Land Mine and Remove Obstacle, with obstacles on the battlefield (5.3), and Expert Dispel clearing them; Earthquake with sieges (5.10)
+- [ ] Fire Wall, Force Field, Quicksand, Land Mine and Remove Obstacle, with obstacles on the battlefield (5.3), and Expert Dispel clearing them; Earthquake with sieges (5.10); Luna's specialty doubles Fire Wall's damage (6.5.27)
 - [ ] The four Summon Elemental spells, Resurrection and Animate Dead, with the elementals and the dead counted; a computer hero weighs them as 5.7b.5c weighs Cure, Clone and Sacrifice (`docs/notes/2026-11-27-smarter-combat-ai.md`)
   - First split the Pit Lords' `summonDemons` (`game/heroes/battle.js`, 6.5.8e): a general `addSummonedStack(battle, { side, creature, count, hex, permanent })` that puts a new stack on the battlefield with its side's traits, which the elementals use with `permanent: false`, and the corpse part (which corpses, the Demons taking the corpse's slot) calling it
 - [ ] Enemy heroes casting, and the combat AI and Auto combat casting (8.1, 5.7b)
@@ -1011,6 +1011,7 @@ In parts. See `docs/notes/2026-11-24-town-factions.md`.
   - [x] 6.5.26a Conflux's town and its buildings: its dwellings, Hall, Mage Guild to level 5 with its spell odds, the Castle's moat (70 damage) and arrow towers, the Garden of Life, and the Blacksmith's Ballista
   - [x] 6.5.26b The Magic University: a hero in the town buys Air, Fire, Earth or Water Magic for 2000 gold, with the University window (7.16); see `docs/notes/2026-12-20-magic-university.md`
   - [x] 6.5.26c Conflux's town picture: its backdrop, its buildings' art and its Mage Guild window; see `docs/notes/2026-11-24-town-factions.md`, 6.5.26c
+- [ ] 6.5.27 Conflux's heroes and hero classes (Planeswalkers and Elementalists), with the fixed creature, Magic Arrow and Disrupting Ray specialties, its seven map dwellings and the tavern's Conflux odds; see `docs/notes/2026-11-24-town-factions.md`, 6.5.27
 - [ ] Then each faction in three parts (its creatures; its town, special buildings, Mage Guild and walls; its heroes and map dwellings), in the order Rampart, Tower, Inferno, Necropolis, Dungeon, Stronghold, Fortress, Conflux
 - [ ] Each faction has unique buildings, creatures, and town view
 - [ ] Minimum viable: **Castle** faction fully implemented
