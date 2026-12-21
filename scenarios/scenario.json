@@ -344,6 +344,8 @@
     {"id": "generator-1", "kind": "RESOURCE_GENERATOR", "type": "WINDMILL", "tile": {"x": 4, "y": 8}},
     {"id": "generator-2", "kind": "RESOURCE_GENERATOR", "type": "WATER_WHEEL", "tile": {"x": 11, "y": 3}},
     {"id": "generator-3", "kind": "RESOURCE_GENERATOR", "type": "MYSTICAL_GARDEN", "tile": {"x": 3, "y": 13}},
+    {"id": "keymasters-tent-1", "kind": "BONUS_OBJECT", "type": "KEYMASTERS_TENT_RED", "tile": {"x": 17, "y": 9}},
+    {"id": "border-guard-1", "kind": "BORDER_GUARD", "type": "BORDER_GUARD_RED", "tile": {"x": 16, "y": 12}},
     {"id": "bonus-1", "kind": "BONUS_OBJECT", "type": "LEARNING_STONE", "tile": {"x": 2, "y": 5}},
     {"id": "campfire-1", "kind": "BONUS_OBJECT", "type": "CAMPFIRE", "tile": {"x": 5, "y": 8}},
     {"id": "lean-to-1", "kind": "BONUS_OBJECT", "type": "LEAN_TO", "tile": {"x": 4, "y": 7}},

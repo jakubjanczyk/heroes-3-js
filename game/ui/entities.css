@@ -141,6 +141,7 @@
 .entity--market,
 .entity--hill-fort,
 .entity--university,
+.entity--border-guard,
 .entity--war-machine-factory {
   z-index: var(--z-entity-bonus-object);
   pointer-events: none;
@@ -165,6 +166,13 @@
   );
   background: var(--walkable-tiles, none), color-mix(in oklab, oklch(0.52 0.07 60) 86%, black 10%);
   background-origin: border-box;
+}
+
+.entity--border-guard,
+.entity--bonus-object[class*="keymasters-tent"] {
+  padding: 0;
+  font-size: 8px;
+  line-height: 1;
 }
 
 .entity--artifact {

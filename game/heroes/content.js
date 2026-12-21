@@ -1,6 +1,7 @@
 import { artifactLandMovementPoints, startingArtifacts } from './artifacts.js'
 import { artifactBehavior } from './entity-behaviors/artifact.js'
 import { bonusObjectBehavior } from './entity-behaviors/bonus-object.js'
+import { borderGuardBehavior } from './entity-behaviors/border-guard.js'
 import { dwellingBehavior } from './entity-behaviors/dwelling.js'
 import { heroBehavior } from './entity-behaviors/hero.js'
 import { hillFortBehavior } from './entity-behaviors/hill-fort.js'
@@ -44,6 +45,7 @@ export const heroesContent = Object.freeze({
   entityBehaviors: Object.freeze([
     artifactBehavior,
     bonusObjectBehavior,
+    borderGuardBehavior,
     dwellingBehavior,
     heroBehavior,
     hillFortBehavior,

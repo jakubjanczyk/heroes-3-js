@@ -227,6 +227,13 @@ export const aBonusObject = () =>
     placeable
   )
 
+// Its type is a key of the scenario's own `borderGuards` definitions.
+export const aBorderGuard = () =>
+  builder(
+    { id: 'guard-1', kind: 'BORDER_GUARD', type: 'BORDER_GUARD_RED', tile: { x: 1, y: 0 } },
+    placeable
+  )
+
 // TRADING_POST; the tile is its entrance, the right of its two tiles.
 export const aMarket = () =>
   builder({ id: 'market-1', kind: 'MARKET', type: 'TRADING_POST', tile: { x: 1, y: 0 } }, placeable)
