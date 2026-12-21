@@ -67,6 +67,7 @@ import { registerUniversityModule } from './modules/university.module.js'
 import { registerUniversityViewModule } from './modules/university-view.module.js'
 import { registerVisitableObjectsModule } from './modules/visitable-objects.module.js'
 import { getEntityFadeOutSpec, getEntityLayerStyle } from './presentation/entities/registry.js'
+import { installGriffinStyle } from './presentation/griffin-map.js'
 
 export const heroesAppContent = Object.freeze({
   ...heroesContent,
@@ -75,6 +76,7 @@ export const heroesAppContent = Object.freeze({
   // The next of the hero's queued interactions waits for the battle under way to be won.
   queuedInteractionsResumeOn: APP_FACT_MONSTER_DEFEATED,
   entityPresentation: Object.freeze({
+    installSpriteStyles: installGriffinStyle,
     getEntityStyle: getEntityLayerStyle,
     getFadeOutSpec: getEntityFadeOutSpec
   }),

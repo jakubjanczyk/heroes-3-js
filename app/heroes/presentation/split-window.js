@@ -1,3 +1,4 @@
+import { addGriffin } from './griffin.js'
 // The split window: the framed stack's creatures shared out
 // between it (left) and the clicked slot (right). The slider counts the right-hand stack; each box
 // can be typed into, and the other box takes the rest. `limits` are the counts both stacks start
@@ -21,6 +22,7 @@ export function openSplitWindow({ document, container, pluralName, limits, onSpl
   splitWindow.querySelector('.window-title').textContent = title
   for (const name of splitWindow.querySelectorAll('.creature-picture__name')) {
     name.textContent = pluralName
+    addGriffin(document, name.parentElement, pluralName, 'folded')
   }
   slider.min = String(rightMin)
   slider.max = String(total - leftMin)

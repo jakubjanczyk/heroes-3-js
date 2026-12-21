@@ -1,3 +1,4 @@
+import { addGriffin } from './griffin.js'
 export function openRecruitWindow({ document, container, offer, onRecruit, onCancel }) {
   const backdrop = document.getElementById('recruit-window-template').content.firstElementChild
   const recruitWindow = backdrop.cloneNode(true)
@@ -35,7 +36,7 @@ export function openRecruitWindow({ document, container, offer, onRecruit, onCan
     choice.setAttribute('aria-label', recruit.name)
     choice.title = recruit.name
     choice.setAttribute('aria-pressed', String(recruit.creature === chosenCreature))
-    // Until creatures have pictures, the name tells the plain and upgraded creature apart.
+    addGriffin(document, choice, recruit.creature, 'recruit')
     const caption = document.createElement('span')
     caption.className = 'creature-picture__name'
     caption.textContent = recruit.name
