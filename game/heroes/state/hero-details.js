@@ -29,6 +29,11 @@ const wearCaptured = (heroes, detail, definitions) =>
 
 const loseArtifacts = updateHero(() => ({ artifacts: NO_ARTIFACTS }))
 
+const wearGained = (heroes, detail, { definitions }) =>
+  updateHero((hero, { artifact }) => ({
+    artifacts: putOnArtifact(hero.artifacts, artifact, definitions)
+  }))(heroes, detail)
+
 function captureArtifacts(heroes, detail, { definitions }) {
   const captured = wearCaptured(heroes, detail, definitions)
   return loseArtifacts(captured, { heroId: detail.fromHeroId })
@@ -245,16 +250,10 @@ export const heroDetailsSlice = {
     })),
     'fact.hero.artifacts.changed': updateHero((_hero, { artifacts }) => ({ artifacts })),
     'fact.hero.artifacts.captured': captureArtifacts,
-    'fact.artifact.pickedUp': (heroes, detail, { definitions }) =>
-      updateHero((hero, { artifact }) => ({
-        artifacts: putOnArtifact(hero.artifacts, artifact, definitions)
-      }))(heroes, detail),
-    'fact.treasureChest.opened': (heroes, detail, { definitions }) =>
-      detail.artifact
-        ? updateHero((hero, { artifact }) => ({
-            artifacts: putOnArtifact(hero.artifacts, artifact, definitions)
-          }))(heroes, detail)
-        : heroes,
+    'fact.artifact.pickedUp': wearGained,
+    'fact.blackMarket.artifactBought': wearGained,
+    'fact.treasureChest.opened': (heroes, detail, context) =>
+      detail.artifact ? wearGained(heroes, detail, context) : heroes,
     // A hero hired back from the tavern is who they were, with the army they came back with.
     'fact.hero.hired': (
       heroes,

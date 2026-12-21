@@ -372,6 +372,7 @@
     {"id": "bonus-11", "kind": "BONUS_OBJECT", "type": "LIBRARY_OF_ENLIGHTENMENT", "tile": {"x": 3, "y": 10}},
     {"id": "bonus-12", "kind": "BONUS_OBJECT", "type": "TEMPLE", "tile": {"x": 4, "y": 6}},
     {"id": "market-1", "kind": "MARKET", "type": "TRADING_POST", "tile": {"x": 7, "y": 6}},
+    {"id": "black-market-1", "kind": "MARKET", "type": "BLACK_MARKET", "tile": {"x": 7, "y": 9}, "artifacts": ["HELM_OF_THE_ALABASTER_UNICORN", "CLOVER_OF_FORTUNE", "CHARM_OF_MANA", "BOOTS_OF_SPEED", "ARMOR_OF_WONDER", "EQUESTRIANS_GLOVES", "RING_OF_THE_WAYFARER"]},
     {"id": "hill-fort-1", "kind": "HILL_FORT", "type": "HILL_FORT", "tile": {"x": 2, "y": 0}},
     {"id": "university-1", "kind": "UNIVERSITY", "type": "UNIVERSITY", "tile": {"x": 2, "y": 19}, "skills": ["ARCHERY", "WISDOM", "ESTATES", "INTELLIGENCE"]},
     {"id": "war-machine-factory-1", "kind": "WAR_MACHINE_FACTORY", "type": "WAR_MACHINE_FACTORY", "tile": {"x": 0, "y": 14}},

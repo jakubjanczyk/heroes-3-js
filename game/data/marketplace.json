@@ -9,6 +9,7 @@
     "GOLD_PILE": "gold"
   },
   "creatureShares": [30, 45, 50, 65, 70, 85, 90, 100],
+  "artifactShares": [20, 25, 30, 35, 40, 45, 50],
   "worths": { "basic": 250, "rare": 500, "gold": 1 },
   "rates": {
     "gold-basic": { "give": [2500, 1667, 1250, 1000, 833, 714, 625, 556, 500] },

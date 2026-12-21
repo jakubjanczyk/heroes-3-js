@@ -1531,6 +1531,47 @@
   }
 }
 
+.marketplace--artifacts {
+  & .marketplace__deal {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  & [data-showcase="receive"] {
+    align-content: center;
+    align-self: stretch;
+    text-align: center;
+
+    & > .resource-icon {
+      display: none;
+    }
+  }
+
+  & .marketplace__resource--empty {
+    align-self: stretch;
+  }
+
+  & [hidden] {
+    display: none;
+  }
+
+  & [data-marketplace-action="trade"] {
+    grid-column: 2 / span 2;
+    justify-self: center;
+  }
+}
+
+/* No pictures yet: an artifact shows its name. */
+.marketplace__artifact {
+  align-content: space-between;
+}
+
+.marketplace__artifact-name {
+  color: var(--trim-gold);
+  font-size: var(--font-size-xs);
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+}
+
 .marketplace__buttons > .marketplace__switch {
   grid-column: 1;
   grid-row: 1;
@@ -1609,6 +1650,19 @@
     align-items: center;
     gap: var(--space-xs);
     padding: 1px var(--space-2xs);
+  }
+
+  .marketplace--artifacts {
+    & .marketplace__halves {
+      grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    }
+
+    & .marketplace__artifact {
+      grid-auto-flow: row;
+      justify-content: stretch;
+      align-content: space-between;
+      gap: 0;
+    }
   }
 
   .marketplace__icon {

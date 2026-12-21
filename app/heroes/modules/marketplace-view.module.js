@@ -1,6 +1,7 @@
 import { ARMY_SLOT_COUNT } from '../../../game/heroes/hero-army.js'
 import { mostLots } from '../../../game/heroes/marketplace.js'
 import {
+  APP_COMMAND_BLACK_MARKET_PURCHASE_REQUESTED,
   APP_COMMAND_FREELANCERS_GUILD_OPEN_REQUESTED,
   APP_COMMAND_FREELANCERS_GUILD_SALE_REQUESTED,
   APP_COMMAND_MARKETPLACE_OPEN_REQUESTED,
@@ -51,8 +52,13 @@ export const registerMarketplaceViewModule = defineModule(
     }
 
     const sellsCreatures = () => market.mode === 'creatures'
+    const buysArtifacts = () => market.mode === 'artifacts'
 
     function pickedRate() {
+      if (buysArtifacts()) {
+        const price = market.prices[given]?.[received]
+        return price ? { give: price, receive: 1 } : null
+      }
       return given !== null && received ? market.rates[given]?.[received] : null
     }
 
@@ -100,6 +106,9 @@ export const registerMarketplaceViewModule = defineModule(
 
     function merchantLine() {
       const rate = pickedRate()
+      if (rate && buysArtifacts()) {
+        return `I can offer you the ${market.artifacts[received].name} for ${rate.give} ${unitsOf(rate.give)} of ${nameOf(given)}.`
+      }
       if (rate && sellsCreatures()) {
         return creatureOffer(rate)
       }
@@ -116,7 +125,18 @@ export const registerMarketplaceViewModule = defineModule(
         amount === null ? '' : String(amount)
     }
 
+    function renderArtifactDeal() {
+      const rate = pickedRate()
+      renderShowcase('[data-showcase="give"]', rate && given, rate ? rate.give : null)
+      renderShowcase('[data-showcase="receive"]', null, rate && market.artifacts[received].name)
+      part('[data-marketplace-action="trade"]').disabled = mostLots(rate, amountHeld(given)) === 0
+    }
+
     function renderDeal() {
+      if (buysArtifacts()) {
+        renderArtifactDeal()
+        return
+      }
       const rate = pickedRate()
       const slider = part('.count-slider__range')
       slider.max = String(mostLots(rate, heldOfGiven()))
@@ -168,6 +188,41 @@ export const registerMarketplaceViewModule = defineModule(
       })
     }
 
+    function artifactButton({ name }, index) {
+      const button = document.createElement('button')
+      button.type = 'button'
+      button.className = 'marketplace__resource marketplace__artifact'
+      button.dataset.marketplaceSide = 'receive'
+      button.dataset.artifactIndex = String(index)
+      button.setAttribute('aria-label', name)
+      button.title = name
+      button.setAttribute('aria-pressed', String(String(index) === received))
+      const label = document.createElement('span')
+      label.className = 'marketplace__artifact-name'
+      label.textContent = name
+      const price = document.createElement('span')
+      price.className = 'marketplace__caption'
+      price.setAttribute('aria-label', 'Price')
+      price.textContent = String(market.prices[given]?.[index] ?? '')
+      button.append(label, price)
+      return button
+    }
+
+    function offers() {
+      if (buysArtifacts()) {
+        return market.artifacts.map((artifact, index) =>
+          artifact ? artifactButton(artifact, index) : emptySlot()
+        )
+      }
+      return market.resources.map((resource) =>
+        resourceButton(
+          resource,
+          'receive',
+          given !== null ? rateText(market.rates[given]?.[resource.resourceType]) : ''
+        )
+      )
+    }
+
     function renderGivePanel() {
       const panel = part('[data-marketplace-panel="give"]')
       const title = sellsCreatures() ? `${market.heroName}'s Creatures` : 'Kingdom Resources'
@@ -201,15 +256,7 @@ export const registerMarketplaceViewModule = defineModule(
     function render() {
       renderGivePanel()
       renderSwitch()
-      part('[data-marketplace-panel="receive"]').replaceChildren(
-        ...market.resources.map((resource) =>
-          resourceButton(
-            resource,
-            'receive',
-            given !== null ? rateText(market.rates[given]?.[resource.resourceType]) : ''
-          )
-        )
-      )
+      part('[data-marketplace-panel="receive"]').replaceChildren(...offers())
       part('.marketplace__merchant').textContent = merchantLine()
       renderDeal()
     }
@@ -243,7 +290,12 @@ export const registerMarketplaceViewModule = defineModule(
       marketWindow = document
         .getElementById('marketplace-template')
         .content.firstElementChild.cloneNode(true)
-      const title = update.mode === 'creatures' ? update.title : MARKETPLACE
+      const title = update.title ?? MARKETPLACE
+      if (update.mode === 'artifacts') {
+        part('.marketplace').classList.add('marketplace--artifacts')
+        part('.marketplace__quantity').hidden = true
+        part('[data-marketplace-action="max"]').hidden = true
+      }
       part('.marketplace').setAttribute('aria-label', title)
       part('.window-title').textContent = title
       const townScreen = gameShell.querySelector('.town-screen')
@@ -275,7 +327,7 @@ export const registerMarketplaceViewModule = defineModule(
       if (button.dataset.marketplaceSide === 'give') {
         given = sellsCreatures() ? button.dataset.slot : button.dataset.resource
       } else {
-        received = button.dataset.resource
+        received = button.dataset.artifactIndex ?? button.dataset.resource
       }
       part('.count-slider__range').value = '0'
       render()
@@ -287,6 +339,14 @@ export const registerMarketplaceViewModule = defineModule(
       max: () => setLots(part('.count-slider__range').max),
       trade: () => {
         const lots = Number(part('.count-slider__range').value)
+        if (buysArtifacts()) {
+          emit(APP_COMMAND_BLACK_MARKET_PURCHASE_REQUESTED, {
+            entityId: marketId,
+            index: Number(received),
+            given
+          })
+          return
+        }
         if (sellsCreatures()) {
           emit(APP_COMMAND_FREELANCERS_GUILD_SALE_REQUESTED, {
             entityId: marketId,
@@ -342,7 +402,8 @@ export const registerMarketplaceViewModule = defineModule(
     }
 
     function onKeyDown(event) {
-      if (marketWindow && CLOSING_KEYS.has(event.key)) {
+      const isForMessageOnTop = Boolean(event.target.closest('dialog[open]'))
+      if (marketWindow && !isForMessageOnTop && CLOSING_KEYS.has(event.key)) {
         event.preventDefault()
         event.stopPropagation()
         close()
@@ -382,6 +443,7 @@ export const registerMarketplaceViewModule = defineModule(
     phase: 'view',
     consumes: [APP_UI_TOWN_UPDATED, APP_UI_MARKETPLACE_UPDATED, APP_FACT_TOWN_LEFT],
     produces: [
+      APP_COMMAND_BLACK_MARKET_PURCHASE_REQUESTED,
       APP_COMMAND_FREELANCERS_GUILD_OPEN_REQUESTED,
       APP_COMMAND_FREELANCERS_GUILD_SALE_REQUESTED,
       APP_COMMAND_MARKETPLACE_OPEN_REQUESTED,
