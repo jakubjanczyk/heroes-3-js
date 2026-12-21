@@ -48,7 +48,11 @@ import {
   isSameHex
 } from './battlefield.js'
 import { describeStack } from './hero-army.js'
-import { specialtyCreatureBonus, specialtySkillPercent } from './hero-specialty.js'
+import {
+  NO_SPECIALTY_BONUS,
+  specialtyCreatureBonus,
+  specialtySkillPercent
+} from './hero-specialty.js'
 import { getHeroLuck, getHeroMorale } from './morale-and-luck.js'
 import { getHeroPrimarySkills } from './primary-skills.js'
 import {
@@ -173,8 +177,6 @@ const ownCastsOf = ({ casts, summonsDemons }) => ({
   summonsDemons: summonsDemons ?? null,
   summonsLeft: summonsDemons?.times ?? 0
 })
-
-const NO_SPECIALTY_BONUS = Object.freeze({ attack: 0, defense: 0, speed: 0 })
 
 const strikeTraitsOf = (definition) => ({
   binds: Boolean(definition.binds),

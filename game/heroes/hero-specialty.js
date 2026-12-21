@@ -17,7 +17,7 @@ export function specialtyResourceOf(hero, definitions) {
   return Object.keys(income)[0] ?? null
 }
 
-const NO_CREATURE_BONUS = Object.freeze({ attack: 0, defense: 0, speed: 0 })
+export const NO_SPECIALTY_BONUS = Object.freeze({ attack: 0, defense: 0, speed: 0 })
 const PERCENT_PER_STEP = 5
 
 const percentOf = (value, percent) => Math.ceil((value * percent) / 100)
@@ -29,7 +29,7 @@ export function specialtyCreatureBonus(hero, creature, definitions) {
   const monsters = definitions?.monsters ?? {}
   const special = monsters[specialCreature]
   if (!special || (creature !== specialCreature && creature !== special.upgradesTo)) {
-    return NO_CREATURE_BONUS
+    return NO_SPECIALTY_BONUS
   }
   const { attack, defense, abilities = [] } = monsters[creature] ?? special
   const steps = Math.floor(levelForExperience(hero.experience ?? 0) / (special.tier ?? 1))
