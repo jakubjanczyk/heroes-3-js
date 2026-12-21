@@ -1309,7 +1309,7 @@ The Marketplace and the Trading Post first, then the services one part each. See
 - [x] 7.16.4 **University**: teaches four secondary skills, rolled on the first visit (never Necromancy), for 2000 gold each, in the window 6.5.26b built; its popup names them once visited; see `docs/notes/2026-11-26-trading.md`, 7.16.4
 - [ ] **Refugee Camp**: creatures for hire, a new kind each week
 - [ ] **Sanctuary**: a hero standing in it can't be attacked
-- [ ] 7.16.9 **Den of Thieves**: opens the Thieves' Guild screen (8.1) with every row filled in, as with five Taverns; see `docs/notes/2026-12-21-den-of-thieves.md`
+- [x] 7.16.9 **Den of Thieves**: tells the hero of its secret entrance, then opens the Thieves' Guild screen (8.1) with every row filled in, as with five Taverns; see `docs/notes/2026-12-21-den-of-thieves.md`
 - [ ] **Altar of Sacrifice**: trades artifacts or creatures for experience
 - [x] 7.16.5 **War Machine Factory**: a visiting hero is asked whether to buy war machines, then the recruit window offers the Ballista, the First Aid Tent and the Ammo Cart, one of each the hero lacks, at the Blacksmith's prices; see `docs/notes/2026-11-26-trading.md`, 7.16.5
 - [ ] **Shipyard** on the map, with boats (7.10)

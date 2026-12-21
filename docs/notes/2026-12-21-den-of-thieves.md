@@ -14,11 +14,11 @@ Checked against the Heroes 3 wiki's raw page source (`Den_of_Thieves`, `Thieves%
 
 ### Not confirmed
 
-- **Whether the message is shown before the window.** The text is in the game's file and the wiki's page quotes it, but the engine opens the window straight away and never uses the text. A web search found nothing more, and the fandom wiki couldn't be reached. Asked with the plan.
+- **Whether the message is shown before the window.** The text is in the game's file and the wiki's page quotes it, but the engine opens the window straight away and never uses the text. A web search found nothing more, and the fandom wiki couldn't be reached. Agreed with the plan: it is shown.
 
 ## What we decided
 
-- **The message first, then the window**, on every visit: title "Den of Thieves", the text, OK; closing it opens the Thieves' Guild over the adventure map. Proposed; waits for the answer to the question above. Without it, the visit opens the window directly.
+- **The message first, then the window**, on every visit: title "Den of Thieves", the text, OK; closing it opens the Thieves' Guild over the adventure map.
 - **A new entity kind**, `DEN_OF_THIEVES`, with its data in `game/data/dens-of-thieves.json`: `{ "DEN_OF_THIEVES": { "name": "Den of Thieves", "footprint": [{ "x": -1, "y": 0 }], "taverns": 5 } }`. Not a bonus object: it gives nothing and opens a window, as the markets do.
 - **Nothing is saved.** No new fact; after a reload the window is closed and the hero stands on the entrance.
 - **Computer heroes** don't visit it: they choose their targets by what an object is worth, and it is worth nothing to them.
@@ -35,7 +35,7 @@ Checked against the Heroes 3 wiki's raw page source (`Den_of_Thieves`, `Thieves%
 - **View**, `app/heroes/modules/thieves-guild-view.module.js`: `open` appends only to `.town-screen`. Without one, append to `.game-shell` and emit `APP_UI_ADVENTURE_MAP_COVERED`, then `APP_UI_ADVENTURE_MAP_UNCOVERED` on close, as `mount` in `marketplace-view.module.js` does. `close` also runs on `APP_FACT_HERO_HIRED` and `APP_FACT_TOWN_LEFT`: emit "uncovered" only when it covered the map. Add both to `produces`.
 - **Outcome**, `app/heroes/interaction-outcomes.js`: a modal with the message, and the open command in `factsOnModalClosed` with `viewingPlayerOnly: true`; add the command to `heroesOutcomeEvents`.
 - **The kind**: behaviour `game/heroes/entity-behaviors/den-of-thieves.js` (as `market.js`), two names in `game/heroes/interaction-kinds.js`, `game/heroes/content.js`, `DEFINITIONS_KEY_BY_KIND` in `game/heroes/status-bar-text.js`, `game/load.js` with `game/load.test.js`, `app/heroes/presentation/entities/registry.js`, the shared rule in `game/ui/entities.css`, `createGameFetch` in `tests/behavior/app.utils.js`, an `aDenOfThieves()` builder in `tests/behavior/builders.js`.
-- **The tile's look**: use `footprintLayerStyle` in `app/heroes/presentation/entities/shared.js`, which PR #367 (Refugee Camp) adds. Don't copy the function once more: merge `main` after #367 is in before writing this file.
+- **The tile's look**: use `footprintLayerStyle` in `app/heroes/presentation/entities/shared.js`. PR #367 (Refugee Camp) adds the same function and moves the other objects onto it; it was still open when this was built, so its `shared.js` is taken over unchanged and both branches merge cleanly there.
 - **Keep the PRs apart**: #367 adds its lines to the same lists. Put the den's beside the dwelling's or the border guard's, not at the end. The roadmap line sits next to the Sanctuary's (7.16.8), so whichever merges second resolves that one.
 - **Demo map**: entrance (8, 15), blocked tile (7, 15), both free in `scripts/demo-map.mjs`, near Valeska at (10, 13); clear of the Refugee Camp (3, 15) and the Sanctuary (11, 16).
 - **Tests**: new `tests/behavior/behavior.den-of-thieves.test.js`, set up like `behavior.trading-post.test.js`; the window's readers (`queryThievesGuild`, `readFilledThievesGuildRows`, `readThievesGuildRanking`, `getThievesGuildExit`) are in `tests/behavior/town-screen.utils.js`, the message's in `adventure-panels.utils.js`.

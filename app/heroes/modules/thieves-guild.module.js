@@ -3,7 +3,13 @@ import { heroById } from '../../../game/heroes/state/hero-details.js'
 import { dailyIncomeOfPlayer, resourcesOf } from '../../../game/heroes/state/kingdoms.js'
 import { builtIn, tavernCountOf, townIdsOf, townOwner } from '../../../game/heroes/state/towns.js'
 import { thievesGuildReport } from '../../../game/heroes/thieves-guild.js'
-import { heroIdsOf, playerColors, viewingPlayer } from '../../../game/state/queries.js'
+import {
+  heroIdAt,
+  heroIdsOf,
+  heroOwner,
+  playerColors,
+  viewingPlayer
+} from '../../../game/state/queries.js'
 import {
   APP_COMMAND_THIEVES_GUILD_OPEN_REQUESTED,
   APP_FACT_WORLD_READY,
@@ -14,6 +20,7 @@ import { defineModule } from '../../modules/shared/module-runtime.js'
 export const registerThievesGuildModule = defineModule(
   ({ emit, state }) => {
     let definitions = {}
+    let dens = new Map()
 
     function heroOf(current, heroId) {
       const hero = heroById(current, heroId)
@@ -41,17 +48,32 @@ export const registerThievesGuildModule = defineModule(
       }
     }
 
-    function open(townId) {
-      const current = state.get()
+    function tavernsShownInDen(current, den) {
+      const heroId = heroIdAt(current, den.tile)
+      return heroId && heroOwner(current, heroId) === viewingPlayer(current)
+        ? definitions.densOfThieves[den.type].taverns
+        : null
+    }
+
+    function tavernsShownInTown(current, townId) {
       const player = townOwner(current, townId)
-      if (player !== viewingPlayer(current) || !builtIn(current, townId).has('TAVERN')) {
+      return player === viewingPlayer(current) && builtIn(current, townId).has('TAVERN')
+        ? tavernCountOf(current, player)
+        : null
+    }
+
+    function open(entityId) {
+      const current = state.get()
+      const den = dens.get(entityId)
+      const taverns = den ? tavernsShownInDen(current, den) : tavernsShownInTown(current, entityId)
+      if (taverns === null) {
         return
       }
       emit(
         APP_UI_THIEVES_GUILD_UPDATED,
         thievesGuildReport({
           kingdoms: playerColors(current).map((color) => kingdomOf(current, color)),
-          taverns: tavernCountOf(current, player),
+          taverns,
           monsters: definitions.monsters,
           artifacts: definitions.artifacts
         })
@@ -64,6 +86,11 @@ export const registerThievesGuildModule = defineModule(
           type: APP_FACT_WORLD_READY,
           handler: (event) => {
             definitions = event.detail.definitions ?? {}
+            dens = new Map(
+              event.detail.scenario.entities
+                .filter((entity) => entity.kind === 'DEN_OF_THIEVES')
+                .map((entity) => [entity.id, entity])
+            )
           }
         },
         {
