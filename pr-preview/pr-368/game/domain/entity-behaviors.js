@@ -32,6 +32,11 @@ export function createEntityBehaviors(behaviors = []) {
     )
   }
 
+  // Whether what the entity stands on (`context.standsOn`) keeps the hero from interacting with it.
+  function isSheltered(entity, context) {
+    return getArrivalInteraction(entity)?.isSheltered?.({ entity, ...context }) === true
+  }
+
   function isArrivalInteractionEntity(entity) {
     return getArrivalInteraction(entity) !== null
   }
@@ -52,6 +57,7 @@ export function createEntityBehaviors(behaviors = []) {
     getFootprintOffsets,
     guardsSurroundings,
     isArrivalInteractionEntity,
+    isSheltered,
     occupiesOwnTile,
     resolveArrivalOutcome
   })
