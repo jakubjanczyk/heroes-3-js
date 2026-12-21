@@ -6,6 +6,7 @@ import {
   INTERACTION_OUTCOME_KIND_BATTLE_STARTED,
   INTERACTION_OUTCOME_KIND_BONUS_OBJECT_VISITED,
   INTERACTION_OUTCOME_KIND_BORDER_GUARD_MET,
+  INTERACTION_OUTCOME_KIND_DEN_OF_THIEVES_VISITED,
   INTERACTION_OUTCOME_KIND_DWELLING_VISITED,
   INTERACTION_OUTCOME_KIND_HERO_ATTACKED,
   INTERACTION_OUTCOME_KIND_HEROES_MET,
@@ -32,6 +33,7 @@ import {
   APP_COMMAND_MAP_OBJECT_VISIT_REQUESTED,
   APP_COMMAND_MARKETPLACE_OPEN_REQUESTED,
   APP_COMMAND_REFUGEE_CAMP_VISIT_REQUESTED,
+  APP_COMMAND_THIEVES_GUILD_OPEN_REQUESTED,
   APP_COMMAND_UNIVERSITY_OPEN_REQUESTED,
   APP_COMMAND_WAR_MACHINE_FACTORY_OPEN_REQUESTED,
   APP_FACT_ARTIFACT_PICKED_UP,
@@ -317,9 +319,34 @@ function meetBorderGuard(outcome) {
   }
 }
 
+const DEN_OF_THIEVES_TITLE = 'Den of Thieves'
+const DEN_OF_THIEVES_MESSAGE =
+  'Searching through the underbrush, you find the secret entrance to the Den of Thieves.  ' +
+  'An old "acquaintance" fills you in on all he has learned since your last meeting.'
+
+function visitDenOfThieves(outcome) {
+  return {
+    modal: {
+      interactionKind: outcome.kind,
+      entityId: outcome.entityId,
+      entityType: outcome.entityType,
+      title: DEN_OF_THIEVES_TITLE,
+      message: DEN_OF_THIEVES_MESSAGE
+    },
+    factsOnModalClosed: [
+      {
+        type: APP_COMMAND_THIEVES_GUILD_OPEN_REQUESTED,
+        detail: { entityId: outcome.entityId },
+        viewingPlayerOnly: true
+      }
+    ]
+  }
+}
+
 // Every event the outcomes below can emit, declared so the interaction module may emit them.
 export const heroesOutcomeEvents = Object.freeze([
   APP_FACT_ARTIFACT_PICKED_UP,
+  APP_COMMAND_THIEVES_GUILD_OPEN_REQUESTED,
   APP_COMMAND_DWELLING_RECRUIT_REQUESTED,
   APP_UI_DWELLING_RECRUIT_OPEN_REQUESTED,
   APP_FACT_BATTLE_STARTED,
@@ -345,6 +372,7 @@ export const heroesOutcomeEffects = Object.freeze({
   [INTERACTION_OUTCOME_KIND_BORDER_GUARD_MET]: meetBorderGuard,
   [INTERACTION_OUTCOME_KIND_ARTIFACT_PICKED_UP]: pickUpArtifact,
   [INTERACTION_OUTCOME_KIND_BATTLE_STARTED]: meetMonsters,
+  [INTERACTION_OUTCOME_KIND_DEN_OF_THIEVES_VISITED]: visitDenOfThieves,
   [INTERACTION_OUTCOME_KIND_DWELLING_VISITED]: (outcome) => {
     const dwelling = { heroId: outcome.heroId, entityId: outcome.entityId }
     if (outcome.guards) {
