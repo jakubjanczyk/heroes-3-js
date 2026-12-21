@@ -4,7 +4,7 @@ In Griffin Studio choose **Daylight**, **Sunset** or **Winter** beside Castle. O
 
 ## What runs in Chrome
 
-While the game loads, a worker fetches one compressed pack containing the landscape, card backdrop and 22 building drawings. The packer takes the 1000 × 468 landscape and building cutouts from a set of original town illustrations. It stores silhouettes separately so the edges survive compression.
+While the game loads, a worker fetches one compressed pack containing the 1000 × 468 landscape, card backdrop, two foreground layers, one connecting wall and 22 complete buildings. The packer sizes each building from its own transparent source. It stores silhouettes separately so the edges survive compression.
 
 The old pack discarded alternate landscape rows and reconstructed long stretches of each row from a few samples. This pulled highlights into horizontal streaks. The new pack uses an 8 × 8 discrete cosine transform for brightness. Gzip compresses the quantized coefficients grouped by frequency. Colour differences use a coarser 4 × 4 grid. The worker reconstructs brightness in both directions, softens small discontinuities at block edges and interpolates colour across adjacent cells.
 
@@ -14,23 +14,28 @@ On HTTPS or localhost, Chrome uses the [CSS Paint API](https://developer.mozilla
 
 The map stays visible during a pending visit. A failed download cancels the visit and the next attempt starts a fresh worker. Each built site is still one button. The Hall, Fort, building information, construction and status panel reuse the same art. The Mage Guild looks onto the landscape. Other factions keep their previous drawings.
 
-The left ridge, bay, keep and market follow the Castle town references. The empty landscape carries the shoreline and ordinary cottages. Each tower carries its section of wall. The upper fortifications and lower street come from two aligned illustrations. The bare valley provides the land behind them. Its cottages and market square remain visible as the player adds the Stables, Blacksmith and stalls. The packer traces those outlines once and stores the points for CSS hit testing. The Tavern and Hall have separate targets, as do the Market and Silo. The golden knight represents the Brotherhood of the Sword. This adds no Grail mechanic.
+The landscape contains the shoreline, ordinary cottages and the full summit beneath the Griffin Bastion. Only the golden griffin and its stone steps belong to the building. Every buildable site has its own layer. The town draws the buildings in ground-line order so nearer buildings can cover more distant ones. The artwork includes the hidden parts. Cards and popups display the whole building. The blue cloth, crowns, hangers and shadows are part of each drawing. They need no extra elements.
+
+The ridge has four possible wall spans between the Griffin Tower, Barracks, Guardhouse, Archers Tower and Brotherhood of the Sword. Each span sits behind its two neighbours and appears only when both are built. It has no click target. A clipped copy of the same landscape puts the nearest rocks and shrubs in front of those foundations. Its stacking order of 236 places it between the high castle and the waterfront. Adjust the clip path in `game/ui/town.css` when the terrain changes. Two transparent foreground layers add ridge outcrops and street cottages. Their positions and stacking order are in the foreground table in `castle-sites.js`. They receive no pointer events. The Shipyard card zooms in on the bay and the Portal of Glory card on the sky. The golden knight represents the Brotherhood of the Sword. This adds no Grail mechanic.
 
 ## Size and lifetime
 
-The pack is 166,988 bytes. The WebAssembly module is 3,141 bytes. Together with the loader, worker, shared bitmap helper and ground painter the files total 182,611 bytes before HTTP compression. The worker terminates after sending the sheet and its layout to the page. Chrome keeps the 4.46 MB bitmap URL for the lifetime of the document. All Castle towns, including their previews, reuse it across visits and game restarts. A failed installation revokes its URL. The bitmap size excludes the browser's own decoded copy and other renderer allocations.
+The pack is 261,816 bytes. The WebAssembly module is 3,141 bytes. Together with the loader, worker, shared bitmap helper and ground painter the files total 277,633 bytes before HTTP compression. The worker terminates after sending the sheet and its layout to the page. Chrome keeps the 5.82 MB (1000 × 1456) bitmap URL for the lifetime of the document. All Castle towns, including their previews, reuse it across visits and game restarts. A failed installation revokes its URL. The bitmap size excludes the browser's own decoded copy and other renderer allocations.
 
 ## Rebuild
 
-Pages publishes the checked-in pack and module. Run `sh scripts/build-castle.sh` with Zig 0.13 on PATH to recompile the C++ after a material change. Rebuilding the illustrations uses ImageMagick 7 and the separate authoring archive `castle-sources.zip`. The source illustrations are offline inputs. Pages only serves the packed result. Unzip the archive into a directory containing `empty.png`, `valley.png`, `complete.png`, `quarter.png`, `town.png`, `stone.png` and `extras.png`.
+Pages publishes the checked-in pack and module. Run `sh scripts/build-castle.sh` with Zig 0.13 on PATH to recompile the C++ after a material change. Rebuilding the illustrations uses ImageMagick 7 and the separate authoring archive `castle-sources.zip`. The source illustrations are offline inputs. Pages only serves the packed result. Unzip the archive to get the `art/` directory. It contains `land.png`, `WALL.png`, `RIDGE.png`, `STREET.png` and one transparent PNG per building in `app/heroes/presentation/castle-sites.js`.
+
+1. Draw each site in full with a transparent margin. Include the foundation, both sides and hardware for any cloth. Check that windows have dark interiors and that genuinely open arches show the scenery. Keep nearby buildings, the connecting walls and ground shadows out of the drawing.
+2. Set the horizontal centre, ground line, width and height in `castle-sites.js` using the 1000 × 468 coordinate system. Moving a building only changes its centre and ground line. Repack after changing dimensions or artwork. For the eleven sites in the `detailed` set in `scripts/castle-layers.mjs`, the packer stores 1.5 times the width and height so the thin arches and window edges remain clear. This leaves their size in town unchanged. The packer trims the margin and traces the top and bottom edges every three pixels for CSS hit testing.
+3. Rebuild and review the game in Chromium from the repository root.
 
 ```sh
-node scripts/pack-castle.mjs /path/to/illustrations
+node scripts/pack-castle.mjs /path/to/art
+node scripts/screenshot.mjs scripts/inspect-castle.mjs --out /tmp/castle
 ```
 
-Each outline includes the parts hidden by neighbouring buildings. Where the illustration lacks a wall, `extendFacade` continues bays, windows and stonework from the same building during packing. The town layers the complete drawings by their baselines. Cards and popups display each drawing on its own.
-
-To change a boundary, edit the polygon in `scripts/castle-layers.mjs`. Coordinates use the 1000 × 468 scene. Set the corresponding centre, baseline and width in `app/heroes/presentation/castle-landscape.js`. Inspect the site with and without its neighbours and check the same cutout in the Hall and the info popup.
+The review scenario opens Whitemoon with all sites built. It captures the town, Capitol information and construction menu on desktop and phone. The last desktop shot shows all 22 drawings individually through the game's building card renderer. Check the regular starting town separately for missing neighbours and exposed edges.
 
 ## Left
 

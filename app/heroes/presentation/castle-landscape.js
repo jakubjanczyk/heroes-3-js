@@ -1,27 +1,28 @@
-// Horizontal centre, ground line and width in the 1000 by 468 landscape.
-const sites = {
-  GRIFFIN_BASTION: [62, 165, 40],
-  GRIFFIN_TOWER: [118.5, 183, 237],
-  BARRACKS: [291.5, 200, 127],
-  GUARDHOUSE: [404, 215, 108],
-  ARCHERS_TOWER: [508, 234, 110],
-  PORTAL_OF_GLORY: [565.5, 65, 161],
-  CASTLE: [825, 239, 222],
-  LIGHTHOUSE: [693.5, 257, 49],
-  SHIPYARD: [636, 268, 50],
-  MAGE_GUILD_1: [961.5, 273, 61],
-  TAVERN: [34, 465, 164],
-  TOWN_HALL: [153.5, 434, 249],
-  TRAINING_GROUNDS: [393, 371, 302],
-  STABLES: [565, 322, 114],
-  BLACKSMITH: [439.5, 449, 185],
-  MONASTERY: [813, 350, 150],
-  RESOURCE_SILO: [657, 419, 66],
-  MARKETPLACE: [791, 451, 272],
-  VILLAGE_HALL: [150, 425, 178],
-  FORT: [834, 235, 125],
-  CITADEL: [834, 235, 145],
-  BROTHERHOOD_OF_THE_SWORD: [584, 266, 57]
+import { foreground, sites, wallSize } from './castle-sites.js'
+
+const walls = [
+  ['GRIFFIN_TOWER', 'BARRACKS', 152],
+  ['BARRACKS', 'GUARDHOUSE', 163],
+  ['GUARDHOUSE', 'ARCHERS_TOWER', 168],
+  ['ARCHERS_TOWER', 'BROTHERHOOD_OF_THE_SWORD', 195]
+]
+
+function connectTowers(landscape, active) {
+  landscape.replaceChildren()
+  for (const [west, east, top] of walls) {
+    if (!active.includes(west) || !active.includes(east)) continue
+    const [x, , w] = sites[west]
+    const [end, , width] = sites[east]
+    // Tuck both ends under stone so the join survives fractional display scales.
+    const left = Math.round(x + w / 2) - (west === 'GRIFFIN_TOWER' ? 40 : 16)
+    const right = Math.round(end - width / 2) + (east === 'BROTHERHOOD_OF_THE_SWORD' ? 16 : 12)
+    const wall = landscape.ownerDocument.createElement('span')
+    wall.dataset.castleArt = 'WALL'
+    wall.style.left = `${left}px`
+    wall.style.top = `${top}px`
+    wall.style.transform = `scaleX(${(right - left) / wallSize[0]})`
+    landscape.append(wall)
+  }
 }
 
 function shade(x, y, width, height, opacity = 0.78) {
@@ -31,16 +32,19 @@ function shade(x, y, width, height, opacity = 0.78) {
 function groundShadow(site) {
   const [x, y, w] = sites[site]
   switch (site) {
-    case 'GRIFFIN_TOWER':
     case 'GRIFFIN_BASTION':
+      return [shade(x + 2, y, w * 1.4, 8, 0.94)]
+    case 'GRIFFIN_TOWER':
     case 'GUARDHOUSE':
     case 'ARCHERS_TOWER':
     case 'BARRACKS':
+    case 'BROTHERHOOD_OF_THE_SWORD':
     case 'CASTLE':
+      return [shade(x, y - 2, w * 1.25, 16, 0.64)]
     case 'PORTAL_OF_GLORY':
       return []
     case 'TRAINING_GROUNDS':
-      return [shade(x - 46, y - 22, 102, 13), shade(x + 27, y - 23, 75, 12)]
+      return [shade(x - 66, y - 8, 177, 19), shade(x + 78, y - 34, 178, 15)]
     case 'LIGHTHOUSE':
       return [shade(x + 2, y - 0.5, w * 1.14, 6)]
     case 'SHIPYARD':
@@ -56,6 +60,13 @@ function groundShadow(site) {
 
 export function castleGround(buildings, visible) {
   const active = visible.map(({ buildingId }) => castleSite(buildingId))
+  connectTowers(buildings.parentElement.querySelector('.castle-landscape'), active)
+  for (const [kind, [left, top, , , depth]] of Object.entries(foreground)) {
+    const layer = buildings.ownerDocument.createElement('span')
+    layer.dataset.castleArt = kind
+    layer.style.cssText = `left:${left}px;top:${top}px;z-index:${depth};pointer-events:none`
+    buildings.append(layer)
+  }
   buildings.style.setProperty('--castle-shadows', active.flatMap(groundShadow).join(','))
   buildings.style.setProperty(
     '--castle-street',

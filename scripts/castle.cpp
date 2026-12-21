@@ -22,15 +22,16 @@ struct Pigment {
 };
 
 // Lift the midtones without flattening dark arches or clipping sunlit stone.
-static Pigment daylight(Pigment color, int light, int red, int blue, bool land) {
+static Pigment daylight(Pigment color, int light, int blue, bool land) {
   int level = clamp(light);
-  int sun = level * (255 - level) / 560;
-  // The hillside has more yellow than the russet timber and roof tiles.
-  int grass = land ? clamp((-blue - 8) * 9) * clamp((30 - red) * 12) / 255 : 0;
-  int leaf = grass * sun / 255;
+  int sun = level * (255 - level) / 2800;
+  if (land) {
+    if (blue > 8) return color.blend({145,164,203}, 31);
+    return color.lit(sun);
+  }
   return {
-    color.red + sun + (color.red - light) / 3 - leaf / 2,
-    color.green + sun + (color.green - light) / 3 + leaf / 2,
+    color.red + sun + (color.red - light) / 3,
+    color.green + sun + (color.green - light) / 3,
     color.blue + sun + (color.blue - light) / 2
   };
 }
@@ -69,11 +70,11 @@ static Pigment snow(Pigment color, int light, int red, int blue, int x, int y, b
 // Feather the edge across rocks, treetops and the distant mountain ridge.
 static int skyCoverage(int x, int y) {
   static const unsigned char horizon[] = {
-    146, 141, 135, 125, 115, 115, 132, 150, 160, 169, 178,
-    184, 193, 198, 208, 211, 216, 219, 224, 214, 209, 198,
-    216, 222, 209, 202, 195, 199, 205, 211, 214, 210, 206
+    119, 106, 95, 78, 83, 114, 132, 146, 171, 182, 183,
+    189, 195, 190, 197, 194, 198, 205, 200, 197, 208, 210,
+    212, 207, 204, 187, 184, 181, 178, 169, 165, 159, 150
   };
-  if (y < 100) return 255;
+  if (y < 68) return 255;
   int i = x / 32;
   int edge = mix(horizon[i], horizon[i+1], (x % 32)*8);
   return clamp(128 + (edge-y)*19);
@@ -82,7 +83,7 @@ static int skyCoverage(int x, int y) {
 extern "C" Color shade(int light, int red, int blue, int x, int y, int land, int style) {
   int green = light - (3 * red + 2 * blue) / 10;
   Pigment color = {green + red, green, green + blue};
-  if (style == 0) color = daylight(color, light, red, blue, land);
+  if (style == 0) color = daylight(color, light, blue, land);
   int noise = grain(x, y);
   if (land && style && y < 246) {
     int coverage = skyCoverage(x, y);
