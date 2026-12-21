@@ -2959,7 +2959,7 @@ The game's class table (its only source, as for the other factions' odds):
 
 ### What we decided
 
-- The demo map gets the Magic Lantern and the Altars of Air, Water and Fire south of Starcrest, entrances about 60,50, 63,50, 60,52 and 63,52 (free in `node scripts/demo-map.mjs 61,48`; check again while building). No Conflux hero on the map, as the tavern offers them.
+- The demo map gets the Magic Lantern and the Altars of Air, Water and Fire south of Starcrest, entrances at 59,50, 62,50, 59,53 and 62,53 (a column further east, the Altars' pictures hang past the map's edge; a row further north, they cover the gold at 61,51). No Conflux hero on the map, as the tavern offers them.
 - Precision's `lasting` data held two stray Mage Guild weights that nothing read; they are removed.
 - Four Mage Guild weights missing from `spells.json` are put right, from the wiki's Spell Slot Probabilities: Bloodlust 5 for Conflux and 5 for Fortress, Protection from Water 3 and Protection from Earth 4 for Stronghold. Today those guilds never offer them, and the levels add up to 95, 95, 97 and 96 instead of 100. 6.5.23a's and 6.5.26a's notes already list Bloodlust 5. A guild already rolled in a saved game keeps its spells (the roll is a saved fact).
 - Labetha's text says Stone Skin is always +3, but the wiki's page and the engine give +3 / +2 / +1 by the target's level, as the other Stone Skin heroes (4.4.4b). We use that rule and keep the game's own text.
