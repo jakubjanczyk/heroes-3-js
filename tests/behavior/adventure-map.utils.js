@@ -273,23 +273,25 @@ export function expectNoPreview() {
 
 // Resolves once the move has played out (with no step delay, it settles in microtasks).
 export async function confirmMove(user, x, y) {
-  const tile = getTerrainTile(x, y)
-  expect(tile).toBeTruthy()
-  await user.click(tile)
-  await user.click(tile)
+  await clickTile(user, x, y)
+  await clickTile(user, x, y)
   await flushMicrotasks()
 }
 
 export async function clickTile(user, x, y) {
   const tile = getTerrainTile(x, y)
   expect(tile).toBeTruthy()
-  await user.click(tile)
+  await hoverTile(user, x, y)
+  await user.pointer({ keys: '[MouseLeft]', ...pointerOverTile(x, y) })
 }
 
 export function dispatchTileClick(x, y) {
   const tile = getTerrainTile(x, y)
   expect(tile).toBeTruthy()
-  tile?.dispatchEvent(new window.MouseEvent('click', { bubbles: true, cancelable: true }))
+  const { target, coords } = pointerOverTile(x, y)
+  target.dispatchEvent(
+    new window.MouseEvent('click', { bubbles: true, cancelable: true, ...coords })
+  )
 }
 
 export function confirmTileClickByDispatch(x, y) {
