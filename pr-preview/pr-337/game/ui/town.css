@@ -1699,6 +1699,95 @@
   background: paint(castle-ground);
 }
 
+[data-castle-art="WALL"] {
+  pointer-events: none;
+  transform-origin: left top;
+  mask-image: linear-gradient(black 51%, transparent);
+}
+
+/* Reuse the landscape in front of the ridge buildings. The near street rises above it. */
+.castle-scene .town-screen__buildings::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: auto;
+  z-index: 236;
+  clip-path: polygon(
+    0 157px,
+    78px 168px,
+    86px 164px,
+    96px 154px,
+    117px 159px,
+    132px 151px,
+    145px 161px,
+    154px 163px,
+    165px 171px,
+    180px 165px,
+    186px 159px,
+    197px 155px,
+    208px 139px,
+    216px 139px,
+    223px 151px,
+    231px 174px,
+    304px 201px,
+    447px 210px,
+    568px 221px,
+    580px 200px,
+    586px 199px,
+    592px 206px,
+    603px 218px,
+    616px 219px,
+    631px 224px,
+    644px 235px,
+    692px 235px,
+    705px 234px,
+    716px 230px,
+    731px 224px,
+    742px 220px,
+    749px 211px,
+    756px 192px,
+    767px 184px,
+    774px 222px,
+    784px 214px,
+    793px 208px,
+    804px 217px,
+    820px 221px,
+    835px 221px,
+    855px 214px,
+    869px 211px,
+    877px 215px,
+    885px 211px,
+    899px 182px,
+    904px 191px,
+    911px 221px,
+    925px 211px,
+    940px 201px,
+    955px 235px,
+    0 235px
+  );
+}
+
+[data-castle-art="PORTAL_OF_GLORY"] {
+  mask-image:
+    radial-gradient(ellipse 66% 53% at 50% 50%, #000 65%, transparent 98%),
+    linear-gradient(black 58%, transparent 94%);
+}
+
+.castle-scene .town-building[data-castle-art="BLACKSMITH"]::before {
+  content: "";
+  position: absolute;
+  left: 142px;
+  bottom: calc(100% - 1px);
+  width: 43px;
+  height: 29px;
+  background:
+    radial-gradient(6px 9px at 9px 28px, #d6d3e2d9, transparent),
+    radial-gradient(9px 7px at 13px 22px, #fffefbf2, #c0bdced4 48%, transparent),
+    radial-gradient(12px 8px at 20px 17px, #fbfaffde, #d6d3e2ac 54%, transparent),
+    radial-gradient(11px 9px at 27px 13px, #ebe9f4d0, transparent),
+    radial-gradient(13px 9px at 30px 9px, #fffefb75, transparent);
+}
+
 .castle-scene .town-building {
   appearance: none;
   padding: 0;
@@ -1738,12 +1827,27 @@
     scale: tan(atan2(100cqw, var(--piece-width))) tan(atan2(100cqh, var(--piece-height)));
   }
 
+  &:has([data-castle-art="PORTAL_OF_GLORY"])::before {
+    translate: -216cqw 0;
+    scale: tan(atan2(455cqw, var(--piece-width))) tan(atan2(455cqh, var(--piece-height)));
+  }
+
+  &:has([data-castle-art="SHIPYARD"])::before {
+    translate: -278cqw -184cqh;
+    scale: tan(atan2(500cqw, var(--piece-width))) tan(atan2(500cqh, var(--piece-height)));
+  }
+
   & > [data-castle-art] {
     left: 50%;
     top: 50%;
     translate: -50% -50%;
     scale: min(tan(atan2(94cqw, var(--piece-width))), tan(atan2(94cqh, var(--piece-height))));
     filter: drop-shadow(1px 2px 1px #24190988);
+  }
+
+  & > [data-castle-art="PORTAL_OF_GLORY"] {
+    filter: none;
+    mask-image: linear-gradient(black 63%, transparent 92%);
   }
 
   & > svg {

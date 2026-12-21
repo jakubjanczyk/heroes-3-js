@@ -318,8 +318,8 @@ export const registerTownScreenViewModule = defineModule(
         ? picture.filter(({ buildingId }) => castleSite(buildingId))
         : picture
       const layer = view.querySelector('.town-screen__buildings')
-      if (painted) castleGround(layer, buildings)
       layer.replaceChildren(...buildings.map((building) => renderBuilding(building, art, painted)))
+      if (painted) castleGround(layer, buildings)
       pictureBuildings = new Map(buildings.map((building) => [building.buildingId, building]))
     }
 

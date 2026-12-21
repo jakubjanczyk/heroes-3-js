@@ -1,9 +1,11 @@
 const preparations = new WeakMap()
 
 function selector(kind) {
-  if (kind === 'LAND') return '.castle-landscape'
+  const closeUp = ':is([data-castle-art=SHIPYARD],[data-castle-art=PORTAL_OF_GLORY])'
+  if (kind === 'LAND')
+    return `.castle-landscape,.castle-scene .town-screen__buildings::after,.town-hall__picture:has(${closeUp})::before`
   if (kind === 'CARD')
-    return '.town-hall__picture:has([data-castle-art])::before,.mage-guild__window.castle-view::before'
+    return `.town-hall__picture:has([data-castle-art]:not(${closeUp}))::before,.mage-guild__window.castle-view::before`
   return `[data-castle-art="${kind}"]`
 }
 
