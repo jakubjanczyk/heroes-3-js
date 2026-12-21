@@ -1,4 +1,5 @@
 import { heroOwner, selectedHeroIdOf, viewingPlayer } from '../../state/queries.js'
+import { borderGuardKey, playerHasKey } from '../border-guard.js'
 import { joinCreatures } from '../creature-recruitment.js'
 import { MAX_SECONDARY_SKILLS } from '../secondary-skills.js'
 import { hasSpellBook, maxLearnableSpellLevel } from '../spell-book.js'
@@ -52,6 +53,13 @@ const VISIT_LIMITS = Object.freeze({
   // A hero can't take a bonus while one from an object of the same kind lasts.
   whileBonusLasts: ({ state, heroId, entity }) => hasLastingBonusFrom(state, heroId, entity.type),
   oncePerGame: ({ state, entity }) => hasAnyoneBeenInside(state, entity.id),
+  oncePerPlayer: ({ state, heroId, entity, definitions }) =>
+    playerHasKey(
+      state,
+      heroOwner(state, heroId),
+      visitableDefinition(definitions, entity).key,
+      definitions
+    ),
   oncePerWeek: ({ state, entity, entrance }) => wasVisitedThisWeek(state, entity.id, entrance),
   oncePerDayOfKind: ({ state, heroId, entity }) =>
     state.heroDetails[heroId]?.drankToday?.includes(entity.type) ?? false,
@@ -429,9 +437,15 @@ function statusTextOf(state, entity, definition, definitions) {
   return fillText(definition.statusText, definition, values, definitions)
 }
 
+const visitedLabel = (visited) => (visited ? '(Visited)' : '(Not visited)')
+
 // What the status bar and popup add to the object's name: whether the player's selected hero
 // has used it, or the object's own text once a hero of the player has been inside.
 export function visitedText(state, entity, definitions) {
+  if (entity?.kind === 'BORDER_GUARD') {
+    const key = borderGuardKey(entity, definitions)
+    return visitedLabel(playerHasKey(state, viewingPlayer(state), key, definitions))
+  }
   if (!isVisitableObject(entity)) {
     return null
   }
@@ -441,11 +455,14 @@ export function visitedText(state, entity, definitions) {
     return statusTextOf(state, entity, definition, definitions)
   }
   if (definition.visits === 'oncePerGame') {
-    return hasBeenInside(state, entity.id, viewingPlayer(state)) ? '(Visited)' : '(Not visited)'
+    return visitedLabel(hasBeenInside(state, entity.id, viewingPlayer(state)))
+  }
+  if (definition.visits === 'oncePerPlayer') {
+    return visitedLabel(playerHasKey(state, viewingPlayer(state), definition.key, definitions))
   }
   const heroId = selectedHeroIdOf(state, viewingPlayer(state))
   if (!heroId || !LIMITS_OF_EACH_HERO.includes(definition.visits)) {
     return null
   }
-  return hasUsed(definition, { state, heroId, entity }) ? '(Visited)' : '(Not visited)'
+  return visitedLabel(hasUsed(definition, { state, heroId, entity }))
 }

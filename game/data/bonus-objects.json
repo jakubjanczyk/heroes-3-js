@@ -1336,5 +1336,85 @@
       "gives": "Having defeated the {guards}, you discover {loot}.",
       "visited": "You have found what was once a Dragon Utopia, but it has been deserted for some time."
     }
+  },
+  "KEYMASTERS_TENT_LIGHT_BLUE": {
+    "name": "Light blue Keymaster's Tent",
+    "footprint": [{ "x": -1, "y": 0 }],
+    "key": "LIGHT_BLUE",
+    "visits": "oncePerPlayer",
+    "messages": {
+      "gives": "The caretaker of this Keymaster's Tent seems happy to see you.  \"Ah, finally someone worthy,\" he says.  \"I shall send word immediately to the Border Guard that you be allowed to pass.\"",
+      "visited": "The caretaker of this keymaster's tent recognizes you as you approach.  \"I have already sent word that you be allowed to pass.\" he says.  \"Begone.\""
+    }
+  },
+  "KEYMASTERS_TENT_GREEN": {
+    "name": "Green Keymaster's Tent",
+    "footprint": [{ "x": -1, "y": 0 }],
+    "key": "GREEN",
+    "visits": "oncePerPlayer",
+    "messages": {
+      "gives": "The caretaker of this Keymaster's Tent seems happy to see you.  \"Ah, finally someone worthy,\" he says.  \"I shall send word immediately to the Border Guard that you be allowed to pass.\"",
+      "visited": "The caretaker of this keymaster's tent recognizes you as you approach.  \"I have already sent word that you be allowed to pass.\" he says.  \"Begone.\""
+    }
+  },
+  "KEYMASTERS_TENT_RED": {
+    "name": "Red Keymaster's Tent",
+    "footprint": [{ "x": -1, "y": 0 }],
+    "key": "RED",
+    "visits": "oncePerPlayer",
+    "messages": {
+      "gives": "The caretaker of this Keymaster's Tent seems happy to see you.  \"Ah, finally someone worthy,\" he says.  \"I shall send word immediately to the Border Guard that you be allowed to pass.\"",
+      "visited": "The caretaker of this keymaster's tent recognizes you as you approach.  \"I have already sent word that you be allowed to pass.\" he says.  \"Begone.\""
+    }
+  },
+  "KEYMASTERS_TENT_DARK_BLUE": {
+    "name": "Dark blue Keymaster's Tent",
+    "footprint": [{ "x": -1, "y": 0 }],
+    "key": "DARK_BLUE",
+    "visits": "oncePerPlayer",
+    "messages": {
+      "gives": "The caretaker of this Keymaster's Tent seems happy to see you.  \"Ah, finally someone worthy,\" he says.  \"I shall send word immediately to the Border Guard that you be allowed to pass.\"",
+      "visited": "The caretaker of this keymaster's tent recognizes you as you approach.  \"I have already sent word that you be allowed to pass.\" he says.  \"Begone.\""
+    }
+  },
+  "KEYMASTERS_TENT_BROWN": {
+    "name": "Brown Keymaster's Tent",
+    "footprint": [{ "x": -1, "y": 0 }],
+    "key": "BROWN",
+    "visits": "oncePerPlayer",
+    "messages": {
+      "gives": "The caretaker of this Keymaster's Tent seems happy to see you.  \"Ah, finally someone worthy,\" he says.  \"I shall send word immediately to the Border Guard that you be allowed to pass.\"",
+      "visited": "The caretaker of this keymaster's tent recognizes you as you approach.  \"I have already sent word that you be allowed to pass.\" he says.  \"Begone.\""
+    }
+  },
+  "KEYMASTERS_TENT_PURPLE": {
+    "name": "Purple Keymaster's Tent",
+    "footprint": [{ "x": -1, "y": 0 }],
+    "key": "PURPLE",
+    "visits": "oncePerPlayer",
+    "messages": {
+      "gives": "The caretaker of this Keymaster's Tent seems happy to see you.  \"Ah, finally someone worthy,\" he says.  \"I shall send word immediately to the Border Guard that you be allowed to pass.\"",
+      "visited": "The caretaker of this keymaster's tent recognizes you as you approach.  \"I have already sent word that you be allowed to pass.\" he says.  \"Begone.\""
+    }
+  },
+  "KEYMASTERS_TENT_WHITE": {
+    "name": "White Keymaster's Tent",
+    "footprint": [{ "x": -1, "y": 0 }],
+    "key": "WHITE",
+    "visits": "oncePerPlayer",
+    "messages": {
+      "gives": "The caretaker of this Keymaster's Tent seems happy to see you.  \"Ah, finally someone worthy,\" he says.  \"I shall send word immediately to the Border Guard that you be allowed to pass.\"",
+      "visited": "The caretaker of this keymaster's tent recognizes you as you approach.  \"I have already sent word that you be allowed to pass.\" he says.  \"Begone.\""
+    }
+  },
+  "KEYMASTERS_TENT_BLACK": {
+    "name": "Black Keymaster's Tent",
+    "footprint": [{ "x": -1, "y": 0 }],
+    "key": "BLACK",
+    "visits": "oncePerPlayer",
+    "messages": {
+      "gives": "The caretaker of this Keymaster's Tent seems happy to see you.  \"Ah, finally someone worthy,\" he says.  \"I shall send word immediately to the Border Guard that you be allowed to pass.\"",
+      "visited": "The caretaker of this keymaster's tent recognizes you as you approach.  \"I have already sent word that you be allowed to pass.\" he says.  \"Begone.\""
+    }
   }
 }
