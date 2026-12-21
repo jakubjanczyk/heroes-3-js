@@ -1,9 +1,9 @@
 import { addToArmy, describeRecruit } from '../../../game/heroes/creature-recruitment.js'
 import { describeStack } from '../../../game/heroes/hero-army.js'
-import { dwellingCreature, isFreeDwelling } from '../../../game/heroes/map-dwellings.js'
 import { heroById } from '../../../game/heroes/state/hero-details.js'
 import { resourcesOf } from '../../../game/heroes/state/kingdoms.js'
-import { dwellingAvailable, dwellingGuardsAgainst } from '../../../game/heroes/state/map-objects.js'
+import { dwellingGuardsAgainst } from '../../../game/heroes/state/map-objects.js'
+import { creaturesForHireAt } from '../../../game/heroes/state/recruit-sources.js'
 import { activePlayer, heroOwner, viewingPlayer } from '../../../game/state/queries.js'
 import {
   APP_COMMAND_DWELLING_RECRUIT_REQUESTED,
@@ -33,18 +33,17 @@ export const registerDwellingsModule = defineModule(
 
     function recruitOffer({ heroId, entityId }) {
       const current = state.get()
-      const dwelling = dwellingOf(entityId)
-      const creature = dwelling && dwellingCreature(dwelling.type, definitions)
-      if (!creature) {
+      const forHire = creaturesForHireAt(current, entityId, definitions)
+      if (!forHire) {
         return null
       }
 
-      const available = dwellingAvailable(current, entityId)
+      const { creature, available, isFree } = forHire
       return {
-        dwelling,
         available,
+        isFree,
         recruit: describeRecruit({
-          creature: creature.creature,
+          creature,
           monsters: definitions.monsters,
           resources: definitions.resources,
           available,
@@ -123,7 +122,7 @@ export const registerDwellingsModule = defineModule(
         return
       }
 
-      if (isFreeDwelling(offer.dwelling.type, definitions)) {
+      if (offer.isFree) {
         takeFreeCreatures({ hero, entityId, offer })
       } else if (count >= 1 && count <= offer.recruit.maxCount) {
         joinArmy({ hero, entityId, offer, count, isFree: false })

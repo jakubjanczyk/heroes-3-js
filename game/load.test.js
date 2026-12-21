@@ -74,6 +74,7 @@ describe('bootstrap', () => {
       universities: { UNIVERSITY: { name: 'University', skillCount: 4 } },
       borderGuards: { BORDER_GUARD_RED: { name: 'Red Border Guard', key: 'RED' } },
       warMachineFactories: { WAR_MACHINE_FACTORY: { name: 'War Machine Factory' } },
+      refugeeCamps: { REFUGEE_CAMP: { name: 'Refugee Camp' } },
       factions: { TOWER: { nativeTerrain: 'snow' } },
       battleObstacles: { OBDINO1: { terrains: ['dirt'], width: 2, height: 1, blocked: [0, 1] } }
     }
@@ -103,6 +104,7 @@ describe('bootstrap', () => {
       './game/data/universities.json': definitions.universities,
       './game/data/border-guards.json': definitions.borderGuards,
       './game/data/war-machine-factories.json': definitions.warMachineFactories,
+      './game/data/refugee-camps.json': definitions.refugeeCamps,
       './game/data/factions.json': definitions.factions,
       './game/data/battle-obstacles.json': definitions.battleObstacles
     })
