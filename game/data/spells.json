@@ -543,6 +543,7 @@
   },
   "MAGIC_ARROW": {
     "name": "Magic Arrow",
+    "specialty": { "damagePercent": 50 },
     "level": 1,
     "schools": ["AIR", "EARTH", "FIRE", "WATER"],
     "kind": "combat",
@@ -1203,6 +1204,7 @@
       "INFERNO": 3,
       "NECROPOLIS": 3,
       "DUNGEON": 3,
+      "STRONGHOLD": 3,
       "FORTRESS": 3,
       "CONFLUX": 3
     },
@@ -1244,6 +1246,7 @@
       "INFERNO": 2,
       "NECROPOLIS": 4,
       "DUNGEON": 4,
+      "STRONGHOLD": 4,
       "FORTRESS": 0,
       "CONFLUX": 4
     },
@@ -1605,7 +1608,14 @@
   "BLOODLUST": {
     "specialty": "points",
     "name": "Bloodlust",
-    "mageGuildChances": { "INFERNO": 10, "NECROPOLIS": 5, "DUNGEON": 5, "STRONGHOLD": 10 },
+    "mageGuildChances": {
+      "INFERNO": 10,
+      "NECROPOLIS": 5,
+      "DUNGEON": 5,
+      "STRONGHOLD": 10,
+      "FORTRESS": 5,
+      "CONFLUX": 5
+    },
     "usefulWhen": "targetWalks",
     "notOnWarMachines": true,
     "level": 1,
@@ -1643,9 +1653,7 @@
       "allAtExpert": true,
       "target": "own",
       "shootersOnly": true,
-      "effects": { "rangedAttack": [3, 3, 6, 6] },
-      "FORTRESS": 5,
-      "CONFLUX": 2
+      "effects": { "rangedAttack": [3, 3, 6, 6] }
     },
     "mageGuildChances": {
       "CASTLE": 6,
@@ -1759,6 +1767,7 @@
   },
   "DISRUPTING_RAY": {
     "name": "Disrupting Ray",
+    "specialty": { "points": [2, 2, 2, 2, 2, 2, 2], "effects": ["defense"] },
     "level": 2,
     "schools": ["AIR"],
     "kind": "combat",

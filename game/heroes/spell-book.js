@@ -5,7 +5,11 @@ import {
   artifactSpells
 } from './artifacts.js'
 import { castRuleOf, spellTargeting } from './battle-spells.js'
-import { specialtySpellPercent, withSkillSpecialty } from './hero-specialty.js'
+import {
+  specialtySpellDamagePercent,
+  specialtySpellPercent,
+  withSkillSpecialty
+} from './hero-specialty.js'
 import { getHeroPrimarySkills } from './primary-skills.js'
 import { secondarySkillLevel } from './secondary-skills.js'
 import { getHeroSpellPoints } from './spell-points.js'
@@ -116,7 +120,11 @@ export function spellDamage({ hero, spell, definitions }) {
     base[spellSkillLevel(hero, spell)] + perPower * power,
     sorceryPercentOf(hero, definitions)
   )
-  return raiseByPercent(raisedBySorcery, orbPercentOf(hero, spell, definitions))
+  const raisedBySpecialty = raiseByPercent(
+    raisedBySorcery,
+    specialtySpellDamagePercent(hero, spellIdOf(spell, definitions), definitions)
+  )
+  return raiseByPercent(raisedBySpecialty, orbPercentOf(hero, spell, definitions))
 }
 
 export const healingAt = (spell, { skillLevel, power }) =>

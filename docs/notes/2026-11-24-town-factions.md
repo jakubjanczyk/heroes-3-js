@@ -2872,3 +2872,139 @@ Checked against the wiki's raw page source (Conflux: a town of the elemental pla
 
 - The Shipyard (7.10); the Artifact Merchants (7.16); the Aurora Borealis (7.11).
 - Animation (10.3), the backdrop's two animations among it, and real sprites (10.1).
+
+## 6.5.27 Conflux's heroes and map dwellings
+
+The last faction part: Conflux's two hero classes, its sixteen heroes with their specialties, its seven creature dwellings on the adventure map, and Conflux's column in every class's tavern odds. Mostly data, as Fortress's (6.5.24) were. Code only for three kinds of specialty no hero has had yet: a creature's fixed bonus (the Planeswalkers), Magic Arrow's fixed percent (Ciele), and Disrupting Ray's fixed points (Aenain, data only).
+
+It needs only Conflux's creatures (6.5.25a) and town (6.5.26a), both merged. In progress when planned (2026-12-21): 7.14.1 (Keymaster's Tent and Border Guard, PR #364). The two share only `scenarios/scenario.json` and the roadmap, on different lines. The Castle art PRs (#326, #337) are open too; #337 changes `createStacks` in `battle.js`, next to the `createStack` lines this part changes.
+
+Checked against the game's hero class and hero tables (`HcTraits.txt` and `HoTraits.txt`, an English copy on GitHub: `szemcse/Heroes_3`), the wiki's copy of `HeroSpec.txt`, the reference engine's Conflux hero config and map dwelling config, the Heroes 3 wiki's raw page source (Planeswalker, Elementalist, the sixteen heroes' pages, `Hero specialty`, `Creature dwelling`; `{{swh|…|…}}` gives Shadow of Death's second), and the game's object table (homm3tools' copy) for the footprints.
+
+### The hero classes
+
+| | Planeswalker | Elementalist |
+|---|---|---|
+| Kind | Might | Magic |
+| Attack / Defense / Power / Knowledge at the start | 3 / 1 / 1 / 1 | 0 / 0 / 3 / 3 |
+| A level up to 9 (Attack / Defense / Power / Knowledge, %) | 45 / 25 / 15 / 15 | 15 / 15 / 35 / 35 |
+| From level 10 | 30 / 30 / 20 / 20 | 25 / 25 / 25 / 25 |
+
+- Secondary skill weights (Planeswalker / Elementalist): Pathfinding 6 / 2, Archery 8 / 2, Logistics 8 / 2, Scouting 6 / 2, Diplomacy 2 / 4, Navigation 5 / 4, Leadership 3 / 3, Wisdom 2 / 8, Mysticism 3 / 8, Luck 2 / 2, Ballistics 8 / 4, Eagle Eye 2 / 8, Necromancy 0 / 0, Estates 3 / 3, Fire Magic 3 / 6, Air Magic 2 / 6, Water Magic 2 / 6, Earth Magic 3 / 6, Scholar 1 / 8, Tactics 8 / 1, Artillery 8 / 1, Learning 8 / 4, Offense 9 / 1, Armorer 5 / 1, Intelligence 1 / 8, Sorcery 1 / 8, Resistance 2 / 0, First Aid 1 / 4 (the game's class table; the wiki's class pages agree).
+- Planeswalkers start with no spell book; every Elementalist has one with their spell.
+- The class's army (both classes): Pixies 15–25, Air Elementals 3–5, Water Elementals 2–3 (the game's hero table and the wiki's Shadow of Death numbers).
+
+### The tavern's odds
+
+The game's class table (its only source, as for the other factions' odds):
+
+- Conflux's column: 6 for Knight, Druid, Wizard, Necromancer, Warlock, Barbarian, Beastmaster, Witch, Planeswalker and Elementalist; 5 for Cleric, Ranger, Alchemist, Demoniac, Heretic, Death Knight, Overlord and Battle Mage.
+- Planeswalker and Elementalist: 5 for each of the eight other town types, 6 for Conflux.
+
+### The heroes
+
+| Hero | Class | Skills | Spell | Starting army | Specialty (short name / its data) |
+|---|---|---|---|---|---|
+| Pasis | Planeswalker | Basic Offense, Basic Artillery | – | Pixies 15–25, Air Elementals 3–5, Air Elementals 2–3 | Psychic Ele. / `PSYCHIC_ELEMENTAL` +3 Attack, +3 Defense |
+| Thunar | Planeswalker | Basic Tactics, Basic Estates | – | the class's | Earth Ele. / `EARTH_ELEMENTAL` +2 Attack, +1 Defense, +5 damage |
+| Ignissa | Planeswalker | Basic Artillery, Basic Offense | – | the class's | Fire Elementals / `FIRE_ELEMENTAL` +1 Attack, +2 Defense, +2 damage |
+| Lacus | Planeswalker | Advanced Tactics | – | Pixies 15–25, Water Elementals 3–5, Water Elementals 1–2 | Water Ele. / `WATER_ELEMENTAL` +2 Attack |
+| Monere | Planeswalker | Basic Offense, Basic Logistics | – | as Pasis | Psychic Ele. / as Pasis |
+| Erdamon | Planeswalker | Basic Tactics, Basic Estates | – | the class's | Earth Ele. / as Thunar |
+| Fiur | Planeswalker | Advanced Offense | – | the class's | Fire Ele. / as Ignissa |
+| Kalt | Planeswalker | Basic Tactics, Basic Learning | – | as Lacus | Water Ele. / as Lacus |
+| Luna | Elementalist | Basic Wisdom, Basic Fire Magic | Fire Wall | the class's | Fire Wall / `spell: FIRE_WALL`, no effect yet |
+| Brissa | Elementalist | Basic Wisdom, Basic Air Magic | Haste | the class's | Haste / `spell: HASTE` (4.4.4b) |
+| Ciele | Elementalist | Basic Wisdom, Basic Water Magic | Magic Arrow | the class's | Magic Arrow / `spell: MAGIC_ARROW`, +50% damage |
+| Labetha | Elementalist | Basic Wisdom, Basic Earth Magic | Stone Skin | the class's | Stone Skin / `spell: STONE_SKIN` (4.4.4b) |
+| Inteus | Elementalist | Basic Wisdom, Basic Fire Magic | Bloodlust | the class's | Bloodlust / `spell: BLOODLUST` (4.4.4b) |
+| Aenain | Elementalist | Basic Wisdom, Basic Air Magic | Disrupting Ray | the class's | Disrupting Ray / `spell: DISRUPTING_RAY`, 2 more Defense taken |
+| Gelare | Elementalist | Basic Wisdom, Basic Water Magic | Dispel | the class's | +350 Gold / `dailyIncome` |
+| Grindan | Elementalist | Basic Wisdom, Basic Earth Magic | Slow | the class's | +350 Gold / `dailyIncome` |
+
+- The engine's config and the wiki agree on every skill and spell; where only the order of two skills differs the wiki's is used, as in the data so far. The armies agree between the wiki and the game's hero table.
+- The specialties' short names and texts, word for word from `HeroSpec.txt`:
+  - Pasis, Monere: "Psychic/Magic elementals receive +3 Att and +3 Def."
+  - Thunar, Erdamon: "Earth/Magma elementals receive +2 Att, +1 Def, and +5 Dmg."
+  - Ignissa, Fiur: "Fire/Energy elementals receive +1 Att, +2 Def, and +2 Dmg."
+  - Lacus, Kalt: "Water/Ice elementals receive +2 Att."
+  - Luna: "Damage from Fire Walls is doubled."
+  - Brissa: "Casts Haste with increased effect, based on hero level compared to the level of the target unit (the bonus is greater when used on weaker units)."
+  - Ciele: "When cast, Magic Arrow damage is increased 50%."
+  - Labetha: "When cast, Stone Skin is increased +3." (see what we decided)
+  - Inteus: "Casts Bloodlust with increased effect, based on hero level compared to the level of the target unit (the bonus is greater when used on weaker units)."
+  - Aenain: "When cast, Disrupting Ray is increased +2."
+  - Gelare, Grindan: "Increases kingdom's income by 350 gold per day."
+
+### The new kinds of specialty
+
+- **A creature's fixed bonus**: the same at any hero level, for the creature and its upgrade, with no extra Speed (`HeroSpec.txt`, the wiki's "Fixed stat creature specialties" and the engine agree on every number). The damage goes on both the least and the most each creature does.
+- **Ciele's Magic Arrow**: 50% more damage whatever the hero's or the target's level (all three sources agree). As it needs no target, the spell book's popup shows the raised damage, unlike the scaling specialties (4.4.4); only the reference engine says so. It comes after Sorcery and before the orbs, each rounded down (the engine's order).
+- **Aenain's Disrupting Ray**: each cast takes 2 more Defense, whatever the levels (all three agree): 5 with no skill or Basic, 6 at Advanced, 7 at Expert.
+
+### The map dwellings
+
+| Dwelling | Creature | Guards | Footprint |
+|---|---|---|---|
+| Magic Lantern | Pixie | – | `#E` |
+| Altar of Air | Air Elemental | – | `#E` |
+| Altar of Water | Water Elemental | – | `#E` |
+| Altar of Fire | Fire Elemental | – | `#E` |
+| Altar of Earth | Earth Elemental | 12 | `#E` |
+| Altar of Thought | Psychic Elemental | 6 | `#E` |
+| Pyre | Firebird | 6 | `#E` |
+
+- Footprints from the game's object table (homm3tools' copy: `Magic Lantern0` 209, `Altar of Thought0` 210, `Pyre1` 211, `Altar of Air0` 214, `Altar of Earth0` 215, `Altar of Fire0` 216, `Altar of Water0` 217). `Pyre0` (1061) is the hero Pyre, not the dwelling. The decoder gives Marletto Tower `#E`, the Wolf Pen `#.` over `#E` and the Hydra Pond `E#`, as in the repo.
+- Guards: three weeks of the creature for levels 5–7, as the other dwellings; the wiki's `Creature dwelling` page has the same numbers.
+
+### What we decided
+
+- The demo map gets the Magic Lantern and the Altars of Air, Water and Fire south of Starcrest, entrances at 59,50, 62,50, 59,53 and 62,53 (a column further east, the Altars' pictures hang past the map's edge; a row further north, they cover the gold at 61,51). No Conflux hero on the map, as the tavern offers them.
+- Precision's `lasting` data held two stray Mage Guild weights that nothing read; they are removed.
+- Four Mage Guild weights missing from `spells.json` are put right, from the wiki's Spell Slot Probabilities: Bloodlust 5 for Conflux and 5 for Fortress, Protection from Water 3 and Protection from Earth 4 for Stronghold. Today those guilds never offer them, and the levels add up to 95, 95, 97 and 96 instead of 100. 6.5.23a's and 6.5.26a's notes already list Bloodlust 5. A guild already rolled in a saved game keeps its spells (the roll is a saved fact).
+- Labetha's text says Stone Skin is always +3, but the wiki's page and the engine give +3 / +2 / +1 by the target's level, as the other Stone Skin heroes (4.4.4b). We use that rule and keep the game's own text.
+
+### How it is built
+
+- `game/data/hero-classes.json`: `PLANESWALKER` and `ELEMENTALIST` after `WITCH` (`:305`), `town: "CONFLUX"`; every other class gets `"CONFLUX"` in its `tavernChances`.
+- `game/data/heroes.json`: the sixteen heroes after Tiva, in the table's order; `startingArmy` only for Pasis, Lacus, Monere and Kalt. The Planeswalkers' `specialty` has `creature` and `creatureBonus` (`{ "attack": 2, "defense": 1, "damage": 5 }`).
+- `game/data/dwellings.json`: the seven after `HYDRA_POND`, with no `footprint` (the default blocks the tile left of the entrance).
+- `game/data/spells.json`: `MAGIC_ARROW` `"specialty": { "damagePercent": 50 }`; `DISRUPTING_RAY` `"specialty": { "points": [2, 2, 2, 2, 2, 2, 2], "effects": ["defense"] }`, which `specialtyEffects` already reads; the four weights.
+- `scenarios/scenario.json`: `dwelling-31` to `dwelling-34` after `dwelling-30` (`:339`).
+- `game/heroes/hero-specialty.js`: `specialtyCreatureBonus` (`:27`) returns `creatureBonus` when the specialty has one, and a `damage` in every result; a new percent for Magic Arrow, 0 unless the hero specialises in that spell.
+- `game/heroes/battle.js`: `createStack` (`:198`) adds `specialty.damage` to `definition.damage`'s min and max. `game/heroes/creature-window.js` `statsOf` (`:43`) does the same; the Damage row shows only the raised numbers, as the battle's window does.
+- `game/heroes/spell-book.js` `spellDamage` (`:109`): the percent between Sorcery and the orbs, the spell's id from `spellIdOf` (`:171`). Its callers are the cast (`hero-casts.js:144`), the popup (`:223`) and the Tower moat's figure (`app/heroes/battle-defenders.js:323`, not a spell of the book, so no bonus).
+- The hero screen's box needs no change: it shows a `creature` specialty's picture already (`hero-screen-view.module.js:544`).
+- Tests: `tests/behavior/behavior.creature-specialties.test.js` (a made-up hero with `creatureBonus`; `openBattleWindowOf`, `statOf`, `canReachInRow`) and `tests/behavior/behavior.spell-specialties.test.js` (`aCaster`, `aFight`, `aBuffedFight`, `statsAt`, `readSpellPopup`). The heroes, classes, odds and dwellings are data with no tests of their own ("Adding a town", step 8); the screenshots show a Conflux hero hired, their specialty, the raised creature window and a dwelling visited.
+- Refactor first, as its own commit: one exported `NO_SPECIALTY_BONUS` in `hero-specialty.js` instead of its three copies (`hero-specialty.js:20`, `battle.js:177`, `creature-window.js:47`), so `damage` is added once.
+
+### Planned scenarios
+
+`tests/behavior/behavior.creature-specialties.test.js`, in battle:
+
+- given a fixed-bonus specialist at level 1 then their creature's window shows the raised Attack, Defense and Damage
+- given a fixed-bonus specialist then the upgrade of their creature gets the same bonus
+- given a fixed-bonus specialist at a high level then the bonus is the same as at level 1
+- given a fixed-bonus specialist then their creatures reach no further than their own speed
+- given a fixed-bonus specialist then their other creatures' Damage is unchanged
+- given a fixed-bonus specialist when the player points at an enemy then the damage shown uses the raised damage
+
+The same file, on the adventure map:
+
+- given a fixed-bonus specialist then the hero screen's creature window shows the raised Damage
+
+`tests/behavior/behavior.spell-specialties.test.js`:
+
+- given a Magic Arrow specialist when they cast it then it does 50% more damage (at hero level 1 and 10, on a level 1 and a level 5 stack)
+- given another spell's specialist when they cast Magic Arrow then it does its normal damage
+- given a Magic Arrow specialist when the player holds the right button on it in the spell book then the popup shows the damage with the bonus
+- given a Disrupting Ray specialist when they cast it on an enemy then its Defense drops by 5 (a level 1 and a level 7 stack)
+- given a Disrupting Ray specialist when they cast it on the same stack in two rounds then its Defense drops by 10
+- given another spell's specialist when they cast Disrupting Ray then the Defense drops by 3
+
+### Left for later (6.5.27)
+
+- Luna's doubled Fire Wall, with the spell itself (5.8).
+- The Elemental Conflux, which sells all four elementals, with the Golem Factory: both wait for a dwelling with several creatures (6.5.10). The four single Elemental Confluxes (Air, Water, Fire, Earth), older versions of the Altars.
+- The Altar of Earth, Altar of Thought and Pyre aren't on the demo map.
+- Portraits (4.4).
