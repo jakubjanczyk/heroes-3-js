@@ -148,6 +148,10 @@ function standingBeside({ pickedUp, standsBeside }) {
   return standsBeside ? { standsBeside: true } : {}
 }
 
+function sheltering({ sanctuary }) {
+  return sanctuary ? { sanctuary: true } : {}
+}
+
 export const visitableObjectsSlice = {
   key: 'visitableObjects',
   initial: ({ scenario, definitions }) =>
@@ -158,7 +162,8 @@ export const visitableObjectsSlice = {
           {
             kind: entity.kind,
             type: entity.type,
-            ...standingBeside(visitableDefinition(definitions, entity))
+            ...standingBeside(visitableDefinition(definitions, entity)),
+            ...sheltering(visitableDefinition(definitions, entity))
           },
           scenarioValues(definitions, entity)
         )
@@ -335,6 +340,10 @@ export function hasAnyoneBeenInside(state, entityId) {
 
 export function isStoodBeside(state, entityId) {
   return state.visitableObjects?.[entityId]?.standsBeside === true
+}
+
+export function isSanctuary(state, entityId) {
+  return state.visitableObjects?.[entityId]?.sanctuary === true
 }
 
 export function isPickedUp(state, entityId) {
