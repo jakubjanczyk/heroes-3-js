@@ -1,9 +1,11 @@
 import { BATTLE_DEFENDER_ARTIFACT_GUARDS } from '../../game/heroes/artifacts.js'
+import { BORDER_GUARD_NO_KEY, BORDER_GUARD_PASS_QUESTION } from '../../game/heroes/border-guard.js'
 import { BATTLE_DEFENDER_ENEMY_HERO } from '../../game/heroes/enemy-hero-battle.js'
 import {
   INTERACTION_OUTCOME_KIND_ARTIFACT_PICKED_UP,
   INTERACTION_OUTCOME_KIND_BATTLE_STARTED,
   INTERACTION_OUTCOME_KIND_BONUS_OBJECT_VISITED,
+  INTERACTION_OUTCOME_KIND_BORDER_GUARD_MET,
   INTERACTION_OUTCOME_KIND_DWELLING_VISITED,
   INTERACTION_OUTCOME_KIND_HERO_ATTACKED,
   INTERACTION_OUTCOME_KIND_HEROES_MET,
@@ -294,6 +296,25 @@ function meetMonsters(outcome) {
   return { facts: [...moodRolled, battleWithMonsters(outcome)] }
 }
 
+function meetBorderGuard(outcome) {
+  const modal = {
+    interactionKind: outcome.kind,
+    entityId: outcome.entityId,
+    entityType: outcome.entityType,
+    title: null
+  }
+  if (!outcome.hasKey) {
+    return { modal: { ...modal, message: BORDER_GUARD_NO_KEY }, factsOnModalClosed: [] }
+  }
+  return {
+    modal: { ...modal, message: BORDER_GUARD_PASS_QUESTION, isQuestion: true },
+    factsOnModalClosed: [],
+    eventsByChoice: {
+      yes: [{ type: APP_FACT_ENTITY_REMOVED, detail: { entityId: outcome.entityId } }]
+    }
+  }
+}
+
 // Every event the outcomes below can emit, declared so the interaction module may emit them.
 export const heroesOutcomeEvents = Object.freeze([
   APP_FACT_ARTIFACT_PICKED_UP,
@@ -318,6 +339,7 @@ export const heroesOutcomeEvents = Object.freeze([
 ])
 
 export const heroesOutcomeEffects = Object.freeze({
+  [INTERACTION_OUTCOME_KIND_BORDER_GUARD_MET]: meetBorderGuard,
   [INTERACTION_OUTCOME_KIND_ARTIFACT_PICKED_UP]: pickUpArtifact,
   [INTERACTION_OUTCOME_KIND_BATTLE_STARTED]: meetMonsters,
   [INTERACTION_OUTCOME_KIND_DWELLING_VISITED]: (outcome) => {

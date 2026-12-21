@@ -23,6 +23,10 @@ export function getInfoPopupLines({
     ]
   }
 
+  if (entity?.kind === 'BORDER_GUARD') {
+    return [getEntityName({ entity, definitions }), ...(visitedText ? [visitedText] : [])]
+  }
+
   if (entity?.kind === 'HILL_FORT') {
     return [getEntityName({ entity, definitions }), definitions.hillForts[entity.type].description]
   }
