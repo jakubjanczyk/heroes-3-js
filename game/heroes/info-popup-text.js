@@ -13,7 +13,8 @@ export function getInfoPopupLines({
   visitedText = null,
   values = {},
   exactCount = false,
-  universitySkillNames = null
+  universitySkillNames = null,
+  refugees = null
 }) {
   if (isVisitableObject(entity)) {
     return [
@@ -36,6 +37,13 @@ export function getInfoPopupLines({
       getEntityName({ entity, definitions }),
       definitions.universities[entity.type].description,
       ...(universitySkillNames ? [universitySkillNames.join(', ')] : [])
+    ]
+  }
+
+  if (entity?.kind === 'REFUGEE_CAMP') {
+    return [
+      getEntityName({ entity, definitions }),
+      ...(refugees ? [`${refugees.count} ${refugees.name}`] : [])
     ]
   }
 

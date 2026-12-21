@@ -9,6 +9,7 @@ import { marketBehavior } from './entity-behaviors/market.js'
 import { mineBehavior } from './entity-behaviors/mine.js'
 import { monsterBehavior } from './entity-behaviors/monster.js'
 import { obstacleBehavior } from './entity-behaviors/obstacle.js'
+import { refugeeCampBehavior } from './entity-behaviors/refugee-camp.js'
 import { resourceBehavior } from './entity-behaviors/resource.js'
 import { resourceGeneratorBehavior } from './entity-behaviors/resource-generator.js'
 import { townBehavior } from './entity-behaviors/town.js'
@@ -34,6 +35,7 @@ import {
   visitableObjectsSlice
 } from './state/map-objects.js'
 import { nativeTerrainsSlice } from './state/native-terrains.js'
+import { refugeeCampsSlice } from './state/refugee-camps.js'
 import { scenarioGoalSlice } from './state/scenario-goal.js'
 import { tavernSlice } from './state/tavern.js'
 import { townsSlice } from './state/towns.js'
@@ -53,6 +55,7 @@ export const heroesContent = Object.freeze({
     mineBehavior,
     monsterBehavior,
     obstacleBehavior,
+    refugeeCampBehavior,
     resourceBehavior,
     resourceGeneratorBehavior,
     townBehavior,
@@ -87,6 +90,7 @@ export const heroesContent = Object.freeze({
     mageGuildsSlice,
     universitiesSlice,
     blackMarketsSlice,
+    refugeeCampsSlice,
     nativeTerrainsSlice,
     fogSlice,
     scenarioGoalSlice

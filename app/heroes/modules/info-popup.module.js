@@ -1,4 +1,5 @@
 import {
+  describeStack,
   getHeroArmy,
   getHeroArmyBySize,
   getTownGarrison,
@@ -9,6 +10,7 @@ import { getHeroLuck, getHeroMorale } from '../../../game/heroes/morale-and-luck
 import { getHeroPrimarySkills } from '../../../game/heroes/primary-skills.js'
 import { getHeroSpellPoints } from '../../../game/heroes/spell-points.js'
 import { flaggedObjectOwner, visitableValues } from '../../../game/heroes/state/map-objects.js'
+import { refugeesAt } from '../../../game/heroes/state/refugee-camps.js'
 import { builtIn, isViewingPlayersTown, tavernCountOf } from '../../../game/heroes/state/towns.js'
 import { universitySkillsOf } from '../../../game/heroes/state/universities.js'
 import { capitalize, getEntityName } from '../../../game/heroes/status-bar-text.js'
@@ -76,6 +78,13 @@ export const registerInfoPopupModule = defineModule(
       const skills =
         entity?.kind === 'UNIVERSITY' ? universitySkillsOf(state.get(), entity.id) : null
       return skills?.map((skill) => definitions.secondarySkills?.[skill]?.name ?? skill) ?? null
+    }
+
+    function refugeesOf(entity) {
+      const refugees = entity && refugeesAt(state.get(), entity.id)
+      return refugees?.available
+        ? describeStack({ creature: refugees.creature, count: refugees.available }, definitions)
+        : null
     }
 
     function describeOwnHero(entity) {
@@ -161,7 +170,8 @@ export const registerInfoPopupModule = defineModule(
         visitedText: visitedText(state.get(), entity, definitions),
         values: entity ? visitableValues(state.get(), entity.id) : {},
         exactCount: seenThroughVisions(state.get(), entity, definitions),
-        universitySkillNames: universitySkillNamesOf(entity)
+        universitySkillNames: universitySkillNamesOf(entity),
+        refugees: refugeesOf(entity)
       })
       for (const line of lines) {
         fillLine(line)
