@@ -1011,7 +1011,7 @@ In parts. See `docs/notes/2026-11-24-town-factions.md`.
   - [x] 6.5.26a Conflux's town and its buildings: its dwellings, Hall, Mage Guild to level 5 with its spell odds, the Castle's moat (70 damage) and arrow towers, the Garden of Life, and the Blacksmith's Ballista
   - [x] 6.5.26b The Magic University: a hero in the town buys Air, Fire, Earth or Water Magic for 2000 gold, with the University window (7.16); see `docs/notes/2026-12-20-magic-university.md`
   - [x] 6.5.26c Conflux's town picture: its backdrop, its buildings' art and its Mage Guild window; see `docs/notes/2026-11-24-town-factions.md`, 6.5.26c
-- [ ] 6.5.27 Conflux's heroes and hero classes (Planeswalkers and Elementalists), with the fixed creature, Magic Arrow and Disrupting Ray specialties, its seven map dwellings and the tavern's Conflux odds; see `docs/notes/2026-11-24-town-factions.md`, 6.5.27
+- [x] 6.5.27 Conflux's heroes and hero classes (Planeswalkers and Elementalists), with the fixed creature, Magic Arrow and Disrupting Ray specialties, its seven map dwellings and the tavern's Conflux odds; see `docs/notes/2026-11-24-town-factions.md`, 6.5.27
 - [ ] Then each faction in three parts (its creatures; its town, special buildings, Mage Guild and walls; its heroes and map dwellings), in the order Rampart, Tower, Inferno, Necropolis, Dungeon, Stronghold, Fortress, Conflux
 - [ ] Each faction has unique buildings, creatures, and town view
 - [ ] Minimum viable: **Castle** faction fully implemented

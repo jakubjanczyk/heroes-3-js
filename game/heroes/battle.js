@@ -50,6 +50,7 @@ import {
 import { describeStack } from './hero-army.js'
 import {
   NO_SPECIALTY_BONUS,
+  raiseDamage,
   specialtyCreatureBonus,
   specialtySkillPercent
 } from './hero-specialty.js'
@@ -218,6 +219,7 @@ function createStack({
 }) {
   const definition = { ...UNKNOWN_CREATURE, ...definitions?.monsters?.[creature] }
   const specialty = specialtyBonusOf(creature)
+  const damage = raiseDamage(definition.damage, specialty.damage)
   const { abilities } = definition
   const warMachine = abilities.includes('warMachine')
   const shooter = abilities.includes('ranged')
@@ -238,9 +240,7 @@ function createStack({
     suppliesShots: abilities.includes('suppliesShots'),
     attack: definition.attack + specialty.attack + (skills?.attack ?? 0),
     defense: definition.defense + specialty.defense + (skills?.defense ?? 0),
-    damage: abilities.includes('damageTimesHeroAttack')
-      ? timesHeroAttack(definition.damage, skills)
-      : definition.damage,
+    damage: abilities.includes('damageTimesHeroAttack') ? timesHeroAttack(damage, skills) : damage,
     health: definition.health,
     topHealth: definition.health,
     strikes: abilities.includes('strikesTwice') ? 2 : 1,
