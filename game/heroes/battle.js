@@ -48,7 +48,12 @@ import {
   isSameHex
 } from './battlefield.js'
 import { describeStack } from './hero-army.js'
-import { specialtyCreatureBonus, specialtySkillPercent } from './hero-specialty.js'
+import {
+  NO_SPECIALTY_BONUS,
+  raiseDamage,
+  specialtyCreatureBonus,
+  specialtySkillPercent
+} from './hero-specialty.js'
 import { getHeroLuck, getHeroMorale } from './morale-and-luck.js'
 import { getHeroPrimarySkills } from './primary-skills.js'
 import {
@@ -174,8 +179,6 @@ const ownCastsOf = ({ casts, summonsDemons }) => ({
   summonsLeft: summonsDemons?.times ?? 0
 })
 
-const NO_SPECIALTY_BONUS = Object.freeze({ attack: 0, defense: 0, speed: 0 })
-
 const strikeTraitsOf = (definition) => ({
   binds: Boolean(definition.binds),
   lifeDrain: definition.lifeDrain ?? 0,
@@ -216,6 +219,7 @@ function createStack({
 }) {
   const definition = { ...UNKNOWN_CREATURE, ...definitions?.monsters?.[creature] }
   const specialty = specialtyBonusOf(creature)
+  const damage = raiseDamage(definition.damage, specialty.damage)
   const { abilities } = definition
   const warMachine = abilities.includes('warMachine')
   const shooter = abilities.includes('ranged')
@@ -236,9 +240,7 @@ function createStack({
     suppliesShots: abilities.includes('suppliesShots'),
     attack: definition.attack + specialty.attack + (skills?.attack ?? 0),
     defense: definition.defense + specialty.defense + (skills?.defense ?? 0),
-    damage: abilities.includes('damageTimesHeroAttack')
-      ? timesHeroAttack(definition.damage, skills)
-      : definition.damage,
+    damage: abilities.includes('damageTimesHeroAttack') ? timesHeroAttack(damage, skills) : damage,
     health: definition.health,
     topHealth: definition.health,
     strikes: abilities.includes('strikesTwice') ? 2 : 1,

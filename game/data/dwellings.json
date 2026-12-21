@@ -69,5 +69,12 @@
   "BASILISK_PIT": {"name":"Basilisk Pit","creature":"BASILISK","footprint":[{"x":-1,"y":0}]},
   "GORGON_LAIR": {"name":"Gorgon Lair","creature":"GORGON","guards":9,"footprint":[{"x":-1,"y":0}]},
   "WYVERN_NEST": {"name":"Wyvern Nest","creature":"WYVERN","guards":6,"footprint":[{"x":1,"y":0}]},
-  "HYDRA_POND": {"name":"Hydra Pond","creature":"HYDRA","guards":3,"footprint":[{"x":1,"y":0}]}
+  "HYDRA_POND": {"name":"Hydra Pond","creature":"HYDRA","guards":3,"footprint":[{"x":1,"y":0}]},
+  "MAGIC_LANTERN": {"name": "Magic Lantern", "creature": "PIXIE"},
+  "ALTAR_OF_AIR": {"name": "Altar of Air", "creature": "AIR_ELEMENTAL"},
+  "ALTAR_OF_WATER": {"name": "Altar of Water", "creature": "WATER_ELEMENTAL"},
+  "ALTAR_OF_FIRE": {"name": "Altar of Fire", "creature": "FIRE_ELEMENTAL"},
+  "ALTAR_OF_EARTH": {"name": "Altar of Earth", "creature": "EARTH_ELEMENTAL", "guards": 12},
+  "ALTAR_OF_THOUGHT": {"name": "Altar of Thought", "creature": "PSYCHIC_ELEMENTAL", "guards": 6},
+  "PYRE": {"name": "Pyre", "creature": "FIREBIRD", "guards": 6}
 }
