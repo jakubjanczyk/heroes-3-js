@@ -805,7 +805,7 @@ The Ballista, the Ammo Cart, the First Aid Tent and the Catapult, and placing th
 - [x] 5.11.4 **First Aid Tent**: heals a stack's top creature on its turn after the Ballista's, by 1–25; First Aid aims it and heals up to 50, 75 or 100 (4.7)
 - [x] 5.11.5 **Ammo Cart**: the hero's shooters never run out of shots while it stands
 - [x] 5.11.6 Bought at the town's Blacksmith (6.2), in its recruit window: one of the town's war machine, none when the hero has it; a standing war machine adds half its price to the surrender price
-- [ ] The War Machine Factory on the map (7.16), and the war machine specialties (4.4)
+- [x] The War Machine Factory on the map (7.16.5); the war machine specialties are built (4.4.2 the Ballista, 4.4.5 the First Aid Tent)
 - [x] 5.11.7 **Tactics**: a hero with Tactics places their stacks before the first round, in their side's first 3, 5 or 7 columns, each level of the enemy hero's Tactics cancelling one of theirs; Next and End Tactics Phase in the bar; Retreat and Surrender allowed, no spells; in sieges too (4.7)
 
 ---
@@ -1308,7 +1308,7 @@ The Marketplace and the Trading Post first, then the services one part each. See
 - [ ] **Sanctuary**: a hero standing in it can't be attacked
 - [ ] **Den of Thieves**: opens the Thieves' Guild screen (8.1)
 - [ ] **Altar of Sacrifice**: trades artifacts or creatures for experience
-- [ ] **War Machine Factory**: sells the war machines (5.11)
+- [x] 7.16.5 **War Machine Factory**: a visiting hero is asked whether to buy war machines, then the recruit window offers the Ballista, the First Aid Tent and the Ammo Cart, one of each the hero lacks, at the Blacksmith's prices; see `docs/notes/2026-11-26-trading.md`, 7.16.5
 - [ ] **Shipyard** on the map, with boats (7.10)
 
 ### 7.17 Map Garrisons

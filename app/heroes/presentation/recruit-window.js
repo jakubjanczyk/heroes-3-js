@@ -1,10 +1,17 @@
-export function openRecruitWindow({ document, container, offer, onRecruit, onCancel }) {
+export function openRecruitWindow({
+  document,
+  container,
+  offer,
+  firstChosen = offer.recruits.at(-1).creature,
+  onRecruit,
+  onCancel
+}) {
   const backdrop = document.getElementById('recruit-window-template').content.firstElementChild
   const recruitWindow = backdrop.cloneNode(true)
   const dialog = recruitWindow.querySelector('.recruit-window')
   const slider = recruitWindow.querySelector('.count-slider__range')
   let current = offer
-  let chosenCreature = offer.recruits.at(-1).creature
+  let chosenCreature = firstChosen
 
   function chosenRecruit() {
     return current.recruits.find(({ creature }) => creature === chosenCreature)
@@ -54,7 +61,7 @@ export function openRecruitWindow({ document, container, offer, onRecruit, onCan
       .replaceChildren(...current.recruits.map(renderChoice))
     renderCost(recruitWindow.querySelector('.recruit-window__cost'), recruit.cost, 1)
     recruitWindow.querySelector('.recruit-window__available').textContent = String(
-      current.available
+      recruit.available ?? current.available
     )
     const previousCount = Number(slider.value)
     slider.max = String(recruit.maxCount)

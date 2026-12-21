@@ -1,7 +1,7 @@
 import { isTown } from '../../../game/domain/entity-queries.js'
 import { artifactDefinition, swapIntoSlot } from '../../../game/heroes/artifacts.js'
 import {
-  describeBlacksmith,
+  describeWarMachineOffer,
   ONLY_VISITING_HEROES,
   warMachineCost,
   warMachineSoldBy
@@ -48,8 +48,8 @@ export const registerBlacksmithModule = defineModule(
     }
 
     function offerFor(townId, artifactId) {
-      return describeBlacksmith({
-        artifactId,
+      return describeWarMachineOffer({
+        artifactIds: [artifactId],
         hero: visitingHeroOf(townId),
         definitions,
         treasury: treasuryOf(townId)

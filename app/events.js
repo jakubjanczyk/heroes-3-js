@@ -108,6 +108,10 @@ export const APP_COMMAND_SKELETON_TRANSFORMER_OPEN_REQUESTED =
 export const APP_COMMAND_SKELETON_TRANSFORMER_REQUESTED = 'command.skeletonTransformer.requested'
 export const APP_COMMAND_BLACKSMITH_OPEN_REQUESTED = 'command.blacksmith.open.requested'
 export const APP_COMMAND_BLACKSMITH_BUY_REQUESTED = 'command.blacksmith.buy.requested'
+export const APP_COMMAND_WAR_MACHINE_FACTORY_OPEN_REQUESTED =
+  'command.warMachineFactory.open.requested'
+export const APP_COMMAND_WAR_MACHINE_FACTORY_BUY_REQUESTED =
+  'command.warMachineFactory.buy.requested'
 export const APP_COMMAND_THIEVES_GUILD_OPEN_REQUESTED = 'command.thievesGuild.open.requested'
 export const APP_COMMAND_SCENARIO_INFO_OPEN_REQUESTED = 'command.scenarioInfo.open.requested'
 export const APP_COMMAND_TOWN_GARRISON_STACK_MOVE_REQUESTED =
@@ -295,6 +299,7 @@ export const APP_UI_HILL_FORT_UPDATED = 'ui.hillFort.updated'
 export const APP_UI_UNIVERSITY_UPDATED = 'ui.university.updated'
 export const APP_UI_MARKETPLACE_UPDATED = 'ui.marketplace.updated'
 export const APP_UI_BLACKSMITH_UPDATED = 'ui.blacksmith.updated'
+export const APP_UI_WAR_MACHINE_FACTORY_UPDATED = 'ui.warMachineFactory.updated'
 export const APP_UI_GAME_ENDED = 'ui.game.ended'
 export const APP_UI_DEV_FOG_OF_WAR_CHANGED = 'ui.dev.fogOfWar.changed'
 
