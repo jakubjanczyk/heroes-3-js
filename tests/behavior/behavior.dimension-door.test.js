@@ -13,6 +13,7 @@ import {
 } from './adventure-map.utils.js'
 import {
   clickEndTurn,
+  closeInteractionModal,
   expectMovementPoints,
   getHeroInfoBox,
   readMessage,
@@ -27,7 +28,15 @@ import {
 } from './app.utils.js'
 import { loadAppStyles } from './app-styles.js'
 import { queryBattleScreen } from './battle.utils.js'
-import { aHero, aMonster, aScenario, aSpellDefinition, aTown } from './builders.js'
+import {
+  aBonusObject,
+  aBorderGuard,
+  aHero,
+  aMonster,
+  aScenario,
+  aSpellDefinition,
+  aTown
+} from './builders.js'
 import {
   clickHeroInHeroList,
   clickHeroScreenSpellBook,
@@ -64,6 +73,15 @@ const gameDefinitions = {
   resources: readGameData('resources.json'),
   buildings: readGameData('buildings.json'),
   towns: { CASTLE: readGameData('towns.json').CASTLE },
+  bonusObjects: {
+    TENT: {
+      name: 'Red Tent',
+      key: 'Red',
+      visits: 'oncePerPlayer',
+      messages: { gives: 'Word was sent.', visited: 'Word was already sent.' }
+    }
+  },
+  borderGuards: { GATE: { name: 'Red Border Gate', key: 'Red', isGate: true } },
   spells
 }
 
@@ -150,6 +168,28 @@ describe('Dimension Door behavior', () => {
 
       expect(cursor).toBe('arrow')
       expectHeroAt(10, 10)
+      expect(readHeroSpellPoints()).toBe('100')
+    })
+
+    test('given a Border Gate open to the player when they click it then the cursor is the arrow and the hero stays', async () => {
+      const { user } = await setupApp(
+        aDoorScenario({
+          others: [
+            aBonusObject().withType('TENT').at(11, 10),
+            aBorderGuard().withType('GATE').at(14, 10)
+          ]
+        })
+      )
+      await confirmMove(user, 11, 10)
+      await closeInteractionModal(user)
+      await castSpellFromMap(user, 'Dimension Door')
+
+      await hoverTile(user, 14, 10)
+      const cursor = getMapCursor()
+      await clickTile(user, 14, 10)
+
+      expect(cursor).toBe('arrow')
+      expectHeroAt(11, 10)
       expect(readHeroSpellPoints()).toBe('100')
     })
 

@@ -132,7 +132,7 @@ export const registerAdventureSpellsModule = defineModule(
         hero,
         spell,
         map,
-        isTaken: (target) => heroRoutes.occupancy.getAt(target) !== null,
+        isTaken: heroRoutes.isTaken,
         tile
       })
       if (!outcome) {

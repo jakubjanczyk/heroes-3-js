@@ -59,7 +59,7 @@ export const registerAdventureCursorModule = defineModule(
         hero,
         spell: spells[aim.spellId],
         map,
-        isTaken: (tile) => heroRoutes.occupancy.getAt(tile) !== null,
+        isTaken: heroRoutes.isTaken,
         tile: hoveredTile
       })
       return target ? ADVENTURE_CURSOR.DIMENSION_DOOR : ADVENTURE_CURSOR.ARROW

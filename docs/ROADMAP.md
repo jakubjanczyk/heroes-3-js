@@ -1287,9 +1287,9 @@ In three parts; see `docs/notes/2026-12-18-creature-banks.md`:
 - [ ] The computer weighing a bank against its guards (8.4)
 
 ### 7.14 Quests
-- [ ] **Keymaster's Tent** (eight colours) and **Border Guard** / **Border Gate** of the same colour: a hero who has visited the tent can pass
+- [x] **Keymaster's Tent** (eight colours) and **Border Guard** / **Border Gate** of the same colour: a hero who has visited the tent can pass
   - [x] 7.14.1 Keymaster's Tent and Border Guard: the tent gives the player the key of its colour; the guard asks the player's heroes to pass and is gone for everyone once one has; see `docs/notes/2026-12-20-quests.md`
-  - [ ] 7.14.2 Border Gate: the same key, the gate stays and the player's heroes walk through it
+  - [x] 7.14.2 Border Gate: the same key, the gate stays and the player's heroes walk through it; see `docs/notes/2026-12-20-quests.md`, 7.14.2
 - [ ] Border Gates guarded by an army: the hero fights it before passing; and a test map with a gate of every colour
 - [ ] **Seer's Hut** and **Quest Guard**, in four parts, then the Quest Log; see `docs/notes/2026-12-22-seers-hut.md`
   - [x] 7.14.3 Seer's Hut: asks for a hero level, primary skills or resources and gives its reward once a hero comes back with the quest done; the scenario sets both
