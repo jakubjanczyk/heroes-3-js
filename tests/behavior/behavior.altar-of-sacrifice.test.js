@@ -6,6 +6,8 @@ import {
   closeLevelUpPopup,
   getAltarButton,
   holdRightButtonOnArtifactBesideAltar,
+  liftFinger,
+  pressArtifactBesideAltar,
   putOnAltar,
   queryAltar,
   queryLevelUpPopup,
@@ -21,7 +23,8 @@ import {
   flushMicrotasks,
   pressKey,
   readGameData,
-  setupMovementBehaviorApp
+  setupMovementBehaviorApp,
+  waitMs
 } from './app.utils.js'
 import {
   aHero,
@@ -84,6 +87,7 @@ const HERO = 'Sir Christian'
 const ENTRANCE = { x: 2, y: 5 }
 const BELOW_THE_ENTRANCE = { x: 2, y: 6 }
 const ALTAR_CAPACITY = 22
+const LONG_PRESS_MS = 600
 const YOU_CANNOT_SACRIFICE_THAT = 'You cannot sacrifice that'
 const EXPERIENCE_FOR_LEVEL_2 = 1000
 const HIGH_LEVEL_EXPERIENCE = 20600
@@ -290,6 +294,18 @@ describe('altar of sacrifice behavior', () => {
         title: 'Dagger',
         lines: ['A dagger, small but sharp.']
       })
+    })
+
+    test('holding a finger on an artifact shows its description and leaves it with the hero', async () => {
+      const { user } = await visitAltar(aVisitor(['DAGGER']))
+
+      await pressArtifactBesideAltar(user, 'Dagger')
+      await waitMs(LONG_PRESS_MS)
+      const popup = readHeroScreenPopup()
+      await liftFinger(user)
+
+      expect(popup.lines).toEqual(['A dagger, small but sharp.'])
+      expect(readArtifactsBesideAltar()).toEqual(['Dagger, 1000 exp'])
     })
   })
 

@@ -10,17 +10,25 @@ import {
 } from '../../events.js'
 import { defineModule } from '../../modules/shared/module-runtime.js'
 import { renderDescriptionPopup } from '../presentation/artifacts.js'
+import { showCreatureWindowUnder } from '../presentation/creature-window.js'
+import { createHoldPopup } from '../presentation/hold-popup.js'
 
 const CANNOT_SACRIFICE = 'You cannot sacrifice that'
 
 export const registerAltarOfSacrificeViewModule = defineModule(
-  ({ emit, env }) => {
+  ({ emit, env, config }) => {
     const document = env.document
     const gameShell = document?.querySelector('.game-shell')
     let backdrop = null
     let popup = null
     let view = null
     let placed = []
+    const holdPopup = createHoldPopup({
+      window: env.window,
+      longPressMs: config?.longPressMs ?? 500,
+      open: openPopup,
+      close: closePopup
+    })
 
     const part = (name) => backdrop.querySelector(`[data-altar="${name}"]`)
 
@@ -78,6 +86,9 @@ export const registerAltarOfSacrificeViewModule = defineModule(
         backdrop = document
           .getElementById('altar-of-sacrifice-template')
           .content.firstElementChild.cloneNode(true)
+        for (const { type, handler, options } of holdPopup.subscriptionsOn(backdrop)) {
+          backdrop.addEventListener(type, handler, options)
+        }
         gameShell.append(backdrop)
         backdrop.querySelector('.altar').focus()
         emit(APP_UI_ADVENTURE_MAP_COVERED, {})
@@ -86,7 +97,7 @@ export const registerAltarOfSacrificeViewModule = defineModule(
     }
 
     function close() {
-      closePopup()
+      holdPopup.release()
       backdrop.remove()
       backdrop = null
       view = null
@@ -142,28 +153,23 @@ export const registerAltarOfSacrificeViewModule = defineModule(
       }
     }
 
-    function openPopup(event) {
-      const artifact = event.button === 2 ? artifactAt(event.target) : null
+    function openPopup(target) {
+      const artifact = artifactAt(target)
       if (!artifact) {
-        return
+        return false
       }
       closePopup()
       popup = renderDescriptionPopup(document, {
         title: artifact.name,
         description: artifact.description
       })
-      gameShell.append(popup)
+      showCreatureWindowUnder(gameShell, target.closest('[data-artifact-index]'), popup)
+      return true
     }
 
     function closePopup() {
       popup?.remove()
       popup = null
-    }
-
-    function onContextMenu(event) {
-      if (backdrop?.contains(event.target)) {
-        event.preventDefault()
-      }
     }
 
     return {
@@ -181,13 +187,10 @@ export const registerAltarOfSacrificeViewModule = defineModule(
       ],
       domSubscriptions: [
         { target: gameShell, type: 'click', handler: onClick },
-        { target: gameShell, type: 'pointerdown', handler: openPopup },
-        { target: gameShell, type: 'contextmenu', handler: onContextMenu },
-        { target: env.window, type: 'pointerup', handler: closePopup },
-        { target: env.window, type: 'pointercancel', handler: closePopup }
+        ...holdPopup.windowSubscriptions
       ],
       dispose: () => {
-        closePopup()
+        holdPopup.release()
         backdrop?.remove()
         backdrop = null
       }

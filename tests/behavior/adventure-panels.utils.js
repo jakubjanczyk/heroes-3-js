@@ -902,6 +902,14 @@ export async function holdRightButtonOnArtifactBesideAltar(user, name) {
   await user.pointer({ keys: '[MouseRight>]', target: getAltarArtifact(HERO_SIDE, name) })
 }
 
+export async function pressArtifactBesideAltar(user, name) {
+  await user.pointer({ keys: '[TouchA>]', target: getAltarArtifact(HERO_SIDE, name) })
+}
+
+export async function liftFinger(user) {
+  await user.pointer({ keys: '[/TouchA]' })
+}
+
 export function readAltarTotal() {
   return within(getAltar()).getByLabelText('Total experience on the Altar').textContent
 }
