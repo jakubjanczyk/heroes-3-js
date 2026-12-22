@@ -357,6 +357,8 @@
     {"id": "corpse-1", "kind": "BONUS_OBJECT", "type": "CORPSE", "tile": {"x": 3, "y": 11}},
     {"id": "sign-1", "kind": "BONUS_OBJECT", "type": "SIGN", "message": "Welcome, traveller. The town lies just to the north.", "tile": {"x": 9, "y": 11}},
     {"id": "sign-2", "kind": "BONUS_OBJECT", "type": "SIGN", "tile": {"x": 12, "y": 15}},
+    {"id": "seers-hut-1", "kind": "BONUS_OBJECT", "type": "SEERS_HUT", "tile": {"x": 12, "y": 13}, "quest": {"level": 3}, "reward": {"artifacts": ["CENTAURS_AXE"]}},
+    {"id": "seers-hut-2", "kind": "BONUS_OBJECT", "type": "SEERS_HUT", "tile": {"x": 12, "y": 17}, "quest": {"resources": {"WOOD_PILE": 5, "ORE_PILE": 5}}, "reward": {"creatures": [{"creature": "ARCHER", "count": 10}]}},
     {"id": "sanctuary-1", "kind": "BONUS_OBJECT", "type": "SANCTUARY", "tile": {"x": 11, "y": 16}},
     {"id": "bonus-2", "kind": "BONUS_OBJECT", "type": "MERCENARY_CAMP", "tile": {"x": 4, "y": 1}},
     {"id": "bank-1", "kind": "BONUS_OBJECT", "type": "CYCLOPS_STOCKPILE", "tile": {"x": 1, "y": 0}},

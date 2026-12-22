@@ -44,6 +44,7 @@ import {
   APP_FACT_MAP_OBJECT_VALUES_ROLLED,
   APP_FACT_MAP_OBJECT_VISITED,
   APP_FACT_MOVEMENT_POINTS_CHANGED,
+  APP_FACT_QUEST_COMPLETED,
   APP_FACT_RESOURCES_GAINED,
   APP_FACT_RESOURCES_SPENT,
   APP_FACT_WORLD_READY,
@@ -174,7 +175,7 @@ export const registerVisitableObjectsModule = defineModule(
     }
 
     // Gives the gains and returns what has to wait until the message is shown.
-    function give({ heroId, entity }, { cost, gains, visits, outcome }) {
+    function give({ heroId, entity }, { cost, gains, visits, outcome, completesQuest }) {
       const player = heroOwner(state.get(), heroId)
       if (hasAny(cost)) {
         emit(APP_FACT_RESOURCES_SPENT, {
@@ -183,6 +184,9 @@ export const registerVisitableObjectsModule = defineModule(
           reason: 'mapObject.visit',
           entityId: entity.id
         })
+      }
+      if (completesQuest) {
+        emit(APP_FACT_QUEST_COMPLETED, { entityId: entity.id, heroId, player })
       }
 
       const context = { heroId, player, entity, movementPoints: movementPointsChanged }
@@ -215,15 +219,19 @@ export const registerVisitableObjectsModule = defineModule(
       )
     }
 
+    function openNotices(notices) {
+      for (const { message, gains } of notices) {
+        openMessage(message, rewardsOf(gains))
+      }
+    }
+
     function giveAndTell(visit, result) {
       const afterMessage = give(visit, result)
       if (result.removesEntity) {
         emit(APP_FACT_ENTITY_REMOVED, { entityId: visit.entity.id })
       }
       if (isViewingPlayers(visit.heroId)) {
-        for (const { message, gains } of noticesOf(result)) {
-          openMessage(message, rewardsOf(gains))
-        }
+        openNotices(noticesOf(result))
       }
       emitAll(afterMessage)
     }
@@ -262,6 +270,7 @@ export const registerVisitableObjectsModule = defineModule(
         openMessage(result.message, { choices, canCancel: hasAny(result.cost), subject })
         return
       }
+      openNotices(result.notices ?? [])
       openMessage(result.message, {
         ...rewardsOf(result.gains),
         isQuestion: true,
@@ -438,6 +447,7 @@ export const registerVisitableObjectsModule = defineModule(
       APP_FACT_HERO_WEEK_BONUS_GAINED,
       APP_FACT_HERO_ARMY_CHANGED,
       APP_FACT_MOVEMENT_POINTS_CHANGED,
+      APP_FACT_QUEST_COMPLETED,
       APP_FACT_RESOURCES_GAINED,
       APP_FACT_RESOURCES_SPENT,
       APP_UI_NOTICE_OPENED,

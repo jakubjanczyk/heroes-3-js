@@ -1292,7 +1292,7 @@ In three parts; see `docs/notes/2026-12-18-creature-banks.md`:
   - [ ] 7.14.2 Border Gate: the same key, the gate stays and the player's heroes walk through it
 - [ ] Border Gates guarded by an army: the hero fights it before passing; and a test map with a gate of every colour
 - [ ] **Seer's Hut** and **Quest Guard**, in four parts, then the Quest Log; see `docs/notes/2026-12-22-seers-hut.md`
-  - [ ] 7.14.3 Seer's Hut: asks for a hero level, primary skills or resources and gives its reward once a hero comes back with the quest done; the scenario sets both
+  - [x] 7.14.3 Seer's Hut: asks for a hero level, primary skills or resources and gives its reward once a hero comes back with the quest done; the scenario sets both
   - [ ] 7.14.4 Artifact and creature quests: the hero hands them over
   - [ ] 7.14.5 The other quests: beating a hero or monster, being a given hero or of a given colour; the time limit
   - [ ] 7.14.6 Quest Guard: the same quests, but it blocks the way and goes away once passed

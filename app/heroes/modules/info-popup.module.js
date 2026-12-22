@@ -16,6 +16,7 @@ import { universitySkillsOf } from '../../../game/heroes/state/universities.js'
 import { capitalize, getEntityName } from '../../../game/heroes/status-bar-text.js'
 import { describeTownBox, townBuildingsCatalogue } from '../../../game/heroes/town-buildings.js'
 import { seenThroughVisions } from '../../../game/heroes/visions.js'
+import { withQuestGiverName } from '../../../game/heroes/visitable-objects/quests.js'
 import { visitedText } from '../../../game/heroes/visitable-objects/visits.js'
 import { heroOwner, isTileExplored, viewingPlayer } from '../../../game/state/queries.js'
 import {
@@ -163,7 +164,7 @@ export const registerInfoPopupModule = defineModule(
 
       const owner = entity && flaggedObjectOwner(state.get(), entity.id)
       const lines = getInfoPopupLines({
-        entity,
+        entity: withQuestGiverName(state.get(), entity, definitions),
         terrainName: mapObjects.getTerrainName(tile),
         definitions,
         ownerColorName: owner ? capitalize(owner) : null,
