@@ -142,6 +142,7 @@ export async function loadGame({
     buildings,
     mines,
     dwellings,
+    densOfThieves,
     resourceGenerators,
     bonusObjects,
     tavern,
@@ -157,6 +158,7 @@ export async function loadGame({
     universities,
     borderGuards,
     warMachineFactories,
+    refugeeCamps,
     factions,
     battleObstacles
   ] = await Promise.all([
@@ -169,6 +171,7 @@ export async function loadGame({
     fetchJsonOrEmpty(fetch, `${normalizedDataBaseUrl}/buildings.json`),
     fetchJsonOrEmpty(fetch, `${normalizedDataBaseUrl}/mines.json`),
     fetchJsonOrEmpty(fetch, `${normalizedDataBaseUrl}/dwellings.json`),
+    fetchJsonOrEmpty(fetch, `${normalizedDataBaseUrl}/dens-of-thieves.json`),
     fetchJsonOrEmpty(fetch, `${normalizedDataBaseUrl}/resource-generators.json`),
     fetchJsonOrEmpty(fetch, `${normalizedDataBaseUrl}/bonus-objects.json`),
     fetchJsonOrEmpty(fetch, `${normalizedDataBaseUrl}/tavern.json`),
@@ -184,6 +187,7 @@ export async function loadGame({
     fetchJsonOrEmpty(fetch, `${normalizedDataBaseUrl}/universities.json`),
     fetchJsonOrEmpty(fetch, `${normalizedDataBaseUrl}/border-guards.json`),
     fetchJsonOrEmpty(fetch, `${normalizedDataBaseUrl}/war-machine-factories.json`),
+    fetchJsonOrEmpty(fetch, `${normalizedDataBaseUrl}/refugee-camps.json`),
     fetchJsonOrEmpty(fetch, `${normalizedDataBaseUrl}/factions.json`),
     fetchJsonOrEmpty(fetch, `${normalizedDataBaseUrl}/battle-obstacles.json`)
   ])
@@ -205,6 +209,7 @@ export async function loadGame({
     buildings,
     mines,
     dwellings,
+    densOfThieves,
     resourceGenerators,
     bonusObjects,
     tavern,
@@ -220,6 +225,7 @@ export async function loadGame({
     universities,
     borderGuards,
     warMachineFactories,
+    refugeeCamps,
     factions,
     battleObstacles
   }

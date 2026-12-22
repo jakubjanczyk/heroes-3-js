@@ -246,6 +246,9 @@ function valuesSeenBy(context, definition, player) {
   return { ...context, values: { ...context.values, ...Object.fromEntries(hidden) } }
 }
 
+const givesSomething = ({ rewards, choices, rewardChances, holdsContents, bank }) =>
+  Boolean(rewards || choices || rewardChances || holdsContents || bank)
+
 // What a visit would offer the hero, without rolling anything: the choices of rewards, each
 // as its gains, or none for an object with no choice; the rewards as the object's data has them,
 // with the values known so far (to `seenBy`, when given), and the price; null when the hero would
@@ -254,7 +257,7 @@ export function visitOffer({ state, definitions, entity, heroId, treasury, seenB
   const definition = visitableDefinition(definitions, entity)
   const known = contextOf({ state, definitions, entity, heroId, treasury })
   const context = known && valuesSeenBy(known, definition, seenBy)
-  if (!context || refusalOf(definition, context)) {
+  if (!context || !givesSomething(definition) || refusalOf(definition, context)) {
     return null
   }
   const filled = (rewards) => (rewards ?? []).map((reward) => fillValues(reward, context.values))

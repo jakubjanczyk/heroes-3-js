@@ -37,7 +37,16 @@ import {
   waitMs
 } from './app.utils.js'
 import { loadAppStyles } from './app-styles.js'
-import { aDwelling, aHero, aMine, aMonster, aResource, aScenario, aTown } from './builders.js'
+import {
+  aBonusObject,
+  aDwelling,
+  aHero,
+  aMine,
+  aMonster,
+  aResource,
+  aScenario,
+  aTown
+} from './builders.js'
 import { clickHeroInHeroList } from './hero-screen.utils.js'
 import { openTavern, openThievesGuild, readThievesGuildRanking } from './town-screen.utils.js'
 
@@ -693,6 +702,24 @@ describe('computer heroes exploring behavior', () => {
   // 1500 it has.
   test('a blue hero with nothing to go to walks to the tile that shows it the most unexplored ground, and on', async () => {
     const { user } = await setupApp(anExploringRowScenario(aBlueHero(25)))
+
+    await endTurn(user)
+
+    expectHeroAt(10, 0, 'hero-2')
+  })
+
+  test('a blue hero explores rather than going to an object that gives nothing', async () => {
+    const { user } = await setupApp(
+      anExploringRowScenario(
+        aBlueHero(25),
+        aBonusObject().withType('EMPTY_HUT').at(28, 0)
+      ).withDefinitions({
+        ...goldDefinitions,
+        bonusObjects: {
+          EMPTY_HUT: { name: 'Empty Hut', visits: 'always', messages: { gives: 'Nobody is in.' } }
+        }
+      })
+    )
 
     await endTurn(user)
 

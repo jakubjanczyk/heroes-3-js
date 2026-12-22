@@ -2,6 +2,7 @@ import { artifactLandMovementPoints, startingArtifacts } from './artifacts.js'
 import { artifactBehavior } from './entity-behaviors/artifact.js'
 import { bonusObjectBehavior } from './entity-behaviors/bonus-object.js'
 import { borderGuardBehavior } from './entity-behaviors/border-guard.js'
+import { denOfThievesBehavior } from './entity-behaviors/den-of-thieves.js'
 import { dwellingBehavior } from './entity-behaviors/dwelling.js'
 import { heroBehavior } from './entity-behaviors/hero.js'
 import { hillFortBehavior } from './entity-behaviors/hill-fort.js'
@@ -9,6 +10,7 @@ import { marketBehavior } from './entity-behaviors/market.js'
 import { mineBehavior } from './entity-behaviors/mine.js'
 import { monsterBehavior } from './entity-behaviors/monster.js'
 import { obstacleBehavior } from './entity-behaviors/obstacle.js'
+import { refugeeCampBehavior } from './entity-behaviors/refugee-camp.js'
 import { resourceBehavior } from './entity-behaviors/resource.js'
 import { resourceGeneratorBehavior } from './entity-behaviors/resource-generator.js'
 import { townBehavior } from './entity-behaviors/town.js'
@@ -34,6 +36,7 @@ import {
   visitableObjectsSlice
 } from './state/map-objects.js'
 import { nativeTerrainsSlice } from './state/native-terrains.js'
+import { refugeeCampsSlice } from './state/refugee-camps.js'
 import { scenarioGoalSlice } from './state/scenario-goal.js'
 import { tavernSlice } from './state/tavern.js'
 import { townsSlice } from './state/towns.js'
@@ -46,6 +49,7 @@ export const heroesContent = Object.freeze({
     artifactBehavior,
     bonusObjectBehavior,
     borderGuardBehavior,
+    denOfThievesBehavior,
     dwellingBehavior,
     heroBehavior,
     hillFortBehavior,
@@ -53,6 +57,7 @@ export const heroesContent = Object.freeze({
     mineBehavior,
     monsterBehavior,
     obstacleBehavior,
+    refugeeCampBehavior,
     resourceBehavior,
     resourceGeneratorBehavior,
     townBehavior,
@@ -87,6 +92,7 @@ export const heroesContent = Object.freeze({
     mageGuildsSlice,
     universitiesSlice,
     blackMarketsSlice,
+    refugeeCampsSlice,
     nativeTerrainsSlice,
     fogSlice,
     scenarioGoalSlice
