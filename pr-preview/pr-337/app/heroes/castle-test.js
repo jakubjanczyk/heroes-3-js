@@ -48,15 +48,6 @@ export const castleTestConfig = {
     return {
       ...scenario,
       terrain: { ...terrain, tiles },
-      startingResources: {
-        GOLD_PILE: 1000000,
-        WOOD_PILE: 1000,
-        ORE_PILE: 1000,
-        MERCURY_PILE: 1000,
-        SULFUR_PILE: 1000,
-        CRYSTAL_PILE: 1000,
-        GEMS_PILE: 1000
-      },
       entities: [
         recruits,
         veterans,
