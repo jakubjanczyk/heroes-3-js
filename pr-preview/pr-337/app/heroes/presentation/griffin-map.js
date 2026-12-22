@@ -129,9 +129,44 @@ const body = `
 +++4544+++4444+12a14141++
    --------------------`
 
-export function mapStrips(strip = pixelStrip) {
+// The Studio shader uses the original cool wing and pale crest colours as masks.
+const castlePalette = {
+  ...palette,
+  1: '171115',
+  4: '2f1e15',
+  6: '432a1c',
+  9: '54331e',
+  a: '674121',
+  d: '75512c',
+  g: '86602f',
+  m: '915e2e',
+  n: '966939',
+  u: 'a47b42',
+  x: 'ad8145',
+  y: 'b98e55',
+  D: 'c89a5c',
+  F: 'c99a51',
+  G: 'daac59',
+  J: 'e0b461',
+  M: 'ebc576',
+  3: '371d0f',
+  7: '5c3117',
+  b: '68432e',
+  h: '8f5e38',
+  I: 'bf7226',
+  K: 'da8b2e',
+  L: 'ba782b',
+  N: 'e79833',
+  O: 'e59229',
+  Q: 'f5b037',
+  R: 'ffd04d',
+  S: 'ffe47c',
+  T: 'fff2b0'
+}
+
+export function mapStrips(strip = pixelStrip, colors = palette) {
   const poses = [resting, lifting, raised].map((frame) => (frame + shoulders).slice(1))
-  return { wings: strip(palette, 28, ...poses), body: strip(palette, 28, body.slice(1)) }
+  return { wings: strip(colors, 28, ...poses), body: strip(colors, 28, body.slice(1)) }
 }
 
 export function installGriffinStyle(document) {
@@ -139,7 +174,7 @@ export function installGriffinStyle(document) {
   const style = document.createElement('style')
   style.id = 'griffin-map-art'
   const selector = '.entity[data-sprite="griffin"][data-nearby]'
-  const { wings, body } = griffinVariants.get(document)?.art ?? mapStrips()
+  const { wings, body } = griffinVariants.get(document)?.art ?? mapStrips(pixelStrip, castlePalette)
   style.textContent = `
     ${selector}::before { background: ${stripBackground(document, wings)} }
     ${selector}::after { background: ${stripBackground(document, body)} }`

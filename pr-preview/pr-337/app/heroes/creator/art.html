@@ -80,7 +80,7 @@
 
     const select = document.querySelector('select')
     const button = document.querySelector('button')
-    const roster = [...creatures, { name: 'Griffin', id: 'GRIFFIN', motion: 'fly' }]
+    const roster = [...creatures]
     // Show each base unit above its upgrade at full width.
     const order = ['PIKEMAN', 'ARCHER', 'GRIFFIN', 'SWORDSMAN', 'MONK', 'CAVALIER', 'ANGEL',
       'HALBERDIER', 'MARKSMAN', 'ROYAL_GRIFFIN', 'CRUSADER', 'ZEALOT', 'CHAMPION', 'ARCHANGEL']
@@ -123,8 +123,7 @@
       addCreatureArt(document, frame, select.value, frame.dataset.kind)
     }
     const moves = roster.find(entry => entry.id === select.value).motion === 'fly' ? ['Wings up', 'Glide', 'Wings down'] : ['Stride', 'Passing step', 'Stride']
-    const labels = ['Ready', ...moves, 'Attack', 'Recoil', 'Fallen']
-    if (select.value !== 'GRIFFIN') labels.push('On guard')
+    const labels = ['Ready', ...moves, 'Attack', 'Recoil', 'Fallen', 'On guard']
     labels.forEach((text, index) => {
       const figure = document.createElement('figure')
       const frame = document.createElement('div')
