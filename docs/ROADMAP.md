@@ -1297,8 +1297,11 @@ In three parts; see `docs/notes/2026-12-18-creature-banks.md`:
 - [ ] The computer taking quests it can finish (8.4)
 
 ### 7.15 Prison
+In one part. See `docs/notes/2026-12-22-prison.md`.
 - [ ] A hero from the scenario sits in the Prison; the first of the player's heroes to visit frees them, if the player has fewer than the heroes allowed (4.5)
-- [ ] The freed hero joins with the level, skills, spells and artifacts the scenario gives them
+- [ ] The freed hero joins with the level, skills, spells, artifacts and army the scenario gives them, or their usual starting army when it gives none
+- [ ] A hero in a Prison is never for hire in a tavern
+- [ ] The computer freeing prisoners (8.4)
 
 ### 7.16 Trading and Services
 The Marketplace and the Trading Post first, then the services one part each. See `docs/notes/2026-11-26-trading.md`.
