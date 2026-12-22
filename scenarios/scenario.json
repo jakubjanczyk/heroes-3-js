@@ -347,6 +347,7 @@
     {"id": "keymasters-tent-1", "kind": "BONUS_OBJECT", "type": "KEYMASTERS_TENT_RED", "tile": {"x": 17, "y": 9}},
     {"id": "border-guard-1", "kind": "BORDER_GUARD", "type": "BORDER_GUARD_RED", "tile": {"x": 16, "y": 12}},
     {"id": "den-of-thieves-1", "kind": "DEN_OF_THIEVES", "type": "DEN_OF_THIEVES", "tile": {"x": 8, "y": 15}},
+    {"id": "prison-1", "kind": "PRISON", "type": "PRISON", "tile": {"x": 11, "y": 18}, "prisoner": {"id": "prisoner-1", "name": "Gem", "heroClass": "DRUID", "experience": 3200, "primarySkills": {"attack": 0, "defense": 2, "power": 2, "knowledge": 4}, "secondarySkills": [{"skill": "FIRST_AID", "level": "BASIC"}, {"skill": "WISDOM", "level": "ADVANCED"}], "spellBook": true, "spells": ["CURE", "HASTE", "SLOW"], "artifacts": ["CENTAURS_AXE"], "army": [{"creature": "CENTAUR", "count": 14}, {"creature": "DWARF", "count": 6}]}},
     {"id": "bonus-1", "kind": "BONUS_OBJECT", "type": "LEARNING_STONE", "tile": {"x": 2, "y": 5}},
     {"id": "campfire-1", "kind": "BONUS_OBJECT", "type": "CAMPFIRE", "tile": {"x": 5, "y": 8}},
     {"id": "lean-to-1", "kind": "BONUS_OBJECT", "type": "LEAN_TO", "tile": {"x": 4, "y": 7}},

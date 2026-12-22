@@ -4,6 +4,7 @@ import { getHeroArmy } from '../../../game/heroes/hero-army.js'
 import { getHeroLuck, getHeroMorale } from '../../../game/heroes/morale-and-luck.js'
 import { fullMovementPoints } from '../../../game/heroes/movement-points.js'
 import { getHeroPrimarySkills } from '../../../game/heroes/primary-skills.js'
+import { prisonersOf, prisonersStillHeld } from '../../../game/heroes/prisoners.js'
 import { startingSecondarySkills } from '../../../game/heroes/secondary-skills.js'
 import { maxSpellPoints } from '../../../game/heroes/spell-points.js'
 import { heroById } from '../../../game/heroes/state/hero-details.js'
@@ -51,15 +52,17 @@ export const registerTavernModule = defineModule(
   ({ emit, emitAll, config, state }) => {
     const random = typeof config?.random === 'function' ? config.random : Math.random
     let definitions = {}
+    let entities = []
     let townsById = new Map()
     let pool = []
     let townTypesStartedAs = {}
     let openTownId = null
 
     function heroNamesOnMap(current) {
-      return Object.keys(current.heroes)
+      const heroNames = Object.keys(current.heroes)
         .filter((heroId) => !current.heroes[heroId].removed)
         .map((heroId) => heroById(current, heroId)?.name)
+      return [...heroNames, ...prisonersStillHeld(entities, current).map(({ name }) => name)]
     }
 
     function heroesWhoLeft(current) {
@@ -250,13 +253,15 @@ export const registerTavernModule = defineModule(
           type: APP_FACT_WORLD_READY,
           handler: (event) => {
             definitions = event.detail.definitions ?? {}
-            const { entities } = event.detail.scenario
+            entities = event.detail.scenario.entities
             townsById = new Map(entities.filter(isTown).map((town) => [town.id, town]))
-            const startingHeroes = entities
+            const heroesOnMap = entities
               .filter(isHero)
               .map(({ id }) => heroById(state.get(), id))
               .filter(Boolean)
-              .map(({ name, heroClass }) => ({ name, heroClass }))
+            const startingHeroes = [...heroesOnMap, ...prisonersOf(entities)].map(
+              ({ name, heroClass }) => ({ name, heroClass })
+            )
             pool = heroPool(definitions.heroes, startingHeroes)
             townTypesStartedAs = startingTownTypes({
               towns: entities.filter((entity) => isTown(entity) && entity.owner),

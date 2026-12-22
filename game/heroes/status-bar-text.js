@@ -5,6 +5,7 @@ const DEFINITIONS_KEY_BY_KIND = Object.freeze({
   ARTIFACT: 'artifacts',
   MONSTER: 'monsters',
   OBSTACLE: 'obstacles',
+  PRISON: 'prisons',
   RESOURCE: 'resources',
   MINE: 'mines',
   DEN_OF_THIEVES: 'densOfThieves',
