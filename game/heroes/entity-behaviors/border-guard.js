@@ -7,6 +7,11 @@ import {
 
 export const borderGuardBehavior = Object.freeze({
   kind: 'BORDER_GUARD',
+  footprintOffsets: (entity, definitions) =>
+    definitions?.borderGuards?.[entity.type]?.footprint ?? [],
+  isOpenTo: ({ entity, state, heroId, definitions }) =>
+    Boolean(definitions?.borderGuards?.[entity.type]?.isGate) &&
+    playerHasKey(state, heroOwner(state, heroId), borderGuardKey(entity, definitions), definitions),
   arrivalInteraction: Object.freeze({
     movementInteractionKind: MOVEMENT_INTERACTION_KIND_BORDER_GUARD_MEET,
     outcomeKind: INTERACTION_OUTCOME_KIND_BORDER_GUARD_MET,

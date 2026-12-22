@@ -25,6 +25,7 @@ export function createHeroRoutes({
 }) {
   let map = null
   let staticOccupancy = null
+  let definitions = {}
   let guards = []
   let indexedRemovedIds = null
   let removedIds = NO_REMOVED_ENTITIES
@@ -52,15 +53,25 @@ export function createHeroRoutes({
     return getOccupantAt({ tile, staticOccupancy, removedIds: currentRemovedIds() })
   }
 
+  function obstructingObjectAt(tile) {
+    const object = objectAt(tile)
+    return entityBehaviors.isOpenTo(object, arrivalContext()) ? null : object
+  }
+
   const occupancy = {
     getAt: (tile) => {
       const heroId = heroIdAt(getState(), tile)
       return heroId && heroId !== getAbsentHeroId()
         ? { id: heroId, kind: 'HERO', tile }
-        : objectAt(tile)
+        : obstructingObjectAt(tile)
     },
     // What stands on `tile` whether or not a hero stands there too.
     getObjectAt: objectAt
+  }
+
+  // Whether a hero or an object stands on `tile`, even one the hero can walk through.
+  function isTaken(tile) {
+    return occupancy.getAt(tile) !== null || objectAt(tile) !== null
   }
 
   // null once the hero is lost in battle.
@@ -143,11 +154,12 @@ export function createHeroRoutes({
   }
 
   function arrivalContext() {
-    return { state: getState(), heroId: routedHeroId() }
+    return { state: getState(), heroId: routedHeroId(), definitions }
   }
 
   return {
     occupancy,
+    isTaken,
     getHero,
     arrivalContext,
     chargeStepsToday,
@@ -157,6 +169,7 @@ export function createHeroRoutes({
     onWorldReady(world) {
       map = world.map
       staticOccupancy = world.staticOccupancy
+      definitions = world.definitions ?? {}
       guards = world.scenario.entities.filter(entityBehaviors.guardsSurroundings)
       indexedRemovedIds = null
     },
