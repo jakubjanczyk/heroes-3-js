@@ -4,7 +4,8 @@ import { createEventLog } from './engine/eventlog.js'
 
 async function start() {
   const dbName = getSessionDbName(window.location.pathname)
-  const text = new URLSearchParams(window.location.search).get('griffin')
+  const query = new URLSearchParams(window.location.search)
+  const text = query.get('griffin')
   let options = { dbName }
   if (text !== null) {
     try {
@@ -19,6 +20,11 @@ async function start() {
       document.body.replaceChildren(message, link)
       return
     }
+  }
+  if (query.has('castle-test')) {
+    const { castleTestConfig } = await import('./app/heroes/castle-test.js')
+    options.dbName += '/castle-test'
+    options.config = { ...options.config, ...castleTestConfig }
   }
   try {
     await bootApp({

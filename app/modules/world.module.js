@@ -31,6 +31,7 @@ export const registerWorldModule = defineModule(
               try {
                 const { scenario, definitions: original } = await loadGame({
                   fetch: env.fetch,
+                  customizeScenario: config.customizeScenario,
                   terrainTypes,
                   primarySkills
                 })

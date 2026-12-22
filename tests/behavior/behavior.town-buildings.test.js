@@ -308,6 +308,23 @@ describe('town buildings behavior', () => {
       expect(readHallStatus('Blacksmith')).toBe('Already built here today')
     })
 
+    test('allows consecutive builds only in the designated test town', async () => {
+      const { user } = await setupAppInWhitemoon(aTownScenario(), {
+        appConfig: { unlimitedConstructionTownId: 'town-1' }
+      })
+
+      await buildInTown(user, 'Tavern')
+      await openHall(user)
+      expect(readHallStatus('Town Hall')).toBe('Can be built')
+      expect(readHallStatus('Monastery')).toBe('Requirements not met')
+      await closeHall(user)
+
+      await user.click(getTownInTownScreenList('Kirkwall'))
+      await buildInTown(user, 'Tavern')
+      await openHall(user)
+      expect(readHallStatus('Town Hall')).toBe('Already built here today')
+    })
+
     test('shows that a second Capitol cannot be built while another town of the player has one', async () => {
       const { user } = await setupAppInWhitemoon(
         aTownScenario({
