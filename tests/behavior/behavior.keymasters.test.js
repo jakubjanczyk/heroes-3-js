@@ -22,8 +22,8 @@ import {
   setupMovementBehaviorApp,
   waitMs
 } from './app.utils.js'
-import { LOWEST_ROLLS } from './battle.utils.js'
-import { aBonusObject, aBorderGuard, aHero, aScenario } from './builders.js'
+import { LOWEST_ROLLS, queryBattleScreen } from './battle.utils.js'
+import { aBonusObject, aBorderGuard, aHero, aMonster, aScenario } from './builders.js'
 import { clickHeroInHeroList } from './hero-screen.utils.js'
 import { releaseRightButton } from './town-screen.utils.js'
 
@@ -41,11 +41,18 @@ const aTent = (key) => ({
   messages: { gives: FIRST_VISIT, visited: KEY_ALREADY_GIVEN }
 })
 
+const GATE_SIDES = [
+  { x: -1, y: 0 },
+  { x: 1, y: 0 }
+]
+
 const definitions = {
   bonusObjects: { RED_TENT: aTent('Red'), GREEN_TENT: aTent('Green') },
   borderGuards: {
     RED_GUARD: { name: 'Red Border Guard', key: 'Red' },
-    GREEN_GUARD: { name: 'Green Border Guard', key: 'Green' }
+    GREEN_GUARD: { name: 'Green Border Guard', key: 'Green' },
+    RED_GATE: { name: 'Red Border Gate', key: 'Red', isGate: true, footprint: GATE_SIDES },
+    GREEN_GATE: { name: 'Green Border Gate', key: 'Green', isGate: true, footprint: GATE_SIDES }
   }
 }
 
@@ -326,9 +333,13 @@ const aBlueHero = (creature) =>
     .withArmy([{ creature, count: 10 }])
 
 function setupTwoPlayers(...entities) {
+  return setupPlayersOnMap({ width: 8, height: 1 }, entities)
+}
+
+function setupPlayersOnMap({ width, height }, entities) {
   return setupMovementBehaviorApp({
     loadGameOptions: aScenario()
-      .withSize(8, 1)
+      .withSize(width, height)
       .withEntities(...entities)
       .withDefinitions(gameDefinitions)
       .build(),
@@ -386,5 +397,167 @@ describe('A Border Guard between two players', () => {
     await walkTo(2, 0)
 
     expect(readMessage()).toBe(NO_KEY)
+  })
+})
+
+const aRedTent = () => aBonusObject().withType('RED_TENT').at(1, 0)
+const aGate = (type = 'RED_GATE') => aBorderGuard().withType(type).at(1, 3)
+
+function setupGate({ gate = 'RED_GATE', others = [], eventLog } = {}) {
+  return setupMovementBehaviorApp({
+    loadGameOptions: aScenario()
+      .withSize(3, 7)
+      .withEntities(aRedTent(), aHero().withName('Sir Christian').at(1, 1), aGate(gate), ...others)
+      .withDefinitions(gameDefinitions)
+      .build(),
+    eventLog
+  })
+}
+
+async function takeTheKeyToTheGate(user) {
+  await walkTo(1, 0)
+  await closeInteractionModal(user)
+}
+
+describe('A Border Gate', () => {
+  test('turns away a hero whose player has no key, who stops beside it', async () => {
+    await setupGate()
+
+    await walkTo(1, 3)
+
+    expect(readMessage()).toBe(NO_KEY)
+    expectHeroAt(1, 2)
+  })
+
+  test('still blocks the way after turning a hero away', async () => {
+    const { user } = await setupGate()
+    await walkTo(1, 3)
+    await closeInteractionModal(user)
+
+    await walkTo(1, 5)
+
+    expectHeroAt(1, 2)
+  })
+
+  test.each([
+    ['left', 0],
+    ['right', 2]
+  ])('blocks the tile on its %s side, also for a player with the key', async (_side, x) => {
+    const { user } = await setupGate()
+    await takeTheKeyToTheGate(user)
+    await walkTo(1, 2)
+
+    await walkTo(x, 3)
+
+    expectHeroAt(1, 2)
+  })
+
+  test('lets a hero whose player has the key walk through it, with no message', async () => {
+    const { user } = await setupGate()
+    await takeTheKeyToTheGate(user)
+
+    await walkTo(1, 5)
+
+    expectHeroAt(1, 5)
+    expectInteractionModalClosed()
+  })
+
+  test('lets a hero whose player has the key stop in it', async () => {
+    const { user } = await setupGate()
+    await takeTheKeyToTheGate(user)
+
+    await walkTo(1, 3)
+
+    expectHeroAt(1, 3)
+    expectInteractionModalClosed()
+  })
+
+  test("lets another of the player's heroes through with the same key", async () => {
+    const { user } = await setupGate({
+      others: [aHero().withId('hero-2').withName('Valeska').at(2, 2)]
+    })
+    await takeTheKeyToTheGate(user)
+    await clickHeroInHeroList(user, 'Valeska')
+
+    await walkTo(1, 5)
+
+    expectHeroAt(1, 5, 'hero-2')
+  })
+
+  test('stays after a hero has passed, and lets them back through from the other side', async () => {
+    const { user } = await setupGate()
+    await takeTheKeyToTheGate(user)
+    await walkTo(1, 5)
+    expectHeroAt(1, 5)
+
+    await hoverTile(user, 1, 3)
+    expectStatusBarText('Red Border Gate (Visited)')
+    await walkTo(1, 2)
+
+    expectHeroAt(1, 2)
+  })
+
+  test('of another colour does not open for the key', async () => {
+    const { user } = await setupGate({ gate: 'GREEN_GATE' })
+    await takeTheKeyToTheGate(user)
+
+    await walkTo(1, 3)
+
+    expect(readMessage()).toBe(NO_KEY)
+  })
+
+  test("still lets the player's heroes through after a reload", async () => {
+    const session = { eventLog: createMemoryEventLog() }
+    const { user } = await setupGate(session)
+    await takeTheKeyToTheGate(user)
+
+    await setupGate(session)
+    await walkTo(1, 5)
+
+    expectHeroAt(1, 5)
+  })
+
+  test('a monster next to an open gate still fights the hero who steps into it', async () => {
+    const { user } = await setupGate({ others: [aMonster().at(1, 4)] })
+    await takeTheKeyToTheGate(user)
+
+    await walkTo(1, 3)
+
+    expect(queryBattleScreen()).toBeTruthy()
+  })
+})
+
+describe('A Border Gate between two players', () => {
+  const aWeakRedHero = () => aHero().withArmy([{ creature: 'PEASANT', count: 1 }])
+
+  test('stays closed to the other player after the first has passed', async () => {
+    const { user } = await setupPlayersOnMap({ width: 3, height: 9 }, [
+      aRedTent(),
+      aWeakRedHero().at(1, 1),
+      aGate(),
+      aBlueHero('ANGEL').at(1, 8)
+    ])
+    await takeTheKeyToTheGate(user)
+    await walkTo(1, 4)
+    expectHeroAt(1, 4)
+    await walkTo(1, 2)
+
+    await endTurn(user)
+
+    expectHeroAt(1, 8, 'hero-2')
+  })
+
+  test('lets a computer hero through once its own player has the key', async () => {
+    const { user } = await setupPlayersOnMap({ width: 3, height: 9 }, [
+      aWeakRedHero().at(1, 0),
+      aGate(),
+      aBlueHero('ANGEL').at(1, 5),
+      aBonusObject().withType('RED_TENT_WORTH_A_VISIT').at(1, 7)
+    ])
+
+    await endTurn(user)
+    await endTurn(user)
+
+    expectHeroAt(1, 1, 'hero-2')
   })
 })
