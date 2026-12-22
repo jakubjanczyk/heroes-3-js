@@ -1,6 +1,5 @@
 import { campfire, campfirePalette } from './campfire.js'
 import { creatures } from './creatures/index.js'
-import { griffinSheet } from './griffin.js'
 import { installGriffinStyle } from './griffin-map.js'
 import { roost, roostPalette } from './griffin-roost.js'
 import { griffinVariants } from './griffin-variant.js'
@@ -8,7 +7,7 @@ import landmarks from './landmarks.js'
 import { pixelStrip, stripBackground } from './pixel-strip.js'
 
 const byName = new Map()
-const byId = new Map([['GRIFFIN', 'griffin']])
+const byId = new Map()
 for (const creature of creatures) {
   for (const key of [creature.id, creature.name, creature.namePlural]) byName.set(key, creature)
   byId.set(creature.id, creature.id.toLowerCase())
@@ -45,6 +44,7 @@ export function installCreatureStyles(document) {
     )
   }
   for (const { id, palette, map } of creatures) {
+    if (id === 'GRIFFIN') continue // The Griffin flaps separate wings over a fixed body.
     const key = mapSprite(id)
     installStyle(
       document,
@@ -56,7 +56,7 @@ export function installCreatureStyles(document) {
   }
 }
 
-function installSheet(document, kind, key, creature) {
+function installSheet(document, kind, key, creature, variant) {
   if (kind === 'recruit' || kind === 'standing') {
     installStyle(
       document,
@@ -67,13 +67,13 @@ function installSheet(document, kind, key, creature) {
   }
   // Imported creatures use the first battle pose in the two static full-body views.
   let sheet = kind === 'recruit' ? 'battle' : kind
-  if (creature && kind !== 'portrait') sheet = 'battle'
+  if (!variant && kind !== 'portrait') sheet = 'battle'
   installStyle(
     document,
     `${key}-${sheet}-art`,
     `[data-creature-art="${key}"]:where([data-sheet="${sheet}"]) > .creature-art__sprite`,
     () => {
-      if (!creature) return griffinSheet(document, sheet)
+      if (variant) return variant.art[sheet]
       return pixelStrip(creature.palette, 64, ...creature[sheet])
     }
   )
@@ -81,18 +81,22 @@ function installSheet(document, kind, key, creature) {
 }
 
 export function addCreatureArt(document, frame, name, kind = 'portrait') {
-  const creature = byName.get(name)
-  const singular = griffinVariants.get(document)?.name ?? 'Griffin'
-  if (!creature && !['GRIFFIN', singular, `${singular}s`].includes(name)) return false
-  const key = mapSprite(creature?.id ?? 'GRIFFIN')
+  const custom = griffinVariants.get(document)
+  const creature =
+    custom && [custom.name, `${custom.name}s`].includes(name)
+      ? byName.get('GRIFFIN')
+      : byName.get(name)
+  if (!creature) return false
+  const variant = creature.id === 'GRIFFIN' && custom
+  const key = mapSprite(creature.id)
   const art = document.createElement('span')
   art.className = `creature-art creature-art--${kind}`
   art.dataset.creatureArt = key
-  if (creature && kind !== 'portrait') {
+  if (!variant && kind !== 'portrait') {
     art.style.setProperty('--ready-height', creature.readyHeight)
   }
-  art.dataset.motion = creature?.motion ?? 'fly'
-  art.dataset.sheet = installSheet(document, kind, key, creature)
+  art.dataset.motion = creature.motion
+  art.dataset.sheet = installSheet(document, kind, key, creature, variant)
   art.setAttribute('aria-hidden', 'true')
   const sprite = document.createElement('span')
   sprite.className = 'creature-art__sprite'

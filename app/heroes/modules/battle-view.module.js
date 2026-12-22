@@ -873,27 +873,52 @@ export const registerBattleViewModule = defineModule(
       )
     }
 
+    // In staggered rows a one-hex guard can line up with the centre of a wide
+    // figure above. Shift the drawings apart without changing their hexes.
+    function overlapsSingleAndWide(stack, direction) {
+      const { row, column } = stack.hex
+      const offset = row % 2 === 0 ? 1 : -1
+      if (stack.doubleWide) {
+        if (offset === direction) return false
+        const below = findLivingStackOn({ row: row + 1, column: column + offset })
+        return below?.side === stack.side && !below.doubleWide
+      }
+      if (offset !== direction) return false
+      const above = findLivingStackOn({ row: row - 1, column: column + offset })
+      return above?.side === stack.side && above.doubleWide && above.hex.column === column + offset
+    }
+
     function arrangeStackArt(element, stack) {
       // A neighbouring stack or its count can use the space beside the feet.
       const direction = stack.side === 'attacker' ? 1 : -1
       const { row, column } = stack.hex
       const next = column + direction
       const beyond = findLivingStackOn({ row, column: next + direction })
+      // When the following row steps forward, its helmet can sit under this count.
+      const below =
+        !stack.doubleWide &&
+        row % 2 === (direction === 1 ? 1 : 0) &&
+        findLivingStackOn({ row: row + 1, column })
       const crowded =
+        below ||
         next < 0 ||
         next >= BATTLEFIELD_COLUMNS ||
         findLivingStackOn({ row, column: next }) ||
         (beyond && beyond.side !== stack.side)
       element.classList.toggle('battle-stack--count-below', Boolean(crowded))
 
-      // Stagger only packed ranks. A lone rider should travel straight from hex to hex.
+      const mixed = stack.count > 0 && overlapsSingleAndWide(stack, direction)
+      element.classList.toggle('battle-stack--forward', mixed && !stack.doubleWide && !crowded)
       const packed =
         stack.doubleWide &&
         [-1, 1].some((offset) => {
           const neighbour = findLivingStackOn({ row: row + offset, column })
           return neighbour?.doubleWide && neighbour.hex.column === column
         })
-      element.classList.toggle('battle-stack--packed', Boolean(packed))
+      element.classList.toggle(
+        'battle-stack--packed',
+        Boolean(packed || (mixed && stack.doubleWide))
+      )
     }
 
     function showStack(stack, { from, isActive }) {

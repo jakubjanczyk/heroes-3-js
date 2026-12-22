@@ -4,6 +4,7 @@ import ARCHER from './ARCHER.js'
 import CAVALIER from './CAVALIER.js'
 import CHAMPION from './CHAMPION.js'
 import CRUSADER from './CRUSADER.js'
+import GRIFFIN from './GRIFFIN.js'
 import HALBERDIER from './HALBERDIER.js'
 import MARKSMAN from './MARKSMAN.js'
 import MONK from './MONK.js'
@@ -19,6 +20,7 @@ export const creatures = [
   { ...CAVALIER, motion: 'ride', id: 'CAVALIER', name: 'Cavalier', namePlural: 'Cavaliers' },
   { ...CHAMPION, motion: 'ride', id: 'CHAMPION', name: 'Champion', namePlural: 'Champions' },
   { ...CRUSADER, motion: 'walk', id: 'CRUSADER', name: 'Crusader', namePlural: 'Crusaders' },
+  { ...GRIFFIN, motion: 'fly', id: 'GRIFFIN', name: 'Griffin', namePlural: 'Griffins' },
   {
     ...HALBERDIER,
     motion: 'walk',

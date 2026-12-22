@@ -3,6 +3,8 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 
 import { join } from 'node:path'
 import { parseArgs } from 'node:util'
 
+import { shadeCastle } from './castle-colours.mjs'
+
 const output = 'app/heroes/presentation/creatures'
 const monsters = JSON.parse(readFileSync('game/data/monsters.json', 'utf8'))
 const alphabet =
@@ -169,10 +171,25 @@ function indexedRows(input) {
   return { palette, rows }
 }
 
-function compile(sheet) {
+function compile(sheet, castle) {
   const [bust, ...bodies] = Array.from({ length: 9 }, (_, cell) => bounds(sheet, cell))
   const poses = [...frames(sheet, [bust], 64, 64, 0), ...frames(sheet, bodies, 64, 64, 2)]
   const map = frames(sheet, bodies.slice(0, 2), 40, 48, 4)
+  if (castle) {
+    const names = [
+      'portrait',
+      'ready',
+      'idle',
+      'raised',
+      'pass',
+      'down',
+      'attack',
+      'recoil',
+      'fallen'
+    ]
+    for (const [i, frame] of poses.entries()) shadeCastle(castle, frame, 64, names[i])
+    for (const frame of map) shadeCastle(castle, frame, 40, 'map')
+  }
   // Quantize all poses together to keep the highlights steady during movement.
   const input = Buffer.concat([...poses, ...map])
   const { palette, rows } = indexedRows(input)
@@ -276,21 +293,20 @@ function main() {
     options: {
       landmarks: { type: 'string' },
       brief: { type: 'boolean' },
+      castle: { type: 'boolean' },
       replace: { type: 'boolean' }
     }
   })
   if (values.landmarks) return landmarks(values.landmarks)
-  if (!Object.hasOwn(monsters, id) || !/^[A-Z][A-Z0-9_]*$/.test(id) || id === 'GRIFFIN')
-    throw Error(
-      'Choose an existing creature ID from game/data/monsters.json. Griffin has its own Studio template.'
-    )
+  if (!Object.hasOwn(monsters, id) || !/^[A-Z][A-Z0-9_]*$/.test(id))
+    throw Error('Choose an existing creature ID from game/data/monsters.json.')
   if (values.brief) return console.log(brief(monsters[id]))
-  if (!file) throw Error('Usage: node scripts/creature-art.mjs ID sheet.png [--replace]')
+  if (!file) throw Error('Usage: node scripts/creature-art.mjs ID sheet.png [--replace] [--castle]')
   mkdirSync(output, { recursive: true })
   const path = join(output, `${id}.js`)
   if (existsSync(path) && !values.replace)
     throw Error(`${path} exists. Pass --replace to update it.`)
-  const art = compile(decode(readFileSync(file)))
+  const art = compile(decode(readFileSync(file)), values.castle ? id : null)
   register(id, art)
   console.log(
     `Registered ${monsters[id].name} with ${Object.keys(art.palette).length} colours in ${path}`

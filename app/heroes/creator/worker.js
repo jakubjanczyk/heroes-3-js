@@ -1,7 +1,6 @@
-import { sheets } from '../presentation/griffin.js'
-import { palette } from '../presentation/griffin-art.js'
 import { mapStrips } from '../presentation/griffin-map.js'
 import { coloredStrip } from '../presentation/pixel-strip.js'
+import { palette, sheets } from './griffin-template.js'
 
 function buildArt(instance, { coat, wings, crest, pattern }) {
   const pigments = [coat, wings, crest].map((hex) => Number.parseInt(hex.slice(1), 16))

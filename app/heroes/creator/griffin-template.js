@@ -534,3 +534,9 @@ export const folded = {
         2ajv9jcd83       025ac0900   3806226h55e8080
          00000000                     3     33 30 0`
 }
+export const sheets = {
+  portrait: [portrait],
+  standing: [standing],
+  folded: [folded],
+  battle: [standing, up, glide, down, strike, recoil, fallen]
+}
