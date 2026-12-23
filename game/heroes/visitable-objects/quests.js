@@ -9,17 +9,21 @@ import { fillText, visitableDefinition } from './definitions.js'
 
 const treasuryOf = ({ state, heroId }) => resourcesOf(state, heroOwner(state, heroId))
 
+const FREE = Object.freeze({ cost: {}, left: {} })
+
 const QUEST_KINDS = Object.freeze({
   level: {
-    isFulfilled: (level, { hero }) => hero.level >= level,
+    pay: (level, { hero }) => (hero.level >= level ? FREE : null),
     describe: (level) => String(level),
     pictured: (level) => ({ type: 'wantedLevel', level })
   },
   primarySkills: {
-    isFulfilled: (wanted, { hero, definitions }) =>
+    pay: (wanted, { hero, definitions }) =>
       getHeroPrimarySkills({ entity: hero, definitions }).every(
         ({ key, value }) => value >= (wanted[key] ?? 0)
-      ),
+      )
+        ? FREE
+        : null,
     describe: (wanted) =>
       listOf(
         PRIMARY_SKILLS.filter(({ key }) => wanted[key]).map(
@@ -29,15 +33,15 @@ const QUEST_KINDS = Object.freeze({
     pictured: (primarySkills) => ({ type: 'wantedPrimarySkills', primarySkills })
   },
   resources: {
-    isFulfilled: (wanted, context) => canAfford(treasuryOf(context), wanted),
+    pay: (wanted, context) =>
+      canAfford(treasuryOf(context), wanted) ? { cost: wanted, left: {} } : null,
     describe: (wanted, definitions) =>
       listOf(
         Object.entries(wanted).map(
           ([type, amount]) => `${amount} ${definitions.resources?.[type]?.name ?? type}`
         )
       ),
-    pictured: (resources) => ({ type: 'resources', resources }),
-    cost: (resources) => resources
+    pictured: (resources) => ({ type: 'resources', resources })
   }
 })
 
@@ -63,8 +67,9 @@ function questText({ state, entity, definitions }, quest, key) {
   )
 }
 
-function questReward(context) {
-  const groups = boxContentsGroups(context.entity.reward, context, treasuryOf(context))
+function questReward(context, left) {
+  const paidContext = { ...context, hero: { ...context.hero, ...left } }
+  const groups = boxContentsGroups(context.entity.reward, paidContext, treasuryOf(context))
   return groups.flatMap(({ gains }) => gains)
 }
 
@@ -85,28 +90,25 @@ export function visitQuestGiver(context) {
 
   const isTold = hasBeenInside(state, entity.id, heroOwner(state, heroId))
   const pictured = [quest.pictured(quest.wanted)]
-  if (!quest.isFulfilled(quest.wanted, context)) {
+  const payment = quest.pay(quest.wanted, context)
+  if (!payment) {
     return refused(questText(context, quest, isTold ? 'progress' : 'quest'), pictured)
   }
   return {
     outcome: 'question',
     message: questText(context, quest, 'complete'),
-    gains: questReward(context),
-    cost: quest.cost?.(quest.wanted) ?? {},
+    gains: questReward(context, payment.left),
+    cost: payment.cost,
     notices: isTold ? [] : [{ message: questText(context, quest, 'quest'), gains: pictured }]
   }
 }
 
 export function completeQuest(context) {
   const quest = openQuest(context.state, context.entity)
-  if (!quest?.isFulfilled(quest.wanted, context)) {
-    return null
-  }
-  return {
-    cost: quest.cost?.(quest.wanted) ?? {},
-    gains: questReward(context),
-    completesQuest: true
-  }
+  const payment = quest?.pay(quest.wanted, context)
+  return payment
+    ? { ...payment, gains: questReward(context, payment.left), completesQuest: true }
+    : null
 }
 
 function questKnownToPlayer(state, entity) {
