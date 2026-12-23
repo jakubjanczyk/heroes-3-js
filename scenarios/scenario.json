@@ -361,6 +361,8 @@
     {"id": "sign-2", "kind": "BONUS_OBJECT", "type": "SIGN", "tile": {"x": 12, "y": 15}},
     {"id": "seers-hut-1", "kind": "BONUS_OBJECT", "type": "SEERS_HUT", "tile": {"x": 12, "y": 13}, "quest": {"level": 3}, "reward": {"artifacts": ["CENTAURS_AXE"]}},
     {"id": "seers-hut-2", "kind": "BONUS_OBJECT", "type": "SEERS_HUT", "tile": {"x": 12, "y": 17}, "quest": {"resources": {"WOOD_PILE": 5, "ORE_PILE": 5}}, "reward": {"creatures": [{"creature": "ARCHER", "count": 10}]}},
+    {"id": "seers-hut-3", "kind": "BONUS_OBJECT", "type": "SEERS_HUT", "tile": {"x": 9, "y": 15}, "quest": {"artifacts": ["TITANS_GLADIUS"]}, "reward": {"primarySkills": {"attack": 2, "defense": 2}}},
+    {"id": "seers-hut-4", "kind": "BONUS_OBJECT", "type": "SEERS_HUT", "tile": {"x": 10, "y": 17}, "quest": {"creatures": [{"creature": "PIKEMAN", "count": 10}]}, "reward": {"creatures": [{"creature": "GRIFFIN", "count": 5}]}},
     {"id": "sanctuary-1", "kind": "BONUS_OBJECT", "type": "SANCTUARY", "tile": {"x": 11, "y": 16}},
     {"id": "bonus-2", "kind": "BONUS_OBJECT", "type": "MERCENARY_CAMP", "tile": {"x": 4, "y": 1}},
     {"id": "bank-1", "kind": "BONUS_OBJECT", "type": "CYCLOPS_STOCKPILE", "tile": {"x": 1, "y": 0}},

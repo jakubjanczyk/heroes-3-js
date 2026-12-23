@@ -4,7 +4,8 @@ import {
   BACKPACK_CAPACITY,
   kindOfSlot,
   layoutOf,
-  partsOf
+  partsOf,
+  takeOff
 } from './artifacts.js'
 
 // The worn slot of each part, or null when a part isn't worn.
@@ -64,6 +65,42 @@ export function disassembleCombination(artifacts, place, definitions) {
   const backpack = [...artifacts.backpack]
   backpack.splice(place.backpack, 1, ...parts)
   return { ...artifacts, backpack }
+}
+
+function withoutLoose(artifacts, artifactId) {
+  const slot = ARTIFACT_SLOTS.find(({ id }) => artifacts.worn[id] === artifactId)
+  if (slot) {
+    return takeOff(artifacts, slot.id)
+  }
+  const frame = artifacts.backpack.indexOf(artifactId)
+  return frame < 0 ? null : { ...artifacts, backpack: artifacts.backpack.toSpliced(frame, 1) }
+}
+
+function withoutPart(artifacts, partId, definitions) {
+  const slot = ARTIFACT_SLOTS.find(({ id }) =>
+    Object.values(layoutOf(artifacts, id) ?? {}).includes(partId)
+  )
+  if (slot) {
+    return withoutLoose(disassembleCombination(artifacts, { slot: slot.id }, definitions), partId)
+  }
+  const frame = artifacts.backpack.findIndex((id) => partsOf(id, definitions).includes(partId))
+  if (frame < 0) {
+    return null
+  }
+  const otherParts = [...partsOf(artifacts.backpack[frame], definitions)]
+  otherParts.splice(otherParts.indexOf(partId), 1)
+  return { ...artifacts, backpack: artifacts.backpack.toSpliced(frame, 1, ...otherParts) }
+}
+
+// Takes a combination apart only for a part the hero has no loose copy of.
+export function giveUpArtifacts(artifacts, artifactIds, definitions) {
+  const left = artifactIds.reduce(
+    (remaining, artifactId) =>
+      remaining &&
+      (withoutLoose(remaining, artifactId) ?? withoutPart(remaining, artifactId, definitions)),
+    artifacts
+  )
+  return left && left.backpack.length <= BACKPACK_CAPACITY ? left : null
 }
 
 // What right-clicking the artifact at that place asks, if anything.

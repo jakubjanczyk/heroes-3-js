@@ -1,4 +1,7 @@
 import { heroOwner, viewingPlayer } from '../../state/queries.js'
+import { artifactDefinition } from '../artifacts.js'
+import { giveUpArtifacts } from '../combination-artifacts.js'
+import { giveUpCreatures } from '../creature-recruitment.js'
 import { getHeroPrimarySkills, PRIMARY_SKILLS } from '../primary-skills.js'
 import { resourcesOf } from '../state/kingdoms.js'
 import { hasBeenInside, isQuestCompleted, visitableValues } from '../state/map-objects.js'
@@ -42,6 +45,30 @@ const QUEST_KINDS = Object.freeze({
         )
       ),
     pictured: (resources) => ({ type: 'resources', resources })
+  },
+  artifacts: {
+    pay: (wanted, { hero, definitions }) => {
+      const artifacts = giveUpArtifacts(hero.artifacts, wanted, definitions)
+      return artifacts && { cost: {}, left: { artifacts } }
+    },
+    describe: (wanted, definitions) =>
+      listOf(wanted.map((id) => artifactDefinition(id, definitions)?.name ?? id)),
+    pictured: (wanted) => wanted.map((artifact) => ({ type: 'artifact', artifact }))
+  },
+  creatures: {
+    pay: (wanted, { hero, entity }) => {
+      const army = giveUpCreatures(hero.army, wanted)
+      const keepsAnArmy = army?.some(Boolean) || entity.reward?.creatures?.length > 0
+      return army && keepsAnArmy ? { cost: {}, left: { army } } : null
+    },
+    describe: (wanted, definitions) =>
+      listOf(
+        wanted.map(
+          ({ creature, count }) =>
+            definitions.monsters?.[creature]?.[count === 1 ? 'name' : 'namePlural'] ?? creature
+        )
+      ),
+    pictured: (joined) => ({ type: 'creatures', joined })
   }
 })
 
@@ -89,7 +116,7 @@ export function visitQuestGiver(context) {
   }
 
   const isTold = hasBeenInside(state, entity.id, heroOwner(state, heroId))
-  const pictured = [quest.pictured(quest.wanted)]
+  const pictured = [quest.pictured(quest.wanted)].flat()
   const payment = quest.pay(quest.wanted, context)
   if (!payment) {
     return refused(questText(context, quest, isTold ? 'progress' : 'quest'), pictured)

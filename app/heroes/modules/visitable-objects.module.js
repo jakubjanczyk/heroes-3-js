@@ -34,6 +34,7 @@ import {
   APP_FACT_BATTLE_STARTED,
   APP_FACT_ENTITY_REMOVED,
   APP_FACT_HERO_ARMY_CHANGED,
+  APP_FACT_HERO_ARTIFACTS_CHANGED,
   APP_FACT_HERO_BATTLE_BONUS_GAINED,
   APP_FACT_HERO_BONUS_OBJECT_VISITED,
   APP_FACT_HERO_PRIMARY_SKILLS_GAINED,
@@ -175,7 +176,7 @@ export const registerVisitableObjectsModule = defineModule(
     }
 
     // Gives the gains and returns what has to wait until the message is shown.
-    function give({ heroId, entity }, { cost, gains, visits, outcome, completesQuest }) {
+    function give({ heroId, entity }, { cost, left, gains, visits, outcome, completesQuest }) {
       const player = heroOwner(state.get(), heroId)
       if (hasAny(cost)) {
         emit(APP_FACT_RESOURCES_SPENT, {
@@ -184,6 +185,12 @@ export const registerVisitableObjectsModule = defineModule(
           reason: 'mapObject.visit',
           entityId: entity.id
         })
+      }
+      if (left?.artifacts) {
+        emit(APP_FACT_HERO_ARTIFACTS_CHANGED, { heroId, artifacts: left.artifacts })
+      }
+      if (left?.army) {
+        emit(APP_FACT_HERO_ARMY_CHANGED, { heroId, army: left.army })
       }
       if (completesQuest) {
         emit(APP_FACT_QUEST_COMPLETED, { entityId: entity.id, heroId, player })
@@ -446,6 +453,7 @@ export const registerVisitableObjectsModule = defineModule(
       APP_FACT_HERO_BATTLE_BONUS_GAINED,
       APP_FACT_HERO_WEEK_BONUS_GAINED,
       APP_FACT_HERO_ARMY_CHANGED,
+      APP_FACT_HERO_ARTIFACTS_CHANGED,
       APP_FACT_MOVEMENT_POINTS_CHANGED,
       APP_FACT_QUEST_COMPLETED,
       APP_FACT_RESOURCES_GAINED,
