@@ -13,7 +13,7 @@ const MORALE_AND_LUCK = Object.freeze([
   { key: 'luck', name: 'Luck' }
 ])
 
-// The pictures under a map object's message, one per thing the hero gains. Movement points and
+// The pictures under a map object's message, one per thing the hero gains or a quest wants. Movement points and
 // upgraded creatures have none.
 const PICTURES_BY_GAIN = Object.freeze({
   experience: ({ amount }) => [
@@ -29,6 +29,20 @@ const PICTURES_BY_GAIN = Object.freeze({
       label: `+${primarySkills[key]} ${name}`,
       amount: primarySkills[key],
       caption: [`+${primarySkills[key]}`],
+      picture: primarySkillPictureUrl(key)
+    })),
+  wantedLevel: ({ level }) => [
+    {
+      label: `Level ${level}`,
+      caption: [`Level ${level}`],
+      picture: getChestExperiencePicture()
+    }
+  ],
+  wantedPrimarySkills: ({ primarySkills }) =>
+    PRIMARY_SKILLS.filter(({ key }) => primarySkills[key]).map(({ key, name }) => ({
+      label: `${primarySkills[key]} ${name}`,
+      amount: primarySkills[key],
+      caption: [String(primarySkills[key])],
       picture: primarySkillPictureUrl(key)
     })),
   secondarySkill: ({ skill, level }, definitions) => {
