@@ -1,30 +1,72 @@
+import { isMine } from '../../../game/domain/entity-queries.js'
+import { isAbandonedMine, rollAbandonedMine } from '../../../game/heroes/abandoned-mine.js'
+import { drawnMineIncome, objectGuards } from '../../../game/heroes/state/map-objects.js'
 import { heroOwner } from '../../../game/state/queries.js'
-import { APP_FACT_INTERACTION_REACHED, APP_FACT_MINE_CAPTURED } from '../../events.js'
+import {
+  APP_COMMAND_GAME_SETUP_REQUESTED,
+  APP_FACT_INTERACTION_REACHED,
+  APP_FACT_MINE_CAPTURED,
+  APP_FACT_MINES_ROLLED,
+  APP_FACT_WORLD_READY
+} from '../../events.js'
 import { defineModule } from '../../modules/shared/module-runtime.js'
 
-// A hero arriving at a mine captures it for the hero's owner. The mines' income is paid with each
-// new day as part of the game state.
+// A hero arriving at a mine without guards captures it for the hero's owner. The mines' income is
+// paid with each new day as part of the game state.
 export const registerMinesModule = defineModule(
-  ({ emit, state }) => ({
-    subscriptions: [
-      {
-        type: APP_FACT_INTERACTION_REACHED,
-        handler: (event) => {
-          const { entityId, heroId } = event.detail
-          const current = state.get()
-          const mine = current.mines[entityId]
-          const owner = heroOwner(current, heroId)
-          if (mine && owner && mine.owner !== owner) {
-            emit(APP_FACT_MINE_CAPTURED, { entityId, entityType: mine.type, owner })
-          }
-        }
+  ({ emit, config, state }) => {
+    const random = typeof config?.random === 'function' ? config.random : Math.random
+    let definitions = {}
+    let abandonedMines = []
+
+    function rollMissingMines() {
+      const mines = Object.fromEntries(
+        abandonedMines
+          .filter((mine) => !drawnMineIncome(state.get(), mine.id))
+          .map((mine) => [mine.id, rollAbandonedMine(mine, definitions, random)])
+      )
+      if (Object.keys(mines).length > 0) {
+        emit(APP_FACT_MINES_ROLLED, { mines })
       }
-    ]
-  }),
+    }
+
+    function captureOnArrival({ entityId, heroId }) {
+      const current = state.get()
+      const mine = current.mines[entityId]
+      const owner = heroOwner(current, heroId)
+      const isGuarded = objectGuards(current, entityId).length > 0
+      if (mine && owner && mine.owner !== owner && !isGuarded) {
+        emit(APP_FACT_MINE_CAPTURED, { entityId, entityType: mine.type, owner })
+      }
+    }
+
+    return {
+      subscriptions: [
+        {
+          type: APP_FACT_WORLD_READY,
+          handler: (event) => {
+            definitions = event.detail.definitions ?? {}
+            abandonedMines = (event.detail.scenario?.entities ?? []).filter(
+              (entity) => isMine(entity) && isAbandonedMine(entity.type, definitions)
+            )
+          }
+        },
+        { type: APP_COMMAND_GAME_SETUP_REQUESTED, handler: rollMissingMines },
+        {
+          type: APP_FACT_INTERACTION_REACHED,
+          handler: (event) => captureOnArrival(event.detail)
+        }
+      ]
+    }
+  },
   {
     id: 'mines',
     phase: 'domain',
-    consumes: [APP_FACT_INTERACTION_REACHED],
-    produces: [APP_FACT_MINE_CAPTURED]
+    consumes: [
+      APP_FACT_WORLD_READY,
+      APP_COMMAND_GAME_SETUP_REQUESTED,
+      APP_FACT_INTERACTION_REACHED
+    ],
+    produces: [APP_FACT_MINE_CAPTURED, APP_FACT_MINES_ROLLED]
   }
 )

@@ -1,3 +1,4 @@
+import { BATTLE_DEFENDER_MINE_GUARDS } from '../../game/heroes/abandoned-mine.js'
 import { BATTLE_DEFENDER_ARTIFACT_GUARDS } from '../../game/heroes/artifacts.js'
 import { BORDER_GUARD_NO_KEY, BORDER_GUARD_PASS_QUESTION } from '../../game/heroes/border-guard.js'
 import { BATTLE_DEFENDER_ENEMY_HERO } from '../../game/heroes/enemy-hero-battle.js'
@@ -12,6 +13,7 @@ import {
   INTERACTION_OUTCOME_KIND_HEROES_MET,
   INTERACTION_OUTCOME_KIND_HILL_FORT_VISITED,
   INTERACTION_OUTCOME_KIND_MARKET_VISITED,
+  INTERACTION_OUTCOME_KIND_MINE_ENTERED,
   INTERACTION_OUTCOME_KIND_REFUGEE_CAMP_VISITED,
   INTERACTION_OUTCOME_KIND_RESOURCE_COLLECTED,
   INTERACTION_OUTCOME_KIND_RESOURCE_GENERATOR_VISITED,
@@ -121,6 +123,36 @@ function askToFightArtifactGuards(outcome) {
             ...toEntityFactDetail(outcome),
             defender: { kind: BATTLE_DEFENDER_ARTIFACT_GUARDS, stacks: outcome.guards },
             artifact: outcome.artifact
+          }
+        }
+      ]
+    }
+  }
+}
+
+const ABANDONED_MINE_MESSAGE =
+  'You come upon an abandoned mine.  The mine appears to be infested with Troglodytes.  ' +
+  'Do you wish to enter?'
+
+function askToEnterAbandonedMine(outcome) {
+  return {
+    modal: {
+      interactionKind: outcome.kind,
+      entityId: outcome.entityId,
+      entityType: outcome.entityType,
+      title: null,
+      message: ABANDONED_MINE_MESSAGE,
+      isQuestion: true
+    },
+    factsOnModalClosed: [],
+    otherPlayersChoice: 'yes',
+    eventsByChoice: {
+      yes: [
+        {
+          type: APP_FACT_BATTLE_STARTED,
+          detail: {
+            ...toEntityFactDetail(outcome),
+            defender: { kind: BATTLE_DEFENDER_MINE_GUARDS, stacks: outcome.guards }
           }
         }
       ]
@@ -425,6 +457,8 @@ export const heroesOutcomeEffects = Object.freeze({
       }
     ]
   }),
+  [INTERACTION_OUTCOME_KIND_MINE_ENTERED]: (outcome) =>
+    outcome.guards ? askToEnterAbandonedMine(outcome) : { facts: [] },
   [INTERACTION_OUTCOME_KIND_RESOURCE_COLLECTED]: (outcome) => ({
     facts: [
       {

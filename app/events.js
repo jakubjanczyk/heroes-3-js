@@ -200,6 +200,9 @@ export const APP_FACT_TOWN_RESOURCES_PRODUCED = 'fact.town.resources.produced'
 // The creature a town's Portal of Summoning offers until the next roll.
 export const APP_FACT_TOWN_PORTAL_SUMMONED = 'fact.town.portal.summoned'
 export const APP_FACT_MINE_CAPTURED = 'fact.mine.captured'
+// What each Abandoned Mine gives and the creatures infesting it, rolled once per game.
+export const APP_FACT_MINES_ROLLED = 'fact.mines.rolled'
+export const APP_FACT_MINE_GUARDS_CHANGED = 'fact.mine.guards.changed'
 export const APP_FACT_DWELLING_FLAGGED = 'fact.dwelling.flagged'
 export const APP_FACT_DWELLING_CREATURES_RECRUITED = 'fact.dwelling.creatures.recruited'
 export const APP_FACT_DWELLING_GUARDS_CHANGED = 'fact.dwelling.guards.changed'
@@ -365,6 +368,8 @@ const APP_PERSISTED_FACT_TYPES = new Set([
   APP_FACT_TOWN_PORTAL_SUMMONED,
   APP_FACT_RESOURCES_SPENT,
   APP_FACT_MINE_CAPTURED,
+  APP_FACT_MINES_ROLLED,
+  APP_FACT_MINE_GUARDS_CHANGED,
   APP_FACT_DWELLING_FLAGGED,
   APP_FACT_DWELLING_CREATURES_RECRUITED,
   APP_FACT_DWELLING_GUARDS_CHANGED,

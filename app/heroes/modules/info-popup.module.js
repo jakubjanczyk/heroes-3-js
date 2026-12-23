@@ -9,7 +9,11 @@ import { getInfoPopupLines } from '../../../game/heroes/info-popup-text.js'
 import { getHeroLuck, getHeroMorale } from '../../../game/heroes/morale-and-luck.js'
 import { getHeroPrimarySkills } from '../../../game/heroes/primary-skills.js'
 import { getHeroSpellPoints } from '../../../game/heroes/spell-points.js'
-import { flaggedObjectOwner, visitableValues } from '../../../game/heroes/state/map-objects.js'
+import {
+  drawnMineIncome,
+  flaggedObjectOwner,
+  visitableValues
+} from '../../../game/heroes/state/map-objects.js'
 import { refugeesAt } from '../../../game/heroes/state/refugee-camps.js'
 import { builtIn, isViewingPlayersTown, tavernCountOf } from '../../../game/heroes/state/towns.js'
 import { universitySkillsOf } from '../../../game/heroes/state/universities.js'
@@ -78,6 +82,11 @@ export const registerInfoPopupModule = defineModule(
       const skills =
         entity?.kind === 'UNIVERSITY' ? universitySkillsOf(state.get(), entity.id) : null
       return skills?.map((skill) => definitions.secondarySkills?.[skill]?.name ?? skill) ?? null
+    }
+
+    function drawnResourceNameOf(entity) {
+      const income = entity && drawnMineIncome(state.get(), entity.id)
+      return income ? (definitions.resources?.[income.resource]?.name ?? null) : null
     }
 
     function refugeesOf(entity) {
@@ -167,6 +176,7 @@ export const registerInfoPopupModule = defineModule(
         terrainName: mapObjects.getTerrainName(tile),
         definitions,
         ownerColorName: owner ? capitalize(owner) : null,
+        drawnResourceName: drawnResourceNameOf(entity),
         visitedText: visitedText(state.get(), entity, definitions),
         values: entity ? visitableValues(state.get(), entity.id) : {},
         exactCount: seenThroughVisions(state.get(), entity, definitions),

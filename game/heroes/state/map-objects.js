@@ -39,6 +39,14 @@ export const minesSlice = {
       mines[entityId] && mines[entityId].owner !== owner
         ? { ...mines, [entityId]: { ...mines[entityId], owner } }
         : mines,
+    'fact.mines.rolled': (mines, { mines: rolled }) => ({
+      ...mines,
+      ...Object.fromEntries(
+        Object.entries(rolled)
+          .filter(([mineId]) => mines[mineId])
+          .map(([mineId, { income }]) => [mineId, { ...mines[mineId], income }])
+      )
+    }),
     'fact.player.vanquished': unflagObjectsOf
   }
 }
@@ -256,8 +264,8 @@ const GUARDED_KINDS = ['ARTIFACT', 'BONUS_OBJECT']
 
 const guardsChanged = (guards, { entityId, stacks }) => ({ ...guards, [entityId]: stacks })
 
-// The stacks guarding each artifact or box the scenario guards, fewer after a battle the guards
-// won.
+// The stacks guarding each artifact or box the scenario guards and each Abandoned Mine, fewer after
+// a battle the guards won.
 export const objectGuardsSlice = {
   key: 'objectGuards',
   initial: ({ scenario }) =>
@@ -271,7 +279,12 @@ export const objectGuardsSlice = {
     ),
   on: {
     'fact.artifact.guards.changed': guardsChanged,
-    'fact.box.guards.changed': guardsChanged
+    'fact.box.guards.changed': guardsChanged,
+    'fact.mine.guards.changed': guardsChanged,
+    'fact.mines.rolled': (guards, { mines }) => ({
+      ...guards,
+      ...Object.fromEntries(Object.entries(mines).map(([mineId, mine]) => [mineId, mine.guards]))
+    })
   }
 }
 
@@ -286,6 +299,10 @@ export function foughtObjectGuards(state, entityId) {
 
 export function mineOwner(state, mineId) {
   return state.mines[mineId]?.owner ?? null
+}
+
+export function drawnMineIncome(state, mineId) {
+  return state.mines[mineId]?.income ?? null
 }
 
 export function dwellingOwner(state, dwellingId) {

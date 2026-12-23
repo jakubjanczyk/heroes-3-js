@@ -101,6 +101,10 @@
   --mine-tint: hue-rotate(176deg) saturate(1.35);
 }
 
+.entity--mine-type-abandoned-mine {
+  --mine-tint: grayscale(0.8) brightness(0.65);
+}
+
 .entity--dwelling {
   z-index: var(--z-entity-dwelling);
   pointer-events: none;
