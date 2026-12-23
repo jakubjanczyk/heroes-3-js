@@ -9,6 +9,7 @@ import * as market from './market.js'
 import * as mine from './mine.js'
 import * as monster from './monster.js'
 import * as obstacle from './obstacle.js'
+import * as prison from './prison.js'
 import * as refugeeCamp from './refugee-camp.js'
 import * as resource from './resource.js'
 import * as resourceGenerator from './resource-generator.js'
@@ -29,6 +30,7 @@ const presentationByKind = Object.freeze({
   MINE: mine,
   MONSTER: monster,
   OBSTACLE: obstacle,
+  PRISON: prison,
   REFUGEE_CAMP: refugeeCamp,
   RESOURCE: resource,
   RESOURCE_GENERATOR: resourceGenerator,

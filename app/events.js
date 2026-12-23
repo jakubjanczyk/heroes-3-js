@@ -231,6 +231,8 @@ export const APP_FACT_HERO_ARTIFACTS_CHANGED = 'fact.hero.artifacts.changed'
 export const APP_FACT_HERO_ARTIFACTS_CAPTURED = 'fact.hero.artifacts.captured'
 // A hero hired in a town's tavern, who comes onto the map at the town's entrance.
 export const APP_FACT_HERO_HIRED = 'fact.hero.hired'
+// A hero freed from a Prison, who takes its place on the map.
+export const APP_FACT_HERO_FREED = 'fact.hero.freed'
 // The heroes a player's taverns offer this week, and the barkeep's rumour.
 export const APP_FACT_TAVERN_HEROES_OFFERED = 'fact.tavern.heroesOffered'
 // A hero who retreated or surrendered waits in their player's taverns with the army they kept.
@@ -389,6 +391,7 @@ const APP_PERSISTED_FACT_TYPES = new Set([
   APP_FACT_HERO_ARTIFACTS_CHANGED,
   APP_FACT_HERO_ARTIFACTS_CAPTURED,
   APP_FACT_HERO_HIRED,
+  APP_FACT_HERO_FREED,
   APP_FACT_HERO_WENT_TO_TAVERN,
   APP_FACT_TAVERN_HEROES_OFFERED,
   APP_FACT_MAGE_GUILD_SPELLS_ROLLED,

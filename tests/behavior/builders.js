@@ -234,6 +234,15 @@ export const aBorderGuard = () =>
     placeable
   )
 
+// The tile is its entrance, the right of its two tiles. The prisoner is a built hero.
+export const aPrison = () =>
+  builder({ id: 'prison-1', kind: 'PRISON', type: 'PRISON', tile: { x: 1, y: 0 } }, (prison) => ({
+    ...placeable(prison),
+    holding({ tile: _tile, kind: _kind, type: _type, ...prisoner }) {
+      prison.prisoner = prisoner
+    }
+  }))
+
 // The tile is its entrance, the right of its two tiles.
 export const aDenOfThieves = () =>
   builder(

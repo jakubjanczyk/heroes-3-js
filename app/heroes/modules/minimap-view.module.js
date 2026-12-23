@@ -17,6 +17,7 @@ import {
   APP_COMMAND_CAMERA_CENTER_ON_TILE,
   APP_FACT_DWELLING_FLAGGED,
   APP_FACT_ENTITY_REMOVED,
+  APP_FACT_HERO_FREED,
   APP_FACT_HERO_HIRED,
   APP_FACT_HERO_MOVED,
   APP_FACT_HERO_SECONDARY_SKILL_LEARNED,
@@ -385,6 +386,15 @@ export const registerMinimapViewModule = defineModule(
           handler: () => renderHeroes()
         },
         {
+          type: APP_FACT_HERO_FREED,
+          handler: () => {
+            if (tileElements.length > 0) {
+              renderExplored()
+            }
+            renderHeroes()
+          }
+        },
+        {
           type: APP_FACT_ENTITY_REMOVED,
           handler: (event) => {
             if (heroMarkersById.has(event.detail.entityId)) {
@@ -436,6 +446,7 @@ export const registerMinimapViewModule = defineModule(
       APP_FACT_HERO_MOVED,
       APP_FACT_HERO_SECONDARY_SKILL_LEARNED,
       APP_FACT_HERO_HIRED,
+      APP_FACT_HERO_FREED,
       APP_FACT_ENTITY_REMOVED,
       APP_FACT_DWELLING_FLAGGED,
       APP_FACT_MINE_CAPTURED,

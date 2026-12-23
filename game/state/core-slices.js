@@ -104,6 +104,19 @@ function startingMovementPoints(hero, { config, definitions }, base) {
   )
 }
 
+function addHero(heroes, { heroId, player, tile, movementPoints }, { config }) {
+  const max = maxMovementPointsOf(config)
+  return {
+    ...heroes,
+    [heroId]: {
+      owner: player,
+      tile,
+      removed: false,
+      movementPoints: movementPoints ?? { value: max, max }
+    }
+  }
+}
+
 const heroesSlice = {
   key: 'heroes',
   initial: (world) => {
@@ -127,18 +140,8 @@ const heroesSlice = {
     'fact.hero.movementPoints.changed': updateHero(changeMovementPoints),
     'fact.hero.slept': updateHero(() => ({ isAsleep: true })),
     'fact.hero.woke': updateHero(() => ({ isAsleep: false })),
-    'fact.hero.hired': (heroes, { heroId, player, tile, movementPoints }, { config }) => {
-      const max = maxMovementPointsOf(config)
-      return {
-        ...heroes,
-        [heroId]: {
-          owner: player,
-          tile,
-          removed: false,
-          movementPoints: movementPoints ?? { value: max, max }
-        }
-      }
-    },
+    'fact.hero.hired': addHero,
+    'fact.hero.freed': addHero,
     'fact.entity.removed': (heroes, { entityId }) =>
       heroes[entityId] ? { ...heroes, [entityId]: { ...heroes[entityId], removed: true } } : heroes
   }

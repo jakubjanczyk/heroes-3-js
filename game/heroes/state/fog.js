@@ -2,9 +2,10 @@ import { isHero, isTown } from '../../domain/entity-queries.js'
 import { DEFAULT_PLAYER } from '../../state/core-slices.js'
 import { createFogSlice } from '../../state/fog.js'
 import { heroOwner, heroTile } from '../../state/queries.js'
+import { prisonerInFact } from '../prisoners.js'
 import { secondarySkillLevel, startingSecondarySkills } from '../secondary-skills.js'
 import { townBuildingsCatalogue } from '../town-buildings.js'
-import { heroById } from './hero-details.js'
+import { heroById, heroStartingSecondarySkills } from './hero-details.js'
 import { builtIn, townOwner } from './towns.js'
 
 const HERO_SIGHT_RADIUS = 5
@@ -59,6 +60,19 @@ export const fogSlice = createFogSlice({
         radius: heroSightRadius(heroById(previousState, heroId))
       }
     ],
+    'fact.hero.freed': (detail, { scenario, definitions }) => {
+      const secondarySkills = heroStartingSecondarySkills(
+        prisonerInFact(scenario, detail),
+        definitions
+      )
+      return [
+        {
+          player: detail.player,
+          center: detail.tile,
+          radius: heroSightRadius({ secondarySkills })
+        }
+      ]
+    },
     'fact.hero.secondarySkill.learned': ({ heroId, skill, level }, { previousState }) => {
       const hero = heroById(previousState, heroId)
       if (skill !== 'SCOUTING' || !hero) {
