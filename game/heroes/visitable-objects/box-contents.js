@@ -3,6 +3,7 @@ import { joinCreatures } from '../creature-recruitment.js'
 import { MAX_SECONDARY_SKILLS } from '../secondary-skills.js'
 import { hasSpellBook, maxLearnableSpellLevel } from '../spell-book.js'
 import { getHeroSpellPoints } from '../spell-points.js'
+import { listOf } from '../word-lists.js'
 
 const hasAny = (object) => Object.keys(object ?? {}).length > 0
 const total = (resources) => Object.values(resources).reduce((sum, amount) => sum + amount, 0)
@@ -98,10 +99,6 @@ function spellsGroup({ spells = [] }, { hero, definitions }) {
   return { messageKeys, gains: learnable.map((spell) => ({ type: 'spell', spell })) }
 }
 
-function joinNames(names) {
-  return names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names.at(-1)}` : names[0]
-}
-
 // Creatures with neither a stack of their kind nor a free slot are lost.
 function creaturesGroup({ creatures = [] }, { hero, definitions }) {
   const { army, joined } = joinCreatures(hero.army, creatures)
@@ -114,7 +111,7 @@ function creaturesGroup({ creatures = [] }, { hero, definitions }) {
   return {
     messageKeys: [single ? 'creatures.one' : 'creatures.many'],
     gains: [{ type: 'creatures', army, joined }],
-    values: { creatures: joinNames(joined.map(nameOf)) }
+    values: { creatures: listOf(joined.map(nameOf)) }
   }
 }
 

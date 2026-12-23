@@ -191,6 +191,7 @@ function createGameFetch({ scenario, definitions, musicTracks = [] }) {
     'secondary-skills.json': definitions.secondarySkills,
     'artifacts.json': definitions.artifacts,
     'obstacles.json': definitions.obstacles,
+    'prisons.json': definitions.prisons,
     'spells.json': definitions.spells,
     'score-ranks.json': definitions.scoreRanks,
     'marketplace.json': definitions.marketplace,

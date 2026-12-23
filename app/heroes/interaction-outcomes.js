@@ -14,6 +14,7 @@ import {
   INTERACTION_OUTCOME_KIND_HILL_FORT_VISITED,
   INTERACTION_OUTCOME_KIND_MARKET_VISITED,
   INTERACTION_OUTCOME_KIND_MINE_ENTERED,
+  INTERACTION_OUTCOME_KIND_PRISON_VISITED,
   INTERACTION_OUTCOME_KIND_REFUGEE_CAMP_VISITED,
   INTERACTION_OUTCOME_KIND_RESOURCE_COLLECTED,
   INTERACTION_OUTCOME_KIND_RESOURCE_GENERATOR_VISITED,
@@ -25,6 +26,7 @@ import {
 import { BATTLE_DEFENDER_DWELLING_GUARDS } from '../../game/heroes/map-dwellings.js'
 import { describeMonsterGroupInText } from '../../game/heroes/monster-count.js'
 import { MEETING_FLEE, MEETING_JOIN, MEETING_OFFER } from '../../game/heroes/monster-mood.js'
+import { PRISON_FREED, PRISON_NO_ROOM } from '../../game/heroes/prison.js'
 import { BATTLE_DEFENDER_TOWN_GARRISON } from '../../game/heroes/town-garrison.js'
 import { TREASURE_CHEST_GOLD_RESOURCE } from '../../game/heroes/treasure-chest.js'
 import {
@@ -42,6 +44,7 @@ import {
   APP_FACT_BATTLE_STARTED,
   APP_FACT_ENTITY_REMOVED,
   APP_FACT_HERO_ARMY_CHANGED,
+  APP_FACT_HERO_FREED,
   APP_FACT_MONSTER_MOOD_ROLLED,
   APP_FACT_RESOURCE_COLLECTED,
   APP_FACT_RESOURCES_SPENT,
@@ -375,6 +378,21 @@ function visitDenOfThieves(outcome) {
   }
 }
 
+function freePrisoner(outcome) {
+  const { entityId, entityType, tile, freed } = outcome
+  const modal = { interactionKind: outcome.kind, entityId, entityType, title: null }
+  if (!freed) {
+    return { modal: { ...modal, message: PRISON_NO_ROOM } }
+  }
+  return {
+    facts: [
+      { type: APP_FACT_ENTITY_REMOVED, detail: { entityId } },
+      { type: APP_FACT_HERO_FREED, detail: { ...freed, entityId, tile } }
+    ],
+    modal: { ...modal, message: PRISON_FREED }
+  }
+}
+
 // Every event the outcomes below can emit, declared so the interaction module may emit them.
 export const heroesOutcomeEvents = Object.freeze([
   APP_FACT_ARTIFACT_PICKED_UP,
@@ -384,6 +402,7 @@ export const heroesOutcomeEvents = Object.freeze([
   APP_FACT_BATTLE_STARTED,
   APP_FACT_ENTITY_REMOVED,
   APP_FACT_HERO_ARMY_CHANGED,
+  APP_FACT_HERO_FREED,
   APP_FACT_MONSTER_MOOD_ROLLED,
   APP_FACT_RESOURCE_COLLECTED,
   APP_FACT_RESOURCES_SPENT,
@@ -500,6 +519,7 @@ export const heroesOutcomeEffects = Object.freeze({
       ]
     }
   }),
+  [INTERACTION_OUTCOME_KIND_PRISON_VISITED]: freePrisoner,
   [INTERACTION_OUTCOME_KIND_REFUGEE_CAMP_VISITED]: (outcome) => ({
     facts: [
       {

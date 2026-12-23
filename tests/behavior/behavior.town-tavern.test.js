@@ -18,7 +18,14 @@ import {
   readKnightsForHire,
   setupMovementBehaviorApp
 } from './app.utils.js'
-import { aHero, aScenario, aTown, aTownDefinition, aWarMachineDefinition } from './builders.js'
+import {
+  aHero,
+  aPrison,
+  aScenario,
+  aTown,
+  aTownDefinition,
+  aWarMachineDefinition
+} from './builders.js'
 import {
   clickHeroInHeroList,
   clickHeroScreenSpellBook,
@@ -57,6 +64,7 @@ const gameDefinitions = {
   towns: readGameData('towns.json'),
   buildings: readGameData('buildings.json'),
   tavern: readGameData('tavern.json'),
+  prisons: readGameData('prisons.json'),
   artifacts: {
     CATAPULT: aWarMachineDefinition()
       .withName('Catapult')
@@ -464,6 +472,18 @@ describe('town tavern behavior', () => {
   describe('heroes for hire', () => {
     test('a hero already on the map is not offered', async () => {
       await startInTavern(aTavernScenario({ heroes: [aHero().withName('Orrin').at(0, 6)] }))
+
+      expect(readHeroesForHire()).toEqual(['Valeska', 'Edric'])
+    })
+
+    test('a hero in a Prison is not offered', async () => {
+      const orrin = aHero().withId('prisoner-1').withName('Orrin').withHeroClass('KNIGHT').build()
+
+      await startInTavern(
+        aTavernScenario({
+          heroes: [aHero().withName('Sir Christian').at(0, 6), aPrison().holding(orrin).at(8, 6)]
+        })
+      )
 
       expect(readHeroesForHire()).toEqual(['Valeska', 'Edric'])
     })

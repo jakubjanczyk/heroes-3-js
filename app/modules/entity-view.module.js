@@ -4,6 +4,7 @@ import { getMapCenteredOrigin, getTileCenter } from '../../engine/layers/layout.
 import { heroEntity, isRemoved } from '../../game/state/queries.js'
 import {
   APP_FACT_ENTITY_REMOVED,
+  APP_FACT_HERO_FREED,
   APP_FACT_HERO_HIRED,
   APP_FACT_HERO_MOVED,
   APP_FACT_WORLD_READY,
@@ -155,6 +156,7 @@ export const registerEntityViewModule = defineModule(
           }
         },
         { type: APP_FACT_HERO_HIRED, handler: render },
+        { type: APP_FACT_HERO_FREED, handler: render },
         {
           type: APP_FACT_ENTITY_REMOVED,
           handler: (event) => {
@@ -198,6 +200,7 @@ export const registerEntityViewModule = defineModule(
       APP_FACT_WORLD_READY,
       APP_FACT_HERO_MOVED,
       APP_FACT_HERO_HIRED,
+      APP_FACT_HERO_FREED,
       APP_FACT_ENTITY_REMOVED,
       APP_UI_RESTORE_STARTED,
       APP_UI_RESTORE_COMPLETED

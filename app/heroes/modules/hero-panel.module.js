@@ -22,6 +22,7 @@ import {
   APP_FACT_ENTITY_REMOVED,
   APP_FACT_HERO_ADVENTURE_SPELL_CAST,
   APP_FACT_HERO_ARTIFACTS_CHANGED,
+  APP_FACT_HERO_FREED,
   APP_FACT_HERO_HIRED,
   APP_FACT_HERO_LEVELED_UP,
   APP_FACT_HERO_PRIMARY_SKILLS_GAINED,
@@ -279,13 +280,13 @@ export const registerHeroPanelModule = defineModule(
             renderHeroes()
           }
         },
-        {
-          type: APP_FACT_HERO_HIRED,
+        ...[APP_FACT_HERO_HIRED, APP_FACT_HERO_FREED].map((type) => ({
+          type,
           handler: () => {
             heroIds = heroIdsOf(state.get(), viewingPlayer(state.get()))
             renderHeroes()
           }
-        },
+        })),
         {
           type: APP_FACT_ENTITY_REMOVED,
           handler: (event) => {
@@ -366,6 +367,7 @@ export const registerHeroPanelModule = defineModule(
       APP_FACT_TREASURE_CHEST_OPENED,
       APP_FACT_ENTITY_REMOVED,
       APP_FACT_HERO_HIRED,
+      APP_FACT_HERO_FREED,
       APP_FACT_HERO_SELECTED,
       APP_FACT_MOVEMENT_POINTS_CHANGED,
       APP_UI_TOWN_SELECTED,

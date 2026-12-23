@@ -1287,18 +1287,24 @@ In three parts; see `docs/notes/2026-12-18-creature-banks.md`:
 - [ ] The computer weighing a bank against its guards (8.4)
 
 ### 7.14 Quests
-- [ ] **Seer's Hut**: asks for something (a hero level, primary skills, beating a hero or monster, artifacts, creatures, resources, being a given hero or class) and gives its reward when it is brought; the scenario sets both
-- [ ] **Quest Guard**: the same, but it blocks the way and goes away once the quest is done
 - [x] **Keymaster's Tent** (eight colours) and **Border Guard** / **Border Gate** of the same colour: a hero who has visited the tent can pass
   - [x] 7.14.1 Keymaster's Tent and Border Guard: the tent gives the player the key of its colour; the guard asks the player's heroes to pass and is gone for everyone once one has; see `docs/notes/2026-12-20-quests.md`
   - [x] 7.14.2 Border Gate: the same key, the gate stays and the player's heroes walk through it; see `docs/notes/2026-12-20-quests.md`, 7.14.2
 - [ ] Border Gates guarded by an army: the hero fights it before passing; and a test map with a gate of every colour
-- [ ] Quest Log: the button (shown disabled since 1.3) opens the list of the player's quests and what each still needs
+- [ ] **Seer's Hut** and **Quest Guard**, in four parts, then the Quest Log; see `docs/notes/2026-12-22-seers-hut.md`
+  - [x] 7.14.3 Seer's Hut: asks for a hero level, primary skills or resources and gives its reward once a hero comes back with the quest done; the scenario sets both
+  - [ ] 7.14.4 Artifact and creature quests: the hero hands them over
+  - [ ] 7.14.5 The other quests: beating a hero or monster, being a given hero or of a given colour; the time limit
+  - [ ] 7.14.6 Quest Guard: the same quests, but it blocks the way and goes away once passed
+- [ ] 7.14.7 Quest Log: the button (shown disabled since 1.3) opens the list of the player's quests and what each still needs
 - [ ] The computer taking quests it can finish (8.4)
 
 ### 7.15 Prison
-- [ ] A hero from the scenario sits in the Prison; the first of the player's heroes to visit frees them, if the player has fewer than the heroes allowed (4.5)
-- [ ] The freed hero joins with the level, skills, spells and artifacts the scenario gives them
+In one part. See `docs/notes/2026-12-22-prison.md`.
+- [x] A hero from the scenario sits in the Prison; the first of the player's heroes to visit frees them, if the player has fewer than the heroes allowed (4.5)
+- [x] The freed hero joins with the level, skills, spells, artifacts and army the scenario gives them, or their usual starting army when it gives none
+- [x] A hero in a Prison is never for hire in a tavern
+- [ ] The computer freeing prisoners (8.4)
 
 ### 7.16 Trading and Services
 The Marketplace and the Trading Post first, then the services one part each. See `docs/notes/2026-11-26-trading.md`.

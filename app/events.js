@@ -215,6 +215,7 @@ export const APP_FACT_MAP_OBJECT_VISITED = 'fact.mapObject.visited'
 // The values a map object rolls once per game or once per week, such as a Witch Hut's skill.
 export const APP_FACT_MAP_OBJECT_VALUES_ROLLED = 'fact.mapObject.values.rolled'
 export const APP_FACT_HERO_BONUS_OBJECT_VISITED = 'fact.hero.bonusObject.visited'
+export const APP_FACT_QUEST_COMPLETED = 'fact.quest.completed'
 export const APP_FACT_HERO_SPELL_POINTS_RESTORED = 'fact.hero.spellPoints.restored'
 export const APP_FACT_HERO_PRIMARY_SKILLS_GAINED = 'fact.hero.primarySkills.gained'
 export const APP_FACT_HERO_BATTLE_BONUS_GAINED = 'fact.hero.battleBonus.gained'
@@ -233,6 +234,8 @@ export const APP_FACT_HERO_ARTIFACTS_CHANGED = 'fact.hero.artifacts.changed'
 export const APP_FACT_HERO_ARTIFACTS_CAPTURED = 'fact.hero.artifacts.captured'
 // A hero hired in a town's tavern, who comes onto the map at the town's entrance.
 export const APP_FACT_HERO_HIRED = 'fact.hero.hired'
+// A hero freed from a Prison, who takes its place on the map.
+export const APP_FACT_HERO_FREED = 'fact.hero.freed'
 // The heroes a player's taverns offer this week, and the barkeep's rumour.
 export const APP_FACT_TAVERN_HEROES_OFFERED = 'fact.tavern.heroesOffered'
 // A hero who retreated or surrendered waits in their player's taverns with the army they kept.
@@ -378,6 +381,7 @@ const APP_PERSISTED_FACT_TYPES = new Set([
   APP_FACT_MAP_OBJECT_VISITED,
   APP_FACT_MAP_OBJECT_VALUES_ROLLED,
   APP_FACT_HERO_BONUS_OBJECT_VISITED,
+  APP_FACT_QUEST_COMPLETED,
   APP_FACT_HERO_SPELL_POINTS_RESTORED,
   APP_FACT_HERO_PRIMARY_SKILLS_GAINED,
   APP_FACT_HERO_BATTLE_BONUS_GAINED,
@@ -392,6 +396,7 @@ const APP_PERSISTED_FACT_TYPES = new Set([
   APP_FACT_HERO_ARTIFACTS_CHANGED,
   APP_FACT_HERO_ARTIFACTS_CAPTURED,
   APP_FACT_HERO_HIRED,
+  APP_FACT_HERO_FREED,
   APP_FACT_HERO_WENT_TO_TAVERN,
   APP_FACT_TAVERN_HEROES_OFFERED,
   APP_FACT_MAGE_GUILD_SPELLS_ROLLED,

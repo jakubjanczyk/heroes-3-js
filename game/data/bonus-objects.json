@@ -1425,5 +1425,135 @@
       "gives": "The caretaker of this Keymaster's Tent seems happy to see you.  \"Ah, finally someone worthy,\" he says.  \"I shall send word immediately to the Border Guard that you be allowed to pass.\"",
       "visited": "The caretaker of this keymaster's tent recognizes you as you approach.  \"I have already sent word that you be allowed to pass.\" he says.  \"Begone.\""
     }
+  },
+  "SEERS_HUT": {
+    "name": "Seer's Hut",
+    "visits": "always",
+    "holdsQuest": true,
+    "toldName": "{seer} the Seer",
+    "rolls": {
+      "seer": {
+        "per": "game",
+        "anyOf": [
+          "Abraham",
+          "Goldwyn",
+          "Bryce",
+          "Blain",
+          "Engle",
+          "Carsten",
+          "Dulcie",
+          "Donard",
+          "Esslock",
+          "Evander",
+          "Frederick",
+          "Fay",
+          "Genevieve",
+          "Horace",
+          "Heather",
+          "Ike",
+          "Jhem",
+          "Julius",
+          "Joseph",
+          "Kae",
+          "Kendrick",
+          "Lynwood",
+          "Kyriell",
+          "Marigold",
+          "Norwood",
+          "Clova",
+          "Tim",
+          "Gier",
+          "Paige",
+          "Pierce",
+          "Rae",
+          "Raphael",
+          "Rex",
+          "Hester",
+          "Spiridion",
+          "Skye",
+          "Rival",
+          "Timeus",
+          "Sulmand",
+          "Rizlav",
+          "Violet",
+          "Wendell",
+          "Winston",
+          "Xanthe",
+          "Xavier",
+          "Yvette",
+          "Zaray",
+          "Zoe"
+        ]
+      },
+      "variant": {
+        "per": "game",
+        "anyOf": [0, 1, 2]
+      }
+    },
+    "quests": [
+      {
+        "empty": "This should be the home of {seer} the Seer, but it appears to have been abandoned for quite some time.",
+        "level": {
+          "quest": "I am old and wise, and I do not admit just anyone into my home.  You may enter when you have reached experience level {wanted}.",
+          "progress": "Faugh.  You again.  Come back when you are level {wanted}, as I told you.",
+          "complete": "I thought you had promise.  You have indeed reached level {wanted}. Come in, come in.  Here, I have something to reward you for your efforts.  Do you accept?",
+          "rollover": "(reach level {wanted})"
+        },
+        "primarySkills": {
+          "quest": "I am a biographer of great heroes.  I'd really like to meet a hero who has mastered {wanted}.  I'd pay well for his story.",
+          "progress": "Have you found a great hero for me to interview?  He must have reached {wanted}.",
+          "complete": "I've always wanted to meet someone as famous as you.  Will you let me write down your life story?",
+          "rollover": "(requires {wanted})"
+        },
+        "resources": {
+          "quest": "I am researching a way to turn base metals into gold, but I am short of materials for my workshop.  If you could bring me {wanted}, I would be most grateful.",
+          "progress": "Oh my, that's simply not enough.  I need {wanted}.  I'll never complete it with what you have.",
+          "complete": "Finally!  Here, give the {wanted} to me, and I'll give you this in return.",
+          "rollover": "(seeks {wanted})"
+        }
+      },
+      {
+        "empty": "The locals said this was the home of {seer}, but there is clearly no one here.",
+        "level": {
+          "quest": "The reward I have is only for someone who is wise enough to handle it.  Achieve experience level {wanted} and I will reward you.",
+          "progress": "Not even close to level {wanted}, leave me until you are there!",
+          "complete": "Ahhh, you have reached level {wanted}.  Would you like to receive a reward?",
+          "rollover": "(reach level {wanted})"
+        },
+        "primarySkills": {
+          "quest": "For those who have attained {wanted} there are great rewards.  When you are finished return to me and I will see what can be done.",
+          "progress": "I am truly sorry, but you have not attained {wanted} and I will not help you until then.",
+          "complete": "You have reached {wanted}, as I knew you would.  Are you ready to see the great rewards as a result?",
+          "rollover": "(requires {wanted})"
+        },
+        "resources": {
+          "quest": "Please help the poor children of the area.  If you could bring {wanted} we could pay to have homes built for them.  I would be at your service.",
+          "progress": "Not unless all of {wanted} is donated we cannot build adequate homes for the orphans.",
+          "complete": "Ahh, with all of the {wanted} we can build good homes for them.  Would you accept this in return for your donation?",
+          "rollover": "(seeks {wanted})"
+        }
+      },
+      {
+        "empty": "You're convinced this was the home of {seer}, but it is clear it has been deserted for some time.",
+        "level": {
+          "quest": "I am old, and dying.  Before I die I want to bequeath my possessions to someone worthy of them.  Achieve level {wanted} and I will know of your worth.",
+          "progress": "You are unworthy.  Only someone who is level {wanted} will be worthy enough.",
+          "complete": "Finally, there is someone to whom I can bequeath my worldly possessions, now that you have achieved level {wanted} do you wish to inherit?",
+          "rollover": "(reach level {wanted})"
+        },
+        "primarySkills": {
+          "quest": "I am not likely to speak with anyone who is lesser than myself.  If you have {wanted} then you will be better than I, and worthy of my attentions",
+          "progress": "You are still unworthy.  Only someone with {wanted} will be better than I.",
+          "complete": "It is a great thing to meet someone better than I.  You have achieved {wanted}, will you accept the rewards of doing so?",
+          "rollover": "(requires {wanted})"
+        },
+        "resources": {
+          "quest": "Please help me!  I was robbed on the way to my wedding, and without a dowry my future husband will not be able to accept me.  If you could bring me {wanted} I would reward you.",
+          "progress": "My dowry must contain all of {wanted} or I cannot get married.",
+          "complete": "Thank you so much kind travelor!  If you give me {wanted} I will give you a reward.  Will you trade?",
+          "rollover": "(seeks {wanted})"
+        }
+      }
+    ]
   }
 }
