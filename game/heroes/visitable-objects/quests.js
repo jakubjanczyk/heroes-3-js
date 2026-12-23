@@ -1,0 +1,128 @@
+import { heroOwner, viewingPlayer } from '../../state/queries.js'
+import { getHeroPrimarySkills, PRIMARY_SKILLS } from '../primary-skills.js'
+import { resourcesOf } from '../state/kingdoms.js'
+import { hasBeenInside, isQuestCompleted, visitableValues } from '../state/map-objects.js'
+import { canAfford } from '../treasury.js'
+import { listOf } from '../word-lists.js'
+import { boxContentsGroups } from './box-contents.js'
+import { fillText, visitableDefinition } from './definitions.js'
+
+const treasuryOf = ({ state, heroId }) => resourcesOf(state, heroOwner(state, heroId))
+
+const QUEST_KINDS = Object.freeze({
+  level: {
+    isFulfilled: (level, { hero }) => hero.level >= level,
+    describe: (level) => String(level),
+    pictured: (level) => ({ type: 'wantedLevel', level })
+  },
+  primarySkills: {
+    isFulfilled: (wanted, { hero, definitions }) =>
+      getHeroPrimarySkills({ entity: hero, definitions }).every(
+        ({ key, value }) => value >= (wanted[key] ?? 0)
+      ),
+    describe: (wanted) =>
+      listOf(
+        PRIMARY_SKILLS.filter(({ key }) => wanted[key]).map(
+          ({ key, name }) => `${wanted[key]} ${name}`
+        )
+      ),
+    pictured: (primarySkills) => ({ type: 'wantedPrimarySkills', primarySkills })
+  },
+  resources: {
+    isFulfilled: (wanted, context) => canAfford(treasuryOf(context), wanted),
+    describe: (wanted, definitions) =>
+      listOf(
+        Object.entries(wanted).map(
+          ([type, amount]) => `${amount} ${definitions.resources?.[type]?.name ?? type}`
+        )
+      ),
+    pictured: (resources) => ({ type: 'resources', resources }),
+    cost: (resources) => resources
+  }
+})
+
+export const QUEST_KIND_NAMES = Object.freeze(Object.keys(QUEST_KINDS))
+
+function openQuest(state, entity) {
+  if (!entity.quest || isQuestCompleted(state, entity.id)) {
+    return null
+  }
+  const kind = QUEST_KIND_NAMES.find((name) => entity.quest[name] !== undefined)
+  return kind ? { kind, wanted: entity.quest[kind], ...QUEST_KINDS[kind] } : null
+}
+
+function questText({ state, entity, definitions }, quest, key) {
+  const definition = visitableDefinition(definitions, entity)
+  const values = visitableValues(state, entity.id)
+  const texts = definition.quests[values.variant ?? 0]
+  return fillText(
+    quest ? texts[quest.kind][key] : texts[key],
+    definition,
+    { ...values, wanted: quest?.describe(quest.wanted, definitions) },
+    definitions
+  )
+}
+
+function questReward(context) {
+  const groups = boxContentsGroups(context.entity.reward, context, treasuryOf(context))
+  return groups.flatMap(({ gains }) => gains)
+}
+
+const refused = (message, shownGains = []) => ({
+  outcome: 'refused',
+  message,
+  gains: [],
+  shownGains,
+  cost: {}
+})
+
+export function visitQuestGiver(context) {
+  const { state, entity, heroId } = context
+  const quest = openQuest(state, entity)
+  if (!quest) {
+    return refused(questText(context, null, 'empty'))
+  }
+
+  const isTold = hasBeenInside(state, entity.id, heroOwner(state, heroId))
+  const pictured = [quest.pictured(quest.wanted)]
+  if (!quest.isFulfilled(quest.wanted, context)) {
+    return refused(questText(context, quest, isTold ? 'progress' : 'quest'), pictured)
+  }
+  return {
+    outcome: 'question',
+    message: questText(context, quest, 'complete'),
+    gains: questReward(context),
+    cost: quest.cost?.(quest.wanted) ?? {},
+    notices: isTold ? [] : [{ message: questText(context, quest, 'quest'), gains: pictured }]
+  }
+}
+
+export function completeQuest(context) {
+  const quest = openQuest(context.state, context.entity)
+  if (!quest?.isFulfilled(quest.wanted, context)) {
+    return null
+  }
+  return {
+    cost: quest.cost?.(quest.wanted) ?? {},
+    gains: questReward(context),
+    completesQuest: true
+  }
+}
+
+function questKnownToPlayer(state, entity) {
+  return hasBeenInside(state, entity.id, viewingPlayer(state)) ? openQuest(state, entity) : null
+}
+
+export function questStatusText(state, entity, definitions) {
+  const quest = questKnownToPlayer(state, entity)
+  return quest && questText({ state, entity, definitions }, quest, 'rollover')
+}
+
+export function withQuestGiverName(state, entity, definitions) {
+  const definition = visitableDefinition(definitions, entity ?? undefined)
+  if (!definition.holdsQuest || !questKnownToPlayer(state, entity)) {
+    return entity
+  }
+  const values = visitableValues(state, entity.id)
+  return { ...entity, displayName: fillText(definition.toldName, definition, values, definitions) }
+}

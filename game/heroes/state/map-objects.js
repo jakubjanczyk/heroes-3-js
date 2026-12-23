@@ -192,6 +192,8 @@ export const visitableObjectsSlice = {
           ? entrancesUsedThisWeek
           : [...entrancesUsedThisWeek, entranceKey(entrance)]
       })),
+    'fact.quest.completed': (objects, { entityId }) =>
+      updateObject(objects, entityId, () => ({ questCompleted: true })),
     'fact.turn.ended': forgetWeeklyVisits
   }
 }
@@ -352,6 +354,10 @@ export function isPickedUp(state, entityId) {
 
 export function hasBeenInside(state, entityId, player) {
   return state.visitableObjects?.[entityId]?.visitedBy.includes(player) ?? false
+}
+
+export function isQuestCompleted(state, entityId) {
+  return state.visitableObjects?.[entityId]?.questCompleted ?? false
 }
 
 export function monsterCount(state, entityId) {

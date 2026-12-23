@@ -35,6 +35,7 @@ import {
   rollWeighted,
   visitableDefinition
 } from './definitions.js'
+import { completeQuest, questStatusText, visitQuestGiver } from './quests.js'
 import { describeRewards, gainsOf, spellPointsAtPercentOfMax } from './rewards.js'
 
 function hasLastingBonusFrom(state, heroId, entityType) {
@@ -218,6 +219,9 @@ export function resolveVisit({ state, definitions, entity, heroId, random, entra
   }
 
   const definition = visitableDefinition(definitions, entity)
+  if (definition.holdsQuest) {
+    return { rolledValues: {}, visits: definition.visits, ...visitQuestGiver(context) }
+  }
   const decision = decide(definition, context)
   const values = {
     ...context.values,
@@ -274,6 +278,9 @@ export function visitOffer({ state, definitions, entity, heroId, treasury, seenB
 export function resolveAcceptedOffer({ state, definitions, entity, heroId, choice, random }) {
   const context = contextOf({ state, definitions, entity, heroId, random })
   const definition = visitableDefinition(definitions, entity)
+  if (context && definition.holdsQuest) {
+    return completeQuest(context)
+  }
   if (context && isBank(definition)) {
     return bankAttacked(definition, context) ?? looted(definition, context)
   }
@@ -454,6 +461,9 @@ export function visitedText(state, entity, definitions) {
   }
 
   const definition = visitableDefinition(definitions, entity)
+  if (definition.holdsQuest) {
+    return questStatusText(state, entity, definitions)
+  }
   if (definition.statusText) {
     return statusTextOf(state, entity, definition, definitions)
   }

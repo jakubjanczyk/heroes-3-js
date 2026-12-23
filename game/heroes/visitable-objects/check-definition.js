@@ -1,3 +1,4 @@
+import { QUEST_KIND_NAMES } from './quests.js'
 import { REWARD_TYPE_NAMES } from './rewards.js'
 import { REQUIREMENT_TYPE_NAMES, VISIT_LIMIT_NAMES } from './visits.js'
 
@@ -14,6 +15,9 @@ function allRewards(definition) {
 
 // The messages a visit can show, given what the object does.
 function neededMessages(definition) {
+  if (definition.holdsQuest) {
+    return []
+  }
   if (definition.holdsContents) {
     return ['offer', 'empty']
   }
@@ -30,10 +34,28 @@ function neededMessages(definition) {
   ].filter(Boolean)
 }
 
+const QUEST_TEXTS = Object.freeze(['quest', 'progress', 'complete', 'rollover'])
+
+function missingQuestTexts({ holdsQuest, quests = [] }) {
+  if (!holdsQuest) {
+    return []
+  }
+  return quests.length === 0
+    ? ['it has no quest texts']
+    : quests.flatMap((texts, variant) =>
+        QUEST_KIND_NAMES.flatMap((kind) =>
+          QUEST_TEXTS.filter((key) => !texts[kind]?.[key]).map(
+            (key) => `quest text "${kind}.${key}" of variant ${variant} is missing`
+          )
+        )
+      )
+}
+
 // '{artifact}' is the artifact the visit found, '{hero}' the hero who opened what the map filled.
 const isFoundValue = (definition, placeholder) =>
   (['guards', 'loot'].includes(placeholder) && Boolean(definition.bank)) ||
   (placeholder === 'artifact' && allRewards(definition).some(({ type }) => type === 'artifact')) ||
+  (placeholder === 'wanted' && Boolean(definition.holdsQuest)) ||
   (['hero', 'creatures'].includes(placeholder) && definition.holdsContents)
 
 function placeholdersIn(definition) {
@@ -60,6 +82,7 @@ export function definitionProblems(definition) {
     ...neededMessages(definition)
       .filter((key) => !definition.messages?.[key])
       .map((key) => `message "${key}" is missing`),
+    ...missingQuestTexts(definition),
     ...Object.entries(rolls)
       .filter(([, roll]) => !ROLL_PERIODS.includes(roll.per))
       .map(([rollName]) => `roll "${rollName}" is not rolled per game or week`),
