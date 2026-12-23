@@ -59,9 +59,7 @@ export function createMapObjects(gameState) {
         return withState(state, occupant)
       }
 
-      return removedIds.has(occupant.ownerId)
-        ? null
-        : withState(state, entitiesById.get(occupant.ownerId))
+      return withState(state, entitiesById.get(occupant.ownerId))
     },
     getEntityById(entityId) {
       const state = gameState.get()

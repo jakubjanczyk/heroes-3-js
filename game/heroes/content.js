@@ -1,4 +1,3 @@
-import { artifactLandMovementPoints, startingArtifacts } from './artifacts.js'
 import { artifactBehavior } from './entity-behaviors/artifact.js'
 import { bonusObjectBehavior } from './entity-behaviors/bonus-object.js'
 import { borderGuardBehavior } from './entity-behaviors/border-guard.js'
@@ -10,6 +9,7 @@ import { marketBehavior } from './entity-behaviors/market.js'
 import { mineBehavior } from './entity-behaviors/mine.js'
 import { monsterBehavior } from './entity-behaviors/monster.js'
 import { obstacleBehavior } from './entity-behaviors/obstacle.js'
+import { prisonBehavior } from './entity-behaviors/prison.js'
 import { refugeeCampBehavior } from './entity-behaviors/refugee-camp.js'
 import { resourceBehavior } from './entity-behaviors/resource.js'
 import { resourceGeneratorBehavior } from './entity-behaviors/resource-generator.js'
@@ -17,13 +17,13 @@ import { townBehavior } from './entity-behaviors/town.js'
 import { treasureChestBehavior } from './entity-behaviors/treasure-chest.js'
 import { universityBehavior } from './entity-behaviors/university.js'
 import { warMachineFactoryBehavior } from './entity-behaviors/war-machine-factory.js'
-import { fullMovementPoints } from './movement-points.js'
 import { heroesMovementRules } from './movement-rules.js'
 import { PRIMARY_SKILLS } from './primary-skills.js'
 import { heroesRoadTypes } from './road-types.js'
+import { startingMovementPoints } from './starting-movement-points.js'
 import { blackMarketsSlice } from './state/black-markets.js'
 import { fogSlice } from './state/fog.js'
-import { heroDetailsSlice, heroStartingSecondarySkills } from './state/hero-details.js'
+import { heroDetailsSlice } from './state/hero-details.js'
 import { kingdomsSlice } from './state/kingdoms.js'
 import { mageGuildsSlice } from './state/mage-guilds.js'
 import {
@@ -57,6 +57,7 @@ export const heroesContent = Object.freeze({
     mineBehavior,
     monsterBehavior,
     obstacleBehavior,
+    prisonBehavior,
     refugeeCampBehavior,
     resourceBehavior,
     resourceGeneratorBehavior,
@@ -66,14 +67,7 @@ export const heroesContent = Object.freeze({
     warMachineFactoryBehavior
   ]),
   movementRules: heroesMovementRules,
-  startingMovementPoints: ({ hero, definitions }) => {
-    const max = fullMovementPoints(
-      { ...hero, secondarySkills: heroStartingSecondarySkills(hero, definitions) },
-      definitions
-    )
-    const artifacts = startingArtifacts(hero.artifacts, definitions)
-    return { value: max + artifactLandMovementPoints(artifacts, definitions), max }
-  },
+  startingMovementPoints: ({ hero, definitions }) => startingMovementPoints(hero, definitions),
   primarySkills: PRIMARY_SKILLS,
   roadTypes: heroesRoadTypes,
   stateSlices: Object.freeze([

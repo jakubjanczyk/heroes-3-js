@@ -58,6 +58,11 @@ function startingArmyOf({ startingArmy, heroClass }, heroClasses) {
   return startingArmy ?? heroClasses?.[heroClass]?.startingArmy
 }
 
+export function rollStartingKitOf({ name, heroClass }, { heroes, heroClasses } = {}, random) {
+  const ownData = heroOfTheGame(heroes, name)
+  return rollStartingKit(startingArmyOf({ heroClass, ...ownData }, heroClasses), random)
+}
+
 // A hero who retreated comes back with one creature of their first starting stack.
 export function armyAfterRetreat({ name, heroClass }, { heroes, heroClasses } = {}) {
   const ownData = heroOfTheGame(heroes, name)
