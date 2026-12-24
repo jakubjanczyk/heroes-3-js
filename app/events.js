@@ -277,6 +277,9 @@ export const APP_UI_SYSTEM_OPTIONS_CLOSED = 'ui.systemOptions.closed'
 // A screen such as the battle covers the adventure map, which ignores the player until it closes.
 export const APP_UI_ADVENTURE_MAP_COVERED = 'ui.adventureMap.covered'
 export const APP_UI_ADVENTURE_MAP_UNCOVERED = 'ui.adventureMap.uncovered'
+// The view goes round the places a visit revealed, and the player's input waits until it is back.
+export const APP_UI_REVEALED_PLACES_SHOWING = 'ui.revealedPlaces.showing'
+export const APP_UI_REVEALED_PLACES_SHOWN = 'ui.revealedPlaces.shown'
 // The battle as the player sees it: where the stacks stand, whose turn it is and where it can go.
 export const APP_UI_BATTLE_UPDATED = 'ui.battle.updated'
 export const APP_UI_TOWN_UPDATED = 'ui.town.updated'

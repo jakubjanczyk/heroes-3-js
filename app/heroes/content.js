@@ -37,6 +37,7 @@ import { registerMinimapViewModule } from './modules/minimap-view.module.js'
 import { registerMusicModule } from './modules/music.module.js'
 import { registerOwnerFlagViewModule } from './modules/owner-flag-view.module.js'
 import { registerRefugeeCampModule } from './modules/refugee-camp.module.js'
+import { registerRevealedPlacesViewModule } from './modules/revealed-places-view.module.js'
 import { registerScenarioInfoModule } from './modules/scenario-info.module.js'
 import { registerScenarioInfoViewModule } from './modules/scenario-info-view.module.js'
 import { registerScholarModule } from './modules/scholar.module.js'
@@ -119,6 +120,7 @@ export const heroesAppContent = Object.freeze({
     registerGameEndViewModule,
     registerMinimapViewModule,
     registerMinimapShieldViewModule,
+    registerRevealedPlacesViewModule,
     registerHudModule,
     registerAdventurePanelHelpModule,
     registerStatusBarModule,
