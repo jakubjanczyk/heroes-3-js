@@ -25,19 +25,20 @@ export function createHeroRoutes({
   const mapEntities = createMapEntities(getState)
   let map = null
   let definitions = {}
+  let indexedEntities = null
   let indexedRemovedIds = null
   let guardedTiles = indexGuardedTiles([], map)
 
   function currentGuardedTiles() {
+    const entities = mapEntities.all()
     const removedIds = mapEntities.removedIds()
-    if (removedIds !== indexedRemovedIds) {
+    if (entities !== indexedEntities || removedIds !== indexedRemovedIds) {
+      indexedEntities = entities
       indexedRemovedIds = removedIds
       guardedTiles = indexGuardedTiles(
-        mapEntities
-          .all()
-          .filter(
-            (entity) => entityBehaviors.guardsSurroundings(entity) && !removedIds.has(entity.id)
-          ),
+        entities.filter(
+          (entity) => entityBehaviors.guardsSurroundings(entity) && !removedIds.has(entity.id)
+        ),
         map
       )
     }

@@ -4,6 +4,7 @@ import { getMapCenteredOrigin, getTileCenter } from '../../engine/layers/layout.
 import { heroEntity } from '../../game/state/queries.js'
 import { createMapEntities } from '../../game/systems/map-entities.js'
 import {
+  APP_FACT_ENTITIES_ADDED,
   APP_FACT_ENTITY_REMOVED,
   APP_FACT_HERO_FREED,
   APP_FACT_HERO_HIRED,
@@ -158,6 +159,7 @@ export const registerEntityViewModule = defineModule(
         },
         { type: APP_FACT_HERO_HIRED, handler: render },
         { type: APP_FACT_HERO_FREED, handler: render },
+        { type: APP_FACT_ENTITIES_ADDED, handler: render },
         {
           type: APP_FACT_ENTITY_REMOVED,
           handler: (event) => {
@@ -202,6 +204,7 @@ export const registerEntityViewModule = defineModule(
       APP_FACT_HERO_MOVED,
       APP_FACT_HERO_HIRED,
       APP_FACT_HERO_FREED,
+      APP_FACT_ENTITIES_ADDED,
       APP_FACT_ENTITY_REMOVED,
       APP_UI_RESTORE_STARTED,
       APP_UI_RESTORE_COMPLETED

@@ -86,7 +86,7 @@
   },
   "GRIFFIN": {
     "name": "Griffin",
-    "monthOfCreature": true,
+    "monthOfCreature": { "min": 24, "max": 50 },
     "namePlural": "Griffins",
     "faction": "CASTLE",
     "tier": 3,
@@ -395,6 +395,7 @@
   },
   "WIGHT": {
     "name": "Wight",
+    "monthOfCreature": { "min": 24, "max": 50 },
     "namePlural": "Wights",
     "faction": "NECROPOLIS",
     "tier": 3,
@@ -637,7 +638,7 @@
   },
   "CENTAUR": {
     "name": "Centaur",
-    "monthOfCreature": true,
+    "monthOfCreature": { "min": 40, "max": 100 },
     "namePlural": "Centaurs",
     "faction": "RAMPART",
     "tier": 1,
@@ -768,7 +769,7 @@
   },
   "PEGASUS": {
     "name": "Pegasus",
-    "monthOfCreature": true,
+    "monthOfCreature": { "min": 20, "max": 40 },
     "namePlural": "Pegasi",
     "faction": "RAMPART",
     "tier": 4,
@@ -969,7 +970,7 @@
   },
   "GREMLIN": {
     "name": "Gremlin",
-    "monthOfCreature": true,
+    "monthOfCreature": { "min": 40, "max": 100 },
     "namePlural": "Gremlins",
     "faction": "TOWER",
     "tier": 1,
@@ -1353,6 +1354,7 @@
   },
   "GOG": {
     "name": "Gog",
+    "monthOfCreature": { "min": 32, "max": 60 },
     "namePlural": "Gogs",
     "faction": "INFERNO",
     "tier": 2,
@@ -1628,6 +1630,7 @@
   },
   "TROGLODYTE": {
     "name": "Troglodyte",
+    "monthOfCreature": { "min": 40, "max": 100 },
     "namePlural": "Troglodytes",
     "faction": "DUNGEON",
     "tier": 1,
@@ -1663,6 +1666,7 @@
   },
   "HARPY": {
     "name": "Harpy",
+    "monthOfCreature": { "min": 32, "max": 60 },
     "namePlural": "Harpies",
     "faction": "DUNGEON",
     "tier": 2,
@@ -1897,6 +1901,7 @@
   },
   "HOBGOBLIN": {
     "name": "Hobgoblin",
+    "monthOfCreature": { "min": 40, "max": 60 },
     "namePlural": "Hobgoblins",
     "faction": "STRONGHOLD",
     "tier": 1,
@@ -1917,6 +1922,7 @@
   },
   "WOLF_RIDER": {
     "name": "Wolf Rider",
+    "monthOfCreature": { "min": 32, "max": 60 },
     "namePlural": "Wolf Riders",
     "faction": "STRONGHOLD",
     "tier": 2,
@@ -2229,6 +2235,7 @@
   },
   "LIZARDMAN": {
     "name": "Lizardman",
+    "monthOfCreature": { "min": 32, "max": 60 },
     "namePlural": "Lizardmen",
     "faction": "FORTRESS",
     "tier": 2,
@@ -2272,6 +2279,7 @@
   },
   "SERPENT_FLY": {
     "name": "Serpent Fly",
+    "monthOfCreature": { "min": 24, "max": 50 },
     "namePlural": "Serpent Flies",
     "faction": "FORTRESS",
     "tier": 3,

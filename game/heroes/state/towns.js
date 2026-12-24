@@ -48,7 +48,11 @@ function growCreatures(town, definitions, mapDwellings, weekCreature = null) {
 }
 
 function isOfMonthCreature(creature, month, monsters) {
-  return creature === month.creature || creature === monsters?.[month.creature]?.upgradesTo
+  return (
+    creature === month.creature ||
+    creature === monsters?.[month.creature]?.upgradesTo ||
+    monsters?.[creature]?.upgradesTo === month.creature
+  )
 }
 
 // The Plague halves what was left and adds no growth; a creature's month doubles its dwellings

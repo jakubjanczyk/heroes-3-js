@@ -1,10 +1,14 @@
+import { tileKey } from '../../engine/tile-utils.js'
 import { NO_REMOVED_ENTITIES } from '../domain/removed-entities.js'
 import { getOccupantAt } from '../domain/tile-occupant.js'
 
 export function createMapEntities(getState) {
   let staticOccupancy = null
   let scenarioEntities = []
+  let entities = []
   let entitiesById = new Map()
+  let indexedAdded = null
+  let addedByTile = new Map()
   let indexedRemovedIds = null
   let removedIds = NO_REMOVED_ENTITIES
 
@@ -17,17 +21,41 @@ export function createMapEntities(getState) {
     return removedIds
   }
 
+  function indexAdded() {
+    const added = getState().mapObjects.addedEntities
+    if (added === indexedAdded) {
+      return
+    }
+    indexedAdded = added
+    entities = [...scenarioEntities, ...added]
+    entitiesById = new Map(entities.map((entity) => [entity.id, entity]))
+    addedByTile = new Map(added.map((entity) => [tileKey(entity.tile), entity]))
+  }
+
+  function addedAt(tile) {
+    indexAdded()
+    const entity = addedByTile.get(tileKey(tile))
+    return entity && !currentRemovedIds().has(entity.id) ? entity : null
+  }
+
   return {
     onWorldReady(world) {
       staticOccupancy = world.staticOccupancy
       scenarioEntities = world.scenario.entities
-      entitiesById = new Map(scenarioEntities.map((entity) => [entity.id, entity]))
+      indexedAdded = null
       indexedRemovedIds = null
     },
     // Removed ones too: a fight or fade-out still needs what was there.
-    all: () => scenarioEntities,
-    byId: (entityId) => entitiesById.get(entityId),
+    all() {
+      indexAdded()
+      return entities
+    },
+    byId(entityId) {
+      indexAdded()
+      return entitiesById.get(entityId)
+    },
     removedIds: currentRemovedIds,
-    objectAt: (tile) => getOccupantAt({ tile, staticOccupancy, removedIds: currentRemovedIds() })
+    objectAt: (tile) =>
+      addedAt(tile) ?? getOccupantAt({ tile, staticOccupancy, removedIds: currentRemovedIds() })
   }
 }
