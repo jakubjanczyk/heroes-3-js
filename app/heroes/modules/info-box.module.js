@@ -39,6 +39,7 @@ import {
   APP_FACT_HERO_BATTLE_BONUS_GAINED,
   APP_FACT_HERO_BONUS_OBJECT_VISITED,
   APP_FACT_HERO_LEVELED_UP,
+  APP_FACT_HERO_PRIMARY_SKILLS_GAINED,
   APP_FACT_HERO_SECONDARY_SKILL_LEARNED,
   APP_FACT_HERO_SPELL_POINTS_RESTORED,
   APP_FACT_MINE_CAPTURED,
@@ -418,6 +419,7 @@ export const registerInfoBoxModule = defineModule(
           }
         },
         { type: APP_FACT_HERO_LEVELED_UP, handler: () => render() },
+        { type: APP_FACT_HERO_PRIMARY_SKILLS_GAINED, handler: () => render() },
         { type: APP_FACT_HERO_SECONDARY_SKILL_LEARNED, handler: () => render() },
         { type: APP_FACT_HERO_BONUS_OBJECT_VISITED, handler: () => render() },
         { type: APP_FACT_ARTIFACT_PICKED_UP, handler: () => render() },
@@ -536,6 +538,7 @@ export const registerInfoBoxModule = defineModule(
       APP_FACT_HERO_SPELL_POINTS_RESTORED,
       APP_FACT_WORLD_READY,
       APP_FACT_HERO_LEVELED_UP,
+      APP_FACT_HERO_PRIMARY_SKILLS_GAINED,
       APP_FACT_HERO_SECONDARY_SKILL_LEARNED,
       APP_FACT_HERO_BONUS_OBJECT_VISITED,
       APP_FACT_ARTIFACT_PICKED_UP,

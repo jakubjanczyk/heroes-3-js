@@ -1538,6 +1538,18 @@
           "progress": "No luck in finding the {wanted}?  Please hurry, the empire depends on you.",
           "complete": "At last, the {wanted} that will save our empire!  Here is your payment. Are they ready to depart?",
           "rollover": "(seeks {wanted})"
+        },
+        "hero": {
+          "quest": "What I have is for {wanted} alone.  I shall give it to none other.",
+          "progress": "You are not {wanted}.  Begone!",
+          "complete": "Finally!  It is you, {wanted}.  Here is what I have for you.  Do you accept?",
+          "rollover": "(seeks {wanted})"
+        },
+        "player": {
+          "quest": "I have a prize for those who fly the {wanted} flag.",
+          "progress": "Your flag is not {wanted}.  I have nothing for you.  Begone!",
+          "complete": "Ah, one who bears the {wanted} flag.  Here is a prize for you.  Do you accept?",
+          "rollover": "(seeks hero with {wanted} flag)"
         }
       },
       {
@@ -1571,6 +1583,18 @@
           "progress": "I am sorry, but we really want {wanted} as guards.",
           "complete": "Excellent!  You have brought us the right amount of {wanted} as guards.  Will you exchange them for a great reward?",
           "rollover": "(seeks {wanted})"
+        },
+        "hero": {
+          "quest": "What I have is for {wanted} alone.  I shall give it to none other.",
+          "progress": "You are not {wanted}.  Begone!",
+          "complete": "Finally!  It is you, {wanted}.  Here is what I have for you.  Do you accept?",
+          "rollover": "(seeks {wanted})"
+        },
+        "player": {
+          "quest": "I have a prize for those who fly the {wanted} flag.",
+          "progress": "Your flag is not {wanted}.  I have nothing for you.  Begone!",
+          "complete": "Ah, one who bears the {wanted} flag.  Here is a prize for you.  Do you accept?",
+          "rollover": "(seeks hero with {wanted} flag)"
         }
       },
       {
@@ -1604,6 +1628,18 @@
           "progress": "No, those will simply not do.  You must bring me {wanted} before I can go to my bride to be.",
           "complete": "Thank you so much kind travelor!  I will give you a bountiful reward in exchange for the service of those {wanted}.",
           "rollover": "(seeks {wanted})"
+        },
+        "hero": {
+          "quest": "What I have is for {wanted} alone.  I shall give it to none other.",
+          "progress": "You are not {wanted}.  Begone!",
+          "complete": "Finally!  It is you, {wanted}.  Here is what I have for you.  Do you accept?",
+          "rollover": "(seeks {wanted})"
+        },
+        "player": {
+          "quest": "I have a prize for those who fly the {wanted} flag.",
+          "progress": "Your flag is not {wanted}.  I have nothing for you.  Begone!",
+          "complete": "Ah, one who bears the {wanted} flag.  Here is a prize for you.  Do you accept?",
+          "rollover": "(seeks hero with {wanted} flag)"
         }
       }
     ]

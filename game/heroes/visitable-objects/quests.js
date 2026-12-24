@@ -69,6 +69,16 @@ const QUEST_KINDS = Object.freeze({
         )
       ),
     pictured: (joined) => ({ type: 'creatures', joined })
+  },
+  hero: {
+    pay: (name, { hero }) => (hero.name === name ? FREE : null),
+    describe: (name) => name,
+    pictured: (name) => ({ type: 'wantedHero', name })
+  },
+  player: {
+    pay: (player, { state, heroId }) => (heroOwner(state, heroId) === player ? FREE : null),
+    describe: (player) => player,
+    pictured: (player) => ({ type: 'wantedFlag', player })
   }
 })
 
