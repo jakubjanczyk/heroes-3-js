@@ -9,6 +9,7 @@ import {
   INTERACTION_OUTCOME_KIND_BORDER_GUARD_MET,
   INTERACTION_OUTCOME_KIND_DEN_OF_THIEVES_VISITED,
   INTERACTION_OUTCOME_KIND_DWELLING_VISITED,
+  INTERACTION_OUTCOME_KIND_GARRISON_ATTACKED,
   INTERACTION_OUTCOME_KIND_HERO_ATTACKED,
   INTERACTION_OUTCOME_KIND_HEROES_MET,
   INTERACTION_OUTCOME_KIND_HILL_FORT_VISITED,
@@ -24,6 +25,7 @@ import {
   INTERACTION_OUTCOME_KIND_WAR_MACHINE_FACTORY_VISITED
 } from '../../game/heroes/interaction-kinds.js'
 import { BATTLE_DEFENDER_DWELLING_GUARDS } from '../../game/heroes/map-dwellings.js'
+import { BATTLE_DEFENDER_MAP_GARRISON } from '../../game/heroes/map-garrison.js'
 import { describeMonsterGroupInText } from '../../game/heroes/monster-count.js'
 import { MEETING_FLEE, MEETING_JOIN, MEETING_OFFER } from '../../game/heroes/monster-mood.js'
 import { PRISON_FREED, PRISON_NO_ROOM } from '../../game/heroes/prison.js'
@@ -538,6 +540,17 @@ export const heroesOutcomeEffects = Object.freeze({
       {
         type: APP_COMMAND_MAP_OBJECT_VISIT_REQUESTED,
         detail: { heroId: outcome.heroId, entityId: outcome.entityId, tile: outcome.tile }
+      }
+    ]
+  }),
+  [INTERACTION_OUTCOME_KIND_GARRISON_ATTACKED]: (outcome) => ({
+    facts: [
+      {
+        type: APP_FACT_BATTLE_STARTED,
+        detail: {
+          ...toEntityFactDetail(outcome),
+          defender: { kind: BATTLE_DEFENDER_MAP_GARRISON, stacks: outcome.garrison }
+        }
       }
     ]
   }),

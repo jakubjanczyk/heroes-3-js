@@ -55,6 +55,10 @@ export function getMineEntity(entityId = 'mine-1') {
   return document.querySelector(`.entity--mine[data-entity-id="${entityId}"]`)
 }
 
+export function getGarrisonEntity(entityId = 'garrison-1') {
+  return document.querySelector(`.entity--garrison[data-entity-id="${entityId}"]`)
+}
+
 export function getDwellingEntity(entityId = 'dwelling-1') {
   return document.querySelector(`.entity--dwelling[data-entity-id="${entityId}"]`)
 }

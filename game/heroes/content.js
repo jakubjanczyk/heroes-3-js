@@ -3,6 +3,7 @@ import { bonusObjectBehavior } from './entity-behaviors/bonus-object.js'
 import { borderGuardBehavior } from './entity-behaviors/border-guard.js'
 import { denOfThievesBehavior } from './entity-behaviors/den-of-thieves.js'
 import { dwellingBehavior } from './entity-behaviors/dwelling.js'
+import { garrisonBehavior } from './entity-behaviors/garrison.js'
 import { heroBehavior } from './entity-behaviors/hero.js'
 import { hillFortBehavior } from './entity-behaviors/hill-fort.js'
 import { marketBehavior } from './entity-behaviors/market.js'
@@ -28,6 +29,7 @@ import { kingdomsSlice } from './state/kingdoms.js'
 import { mageGuildsSlice } from './state/mage-guilds.js'
 import {
   dwellingsSlice,
+  garrisonsSlice,
   minesSlice,
   monsterCountsSlice,
   monsterMoodsSlice,
@@ -51,6 +53,7 @@ export const heroesContent = Object.freeze({
     borderGuardBehavior,
     denOfThievesBehavior,
     dwellingBehavior,
+    garrisonBehavior,
     heroBehavior,
     hillFortBehavior,
     marketBehavior,
@@ -76,6 +79,7 @@ export const heroesContent = Object.freeze({
     townsSlice,
     minesSlice,
     dwellingsSlice,
+    garrisonsSlice,
     visitableObjectsSlice,
     monsterCountsSlice,
     monsterMoodsSlice,

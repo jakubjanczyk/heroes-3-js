@@ -200,6 +200,7 @@ function createGameFetch({ scenario, definitions, musicTracks = [] }) {
     'universities.json': definitions.universities,
     'dens-of-thieves.json': definitions.densOfThieves,
     'border-guards.json': definitions.borderGuards,
+    'garrisons.json': definitions.garrisons,
     'war-machine-factories.json': definitions.warMachineFactories,
     'refugee-camps.json': definitions.refugeeCamps,
     'factions.json': definitions.factions,

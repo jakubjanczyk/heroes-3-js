@@ -32,7 +32,7 @@ The game's text for taking it says "You gain control of an Abandoned Gold Mine. 
 
 ## Left for later
 
-- **7.19.2, new on the roadmap**: leaving creatures in any mine. The game lets the owner's hero do so on a visit to their mine; an enemy hero is then asked "Unfortunately, it appears that the owner has left some guards.  Do you wish to fight them?" (`advevent`). It needs the window for leaving creatures that map garrisons bring (7.17).
+- **7.19.2, new on the roadmap**: leaving creatures in any mine. The game lets the owner's hero do so on a visit to their mine; an enemy hero is then asked "Unfortunately, it appears that the owner has left some guards.  Do you wish to fight them?" (`advevent`). It needs the window for leaving creatures that map garrisons bring (7.17.6).
 - Troglodytes on their own ground: +1 Attack, Defense and Speed in battle for native terrain isn't built for any battle (`docs/notes/2026-12-02-movement-skills-and-native-terrain.md`). The wiki also says neutral creatures have none.
 - Its picture (10.1; a tint until then) and sounds (10.4).
 - View Earth: the wiki says it leaves out undiscovered Abandoned Mines, perhaps a bug; the engine shows them. To settle with View World (4.8.8.5).
