@@ -105,7 +105,7 @@ export const fogSlice = createFogSlice({
         radius: reveals.radius
       }))
     },
-    'fact.map.bought': ({ player, terrain }, { map }) => [
+    'fact.map.revealed': ({ player, terrain }, { map }) => [
       { player, includes: (tile) => IS_ON_MAP_OF[terrain](map.getTerrainType(tile)) }
     ],
     'fact.town.captured': ({ entityId, owner = DEFAULT_PLAYER }, context) =>

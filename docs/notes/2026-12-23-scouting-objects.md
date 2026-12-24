@@ -172,16 +172,16 @@ Checked against the Heroes 3 wiki's raw page source (`Cartographer`, `Translatio
 - **Bought once, every land Cartographer is sold out for that player**, as the engine has it.
 - **The land is uncovered at once on Yes**, with no message after it.
 - **Data**: `CARTOGRAPHER` in `bonus-objects.json`: `"footprint": [{ "x": 1, "y": 0 }]`, `"visits": "oncePerPlayerOfKind"`, `"cost": { "GOLD_PILE": 1000 }`, `"asksFirst": true`, `"reveals": { "terrain": "land" }` and the messages `offer`, `tooPoor`, `visited`. The sea and underground ones will need only another `terrain`.
-- **A new saved fact**, `fact.map.bought` `{ heroId, player, entityId, terrain }`. `fact.mapObject.visited` can't stand for it: it is saved before the player answers.
+- **A new saved fact**, `fact.map.revealed` `{ heroId, player, entityId, terrain }`. `terrain` is `land`; the sea's map will save `water`. `fact.mapObject.visited` can't stand for it: it is saved before the player answers.
 - **Computer heroes don't go to it**, as for 7.18.1 and 7.18.2: it has no `rewards`, so `visitOffer` gives null. Buying a map to explore is 8.4.
 
 ## How it's built
 
 - **Visit limit** `oncePerPlayerOfKind` (`game/heroes/visitable-objects/visits.js`): used up once the hero's player has bought a map from any object of that type. It also gives the "(Visited)" text.
-- **Saying Yes** goes through `resolveAcceptedOffer` with no gains and the terrain sold (`soldMap`), and `visitable-objects.module.js` emits `fact.map.bought` after taking the gold.
+- **Saying Yes** goes through `resolveAcceptedOffer` with no gains and the terrain sold (`soldMap`), and `visitable-objects.module.js` emits `fact.map.revealed` after taking the gold.
 - **State**: `visitableObjectsSlice` keeps the players each object sold its map to (`mapSoldTo`); `hasBoughtMapFromKind` asks about all objects of a type.
 - **Fog**: a sight in `game/state/fog.js` is a centre and a radius, or `includes`, a check of each tile of the whole map. `game/heroes/state/fog.js` says which terrains a map shows (`IS_ON_MAP_OF`); the sea and underground maps are one more entry each.
-- **Views**: the fog and the minimap each listen to `fact.map.bought`.
+- **Views**: the fog and the minimap each listen to `fact.map.revealed`.
 - **Data**: an object whose `reveals` has a `terrain` needs no `gives` message.
 
 ## Scenarios
