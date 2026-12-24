@@ -4,14 +4,14 @@ Roadmap 7.18, work order 78: map objects that uncover the fog of war, or bring i
 
 ## The parts
 
-- **7.18.1 Redwood Observatory and Pillar of Fire**: planned below.
+- **7.18.1 Redwood Observatory and Pillar of Fire**: built, below.
 - **7.18.2 Hut of the Magi and Eye of the Magi**: the hut reveals around every eye, and the view goes to each eye in turn.
 - **7.18.3 Cartographers**: a price, once per player, and a reveal by terrain instead of distance.
 - **7.18.4 Cover of Darkness**, the map object and Necropolis's building: the first thing that covers explored tiles again.
 
 # 7.18.1 Redwood Observatory and Pillar of Fire
 
-Waiting for approval.
+Built.
 
 ## The rules, as checked
 

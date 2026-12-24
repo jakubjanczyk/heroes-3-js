@@ -21,6 +21,7 @@ import {
   APP_FACT_HERO_HIRED,
   APP_FACT_HERO_MOVED,
   APP_FACT_HERO_SECONDARY_SKILL_LEARNED,
+  APP_FACT_MAP_OBJECT_VISITED,
   APP_FACT_MINE_CAPTURED,
   APP_FACT_PLAYER_VANQUISHED,
   APP_FACT_TOWN_CAPTURED,
@@ -382,6 +383,14 @@ export const registerMinimapViewModule = defineModule(
           }
         },
         {
+          type: APP_FACT_MAP_OBJECT_VISITED,
+          handler: () => {
+            if (tileElements.length > 0) {
+              renderExplored()
+            }
+          }
+        },
+        {
           type: APP_FACT_HERO_HIRED,
           handler: () => renderHeroes()
         },
@@ -449,6 +458,7 @@ export const registerMinimapViewModule = defineModule(
       APP_FACT_HERO_FREED,
       APP_FACT_ENTITY_REMOVED,
       APP_FACT_DWELLING_FLAGGED,
+      APP_FACT_MAP_OBJECT_VISITED,
       APP_FACT_MINE_CAPTURED,
       APP_FACT_PLAYER_VANQUISHED,
       APP_FACT_TOWN_CAPTURED,
