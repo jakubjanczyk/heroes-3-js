@@ -190,9 +190,8 @@ const mineGuards = {
   }
 }
 
-// The results window names a garrison by its strongest creature. Beating it takes the town; the
-// hero stays on the tile next to its gate.
-const townGarrison = {
+// The results window names a garrison by its strongest creature.
+const anyGarrison = {
   named: ({ defender: { stacks } }, definitions) =>
     stacks
       .filter(Boolean)
@@ -200,7 +199,15 @@ const townGarrison = {
         aiValueOf(stack, definitions) > aiValueOf(strongest, definitions) ? stack : strongest
       ),
   side: ({ started }) => ({ army: started.defender.stacks }),
-  surrenderRefusal: 'There is no hero to surrender to',
+  surrenderRefusal: 'There is no hero to surrender to'
+}
+
+const garrisonAfter = ({ battle, started: { defender } }) =>
+  getArmyAfterBattle(battle, 'defender', defender.stacks)
+
+// Beating it takes the town; the hero stays on the tile next to its gate.
+const townGarrison = {
+  ...anyGarrison,
   owner: ({ started, state }) => townOwner(state.get(), started.entityId),
   townId: ({ started }) => started.entityId,
   bonusExperience: ({ state, started }) =>
@@ -209,9 +216,11 @@ const townGarrison = {
     emit(APP_FACT_TOWN_GARRISON_CHANGED, { entityId, garrison: [] })
     emit(APP_FACT_TOWN_CAPTURED, { entityId, owner: heroOwner(state.get(), heroId) })
   },
-  lose({ emit, battle, started: { entityId, defender } }) {
-    const garrison = getArmyAfterBattle(battle, 'defender', defender.stacks)
-    emit(APP_FACT_TOWN_GARRISON_CHANGED, { entityId, garrison })
+  lose(fought) {
+    fought.emit(APP_FACT_TOWN_GARRISON_CHANGED, {
+      entityId: fought.started.entityId,
+      garrison: garrisonAfter(fought)
+    })
   }
 }
 
