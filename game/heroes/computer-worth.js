@@ -18,10 +18,16 @@ import {
   MOVEMENT_INTERACTION_KIND_TREASURE_CHEST_OPEN
 } from './interaction-kinds.js'
 import { dwellingCreature } from './map-dwellings.js'
+import { incomeOfMine } from './mine-income.js'
 import { getArmyStrength } from './monster-stacks.js'
 import { PRIMARY_SKILLS } from './primary-skills.js'
 import { heroById } from './state/hero-details.js'
-import { dwellingOwner, monsterCount, treasureChestContents } from './state/map-objects.js'
+import {
+  dwellingOwner,
+  mineOwner,
+  monsterCount,
+  treasureChestContents
+} from './state/map-objects.js'
 import { builtIn, townOwner, townType } from './state/towns.js'
 import { townBuildingsCatalogue } from './town-buildings.js'
 import { dailyIncomeOfTown } from './town-income.js'
@@ -236,15 +242,26 @@ function enemyHeroWorth(target, { state, definitions }) {
   )
 }
 
+// What an Abandoned Mine gives nobody knows until it is taken: it is worth what it could give on
+// average.
+function mineWorth(target, { state, definitions }) {
+  const { incomes } = definitions?.mines?.[target.type] ?? {}
+  const possible =
+    incomes && mineOwner(state, target.id) === null
+      ? incomes
+      : [incomeOfMine(state.mines[target.id], definitions)].filter(Boolean)
+  return (
+    INCOME_DAYS *
+    average(
+      possible.map(({ resource, amount }) => amountOf(amount) * priceOf(resource, definitions))
+    )
+  )
+}
+
 const WORTH_OF_KIND = Object.freeze({
   [MOVEMENT_INTERACTION_KIND_RESOURCE_COLLECT]: (target, { definitions }) =>
     amountOf(definitions?.resources?.[target.type]?.amount) * priceOf(target.type, definitions),
-  [MOVEMENT_INTERACTION_KIND_MINE_ENTER]: (target, { definitions }) => {
-    const income = definitions?.mines?.[target.type]?.income
-    return income
-      ? INCOME_DAYS * amountOf(income.amount) * priceOf(income.resource, definitions)
-      : 0
-  },
+  [MOVEMENT_INTERACTION_KIND_MINE_ENTER]: mineWorth,
   [MOVEMENT_INTERACTION_KIND_DWELLING_VISIT]: dwellingWorth,
   [MOVEMENT_INTERACTION_KIND_MONSTER_COMBAT]: (target, { state, definitions }) =>
     armyExperience(

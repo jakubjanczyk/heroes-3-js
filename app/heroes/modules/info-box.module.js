@@ -2,6 +2,7 @@ import { canDismissStack } from '../../../game/heroes/army-exchange.js'
 import { calendarDateOfTurn } from '../../../game/heroes/calendar.js'
 import { describeCreatureWindow } from '../../../game/heroes/creature-window.js'
 import { getHeroArmy, getTownGarrison } from '../../../game/heroes/hero-army.js'
+import { incomeOfMine } from '../../../game/heroes/mine-income.js'
 import { getHeroLuck, getHeroMorale } from '../../../game/heroes/morale-and-luck.js'
 import { getHeroPrimarySkills } from '../../../game/heroes/primary-skills.js'
 import { getHeroSpellPoints } from '../../../game/heroes/spell-points.js'
@@ -467,8 +468,9 @@ export const registerInfoBoxModule = defineModule(
           type: APP_FACT_MINE_CAPTURED,
           handler: (event) => {
             const mine = definitions?.mines?.[event.detail.entityType]
-            if (!isRestoring && mine) {
-              const { resource, amount } = mine.income
+            const income = incomeOfMine(state.get().mines[event.detail.entityId], definitions)
+            if (!isRestoring && mine && income) {
+              const { resource, amount } = income
               send('mineCaptured', {
                 mine: {
                   name: mine.name,

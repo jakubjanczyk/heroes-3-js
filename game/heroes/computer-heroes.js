@@ -110,13 +110,19 @@ function isTownWorthGoingTo(state, target, context) {
     : canTakeTown(state, target, context)
 }
 
-function canTakeArtifact(state, target, { heroId, definitions }) {
-  const hero = heroById(state, heroId)
+function canBeatObjectGuards(state, target, { heroId, definitions }) {
   const guards = objectGuards(state, target.id)
   return (
+    guards.length === 0 ||
+    canBeat({ hero: heroById(state, heroId), enemyArmy: guards, definitions })
+  )
+}
+
+function canTakeArtifact(state, target, context) {
+  return (
     !isRemoved(state, target.id) &&
-    !hasFullBackpack(hero.artifacts) &&
-    (guards.length === 0 || canBeat({ hero, enemyArmy: guards, definitions }))
+    !hasFullBackpack(heroById(state, context.heroId).artifacts) &&
+    canBeatObjectGuards(state, target, context)
   )
 }
 
@@ -136,8 +142,8 @@ function gainsFromVisit(state, target, { player, heroId, definitions, treasury }
 
 const isWorthGoingTo = {
   [MOVEMENT_INTERACTION_KIND_RESOURCE_COLLECT]: (state, target) => !isRemoved(state, target.id),
-  [MOVEMENT_INTERACTION_KIND_MINE_ENTER]: (state, target, { player }) =>
-    mineOwner(state, target.id) !== player,
+  [MOVEMENT_INTERACTION_KIND_MINE_ENTER]: (state, target, context) =>
+    mineOwner(state, target.id) !== context.player && canBeatObjectGuards(state, target, context),
   [MOVEMENT_INTERACTION_KIND_DWELLING_VISIT]: (
     state,
     target,

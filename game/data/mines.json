@@ -26,5 +26,17 @@
   "GEM_POND": {
     "name": "Gem Pond",
     "income": { "resource": "GEMS_PILE", "amount": 1 }
+  },
+  "ABANDONED_MINE": {
+    "name": "Abandoned Mine",
+    "guards": { "creature": "TROGLODYTE", "min": 100, "max": 249 },
+    "incomes": [
+      { "resource": "MERCURY_PILE", "amount": 1 },
+      { "resource": "ORE_PILE", "amount": 2 },
+      { "resource": "SULFUR_PILE", "amount": 1 },
+      { "resource": "CRYSTAL_PILE", "amount": 1 },
+      { "resource": "GEMS_PILE", "amount": 1 },
+      { "resource": "GOLD_PILE", "amount": 1000 }
+    ]
   }
 }
