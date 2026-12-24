@@ -119,7 +119,7 @@ Checked against the Heroes 3 wiki's raw page source (`Garrison`) and an open-sou
 - **Tests**: `aGarrison().ownedBy(player)`.
 - **Demo map**:
   - a blue `GARRISON_VERTICAL` at (16, 14), closing the way to the Border Guard at (16, 12) and the Red Keymaster's Tent at (17, 9), and nothing else;
-  - a red `GARRISON` with creatures at (1, 9);
+  - a red `GARRISON_VERTICAL` with creatures at (18, 20), 12 steps from Valeska, in the open so that it cuts no one off;
   - `seers-hut-6` moved from (9, 21), which the garrison at (9, 20) blocks, to (13, 22). It stays clear of the Hut of the Magi (7.18.2) at (11, 20) and the Altar of Sacrifice (7.16.10a) at (9, 13).
 
 ## Scenarios for 7.17.2
