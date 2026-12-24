@@ -11,6 +11,7 @@ import {
   closeInteractionModal,
   expectResourceTotal,
   expectStatusBarText,
+  getHeroInfoBox,
   getHeroInHeroList,
   getInteractionModal,
   getResourceBarItems,
@@ -18,7 +19,8 @@ import {
   readMessage,
   readMessageButtons,
   readMessagePictures,
-  readMoraleAndLuck
+  readMoraleAndLuck,
+  readPrimarySkills
 } from './adventure-panels.utils.js'
 import {
   createMemoryEventLog,
@@ -319,6 +321,17 @@ describe("A Seer's Hut", () => {
 
     expect(getInteractionModal()).toBeFalsy()
     expect(await readExperience(user)).toBe('Experience 500')
+  })
+
+  test("shows a primary skill gained as the reward in the hero's box at once", async () => {
+    const { user } = await setupHutMap({
+      quest: DONE_AT_ONCE,
+      reward: { primarySkills: { attack: 2 } }
+    })
+
+    await acceptReward(user)
+
+    expect(readPrimarySkills(getHeroInfoBox())[0]).toBe('Attack 4')
   })
 
   test('says it is abandoned, naming the seer, once its quest is done', async () => {
