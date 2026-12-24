@@ -5,9 +5,11 @@ import { getHeroLuck, getHeroMorale } from '../../../game/heroes/morale-and-luck
 import { fullMovementPoints } from '../../../game/heroes/movement-points.js'
 import { getHeroPrimarySkills } from '../../../game/heroes/primary-skills.js'
 import { prisonersOf, prisonersStillHeld } from '../../../game/heroes/prisoners.js'
+import { rollRumour, rumourText } from '../../../game/heroes/rumours.js'
 import { startingSecondarySkills } from '../../../game/heroes/secondary-skills.js'
 import { maxSpellPoints } from '../../../game/heroes/spell-points.js'
 import { heroById } from '../../../game/heroes/state/hero-details.js'
+import { kingdomReports } from '../../../game/heroes/state/kingdom-report.js'
 import { resourcesOf } from '../../../game/heroes/state/kingdoms.js'
 import { tavernOf } from '../../../game/heroes/state/tavern.js'
 import { builtIn, townOwner } from '../../../game/heroes/state/towns.js'
@@ -18,8 +20,6 @@ import {
   heroPool,
   isBackFromBattle,
   rollHeroesForHire,
-  rollRumour,
-  rumourText,
   startingTownTypes,
   withHeroesWhoLeft
 } from '../../../game/heroes/tavern.js'
@@ -56,6 +56,7 @@ export const registerTavernModule = defineModule(
     let townsById = new Map()
     let pool = []
     let townTypesStartedAs = {}
+    let scenarioRumours = []
     let openTownId = null
 
     function heroNamesOnMap(current) {
@@ -148,7 +149,7 @@ export const registerTavernModule = defineModule(
       const offer = tavernOf(current, townOwner(current, openTownId))
       emit(APP_UI_TAVERN_UPDATED, {
         entityId: openTownId,
-        rumour: rumourText(definitions.tavern, offer?.rumour),
+        rumour: rumourText(offer?.rumour, { definitions, scenarioRumours }),
         heroes: (offer?.heroes ?? [])
           .map((hero, slot) => hero && describeHero(hero, slot))
           .filter(Boolean),
@@ -174,7 +175,18 @@ export const registerTavernModule = defineModule(
         { length: HEROES_FOR_HIRE },
         (_slot, index) => offer?.heroes[index] ?? null
       )
-      emitAll([offerHeroes({ player, kept, rumour: rollRumour(definitions.tavern, random) })])
+      emitAll([offerHeroes({ player, kept, rumour: rumourOfTheWeek() })])
+    }
+
+    function rumourOfTheWeek() {
+      const current = state.get()
+      return rollRumour({
+        definitions,
+        scenarioRumours,
+        kingdoms: kingdomReports(current, definitions),
+        turnNumber: turnNumber(current),
+        random
+      })
     }
 
     // Hired back on the day they left, a hero has the movement points they had left.
@@ -254,6 +266,7 @@ export const registerTavernModule = defineModule(
           handler: (event) => {
             definitions = event.detail.definitions ?? {}
             entities = event.detail.scenario.entities
+            scenarioRumours = event.detail.scenario.rumours ?? []
             townsById = new Map(entities.filter(isTown).map((town) => [town.id, town]))
             const heroesOnMap = entities
               .filter(isHero)
