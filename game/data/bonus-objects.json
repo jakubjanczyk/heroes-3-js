@@ -1526,6 +1526,18 @@
           "progress": "Oh my, that's simply not enough.  I need {wanted}.  I'll never complete it with what you have.",
           "complete": "Finally!  Here, give the {wanted} to me, and I'll give you this in return.",
           "rollover": "(seeks {wanted})"
+        },
+        "artifacts": {
+          "quest": "Long ago, powerful wizards were able to create magical artifacts, but time has caused us to forget how to make new items.  I would like to learn these techniques myself, but I need one of these artifacts first to see how it was done.  If you could bring me, the {wanted}, you would be well rewarded.",
+          "progress": "Nothing, eh?  I'm sure you will find the {wanted} soon.  Please keep looking.",
+          "complete": "Ah, exactly what I needed!  Here is the reward I promised.  You still wish to trade the {wanted}, yes?",
+          "rollover": "(seeks {wanted})"
+        },
+        "creatures": {
+          "quest": "I am an agent for an emperor of a distant land.  Recently, his armies have fallen on hard times.  If you could bring {wanted} to me, I could pay you handsomely.",
+          "progress": "No luck in finding the {wanted}?  Please hurry, the empire depends on you.",
+          "complete": "At last, the {wanted} that will save our empire!  Here is your payment. Are they ready to depart?",
+          "rollover": "(seeks {wanted})"
         }
       },
       {
@@ -1547,6 +1559,18 @@
           "progress": "Not unless all of {wanted} is donated we cannot build adequate homes for the orphans.",
           "complete": "Ahh, with all of the {wanted} we can build good homes for them.  Would you accept this in return for your donation?",
           "rollover": "(seeks {wanted})"
+        },
+        "artifacts": {
+          "quest": "I've spent my life buying, selling, and collecting artifacts, but lately I've been spending so much money acquiring new pieces I can hardly turn a profit.  I think I might be able to start mass-producing artifacts, but I've got to have one first to copy.  If you could bring me the {wanted}, I will reward your efforts.",
+          "progress": "You still haven't found the {wanted}?  Well please keep looking, I lose money with each passing day!",
+          "complete": "Yes!  This {wanted} is perfect!  Now if you'll kindly give it to me, I shall pay what I promised.",
+          "rollover": "(seeks {wanted})"
+        },
+        "creatures": {
+          "quest": "In order to travel through these dangerous lands my envoy needs more backup.  I hear {wanted} are excellent guards.  If you were to bring them to me I would be deeply grateful",
+          "progress": "I am sorry, but we really want {wanted} as guards.",
+          "complete": "Excellent!  You have brought us the right amount of {wanted} as guards.  Will you exchange them for a great reward?",
+          "rollover": "(seeks {wanted})"
         }
       },
       {
@@ -1567,6 +1591,18 @@
           "quest": "Please help me!  I was robbed on the way to my wedding, and without a dowry my future husband will not be able to accept me.  If you could bring me {wanted} I would reward you.",
           "progress": "My dowry must contain all of {wanted} or I cannot get married.",
           "complete": "Thank you so much kind travelor!  If you give me {wanted} I will give you a reward.  Will you trade?",
+          "rollover": "(seeks {wanted})"
+        },
+        "artifacts": {
+          "quest": "In my younger days I'd have done this myself, but I need your help.  A friend of mine recently had a family heirloom stolen, and wants to find it.  The problem is that it looks exactly like the {wanted}.  Please bring me any item that fits that description.  Even if the artifact is not the family heirloom, I will reward your efforts.",
+          "progress": "Nothing yet?  Ah well, keep trying, I'm sure the {wanted} is out there somewhere.",
+          "complete": "Yes, this might just be what we're looking for!  May I please have the {wanted}?",
+          "rollover": "(seeks {wanted})"
+        },
+        "creatures": {
+          "quest": "It is traditional for a groom to have an escort of {wanted} in order to go to his bride.  We were attacked and most of my escort was killed.  If you could persuade them to help me I would be very grateful.",
+          "progress": "No, those will simply not do.  You must bring me {wanted} before I can go to my bride to be.",
+          "complete": "Thank you so much kind travelor!  I will give you a bountiful reward in exchange for the service of those {wanted}.",
           "rollover": "(seeks {wanted})"
         }
       }

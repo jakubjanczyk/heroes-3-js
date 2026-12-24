@@ -10,6 +10,7 @@ import {
   expectResourceNotPresent,
   getDwellingEntity,
   getHeroEntity,
+  getMineEntity,
   holdRightButtonOn,
   readOwnerFlags
 } from './adventure-map.utils.js'
@@ -32,6 +33,7 @@ import {
   aCreatureDefinition,
   aDwelling,
   aHero,
+  aMine,
   aMonster,
   aResource,
   aScenario,
@@ -109,6 +111,13 @@ const definitions = {
   secondarySkills: readGameData('secondary-skills.json'),
   resources: readGameData('resources.json'),
   dwellings: readGameData('dwellings.json'),
+  mines: {
+    ABANDONED_MINE: {
+      name: 'Abandoned Mine',
+      guards: { creature: 'TROGLODYTE', min: 1, max: 1 },
+      incomes: [{ resource: 'GOLD_PILE', amount: 1000 }]
+    }
+  },
   monsters: {
     ...readGameData('monsters.json'),
     WEAKLING,
@@ -504,6 +513,34 @@ describe('computer heroes fighting monsters behavior', () => {
 
       expectHeroAt(15, 2, 'hero-2')
       expect(readOwnerFlags(getDwellingEntity())).toEqual([])
+    })
+  })
+
+  describe('abandoned mines', () => {
+    const FIFTY_TROGLODYTES = [{ creature: 'TROGLODYTE', count: 50 }]
+    const anAbandonedMine = () =>
+      aMine().withType('ABANDONED_MINE').withGuards(FIFTY_TROGLODYTES).at(18, 1)
+
+    test("blue's hero beats an Abandoned Mine's guards weaker than it and flags the mine, with no question asked", async () => {
+      const { user } = await setupApp(
+        aBattleScenario(aBlueHero([{ creature: 'ANGEL', count: 2 }]), anAbandonedMine())
+      )
+
+      await endTurn(user)
+
+      expect(readOwnerFlags(getMineEntity())).toEqual(['Blue player flag'])
+      expect(screen.queryAllByRole('dialog')).toEqual([])
+    })
+
+    test("blue's hero leaves alone an Abandoned Mine whose guards are stronger", async () => {
+      const { user } = await setupApp(
+        aBattleScenario(aBlueHero([{ creature: 'SKELETON', count: 10 }]), anAbandonedMine())
+      )
+
+      await endTurn(user)
+
+      expectHeroAt(15, 2, 'hero-2')
+      expect(readOwnerFlags(getMineEntity())).toEqual([])
     })
   })
 })

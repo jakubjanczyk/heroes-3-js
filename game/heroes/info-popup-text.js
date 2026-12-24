@@ -10,6 +10,7 @@ export function getInfoPopupLines({
   terrainName,
   definitions,
   ownerColorName = null,
+  drawnResourceName = null,
   visitedText = null,
   values = {},
   exactCount = false,
@@ -48,5 +49,8 @@ export function getInfoPopupLines({
   }
 
   const name = describeTile({ entity, terrainName, definitions, exactCount })
-  return ownerColorName ? [name, `(${ownerColorName})`] : [name]
+  if (!ownerColorName) {
+    return [name]
+  }
+  return [name, `(${ownerColorName})`, ...(drawnResourceName ? [`(${drawnResourceName})`] : [])]
 }

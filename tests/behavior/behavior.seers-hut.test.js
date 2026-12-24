@@ -33,6 +33,7 @@ import {
   getHeroScreen,
   readHeroScreenArmy,
   readHeroScreenArtifacts,
+  readHeroScreenBackpack,
   readHeroScreenBox,
   readHeroScreenPrimarySkills,
   readHeroScreenSecondarySkills
@@ -47,6 +48,7 @@ import { releaseRightButton } from './town-screen.utils.js'
 const LEVEL_TWO_EXPERIENCE = 1000
 const LEVEL_THREE_EXPERIENCE = 2000
 const FULL_BACKPACK = new Array(65).fill('AXE')
+const FULL_BACKPACK_BUT_ONE = new Array(64).fill('AXE')
 
 const questTexts = (variant) => ({
   empty: `${variant}: {seer} is gone.`,
@@ -67,6 +69,18 @@ const questTexts = (variant) => ({
     progress: `${variant}: that is not {wanted}.`,
     complete: `${variant}: give me {wanted}?`,
     rollover: '(seeks {wanted})'
+  },
+  artifacts: {
+    quest: `${variant}: find the {wanted}.`,
+    progress: `${variant}: no {wanted} yet?`,
+    complete: `${variant}: trade the {wanted}?`,
+    rollover: '(seeks {wanted})'
+  },
+  creatures: {
+    quest: `${variant}: send me {wanted}.`,
+    progress: `${variant}: too few {wanted}.`,
+    complete: `${variant}: may the {wanted} leave?`,
+    rollover: '(seeks {wanted})'
   }
 })
 
@@ -80,7 +94,16 @@ const hutDefinitions = {
   spells: readGameData('spells.json'),
   artifacts: {
     AXE: anArtifactDefinition().withName('Axe').withPrimarySkills({ attack: 2 }).build(),
-    AMULET: anArtifactDefinition().withName('Amulet').withSlot('NECKLACE').build()
+    AMULET: anArtifactDefinition().withName('Amulet').withSlot('NECKLACE').build(),
+    HELM: anArtifactDefinition().withName('Helm').withSlot('HELMET').build(),
+    CLOAK: anArtifactDefinition().withName('Cloak').withSlot('CAPE').build(),
+    BOOTS: anArtifactDefinition().withName('Boots').withSlot('FEET').build(),
+    OTHER_CLOAK: anArtifactDefinition().withName('Other Cloak').withSlot('CAPE').build(),
+    REGALIA: anArtifactDefinition()
+      .withName('Regalia')
+      .withSlot('CAPE')
+      .withParts(['HELM', 'CLOAK', 'BOOTS'])
+      .build()
   },
   bonusObjects: {
     HUT: {
@@ -171,12 +194,22 @@ async function acceptReward(user) {
   await answerMessage(user, 'Yes')
 }
 
+async function refuseReward(user) {
+  await visitHut()
+  await closeInteractionModal(user)
+  await answerMessage(user, 'No')
+}
+
 async function readHeroScreen(user, read) {
   await clickHeroInHeroList(user, 'Sir Christian')
   const value = read()
   await closeHeroScreen(user)
   return value
 }
+
+const readWorn = (user) => readHeroScreen(user, readHeroScreenArtifacts)
+const readBackpack = (user) => readHeroScreen(user, readHeroScreenBackpack)
+const readArmy = (user) => readHeroScreen(user, readHeroScreenArmy)
 
 const readExperience = (user) => readHeroScreen(user, () => readHeroScreenBox('Experience'))
 
@@ -403,6 +436,198 @@ describe('What a seer asks for', () => {
     expectResourceTotal('Wood', 12)
     expectResourceTotal('Ore', 5)
   })
+
+  test('artifacts: names and pictures the artifacts the seer wants', async () => {
+    await setupHutMap({ quest: { artifacts: ['AXE', 'AMULET'] } })
+
+    await visitHut()
+
+    expect(readMessage()).toBe('First: find the Axe and Amulet.')
+    expect(readMessagePictures()).toEqual(['Axe', 'Amulet'])
+  })
+
+  test('artifacts: is not done while the hero lacks one of several', async () => {
+    const { user } = await setupHutMap({
+      quest: { artifacts: ['AXE', 'AMULET'] },
+      hero: aSeerHero().withArtifacts(['AXE'])
+    })
+    await visitAndLeave(user)
+
+    await visitHut()
+
+    expect(readMessage()).toBe('First: no Axe and Amulet yet?')
+  })
+
+  test('artifacts: takes a worn artifact when the player says yes', async () => {
+    const { user } = await setupHutMap({
+      quest: { artifacts: ['AXE'] },
+      hero: aSeerHero().withArtifacts(['AXE', 'AMULET'])
+    })
+
+    await acceptReward(user)
+
+    expect(await readWorn(user)).toEqual({ Necklace: 'Amulet' })
+  })
+
+  test('artifacts: takes an artifact from the backpack when the player says yes', async () => {
+    const { user } = await setupHutMap({
+      quest: { artifacts: ['CLOAK'] },
+      hero: aSeerHero().withArtifacts(['OTHER_CLOAK', 'CLOAK', 'OTHER_CLOAK'])
+    })
+
+    await acceptReward(user)
+
+    expect(await readBackpack(user)).toEqual(['Other Cloak'])
+  })
+
+  test('artifacts: takes nothing when the player says no', async () => {
+    const { user } = await setupHutMap({
+      quest: { artifacts: ['AXE'] },
+      hero: aSeerHero().withArtifacts(['AXE'])
+    })
+
+    await refuseReward(user)
+
+    expect(await readWorn(user)).toEqual({ Weapon: 'Axe' })
+  })
+
+  test('artifacts: takes the loose copy and leaves the assembled combination whole', async () => {
+    const { user } = await setupHutMap({
+      quest: { artifacts: ['HELM'] },
+      hero: aSeerHero().withArtifacts(['REGALIA', 'HELM'])
+    })
+
+    await acceptReward(user)
+
+    expect(await readWorn(user)).toEqual({ Cape: 'Regalia', Helmet: 'Locked', Feet: 'Locked' })
+    expect(await readBackpack(user)).toEqual([])
+  })
+
+  test('artifacts: takes a part out of a worn combination and leaves the other parts worn', async () => {
+    const { user } = await setupHutMap({
+      quest: { artifacts: ['HELM'] },
+      hero: aSeerHero().withArtifacts(['REGALIA'])
+    })
+
+    await acceptReward(user)
+
+    expect(await readWorn(user)).toEqual({ Cape: 'Cloak', Feet: 'Boots' })
+  })
+
+  test('artifacts: takes a part out of a combination in the backpack and leaves the other parts there', async () => {
+    const { user } = await setupHutMap({
+      quest: { artifacts: ['HELM'] },
+      hero: aSeerHero().withArtifacts(['OTHER_CLOAK', 'REGALIA'])
+    })
+
+    await acceptReward(user)
+
+    expect(await readWorn(user)).toEqual({ Cape: 'Other Cloak' })
+    expect(await readBackpack(user)).toEqual(['Cloak', 'Boots'])
+  })
+
+  test("artifacts: is not done when the backpack has no room for the combination's other parts", async () => {
+    const { user } = await setupHutMap({
+      quest: { artifacts: ['HELM'] },
+      hero: aSeerHero().withArtifacts(['OTHER_CLOAK', ...FULL_BACKPACK_BUT_ONE, 'REGALIA'])
+    })
+    await visitAndLeave(user)
+
+    await visitHut()
+
+    expect(readMessage()).toBe('First: no Helm yet?')
+  })
+
+  const TEN_PIKEMEN = { creatures: [{ creature: 'PIKEMAN', count: 10 }] }
+
+  test('creatures: names the creatures the seer wants, with their number under the picture', async () => {
+    await setupHutMap({
+      quest: {
+        creatures: [
+          { creature: 'PIKEMAN', count: 20 },
+          { creature: 'ARCHER', count: 1 }
+        ]
+      }
+    })
+
+    await visitHut()
+
+    expect(readMessage()).toBe('First: send me Pikemen and Archer.')
+    expect(readMessagePictures()).toEqual(['20 Pikemen', '1 Archer'])
+  })
+
+  test('creatures: is not done while the hero has too few', async () => {
+    const { user } = await setupHutMap({
+      quest: { creatures: [{ creature: 'PIKEMAN', count: 11 }] }
+    })
+    await visitAndLeave(user)
+
+    await visitHut()
+
+    expect(readMessage()).toBe('First: too few Pikemen.')
+  })
+
+  test('creatures: does not count upgraded creatures', async () => {
+    const { user } = await setupHutMap({
+      quest: TEN_PIKEMEN,
+      hero: aSeerHero().withArmy([
+        { creature: 'PIKEMAN', count: 9 },
+        { creature: 'HALBERDIER', count: 10 }
+      ])
+    })
+    await visitAndLeave(user)
+
+    await visitHut()
+
+    expect(readMessage()).toBe('First: too few Pikemen.')
+  })
+
+  test('creatures: takes them from several stacks when the player says yes', async () => {
+    const { user } = await setupHutMap({
+      quest: TEN_PIKEMEN,
+      hero: aSeerHero().withArmy([
+        { creature: 'PIKEMAN', count: 6 },
+        { creature: 'CENTAUR', count: 10 },
+        { creature: 'PIKEMAN', count: 7 }
+      ])
+    })
+
+    await acceptReward(user)
+
+    expect(await readArmy(user)).toEqual(['', 'Centaurs 10', 'Pikemen 3', '', '', '', ''])
+  })
+
+  test('creatures: takes nothing when the player says no', async () => {
+    const { user } = await setupHutMap({ quest: TEN_PIKEMEN })
+
+    await refuseReward(user)
+
+    expect(await readArmy(user)).toEqual(['Pikemen 10', 'Centaurs 10', '', '', '', '', ''])
+  })
+
+  test("creatures: is not done when it would take the hero's whole army", async () => {
+    const { user } = await setupHutMap({
+      quest: TEN_PIKEMEN,
+      hero: aSeerHero().withArmy([{ creature: 'PIKEMAN', count: 10 }])
+    })
+    await visitAndLeave(user)
+
+    await visitHut()
+
+    expect(readMessage()).toBe('First: too few Pikemen.')
+  })
+
+  test('creatures: takes the whole army when the reward brings creatures', async () => {
+    const { user } = await setupHutMap({
+      quest: TEN_PIKEMEN,
+      hero: aSeerHero().withArmy([{ creature: 'PIKEMAN', count: 10 }]),
+      reward: { creatures: [{ creature: 'ARCHER', count: 6 }] }
+    })
+
+    await acceptReward(user)
+
+    expect(await readArmy(user)).toEqual(['Archers 6', '', '', '', '', '', ''])
+  })
 })
 
 describe('What a seer gives', () => {
@@ -515,6 +740,68 @@ describe('What a seer gives', () => {
     await stepOff()
     await visitHut()
     expect(readMessage()).toBe('First: Abraham is gone.')
+  })
+})
+
+describe('More on the reward', () => {
+  test('an artifact fits in the backpack place the one handed over leaves', async () => {
+    const { user } = await setupHutMap({
+      quest: { artifacts: ['CLOAK'] },
+      hero: aSeerHero().withArtifacts(['OTHER_CLOAK', ...FULL_BACKPACK_BUT_ONE, 'CLOAK']),
+      reward: { artifacts: ['AMULET'] }
+    })
+
+    await visitHut()
+    await closeInteractionModal(user)
+    expect(readMessagePictures()).toEqual(['Amulet'])
+    await answerMessage(user, 'Yes')
+
+    expect((await readWorn(user)).Necklace).toBe('Amulet')
+  })
+
+  test('creatures fit in the army slot the ones handed over leave', async () => {
+    const OTHER_SIX = ['CENTAUR', 'GRIFFIN', 'SWORDSMAN', 'MONK', 'CAVALIER', 'ANGEL']
+    const { user } = await setupHutMap({
+      quest: { creatures: [{ creature: 'PIKEMAN', count: 10 }] },
+      hero: aSeerHero().withArmy([
+        { creature: 'PIKEMAN', count: 10 },
+        ...OTHER_SIX.map((creature) => ({ creature, count: 1 }))
+      ]),
+      reward: { creatures: [{ creature: 'ARCHER', count: 6 }] }
+    })
+
+    await visitHut()
+    await closeInteractionModal(user)
+    expect(readMessagePictures()).toEqual(['6 Archers'])
+    await answerMessage(user, 'Yes')
+
+    expect((await readArmy(user))[0]).toBe('Archers 6')
+  })
+})
+
+describe('After a reload', () => {
+  test.each([
+    {
+      handedOver: 'artifacts',
+      quest: { artifacts: ['AXE'] },
+      read: readWorn,
+      left: { Necklace: 'Amulet' }
+    },
+    {
+      handedOver: 'creatures',
+      quest: { creatures: [{ creature: 'PIKEMAN', count: 4 }] },
+      read: readArmy,
+      left: ['Pikemen 6', 'Centaurs 10', '', '', '', '', '']
+    }
+  ])('the $handedOver handed over are still gone', async ({ quest, read, left }) => {
+    const session = { quest, eventLog: createMemoryEventLog() }
+    const aCarrier = () => aSeerHero().withArtifacts(['AXE', 'AMULET'])
+    const { user } = await setupHutMap({ ...session, hero: aCarrier() })
+    await acceptReward(user)
+
+    const { user: reloadedUser } = await setupHutMap({ ...session, hero: aCarrier() })
+
+    expect(await read(reloadedUser)).toEqual(left)
   })
 })
 

@@ -1293,7 +1293,7 @@ In three parts; see `docs/notes/2026-12-18-creature-banks.md`:
 - [ ] Border Gates guarded by an army: the hero fights it before passing; and a test map with a gate of every colour
 - [ ] **Seer's Hut** and **Quest Guard**, in four parts, then the Quest Log; see `docs/notes/2026-12-22-seers-hut.md`
   - [x] 7.14.3 Seer's Hut: asks for a hero level, primary skills or resources and gives its reward once a hero comes back with the quest done; the scenario sets both
-  - [ ] 7.14.4 Artifact and creature quests: the hero hands them over
+  - [x] 7.14.4 Artifact and creature quests: the hero hands them over, also a part of an assembled combination artifact; see `docs/notes/2026-12-22-seers-hut.md`, 7.14.4
   - [ ] 7.14.5 The other quests: beating a hero or monster, being a given hero or of a given colour; the time limit
   - [ ] 7.14.6 Quest Guard: the same quests, but it blocks the way and goes away once passed
 - [ ] 7.14.7 Quest Log: the button (shown disabled since 1.3) opens the list of the player's quests and what each still needs
@@ -1334,7 +1334,9 @@ In four parts. See `docs/notes/2026-12-23-scouting-objects.md`.
 - [ ] The computer going to a scouting object to explore (8.4)
 
 ### 7.19 Abandoned Mine
-- [ ] A gold mine taken by creatures: the hero fights them, then the mine is flagged like the others (3.3)
+See `docs/notes/2026-12-22-abandoned-mine.md`.
+- [x] 7.19.1 A mine infested with 100 to 249 Troglodytes: the hero fights them, then the mine is flagged like the others (3.3) and gives one resource drawn when the game starts, never wood
+- [ ] 7.19.2 Leaving creatures in any mine to guard it against the other players, with the garrison window of 7.17
 
 ### 7.20 Signs and Ocean Bottles
 See `docs/notes/2026-12-06-signs.md`.

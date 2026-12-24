@@ -2,6 +2,7 @@ import {
   INTERACTION_OUTCOME_KIND_MINE_ENTERED,
   MOVEMENT_INTERACTION_KIND_MINE_ENTER
 } from '../interaction-kinds.js'
+import { objectGuards } from '../state/map-objects.js'
 import { getEntityName } from './shared.js'
 
 const MINE_FOOTPRINT = Object.freeze([
@@ -35,7 +36,7 @@ export const mineBehavior = Object.freeze({
     requiresSteppingIntoTarget: true,
     definitionsKey: 'mines',
     defaultName: 'Mine',
-    resolveArrivalOutcome({ entity, definitions = {}, tile }) {
+    resolveArrivalOutcome({ entity, definitions = {}, tile, state }) {
       const mineName = getEntityName({
         entity,
         definitions,
@@ -43,12 +44,15 @@ export const mineBehavior = Object.freeze({
         defaultName: 'Mine'
       })
 
+      const guards = state ? objectGuards(state, entity.id) : []
+
       return {
         kind: INTERACTION_OUTCOME_KIND_MINE_ENTERED,
         entityId: entity.id,
         entityType: entity.type,
         tile,
-        mineName
+        mineName,
+        guards: guards.length > 0 ? guards : null
       }
     }
   })
