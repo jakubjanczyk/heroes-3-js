@@ -10,6 +10,14 @@ const armyStrength = (army, monsters) =>
     .filter(Boolean)
     .reduce((total, { creature, count }) => total + count * (monsters?.[creature]?.aiValue ?? 0), 0)
 
+export const artifactsFound = (kingdom, { artifacts }) =>
+  kingdom.heroes.reduce((total, hero) => total + countArtifacts(hero.artifacts, { artifacts }), 0)
+
+export const kingdomArmyStrength = (kingdom, { monsters }) =>
+  kingdom.heroes.reduce((total, hero) => total + armyStrength(hero.army, monsters), 0)
+
+export const dailyGold = (kingdom) => kingdom.income
+
 const RANKED_ROWS = [
   { name: 'Number of Towns', taverns: 0, value: (kingdom) => kingdom.towns },
   { name: 'Number of Heroes', taverns: 0, value: (kingdom) => kingdom.heroes.length },
@@ -27,19 +35,9 @@ const RANKED_ROWS = [
   },
   // No obelisks are on the map yet, so every player has found none.
   { name: 'Obelisks Found', taverns: 3, value: () => 0 },
-  {
-    name: 'Artifacts',
-    taverns: 4,
-    value: (kingdom, definitions) =>
-      kingdom.heroes.reduce((total, hero) => total + countArtifacts(hero.artifacts, definitions), 0)
-  },
-  {
-    name: 'Kingdom Army Strength',
-    taverns: 4,
-    value: (kingdom, { monsters }) =>
-      kingdom.heroes.reduce((total, hero) => total + armyStrength(hero.army, monsters), 0)
-  },
-  { name: 'Income', taverns: 5, value: (kingdom) => kingdom.income }
+  { name: 'Artifacts', taverns: 4, value: artifactsFound },
+  { name: 'Kingdom Army Strength', taverns: 4, value: kingdomArmyStrength },
+  { name: 'Income', taverns: 5, value: dailyGold }
 ]
 
 const BEST_HERO_TAVERNS = 1
