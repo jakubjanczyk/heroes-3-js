@@ -2,7 +2,7 @@
 
 Roadmap 7.17, work order 77: a garrison standing in a pass. Whoever isn't its owner has to beat its creatures to get through.
 
-7.17.1 and 7.17.2 are built; for 7.17.2 see the end of this note. The later parts are only outlined below.
+7.17.1 and 7.17.2 are built and 7.17.3 is planned; 7.17.2 and 7.17.3 have their own sections at the end of this note. The later parts are only outlined below.
 
 ## The parts
 
@@ -75,7 +75,7 @@ Not checked: the fandom wiki can't be reached from the session, and a web search
 
 ## Agreed or proposed for the later parts
 
-- **7.17.3**: a hero who only walks through an empty garrison takes it (engine only; to ask). One who is flying takes it only by landing there. A domain module on `fact.hero.moved` and, for a flying hero, `fact.move.finished`. Computer heroes take empty ones too, as the capture is shared.
+- **7.17.3**: planned at the end of this note.
 - **7.17.4**: "Garrison", its owner's colour in brackets, then one line per stack: "15 Pikemen" to its owner, "Pack of Pikemen" to others (engine only; to ask). No creature pictures yet (10.1). `flaggedObjectOwner` (`game/heroes/state/map-objects.js:335`) gives the owner line; the creatures go through `withState` (`app/heroes/map-objects.js`) and `game/heroes/info-popup-text.js`.
 - **7.17.5**: `getFlaggedObjectCovering` in `app/heroes/modules/minimap-view.module.js`.
 - **7.17.6 and 7.17.7**: `moveStack` and `splitStack` (`game/heroes/army-exchange.js`) already know a `garrison` army, and `createArmyRearranging` (`app/heroes/presentation/army-rearranging.js`) has a `canSplit` option, so the window starts with it off.
@@ -141,3 +141,50 @@ A player vanquished
 `tests/behavior/behavior.computer-turns.test.js`
 
 - a blue hero walks through blue's own garrison
+
+# 7.17.3 Taking an empty garrison (2026-12-24)
+
+Planned, not built yet.
+
+## The rules, as checked
+
+Checked against the Heroes 3 wiki's raw page source (`Garrison`) and an open-source engine's garrison, hero movement and pathfinding code. The wiki says nothing on empty garrisons, a web search found nothing, and the fandom wiki can't be reached from the session. So all of this is from the engine only:
+
+- A garrison with no creatures lets every player's heroes through.
+- A hero who steps onto one that isn't their player's takes it at once, also on the way to somewhere else, since each step of a walk visits the tile.
+- A hero flying over it doesn't take it: only the tile they land on is visited.
+- There is no message. The engine opens the garrison window next (7.17.6).
+
+## What we propose
+
+- **Walking**: the flag changes as the hero steps on the entrance, neutral or another player's garrison alike. The walk goes on.
+- **Flying**: only landing on it takes it.
+- **No message**, as winning a garrison has none.
+- **Computer heroes** take the empty ones on their way, the player's included. They don't set out for one (7.17.11).
+- **No new saved fact**: `fact.garrison.captured`, which the flag, the cursor and the `garrisons` slice already handle.
+- Dimension Door can't land on a garrison: its target must hold no object (`isTaken`, `game/systems/hero-routes.js`).
+
+## For the build
+
+- **New domain module** `app/heroes/modules/garrisons.module.js`, registered in `app/heroes/content.js` after the dwellings. It keeps the scenario's garrisons from `fact.world.ready`, as `mines.module.js` does, since the slice holds no tile. It emits `fact.garrison.captured` `{ entityId, owner }` when the garrison is empty and not the hero's player's:
+  - on `fact.hero.moved`, for `to`, unless the hero has a `flight` (`heroById(state, heroId).flight`). A flight lasts the day, and all of a day's steps are flown;
+  - on `fact.move.finished`, for `reachedTile`, which is where a flying hero landed.
+- **While restoring** it must do nothing: `fact.hero.moved` is saved and replayed on the bus, so it would save each capture again. Follow `isRestoring` in `eagle-eye.module.js`.
+- **Rules used**: `garrisonCreatures` (`game/heroes/state/map-objects.js:370`), `hasCreatures` (`game/heroes/town-garrison.js`), `heroOwner`.
+- **Test helpers**: `aGarrison().ownedBy()`, `readOwnerFlags`, `getGarrisonEntity`; `aPassScenario({ creatures: [], owner })` in the garrison tests; `setupFlyingApp` in the Fly tests.
+- **Demo map**: an empty blue `GARRISON_VERTICAL` with its entrance at (21, 23), a few steps past the red one at (18, 20), so the flag turns from blue to red. (21, 22) to (21, 24) and the tiles either side of the entrance are free on `main`; check again, as other parts are adding objects.
+- **Refactor**: none needed.
+
+## Scenarios for 7.17.3
+
+`tests/behavior/behavior.map-garrisons.test.js`, an empty garrison
+- flies the player's flag once their hero has walked through it (two cases: neutral, blue's)
+
+`tests/behavior/behavior.fly.test.js`, flying
+- a hero who flies over an empty garrison doesn't take it
+- a flying hero who lands on an empty garrison takes it
+
+`tests/behavior/behavior.computer-turns.test.js`
+- a blue hero walking through the player's empty garrison takes it
+
+No reload test of its own: "a garrison the player won is still theirs, and empty" covers the same saved fact.
