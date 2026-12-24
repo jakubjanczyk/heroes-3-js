@@ -1,8 +1,9 @@
-import { dwellingIdsOf, mineIdsOf } from '../../../game/heroes/state/map-objects.js'
+import { dwellingIdsOf, garrisonIdsOf, mineIdsOf } from '../../../game/heroes/state/map-objects.js'
 import { townIdsOf } from '../../../game/heroes/state/towns.js'
 import { heroIdsOf, playerColors } from '../../../game/state/queries.js'
 import {
   APP_FACT_DWELLING_FLAGGED,
+  APP_FACT_GARRISON_CAPTURED,
   APP_FACT_HERO_FREED,
   APP_FACT_HERO_HIRED,
   APP_FACT_HERO_MOVED,
@@ -51,7 +52,8 @@ export const registerOwnerFlagViewModule = defineModule(
           ...heroIdsOf(current, player),
           ...townIdsOf(current, player),
           ...mineIdsOf(current, player),
-          ...dwellingIdsOf(current, player)
+          ...dwellingIdsOf(current, player),
+          ...garrisonIdsOf(current, player)
         ]
         for (const entityId of ownedIds) {
           showFlagOn(entityId, player)
@@ -68,6 +70,7 @@ export const registerOwnerFlagViewModule = defineModule(
         { type: APP_FACT_HERO_FREED, handler: showAllFlags },
         { type: APP_FACT_HERO_MOVED, handler: showAllFlags },
         { type: APP_FACT_DWELLING_FLAGGED, handler: showAllFlags },
+        { type: APP_FACT_GARRISON_CAPTURED, handler: showAllFlags },
         { type: APP_FACT_MINE_CAPTURED, handler: showAllFlags },
         { type: APP_FACT_TOWN_CAPTURED, handler: showAllFlags },
         { type: APP_FACT_PLAYER_VANQUISHED, handler: showAllFlags }
@@ -84,6 +87,7 @@ export const registerOwnerFlagViewModule = defineModule(
       APP_FACT_HERO_MOVED,
       APP_FACT_MINE_CAPTURED,
       APP_FACT_DWELLING_FLAGGED,
+      APP_FACT_GARRISON_CAPTURED,
       APP_FACT_TOWN_CAPTURED,
       APP_FACT_PLAYER_VANQUISHED
     ],

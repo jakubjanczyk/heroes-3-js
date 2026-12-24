@@ -13,6 +13,7 @@ const DEFINITIONS_KEY_BY_KIND = Object.freeze({
   RESOURCE_GENERATOR: 'resourceGenerators',
   BONUS_OBJECT: 'bonusObjects',
   BORDER_GUARD: 'borderGuards',
+  GARRISON: 'garrisons',
   MARKET: 'markets',
   HILL_FORT: 'hillForts',
   UNIVERSITY: 'universities',

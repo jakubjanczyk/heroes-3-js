@@ -203,6 +203,8 @@ export const APP_FACT_MINE_CAPTURED = 'fact.mine.captured'
 // What each Abandoned Mine gives and the creatures infesting it, rolled once per game.
 export const APP_FACT_MINES_ROLLED = 'fact.mines.rolled'
 export const APP_FACT_MINE_GUARDS_CHANGED = 'fact.mine.guards.changed'
+export const APP_FACT_GARRISON_CAPTURED = 'fact.garrison.captured'
+export const APP_FACT_GARRISON_CREATURES_CHANGED = 'fact.garrison.creatures.changed'
 export const APP_FACT_DWELLING_FLAGGED = 'fact.dwelling.flagged'
 export const APP_FACT_DWELLING_CREATURES_RECRUITED = 'fact.dwelling.creatures.recruited'
 export const APP_FACT_DWELLING_GUARDS_CHANGED = 'fact.dwelling.guards.changed'
@@ -373,6 +375,8 @@ const APP_PERSISTED_FACT_TYPES = new Set([
   APP_FACT_MINE_CAPTURED,
   APP_FACT_MINES_ROLLED,
   APP_FACT_MINE_GUARDS_CHANGED,
+  APP_FACT_GARRISON_CAPTURED,
+  APP_FACT_GARRISON_CREATURES_CHANGED,
   APP_FACT_DWELLING_FLAGGED,
   APP_FACT_DWELLING_CREATURES_RECRUITED,
   APP_FACT_DWELLING_GUARDS_CHANGED,
