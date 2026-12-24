@@ -6,7 +6,7 @@ Roadmap 7.18, work order 78: map objects that uncover the fog of war, or bring i
 
 - **7.18.1 Redwood Observatory and Pillar of Fire**: built, below.
 - **7.18.2 Hut of the Magi and Eye of the Magi**: the hut reveals around every eye, and the view goes to each eye in turn. Built, below.
-- **7.18.3 Cartographer** on land: a price, once per player, and a reveal by terrain instead of distance. Planned, below. The sea's comes with boats (7.10), the underground's with the underground level (7.21).
+- **7.18.3 Cartographer** on land: a price, once per player, and a reveal by terrain instead of distance. Built, below. The sea's comes with boats (7.10), the underground's with the underground level (7.21).
 - **7.18.4 Cover of Darkness**, the map object and Necropolis's building: the first thing that covers explored tiles again.
 
 # 7.18.1 Redwood Observatory and Pillar of Fire
@@ -143,7 +143,7 @@ Already covered, so no new test: stopping beside an object that stays on the map
 
 # 7.18.3 Cartographer (land)
 
-Planned and approved, being built.
+Built. The demo map has one at (23, 18).
 
 ## The rules, as checked
 
@@ -172,27 +172,17 @@ Checked against the Heroes 3 wiki's raw page source (`Cartographer`, `Translatio
 - **Bought once, every land Cartographer is sold out for that player**, as the engine has it.
 - **The land is uncovered at once on Yes**, with no message after it.
 - **Data**: `CARTOGRAPHER` in `bonus-objects.json`: `"footprint": [{ "x": 1, "y": 0 }]`, `"visits": "oncePerPlayerOfKind"`, `"cost": { "GOLD_PILE": 1000 }`, `"asksFirst": true`, `"reveals": { "terrain": "land" }` and the messages `offer`, `tooPoor`, `visited`. The sea and underground ones will need only another `terrain`.
-- **A new saved fact**, `fact.map.bought` `{ heroId, player, entityId, entityType, terrain }`. `fact.mapObject.visited` can't stand for it: it is saved before the player answers.
+- **A new saved fact**, `fact.map.bought` `{ heroId, player, entityId, terrain }`. `fact.mapObject.visited` can't stand for it: it is saved before the player answers.
 - **Computer heroes don't go to it**, as for 7.18.1 and 7.18.2: it has no `rewards`, so `visitOffer` gives null. Buying a map to explore is 8.4.
 
-## For the build
+## How it's built
 
-- **Visit limit**, `game/heroes/visitable-objects/visits.js`: `oncePerPlayerOfKind` in `VISIT_LIMITS` (line 48), true when the hero's player has bought a map from any object of that type; `visitedText` (end of the file) gives its "(Visited)" beside the `oncePerPlayer` case.
-- **Accepting**, `resolveAcceptedOffer` in the same file: it returns null without `rewards`. A yes/no offer with `reveals.terrain` has none, so let it through with no gains and return the terrain sold.
-- **Module**, `app/heroes/modules/visitable-objects.module.js`: `give` (which emits `APP_FACT_QUEST_COMPLETED` the same way) emits `APP_FACT_MAP_BOUGHT` after the cost; add it to `produces`.
-- **Event**, `app/events.js`: beside `APP_FACT_MAP_OBJECT_VALUES_ROLLED`, and in the persisted list.
-- **State**, `game/heroes/state/map-objects.js`, `visitableObjectsSlice`: beside `'fact.quest.completed'`, keep the players the object has sold its map to; a query says whether a player has bought from any object of a type.
-- **Fog, core**, `game/state/fog.js`: `reveal` takes only a centre and a radius. Let a sight also be `{ player, includes: (tile) => boolean }` over the whole map; the core stays without terrain names.
-- **Fog, rule**, `game/heroes/state/fog.js`: `'fact.map.bought'` in `revealsOn`; the context has `map`, whose `getTerrainType` gives `name` and `isWater` (`game/heroes/terrain-types.js`). Land is neither water, rock nor subterranean.
-- **`revealCentres`**, `game/heroes/visitable-objects/definitions.js`: `[]` when `reveals` has a `terrain`, or the visit itself would count as a sight without a radius.
-- **Views**: `app/modules/fog-view.module.js` and `app/heroes/modules/minimap-view.module.js` handle the new fact as they do `APP_FACT_MAP_OBJECT_VISITED`, and list it in `consumes`.
-- **Data check**, `check-definition.js`, `neededMessages`: no `gives` for an object that sells a map.
-- **Docs**: `terrain` in the `reveals` row and `oncePerPlayerOfKind` in the `visits` row of `2026-10-29-visitable-objects.md`.
-- **Not touched**: `quests.js`, the quest parts of `check-definition.js` (7.14.5b), `garrisonsSlice` and the garrison queries of `map-objects.js` (7.17.2), `tavern` (6.2), `turn.module.js`, `core-slices.js` (7.23).
-- **Shared data files**: in `bonus-objects.json` right after `EYE_OF_THE_MAGI`, far from `SEERS_HUT`; in `scenarios/scenario.json` right after `eye-of-the-magi-2`.
-- **Demo map**: a Cartographer at (23, 18), its blocked tile on (24, 18), 14 steps from Valeska and in the open. A search of the map's tiles, with the spots of PRs #370 and #380, found nothing cut off. A scenario starts with enough gold. Not walked in the app yet.
-- **Refactor**: none worth it before the part. The fog's second kind of sight belongs to the part itself.
-- **Tests**: `behavior.scouting-objects.test.js`, with its own definition (a price other than 1000), the codes of `tests/behavior/terrain-codes.js`, `withTiles`, `answerMessage`, `readMessageButtons`, `expectResourceTotal` from `adventure-panels.utils.js`, `hoverTile` from `adventure-map.utils.js`. The minimap's goes beside the watchtower's in `behavior.minimap.test.js`.
+- **Visit limit** `oncePerPlayerOfKind` (`game/heroes/visitable-objects/visits.js`): used up once the hero's player has bought a map from any object of that type. It also gives the "(Visited)" text.
+- **Saying Yes** goes through `resolveAcceptedOffer` with no gains and the terrain sold (`soldMap`), and `visitable-objects.module.js` emits `fact.map.bought` after taking the gold.
+- **State**: `visitableObjectsSlice` keeps the players each object sold its map to (`mapSoldTo`); `hasBoughtMapFromKind` asks about all objects of a type.
+- **Fog**: a sight in `game/state/fog.js` is a centre and a radius, or `includes`, a check of each tile of the whole map. `game/heroes/state/fog.js` says which terrains a map shows (`IS_ON_MAP_OF`); the sea and underground maps are one more entry each.
+- **Views**: the fog and the minimap each listen to `fact.map.bought`.
+- **Data**: an object whose `reveals` has a `terrain` needs no `gives` message.
 
 ## Scenarios
 

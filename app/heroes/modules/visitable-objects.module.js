@@ -42,6 +42,7 @@ import {
   APP_FACT_HERO_SPELL_POINTS_RESTORED,
   APP_FACT_HERO_SPELLS_LEARNED,
   APP_FACT_HERO_WEEK_BONUS_GAINED,
+  APP_FACT_MAP_BOUGHT,
   APP_FACT_MAP_OBJECT_VALUES_ROLLED,
   APP_FACT_MAP_OBJECT_VISITED,
   APP_FACT_MOVEMENT_POINTS_CHANGED,
@@ -176,7 +177,10 @@ export const registerVisitableObjectsModule = defineModule(
     }
 
     // Gives the gains and returns what has to wait until the message is shown.
-    function give({ heroId, entity }, { cost, left, gains, visits, outcome, completesQuest }) {
+    function give(
+      { heroId, entity },
+      { cost, left, gains, visits, outcome, completesQuest, soldMap }
+    ) {
       const player = heroOwner(state.get(), heroId)
       if (hasAny(cost)) {
         emit(APP_FACT_RESOURCES_SPENT, {
@@ -194,6 +198,9 @@ export const registerVisitableObjectsModule = defineModule(
       }
       if (completesQuest) {
         emit(APP_FACT_QUEST_COMPLETED, { entityId: entity.id, heroId, player })
+      }
+      if (soldMap) {
+        emit(APP_FACT_MAP_BOUGHT, { entityId: entity.id, heroId, player, terrain: soldMap })
       }
 
       const context = { heroId, player, entity, movementPoints: movementPointsChanged }
@@ -443,6 +450,7 @@ export const registerVisitableObjectsModule = defineModule(
       APP_FACT_ARTIFACT_PICKED_UP,
       APP_FACT_BATTLE_STARTED,
       APP_FACT_ENTITY_REMOVED,
+      APP_FACT_MAP_BOUGHT,
       APP_FACT_MAP_OBJECT_VISITED,
       APP_FACT_MAP_OBJECT_VALUES_ROLLED,
       APP_FACT_HERO_BONUS_OBJECT_VISITED,

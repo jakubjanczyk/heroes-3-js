@@ -1345,7 +1345,7 @@ In thirteen small parts. See `docs/notes/2026-12-24-map-garrisons.md`.
 In four parts. See `docs/notes/2026-12-23-scouting-objects.md`.
 - [x] 7.18.1 **Redwood Observatory** and **Pillar of Fire**: a visit reveals the map within 20 tiles of them
 - [x] 7.18.2 **Hut of the Magi**: reveals 10 tiles around every **Eye of the Magi** on the map and shows each one in turn
-- [ ] 7.18.3 **Cartographer** on land: sells a map that reveals all the land for 1000 gold, once per player; the sea's comes with boats (7.10) and the underground's with the underground level (7.21)
+- [x] 7.18.3 **Cartographer** on land: sells a map that reveals all the land for 1000 gold, once per player; the sea's comes with boats (7.10) and the underground's with the underground level (7.21)
 - [ ] 7.18.4 **Cover of Darkness** on the map, and Necropolis's building (6.5.14a): hide the land around them from the other players (fog of war, 7.1)
 - [ ] The computer going to a scouting object to explore (8.4)
 

@@ -1,3 +1,4 @@
+import { mapSoldBy } from './definitions.js'
 import { QUEST_KIND_NAMES } from './quests.js'
 import { REWARD_TYPE_NAMES } from './rewards.js'
 import { REQUIREMENT_TYPE_NAMES, VISIT_LIMIT_NAMES } from './visits.js'
@@ -27,7 +28,7 @@ function neededMessages(definition) {
     definition.asksFirst === 'always'
   return [
     definition.visits === 'always' ? null : 'visited',
-    definition.choices ? null : 'gives',
+    definition.choices || mapSoldBy(definition) ? null : 'gives',
     asks ? 'offer' : null,
     definition.cost ? 'tooPoor' : null,
     ...(definition.requires ?? []).map(({ message }) => message)

@@ -350,6 +350,19 @@
       "gives": "This strange eye turns and studies you as you approach. After a few moments, it returns to its slow scan of the area. You can't help but feel like someone, or something, is using this eye to spy from another location."
     }
   },
+  "CARTOGRAPHER": {
+    "name": "Cartographer",
+    "footprint": [{ "x": 1, "y": 0 }],
+    "visits": "oncePerPlayerOfKind",
+    "cost": { "GOLD_PILE": 1000 },
+    "asksFirst": true,
+    "reveals": { "terrain": "land" },
+    "messages": {
+      "offer": "You find a cartographer who sells maps of the land for 1000 gold.  Would you like to buy a map?",
+      "tooPoor": "My maps cost 1000 gold, which you don't seem to have.  Please stop wasting my time.",
+      "visited": "You've already seen all my maps laddy, now run along."
+    }
+  },
   "FAERIE_RING": {
     "name": "Faerie Ring",
     "description": "+1 Luck until the next battle",
