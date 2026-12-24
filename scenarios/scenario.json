@@ -1,5 +1,10 @@
 {
   "meta": {"id": "demo", "name": "Demo 64x64", "description": "Red and Blue each hold a town, with two more standing neutral between them. Gather what the land offers, raise your armies and defeat every enemy hero and town.", "width": 64, "height": 64},
+  "rumours": [
+    "There is a Dragon Utopia in these lands. Many go in for its treasure, and few come out.",
+    "The red Border Gate opens only to those who have been to the red Keymaster's Tent.",
+    "A hero sits locked in a Prison, and will serve whoever sets them free."
+  ],
   "terrain": {
     "width": 64,
     "height": 64,

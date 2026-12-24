@@ -3,7 +3,6 @@ import { heroOfTheGame } from './secondary-skills.js'
 
 export const HEROES_FOR_HIRE = 2
 export const MAX_HEROES_PER_PLAYER = 8
-const RUMOUR_OPENING = 'After a generous tip, the barkeep whispers:'
 
 export const TAVERN_ROLE_RETREATED = 'retreated'
 export const TAVERN_ROLE_SURRENDERED = 'surrendered'
@@ -199,16 +198,6 @@ export function rollHeroesForHire({
     }
     return rolled
   })
-}
-
-export function rollRumour(tavern, random) {
-  const rumours = tavern?.rumours ?? []
-  return rumours.length > 0 ? Math.floor(random() * rumours.length) : null
-}
-
-export function rumourText(tavern, rumour) {
-  const text = tavern?.rumours?.[rumour]
-  return text ? `${RUMOUR_OPENING} ${text}` : RUMOUR_OPENING
 }
 
 // An empty slot is taken first; offers saved before heroes had roles were rolled at the week's start.

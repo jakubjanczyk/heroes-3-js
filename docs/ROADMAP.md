@@ -374,7 +374,7 @@ See `docs/notes/2026-10-25-tavern.md`.
 - [x] Only the two heroes offered at the start of a week bring a starting army; a hero who takes a hired one's place brings a single first-level creature
 - [ ] Heroes of the other classes and factions; at the start of each week the left-most hero is of the faction the player started as, whichever tavern it is
 - [x] The Thieves' Guild button opens the Thieves' Guild (8.1.17)
-- [ ] Rumours about the other players (6.2) and the Grail (7.11)
+- [x] Rumours about the other players (6.2); those about the Grail come with 7.11
 
 #### 4.5.5 A defeated hero
 See `docs/notes/2026-10-26-defeated-hero.md`.
@@ -843,7 +843,7 @@ See `docs/notes/2026-10-21-town-buildings.md`.
   - Citadel: moat + tower, +50% creature growth
   - Castle: 2 towers, +100% creature growth (replaces the Citadel's +50%, doesn't add to it)
 - [ ] **Tavern**: recruit heroes, +1 morale to visiting hero
-  - [ ] Rumours, in one part: the rumour of the week is one from the game's list, one of the scenario's own, or a hint about the player with the strongest army, the highest income or the most artifacts; see `docs/notes/2026-10-25-tavern.md`, "Rumours". The hint about the most obelisks and those about the Grail come with 7.11
+  - [x] Rumours, in one part: the rumour of the week is one from the game's list, one of the scenario's own, or a hint about the player with the strongest army, the highest income or the most artifacts; see `docs/notes/2026-10-25-tavern.md`, "Rumours". The hint about the most obelisks and those about the Grail come with 7.11
 - [x] **Marketplace**: trade resources (exchange ratios depend on marketplace count), 7.16.1
   - [ ] Giving resources to another player, with hot-seat (8.2)
 - [x] **Resource Silo**: provides +1 of a specific resource per day (faction-dependent)

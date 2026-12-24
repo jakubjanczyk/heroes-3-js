@@ -20,6 +20,8 @@ import {
 } from './app.utils.js'
 import {
   aHero,
+  aMine,
+  anArtifactDefinition,
   aPrison,
   aScenario,
   aTown,
@@ -151,14 +153,6 @@ describe('town tavern behavior', () => {
       await openTavern(user)
 
       expect(queryTavern()).toBeTruthy()
-    })
-
-    test("the tavern window tells the barkeep's rumour", async () => {
-      await startInTavern()
-
-      expect(readTavernRumour()).toBe(
-        'After a generous tip, the barkeep whispers: Griffins strike back at every attacker, however many come at them in a round.'
-      )
     })
 
     test('the tavern window offers two heroes for 2500 gold', async () => {
@@ -807,6 +801,208 @@ describe('town tavern behavior', () => {
       )
 
       expect(readHeroesForHire()[0]).toBe('Dax')
+    })
+  })
+
+  describe("the barkeep's rumour", () => {
+    const ROLL_OF_THE_GAMES_LIST = 0
+    const ROLL_OF_THE_SCENARIOS_OWN = 0.5
+    const ROLL_OF_A_HINT_ABOUT_THE_PLAYERS = 0.99
+
+    const FIRST_OF_THE_GAMES_LIST = 'After a generous tip, the barkeep whispers: Blood is thick.'
+    const LAST_OF_THE_GAMES_LIST = 'After a generous tip, the barkeep whispers: Swans swim.'
+    const SCENARIOS_OWN = 'After a generous tip, the barkeep whispers: The bridge is out.'
+    const RED_IS_STRONGEST =
+      'After a generous tip, the barkeep whispers: Red has the most powerful forces.'
+    const BLUE_IS_STRONGEST =
+      'After a generous tip, the barkeep whispers: Blue has the most powerful forces.'
+    const RED_EARNS_MOST = 'After a generous tip, the barkeep whispers: Red earns the most gold.'
+    const RED_HAS_MOST_ARTIFACTS =
+      'After a generous tip, the barkeep whispers: Red has found the most artifacts.'
+
+    const SMALL_ARMY = [{ creature: 'PIKEMAN', count: 10 }]
+    const BIGGER_ARMY = [{ creature: 'PIKEMAN', count: 11 }]
+
+    const { VILLAGE_HALL, TAVERN: TAVERN_BUILDING } = gameDefinitions.buildings
+    const noBuildingThatRaisesIncome = {
+      buildings: { VILLAGE_HALL, TAVERN: TAVERN_BUILDING },
+      towns: { CASTLE: { ...gameDefinitions.towns.CASTLE, buildings: {} } }
+    }
+
+    const rumourDefinitions = {
+      ...gameDefinitions,
+      ...noBuildingThatRaisesIncome,
+      mines: readGameData('mines.json'),
+      artifacts: {
+        ...gameDefinitions.artifacts,
+        TRINKET: anArtifactDefinition().withName('Trinket').build()
+      },
+      tavern: { ...gameDefinitions.tavern, rumours: ['Blood is thick.', 'Swans swim.'] }
+    }
+
+    const aRedHero = () => aHero().withName('Sir Christian').withArmy(SMALL_ARMY).at(0, 12)
+    const aBlueHero = () =>
+      aHero().withId('hero-2').withName('Ada').ownedBy('blue').withArmy(SMALL_ARMY).at(8, 12)
+    const aTanHero = () =>
+      aHero().withId('hero-3').withName('Bea').ownedBy('tan').withArmy(SMALL_ARMY).at(12, 12)
+    const aBlueTown = () => aTown().withId('town-3').named('Bluewater').ownedBy('blue').at(20, 3)
+    const aTanTown = () => aTown().withId('town-4').named('Tanwater').ownedBy('tan').at(28, 3)
+    const aRedMine = () => aMine().ownedByPlayer().at(4, 9)
+    const aBlueMine = () => aMine().withId('mine-2').ownedBy('blue').at(20, 9)
+
+    const aRumourScenario = ({ red = aRedHero(), blue = aBlueHero(), others = [] } = {}) =>
+      aTavernScenario()
+        .withSize(32, 13)
+        .withEntities(red, blue, aWhitemoon(), aBlueTown(), ...others)
+        .withRockAround(8, 12)
+        .withRockAround(12, 12)
+        .withDefinitions(rumourDefinitions)
+
+    async function startWithRoll(scenario, roll, { eventLog } = {}) {
+      const rolls = { next: roll }
+      const { user } = await setupApp(scenario, { random: () => rolls.next, eventLog })
+      return { user, rolls }
+    }
+
+    async function hearInTheFirstWeek(scenario, roll) {
+      const app = await startWithRoll(scenario, roll)
+      await openTavernIn(app.user)
+      return app
+    }
+
+    async function hearInTheSecondWeek(scenario, roll, options) {
+      const app = await startWithRoll(scenario, roll, options)
+      await endTurns(app.user, 7)
+      await openTavernIn(app.user)
+      return app
+    }
+
+    test("tells a rumour from the game's list", async () => {
+      await hearInTheFirstWeek(aRumourScenario(), ROLL_OF_THE_GAMES_LIST)
+
+      expect(readTavernRumour()).toBe(FIRST_OF_THE_GAMES_LIST)
+    })
+
+    test("tells one of the scenario's own rumours", async () => {
+      await hearInTheFirstWeek(
+        aRumourScenario().withRumours(['The bridge is out.']),
+        ROLL_OF_THE_SCENARIOS_OWN
+      )
+
+      expect(readTavernRumour()).toBe(SCENARIOS_OWN)
+    })
+
+    test("tells one from the game's list when the scenario has none of its own", async () => {
+      await hearInTheFirstWeek(aRumourScenario(), ROLL_OF_THE_SCENARIOS_OWN)
+
+      expect(readTavernRumour()).toBe(LAST_OF_THE_GAMES_LIST)
+    })
+
+    test('tells which player has the most powerful forces', async () => {
+      await hearInTheSecondWeek(
+        aRumourScenario({ blue: aBlueHero().withArmy(BIGGER_ARMY) }),
+        ROLL_OF_A_HINT_ABOUT_THE_PLAYERS
+      )
+
+      expect(readTavernRumour()).toBe(BLUE_IS_STRONGEST)
+    })
+
+    test('tells which player earns the most gold', async () => {
+      await hearInTheSecondWeek(
+        aRumourScenario({ others: [aRedMine()] }),
+        ROLL_OF_A_HINT_ABOUT_THE_PLAYERS
+      )
+
+      expect(readTavernRumour()).toBe(RED_EARNS_MOST)
+    })
+
+    test('tells which player has found the most artifacts', async () => {
+      await hearInTheSecondWeek(
+        aRumourScenario({ red: aRedHero().withArtifacts(['TRINKET']) }),
+        ROLL_OF_A_HINT_ABOUT_THE_PLAYERS
+      )
+
+      expect(readTavernRumour()).toBe(RED_HAS_MOST_ARTIFACTS)
+    })
+
+    test('tells no hint for which players are tied', async () => {
+      const redAndBlueEarnTheSame = [aRedMine(), aBlueMine(), aTanHero(), aTanTown()]
+
+      await hearInTheSecondWeek(
+        aRumourScenario({
+          red: aRedHero().withArmy(BIGGER_ARMY),
+          others: redAndBlueEarnTheSame
+        }),
+        ROLL_OF_A_HINT_ABOUT_THE_PLAYERS
+      )
+
+      expect(readTavernRumour()).toBe(RED_IS_STRONGEST)
+    })
+
+    test("tells one from the game's list when the players are tied in everything", async () => {
+      await hearInTheSecondWeek(aRumourScenario(), ROLL_OF_A_HINT_ABOUT_THE_PLAYERS)
+
+      expect(readTavernRumour()).toBe(LAST_OF_THE_GAMES_LIST)
+    })
+
+    test('tells no hint about the players in the first week', async () => {
+      await hearInTheFirstWeek(
+        aRumourScenario({ others: [aRedMine()] }),
+        ROLL_OF_A_HINT_ABOUT_THE_PLAYERS
+      )
+
+      expect(readTavernRumour()).toBe(LAST_OF_THE_GAMES_LIST)
+    })
+
+    test("is the same in the player's other tavern", async () => {
+      const { user, rolls } = await hearInTheFirstWeek(
+        aRumourScenario({ others: [aGreywater()] }),
+        ROLL_OF_THE_GAMES_LIST
+      )
+      await closeTavern(user)
+      await leaveTown(user)
+      rolls.next = ROLL_OF_A_HINT_ABOUT_THE_PLAYERS
+
+      await openTavernIn(user, 'Greywater')
+
+      expect(readTavernRumour()).toBe(FIRST_OF_THE_GAMES_LIST)
+    })
+
+    test('stays the same after a hero is hired', async () => {
+      const { user, rolls } = await hearInTheFirstWeek(aRumourScenario(), ROLL_OF_THE_GAMES_LIST)
+      rolls.next = ROLL_OF_A_HINT_ABOUT_THE_PLAYERS
+
+      await hireHero(user, 'Orrin')
+      await openTavern(user)
+
+      expect(readTavernRumour()).toBe(FIRST_OF_THE_GAMES_LIST)
+    })
+
+    test('is a new one in a new week', async () => {
+      const { user, rolls } = await hearInTheFirstWeek(aRumourScenario(), ROLL_OF_THE_GAMES_LIST)
+      await closeTavern(user)
+      await leaveTown(user)
+      rolls.next = ROLL_OF_THE_SCENARIOS_OWN
+
+      await endTurns(user, 7)
+      await openTavernIn(user)
+
+      expect(readTavernRumour()).toBe(LAST_OF_THE_GAMES_LIST)
+    })
+
+    test("after a reload, is still the week's rumour, though the players' standing has changed", async () => {
+      const scenario = aRumourScenario({ blue: aBlueHero().withArmy(BIGGER_ARMY) })
+      const eventLog = createMemoryEventLog()
+      const { user } = await hearInTheSecondWeek(scenario, ROLL_OF_A_HINT_ABOUT_THE_PLAYERS, {
+        eventLog
+      })
+      const redOvertakesBlueByHiring = () => hireHero(user, 'Christian')
+      await redOvertakesBlueByHiring()
+
+      const reloaded = await startWithRoll(scenario, ROLL_OF_THE_GAMES_LIST, { eventLog })
+      await openTavern(reloaded.user)
+
+      expect(readTavernRumour()).toBe(BLUE_IS_STRONGEST)
     })
   })
 })
