@@ -1321,9 +1321,20 @@ The Marketplace and the Trading Post first, then the services one part each. See
 - [ ] **Shipyard** on the map, with boats (7.10)
 
 ### 7.17 Map Garrisons
-- [ ] A garrison standing in a pass: a battle against its creatures, no hero needed; the winner flags it and can leave creatures in it
-- [ ] Only its owner's heroes walk through it; its creatures defend it like a town's garrison
-- [ ] The **Anti-Magic Garrison**: no spells in its battles
+In thirteen small parts. See `docs/notes/2026-12-24-map-garrisons.md`.
+- [ ] 7.17.1 Fighting a neutral garrison: a battle against its creatures, no hero needed; the winner flags it, and the way is open once it is empty
+- [ ] 7.17.2 Garrisons with an owner: that player's heroes walk through, the others' have to fight
+- [ ] 7.17.3 Taking an empty garrison by walking onto it
+- [ ] 7.17.4 The popup shows its owner and its creatures
+- [ ] 7.17.5 Its owner's colour on the minimap
+- [ ] 7.17.6 Leaving creatures in it: the window between the garrison and the visiting hero
+- [ ] 7.17.7 Splitting stacks in that window
+- [ ] 7.17.8 Creatures the scenario says can't be taken out
+- [ ] 7.17.9 The **Anti-Magic Garrison**: no spells in its battles
+- [ ] 7.17.10 No adventure spells from the Anti-Magic Garrison's tile, and no magic for a hero attacked on it
+- [ ] 7.17.11 Computer heroes attack neutral garrisons and other computers'
+- [ ] 7.17.12 Computer heroes attack the player's garrison, and the player plays its side of the battle
+- [ ] 7.17.13 Computer heroes leave creatures in their garrisons
 
 ### 7.18 Scouting Objects
 - [ ] **Redwood Observatory** and **Pillar of Fire**: reveal the map around them
@@ -1334,7 +1345,7 @@ The Marketplace and the Trading Post first, then the services one part each. See
 ### 7.19 Abandoned Mine
 See `docs/notes/2026-12-22-abandoned-mine.md`.
 - [x] 7.19.1 A mine infested with 100 to 249 Troglodytes: the hero fights them, then the mine is flagged like the others (3.3) and gives one resource drawn when the game starts, never wood
-- [ ] 7.19.2 Leaving creatures in any mine to guard it against the other players, with the garrison window of 7.17
+- [ ] 7.19.2 Leaving creatures in any mine to guard it against the other players, with the garrison window of 7.17.6
 
 ### 7.20 Signs and Ocean Bottles
 See `docs/notes/2026-12-06-signs.md`.
@@ -1724,7 +1735,7 @@ What most real maps use and the roadmap had not planned. The data-only objects c
 74. Trading and services (7.16): the Marketplace (6.2), then the Trading Post, then Hill Fort, University, Refugee Camp, Black Market, Sanctuary, Altar of Sacrifice
 75. Quests (7.14): Keymaster's Tent and Border Guard, then Seer's Hut and Quest Guard, then the Quest Log
 76. Prison (7.15)
-77. Map garrisons (7.17) and the Abandoned Mine (7.19)
+77. Map garrisons (7.17), in thirteen small parts: fighting a neutral one, owners, taking an empty one, the popup, the minimap, leaving creatures, splitting stacks, creatures that stay, the Anti-Magic Garrison (two parts), the computer (three parts); and the Abandoned Mine (7.19), whose guards (7.19.2) need 7.17.6
 78. Scouting objects (7.18)
 79. Weekly events (7.23) and tavern rumours (6.2)
 80. Map events (7.22)
