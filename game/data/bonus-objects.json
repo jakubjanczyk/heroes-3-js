@@ -334,6 +334,22 @@
       "gives": "You discover a tall gaslight tower. You light it, which produces enough light to penetrate the subterranean darkness."
     }
   },
+  "HUT_OF_THE_MAGI": {
+    "name": "Hut of the Magi",
+    "visits": "always",
+    "reveals": { "radius": 10, "around": "EYE_OF_THE_MAGI" },
+    "messages": {
+      "gives": "You enter a rickety hut and talk to the magician who lives there. He tells you of places near and far which may aid you in your journeys."
+    }
+  },
+  "EYE_OF_THE_MAGI": {
+    "name": "Eye of the Magi",
+    "visits": "always",
+    "standsBeside": true,
+    "messages": {
+      "gives": "This strange eye turns and studies you as you approach. After a few moments, it returns to its slow scan of the area. You can't help but feel like someone, or something, is using this eye to spy from another location."
+    }
+  },
   "FAERIE_RING": {
     "name": "Faerie Ring",
     "description": "+1 Luck until the next battle",

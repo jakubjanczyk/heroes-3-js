@@ -5,7 +5,7 @@ Roadmap 7.18, work order 78: map objects that uncover the fog of war, or bring i
 ## The parts
 
 - **7.18.1 Redwood Observatory and Pillar of Fire**: built, below.
-- **7.18.2 Hut of the Magi and Eye of the Magi**: the hut reveals around every eye, and the view goes to each eye in turn. Planned, below.
+- **7.18.2 Hut of the Magi and Eye of the Magi**: the hut reveals around every eye, and the view goes to each eye in turn. Built, below.
 - **7.18.3 Cartographers**: a price, once per player, and a reveal by terrain instead of distance.
 - **7.18.4 Cover of Darkness**, the map object and Necropolis's building: the first thing that covers explored tiles again.
 
@@ -73,7 +73,7 @@ Already covered, so no new test: the message and name of a bonus object, scenari
 
 # 7.18.2 Hut of the Magi and Eye of the Magi
 
-Planned, not built.
+Built.
 
 ## The rules, as checked
 
@@ -114,7 +114,7 @@ Checked against the Heroes 3 wiki's raw page source (`Hut_of_the_Magi`, `Eye_of_
 - **Minimap and fog view**: nothing to change; both already redraw on the visit's fact since 7.18.1, and the minimap's frame follows the camera.
 - **Not touched**: `visitable-objects.module.js`, `quests.js` and `visits.js` (7.14.5a), `interaction-outcomes.js`, `battle-defenders.js` and the map presentation (7.17.1).
 - **Shared data files**: in `bonus-objects.json` put both entries right after `PILLAR_OF_FIRE`; in `scenarios/scenario.json` right after `redwood-observatory-1`, away from the seer's huts.
-- **Demo map**: a hut at (11, 20), 7 steps from Valeska, its walkable right tile on (12, 20); eyes at (45, 45) and (58, 33), outside what the Redwood Observatory at (17, 15) reveals. The tiles are free and cut nothing off, by a search of the map's tiles that also counted the spots planned in 7.14.5a, 7.16.10a and 7.17.1. Not walked in the app yet.
+- **Demo map**: a hut at (11, 20), 7 steps from Valeska, its walkable right tile on (12, 20); eyes at (45, 45) and (58, 33), outside what the Redwood Observatory at (17, 15) reveals. The tiles are free and cut nothing off, by a search of the map's tiles that also counted the spots planned in 7.14.5a, 7.16.10a and 7.17.1. Walked in the app: the hut starts under the fog, so Valeska walks to (11, 17) first.
 - **`docs/notes/2026-10-29-visitable-objects.md`**: `around` in the `reveals` row.
 - **Refactor**: none worth it.
 - **Tests**: `behavior.scouting-objects.test.js`, with its own definitions (a hut and an eye with a radius other than 10 and other than a hero's 5). `getMapViewCentreTile` and `panCamera` from `adventure-map.utils.js`, `viewportSize` as in `behavior.camera.test.js`, a map wide enough that no eye is near an edge, `waitMs` for the 2 seconds.
