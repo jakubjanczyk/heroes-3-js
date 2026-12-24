@@ -23,7 +23,7 @@ import {
   visitableDefinition
 } from '../visitable-objects/definitions.js'
 
-// A player out of the game leaves their mines and dwellings without a flag.
+// A player out of the game leaves their mines, dwellings and garrisons without a flag.
 function unflagObjectsOf(objects, { player }) {
   return Object.fromEntries(
     Object.entries(objects).map(([objectId, object]) => [
@@ -64,13 +64,17 @@ export const garrisonsSlice = {
     Object.fromEntries(
       (scenario?.entities ?? [])
         .filter(isGarrison)
-        .map(({ id, type, garrison }) => [id, { type, owner: null, garrison: garrison ?? [] }])
+        .map(({ id, type, owner, garrison }) => [
+          id,
+          { type, owner: owner ?? null, garrison: garrison ?? [] }
+        ])
     ),
   on: {
     'fact.garrison.captured': (garrisons, { entityId, owner }) =>
       updateObject(garrisons, entityId, () => ({ owner })),
     'fact.garrison.creatures.changed': (garrisons, { entityId, garrison }) =>
-      updateObject(garrisons, entityId, () => ({ garrison }))
+      updateObject(garrisons, entityId, () => ({ garrison })),
+    'fact.player.vanquished': unflagObjectsOf
   }
 }
 
@@ -367,8 +371,11 @@ export function garrisonCreatures(state, garrisonId) {
   return state.garrisons[garrisonId]?.garrison ?? []
 }
 
-export function isGarrisonDefended(state, garrisonId) {
-  return hasCreatures(garrisonCreatures(state, garrisonId))
+export function isGarrisonDefendedAgainst(state, garrisonId, player) {
+  return (
+    state.garrisons[garrisonId]?.owner !== player &&
+    hasCreatures(garrisonCreatures(state, garrisonId))
+  )
 }
 
 export function garrisonIdsOf(state, player) {
