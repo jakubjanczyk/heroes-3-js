@@ -318,6 +318,22 @@
       "noWisdom": "You come across a lavish shrine attended by a group of high priests.  In exchange for your protection, they agree to teach you a sophisticated spell - {spell}. Unfortunately, you do not have the wisdom to understand the spell, and are unable to learn it."
     }
   },
+  "REDWOOD_OBSERVATORY": {
+    "name": "Redwood Observatory",
+    "visits": "always",
+    "reveals": { "radius": 20 },
+    "messages": {
+      "gives": "From the top of the observatory, you are able to see distant lands."
+    }
+  },
+  "PILLAR_OF_FIRE": {
+    "name": "Pillar of Fire",
+    "visits": "always",
+    "reveals": { "radius": 20 },
+    "messages": {
+      "gives": "You discover a tall gaslight tower. You light it, which produces enough light to penetrate the subterranean darkness."
+    }
+  },
   "FAERIE_RING": {
     "name": "Faerie Ring",
     "description": "+1 Luck until the next battle",
