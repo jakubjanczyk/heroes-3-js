@@ -6,22 +6,19 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 import { parseArgs, promisify } from 'node:util'
 
 import { freeTilesNextTo, loadWorld, readDemoScenario } from './demo-map.mjs'
+import {
+  createPlayer,
+  openGame,
+  SHOT_MONSTER_ID,
+  VIEWPORTS,
+  watchForPageErrors
+} from './play-app.mjs'
 
 // Playwright isn't a dependency of the repo: cloud sessions have it installed globally, which only
 // require() finds (through NODE_PATH).
 const { chromium } = createRequire(import.meta.url)('playwright')
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
-
-const VIEWPORTS = {
-  desktop: { viewport: { width: 1280, height: 800 } },
-  phone: {
-    viewport: { width: 844, height: 390 },
-    isMobile: true,
-    hasTouch: true,
-    deviceScaleFactor: 2
-  }
-}
 
 const usage = `Usage: node scripts/screenshot.mjs <steps.mjs> [--out dir] [--viewports desktop,phone] [--port 8181] [--video]
 
@@ -60,19 +57,6 @@ if (unknownViewport) {
   process.exit(1)
 }
 
-async function waitForServer(url, attempts = 50) {
-  for (let attempt = 0; attempt < attempts; attempt += 1) {
-    try {
-      const response = await fetch(url)
-      if (response.ok) return
-    } catch {}
-    await new Promise((resolve) => setTimeout(resolve, 100))
-  }
-  throw new Error(`The static server did not answer at ${url}`)
-}
-
-const SHOT_MONSTER_ID = 'monster-shot'
-
 function createScenarioHelpers(world) {
   const freeTileNextTo = (tile) => {
     const [free] = freeTilesNextTo(world, tile)
@@ -89,6 +73,8 @@ function createScenarioHelpers(world) {
       kind: 'MONSTER',
       type,
       count,
+      // Any other would sometimes offer to join instead of fighting.
+      disposition: 'SAVAGE',
       tile: freeTileNextTo(demoHero.tile)
     }
     return {
@@ -104,6 +90,17 @@ function createScenarioHelpers(world) {
   return { freeTileNextTo, withMonsterNextToHero }
 }
 
+async function waitForServer(url, attempts = 50) {
+  for (let attempt = 0; attempt < attempts; attempt += 1) {
+    try {
+      const response = await fetch(url)
+      if (response.ok) return
+    } catch {}
+    await new Promise((resolve) => setTimeout(resolve, 100))
+  }
+  throw new Error(`The static server did not answer at ${url}`)
+}
+
 async function loadScenario() {
   if (!stepsModule.scenario) return null
   if (typeof stepsModule.scenario !== 'function') return stepsModule.scenario
@@ -111,133 +108,8 @@ async function loadScenario() {
   return stepsModule.scenario(demo, createScenarioHelpers(await loadWorld(demo)))
 }
 
-function createBattleHelpers(page, viewportName, scenario, walkTo) {
-  const battle = () => page.getByRole('dialog', { name: 'Battle' })
-  const battlefield = () => battle().getByRole('grid', { name: 'Battlefield' })
-  const book = () => page.getByRole('dialog', { name: 'Spell book' })
-
-  // Rows and columns are counted as in the behavior tests: row 1 at the top, column 1 on the
-  // attacker's side.
-  const hex = (row, column) =>
-    battlefield()
-      .locator(`[role="row"][aria-rowindex="${row}"]`)
-      .locator(`[role="gridcell"][aria-colindex="${column + 1}"]`)
-  const stackHex = (name) =>
-    battlefield()
-      .getByRole('gridcell')
-      .filter({ has: page.getByRole('img', { name, exact: true }) })
-      .first()
-
-  // The hex takes the pointer, not the stack drawn on it, and a hex out of reach is
-  // aria-disabled though the game still takes the click (to cast or shoot), hence force.
-  const press = (locator) =>
-    viewportName === 'phone' ? locator.tap({ force: true }) : locator.click({ force: true })
-  const clickHex = (row, column) => press(hex(row, column))
-  const clickStack = (name) => press(stackHex(name))
-
-  async function startBattle(monsterId = SHOT_MONSTER_ID) {
-    const monster = scenario?.entities.find(({ id }) => id === monsterId)
-    if (!monster) throw new Error(`No ${monsterId} on the map: use withMonsterNextToHero`)
-    await walkTo(monster.tile.x, monster.tile.y)
-    await battlefield().waitFor()
-    await page.waitForTimeout(500)
-  }
-
-  // Opens the battle's spell book, turns pages until the spell shows and casts it on a stack
-  // (by its name, "Skeletons") or a hex ({ row, column }). The hero needs the spell points.
-  async function castSpell(name, { on } = {}) {
-    await press(battle().getByRole('button', { name: 'Cast spell' }))
-    await book().waitFor()
-    const spell = book().getByRole('button', { name, exact: true })
-    for (let turned = 0; (await spell.count()) === 0; turned += 1) {
-      if (turned > 10) throw new Error(`"${name}" isn't in the hero's spell book`)
-      await press(book().getByRole('button', { name: 'Next page', exact: true }))
-    }
-    await press(spell)
-    if (typeof on === 'string') await clickStack(on)
-    else if (on) await clickHex(on.row, on.column)
-    await page.waitForTimeout(500)
-  }
-
-  return { battle, hex, stackHex, clickHex, clickStack, startBattle, castSpell }
-}
-
-// Where the tile's centre is on the screen, and what a click there would hit when not the map.
-const placeOfTile = (tile) =>
-  tile.evaluate((element) => {
-    const box = element.getBoundingClientRect()
-    const map = element.closest('.viewport')
-    const view = map.getBoundingClientRect()
-    const x = box.x + box.width / 2
-    const y = box.y + box.height / 2
-    const hit = document.elementFromPoint(x, y)
-    return {
-      x,
-      y,
-      left: x < view.left + box.width,
-      right: x > view.right - box.width,
-      up: y < view.top + box.height,
-      down: y > view.bottom - box.height,
-      coveredBy: map.contains(hit) ? null : (hit?.outerHTML.slice(0, 120) ?? 'nothing')
-    }
-  })
-
-const arrowKeysToward = ({ left, right, up, down }) =>
-  Object.entries({ ArrowLeft: left, ArrowRight: right, ArrowUp: up, ArrowDown: down })
-    .filter(([, needed]) => needed)
-    .map(([key]) => key)
-
-// Scrolls the map with the arrow keys until the tile can be clicked. A tile at the map's edge stays
-// at the edge of the screen, so it stops once a key press no longer moves the tile.
-async function scrollToTile(page, tile) {
-  let place = await placeOfTile(tile)
-  for (let presses = 0; presses < 500; presses += 1) {
-    const before = place
-    for (const key of arrowKeysToward(place)) await page.keyboard.press(key)
-    await page.waitForTimeout(20)
-    place = await placeOfTile(tile)
-    if (place.x === before.x && place.y === before.y) break
-  }
-  if (place.coveredBy) throw new Error(`A click on the tile would hit ${place.coveredBy}`)
-  return place
-}
-
 function createHelpers(page, viewportName, scenario) {
   let shotCount = 0
-  const tile = (x, y) => page.locator(`.terrain-tile[data-x="${x}"][data-y="${y}"]`)
-
-  // The mouse or finger lands on the layer drawn above the tiles, so the click goes to the place on
-  // the screen, not to the tile's element: a map that ignores real clicks must not pass here.
-  async function clickTile(x, y) {
-    const place = await scrollToTile(page, tile(x, y))
-    if (viewportName === 'phone') await page.touchscreen.tap(place.x, place.y)
-    else await page.mouse.click(place.x, place.y)
-  }
-
-  const dialog = () => page.getByRole('dialog').last()
-
-  const heroTile = (heroId) =>
-    page.evaluate((heroId) => {
-      const hero = document.querySelector(`.entity--hero[data-entity-id="${heroId}"]`)
-      return hero ? `${hero.dataset.tileX},${hero.dataset.tileY}` : null
-    }, heroId)
-
-  // Done once a dialog opens or the hero has stood still for a second: a pickup, a monster or a
-  // blocked step stops the hero before the clicked tile.
-  async function walkTo(x, y, heroId = 'hero-1') {
-    await clickTile(x, y)
-    await clickTile(x, y)
-    let lastTile = await heroTile(heroId)
-    let stillFor = 0
-    for (let waited = 0; waited < 60_000 && stillFor < 1000; waited += 250) {
-      await page.waitForTimeout(250)
-      if ((await page.getByRole('dialog').count()) > 0) break
-      const tileNow = await heroTile(heroId)
-      stillFor = tileNow === lastTile ? stillFor + 250 : 0
-      lastTile = tileNow
-    }
-    return lastTile
-  }
 
   async function shot(name) {
     shotCount += 1
@@ -251,14 +123,7 @@ function createHelpers(page, viewportName, scenario) {
     return file
   }
 
-  return {
-    tile,
-    clickTile,
-    dialog,
-    walkTo,
-    shot,
-    ...createBattleHelpers(page, viewportName, scenario, walkTo)
-  }
+  return { ...createPlayer(page, { isTouch: viewportName === 'phone', scenario }), shot }
 }
 
 // Playwright records VP8 WebM, which Safari on a phone doesn't play, so the run is re-encoded to
@@ -300,21 +165,11 @@ async function run(browser, baseUrl, scenario, viewportName) {
   })
   const page = await context.newPage()
   const recordingStartedAt = Date.now()
-  const reportProblem = (problem) => {
+  watchForPageErrors(page, (problem) => {
     pageProblems.push(problem)
     console.error(`[${viewportName}] ${problem}`)
-  }
-  page.on('pageerror', (error) => reportProblem(`page error: ${error.stack ?? error.message}`))
-  page.on('console', (message) => {
-    if (message.type() === 'error') {
-      reportProblem(`console error: ${message.text()} (${message.location().url})`)
-    }
   })
-  if (scenario) {
-    await page.route('**/scenarios/scenario.json', (route) => route.fulfill({ json: scenario }))
-  }
-  await page.goto(baseUrl)
-  await page.locator('.terrain-tile').first().waitFor()
+  await openGame(page, baseUrl, scenario)
   await page.addStyleTag({ content: '.bus-dev-panel { display: none !important; }' })
   const mapShownAfterMs = Date.now() - recordingStartedAt
   try {
