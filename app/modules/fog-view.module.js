@@ -4,6 +4,7 @@ import {
   APP_FACT_HERO_FREED,
   APP_FACT_HERO_MOVED,
   APP_FACT_HERO_SECONDARY_SKILL_LEARNED,
+  APP_FACT_MAP_OBJECT_VISITED,
   APP_FACT_TOWN_BUILDING_BUILT,
   APP_FACT_TOWN_CAPTURED,
   APP_FACT_WORLD_READY,
@@ -54,6 +55,7 @@ export const registerFogViewModule = defineModule(
         { type: APP_FACT_HERO_MOVED, handler: revealExplored },
         { type: APP_FACT_HERO_FREED, handler: revealExplored },
         { type: APP_FACT_HERO_SECONDARY_SKILL_LEARNED, handler: revealExplored },
+        { type: APP_FACT_MAP_OBJECT_VISITED, handler: revealExplored },
         { type: APP_FACT_TOWN_CAPTURED, handler: revealExplored },
         { type: APP_FACT_TOWN_BUILDING_BUILT, handler: revealExplored },
         { type: APP_UI_DEV_FOG_OF_WAR_CHANGED, handler: renderFog }
@@ -68,6 +70,7 @@ export const registerFogViewModule = defineModule(
       APP_FACT_HERO_MOVED,
       APP_FACT_HERO_FREED,
       APP_FACT_HERO_SECONDARY_SKILL_LEARNED,
+      APP_FACT_MAP_OBJECT_VISITED,
       APP_FACT_TOWN_CAPTURED,
       APP_FACT_TOWN_BUILDING_BUILT,
       APP_UI_DEV_FOG_OF_WAR_CHANGED

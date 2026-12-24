@@ -24,6 +24,7 @@ import {
   waitForBattleResults
 } from './battle.utils.js'
 import {
+  aBonusObject,
   aDwelling,
   aHero,
   aMine,
@@ -491,6 +492,43 @@ describe('minimap behavior', () => {
       )
 
       expect(queryMinimapHeroMarker('hero-2')).toBeNull()
+    })
+
+    const aWatchtowerScenario = (...entities) =>
+      aFoggyScenario()
+        .withEntities(aHero().at(2, 2), aBonusObject().withType('WATCHTOWER').at(2, 1), ...entities)
+        .withDefinitions({
+          bonusObjects: {
+            WATCHTOWER: {
+              name: 'Watchtower',
+              visits: 'always',
+              reveals: { radius: 8 },
+              messages: { gives: 'You see distant lands.' }
+            }
+          }
+        })
+
+    async function visitTheWatchtower() {
+      confirmTileClickByDispatch(2, 1)
+      await flushMicrotasks()
+    }
+
+    test('given a town on the tiles an object reveals when the hero visits the object then the town gets its marker', async () => {
+      await setupApp(aWatchtowerScenario(aTown().at(9, 2)).build())
+      expect(getTownDots()).toHaveLength(0)
+
+      await visitTheWatchtower()
+
+      expect(getTownDots().map(getMinimapDotTile)).toEqual([{ x: 9, y: 2 }])
+    })
+
+    test("given another player's hero on the tiles an object reveals when the hero visits the object then that hero gets a marker", async () => {
+      await setupApp(aWatchtowerScenario(aHero().withId('hero-2').ownedBy('blue').at(9, 1)).build())
+      expect(queryMinimapHeroMarker('hero-2')).toBeNull()
+
+      await visitTheWatchtower()
+
+      expect(getMinimapDotTile(queryMinimapHeroMarker('hero-2'))).toEqual({ x: 9, y: 1 })
     })
 
     test('given a dwelling when the minimap renders then its tiles are drawn neutral grey', async () => {
