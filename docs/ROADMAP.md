@@ -1369,7 +1369,7 @@ See `docs/notes/2026-12-06-signs.md`.
 
 ### 7.23 Weekly Events
 - [x] The weeks and months named, with their growth in towns: 6.3.5 and 6.3.6
-- [ ] A creature's month brings new wandering groups of it onto the map (each free land tile 0.5%)
+- [ ] A creature's month brings new wandering groups of it onto the map (each free land tile 0.5%), and the eight creatures of the later factions that can have a month get theirs; see `docs/notes/2026-12-03-special-weeks-and-months.md`, 7.23
 
 ## Milestone 8: AI & Opponents
 
