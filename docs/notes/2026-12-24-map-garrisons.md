@@ -2,7 +2,7 @@
 
 Roadmap 7.17, work order 77: a garrison standing in a pass. Whoever isn't its owner has to beat its creatures to get through.
 
-7.17.1 is built. The later parts are only outlined below.
+7.17.1 is built. 7.17.2 is planned, see the end of this note. The later parts are only outlined below.
 
 ## The parts
 
@@ -60,7 +60,7 @@ horizontal    vertical
               #
 ```
 
-Not checked: the fandom wiki can't be reached from the session, and a web search only led back to the wiki above. Nothing found says what the game does with the creatures of a player who is out of the game.
+Not checked: the fandom wiki can't be reached from the session, and a web search only led back to the wiki above. What becomes of the garrison of a player who is out of the game is under 7.17.2 below.
 
 ## What we decided for 7.17.1
 
@@ -75,7 +75,7 @@ Not checked: the fandom wiki can't be reached from the session, and a web search
 
 ## Agreed or proposed for the later parts
 
-- **7.17.2**: the garrison of a player out of the game keeps its creatures and turns neutral. No source found; to ask.
+- **7.17.2**: planned, see the end of this note.
 - **7.17.3**: a hero who only walks through an empty garrison takes it (engine only; to ask). One who is flying takes it only by landing there. A domain module on `fact.hero.moved` and, for a flying hero, `fact.move.finished`. Computer heroes take empty ones too, as the capture is shared.
 - **7.17.4**: "Garrison", its owner's colour in brackets, then one line per stack: "15 Pikemen" to its owner, "Pack of Pikemen" to others (engine only; to ask). No creature pictures yet (10.1). `flaggedObjectOwner` (`game/heroes/state/map-objects.js:335`) gives the owner line; the creatures go through `withState` (`app/heroes/map-objects.js`) and `game/heroes/info-popup-text.js`.
 - **7.17.5**: `getFlaggedObjectCovering` in `app/heroes/modules/minimap-view.module.js`.
@@ -93,3 +93,59 @@ Not checked: the fandom wiki can't be reached from the session, and a web search
 
 - The parts 7.17.2 to 7.17.13 above.
 - What a garrison shows its owner around it (3 tiles) belongs with 7.17.5, once 7.18.1 has changed the fog.
+
+# 7.17.2 Garrisons with an owner (planned 2026-12-24)
+
+## The rules, as checked
+
+Checked against the Heroes 3 wiki's raw page source (`Garrison`) and an open-source engine's garrison, map loading and end-of-game code. "Engine only" marks what the wiki doesn't say.
+
+- **The owner walks through** without a fight, whatever the garrison holds; enemies have to beat its creatures first (both). The wiki lets allies through too; there are no teams here.
+- **The map gives the owner**, or none (engine only; the wiki speaks of "the player that owns the Garrison").
+- **A player out of the game** loses all their objects to no one, garrisons included. The creatures stay, so everyone has to fight them, as in a neutral garrison (engine only). A web search found nothing on it, and the fandom wiki can't be reached from the session.
+- No text goes with any of this.
+
+## What we decided
+
+- **In the scenario**: `"owner": "blue"`, as a mine or town has. Without it the garrison is neutral, as now.
+- **No new saved fact**: the owner at the start comes from the scenario, later ones from `fact.garrison.captured`; `fact.player.vanquished` makes it neutral.
+- **The cursor** over the player's own garrison is the horse of a place to visit, as over an empty one now; the swords stay for one the hero has to fight.
+- **Computer heroes** walk through their own player's garrisons, since they use the same routes. One they would have to fight is still a wall to them (7.17.11, 7.17.12).
+- **Not yet**: a hero stopping on their own garrison opens no window (7.17.6); the popup and the status bar don't name the owner (7.17.4); nor does the minimap (7.17.5). An empty garrison of another player lets everyone through and keeps its flag (7.17.3).
+
+## How to build it
+
+No refactor first: the town already has the same rule (`isDefendedAgainst`, `game/heroes/state/towns.js:276`), and the flag view already draws the owner of every garrison.
+
+- **`game/heroes/state/map-objects.js`**:
+  - `garrisonsSlice` (61): `owner: owner ?? null` from the entity, and `'fact.player.vanquished': unflagObjectsOf` (27), as mines and dwellings have; its comment names only those two;
+  - `isGarrisonDefended` (370) becomes `isGarrisonDefendedAgainst(state, garrisonId, player)`: false for its owner.
+- **`game/heroes/entity-behaviors/garrison.js:10`**: `isOpenTo` gets `heroId` in its context already (`arrivalContext`, `game/systems/hero-routes.js:156`): ask with `heroOwner(state, heroId)`, as `town.js` does.
+- **`app/heroes/modules/adventure-cursor.module.js:120`**: `hasGarrisonToFight` asks with `viewingPlayer(current)`.
+- **No change** to the battle, `app/events.js`, the computer's module or `owner-flag-view.module.js`, which redraws on `fact.player.vanquished` already.
+- **Test helpers**: `aGarrison()` (`tests/behavior/builders.js:235`) needs `ownedBy(player)`, as `aMine()` has. `aPassScenario` in `behavior.map-garrisons.test.js` needs an owner. `beatBlueHero` and `aLastBlueHero` in `behavior.victory.test.js`, `aRowScenario` and `aBlueHero` in `behavior.computer-turns.test.js` are there.
+- **Demo map**, in `scenarios/scenario.json`:
+  - a blue `GARRISON_VERTICAL` at (16, 14), 7 steps from Valeska, closing the way to the Border Guard at (16, 12) and the Red Keymaster's Tent at (17, 9);
+  - a red `GARRISON` with creatures at (1, 9), 12 steps from Valeska, whom it lets through to the Faerie Ring, the Griffin Conservatory and the Windmill;
+  - `seers-hut-6` stands at (9, 21), on a tile the garrison at (9, 20) blocks: 7.14.5a and 7.17.1 were merged without seeing each other. Move the hut to a free tile. The way past the garrison is still closed, as a hut can't be left upwards.
+  - The Altar of Sacrifice (7.16.10a, open PR) takes (9, 13); check where 7.18.2 has put its huts and eyes before placing anything.
+
+## Scenarios for 7.17.2
+
+`tests/behavior/behavior.map-garrisons.test.js`
+
+A garrison with an owner
+- flies its owner's flag from the start
+- lets a hero of its owner walk through without a fight
+- shows its owner the visiting cursor, not the swords
+- has to be fought by a hero of another player
+
+`tests/behavior/behavior.victory.test.js`
+
+A player vanquished
+- a vanquished player's garrison loses its flag
+- a vanquished player's garrison still has to be fought
+
+`tests/behavior/behavior.computer-turns.test.js`
+
+- a blue hero walks through blue's own garrison
