@@ -15,6 +15,7 @@ import { registerDwellingsModule } from './modules/dwellings.module.js'
 import { registerEagleEyeModule } from './modules/eagle-eye.module.js'
 import { registerGameEndModule } from './modules/game-end.module.js'
 import { registerGameEndViewModule } from './modules/game-end-view.module.js'
+import { registerGarrisonsModule } from './modules/garrisons.module.js'
 import { registerHeroArmyModule } from './modules/hero-army.module.js'
 import { registerHeroArtifactsModule } from './modules/hero-artifacts.module.js'
 import { registerHeroDismissalModule } from './modules/hero-dismissal.module.js'
@@ -88,6 +89,7 @@ export const heroesAppContent = Object.freeze({
     registerSummoningPortalModule,
     registerMinesModule,
     registerDwellingsModule,
+    registerGarrisonsModule,
     registerVisitableObjectsModule,
     registerTreasureChestsModule,
     registerHeroLevelsModule,
