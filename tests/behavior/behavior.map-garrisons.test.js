@@ -60,13 +60,17 @@ const SWORDSMEN = [stack('SWORDSMAN', 20)]
 const ONE_ANGEL = [stack('ANGEL', 1)]
 
 // The garrison spans the whole width of the map, so the only way past it is through it.
-const aPassScenario = ({ creatures = PIKEMEN_AND_ARCHERS, army = ARMY_THAT_WINS } = {}) =>
+const aPassScenario = ({
+  creatures = PIKEMEN_AND_ARCHERS,
+  army = ARMY_THAT_WINS,
+  owner = null
+} = {}) =>
   aScenario()
     .withSize(3, 5)
     .withEntities(
       aHero().withName('Sir Christian').withArmy(army).at(HERO_START.x, HERO_START.y),
       aHero().withId('hero-2').withName('Valeska').withArmy(ARMY_THAT_WINS).at(0, 4),
-      aGarrison().withCreatures(creatures).at(ENTRANCE.x, ENTRANCE.y)
+      aGarrison().withCreatures(creatures).ownedBy(owner).at(ENTRANCE.x, ENTRANCE.y)
     )
     .withDefinitions(definitions)
 
@@ -121,6 +125,41 @@ describe('map garrisons behavior', () => {
       expectHeroAt(BEYOND.x, BEYOND.y)
       await walkTo(BELOW)
 
+      expectHeroAt(BELOW.x, BELOW.y)
+    })
+  })
+
+  describe('a garrison with an owner', () => {
+    test("flies its owner's flag from the start", async () => {
+      await setupApp(aPassScenario({ owner: 'blue' }))
+
+      expect(readOwnerFlags(getGarrisonEntity())).toEqual(['Blue player flag'])
+    })
+
+    test('lets a hero of its owner walk through without a fight', async () => {
+      await setupApp(aPassScenario({ owner: 'red' }))
+
+      await walkTo(BEYOND)
+
+      expect(queryBattleScreen()).toBeNull()
+      expectHeroAt(BEYOND.x, BEYOND.y)
+    })
+
+    test('shows its owner the visiting cursor, not the swords', async () => {
+      const { user } = await setupApp(aPassScenario({ owner: 'red' }))
+      await loadAppStyles()
+
+      await hoverTile(user, ENTRANCE.x, ENTRANCE.y)
+
+      expect(getMapCursor()).toBe('visit')
+    })
+
+    test('has to be fought by a hero of another player', async () => {
+      await setupApp(aPassScenario({ owner: 'blue' }))
+
+      await walkTo(ENTRANCE)
+
+      expect(queryBattleScreen()).toBeTruthy()
       expectHeroAt(BELOW.x, BELOW.y)
     })
   })

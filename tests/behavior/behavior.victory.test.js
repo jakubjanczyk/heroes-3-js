@@ -6,6 +6,7 @@ import {
   confirmTileClickByDispatch,
   expectHeroAt,
   getDwellingEntity,
+  getGarrisonEntity,
   getHeroEntity,
   getMineEntity,
   readOwnerFlags
@@ -34,11 +35,21 @@ import {
   clickBattleButton,
   closeBattleResults,
   LOWEST_ROLLS,
+  queryBattleScreen,
   reloadBattle,
   startBattle,
   waitForBattleResults
 } from './battle.utils.js'
-import { ARMY_THAT_WINS, aDwelling, aHero, aMine, aMonster, aScenario, aTown } from './builders.js'
+import {
+  ARMY_THAT_WINS,
+  aDwelling,
+  aGarrison,
+  aHero,
+  aMine,
+  aMonster,
+  aScenario,
+  aTown
+} from './builders.js'
 import {
   enterTownAt,
   openTavern,
@@ -55,6 +66,7 @@ const definitions = {
   resources: readGameData('resources.json'),
   mines: readGameData('mines.json'),
   dwellings: readGameData('dwellings.json'),
+  garrisons: readGameData('garrisons.json'),
   towns: readGameData('towns.json'),
   buildings: readGameData('buildings.json'),
   tavern: readGameData('tavern.json'),
@@ -96,6 +108,12 @@ const aGame = (...entities) =>
 
 // Blue has only the hero next to the red hero.
 const aLastBlueHero = (...others) => aGame(aRedHero(), aBlueHero().at(1, 5), ...others)
+
+const aBlueGarrison = () =>
+  aGarrison()
+    .ownedBy('blue')
+    .withCreatures([stack('PIKEMAN', 10)])
+    .at(4, 4)
 
 async function beatBlueHero(scenario, options) {
   const app = await startBattle(scenario, options)
@@ -174,6 +192,24 @@ describe('victory behavior', () => {
         mine: readOwnerFlags(getMineEntity()),
         dwelling: readOwnerFlags(getDwellingEntity())
       }).toEqual({ mine: [], dwelling: [] })
+    })
+
+    test("a vanquished player's garrison loses its flag", async () => {
+      const { user } = await beatBlueHero(aLastBlueHero(aBlueGarrison(), aTanHero().at(19, 5)))
+
+      await answerMessage(user, 'OK')
+
+      expect(readOwnerFlags(getGarrisonEntity())).toEqual([])
+    })
+
+    test("a vanquished player's garrison still has to be fought", async () => {
+      const { user } = await beatBlueHero(aLastBlueHero(aBlueGarrison(), aTanHero().at(19, 5)))
+      await answerMessage(user, 'OK')
+
+      confirmTileClickByDispatch(4, 4)
+      await waitMs()
+
+      expect(queryBattleScreen()).toBeTruthy()
     })
 
     test('a vanquished player is not shown under Enemies in the kingdom overview', async () => {

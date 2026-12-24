@@ -5,7 +5,7 @@ import { heroOwner, heroTile } from '../../state/queries.js'
 import { prisonerInFact } from '../prisoners.js'
 import { secondarySkillLevel, startingSecondarySkills } from '../secondary-skills.js'
 import { townBuildingsCatalogue } from '../town-buildings.js'
-import { visitableDefinition } from '../visitable-objects/definitions.js'
+import { revealCentres, visitableDefinition } from '../visitable-objects/definitions.js'
 import { heroById, heroStartingSecondarySkills } from './hero-details.js'
 import { builtIn, townOwner } from './towns.js'
 
@@ -93,7 +93,11 @@ export const fogSlice = createFogSlice({
     ) => {
       const entity = scenario.entities.find(({ id }) => id === entityId)
       const { reveals } = visitableDefinition(definitions, entity)
-      return reveals ? [{ player, center: entity.tile, radius: reveals.radius }] : []
+      return revealCentres(scenario, definitions, entity).map((center) => ({
+        player,
+        center,
+        radius: reveals.radius
+      }))
     },
     'fact.town.captured': ({ entityId, owner = DEFAULT_PLAYER }, context) =>
       townSight(entityId, owner, context),

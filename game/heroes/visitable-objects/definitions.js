@@ -20,6 +20,16 @@ export function visitableDefinition(definitions, { kind, type, townType, buildin
   return definitions?.[DEFINITIONS_KEY_BY_KIND[kind]]?.[type] ?? {}
 }
 
+export function revealCentres(scenario, definitions, entity) {
+  const { reveals } = visitableDefinition(definitions, entity)
+  if (!reveals) {
+    return []
+  }
+  return reveals.around
+    ? scenario.entities.filter(({ type }) => type === reveals.around).map(({ tile }) => tile)
+    : [entity.tile]
+}
+
 export function visitableFootprint(definitions, entity) {
   return visitableDefinition(definitions, entity).footprint ?? []
 }
