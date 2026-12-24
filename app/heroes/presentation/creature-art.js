@@ -1,10 +1,6 @@
-import { campfire, campfirePalette } from './campfire.js'
+import { prepareCastle, prepareUnits } from '../creator/castle.js'
 import { creatures } from './creatures/index.js'
-import { installGriffinStyle } from './griffin-map.js'
-import { roost, roostPalette } from './griffin-roost.js'
-import { griffinVariants } from './griffin-variant.js'
-import landmarks from './landmarks.js'
-import { pixelStrip, stripBackground } from './pixel-strip.js'
+import { applyPlumage, griffinVariants } from './griffin-variant.js'
 
 const byName = new Map()
 const byId = new Map()
@@ -17,67 +13,24 @@ export function mapSprite(id) {
   return byId.get(id)
 }
 
-function installStyle(document, id, selector, background, properties = '') {
-  if (document.getElementById(id)) return
-  const style = document.createElement('style')
-  style.id = id
-  style.textContent = `@layer ui { ${selector} { ${properties} background: ${stripBackground(document, background())} } }`
-  document.head.append(style)
-}
-
 export function installCreatureStyles(document) {
-  if (!document?.head) return
-  installGriffinStyle(document)
-  installStyle(
-    document,
-    'campfire-map-art',
-    '.entity[data-bonus-object-type="CAMPFIRE"]::before',
-    () => pixelStrip(campfirePalette, 28, campfire)
-  )
-  for (const [part, selector, width] of [
-    ['mine', '.entity[data-mine-type="GOLD_MINE"]::before', 96],
-    ['tower', '.entity[data-sprite="windmill"]::before', 40],
-    ['sails', '.entity[data-sprite="windmill"]::after', 40]
-  ]) {
-    installStyle(document, `${part}-map-art`, selector, () =>
-      pixelStrip(landmarks.palette, width, landmarks[part])
-    )
+  if (!document?.head || document.getElementById('castle-units')) return
+  prepareCastle(document)
+  prepareUnits(document)
+  const style = document.createElement('style')
+  style.id = 'castle-units'
+  style.textContent = creatures
+    .map(({ id }) => {
+      const unit = mapSprite(id)
+      return `[data-sprite="${unit}"],[data-creature-art="${unit}"]{--unit:${unit}}`
+    })
+    .join('')
+  document.head.append(style)
+  const custom = griffinVariants.get(document)
+  if (custom) {
+    document.documentElement.dataset.customGriffin = ''
+    applyPlumage(document.documentElement, custom.recipe)
   }
-  for (const { id, palette, map } of creatures) {
-    if (id === 'GRIFFIN') continue // The Griffin flaps separate wings over a fixed body.
-    const key = mapSprite(id)
-    installStyle(
-      document,
-      `${key}-map-art`,
-      `.entity[data-sprite="${key}"][data-nearby]::before`,
-      () => pixelStrip(palette, 40, ...map),
-      `--map-height: ${map[0].trim().split('\n').length};`
-    )
-  }
-}
-
-function installSheet(document, kind, key, creature, variant) {
-  if (kind === 'recruit' || kind === 'standing') {
-    installStyle(
-      document,
-      'creature-courtyard-art',
-      ':is(.creature-art--recruit, .creature-art--standing)::before',
-      () => pixelStrip(roostPalette, 132, roost)
-    )
-  }
-  // Imported creatures use the first battle pose in the two static full-body views.
-  let sheet = kind === 'recruit' ? 'battle' : kind
-  if (!variant && kind !== 'portrait') sheet = 'battle'
-  installStyle(
-    document,
-    `${key}-${sheet}-art`,
-    `[data-creature-art="${key}"]:where([data-sheet="${sheet}"]) > .creature-art__sprite`,
-    () => {
-      if (variant) return variant.art[sheet]
-      return pixelStrip(creature.palette, 64, ...creature[sheet])
-    }
-  )
-  return sheet
 }
 
 export function addCreatureArt(document, frame, name, kind = 'portrait') {
@@ -87,16 +40,12 @@ export function addCreatureArt(document, frame, name, kind = 'portrait') {
       ? byName.get('GRIFFIN')
       : byName.get(name)
   if (!creature) return false
-  const variant = creature.id === 'GRIFFIN' && custom
+  if (kind === 'battle' || kind === 'recruit') prepareUnits(document, true)
   const key = mapSprite(creature.id)
   const art = document.createElement('span')
   art.className = `creature-art creature-art--${kind}`
   art.dataset.creatureArt = key
-  if (!variant && kind !== 'portrait') {
-    art.style.setProperty('--ready-height', creature.readyHeight)
-  }
   art.dataset.motion = creature.motion
-  art.dataset.sheet = installSheet(document, kind, key, creature, variant)
   art.setAttribute('aria-hidden', 'true')
   const sprite = document.createElement('span')
   sprite.className = 'creature-art__sprite'
@@ -115,7 +64,7 @@ function canAnimate(element) {
 
 function playPoses(sprite, poses, timing) {
   const frames = poses.map((pose) => ({
-    backgroundPositionX: `${-64 * pose}px`,
+    '--pose': String(pose),
     easing: 'steps(1)'
   }))
   sprite.animate(frames, timing)
@@ -124,6 +73,11 @@ function playPoses(sprite, poses, timing) {
 export function animateCreatureMove(stack, duration, foot) {
   const sprite = stack.querySelector('.creature-art__sprite')
   if (!canAnimate(sprite)) return
+  if (stack.querySelector('[data-motion="ride"]')) {
+    const start = foot === 1 ? 8 : 12
+    playPoses(sprite, [start, start + 1, start + 2, start + 3, start === 8 ? 12 : 8], { duration })
+    return
+  }
   // A ground step takes one hex. Alternate the leading foot across consecutive steps.
   if (stack.querySelector('[data-motion="walk"], [data-motion="shoot"]')) {
     playPoses(sprite, [foot, 2, 4 - foot], { duration })

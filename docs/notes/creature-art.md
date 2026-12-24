@@ -1,47 +1,31 @@
-# Creature art
+# Creature drawing guide
 
-Open [Creature studies](../../app/heroes/creator/art.html#PIKEMAN) on the running site. Pick any of the 14 Castle units. The gallery pairs each base unit with its upgrade on wide screens. Scroll down to see the Gold Mine, Windmill and Campfire. **Pause** freezes the recruitment and map loops while the pose gallery stays still. In the demo, inspect Lord Haart’s first army slot or open Whitemoon’s Guardhouse to recruit Pikemen.
+Run `npm run dev:static` in the repository root and open [Creature studies](http://localhost:8080/app/heroes/creator/art.html#GRIFFIN) in Chrome. Choose a creature to see its portrait, map figure, recruitment animation and combat poses.
 
-## Castle references
+## How it works
 
-Compare the [standing figures](https://github.com/theheuman/HOMM3Guide/tree/HEAD/img/Castle) and [army portraits](https://github.com/Archibaldero/heroes3-creatures/tree/HEAD/assets/units) at game size. Keep the horse in both cavalry portraits, the crossbows visible at rest and the monks hooded. Separate the bronze Griffin from the pale Royal Griffin even at map scale. Match the town’s blue cloth, warm highlights and cool stone shadows.
+The same WebAssembly module that draws Castle buildings turns compressed lists of gradient stops into CSS. The artwork comes from the project's original separate pose sheets, processed offline. Each portrait and each pose uses a 112 by 112 drawing in a 64 by 64 layout box. The runtime has no source sheets, image URLs, SVG or canvas elements for these drawings.
 
-## Make another set
+The page preloads `units.gradients.gz` for portraits, map drawings, standing poses, Griffin Studio poses, the courtyard, the mine, the windmill and the campfire. The first battle or recruitment figure requests `motion.gradients.gz` for the other poses. Each document shares the resulting stylesheets across stacks. The CSS Paint drawings serve as a fallback if the base worker fails.
 
-Ask for `$creature-art Goblin` in a chat that has this repository’s skills. The importer can also run independently. It needs the repository’s npm dependencies and ImageMagick 7 (`magick`) on the artist’s computer. Players need only a browser.
+CSS changes `--pose` in discrete steps. Combat also drives it through the Web Animations API. A style query on the sprite selects the gradient drawing on its pseudo-element. Portraits use a separate static drawing. Recruitment, the Fort and creature details place the courtyard behind the creature.
 
-Run these commands from the repository root, substituting a creature ID from `game/data/monsters.json` and your own sheet.
+| Pose | Meaning |
+| --- | --- |
+| 0 | Ready |
+| 1–3 | Ground stride or wing beats |
+| 4 | Attack or cast |
+| 5–7 | Recoil, fallen and idle |
+| 8–15 | Eight phases of a mounted stride |
 
-```sh
-node scripts/creature-art.mjs GOBLIN --brief
-node scripts/creature-art.mjs GOBLIN /path/to/goblin.png
-npm run dev:static
-```
+On the map, the standard and Royal Griffins retain separate body and wing gradients in `game/ui/griffin-map.css`. Keep colour under the wing pivot so the shoulder stays solid as it turns. At 160 nearby Griffins the game groups the wings into three shared layers. Below 96 it restores individual motion. Custom Griffins use the Studio poses.
 
-Open [the local preview](http://127.0.0.1:8080/app/heroes/creator/art.html#GOBLIN). To revise an existing set, repeat the import with `--replace`. The ID and both display names come from the game database. The importer writes `app/heroes/presentation/creatures/ID.js` and rebuilds the index beside it. Commit both files. The Pages build needs no art tools.
+## Add or replace one drawing
 
-For the current Castle sheets, add `--castle` to the import command. For example, run `node scripts/creature-art.mjs GRIFFIN /path/to/GRIFFIN.png --replace --castle`. The importer applies the colours in `scripts/castle-colours.mjs` before it builds the palette. The masks use the source colours and the position within each figure to distinguish cloth, metal, feathers and skin. Check them again if the drawing changes. Omit the option to keep the sheet’s original colour treatment.
-
-## Drawing contract
-
-The brief describes the poses. Draw them by hand or use an art tool. Supply one square transparent PNG between 192 and 4096 pixels per side. Divide it into nine equal cells. Keep all visible pixels inside each cell with a transparent gutter. Reserve the entire first cell for the bust. Face right and use the same scale for all eight full figures.
-
-| Row | Left | Centre | Right |
-| --- | --- | --- | --- |
-| 1 | Army portrait | Ready | Alternate idle |
-| 2 | Left stride | Passing step | Right stride |
-| 3 | Attack | Recoil | Fallen |
-
-The compiler aligns the feet, scales the poses together, and reduces them to one palette of up to 80 colours. Check the silhouettes at 40 × 48 for the map and 64 × 64 for the portrait and battle. Small highlights and narrow strokes can vanish at those sizes. Larger changes to stance or camera angle need new drawings.
-
-## Runtime
-
-The compiler records the visible height of the ready pose. Each Castle unit and its upgrade share a relative height in `creature-art.css`. The map measures its own first pose once per sheet. Portraits use the available frame independently. CSS uses it to size the whole animation strip so a wider attack never shrinks the standing figure. Map guards keep their original interaction area and can extend above the tile. The Studio Griffin still uses separate 28-pixel-wide body and wing layers with a shared anchor.
-
-The source PNG stays outside the site. JavaScript turns the indexed rows into temporary transparent bitmaps shared across stacks. CSS selects a pose by moving the background. Every nearby map stack can animate. Static portraits use a transparent background. Details and recruitment reuse a meadow overlooking the town’s keep. Recruitment and combat share a pose strip. Reduced motion keeps the poses still.
-
-The importer reads the creature’s abilities. For flyers, draw raised wings, a glide and lowered wings in row two. For riders use three phases of a gallop. For shooters draw the release in the attack cell. The default Griffin now uses the same importer for its portrait and full-body poses. Its map drawing still lives in `griffin-map.js`. Custom designs use `app/heroes/creator/griffin-template.js` because the Studio shader identifies feathers and fur by their original colours. Importing art leaves gameplay, stats, upgrades and saves unchanged.
-
-## Adventure map objects
-
-Run `node scripts/creature-art.mjs --landmarks /path/to/landmarks.png` to replace both drawings in `app/heroes/presentation/landmarks.js`. Use a transparent square with the Gold Mine in the top half, the Windmill tower in the lower left and sails in the lower right. Leave clear gutters. Centre the hub of the sails in their visible bounds so they turn in place. Both landmarks retain their original tile footprints. The mine stays unflagged until capture. Its pennant uses the owner’s colour. The 40 × 48 Windmill tower and its sails share a scale of 1.1. The tower overhangs its entrance tile, with the axle 29 source pixels above the base. Keep the adjacent Campfire clear when changing the scale. The Campfire uses a hand-drawn palette in `app/heroes/presentation/campfire.js`. Only the sails rotate, and only near the viewport with motion enabled.
+1. Match the ID, singular, plural and motion to the existing unit in `app/heroes/presentation/creatures/index.js`. Register it there if necessary. Keep game rules separate.
+2. Prepare an original square transparent source sheet named after the ID outside the site. Leave a transparent gutter around each of nine equal cells. Use a consistent side view facing right, the same relative scale for every body pose and a distinct silhouette for upgrades.
+3. Put the portrait, ready and idle poses in the top row. Put three movement phases in the middle row. Put attack, recoil and fallen in the last row.
+4. With ImageMagick 7 installed, run `node scripts/castle/units/compile.mjs /path/to/sheets CAVALIER` from the repository root. Replace CAVALIER with the target ID. This reuses the other units in the two compiled bundles. Omit the ID to rebuild from the complete external source collection.
+5. Check the material colours in `scripts/castle/units/colours.mjs`, relative height in `game/ui/creature-art.css` and movement in `scripts/castle/units/movement.mjs`. The current mounted stride uses the Cavalier and Champion saddle positions. Adjust the joints for any different mount. Recompile after changing the offline scripts.
+6. Only changes to the C++ renderer or its headers require `sh scripts/castle/build.sh` with Zig installed. The normal static site build copies the precompiled files.
+7. Check the gallery, map, hero panel, both army rows, Fort, recruitment, details and battle on desktop and phone. Look for clipped weapons, changes in scale, loose wings and feet sliding between poses. Check reduced motion and a custom Griffin in Studio.

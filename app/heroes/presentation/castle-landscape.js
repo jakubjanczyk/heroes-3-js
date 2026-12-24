@@ -3,24 +3,25 @@ import { foreground, sites, wallSize } from './castle-sites.js'
 const walls = [
   ['GRIFFIN_TOWER', 'BARRACKS', 152],
   ['BARRACKS', 'GUARDHOUSE', 163],
-  ['GUARDHOUSE', 'ARCHERS_TOWER', 168],
-  ['ARCHERS_TOWER', 'BROTHERHOOD_OF_THE_SWORD', 195]
+  ['GUARDHOUSE', 'ARCHERS_TOWER', 168]
 ]
 
 function connectTowers(landscape, active) {
   landscape.replaceChildren()
-  for (const [west, east, top] of walls) {
-    if (!active.includes(west) || !active.includes(east)) continue
+  for (const [start, endSite, top] of walls) {
+    const west = active.find((id) => baseSite(id) === start)
+    const east = active.find((id) => baseSite(id) === endSite)
+    if (!west || !east) continue
     const [x, , w] = sites[west]
     const [end, , width] = sites[east]
     // Tuck both ends under stone so the join survives fractional display scales.
-    const left = Math.round(x + w / 2) - (west === 'GRIFFIN_TOWER' ? 40 : 16)
-    const right = Math.round(end - width / 2) + (east === 'BROTHERHOOD_OF_THE_SWORD' ? 16 : 12)
+    const left = Math.round(x + w / 2) - (start === 'GRIFFIN_TOWER' ? 40 : 16)
+    const right = Math.round(end - width / 2) + 12
     const wall = landscape.ownerDocument.createElement('span')
     wall.dataset.castleArt = 'WALL'
     wall.style.left = `${left}px`
     wall.style.top = `${top}px`
-    wall.style.transform = `scaleX(${(right - left) / wallSize[0]})`
+    wall.style.transform = `scale(${(right - left) / wallSize[0]}, 0.5)`
     landscape.append(wall)
   }
 }
@@ -29,18 +30,22 @@ function shade(x, y, width, height, opacity = 0.78) {
   return [x, y, width, height, opacity].join(' ')
 }
 
+function baseSite(id) {
+  return id.replace(/^UPG_/, '').replace(/^(CITY_HALL|CAPITOL)$/, 'TOWN_HALL')
+}
+
 function groundShadow(site) {
   const [x, y, w] = sites[site]
-  switch (site) {
+  switch (baseSite(site)) {
     case 'GRIFFIN_BASTION':
       return [shade(x + 2, y, w * 1.4, 8, 0.94)]
     case 'GRIFFIN_TOWER':
     case 'GUARDHOUSE':
     case 'ARCHERS_TOWER':
     case 'BARRACKS':
-    case 'BROTHERHOOD_OF_THE_SWORD':
     case 'CASTLE':
       return [shade(x, y - 2, w * 1.25, 16, 0.64)]
+    case 'BROTHERHOOD_OF_THE_SWORD':
     case 'PORTAL_OF_GLORY':
       return []
     case 'TRAINING_GROUNDS':
@@ -70,17 +75,15 @@ export function castleGround(buildings, visible) {
   buildings.style.setProperty('--castle-shadows', active.flatMap(groundShadow).join(','))
   buildings.style.setProperty(
     '--castle-street',
-    active.filter((site) => ['TAVERN', 'TOWN_HALL', 'BLACKSMITH'].includes(site)).join(' ') ||
-      'none'
+    active
+      .map(baseSite)
+      .filter((site) => ['TAVERN', 'TOWN_HALL', 'BLACKSMITH'].includes(site))
+      .join(' ') || 'none'
   )
 }
 
 export function castleSite(buildingId) {
-  const art = buildingId
-    .replace(/^UPG_/, '')
-    .replace(/^MAGE_GUILD_\d$/, 'MAGE_GUILD_1')
-    .replace(/^(CITY_HALL|CAPITOL)$/, 'TOWN_HALL')
-  return sites[art] && art
+  return Object.hasOwn(sites, buildingId) && buildingId
 }
 
 export function castleBuilding(document, buildingId) {
@@ -89,7 +92,7 @@ export function castleBuilding(document, buildingId) {
   const button = document.createElement('button')
   button.type = 'button'
   button.dataset.castleArt = art
-  button.style.zIndex = String(ground)
+  button.style.zIndex = String(art === 'BROTHERHOOD_OF_THE_SWORD' ? sites.TAVERN[1] - 1 : ground)
   button.style.left = `${center}px`
   button.style.top = `${ground}px`
   button.style.setProperty('--site-width', `${width}px`)

@@ -1,3 +1,4 @@
-import { prepareCastle } from './castle.js'
+import { prepareCastle, prepareUnits } from './castle.js'
 
+prepareUnits(document)
 prepareCastle(document)

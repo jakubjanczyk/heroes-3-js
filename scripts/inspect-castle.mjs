@@ -2,12 +2,12 @@ import { sites } from '../app/heroes/presentation/castle-sites.js'
 
 export function scenario(demo) {
   const town = demo.entities.find(({ id }) => id === 'town-1')
-  town.buildings = [...Object.keys(sites), 'CITY_HALL', 'CAPITOL']
+  town.buildings = Object.keys(sites).filter((id) => id !== 'MAGE_GUILD_5')
   return demo
 }
 
 async function reviewSheet(page) {
-  await page.setViewportSize({ width: 1200, height: 1160 })
+  await page.setViewportSize({ width: 1200, height: 1730 })
   await page.evaluate(async (ids) => {
     const { showBuildingArt } = await import('/app/heroes/presentation/building-picture.js')
     const grid = document.createElement('section')
@@ -40,14 +40,17 @@ export default async function ({ page, shot, viewport }) {
   await scene.waitFor()
   await page.mouse.move(1, 1)
   await shot('castle')
-  const hall = scene.locator('button[data-castle-art="TOWN_HALL"]')
+  const hall = scene.locator('button[data-castle-art="CAPITOL"]')
   await hall.hover()
   await page.mouse.down({ button: 'right' })
-  await page.locator('.info-popup [data-castle-art="TOWN_HALL"]').first().waitFor()
+  await page.locator('.info-popup [data-castle-art="CAPITOL"]').first().waitFor()
   await shot('information')
   await page.mouse.up({ button: 'right' })
   await hall.click()
-  await page.locator('.town-hall__picture [data-castle-art="PORTAL_OF_GLORY"]').first().waitFor()
+  await page
+    .locator('.town-hall__picture [data-castle-art="UPG_PORTAL_OF_GLORY"]')
+    .first()
+    .waitFor()
   await shot('construction')
   if (viewport === 'desktop') {
     await reviewSheet(page)

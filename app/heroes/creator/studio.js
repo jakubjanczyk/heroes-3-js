@@ -1,6 +1,4 @@
-import { roost, roostPalette } from '../presentation/griffin-roost.js'
-import { pixelStrip, stripBackground } from '../presentation/pixel-strip.js'
-import { generate } from './generate.js'
+import { applyPlumage } from '../presentation/griffin-variant.js'
 import { parseRecipe, ranges } from './recipe.js'
 
 const presets = [
@@ -44,11 +42,33 @@ const scene = document.querySelector('section')
 const library = byId('library')
 const storageKey = `griffin-studio-v1:${location.pathname}`
 const status = byId('status')
-const artKeys = ['coat', 'wings', 'crest', 'pattern']
-const previewUrls = []
-let lastArt
-let request = 0
-let timer
+const render = studioRenderer()
+function studioRenderer() {
+  const worker = new Worker(new URL('./castle-gradients.js', import.meta.url), { type: 'module' })
+  const sheet = new CSSStyleSheet()
+  document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet]
+  let last,
+    next,
+    busy = false
+  function send() {
+    busy = true
+    worker.postMessage({ name: 'units', recipe: next, studio: true })
+    next = null
+  }
+  worker.onmessage = ({ data }) => {
+    busy = false
+    if (next) send()
+    else if (data) sheet.replaceSync(data)
+    else status.textContent = 'Unable to draw this Griffin.'
+  }
+  return (recipe) => {
+    const colors = [recipe.coat, recipe.wings, recipe.crest, recipe.pattern].join()
+    if (last === colors) return
+    last = colors
+    next = recipe
+    if (!busy) send()
+  }
+}
 
 function read() {
   const data = Object.fromEntries(new FormData(form))
@@ -95,41 +115,20 @@ function updateStats() {
   }
 }
 
-async function preview(recipe, id, key) {
-  try {
-    const art = await generate(recipe)
-    if (request !== id) return
-    for (const url of previewUrls) URL.revokeObjectURL(url)
-    previewUrls.length = 0
-    for (const name of ['battle', 'portrait', 'body', 'wings'])
-      scene.style.setProperty(`--${name}`, stripBackground(document, art[name], previewUrls))
-    lastArt = key
-    status.textContent = ''
-    byId('play').disabled = false
-  } catch (error) {
-    if (request === id) status.textContent = error.message
-  }
-}
-
 function refresh() {
   updateStats()
   const recipe = read()
   if (library.value !== JSON.stringify(recipe)) library.selectedIndex = 0
   byId('link').hidden = true
   for (const name of ['save', 'share', 'play']) byId(name).disabled = !recipe
-  clearTimeout(timer)
-  request++
   if (!recipe) {
     status.textContent = 'Use 1–12 letters. Royal is reserved for the upgrade.'
     return
   }
   byId('title').textContent = `${recipe.prefix} Griffin`
   status.textContent = ''
-  const key = artKeys.map((name) => recipe[name]).join()
-  if (key === lastArt) return
-  byId('play').disabled = true
-  status.textContent = 'Preparing previews…'
-  timer = setTimeout(() => preview(recipe, request, key), 90)
+  applyPlumage(scene, recipe)
+  render(recipe)
 }
 
 function designs() {
@@ -222,14 +221,12 @@ function pause(value) {
 }
 byId('pause').onclick = () => pause(!document.body.classList.contains('paused'))
 pause(matchMedia('(prefers-reduced-motion: reduce)').matches)
-scene.style.setProperty('--roost', stripBackground(document, pixelStrip(roostPalette, 132, roost)))
 populate(designs())
 const shared = new URLSearchParams(location.search).get('griffin')
 const recipe = parseRecipe(shared)
 load(recipe ?? presets[0])
 if (shared !== null && !recipe) {
   byId('title').textContent = 'Invalid design link'
-  clearTimeout(timer)
   for (const id of ['play', 'save', 'share']) byId(id).disabled = true
   status.textContent = 'Choose a starting design or check the link.'
 }

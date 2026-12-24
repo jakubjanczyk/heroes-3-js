@@ -101,7 +101,7 @@ export const registerEntityViewModule = defineModule(
         getEntityStyle: (args) => getEntityStyle({ ...args, definitions })
       })
       presentation?.installSpriteStyles?.(env.document)
-      sprites = observeVisibleSprites(entityLayer)
+      sprites = observeVisibleSprites(entityLayer, presentation?.batchSprites)
       applyHeroRestoreMotionOverride()
     }
 
@@ -115,6 +115,7 @@ export const registerEntityViewModule = defineModule(
         return
       }
 
+      sprites?.remove(el)
       const entityKind = scenarioEntities?.find((entity) => entity.id === entityId)?.kind
       const fadeOutSpec = presentation?.getFadeOutSpec?.({ entityKind }) ?? null
       const durationMs = Number(
