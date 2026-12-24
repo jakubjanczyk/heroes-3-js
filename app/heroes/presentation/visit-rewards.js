@@ -1,3 +1,4 @@
+import { playerName } from '../../../game/heroes/game-end.js'
 import { PRIMARY_SKILLS } from '../../../game/heroes/primary-skills.js'
 import { describeSecondarySkill } from '../../../game/heroes/secondary-skills.js'
 import { getChestExperiencePicture } from './adventure-sprites.js'
@@ -45,6 +46,8 @@ const PICTURES_BY_GAIN = Object.freeze({
       caption: [String(primarySkills[key])],
       picture: primarySkillPictureUrl(key)
     })),
+  wantedHero: ({ name }) => [{ label: name, caption: [name], initials: name.charAt(0) }],
+  wantedFlag: ({ player }) => [{ label: `${playerName(player)} flag`, caption: [], player }],
   secondarySkill: ({ skill, level }, definitions) => {
     const learned = describeSecondarySkill({ skill, level }, definitions)
     return [
