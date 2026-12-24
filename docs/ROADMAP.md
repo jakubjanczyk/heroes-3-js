@@ -1296,7 +1296,7 @@ In three parts; see `docs/notes/2026-12-18-creature-banks.md`:
   - [x] 7.14.4 Artifact and creature quests: the hero hands them over, also a part of an assembled combination artifact; see `docs/notes/2026-12-22-seers-hut.md`, 7.14.4
   - [ ] 7.14.5 The other quests, in three parts; see `docs/notes/2026-12-22-seers-hut.md`, 7.14.5
     - [x] 7.14.5a Being a given hero, or flying a given colour's flag
-    - [ ] 7.14.5b The time limit on any quest: the seer says how many days are left, and the hut is abandoned once the last one has passed
+    - [x] 7.14.5b The time limit on any quest: the seer says how many days are left, and the hut is abandoned once the last one has passed
     - [ ] 7.14.5c Beating a given hero or monster, saved per player
   - [ ] 7.14.6 Quest Guard: the same quests, but it blocks the way and goes away once passed
 - [ ] 7.14.7 Quest Log: the button (shown disabled since 1.3) opens the list of the player's quests and what each still needs
