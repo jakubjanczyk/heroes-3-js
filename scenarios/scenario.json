@@ -394,6 +394,7 @@
     {"id": "refugee-camp-1", "kind": "REFUGEE_CAMP", "type": "REFUGEE_CAMP", "tile": {"x": 3, "y": 15}},
     {"id": "bonus-13", "kind": "BONUS_OBJECT", "type": "IDOL_OF_FORTUNE", "tile": {"x": 8, "y": 4}},
     {"id": "bonus-14", "kind": "BONUS_OBJECT", "type": "FAERIE_RING", "tile": {"x": 0, "y": 8}},
+    {"id": "redwood-observatory-1", "kind": "BONUS_OBJECT", "type": "REDWOOD_OBSERVATORY", "tile": {"x": 17, "y": 15}},
     {"id": "bonus-15", "kind": "BONUS_OBJECT", "type": "SWAN_POND", "tile": {"x": 6, "y": 8}},
     {"id": "bonus-16", "kind": "BONUS_OBJECT", "type": "RALLY_FLAG", "tile": {"x": 1, "y": 4}},
     {"id": "bonus-17", "kind": "BONUS_OBJECT", "type": "FOUNTAIN_OF_YOUTH", "tile": {"x": 8, "y": 1}},
