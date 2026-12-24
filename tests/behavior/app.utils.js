@@ -105,6 +105,7 @@ export function createLoadGame({
   standardVictoryAndLoss = false,
   victoryCondition,
   lossCondition,
+  rumours,
   name,
   description,
   entities = [{ id: 'hero-1', kind: 'HERO', type: 'HERO', tile: { x: 0, y: 0 } }],
@@ -131,7 +132,8 @@ export function createLoadGame({
       standardVictoryAndLoss,
       ...(startingResources ? { startingResources: { ...startingResources } } : {}),
       ...(victoryCondition ? { victoryCondition: { ...victoryCondition } } : {}),
-      ...(lossCondition ? { lossCondition: { ...lossCondition } } : {})
+      ...(lossCondition ? { lossCondition: { ...lossCondition } } : {}),
+      ...(rumours ? { rumours: [...rumours] } : {})
     },
     definitions: {
       hero: {},
