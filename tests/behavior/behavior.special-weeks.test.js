@@ -1,12 +1,22 @@
 // @vitest-environment jsdom
 import { describe, expect, test } from 'vitest'
 
-import { confirmTileClickByDispatch } from './adventure-map.utils.js'
+import {
+  confirmMove,
+  confirmTileClickByDispatch,
+  expectHeroAt,
+  getHeroEntity,
+  hoverTile,
+  isTileExplored,
+  readMonsterTiles,
+  readOwnerFlags
+} from './adventure-map.utils.js'
 import {
   clickEndTurn,
   closeInteractionModal,
   endTurns,
   expectInteractionModalClosed,
+  expectStatusBarText,
   getTownInTownList,
   readMessage
 } from './adventure-panels.utils.js'
@@ -16,8 +26,24 @@ import {
   readGameData,
   setupMovementBehaviorApp
 } from './app.utils.js'
-import { aDwelling, aHero, aScenario, aTown } from './builders.js'
+import { queryBattleScreen, winBattle } from './battle.utils.js'
+import {
+  ARMY_THAT_WINS,
+  aCreatureDefinition,
+  aDwelling,
+  aHero,
+  aResource,
+  aScenario,
+  aTown
+} from './builders.js'
 import { dragRecruitSlider, readAvailable, recruit } from './recruit-window.utils.js'
+import {
+  A_GROUP,
+  groupOnFreeTile,
+  monthOfOnlyMonthCreature,
+  rollsInTurn
+} from './special-months.utils.js'
+import { GRASS, WATER } from './terrain-codes.js'
 import { leaveTown, openRecruitWindow } from './town-screen.utils.js'
 
 const monsters = readGameData('monsters.json')
@@ -50,15 +76,6 @@ const ANIMALS = [
 const TOWN_CREATURES = Object.keys(monsters).filter((id) => monsters[id].faction !== 'NEUTRAL')
 const NOT_SPECIAL = 0.99
 const SPECIAL = 0
-
-function rollsInTurn(...values) {
-  let next = 0
-  return () => {
-    const value = values[next % values.length]
-    next += 1
-    return value
-  }
-}
 
 const pickOf = (index, count) => (index + 0.5) / count
 
@@ -272,6 +289,7 @@ const monthOfInsect = (insect) =>
   secondMonthOf(INSECT_MONTH, pickOf(INSECTS.indexOf(insect), INSECTS.length))
 
 const GRIFFIN_GROWTH = 7
+const GOBLIN_GROWTH = 15
 const WEEKS_IN_A_MONTH = 4
 const GRIFFINS_LEFT_AFTER_A_MONTH = WEEKS_IN_A_MONTH * GRIFFIN_GROWTH
 const PIKEMEN_LEFT_AFTER_A_MONTH = WEEKS_IN_A_MONTH * PIKEMEN_GROWTH
@@ -370,6 +388,29 @@ describe('special months', () => {
       )
     })
 
+    test("a Hobgoblin month doubles the Goblins of a dwelling that isn't upgraded", async () => {
+      const { user } = await setupApp({
+        scenario: aScenario()
+          .withSize(8, 7)
+          .withEntities(
+            aHero().at(4, 5),
+            aTown()
+              .withType('STRONGHOLD')
+              .named('Whitemoon')
+              .ownedByPlayer()
+              .withBuildings(['FORT', 'GOBLIN_BARRACKS'])
+              .at(4, 3)
+          )
+          .withDefinitions(gameDefinitions),
+        weekRandom: monthOfCreature('HOBGOBLIN')
+      })
+      await startSecondMonthAndClose(user)
+
+      expect(await availableInWhitemoon(user, 'Goblins')).toBe(
+        (WEEKS_IN_A_MONTH + 1) * GOBLIN_GROWTH * 2
+      )
+    })
+
     test('the Plague halves what was left and adds no growth', async () => {
       const { user } = await setupApp({
         scenario: aTownScenario(CASTLE_DWELLINGS),
@@ -450,6 +491,220 @@ describe('special months', () => {
       expect(await availableInWhitemoon(reloaded.user, 'Pikemen')).toBe(
         PIKEMEN_LEFT_AFTER_A_MONTH / 2
       )
+    })
+  })
+})
+
+const SMALLEST_GROUP = 20
+const LARGEST_GROUP = 50
+const LOWEST_ROLL = 0
+const HIGHEST_ROLL = 0.999
+const ONE_UNDER_LARGEST_ROLL = pickOf(
+  LARGEST_GROUP - SMALLEST_GROUP - 1,
+  LARGEST_GROUP - SMALLEST_GROUP + 1
+)
+
+const FEARED_BUT_FRAIL = { aiValue: 100000, health: 1 }
+
+const DRAKE = aCreatureDefinition()
+  .withName('Drake')
+  .withNamePlural('Drakes')
+  .withSpeed(1)
+  .withHealth(FEARED_BUT_FRAIL.health)
+  .withAiValue(FEARED_BUT_FRAIL.aiValue)
+  .withMonthOfCreature({ min: SMALLEST_GROUP, max: LARGEST_GROUP })
+  .build()
+
+const aDrakeScenario = (...entities) =>
+  aScenario()
+    .withEntities(aHero().withArmy(ARMY_THAT_WINS), ...entities)
+    .withDefinitions({
+      hero: readGameData('hero.json'),
+      resources: gameDefinitions.resources,
+      monsters: { ANGEL: monsters.ANGEL, DRAKE }
+    })
+
+const setupDrakes = ({ scenario = aDrakeScenario(), eventLog, ...appConfig } = {}) =>
+  setupMovementBehaviorApp({
+    loadGameOptions: scenario.build(),
+    appConfig: {
+      weekRandom: monthOfOnlyMonthCreature(),
+      fadeOutMsByKind: { MONSTER: 0 },
+      ...appConfig
+    },
+    eventLog
+  })
+
+async function beatGroupAt(user, x, y) {
+  confirmTileClickByDispatch(x, y)
+  await flushMicrotasks()
+  await winBattle(user)
+}
+
+describe("new groups on the map in a creature's month", () => {
+  test("a group of the month's creature appears on a free tile", async () => {
+    const { user } = await setupDrakes({ monthGroupsRandom: groupOnFreeTile(3) })
+
+    await startSecondMonthAndClose(user)
+    await hoverTile(user, 3, 0)
+
+    expect(readMonsterTiles()).toEqual([{ x: 3, y: 0 }])
+    expectStatusBarText('Lots of Drakes')
+  })
+
+  test('every free tile rolls for its own group', async () => {
+    const { user } = await setupDrakes({
+      monthGroupsRandom: rollsInTurn(NOT_SPECIAL, A_GROUP, LOWEST_ROLL)
+    })
+
+    await startSecondMonthAndClose(user)
+
+    expect(readMonsterTiles()).toEqual([
+      { x: 2, y: 0 },
+      { x: 4, y: 0 }
+    ])
+  })
+
+  test('no group appears on water, on an object or on a hero', async () => {
+    const { user } = await setupDrakes({
+      scenario: aDrakeScenario(aResource().at(2, 0)).withTiles([
+        GRASS,
+        WATER,
+        GRASS,
+        GRASS,
+        GRASS,
+        WATER
+      ]),
+      monthGroupsRandom: () => A_GROUP
+    })
+
+    await startSecondMonthAndClose(user)
+
+    expect(readMonsterTiles()).toEqual([
+      { x: 3, y: 0 },
+      { x: 4, y: 0 }
+    ])
+  })
+
+  test('an ordinary month brings no groups', async () => {
+    const { user } = await setupDrakes({
+      weekRandom: monthOfInsect('Locust'),
+      monthGroupsRandom: () => A_GROUP
+    })
+
+    await startSecondMonthAndClose(user)
+
+    expect(readMonsterTiles()).toEqual([])
+  })
+
+  test('the Plague brings no groups', async () => {
+    const { user } = await setupDrakes({
+      weekRandom: monthOfPlague(),
+      monthGroupsRandom: () => A_GROUP
+    })
+
+    await startSecondMonthAndClose(user)
+
+    expect(readMonsterTiles()).toEqual([])
+  })
+
+  test.each([
+    ['smallest', LOWEST_ROLL, 'Lots of Drakes'],
+    ['largest', HIGHEST_ROLL, 'Horde of Drakes']
+  ])("the group's size word fits the creature's %s group", async (_size, sizeRoll, text) => {
+    const { user } = await setupDrakes({ monthGroupsRandom: groupOnFreeTile(3, sizeRoll) })
+
+    await startSecondMonthAndClose(user)
+    await hoverTile(user, 3, 0)
+
+    expectStatusBarText(text)
+  })
+
+  test('the group stays hidden under fog of war until a hero explores its tile', async () => {
+    const { user } = await setupDrakes({
+      scenario: aDrakeScenario().withSize(16).withFogOfWar(true),
+      monthGroupsRandom: groupOnFreeTile(9)
+    })
+    await startSecondMonthAndClose(user)
+
+    await hoverTile(user, 9, 0)
+    expect(isTileExplored(9, 0)).toBe(false)
+    expectStatusBarText('')
+
+    await confirmMove(user, 5, 0)
+    await hoverTile(user, 9, 0)
+    expect(isTileExplored(9, 0)).toBe(true)
+    expectStatusBarText('Lots of Drakes')
+  })
+
+  test('the group first grows a week after it appeared', async () => {
+    const { user } = await setupDrakes({
+      monthGroupsRandom: groupOnFreeTile(3, ONE_UNDER_LARGEST_ROLL)
+    })
+    await startSecondMonthAndClose(user)
+
+    await hoverTile(user, 3, 0)
+    expectStatusBarText('Lots of Drakes')
+
+    await endTurns(user, 7)
+    await hoverTile(user, 2, 0)
+    await hoverTile(user, 3, 0)
+    expectStatusBarText('Horde of Drakes')
+  })
+
+  test('heroes keep their owner flags when groups appear', async () => {
+    const { user } = await setupDrakes({ monthGroupsRandom: groupOnFreeTile(3) })
+
+    await startSecondMonthAndClose(user)
+
+    expect(readOwnerFlags(getHeroEntity())).toEqual(['Red player flag'])
+  })
+
+  test('a hero who steps next to the group has to fight it', async () => {
+    const { user } = await setupDrakes({ monthGroupsRandom: groupOnFreeTile(3) })
+    await startSecondMonthAndClose(user)
+
+    confirmTileClickByDispatch(2, 0)
+    await flushMicrotasks()
+
+    expect(queryBattleScreen()).not.toBeNull()
+    expectHeroAt(2, 0)
+  })
+
+  test('a beaten group is gone from the map', async () => {
+    const { user } = await setupDrakes({ monthGroupsRandom: groupOnFreeTile(3) })
+    await startSecondMonthAndClose(user)
+
+    await beatGroupAt(user, 3, 0)
+
+    expect(readMonsterTiles()).toEqual([])
+  })
+
+  describe('after a reload', () => {
+    test('the group is still where it appeared', async () => {
+      const eventLog = createMemoryEventLog()
+      const { user } = await setupDrakes({
+        eventLog,
+        monthGroupsRandom: groupOnFreeTile(3, HIGHEST_ROLL)
+      })
+      await startSecondMonthAndClose(user)
+
+      const reloaded = await setupDrakes({ eventLog, monthGroupsRandom: groupOnFreeTile(1) })
+      await hoverTile(reloaded.user, 3, 0)
+
+      expect(readMonsterTiles()).toEqual([{ x: 3, y: 0 }])
+      expectStatusBarText('Horde of Drakes')
+    })
+
+    test('a beaten group is still gone', async () => {
+      const eventLog = createMemoryEventLog()
+      const { user } = await setupDrakes({ eventLog, monthGroupsRandom: groupOnFreeTile(3) })
+      await startSecondMonthAndClose(user)
+      await beatGroupAt(user, 3, 0)
+
+      await setupDrakes({ eventLog })
+
+      expect(readMonsterTiles()).toEqual([])
     })
   })
 })

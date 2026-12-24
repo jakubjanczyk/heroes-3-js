@@ -3,6 +3,7 @@ import { townIdsOf } from '../../../game/heroes/state/towns.js'
 import { heroIdsOf, playerColors } from '../../../game/state/queries.js'
 import {
   APP_FACT_DWELLING_FLAGGED,
+  APP_FACT_ENTITIES_ADDED,
   APP_FACT_GARRISON_CAPTURED,
   APP_FACT_HERO_FREED,
   APP_FACT_HERO_HIRED,
@@ -43,7 +44,7 @@ export const registerOwnerFlagViewModule = defineModule(
       }
     }
 
-    // The map draws its objects again when a hero comes onto it, so every flag is put back each time.
+    // The map draws its objects again when a hero or a monster comes onto it, so every flag is put back each time.
     function showAllFlags() {
       const current = state.get()
       const allOwnedIds = new Set()
@@ -68,6 +69,7 @@ export const registerOwnerFlagViewModule = defineModule(
         { type: APP_FACT_WORLD_READY, handler: showAllFlags },
         { type: APP_FACT_HERO_HIRED, handler: showAllFlags },
         { type: APP_FACT_HERO_FREED, handler: showAllFlags },
+        { type: APP_FACT_ENTITIES_ADDED, handler: showAllFlags },
         { type: APP_FACT_HERO_MOVED, handler: showAllFlags },
         { type: APP_FACT_DWELLING_FLAGGED, handler: showAllFlags },
         { type: APP_FACT_GARRISON_CAPTURED, handler: showAllFlags },
@@ -84,6 +86,7 @@ export const registerOwnerFlagViewModule = defineModule(
       APP_FACT_WORLD_READY,
       APP_FACT_HERO_HIRED,
       APP_FACT_HERO_FREED,
+      APP_FACT_ENTITIES_ADDED,
       APP_FACT_HERO_MOVED,
       APP_FACT_MINE_CAPTURED,
       APP_FACT_DWELLING_FLAGGED,

@@ -149,13 +149,21 @@ const heroesSlice = {
 
 const mapObjectsSlice = {
   key: 'mapObjects',
-  initial: () => ({ removedEntityIds: [] }),
+  initial: () => ({ removedEntityIds: [], addedEntities: [] }),
   on: {
     'fact.entity.removed': (mapObjects, { entityId }) =>
       mapObjects.removedEntityIds.includes(entityId)
         ? mapObjects
-        : { removedEntityIds: [...mapObjects.removedEntityIds, entityId] },
+        : {
+            ...mapObjects,
+            removedEntityIds: [...mapObjects.removedEntityIds, entityId]
+          },
+    'fact.entities.added': (mapObjects, { entities }) => ({
+      ...mapObjects,
+      addedEntities: [...mapObjects.addedEntities, ...entities]
+    }),
     'fact.hero.hired': (mapObjects, { heroId }) => ({
+      ...mapObjects,
       removedEntityIds: mapObjects.removedEntityIds.filter((entityId) => entityId !== heroId)
     })
   }

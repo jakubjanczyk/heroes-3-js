@@ -12,10 +12,12 @@ import {
   getHeroEntity,
   getMineEntity,
   holdRightButtonOn,
+  readMonsterTiles,
   readOwnerFlags
 } from './adventure-map.utils.js'
 import {
   clickEndTurn,
+  endTurns,
   expectCalendarDate,
   readArmySlots,
   readTurnBox
@@ -40,6 +42,7 @@ import {
   aSpellDefinition,
   aTown
 } from './builders.js'
+import { groupOnFreeTile, monthOfOnlyMonthCreature } from './special-months.utils.js'
 import { GRASS, ROCK } from './terrain-codes.js'
 
 const VISIONS = aSpellDefinition()
@@ -192,6 +195,35 @@ describe('computer heroes fighting monsters behavior', () => {
       await endTurn(user)
 
       expectMonsterNotPresent()
+    })
+
+    test("blue's hero fights a group that appeared with the month", async () => {
+      const { user } = await setupApp(
+        aScenario()
+          .withSize(6, 1)
+          .withTiles([GRASS, ROCK, GRASS, GRASS, GRASS, GRASS])
+          .withEntities(aSeer().at(0, 0), aBlueHero([{ creature: 'ANGEL', count: 1 }]).at(2, 0))
+          .withDefinitions({
+            ...definitions,
+            monsters: {
+              ANGEL: definitions.monsters.ANGEL,
+              WEAKLING: { ...WEAKLING, monthOfCreature: { min: 10, max: 10 } }
+            }
+          }),
+        {
+          appConfig: {
+            random: LOWEST_ROLLS,
+            weekRandom: monthOfOnlyMonthCreature(),
+            monthGroupsRandom: groupOnFreeTile(3)
+          }
+        }
+      )
+      await endTurns(user, 28)
+      expect(readMonsterTiles()).toEqual([{ x: 5, y: 0 }])
+
+      await endTurn(user)
+
+      expect(readMonsterTiles()).toEqual([])
     })
 
     // 11 Skeletons are worth 660, no more than the 10 Weaklings' 600 and a tenth.

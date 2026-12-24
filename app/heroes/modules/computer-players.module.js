@@ -39,6 +39,7 @@ import {
   viewingPlayer
 } from '../../../game/state/queries.js'
 import { createHeroRoutes } from '../../../game/systems/hero-routes.js'
+import { createMapEntities } from '../../../game/systems/map-entities.js'
 import {
   APP_COMMAND_DWELLING_RECRUIT_REQUESTED,
   APP_COMMAND_END_TURN_REQUESTED,
@@ -73,9 +74,9 @@ export const registerComputerPlayersModule = defineModule(
       getHeroId: () => planningHeroId,
       getAbsentHeroId: () => absentHeroId
     })
+    const mapEntities = createMapEntities(state.get)
     let routePlanner = null
     let map = null
-    let targets = []
     let definitions = {}
     let townIdsNextToWater = new Set()
     let isRestoring = false
@@ -109,6 +110,24 @@ export const registerComputerPlayersModule = defineModule(
       }
     }
 
+    function targets() {
+      return mapEntities.all().flatMap((entity) => {
+        const kind = entityBehaviors.getArrivalInteraction(entity)?.movementInteractionKind
+        return COMPUTER_HERO_TARGET_KINDS.includes(kind)
+          ? [
+              {
+                id: entity.id,
+                tile: entity.tile,
+                kind,
+                entityKind: entity.kind,
+                type: entity.type,
+                count: entity.count
+              }
+            ]
+          : []
+      })
+    }
+
     // What a computer player may spend on recruits and objects' prices: what it has beyond what
     // it keeps for a building.
     function spendableOf(player) {
@@ -120,7 +139,7 @@ export const registerComputerPlayersModule = defineModule(
         state: state.get(),
         map,
         heroId,
-        targets,
+        targets: targets(),
         routesOf,
         definitions,
         treasury: spendableOf(heroOwner(state.get(), heroId))
@@ -179,7 +198,7 @@ export const registerComputerPlayersModule = defineModule(
         return
       }
 
-      const dwelling = targets.find(
+      const dwelling = targets().find(
         (target) =>
           target.kind === MOVEMENT_INTERACTION_KIND_DWELLING_VISIT && sameTile(target.tile, tile)
       )
@@ -233,7 +252,7 @@ export const registerComputerPlayersModule = defineModule(
       const threatened = threatenedTownIds({
         state: state.get(),
         player,
-        towns: targets.filter(({ id }) => townOwner(state.get(), id) === player),
+        towns: targets().filter(({ id }) => townOwner(state.get(), id) === player),
         routesOf,
         definitions
       })
@@ -296,21 +315,7 @@ export const registerComputerPlayersModule = defineModule(
                 .filter((entity) => isTown(entity) && isTownNextToWater(entity, map))
                 .map(({ id }) => id)
             )
-            targets = world.scenario.entities.flatMap((entity) => {
-              const kind = entityBehaviors.getArrivalInteraction(entity)?.movementInteractionKind
-              return COMPUTER_HERO_TARGET_KINDS.includes(kind)
-                ? [
-                    {
-                      id: entity.id,
-                      tile: entity.tile,
-                      kind,
-                      entityKind: entity.kind,
-                      type: entity.type,
-                      count: entity.count
-                    }
-                  ]
-                : []
-            })
+            mapEntities.onWorldReady(world)
             turn = null
             battlesStarted = 0
             battlesEnded = 0

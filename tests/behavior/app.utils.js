@@ -270,6 +270,7 @@ export function stopRunningApp() {
 const NO_MORALE_OR_LUCK = () => 0.99
 const ORDINARY_WEEKS = () => 0.99
 const NO_RESISTANCE = () => 0.99
+const NO_MONTH_GROUPS = () => 0.99
 
 export async function setupMovementBehaviorApp({
   loadGameOptions,
@@ -322,6 +323,7 @@ export async function setupMovementBehaviorApp({
       luckRandom: NO_MORALE_OR_LUCK,
       resistanceRandom: NO_RESISTANCE,
       weekRandom: ORDINARY_WEEKS,
+      monthGroupsRandom: NO_MONTH_GROUPS,
       ...appConfig
     }
   })
