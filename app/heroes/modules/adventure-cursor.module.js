@@ -9,7 +9,7 @@ import {
 } from '../../../game/heroes/adventure-cursor.js'
 import { dimensionDoorTargetAt } from '../../../game/heroes/adventure-spells.js'
 import { heroById } from '../../../game/heroes/state/hero-details.js'
-import { isGarrisonDefended } from '../../../game/heroes/state/map-objects.js'
+import { isGarrisonDefendedAgainst } from '../../../game/heroes/state/map-objects.js'
 import { isDefendedAgainst, isViewingPlayersTown } from '../../../game/heroes/state/towns.js'
 import { heroOwner, isTileExplored, viewingPlayer } from '../../../game/state/queries.js'
 import { createHeroRoutes } from '../../../game/systems/hero-routes.js'
@@ -120,7 +120,7 @@ export const registerAdventureCursorModule = defineModule(
     function hasGarrisonToFight(entity) {
       const current = state.get()
       if (isGarrison(entity)) {
-        return isGarrisonDefended(current, entity.id)
+        return isGarrisonDefendedAgainst(current, entity.id, viewingPlayer(current))
       }
       return isTown(entity) && isDefendedAgainst(current, entity.id, viewingPlayer(current))
     }

@@ -165,6 +165,24 @@ describe('computer turns behavior', () => {
     expectResourcePresent('pile')
   })
 
+  test("a blue hero walks through blue's own garrison", async () => {
+    const { user } = await setupApp(
+      aRowScenario(
+        aBlueHero(15),
+        aGarrison()
+          .ownedBy('blue')
+          .withCreatures([{ creature: WALKER, count: 1 }])
+          .at(17, 0),
+        aPile('pile', 19)
+      )
+    )
+
+    await endTurn(user)
+
+    expectHeroAt(18, 0, 'hero-2')
+    expectResourceNotPresent('pile')
+  })
+
   // Both heroes are five tiles from the pile; blue plays before tan.
   test("blue's hero gets to a pile before tan's", async () => {
     const { user } = await setupApp(

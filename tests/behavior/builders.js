@@ -242,6 +242,9 @@ export const aGarrison = () =>
       ...placeable(garrison),
       withCreatures(stacks) {
         garrison.garrison = stacks
+      },
+      ownedBy(player) {
+        garrison.owner = player
       }
     })
   )
