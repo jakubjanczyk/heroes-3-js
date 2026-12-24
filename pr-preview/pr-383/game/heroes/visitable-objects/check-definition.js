@@ -36,26 +36,30 @@ function neededMessages(definition) {
 
 const QUEST_TEXTS = Object.freeze(['quest', 'progress', 'complete', 'rollover'])
 
-function missingQuestTexts({ holdsQuest, quests = [] }) {
+function missingQuestTexts({ holdsQuest, timeLimit, quests = [] }) {
   if (!holdsQuest) {
     return []
   }
-  return quests.length === 0
-    ? ['it has no quest texts']
-    : quests.flatMap((texts, variant) =>
-        QUEST_KIND_NAMES.flatMap((kind) =>
-          QUEST_TEXTS.filter((key) => !texts[kind]?.[key]).map(
-            (key) => `quest text "${kind}.${key}" of variant ${variant} is missing`
-          )
+  if (quests.length === 0) {
+    return ['it has no quest texts']
+  }
+  return [
+    ...(timeLimit ? [] : ['its "timeLimit" text is missing']),
+    ...quests.flatMap((texts, variant) =>
+      QUEST_KIND_NAMES.flatMap((kind) =>
+        QUEST_TEXTS.filter((key) => !texts[kind]?.[key]).map(
+          (key) => `quest text "${kind}.${key}" of variant ${variant} is missing`
         )
       )
+    )
+  ]
 }
 
 // '{artifact}' is the artifact the visit found, '{hero}' the hero who opened what the map filled.
 const isFoundValue = (definition, placeholder) =>
   (['guards', 'loot'].includes(placeholder) && Boolean(definition.bank)) ||
   (placeholder === 'artifact' && allRewards(definition).some(({ type }) => type === 'artifact')) ||
-  (placeholder === 'wanted' && Boolean(definition.holdsQuest)) ||
+  (['wanted', 'days'].includes(placeholder) && Boolean(definition.holdsQuest)) ||
   (['hero', 'creatures'].includes(placeholder) && definition.holdsContents)
 
 function placeholdersIn(definition) {

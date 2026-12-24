@@ -1,4 +1,4 @@
-import { heroOwner, viewingPlayer } from '../../state/queries.js'
+import { heroOwner, turnNumber, viewingPlayer } from '../../state/queries.js'
 import { artifactDefinition } from '../artifacts.js'
 import { giveUpArtifacts } from '../combination-artifacts.js'
 import { giveUpCreatures } from '../creature-recruitment.js'
@@ -84,8 +84,10 @@ const QUEST_KINDS = Object.freeze({
 
 export const QUEST_KIND_NAMES = Object.freeze(Object.keys(QUEST_KINDS))
 
+const daysLeft = (state, { lastDay = Number.POSITIVE_INFINITY }) => lastDay - turnNumber(state)
+
 function openQuest(state, entity) {
-  if (!entity.quest || isQuestCompleted(state, entity.id)) {
+  if (!entity.quest || isQuestCompleted(state, entity.id) || daysLeft(state, entity.quest) < 0) {
     return null
   }
   const kind = QUEST_KIND_NAMES.find((name) => entity.quest[name] !== undefined)
@@ -102,6 +104,15 @@ function questText({ state, entity, definitions }, quest, key) {
     { ...values, wanted: quest?.describe(quest.wanted, definitions) },
     definitions
   )
+}
+
+function withTimeLimit(text, { state, entity, definitions }) {
+  if (entity.quest.lastDay === undefined) {
+    return text
+  }
+  const definition = visitableDefinition(definitions, entity)
+  const days = daysLeft(state, entity.quest)
+  return `${text} ${fillText(definition.timeLimit, definition, { days }, definitions)}`
 }
 
 function questReward(context, left) {
@@ -129,14 +140,17 @@ export function visitQuestGiver(context) {
   const pictured = [quest.pictured(quest.wanted)].flat()
   const payment = quest.pay(quest.wanted, context)
   if (!payment) {
-    return refused(questText(context, quest, isTold ? 'progress' : 'quest'), pictured)
+    const text = questText(context, quest, isTold ? 'progress' : 'quest')
+    return refused(withTimeLimit(text, context), pictured)
   }
   return {
     outcome: 'question',
     message: questText(context, quest, 'complete'),
     gains: questReward(context, payment.left),
     cost: payment.cost,
-    notices: isTold ? [] : [{ message: questText(context, quest, 'quest'), gains: pictured }]
+    notices: isTold
+      ? []
+      : [{ message: withTimeLimit(questText(context, quest, 'quest'), context), gains: pictured }]
   }
 }
 

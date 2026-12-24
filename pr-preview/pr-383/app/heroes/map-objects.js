@@ -1,21 +1,20 @@
 import { sameTile } from '../../engine/tile-utils.js'
-import { getOccupantAt } from '../../game/domain/tile-occupant.js'
 import { FOOTPRINT_BLOCKER_KIND } from '../../game/footprint-utils.js'
 import { heroById } from '../../game/heroes/state/hero-details.js'
 import { monsterCount } from '../../game/heroes/state/map-objects.js'
 import { townGarrison } from '../../game/heroes/state/towns.js'
 import { heroEntity } from '../../game/state/queries.js'
+import { createMapEntities } from '../../game/systems/map-entities.js'
 
 // What stands on each map tile, for views that describe a tile: a hero, what is still on the map,
 // how many creatures a monster has left, what a town's garrison holds, and every tile of a mine's
 // or town's footprint.
 export function createMapObjects(gameState) {
+  const mapEntities = createMapEntities(gameState.get)
   let map = null
-  let staticOccupancy = null
-  let entitiesById = new Map()
 
   function heroWithDetails(state, heroId) {
-    return { ...heroEntity(state, heroId), ...entitiesById.get(heroId), ...heroById(state, heroId) }
+    return { ...heroEntity(state, heroId), ...mapEntities.byId(heroId), ...heroById(state, heroId) }
   }
 
   function heroAt(state, tile) {
@@ -43,8 +42,7 @@ export function createMapObjects(gameState) {
   return {
     onWorldReady(world) {
       map = world.map
-      staticOccupancy = world.staticOccupancy
-      entitiesById = new Map(world.scenario.entities.map((entity) => [entity.id, entity]))
+      mapEntities.onWorldReady(world)
     },
     getEntityAt(tile) {
       const state = gameState.get()
@@ -53,20 +51,19 @@ export function createMapObjects(gameState) {
         return hero
       }
 
-      const removedIds = new Set(state.mapObjects.removedEntityIds)
-      const occupant = getOccupantAt({ tile, staticOccupancy, removedIds })
+      const occupant = mapEntities.objectAt(tile)
       if (occupant?.kind !== FOOTPRINT_BLOCKER_KIND) {
         return withState(state, occupant)
       }
 
-      return withState(state, entitiesById.get(occupant.ownerId))
+      return withState(state, mapEntities.byId(occupant.ownerId))
     },
     getEntityById(entityId) {
       const state = gameState.get()
       if (state.heroes[entityId]) {
         return state.heroes[entityId].removed ? null : heroWithDetails(state, entityId)
       }
-      return withState(state, entitiesById.get(entityId))
+      return withState(state, mapEntities.byId(entityId))
     },
     getTerrainName(tile) {
       return map.getTerrainType(tile).name
