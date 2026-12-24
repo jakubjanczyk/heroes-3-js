@@ -3,6 +3,7 @@ import * as bonusObject from './bonus-object.js'
 import * as borderGuard from './border-guard.js'
 import * as denOfThieves from './den-of-thieves.js'
 import * as dwelling from './dwelling.js'
+import * as garrison from './garrison.js'
 import * as hero from './hero.js'
 import * as hillFort from './hill-fort.js'
 import * as market from './market.js'
@@ -24,6 +25,7 @@ const presentationByKind = Object.freeze({
   BORDER_GUARD: borderGuard,
   DEN_OF_THIEVES: denOfThieves,
   DWELLING: dwelling,
+  GARRISON: garrison,
   HERO: hero,
   HILL_FORT: hillFort,
   MARKET: market,

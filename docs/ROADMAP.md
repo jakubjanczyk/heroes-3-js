@@ -1322,7 +1322,7 @@ The Marketplace and the Trading Post first, then the services one part each. See
 
 ### 7.17 Map Garrisons
 In thirteen small parts. See `docs/notes/2026-12-24-map-garrisons.md`.
-- [ ] 7.17.1 Fighting a neutral garrison: a battle against its creatures, no hero needed; the winner flags it, and the way is open once it is empty
+- [x] 7.17.1 Fighting a neutral garrison: a battle against its creatures, no hero needed; the winner flags it, and the way is open once it is empty
 - [ ] 7.17.2 Garrisons with an owner: that player's heroes walk through, the others' have to fight
 - [ ] 7.17.3 Taking an empty garrison by walking onto it
 - [ ] 7.17.4 The popup shows its owner and its creatures

@@ -18,6 +18,7 @@ import {
 } from '../../game/heroes/enemy-hero-battle.js'
 import { describeStack } from '../../game/heroes/hero-army.js'
 import { BATTLE_DEFENDER_DWELLING_GUARDS } from '../../game/heroes/map-dwellings.js'
+import { BATTLE_DEFENDER_MAP_GARRISON } from '../../game/heroes/map-garrison.js'
 import { splitMonster } from '../../game/heroes/monster-stacks.js'
 import { createSiegeWalls } from '../../game/heroes/siege-walls.js'
 import { spellDamage } from '../../game/heroes/spell-book.js'
@@ -54,6 +55,8 @@ import {
   APP_FACT_DWELLING_FLAGGED,
   APP_FACT_DWELLING_GUARDS_CHANGED,
   APP_FACT_ENTITY_REMOVED,
+  APP_FACT_GARRISON_CAPTURED,
+  APP_FACT_GARRISON_CREATURES_CHANGED,
   APP_FACT_HERO_ARMY_CHANGED,
   APP_FACT_HERO_ARTIFACTS_CAPTURED,
   APP_FACT_MINE_CAPTURED,
@@ -224,6 +227,21 @@ const townGarrison = {
   }
 }
 
+// The hero stays on the tile next to it.
+const mapGarrison = {
+  ...anyGarrison,
+  win({ emit, state, heroId, started: { entityId } }) {
+    emit(APP_FACT_GARRISON_CREATURES_CHANGED, { entityId, garrison: [] })
+    emit(APP_FACT_GARRISON_CAPTURED, { entityId, owner: heroOwner(state.get(), heroId) })
+  },
+  lose(fought) {
+    fought.emit(APP_FACT_GARRISON_CREATURES_CHANGED, {
+      entityId: fought.started.entityId,
+      garrison: garrisonAfter(fought)
+    })
+  }
+}
+
 // The winner takes every artifact of the beaten hero that finds room; the rest are lost.
 function captureArtifacts({ emit, state, heroId, definitions, beatenHeroId }) {
   const beaten = heroById(state.get(), beatenHeroId)?.artifacts
@@ -339,6 +357,7 @@ const defenders = {
   [BATTLE_DEFENDER_BANK_GUARDS]: bankGuards,
   [BATTLE_DEFENDER_MINE_GUARDS]: mineGuards,
   [BATTLE_DEFENDER_TOWN_GARRISON]: townGarrison,
+  [BATTLE_DEFENDER_MAP_GARRISON]: mapGarrison,
   [BATTLE_DEFENDER_ENEMY_HERO]: enemyHero
 }
 
@@ -422,6 +441,8 @@ export const battleDefenderEvents = Object.freeze([
   APP_FACT_DWELLING_FLAGGED,
   APP_FACT_DWELLING_GUARDS_CHANGED,
   APP_FACT_ENTITY_REMOVED,
+  APP_FACT_GARRISON_CAPTURED,
+  APP_FACT_GARRISON_CREATURES_CHANGED,
   APP_FACT_HERO_ARMY_CHANGED,
   APP_FACT_HERO_ARTIFACTS_CAPTURED,
   APP_FACT_MINE_CAPTURED,

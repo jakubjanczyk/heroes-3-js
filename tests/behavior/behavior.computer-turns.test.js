@@ -40,12 +40,14 @@ import { loadAppStyles } from './app-styles.js'
 import {
   aBonusObject,
   aDwelling,
+  aGarrison,
   aHero,
   aMine,
   aMonster,
   aResource,
   aScenario,
-  aTown
+  aTown,
+  WALKER
 } from './builders.js'
 import { clickHeroInHeroList } from './hero-screen.utils.js'
 import { openTavern, openThievesGuild, readThievesGuildRanking } from './town-screen.utils.js'
@@ -138,6 +140,23 @@ describe('computer turns behavior', () => {
   test("a blue hero doesn't walk to a pile it can only reach past a monster", async () => {
     const { user } = await setupApp(
       aRowScenario(aBlueHero(15), aPile('pile', 18), aMonster().at(19, 0))
+    )
+
+    await endTurn(user)
+
+    expectHeroAt(15, 0, 'hero-2')
+    expectResourcePresent('pile')
+  })
+
+  test("a blue hero doesn't attack a garrison in its way", async () => {
+    const { user } = await setupApp(
+      aRowScenario(
+        aBlueHero(15),
+        aGarrison()
+          .withCreatures([{ creature: WALKER, count: 1 }])
+          .at(17, 0),
+        aPile('pile', 19)
+      )
     )
 
     await endTurn(user)

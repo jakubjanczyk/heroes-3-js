@@ -1,4 +1,10 @@
-import { isDwelling, isEntityKind, isMine, isTown } from '../../domain/entity-queries.js'
+import {
+  isDwelling,
+  isEntityKind,
+  isGarrison,
+  isMine,
+  isTown
+} from '../../domain/entity-queries.js'
 import { DEFAULT_PLAYER } from '../../state/core-slices.js'
 import { calendarDateOfTurn } from '../calendar.js'
 import {
@@ -7,6 +13,7 @@ import {
   weeklyGrowthOfDwelling
 } from '../map-dwellings.js'
 import { townBuildingsCatalogue } from '../town-buildings.js'
+import { hasCreatures } from '../town-garrison.js'
 import { townBuildingVisitEntity } from '../town-visit-bonuses.js'
 import { scenarioChestContents } from '../treasure-chest.js'
 import {
@@ -48,6 +55,22 @@ export const minesSlice = {
       )
     }),
     'fact.player.vanquished': unflagObjectsOf
+  }
+}
+
+export const garrisonsSlice = {
+  key: 'garrisons',
+  initial: ({ scenario }) =>
+    Object.fromEntries(
+      (scenario?.entities ?? [])
+        .filter(isGarrison)
+        .map(({ id, type, garrison }) => [id, { type, owner: null, garrison: garrison ?? [] }])
+    ),
+  on: {
+    'fact.garrison.captured': (garrisons, { entityId, owner }) =>
+      updateObject(garrisons, entityId, () => ({ owner })),
+    'fact.garrison.creatures.changed': (garrisons, { entityId, garrison }) =>
+      updateObject(garrisons, entityId, () => ({ garrison }))
   }
 }
 
@@ -338,6 +361,20 @@ export function flaggedObjectOwner(state, entityId) {
 
 export function mineIdsOf(state, player) {
   return Object.keys(state.mines).filter((mineId) => state.mines[mineId].owner === player)
+}
+
+export function garrisonCreatures(state, garrisonId) {
+  return state.garrisons[garrisonId]?.garrison ?? []
+}
+
+export function isGarrisonDefended(state, garrisonId) {
+  return hasCreatures(garrisonCreatures(state, garrisonId))
+}
+
+export function garrisonIdsOf(state, player) {
+  return Object.keys(state.garrisons).filter(
+    (garrisonId) => state.garrisons[garrisonId].owner === player
+  )
 }
 
 export function visitableValues(state, entityId) {

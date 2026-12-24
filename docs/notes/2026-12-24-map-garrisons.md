@@ -2,7 +2,7 @@
 
 Roadmap 7.17, work order 77: a garrison standing in a pass. Whoever isn't its owner has to beat its creatures to get through.
 
-Only 7.17.1 is planned in detail.
+7.17.1 is built. The later parts are only outlined below.
 
 ## The parts
 
@@ -14,7 +14,7 @@ One small PR each. "Until then" says how the game behaves while a part isn't bui
 | 7.17.2 Garrisons with an owner | The scenario's `owner`: that player's heroes walk through, others fight; it turns neutral when its owner is out of the game | 7.17.1 | Every garrison starts neutral, and a scenario's `owner` is not read |
 | 7.17.3 Taking an empty garrison | A hero who walks onto one takes it | 7.17.1 | Anyone walks through an empty one, and its flag stays as it was |
 | 7.17.4 The popup | Its owner and its creatures on right-click | 7.17.1; exact numbers for the owner need 7.17.2 | The popup and the status bar say "Garrison" |
-| 7.17.5 The minimap | Its tiles in its owner's colour, grey when neutral | 7.17.1, and 7.18.1 merged, which changes the same module | The minimap doesn't mark it |
+| 7.17.5 The minimap | Its tiles in its owner's colour, grey when neutral, and the 3 tiles around it seen by its owner | 7.17.1, and 7.18.1 merged, which changes the same module | The minimap doesn't mark it |
 | 7.17.6 Leaving creatures | The window between the garrison and the hero, moving whole stacks | 7.17.2, 7.17.3 | A garrison stays empty once won |
 | 7.17.7 Splitting stacks in the window | The split button and window, as in a town | 7.17.6 | Only whole stacks move; the hero's last stack leaves one creature behind |
 | 7.17.8 Creatures that can't be taken out | The scenario's setting: creatures can be added, not removed | 7.17.6 | The owner can take out any creature |
@@ -82,15 +82,14 @@ Not checked: the fandom wiki can't be reached from the session, and a web search
 - **7.17.6 and 7.17.7**: `moveStack` and `splitStack` (`game/heroes/army-exchange.js`) already know a `garrison` army, and `createArmyRearranging` (`app/heroes/presentation/army-rearranging.js`) has a `canSplit` option, so the window starts with it off.
 - **7.17.12**: the defender in `app/heroes/battle-defenders.js` needs an `owner`, as `townGarrison` has, for the player to see and play the battle.
 
-## For the build of 7.17.1
+## How 7.17.1 is built
 
-- **Refactor first**: in `app/heroes/battle-defenders.js`, take `named`, `side` and `surrenderRefusal` out of `townGarrison` for both garrisons to share. Covered by `behavior.town-garrison-battle.test.js`.
-- **Behavior**: `game/heroes/entity-behaviors/garrison.js`, after `border-guard.js` (`isOpenTo`) and `town.js` (the arrival outcome with its garrison); listed in `game/heroes/content.js`. New kinds in `game/heroes/interaction-kinds.js`.
-- **State**: the slice beside `minesSlice` (`game/heroes/state/map-objects.js:27`).
-- **Battle**: the outcome in `app/heroes/interaction-outcomes.js` starts it as a town's garrison does.
-- **Views**: `app/heroes/modules/owner-flag-view.module.js` (flag), `adventure-cursor.module.js` (`isDefendedTown`), `game/heroes/status-bar-text.js` (name), `app/heroes/presentation/entities/garrison.js` and its `registry.js`, `game/ui/entities.css`.
-- **Data loading**: `game/load.js`, `game/load.test.js`, `tests/behavior/app.utils.js:194`.
-- **Events**: `app/events.js`, also in its list of saved facts.
-- **Left alone**: `game/heroes/state/fog.js` and `minimap-view.module.js`, which 7.18.1 is changing.
-- **Tests**: `aGarrison()` in `tests/behavior/builders.js`; helpers from `behavior.town-garrison-battle.test.js` and `battle.utils.js`.
-- **Demo map**: a neutral `GARRISON_VERTICAL` with its entrance at (9, 20), 8 steps from Valeska. It closes the pocket with the town Brimstone, a gem pile and a sulfur pile, and nothing else (checked by searching the map from Valeska's start). The pass at (18, 17) looks better but would cut the west off from the rest of the map, and the computer can't fight garrisons yet.
+- **Rules**: `game/heroes/entity-behaviors/garrison.js` says when it is open and what attacking it does; `garrisonsSlice` in `game/heroes/state/map-objects.js` holds its owner and creatures.
+- **Battle**: `mapGarrison` in `app/heroes/battle-defenders.js`, which shares the army, the name in the results window and the Surrender text with the town garrison.
+- **Tests**: `tests/behavior/behavior.map-garrisons.test.js` with `aGarrison()`, and the computer hero's in `behavior.computer-turns.test.js`.
+- **Demo map**: a neutral `GARRISON_VERTICAL` with its entrance at (9, 20), 8 steps from Valeska. It closes the pocket with the town Brimstone, a gem pile and a sulfur pile, and nothing else. The pass at (18, 17) looks better but would cut the west off from the rest of the map, and the computer can't fight garrisons yet.
+
+## Left
+
+- The parts 7.17.2 to 7.17.13 above.
+- What a garrison shows its owner around it (3 tiles) belongs with 7.17.5, once 7.18.1 has changed the fog.

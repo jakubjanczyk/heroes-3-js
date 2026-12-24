@@ -234,6 +234,18 @@ export const aBorderGuard = () =>
     placeable
   )
 
+// Its type is a key of the scenario's own `garrisons` definitions; the tile is its entrance.
+export const aGarrison = () =>
+  builder(
+    { id: 'garrison-1', kind: 'GARRISON', type: 'GARRISON', tile: { x: 1, y: 0 } },
+    (garrison) => ({
+      ...placeable(garrison),
+      withCreatures(stacks) {
+        garrison.garrison = stacks
+      }
+    })
+  )
+
 // The tile is its entrance, the right of its two tiles. The prisoner is a built hero.
 export const aPrison = () =>
   builder({ id: 'prison-1', kind: 'PRISON', type: 'PRISON', tile: { x: 1, y: 0 } }, (prison) => ({
