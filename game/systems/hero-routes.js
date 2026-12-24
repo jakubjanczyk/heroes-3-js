@@ -1,7 +1,5 @@
 import { indexGuardedTiles } from '../domain/movement/guards.js'
 import { countTravelDays } from '../domain/movement/travel-days.js'
-import { NO_REMOVED_ENTITIES } from '../domain/removed-entities.js'
-import { getOccupantAt } from '../domain/tile-occupant.js'
 import {
   heroIdAt,
   heroMovementPoints,
@@ -11,6 +9,7 @@ import {
   selectedHeroIdOf,
   viewingPlayer
 } from '../state/queries.js'
+import { createMapEntities } from './map-entities.js'
 import { createMovementSystem } from './movement-system.js'
 
 // What a hero's routes depend on: where it stands, what is still on the map, where the other
@@ -23,38 +22,36 @@ export function createHeroRoutes({
   getHeroId,
   getAbsentHeroId = () => null
 }) {
+  const mapEntities = createMapEntities(getState)
   let map = null
-  let staticOccupancy = null
   let definitions = {}
-  let guards = []
+  let indexedEntities = null
   let indexedRemovedIds = null
-  let removedIds = NO_REMOVED_ENTITIES
   let guardedTiles = indexGuardedTiles([], map)
 
-  function currentRemovedIds() {
-    const ids = getState().mapObjects.removedEntityIds
-    if (ids !== indexedRemovedIds) {
-      indexedRemovedIds = ids
-      removedIds = new Set(ids)
+  function currentGuardedTiles() {
+    const entities = mapEntities.all()
+    const removedIds = mapEntities.removedIds()
+    if (entities !== indexedEntities || removedIds !== indexedRemovedIds) {
+      indexedEntities = entities
+      indexedRemovedIds = removedIds
       guardedTiles = indexGuardedTiles(
-        guards.filter((guard) => !removedIds.has(guard.id)),
+        entities.filter(
+          (entity) => entityBehaviors.guardsSurroundings(entity) && !removedIds.has(entity.id)
+        ),
         map
       )
     }
 
-    return removedIds
+    return guardedTiles
   }
 
   function routedHeroId() {
     return getHeroId ? getHeroId() : selectedHeroIdOf(getState(), viewingPlayer(getState()))
   }
 
-  function objectAt(tile) {
-    return getOccupantAt({ tile, staticOccupancy, removedIds: currentRemovedIds() })
-  }
-
   function obstructingObjectAt(tile) {
-    const object = objectAt(tile)
+    const object = mapEntities.objectAt(tile)
     return entityBehaviors.isOpenTo(object, arrivalContext()) ? null : object
   }
 
@@ -66,18 +63,18 @@ export function createHeroRoutes({
         : obstructingObjectAt(tile)
     },
     // What stands on `tile` whether or not a hero stands there too.
-    getObjectAt: objectAt
+    getObjectAt: mapEntities.objectAt
   }
 
   // Whether a hero or an object stands on `tile`, even one the hero can walk through.
   function isTaken(tile) {
-    return occupancy.getAt(tile) !== null || objectAt(tile) !== null
+    return occupancy.getAt(tile) !== null || mapEntities.objectAt(tile) !== null
   }
 
   // null once the hero is lost in battle.
   function getHero() {
     const heroId = routedHeroId()
-    return heroId && !currentRemovedIds().has(heroId)
+    return heroId && !mapEntities.removedIds().has(heroId)
       ? { id: heroId, tile: heroTile(getState(), heroId) }
       : null
   }
@@ -168,9 +165,8 @@ export function createHeroRoutes({
     travelDays,
     onWorldReady(world) {
       map = world.map
-      staticOccupancy = world.staticOccupancy
+      mapEntities.onWorldReady(world)
       definitions = world.definitions ?? {}
-      guards = world.scenario.entities.filter(entityBehaviors.guardsSurroundings)
       indexedRemovedIds = null
     },
     // A movement system over the current world; `options` adds what moving the hero needs.
@@ -180,10 +176,7 @@ export function createHeroRoutes({
         map,
         occupancy,
         entityBehaviors,
-        getGuardsAt: (tile) => {
-          currentRemovedIds()
-          return guardedTiles.getGuardsAt(tile)
-        },
+        getGuardsAt: (tile) => currentGuardedTiles().getGuardsAt(tile),
         getStepCost,
         getStepCharges: chargeStepsToday,
         getFlightPoints,
