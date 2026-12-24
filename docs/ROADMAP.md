@@ -1332,7 +1332,9 @@ The Marketplace and the Trading Post first, then the services one part each. See
 - [ ] **Cover of Darkness** on the map: hides the land around it from the other players (fog of war, 7.1)
 
 ### 7.19 Abandoned Mine
-- [ ] A gold mine taken by creatures: the hero fights them, then the mine is flagged like the others (3.3)
+See `docs/notes/2026-12-22-abandoned-mine.md`.
+- [x] 7.19.1 A mine infested with 100 to 249 Troglodytes: the hero fights them, then the mine is flagged like the others (3.3) and gives one resource drawn when the game starts, never wood
+- [ ] 7.19.2 Leaving creatures in any mine to guard it against the other players, with the garrison window of 7.17
 
 ### 7.20 Signs and Ocean Bottles
 See `docs/notes/2026-12-06-signs.md`.

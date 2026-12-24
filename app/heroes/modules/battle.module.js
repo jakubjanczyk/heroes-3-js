@@ -388,13 +388,16 @@ export const registerBattleModule = defineModule(
 
     let map = null
 
+    const battleTerrainOf = (started) =>
+      battleDefenderOf(started).terrain ?? map?.getTerrainType(started.tile)?.name
+
     const battlefieldObstaclesOf = (started) => {
       const placed =
         started.battlefieldObstacles ??
         (started.tile
           ? rollBattlefieldObstacles({
               tile: started.tile,
-              terrain: map?.getTerrainType(started.tile)?.name,
+              terrain: battleTerrainOf(started),
               definitions
             })
           : [])
@@ -447,7 +450,7 @@ export const registerBattleModule = defineModule(
     function showBusyBattle() {
       const { shown, stacks, activeStackId, catapultStone = null, towerArrow = null } = busyView()
       emit(APP_UI_BATTLE_UPDATED, {
-        tile: started.tile,
+        terrain: battleTerrainOf(started),
         heroId,
         heroName: heroNameOf(),
         heroOwner: heroOwner(state.get(), heroId),
@@ -545,7 +548,7 @@ export const registerBattleModule = defineModule(
 
       const activeStack = outcome ? null : turnStack()
       emit(APP_UI_BATTLE_UPDATED, {
-        tile: started.tile,
+        terrain: battleTerrainOf(started),
         heroId,
         heroName: heroNameOf(),
         heroOwner: heroOwner(state.get(), heroId),

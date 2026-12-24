@@ -1,3 +1,7 @@
+import {
+  ABANDONED_MINE_TERRAIN,
+  BATTLE_DEFENDER_MINE_GUARDS
+} from '../../game/heroes/abandoned-mine.js'
 import { towerWithStructures } from '../../game/heroes/arrow-towers.js'
 import { giveAllArtifacts } from '../../game/heroes/artifact-exchange.js'
 import {
@@ -52,6 +56,8 @@ import {
   APP_FACT_ENTITY_REMOVED,
   APP_FACT_HERO_ARMY_CHANGED,
   APP_FACT_HERO_ARTIFACTS_CAPTURED,
+  APP_FACT_MINE_CAPTURED,
+  APP_FACT_MINE_GUARDS_CHANGED,
   APP_FACT_MONSTER_COUNT_CHANGED,
   APP_FACT_MONSTER_DEFEATED,
   APP_FACT_TOWN_CAPTURED,
@@ -166,6 +172,23 @@ const boxGuards = {
 
 // A creature bank's guards stand around the hero's army; once beaten, the bank gives its treasure.
 const bankGuards = { ...boxGuards, layout: BATTLE_LAYOUT_BANK }
+
+const MINE_RESTORED = 'You beat the Troglodytes and are able to restore the mine to production.'
+
+const mineGuards = {
+  ...objectGuards,
+  terrain: ABANDONED_MINE_TERRAIN,
+  win({ emit, state, heroId, started: { entityId, entityType } }) {
+    emit(APP_FACT_MINE_GUARDS_CHANGED, { entityId, stacks: [] })
+    emit(APP_FACT_MINE_CAPTURED, { entityId, entityType, owner: heroOwner(state.get(), heroId) })
+  },
+  afterWin({ emit }) {
+    emit(APP_UI_NOTICE_OPENED, { title: null, message: MINE_RESTORED })
+  },
+  lose({ emit, started: { entityId }, survivors }) {
+    emit(APP_FACT_MINE_GUARDS_CHANGED, { entityId, stacks: survivingGuards(survivors) })
+  }
+}
 
 // The results window names a garrison by its strongest creature. Beating it takes the town; the
 // hero stays on the tile next to its gate.
@@ -305,6 +328,7 @@ const defenders = {
   [BATTLE_DEFENDER_ARTIFACT_GUARDS]: artifactGuards,
   [BATTLE_DEFENDER_BOX_GUARDS]: boxGuards,
   [BATTLE_DEFENDER_BANK_GUARDS]: bankGuards,
+  [BATTLE_DEFENDER_MINE_GUARDS]: mineGuards,
   [BATTLE_DEFENDER_TOWN_GARRISON]: townGarrison,
   [BATTLE_DEFENDER_ENEMY_HERO]: enemyHero
 }
@@ -391,6 +415,8 @@ export const battleDefenderEvents = Object.freeze([
   APP_FACT_ENTITY_REMOVED,
   APP_FACT_HERO_ARMY_CHANGED,
   APP_FACT_HERO_ARTIFACTS_CAPTURED,
+  APP_FACT_MINE_CAPTURED,
+  APP_FACT_MINE_GUARDS_CHANGED,
   APP_FACT_MONSTER_COUNT_CHANGED,
   APP_FACT_MONSTER_DEFEATED,
   APP_FACT_TOWN_CAPTURED,
