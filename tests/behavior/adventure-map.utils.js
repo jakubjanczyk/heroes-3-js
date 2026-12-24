@@ -31,6 +31,13 @@ export function getMonsterEntity(entityId = 'monster-1') {
   return document.querySelector(`.entity--monster[data-entity-id="${entityId}"]`)
 }
 
+export function readMonsterTiles() {
+  return [...document.querySelectorAll('.entity-layer .entity--monster')].map(({ dataset }) => ({
+    x: Number(dataset.tileX),
+    y: Number(dataset.tileY)
+  }))
+}
+
 export function getResourceEntity(entityId = 'resource-1') {
   return document.querySelector(`.entity--resource[data-entity-id="${entityId}"]`)
 }

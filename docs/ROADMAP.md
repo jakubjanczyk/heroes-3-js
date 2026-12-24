@@ -1297,7 +1297,7 @@ In three parts; see `docs/notes/2026-12-18-creature-banks.md`:
   - [x] 7.14.4 Artifact and creature quests: the hero hands them over, also a part of an assembled combination artifact; see `docs/notes/2026-12-22-seers-hut.md`, 7.14.4
   - [ ] 7.14.5 The other quests, in three parts; see `docs/notes/2026-12-22-seers-hut.md`, 7.14.5
     - [x] 7.14.5a Being a given hero, or flying a given colour's flag
-    - [ ] 7.14.5b The time limit: how many days are left, and a hut that is abandoned once they have passed
+    - [x] 7.14.5b The time limit on any quest: the seer says how many days are left, and the hut is abandoned once the last one has passed
     - [ ] 7.14.5c Beating a given hero or monster, saved per player
   - [ ] 7.14.6 Quest Guard: the same quests, but it blocks the way and goes away once passed
 - [ ] 7.14.7 Quest Log: the button (shown disabled since 1.3) opens the list of the player's quests and what each still needs
@@ -1328,7 +1328,7 @@ The Marketplace and the Trading Post first, then the services one part each. See
 In thirteen small parts. See `docs/notes/2026-12-24-map-garrisons.md`.
 - [x] 7.17.1 Fighting a neutral garrison: a battle against its creatures, no hero needed; the winner flags it, and the way is open once it is empty
 - [x] 7.17.2 Garrisons with an owner: that player's heroes walk through, the others' have to fight
-- [ ] 7.17.3 Taking an empty garrison by walking onto it
+- [x] 7.17.3 Taking an empty garrison by walking onto it, also on the way through; a flying hero only by landing on it
 - [ ] 7.17.4 The popup shows its owner and its creatures
 - [ ] 7.17.5 Its owner's colour on the minimap
 - [ ] 7.17.6 Leaving creatures in it: the window between the garrison and the visiting hero
@@ -1370,7 +1370,7 @@ See `docs/notes/2026-12-06-signs.md`.
 
 ### 7.23 Weekly Events
 - [x] The weeks and months named, with their growth in towns: 6.3.5 and 6.3.6
-- [ ] A creature's month brings new wandering groups of it onto the map (each free land tile 0.5%)
+- [x] A creature's month brings new wandering groups of it onto the map (each free land tile 0.5%), and the eight creatures of the later factions that can have a month get theirs; see `docs/notes/2026-12-03-special-weeks-and-months.md`, 7.23
 
 ## Milestone 8: AI & Opponents
 

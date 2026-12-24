@@ -9,6 +9,7 @@ import {
 import {
   answerMessage,
   closeInteractionModal,
+  endTurns,
   expectResourceTotal,
   expectStatusBarText,
   getHeroInfoBox,
@@ -125,6 +126,7 @@ const hutDefinitions = {
       visits: 'always',
       holdsQuest: true,
       toldName: '{seer} the Seer',
+      timeLimit: 'Return in {days} days.',
       rolls: {
         seer: { per: 'game', anyOf: ['Abraham', 'Goldwyn'] },
         variant: { per: 'game', anyOf: [0, 1] }
@@ -722,6 +724,66 @@ describe('What a seer asks for', () => {
   })
 })
 
+describe('A quest with a time limit', () => {
+  test('says how many days are left when the seer tells the quest', async () => {
+    await setupHutMap({ quest: { level: 5, lastDay: 7 } })
+
+    await visitHut()
+
+    expect(readMessage()).toBe('First: reach level 5. Return in 6 days.')
+  })
+
+  test.each([
+    { when: 'the day before the last', turns: 1, reminder: 'Return in 1 days.' },
+    { when: 'the last day', turns: 2, reminder: 'Return in 0 days.' }
+  ])('says how many days are left when the seer reminds the hero on $when', async ({
+    turns,
+    reminder
+  }) => {
+    const { user } = await setupHutMap({ quest: { level: 5, lastDay: 3 } })
+    await visitAndLeave(user)
+    await endTurns(user, turns)
+
+    await visitHut()
+
+    expect(readMessage()).toBe(`First: not level 5 yet. ${reminder}`)
+  })
+
+  test('says how many days are left before offering the reward to a first visitor who already fulfils it', async () => {
+    const { user } = await setupHutMap({ quest: { ...DONE_AT_ONCE, lastDay: 3 } })
+
+    await visitHut()
+    expect(readMessage()).toBe('First: reach level 1. Return in 2 days.')
+    await closeInteractionModal(user)
+
+    expect(readMessage()).toBe('First: level 1 reached. Accept?')
+  })
+
+  test('offers the reward on the last day', async () => {
+    const { user } = await setupHutMap({ quest: { ...ATTACK_THREE, lastDay: 3 } })
+    await visitAndLeave(user)
+    await trainAtTheCamp(user)
+    await endTurns(user, 2)
+
+    await visitHut()
+
+    expect(readMessage()).toBe('First: 3 Attack mastered. Accept?')
+    expect(readMessageButtons()).toEqual(['Yes', 'No'])
+  })
+
+  test('says it is abandoned the day after, to a hero who has done what the seer asked', async () => {
+    const { user } = await setupHutMap({ quest: { ...ATTACK_THREE, lastDay: 3 } })
+    await visitAndLeave(user)
+    await trainAtTheCamp(user)
+    await endTurns(user, 3)
+
+    await visitHut()
+
+    expect(readMessage()).toBe('First: Abraham is gone.')
+    expect(readMessageButtons()).toEqual(['OK'])
+  })
+})
+
 describe('What a seer gives', () => {
   test.each([
     {
@@ -921,6 +983,17 @@ describe('Status bar and popup', () => {
     const { user } = await setupHutMap({ quest: DONE_AT_ONCE })
     await acceptReward(user)
     await stepOff()
+
+    await hoverTile(user, 2, 1)
+
+    expectStatusBarText("Seer's Hut")
+    expect(await readPopupOnHut(user)).toEqual(["Seer's Hut"])
+  })
+
+  test('say "Seer\'s Hut" again once the last day has passed', async () => {
+    const { user } = await setupHutMap({ quest: { level: 5, lastDay: 3 } })
+    await visitAndLeave(user)
+    await endTurns(user, 3)
 
     await hoverTile(user, 2, 1)
 

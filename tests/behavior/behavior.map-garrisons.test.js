@@ -129,6 +129,19 @@ describe('map garrisons behavior', () => {
     })
   })
 
+  describe('an empty garrison', () => {
+    test.each([
+      ['a neutral', null],
+      ["blue's", 'blue']
+    ])("%s garrison flies the player's flag once their hero has walked through it", async (_whose, owner) => {
+      await setupApp(aPassScenario({ creatures: [], owner }))
+
+      await walkTo(BEYOND)
+
+      expect(readOwnerFlags(getGarrisonEntity())).toEqual(['Red player flag'])
+    })
+  })
+
   describe('a garrison with an owner', () => {
     test("flies its owner's flag from the start", async () => {
       await setupApp(aPassScenario({ owner: 'blue' }))
