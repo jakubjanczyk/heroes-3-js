@@ -8,6 +8,7 @@ import {
   expectResourceNotPresent,
   expectResourcePresent,
   getDwellingEntity,
+  getGarrisonEntity,
   getHeroEntity,
   getMapViewCentreTile,
   getMineEntity,
@@ -181,6 +182,16 @@ describe('computer turns behavior', () => {
 
     expectHeroAt(18, 0, 'hero-2')
     expectResourceNotPresent('pile')
+  })
+
+  test("a blue hero walking through the player's empty garrison takes it", async () => {
+    const { user } = await setupApp(
+      aRowScenario(aBlueHero(15), aGarrison().ownedBy('red').at(17, 0), aPile('pile', 19))
+    )
+
+    await endTurn(user)
+
+    expect(readOwnerFlags(getGarrisonEntity())).toEqual(['Blue player flag'])
   })
 
   // Both heroes are five tiles from the pile; blue plays before tan.
