@@ -76,7 +76,7 @@ Checked against the wiki (Hypnotize), the descriptions in `game/data/spells.json
 - Hypnotize's health counts every creature at full health, as the wiki says (the engine counts the health left), and the stack's must be less than the limit (the wiki; the engine allows it at the limit). Decided with the user.
 - Sorcery doesn't raise the limit: the wiki's Sorcery page speaks only of damage (the engine raises it). Decided with the user.
 - Berserk can't be aimed where its area holds no stack it can go on (an empty hex, undead only): "Select Spell Target" and the blocked cursor. Neither source settles it; decided with the user.
-- When every stack the monster has left is hypnotized, the battle goes on (the engine; the wiki says nothing): the monster's side still has a stack. Decided with the user.
+- When every stack the monster has left is hypnotized, the battle goes on (the engine; the wiki says nothing): the monster's side still has a stack. Decided with the user. The combat AI's shooters then have nobody to shoot, so they wait or defend, and a Ballista's turn passes.
 
 ## Left for later
 

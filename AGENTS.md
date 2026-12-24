@@ -33,12 +33,13 @@ Run locally:
 - `npm run dev` — starts a local static server at `http://localhost:8080/`.
 - `npm test` — runs unit tests once (CI-friendly).
 - `npm run test:watch` — runs tests in watch mode.
+- `npm run test:browser` — plays the app in Chromium on desktop and phone sizes (`tests/browser/`, about 40 s).
 - `npm run lint` — runs Biome checks (lint + formatting diagnostics), then `scripts/check-wording.mjs`, which fails on the wording the comment rules below ban (VCMI anywhere, "Heroes 3" in code).
 - `npm run lint:fix` — applies Biome fixes/formatting.
 
 Continuous integration:
 
-- Every PR and every push to `main` runs lint and the tests, split into 4 parallel parts, on Node 22 (`.github/workflows/test.yml`). The `test` check passes only when all of them did.
+- Every PR and every push to `main` runs lint, the browser tests and the other tests, split into 4 parallel parts, on Node 22 (`.github/workflows/test.yml`). The `test` check passes only when all of them did.
 - Two hooks in `.claude/hooks/` send failures back to the agent: `lint-edited-file.mjs` runs Biome on each edited file, and `check-before-stopping.mjs` runs lint and the unit tests before a turn with changed code ends. Behavior tests stay yours to run.
 
 Deployment (GitHub Pages, served from the `gh-pages` branch):
@@ -85,6 +86,8 @@ Deployment (GitHub Pages, served from the `gh-pages` branch):
 - Behavior test files share a worker and its jsdom page (`isolate: false` in `vitest.config.mjs`), which halves the run. After each test, `tests/behavior/reset-page.setup.js` stops the app and removes the app's styles; anything else a test changes on `window` or `document` it must put back itself.
 - Build test scenarios with the builders in `tests/behavior/builders.js` (`aScenario()`, `aHero()`, `aMonster()`, ...), based on `@jjanczyk/object-builder`; change only what matters for the test case.
 - Shared behavior test helpers are split by screen: `app.utils.js` (starting the app, waiting, reloads), `adventure-map.utils.js`, `adventure-panels.utils.js` (hero box, resource bar, buttons, dialogs), `battle.utils.js` (including `startBattle` and `reloadBattle`) and `town-screen.utils.js`, all in `tests/behavior/`. Put a new helper in the file for the screen it drives.
+- Browser tests (`tests/browser/*.spec.js`, Playwright) are only for what jsdom can't see: layout, scrolling, whether something covers a button, touch. Any error on the page fails them too. They and `scripts/screenshot.mjs` play the app through `scripts/play-app.mjs`; put a new way to play there.
+- Property tests play random games and check what must hold in every one: `tests/property/` (battles) and `tests/behavior/behavior.reload-property.test.js`. A failure prints the smallest game that breaks the rule. After changing battle rules, the battle AI or what is saved, search wider than the usual 20 games: `PROPERTY_SEED=7 PROPERTY_RUNS=100 PROPERTY_SECONDS=100 npx vitest run --project property`. Turn what it finds into a behavior test before fixing it.
 - Behavior tests are the main safety net. Add a unit test only when it catches something a behavior test can't, for example:
   - subtle algorithms (pathfinding)
   - storage and browser APIs behavior tests don't use (IndexedDB event log, native dialog quirks, music)

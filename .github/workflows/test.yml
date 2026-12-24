@@ -50,11 +50,41 @@ jobs:
       - name: Run tests
         run: npm test -- --shard=${{ matrix.part }}/4
 
-  # The one check `main` requires: it passes only when lint and every part of the tests passed.
-  test:
-    if: always()
-    needs: [lint, test-part]
+  browser:
     runs-on: ubuntu-latest
     steps:
-      - name: Check that lint and all test parts passed
-        run: test "${{ needs.lint.result }}" = success && test "${{ needs.test-part.result }}" = success
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install the browser
+        run: npx playwright install --with-deps chromium
+
+      - name: Run browser tests
+        run: npm run test:browser
+
+      - name: Keep the screenshots of failed tests
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: browser-test-results
+          path: test-results
+
+  # The one check `main` requires: it passes only when lint, the browser tests and every part of the tests
+  # passed.
+  test:
+    if: always()
+    needs: [lint, test-part, browser]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check that lint, the browser tests and all test parts passed
+        run: >
+          test "${{ needs.lint.result }}" = success &&
+          test "${{ needs.test-part.result }}" = success &&
+          test "${{ needs.browser.result }}" = success
