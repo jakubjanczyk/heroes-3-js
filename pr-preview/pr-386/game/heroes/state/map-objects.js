@@ -229,7 +229,7 @@ export const visitableObjectsSlice = {
       })),
     'fact.quest.completed': (objects, { entityId }) =>
       updateObject(objects, entityId, () => ({ questCompleted: true })),
-    'fact.map.bought': (objects, { entityId, player }) =>
+    'fact.map.revealed': (objects, { entityId, player }) =>
       updateObject(objects, entityId, ({ mapSoldTo = [] }) => ({
         mapSoldTo: [...mapSoldTo, player]
       })),
