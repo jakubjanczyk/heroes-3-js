@@ -160,7 +160,7 @@ function wearAt(artifacts, artifactId, slotId, definitions) {
   return layout && { ...artifacts, worn, combined: { ...layoutsOf(artifacts), [slotId]: layout } }
 }
 
-function takeOff(artifacts, slotId) {
+export function takeOff(artifacts, slotId) {
   const { [slotId]: _taken, ...worn } = artifacts.worn
   const { [slotId]: _layout, ...combined } = layoutsOf(artifacts)
   return { ...artifacts, worn, combined }
