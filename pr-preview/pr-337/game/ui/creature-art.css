@@ -1,3 +1,9 @@
+:root[data-unit-fallback] {
+  --unit-fallback: paint(castle-creature);
+  --court-fallback: paint(castle-court);
+  --object-fallback: paint(castle-object);
+}
+
 /* Relative standing height. Upgrades keep the stature of their base unit.
    Map artwork has its own transparent padding, measured in the first pose. */
 [data-sprite="pikeman"],
@@ -49,64 +55,45 @@
   box-shadow: none;
 }
 
-.entity[data-sprite="griffin"][data-nearby] {
-  &::before {
-    top: -7px;
-    transform-origin: 50% 32px;
-  }
-  &::after {
-    top: 2px;
-    transform-origin: 50% 23px;
-  }
-  &::before,
-  &::after {
-    content: "";
-    position: absolute;
-    pointer-events: none;
-    left: -3px;
-    image-rendering: pixelated;
-    scale: calc(1.3 * var(--stature));
-    width: 28px;
-    height: 23px;
-  }
-}
-.entity--monster[data-sprite]:not([data-sprite="griffin"])[data-nearby]::before {
+.entity--monster[data-sprite][data-nearby]::before {
   content: "";
   position: absolute;
   pointer-events: none;
-  /* Keep the same 22px target and put the feet just inside the tile. */
   bottom: -5px;
   left: 50%;
   translate: -50% 0;
-  scale: calc(40 * var(--stature, 1) / var(--map-height, 44));
-  width: 40px;
-  height: 48px;
+  scale: var(--stature, 1);
+  width: 43px;
+  height: 43px;
   transform-origin: bottom;
-  image-rendering: pixelated;
+  background: var(--unit-fallback, none);
 }
 @keyframes creature-watch {
   0%,
   86%,
   100% {
-    background-position-x: 0;
+    --pose: 0;
   }
   70% {
-    background-position-x: -40px;
+    --pose: 7;
   }
 }
 @keyframes griffin-map-wings {
   0%,
   86%,
   100% {
-    background-position-x: 0;
+    --pose: 0;
   }
-  72%,
+  64%,
   82% {
-    background-position-x: -28px;
+    --pose: 1;
   }
-  75%,
-  79% {
-    background-position-x: -56px;
+  69%,
+  78% {
+    --pose: 2;
+  }
+  74% {
+    --pose: 3;
   }
 }
 .has-creature-art {
@@ -140,8 +127,8 @@
   inset: 2% 2% 20%;
 }
 .creature-art {
-  /* Size the whole strip by the ready pose. Studio Griffins use 60px. */
-  --ready-height: 60;
+  /* Keep the feet aligned with the ready pose as the creature moves. */
+  --ready-height: 54;
   --body-height: calc(var(--stature, 1) * 64 / var(--ready-height));
   image-rendering: pixelated;
   container-type: size;
@@ -150,6 +137,7 @@
   pointer-events: none;
 }
 .creature-art__sprite {
+  background: var(--unit-fallback, none);
   position: absolute;
   width: 64px;
   height: 64px;
@@ -159,6 +147,7 @@
   scale: tan(atan2(100cqmin, 64px));
 }
 .creature-art--portrait .creature-art__sprite {
+  --portrait: 1;
   top: auto;
   bottom: 0;
   translate: -50% 0;
@@ -234,23 +223,23 @@
   inset-block-end: 12%;
 }
 .battle-stack--dead .creature-art--battle .creature-art__sprite {
-  background-position-x: -384px;
+  --pose: 6;
 }
 @media (prefers-reduced-motion: no-preference) {
   .entity--monster[data-sprite][data-nearby]::before {
-    animation: creature-watch 5.3s steps(1) infinite;
+    animation: creature-watch 5.3s steps(1) var(--watch-delay, 0s) infinite;
   }
-  .entity[data-sprite="griffin"][data-nearby]::before {
+  :root[data-custom-griffin] .entity[data-sprite="griffin"][data-nearby]::before {
     animation: griffin-map-wings 5.3s steps(1) infinite;
   }
-  .entity--monster[data-sprite][data-nearby]:nth-child(4n + 1)::before {
-    animation-delay: -1.3s;
+  .entity--monster[data-sprite][data-nearby]:nth-child(4n + 1) {
+    --watch-delay: -1.3s;
   }
-  .entity--monster[data-sprite][data-nearby]:nth-child(4n + 2)::before {
-    animation-delay: -2.7s;
+  .entity--monster[data-sprite][data-nearby]:nth-child(4n + 2) {
+    --watch-delay: -2.7s;
   }
-  .entity--monster[data-sprite][data-nearby]:nth-child(4n + 3)::before {
-    animation-delay: -4s;
+  .entity--monster[data-sprite][data-nearby]:nth-child(4n + 3) {
+    --watch-delay: -4s;
   }
   :is(.battle-stack--double-wide, .battle-stack--forward) .has-creature-art {
     transition: translate 150ms ease-out;
@@ -300,6 +289,7 @@
 }
 /* Keep the meadow stationary behind the animated creature. */
 :is(.creature-art--recruit, .creature-art--standing)::before {
+  background: var(--court-fallback, none);
   inset: 0;
   content: "";
   position: absolute;
@@ -363,23 +353,23 @@
   46%,
   72%,
   100% {
-    background-position-x: 0;
+    --pose: 0;
   }
   17%,
   61% {
-    background-position-x: -448px;
+    --pose: 7;
   }
   28% {
-    background-position-x: -64px;
+    --pose: 1;
   }
   34% {
-    background-position-x: -128px;
+    --pose: 2;
   }
   40% {
-    background-position-x: -192px;
+    --pose: 3;
   }
   50% {
-    background-position-x: -256px;
+    --pose: 4;
   }
 }
 @keyframes creature-step {
@@ -402,27 +392,27 @@
   0%,
   63%,
   100% {
-    background-position-x: 0;
+    --pose: 0;
   }
   21%,
   57% {
-    background-position-x: -320px;
+    --pose: 5;
   }
   26%,
   39%,
   53% {
-    background-position-x: -64px;
+    --pose: 1;
   }
   29%,
   36%,
   50% {
-    background-position-x: -128px;
+    --pose: 2;
   }
   32% {
-    background-position-x: -192px;
+    --pose: 3;
   }
   42% {
-    background-position-x: -256px;
+    --pose: 4;
   }
 }
 @keyframes griffin-lunge {
@@ -506,11 +496,6 @@
   &[aria-pressed="true"] {
     outline: 2px solid #ffd36d;
     outline-offset: 1px;
-  }
-}
-@media (prefers-reduced-motion: no-preference) {
-  .creature-art--recruit[data-motion="shoot"] .creature-art__sprite {
-    animation: creature-drill var(--practice-cycle) steps(1) infinite;
   }
 }
 
@@ -626,20 +611,20 @@
   35%,
   58%,
   100% {
-    background-position-x: 0;
+    --pose: 0;
   }
   38% {
-    background-position-x: -64px;
+    --pose: 1;
   }
   42% {
-    background-position-x: -128px;
+    --pose: 2;
   }
   46%,
   54% {
-    background-position-x: -192px;
+    --pose: 3;
   }
   49% {
-    background-position-x: -256px;
+    --pose: 4;
   }
 }
 @keyframes pikeman-shift {
@@ -660,5 +645,105 @@
   }
   56% {
     transform: translateX(3px);
+  }
+}
+
+.entity[data-mine-type="GOLD_MINE"]::before {
+  --landmark: MINE;
+  background: var(--object-fallback, none);
+}
+.entity[data-sprite="windmill"]::before {
+  --landmark: MILL;
+  background: var(--object-fallback, none);
+}
+.entity[data-sprite="windmill"]::after {
+  --landmark: SAILS;
+  background: var(--object-fallback, none);
+}
+.entity[data-bonus-object-type="CAMPFIRE"]::before {
+  --landmark: FIRE;
+  background: var(--object-fallback, none);
+}
+.fort-card__creature.has-creature-art {
+  container-type: size;
+}
+.fort-card__creature.has-creature-art::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 132px;
+  height: 96px;
+  transform-origin: top left;
+  scale: tan(atan2(100cqw, 132px)) tan(atan2(100cqh, 96px));
+  background: var(--court-fallback, none);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .creature-art--recruit[data-motion="ride"] .creature-art__sprite {
+    animation:
+      riding 3.6s steps(1) infinite,
+      creature-step 3.6s ease-in-out infinite;
+  }
+  .creature-art--recruit[data-motion="shoot"] .creature-art__sprite {
+    animation: casting 3.6s steps(1) infinite;
+  }
+}
+@keyframes casting {
+  0%,
+  65%,
+  100% {
+    --pose: 0;
+  }
+  25%,
+  57% {
+    --pose: 7;
+  }
+  44% {
+    --pose: 4;
+  }
+}
+@keyframes riding {
+  0%,
+  64%,
+  100% {
+    --pose: 0;
+  }
+  18%,
+  60% {
+    --pose: 7;
+  }
+  25%,
+  37% {
+    --pose: 8;
+  }
+  26.5%,
+  38.5% {
+    --pose: 9;
+  }
+  28%,
+  40% {
+    --pose: 10;
+  }
+  29.5%,
+  41.5% {
+    --pose: 11;
+  }
+  31%,
+  43% {
+    --pose: 12;
+  }
+  32.5%,
+  44.5% {
+    --pose: 13;
+  }
+  34%,
+  46% {
+    --pose: 14;
+  }
+  35.5%,
+  47.5% {
+    --pose: 15;
+  }
+  49% {
+    --pose: 4;
   }
 }

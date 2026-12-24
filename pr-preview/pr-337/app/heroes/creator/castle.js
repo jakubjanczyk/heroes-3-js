@@ -1,85 +1,109 @@
+import { sizes } from '../presentation/castle-sites.js'
+import { parseRecipe } from './recipe.js'
+
 const preparations = new WeakMap()
 
-function selector(kind) {
-  const closeUp = ':is([data-castle-art=SHIPYARD],[data-castle-art=PORTAL_OF_GLORY])'
-  if (kind === 'LAND')
-    return `.castle-landscape,.castle-scene .town-screen__buildings::after,.town-hall__picture:has(${closeUp})::before`
-  if (kind === 'CARD')
-    return `.town-hall__picture:has([data-castle-art]:not(${closeUp}))::before,.mage-guild__window.castle-view::before`
-  return `[data-castle-art="${kind}"]`
+function paintSizes() {
+  return Object.entries(sizes)
+    .map(
+      ([id, [, , width, height]]) =>
+        `[data-castle-art="${id}"]{--building:${id};--piece-width:${width}px;--piece-height:${height}px}`
+    )
+    .join('')
 }
 
-async function install(document, { drawings, style, image }) {
-  const view = document.defaultView
-  const url = view.URL.createObjectURL(image)
-  try {
-    const atlas = new view.Image()
-    atlas.src = url
-    await Promise.all([
-      atlas.decode(),
-      view.CSS?.paintWorklet?.addModule(new URL('./castle-paint.js', import.meta.url))
-    ])
-    const rules = drawings.map(({ kind, width, height, left, top, outline }) => {
-      const hit = outline
-        ? `--site-outline:polygon(${outline.map(([x, y]) => `${x}px ${y}px`).join(',')});`
-        : ''
-      const background = `url("${url}") ${-left}px ${-top}px / ${atlas.naturalWidth}px ${atlas.naturalHeight}px no-repeat`
-      return `${selector(kind)}{${hit}--piece-width:${width}px;--piece-height:${height}px;background:${background}}`
+function gradients(view, name, season, keep) {
+  return new Promise((resolve, reject) => {
+    const worker = new view.Worker(new URL('./castle-gradients.js', import.meta.url), {
+      type: 'module'
     })
-    rules.push(`.castle-scene{--castle-season:${style}}`)
-    const sheet = document.createElement('style')
-    sheet.dataset.castle = ''
-    sheet.textContent = rules.join('')
-    document.head.append(sheet)
-  } catch (error) {
-    view.URL.revokeObjectURL(url)
-    throw error
-  }
+    worker.onmessage = ({ data }) => {
+      worker.terminate()
+      if (data) resolve(data)
+      else reject(Error('Castle drawing failed'))
+    }
+    worker.onerror = (error) => {
+      worker.terminate()
+      reject(error)
+    }
+    const recipe =
+      name === 'units'
+        ? parseRecipe(new URLSearchParams(view.location.search).get('griffin'))
+        : null
+    worker.postMessage({ name, season, keep, recipe })
+  })
+}
+
+async function install(document) {
+  const view = document.defaultView
+  const params = new URLSearchParams(view.location.search)
+  const season = Math.max(0, ['day', 'sunset', 'winter'].indexOf(params.get('castle')))
+  const keep = params.get('keep') === 'wasm'
+  const entry = keep ? '../paint/keep/register.js' : '../paint/register.js'
+  const registration = view.CSS.paintWorklet.addModule(new URL(entry, import.meta.url))
+  const styles =
+    params.get('townArt') === 'paint'
+      ? paintSizes()
+      : gradients(view, 'castle', season, keep).catch((error) => {
+          console.error(error)
+          return paintSizes()
+        })
+  const [, css] = await Promise.all([registration, styles])
+  await adopt(document, css)
+  if (keep) document.documentElement.dataset.keep = 'wasm'
+  document.documentElement.style.setProperty('--castle-season', season)
 }
 
 export function prepareCastle(document) {
-  const view = document.defaultView
-  if (!view?.Worker) return null
+  if (!document.defaultView?.CSS?.paintWorklet) return null
   const previous = preparations.get(document)
   if (previous) return previous
-
-  let worker
   const painting = {
     state: 'pending',
     dispose() {
-      // Paint registrations last for the document. Reuse them across game restarts.
       painting.onLoad = painting.onError = null
     }
   }
   preparations.set(document, painting)
-  function fail() {
-    if (painting.state !== 'pending') return
-    worker?.terminate()
-    preparations.delete(document)
-    painting.state = 'failed'
-    painting.onError?.()
-  }
-  async function finish({ data }) {
-    worker.terminate()
-    if (!data) return fail()
-    try {
-      await install(document, data)
-    } catch (error) {
+  install(document).then(
+    () => {
+      painting.state = 'ready'
+      painting.onLoad?.()
+    },
+    (error) => {
       console.error(error)
-      return fail()
+      preparations.delete(document)
+      painting.state = 'failed'
+      painting.onError?.()
     }
-    painting.state = 'ready'
-    painting.onLoad?.()
-  }
-  try {
-    worker = new view.Worker(new URL('./castle-worker.js', import.meta.url), { type: 'module' })
-    worker.onmessage = finish
-    worker.onerror = worker.onmessageerror = fail
-    worker.postMessage({
-      style: new URLSearchParams(view.location.search).get('castle')
-    })
-  } catch {
-    queueMicrotask(fail)
-  }
+  )
   return painting
+}
+
+async function adopt(document, css) {
+  const sheet = new document.defaultView.CSSStyleSheet()
+  await sheet.replace(css)
+  document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet]
+}
+
+const unitSheets = new WeakMap()
+
+export function prepareUnits(document, moving = false) {
+  const view = document?.defaultView
+  if (!view?.Worker || !view.CSSStyleSheet?.prototype.replace) return
+  if (!unitSheets.has(document)) unitSheets.set(document, new Map())
+  const sheets = unitSheets.get(document)
+  const name = moving ? 'motion' : 'units'
+  if (!sheets.has(name)) {
+    const base = moving ? prepareUnits(document) : null
+    const loaded = Promise.all([gradients(view, name), base])
+      .then(([css]) => adopt(document, css))
+      .catch((error) => {
+        if (!moving) document.documentElement.dataset.unitFallback = ''
+        sheets.delete(name)
+        console.error(error)
+      })
+    sheets.set(name, loaded)
+  }
+  return sheets.get(name)
 }

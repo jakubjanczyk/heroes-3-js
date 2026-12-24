@@ -87,7 +87,7 @@ form {
   height: 96px;
   transform-origin: top left;
   scale: tan(atan2(100cqw, 132px)) tan(atan2(100cqh, 96px));
-  background: var(--roost);
+  background: paint(castle-court);
 }
 #battle,
 #portrait {
@@ -101,7 +101,7 @@ form {
   translate: -50% 0;
   transform-origin: bottom;
   scale: tan(atan2(min(71cqh, 73cqw), 64px));
-  background: var(--battle);
+  background: paint(castle-creature);
   filter: drop-shadow(0 1px 1px #21132ec9);
 }
 #battle::before {
@@ -119,7 +119,8 @@ form {
   color: #ffdead;
 }
 #portrait {
-  background: var(--portrait);
+  --portrait: 1;
+  background: paint(castle-creature);
 }
 .summary {
   padding: 18px 22px;
@@ -142,64 +143,55 @@ form {
   height: 32px;
   position: relative;
 }
-i,
-b {
-  position: absolute;
-  left: 0;
-  width: 28px;
-  height: 23px;
+section {
+  --unit: griffin;
 }
-i {
-  top: 0;
-  background: var(--wings);
-}
-b {
-  top: 9px;
-  background: var(--body);
+#map {
+  background: paint(castle-creature);
 }
 @keyframes practice {
   0%,
   95%,
   100% {
-    background-position-x: 0;
+    --pose: 0;
   }
   15%,
   60% {
-    background-position-x: -64px;
+    --pose: 1;
   }
   25%,
   48% {
-    background-position-x: -128px;
+    --pose: 2;
   }
   36% {
-    background-position-x: -192px;
+    --pose: 3;
   }
   76% {
-    background-position-x: -256px;
+    --pose: 4;
   }
   84% {
-    background-position-x: -320px;
+    --pose: 5;
   }
 }
 @keyframes flap {
   0%,
   70%,
   100% {
-    background-position-x: 0;
+    --pose: 0;
   }
   15%,
   52% {
-    background-position-x: -28px;
+    --pose: 1;
   }
   30%,
   44% {
-    background-position-x: -56px;
+    --pose: 2;
   }
 }
 body:not(.paused) #battle {
   animation: practice 3.6s steps(1) infinite;
 }
-body:not(.paused) i {
+body:not(.paused) #map {
   animation: flap 2.2s steps(1) infinite;
 }
 fieldset {

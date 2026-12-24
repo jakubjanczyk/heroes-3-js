@@ -6,6 +6,7 @@
     <title>Heroes 3 JS</title>
     <link rel="icon" href="data:," />
     <link rel="stylesheet" href="./styles.css" />
+    <link rel="stylesheet" href="./game/ui/griffin-map.css" />
     <script type="module" src="./app/heroes/creator/preload-castle.js"></script>
     <!-- Starts the game data downloads with the page instead of after all the JS has run. -->
     <link rel="preload" href="./scenarios/scenario.json" as="fetch" crossorigin="anonymous" />
@@ -186,28 +187,11 @@
     <link rel="modulepreload" href="./app/heroes/presentation/battle-hero-window.js" />
     <link rel="modulepreload" href="./app/heroes/presentation/morale-and-luck.js" />
     <link rel="modulepreload" href="./app/heroes/presentation/creature-art.js" />
-    <link rel="modulepreload" href="./app/heroes/presentation/campfire.js" />
+    <link rel="modulepreload" href="./app/heroes/creator/castle.js" />
+    <link rel="modulepreload" href="./app/heroes/presentation/castle-sites.js" />
+    <link rel="modulepreload" href="./app/heroes/creator/recipe.js" />
     <link rel="modulepreload" href="./app/heroes/presentation/creatures/index.js" />
-    <link rel="modulepreload" href="./app/heroes/presentation/creatures/ANGEL.js" />
-    <link rel="modulepreload" href="./app/heroes/presentation/creatures/ARCHANGEL.js" />
-    <link rel="modulepreload" href="./app/heroes/presentation/creatures/ARCHER.js" />
-    <link rel="modulepreload" href="./app/heroes/presentation/creatures/CAVALIER.js" />
-    <link rel="modulepreload" href="./app/heroes/presentation/creatures/CHAMPION.js" />
-    <link rel="modulepreload" href="./app/heroes/presentation/creatures/CRUSADER.js" />
-    <link rel="modulepreload" href="./app/heroes/presentation/creatures/GRIFFIN.js" />
-    <link rel="modulepreload" href="./app/heroes/presentation/creatures/HALBERDIER.js" />
-    <link rel="modulepreload" href="./app/heroes/presentation/creatures/MARKSMAN.js" />
-    <link rel="modulepreload" href="./app/heroes/presentation/creatures/MONK.js" />
-    <link rel="modulepreload" href="./app/heroes/presentation/creatures/PIKEMAN.js" />
-    <link rel="modulepreload" href="./app/heroes/presentation/creatures/ROYAL_GRIFFIN.js" />
-    <link rel="modulepreload" href="./app/heroes/presentation/creatures/SWORDSMAN.js" />
-    <link rel="modulepreload" href="./app/heroes/presentation/creatures/ZEALOT.js" />
-    <link rel="modulepreload" href="./app/heroes/presentation/griffin-map.js" />
     <link rel="modulepreload" href="./app/heroes/presentation/griffin-variant.js" />
-    <link rel="modulepreload" href="./app/heroes/presentation/pixel-strip.js" />
-    <link rel="modulepreload" href="./app/heroes/presentation/bitmap.js" />
-    <link rel="modulepreload" href="./app/heroes/presentation/griffin-roost.js" />
-    <link rel="modulepreload" href="./app/heroes/presentation/landmarks.js" />
     <link rel="modulepreload" href="./app/heroes/presentation/creature-window.js" />
     <link rel="modulepreload" href="./app/heroes/presentation/hero-box.js" />
     <link rel="modulepreload" href="./app/heroes/presentation/info-box-view.js" />
@@ -322,7 +306,6 @@
     <link rel="modulepreload" href="./app/heroes/modules/town-fort-view.module.js" />
     <link rel="modulepreload" href="./app/heroes/presentation/building-picture.js" />
     <link rel="modulepreload" href="./app/heroes/presentation/castle-landscape.js" />
-    <link rel="modulepreload" href="./app/heroes/presentation/castle-sites.js" />
     <link rel="modulepreload" href="./app/heroes/modules/town-gate.module.js" />
     <link rel="modulepreload" href="./game/heroes/town-gate.js" />
     <link rel="modulepreload" href="./app/heroes/modules/town-hall-view.module.js" />
@@ -331,7 +314,6 @@
     <link rel="modulepreload" href="./app/heroes/modules/town-portal-view.module.js" />
     <link rel="modulepreload" href="./app/heroes/modules/town-recruit-view.module.js" />
     <link rel="modulepreload" href="./app/heroes/modules/town-screen-view.module.js" />
-    <link rel="modulepreload" href="./app/heroes/creator/castle.js" />
     <link rel="modulepreload" href="./app/heroes/presentation/building-popup.js" />
     <link rel="modulepreload" href="./app/heroes/modules/town-visit-bonuses.module.js" />
     <link rel="modulepreload" href="./app/heroes/modules/town-weekly-resources.module.js" />
@@ -353,6 +335,7 @@
     <link rel="modulepreload" href="./app/heroes/presentation/entities/resource-generator.js" />
     <link rel="modulepreload" href="./app/heroes/presentation/entities/town.js" />
     <link rel="modulepreload" href="./app/heroes/presentation/entities/treasure-chest.js" />
+    <link rel="modulepreload" href="./app/heroes/presentation/griffin-flock.js" />
     <link rel="modulepreload" href="./app/modules/dev/bus-dev-panel.js" />
     <link rel="modulepreload" href="./app/modules/dev/dev-view-state.js" />
     <link rel="modulepreload" href="./app/modules/register-modules.js" />

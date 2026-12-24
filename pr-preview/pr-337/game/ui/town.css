@@ -1705,69 +1705,7 @@
   mask-image: linear-gradient(black 51%, transparent);
 }
 
-/* Reuse the landscape in front of the ridge buildings. The near street rises above it. */
-.castle-scene .town-screen__buildings::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: auto;
-  z-index: 236;
-  clip-path: polygon(
-    0 157px,
-    78px 168px,
-    86px 164px,
-    96px 154px,
-    117px 159px,
-    132px 151px,
-    145px 161px,
-    154px 163px,
-    165px 171px,
-    180px 165px,
-    186px 159px,
-    197px 155px,
-    208px 139px,
-    216px 139px,
-    223px 151px,
-    231px 174px,
-    304px 201px,
-    447px 210px,
-    568px 221px,
-    580px 200px,
-    586px 199px,
-    592px 206px,
-    603px 218px,
-    616px 219px,
-    631px 224px,
-    644px 235px,
-    692px 235px,
-    705px 234px,
-    716px 230px,
-    731px 224px,
-    742px 220px,
-    749px 211px,
-    756px 192px,
-    767px 184px,
-    774px 222px,
-    784px 214px,
-    793px 208px,
-    804px 217px,
-    820px 221px,
-    835px 221px,
-    855px 214px,
-    869px 211px,
-    877px 215px,
-    885px 211px,
-    899px 182px,
-    904px 191px,
-    911px 221px,
-    925px 211px,
-    940px 201px,
-    955px 235px,
-    0 235px
-  );
-}
-
-[data-castle-art="PORTAL_OF_GLORY"] {
+[data-castle-art$="PORTAL_OF_GLORY"] {
   mask-image:
     radial-gradient(ellipse 66% 53% at 50% 50%, #000 65%, transparent 98%),
     linear-gradient(black 58%, transparent 94%);
@@ -1776,7 +1714,7 @@
 .castle-scene .town-building[data-castle-art="BLACKSMITH"]::before {
   content: "";
   position: absolute;
-  left: 142px;
+  left: 108px;
   bottom: calc(100% - 1px);
   width: 43px;
   height: 29px;
@@ -1817,24 +1755,12 @@
     radial-gradient(ellipse at 50% 91%, #544523 0%, transparent 42%),
     linear-gradient(#386bb0, #cddff4 62%, #93a067 65%, #707636 80%, #97734a);
 
-  &:has([data-castle-art])::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    inline-size: var(--piece-width);
-    block-size: var(--piece-height);
-    transform-origin: top left;
-    scale: tan(atan2(100cqw, var(--piece-width))) tan(atan2(100cqh, var(--piece-height)));
+  &:has([data-castle-art$="PORTAL_OF_GLORY"]) {
+    background: linear-gradient(#386bb0, #9fbfe4 74%, #eef6ff);
   }
 
-  &:has([data-castle-art="PORTAL_OF_GLORY"])::before {
-    translate: -216cqw 0;
-    scale: tan(atan2(455cqw, var(--piece-width))) tan(atan2(455cqh, var(--piece-height)));
-  }
-
-  &:has([data-castle-art="SHIPYARD"])::before {
-    translate: -278cqw -184cqh;
-    scale: tan(atan2(500cqw, var(--piece-width))) tan(atan2(500cqh, var(--piece-height)));
+  &:has([data-castle-art="SHIPYARD"]) {
+    background: linear-gradient(#558cca, #cddff4 63%, #4582ac 64%, #92c3d6);
   }
 
   & > [data-castle-art] {
@@ -1845,7 +1771,7 @@
     filter: drop-shadow(1px 2px 1px #24190988);
   }
 
-  & > [data-castle-art="PORTAL_OF_GLORY"] {
+  & > [data-castle-art$="PORTAL_OF_GLORY"] {
     filter: none;
     mask-image: linear-gradient(black 63%, transparent 92%);
   }
@@ -1879,4 +1805,51 @@
   inset: 0;
   aspect-ratio: auto;
   pointer-events: none;
+}
+
+.castle-landscape,
+.mage-guild__window.castle-view::before {
+  background: paint(castle-valley);
+  --piece-width: 1000px;
+  --piece-height: 468px;
+}
+
+[data-castle-art] {
+  background: paint(castle-site);
+}
+
+.castle-scene .town-building[data-castle-art$="GRIFFIN_TOWER"] {
+  --site-outline: polygon(0 100%, 16% 42%, 27% 28%, 27% 0, 76% 0, 88% 40%, 100% 100%);
+}
+.castle-scene .town-building[data-castle-art$="HALL"],
+.castle-scene .town-building[data-castle-art="CAPITOL"] {
+  --site-outline: polygon(0 36%, 18% 18%, 42% 16%, 51% 0, 84% 0, 100% 40%, 100% 100%, 0 100%);
+}
+.castle-scene .town-building[data-castle-art="CASTLE"] {
+  --site-outline: polygon(
+    0 98%,
+    0 58%,
+    8% 58%,
+    8% 23%,
+    25% 22%,
+    31% 26%,
+    31% 40%,
+    36% 40%,
+    36% 2%,
+    61% 0,
+    68% 4%,
+    68% 19%,
+    85% 17%,
+    92% 20%,
+    92% 55%,
+    100% 59%,
+    100% 93%,
+    81% 99%
+  );
+}
+
+:root[data-keep="wasm"] [data-castle-art="CASTLE"] {
+  --piece-width: 262px;
+  --piece-height: 182px;
+  background: paint(castle-keep);
 }
