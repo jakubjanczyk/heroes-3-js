@@ -1463,6 +1463,7 @@
     "visits": "always",
     "holdsQuest": true,
     "toldName": "{seer} the Seer",
+    "timeLimit": "You must return in {days} days.",
     "rolls": {
       "seer": {
         "per": "game",
