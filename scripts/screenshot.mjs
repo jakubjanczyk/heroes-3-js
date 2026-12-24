@@ -25,6 +25,9 @@ const VIEWPORTS = {
 
 const usage = `Usage: node scripts/screenshot.mjs <steps.mjs> [--out dir] [--viewports desktop,phone] [--port 8181] [--video]
 
+Exits with 1 when a step fails or the page reports an error (an uncaught exception, a console error
+or a file that failed to load).
+
 --video also records each viewport's run to <out>/<viewport>.mp4, from the moment the map shows,
 and holds the page still for a second after each shot so the outcome stays on screen.
 
@@ -159,12 +162,57 @@ function createBattleHelpers(page, viewportName, scenario, walkTo) {
   return { battle, hex, stackHex, clickHex, clickStack, startBattle, castSpell }
 }
 
+// Where the tile's centre is on the screen, and what a click there would hit when not the map.
+const placeOfTile = (tile) =>
+  tile.evaluate((element) => {
+    const box = element.getBoundingClientRect()
+    const map = element.closest('.viewport')
+    const view = map.getBoundingClientRect()
+    const x = box.x + box.width / 2
+    const y = box.y + box.height / 2
+    const hit = document.elementFromPoint(x, y)
+    return {
+      x,
+      y,
+      left: x < view.left + box.width,
+      right: x > view.right - box.width,
+      up: y < view.top + box.height,
+      down: y > view.bottom - box.height,
+      coveredBy: map.contains(hit) ? null : (hit?.outerHTML.slice(0, 120) ?? 'nothing')
+    }
+  })
+
+const arrowKeysToward = ({ left, right, up, down }) =>
+  Object.entries({ ArrowLeft: left, ArrowRight: right, ArrowUp: up, ArrowDown: down })
+    .filter(([, needed]) => needed)
+    .map(([key]) => key)
+
+// Scrolls the map with the arrow keys until the tile can be clicked. A tile at the map's edge stays
+// at the edge of the screen, so it stops once a key press no longer moves the tile.
+async function scrollToTile(page, tile) {
+  let place = await placeOfTile(tile)
+  for (let presses = 0; presses < 500; presses += 1) {
+    const before = place
+    for (const key of arrowKeysToward(place)) await page.keyboard.press(key)
+    await page.waitForTimeout(20)
+    place = await placeOfTile(tile)
+    if (place.x === before.x && place.y === before.y) break
+  }
+  if (place.coveredBy) throw new Error(`A click on the tile would hit ${place.coveredBy}`)
+  return place
+}
+
 function createHelpers(page, viewportName, scenario) {
   let shotCount = 0
   const tile = (x, y) => page.locator(`.terrain-tile[data-x="${x}"][data-y="${y}"]`)
 
-  // Tiles off screen can't take a real click, so the click is dispatched, as the behavior tests do.
-  const clickTile = (x, y) => tile(x, y).dispatchEvent('click')
+  // The mouse or finger lands on the layer drawn above the tiles, so the click goes to the place on
+  // the screen, not to the tile's element: a map that ignores real clicks must not pass here.
+  async function clickTile(x, y) {
+    const place = await scrollToTile(page, tile(x, y))
+    if (viewportName === 'phone') await page.touchscreen.tap(place.x, place.y)
+    else await page.mouse.click(place.x, place.y)
+  }
 
   const dialog = () => page.getByRole('dialog').last()
 
@@ -242,6 +290,8 @@ async function saveVideo(page, viewportName, mapShownAfterMs) {
   console.log(mp4)
 }
 
+const pageProblems = []
+
 async function run(browser, baseUrl, scenario, viewportName) {
   const { viewport } = VIEWPORTS[viewportName]
   const context = await browser.newContext({
@@ -250,7 +300,16 @@ async function run(browser, baseUrl, scenario, viewportName) {
   })
   const page = await context.newPage()
   const recordingStartedAt = Date.now()
-  page.on('pageerror', (error) => console.error(`[${viewportName}] page error: ${error.message}`))
+  const reportProblem = (problem) => {
+    pageProblems.push(problem)
+    console.error(`[${viewportName}] ${problem}`)
+  }
+  page.on('pageerror', (error) => reportProblem(`page error: ${error.stack ?? error.message}`))
+  page.on('console', (message) => {
+    if (message.type() === 'error') {
+      reportProblem(`console error: ${message.text()} (${message.location().url})`)
+    }
+  })
   if (scenario) {
     await page.route('**/scenarios/scenario.json', (route) => route.fulfill({ json: scenario }))
   }
@@ -301,5 +360,9 @@ try {
   console.error(error)
 } finally {
   server.kill()
+}
+if (pageProblems.length > 0) {
+  failed = true
+  console.error(`The page reported ${pageProblems.length} error(s), listed above: fix them.`)
 }
 process.exit(failed ? 1 : 0)

@@ -38,7 +38,8 @@ Run locally:
 
 Continuous integration:
 
-- Every PR and every push to `main` runs `npm ci`, `npm run lint` and `npm test` on Node 22 (`.github/workflows/test.yml`).
+- Every PR and every push to `main` runs lint and the tests, split into 4 parallel parts, on Node 22 (`.github/workflows/test.yml`). The `test` check passes only when all of them did.
+- Two hooks in `.claude/hooks/` send failures back to the agent: `lint-edited-file.mjs` runs Biome on each edited file, and `check-before-stopping.mjs` runs lint and the unit tests before a turn with changed code ends. Behavior tests stay yours to run.
 
 Deployment (GitHub Pages, served from the `gh-pages` branch):
 
@@ -75,7 +76,7 @@ Deployment (GitHub Pages, served from the `gh-pages` branch):
 
 - Follow the `writing-tests` skill (`.claude/skills/writing-tests/SKILL.md`) for any feature, behavior change or bug fix: list scenarios first, get them approved, write tests before the code. The rules below are this repo's specifics on top of it.
 - Test runner: Vitest.
-- While iterating, run only the tests the change touches (`npx vitest run tests/behavior/behavior.camera.test.js`, or `-t "<test name>"`); the full suite takes over a minute. Run the full `npm test` once at the end, before pushing.
+- While iterating, run only the tests the change touches (`npx vitest run tests/behavior/behavior.camera.test.js`, or `-t "<test name>"`); the full suite takes several minutes. Run the full `npm test` once at the end, before pushing.
 - Test files: `**/*.test.js` (co-located with source files).
 - Keep tests deterministic (no network, no wall-clock dependencies unless mocked).
 - For new features, start by adding behavior coverage in `tests/behavior/` for that feature before implementation work.
