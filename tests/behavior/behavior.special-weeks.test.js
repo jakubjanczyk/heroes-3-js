@@ -5,9 +5,11 @@ import {
   confirmMove,
   confirmTileClickByDispatch,
   expectHeroAt,
+  getHeroEntity,
   hoverTile,
   isTileExplored,
-  readMonsterTiles
+  readMonsterTiles,
+  readOwnerFlags
 } from './adventure-map.utils.js'
 import {
   clickEndTurn,
@@ -648,6 +650,14 @@ describe("new groups on the map in a creature's month", () => {
     await hoverTile(user, 2, 0)
     await hoverTile(user, 3, 0)
     expectStatusBarText('Horde of Drakes')
+  })
+
+  test('heroes keep their owner flags when groups appear', async () => {
+    const { user } = await setupDrakes({ monthGroupsRandom: groupOnFreeTile(3) })
+
+    await startSecondMonthAndClose(user)
+
+    expect(readOwnerFlags(getHeroEntity())).toEqual(['Red player flag'])
   })
 
   test('a hero who steps next to the group has to fight it', async () => {
