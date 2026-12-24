@@ -1,7 +1,8 @@
 import { setStyleVar } from '../../engine/layers/dom-layer-utils.js'
 import { renderEntityLayer } from '../../engine/layers/entity-layer.js'
 import { getMapCenteredOrigin, getTileCenter } from '../../engine/layers/layout.js'
-import { heroEntity, isRemoved } from '../../game/state/queries.js'
+import { heroEntity } from '../../game/state/queries.js'
+import { createMapEntities } from '../../game/systems/map-entities.js'
 import {
   APP_FACT_ENTITY_REMOVED,
   APP_FACT_HERO_FREED,
@@ -24,10 +25,10 @@ export const registerEntityViewModule = defineModule(
       ? Math.max(0, configuredStepDurationMs)
       : 220
     const fadeOutTimers = new Set()
+    const mapEntities = createMapEntities(state.get)
 
     let map = null
     let definitions = {}
-    let scenarioEntities = null
     let isRestoring = false
 
     function applyHeroRestoreMotionOverride() {
@@ -75,19 +76,19 @@ export const registerEntityViewModule = defineModule(
     // Heroes stand where the state has them, and those who came onto the map during play too.
     function entitiesOnMap() {
       const current = state.get()
-      const scenarioIds = new Set(scenarioEntities.map((entity) => entity.id))
+      const removedIds = mapEntities.removedIds()
       const heroesAdded = Object.keys(current.heroes)
-        .filter((heroId) => !scenarioIds.has(heroId))
+        .filter((heroId) => !mapEntities.byId(heroId))
         .map((heroId) => heroEntity(current, heroId))
-      return [...scenarioEntities, ...heroesAdded]
-        .filter((entity) => !isRemoved(current, entity.id))
+      return [...mapEntities.all(), ...heroesAdded]
+        .filter((entity) => !removedIds.has(entity.id))
         .map((entity) =>
           current.heroes[entity.id] ? { ...entity, tile: current.heroes[entity.id].tile } : entity
         )
     }
 
     function render() {
-      if (!entityLayer || !map || !scenarioEntities) {
+      if (!entityLayer || !map) {
         return
       }
 
@@ -111,7 +112,7 @@ export const registerEntityViewModule = defineModule(
         return
       }
 
-      const entityKind = scenarioEntities?.find((entity) => entity.id === entityId)?.kind
+      const entityKind = mapEntities.byId(entityId)?.kind
       const fadeOutSpec = presentation?.getFadeOutSpec?.({ entityKind }) ?? null
       const durationMs = Number(
         config?.fadeOutMsByKind?.[entityKind] ?? fadeOutSpec?.durationMs ?? 0
@@ -136,7 +137,7 @@ export const registerEntityViewModule = defineModule(
           handler: (event) => {
             map = event.detail.map
             definitions = event.detail.definitions ?? {}
-            scenarioEntities = event.detail.scenario.entities
+            mapEntities.onWorldReady(event.detail)
             setStyleVar(entityLayer, '--hero-step-duration', `${heroStepDurationMs}ms`)
             render()
           }
