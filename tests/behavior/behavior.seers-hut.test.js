@@ -81,6 +81,18 @@ const questTexts = (variant) => ({
     progress: `${variant}: too few {wanted}.`,
     complete: `${variant}: may the {wanted} leave?`,
     rollover: '(seeks {wanted})'
+  },
+  hero: {
+    quest: `${variant}: this is for {wanted} alone.`,
+    progress: `${variant}: you are not {wanted}.`,
+    complete: `${variant}: it is you, {wanted}. Accept?`,
+    rollover: '(seeks {wanted})'
+  },
+  player: {
+    quest: `${variant}: a prize for the {wanted} flag.`,
+    progress: `${variant}: your flag is not {wanted}.`,
+    complete: `${variant}: you bear the {wanted} flag. Accept?`,
+    rollover: '(seeks hero with {wanted} flag)'
   }
 })
 
@@ -627,6 +639,73 @@ describe('What a seer asks for', () => {
     await acceptReward(user)
 
     expect(await readArmy(user)).toEqual(['Archers 6', '', '', '', '', '', ''])
+  })
+
+  const aSecondHero = () => aHero().withId('hero-2').withName('Valeska').at(1, 2)
+
+  test('a hero: names and pictures the hero the seer wants', async () => {
+    await setupHutMap({ quest: { hero: 'Gem' } })
+
+    await visitHut()
+
+    expect(readMessage()).toBe('First: this is for Gem alone.')
+    expect(readMessagePictures()).toEqual(['Gem'])
+  })
+
+  test("a hero: turns away another of the player's heroes", async () => {
+    const { user } = await setupHutMap({
+      quest: { hero: 'Valeska' },
+      otherHeroes: [aSecondHero()]
+    })
+    await visitAndLeave(user)
+
+    await visitHut()
+
+    expect(readMessage()).toBe('First: you are not Valeska.')
+    expect(readMessageButtons()).toEqual(['OK'])
+  })
+
+  test('a hero: offers the reward to the hero the seer wants', async () => {
+    const { user } = await setupHutMap({
+      quest: { hero: 'Valeska' },
+      otherHeroes: [aSecondHero()]
+    })
+    await visitAndLeave(user)
+
+    await user.click(getHeroInHeroList('Valeska'))
+    await visitHut()
+
+    expect(readMessage()).toBe('First: it is you, Valeska. Accept?')
+    expect(readMessageButtons()).toEqual(['Yes', 'No'])
+  })
+
+  test('a flag: names the colour and pictures its flag', async () => {
+    await setupHutMap({ quest: { player: 'blue' } })
+
+    await visitHut()
+
+    expect(readMessage()).toBe('First: a prize for the blue flag.')
+    expect(readMessagePictures()).toEqual(['Blue flag'])
+  })
+
+  test('a flag: turns away a hero of another colour', async () => {
+    const { user } = await setupHutMap({ quest: { player: 'blue' } })
+    await visitAndLeave(user)
+
+    await visitHut()
+
+    expect(readMessage()).toBe('First: your flag is not blue.')
+    expect(readMessageButtons()).toEqual(['OK'])
+  })
+
+  test('a flag: offers the reward to a hero of that colour', async () => {
+    const { user } = await setupHutMap({ quest: { player: 'red' } })
+
+    await visitHut()
+    await closeInteractionModal(user)
+
+    expect(readMessage()).toBe('First: you bear the red flag. Accept?')
+    expect(readMessageButtons()).toEqual(['Yes', 'No'])
   })
 })
 

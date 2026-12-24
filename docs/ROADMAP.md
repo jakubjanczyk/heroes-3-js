@@ -1295,7 +1295,7 @@ In three parts; see `docs/notes/2026-12-18-creature-banks.md`:
   - [x] 7.14.3 Seer's Hut: asks for a hero level, primary skills or resources and gives its reward once a hero comes back with the quest done; the scenario sets both
   - [x] 7.14.4 Artifact and creature quests: the hero hands them over, also a part of an assembled combination artifact; see `docs/notes/2026-12-22-seers-hut.md`, 7.14.4
   - [ ] 7.14.5 The other quests, in three parts; see `docs/notes/2026-12-22-seers-hut.md`, 7.14.5
-    - [ ] 7.14.5a Being a given hero, or flying a given colour's flag
+    - [x] 7.14.5a Being a given hero, or flying a given colour's flag
     - [ ] 7.14.5b The time limit: how many days are left, and a hut that is abandoned once they have passed
     - [ ] 7.14.5c Beating a given hero or monster, saved per player
   - [ ] 7.14.6 Quest Guard: the same quests, but it blocks the way and goes away once passed
