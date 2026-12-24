@@ -856,3 +856,72 @@ export async function purchaseInUniversity(user) {
 export async function cancelUniversityConfirm(user) {
   await user.click(within(getUniversityConfirm()).getByRole('button', { name: 'Cancel' }))
 }
+
+export function queryAltar() {
+  return screen.queryByRole('dialog', { name: 'Altar of Sacrifice' })
+}
+
+function getAltar() {
+  return screen.getByRole('dialog', { name: 'Altar of Sacrifice' })
+}
+
+const HERO_SIDE = /'s Artifacts$/
+const ALTAR_SIDE = 'Altar'
+
+function getAltarArtifacts(side) {
+  return within(within(getAltar()).getByRole('list', { name: side })).queryAllByRole('button')
+}
+
+const readAltarArtifacts = (side) =>
+  getAltarArtifacts(side).map((button) => button.getAttribute('aria-label'))
+
+// The hero's artifacts as "<artifact>, <experience> exp", the worn ones first.
+export function readArtifactsBesideAltar() {
+  return readAltarArtifacts(HERO_SIDE)
+}
+
+export function readArtifactsOnAltar() {
+  return readAltarArtifacts(ALTAR_SIDE)
+}
+
+function getAltarArtifact(side, name) {
+  return getAltarArtifacts(side).find((button) =>
+    button.getAttribute('aria-label').startsWith(name)
+  )
+}
+
+export async function putOnAltar(user, name) {
+  await user.click(getAltarArtifact(HERO_SIDE, name))
+}
+
+export async function takeOffAltar(user, name) {
+  await user.click(getAltarArtifact(ALTAR_SIDE, name))
+}
+
+export async function holdRightButtonOnArtifactBesideAltar(user, name) {
+  await user.pointer({ keys: '[MouseRight>]', target: getAltarArtifact(HERO_SIDE, name) })
+}
+
+export async function pressArtifactBesideAltar(user, name) {
+  await user.pointer({ keys: '[TouchA>]', target: getAltarArtifact(HERO_SIDE, name) })
+}
+
+export async function liftFinger(user) {
+  await user.pointer({ keys: '[/TouchA]' })
+}
+
+export function readAltarTotal() {
+  return within(getAltar()).getByLabelText('Total experience on the Altar').textContent
+}
+
+export function readExperienceToNextLevelAtAltar() {
+  return within(getAltar()).getByLabelText('Experience needed to reach next level').textContent
+}
+
+export function getAltarButton(name) {
+  return within(getAltar()).getByRole('button', { name })
+}
+
+export async function clickAltarButton(user, name) {
+  await user.click(getAltarButton(name))
+}

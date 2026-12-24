@@ -98,6 +98,8 @@ export const APP_COMMAND_UNIVERSITY_LEARN_REQUESTED = 'command.university.learn.
 export const APP_COMMAND_MARKETPLACE_OPEN_REQUESTED = 'command.marketplace.open.requested'
 export const APP_COMMAND_MARKETPLACE_TRADE_REQUESTED = 'command.marketplace.trade.requested'
 export const APP_COMMAND_BLACK_MARKET_PURCHASE_REQUESTED = 'command.blackMarket.purchase.requested'
+// `places` name the hero's artifacts as worn slots, `{ slot }`, or backpack frames, `{ backpack }`.
+export const APP_COMMAND_ALTAR_SACRIFICE_REQUESTED = 'command.altar.sacrifice.requested'
 export const APP_COMMAND_FREELANCERS_GUILD_OPEN_REQUESTED =
   'command.freelancersGuild.open.requested'
 export const APP_COMMAND_FREELANCERS_GUILD_SALE_REQUESTED =
@@ -311,6 +313,7 @@ export const APP_UI_MAGE_GUILD_UPDATED = 'ui.mageGuild.updated'
 export const APP_UI_HILL_FORT_UPDATED = 'ui.hillFort.updated'
 export const APP_UI_UNIVERSITY_UPDATED = 'ui.university.updated'
 export const APP_UI_MARKETPLACE_UPDATED = 'ui.marketplace.updated'
+export const APP_UI_ALTAR_UPDATED = 'ui.altar.updated'
 export const APP_UI_BLACKSMITH_UPDATED = 'ui.blacksmith.updated'
 export const APP_UI_WAR_MACHINE_FACTORY_UPDATED = 'ui.warMachineFactory.updated'
 export const APP_UI_GAME_ENDED = 'ui.game.ended'
