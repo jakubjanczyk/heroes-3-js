@@ -1238,12 +1238,12 @@ See `docs/notes/2026-10-30-combination-artifacts.md`.
 - [ ] A beaten hero's artifacts going to the winner (4.5.5, needs enemy heroes)
 
 ### 7.9 Map Portals & Teleporters
-- [ ] **Monolith One-Way Entrance/Exit**: teleport between paired locations
-- [ ] **Monolith Two-Way**: bidirectional teleport
-- [ ] **Subterranean Gate**: travel between surface and underground layers
-- [ ] **Whirlpool**: random teleport on water (sea)
-- [ ] Portal pairing defined in scenario JSON
-- [ ] Stepping on entrance teleports hero to exit (costs movement points)
+See `docs/notes/2026-12-25-monoliths.md`.
+- [x] 7.9.1 **Monoliths**: a One Way Entrance takes a hero to an Exit of its set, a Two Way one to another of its set, at random when there are several; the trip costs no movement points; an enemy hero on the exit is fought
+- [ ] 7.9.2 Computer heroes travel through monoliths
+- [ ] 7.9.3 Space uses again what the hero stands on (a monolith, or any other object that can be used repeatedly), without stepping off and for no movement points
+- [ ] **Subterranean Gate**: travel between surface and underground layers, with the underground level (7.21)
+- [ ] **Whirlpool**: random teleport on water, with boats (7.10)
 
 ### 7.10 Water & Boats
 - [x] Water tiles are impassable on foot
@@ -1296,7 +1296,6 @@ In three parts; see `docs/notes/2026-12-18-creature-banks.md`:
 - [x] **Keymaster's Tent** (eight colours) and **Border Guard** / **Border Gate** of the same colour: a hero who has visited the tent can pass
   - [x] 7.14.1 Keymaster's Tent and Border Guard: the tent gives the player the key of its colour; the guard asks the player's heroes to pass and is gone for everyone once one has; see `docs/notes/2026-12-20-quests.md`
   - [x] 7.14.2 Border Gate: the same key, the gate stays and the player's heroes walk through it; see `docs/notes/2026-12-20-quests.md`, 7.14.2
-- [ ] Border Gates guarded by an army: the hero fights it before passing; and a test map with a gate of every colour
 - [x] **Seer's Hut** and **Quest Guard**, in four parts, then the Quest Log; see `docs/notes/2026-12-22-seers-hut.md`
   - [x] 7.14.3 Seer's Hut: asks for a hero level, primary skills or resources and gives its reward once a hero comes back with the quest done; the scenario sets both
   - [x] 7.14.4 Artifact and creature quests: the hero hands them over, also a part of an assembled combination artifact; see `docs/notes/2026-12-22-seers-hut.md`, 7.14.4
@@ -1375,11 +1374,11 @@ See `docs/notes/2026-12-06-signs.md`.
 In six parts. See `docs/notes/2026-12-25-map-events.md`.
 - [x] 7.22.1a One-time events: on a day the scenario sets, the player gets a message and gains or loses resources
 - [x] 7.22.1b Repeating events and events for some players: again every so many days; only for the players it names, or for everyone, computer players included, when it names none
-- [ ] 7.22.2 Event tiles, in three parts; see `docs/notes/2026-12-25-map-events.md`, 7.22.2
+- [x] 7.22.2 Event tiles, in three parts; see `docs/notes/2026-12-25-map-events.md`, 7.22.2
   - [x] 7.22.2a An invisible spot that stops a hero walking onto it, shows the scenario's message and gives what a Pandora's Box can, to the first hero (or each, as the scenario says) of the players it names
   - [x] 7.22.2b Guarded event tiles: its message, a battle against its guards, then what the tile gives; for the player's heroes
-  - [ ] 7.22.2c Computer heroes set off guarded event tiles too, once 7.17.12 is in
-- [ ] 7.22.3 Town events: a message, resources, a building or creatures for a town's owner on a set day
+  - [x] 7.22.2c Computer heroes set off guarded event tiles too: they fight the guards unseen and get what the tile gives; see `docs/notes/2026-12-25-computer-event-tiles.md`
+- [x] 7.22.3 Town events: on a day the scenario sets, a town's owner gets a message, resources, buildings in the town and creatures for hire there; see `docs/notes/2026-12-25-map-events.md`, 7.22.3
 
 ### 7.23 Weekly Events
 - [x] The weeks and months named, with their growth in towns: 6.3.5 and 6.3.6
@@ -1581,11 +1580,10 @@ Visual and audio excellence. Last mile.
 ### 10.6 Keyboard Shortcuts
 A button lists its keys in `aria-keyshortcuts`; the screen on top takes the keys (`app/modules/keyboard-shortcuts.module.js`, see `docs/notes/2026-10-20-wait-defend-auto-combat.md`). A new shortcut is that attribute on its button.
 - [x] Shortcut mechanism: a key presses the enabled button that lists it, on the top screen only
-- [ ] `M` or click: move selected hero
-- [ ] `E` or button: end turn
-- [ ] `Space`: next hero with remaining movement
-- [ ] `H`: hero list
-- [ ] `T` / `K`: town list
+- [x] 10.6.1 The adventure map buttons' keys: `E` end turn, `H` next hero, `M` move hero, `C` cast spell, `A` Adventure options, `O` System options; a key that stops a walking hero does nothing else. See `docs/notes/2026-12-25-adventure-map-keys.md`
+- [ ] 10.6.2 Heroes and towns by key: `Z` sleep and `W` wake, `T` next town, `Enter` for the selected hero or town
+- [ ] Keys that come with their features: `K` Kingdom Overview (2.6), `Space` use an object again (7.9), `U` underground (7.21), `V` View World (4.8.8.5), `P` puzzle map and `D` dig (7.11), save, load and restart (10.7)
+- [ ] `I` Scenario information, `G` Thieves' Guild
 - [x] `Arrow keys`: scroll map (camera input, not a button)
 - [ ] `+`/`-`: zoom in/out
 - [ ] `Escape`: close current modal/panel/view
@@ -1595,7 +1593,6 @@ A button lists its keys in `aria-keyshortcuts`; the screen on top takes the keys
 - [x] `D` or `Space`: defend (in combat)
 - [x] `A`: Auto combat
 - [ ] `R`: retreat, `S`: surrender (in combat, with those actions)
-- [ ] Adventure map buttons (end turn, next hero, move...) get their H3 keys
 - [ ] Number keys `1-7`: select creature stack in combat
 - [ ] Shortcuts shown in tooltip on hover over buttons
 
@@ -1723,14 +1720,14 @@ First: the game state store, steps 1 to 4 of `docs/notes/2026-10-25-game-state-s
 50. Engine public API (9.3)
 51. Scenario format v2 (9.1)
 52. Multiple scenarios + selector (9.2)
-53. Keyboard shortcuts (10.6)
+53. Keyboard shortcuts (10.6): the adventure map buttons' keys, then heroes and towns by key; the rest come with their features
 54. Save/Load system (10.7)
 55. Sound effects (10.4)
 56. Music per context (10.5)
 57. Entity sprites (10.1)
 58. Terrain sprites (10.2)
 59. Animations (10.3)
-60. Map portals (7.9)
+60. Map portals (7.9), in three parts: monoliths, computer heroes through them, Space to visit again; the Subterranean Gate comes with the underground level (82) and the Whirlpool with boats (61)
 61. Water & boats (7.10)
 61b. The Grail (7.11): obelisks and the puzzle map, digging, the Grail buildings
 62. Hot-seat multiplayer (8.2)

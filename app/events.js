@@ -118,6 +118,7 @@ export const APP_COMMAND_WAR_MACHINE_FACTORY_OPEN_REQUESTED =
 export const APP_COMMAND_WAR_MACHINE_FACTORY_BUY_REQUESTED =
   'command.warMachineFactory.buy.requested'
 export const APP_COMMAND_REFUGEE_CAMP_VISIT_REQUESTED = 'command.refugeeCamp.visit.requested'
+export const APP_COMMAND_MONOLITH_ENTER_REQUESTED = 'command.monolith.enter.requested'
 export const APP_COMMAND_THIEVES_GUILD_OPEN_REQUESTED = 'command.thievesGuild.open.requested'
 export const APP_COMMAND_SCENARIO_INFO_OPEN_REQUESTED = 'command.scenarioInfo.open.requested'
 export const APP_COMMAND_TOWN_GARRISON_STACK_MOVE_REQUESTED =
@@ -197,6 +198,7 @@ export const APP_FACT_TOWN_VISITED = 'fact.town.visited'
 export const APP_FACT_TOWN_OPENED = 'fact.town.opened'
 export const APP_FACT_TOWN_LEFT = 'fact.town.left'
 export const APP_FACT_TOWN_CAPTURED = 'fact.town.captured'
+// `byEvent`: put up by the town's timed event, not built by its owner.
 export const APP_FACT_TOWN_BUILDING_BUILT = 'fact.town.building.built'
 // Creatures bought from a town's dwelling, leaving fewer there to buy.
 export const APP_FACT_TOWN_CREATURES_RECRUITED = 'fact.town.creatures.recruited'
@@ -204,7 +206,8 @@ export const APP_FACT_TOWN_GARRISON_CHANGED = 'fact.town.garrison.changed'
 // What an owned town's buildings with weekly resources (the Mystic Pond) made as the week started.
 export const APP_FACT_TOWN_RESOURCES_PRODUCED = 'fact.town.resources.produced'
 // One of the scenario's timed events, by its place in the scenario's list; `resources` is the
-// signed change, never more taken than the player had.
+// signed change, never more taken than the player had. A town's own event has its `townId`, its
+// place in that town's list, and the `creatures` added to those for hire there.
 export const APP_FACT_TIMED_EVENT_HAPPENED = 'fact.timedEvent.happened'
 // The creature a town's Portal of Summoning offers until the next roll.
 export const APP_FACT_TOWN_PORTAL_SUMMONED = 'fact.town.portal.summoned'

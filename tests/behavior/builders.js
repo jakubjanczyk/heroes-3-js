@@ -283,6 +283,13 @@ export const aDenOfThieves = () =>
     placeable
   )
 
+// Its type is a key of the scenario's own `monoliths` definitions; the tile is its entrance.
+export const aMonolith = () =>
+  builder(
+    { id: 'monolith-1', kind: 'MONOLITH', type: 'MONOLITH_TWO_WAY_1', tile: { x: 1, y: 0 } },
+    placeable
+  )
+
 // TRADING_POST; the tile is its entrance, the right of its two tiles.
 export const aMarket = () =>
   builder({ id: 'market-1', kind: 'MARKET', type: 'TRADING_POST', tile: { x: 1, y: 0 } }, placeable)
@@ -432,6 +439,13 @@ export const aSpellDefinition = () =>
       }
     })
   )
+
+// On day 2, once, for every player, unless told otherwise; an event of the scenario or of a town.
+export const aTimedEvent = (event = {}) => ({
+  day: 2,
+  message: 'A stranger was seen on the road.',
+  ...event
+})
 
 export const aScenario = () =>
   builder(
