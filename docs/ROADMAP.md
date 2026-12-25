@@ -1331,7 +1331,7 @@ In thirteen small parts. See `docs/notes/2026-12-24-map-garrisons.md`.
 - [x] 7.17.2 Garrisons with an owner: that player's heroes walk through, the others' have to fight
 - [x] 7.17.3 Taking an empty garrison by walking onto it, also on the way through; a flying hero only by landing on it
 - [ ] 7.17.4 The popup shows its owner and its creatures
-- [ ] 7.17.5 Its tiles on the minimap in its owner's colour, grey when neutral
+- [x] 7.17.5 Its tiles on the minimap in its owner's colour, grey when neutral
 - [ ] 7.17.6 Leaving creatures in it: the window between the garrison and the visiting hero
 - [ ] 7.17.7 Splitting stacks in that window
 - [ ] 7.17.8 Creatures the scenario says can't be taken out

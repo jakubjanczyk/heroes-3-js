@@ -9,6 +9,7 @@ import {
   getGarrisonEntity,
   getHeroEntity,
   getMineEntity,
+  readMinimapTileColour,
   readOwnerFlags
 } from './adventure-map.utils.js'
 import {
@@ -31,6 +32,7 @@ import {
   setupMovementBehaviorApp,
   waitMs
 } from './app.utils.js'
+import { loadAppStyles } from './app-styles.js'
 import {
   clickBattleButton,
   closeBattleResults,
@@ -75,6 +77,8 @@ const definitions = {
 
 const VANQUISHED_BLUE = 'Blue has been vanquished!'
 const VICTORY = 'Congratulations! All your enemies have been defeated! Victory is yours!'
+
+const NEUTRAL_GREY = 'rgb(132, 132, 132)'
 
 const stack = (creature, count) => ({ creature, count })
 
@@ -200,6 +204,16 @@ describe('victory behavior', () => {
       await answerMessage(user, 'OK')
 
       expect(readOwnerFlags(getGarrisonEntity())).toEqual([])
+    })
+
+    test("a vanquished player's garrison turns grey on the minimap", async () => {
+      await loadAppStyles()
+      const { user } = await beatBlueHero(aLastBlueHero(aBlueGarrison(), aTanHero().at(19, 5)))
+
+      await answerMessage(user, 'OK')
+
+      const colours = [3, 4, 5].map((x) => readMinimapTileColour(x, 4))
+      expect(colours).toEqual(new Array(3).fill(NEUTRAL_GREY))
     })
 
     test("a vanquished player's garrison still has to be fought", async () => {
