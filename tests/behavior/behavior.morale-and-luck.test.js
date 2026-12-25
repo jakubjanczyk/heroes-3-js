@@ -214,7 +214,7 @@ describe('morale and luck behavior', () => {
 
       await hoverOnHeroScreenBox(user, 'Morale')
 
-      expect(readHeroScreenStatusBar()).toBe('Good Morale')
+      expect(readHeroScreenStatusBar()).toBe('View Good Morale Info')
     })
   })
 
