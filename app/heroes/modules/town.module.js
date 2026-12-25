@@ -53,8 +53,6 @@ import {
   APP_FACT_HERO_CREATURES_SOLD,
   APP_FACT_HERO_HIRED,
   APP_FACT_INTERACTION_REACHED,
-  APP_FACT_MOVE_FINISHED,
-  APP_FACT_MOVE_STARTED,
   APP_FACT_RESOURCES_SPENT,
   APP_FACT_TOWN_BUILDING_BUILT,
   APP_FACT_TOWN_CAPTURED,
@@ -64,13 +62,7 @@ import {
   APP_FACT_TOWN_OPENED,
   APP_FACT_TOWN_VISITED,
   APP_FACT_WORLD_READY,
-  APP_UI_ADVENTURE_MAP_COVERED,
-  APP_UI_ADVENTURE_MAP_UNCOVERED,
   APP_UI_HERO_SELECTED,
-  APP_UI_INTERACTION_MODAL_CLOSED,
-  APP_UI_INTERACTION_MODAL_OPENED,
-  APP_UI_SYSTEM_OPTIONS_CLOSED,
-  APP_UI_SYSTEM_OPTIONS_OPENED,
   APP_UI_TOWN_MESSAGE_OPENED,
   APP_UI_TOWN_SELECTED,
   APP_UI_TOWN_UPDATED
@@ -81,16 +73,13 @@ import { createMapObjects } from '../map-objects.js'
 const NO_ROOM_IN_GARRISON = 'There is no room in the garrison for this army.'
 
 export const registerTownModule = defineModule(
-  ({ emit, emitAll, state }) => {
+  ({ emit, emitAll, state, screen }) => {
     const mapObjects = createMapObjects(state)
     let townsById = new Map()
     let townIdsNextToWater = new Set()
     let definitions = {}
     let openTownId = null
     let selectedTownId = null
-    // As for moving the hero, map clicks count only while nothing covers the map and the hero
-    // stands still.
-    const mapBlockers = new Set()
 
     function isActivePlayersTown(townId) {
       const current = state.get()
@@ -352,14 +341,6 @@ export const registerTownModule = defineModule(
       openTown(entity.id)
     }
 
-    function blockMap(blocker) {
-      return () => mapBlockers.add(blocker)
-    }
-
-    function unblockMap(blocker) {
-      return () => mapBlockers.delete(blocker)
-    }
-
     return {
       subscriptions: [
         {
@@ -375,12 +356,12 @@ export const registerTownModule = defineModule(
             definitions = event.detail.definitions ?? {}
             openTownId = null
             selectedTownId = null
-            mapBlockers.clear()
           }
         },
         ...[APP_FACT_HERO_ARMY_CHANGED, APP_FACT_HERO_CREATURES_SOLD, APP_FACT_HERO_HIRED].map(
           (type) => ({
             type,
+            hearsReplay: true,
             handler: () => {
               if (openTownId) {
                 showTown()
@@ -388,13 +369,6 @@ export const registerTownModule = defineModule(
             }
           })
         ),
-        { type: APP_FACT_MOVE_STARTED, handler: blockMap('moving') },
-        {
-          type: APP_FACT_MOVE_FINISHED,
-          handler: () => {
-            mapBlockers.delete('moving')
-          }
-        },
         {
           type: APP_FACT_INTERACTION_REACHED,
           handler: (event) => {
@@ -413,18 +387,13 @@ export const registerTownModule = defineModule(
         },
         {
           type: APP_FACT_TOWN_CAPTURED,
+          hearsReplay: true,
           handler: () => {
             if (openTownId) {
               showTown()
             }
           }
         },
-        { type: APP_UI_ADVENTURE_MAP_COVERED, handler: blockMap('covered') },
-        { type: APP_UI_ADVENTURE_MAP_UNCOVERED, handler: unblockMap('covered') },
-        { type: APP_UI_INTERACTION_MODAL_OPENED, handler: blockMap('modal') },
-        { type: APP_UI_INTERACTION_MODAL_CLOSED, handler: unblockMap('modal') },
-        { type: APP_UI_SYSTEM_OPTIONS_OPENED, handler: blockMap('system options') },
-        { type: APP_UI_SYSTEM_OPTIONS_CLOSED, handler: unblockMap('system options') },
         {
           type: APP_UI_TOWN_SELECTED,
           handler: (event) => {
@@ -440,7 +409,7 @@ export const registerTownModule = defineModule(
         {
           type: APP_COMMAND_TILE_CLICKED,
           handler: (event) => {
-            if (mapBlockers.size === 0) {
+            if (screen.canActOnMap()) {
               openTownClickedOn(event.detail.tile)
             }
           }
@@ -451,6 +420,7 @@ export const registerTownModule = defineModule(
         },
         {
           type: APP_FACT_TOWN_VISITED,
+          hearsReplay: true,
           handler: (event) => {
             openTownId = event.detail.entityId
             showTown()
@@ -458,6 +428,7 @@ export const registerTownModule = defineModule(
         },
         {
           type: APP_FACT_TOWN_OPENED,
+          hearsReplay: true,
           handler: (event) => {
             openTownId = event.detail.entityId
             showTown()
@@ -473,6 +444,7 @@ export const registerTownModule = defineModule(
         },
         {
           type: APP_FACT_TOWN_LEFT,
+          hearsReplay: true,
           handler: () => {
             openTownId = null
           }
@@ -495,6 +467,7 @@ export const registerTownModule = defineModule(
         },
         {
           type: APP_FACT_TOWN_GARRISON_CHANGED,
+          hearsReplay: true,
           handler: () => {
             if (openTownId) {
               showTown()
@@ -503,6 +476,7 @@ export const registerTownModule = defineModule(
         },
         {
           type: APP_FACT_ENTITY_REMOVED,
+          hearsReplay: true,
           handler: () => {
             if (openTownId) {
               showTown()
@@ -511,6 +485,7 @@ export const registerTownModule = defineModule(
         },
         {
           type: APP_FACT_TOWN_BUILDING_BUILT,
+          hearsReplay: true,
           handler: () => {
             if (openTownId) {
               showTown()
@@ -529,16 +504,8 @@ export const registerTownModule = defineModule(
       APP_FACT_HERO_ARMY_CHANGED,
       APP_FACT_HERO_CREATURES_SOLD,
       APP_FACT_HERO_HIRED,
-      APP_FACT_MOVE_STARTED,
-      APP_FACT_MOVE_FINISHED,
       APP_FACT_INTERACTION_REACHED,
       APP_FACT_TOWN_CAPTURED,
-      APP_UI_ADVENTURE_MAP_COVERED,
-      APP_UI_ADVENTURE_MAP_UNCOVERED,
-      APP_UI_INTERACTION_MODAL_OPENED,
-      APP_UI_INTERACTION_MODAL_CLOSED,
-      APP_UI_SYSTEM_OPTIONS_OPENED,
-      APP_UI_SYSTEM_OPTIONS_CLOSED,
       APP_UI_TOWN_SELECTED,
       APP_UI_HERO_SELECTED,
       APP_COMMAND_TILE_CLICKED,

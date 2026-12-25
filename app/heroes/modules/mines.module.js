@@ -12,9 +12,7 @@ import {
   APP_FACT_MINE_CAPTURED,
   APP_FACT_MINES_ROLLED,
   APP_FACT_WORLD_READY,
-  APP_UI_GARRISON_OPEN_REQUESTED,
-  APP_UI_RESTORE_COMPLETED,
-  APP_UI_RESTORE_STARTED
+  APP_UI_GARRISON_OPEN_REQUESTED
 } from '../../events.js'
 import { defineModule } from '../../modules/shared/module-runtime.js'
 
@@ -26,7 +24,6 @@ export const registerMinesModule = defineModule(
     const random = typeof config?.random === 'function' ? config.random : Math.random
     let definitions = {}
     let abandonedMines = []
-    let isRestoring = false
 
     function rollMissingMines() {
       const mines = Object.fromEntries(
@@ -48,7 +45,7 @@ export const registerMinesModule = defineModule(
       }
       if (mine.owner !== owner) {
         captureUnguarded({ entityId, mine, owner })
-      } else if (!isRestoring) {
+      } else {
         emit(APP_UI_GARRISON_OPEN_REQUESTED, { heroId, entityId })
       }
     }
@@ -74,8 +71,6 @@ export const registerMinesModule = defineModule(
             )
           }
         },
-        { type: APP_UI_RESTORE_STARTED, handler: () => (isRestoring = true) },
-        { type: APP_UI_RESTORE_COMPLETED, handler: () => (isRestoring = false) },
         { type: APP_COMMAND_GAME_SETUP_REQUESTED, handler: rollMissingMines },
         {
           type: APP_FACT_INTERACTION_REACHED,
@@ -89,8 +84,6 @@ export const registerMinesModule = defineModule(
     phase: 'domain',
     consumes: [
       APP_FACT_WORLD_READY,
-      APP_UI_RESTORE_STARTED,
-      APP_UI_RESTORE_COMPLETED,
       APP_COMMAND_GAME_SETUP_REQUESTED,
       APP_FACT_INTERACTION_REACHED
     ],

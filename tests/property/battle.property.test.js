@@ -24,6 +24,7 @@ import {
 import { createGameStateStore } from '../../app/game-state.js'
 import { heroesAppContent } from '../../app/heroes/content.js'
 import { registerBattleModule } from '../../app/heroes/modules/battle.module.js'
+import { createReplayState } from '../../app/replay-state.js'
 import { createBus } from '../../engine/bus.js'
 import { buildWorld } from '../../game/build-world.js'
 import { createEntityBehaviors } from '../../game/domain/entity-behaviors.js'
@@ -160,6 +161,7 @@ function startBattleApp(world, { rolls = 1 } = {}) {
     towerRandom: random
   }
   const store = createGameStateStore({ content: heroesAppContent, config })
+  const replayState = createReplayState()
   const savedFacts = []
   const settledViews = []
   const seenTypes = new Set()
@@ -169,12 +171,13 @@ function startBattleApp(world, { rolls = 1 } = {}) {
     beforeDispatch: (event) => {
       seenTypes.add(event.type)
       store.apply(event)
+      replayState.apply(event)
     }
   })
   bus.addEventListener(APP_UI_BATTLE_UPDATED, ({ detail }) => {
     if (detail?.stacks && !detail.moving) settledViews.push(detail)
   })
-  registerBattleModule({ bus, env: {}, config, state: { get: store.get } })
+  registerBattleModule({ bus, env: {}, config, state: { get: store.get }, replay: replayState })
   bus.emit(APP_FACT_WORLD_READY, world)
   return { bus, savedFacts, settledViews, seenTypes }
 }

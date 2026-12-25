@@ -22,6 +22,7 @@ import {
 import {
   activePlayer,
   enemiesOf,
+  isOtherPlayersTurn,
   selectedHeroIdOf,
   turnNumber,
   viewingPlayer
@@ -51,11 +52,7 @@ import {
   APP_FACT_TURN_ENDED,
   APP_FACT_WORLD_READY,
   APP_UI_HERO_SELECTED,
-  APP_UI_INTERACTION_MODAL_CLOSED,
-  APP_UI_INTERACTION_MODAL_OPENED,
-  APP_UI_NOTICE_OPENED,
   APP_UI_RESTORE_COMPLETED,
-  APP_UI_RESTORE_STARTED,
   APP_UI_TOWN_SELECTED
 } from '../../events.js'
 import { defineModule } from '../../modules/shared/module-runtime.js'
@@ -91,18 +88,16 @@ function armySlotAt(target) {
 
 // Registered after the hero panel: on a new day the hero is selected again before the date shows.
 export const registerInfoBoxModule = defineModule(
-  ({ env, config, emit, state }) => {
+  ({ env, config, emit, state, screen, isReplaying }) => {
     const infoBox = env.document?.getElementById('hero-info')
     const statusBar = env.document?.getElementById('status-bar')
     const longPressMs = config?.longPressMs ?? DEFAULT_LONG_PRESS_MS
     let definitions = {}
     let isHeroSelected = true
     let selectedTown = null
-    let isRestoring = false
     let view = 'selection'
     let content = {}
     let timer = null
-    let openModalCount = 0
     let helpPopup = null
     let stackDialog = null
     let rearranging = null
@@ -126,7 +121,7 @@ export const registerInfoBoxModule = defineModule(
 
     // A view whose time runs out while a window is open stays until something else replaces it.
     function onTimedOut() {
-      if (openModalCount === 0) {
+      if (!screen.isWindowOpen()) {
         send('timedOut')
       }
     }
@@ -389,9 +384,8 @@ export const registerInfoBoxModule = defineModule(
 
     function showWhoseTurn() {
       const current = state.get()
-      const player = activePlayer(current)
-      if (player && player !== viewingPlayer(current)) {
-        send('computerTurnStarted', { player })
+      if (isOtherPlayersTurn(current)) {
+        send('computerTurnStarted', { player: activePlayer(current) })
       } else {
         send('playerTurnStarted')
       }
@@ -450,7 +444,7 @@ export const registerInfoBoxModule = defineModule(
         {
           type: APP_FACT_TURN_ENDED,
           handler: (event) => {
-            if (!isRestoring) {
+            if (!isReplaying()) {
               send('dayStarted', { date: calendarDateOfTurn(event.detail.turnNumber) })
             }
           }
@@ -459,7 +453,7 @@ export const registerInfoBoxModule = defineModule(
           type: APP_FACT_RESOURCE_COLLECTED,
           handler: (event) => {
             const { entityType, amount } = event.detail
-            if (!isRestoring && entityType) {
+            if (!isReplaying() && entityType) {
               send('resourcesFound', {
                 resources: [{ type: entityType, name: resourceName(entityType), amount }]
               })
@@ -471,7 +465,7 @@ export const registerInfoBoxModule = defineModule(
           handler: (event) => {
             const mine = definitions?.mines?.[event.detail.entityType]
             const income = incomeOfMine(state.get().mines[event.detail.entityId], definitions)
-            if (!isRestoring && mine && income) {
+            if (!isReplaying() && mine && income) {
               const { resource, amount } = income
               send('mineCaptured', {
                 mine: {
@@ -485,43 +479,13 @@ export const registerInfoBoxModule = defineModule(
         {
           type: APP_FACT_PLAYER_TURN_ENDED,
           handler: () => {
-            if (!isRestoring) {
+            if (!isReplaying()) {
               showWhoseTurn()
             }
           }
         },
         { type: APP_FACT_MOVE_STARTED, handler: () => send('moveStarted') },
-        {
-          type: APP_UI_NOTICE_OPENED,
-          handler: () => {
-            openModalCount += 1
-          }
-        },
-        {
-          type: APP_UI_INTERACTION_MODAL_OPENED,
-          handler: () => {
-            openModalCount += 1
-          }
-        },
-        {
-          type: APP_UI_INTERACTION_MODAL_CLOSED,
-          handler: () => {
-            openModalCount = Math.max(0, openModalCount - 1)
-          }
-        },
-        {
-          type: APP_UI_RESTORE_STARTED,
-          handler: () => {
-            isRestoring = true
-          }
-        },
-        {
-          type: APP_UI_RESTORE_COMPLETED,
-          handler: () => {
-            isRestoring = false
-            showWhoseTurn()
-          }
-        }
+        { type: APP_UI_RESTORE_COMPLETED, handler: showWhoseTurn }
       ],
       dispose: () => {
         clearTimeout(timer)
@@ -555,10 +519,6 @@ export const registerInfoBoxModule = defineModule(
       APP_FACT_MINE_CAPTURED,
       APP_FACT_MOVE_STARTED,
       APP_FACT_PLAYER_TURN_ENDED,
-      APP_UI_NOTICE_OPENED,
-      APP_UI_INTERACTION_MODAL_OPENED,
-      APP_UI_INTERACTION_MODAL_CLOSED,
-      APP_UI_RESTORE_STARTED,
       APP_UI_RESTORE_COMPLETED
     ],
     produces: [

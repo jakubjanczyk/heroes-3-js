@@ -40,8 +40,7 @@ import {
   APP_UI_GAME_ENDED,
   APP_UI_INTERACTION_MODAL_CONFIRMED,
   APP_UI_NOTICE_OPENED,
-  APP_UI_RESTORE_COMPLETED,
-  APP_UI_RESTORE_STARTED
+  APP_UI_RESTORE_COMPLETED
 } from '../../events.js'
 import { defineModule } from '../../modules/shared/module-runtime.js'
 
@@ -68,7 +67,6 @@ const CHECKED_AFTER = [
 
 export const registerGameEndModule = defineModule(
   ({ emit, state }) => {
-    let isRestoring = false
     let definitions = {}
     let isCheckQueued = false
     let isWarningQueued = false
@@ -84,8 +82,7 @@ export const registerGameEndModule = defineModule(
       }
     }
 
-    const isGameOn = (current) =>
-      !isRestoring && isStandardVictoryAndLossOn(current) && !gameResult(current)
+    const isGameOn = (current) => isStandardVictoryAndLossOn(current) && !gameResult(current)
 
     function announceGameEnd(message) {
       const result = gameResult(state.get())
@@ -121,13 +118,7 @@ export const registerGameEndModule = defineModule(
     function checkPlayers() {
       isCheckQueued = false
       const current = state.get()
-      if (
-        isRestoring ||
-        gameResult(current) ||
-        checkGoal(current) ||
-        checkLoss(current) ||
-        !isGameOn(current)
-      ) {
+      if (gameResult(current) || checkGoal(current) || checkLoss(current) || !isGameOn(current)) {
         return
       }
 
@@ -173,7 +164,7 @@ export const registerGameEndModule = defineModule(
 
     // After the new day's own windows (a new week).
     function queueTurnStartWarning() {
-      if (!isRestoring && !isWarningQueued) {
+      if (!isWarningQueued) {
         isWarningQueued = true
         queueMicrotask(warnPlayerWithoutTown)
       }
@@ -182,7 +173,7 @@ export const registerGameEndModule = defineModule(
     // Checked once what caused it has settled, so its own windows (captured artifacts, a
     // level-up) come first.
     function queueCheck() {
-      if (!isRestoring && !isCheckQueued) {
+      if (!isCheckQueued) {
         isCheckQueued = true
         queueMicrotask(checkPlayers)
       }
@@ -254,14 +245,7 @@ export const registerGameEndModule = defineModule(
             }
           }
         },
-        { type: APP_UI_RESTORE_STARTED, handler: () => (isRestoring = true) },
-        {
-          type: APP_UI_RESTORE_COMPLETED,
-          handler: () => {
-            isRestoring = false
-            endGame()
-          }
-        }
+        { type: APP_UI_RESTORE_COMPLETED, handler: endGame }
       ]
     }
   },
@@ -274,7 +258,6 @@ export const registerGameEndModule = defineModule(
       APP_FACT_PLAYER_TURN_ENDED,
       APP_FACT_TURN_ENDED,
       APP_UI_INTERACTION_MODAL_CONFIRMED,
-      APP_UI_RESTORE_STARTED,
       APP_UI_RESTORE_COMPLETED
     ],
     produces: [

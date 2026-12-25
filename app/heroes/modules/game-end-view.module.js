@@ -3,6 +3,7 @@ import { viewingPlayer } from '../../../game/state/queries.js'
 import {
   APP_COMMAND_RESET_SESSION_REQUESTED,
   APP_FACT_WORLD_READY,
+  APP_UI_ADVENTURE_MAP_COVERED,
   APP_UI_GAME_ENDED
 } from '../../events.js'
 import { defineModule } from '../../modules/shared/module-runtime.js'
@@ -71,6 +72,7 @@ export const registerGameEndViewModule = defineModule(
       const restart = endWindow.querySelector('.game-end__restart')
       restart.addEventListener('click', () => emit(APP_COMMAND_RESET_SESSION_REQUESTED, {}))
       gameShell.append(endWindow)
+      emit(APP_UI_ADVENTURE_MAP_COVERED, {})
       restart.focus?.()
     }
 
@@ -106,6 +108,6 @@ export const registerGameEndViewModule = defineModule(
     id: 'game-end-view',
     phase: 'view',
     consumes: [APP_FACT_WORLD_READY, APP_UI_GAME_ENDED],
-    produces: [APP_COMMAND_RESET_SESSION_REQUESTED]
+    produces: [APP_COMMAND_RESET_SESSION_REQUESTED, APP_UI_ADVENTURE_MAP_COVERED]
   }
 )

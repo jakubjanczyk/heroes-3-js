@@ -37,7 +37,7 @@ const END_TURN_REMINDER =
   'One or more heroes may still move, are you sure you want to end your turn?'
 
 export const registerTurnModule = defineModule(
-  ({ emit, emitAll, config, state }) => {
+  ({ emit, emitAll, config, state, screen }) => {
     const weekRandom = typeof config?.weekRandom === 'function' ? config.weekRandom : Math.random
     const monthGroupsRandom =
       typeof config?.monthGroupsRandom === 'function' ? config.monthGroupsRandom : Math.random
@@ -47,7 +47,6 @@ export const registerTurnModule = defineModule(
     const endTurnPostMoveGraceMs = config?.endTurnPostMoveGraceMs ?? 32
     const shouldApplyPostMoveGrace = Number(config?.movementStepDelayMs ?? 220) > 0
 
-    let isMoving = false
     let map = null
     let definitions = {}
     let moveStartedAt = 0
@@ -102,7 +101,10 @@ export const registerTurnModule = defineModule(
       if (!current || player !== activePlayer(current) || gameResult(current)) {
         return false
       }
-      return player !== viewingPlayer(current) || (!isMoving && now() >= suppressEndTurnUntil)
+      return (
+        player !== viewingPlayer(current) ||
+        (!screen.isHeroWalking() && now() >= suppressEndTurnUntil)
+      )
     }
 
     function endTurn(player) {
@@ -138,7 +140,6 @@ export const registerTurnModule = defineModule(
         {
           type: APP_FACT_WORLD_READY,
           handler: (event) => {
-            isMoving = false
             suppressEndTurnUntil = 0
             map = event.detail.map
             mapEntities.onWorldReady(event.detail)
@@ -148,14 +149,12 @@ export const registerTurnModule = defineModule(
         {
           type: APP_FACT_MOVE_STARTED,
           handler: () => {
-            isMoving = true
             moveStartedAt = now()
           }
         },
         {
           type: APP_FACT_MOVE_FINISHED,
           handler: () => {
-            isMoving = false
             if (!shouldApplyPostMoveGrace) {
               suppressEndTurnUntil = 0
               return

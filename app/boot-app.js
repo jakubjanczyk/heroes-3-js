@@ -18,8 +18,10 @@ import { heroesAppContent } from './heroes/content.js'
 import { createBusDevPanel } from './modules/dev/bus-dev-panel.js'
 import { createDevViewState } from './modules/dev/dev-view-state.js'
 import { registerModules } from './modules/register-modules.js'
+import { createReplayState } from './replay-state.js'
 import { restoreSession } from './restore-session.js'
 import { setupSavedGamesListeners } from './saved-games.js'
+import { createScreenState } from './screen-state.js'
 
 const MAX_MOVEMENT_POINTS = 1500
 
@@ -41,7 +43,7 @@ function composeBusLoggers(...loggers) {
   }
 }
 
-function setupAppBus({ busDebug, document, busLogger, appEventLog, store, devViewState }) {
+function setupAppBus({ busDebug, document, busLogger, appEventLog, beforeDispatch, devViewState }) {
   const busPanel = busDebug ? createBusDevPanel({ document }) : null
   const activeBusLogger = composeBusLoggers(busLogger, busPanel?.log)
 
@@ -50,7 +52,7 @@ function setupAppBus({ busDebug, document, busLogger, appEventLog, store, devVie
     log: activeBusLogger,
     eventLog: appEventLog,
     shouldLogEvent: shouldPersistFactEvent,
-    beforeDispatch: store.apply
+    beforeDispatch
   })
 
   busPanel?.addToggle({
@@ -96,12 +98,18 @@ export async function bootApp({
   }
   const store = createGameStateStore({ content: config.content, config })
   const devViewState = createDevViewState(store.get)
+  const screen = createScreenState()
+  const replay = createReplayState()
   const appBus = setupAppBus({
     busDebug,
     document,
     busLogger,
     appEventLog,
-    store,
+    beforeDispatch: (event) => {
+      store.apply(event)
+      screen.apply(event)
+      replay.apply(event)
+    },
     devViewState
   })
 
@@ -115,7 +123,9 @@ export async function bootApp({
         bus: appBus,
         env,
         config,
-        state: { get: devViewState.get }
+        state: { get: devViewState.get },
+        screen,
+        replay
       })
     )
     lifecycle.add(setupResetListener(appBus, appEventLog, restartGame))
