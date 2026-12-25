@@ -1,6 +1,7 @@
 import { DEFAULT_PLAYER } from '../../state/core-slices.js'
 import { heroOwner } from '../../state/queries.js'
 import { getTownName } from '../entity-behaviors/town.js'
+import { heroById } from './hero-details.js'
 import { townOwner } from './towns.js'
 
 function townNameIn(scenario, townId, definitions) {
@@ -84,6 +85,11 @@ export const goalTownName = (state) => state.scenarioGoal?.townName ?? null
 
 export const isHeroBeatenBy = (state, heroId, player) =>
   state.scenarioGoal?.beatenBy[heroId]?.includes(player) ?? false
+
+export const isHeroNamedBeatenBy = (state, name, player) =>
+  Object.keys(state.scenarioGoal?.beatenBy ?? {}).some(
+    (heroId) => heroById(state, heroId)?.name === name && isHeroBeatenBy(state, heroId, player)
+  )
 
 export const lossConditionOf = (state) => state.scenarioGoal?.lossCondition ?? null
 

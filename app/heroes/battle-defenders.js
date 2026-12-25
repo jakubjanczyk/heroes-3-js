@@ -89,16 +89,16 @@ const monster = {
     })
   }),
   surrenderRefusal: NEUTRAL_SURRENDER_REFUSAL,
-  win({ emit, started: { entityId, entityType, tile } }) {
+  win({ emit, state, heroId, started: { entityId, entityType, tile } }) {
     emit(APP_FACT_MONSTER_DEFEATED, { entityId, entityType, tile })
-    emit(APP_FACT_ENTITY_REMOVED, { entityId })
+    emit(APP_FACT_ENTITY_REMOVED, { entityId, player: heroOwner(state.get(), heroId) })
   },
   // A monster a spell killed with the hero's last stack leaves the map too.
-  lose({ emit, started: { entityId }, survivors: all }) {
+  lose({ emit, state, heroId, started: { entityId }, survivors: all }) {
     const survivors = withoutRaisedDemons(all)
     emit(APP_FACT_MONSTER_COUNT_CHANGED, { entityId, count: sumOf(survivors) })
     if (survivors.length === 0) {
-      emit(APP_FACT_ENTITY_REMOVED, { entityId })
+      emit(APP_FACT_ENTITY_REMOVED, { entityId, player: heroOwner(state.get(), heroId) })
     }
   }
 }
