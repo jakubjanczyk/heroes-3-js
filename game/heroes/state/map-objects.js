@@ -375,6 +375,10 @@ export function garrisonCreatures(state, garrisonId) {
   return state.garrisons[garrisonId]?.garrison ?? []
 }
 
+export function garrisonOwner(state, garrisonId) {
+  return state.garrisons[garrisonId]?.owner ?? null
+}
+
 export function isGarrisonDefendedAgainst(state, garrisonId, player) {
   return (
     state.garrisons[garrisonId]?.owner !== player &&

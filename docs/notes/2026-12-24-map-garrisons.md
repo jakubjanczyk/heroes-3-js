@@ -2,7 +2,7 @@
 
 Roadmap 7.17, work order 77: a garrison standing in a pass. Whoever isn't its owner has to beat its creatures to get through.
 
-7.17.1 to 7.17.3 are built; 7.17.2 and 7.17.3 have their own sections at the end of this note. The later parts are only outlined below.
+7.17.1 to 7.17.4 are built; 7.17.2 to 7.17.4 have their own sections at the end of this note. The later parts are only outlined below.
 
 ## The parts
 
@@ -13,7 +13,7 @@ One small PR each. "Until then" says how the game behaves while a part isn't bui
 | 7.17.1 Fighting a neutral garrison | The object, its battle, the winner's flag, and the way open once it is empty | | |
 | 7.17.2 Garrisons with an owner | The scenario's `owner`: that player's heroes walk through, others fight; it turns neutral when its owner is out of the game | 7.17.1 | Every garrison starts neutral, and a scenario's `owner` is not read |
 | 7.17.3 Taking an empty garrison | A hero who walks onto one takes it | 7.17.1 | Anyone walks through an empty one, and its flag stays as it was |
-| 7.17.4 The popup | Its owner and its creatures on right-click | 7.17.1; exact numbers for the owner need 7.17.2 | The popup and the status bar say "Garrison" |
+| 7.17.4 The popup | Its creatures on right-click: exact numbers to its owner, to others what their Taverns show | 7.17.2 | The popup and the status bar say "Garrison" |
 | 7.17.5 The minimap | Its tiles in its owner's colour, grey when neutral, and the 3 tiles around it seen by its owner | 7.17.1, and 7.18.1 merged, which changes the same module | The minimap doesn't mark it |
 | 7.17.6 Leaving creatures | The window between the garrison and the hero, moving whole stacks | 7.17.2, 7.17.3 | A garrison stays empty once won |
 | 7.17.7 Splitting stacks in the window | The split button and window, as in a town | 7.17.6 | Only whole stacks move; the hero's last stack leaves one creature behind |
@@ -47,7 +47,7 @@ In the engine only; the wiki doesn't say:
 - An empty garrison lets anyone through, and a hero who steps onto it takes it, also on the way to somewhere else. A hero flying over it doesn't.
 - It can be entered from above as well as from below, unlike a mine or a town.
 - It shows its owner around it to 3 tiles, as a mine does.
-- The popup names it and shows its creatures: exact numbers to its owner, size words ("Pack") to anyone else.
+- The popup names it and shows its creatures: exact numbers to its owner, size words ("Pack") to anyone else. The wiki's Tavern pages make that depend on the Taverns: see 7.17.4 below.
 - A visit by its owner's hero opens the window, titled "Leave Guards" (`GENRLTXT` 709), but not when the hero only passes through (7.17.6).
 - The minimap paints it in its owner's colour, grey when it has none (7.17.5).
 
@@ -76,7 +76,7 @@ Not checked: the fandom wiki can't be reached from the session, and a web search
 ## Agreed or proposed for the later parts
 
 - **7.17.3**: built, see the end of this note.
-- **7.17.4**: "Garrison", its owner's colour in brackets, then one line per stack: "15 Pikemen" to its owner, "Pack of Pikemen" to others (engine only; to ask). No creature pictures yet (10.1). `flaggedObjectOwner` (`game/heroes/state/map-objects.js:335`) gives the owner line; the creatures go through `withState` (`app/heroes/map-objects.js`) and `game/heroes/info-popup-text.js`.
+- **7.17.4**: built, see the end of this note.
 - **7.17.5**: `getFlaggedObjectCovering` in `app/heroes/modules/minimap-view.module.js`.
 - **7.17.6 and 7.17.7**: `moveStack` and `splitStack` (`game/heroes/army-exchange.js`) already know a `garrison` army, and `createArmyRearranging` (`app/heroes/presentation/army-rearranging.js`) has a `canSplit` option, so the window starts with it off.
 - **7.17.12**: the defender in `app/heroes/battle-defenders.js` needs an `owner`, as `townGarrison` has, for the player to see and play the battle.
@@ -90,7 +90,7 @@ Not checked: the fandom wiki can't be reached from the session, and a web search
 
 ## Left
 
-- The parts 7.17.3 to 7.17.13 above.
+- The parts 7.17.5 to 7.17.13 above.
 - What a garrison shows its owner around it (3 tiles) belongs with 7.17.5, once 7.18.1 has changed the fog.
 
 # 7.17.2 Garrisons with an owner (2026-12-24)
@@ -110,12 +110,12 @@ Checked against the Heroes 3 wiki's raw page source (`Garrison`) and an open-sou
 - **No new saved fact**: the owner at the start comes from the scenario, later ones from `fact.garrison.captured`; `fact.player.vanquished` makes it neutral.
 - **The cursor** over the player's own garrison is the horse of a place to visit, as over an empty one now; the swords stay for one the hero has to fight.
 - **Computer heroes** walk through their own player's garrisons, since they use the same routes. One they would have to fight is still a wall to them (7.17.11, 7.17.12).
-- **Not yet**: a hero stopping on their own garrison opens no window (7.17.6); the popup and the status bar don't name the owner (7.17.4); nor does the minimap (7.17.5).
+- **Not yet**: a hero stopping on their own garrison opens no window (7.17.6); the popup and the status bar don't name the owner; nor does the minimap (7.17.5).
 
 ## How it is built
 
 - **Rules**: `garrisonsSlice` (`game/heroes/state/map-objects.js`) reads the scenario's `owner` and clears it on `fact.player.vanquished`. `isGarrisonDefendedAgainst` says who has to fight; the garrison's `isOpenTo` asks it for the hero's player, the adventure cursor for the player at the screen.
-- **The flag** of a player out of the game comes down because the map draws flags only for players still in it (`playerColors`). So nothing the player sees yet shows that the owner is cleared in the state as well; 7.17.4 will, with the owner in the popup.
+- **The flag** of a player out of the game comes down because the map draws flags only for players still in it (`playerColors`). So nothing the player sees yet shows that the owner is cleared in the state as well, nor does the popup (7.17.4), which doesn't name the owner.
 - **Tests**: `aGarrison().ownedBy(player)`.
 - **Demo map**:
   - a blue `GARRISON_VERTICAL` at (16, 14), closing the way to the Border Guard at (16, 12) and the Red Keymaster's Tent at (17, 9), and nothing else;
@@ -183,3 +183,47 @@ Checked against the Heroes 3 wiki's raw page source (`Garrison`) and an open-sou
 - a blue hero walking through the player's empty garrison takes it
 
 No reload test of its own: "a garrison the player won is still theirs, and empty" covers the same saved fact.
+
+# 7.17.4 The popup (2026-12-24)
+
+Built.
+
+## The rules, as checked
+
+Checked against the Heroes 3 wiki's raw page source (`Garrison`, `Tavern`, `Thieves' Guild`, `Visions`, `Translation_Data/ObjNames.txt`) and an open-source engine's popup and object info code.
+
+- **A box, not text lines** (engine only): right-clicking a garrison opens the same kind of box as a town: its name and the seven army slots, each stack in its own slot. It has no hall, fort or income. This replaces the text lines this note proposed first.
+- **Its owner** sees each stack's exact number (engine only).
+- **Anyone else** sees what their Taverns allow. The wiki's `Tavern` and `Thieves' Guild` pages both give this for an enemy "town/garrison": no Tavern, it looks empty; one, its creatures without sizes; two or more, each size as a word. The engine has no such rule and always shows the size words. Towns follow the wiki here (8.1.18).
+- **Visions** doesn't help: the wiki names only enemy towns at Expert, and the engine checks only towns.
+- **The owner's name** isn't in the box (engine only).
+- **The name** is "Garrison" (both).
+
+Not checked: a neutral garrison isn't mentioned on either Tavern page ("enemy", "opponent's").
+
+## What we decided
+
+- **The same Tavern rule as a town's popup**, a neutral garrison included, as agreed for neutral towns in 8.1.18.
+- **No owner line**: the flag on the map says whose it is, as for towns. Mines and dwellings keep their "(Blue)" line.
+- **A garrison that looks empty but isn't** still has the swords cursor. The `Thieves' Guild` page says the same of towns: "an attack icon will still be shown".
+- **The status bar** still says "Garrison".
+- **A scenario's own title and description** for a garrison stay, under the box.
+- No new event or saved fact.
+
+## How it is built
+
+- **State**: `withState` (`app/heroes/map-objects.js`) gives a map garrison's entity the creatures it holds now, as it does a town's; `garrisonOwner` (`game/heroes/state/map-objects.js`) says whose it is.
+- **Popup**: `fillGarrisonBox` in `app/heroes/modules/info-popup.module.js`, sharing the Tavern rule with towns (`getGarrison` and `getGarrisonSeenWithTaverns`, `game/heroes/hero-army.js`).
+- **The box**: `garrison-box-template` in `index.html` and `app/heroes/presentation/garrison-box.js`, with the town box's name and slot styles. `fillArmySlots` (`hero-box.js`) fills the slots of all three boxes.
+- **Demo map**: `garrison-3` (18, 20) is the player's, `garrison-2` (16, 14) blue's, `garrison-1` (9, 20) neutral. Whitemoon has a Tavern, so building a second one elsewhere shows the size words.
+
+## Scenarios for 7.17.4
+
+`tests/behavior/behavior.map-garrisons.test.js`, the right-click popup
+- shows the player's own garrison with the exact number in each stack
+- shows another player's garrison as empty when the player has no Tavern
+- shows another player's garrison's creatures without their sizes when the player has one Tavern
+- shows another player's garrison's sizes as words when the player has two Taverns
+- shows a neutral garrison's sizes as words when the player has two Taverns
+- shows the creatures left after a hero attacked it and retreated (20 Swordsmen, "Lots", become 18, "Pack")
+- shows the scenario's own title and description under the creatures
