@@ -1,15 +1,11 @@
-import { isGarrison } from '../../../game/domain/entity-queries.js'
+import { isGarrison } from '../../../game/heroes/entity-kinds.js'
 import { heroById } from '../../../game/heroes/state/hero-details.js'
 import { garrisonCreatures } from '../../../game/heroes/state/map-objects.js'
 import { hasCreatures } from '../../../game/heroes/town-garrison.js'
 import { heroOwner } from '../../../game/state/queries.js'
-import {
-  APP_FACT_GARRISON_CAPTURED,
-  APP_FACT_HERO_MOVED,
-  APP_FACT_MOVE_FINISHED,
-  APP_FACT_WORLD_READY
-} from '../../events.js'
+import { APP_FACT_HERO_MOVED, APP_FACT_MOVE_FINISHED, APP_FACT_WORLD_READY } from '../../events.js'
 import { defineModule } from '../../modules/shared/module-runtime.js'
+import { APP_FACT_GARRISON_CAPTURED } from '../events.js'
 
 export const registerGarrisonsModule = defineModule(
   ({ emit, state }) => {

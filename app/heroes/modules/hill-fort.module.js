@@ -3,16 +3,15 @@ import { heroById } from '../../../game/heroes/state/hero-details.js'
 import { resourcesOf } from '../../../game/heroes/state/kingdoms.js'
 import { canAfford } from '../../../game/heroes/treasury.js'
 import { heroIdAt, heroOwner, viewingPlayer } from '../../../game/state/queries.js'
+import { APP_FACT_WORLD_READY, APP_UI_NOTICE_OPENED } from '../../events.js'
+import { defineModule } from '../../modules/shared/module-runtime.js'
 import {
   APP_COMMAND_HILL_FORT_OPEN_REQUESTED,
   APP_COMMAND_HILL_FORT_UPGRADE_REQUESTED,
   APP_FACT_HERO_ARMY_CHANGED,
   APP_FACT_RESOURCES_SPENT,
-  APP_FACT_WORLD_READY,
-  APP_UI_HILL_FORT_UPDATED,
-  APP_UI_NOTICE_OPENED
-} from '../../events.js'
-import { defineModule } from '../../modules/shared/module-runtime.js'
+  APP_UI_HILL_FORT_UPDATED
+} from '../events.js'
 
 const CANT_AFFORD = 'You cannot afford to upgrade this creature.'
 const ALL_ALREADY_UPGRADED = 'All creatures are already upgraded.'

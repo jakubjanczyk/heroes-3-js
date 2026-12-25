@@ -4,14 +4,16 @@ import { hasSummoningPortal, rollSummoningPortal } from '../../../game/heroes/su
 import { townBuildingsCatalogue } from '../../../game/heroes/town-buildings.js'
 import {
   APP_COMMAND_GAME_SETUP_REQUESTED,
-  APP_FACT_DWELLING_FLAGGED,
-  APP_FACT_TOWN_BUILDING_BUILT,
-  APP_FACT_TOWN_CAPTURED,
-  APP_FACT_TOWN_PORTAL_SUMMONED,
   APP_FACT_TURN_ENDED,
   APP_FACT_WORLD_READY
 } from '../../events.js'
 import { defineModule } from '../../modules/shared/module-runtime.js'
+import {
+  APP_FACT_DWELLING_FLAGGED,
+  APP_FACT_TOWN_BUILDING_BUILT,
+  APP_FACT_TOWN_CAPTURED,
+  APP_FACT_TOWN_PORTAL_SUMMONED
+} from '../events.js'
 
 export const registerSummoningPortalModule = defineModule(
   ({ emitAll, config, state }) => {

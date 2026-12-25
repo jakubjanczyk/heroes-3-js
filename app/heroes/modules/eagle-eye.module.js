@@ -1,15 +1,14 @@
 import { eagleEyeMessage, spellsLearnedByEagleEye } from '../../../game/heroes/eagle-eye.js'
 import { heroById } from '../../../game/heroes/state/hero-details.js'
 import { heroOwner, viewingPlayer } from '../../../game/state/queries.js'
+import { APP_FACT_WORLD_READY, APP_UI_NOTICE_OPENED } from '../../events.js'
+import { defineModule } from '../../modules/shared/module-runtime.js'
 import {
   APP_FACT_BATTLE_ENDED,
   APP_FACT_BATTLE_SPELL_CAST,
   APP_FACT_BATTLE_STARTED,
-  APP_FACT_HERO_SPELLS_LEARNED,
-  APP_FACT_WORLD_READY,
-  APP_UI_NOTICE_OPENED
-} from '../../events.js'
-import { defineModule } from '../../modules/shared/module-runtime.js'
+  APP_FACT_HERO_SPELLS_LEARNED
+} from '../events.js'
 import { noticesWithPictures } from '../presentation/notice-windows.js'
 
 const otherSide = { attacker: 'defender', defender: 'attacker' }

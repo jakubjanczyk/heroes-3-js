@@ -1,11 +1,10 @@
 import {
-  APP_COMMAND_MUSIC_TOGGLE_REQUESTED,
   APP_COMMAND_RESET_SESSION_REQUESTED,
-  APP_UI_MUSIC_STATE_CHANGED,
   APP_UI_SYSTEM_OPTIONS_CLOSED,
   APP_UI_SYSTEM_OPTIONS_OPENED
 } from '../../events.js'
 import { defineModule } from '../../modules/shared/module-runtime.js'
+import { APP_COMMAND_MUSIC_TOGGLE_REQUESTED, APP_UI_MUSIC_STATE_CHANGED } from '../events.js'
 
 function musicLabel(enabled) {
   return enabled ? 'Music: On' : 'Music: Off'

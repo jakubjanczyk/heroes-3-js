@@ -3,10 +3,10 @@ import { viewingPlayer } from '../../../game/state/queries.js'
 import {
   APP_COMMAND_RESET_SESSION_REQUESTED,
   APP_FACT_WORLD_READY,
-  APP_UI_ADVENTURE_MAP_COVERED,
-  APP_UI_GAME_ENDED
+  APP_UI_ADVENTURE_MAP_COVERED
 } from '../../events.js'
 import { defineModule } from '../../modules/shared/module-runtime.js'
+import { APP_UI_GAME_ENDED } from '../events.js'
 
 const TITLES = { victory: 'Victorious', defeat: 'Defeated' }
 

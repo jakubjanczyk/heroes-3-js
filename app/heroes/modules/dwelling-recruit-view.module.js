@@ -1,11 +1,10 @@
+import { APP_UI_ADVENTURE_MAP_COVERED, APP_UI_ADVENTURE_MAP_UNCOVERED } from '../../events.js'
+import { defineModule } from '../../modules/shared/module-runtime.js'
 import {
   APP_COMMAND_DWELLING_RECRUIT_REQUESTED,
   APP_FACT_DWELLING_CREATURES_RECRUITED,
-  APP_UI_ADVENTURE_MAP_COVERED,
-  APP_UI_ADVENTURE_MAP_UNCOVERED,
   APP_UI_DWELLING_RECRUIT_UPDATED
-} from '../../events.js'
-import { defineModule } from '../../modules/shared/module-runtime.js'
+} from '../events.js'
 import { openRecruitWindow } from '../presentation/recruit-window.js'
 
 export const registerDwellingRecruitViewModule = defineModule(

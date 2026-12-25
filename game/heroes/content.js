@@ -1,3 +1,5 @@
+import { checkScenario } from './check-scenario.js'
+import { HEROES_DATA_FILES, HEROES_REQUIRED_DATA } from './data-files.js'
 import { artifactBehavior } from './entity-behaviors/artifact.js'
 import { bonusObjectBehavior } from './entity-behaviors/bonus-object.js'
 import { borderGuardBehavior } from './entity-behaviors/border-guard.js'
@@ -19,7 +21,6 @@ import { treasureChestBehavior } from './entity-behaviors/treasure-chest.js'
 import { universityBehavior } from './entity-behaviors/university.js'
 import { warMachineFactoryBehavior } from './entity-behaviors/war-machine-factory.js'
 import { heroesMovementRules } from './movement-rules.js'
-import { PRIMARY_SKILLS } from './primary-skills.js'
 import { heroesRoadTypes } from './road-types.js'
 import { startingMovementPoints } from './starting-movement-points.js'
 import { blackMarketsSlice } from './state/black-markets.js'
@@ -71,7 +72,9 @@ export const heroesContent = Object.freeze({
   ]),
   movementRules: heroesMovementRules,
   startingMovementPoints: ({ hero, definitions }) => startingMovementPoints(hero, definitions),
-  primarySkills: PRIMARY_SKILLS,
+  dataFiles: HEROES_DATA_FILES,
+  requiredData: HEROES_REQUIRED_DATA,
+  checkScenario,
   roadTypes: heroesRoadTypes,
   stateSlices: Object.freeze([
     heroDetailsSlice,

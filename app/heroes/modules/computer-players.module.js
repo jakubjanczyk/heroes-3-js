@@ -1,6 +1,5 @@
 import { sameTile } from '../../../engine/tile-utils.js'
 import { createEntityBehaviors } from '../../../game/domain/entity-behaviors.js'
-import { isTown } from '../../../game/domain/entity-queries.js'
 import { resolveMovementRules } from '../../../game/domain/movement/movement-rules.js'
 import {
   COMPUTER_HERO_TARGET_KINDS,
@@ -13,6 +12,7 @@ import {
 } from '../../../game/heroes/computer-recruiting.js'
 import { threatenedTownIds } from '../../../game/heroes/computer-threats.js'
 import { decideTownBuilding } from '../../../game/heroes/computer-towns.js'
+import { isTown } from '../../../game/heroes/entity-kinds.js'
 import { MOVEMENT_INTERACTION_KIND_DWELLING_VISIT } from '../../../game/heroes/interaction-kinds.js'
 import {
   buildingContextOf,
@@ -41,15 +41,7 @@ import {
 import { createHeroRoutes } from '../../../game/systems/hero-routes.js'
 import { createMapEntities } from '../../../game/systems/map-entities.js'
 import {
-  APP_COMMAND_DWELLING_RECRUIT_REQUESTED,
-  APP_COMMAND_END_TURN_REQUESTED,
-  APP_COMMAND_MAGE_GUILD_LEARN_REQUESTED,
   APP_COMMAND_MOVE_REQUESTED,
-  APP_COMMAND_TOWN_BUILD_REQUESTED,
-  APP_COMMAND_TOWN_RECRUIT_REQUESTED,
-  APP_COMMAND_TOWN_STACK_MOVE_REQUESTED,
-  APP_FACT_BATTLE_ENDED,
-  APP_FACT_BATTLE_STARTED,
   APP_FACT_MOVE_FINISHED,
   APP_FACT_PLAYER_TURN_ENDED,
   APP_FACT_WORLD_READY,
@@ -57,6 +49,16 @@ import {
   APP_UI_RESTORE_COMPLETED
 } from '../../events.js'
 import { defineModule } from '../../modules/shared/module-runtime.js'
+import {
+  APP_COMMAND_DWELLING_RECRUIT_REQUESTED,
+  APP_COMMAND_END_TURN_REQUESTED,
+  APP_COMMAND_MAGE_GUILD_LEARN_REQUESTED,
+  APP_COMMAND_TOWN_BUILD_REQUESTED,
+  APP_COMMAND_TOWN_RECRUIT_REQUESTED,
+  APP_COMMAND_TOWN_STACK_MOVE_REQUESTED,
+  APP_FACT_BATTLE_ENDED,
+  APP_FACT_BATTLE_STARTED
+} from '../events.js'
 
 export const registerComputerPlayersModule = defineModule(
   ({ emit, config, state, screen }) => {

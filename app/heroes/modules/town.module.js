@@ -1,5 +1,4 @@
 import { sameTile } from '../../../engine/tile-utils.js'
-import { isTown } from '../../../game/domain/entity-queries.js'
 import { canDismissStack, moveStack, splitStack } from '../../../game/heroes/army-exchange.js'
 import {
   addToArmy,
@@ -8,6 +7,7 @@ import {
 } from '../../../game/heroes/creature-recruitment.js'
 import { describeCreatureWindows } from '../../../game/heroes/creature-window.js'
 import { getTownName } from '../../../game/heroes/entity-behaviors/town.js'
+import { isTown } from '../../../game/heroes/entity-kinds.js'
 import { describeFort } from '../../../game/heroes/fort-window.js'
 import { getHeroArmy, getTownGarrison } from '../../../game/heroes/hero-army.js'
 import { upgradeOfStack } from '../../../game/heroes/state/armies.js'
@@ -41,6 +41,14 @@ import { describeTownPicture } from '../../../game/heroes/town-picture.js'
 import { activePlayer, heroIdAt, heroOwner, viewingPlayer } from '../../../game/state/queries.js'
 import {
   APP_COMMAND_TILE_CLICKED,
+  APP_FACT_ENTITY_REMOVED,
+  APP_FACT_HERO_HIRED,
+  APP_FACT_INTERACTION_REACHED,
+  APP_FACT_WORLD_READY,
+  APP_UI_HERO_SELECTED
+} from '../../events.js'
+import { defineModule } from '../../modules/shared/module-runtime.js'
+import {
   APP_COMMAND_TOWN_BUILD_REQUESTED,
   APP_COMMAND_TOWN_GARRISON_STACK_MOVE_REQUESTED,
   APP_COMMAND_TOWN_LEAVE_REQUESTED,
@@ -48,11 +56,8 @@ import {
   APP_COMMAND_TOWN_RECRUIT_REQUESTED,
   APP_COMMAND_TOWN_STACK_MOVE_REQUESTED,
   APP_COMMAND_TOWN_STACK_SPLIT_REQUESTED,
-  APP_FACT_ENTITY_REMOVED,
   APP_FACT_HERO_ARMY_CHANGED,
   APP_FACT_HERO_CREATURES_SOLD,
-  APP_FACT_HERO_HIRED,
-  APP_FACT_INTERACTION_REACHED,
   APP_FACT_RESOURCES_SPENT,
   APP_FACT_TOWN_BUILDING_BUILT,
   APP_FACT_TOWN_CAPTURED,
@@ -61,13 +66,10 @@ import {
   APP_FACT_TOWN_LEFT,
   APP_FACT_TOWN_OPENED,
   APP_FACT_TOWN_VISITED,
-  APP_FACT_WORLD_READY,
-  APP_UI_HERO_SELECTED,
   APP_UI_TOWN_MESSAGE_OPENED,
   APP_UI_TOWN_SELECTED,
   APP_UI_TOWN_UPDATED
-} from '../../events.js'
-import { defineModule } from '../../modules/shared/module-runtime.js'
+} from '../events.js'
 import { createMapObjects } from '../map-objects.js'
 
 const NO_ROOM_IN_GARRISON = 'There is no room in the garrison for this army.'

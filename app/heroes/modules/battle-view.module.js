@@ -14,6 +14,8 @@ import {
   isOnBattlefield,
   isSameHex
 } from '../../../game/heroes/battlefield.js'
+import { APP_UI_ADVENTURE_MAP_COVERED, APP_UI_ADVENTURE_MAP_UNCOVERED } from '../../events.js'
+import { defineModule } from '../../modules/shared/module-runtime.js'
 import {
   APP_COMMAND_BATTLE_AUTO_COMBAT_REQUESTED,
   APP_COMMAND_BATTLE_CATAPULT_AIM_REQUESTED,
@@ -34,13 +36,10 @@ import {
   APP_COMMAND_BATTLE_TACTICS_STACK_SELECT_REQUESTED,
   APP_COMMAND_BATTLE_WALL_BATTERING_REQUESTED,
   APP_FACT_BATTLE_ENDED,
-  APP_UI_ADVENTURE_MAP_COVERED,
-  APP_UI_ADVENTURE_MAP_UNCOVERED,
   APP_UI_BATTLE_SPELL_PICKED,
   APP_UI_BATTLE_UPDATED,
   APP_UI_SPELL_BOOK_OPEN_REQUESTED
-} from '../../events.js'
-import { defineModule } from '../../modules/shared/module-runtime.js'
+} from '../events.js'
 import { renderBattleHeroWindow } from '../presentation/battle-hero-window.js'
 import {
   openCreatureDialog,

@@ -4,10 +4,9 @@ import { createDisposer, createWorld, setupResetListener } from './boot-lifecycl
 import {
   APP_COMMAND_APP_START,
   APP_COMMAND_GAME_SETUP_REQUESTED,
-  APP_UI_DEV_FOG_OF_WAR_CHANGED,
-  shouldPersistFactEvent
+  APP_UI_DEV_FOG_OF_WAR_CHANGED
 } from './events.js'
-import { createGameStateStore } from './game-state.js'
+import { createGameStateStore, savedFactTypes } from './game-state.js'
 import { heroesAppContent } from './heroes/content.js'
 import { createBusDevPanel } from './modules/dev/bus-dev-panel.js'
 import { createDevViewState } from './modules/dev/dev-view-state.js'
@@ -36,7 +35,15 @@ function composeBusLoggers(...loggers) {
   }
 }
 
-function setupAppBus({ busDebug, document, busLogger, appEventLog, beforeDispatch, devViewState }) {
+function setupAppBus({
+  busDebug,
+  document,
+  busLogger,
+  appEventLog,
+  savedFacts,
+  beforeDispatch,
+  devViewState
+}) {
   const busPanel = busDebug ? createBusDevPanel({ document }) : null
   const activeBusLogger = composeBusLoggers(busLogger, busPanel?.log)
 
@@ -44,7 +51,7 @@ function setupAppBus({ busDebug, document, busLogger, appEventLog, beforeDispatc
     debug: busDebug,
     log: activeBusLogger,
     eventLog: appEventLog,
-    shouldLogEvent: shouldPersistFactEvent,
+    shouldLogEvent: (type) => savedFacts.has(type),
     beforeDispatch
   })
 
@@ -97,6 +104,7 @@ export async function bootApp({
     document,
     busLogger,
     appEventLog,
+    savedFacts: savedFactTypes(config.content),
     beforeDispatch: (event) => {
       store.apply(event)
       screen.apply(event)

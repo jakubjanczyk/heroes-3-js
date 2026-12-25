@@ -26,6 +26,12 @@ import {
 import { heroById } from '../../../game/heroes/state/hero-details.js'
 import { heroOwner, selectedHeroIdOf, viewingPlayer } from '../../../game/state/queries.js'
 import {
+  APP_FACT_WORLD_READY,
+  APP_UI_INTERACTION_MODAL_CONFIRMED,
+  APP_UI_NOTICE_OPENED
+} from '../../events.js'
+import { defineModule } from '../../modules/shared/module-runtime.js'
+import {
   APP_COMMAND_HERO_ARTIFACT_COMBINATION_REQUESTED,
   APP_COMMAND_HERO_ARTIFACT_PUT_BACK_REQUESTED,
   APP_COMMAND_HERO_ARTIFACT_PUT_REQUESTED,
@@ -41,12 +47,8 @@ import {
   APP_FACT_BLACK_MARKET_ARTIFACT_BOUGHT,
   APP_FACT_HERO_ARTIFACTS_CAPTURED,
   APP_FACT_HERO_ARTIFACTS_CHANGED,
-  APP_FACT_TREASURE_CHEST_OPENED,
-  APP_FACT_WORLD_READY,
-  APP_UI_INTERACTION_MODAL_CONFIRMED,
-  APP_UI_NOTICE_OPENED
-} from '../../events.js'
-import { defineModule } from '../../modules/shared/module-runtime.js'
+  APP_FACT_TREASURE_CHEST_OPENED
+} from '../events.js'
 import { noticesWithPictures } from '../presentation/notice-windows.js'
 
 const SIDES = ['left', 'right']

@@ -1,12 +1,9 @@
 import { calendarDateOfTurn } from '../../../game/heroes/calendar.js'
 import { townBuildingsCatalogue } from '../../../game/heroes/town-buildings.js'
 import { rollWeeklyResourcesOfTown } from '../../../game/heroes/town-income.js'
-import {
-  APP_FACT_TOWN_RESOURCES_PRODUCED,
-  APP_FACT_TURN_ENDED,
-  APP_FACT_WORLD_READY
-} from '../../events.js'
+import { APP_FACT_TURN_ENDED, APP_FACT_WORLD_READY } from '../../events.js'
 import { defineModule } from '../../modules/shared/module-runtime.js'
+import { APP_FACT_TOWN_RESOURCES_PRODUCED } from '../events.js'
 
 // As a week starts, each owned town's buildings with weekly resources (the Mystic Pond) roll what
 // they make for the town's owner.

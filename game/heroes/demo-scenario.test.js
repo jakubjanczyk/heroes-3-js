@@ -5,9 +5,10 @@ import { describe, expect, test } from 'vitest'
 import { findPath } from '../../engine/pathfinding.js'
 import { buildWorld } from '../build-world.js'
 import { createEntityBehaviors } from '../domain/entity-behaviors.js'
-import { findHero, isTown } from '../domain/entity-queries.js'
+import { findHero } from '../domain/entity-queries.js'
 import { loadGame } from '../load.js'
 import { heroesContent } from './content.js'
+import { isTown } from './entity-kinds.js'
 
 // Validates the real scenario data: a broken map would otherwise only show up while playing.
 describe('demo scenario towns', () => {
@@ -59,8 +60,7 @@ describe('demo scenario loading', () => {
     await expect(
       loadGame({
         fetch: readFromRepo,
-        terrainTypes: heroesContent.terrainTypes,
-        primarySkills: heroesContent.primarySkills
+        ...heroesContent
       })
     ).resolves.toBeTruthy()
   })

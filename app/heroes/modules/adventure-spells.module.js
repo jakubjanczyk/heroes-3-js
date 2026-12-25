@@ -1,5 +1,4 @@
 import { createEntityBehaviors } from '../../../game/domain/entity-behaviors.js'
-import { isTown } from '../../../game/domain/entity-queries.js'
 import { resolveMovementRules } from '../../../game/domain/movement/movement-rules.js'
 import {
   aimsAtTile,
@@ -11,6 +10,7 @@ import {
   flightOf
 } from '../../../game/heroes/adventure-spells.js'
 import { getTownName } from '../../../game/heroes/entity-behaviors/town.js'
+import { isTown } from '../../../game/heroes/entity-kinds.js'
 import { knownSpells, spellCost } from '../../../game/heroes/spell-book.js'
 import { heroById } from '../../../game/heroes/state/hero-details.js'
 import { townIdsOf } from '../../../game/heroes/state/towns.js'
@@ -18,21 +18,23 @@ import { visionsOf } from '../../../game/heroes/visions.js'
 import { heroMovementPoints, heroOwner, heroTile } from '../../../game/state/queries.js'
 import { createHeroRoutes } from '../../../game/systems/hero-routes.js'
 import {
-  APP_COMMAND_HERO_ADVENTURE_SPELL_CAST_REQUESTED,
   APP_COMMAND_HERO_TELEPORT_REQUESTED,
   APP_COMMAND_MAP_TILE_AIMED,
-  APP_FACT_HERO_ADVENTURE_SPELL_CAST,
   APP_FACT_HERO_MOVED,
   APP_FACT_MOVEMENT_POINTS_CHANGED,
   APP_FACT_PREVIEW_CLEARED,
-  APP_FACT_TOWN_VISITED,
   APP_FACT_WORLD_READY,
   APP_UI_MAP_AIMING_ENDED,
   APP_UI_MAP_AIMING_STARTED,
-  APP_UI_NOTICE_OPENED,
-  APP_UI_TOWN_PORTAL_TOWNS_OFFERED
+  APP_UI_NOTICE_OPENED
 } from '../../events.js'
 import { defineModule } from '../../modules/shared/module-runtime.js'
+import {
+  APP_COMMAND_HERO_ADVENTURE_SPELL_CAST_REQUESTED,
+  APP_FACT_HERO_ADVENTURE_SPELL_CAST,
+  APP_FACT_TOWN_VISITED,
+  APP_UI_TOWN_PORTAL_TOWNS_OFFERED
+} from '../events.js'
 
 export const registerAdventureSpellsModule = defineModule(
   ({ emit, emitAll, state, config }) => {

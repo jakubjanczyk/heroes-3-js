@@ -2,6 +2,9 @@ import { readdirSync, readFileSync } from 'node:fs'
 import { dirname, join, relative, resolve } from 'node:path'
 import { describe, expect, test } from 'vitest'
 
+import * as coreEvents from '../../app/events.js'
+import { CORE_SLICES } from '../../game/state/core-slices.js'
+
 const REPO_ROOT = process.cwd()
 
 const IMPORT_SPECIFIER_PATTERN =
@@ -107,5 +110,20 @@ describe('architecture boundaries', () => {
       findViolations(moduleFiles, (imported) => imported === 'game/build-world.js'),
       'modules read the frozen world-ready snapshot and track changes from facts'
     ).toEqual([])
+  })
+
+  test("app/events.js lists only the events the core uses; the rest are in the content's own file", () => {
+    const coreAppCode = walkJsFiles('app')
+      .filter((filePath) => !isHeroesContent(filePath) && !isTest(filePath))
+      .filter((filePath) => filePath !== 'app/events.js')
+      .map((filePath) => readFileSync(join(REPO_ROOT, filePath), 'utf8'))
+      .join('\n')
+    const factsOfCoreState = new Set(CORE_SLICES.flatMap((slice) => Object.keys(slice.on)))
+    const unused = Object.entries(coreEvents)
+      .filter(([, type]) => typeof type === 'string' && !factsOfCoreState.has(type))
+      .filter(([name]) => !new RegExp(`\\b${name}\\b`).test(coreAppCode))
+      .map(([name]) => name)
+
+    expect(unused).toEqual([])
   })
 })

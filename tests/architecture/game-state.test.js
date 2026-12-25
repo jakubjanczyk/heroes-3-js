@@ -3,8 +3,7 @@ import { join } from 'node:path'
 
 import { describe, expect, test } from 'vitest'
 
-import { shouldPersistFactEvent } from '../../app/events.js'
-import { gameStateSlices } from '../../app/game-state.js'
+import { gameStateSlices, savedFactTypes } from '../../app/game-state.js'
 import { heroesAppContent } from '../../app/heroes/content.js'
 import { combineSlices } from '../../game/state/combine-slices.js'
 
@@ -26,8 +25,10 @@ describe('game state', () => {
   test('only saved facts change the state, so a reload builds the state the player had', () => {
     const { factTypes } = combineSlices(gameStateSlices(heroesAppContent))
 
+    const savedFacts = savedFactTypes(heroesAppContent)
+
     expect(factTypes.size).toBeGreaterThan(0)
-    expect([...factTypes].filter((type) => !shouldPersistFactEvent(type))).toEqual([])
+    expect([...factTypes].filter((type) => !savedFacts.has(type))).toEqual([])
   })
 
   test('two slices cannot share a key', () => {

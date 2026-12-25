@@ -1,13 +1,13 @@
+import { APP_FACT_HERO_HIRED } from '../../events.js'
+import { defineModule } from '../../modules/shared/module-runtime.js'
 import {
   APP_COMMAND_TAVERN_HIRE_REQUESTED,
   APP_COMMAND_TAVERN_OPEN_REQUESTED,
   APP_COMMAND_THIEVES_GUILD_OPEN_REQUESTED,
-  APP_FACT_HERO_HIRED,
   APP_FACT_TOWN_LEFT,
   APP_UI_TAVERN_UPDATED,
   APP_UI_TOWN_UPDATED
-} from '../../events.js'
-import { defineModule } from '../../modules/shared/module-runtime.js'
+} from '../events.js'
 import { renderHeroBox } from '../presentation/hero-box.js'
 
 // The Tavern opens from the Tavern on the town picture: the heroes for hire, none picked until the

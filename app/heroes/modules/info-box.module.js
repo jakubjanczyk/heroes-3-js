@@ -28,6 +28,15 @@ import {
   viewingPlayer
 } from '../../../game/state/queries.js'
 import {
+  APP_FACT_MOVE_STARTED,
+  APP_FACT_PLAYER_TURN_ENDED,
+  APP_FACT_TURN_ENDED,
+  APP_FACT_WORLD_READY,
+  APP_UI_HERO_SELECTED,
+  APP_UI_RESTORE_COMPLETED
+} from '../../events.js'
+import { defineModule } from '../../modules/shared/module-runtime.js'
+import {
   APP_COMMAND_HERO_STACK_MOVE_REQUESTED,
   APP_COMMAND_STACK_DISMISS_REQUESTED,
   APP_COMMAND_STACK_UPGRADE_REQUESTED,
@@ -44,18 +53,11 @@ import {
   APP_FACT_HERO_SECONDARY_SKILL_LEARNED,
   APP_FACT_HERO_SPELL_POINTS_RESTORED,
   APP_FACT_MINE_CAPTURED,
-  APP_FACT_MOVE_STARTED,
-  APP_FACT_PLAYER_TURN_ENDED,
   APP_FACT_RESOURCE_COLLECTED,
   APP_FACT_TOWN_BUILDING_BUILT,
   APP_FACT_TOWN_GARRISON_CHANGED,
-  APP_FACT_TURN_ENDED,
-  APP_FACT_WORLD_READY,
-  APP_UI_HERO_SELECTED,
-  APP_UI_RESTORE_COMPLETED,
   APP_UI_TOWN_SELECTED
-} from '../../events.js'
-import { defineModule } from '../../modules/shared/module-runtime.js'
+} from '../events.js'
 import { createArmyRearranging } from '../presentation/army-rearranging.js'
 import { renderCapturedMineBox } from '../presentation/captured-mine-box.js'
 import {

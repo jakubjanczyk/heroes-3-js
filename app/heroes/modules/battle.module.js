@@ -143,6 +143,22 @@ import {
   viewingPlayer
 } from '../../../game/state/queries.js'
 import {
+  APP_FACT_ENTITY_REMOVED,
+  APP_FACT_WORLD_READY,
+  APP_UI_RESTORE_COMPLETED
+} from '../../events.js'
+import { defineModule } from '../../modules/shared/module-runtime.js'
+import {
+  battleDefenderEvents,
+  battleDefenderName,
+  battleDefenderOf,
+  captureDefendedTown,
+  defendedTownExperience,
+  siegeWallsOf,
+  townDefenderBonusesOf,
+  townLetsDefenderRetreat
+} from '../battle-defenders.js'
+import {
   APP_COMMAND_BATTLE_AUTO_COMBAT_REQUESTED,
   APP_COMMAND_BATTLE_CATAPULT_AIM_REQUESTED,
   APP_COMMAND_BATTLE_DEMONS_SUMMON_REQUESTED,
@@ -184,28 +200,14 @@ import {
   APP_FACT_BATTLE_TOWER_SHOT,
   APP_FACT_BATTLE_TURN_ENDED,
   APP_FACT_BATTLE_WALL_BATTERED,
-  APP_FACT_ENTITY_REMOVED,
   APP_FACT_HERO_ARMY_CHANGED,
   APP_FACT_HERO_ARTIFACTS_CHANGED,
   APP_FACT_HERO_WENT_TO_TAVERN,
   APP_FACT_RESOURCES_GAINED,
   APP_FACT_RESOURCES_SPENT,
-  APP_FACT_WORLD_READY,
   APP_UI_BATTLE_SPELL_AFFECTS_NO_ONE,
-  APP_UI_BATTLE_UPDATED,
-  APP_UI_RESTORE_COMPLETED
-} from '../../events.js'
-import { defineModule } from '../../modules/shared/module-runtime.js'
-import {
-  battleDefenderEvents,
-  battleDefenderName,
-  battleDefenderOf,
-  captureDefendedTown,
-  defendedTownExperience,
-  siegeWallsOf,
-  townDefenderBonusesOf,
-  townLetsDefenderRetreat
-} from '../battle-defenders.js'
+  APP_UI_BATTLE_UPDATED
+} from '../events.js'
 import { armyWithRaisedDead } from '../necromancy-raising.js'
 
 const DEFAULT_STEP_DELAY_MS = 180
