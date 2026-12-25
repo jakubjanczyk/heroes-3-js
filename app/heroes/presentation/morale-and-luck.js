@@ -33,7 +33,7 @@ export function showMoraleOrLuck(frame, document, kind, { state, title, valueTex
   frame.setAttribute('aria-label', NAMES[kind])
   frame.removeAttribute('aria-hidden')
   frame.classList.add('morale-luck')
-  frame.dataset.moraleLuck = kind
+  frame.dataset.explains = kind
   frame.dataset.state = state
   frame.dataset.status = title
 
