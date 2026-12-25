@@ -21,15 +21,22 @@ import {
   clickGarrisonWindowSlot,
   clickGarrisonWindowSplit,
   closeGarrisonWindow,
+  hoverGarrisonWindowHeroSlot,
   hoverGarrisonWindowSlot,
   queryGarrisonWindow,
   readGarrisonWindowCreatures,
   readGarrisonWindowHeroArmy,
   readGarrisonWindowRowPictures,
   readGarrisonWindowStatus,
+  shiftClickGarrisonWindowHeroSlot,
   shiftClickGarrisonWindowSlot
 } from './garrison-window.utils.js'
-import { confirmSplit, readSplitCounts, typeSplitCount } from './split-window.utils.js'
+import {
+  confirmSplit,
+  querySplitWindow,
+  readSplitCounts,
+  typeSplitCount
+} from './split-window.utils.js'
 
 const EMPTY_ARMY = ['', '', '', '', '', '', '']
 
@@ -58,6 +65,7 @@ const archers = (count) => ({ creature: 'ARCHER', count })
 const griffins = (count) => ({ creature: 'GRIFFIN', count })
 
 const aGarrisonScenario = ({
+  garrison = aGarrison(),
   creatures = [pikemen(10)],
   army = [archers(5), griffins(2)],
   owner = 'red'
@@ -66,9 +74,12 @@ const aGarrisonScenario = ({
     .withSize(3, 5)
     .withEntities(
       aHero().withName('Valeska').withArmy(army).at(HERO_START.x, HERO_START.y),
-      aGarrison().withCreatures(creatures).ownedBy(owner).at(ENTRANCE.x, ENTRANCE.y)
+      garrison.withCreatures(creatures).ownedBy(owner).at(ENTRANCE.x, ENTRANCE.y)
     )
     .withDefinitions(definitions)
+
+const aScenarioWhereCreaturesStay = (options) =>
+  aGarrisonScenario({ garrison: aGarrison().whoseCreaturesStay(), ...options })
 
 async function setupApp(scenario = aGarrisonScenario(), { eventLog } = {}) {
   return setupMovementBehaviorApp({
@@ -264,6 +275,164 @@ describe('garrison window behavior', () => {
       await clickGarrisonWindowHeroSlot(user, 1)
 
       expect(readCreatureWindowButtons()).toEqual(['OK'])
+    })
+  })
+
+  describe('a garrison whose creatures stay', () => {
+    test('shows no flag beside its creatures', async () => {
+      await visitGarrison(aScenarioWhereCreaturesStay())
+
+      expect(readGarrisonWindowRowPictures()).toEqual([null, 'Valeska portrait'])
+    })
+
+    test("a hero's stack can be left in an empty slot", async () => {
+      const { user } = await visitGarrison(aScenarioWhereCreaturesStay())
+
+      await clickGarrisonWindowHeroSlot(user, 2)
+      await clickGarrisonWindowSlot(user, 2)
+
+      expect(readGarrisonWindowCreatures()).toEqual([
+        'Pikemen 10',
+        'Griffins 2',
+        '',
+        '',
+        '',
+        '',
+        ''
+      ])
+      expect(readGarrisonWindowHeroArmy()).toEqual(['Archers 5', '', '', '', '', '', ''])
+    })
+
+    test("a stack just left there can't be taken back", async () => {
+      const { user } = await visitGarrison(aScenarioWhereCreaturesStay())
+      await clickGarrisonWindowHeroSlot(user, 2)
+      await clickGarrisonWindowSlot(user, 2)
+
+      await clickGarrisonWindowSlot(user, 2)
+      await clickGarrisonWindowHeroSlot(user, 2)
+
+      expect(readGarrisonWindowCreatures()[1]).toBe('Griffins 2')
+      expect(readGarrisonWindowHeroArmy()).toEqual(['Archers 5', '', '', '', '', '', ''])
+    })
+
+    test.each([
+      { onto: 'an empty slot', heroSlot: 3 },
+      { onto: 'the same creature', heroSlot: 2 },
+      { onto: 'another creature', heroSlot: 1 }
+    ])("a garrison stack doesn't move to the hero onto $onto", async ({ heroSlot }) => {
+      const { user } = await visitGarrison(
+        aScenarioWhereCreaturesStay({ army: [archers(5), pikemen(3)] })
+      )
+
+      await clickGarrisonWindowSlot(user, 1)
+      await clickGarrisonWindowHeroSlot(user, heroSlot)
+
+      expect(readGarrisonWindowCreatures()).toEqual(['Pikemen 10', '', '', '', '', '', ''])
+      expect(readGarrisonWindowHeroArmy()).toEqual(['Archers 5', 'Pikemen 3', '', '', '', '', ''])
+    })
+
+    test("a hero's stack doesn't swap with another creature in the garrison", async () => {
+      const { user } = await visitGarrison(aScenarioWhereCreaturesStay())
+
+      await clickGarrisonWindowHeroSlot(user, 1)
+      await clickGarrisonWindowSlot(user, 1)
+
+      expect(readGarrisonWindowCreatures()).toEqual(['Pikemen 10', '', '', '', '', '', ''])
+      expect(readGarrisonWindowHeroArmy()).toEqual(['Archers 5', 'Griffins 2', '', '', '', '', ''])
+    })
+
+    test("splitting a hero's stack onto the same creature can't leave the garrison fewer than it had", async () => {
+      const { user } = await visitGarrison(
+        aScenarioWhereCreaturesStay({ army: [pikemen(5), archers(5)] })
+      )
+
+      await clickGarrisonWindowHeroSlot(user, 1)
+      await shiftClickGarrisonWindowSlot(user, 1)
+      await typeSplitCount(user, 'right', 8)
+
+      expect(readSplitCounts()).toEqual([5, 10])
+    })
+
+    test("shift-clicking a hero's slot with a garrison stack selected opens no split window", async () => {
+      const { user } = await visitGarrison(aScenarioWhereCreaturesStay())
+
+      await clickGarrisonWindowSlot(user, 1)
+      await shiftClickGarrisonWindowHeroSlot(user, 3)
+
+      expect(querySplitWindow()).toBeNull()
+    })
+
+    test('two garrison stacks can swap places', async () => {
+      const { user } = await visitGarrison(
+        aScenarioWhereCreaturesStay({ creatures: [pikemen(10), archers(4)] })
+      )
+
+      await clickGarrisonWindowSlot(user, 1)
+      await clickGarrisonWindowSlot(user, 2)
+
+      expect(readGarrisonWindowCreatures()).toEqual(['Archers 4', 'Pikemen 10', '', '', '', '', ''])
+    })
+
+    test('a garrison stack can be split onto an empty garrison slot', async () => {
+      const { user } = await visitGarrison(aScenarioWhereCreaturesStay())
+
+      await clickGarrisonWindowSlot(user, 1)
+      await shiftClickGarrisonWindowSlot(user, 2)
+      await typeSplitCount(user, 'right', 4)
+      await confirmSplit(user)
+
+      expect(readGarrisonWindowCreatures()).toEqual(['Pikemen 6', 'Pikemen 4', '', '', '', '', ''])
+    })
+
+    test("a garrison stack's creature window has no Dismiss", async () => {
+      const { user } = await visitGarrison(aScenarioWhereCreaturesStay())
+
+      await clickGarrisonWindowSlot(user, 1)
+      await clickGarrisonWindowSlot(user, 1)
+
+      expect(readCreatureWindowButtons()).toEqual(['OK'])
+    })
+
+    test("hovering a garrison stack says it can't be removed", async () => {
+      const { user } = await visitGarrison(aScenarioWhereCreaturesStay())
+
+      await hoverGarrisonWindowSlot(user, 1)
+
+      expect(readGarrisonWindowStatus()).toBe('Pikeman (cannot remove)')
+    })
+
+    test("hovering a hero's slot with a garrison stack selected says it can't be removed", async () => {
+      const { user } = await visitGarrison(aScenarioWhereCreaturesStay())
+
+      await clickGarrisonWindowSlot(user, 1)
+      await hoverGarrisonWindowHeroSlot(user, 3)
+
+      expect(readGarrisonWindowStatus()).toBe('Pikeman (cannot remove)')
+    })
+
+    test("hovering another creature in the garrison with a hero's stack selected says it can't be removed", async () => {
+      const { user } = await visitGarrison(aScenarioWhereCreaturesStay())
+
+      await clickGarrisonWindowHeroSlot(user, 1)
+      await hoverGarrisonWindowSlot(user, 1)
+
+      expect(readGarrisonWindowStatus()).toBe('Pikeman (cannot remove)')
+    })
+
+    test("creatures left in one the hero has won can't be taken back", async () => {
+      const { user } = await visitGarrison(
+        aScenarioWhereCreaturesStay({ army: ARMY_THAT_WINS, owner: null })
+      )
+      await winBattle(user)
+      await waitMs()
+      await clickGarrisonWindowHeroSlot(user, 1)
+      await clickGarrisonWindowSlot(user, 1)
+
+      await clickGarrisonWindowSlot(user, 1)
+      await clickGarrisonWindowHeroSlot(user, 2)
+
+      expect(readGarrisonWindowCreatures()).toEqual(['Angels 9', '', '', '', '', '', ''])
+      expect(readGarrisonWindowHeroArmy()).toEqual(['Angel 1', '', '', '', '', '', ''])
     })
   })
 

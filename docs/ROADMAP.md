@@ -1326,7 +1326,7 @@ The Marketplace and the Trading Post first, then the services one part each. See
 - [ ] **Shipyard** on the map, with boats (7.10)
 
 ### 7.17 Map Garrisons
-In thirteen small parts. See `docs/notes/2026-12-24-map-garrisons.md`, and `docs/notes/2026-12-25-garrison-window.md` for 7.17.6 and 7.17.7.
+In thirteen small parts. See `docs/notes/2026-12-24-map-garrisons.md`, and `docs/notes/2026-12-25-garrison-window.md` for 7.17.6 to 7.17.8.
 - [x] 7.17.1 Fighting a neutral garrison: a battle against its creatures, no hero needed; the winner flags it, and the way is open once it is empty
 - [x] 7.17.2 Garrisons with an owner: that player's heroes walk through, the others' have to fight
 - [x] 7.17.3 Taking an empty garrison by walking onto it, also on the way through; a flying hero only by landing on it
@@ -1334,7 +1334,7 @@ In thirteen small parts. See `docs/notes/2026-12-24-map-garrisons.md`, and `docs
 - [x] 7.17.5 Its tiles on the minimap in its owner's colour, grey when neutral
 - [x] 7.17.6 Leaving creatures in it: the window between the garrison and the visiting hero
 - [x] 7.17.7 Splitting stacks and dismissing creatures in that window
-- [ ] 7.17.8 Creatures the scenario says can't be taken out
+- [x] 7.17.8 Creatures the scenario says can't be taken out
 - [ ] 7.17.9 The **Anti-Magic Garrison**: no spells in its battles
 - [ ] 7.17.10 No adventure spells from the Anti-Magic Garrison's tile, and no magic for a hero attacked on it
 - [ ] 7.17.11 Computer heroes attack neutral garrisons and other computers'
