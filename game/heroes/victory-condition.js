@@ -2,7 +2,7 @@ import { heroIdsOf } from '../state/queries.js'
 import { artifactDefinition } from './artifacts.js'
 import { heroById } from './state/hero-details.js'
 import { resourcesOf } from './state/kingdoms.js'
-import { goalTownName, heroBeatenBy, victoryConditionOf } from './state/scenario-goal.js'
+import { goalTownName, isHeroBeatenBy, victoryConditionOf } from './state/scenario-goal.js'
 import { townOwner } from './state/towns.js'
 
 const hasArtifact = (artifacts, artifactId) =>
@@ -16,7 +16,7 @@ const goals = {
     enemyWon: (state) => `The enemy has captured ${goalTownName(state)}, and claims victory!`
   },
   defeatHero: {
-    isMetBy: (state, player, { hero }) => heroBeatenBy(state, hero) === player,
+    isMetBy: (state, player, { hero }) => isHeroBeatenBy(state, hero, player),
     won: (state, { hero }) =>
       `Congratulations! You have completed your quest to defeat the enemy hero ${heroById(state, hero)?.name}. Victory is yours!`,
     enemyWon: (state, { hero }) =>

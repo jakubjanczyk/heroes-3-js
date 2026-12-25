@@ -38,7 +38,9 @@ function endBattle(goal, { winner }, { previousState }) {
   const won = sides[winner]
   const lost = sides[winner === 'attacker' ? 'defender' : 'attacker']
   const beatenBy =
-    lost?.heroId && won?.player ? { ...goal.beatenBy, [lost.heroId]: won.player } : goal.beatenBy
+    lost?.heroId && won?.player
+      ? { ...goal.beatenBy, [lost.heroId]: [...(goal.beatenBy[lost.heroId] ?? []), won.player] }
+      : goal.beatenBy
   return { ...goal, battle: null, beatenBy }
 }
 
@@ -80,7 +82,8 @@ export const victoryConditionOf = (state) => state.scenarioGoal?.condition ?? nu
 
 export const goalTownName = (state) => state.scenarioGoal?.townName ?? null
 
-export const heroBeatenBy = (state, heroId) => state.scenarioGoal?.beatenBy[heroId] ?? null
+export const isHeroBeatenBy = (state, heroId, player) =>
+  state.scenarioGoal?.beatenBy[heroId]?.includes(player) ?? false
 
 export const lossConditionOf = (state) => state.scenarioGoal?.lossCondition ?? null
 
