@@ -43,28 +43,13 @@ In the engine only:
 - Creatures that can't be taken out (7.17.8; the wiki says the flag beside the garrison's row is only shown when they can be), computer heroes leaving creatures (7.17.13), guarding a mine with the same window (7.19.2).
 - A garrison with a monster guarding its tile: the hero fights the monster, and the window doesn't open afterwards. The engine opens it then.
 
-## For the build
+## How it is built
 
-- **Events** (`app/events.js`): `ui.garrison.openRequested` `{ heroId, entityId }`, `ui.garrison.updated`, `command.garrison.stackMove.requested` and `command.garrison.stackSplit.requested` `{ heroId, entityId, from, to, count }`. `from` and `to` are `{ army: 'garrison' | 'hero', slot }`.
-- **Domain**, `app/heroes/modules/garrisons.module.js`:
-  - After the capture in its `APP_FACT_MOVE_FINISHED` handler, open the window when the garrison and the hero are the viewing player's (`viewingPlayer`) and the move has no `interaction`.
-  - The two commands: check that the hero and the garrison have the same owner, run `moveStack` / `splitStack` (`game/heroes/army-exchange.js`) on `{ garrison, hero }`, and emit the facts of the armies that changed with `emitAll`, as `rearrangeArmiesInTown` does (`app/heroes/modules/town.module.js:225`). Then send `ui.garrison.updated`.
-- **Dismiss**: `stack-dismissal.module.js` only takes a `heroId` or a `townId`; it needs a garrison too.
-- **After a win**, `mapGarrison` in `app/heroes/battle-defenders.js:231`: an `afterWin` that emits `ui.garrison.openRequested`, as `dwellingGuards` does for recruiting. Check in the app that a level-up dialog after the battle can be answered with the window open.
-- **View**, new `app/heroes/modules/garrison-view.module.js`, modelled on `hill-fort-view.module.js` (template, `APP_UI_ADVENTURE_MAP_COVERED` / `UNCOVERED`, closing) with `createArmyRearranging` (`app/heroes/presentation/army-rearranging.js`): `selectText: { garrison: 'Move %s', hero: 'Move %s' }`, `onSplit`, `onView` with `openCreatureDialog`. Register both sides in `app/heroes/content.js`.
-- **Markup**: `garrison-window-template` in `index.html`, right after the Skeleton Transformer's, away from the templates PR #370 and 7.17.4 add. The dialog is named "Garrison"; its lists are "Garrison" (`data-army="garrison"`) and "Visiting hero army" (`data-army="hero"`). New `game/ui/garrison-window.css`, imported in `styles.css`.
-- **Pictures**: the repo has no image files for any of this, so all of it is drawn in SVG and CSS.
-  - The crest: `createPlayerFlag` (`app/heroes/presentation/player-flag.js`) in the crest shape of `.turn-box__crest` (`game/ui/hud.css:514`).
-  - The portrait: the hero's initial in a frame, as `.hill-fort__portrait` has it.
-  - The check mark: the `town-hall__check` SVG.
-  - The garrison's picture: new, a small SVG in the template. On the map a garrison still shows only its name (10.1).
-  - The split button: a new SVG of two figures and an arrow. The town and hero screens have a forked arrow there; they stay as they are.
-  - The status bar: a `role="status"` strip, as `.hill-fort__status`.
-- **Not touched**: the popup files (7.17.4), `minimap-view.module.js` (7.17.5), `bonus-objects.json`, `scenarios/scenario.json`. The demo map's red garrison at (18, 20) is 12 steps from Valeska, and the empty blue one is at (21, 23).
-- **PR #383** is reworking how modules know that saved facts are being replayed; `isRestoring` in `garrisons.module.js` may change with it.
-- **Refactor**: none worth it. `army-exchange.js` and `army-rearranging.js` already take a garrison and a hero.
-- **Existing tests**: in `behavior.map-garrisons.test.js`, `captureGarrison` wins a battle, so it has to close the window before the next click on the map.
-- **Helpers**: a new `tests/behavior/garrison-window.utils.js`, with `readArmySlots` (`adventure-panels.utils.js:38`) and the split window's `split-window.utils.js`.
+- `app/heroes/modules/garrisons.module.js` keeps the open visit: it opens it when a move ends on the garrison or on `ui.garrison.openRequested` (after a win, from `mapGarrison` in `app/heroes/battle-defenders.js`), changes the armies with `army-exchange.js`, and sends `ui.garrison.updated` after every change until `command.garrison.leave.requested`.
+- `app/heroes/modules/garrison-view.module.js` draws it, with `createArmyRearranging` for selecting, moving and splitting.
+- Dismissing goes through `stack-dismissal.module.js`, which takes a `garrisonId` beside a `heroId` or a `townId`.
+- The repo has no image files for the window, so it is all SVG and CSS (`garrison-window-template` in `index.html`, `game/ui/garrison-window.css`). On the map a garrison still shows only its name (10.1).
+- On the demo map, the red garrison at (18, 20) is 12 steps from Valeska, and the empty blue one is at (21, 23).
 
 ## Scenarios
 

@@ -2,7 +2,7 @@
 
 Roadmap 7.17, work order 77: a garrison standing in a pass. Whoever isn't its owner has to beat its creatures to get through.
 
-7.17.1 to 7.17.4 are built; 7.17.2 to 7.17.4 have their own sections at the end of this note. The later parts are only outlined below.
+7.17.1 to 7.17.4 are built, and so are 7.17.6 and 7.17.7 (`docs/notes/2026-12-25-garrison-window.md`); 7.17.2 to 7.17.4 have their own sections at the end of this note. The later parts are only outlined below.
 
 ## The parts
 
@@ -48,7 +48,7 @@ In the engine only; the wiki doesn't say:
 - It can be entered from above as well as from below, unlike a mine or a town.
 - It shows its owner around it to 3 tiles, as a mine does.
 - The popup names it and shows its creatures: exact numbers to its owner, size words ("Pack") to anyone else. The wiki's Tavern pages make that depend on the Taverns: see 7.17.4 below.
-- A visit by its owner's hero opens the window, titled "Leave Guards" (`GENRLTXT` 709), but not when the hero only passes through (7.17.6).
+- A visit by its owner's hero opens the window, titled "Garrison" (`GENRLTXT` 594), but not when the hero only passes through (7.17.6).
 - The minimap paints it in its owner's colour, grey when it has none (7.17.5).
 
 **Footprints** (`E` entrance, `#` blocked), the same for the Anti-Magic ones:
@@ -110,7 +110,7 @@ Checked against the Heroes 3 wiki's raw page source (`Garrison`) and an open-sou
 - **No new saved fact**: the owner at the start comes from the scenario, later ones from `fact.garrison.captured`; `fact.player.vanquished` makes it neutral.
 - **The cursor** over the player's own garrison is the horse of a place to visit, as over an empty one now; the swords stay for one the hero has to fight.
 - **Computer heroes** walk through their own player's garrisons, since they use the same routes. One they would have to fight is still a wall to them (7.17.11, 7.17.12).
-- **Not yet**: a hero stopping on their own garrison opens no window (7.17.6); the popup and the status bar don't name the owner; nor does the minimap (7.17.5).
+- **Not yet**: the popup and the status bar don't name the owner; nor does the minimap (7.17.5).
 
 ## How it is built
 

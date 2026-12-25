@@ -66,6 +66,7 @@ import {
   APP_FACT_TOWN_CAPTURED,
   APP_FACT_TOWN_GARRISON_CHANGED,
   APP_UI_DWELLING_RECRUIT_OPEN_REQUESTED,
+  APP_UI_GARRISON_OPEN_REQUESTED,
   APP_UI_NOTICE_OPENED
 } from '../events.js'
 import { armyWithRaisedDead } from './necromancy-raising.js'
@@ -233,6 +234,9 @@ const mapGarrison = {
   win({ emit, state, heroId, started: { entityId } }) {
     emit(APP_FACT_GARRISON_CREATURES_CHANGED, { entityId, garrison: [] })
     emit(APP_FACT_GARRISON_CAPTURED, { entityId, owner: heroOwner(state.get(), heroId) })
+  },
+  afterWin({ emit, heroId, started: { entityId } }) {
+    emit(APP_UI_GARRISON_OPEN_REQUESTED, { heroId, entityId })
   },
   lose(fought) {
     fought.emit(APP_FACT_GARRISON_CREATURES_CHANGED, {
@@ -452,5 +456,6 @@ export const battleDefenderEvents = Object.freeze([
   APP_FACT_TOWN_CAPTURED,
   APP_FACT_TOWN_GARRISON_CHANGED,
   APP_UI_DWELLING_RECRUIT_OPEN_REQUESTED,
+  APP_UI_GARRISON_OPEN_REQUESTED,
   APP_UI_NOTICE_OPENED
 ])

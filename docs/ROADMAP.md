@@ -1332,8 +1332,8 @@ In thirteen small parts. See `docs/notes/2026-12-24-map-garrisons.md`, and `docs
 - [x] 7.17.3 Taking an empty garrison by walking onto it, also on the way through; a flying hero only by landing on it
 - [x] 7.17.4 The popup shows its creatures: exact numbers to its owner, to others what their Taverns show, as for a town
 - [ ] 7.17.5 Its owner's colour on the minimap
-- [ ] 7.17.6 Leaving creatures in it: the window between the garrison and the visiting hero
-- [ ] 7.17.7 Splitting stacks and dismissing creatures in that window
+- [x] 7.17.6 Leaving creatures in it: the window between the garrison and the visiting hero
+- [x] 7.17.7 Splitting stacks and dismissing creatures in that window
 - [ ] 7.17.8 Creatures the scenario says can't be taken out
 - [ ] 7.17.9 The **Anti-Magic Garrison**: no spells in its battles
 - [ ] 7.17.10 No adventure spells from the Anti-Magic Garrison's tile, and no magic for a hero attacked on it

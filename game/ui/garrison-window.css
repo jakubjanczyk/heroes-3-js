@@ -1,0 +1,163 @@
+.garrison-window {
+  --garrison-cell: min(4.25rem, 10.5vw, 21vh);
+
+  display: grid;
+  justify-items: center;
+  gap: var(--space-xs);
+  padding: var(--space-sm) var(--space-md) var(--space-2xs);
+  max-inline-size: calc(100% - 1rem);
+
+  &:focus {
+    outline: none;
+  }
+}
+
+.garrison-window__title {
+  margin: 0;
+  color: var(--trim-gold-light);
+  font-size: 1.25rem;
+}
+
+.garrison-window__picture {
+  block-size: min(4.5rem, 15vh);
+}
+
+.garrison-window__stone {
+  fill: #a89a7c;
+  stroke: #2f261a;
+  stroke-width: 1;
+}
+
+.garrison-window__tower {
+  fill: #c2b391;
+}
+
+.garrison-window__gate {
+  fill: #1d150d;
+}
+
+.garrison-window__bars,
+.garrison-window__pole,
+.garrison-window__window {
+  fill: none;
+  stroke: #7a5a2c;
+  stroke-width: 1;
+}
+
+.garrison-window__window {
+  stroke: #2f261a;
+  stroke-width: 2;
+}
+
+.garrison-window__banner {
+  fill: #b3241c;
+}
+
+.garrison-window__armies {
+  display: grid;
+  gap: 4px;
+  padding: 4px;
+  border: 2px solid var(--trim-gold-dark);
+  background: linear-gradient(180deg, #8c1d16, #5e100c);
+}
+
+.garrison-window__row {
+  display: grid;
+  grid-template-columns: var(--garrison-cell) auto;
+  gap: 3px;
+}
+
+.garrison-window__slots {
+  display: grid;
+  grid-template-columns: repeat(7, var(--garrison-cell));
+  gap: 3px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.garrison-window__portrait,
+.garrison-window .army-slot {
+  position: relative;
+  inline-size: var(--garrison-cell);
+  block-size: var(--garrison-cell);
+  border: 1px solid var(--trim-gold-dark);
+  background: #1c140c;
+  box-shadow: inset 0 0 0 1px black;
+}
+
+.garrison-window__portrait {
+  display: grid;
+  place-items: center;
+  background: linear-gradient(160deg, #6b3d73, #2a1530);
+  color: var(--trim-gold-light);
+  font-size: 1.6rem;
+}
+
+.garrison-window .garrison-window__crest {
+  position: static;
+  place-self: center;
+  inline-size: calc(var(--garrison-cell) * 0.7);
+  block-size: calc(var(--garrison-cell) * 0.875);
+  border-width: 2px;
+  clip-path: polygon(0 0, 100% 0, 100% 70%, 50% 100%, 0 70%);
+}
+
+.garrison-window .army-slot[aria-current="true"],
+.garrison-window .army-slot.army-slot--split-target {
+  border-color: #f2d23c;
+  box-shadow: inset 0 0 0 1px #f2d23c;
+}
+
+.garrison-window .army-slot__creature {
+  position: absolute;
+  inset: 12%;
+  box-shadow: none;
+}
+
+.garrison-window .army-slot__count {
+  position: absolute;
+  inset-inline-end: 2px;
+  inset-block-end: 0;
+  color: white;
+  font-size: var(--font-size-xs);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+  text-shadow:
+    1px 1px 0 black,
+    -1px -1px 0 black,
+    1px -1px 0 black,
+    -1px 1px 0 black;
+}
+
+.garrison-window__buttons {
+  display: flex;
+  justify-content: space-between;
+  inline-size: 100%;
+  padding-inline: var(--garrison-cell);
+  box-sizing: border-box;
+}
+
+.garrison-window__split {
+  & svg {
+    block-size: 1.2rem;
+    fill: var(--trim-gold-light);
+  }
+
+  &[aria-pressed="true"] {
+    outline: 2px solid #f2d23c;
+  }
+
+  &:disabled {
+    filter: grayscale(1) brightness(0.6);
+  }
+}
+
+.garrison-window__status {
+  margin: 0;
+  inline-size: 100%;
+  min-block-size: 1.1rem;
+  background: rgb(0 0 0 / 0.45);
+  font-size: 0.75rem;
+  text-align: center;
+}
