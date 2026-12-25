@@ -6,6 +6,8 @@ import { getHeroSpellPoints } from '../spell-points.js'
 import { listOf } from '../word-lists.js'
 import { fillText } from './definitions.js'
 
+export const ATTACKED_MESSAGE = 'You should have known better - you are attacked!'
+
 const CONTENTS_MESSAGES = Object.freeze({
   learns: '{hero} learns something.',
   'spellPoints.gained': '{hero} gains magical energy.',

@@ -301,12 +301,12 @@ export function monsterMood(state, entityId) {
   return state.monsterMoods?.[entityId] ?? null
 }
 
-const GUARDED_KINDS = ['ARTIFACT', 'BONUS_OBJECT']
+const GUARDED_KINDS = ['ARTIFACT', 'BONUS_OBJECT', 'EVENT']
 
 const guardsChanged = (guards, { entityId, stacks }) => ({ ...guards, [entityId]: stacks })
 
-// The stacks guarding each artifact or box the scenario guards and each Abandoned Mine, fewer after
-// a battle the guards won.
+// The stacks guarding each artifact, box or event the scenario guards and each Abandoned Mine,
+// fewer after a battle the guards won.
 export const objectGuardsSlice = {
   key: 'objectGuards',
   initial: ({ scenario }) =>
