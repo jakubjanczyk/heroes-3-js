@@ -25,7 +25,7 @@ The Heroes 3 wiki's raw page source (`Garrison`) says enemies have to beat a gar
 - **An empty garrison** isn't a target; a hero takes it when passing through, as now (7.17.3).
 - **The player's garrison** with creatures stays a wall to computer heroes until 7.17.12, when the player can play its side.
 - **No new event or saved fact.**
-- **Demo map**: a neutral `GARRISON_VERTICAL` with 8 Pikemen, its entrance at (52, 49), 6 steps from blue's Sir Mullich. By a reachability check it closes the way to the Archers' Tower at (53, 47) and nothing else that can be visited. Neither the open branches nor 7.17.10 put anything there.
+- **Demo map**: a neutral `GARRISON_VERTICAL` with 28 Zombies, its entrance at (52, 49), 6 steps from blue's Sir Mullich, who takes it on day 3. It closes the way to blue's own Archers' Tower at (53, 47) and nothing else that can be visited. The planned 8 Pikemen were worth only 80 experience, so blue passed them by for all of the first five days.
 
 ## Left for later
 
