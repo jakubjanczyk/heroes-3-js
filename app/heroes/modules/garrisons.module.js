@@ -3,11 +3,7 @@ import { canDismissStack, moveStack, splitStack } from '../../../game/heroes/arm
 import { describeCreatureWindows } from '../../../game/heroes/creature-window.js'
 import { getGarrison, getHeroArmy } from '../../../game/heroes/hero-army.js'
 import { heroById } from '../../../game/heroes/state/hero-details.js'
-import {
-  doGarrisonCreaturesStay,
-  garrisonCreatures,
-  garrisonOwner
-} from '../../../game/heroes/state/map-objects.js'
+import { garrisonCreatures, stationedArmy } from '../../../game/heroes/state/map-objects.js'
 import { hasCreatures } from '../../../game/heroes/town-garrison.js'
 import { heroOwner, viewingPlayer } from '../../../game/state/queries.js'
 import {
@@ -26,6 +22,7 @@ import {
   APP_UI_RESTORE_STARTED
 } from '../../events.js'
 import { defineModule } from '../../modules/shared/module-runtime.js'
+import { stationedArmyChanged } from '../stationed-army-fact.js'
 
 export const registerGarrisonsModule = defineModule(
   ({ emit, emitAll, state }) => {
@@ -54,18 +51,20 @@ export const registerGarrisonsModule = defineModule(
     function isViewingPlayersVisit({ heroId, entityId }) {
       const current = state.get()
       const player = viewingPlayer(current)
-      return heroOwner(current, heroId) === player && garrisonOwner(current, entityId) === player
+      return (
+        heroOwner(current, heroId) === player && stationedArmy(current, entityId).owner === player
+      )
     }
 
     function showVisit() {
       const { heroId, entityId } = visit
       const current = state.get()
       const hero = heroById(current, heroId)
-      const creatures = garrisonCreatures(current, entityId)
+      const { army: creatures, owner, creaturesStay } = stationedArmy(current, entityId)
       emit(APP_UI_GARRISON_UPDATED, {
         entityId,
-        owner: garrisonOwner(current, entityId),
-        creaturesStay: doGarrisonCreaturesStay(current, entityId),
+        owner,
+        creaturesStay,
         garrison: getGarrison({ entity: { garrison: creatures }, definitions }),
         hero: {
           id: heroId,
@@ -98,11 +97,8 @@ export const registerGarrisonsModule = defineModule(
         return
       }
       const { heroId, entityId } = visit
-      const armies = {
-        garrison: garrisonCreatures(state.get(), entityId),
-        hero: heroById(state.get(), heroId).army,
-        creaturesStay: doGarrisonCreaturesStay(state.get(), entityId)
-      }
+      const { army: garrison, creaturesStay } = stationedArmy(state.get(), entityId)
+      const armies = { garrison, hero: heroById(state.get(), heroId).army, creaturesStay }
       const changed = changeArmies(armies)
       if (!changed) {
         return
@@ -112,10 +108,7 @@ export const registerGarrisonsModule = defineModule(
         facts.push({ type: APP_FACT_HERO_ARMY_CHANGED, detail: { heroId, army: changed.hero } })
       }
       if (changed.garrison !== armies.garrison) {
-        facts.push({
-          type: APP_FACT_GARRISON_CREATURES_CHANGED,
-          detail: { entityId, garrison: changed.garrison }
-        })
+        facts.push(stationedArmyChanged({ entityId, garrison: changed.garrison }))
       }
       emitAll(facts)
     }

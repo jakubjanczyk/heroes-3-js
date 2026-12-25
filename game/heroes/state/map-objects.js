@@ -387,8 +387,11 @@ export function garrisonOwner(state, garrisonId) {
   return state.garrisons[garrisonId]?.owner ?? null
 }
 
-export function doGarrisonCreaturesStay(state, garrisonId) {
-  return state.garrisons[garrisonId]?.creaturesStay ?? false
+export function stationedArmy(state, entityId) {
+  const garrison = state.garrisons[entityId]
+  return garrison
+    ? { army: garrison.garrison, owner: garrison.owner, creaturesStay: garrison.creaturesStay }
+    : null
 }
 
 export function isMagicBlockedAt(state, tile) {
