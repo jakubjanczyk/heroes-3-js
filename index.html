@@ -30,6 +30,7 @@
     <link rel="preload" href="./game/ui/hud.css" as="style" />
     <link rel="preload" href="./game/ui/minimap.css" as="style" />
     <link rel="preload" href="./game/ui/message-box.css" as="style" />
+    <link rel="preload" href="./game/ui/captioned-picture.css" as="style" />
     <link rel="preload" href="./game/ui/interaction-modal.css" as="style" />
     <link rel="preload" href="./game/ui/info-popup.css" as="style" />
     <link rel="preload" href="./game/ui/cursors.css" as="style" />
@@ -39,6 +40,7 @@
     <link rel="preload" href="./game/ui/hero-exchange.css" as="style" />
     <link rel="preload" href="./game/ui/spell-book.css" as="style" />
     <link rel="preload" href="./game/ui/town-portal.css" as="style" />
+    <link rel="preload" href="./game/ui/quest-log.css" as="style" />
     <link rel="preload" href="./game/ui/skeleton-transformer.css" as="style" />
     <link rel="preload" href="./game/ui/hill-fort.css" as="style" />
     <link rel="preload" href="./game/ui/garrison-window.css" as="style" />
@@ -306,6 +308,9 @@
     <link rel="modulepreload" href="./game/audio/load-music-tracks.js" />
     <link rel="modulepreload" href="./game/audio/music-player.js" />
     <link rel="modulepreload" href="./app/heroes/modules/owner-flag-view.module.js" />
+    <link rel="modulepreload" href="./app/heroes/modules/quest-log-view.module.js" />
+    <link rel="modulepreload" href="./app/ui/captioned-picture.js" />
+    <link rel="modulepreload" href="./app/heroes/presentation/visit-rewards.js" />
     <link rel="modulepreload" href="./app/heroes/modules/refugee-camp.module.js" />
     <link rel="modulepreload" href="./game/heroes/refugee-camp.js" />
     <link rel="modulepreload" href="./app/heroes/modules/revealed-places-view.module.js" />
@@ -320,7 +325,6 @@
     <link rel="modulepreload" href="./app/heroes/modules/spell-book-view.module.js" />
     <link rel="modulepreload" href="./app/heroes/modules/stack-dismissal.module.js" />
     <link rel="modulepreload" href="./app/heroes/modules/stack-upgrade.module.js" />
-    <link rel="modulepreload" href="./app/heroes/presentation/visit-rewards.js" />
     <link rel="modulepreload" href="./app/heroes/modules/status-bar.module.js" />
     <link rel="modulepreload" href="./app/heroes/modules/summoning-portal.module.js" />
     <link rel="modulepreload" href="./game/heroes/summoning-portal.js" />
@@ -455,7 +459,7 @@
                 <button class="adventure-button" id="underground-button" type="button" aria-label="Underground" disabled>
                   <svg class="adventure-button__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l5-7 4 5 3-3 6 5z"/><circle cx="17" cy="7" r="2"/></svg>
                 </button>
-                <button class="adventure-button" id="quest-log-button" type="button" aria-label="Quest log" disabled>
+                <button class="adventure-button" id="quest-log-button" type="button" aria-label="Quest log" aria-keyshortcuts="Q" disabled>
                   <svg class="adventure-button__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h10l2 3v15H6z"/><path d="M9 9h6M9 13h6M9 17h4" class="adventure-button__line"/></svg>
                 </button>
                 <button class="adventure-button" id="sleep-hero-button" type="button" aria-label="Sleep hero" disabled>
@@ -1101,6 +1105,23 @@
               <svg class="town-hall__cross" viewBox="0 0 24 16" aria-hidden="true"><path d="M7 2 L17 14 M17 2 L7 14" /></svg>
             </button>
           </div>
+        </section>
+      </div>
+    </template>
+
+    <template id="quest-log-template">
+      <div class="town-hall-backdrop">
+        <section class="quest-log message-box" role="dialog" aria-modal="true" aria-label="Quest Log" tabindex="-1">
+          <h2 class="window-title">Quest Log</h2>
+          <div class="quest-log__scroller">
+            <table class="quest-log__table">
+              <tbody></tbody>
+            </table>
+          </div>
+          <button class="building-window__button" type="button" data-quest-log-action="close" data-status="Close" aria-label="Close" aria-keyshortcuts="Enter Escape">
+            <svg class="quest-log__close" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" /><path d="M6.5 6.5 L17.5 17.5" /></svg>
+          </button>
+          <p class="quest-log__status" role="status" aria-label="Quest Log status"></p>
         </section>
       </div>
     </template>
