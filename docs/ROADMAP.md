@@ -1293,7 +1293,6 @@ In three parts; see `docs/notes/2026-12-18-creature-banks.md`:
 - [x] **Keymaster's Tent** (eight colours) and **Border Guard** / **Border Gate** of the same colour: a hero who has visited the tent can pass
   - [x] 7.14.1 Keymaster's Tent and Border Guard: the tent gives the player the key of its colour; the guard asks the player's heroes to pass and is gone for everyone once one has; see `docs/notes/2026-12-20-quests.md`
   - [x] 7.14.2 Border Gate: the same key, the gate stays and the player's heroes walk through it; see `docs/notes/2026-12-20-quests.md`, 7.14.2
-- [ ] Border Gates guarded by an army: the hero fights it before passing; and a test map with a gate of every colour
 - [x] **Seer's Hut** and **Quest Guard**, in four parts, then the Quest Log; see `docs/notes/2026-12-22-seers-hut.md`
   - [x] 7.14.3 Seer's Hut: asks for a hero level, primary skills or resources and gives its reward once a hero comes back with the quest done; the scenario sets both
   - [x] 7.14.4 Artifact and creature quests: the hero hands them over, also a part of an assembled combination artifact; see `docs/notes/2026-12-22-seers-hut.md`, 7.14.4
@@ -1375,7 +1374,7 @@ In six parts. See `docs/notes/2026-12-25-map-events.md`.
 - [ ] 7.22.2 Event tiles, in three parts; see `docs/notes/2026-12-25-map-events.md`, 7.22.2
   - [x] 7.22.2a An invisible spot that stops a hero walking onto it, shows the scenario's message and gives what a Pandora's Box can, to the first hero (or each, as the scenario says) of the players it names
   - [x] 7.22.2b Guarded event tiles: its message, a battle against its guards, then what the tile gives; for the player's heroes
-  - [ ] 7.22.2c Computer heroes set off guarded event tiles too, once 7.17.12 is in
+  - [ ] 7.22.2c Computer heroes set off guarded event tiles too: they fight the guards unseen and get what the tile gives; see `docs/notes/2026-12-25-computer-event-tiles.md`
 - [ ] 7.22.3 Town events: a message, resources, a building or creatures for a town's owner on a set day
 
 ### 7.23 Weekly Events
