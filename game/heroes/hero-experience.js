@@ -46,6 +46,12 @@ export function rollPrimarySkill({ heroClass, level, roll }) {
   return chances.at(-1)[0]
 }
 
+const SHORTENED_FROM = 10000
+
+export function shortExperience(experience) {
+  return experience < SHORTENED_FROM ? String(experience) : `${Math.floor(experience / 1000)}k`
+}
+
 export function describeExperience(experience) {
   const level = levelForExperience(experience)
   return {

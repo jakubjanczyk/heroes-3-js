@@ -300,6 +300,14 @@ export const registerHeroPanelModule = defineModule(
           handler: selectHero
         },
         {
+          type: APP_UI_HERO_SCREEN_OPEN_REQUESTED,
+          handler: () => {
+            if (!isHeroSelected) {
+              selectHero()
+            }
+          }
+        },
+        {
           type: APP_UI_TOWN_SELECTED,
           handler: () => {
             isHeroSelected = false
@@ -370,6 +378,7 @@ export const registerHeroPanelModule = defineModule(
       APP_FACT_HERO_FREED,
       APP_FACT_HERO_SELECTED,
       APP_FACT_MOVEMENT_POINTS_CHANGED,
+      APP_UI_HERO_SCREEN_OPEN_REQUESTED,
       APP_UI_TOWN_SELECTED,
       APP_FACT_TURN_ENDED,
       APP_FACT_TOWN_LEFT,
