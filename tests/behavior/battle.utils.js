@@ -23,9 +23,11 @@ function battleAppConfig({ random, battleStepDelayMs, appConfig }) {
 }
 
 const isEnemy = ({ kind, owner }) =>
-  kind === 'MONSTER' || (kind === 'HERO' && owner !== undefined && owner !== 'red')
+  kind === 'MONSTER' ||
+  kind === 'GARRISON' ||
+  (kind === 'HERO' && owner !== undefined && owner !== 'red')
 
-// Starts the app on `scenario` and attacks its monster or enemy hero, so the battle screen is open. Damage
+// Starts the app on `scenario` and attacks its monster, garrison or enemy hero, so the battle screen is open. Damage
 // rolls are the lowest unless `random` says otherwise, and a beaten monster leaves the map at once.
 // `beforeAttack` plays the map first, with the app.
 export async function startBattle(

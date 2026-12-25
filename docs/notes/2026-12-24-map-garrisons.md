@@ -90,7 +90,7 @@ Not checked: the fandom wiki can't be reached from the session, and a web search
 
 ## Left
 
-- The parts 7.17.6 to 7.17.13 above.
+- The parts 7.17.10 to 7.17.13 above.
 
 # 7.17.2 Garrisons with an owner (2026-12-24)
 
@@ -266,7 +266,7 @@ No test of their own, as the code is shared and tested with mines: the fog over 
 
 # 7.17.9 Anti-Magic Garrison: its battles (2026-12-25)
 
-Planned, waiting for approval.
+Built.
 
 ## The rules, as checked
 
@@ -293,7 +293,7 @@ horizontal    vertical
 
 Not checked: the other fan wikis, which can't be reached from the session. One web search found nothing on creature abilities or the message.
 
-## What we propose
+## What we decided
 
 - **Two new types** in `game/data/garrisons.json`: `ANTI_MAGIC_GARRISON` and `ANTI_MAGIC_GARRISON_VERTICAL`, named "Anti-magic Garrison", with `"blocksMagic": true`. The owner, the flag, the popup, the minimap and the window come with the kind.
 - **The window's title** stays "Garrison" (`GENRLTXT` 594).
@@ -309,18 +309,12 @@ Not checked: the other fan wikis, which can't be reached from the session. One w
 - The Orb of Inhibition stops the same magic, so it can set the same battle flag.
 - Its own picture (10.1).
 
-## For the build
+## How it is built
 
-- **The rule**: `mapGarrison` (`app/heroes/battle-defenders.js:232`) says whether its battle blocks magic, from `definitions.garrisons[started.entityType]`. `createBattle` (`game/heroes/battle.js:388`, called at `app/heroes/modules/battle.module.js:1529`) keeps it on the battle, say as `magicBlocked`.
-- **Where it stops casting**, for the player and the computer alike:
-  - `canHeroCast` (`game/heroes/hero-casts.js:33`), which `planHeroCast` (`battle-ai-spells.js:260`) also asks;
-  - `getCasterSpellIds` (`game/heroes/battle-spellcasters.js:32`), behind `getCastTargets` and `planStackCast`;
-  - `getSummonCorpses` (`game/heroes/battle-demons.js:30`), behind `planSummon` and `planSummonMost`.
-  - `castSpellAfterHit` (`battle.js:1440`) is left alone.
-- **The message**: `playerActions` (`battle.module.js:583`) sends the refusal beside `canCastSpell`; `battle-view.module.js` enables the button for either (`:1180`) and `pressBattleButton` (`:1338`) opens `askQuestion` (`:1190`) with `canCancel: false`. `onHeroClick` (`:289`) stays on `canCastSpell`.
-- **Tests**: a new `behavior.anti-magic-garrison.test.js` with `aGarrison()` (`tests/behavior/builders.js:238`), its own garrison definition, and `readBattleQuestion`, `pickSpell`, `hoverBattleHex` and `reloadBattle` from `battle.utils.js`. The Pit Lords' creatures in `behavior.battle-pit-lords.test.js` are a model for the summoning.
-- **Refactoring first**: none needed.
-- **PR #383** (open) moves declarations in `battle.module.js`, `battle-view.module.js` and `battle-defenders.js`. Whichever merges second needs a small merge.
+- **The rule**: `mapGarrison` (`app/heroes/battle-defenders.js`) says whether its battle blocks magic, from the garrison's type; `createBattle` (`game/heroes/battle.js`) keeps it on the battle as `magicBlocked`.
+- **Where it stops casting**, for the player and the computer alike: `canHeroCast` (`game/heroes/hero-casts.js`), `canStackCast` (`game/heroes/battle-spellcasters.js`) and `getSummonCorpses` (`game/heroes/battle-demons.js`). Spells cast by a hit don't ask.
+- **The message**: the battle module sends `castSpellRefusal` beside `canCastSpell`, and the battle screen shows it in place of the spell book. Clicking the hero's figure asks only `canCastSpell`, so it does nothing.
+- **Tests**: `startBattle` also attacks a garrison.
 
 ## Scenarios for 7.17.9
 

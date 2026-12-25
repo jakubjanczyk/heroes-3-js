@@ -231,6 +231,8 @@ const townGarrison = {
 // The hero stays on the tile next to it.
 const mapGarrison = {
   ...anyGarrison,
+  blocksMagic: ({ entityType }, definitions) =>
+    Boolean(definitions.garrisons?.[entityType]?.blocksMagic),
   win({ emit, state, heroId, started: { entityId } }) {
     emit(APP_FACT_GARRISON_CREATURES_CHANGED, { entityId, garrison: [] })
     emit(APP_FACT_GARRISON_CAPTURED, { entityId, owner: heroOwner(state.get(), heroId) })

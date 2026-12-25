@@ -1165,6 +1165,7 @@ export const registerBattleViewModule = defineModule(
       canDefend,
       canRetreat,
       canCastSpell,
+      castSpellRefusal,
       autoCombat,
       surrenderRefusal,
       surrender,
@@ -1177,7 +1178,7 @@ export const registerBattleViewModule = defineModule(
       battleScreen.querySelector('.battle-bar__tactics').hidden = !tactics
       button('surrender').title = surrenderRefusal ?? 'Surrender (S)'
       button('surrender').disabled = !surrender
-      button('cast-spell').disabled = !canCastSpell
+      button('cast-spell').disabled = !canCastSpell && !castSpellRefusal
       button('wait').disabled = !canWait
       button('defend').disabled = !canDefend
       button('retreat').disabled = !canRetreat
@@ -1335,12 +1336,20 @@ export const registerBattleViewModule = defineModule(
       emit(APP_UI_ADVENTURE_MAP_UNCOVERED, {})
     }
 
+    function openSpellBook() {
+      if (shown.castSpellRefusal) {
+        askQuestion({ name: 'Cast spell', text: shown.castSpellRefusal, canCancel: false })
+        return
+      }
+      emit(APP_UI_SPELL_BOOK_OPEN_REQUESTED, { heroId: shown.casterHeroId, kind: 'combat' })
+    }
+
     function pressBattleButton(action) {
       pickedSpell = null
       if (COMMAND_BY_ACTION[action]) {
         emit(COMMAND_BY_ACTION[action], {})
       } else if (action === 'cast-spell') {
-        emit(APP_UI_SPELL_BOOK_OPEN_REQUESTED, { heroId: shown.casterHeroId, kind: 'combat' })
+        openSpellBook()
       } else if (action === 'retreat') {
         askToRetreat()
       } else if (action === 'surrender') {

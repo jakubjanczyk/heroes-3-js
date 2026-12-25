@@ -361,7 +361,7 @@
     {"id": "keymasters-tent-1", "kind": "BONUS_OBJECT", "type": "KEYMASTERS_TENT_RED", "tile": {"x": 17, "y": 9}},
     {"id": "border-guard-1", "kind": "BORDER_GUARD", "type": "BORDER_GUARD_RED", "tile": {"x": 16, "y": 12}},
     {"id": "border-gate-1", "kind": "BORDER_GUARD", "type": "BORDER_GATE_RED", "tile": {"x": 6, "y": 10}},
-    {"id": "garrison-1", "kind": "GARRISON", "type": "GARRISON_VERTICAL", "tile": {"x": 9, "y": 20}, "garrison": [{"creature": "PIKEMAN", "count": 20}, {"creature": "ARCHER", "count": 8}]},
+    {"id": "garrison-1", "kind": "GARRISON", "type": "ANTI_MAGIC_GARRISON_VERTICAL", "tile": {"x": 9, "y": 20}, "garrison": [{"creature": "PIKEMAN", "count": 20}, {"creature": "ARCHER", "count": 8}]},
     {"id": "garrison-2", "kind": "GARRISON", "type": "GARRISON_VERTICAL", "tile": {"x": 16, "y": 14}, "owner": "blue", "garrison": [{"creature": "PIKEMAN", "count": 12}, {"creature": "ARCHER", "count": 6}]},
     {"id": "garrison-3", "kind": "GARRISON", "type": "GARRISON_VERTICAL", "tile": {"x": 18, "y": 20}, "owner": "red", "garrison": [{"creature": "PIKEMAN", "count": 20}, {"creature": "ARCHER", "count": 8}]},
     {"id": "garrison-4", "kind": "GARRISON", "type": "GARRISON_VERTICAL", "tile": {"x": 21, "y": 23}, "owner": "blue", "creaturesStay": true},

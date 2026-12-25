@@ -1335,7 +1335,7 @@ In thirteen small parts. See `docs/notes/2026-12-24-map-garrisons.md`, and `docs
 - [x] 7.17.6 Leaving creatures in it: the window between the garrison and the visiting hero
 - [x] 7.17.7 Splitting stacks and dismissing creatures in that window
 - [x] 7.17.8 Creatures the scenario says can't be taken out
-- [ ] 7.17.9 The **Anti-Magic Garrison**: heroes can't cast in its battles, nor can creatures on their turn; what a creature's hit does (Blind, Disease) still works
+- [x] 7.17.9 The **Anti-Magic Garrison**: heroes can't cast in its battles, nor can creatures on their turn; what a creature's hit does (Blind, Disease) still works
 - [ ] 7.17.10 No adventure spells from the Anti-Magic Garrison's tile, and no magic for a hero attacked on it
 - [ ] 7.17.11 Computer heroes attack neutral garrisons and other computers'
 - [ ] 7.17.12 Computer heroes attack the player's garrison, and the player plays its side of the battle
