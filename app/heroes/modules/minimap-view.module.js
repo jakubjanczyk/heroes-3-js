@@ -5,12 +5,12 @@ import { FOOTPRINT_BLOCKER_KIND } from '../../../game/footprint-utils.js'
 import { flaggedObjectOwner, garrisonOwner } from '../../../game/heroes/state/map-objects.js'
 import { townOwner } from '../../../game/heroes/state/towns.js'
 import {
+  fogChangesSince,
   heroIdsOf,
   heroOwner,
   heroTile,
   isTileExplored,
   playerColors,
-  tilesExploredSince,
   viewingPlayer
 } from '../../../game/state/queries.js'
 import {
@@ -25,8 +25,10 @@ import {
   APP_FACT_MAP_OBJECT_VISITED,
   APP_FACT_MAP_REVEALED,
   APP_FACT_MINE_CAPTURED,
+  APP_FACT_PLAYER_TURN_ENDED,
   APP_FACT_PLAYER_VANQUISHED,
   APP_FACT_TOWN_CAPTURED,
+  APP_FACT_TURN_ENDED,
   APP_FACT_WORLD_READY,
   APP_UI_CAMERA_UPDATED,
   APP_UI_DEV_FOG_OF_WAR_CHANGED
@@ -165,15 +167,17 @@ export const registerMinimapViewModule = defineModule(
       }
     }
 
-    // The towns are drawn again only when tiles were explored, since one may have come into view.
+    // The towns are drawn again only when tiles were explored or covered, since one may have come
+    // into view or gone out of it.
     function renderExplored() {
       const current = state.get()
-      const explored = tilesExploredSince(shownState, current, viewingPlayer(current))
+      const { explored, covered } = fogChangesSince(shownState, current, viewingPlayer(current))
+      const changed = [...explored, ...covered]
       shownState = current
-      for (const tile of explored) {
+      for (const tile of changed) {
         paintTile(tileElements[tile.y * map.width + tile.x], tile)
       }
-      if (explored.length > 0) {
+      if (changed.length > 0) {
         renderTowns()
         renderHeroes()
       }
@@ -407,6 +411,14 @@ export const registerMinimapViewModule = defineModule(
             }
           }
         },
+        ...[APP_FACT_PLAYER_TURN_ENDED, APP_FACT_TURN_ENDED].map((type) => ({
+          type,
+          handler: () => {
+            if (tileElements.length > 0) {
+              renderExplored()
+            }
+          }
+        })),
         {
           type: APP_FACT_HERO_HIRED,
           handler: () => renderHeroes()
@@ -483,8 +495,10 @@ export const registerMinimapViewModule = defineModule(
       APP_FACT_MAP_REVEALED,
       APP_FACT_MAP_OBJECT_VISITED,
       APP_FACT_MINE_CAPTURED,
+      APP_FACT_PLAYER_TURN_ENDED,
       APP_FACT_PLAYER_VANQUISHED,
       APP_FACT_TOWN_CAPTURED,
+      APP_FACT_TURN_ENDED,
       APP_UI_CAMERA_UPDATED,
       APP_UI_DEV_FOG_OF_WAR_CHANGED
     ],

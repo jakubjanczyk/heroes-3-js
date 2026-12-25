@@ -1,13 +1,15 @@
-import { renderFogLayer, revealFogTiles } from '../../engine/layers/fog-layer.js'
-import { isTileExplored, tilesExploredSince, viewingPlayer } from '../../game/state/queries.js'
+import { coverFogTiles, renderFogLayer, revealFogTiles } from '../../engine/layers/fog-layer.js'
+import { fogChangesSince, isTileExplored, viewingPlayer } from '../../game/state/queries.js'
 import {
   APP_FACT_HERO_FREED,
   APP_FACT_HERO_MOVED,
   APP_FACT_HERO_SECONDARY_SKILL_LEARNED,
   APP_FACT_MAP_OBJECT_VISITED,
   APP_FACT_MAP_REVEALED,
+  APP_FACT_PLAYER_TURN_ENDED,
   APP_FACT_TOWN_BUILDING_BUILT,
   APP_FACT_TOWN_CAPTURED,
+  APP_FACT_TURN_ENDED,
   APP_FACT_WORLD_READY,
   APP_UI_DEV_FOG_OF_WAR_CHANGED
 } from '../events.js'
@@ -38,9 +40,15 @@ export const registerFogViewModule = defineModule(
       shownState = current
     }
 
-    function revealExplored() {
+    function updateFog() {
+      if (!fogLayer || !map) {
+        return
+      }
+
       const current = state.get()
-      revealFogTiles(covers, tilesExploredSince(shownState, current, viewingPlayer(current)))
+      const { explored, covered } = fogChangesSince(shownState, current, viewingPlayer(current))
+      revealFogTiles(covers, explored)
+      coverFogTiles({ covers, container: fogLayer, map, tiles: covered, createElement })
       shownState = current
     }
 
@@ -53,13 +61,15 @@ export const registerFogViewModule = defineModule(
             renderFog()
           }
         },
-        { type: APP_FACT_HERO_MOVED, handler: revealExplored },
-        { type: APP_FACT_HERO_FREED, handler: revealExplored },
-        { type: APP_FACT_HERO_SECONDARY_SKILL_LEARNED, handler: revealExplored },
-        { type: APP_FACT_MAP_REVEALED, handler: revealExplored },
-        { type: APP_FACT_MAP_OBJECT_VISITED, handler: revealExplored },
-        { type: APP_FACT_TOWN_CAPTURED, handler: revealExplored },
-        { type: APP_FACT_TOWN_BUILDING_BUILT, handler: revealExplored },
+        { type: APP_FACT_HERO_MOVED, handler: updateFog },
+        { type: APP_FACT_HERO_FREED, handler: updateFog },
+        { type: APP_FACT_HERO_SECONDARY_SKILL_LEARNED, handler: updateFog },
+        { type: APP_FACT_MAP_REVEALED, handler: updateFog },
+        { type: APP_FACT_MAP_OBJECT_VISITED, handler: updateFog },
+        { type: APP_FACT_TOWN_CAPTURED, handler: updateFog },
+        { type: APP_FACT_TOWN_BUILDING_BUILT, handler: updateFog },
+        { type: APP_FACT_PLAYER_TURN_ENDED, handler: updateFog },
+        { type: APP_FACT_TURN_ENDED, handler: updateFog },
         { type: APP_UI_DEV_FOG_OF_WAR_CHANGED, handler: renderFog }
       ]
     }
@@ -76,6 +86,8 @@ export const registerFogViewModule = defineModule(
       APP_FACT_MAP_OBJECT_VISITED,
       APP_FACT_TOWN_CAPTURED,
       APP_FACT_TOWN_BUILDING_BUILT,
+      APP_FACT_PLAYER_TURN_ENDED,
+      APP_FACT_TURN_ENDED,
       APP_UI_DEV_FOG_OF_WAR_CHANGED
     ],
     produces: []
