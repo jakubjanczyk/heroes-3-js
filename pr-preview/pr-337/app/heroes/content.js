@@ -64,7 +64,7 @@ import { registerTurnModule } from './modules/turn.module.js'
 import { registerVisitableObjectsModule } from './modules/visitable-objects.module.js'
 import { installCreatureStyles } from './presentation/creature-art.js'
 import { getEntityFadeOutSpec, getEntityLayerStyle } from './presentation/entities/registry.js'
-import { griffinFlock } from './presentation/griffin-flock.js'
+import { mapAnimations } from './presentation/map-watch.js'
 
 export const heroesAppContent = Object.freeze({
   ...heroesContent,
@@ -74,7 +74,7 @@ export const heroesAppContent = Object.freeze({
   queuedInteractionsResumeOn: APP_FACT_MONSTER_DEFEATED,
   entityPresentation: Object.freeze({
     installSpriteStyles: installCreatureStyles,
-    batchSprites: griffinFlock,
+    batchSprites: mapAnimations,
     getEntityStyle: getEntityLayerStyle,
     getFadeOutSpec: getEntityFadeOutSpec
   }),

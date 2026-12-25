@@ -40,7 +40,7 @@ export function addCreatureArt(document, frame, name, kind = 'portrait') {
       ? byName.get('GRIFFIN')
       : byName.get(name)
   if (!creature) return false
-  if (kind === 'battle' || kind === 'recruit') prepareUnits(document, true)
+  if (kind === 'battle' || kind === 'recruit') prepareUnits(document, creature.id)
   const key = mapSprite(creature.id)
   const art = document.createElement('span')
   art.className = `creature-art creature-art--${kind}`

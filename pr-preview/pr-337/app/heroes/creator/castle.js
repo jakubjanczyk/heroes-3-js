@@ -1,4 +1,5 @@
 import { sizes } from '../presentation/castle-sites.js'
+import { creatures } from '../presentation/creatures/index.js'
 import { parseRecipe } from './recipe.js'
 
 const preparations = new WeakMap()
@@ -12,7 +13,7 @@ function paintSizes() {
     .join('')
 }
 
-function gradients(view, name, season, keep) {
+function gradients(view, name, { season, keep, ids } = {}) {
   return new Promise((resolve, reject) => {
     const worker = new view.Worker(new URL('./castle-gradients.js', import.meta.url), {
       type: 'module'
@@ -30,7 +31,7 @@ function gradients(view, name, season, keep) {
       name === 'units'
         ? parseRecipe(new URLSearchParams(view.location.search).get('griffin'))
         : null
-    worker.postMessage({ name, season, keep, recipe })
+    worker.postMessage({ name, season, keep, recipe, ids })
   })
 }
 
@@ -44,7 +45,7 @@ async function install(document) {
   const styles =
     params.get('townArt') === 'paint'
       ? paintSizes()
-      : gradients(view, 'castle', season, keep).catch((error) => {
+      : gradients(view, 'castle', { season, keep }).catch((error) => {
           console.error(error)
           return paintSizes()
         })
@@ -88,22 +89,43 @@ async function adopt(document, css) {
 
 const unitSheets = new WeakMap()
 
-export function prepareUnits(document, moving = false) {
+export function prepareUnits(document, id) {
   const view = document?.defaultView
   if (!view?.Worker || !view.CSSStyleSheet?.prototype.replace) return
-  if (!unitSheets.has(document)) unitSheets.set(document, new Map())
-  const sheets = unitSheets.get(document)
-  const name = moving ? 'motion' : 'units'
-  if (!sheets.has(name)) {
-    const base = moving ? prepareUnits(document) : null
-    const loaded = Promise.all([gradients(view, name), base])
-      .then(([css]) => adopt(document, css))
+  let sheets = unitSheets.get(document)
+  if (!sheets) {
+    const base = gradients(view, 'units')
+      .then((css) => adopt(document, css))
       .catch((error) => {
-        if (!moving) document.documentElement.dataset.unitFallback = ''
-        sheets.delete(name)
+        document.documentElement.dataset.unitFallback = ''
+        unitSheets.delete(document)
         console.error(error)
       })
-    sheets.set(name, loaded)
+    sheets = { base, motion: new Map() }
+    unitSheets.set(document, sheets)
   }
-  return sheets.get(name)
+  if (!id || id === 'GRIFFIN') return sheets.base
+  if (sheets.motion.has(id)) return sheets.motion.get(id)
+
+  // A battle creates many stacks in one turn. Run one worker and install one
+  // stylesheet for that batch, even when both armies have the same unit.
+  if (!sheets.batch) {
+    const ids = []
+    const loaded = Promise.resolve().then(async () => {
+      sheets.batch = null
+      try {
+        const fullRoster = creatures.every(({ id }) => id === 'GRIFFIN' || ids.includes(id))
+        const css = await gradients(view, 'motion', fullRoster ? {} : { ids })
+        await sheets.base
+        await adopt(document, css)
+      } catch (error) {
+        for (const key of ids) sheets.motion.delete(key)
+        console.error(error)
+      }
+    })
+    sheets.batch = { ids, loaded }
+  }
+  sheets.batch.ids.push(id)
+  sheets.motion.set(id, sheets.batch.loaded)
+  return sheets.batch.loaded
 }

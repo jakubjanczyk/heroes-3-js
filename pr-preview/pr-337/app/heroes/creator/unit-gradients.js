@@ -12,7 +12,7 @@ function mapRule({ pose, stature, id }, style) {
   const selector = `${unit}::before`
   if (pose === 'watch') return `@container style(--pose: 7){${selector}{${style}}}`
   return `${selector}{width:40px;height:48px;scale:calc(40 * var(--stature,1) / ${stature});animation:none;${style}}
- @media(prefers-reduced-motion:no-preference){${unit}{animation:creature-watch 5.3s steps(1) infinite;animation-delay:var(--watch-delay,0s)}}`
+ @media(prefers-reduced-motion:no-preference){:not(.entity-layer) > ${unit}{animation:creature-watch 5.3s steps(1) infinite;animation-delay:var(--watch-delay,0s)}}`
 }
 
 export function unitRule(piece, background) {
@@ -48,8 +48,7 @@ export function griffinRule(piece, background, studio) {
   if (pose !== 0) return `@container style(--pose: ${pose}){${targets}{${style}}}`
   const setup = studio
     ? '#battle,#portrait,#map{background:none}#portrait{position:relative}'
-    : `:root [data-creature-art="griffin"]{--ready-height:${piece.ready}}:root [data-creature-art="griffin"] > .creature-art__sprite{background:none}
- @media(prefers-reduced-motion:no-preference){${mapGriffin}{animation:griffin-map-wings 5.3s steps(1) infinite;animation-delay:var(--watch-delay,0s)}}`
+    : `:root [data-creature-art="griffin"]{--ready-height:${piece.ready}}:root [data-creature-art="griffin"] > .creature-art__sprite{background:none}`
   return `${setup}
  ${sprite}{${box}}
  ${map}{content:"";position:absolute;width:${width}px;height:${width}px;bottom:-5px;left:50%;translate:-50% 0;transform-origin:50% 100%;scale:calc(36 / ${width});animation:none}

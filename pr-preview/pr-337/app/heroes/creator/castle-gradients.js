@@ -13,7 +13,12 @@ async function unpack(name) {
   ).arrayBuffer()
   const length = new DataView(bytes).getUint32(0, true)
   const entries = JSON.parse(new TextDecoder().decode(new Uint8Array(bytes, 4, length)))
-  return { entries, bytes, offset: length + 4 }
+  let offset = length + 4
+  return entries.map((piece) => {
+    const source = new Uint8Array(bytes, offset, piece.length)
+    offset += piece.length
+    return { piece, source }
+  })
 }
 
 function rule(piece, background) {
@@ -39,9 +44,20 @@ function dye(wasm, recipe, pose) {
   )
 }
 
-async function load(name) {
+async function motion(ids) {
+  try {
+    const packs = await Promise.all(ids.map((id) => unpack(`motion/${id}`)))
+    return packs.flat()
+  } catch {
+    // A missing individual pack must not freeze the other stacks in the battle.
+    const all = await unpack('motion')
+    return all.filter(({ piece }) => ids.includes(piece.id))
+  }
+}
+
+async function load(name, ids) {
   return Promise.all([
-    unpack(name),
+    ids ? motion(ids) : unpack(name),
     resource('gradient.wasm')
       .then((r) => r.arrayBuffer())
       .then((bytes) => WebAssembly.instantiate(bytes))
@@ -55,16 +71,13 @@ function include(piece, keep, studio) {
 
 // Studio keeps the same worker while the colour picker is open.
 let resources
-async function draw({ name, season = -1, keep, recipe, studio }) {
-  resources ??= load(name)
+async function draw({ name, season = -1, keep, recipe, studio, ids }) {
+  resources ??= load(name, ids)
   const [pack, program] = await resources
   const wasm = program.instance.exports
   const decoder = new TextDecoder()
   const rules = []
-  let offset = pack.offset
-  for (const piece of pack.entries) {
-    const source = new Uint8Array(pack.bytes, offset, piece.length)
-    offset += piece.length
+  for (const { piece, source } of pack) {
     if (!include(piece, keep, studio)) continue
     const custom = piece.id === 'GRIFFIN' && recipe
     if (custom) dye(wasm, recipe, piece.pose)
