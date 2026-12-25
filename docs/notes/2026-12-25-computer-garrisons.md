@@ -68,3 +68,67 @@ after the battle
 
 `tests/behavior/behavior.computer-turns.test.js`
 - removed (the "isn't stronger than" test covers it): a blue hero doesn't attack a garrison in its way
+
+# 7.17.12 Computer heroes attack the player's garrison (2026-12-25)
+
+Planned, not built yet.
+
+## The rules, as checked
+
+Checked against the Heroes 3 wiki's raw page source (`Garrison`, `Translation_Data/GENRLTXT.TXT`) and an open-source engine's garrison, battle results and computer player code. "Engine only" marks what the wiki doesn't say.
+
+- **Enemies have to beat its creatures** before they pass, and it gives no walls, moat or towers (both).
+- **The computer weighs it like any other garrison**: its creatures' total AI value, whoever owns it (engine only).
+- **The player plays its side**, with no hero: the battle belongs to the garrison's owner, and only the attacker has a hero (engine only).
+- **The results window**: `GENRLTXT` 304, "A glorious victory!", without the experience line, which only a side with a hero gets (that part engine only); 311, "Your forces suffer a bitter defeat." Both as for a town's garrison (8.4.6c).
+- **A hero standing on the garrison** fights alone. The wiki says heroes can't occupy a garrison; the engine attacks the hero, not what is under them, and its computer weighs only the hero there. The garrison's creatures are still to be beaten afterwards.
+- **No source mentions** a message to the player that a garrison was attacked or lost.
+
+How the original computer player weighs garrisons couldn't be checked: the wiki doesn't say, so the only source is the engine's own computer player.
+
+## What we decided
+
+- **Which of the player's garrisons**: the rule of 7.17.11 for the others, with no exception left. It holds creatures, the hero's owner has explored its tile, and the hero's strength is above the garrison's × 1.1, without the hero's magic for an Anti-Magic Garrison. It is worth the experience for its creatures.
+- **The battle** opens during the computer's turn, the computer's hero on the left and the garrison on the right. The player moves its stacks or turns on Auto combat. With no hero there is no spell book, Retreat or Surrender, as for a town's garrison.
+- **Winning**: the computer's hero is gone, the garrison keeps its survivors and the player's flag. No garrison window opens, as the player has no hero there.
+- **Losing**: the garrison is empty and flies the computer's flag. Its hero stays on the tile beside it and goes on with its turn once the results window is closed.
+- **A player's hero on the garrison** is the target, not the garrison (`openTargets` does that already).
+- **No message** that a garrison was attacked or lost, as for towns.
+- **No new event or saved fact.**
+- **Demo map**, if agreed: a red garrison near blue's Sir Mullich (57, 52), in the open so that it cuts no one off. (58, 58) has free tiles around it. Choose its creatures in the build, so that blue attacks within the first days and the player can win: too little experience and blue passes it by, as with the 8 Pikemen of 7.17.11. The red garrison at (18, 20) is too far away for blue to reach soon.
+
+## Left for later
+
+- Computer heroes leaving creatures in their garrisons (7.17.13).
+- Weighing what lies behind a garrison (8.4).
+- A hero standing on an Anti-Magic Garrison's tile is still weighed as if the attacker could cast.
+
+## For the build
+
+- **`game/heroes/computer-heroes.js:126`**: `canTakeGarrison` loses its check on `viewingPlayer`, its comment and the import.
+- **`app/heroes/battle-defenders.js:232`**: `mapGarrison` gets `owner: ({ started, state }) => garrisonOwner(state.get(), started.entityId)`, as `townGarrison` has. `sideOfViewingPlayer` (`app/heroes/modules/battle.module.js:377`) then finds the player on the defending side. The two changes go together: with only the first, the battle is played unseen.
+- **Works already**: the turn waiting for the battle and its windows, the disabled buttons, the results window and a reload, all shared with 8.4.6c. After a loss `afterWin` asks for the garrison window, and `garrisons.module.js` opens it only for the player's own hero.
+- **PR #383** also changes `battle-defenders.js`, so expect a small merge there.
+- **Refactor**: none worth doing first. `readGarrisonPopup` (`behavior.map-garrisons.test.js:102`) moves to `garrison-window.utils.js`; `readBattleHeroes`, `readBattleStackNames` and `closeResultsAndWait` (`behavior.computer-town-attacks.test.js:203`) move to `battle.utils.js`, with their other copies.
+- **Tests**: `behavior.computer-garrisons.test.js` has the set-up. Its Paper Tiger wins for the garrison and its Knights win for blue.
+
+## Scenarios for 7.17.12
+
+`tests/behavior/behavior.computer-garrisons.test.js`
+
+choosing a garrison
+- blue's hero attacks the player's garrison it is stronger than: the battle screen opens during blue's turn, with blue's hero on the left and the garrison's creatures on the right
+- the player's hero standing on their garrison is attacked instead of it, and fights without its creatures
+
+the player's garrison defends
+- the player moves the garrison's stack
+- Cast spell, Retreat and Surrender are disabled
+- winning: blue's hero is gone from the map and the garrison still flies the player's flag
+- winning: the garrison keeps the creatures that survived
+- winning: the results window gives no experience
+- losing: the garrison flies blue's flag
+- losing: no garrison window opens for the player
+- losing: once the results window is closed, blue's hero goes through and picks up the pile behind the garrison
+- after a reload during the battle, the player goes on playing the garrison's stack
+
+removed, as the rule changes: blue's hero leaves alone the player's garrison, however weak
