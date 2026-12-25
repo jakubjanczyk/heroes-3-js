@@ -1,6 +1,6 @@
 import { haveTimedEventsHappened } from '../../../game/heroes/state/timed-events.js'
 import { timedEventsOnDay } from '../../../game/heroes/timed-events.js'
-import { turnNumber } from '../../../game/state/queries.js'
+import { turnNumber, viewingPlayer } from '../../../game/state/queries.js'
 import {
   APP_COMMAND_GAME_SETUP_REQUESTED,
   APP_FACT_TIMED_EVENT_HAPPENED,
@@ -33,10 +33,12 @@ export const registerTimedEventsModule = defineModule(
       if (isRestoring) {
         return
       }
-      const happened = timedEventsOnDay(timedEvents, day, state.get())
+      const current = state.get()
+      const happened = timedEventsOnDay(timedEvents, day, current)
+      const shown = happened.filter(({ player }) => player === viewingPlayer(current))
       // After the new week's window, before the victory these facts may bring.
       queueMicrotask(() => {
-        for (const { event } of happened) {
+        for (const { event } of shown) {
           openMessage(timedEvents[event])
         }
       })
