@@ -4,6 +4,7 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 
+import { fireEvent } from '@testing-library/dom'
 import userEvent from '@testing-library/user-event'
 import { expect, vi } from 'vitest'
 
@@ -362,5 +363,14 @@ export function getCursorOver(element) {
 
 export async function pressKey(user, key) {
   await user.keyboard(key)
+  await waitMs()
+}
+
+export async function holdKey(key) {
+  fireEvent.keyDown(document.body, { key })
+  for (let press = 0; press < 5; press += 1) {
+    fireEvent.keyDown(document.body, { key, repeat: true })
+  }
+  fireEvent.keyUp(document.body, { key })
   await waitMs()
 }

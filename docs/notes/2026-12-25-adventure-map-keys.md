@@ -35,7 +35,7 @@ The roadmap's earlier guesses (Space for the next hero, H for the hero list, T /
 
 ## The parts
 
-- **10.6.1 The buttons' keys**: E, H, M, C, A and O.
+- **10.6.1 The buttons' keys** (built): E, H, M, C, A and O.
 - **10.6.2 Heroes and towns by key**: Z and W, T, and Enter. They change the hero and town lists' modules, which 2.6.1 (the hero list) and PR #383 (both) are changing.
 - With their features: K (2.6.1), Space (with the monoliths, 7.9), U (7.21), V (4.8.8.5), P and D (7.11), S, L and restart (10.7).
 - Later: I and G for windows that are now a click or two away, zoom, picking a stack in battle.
@@ -43,14 +43,14 @@ The roadmap's earlier guesses (Space for the next hero, H for the hero list, T /
 ## Decisions (10.6.1)
 
 - A key presses the button, so it does what a click does, the end-turn reminder included.
-- A key that stops a walk does nothing else. Today it would also press a button: Q already stops the hero and opens the Quest Log.
+- A key that stops a walk does nothing else. Before this part, Q stopped the hero and opened the Quest Log too.
 - Holding M down doesn't stop the walk it started: a repeated key press doesn't count as a new one.
 - Nothing new on the screen. The buttons lost their tooltips on purpose (`2026-12-03-adventure-button-help.md`) and the game's help texts don't name the keys, so neither does ours.
 
-## For the build (10.6.1)
+## How it is built (10.6.1)
 
 - **The keys**: `aria-keyshortcuts` on `move-hero-button` (M), `cast-spell-button` (C), `adventure-options-button` (A), `system-options-button` (O), `next-hero-button` (H) and `end-turn-button` (E) in `index.html:58-90`. `app/modules/keyboard-shortcuts.module.js` does the rest, unchanged. It also skips Ctrl, Alt and Cmd, and `turn-input-lock.module.js` already stops keys in another player's turn.
-- **The walk**: `app/modules/walk-stop.module.js:40`. Its `keydown` listener is on the document and is registered after the shortcuts' one, so M would start a walk and the same press would stop it. Make it a capture listener (`options: { capture: true }`, as in `turn-input-lock.module.js`) that, while the player's hero walks, stops the walk and calls `stopImmediatePropagation()`; it ignores `event.repeat`. It doesn't call `preventDefault()`, so the browser's own keys (F5) still work. An arrow key that stops a walk no longer scrolls the map with that same press.
+- **The walk**: `app/modules/walk-stop.module.js:40`. Its `keydown` listener is on the document and is registered after the shortcuts' one, so M would have started a walk and the same press stopped it. It is now a capture listener (`options: { capture: true }`, as in `turn-input-lock.module.js`) that, while the player's hero walks, stops the walk and calls `stopImmediatePropagation()`; it ignores `event.repeat`. It doesn't call `preventDefault()`, so the browser's own keys (F5) still work. An arrow key that stops a walk no longer scrolls the map with that same press.
 - **No new events, facts or data.**
-- **Tests**: new `tests/behavior/behavior.adventure-keys.test.js`, and two more in `tests/behavior/behavior.stop-walk.test.js`. Helpers: `pressKey` (`app.utils.js:363`), `expectCalendarDate`, `queryAdventureOptions`, `querySystemOptions`, `readSelectedHeroInHeroList`, `END_TURN_REMINDER` (`adventure-panels.utils.js`), `querySpellBook` (`spell-book.utils.js:6`). `user.keyboard('{m>3}')` holds a key. The existing test that a key stops a walk presses `a`, which now is a shortcut; it still holds.
+- **Tests**: new `tests/behavior/behavior.adventure-keys.test.js`, and two more in `tests/behavior/behavior.stop-walk.test.js`. Helpers: `pressKey` (`app.utils.js:363`), `expectCalendarDate`, `queryAdventureOptions`, `querySystemOptions`, `readSelectedHeroInHeroList`, `END_TURN_REMINDER` (`adventure-panels.utils.js`), `querySpellBook` (`spell-book.utils.js:6`). `holdKey` (`app.utils.js`) holds a key: user-event's own `{m>3}` leaves `repeat` off, which a browser sets. The existing test that a key stops a walk presses `a`, which is now a shortcut.
 - **Other branches**: PR #405 changes another line of the same button group; PR #370 changes `keyboard-shortcuts.module.js`, which this part leaves alone.

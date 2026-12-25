@@ -12,7 +12,8 @@ import {
   clickEndTurn,
   expectMovementPoints,
   getMoveButton,
-  getResourceBarItems
+  getResourceBarItems,
+  queryAdventureOptions
 } from './adventure-panels.utils.js'
 import { createMemoryEventLog, pressKey, setupMovementBehaviorApp, waitMs } from './app.utils.js'
 import { aHero, aResource, aScenario } from './builders.js'
@@ -47,6 +48,13 @@ async function startWalkAndStopIt(user) {
   await startWalkTo(user, ROUTE_END)
   await waitMs(WHILE_GLIDING_ONTO_FIRST_TILE)
   await clickTile(user, 8, 2)
+  await waitMs(LONG_ENOUGH_TO_FINISH_ANY_WALK)
+}
+
+async function startWalkAndStopItWithKey(user, key) {
+  await startWalkTo(user, ROUTE_END)
+  await waitMs(WHILE_GLIDING_ONTO_FIRST_TILE)
+  await pressKey(user, key)
   await waitMs(LONG_ENOUGH_TO_FINISH_ANY_WALK)
 }
 
@@ -88,13 +96,28 @@ describe('stopping a walk behavior', () => {
 
   test('given the hero walks a 5-step route when the player presses a key then the hero stops on the next tile', async () => {
     const { user } = await setupApp()
-    await startWalkTo(user, ROUTE_END)
-    await waitMs(WHILE_GLIDING_ONTO_FIRST_TILE)
 
-    await pressKey(user, 'a')
-    await waitMs(LONG_ENOUGH_TO_FINISH_ANY_WALK)
+    await startWalkAndStopItWithKey(user, 'a')
 
     expectHeroAt(FIRST_TILE.x, FIRST_TILE.y)
+  })
+
+  test('given the hero walks when the player presses A then Adventure options stay closed', async () => {
+    const { user } = await setupApp()
+
+    await startWalkAndStopItWithKey(user, 'a')
+
+    expect(queryAdventureOptions()).toBeNull()
+  })
+
+  test('given a key stopped the walk when the player presses M then the hero walks on to the target', async () => {
+    const { user } = await setupApp()
+    await startWalkAndStopItWithKey(user, 'm')
+
+    await pressKey(user, 'm')
+    await waitMs(LONG_ENOUGH_TO_FINISH_ANY_WALK)
+
+    expectHeroAt(ROUTE_END.x, ROUTE_END.y)
   })
 
   test('given the walk is stopped by a click on a far tile then the route still ends at the first target', async () => {
