@@ -2,7 +2,7 @@
 
 Roadmap 7.17.11, work order 77. The garrison's own rules are in `docs/notes/2026-12-24-map-garrisons.md`. This part has its own note because 7.17.10 is changing that one at the same time.
 
-Approved; being built.
+Built as planned. Its tests are in `tests/behavior/behavior.computer-garrisons.test.js`.
 
 ## The rules, as checked
 
@@ -67,4 +67,4 @@ after the battle
 - after a reload, the garrison blue took still flies blue's flag
 
 `tests/behavior/behavior.computer-turns.test.js`
-- removed: a blue hero doesn't attack a garrison in its way
+- removed (the "isn't stronger than" test covers it): a blue hero doesn't attack a garrison in its way
