@@ -9,7 +9,7 @@ import {
   getTerrainTile,
   queryMinimapHeroMarker
 } from './adventure-map.utils.js'
-import { answerMessage } from './adventure-panels.utils.js'
+import { answerMessage, clickEndTurn, closeInteractionModal } from './adventure-panels.utils.js'
 import {
   createMemoryEventLog,
   flushMicrotasks,
@@ -35,7 +35,9 @@ import {
   anObstacle,
   aResource,
   aScenario,
-  aTown
+  aTown,
+  aTownDefinition,
+  WALKER
 } from './builders.js'
 import { ALL_TERRAINS, GRASS, SAND } from './terrain-codes.js'
 
@@ -43,6 +45,8 @@ const PLAYER_RED = 'rgb(255, 0, 0)'
 const PLAYER_BLUE = 'rgb(49, 82, 255)'
 const NEUTRAL_GREY = 'rgb(132, 132, 132)'
 const BLACK = 'rgb(0, 0, 0)'
+
+const COMPUTER_TURN_MS = 2000
 
 // The tiles a Guardhouse whose entrance is at (2, 1) blocks.
 const GUARDHOUSE_TILES = [
@@ -586,6 +590,76 @@ describe('minimap behavior', () => {
       await visitTheWatchtower()
 
       expect(getMinimapDotTile(queryMinimapHeroMarker('hero-2'))).toEqual({ x: 9, y: 1 })
+    })
+
+    const COVERED_BY_THE_BLUE_TOWN = { x: 9, y: 1 }
+
+    async function setupCoveredApp(entities = [], tiles = new Array(30 * 3).fill(GRASS)) {
+      const { definitions } = aWatchtowerScenario().build()
+      const { user } = await setupApp(
+        aWatchtowerScenario(
+          aTown()
+            .withId('covering-town')
+            .ownedBy('blue')
+            .withBuildings(['SHROUD'])
+            .withGarrison([{ creature: WALKER, count: 1000 }])
+            .at(14, 2),
+          ...entities
+        )
+          .withTiles(tiles)
+          .withDefinitions({
+            ...definitions,
+            towns: {
+              CASTLE: aTownDefinition()
+                .withBuildings({
+                  SHROUD: { name: 'Shroud', cost: { GOLD_PILE: 1000 }, coversRadius: 6 }
+                })
+                .build()
+            }
+          })
+          .build()
+      )
+      await visitTheWatchtower()
+      await closeInteractionModal(user)
+      return {
+        endTurn: async () => {
+          await clickEndTurn(user)
+          await waitMs(COMPUTER_TURN_MS)
+        }
+      }
+    }
+
+    test("given explored tiles another player's town covers when the player ends their turn then they are drawn black again", async () => {
+      await loadAppStyles()
+      const { endTurn } = await setupCoveredApp()
+      const { x, y } = COVERED_BY_THE_BLUE_TOWN
+      expect(backgroundOf(getMinimapTile(x, y))).not.toBe(BLACK)
+
+      await endTurn()
+
+      expect(backgroundOf(getMinimapTile(x, y))).toBe(BLACK)
+    })
+
+    test("given a town on tiles another player's town covers when the player ends their turn then it loses its marker", async () => {
+      const { endTurn } = await setupCoveredApp([aTown().at(9, 2)])
+      expect(getTownDots().map(getMinimapDotTile)).toEqual([{ x: 9, y: 2 }])
+
+      await endTurn()
+
+      expect(getTownDots()).toHaveLength(0)
+    })
+
+    test("given another player's hero on tiles that player's town covers when the player ends their turn then the hero loses their marker", async () => {
+      const { x, y } = COVERED_BY_THE_BLUE_TOWN
+      const { endTurn } = await setupCoveredApp(
+        [aHero().withId('hero-2').ownedBy('blue').at(x, y)],
+        aFoggyScenario().withRockAround(x, y).build().tiles
+      )
+      expect(queryMinimapHeroMarker('hero-2')).toBeTruthy()
+
+      await endTurn()
+
+      expect(queryMinimapHeroMarker('hero-2')).toBeNull()
     })
 
     test('given a town on the land a bought map reveals when the player buys the map then the town gets its marker', async () => {

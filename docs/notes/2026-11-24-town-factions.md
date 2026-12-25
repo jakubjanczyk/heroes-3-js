@@ -1729,7 +1729,7 @@ The wiki's dwelling template gives the HotA cost first and the original's second
 | Skeleton Transformer | 1000 gold | Cursed Temple | turns a stack into Skeletons (below) |
 | Unearthed Graves | 1000 gold | Skeleton Transformer | +6 Skeletons a week (horde) |
 | Necromancy Amplifier | 1000 gold | Mage Guild 1 | +10% Necromancy for every hero of the owner (with Necromancy, 6.5.15) |
-| Cover of Darkness | 1000 gold | Fort | shrouds 20 tiles around the town from the other players (later, below) |
+| Cover of Darkness | 1000 gold | Fort | shrouds 20 tiles around the town from the other players (7.18.4) |
 
 - Costs: the wiki (dwelling template and building pages). Requirements: the engine's town data and the wiki's building pages, which agree for the special buildings (the dwelling template has none). The Upg. Estate needing the Necromancy Amplifier is the engine's; the wiki's Estate page doesn't say (to check while building: the wiki's Vampire Lord / Estate page).
 - Hall, five rows (the engine): halls, forts, Tavern, Blacksmith; Marketplace and Resource Silo, Mage Guild 1–5, Necromancy Amplifier, Shipyard; Cover of Darkness, Skeleton Transformer, Unearthed Graves; dwellings 1–4; dwellings 5–7. Necropolis has a Shipyard (shared `buildings.json` entry).
@@ -1761,7 +1761,7 @@ Checked in the engine's transformer window and transform code; the wiki gives wh
 ### What we decided
 
 - The Transformer comes with the town (6.5.14a) rather than in a part of its own, as the Castle Gate came with Inferno's.
-- The Necromancy Amplifier is built and listed with its description, but does nothing until Necromancy exists (6.5.15). The Cover of Darkness likewise does nothing until another player's fog of war can be covered again (with the Cover of Darkness map object, 7.18): our computer players don't read fog yet beyond exploring.
+- The Necromancy Amplifier is built and listed with its description, but does nothing until Necromancy exists (6.5.15). The Cover of Darkness covers the land since 7.18.4 (`2026-12-23-scouting-objects.md`).
 - The demo map: one neutral Necropolis town near the first hero with a Fort and Cursed Temple, so the Transformer can be built; place it with `node scripts/demo-map.mjs`.
 
 ### How it is built (6.5.14a)
@@ -1829,7 +1829,6 @@ Checked against the Heroes 3 wiki's raw page source (Necropolis, its gallery's t
 
 - Necropolis's town picture: 6.5.14b.
 - The Necromancy Amplifier's effect, with Necromancy: 6.5.15 (Necropolis's heroes and map dwellings).
-- The Cover of Darkness's shroud: with the Cover of Darkness map object (7.18).
 - The Grail's Soul Prison (7.11); the computer using the Transformer and weighing Necropolis's buildings (8.4).
 
 ## 6.5.15 Necropolis's heroes, map dwellings and Necromancy

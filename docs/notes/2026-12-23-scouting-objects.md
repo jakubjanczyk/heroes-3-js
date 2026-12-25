@@ -199,9 +199,76 @@ One `expect` per value in brackets. The minimap's test stays apart: the minimap 
 
 Already covered, so no new test: being turned away without the gold (`behavior.bonus-object-choices.test.js`), the name and the blocked tile, and a computer hero leaving alone an object that gives nothing (`behavior.computer-turns.test.js`). That one player's map reveals nothing to another can't be tested yet, as computer heroes don't buy them.
 
+# 7.18.4 Cover of Darkness
+
+Built. The demo map has a blue Necropolis with the building at (47, 50) and the object at (21, 20).
+
+## The rules, as checked
+
+Checked against the Heroes 3 wiki's raw page source (`Cover_of_Darkness`, `Cover_of_Darkness_(Adventure_Map)`, `Lookout_Tower`, `Translation_Data/advevent.txt`, `Translation_Data/ObjNames.txt`, `Translation_Data/BldgSpec.txt`) and an open-source engine's object config, town data and source. The footprint is from the game's object table (homm3tools' copy).
+
+- **The map object**: a visit covers the tiles within 20 of it again for every player not allied with the visitor (both). Free, for any hero, on every visit (engine: no visit limit; the wiki names none). It covers once, on the visit; it isn't renewed each day (both).
+- **The building**, Necropolis's, 1000 gold, needs a Fort: covers the tiles within 20 of the town for the other players, again and again (both). In the repo since 6.5.14a, without its effect.
+- **Covered tiles are unexplored tiles**: black, and explored again by walking there, as any other (both).
+- **The shape** is the one a hero's sight has (engine only).
+- **The message**, `advevent` 31: "{Cover of Darkness}  You touch the Cover of Darkness, and the land around you is covered in a haze which only your eyes can penetrate."
+- **The status bar and popup** show only the name (engine).
+- **Footprint** (object table, index 977): `E#`, the entrance and one blocked tile right of it.
+
+### Sources that disagree, or only one
+
+- **When the building covers**: the wiki says at the beginning of its owner's turn; the engine does it for every town as the new day starts. With the player first in turn order, the engine's way would leave what the player explored that day uncovered while the computer moves.
+- **What a player still sees inside the covered land**: the engine never covers a tile that one of the player's own heroes, towns or other objects has in sight, and says it does so for its computer players' sake. The wiki says nothing of heroes or ordinary towns, but says the map object does cover the land inside a Lookout Tower's radius, until the tower uncovers it at the start of its owner's next turn. A web search found nothing more; mightandmagic.fandom.com can't be reached from the session.
+- **The Lookout Tower uncovering its 20 tiles at the start of each of its owner's turns**: the wiki only.
+
+## What we decided
+
+- **The building covers as its owner's turn starts**, as the wiki has it. A tower or cover built, or a town captured, counts from its owner's next turn.
+- **A player keeps what their own heroes, towns and other objects see**: a hero their own sight with Scouting, a town 5, a mine, dwelling or garrison 3. Otherwise a hero would stand in the black and couldn't walk, as routes need explored tiles.
+- **A Lookout Tower's 20 tiles beyond the town's 5 are covered**, and uncovered again as its owner's turn starts.
+- **Everyone but the visitor or owner is covered**: there are no teams yet.
+- **A route drawn onto tiles covered since goes away**; the player plans it again. Ours.
+- **No new saved fact.** The fog reads `fact.mapObject.visited`, `fact.player.turn.ended` and `fact.turn.ended`, so a reload rebuilds it. An old save with a Cover of Darkness built gets the effect on replay.
+- **Computer heroes don't go to the map object**: it has no `rewards`, so `visitOffer` gives null. A computer hero forgets what is covered from it, and explores it again.
+
+## How it's built
+
+- **Data**: `covers: { radius }` on the bonus object, `coversRadius` on the town's building.
+- **Core fog**, `game/state/fog.js`: `createFogSlice` takes `coversOn` beside `revealsOn`: which areas a fact covers, for whom, and what that player still has `inSight`. A fact reveals first, then covers.
+- **Fog rule**, `game/heroes/state/fog.js`: the turn facts reveal what the starting player's towns see (the Lookout Tower's area again), then cover the land around their towns with a `coversRadius` for the others.
+- **Views**: `fogChangesSince` (`game/state/queries.js`) gives the tiles explored and covered since; the fog view and the minimap draw both, and listen to the turn facts.
+- **Routes**: `selection.module.js` drops a route over an unexplored tile as the new day starts, once a Lookout Tower has uncovered its area. Until then it shows over the black while the computer plays.
+
+## Scenarios
+
+`tests/behavior/behavior.fog-of-war.test.js`, a town that covers the land around it (Necropolis's Cover of Darkness)
+- another player's town covers the explored tiles within its radius and none beyond it once the player ends their turn
+- the tiles the player's hero sees stay explored
+- the tiles around the player's own town and mine stay explored
+- tiles the player explores again are covered again the next day
+- a hero walking back uncovers the tiles
+- the player's own town covers nothing for the player
+- a neutral town covers nothing
+- a Lookout Tower's tiles within the radius are explored again when the player's turn starts
+- a route drawn over tiles that are then covered goes away
+- the tiles are still covered after a reload
+
+`tests/behavior/behavior.minimap.test.js`, fog of war
+- covered tiles are black again on the minimap
+- a town on covered tiles loses its marker
+- another player's hero on covered tiles loses their marker
+
+`tests/behavior/behavior.scouting-objects.test.js`, an object that covers the land around it (the Cover of Darkness)
+- a visit leaves the tiles around it explored for the visiting player
+- a blue hero no longer goes for a pile the visit covered
+
+`tests/behavior/behavior.computer-turns.test.js`
+- a blue hero no longer goes for a pile within the radius of the player's town that covers the land
+
+Already covered, so no new test: the message, name and blocked tile of a bonus object; no route, no popup and an empty status bar on unexplored tiles; a computer hero leaving alone an object that gives nothing.
+
 # Looked up for the later parts
 
 From the same sources, to be checked again when each part is planned.
 
 - **The sea and underground Cartographers** (7.10, 7.21): as the land one in 7.18.3, with their own offer: `advevent` 25 (sea), "You find an old fisherman who has the most detailed maps of the seas that you have ever seen.  Would you like to purchase a set of maps for 1000 gold?", and 27 (underground), "You discover an old dwarven miner who has kept several sets of maps from his working days.  He is willing to sell you a map of the tunnels for 1000 gold.  Do you agree?" The sea's map shows all water; the underground's only subterranean ground, not the whole level (wiki and engine). Each kind is bought on its own. Footprint `E#`, both.
-- **Cover of Darkness**: hides 20 tiles from the players not allied with the visitor, on a visit; Necropolis's building does it around the town at the start of each of its owner's turns. `advevent` 31: "{Cover of Darkness}  You touch the Cover of Darkness, and the land around you is covered in a haze which only your eyes can penetrate." Footprint `E#`. A Lookout Tower partly cancels it for its owner. Not yet clear: what the other players' heroes standing in it still see.
