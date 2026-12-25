@@ -8,8 +8,16 @@
   "timedEvents": [
     {
       "day": 2,
+      "players": ["red"],
       "message": "Word of your cause has spread. The people of these lands send what they can spare.",
       "resources": {"GOLD_PILE": 1000, "WOOD_PILE": 5}
+    },
+    {
+      "day": 4,
+      "every": 7,
+      "players": ["red"],
+      "message": "The mercenaries who watch your roads have come for their weekly pay.",
+      "resources": {"GOLD_PILE": -500}
     }
   ],
   "terrain": {
