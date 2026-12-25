@@ -5,12 +5,12 @@ Roadmap 7.22, work order 80. What a scenario makes happen on its own: on a day, 
 ## The parts
 
 - **7.22.1a One-time events**: a message and resources on a set day, once, for the player. Done; what 7.22.1b adds is under its scenarios.
-- **7.22.1b Repeating events and events for some players**: `every`, `players`, and the computer players' resources. Planned below.
+- **7.22.1b Repeating events and events for some players**: `every`, `players`, and the computer players' resources. Done.
 - **7.22.2 Event tiles**: an invisible spot that works like a Pandora's Box nobody can refuse. It touches the visitable objects and the walk, and is the largest part.
 - **7.22.3 Town events**: a timed event of one town, for its owner, which can also add a building or creatures. It uses the days, the repeats and the message of 7.22.1.
 - Not planned, expansion only: events for some difficulties only, events for neutral towns.
 
-# 7.22.1 Timed events (7.22.1a built, 7.22.1b planned)
+# 7.22.1 Timed events (built)
 
 ## The rules, as checked
 
@@ -67,7 +67,7 @@ Checked against the Heroes 3 wiki's raw page source (`Map_Editor`, "Timed Events
 
 ### 7.22.1a One-time events
 
-The demo map gets the gift on day 2. `every` and `players` are not read yet: every event is for the player only.
+The demo map gets the gift on day 2.
 
 A timed event
 - shows its message, with its resources pictured, at the start of its day
@@ -91,8 +91,6 @@ After a reload
 - an event of a later day still happens
 
 ### 7.22.1b Repeating events and events for some players
-
-Planned, waiting for approval.
 
 The rules above were checked again for this part (the wiki's `Map_Editor`, "Timed Events", and the engine's event code):
 

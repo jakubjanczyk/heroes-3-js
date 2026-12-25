@@ -1,7 +1,6 @@
 // @vitest-environment jsdom
 import { beforeEach, describe, expect, test } from 'vitest'
 
-import { getTownInTownList } from './adventure-panels.utils.js'
 import {
   createMemoryEventLog,
   pressKey,
@@ -20,8 +19,7 @@ import {
   enterTownAt,
   getThievesGuildExit,
   leaveTown,
-  openTavern,
-  openThievesGuild,
+  openThievesGuildOf,
   queryTavern,
   queryThievesGuild,
   readBestHeroes,
@@ -117,15 +115,9 @@ async function setupApp(scenario, { eventLog } = {}) {
   })
 }
 
-async function openGuild(user) {
-  await user.dblClick(getTownInTownList('Whitemoon'))
-  await openTavern(user)
-  await openThievesGuild(user)
-}
-
 async function startInGuild(scenario) {
   const app = await setupApp(scenario)
-  await openGuild(app.user)
+  await openThievesGuildOf(app.user, 'Whitemoon')
   return app
 }
 
@@ -315,7 +307,7 @@ describe('thieves guild behavior', () => {
       await leaveTown(user)
 
       const reloaded = await setupApp(scenario, { eventLog })
-      await openGuild(reloaded.user)
+      await openThievesGuildOf(reloaded.user, 'Whitemoon')
 
       expect(readThievesGuildRanking('Number of Towns')).toEqual({
         '1st': ['red'],

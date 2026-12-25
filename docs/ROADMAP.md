@@ -1368,7 +1368,7 @@ See `docs/notes/2026-12-06-signs.md`.
 ### 7.22 Map Events
 In four parts. See `docs/notes/2026-12-25-map-events.md`.
 - [x] 7.22.1a One-time events: on a day the scenario sets, the player gets a message and gains or loses resources
-- [ ] 7.22.1b Repeating events and events for some players: again every so many days; only for the players it names, or for everyone, computer players included, when it names none
+- [x] 7.22.1b Repeating events and events for some players: again every so many days; only for the players it names, or for everyone, computer players included, when it names none
 - [ ] 7.22.2 Event tiles: an invisible spot that gives a message, experience, skills, resources, artifacts, creatures or a battle to the first hero (or each, as the scenario says) stepping on it, for the players it names
 - [ ] 7.22.3 Town events: a message, resources, a building or creatures for a town's owner on a set day
 
