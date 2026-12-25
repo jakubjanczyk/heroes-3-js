@@ -553,8 +553,7 @@
     "holdsContents": true,
     "messages": {
       "offer": "Do you wish to open the box?",
-      "empty": "You peek inside.  Relieved, you discover the box is empty.",
-      "attacked": "You should have known better - you are attacked!"
+      "empty": "You peek inside.  Relieved, you discover the box is empty."
     }
   },
   "WAGON": {
