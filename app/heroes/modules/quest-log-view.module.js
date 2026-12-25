@@ -1,11 +1,15 @@
+import { exploredTileToBeat } from '../../../game/heroes/visitable-objects/quest-places.js'
 import { playerQuests } from '../../../game/heroes/visitable-objects/quests.js'
 import {
+  APP_COMMAND_CAMERA_CENTER_ON_TILE,
   APP_FACT_MAP_OBJECT_VISITED,
   APP_FACT_QUEST_COMPLETED,
   APP_FACT_TURN_ENDED,
   APP_FACT_WORLD_READY,
   APP_UI_ADVENTURE_MAP_COVERED,
-  APP_UI_ADVENTURE_MAP_UNCOVERED
+  APP_UI_ADVENTURE_MAP_UNCOVERED,
+  APP_UI_QUEST_LOG_OPEN_REQUESTED,
+  APP_UI_QUEST_LOG_PLACE_PICKED
 } from '../../events.js'
 import { defineModule } from '../../modules/shared/module-runtime.js'
 import { renderCaption, renderPicture } from '../../ui/captioned-picture.js'
@@ -21,6 +25,8 @@ export const registerQuestLogViewModule = defineModule(
     let definitions = {}
     let entities = []
     let backdrop = null
+    let coversMap = false
+    let canShowPlaces = false
 
     const quests = () => playerQuests(state.get(), entities, definitions)
 
@@ -30,22 +36,36 @@ export const registerQuestLogViewModule = defineModule(
       }
     }
 
-    function renderWanted(picture, isToBeat) {
+    function renderPlace(content, name, tile) {
+      if (!tile || !canShowPlaces) {
+        content.dataset.status = name
+        return content
+      }
+      const place = document.createElement('button')
+      place.type = 'button'
+      place.className = 'quest-log__place'
+      place.dataset.tileX = tile.x
+      place.dataset.tileY = tile.y
+      place.dataset.status = `${name}. Click to show on the map.`
+      place.append(content)
+      return place
+    }
+
+    function renderWanted(picture, isToBeat, tile) {
       const item = document.createElement('span')
       item.className = 'quest-log__wanted'
       item.setAttribute('role', 'img')
       item.setAttribute('aria-label', picture.label)
-      item.dataset.status = picture.label
       const icon = renderPicture(document, picture)
       if (isToBeat) {
         item.setAttribute('aria-description', 'To be beaten')
         icon.classList.add('quest-log__picture--to-beat')
       }
       item.append(icon, ...renderCaption(document, { caption: [picture.label] }))
-      return item
+      return renderPlace(item, picture.label, tile)
     }
 
-    function renderQuest({ name, wanted, isToBeat }) {
+    function renderQuest({ entity, name, wanted, isToBeat }) {
       const row = document.createElement('tr')
       const giver = document.createElement('th')
       giver.scope = 'row'
@@ -53,10 +73,13 @@ export const registerQuestLogViewModule = defineModule(
       const box = document.createElement('span')
       box.className = 'quest-log__giver'
       box.textContent = name
-      giver.append(box)
+      giver.append(renderPlace(box, name, entity.tile))
+      const tileToBeat = exploredTileToBeat(state.get(), entities, entity.quest)
       const pictures = document.createElement('td')
       pictures.append(
-        ...describeGains(wanted, definitions).map((picture) => renderWanted(picture, isToBeat))
+        ...describeGains(wanted, definitions).map((picture) =>
+          renderWanted(picture, isToBeat, tileToBeat)
+        )
       )
       row.append(giver, pictures)
       return row
@@ -69,12 +92,16 @@ export const registerQuestLogViewModule = defineModule(
       return row
     }
 
-    function open() {
+    function open({ overMap, showsPlaces }) {
       if (!gameShell || backdrop) {
         return
       }
-      // Sent before there is a log, which closes on hearing it from another screen.
-      emit(APP_UI_ADVENTURE_MAP_COVERED, {})
+      if (overMap) {
+        // Sent before there is a log, which closes on hearing it from another screen.
+        emit(APP_UI_ADVENTURE_MAP_COVERED, {})
+      }
+      coversMap = overMap
+      canShowPlaces = showsPlaces
       backdrop = document
         .getElementById('quest-log-template')
         .content.firstElementChild.cloneNode(true)
@@ -95,7 +122,15 @@ export const registerQuestLogViewModule = defineModule(
 
     function close() {
       removeLog()
-      emit(APP_UI_ADVENTURE_MAP_UNCOVERED, {})
+      if (coversMap) {
+        emit(APP_UI_ADVENTURE_MAP_UNCOVERED, {})
+      }
+    }
+
+    function showPlace({ tileX, tileY }) {
+      close()
+      emit(APP_UI_QUEST_LOG_PLACE_PICKED, {})
+      emit(APP_COMMAND_CAMERA_CENTER_ON_TILE, { tile: { x: Number(tileX), y: Number(tileY) } })
     }
 
     function onClick(event) {
@@ -105,6 +140,11 @@ export const registerQuestLogViewModule = defineModule(
       event.stopPropagation()
       if (event.target.closest('[data-quest-log-action="close"]')) {
         close()
+        return
+      }
+      const place = event.target.closest('.quest-log__place')
+      if (place) {
+        showPlace(place.dataset)
       }
     }
 
@@ -128,7 +168,11 @@ export const registerQuestLogViewModule = defineModule(
         { type: APP_FACT_MAP_OBJECT_VISITED, handler: renderButton },
         { type: APP_FACT_QUEST_COMPLETED, handler: renderButton },
         { type: APP_FACT_TURN_ENDED, handler: renderButton },
-        { type: APP_UI_ADVENTURE_MAP_COVERED, handler: removeLog }
+        { type: APP_UI_ADVENTURE_MAP_COVERED, handler: removeLog },
+        {
+          type: APP_UI_QUEST_LOG_OPEN_REQUESTED,
+          handler: ({ detail: { showsPlaces } }) => open({ overMap: false, showsPlaces })
+        }
       ],
       domSubscriptions: [
         {
@@ -136,7 +180,7 @@ export const registerQuestLogViewModule = defineModule(
           type: 'click',
           handler: (event) => {
             event.stopPropagation()
-            open()
+            open({ overMap: true, showsPlaces: true })
           }
         },
         { target: gameShell, type: 'click', handler: onClick },
@@ -153,8 +197,14 @@ export const registerQuestLogViewModule = defineModule(
       APP_FACT_MAP_OBJECT_VISITED,
       APP_FACT_QUEST_COMPLETED,
       APP_FACT_TURN_ENDED,
-      APP_UI_ADVENTURE_MAP_COVERED
+      APP_UI_ADVENTURE_MAP_COVERED,
+      APP_UI_QUEST_LOG_OPEN_REQUESTED
     ],
-    produces: [APP_UI_ADVENTURE_MAP_COVERED, APP_UI_ADVENTURE_MAP_UNCOVERED]
+    produces: [
+      APP_COMMAND_CAMERA_CENTER_ON_TILE,
+      APP_UI_ADVENTURE_MAP_COVERED,
+      APP_UI_ADVENTURE_MAP_UNCOVERED,
+      APP_UI_QUEST_LOG_PLACE_PICKED
+    ]
   }
 )

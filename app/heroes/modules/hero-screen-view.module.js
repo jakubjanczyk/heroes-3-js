@@ -17,6 +17,7 @@ import { hasSpellBook } from '../../../game/heroes/spell-book.js'
 import { describeSpellPoints, getHeroSpellPoints } from '../../../game/heroes/spell-points.js'
 import { upgradeOfStack } from '../../../game/heroes/state/armies.js'
 import { heroById } from '../../../game/heroes/state/hero-details.js'
+import { playerQuests } from '../../../game/heroes/visitable-objects/quests.js'
 import {
   heroIdsOf,
   heroTile,
@@ -46,6 +47,8 @@ import {
   APP_UI_ADVENTURE_SPELL_PICKED,
   APP_UI_HERO_SCREEN_OPEN_REQUESTED,
   APP_UI_NOTICE_OPENED,
+  APP_UI_QUEST_LOG_OPEN_REQUESTED,
+  APP_UI_QUEST_LOG_PLACE_PICKED,
   APP_UI_SELECTED_HERO_CLICKED,
   APP_UI_SPELL_BOOK_OPEN_REQUESTED
 } from '../../events.js'
@@ -173,6 +176,7 @@ export const registerHeroScreenViewModule = defineModule(
       className: `${ARTIFACT_PICTURE} hero-screen__held-artifact`
     })
     let definitions = {}
+    let entities = []
     let isMapCovered = false
     // Whether this screen covered the map, so closing it uncovers only what it covered: over the
     // town screen, the map stays covered.
@@ -194,6 +198,7 @@ export const registerHeroScreenViewModule = defineModule(
       const heroTitle = heroClass ? `${heroName} the ${heroClass.name}` : heroName
       portrait.dataset.status = heroTitle
       showDismissButton(hero, heroTitle)
+      showQuestLogButton()
       showHeroList(hero?.id)
       heroScreen.querySelector('.hero-screen__name').textContent = heroName
       heroScreen.querySelector('.hero-screen__level').textContent =
@@ -218,6 +223,16 @@ export const registerHeroScreenViewModule = defineModule(
         delete button.dataset.status
       } else {
         button.dataset.status = `Dismiss ${heroTitle}`
+      }
+    }
+
+    function showQuestLogButton() {
+      const button = heroScreen.querySelector('.hero-screen__quest-log')
+      button.disabled = playerQuests(state.get(), entities, definitions).length === 0
+      if (button.disabled) {
+        delete button.dataset.status
+      } else {
+        button.dataset.status = 'View Quest Log'
       }
     }
 
@@ -633,6 +648,11 @@ export const registerHeroScreenViewModule = defineModule(
         return true
       }
 
+      if (target.closest('.hero-screen__quest-log')) {
+        emit(APP_UI_QUEST_LOG_OPEN_REQUESTED, { showsPlaces: coversMap })
+        return true
+      }
+
       const heroInList = heroInListAt(target)
       if (heroInList) {
         switchToHero(heroInList.dataset.heroId)
@@ -674,6 +694,7 @@ export const registerHeroScreenViewModule = defineModule(
           type: APP_FACT_WORLD_READY,
           handler: (event) => {
             definitions = event.detail.definitions
+            entities = event.detail.scenario.entities
           }
         },
         {
@@ -727,7 +748,8 @@ export const registerHeroScreenViewModule = defineModule(
         },
         { type: APP_UI_SELECTED_HERO_CLICKED, handler: openHeroScreen },
         { type: APP_UI_HERO_SCREEN_OPEN_REQUESTED, handler: openHeroScreen },
-        { type: APP_UI_ADVENTURE_SPELL_PICKED, handler: closeHeroScreen }
+        { type: APP_UI_ADVENTURE_SPELL_PICKED, handler: closeHeroScreen },
+        { type: APP_UI_QUEST_LOG_PLACE_PICKED, handler: closeHeroScreen }
       ],
       domSubscriptions: [
         {
@@ -841,10 +863,12 @@ export const registerHeroScreenViewModule = defineModule(
       APP_UI_ADVENTURE_MAP_COVERED,
       APP_UI_ADVENTURE_MAP_UNCOVERED,
       APP_UI_ADVENTURE_SPELL_PICKED,
+      APP_UI_QUEST_LOG_PLACE_PICKED,
       APP_UI_SELECTED_HERO_CLICKED,
       APP_UI_HERO_SCREEN_OPEN_REQUESTED
     ],
     produces: [
+      APP_UI_QUEST_LOG_OPEN_REQUESTED,
       APP_COMMAND_CAMERA_CENTER_ON_TILE,
       APP_COMMAND_HERO_ARTIFACT_COMBINATION_REQUESTED,
       APP_COMMAND_HERO_ARTIFACT_TAKE_REQUESTED,
