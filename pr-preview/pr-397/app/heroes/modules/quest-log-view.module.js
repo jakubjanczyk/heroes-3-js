@@ -73,6 +73,8 @@ export const registerQuestLogViewModule = defineModule(
       if (!gameShell || backdrop) {
         return
       }
+      // Sent before there is a log, which closes on hearing it from another screen.
+      emit(APP_UI_ADVENTURE_MAP_COVERED, {})
       backdrop = document
         .getElementById('quest-log-template')
         .content.firstElementChild.cloneNode(true)
@@ -84,12 +86,15 @@ export const registerQuestLogViewModule = defineModule(
       backdrop.querySelector('tbody').append(...rows, ...emptyRows)
       gameShell.append(backdrop)
       backdrop.querySelector('.quest-log').focus()
-      emit(APP_UI_ADVENTURE_MAP_COVERED, {})
+    }
+
+    function removeLog() {
+      backdrop?.remove()
+      backdrop = null
     }
 
     function close() {
-      backdrop.remove()
-      backdrop = null
+      removeLog()
       emit(APP_UI_ADVENTURE_MAP_UNCOVERED, {})
     }
 
@@ -122,7 +127,8 @@ export const registerQuestLogViewModule = defineModule(
         },
         { type: APP_FACT_MAP_OBJECT_VISITED, handler: renderButton },
         { type: APP_FACT_QUEST_COMPLETED, handler: renderButton },
-        { type: APP_FACT_TURN_ENDED, handler: renderButton }
+        { type: APP_FACT_TURN_ENDED, handler: renderButton },
+        { type: APP_UI_ADVENTURE_MAP_COVERED, handler: removeLog }
       ],
       domSubscriptions: [
         {
@@ -136,10 +142,7 @@ export const registerQuestLogViewModule = defineModule(
         { target: gameShell, type: 'click', handler: onClick },
         { target: gameShell, type: 'mouseover', handler: onMouseOver }
       ],
-      dispose: () => {
-        backdrop?.remove()
-        backdrop = null
-      }
+      dispose: removeLog
     }
   },
   {
@@ -149,7 +152,8 @@ export const registerQuestLogViewModule = defineModule(
       APP_FACT_WORLD_READY,
       APP_FACT_MAP_OBJECT_VISITED,
       APP_FACT_QUEST_COMPLETED,
-      APP_FACT_TURN_ENDED
+      APP_FACT_TURN_ENDED,
+      APP_UI_ADVENTURE_MAP_COVERED
     ],
     produces: [APP_UI_ADVENTURE_MAP_COVERED, APP_UI_ADVENTURE_MAP_UNCOVERED]
   }
