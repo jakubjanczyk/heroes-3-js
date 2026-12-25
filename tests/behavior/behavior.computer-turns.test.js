@@ -50,6 +50,7 @@ import {
   aTown,
   WALKER
 } from './builders.js'
+import { queryGarrisonWindow } from './garrison-window.utils.js'
 import { clickHeroInHeroList } from './hero-screen.utils.js'
 import { openTavern, openThievesGuild, readThievesGuildRanking } from './town-screen.utils.js'
 
@@ -182,6 +183,22 @@ describe('computer turns behavior', () => {
 
     expectHeroAt(18, 0, 'hero-2')
     expectResourceNotPresent('pile')
+  })
+
+  test("a blue hero who stops on blue's own garrison opens no window", async () => {
+    const lastTileOfTheDay = 13
+    const { user } = await setupApp(
+      aRowScenario(
+        aBlueHero(28),
+        aGarrison().ownedBy('blue').at(lastTileOfTheDay, 0),
+        aPile('pile', 3)
+      )
+    )
+
+    await endTurn(user)
+
+    expectHeroAt(lastTileOfTheDay, 0, 'hero-2')
+    expect(queryGarrisonWindow()).toBeNull()
   })
 
   test("a blue hero walking through the player's empty garrison takes it", async () => {

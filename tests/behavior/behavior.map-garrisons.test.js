@@ -33,6 +33,7 @@ import {
   winBattle
 } from './battle.utils.js'
 import { ARMY_THAT_WINS, aGarrison, aHero, aScenario, aTown } from './builders.js'
+import { closeGarrisonWindow } from './garrison-window.utils.js'
 import { clickHeroInHeroList } from './hero-screen.utils.js'
 import { releaseRightButton } from './town-screen.utils.js'
 
@@ -120,6 +121,7 @@ async function captureGarrison(user) {
   await walkTo(ENTRANCE)
   await winBattle(user)
   await waitMs()
+  await closeGarrisonWindow(user)
 }
 
 const readBattleStackNames = () =>

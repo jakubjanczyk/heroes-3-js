@@ -2,6 +2,7 @@ import { canDismissStack, dismissStack } from '../../../game/heroes/army-exchang
 import { viewingPlayersArmy } from '../../../game/heroes/state/armies.js'
 import {
   APP_COMMAND_STACK_DISMISS_REQUESTED,
+  APP_FACT_GARRISON_CREATURES_CHANGED,
   APP_FACT_HERO_ARMY_CHANGED,
   APP_FACT_TOWN_GARRISON_CHANGED,
   APP_UI_INTERACTION_MODAL_CONFIRMED,
@@ -20,15 +21,15 @@ export const registerStackDismissalModule = defineModule(
       return allowed ? dismissStack(owned.army, request.slot) : null
     }
 
-    function ask({ heroId, townId, slot }) {
-      if (!dismissal({ heroId, townId, slot })) {
+    function ask({ heroId, townId, garrisonId, slot }) {
+      if (!dismissal({ heroId, townId, garrisonId, slot })) {
         return
       }
       emit(APP_UI_NOTICE_OPENED, {
         title: null,
         message: DISMISS_QUESTION,
         isQuestion: true,
-        subject: { kind: DISMISS_SUBJECT, heroId, townId, slot }
+        subject: { kind: DISMISS_SUBJECT, heroId, townId, garrisonId, slot }
       })
     }
 
@@ -39,6 +40,8 @@ export const registerStackDismissalModule = defineModule(
       }
       if (request.heroId) {
         emit(APP_FACT_HERO_ARMY_CHANGED, { heroId: request.heroId, army })
+      } else if (request.garrisonId) {
+        emit(APP_FACT_GARRISON_CREATURES_CHANGED, { entityId: request.garrisonId, garrison: army })
       } else {
         emit(APP_FACT_TOWN_GARRISON_CHANGED, { entityId: request.townId, garrison: army })
       }
@@ -65,6 +68,11 @@ export const registerStackDismissalModule = defineModule(
     id: 'stack-dismissal',
     phase: 'domain',
     consumes: [APP_COMMAND_STACK_DISMISS_REQUESTED, APP_UI_INTERACTION_MODAL_CONFIRMED],
-    produces: [APP_FACT_HERO_ARMY_CHANGED, APP_FACT_TOWN_GARRISON_CHANGED, APP_UI_NOTICE_OPENED]
+    produces: [
+      APP_FACT_GARRISON_CREATURES_CHANGED,
+      APP_FACT_HERO_ARMY_CHANGED,
+      APP_FACT_TOWN_GARRISON_CHANGED,
+      APP_UI_NOTICE_OPENED
+    ]
   }
 )
