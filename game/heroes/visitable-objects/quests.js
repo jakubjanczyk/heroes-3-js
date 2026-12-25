@@ -226,6 +226,7 @@ export function playerQuests(state, entities, definitions) {
     const { displayName } = withQuestGiverName(state, entity, definitions)
     return [
       {
+        entity,
         name: displayName ?? definition.name,
         wanted: [quest.pictured(quest.wanted, state)].flat(),
         isToBeat: Boolean(quest.isToBeat),
