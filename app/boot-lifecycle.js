@@ -77,9 +77,10 @@ export function createGameRestart({ window, stopApp }) {
     stopApp()
     try {
       await changeSavedFacts()
-    } finally {
-      window?.location?.reload?.()
+    } catch {
+      // Nothing was changed, so the reload brings the current game back.
     }
+    window?.location?.reload?.()
   }
 }
 

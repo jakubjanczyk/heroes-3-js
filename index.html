@@ -966,6 +966,28 @@
       </div>
     </template>
 
+    <template id="saved-games-template">
+      <div class="saved-games-backdrop">
+        <form class="saved-games" role="dialog" aria-modal="true" aria-labelledby="saved-games-title" tabindex="-1" autocomplete="off">
+          <h2 class="saved-games__title" id="saved-games-title"></h2>
+          <ul class="saved-games__list" aria-label="Saved games"></ul>
+          <dl class="saved-games__card">
+            <dt>Scenario Name:</dt>
+            <dd data-saved-games="scenario"></dd>
+            <dt>Date:</dt>
+            <dd data-saved-games="date"></dd>
+            <dt>Saved:</dt>
+            <dd data-saved-games="saved-at"></dd>
+          </dl>
+          <label class="saved-games__name">Name <input class="saved-games__name-field" type="text" maxlength="30" spellcheck="false" enterkeyhint="done" /></label>
+          <div class="saved-games__buttons">
+            <button class="saved-games__button" type="submit"></button>
+            <button class="saved-games__button" type="button" data-saved-games="back">Back</button>
+          </div>
+        </form>
+      </div>
+    </template>
+
     <!--
       The hero screen. Its parts sit where the game draws them, in the game's 670 x 584
       pixels (--x, --y), and the window scales as a whole. Frames for what the game has no data

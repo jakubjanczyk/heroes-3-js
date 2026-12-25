@@ -1,5 +1,6 @@
 import { createBus } from '../engine/bus.js'
 import { createEventLog } from '../engine/eventlog.js'
+import { createSavedGames } from '../engine/saved-games.js'
 import {
   createDisposer,
   createGameRestart,
@@ -18,6 +19,7 @@ import { createBusDevPanel } from './modules/dev/bus-dev-panel.js'
 import { createDevViewState } from './modules/dev/dev-view-state.js'
 import { registerModules } from './modules/register-modules.js'
 import { restoreSession } from './restore-session.js'
+import { setupSavedGamesListeners } from './saved-games.js'
 
 const MAX_MOVEMENT_POINTS = 1500
 
@@ -69,6 +71,7 @@ export async function bootApp({
   window = globalThis.window,
   AudioCtor = globalThis.Audio,
   eventLog = null,
+  savedGames = createSavedGames(),
   busDebug = false,
   busLogger = defaultBusLogger,
   config: configOverride = {},
@@ -106,9 +109,7 @@ export async function bootApp({
   const restartGame = createGameRestart({ window, stopApp: lifecycle.dispose })
 
   try {
-    lifecycle.add(() => {
-      appBus.removeAllEventListeners?.()
-    })
+    lifecycle.add(appBus.close)
     lifecycle.add(
       registerModules({
         bus: appBus,
@@ -118,6 +119,15 @@ export async function bootApp({
       })
     )
     lifecycle.add(setupResetListener(appBus, appEventLog, restartGame))
+    lifecycle.add(
+      setupSavedGamesListeners({
+        appBus,
+        appEventLog,
+        savedGames,
+        getState: store.get,
+        restartGame
+      })
+    )
 
     const worldPromise = createWorld(appBus)
     appBus.emit(APP_COMMAND_APP_START, {})

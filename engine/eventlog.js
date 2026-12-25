@@ -1,4 +1,4 @@
-import { dbAdd, dbClear, dbGetAll, openDb } from './db.js'
+import { dbAdd, dbClear, dbGetAll, dbReplaceAll, openDb } from './db.js'
 
 const DEFAULT_DB_NAME = 'heroes-3-js'
 const DEFAULT_DB_VERSION = 1
@@ -20,7 +20,8 @@ export function createEventLog({
   openDatabase = openDb,
   add = dbAdd,
   getAll = dbGetAll,
-  clear = dbClear
+  clear = dbClear,
+  replaceStored = dbReplaceAll
 } = {}) {
   let db = null
   let cache = []
@@ -87,6 +88,26 @@ export function createEventLog({
     return [...cache]
   }
 
+  async function writesSettled() {
+    try {
+      await writeQueue
+    } catch {}
+  }
+
+  async function getAllWritten() {
+    await writesSettled()
+    return getAllEntries()
+  }
+
+  async function replaceAll(entries) {
+    await writesSettled()
+    if (db) {
+      await replaceStored(db, storeName, entries)
+    }
+
+    cache = entries.map((entry) => normalizeEntry(entry))
+  }
+
   async function reset() {
     await writeQueue
     if (db) {
@@ -104,6 +125,8 @@ export function createEventLog({
     init,
     record,
     getAll: getAllEntries,
+    getAllWritten,
+    replaceAll,
     reset,
     hasExistingSession
   }
