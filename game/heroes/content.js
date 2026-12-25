@@ -9,6 +9,7 @@ import { heroBehavior } from './entity-behaviors/hero.js'
 import { hillFortBehavior } from './entity-behaviors/hill-fort.js'
 import { marketBehavior } from './entity-behaviors/market.js'
 import { mineBehavior } from './entity-behaviors/mine.js'
+import { monolithBehavior } from './entity-behaviors/monolith.js'
 import { monsterBehavior } from './entity-behaviors/monster.js'
 import { obstacleBehavior } from './entity-behaviors/obstacle.js'
 import { prisonBehavior } from './entity-behaviors/prison.js'
@@ -55,6 +56,7 @@ export const heroesContent = Object.freeze({
     bonusObjectBehavior,
     borderGuardBehavior,
     denOfThievesBehavior,
+    monolithBehavior,
     dwellingBehavior,
     eventBehavior,
     garrisonBehavior,

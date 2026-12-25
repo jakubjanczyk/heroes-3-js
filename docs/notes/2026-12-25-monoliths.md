@@ -4,7 +4,7 @@ A monolith is a gate on the adventure map: a hero who steps onto it stands at on
 
 ## Parts
 
-- **7.9.1 Monoliths**: One Way Entrances and Exits, and Two Way monoliths, for the player's heroes.
+- **7.9.1 Monoliths** (built): One Way Entrances and Exits, and Two Way monoliths, for the player's heroes.
 - **7.9.2 Computer heroes through monoliths**: the computer weighs what lies on the other side; the wiki's "exit shown under the fog when an enemy hero goes through" belongs here.
 - **7.9.3 Visiting again with Space**: a hero standing on a monolith, or on any other object that can be used repeatedly, uses it again without stepping off. Not only monoliths' rule, so a part of its own. 10.6 lists Space for the next hero: settle that when 7.9.3 is planned.
 - With other features: the **Subterranean Gate** with the underground level (7.21), the **Whirlpool** with boats (7.10).
@@ -22,6 +22,7 @@ Checked against the Heroes 3 wiki's raw page source (`Monolith`, `Subterranean_G
 - **Arriving is not a visit**: the hero stands on the other monolith and isn't sent on from it (the engine). They go back by stepping off and on again, or with the space bar (both sources; 7.9.3).
 - **A monster next to the exit doesn't attack the arriving hero** (the engine). A search result quoting that engine's forum says the same of the original game; the forum itself couldn't be opened from here. The wiki says nothing. Decided: leave the hero alone, unlike Dimension Door.
 - **A guarded entrance** is guarded as any other object is: the battle first, then the trip.
+- **Entered from the sides or below**, not from the row above, as other buildings are (the engine: nothing marks monoliths as open from the top).
 - Monoliths can't stand on water (the wiki).
 - **Footprints**, by set: sets 1 to 4 are the entrance tile alone (`E`), sets 5 to 8 have a blocked tile on its right (`E#`); the same for all three kinds. The copy has no record for Two Way sets 2 and 3; they are taken to be a single tile, as those sets are for the other two kinds. Read by the table's own class and set number: the names file numbers some of them differently, and leaves the two-way ones out.
 
@@ -37,7 +38,7 @@ Checked against the Heroes 3 wiki's raw page source (`Monolith`, `Subterranean_G
 - **The trip is saved as the hero's move** (`fact.hero.moved` with `teleported: true`), which holds where they went, so a reload needs no new roll and there is no new fact.
 - **A route ends on a monolith** and isn't planned through one: the exit may be random or under the fog.
 - **Computer heroes** don't go to monoliths yet: their targets are listed by kind (`COMPUTER_HERO_TARGET_KINDS`).
-- **Demo map**: a Two Way pair at (10, 15), near Valeska, and (30, 26), in the open field south-east of the Rampart town; a One Way Entrance at (28, 26) whose Exit is at (9, 12), below the first town. All four tiles are free in `scripts/demo-map.mjs`; check while building that they close off no path.
+- **Demo map**: a Two Way pair at (8, 11), near Valeska, and (30, 26), in the open field south-east of the Rampart town; a One Way Entrance at (28, 26) whose Exit is at (9, 12), below the first town. None of the four closes off a path or an object (checked by comparing what can be reached with and without them; (10, 15) would have shut off the Quest Guard at (9, 16)).
 
 ## For the build (7.9.1)
 
