@@ -37,6 +37,7 @@ import { registerMarketplaceViewModule } from './modules/marketplace-view.module
 import { registerMinesModule } from './modules/mines.module.js'
 import { registerMinimapShieldViewModule } from './modules/minimap-shield-view.module.js'
 import { registerMinimapViewModule } from './modules/minimap-view.module.js'
+import { registerMonolithsModule } from './modules/monoliths.module.js'
 import { registerMusicModule } from './modules/music.module.js'
 import { registerOwnerFlagViewModule } from './modules/owner-flag-view.module.js'
 import { registerQuestLogViewModule } from './modules/quest-log-view.module.js'
@@ -107,6 +108,7 @@ export const heroesAppContent = Object.freeze({
     registerTownModule,
     registerTavernModule,
     registerThievesGuildModule,
+    registerMonolithsModule,
     registerMageGuildModule,
     registerMarketplaceModule,
     registerHillFortModule,

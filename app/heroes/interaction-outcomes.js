@@ -14,6 +14,8 @@ import {
   INTERACTION_OUTCOME_KIND_HILL_FORT_VISITED,
   INTERACTION_OUTCOME_KIND_MARKET_VISITED,
   INTERACTION_OUTCOME_KIND_MINE_ENTERED,
+  INTERACTION_OUTCOME_KIND_MONOLITH_ENTERED,
+  INTERACTION_OUTCOME_KIND_MONOLITH_EXIT_VISITED,
   INTERACTION_OUTCOME_KIND_PRISON_VISITED,
   INTERACTION_OUTCOME_KIND_REFUGEE_CAMP_VISITED,
   INTERACTION_OUTCOME_KIND_RESOURCE_COLLECTED,
@@ -29,6 +31,7 @@ import {
   BATTLE_DEFENDER_MINE_GARRISON,
   BATTLE_DEFENDER_MINE_GUARDS
 } from '../../game/heroes/mine-battles.js'
+import { MONOLITH_NO_LONGER_WORKS } from '../../game/heroes/monoliths.js'
 import { describeMonsterGroupInText } from '../../game/heroes/monster-count.js'
 import { MEETING_FLEE, MEETING_JOIN, MEETING_OFFER } from '../../game/heroes/monster-mood.js'
 import { PRISON_FREED, PRISON_NO_ROOM } from '../../game/heroes/prison.js'
@@ -41,6 +44,7 @@ import {
   APP_COMMAND_HILL_FORT_OPEN_REQUESTED,
   APP_COMMAND_MAP_OBJECT_VISIT_REQUESTED,
   APP_COMMAND_MARKETPLACE_OPEN_REQUESTED,
+  APP_COMMAND_MONOLITH_ENTER_REQUESTED,
   APP_COMMAND_REFUGEE_CAMP_VISIT_REQUESTED,
   APP_COMMAND_THIEVES_GUILD_OPEN_REQUESTED,
   APP_COMMAND_UNIVERSITY_OPEN_REQUESTED,
@@ -420,6 +424,7 @@ function freePrisoner(outcome) {
 // Every event the outcomes below can emit, declared so the interaction module may emit them.
 export const heroesOutcomeEvents = Object.freeze([
   APP_FACT_ARTIFACT_PICKED_UP,
+  APP_COMMAND_MONOLITH_ENTER_REQUESTED,
   APP_COMMAND_THIEVES_GUILD_OPEN_REQUESTED,
   APP_COMMAND_DWELLING_RECRUIT_REQUESTED,
   APP_UI_DWELLING_RECRUIT_OPEN_REQUESTED,
@@ -448,6 +453,23 @@ export const heroesOutcomeEffects = Object.freeze({
   [INTERACTION_OUTCOME_KIND_ARTIFACT_PICKED_UP]: pickUpArtifact,
   [INTERACTION_OUTCOME_KIND_BATTLE_STARTED]: meetMonsters,
   [INTERACTION_OUTCOME_KIND_DEN_OF_THIEVES_VISITED]: visitDenOfThieves,
+  [INTERACTION_OUTCOME_KIND_MONOLITH_ENTERED]: (outcome) => ({
+    facts: [
+      {
+        type: APP_COMMAND_MONOLITH_ENTER_REQUESTED,
+        detail: { heroId: outcome.heroId, entityId: outcome.entityId }
+      }
+    ]
+  }),
+  [INTERACTION_OUTCOME_KIND_MONOLITH_EXIT_VISITED]: (outcome) => ({
+    modal: {
+      interactionKind: outcome.kind,
+      entityId: outcome.entityId,
+      entityType: outcome.entityType,
+      title: null,
+      message: MONOLITH_NO_LONGER_WORKS
+    }
+  }),
   [INTERACTION_OUTCOME_KIND_DWELLING_VISITED]: (outcome) => {
     const dwelling = { heroId: outcome.heroId, entityId: outcome.entityId }
     if (outcome.guards) {
