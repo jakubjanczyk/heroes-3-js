@@ -55,6 +55,8 @@ The user sent two screenshots of the original screen (2026-12-25), one of the he
 
 ## The parts
 
+2.6.1 is built; 2.6.2 to 2.6.7 are left.
+
 Seven parts, each its own PR. The later ones build on 2.6.1 but not on each other, except 2.6.7.
 
 1. **2.6.1 The heroes**: the screen, a row for each hero without artifacts, opening the hero screen from it.
@@ -78,7 +80,9 @@ Garrison heroes wait for 6.4. Pictures wait for 10.1.
 - Experience is shortened from 10,000 up, rounded down to thousands ("19k"), and shows in full below that. The 10,000 is our choice.
 - Secondary skills show as our initials icon with the level under it, until there are pictures.
 - The status bar and explanations come with 2.6.2; until then the parts of a row do nothing when clicked, except the portrait.
-- On a phone the rows scroll, and a row may break into two lines.
+- On a landscape phone the window takes the whole width, so two rows show and the rest scroll. In portrait a row's two halves stand one above the other.
+- Opening a hero's screen while a town is picked in the town list selects the hero in the hero list too (`hero-panel.module.js`).
+- A specialty without a picture shows its initials.
 
 ## For the build (2.6.1)
 

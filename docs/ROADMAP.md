@@ -198,7 +198,7 @@ As in H3: a one-line status bar between the map and the resource bar. Text only,
 
 ### 2.6 Kingdom Overview Screen
 The full screen behind the Kingdom overview button (shown disabled since 1.3); the info box's small overview is 2.4b. In seven parts. See `docs/notes/2026-12-25-kingdom-overview.md`.
-- [ ] 2.6.1 The heroes: the button or K opens the screen, a row for each hero with portrait, primary skills, morale, luck, experience, spell points, specialty, secondary skills and army; clicking a hero opens the hero screen
+- [x] 2.6.1 The heroes: the button or K opens the screen, a row for each hero with portrait, primary skills, morale, luck, experience, spell points, specialty, secondary skills and army; clicking a hero opens the hero screen
 - [ ] 2.6.2 What a hero's row explains: status bar texts, and the messages and popups the hero screen has
 - [ ] 2.6.3 The heroes' artifacts: worn, Misc and the backpack
 - [ ] 2.6.4 The towns, in place of the heroes: picture, name, hall, fort, income, its garrison and visiting hero, creature growth and the creatures it can recruit; clicking a town opens it
