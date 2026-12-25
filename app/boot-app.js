@@ -1,6 +1,11 @@
 import { createBus } from '../engine/bus.js'
 import { createEventLog } from '../engine/eventlog.js'
-import { createDisposer, createWorld, setupResetListener } from './boot-lifecycle.js'
+import {
+  createDisposer,
+  createGameRestart,
+  createWorld,
+  setupResetListener
+} from './boot-lifecycle.js'
 import {
   APP_COMMAND_APP_START,
   APP_COMMAND_GAME_SETUP_REQUESTED,
@@ -98,6 +103,7 @@ export async function bootApp({
   })
 
   const lifecycle = createDisposer()
+  const restartGame = createGameRestart({ window, stopApp: lifecycle.dispose })
 
   try {
     lifecycle.add(() => {
@@ -111,7 +117,7 @@ export async function bootApp({
         state: { get: devViewState.get }
       })
     )
-    lifecycle.add(setupResetListener(appBus, appEventLog, window, lifecycle.dispose))
+    lifecycle.add(setupResetListener(appBus, appEventLog, restartGame))
 
     const worldPromise = createWorld(appBus)
     appBus.emit(APP_COMMAND_APP_START, {})
