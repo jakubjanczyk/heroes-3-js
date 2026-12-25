@@ -1302,9 +1302,9 @@ In three parts; see `docs/notes/2026-12-18-creature-banks.md`:
     - [x] 7.14.5b The time limit on any quest: the seer says how many days are left, and the hut is abandoned once the last one has passed
     - [x] 7.14.5c Beating a given hero or a given group of monsters; it counts for the player who beat them, whichever of their heroes comes back
   - [x] 7.14.6 Quest Guard: the same quests, but it blocks the way and goes away once passed; see `docs/notes/2026-12-22-seers-hut.md`, 7.14.6
-- [ ] 7.14.7 Quest Log, in two parts; see `docs/notes/2026-12-25-quest-log.md`
+- [x] 7.14.7 Quest Log, in two parts; see `docs/notes/2026-12-25-quest-log.md`
   - [x] 7.14.7a The table: the button (shown disabled since 1.3) opens the player's quests, each with who asked and what it wants
-  - [ ] 7.14.7b A click in the table shows the hut, the guard or what is to be beaten on the map; the log opens from the hero screen too
+  - [x] 7.14.7b A click in the table shows the hut, the guard or what is to be beaten on the map; the log opens from the hero screen too; see `docs/notes/2026-12-25-quest-log.md`, 7.14.7b
 - [ ] The computer taking quests it can finish (8.4)
 
 ### 7.15 Prison
@@ -1369,10 +1369,12 @@ See `docs/notes/2026-12-06-signs.md`.
 - [ ] The underground **Cartographer**: sells a map of all the subterranean ground for 1000 gold (as the land one, 7.18.3)
 
 ### 7.22 Map Events
-In four parts. See `docs/notes/2026-12-25-map-events.md`.
+In five parts. See `docs/notes/2026-12-25-map-events.md`.
 - [x] 7.22.1a One-time events: on a day the scenario sets, the player gets a message and gains or loses resources
 - [x] 7.22.1b Repeating events and events for some players: again every so many days; only for the players it names, or for everyone, computer players included, when it names none
-- [ ] 7.22.2 Event tiles: an invisible spot that gives a message, experience, skills, resources, artifacts, creatures or a battle to the first hero (or each, as the scenario says) stepping on it, for the players it names
+- [ ] 7.22.2 Event tiles, in two parts; see `docs/notes/2026-12-25-map-events.md`, 7.22.2
+  - [x] 7.22.2a An invisible spot that stops a hero walking onto it, shows the scenario's message and gives what a Pandora's Box can, to the first hero (or each, as the scenario says) of the players it names
+  - [ ] 7.22.2b Guarded event tiles: a battle first, then what the tile gives
 - [ ] 7.22.3 Town events: a message, resources, a building or creatures for a town's owner on a set day
 
 ### 7.23 Weekly Events
@@ -1751,7 +1753,7 @@ What most real maps use and the roadmap had not planned. The data-only objects c
 77. Map garrisons (7.17), in thirteen small parts: fighting a neutral one, owners, taking an empty one, the popup, the minimap, leaving creatures, splitting stacks, creatures that stay, the Anti-Magic Garrison (two parts), the computer (three parts); and the Abandoned Mine (7.19), whose guards (7.19.2) need 7.17.6
 78. Scouting objects (7.18)
 79. Weekly events (7.23) and tavern rumours (6.2)
-80. Map events (7.22), in four parts: one-time events, repeating events and events for some players, event tiles, town events
+80. Map events (7.22), in five parts: one-time events, repeating events and events for some players, event tiles, guarded event tiles, town events
 81. Kingdom Overview screen (2.6)
 82. Underground level (7.21), with the Subterranean Gate (7.9)
 

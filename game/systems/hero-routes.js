@@ -1,3 +1,4 @@
+import { sameTile } from '../../engine/tile-utils.js'
 import { indexGuardedTiles } from '../domain/movement/guards.js'
 import { countTravelDays } from '../domain/movement/travel-days.js'
 import {
@@ -150,6 +151,17 @@ export function createHeroRoutes({
     })
   }
 
+  function walkStopperAt(tile) {
+    const context = arrivalContext()
+    return (
+      mapEntities
+        .all()
+        .find(
+          (entity) => sameTile(entity.tile, tile) && entityBehaviors.stopsWalk(entity, context)
+        ) ?? null
+    )
+  }
+
   function arrivalContext() {
     return { state: getState(), heroId: routedHeroId(), definitions }
   }
@@ -177,6 +189,7 @@ export function createHeroRoutes({
         occupancy,
         entityBehaviors,
         getGuardsAt: (tile) => currentGuardedTiles().getGuardsAt(tile),
+        getWalkStopperAt: walkStopperAt,
         getStepCost,
         getStepCharges: chargeStepsToday,
         getFlightPoints,

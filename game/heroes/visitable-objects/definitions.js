@@ -3,6 +3,7 @@ import { TOWN_BUILDING_KIND, townBuildingVisit } from '../town-visit-bonuses.js'
 
 const DEFINITIONS_KEY_BY_KIND = Object.freeze({
   BONUS_OBJECT: 'bonusObjects',
+  EVENT: 'events',
   RESOURCE_GENERATOR: 'resourceGenerators'
 })
 

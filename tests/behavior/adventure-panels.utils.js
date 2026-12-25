@@ -155,6 +155,18 @@ export async function hoverInQuestLog(user, name) {
   await user.hover(within(queryQuestLog()).getByRole('img', { name }))
 }
 
+export async function hoverQuestGiverInQuestLog(user, name) {
+  await user.hover(within(queryQuestLog()).getByText(name))
+}
+
+export async function clickQuestGiverInQuestLog(user, name) {
+  await user.click(within(queryQuestLog()).getByText(name))
+}
+
+export async function clickWantedInQuestLog(user, name) {
+  await user.click(within(queryQuestLog()).getByRole('img', { name }))
+}
+
 export function readQuestLogStatusBar() {
   return within(queryQuestLog()).getByRole('status', { name: 'Quest Log status' }).textContent
 }

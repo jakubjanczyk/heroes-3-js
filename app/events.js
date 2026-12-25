@@ -299,6 +299,9 @@ export const APP_UI_HERO_SELECTED = 'ui.hero.selected'
 export const APP_UI_SELECTED_HERO_CLICKED = 'ui.selectedHero.clicked'
 export const APP_UI_HERO_SCREEN_OPEN_REQUESTED = 'ui.heroScreen.openRequested'
 export const APP_UI_SPELL_BOOK_OPEN_REQUESTED = 'ui.spellBook.openRequested'
+export const APP_UI_QUEST_LOG_OPEN_REQUESTED = 'ui.questLog.openRequested'
+// A place clicked in the Quest Log, about to be shown on the map: the hero screen closes.
+export const APP_UI_QUEST_LOG_PLACE_PICKED = 'ui.questLog.placePicked'
 // A spell picked from the book in battle, waiting for the player to click its target.
 export const APP_UI_BATTLE_SPELL_PICKED = 'ui.battle.spellPicked'
 export const APP_UI_BATTLE_SPELL_AFFECTS_NO_ONE = 'ui.battle.spellAffectsNoOne'

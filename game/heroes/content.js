@@ -3,6 +3,7 @@ import { bonusObjectBehavior } from './entity-behaviors/bonus-object.js'
 import { borderGuardBehavior } from './entity-behaviors/border-guard.js'
 import { denOfThievesBehavior } from './entity-behaviors/den-of-thieves.js'
 import { dwellingBehavior } from './entity-behaviors/dwelling.js'
+import { eventBehavior } from './entity-behaviors/event.js'
 import { garrisonBehavior } from './entity-behaviors/garrison.js'
 import { heroBehavior } from './entity-behaviors/hero.js'
 import { hillFortBehavior } from './entity-behaviors/hill-fort.js'
@@ -55,6 +56,7 @@ export const heroesContent = Object.freeze({
     borderGuardBehavior,
     denOfThievesBehavior,
     dwellingBehavior,
+    eventBehavior,
     garrisonBehavior,
     heroBehavior,
     hillFortBehavior,

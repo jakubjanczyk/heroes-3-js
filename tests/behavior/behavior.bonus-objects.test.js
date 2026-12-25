@@ -1044,22 +1044,6 @@ const boxDefinitions = {
       messages: {
         offer: BOX_OFFER,
         empty: BOX_EMPTY,
-        learns: '{hero} learns something.',
-        'spellPoints.gained': '{hero} gains magical energy.',
-        'spellPoints.lost': '{hero} loses magical energy.',
-        'morale.rises': "{hero}'s spirits rise.",
-        'morale.drops': "{hero}'s spirits drop.",
-        'luck.rises': "{hero}'s luck increases.",
-        'luck.drops': "{hero}'s luck takes a turn for the worse.",
-        'resources.found': '{hero} has found treasure.',
-        'resources.lost': '{hero} has lost treasure.',
-        'artifacts.found': '{hero} has found treasure.',
-        'spells.one': '{hero} learns a spell.',
-        'spells.many': '{hero} learns spells.',
-        'spells.tooHigh': WISDOM_TOO_LOW,
-        'spells.noBook': NO_SPELL_BOOK,
-        'creatures.one': "A {creatures} joins {hero}'s army.",
-        'creatures.many': "{creatures} join {hero}'s army.",
         attacked: BOX_ATTACKED
       }
     }

@@ -554,22 +554,6 @@
     "messages": {
       "offer": "Do you wish to open the box?",
       "empty": "You peek inside.  Relieved, you discover the box is empty.",
-      "learns": "{hero} learns something.",
-      "spellPoints.gained": "{hero} gains magical energy.",
-      "spellPoints.lost": "{hero} loses magical energy.",
-      "morale.rises": "{hero}'s spirits rise.",
-      "morale.drops": "{hero}'s spirits drop.",
-      "luck.rises": "{hero}'s luck increases.",
-      "luck.drops": "{hero}'s luck takes a turn for the worse.",
-      "resources.found": "{hero} has found treasure.",
-      "resources.lost": "{hero} has lost treasure.",
-      "artifacts.found": "{hero} has found treasure.",
-      "spells.one": "{hero} learns a spell.",
-      "spells.many": "{hero} learns spells.",
-      "spells.tooHigh": " Unfortunately, you do not have the wisdom to understand the spell, and you are unable to learn it.",
-      "spells.noBook": "Unfortunately, you have no Spell Book to record the spell with.",
-      "creatures.one": "A {creatures} joins {hero}'s army.",
-      "creatures.many": "{creatures} join {hero}'s army.",
       "attacked": "You should have known better - you are attacked!"
     }
   },
