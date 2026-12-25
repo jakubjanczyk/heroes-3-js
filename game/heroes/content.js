@@ -41,6 +41,7 @@ import { nativeTerrainsSlice } from './state/native-terrains.js'
 import { refugeeCampsSlice } from './state/refugee-camps.js'
 import { scenarioGoalSlice } from './state/scenario-goal.js'
 import { tavernSlice } from './state/tavern.js'
+import { timedEventsSlice } from './state/timed-events.js'
 import { townsSlice } from './state/towns.js'
 import { universitiesSlice } from './state/universities.js'
 import { weekNameSlice } from './state/week-name.js'
@@ -93,7 +94,8 @@ export const heroesContent = Object.freeze({
     refugeeCampsSlice,
     nativeTerrainsSlice,
     fogSlice,
-    scenarioGoalSlice
+    scenarioGoalSlice,
+    timedEventsSlice
   ]),
   terrainTypes: heroesTerrainTypes
 })
