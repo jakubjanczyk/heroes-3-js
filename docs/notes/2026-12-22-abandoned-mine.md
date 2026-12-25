@@ -2,7 +2,7 @@
 
 Roadmap 7.19. A mine taken over by Troglodytes: a hero fights them, then the mine is flagged and pays like the others (3.3, `docs/notes/2026-10-17-mine-capture-and-income.md`).
 
-7.19.1 is built; 7.19.2 is planned at the end of this note.
+7.19.1 and 7.19.2 are built; 7.19.2 is at the end of this note.
 
 ## The rules
 
