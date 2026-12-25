@@ -10,6 +10,7 @@ import {
   foughtObjectGuards,
   hasAnyoneBeenInside,
   hasBeenInside,
+  hasBoughtMapFromKind,
   objectGuards,
   visitableValues,
   wasVisitedThisWeek
@@ -30,6 +31,7 @@ import {
   fillText,
   fillValues,
   isVisitableObject,
+  mapSoldBy,
   rollMissingValues,
   rollsPer,
   rollWeighted,
@@ -61,6 +63,8 @@ const VISIT_LIMITS = Object.freeze({
       visitableDefinition(definitions, entity).key,
       definitions
     ),
+  oncePerPlayerOfKind: ({ state, heroId, entity }) =>
+    hasBoughtMapFromKind(state, entity.type, heroOwner(state, heroId)),
   oncePerWeek: ({ state, entity, entrance }) => wasVisitedThisWeek(state, entity.id, entrance),
   oncePerDayOfKind: ({ state, heroId, entity }) =>
     state.heroDetails[heroId]?.drankToday?.includes(entity.type) ?? false,
@@ -273,6 +277,8 @@ export function visitOffer({ state, definitions, entity, heroId, treasury, seenB
   }
 }
 
+const rewardsBought = (definition) => definition.rewards ?? (mapSoldBy(definition) ? [] : null)
+
 // The rewards for the choice the player picked, or for saying yes; null when the hero can't
 // take them any more.
 export function resolveAcceptedOffer({ state, definitions, entity, heroId, choice, random }) {
@@ -294,11 +300,12 @@ export function resolveAcceptedOffer({ state, definitions, entity, heroId, choic
     return null
   }
   const cost = costOf(definition, context.values)
-  const rewards = choice === null ? definition.rewards : definition.choices?.[Number(choice)]
+  const soldMap = mapSoldBy(definition)
+  const rewards = choice === null ? rewardsBought(definition) : definition.choices?.[Number(choice)]
   if (!rewards || !canPay(context, cost)) {
     return null
   }
-  return { cost, gains: gainsOf(rewards, context), visits: definition.visits }
+  return { cost, gains: gainsOf(rewards, context), visits: definition.visits, soldMap }
 }
 
 function withoutLastingBonus(gains, { state, heroId, entity }) {
@@ -472,6 +479,9 @@ export function visitedText(state, entity, definitions) {
   }
   if (definition.visits === 'oncePerPlayer') {
     return visitedLabel(playerHasKey(state, viewingPlayer(state), definition.key, definitions))
+  }
+  if (definition.visits === 'oncePerPlayerOfKind') {
+    return visitedLabel(hasBoughtMapFromKind(state, entity.type, viewingPlayer(state)))
   }
   const heroId = selectedHeroIdOf(state, viewingPlayer(state))
   if (!heroId || !LIMITS_OF_EACH_HERO.includes(definition.visits)) {

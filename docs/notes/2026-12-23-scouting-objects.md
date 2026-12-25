@@ -6,7 +6,7 @@ Roadmap 7.18, work order 78: map objects that uncover the fog of war, or bring i
 
 - **7.18.1 Redwood Observatory and Pillar of Fire**: built, below.
 - **7.18.2 Hut of the Magi and Eye of the Magi**: the hut reveals around every eye, and the view goes to each eye in turn. Built, below.
-- **7.18.3 Cartographers**: a price, once per player, and a reveal by terrain instead of distance.
+- **7.18.3 Cartographer** on land: a price, once per player, and a reveal by terrain instead of distance. Built, below. The sea's comes with boats (7.10), the underground's with the underground level (7.21).
 - **7.18.4 Cover of Darkness**, the map object and Necropolis's building: the first thing that covers explored tiles again.
 
 # 7.18.1 Redwood Observatory and Pillar of Fire
@@ -141,9 +141,67 @@ showing the eyes
 
 Already covered, so no new test: stopping beside an object that stays on the map and reading its message again (the Sign, `behavior.bonus-objects.test.js`), names, the minimap uncovering what an object reveals (`behavior.minimap.test.js`), and a computer hero leaving alone an object that gives nothing (`behavior.computer-turns.test.js`).
 
+# 7.18.3 Cartographer (land)
+
+Built. The demo map has one at (23, 18).
+
+## The rules, as checked
+
+Checked against the Heroes 3 wiki's raw page source (`Cartographer`, `Translation_Data/advevent.txt`, `Translation_Data/ObjNames.txt`) and an open-source engine's object config and source. The footprint is from the game's object table (homm3tools' copy).
+
+- **It sells a map for 1000 gold**, with a yes/no question first (both). The page's 10000 gold, also in the messages it quotes, is an expansion's price; the text file has 1000.
+- **The map reveals all the land**, however far, to the hero's player: every tile but water and subterranean ground (both sources). Lava counts as land (engine).
+- **Once per player** (engine only): once a player has bought one, every land Cartographer turns all of that player's heroes away with message 24. Saying No, or not having the gold, doesn't count as buying, so it asks again next time.
+- **The order** (engine): already bought, then too little gold, then the question. Nothing is shown after Yes, and the question has no picture of the map.
+- **The status bar and popup** (engine): "Cartographer", with "(Visited)" once the player has bought a map of that kind and "(Not visited)" until then. No line on what it gives.
+- **Footprint**: `E#`, one blocked tile right of the entrance, the same for all three kinds.
+- **The messages**, without a title:
+  - `advevent` 26, the offer: "You find a cartographer who sells maps of the land for 1000 gold.  Would you like to buy a map?"
+  - `advevent` 28, too little gold: "My maps cost 1000 gold, which you don't seem to have.  Please stop wasting my time."
+  - `advevent` 24, already bought: "You've already seen all my maps laddy, now run along."
+
+### Sources that disagree, or only one
+
+- **Rock**: the wiki's "all tiles, except water and subterranean" would include it; the engine leaves it out. The demo map has none.
+- **Once per player and for every Cartographer of the kind**: the engine only. The wiki doesn't say, and a web search found nothing more. mightandmagic.fandom.com can't be reached from the session.
+- **Quote marks**: the wiki's page has one before message 28 and one after 24, its copy of the text file has none. We follow the text file.
+
+## What we decided
+
+- **Rock stays covered**, as the engine has it.
+- **Bought once, every land Cartographer is sold out for that player**, as the engine has it.
+- **The land is uncovered at once on Yes**, with no message after it.
+- **Data**: `CARTOGRAPHER` in `bonus-objects.json`: `"footprint": [{ "x": 1, "y": 0 }]`, `"visits": "oncePerPlayerOfKind"`, `"cost": { "GOLD_PILE": 1000 }`, `"asksFirst": true`, `"reveals": { "terrain": "land" }` and the messages `offer`, `tooPoor`, `visited`. The sea and underground ones will need only another `terrain`.
+- **A new saved fact**, `fact.map.revealed` `{ heroId, player, entityId, terrain }`. `terrain` is `land`; the sea's map will save `water`. `fact.mapObject.visited` can't stand for it: it is saved before the player answers.
+- **Computer heroes don't go to it**, as for 7.18.1 and 7.18.2: it has no `rewards`, so `visitOffer` gives null. Buying a map to explore is 8.4.
+
+## How it's built
+
+- **Visit limit** `oncePerPlayerOfKind` (`game/heroes/visitable-objects/visits.js`): used up once the hero's player has bought a map from any object of that type. It also gives the "(Visited)" text.
+- **Saying Yes** goes through `resolveAcceptedOffer` with no gains and the terrain sold (`soldMap`), and `visitable-objects.module.js` emits `fact.map.revealed` after taking the gold.
+- **State**: `visitableObjectsSlice` keeps the players each object sold its map to (`mapSoldTo`); `hasBoughtMapFromKind` asks about all objects of a type.
+- **Fog**: a sight in `game/state/fog.js` is a centre and a radius, or `includes`, a check of each tile of the whole map. `game/heroes/state/fog.js` says which terrains a map shows (`IS_ON_MAP_OF`); the sea and underground maps are one more entry each.
+- **Views**: the fog and the minimap each listen to `fact.map.revealed`.
+- **Data**: an object whose `reveals` has a `terrain` needs no `gives` message.
+
+## Scenarios
+
+`tests/behavior/behavior.scouting-objects.test.js`, an object that sells a map (the Cartographer)
+- buying the map reveals all the land for its price (far land and lava explored; water, rock and subterranean ground not; the gold gone)
+- saying No leaves the map for sale (no new tiles explored, the gold kept, "(Not visited)" in the status bar, the next visit asks again)
+- once bought, every object of that kind is sold out for all the player's heroes (another hero at a second one gets the sold-out message; "(Visited)" on both)
+- after a reload the map is still bought (the land explored, "(Visited)")
+
+`tests/behavior/behavior.minimap.test.js`, fog of war
+- a town on the land a bought map reveals gets its marker
+
+One `expect` per value in brackets. The minimap's test stays apart: the minimap listens to the new fact on its own, so the others pass without it.
+
+Already covered, so no new test: being turned away without the gold (`behavior.bonus-object-choices.test.js`), the name and the blocked tile, and a computer hero leaving alone an object that gives nothing (`behavior.computer-turns.test.js`). That one player's map reveals nothing to another can't be tested yet, as computer heroes don't buy them.
+
 # Looked up for the later parts
 
 From the same sources, to be checked again when each part is planned.
 
-- **Cartographers**: 1000 gold; 10000 is an expansion's price, which the wiki page's quoted messages use. The land one reveals everything but water and the underground, and not rock (engine only); the sea one all water. Once a player has bought one, every Cartographer of that kind says 24 (engine only). `advevent` 24 (already bought), 25 (sea), 26 (land), 27 (underground), 28 (too little gold). Footprint `E#`, one blocked tile right of the entrance. The existing `oncePerPlayer` limit goes by a Keymaster's Tent's `key`, and a visit is saved even when the player says No, so this needs a limit of its own.
+- **The sea and underground Cartographers** (7.10, 7.21): as the land one in 7.18.3, with their own offer: `advevent` 25 (sea), "You find an old fisherman who has the most detailed maps of the seas that you have ever seen.  Would you like to purchase a set of maps for 1000 gold?", and 27 (underground), "You discover an old dwarven miner who has kept several sets of maps from his working days.  He is willing to sell you a map of the tunnels for 1000 gold.  Do you agree?" The sea's map shows all water; the underground's only subterranean ground, not the whole level (wiki and engine). Each kind is bought on its own. Footprint `E#`, both.
 - **Cover of Darkness**: hides 20 tiles from the players not allied with the visitor, on a visit; Necropolis's building does it around the town at the start of each of its owner's turns. `advevent` 31: "{Cover of Darkness}  You touch the Cover of Darkness, and the land around you is covered in a haze which only your eyes can penetrate." Footprint `E#`. A Lookout Tower partly cancels it for its owner. Not yet clear: what the other players' heroes standing in it still see.

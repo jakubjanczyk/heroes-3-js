@@ -229,6 +229,10 @@ export const visitableObjectsSlice = {
       })),
     'fact.quest.completed': (objects, { entityId }) =>
       updateObject(objects, entityId, () => ({ questCompleted: true })),
+    'fact.map.revealed': (objects, { entityId, player }) =>
+      updateObject(objects, entityId, ({ mapSoldTo = [] }) => ({
+        mapSoldTo: [...mapSoldTo, player]
+      })),
     'fact.turn.ended': forgetWeeklyVisits
   }
 }
@@ -419,6 +423,12 @@ export function isPickedUp(state, entityId) {
 
 export function hasBeenInside(state, entityId, player) {
   return state.visitableObjects?.[entityId]?.visitedBy.includes(player) ?? false
+}
+
+export function hasBoughtMapFromKind(state, type, player) {
+  return Object.values(state.visitableObjects ?? {}).some(
+    (object) => object.type === type && object.mapSoldTo?.includes(player)
+  )
 }
 
 export function isQuestCompleted(state, entityId) {
