@@ -14,7 +14,8 @@ import {
   createMemoryEventLog,
   flushMicrotasks,
   readGameData,
-  setupMovementBehaviorApp
+  setupMovementBehaviorApp,
+  waitMs
 } from './app.utils.js'
 import { loadAppStyles } from './app-styles.js'
 import {
@@ -27,6 +28,7 @@ import {
 import {
   aBonusObject,
   aDwelling,
+  aGarrison,
   aHero,
   aMine,
   aMonster,
@@ -61,6 +63,29 @@ const GUARDHOUSE_DEFINITIONS = {
     }
   }
 }
+
+const GARRISON_TILES = [
+  [1, 1],
+  [2, 1],
+  [3, 1]
+]
+
+const aGarrisonScenario = (garrison) =>
+  aScenario()
+    .withSize(5, 3)
+    .withEntities(aHero().at(2, 2), garrison.at(2, 1))
+    .withDefinitions({
+      garrisons: {
+        GARRISON: {
+          name: 'Garrison',
+          footprint: [
+            { x: -1, y: 0 },
+            { x: 1, y: 0 }
+          ]
+        }
+      }
+    })
+    .build()
 
 const DEFAULT_MINIMAP_BOUNDS = {
   left: 0,
@@ -393,6 +418,37 @@ describe('minimap behavior', () => {
         [3, 1]
       ]
       const colours = mineTiles.map(([x, y]) => backgroundOf(getMinimapTile(x, y)))
+
+      expect(colours).toEqual(new Array(3).fill(PLAYER_RED))
+    })
+
+    test('given a neutral garrison when the minimap renders then its three tiles are drawn neutral grey', async () => {
+      await loadAppStyles()
+      await setupApp(aGarrisonScenario(aGarrison()))
+
+      const colours = GARRISON_TILES.map(([x, y]) => backgroundOf(getMinimapTile(x, y)))
+
+      expect(colours).toEqual(new Array(3).fill(NEUTRAL_GREY))
+    })
+
+    test("given another player's garrison when the minimap renders then its tiles are drawn in that player's colour", async () => {
+      await loadAppStyles()
+      await setupApp(aGarrisonScenario(aGarrison().ownedBy('blue')))
+
+      const colours = GARRISON_TILES.map(([x, y]) => backgroundOf(getMinimapTile(x, y)))
+
+      expect(colours).toEqual(new Array(3).fill(PLAYER_BLUE))
+    })
+
+    test('given an empty blue garrison when the hero walks through it then its tiles turn the player colour', async () => {
+      await loadAppStyles()
+      await setupApp(aGarrisonScenario(aGarrison().ownedBy('blue')))
+
+      confirmTileClickByDispatch(2, 0)
+      await waitMs()
+
+      expectHeroAt(2, 0)
+      const colours = GARRISON_TILES.map(([x, y]) => backgroundOf(getMinimapTile(x, y)))
 
       expect(colours).toEqual(new Array(3).fill(PLAYER_RED))
     })

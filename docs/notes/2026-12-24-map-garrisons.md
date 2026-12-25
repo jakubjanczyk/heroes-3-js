@@ -14,7 +14,7 @@ One small PR each. "Until then" says how the game behaves while a part isn't bui
 | 7.17.2 Garrisons with an owner | The scenario's `owner`: that player's heroes walk through, others fight; it turns neutral when its owner is out of the game | 7.17.1 | Every garrison starts neutral, and a scenario's `owner` is not read |
 | 7.17.3 Taking an empty garrison | A hero who walks onto one takes it | 7.17.1 | Anyone walks through an empty one, and its flag stays as it was |
 | 7.17.4 The popup | Its creatures on right-click: exact numbers to its owner, to others what their Taverns show | 7.17.2 | The popup and the status bar say "Garrison" |
-| 7.17.5 The minimap | Its tiles in its owner's colour, grey when neutral, and the 3 tiles around it seen by its owner | 7.17.1, and 7.18.1 merged, which changes the same module | The minimap doesn't mark it |
+| 7.17.5 The minimap | Its tiles in its owner's colour, grey when neutral | 7.17.1 | The minimap doesn't mark it |
 | 7.17.6 Leaving creatures | The window between the garrison and the hero, moving whole stacks | 7.17.2, 7.17.3 | A garrison stays empty once won |
 | 7.17.7 Splitting stacks in the window | The split button and window, as in a town | 7.17.6 | Only whole stacks move; the hero's last stack leaves one creature behind |
 | 7.17.8 Creatures that can't be taken out | The scenario's setting: creatures can be added, not removed | 7.17.6 | The owner can take out any creature |
@@ -77,7 +77,7 @@ Not checked: the fandom wiki can't be reached from the session, and a web search
 
 - **7.17.3**: built, see the end of this note.
 - **7.17.4**: built, see the end of this note.
-- **7.17.5**: `getFlaggedObjectCovering` in `app/heroes/modules/minimap-view.module.js`.
+- **7.17.5**: built, see the end of this note.
 - **7.17.6 and 7.17.7**: `moveStack` and `splitStack` (`game/heroes/army-exchange.js`) already know a `garrison` army, and `createArmyRearranging` (`app/heroes/presentation/army-rearranging.js`) has a `canSplit` option, so the window starts with it off.
 - **7.17.12**: the defender in `app/heroes/battle-defenders.js` needs an `owner`, as `townGarrison` has, for the player to see and play the battle.
 
@@ -90,8 +90,7 @@ Not checked: the fandom wiki can't be reached from the session, and a web search
 
 ## Left
 
-- The parts 7.17.5 to 7.17.13 above.
-- What a garrison shows its owner around it (3 tiles) belongs with 7.17.5, once 7.18.1 has changed the fog.
+- The parts 7.17.6 to 7.17.13 above.
 
 # 7.17.2 Garrisons with an owner (2026-12-24)
 
@@ -227,3 +226,40 @@ Not checked: a neutral garrison isn't mentioned on either Tavern page ("enemy", 
 - shows a neutral garrison's sizes as words when the player has two Taverns
 - shows the creatures left after a hero attacked it and retreated (20 Swordsmen, "Lots", become 18, "Pack")
 - shows the scenario's own title and description under the creatures
+
+# 7.17.5 The minimap (2026-12-25)
+
+Built.
+
+## The rules, as checked
+
+From an open-source engine's minimap, garrison and fog code. The game's manual (on the Heroes 3 wiki) says the same of towns, in their owner's colour or gray when neutral, but doesn't mention garrisons on the minimap. The wiki has no page on the minimap and a web search found nothing.
+
+- Every tile a garrison blocks takes its owner's colour, grey (`#848484`) when it has none, as a mine's does.
+- The entrance is one of those tiles: the game's object table (homm3tools' copy) marks it as blocked in all four garrisons.
+- It makes no difference whether the garrison holds creatures.
+- An unexplored tile stays black.
+- A garrison shows its owner the 3 tiles around its entrance, as every owned object except towns and heroes does. Taking one reveals nothing by itself.
+
+## What we decided
+
+- **The minimap treats a garrison like a mine or a dwelling**: all three tiles, in play and after a reload.
+- **It changes at once** when a garrison is won, taken by walking onto it or landing on it, or loses its owner because that player is out of the game.
+- **Sight needs no code.** The fog already gives any object with an `owner` in the scenario 3 tiles (`sightRadiusOf`, `game/heroes/state/fog.js:37`), garrisons too since 7.17.2. A hero who takes one is at most a diagonal step from its entrance and sees 5 tiles, so they have seen those 3 already.
+- **No new event or saved fact.**
+
+## How it is built
+
+`app/heroes/modules/minimap-view.module.js` paints a garrison's tiles as it does a mine's, and again on `APP_FACT_GARRISON_CAPTURED`. It asks `garrisonOwner` for the owner: `flaggedObjectOwner` also feeds the right-click popup, which would start naming the owner.
+
+## Scenarios for 7.17.5
+
+`tests/behavior/behavior.minimap.test.js`, objects
+- a neutral garrison's three tiles are drawn neutral grey
+- another player's garrison is drawn in that player's colour
+- a garrison the hero takes by walking through it turns the player's colour
+
+`tests/behavior/behavior.victory.test.js`, a player vanquished
+- a vanquished player's garrison turns grey on the minimap
+
+No test of their own, as the code is shared and tested with mines: the fog over an unexplored one, and the 3 tiles around it. Winning one in battle saves the same fact as walking onto it.

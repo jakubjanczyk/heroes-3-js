@@ -1,8 +1,8 @@
 import { setStyleVar } from '../../../engine/layers/dom-layer-utils.js'
 import { clamp } from '../../../engine/math-utils.js'
-import { isDwelling, isMine, isTown } from '../../../game/domain/entity-queries.js'
+import { isDwelling, isGarrison, isMine, isTown } from '../../../game/domain/entity-queries.js'
 import { FOOTPRINT_BLOCKER_KIND } from '../../../game/footprint-utils.js'
-import { flaggedObjectOwner } from '../../../game/heroes/state/map-objects.js'
+import { flaggedObjectOwner, garrisonOwner } from '../../../game/heroes/state/map-objects.js'
 import { townOwner } from '../../../game/heroes/state/towns.js'
 import {
   heroIdsOf,
@@ -17,6 +17,7 @@ import {
   APP_COMMAND_CAMERA_CENTER_ON_TILE,
   APP_FACT_DWELLING_FLAGGED,
   APP_FACT_ENTITY_REMOVED,
+  APP_FACT_GARRISON_CAPTURED,
   APP_FACT_HERO_FREED,
   APP_FACT_HERO_HIRED,
   APP_FACT_HERO_MOVED,
@@ -70,7 +71,14 @@ export const registerMinimapViewModule = defineModule(
 
     function getFlaggedObjectCovering(tile) {
       const entity = getObjectCovering(tile)
-      return isMine(entity) || isDwelling(entity) ? entity : null
+      return isMine(entity) || isDwelling(entity) || isGarrison(entity) ? entity : null
+    }
+
+    function ownerOnMinimap(entity) {
+      const current = state.get()
+      return isGarrison(entity)
+        ? garrisonOwner(current, entity.id)
+        : flaggedObjectOwner(current, entity.id)
     }
 
     function isExplored(tile) {
@@ -91,18 +99,18 @@ export const registerMinimapViewModule = defineModule(
         classNames.push('minimap-tile--blocked')
       }
       const flaggedObject = getFlaggedObjectCovering(tile)
-      if (flaggedObject && !flaggedObjectOwner(state.get(), flaggedObject.id)) {
+      if (flaggedObject && !ownerOnMinimap(flaggedObject)) {
         classNames.push('minimap-tile--neutral')
       }
 
       return classNames.join(' ')
     }
 
-    // A tile covered by a mine or dwelling takes its owner's colour instead of the terrain's.
+    // A tile covered by a mine, dwelling or garrison takes its owner's colour instead of the terrain's.
     function paintTile(element, tile) {
       element.className = getTileClassName(tile)
       const flaggedObject = isExplored(tile) ? getFlaggedObjectCovering(tile) : null
-      const owner = flaggedObject ? flaggedObjectOwner(state.get(), flaggedObject.id) : null
+      const owner = flaggedObject ? ownerOnMinimap(flaggedObject) : null
       if (owner) {
         element.dataset.player = owner
       } else {
@@ -425,6 +433,10 @@ export const registerMinimapViewModule = defineModule(
           handler: (event) => renderFlaggedObjectTiles(event.detail.entityId)
         },
         {
+          type: APP_FACT_GARRISON_CAPTURED,
+          handler: (event) => renderFlaggedObjectTiles(event.detail.entityId)
+        },
+        {
           type: APP_FACT_DWELLING_FLAGGED,
           handler: (event) => renderFlaggedObjectTiles(event.detail.entityId)
         },
@@ -467,6 +479,7 @@ export const registerMinimapViewModule = defineModule(
       APP_FACT_HERO_FREED,
       APP_FACT_ENTITY_REMOVED,
       APP_FACT_DWELLING_FLAGGED,
+      APP_FACT_GARRISON_CAPTURED,
       APP_FACT_MAP_REVEALED,
       APP_FACT_MAP_OBJECT_VISITED,
       APP_FACT_MINE_CAPTURED,
