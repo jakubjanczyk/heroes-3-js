@@ -6,22 +6,29 @@ import {
   expectHeroAt,
   getMapViewCentreTile,
   holdMouseOverMap,
+  hoverTile,
   isTileExplored,
   panCamera
 } from './adventure-map.utils.js'
 import {
+  answerMessage,
   clickEndTurn,
   closeInteractionModal,
+  expectResourceTotal,
+  expectStatusBarText,
   getDateInResourceBar,
+  getHeroInHeroList,
   readMessage
 } from './adventure-panels.utils.js'
 import {
   createMemoryEventLog,
   flushMicrotasks,
+  readGameData,
   setupMovementBehaviorApp,
   waitMs
 } from './app.utils.js'
 import { aBonusObject, aHero, aScenario } from './builders.js'
+import { GRASS, LAVA, ROCK, SUBTERRANEAN, WATER } from './terrain-codes.js'
 
 const WATCHTOWER = {
   name: 'Watchtower',
@@ -279,5 +286,119 @@ describe('showing the eyes', () => {
     await closeMessage(userAfterReload)
 
     expect(getMapViewCentreTile()).toEqual(NOTICE_BOARD_TILE)
+  })
+})
+
+const MAP_SELLER = {
+  name: 'Map Seller',
+  visits: 'oncePerPlayerOfKind',
+  cost: { GOLD_PILE: 700 },
+  asksFirst: true,
+  reveals: { terrain: 'land' },
+  messages: {
+    offer: 'A map for 700 gold?',
+    tooPoor: 'Come back with 700 gold.',
+    visited: 'You have all my maps.'
+  }
+}
+const FIRST_SELLER_TILE = { x: 1, y: 0 }
+const BELOW_FIRST_SELLER = { x: 1, y: 1 }
+const SECOND_SELLER_TILE = { x: 4, y: 0 }
+const FAR_GRASS = { x: 20, y: 0 }
+const FAR_LAVA = { x: 21, y: 0 }
+const FAR_WATER = { x: 22, y: 0 }
+const FAR_ROCK = { x: 23, y: 0 }
+const FAR_SUBTERRANEAN = { x: 24, y: 0 }
+const SELLER_MAP_WIDTH = 25
+const SELLER_MAP_TILES = [
+  ...new Array(FAR_LAVA.x).fill(GRASS),
+  ...[LAVA, WATER, ROCK, SUBTERRANEAN],
+  ...new Array(SELLER_MAP_WIDTH).fill(GRASS)
+]
+
+async function setupMapSellersApp() {
+  const session = {
+    eventLog: createMemoryEventLog(),
+    loadGameOptions: aScenario()
+      .withFogOfWar(true)
+      .withSize(SELLER_MAP_WIDTH, 2)
+      .withTiles(SELLER_MAP_TILES)
+      .withStartingResources({ GOLD_PILE: 1000 })
+      .withEntities(
+        aHero().at(BELOW_FIRST_SELLER.x, BELOW_FIRST_SELLER.y),
+        aHero().withId('hero-2').withName('Valeska').at(4, 1),
+        aBonusObject()
+          .withId('seller-1')
+          .withType('MAP_SELLER')
+          .at(FIRST_SELLER_TILE.x, FIRST_SELLER_TILE.y),
+        aBonusObject()
+          .withId('seller-2')
+          .withType('MAP_SELLER')
+          .at(SECOND_SELLER_TILE.x, SECOND_SELLER_TILE.y)
+      )
+      .withDefinitions({ bonusObjects: { MAP_SELLER }, resources: readGameData('resources.json') })
+      .build()
+  }
+  const { user } = await setupMovementBehaviorApp(session)
+  return { user, reload: () => setupMovementBehaviorApp(session) }
+}
+
+async function answerTheFirstSeller(user, answer) {
+  await walkTo(FIRST_SELLER_TILE)
+  await answerMessage(user, answer)
+}
+
+describe('an object that sells a map', () => {
+  test('buying the map reveals all the land for its price', async () => {
+    const { user } = await setupMapSellersApp()
+
+    await answerTheFirstSeller(user, 'Yes')
+
+    expect(isExplored(FAR_GRASS)).toBe(true)
+    expect(isExplored(FAR_LAVA)).toBe(true)
+    expect(isExplored(FAR_WATER)).toBe(false)
+    expect(isExplored(FAR_ROCK)).toBe(false)
+    expect(isExplored(FAR_SUBTERRANEAN)).toBe(false)
+    expectResourceTotal('Gold', 300)
+  })
+
+  test('saying No leaves the map for sale', async () => {
+    const { user } = await setupMapSellersApp()
+
+    await answerTheFirstSeller(user, 'No')
+
+    expect(isExplored(FAR_GRASS)).toBe(false)
+    expectResourceTotal('Gold', 1000)
+    await walkTo(BELOW_FIRST_SELLER)
+    await hoverTile(user, FIRST_SELLER_TILE.x, FIRST_SELLER_TILE.y)
+    expectStatusBarText('Map Seller (Not visited)')
+    await walkTo(FIRST_SELLER_TILE)
+    expect(readMessage()).toBe('A map for 700 gold?')
+  })
+
+  test("once bought, every object of that kind is sold out for all the player's heroes", async () => {
+    const { user } = await setupMapSellersApp()
+    await answerTheFirstSeller(user, 'Yes')
+    await walkTo(BELOW_FIRST_SELLER)
+
+    await hoverTile(user, FIRST_SELLER_TILE.x, FIRST_SELLER_TILE.y)
+    expectStatusBarText('Map Seller (Visited)')
+    await hoverTile(user, SECOND_SELLER_TILE.x, SECOND_SELLER_TILE.y)
+    expectStatusBarText('Map Seller (Visited)')
+
+    await user.click(getHeroInHeroList('Valeska'))
+    await walkTo(SECOND_SELLER_TILE)
+    expect(readMessage()).toBe('You have all my maps.')
+  })
+
+  test('after a reload the map is still bought', async () => {
+    const { user, reload } = await setupMapSellersApp()
+    await answerTheFirstSeller(user, 'Yes')
+
+    const { user: userAfterReload } = await reload()
+
+    expect(isExplored(FAR_GRASS)).toBe(true)
+    await hoverTile(userAfterReload, SECOND_SELLER_TILE.x, SECOND_SELLER_TILE.y)
+    expectStatusBarText('Map Seller (Visited)')
   })
 })
