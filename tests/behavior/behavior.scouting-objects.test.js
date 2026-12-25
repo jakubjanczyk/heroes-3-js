@@ -4,6 +4,7 @@ import { describe, expect, test } from 'vitest'
 import {
   confirmTileClickByDispatch,
   expectHeroAt,
+  expectResourcePresent,
   getMapViewCentreTile,
   holdMouseOverMap,
   hoverTile,
@@ -27,7 +28,7 @@ import {
   setupMovementBehaviorApp,
   waitMs
 } from './app.utils.js'
-import { aBonusObject, aHero, aScenario } from './builders.js'
+import { aBonusObject, aHero, aResource, aScenario } from './builders.js'
 import { GRASS, LAVA, ROCK, SUBTERRANEAN, WATER } from './terrain-codes.js'
 
 const WATCHTOWER = {
@@ -400,5 +401,80 @@ describe('an object that sells a map', () => {
     expect(isExplored(FAR_GRASS)).toBe(true)
     await hoverTile(userAfterReload, SECOND_SELLER_TILE.x, SECOND_SELLER_TILE.y)
     expectStatusBarText('Map Seller (Visited)')
+  })
+})
+
+const SHROUD_STONE = {
+  name: 'Shroud Stone',
+  visits: 'always',
+  covers: { radius: 7 },
+  messages: { gives: 'A haze covers the land.' }
+}
+const SHROUD_STONE_TILE = { x: 1, y: 0 }
+const COMPUTER_TURN_MS = 2000
+
+const OUT_OF_SIGHT_OF_THE_KNOWN_PILE = 20
+const EXPLORED_AWAY_FROM_THE_COVER = 35
+
+const aPile = (id, x) => aResource().withId(id).at(x, 0)
+
+async function setupShroudStoneApp() {
+  const { user } = await setupMovementBehaviorApp({
+    loadGameOptions: aScenario()
+      .withFogOfWar(true)
+      .withSize(60)
+      .withEntities(
+        aHero().at(2, 0),
+        aBonusObject().withType('SHROUD_STONE').at(SHROUD_STONE_TILE.x, SHROUD_STONE_TILE.y),
+        aHero().withId('hero-2').ownedBy('blue').at(9, 0),
+        aPile('known-pile', 4),
+        aPile('pile-1', 13),
+        aPile('pile-2', 16),
+        aPile('pile-3', 19),
+        aPile('pile-4', 21)
+      )
+      .withDefinitions({
+        bonusObjects: { SHROUD_STONE },
+        resources: { GOLD_PILE: { name: 'Gold', amount: 100 } }
+      })
+      .build()
+  })
+  return {
+    user,
+    endTurn: async () => {
+      await clickEndTurn(user)
+      await waitMs(COMPUTER_TURN_MS)
+    }
+  }
+}
+
+async function visitTheShroudStone(user) {
+  confirmTileClickByDispatch(SHROUD_STONE_TILE.x, SHROUD_STONE_TILE.y)
+  await flushMicrotasks()
+  await closeInteractionModal(user)
+}
+
+describe('an object that covers the land around it', () => {
+  test('a visit leaves the tiles around it explored for the visiting player', async () => {
+    const outOfTheHerosSight = { x: 8, y: 0 }
+    const { user } = await setupShroudStoneApp()
+    confirmTileClickByDispatch(3, 0)
+    await flushMicrotasks()
+
+    await visitTheShroudStone(user)
+
+    expect(isExplored(outOfTheHerosSight)).toBe(true)
+  })
+
+  test('a blue hero no longer goes for a pile the visit covered', async () => {
+    const { user, endTurn } = await setupShroudStoneApp()
+    await endTurn()
+    expectHeroAt(OUT_OF_SIGHT_OF_THE_KNOWN_PILE, 0, 'hero-2')
+
+    await visitTheShroudStone(user)
+    await endTurn()
+
+    expectHeroAt(EXPLORED_AWAY_FROM_THE_COVER, 0, 'hero-2')
+    expectResourcePresent('known-pile')
   })
 })

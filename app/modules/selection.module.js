@@ -30,6 +30,7 @@ import {
   APP_FACT_PREVIEW_CLEARED,
   APP_FACT_PREVIEW_TARGET_SELECTED,
   APP_FACT_ROUTE_PLANNED,
+  APP_FACT_TURN_ENDED,
   APP_FACT_WORLD_READY,
   APP_UI_ADVENTURE_MAP_COVERED,
   APP_UI_ADVENTURE_MAP_UNCOVERED,
@@ -122,6 +123,17 @@ export const registerSelectionModule = defineModule(
     function clearRoute(heroId) {
       routesByHeroId.delete(heroId)
       emitPreviewOf(heroId)
+    }
+
+    // Another player may have covered explored tiles again since the route was planned.
+    function clearRoutesOverUnexploredTiles() {
+      const current = state.get()
+      for (const [heroId, { path }] of routesByHeroId) {
+        const player = heroOwner(current, heroId)
+        if (path.some((tile) => !isTileExplored(current, player, tile))) {
+          clearRoute(heroId)
+        }
+      }
     }
 
     function requestClearRoute(heroId = selectedHeroId()) {
@@ -293,6 +305,7 @@ export const registerSelectionModule = defineModule(
             emit(APP_FACT_PREVIEW_TARGET_SELECTED, { heroId: selectedHeroId(), tile, path })
           }
         },
+        { type: APP_FACT_TURN_ENDED, handler: clearRoutesOverUnexploredTiles },
         {
           type: APP_FACT_MOVE_STARTED,
           handler: () => {
@@ -408,6 +421,7 @@ export const registerSelectionModule = defineModule(
       APP_COMMAND_HERO_WAKE_REQUESTED,
       APP_COMMAND_MOVE_CONTINUE_REQUESTED,
       APP_FACT_ROUTE_PLANNED,
+      APP_FACT_TURN_ENDED,
       APP_FACT_MOVE_STARTED,
       APP_FACT_HERO_MOVED,
       APP_FACT_MOVE_FINISHED,

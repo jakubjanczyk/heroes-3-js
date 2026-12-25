@@ -48,6 +48,7 @@ import {
   aResource,
   aScenario,
   aTown,
+  aTownDefinition,
   WALKER
 } from './builders.js'
 import { queryGarrisonWindow } from './garrison-window.utils.js'
@@ -916,5 +917,42 @@ describe('computer heroes exploring behavior', () => {
     await endTurn(user)
 
     expect(isTileExplored(12, 0)).toBe(false)
+  })
+
+  test("a blue hero no longer goes for a pile within the radius of the player's town that covers the land", async () => {
+    const outOfSightOfTheKnownPile = 20
+    const exploredAwayFromTheCover = 35
+    const { user } = await setupApp(
+      aScenario()
+        .withSize(60)
+        .withFogOfWar(true)
+        .withEntities(
+          aHero().at(59, 0),
+          aTown().ownedByPlayer().withBuildings(['SHROUD']).withGarrison(TOO_STRONG).at(0, 0),
+          aBlueHero(9),
+          aPile('known-pile', 4),
+          aPile('pile-1', 13),
+          aPile('pile-2', 16),
+          aPile('pile-3', 19),
+          aPile('pile-4', 21)
+        )
+        .withDefinitions({
+          ...goldDefinitions,
+          towns: {
+            CASTLE: aTownDefinition()
+              .withBuildings({
+                SHROUD: { name: 'Shroud', cost: { GOLD_PILE: 1000 }, coversRadius: 5 }
+              })
+              .build()
+          }
+        })
+    )
+    await endTurn(user)
+    expectHeroAt(outOfSightOfTheKnownPile, 0, 'hero-2')
+
+    await endTurn(user)
+
+    expectHeroAt(exploredAwayFromTheCover, 0, 'hero-2')
+    expectResourcePresent('known-pile')
   })
 })

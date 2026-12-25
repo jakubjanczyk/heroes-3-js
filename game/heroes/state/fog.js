@@ -1,13 +1,14 @@
 import { isHero, isTown } from '../../domain/entity-queries.js'
-import { DEFAULT_PLAYER } from '../../state/core-slices.js'
+import { DEFAULT_PLAYER, nextPlayerInGame } from '../../state/core-slices.js'
 import { createFogSlice } from '../../state/fog.js'
-import { heroOwner, heroTile } from '../../state/queries.js'
+import { enemiesOf, heroIdsOf, heroOwner, heroTile } from '../../state/queries.js'
 import { prisonerInFact } from '../prisoners.js'
 import { secondarySkillLevel, startingSecondarySkills } from '../secondary-skills.js'
 import { townBuildingsCatalogue } from '../town-buildings.js'
 import { revealCentres, visitableDefinition } from '../visitable-objects/definitions.js'
 import { heroById, heroStartingSecondarySkills } from './hero-details.js'
-import { builtIn, townOwner } from './towns.js'
+import { dwellingIdsOf, garrisonIdsOf, mineIdsOf } from './map-objects.js'
+import { builtIn, townIdsOf, townOwner } from './towns.js'
 
 const HERO_SIGHT_RADIUS = 5
 const SCOUTING_SIGHT = Object.freeze({ BASIC: 1, ADVANCED: 2, EXPERT: 3 })
@@ -54,6 +55,64 @@ function townSight(townId, owner, { scenario, definitions, previousState }, also
   return [
     { player: owner, center: town.tile, radius: townSightRadius(definitions, town.type, built) }
   ]
+}
+
+// What a player's heroes, towns and other objects see, without a Lookout Tower's wider sight.
+function sightsOf(state, player, scenario) {
+  const objectIds = new Set([
+    ...mineIdsOf(state, player),
+    ...dwellingIdsOf(state, player),
+    ...garrisonIdsOf(state, player)
+  ])
+  const townIds = new Set(townIdsOf(state, player))
+  const tilesOf = (ids) => scenario.entities.filter(({ id }) => ids.has(id)).map(({ tile }) => tile)
+  return [
+    ...heroIdsOf(state, player).map((heroId) => ({
+      center: heroTile(state, heroId),
+      radius: heroSightRadius(heroById(state, heroId))
+    })),
+    ...tilesOf(townIds).map((center) => ({ center, radius: TOWN_SIGHT_RADIUS })),
+    ...tilesOf(objectIds).map((center) => ({ center, radius: OBJECT_SIGHT_RADIUS }))
+  ]
+}
+
+function coverFromEnemies(player, areas, { scenario, previousState }) {
+  if (areas.length === 0) {
+    return []
+  }
+  return enemiesOf(previousState, player).flatMap((enemy) => {
+    const inSight = sightsOf(previousState, enemy, scenario)
+    return areas.map((area) => ({ ...area, player: enemy, inSight }))
+  })
+}
+
+// A building with a `coversRadius` (the Cover of Darkness) covers the land around its town.
+function areasCoveredByTowns(player, { scenario, definitions, previousState }) {
+  return townIdsOf(previousState, player).flatMap((townId) => {
+    const town = scenario.entities.find(({ id }) => id === townId)
+    const { buildings } = townBuildingsCatalogue(definitions, town.type)
+    return [...builtIn(previousState, townId)]
+      .map((buildingId) => buildings[buildingId]?.coversRadius)
+      .filter(Boolean)
+      .map((radius) => ({ center: town.tile, radius }))
+  })
+}
+
+const playerAfter = ({ player }, { previousState: { players } }) =>
+  nextPlayerInGame(players, players.colors.indexOf(player) + 1)
+
+const firstPlayer = (_detail, { previousState: { players } }) => nextPlayerInGame(players, 0)
+
+const townSightsAsTurnStarts = (startingPlayer) => (detail, context) => {
+  const player = startingPlayer(detail, context)
+  return townIdsOf(context.previousState, player).flatMap((townId) =>
+    townSight(townId, player, context)
+  )
+}
+
+const townCoversAsTurnStarts = (startingPlayer) => (detail, context) => {
+  const player = startingPlayer(detail, context)
+  return coverFromEnemies(player, areasCoveredByTowns(player, context), context)
 }
 
 // Capturing a mine reveals nothing more: the hero who captured it stands there already.
@@ -111,6 +170,18 @@ export const fogSlice = createFogSlice({
     'fact.town.captured': ({ entityId, owner = DEFAULT_PLAYER }, context) =>
       townSight(entityId, owner, context),
     'fact.town.building.built': ({ entityId, buildingId }, context) =>
-      townSight(entityId, townOwner(context.previousState, entityId), context, [buildingId])
+      townSight(entityId, townOwner(context.previousState, entityId), context, [buildingId]),
+    'fact.player.turn.ended': townSightsAsTurnStarts(playerAfter),
+    'fact.turn.ended': townSightsAsTurnStarts(firstPlayer)
+  },
+  coversOn: {
+    'fact.mapObject.visited': ({ entityId, player = DEFAULT_PLAYER }, context) => {
+      const entity = context.scenario.entities.find(({ id }) => id === entityId)
+      const { covers } = visitableDefinition(context.definitions, entity)
+      const areas = covers ? [{ center: entity.tile, radius: covers.radius }] : []
+      return coverFromEnemies(player, areas, context)
+    },
+    'fact.player.turn.ended': townCoversAsTurnStarts(playerAfter),
+    'fact.turn.ended': townCoversAsTurnStarts(firstPlayer)
   }
 })

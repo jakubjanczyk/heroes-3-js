@@ -363,6 +363,15 @@
       "visited": "You've already seen all my maps laddy, now run along."
     }
   },
+  "COVER_OF_DARKNESS": {
+    "name": "Cover of Darkness",
+    "footprint": [{ "x": 1, "y": 0 }],
+    "visits": "always",
+    "covers": { "radius": 20 },
+    "messages": {
+      "gives": "You touch the Cover of Darkness, and the land around you is covered in a haze which only your eyes can penetrate."
+    }
+  },
   "FAERIE_RING": {
     "name": "Faerie Ring",
     "description": "+1 Luck until the next battle",

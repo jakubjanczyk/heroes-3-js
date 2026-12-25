@@ -56,7 +56,7 @@ export function playerColorsOf(scenario) {
 }
 
 // The first player after `index` in colour order who is still in the game.
-function nextPlayerInGame(players, index) {
+export function nextPlayerInGame(players, index) {
   return players.colors.slice(index).find((color) => !players.vanquished.includes(color)) ?? null
 }
 
