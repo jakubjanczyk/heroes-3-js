@@ -6,7 +6,7 @@ Roadmap 7.22, work order 80. What a scenario makes happen on its own: on a day, 
 
 - **7.22.1a One-time events**: a message and resources on a set day, once, for the player. Done; what 7.22.1b adds is under its scenarios.
 - **7.22.1b Repeating events and events for some players**: `every`, `players`, and the computer players' resources. Done.
-- **7.22.2a Event tiles**: an invisible spot that works like a Pandora's Box nobody can refuse. Planned below.
+- **7.22.2a Event tiles**: an invisible spot that works like a Pandora's Box nobody can refuse. Done.
 - **7.22.2b Guarded event tiles**: a battle before it gives anything. Its rules are below; its scenarios are for its own plan.
 - **7.22.3 Town events**: a timed event of one town, for its owner, which can also add a building or creatures. It uses the days, the repeats and the message of 7.22.1.
 - Not planned, expansion only: events for some difficulties only, events for neutral towns.
@@ -128,7 +128,7 @@ That it happens for the player when it names no players is what the tests of 7.2
 
 # 7.22.2 Event tiles
 
-7.22.2a is being built.
+7.22.2a is done; 7.22.2b is left.
 
 ## The rules, as checked
 
@@ -165,7 +165,7 @@ In the engine only:
 - **In the scenario**, an entity, so that a queued battle and a reload find it by its id:
 
   ```json
-  { "id": "event-1", "kind": "EVENT", "tile": { "x": 1, "y": 5 }, "players": ["red"], "everyVisit": true, "message": "...", "contents": { "resources": { "GOLD_PILE": 500 } } }
+  { "id": "event-1", "kind": "EVENT", "type": "EVENT", "tile": { "x": 1, "y": 5 }, "players": ["red"], "everyVisit": true, "message": "...", "contents": { "resources": { "GOLD_PILE": 500 } } }
   ```
 
   `contents` is written as a Pandora's Box's. `players`, `everyVisit`, `message` and `contents` can be left out: every player (computers too, as for timed events), once, the box's messages, nothing.
@@ -176,13 +176,15 @@ In the engine only:
 - **Computer heroes** get what it holds, with no message to the player. They don't know it is there.
 - **A full backpack, a full army, eight skills**: as for the box (`docs/notes/2026-12-06-pickups.md`, 7.12.4).
 - **One event per tile, and not on another object's tile.** The game's editor may allow both; not checked.
+- **Morale and luck** it gives are listed as "Event Visit" in the hero's popups, as other objects are by their name.
 - **Demo map**: one one-time event for red at (1, 5), a free tile two steps from Valeska once they have taken the Boots of Speed at (2, 4), with some gold and a message in our own wording.
 
 ## For the build (7.22.2a)
 
 - **Behavior**, new `game/heroes/entity-behaviors/event.js`, registered in `game/heroes/content.js`: `kind: 'EVENT'`, `occupiesOwnTile: false` as `obstacle.js` has, which keeps it out of `staticOccupancy` (`game/build-world.js:40`), so hovering, the popup, the minimap, routes and the free tiles for new monsters don't see it. No entry in `app/heroes/presentation/entities/registry.js`, so `renderEntityLayer` draws nothing. Its arrival interaction has a new movement kind, which leaves it out of `COMPUTER_HERO_TARGET_KINDS` (`game/heroes/computer-heroes.js:45`), and the outcome `BONUS_OBJECT_VISITED`, which already asks for `command.mapObject.visit.requested` (`app/heroes/interaction-outcomes.js:538`). A new optional `stopsWalk({ entity, state, heroId })`, read through `createEntityBehaviors` (`game/domain/entity-behaviors.js`), says whether it is for this hero and not used up.
-- **Walk**: `game/systems/hero-routes.js` indexes the entities with `stopsWalk` by tile, beside `currentGuardedTiles` (line 33), and hands `getStopAt(tile)` to the movement system. `planStop` (`game/systems/movement-system.js`) stops at the first step with guards or an event, from `firstLandingStep` on, which already covers flying. Interactions: the battles, then the event. The queue in `interaction.module.js` holds the event until the battle is won and saves it. `getPathToBattle` and `battlesOnArrivalAt` stay as they are, so the cursor gives nothing away and Dimension Door doesn't set it off.
+- **Walk**: `game/systems/hero-routes.js` finds the entity with `stopsWalk` on a tile and hands it to the movement system as `getWalkStopperAt(tile)`. `planStop` (`game/systems/movement-system.js`) stops at the first step with guards or an event, from `firstLandingStep` on, which already covers flying. Interactions: the battles, then the event. The queue in `interaction.module.js` holds the event until the battle is won and saves it. `getPathToBattle` and `battlesOnArrivalAt` stay as they are, so the cursor gives nothing away and Dimension Door doesn't set it off.
 - **Visit**: `EVENT` in `DEFINITIONS_KEY_BY_KIND` (`game/heroes/visitable-objects/definitions.js:4`), so that the module and `visitableObjectsSlice` know it. `resolveVisit` (`visits.js`) returns `given` for it: the message as a first notice, then the groups of `boxContentsGroups` without the `empty` one. `visit` and `giveAndTell` (`app/heroes/modules/visitable-objects.module.js`) then do the rest, messages for the viewing player only included.
+- **Route**: `finishMove` (`app/modules/selection.module.js`) keeps the rest of the route when what stopped the hero is on the tile they stand on.
 - **Used up**: `fact.mapObject.visited`, already saved, and `hasAnyoneBeenInside`. No new saved fact.
 - **Refactor first** (small, its own commit in the same PR): the texts for what a box gives ("{hero} learns something." and so on) sit in `PANDORAS_BOX` in `game/data/bonus-objects.json`. Move them next to `boxContentsGroups` (`game/heroes/visitable-objects/box-contents.js`), and take the filling of its notices out of `opened` (`visits.js`), so the event uses both instead of a copy. The box's own `offer`, `empty` and `attacked` stay in the data. The Pandora's Box tests in `behavior.bonus-objects.test.js` cover it.
 - **Tests**: an `anEvent()` builder beside `aBonusObject` (`tests/behavior/builders.js:224`). For the computer's resources, the Thieves' Guild setup of `behavior.timed-events.test.js` (`aGameAgainstBlue`, moved somewhere shared rather than copied). `behavior.fly.test.js:251` and `:262` and `behavior.dimension-door.test.js:289` show the flying and landing setups.
@@ -199,6 +201,8 @@ An event tile
 - gives what it holds, one message for each kind of thing, after its own message
 - shows only its message when it holds nothing
 - shows only the messages for what it gives when it has none of its own
+- leaves the rest of the route to walk with one more click (added while building)
+- is listed as an Event Visit among what changes the morale of a hero it cheered (added while building)
 
 How often it happens
 - a one-time event lets the next hero walk over it

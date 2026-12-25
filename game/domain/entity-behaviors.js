@@ -42,6 +42,11 @@ export function createEntityBehaviors(behaviors = []) {
     return behaviorByKind.get(entity?.kind)?.isOpenTo?.({ entity, ...context }) === true
   }
 
+  // Whether the hero in `context`, walking over the entity's tile, ends the walk there.
+  function stopsWalk(entity, context) {
+    return behaviorByKind.get(entity?.kind)?.stopsWalk?.({ entity, ...context }) === true
+  }
+
   function isArrivalInteractionEntity(entity) {
     return getArrivalInteraction(entity) !== null
   }
@@ -65,6 +70,7 @@ export function createEntityBehaviors(behaviors = []) {
     isOpenTo,
     isSheltered,
     occupiesOwnTile,
-    resolveArrivalOutcome
+    resolveArrivalOutcome,
+    stopsWalk
   })
 }

@@ -222,6 +222,9 @@ export function resolveVisit({ state, definitions, entity, heroId, random, entra
     return null
   }
 
+  if (entity.kind === 'EVENT') {
+    return setOff(context)
+  }
   const definition = visitableDefinition(definitions, entity)
   if (definition.holdsQuest) {
     return { rolledValues: {}, visits: definition.visits, ...visitQuestGiver(context) }
@@ -409,6 +412,19 @@ function opened(definition, context) {
     usesUp: true,
     removesEntity: true,
     notices
+  }
+}
+
+// An event tile says its own message first, then what it gives.
+function setOff(context) {
+  const { message } = context.entity
+  const found = contentsNoticesOf(context)
+  return {
+    outcome: 'given',
+    rolledValues: {},
+    cost: {},
+    gains: found.flatMap(({ gains }) => gains),
+    notices: [...(message ? [{ message, gains: [] }] : []), ...found]
   }
 }
 
