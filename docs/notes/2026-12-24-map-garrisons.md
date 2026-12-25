@@ -2,7 +2,7 @@
 
 Roadmap 7.17, work order 77: a garrison standing in a pass. Whoever isn't its owner has to beat its creatures to get through.
 
-7.17.1 to 7.17.7 are built; 7.17.6 and 7.17.7 are in `docs/notes/2026-12-25-garrison-window.md`, and 7.17.2 to 7.17.5 have their own sections at the end of this note. The later parts are only outlined below.
+7.17.1 to 7.17.9 are built; 7.17.6 to 7.17.8 are in `docs/notes/2026-12-25-garrison-window.md`, and 7.17.2 to 7.17.5 and 7.17.9 have their own sections at the end of this note. 7.17.10 is planned in the last section; the later parts are only outlined below.
 
 ## The parts
 
@@ -334,3 +334,65 @@ creatures
 
 after a reload
 - the hero still can't cast in the battle under way
+
+# 7.17.10 Anti-Magic Garrison: its tile (2026-12-25)
+
+Approved 2026-12-25.
+
+## The rules, as checked
+
+Checked against the Heroes 3 wiki's raw page source (`Garrison`, `Terrain`, `Orb_of_Inhibition`, `Translation_Data/GENRLTXT.TXT`), an open-source engine's garrison and adventure spell code, and a published header describing the original program's data (H3API).
+
+- **No adventure spells** for a hero standing on the garrison's tile (the wiki). The header agrees that the map has such a rule: a tile has a "magic restricted" mark, explained as "cursed ground or antimagic garrison". The engine doesn't have the rule: its garrison only blocks magic in its own battle.
+- **A hero attacked on the tile** fights without magic: "if a hero is attacked while on a garrison tile, magic is also suppressed for the defending hero" (the wiki only).
+- **Whether the attacker can still cast there** isn't clear. The wiki names only the defending hero. The header has a single "anti-magic garrison" mark for a whole battle, not one per side, but doesn't say when it is set. In every other battle at this garrison, and under the Orb of Inhibition, neither side casts.
+- **The message on the map**: no source says which text the game shows, or whether the spell book opens first. `GENRLTXT` 699, "An aura of anti-magic prevents spellcasting in this garrison.", stands right after the one for Cursed Ground (698) and fits; 684 is the battle's (7.17.9).
+
+Not checked: the other fan wikis, which can't be reached from the session. One web search led only back to the wiki.
+
+## What we decided
+
+Agreed with the suggestions, where the sources are silent:
+
+- **On the map**: the spell book opens as usual, so the player can still read it. Clicking any adventure spell the hero could otherwise cast closes it and shows text 699. Nothing is cast: no spell points, no movement points, no aiming, no town window.
+- **Only the hero's own tile counts**, whoever owns the garrison. A hero beside it casts as usual, and a flight cast earlier in the day goes on over it.
+- **A hero attacked on it**: neither side casts, heroes or creatures, exactly as in the garrison's own battle (7.17.9), with the same message (684) under Cast spell.
+- **A hero on the tile who attacks** something beside it can cast: the battle isn't at the garrison. No source says otherwise.
+- **The garrison's creatures** still don't join a hero attacked on it, as now.
+- **No new event or saved fact**: the garrison's tile and type come from the scenario, and the defending hero's tile from the state, so a reload finds the rule again.
+- **Demo map**: Valeska (`hero-2`) also knows Town Portal. She can beat `garrison-1` (9, 20), 8 steps away, walk onto it and try the spell.
+
+## How to build it
+
+No refactor needed first: the battle flag of 7.17.9 and the Sanctuary's mark in the state (`sheltering`, `game/heroes/state/map-objects.js:191`) are the patterns to follow.
+
+- **State**: `garrisonsSlice` (`game/heroes/state/map-objects.js:61`) also keeps each garrison's `tile` and, from its definition, `blocksMagic`. A new query, `isMagicBlockedAt(state, tile)`, looks like `townIdAt` (`game/heroes/state/towns.js:266`).
+- **On the map**: `cast` (`app/heroes/modules/adventure-spells.module.js:178`) is the one way in for all four spells (Town Portal, Dimension Door, Fly, Visions) and for the town picked in the window. After `castableSpell` (`:79`) finds the hero can cast, it asks the query for `heroTile` and sends `APP_UI_NOTICE_OPENED` with the text, as the other failures do. The text goes with the others at the top of `game/heroes/adventure-spells.js`.
+- **In battle**: `enemyHero` (`app/heroes/battle-defenders.js:308`) gets a `blocksMagic` that asks the query for the defending hero's tile. The battle module's call (`app/heroes/modules/battle.module.js:1544`) must pass `state` too, so `mapGarrison`'s (`:234`) takes the same arguments. Everything after `magicBlocked` is built.
+- **Tests**: `behavior.anti-magic-garrison.test.js` has the creatures, spells and garrison types. `startBattle` attacks the first enemy on the map, so a blue hero on the garrison's tile works as it is. `castSpellFromMap` (`adventure-spells.utils.js`) and `readMessage` (`adventure-panels.utils.js`) do the map part; `behavior.sanctuary.test.js` shows a blue hero attacking the player's on an object, and `behavior.adventure-spells.test.js` the Town Portal definition.
+
+## Left for later
+
+- A computer hero weighing that it can't cast there, when it decides to attack or retreat (with 7.17.11).
+- The exceptions listed under 7.17.9.
+- View Air, View Earth and the boat spells follow the rule when they are built, as they are cast the same way.
+- Cursed Ground, which limits spells to level 1 on its tiles, can use the same two checks.
+
+## Scenarios for 7.17.10
+
+`tests/behavior/behavior.anti-magic-garrison.test.js`
+
+a hero standing on the garrison's tile
+- casting an adventure spell only says that an aura of anti-magic prevents it, and costs no spell points (four cases: Town Portal, Dimension Door, Fly, Visions)
+- a hero beside the garrison can cast Town Portal
+- a hero standing on a plain garrison can cast Town Portal
+
+a hero attacked on the garrison's tile
+- the player attacking a blue hero there can't cast: Cast spell says the garrison suppresses all other magic
+- the blue hero there doesn't cast its Magic Arrow
+- the player's hero attacked there by a blue hero can't cast
+- a hero attacking a blue hero on a plain garrison can open the spell book
+- a hero on the garrison's tile who attacks a monster beside it can open the spell book
+- after a reload, the hero still can't cast in the battle against a blue hero there
+
+No test of its own for creatures casting in these battles: the flag is the one 7.17.9 tests.
