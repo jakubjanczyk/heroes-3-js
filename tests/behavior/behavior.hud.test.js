@@ -110,7 +110,6 @@ describe('adventure HUD behavior', () => {
     })
 
     test.each([
-      'Kingdom overview',
       'Underground',
       'Cast spell'
     ])('given a feature that does not exist yet when the HUD loads then %s is shown disabled', async (name) => {

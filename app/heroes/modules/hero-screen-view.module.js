@@ -5,7 +5,7 @@ import { describeCreatureWindow } from '../../../game/heroes/creature-window.js'
 import { getHeroArmy } from '../../../game/heroes/hero-army.js'
 import { canDismissHero } from '../../../game/heroes/hero-dismissal.js'
 import { describeExperience, levelForExperience } from '../../../game/heroes/hero-experience.js'
-import { specialtyOf, specialtyResourceOf } from '../../../game/heroes/hero-specialty.js'
+import { specialtyOf } from '../../../game/heroes/hero-specialty.js'
 import { getHeroLuck, getHeroMorale } from '../../../game/heroes/morale-and-luck.js'
 import {
   describePrimarySkill,
@@ -69,11 +69,14 @@ import {
 import { renderArmyStack } from '../presentation/hero-box.js'
 import { renderMoraleOrLuckPopup, showMoraleOrLuck } from '../presentation/morale-and-luck.js'
 import { renderPrimarySkillPopupPicture } from '../presentation/primary-skill-icons.js'
-import { getResourceSpriteStyle } from '../presentation/resource-sprites.js'
 import {
   renderSecondarySkillIcon,
   secondarySkillStatusText
 } from '../presentation/secondary-skill-icon.js'
+import {
+  renderSpecialtyPopupPicture,
+  showSpecialtyPicture
+} from '../presentation/specialty-picture.js'
 
 const DEFAULT_HERO_NAME = 'Hero'
 const SELECT_TEXT = { hero: 'Select %s' }
@@ -556,38 +559,9 @@ export const registerHeroScreenViewModule = defineModule(
       }
     }
 
-    function specialtyCreatureName(hero) {
-      const creature = specialtyOf(hero, definitions)?.creature
-      return creature ? (definitions?.monsters?.[creature]?.name ?? null) : null
-    }
-
-    function specialtySkillName(hero) {
-      const skill = specialtyOf(hero, definitions)?.secondarySkill
-      return skill ? (definitions?.secondarySkills?.[skill]?.name ?? null) : null
-    }
-
-    function renderSkillPicture(skillName) {
-      const picture = renderSecondarySkillIcon(document, { name: skillName })
-      picture.setAttribute('role', 'img')
-      picture.setAttribute('aria-label', skillName)
-      return picture
-    }
-
-    function specialtyPopupPicture(hero) {
-      const creatureName = specialtyCreatureName(hero)
-      if (creatureName) {
-        const picture = document.createElement('div')
-        picture.className = 'army-slot info-popup__creature'
-        picture.append(renderArmyStack(document, { name: creatureName }))
-        return picture
-      }
-      const skillName = specialtySkillName(hero)
-      return skillName ? renderSkillPicture(skillName) : undefined
-    }
-
     function describeSpecialty(hero) {
       const specialty = specialtyOf(hero, definitions)
-      const picture = specialtyPopupPicture(hero)
+      const picture = renderSpecialtyPopupPicture(document, hero, definitions)
       return {
         title: specialty?.name,
         description: specialty?.description ?? '',
@@ -595,44 +569,16 @@ export const registerHeroScreenViewModule = defineModule(
       }
     }
 
-    function showSpecialtyCreature(picture, hero) {
-      const creatureName = specialtyCreatureName(hero)
-      picture.replaceChildren()
-      if (creatureName) {
-        picture.append(renderArmyStack(document, { name: creatureName }))
-        picture.firstChild.removeAttribute('role')
-      }
-      return creatureName
-    }
-
-    function showSpecialtySkill(picture, hero) {
-      const skillName = specialtySkillName(hero)
-      if (skillName) {
-        const icon = renderSecondarySkillIcon(document, { name: skillName })
-        picture.append(icon)
-      }
-      return skillName
-    }
-
     function showSpecialty(hero) {
-      heroScreen.querySelector('.hero-screen__specialty .hero-screen__box-value').textContent =
+      const box = heroScreen.querySelector('.hero-screen__specialty')
+      box.querySelector('.hero-screen__box-value').textContent =
         specialtyOf(hero, definitions)?.name ?? ''
-      const picture = heroScreen.querySelector('.hero-screen__specialty-picture')
-      const creatureName = showSpecialtyCreature(picture, hero)
-      const skillName = creatureName ? null : showSpecialtySkill(picture, hero)
-      picture.classList.toggle('hero-screen__specialty-picture--creature', Boolean(creatureName))
-      picture.classList.toggle('hero-screen__specialty-picture--skill', Boolean(skillName))
-      if (creatureName || skillName) {
-        picture.hidden = false
-        picture.setAttribute('aria-label', creatureName ?? skillName)
-        picture.style.backgroundImage = ''
-        return
-      }
-      const resource = specialtyResourceOf(hero, definitions)
-      picture.hidden = !resource
-      picture.setAttribute('aria-label', definitions?.resources?.[resource]?.name ?? resource ?? '')
-      const image = resource ? getResourceSpriteStyle(resource).backgroundImage : null
-      picture.style.backgroundImage = image ? `url("${image}")` : ''
+      showSpecialtyPicture(
+        box.querySelector('.hero-screen__specialty-picture'),
+        document,
+        hero,
+        definitions
+      )
     }
 
     function showSpecialtyMessage() {
