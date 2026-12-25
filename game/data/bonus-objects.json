@@ -1718,5 +1718,192 @@
         }
       }
     ]
+  },
+  "QUEST_GUARD": {
+    "name": "Quest Guard",
+    "visits": "always",
+    "holdsQuest": true,
+    "standsBeside": true,
+    "goneOnceDone": true,
+    "timeLimit": "You must return in {days} days.",
+    "rolls": {
+      "variant": {
+        "per": "game",
+        "anyOf": [0, 1, 2]
+      }
+    },
+    "quests": [
+      {
+        "empty": "Time has run out.  You will never pass here.",
+        "level": {
+          "quest": "The lands beyond are very dangerous.  The guards eye you dubiously, but agree to let you by when you have achieved the experience level {wanted}.",
+          "progress": "The guards here simply will not permit anyone below level {wanted} to pass.",
+          "complete": "The guards acknowledge that you have indeed reached level {wanted}.  Do you wish to pass at this time?",
+          "rollover": "(reach level {wanted})"
+        },
+        "primarySkills": {
+          "quest": "The guard post here is manned by retired heroes.  They will not let you pass until you can prove you have mastered {wanted}.",
+          "progress": "The retired heroes set you a series of tests, which you fail miserably.  Clearly you have not mastered {wanted}.",
+          "complete": "The retired heroes set you a series of tests, which you pass easily, demonstrating your mastery of {wanted}.  Do you wish to pass?",
+          "rollover": "(requires {wanted})"
+        },
+        "resources": {
+          "quest": "The guards here are charging a toll of all travelers.  They will let you pass for {wanted}.",
+          "progress": "Since you have not brought {wanted}, the guards forbid you passage.",
+          "complete": "The guards here are charging a toll of all travelers.  They will let you pass for {wanted}.  Do you wish to pay the toll?",
+          "rollover": "(seeks {wanted})"
+        },
+        "artifacts": {
+          "quest": "A powerful wizard owns this tower.  He refuses to let you pass unless you bring him the {wanted}.",
+          "progress": "The wizard is admant.  Without the {wanted}, none will pass.",
+          "complete": "The wizard agrees to let you by in exchange for the {wanted}.  Do wish to pass at this time?",
+          "rollover": "(seeks {wanted})"
+        },
+        "creatures": {
+          "quest": "The King wants to see some {wanted}.  In order for him to do so we need to look outside the kingdom.  Bring us them and we'll let you through.",
+          "progress": "I am sorry, but the King wants to only see {wanted}, nothing else will do.",
+          "complete": "Excellent!  You have found the {wanted} the King is so anxious to see.  Let them go with us and you may pass.",
+          "rollover": "(seeks {wanted})"
+        },
+        "hero": {
+          "quest": "The guards here say they have orders to only let {wanted} pass.",
+          "progress": "The guards here will only let {wanted} pass.",
+          "complete": "At last, it is {wanted}.  Do you wish to pass?",
+          "rollover": "(seeks {wanted})"
+        },
+        "player": {
+          "quest": "The guards here say they will only let those who fly the {wanted} flag pass.",
+          "progress": "The guards here will only let those who fly the {wanted} flag pass.",
+          "complete": "The guards note your {wanted} flag and offer to let you pass.  Do you accept?",
+          "rollover": "(seeks hero with {wanted} flag)"
+        },
+        "beatenHero": {
+          "quest": "The guards here protect the lands beyond from the depredations of {wanted}.  They will not let anyone pass so long as the threat remains.",
+          "progress": "The guards still fear {wanted}, so you cannot pass.",
+          "complete": "Now that you have vanquished {wanted}, the threat is gone.  Do you wish to pass?",
+          "rollover": "(defeat {wanted})"
+        },
+        "beatenMonster": {
+          "quest": "The Belted Knights of Erathia guard this tower.  They will only let one of their own pass.  To join the order, you must first defeat the {wanted} of the {region} region.",
+          "progress": "The Belted Knights still will not let you pass, so you have not conquered the {wanted} of the {region} region.",
+          "complete": "News of your defeat of the {wanted} of the {region} region traveled quickly.  Do you wish to pass, oh newly Belted Knight?",
+          "rollover": "(defeat {wanted})"
+        }
+      },
+      {
+        "empty": "Time has run out.  You will never pass here.",
+        "level": {
+          "quest": "I am sorry, but this is a guildhouse, and only those who are experienced enough can join.  Only those who are part of the guildhouse may pass.  Until you reach level {wanted}, you may not join.",
+          "progress": "There is no way we're going to let a wimp like you into our guild.  Not until you are {wanted} level can you join.",
+          "complete": "Now that you have reached {wanted} level you may join our guild.  Membership is free.  Do you wish to pass at this time?",
+          "rollover": "(reach level {wanted})"
+        },
+        "primarySkills": {
+          "quest": "Only those who have reached {wanted} are allowed to pass.  Our reasons are our own.",
+          "progress": "You have not reached {wanted}, go away.",
+          "complete": "You have reached {wanted}.  Do you wish to pass?",
+          "rollover": "(requires {wanted})"
+        },
+        "resources": {
+          "quest": "All people must pay the King's Road Tax.  It is {wanted}.  Unless you pay it we will not let you pay.",
+          "progress": "That is not enough.  The King's Road Tax is {wanted}.",
+          "complete": "If you give us the King's Road Tax of {wanted} we will let you pass.  Do you agree?",
+          "rollover": "(seeks {wanted})"
+        },
+        "artifacts": {
+          "quest": "This gate can only be opened with a very special key.  Bring back the {wanted} and you will be able to pass.",
+          "progress": "You have not yet found the key, without the {wanted} you cannot pass.",
+          "complete": "Using the {wanted} you may open the gate and pass through.  Do you wish to pass at this time?",
+          "rollover": "(seeks {wanted})"
+        },
+        "creatures": {
+          "quest": "Each year during our Festival of Life we need some {wanted}.  Bring some or don't bother coming back.  It is the only way you will pass.",
+          "progress": "Nothing but {wanted} will do for our Festival.  Begone until you have them.",
+          "complete": "Excellent!  You may pass if you give us the {wanted}.  Will you make the exchange now?",
+          "rollover": "(seeks {wanted})"
+        },
+        "hero": {
+          "quest": "The guards here say they have orders to only let {wanted} pass.",
+          "progress": "The guards here will only let {wanted} pass.",
+          "complete": "At last, it is {wanted}.  Do you wish to pass?",
+          "rollover": "(seeks {wanted})"
+        },
+        "player": {
+          "quest": "The guards here say they will only let those who fly the {wanted} flag pass.",
+          "progress": "The guards here will only let those who fly the {wanted} flag pass.",
+          "complete": "The guards note your {wanted} flag and offer to let you pass.  Do you accept?",
+          "rollover": "(seeks hero with {wanted} flag)"
+        },
+        "beatenHero": {
+          "quest": "The guards were placed here in order to keep out {wanted}, a hero of great power and evil intentions towards their people.  Until they are defeated no one shall pass.",
+          "progress": "{wanted} is still running around on the loose.",
+          "complete": "Since {wanted} has been defeated and is no longer a threat the guards may let people pass.  Do you wish to pass at this time?",
+          "rollover": "(defeat {wanted})"
+        },
+        "beatenMonster": {
+          "quest": "{wanted} are running loose out there.  We can't open the doors until each and every one is driven from the land.",
+          "progress": "The {wanted} are still running loose.",
+          "complete": "Now that the {wanted} are gone we can open our doors.  Would you like to enter at this time?",
+          "rollover": "(defeat {wanted})"
+        }
+      },
+      {
+        "empty": "Time has run out.  You will never pass here.",
+        "level": {
+          "quest": "We have a problem with our King.  He doesn't like to be surrounded by immature people.  Therefore you need to be of {wanted} level in order to pass through.",
+          "progress": "Only when you are level {wanted} will our King stand for your presence.",
+          "complete": "Excellent!  Now that you are {wanted} level our King will not have any problems with you.  Do you wish to pass at this time?",
+          "rollover": "(reach level {wanted})"
+        },
+        "primarySkills": {
+          "quest": "A fair maiden languishes within the tower and only allows those who impress her to pass through.  You would need a {wanted} in order to impress her.",
+          "progress": "She laughs because you have not yet reached {wanted}, and are not impressive.",
+          "complete": "She is very impressed by you because you have reached {wanted}.  Do you wish to pass now?",
+          "rollover": "(requires {wanted})"
+        },
+        "resources": {
+          "quest": "We are quite sorry, but we refuse to move out of here and let you through.  If you were to bring us {wanted} then we could move into another, comfortable home.",
+          "progress": "For that pathetic amount we couldn't buy a shack.  We'll need at least {wanted} in order to have a good home.",
+          "complete": "Now that is the right kind of money.  With {wanted} we can build or buy ourselves a nice place.  You give it here and we let you pass, eh?",
+          "rollover": "(seeks {wanted})"
+        },
+        "artifacts": {
+          "quest": "A small, henpecked man preers over the gate.  \"No one may pass.  My dog ate my wife's {wanted} and I'm not leaving here until I find a replacement.\"",
+          "progress": "Sorry, that won't fool her.  You need the {wanted} in order to get me to leave.",
+          "complete": "\"Give it here and you can pass.  Want a dog?  Just kidding, will you give {wanted} to me?\"",
+          "rollover": "(seeks {wanted})"
+        },
+        "creatures": {
+          "quest": "A mercenary troop occupies this tower.  They say they will let you pass if you bring them {wanted} as recruits.",
+          "progress": "The mercenaries still require {wanted} before you may pass.",
+          "complete": "The mercenaries agree to let you pass in exchange for {wanted} as recruits.  Do you wish to make the exchange now?",
+          "rollover": "(seeks {wanted})"
+        },
+        "hero": {
+          "quest": "The guards here say they have orders to only let {wanted} pass.",
+          "progress": "The guards here will only let {wanted} pass.",
+          "complete": "At last, it is {wanted}.  Do you wish to pass?",
+          "rollover": "(seeks {wanted})"
+        },
+        "player": {
+          "quest": "The guards here say they will only let those who fly the {wanted} flag pass.",
+          "progress": "The guards here will only let those who fly the {wanted} flag pass.",
+          "complete": "The guards note your {wanted} flag and offer to let you pass.  Do you accept?",
+          "rollover": "(seeks hero with {wanted} flag)"
+        },
+        "beatenHero": {
+          "quest": "The Queen wants {wanted} to be taught a lesson because they insulted her, calling her a fat old hag.  Until this is done she has closed the borders.",
+          "progress": "{wanted} has still not yet been taught a lesson.",
+          "complete": "You have taught {wanted} a lesson so the Queen will allow people to pass.  Do you wish to at this time?",
+          "rollover": "(defeat {wanted})"
+        },
+        "beatenMonster": {
+          "quest": "Our doors do not open for anyone.  Prove your loyalty by defeating our enemies, the {wanted}.  Only then will you be allowed to pass.",
+          "progress": "You have not yet proved your loyalty by defeating the {wanted}.  Leave us.",
+          "complete": "Your loyalty has been proven by defeating the {wanted}.  Do you wish to pass at this time?",
+          "rollover": "(defeat {wanted})"
+        }
+      }
+    ]
   }
 }

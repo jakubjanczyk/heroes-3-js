@@ -3,7 +3,11 @@ import { canDismissStack, moveStack, splitStack } from '../../../game/heroes/arm
 import { describeCreatureWindows } from '../../../game/heroes/creature-window.js'
 import { getGarrison, getHeroArmy } from '../../../game/heroes/hero-army.js'
 import { heroById } from '../../../game/heroes/state/hero-details.js'
-import { garrisonCreatures, garrisonOwner } from '../../../game/heroes/state/map-objects.js'
+import {
+  doGarrisonCreaturesStay,
+  garrisonCreatures,
+  garrisonOwner
+} from '../../../game/heroes/state/map-objects.js'
 import { hasCreatures } from '../../../game/heroes/town-garrison.js'
 import { heroOwner, viewingPlayer } from '../../../game/state/queries.js'
 import {
@@ -61,6 +65,7 @@ export const registerGarrisonsModule = defineModule(
       emit(APP_UI_GARRISON_UPDATED, {
         entityId,
         owner: garrisonOwner(current, entityId),
+        creaturesStay: doGarrisonCreaturesStay(current, entityId),
         garrison: getGarrison({ entity: { garrison: creatures }, definitions }),
         hero: {
           id: heroId,
@@ -95,7 +100,8 @@ export const registerGarrisonsModule = defineModule(
       const { heroId, entityId } = visit
       const armies = {
         garrison: garrisonCreatures(state.get(), entityId),
-        hero: heroById(state.get(), heroId).army
+        hero: heroById(state.get(), heroId).army,
+        creaturesStay: doGarrisonCreaturesStay(state.get(), entityId)
       }
       const changed = changeArmies(armies)
       if (!changed) {

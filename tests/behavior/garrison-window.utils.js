@@ -57,8 +57,16 @@ export async function shiftClickGarrisonWindowSlot(user, slot) {
   await shiftClick(user, getSlot(GARRISON_LIST, slot))
 }
 
+export async function shiftClickGarrisonWindowHeroSlot(user, slot) {
+  await shiftClick(user, getSlot(HERO_LIST, slot))
+}
+
 export async function hoverGarrisonWindowSlot(user, slot) {
   await user.hover(getSlot(GARRISON_LIST, slot))
+}
+
+export async function hoverGarrisonWindowHeroSlot(user, slot) {
+  await user.hover(getSlot(HERO_LIST, slot))
 }
 
 async function clickButton(user, name) {
