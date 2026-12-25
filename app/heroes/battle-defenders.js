@@ -118,7 +118,7 @@ const dwellingGuards = {
     emit(APP_FACT_DWELLING_GUARDS_CHANGED, { entityId, count: 0 })
     emit(APP_FACT_DWELLING_FLAGGED, { entityId, entityType, owner: heroOwner(state.get(), heroId) })
   },
-  afterWin({ emit, heroId, started: { entityId } }) {
+  showAfterWin({ emit, heroId, started: { entityId } }) {
     emit(APP_UI_DWELLING_RECRUIT_OPEN_REQUESTED, { heroId, entityId })
   },
   lose({ emit, started: { entityId }, survivors }) {
@@ -192,7 +192,7 @@ const mineGuards = {
     emit(APP_FACT_MINE_GUARDS_CHANGED, { entityId, stacks: [] })
     emit(APP_FACT_MINE_CAPTURED, { entityId, entityType, owner: heroOwner(state.get(), heroId) })
   },
-  afterWin({ emit }) {
+  showAfterWin({ emit }) {
     emit(APP_UI_NOTICE_OPENED, { title: null, message: MINE_RESTORED })
   },
   lose({ emit, started: { entityId }, survivors }) {
@@ -244,7 +244,7 @@ const mapGarrison = {
     emit(APP_FACT_GARRISON_CREATURES_CHANGED, { entityId, garrison: [] })
     emit(APP_FACT_GARRISON_CAPTURED, { entityId, owner: heroOwner(state.get(), heroId) })
   },
-  afterWin({ emit, heroId, started: { entityId } }) {
+  showAfterWin({ emit, heroId, started: { entityId } }) {
     emit(APP_UI_GARRISON_OPEN_REQUESTED, { heroId, entityId })
   },
   lose(fought) {
