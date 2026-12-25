@@ -1,4 +1,8 @@
-import { setStyleVar } from '../../../engine/layers/dom-layer-utils.js'
+import {
+  compactMap,
+  forEachTileRegion,
+  setStyleVar
+} from '../../../engine/layers/dom-layer-utils.js'
 import { clamp } from '../../../engine/math-utils.js'
 import { isDwelling, isMine, isTown } from '../../../game/domain/entity-queries.js'
 import { FOOTPRINT_BLOCKER_KIND } from '../../../game/footprint-utils.js'
@@ -22,6 +26,7 @@ import {
   APP_FACT_HERO_SECONDARY_SKILL_LEARNED,
   APP_FACT_MINE_CAPTURED,
   APP_FACT_PLAYER_VANQUISHED,
+  APP_FACT_TOWN_BUILDING_BUILT,
   APP_FACT_TOWN_CAPTURED,
   APP_FACT_WORLD_READY,
   APP_UI_CAMERA_UPDATED,
@@ -118,6 +123,10 @@ export const registerMinimapViewModule = defineModule(
       setStyleVar(marker, '--minimap-marker-y', `${((tile.y + 0.5) / map.height) * 100}%`)
     }
 
+    function addRegion({ x, y, width, height, value }) {
+      if (value !== null) addTile(x, y, width, height)
+    }
+
     function renderTerrain() {
       if (!map || !minimapTerrain || typeof createElement !== 'function') {
         return
@@ -125,25 +134,32 @@ export const registerMinimapViewModule = defineModule(
 
       clearNode(minimapTerrain)
       flaggedObjectTilesById = new Map()
-      tileElements = []
+      const sparse = compactMap(map)
+      tileElements = sparse ? [] : new Array(map.width * map.height)
+      minimapTerrain.style.backgroundColor = sparse ? 'black' : ''
+      forEachTileRegion(map, sparse ? tileKey : () => true, addRegion)
+    }
 
-      for (let y = 0; y < map.height; y += 1) {
-        for (let x = 0; x < map.width; x += 1) {
-          const tile = createElement('div')
-          paintTile(tile, { x, y })
-          tile.dataset.x = String(x)
-          tile.dataset.y = String(y)
-          minimapTerrain.appendChild(tile)
-          tileElements.push(tile)
+    // Never combine distinct flag owners, even while their colours happen to match.
+    function tileKey(x, y) {
+      const tile = { x, y }
+      if (!isExplored(tile)) return null
+      return getFlaggedObjectCovering(tile) ?? getTileClassName(tile)
+    }
 
-          const flaggedObject = getFlaggedObjectCovering({ x, y })
-          if (flaggedObject) {
-            flaggedObjectTilesById.set(flaggedObject.id, [
-              ...(flaggedObjectTilesById.get(flaggedObject.id) ?? []),
-              tile
-            ])
-          }
-        }
+    function addTile(x, y, width = 1, height = 1) {
+      const tile = createElement('div')
+      paintTile(tile, { x, y })
+      tile.dataset.x = String(x)
+      tile.dataset.y = String(y)
+      if (compactMap(map)) {
+        tile.style.gridArea = `${y + 1} / ${x + 1} / span ${height} / span ${width}`
+      } else tileElements[y * map.width + x] = tile
+      minimapTerrain.appendChild(tile)
+      const object = getFlaggedObjectCovering({ x, y })
+      if (object) {
+        if (!flaggedObjectTilesById.has(object.id)) flaggedObjectTilesById.set(object.id, [])
+        flaggedObjectTilesById.get(object.id).push(tile)
       }
     }
 
@@ -154,18 +170,38 @@ export const registerMinimapViewModule = defineModule(
       }
     }
 
-    // The towns are drawn again only when tiles were explored, since one may have come into view.
+    // A move usually exposes a narrow crescent. Group only the new tiles
+    // inside its bounds, leaving previously painted regions untouched.
+    function addExplored(tiles) {
+      const fresh = new Set()
+      const bounds = { left: map.width, top: map.height, right: 0, bottom: 0 }
+      for (const { x, y } of tiles) {
+        fresh.add(y * map.width + x)
+        bounds.left = Math.min(bounds.left, x)
+        bounds.right = Math.max(bounds.right, x + 1)
+        bounds.top = Math.min(bounds.top, y)
+        bounds.bottom = Math.max(bounds.bottom, y + 1)
+      }
+      forEachTileRegion(
+        map,
+        (x, y) => (fresh.has(y * map.width + x) ? tileKey(x, y) : null),
+        addRegion,
+        bounds
+      )
+    }
+
     function renderExplored() {
+      if (!minimapTerrain || !shownState) return
       const current = state.get()
       const explored = tilesExploredSince(shownState, current, viewingPlayer(current))
       shownState = current
-      for (const tile of explored) {
-        paintTile(tileElements[tile.y * map.width + tile.x], tile)
+      if (!explored.length) return
+      if (compactMap(map)) addExplored(explored)
+      else {
+        for (const tile of explored) paintTile(tileElements[tile.y * map.width + tile.x], tile)
       }
-      if (explored.length > 0) {
-        renderTowns()
-        renderHeroes()
-      }
+      renderTowns()
+      renderHeroes()
     }
 
     function renderExploration() {
@@ -359,9 +395,7 @@ export const registerMinimapViewModule = defineModule(
         {
           type: APP_FACT_HERO_MOVED,
           handler: (event) => {
-            if (tileElements.length > 0) {
-              renderExplored()
-            }
+            renderExplored()
 
             const tile = event.detail?.to
             const marker = heroMarkersById.get(event.detail?.heroId)
@@ -375,9 +409,7 @@ export const registerMinimapViewModule = defineModule(
         {
           type: APP_FACT_HERO_SECONDARY_SKILL_LEARNED,
           handler: () => {
-            if (tileElements.length > 0) {
-              renderExplored()
-            }
+            renderExplored()
           }
         },
         {
@@ -412,11 +444,10 @@ export const registerMinimapViewModule = defineModule(
           type: APP_FACT_TOWN_CAPTURED,
           handler: () => {
             renderTowns()
-            if (tileElements.length > 0) {
-              renderExplored()
-            }
+            renderExplored()
           }
         },
+        { type: APP_FACT_TOWN_BUILDING_BUILT, handler: renderExplored },
         { type: APP_UI_DEV_FOG_OF_WAR_CHANGED, handler: renderExploration },
         {
           type: APP_UI_CAMERA_UPDATED,
@@ -440,6 +471,7 @@ export const registerMinimapViewModule = defineModule(
       APP_FACT_DWELLING_FLAGGED,
       APP_FACT_MINE_CAPTURED,
       APP_FACT_PLAYER_VANQUISHED,
+      APP_FACT_TOWN_BUILDING_BUILT,
       APP_FACT_TOWN_CAPTURED,
       APP_UI_CAMERA_UPDATED,
       APP_UI_DEV_FOG_OF_WAR_CHANGED

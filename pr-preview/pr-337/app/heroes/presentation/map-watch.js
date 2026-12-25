@@ -1,8 +1,9 @@
 import { griffinFlock } from './griffin-flock.js'
 
 // The gallery uses the same keyframes in creature-art.css. On a busy map
-// wake only at a pose change, with four offsets so neighbours move separately.
+// wake only at a pose change, with neighbouring stacks half a cycle apart.
 const cycle = 5300
+const phases = 16
 const watch = [
   [70, 7],
   [86, 0]
@@ -17,12 +18,19 @@ const flap = [
 ]
 
 function stagger(frames) {
-  return [0, 1300, 2700, 4000].map((offset) => ({
-    offset,
+  return Array.from({ length: phases }, (_, index) => ({
+    offset: (index * cycle) / phases,
     frames,
     sprites: new Set(),
     pose: 0
   }))
+}
+
+// Spread repaints over time while keeping each one local. Each 8 × 4
+// block has two groups arranged like the squares of a chessboard.
+function phaseAt(x, y) {
+  const block = 7 * Math.floor(x / 8) + 13 * Math.floor(y / 4)
+  return (block + ((x + y) % 2) * (phases / 2)) % phases
 }
 
 function show(sprite, pose) {
@@ -88,7 +96,10 @@ export function mapAnimations(layer) {
         return
       }
       const sequence = kind === 'griffin' ? custom : guards
-      const group = sequence[(Number(tileX) + 3 * Number(tileY)) & 3]
+      const group = sequence[phaseAt(Number(tileX), Number(tileY))]
+      if (visible && document.documentElement.hasAttribute('data-unit-fallback')) {
+        sprite.style.setProperty('--watch-delay', `-${group.offset}ms`)
+      }
       track(group, sprite, visible && sprite.parentNode === layer)
     },
     update() {

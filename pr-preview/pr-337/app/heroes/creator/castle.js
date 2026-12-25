@@ -35,19 +35,29 @@ function gradients(view, name, { season, keep, ids } = {}) {
   })
 }
 
+function registerPaint(view, entry) {
+  return view.CSS.paintWorklet.addModule(new URL(entry, import.meta.url))
+}
+
+// The ground is the only paint worklet used alongside the gradient buildings.
+// Load the rest of the painters only when the corresponding renderer is needed.
+async function paintFallback(view) {
+  await registerPaint(view, '../paint/register.js')
+  return paintSizes()
+}
+
 async function install(document) {
   const view = document.defaultView
   const params = new URLSearchParams(view.location.search)
   const season = Math.max(0, ['day', 'sunset', 'winter'].indexOf(params.get('castle')))
   const keep = params.get('keep') === 'wasm'
-  const entry = keep ? '../paint/keep/register.js' : '../paint/register.js'
-  const registration = view.CSS.paintWorklet.addModule(new URL(entry, import.meta.url))
+  const registration = registerPaint(view, keep ? '../paint/keep/register.js' : './castle-paint.js')
   const styles =
     params.get('townArt') === 'paint'
-      ? paintSizes()
+      ? paintFallback(view)
       : gradients(view, 'castle', { season, keep }).catch((error) => {
           console.error(error)
-          return paintSizes()
+          return paintFallback(view)
         })
   const [, css] = await Promise.all([registration, styles])
   await adopt(document, css)
@@ -82,7 +92,28 @@ export function prepareCastle(document) {
 }
 
 async function adopt(document, css) {
-  const sheet = new document.defaultView.CSSStyleSheet()
+  // A linked sheet lets Chrome defer parsing unused declarations. Keep the
+  // constructed-sheet path for paint mode and sites that disallow blob URLs.
+  const view = document.defaultView
+  if (typeof css !== 'string') {
+    const link = document.createElement('link')
+    const url = view.URL.createObjectURL(css)
+    try {
+      link.rel = 'stylesheet'
+      link.href = url
+      const loaded = await new Promise((resolve) => {
+        link.onload = () => resolve(true)
+        link.onerror = () => resolve(false)
+        document.head.append(link)
+      })
+      if (loaded) return
+      link.remove()
+      css = await css.text()
+    } finally {
+      view.URL.revokeObjectURL(url)
+    }
+  }
+  const sheet = new view.CSSStyleSheet()
   await sheet.replace(css)
   document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet]
 }
@@ -100,6 +131,9 @@ export function prepareUnits(document, id) {
         document.documentElement.dataset.unitFallback = ''
         unitSheets.delete(document)
         console.error(error)
+        if (view.CSS?.paintWorklet) {
+          return registerPaint(view, '../paint/register.js').catch((cause) => console.error(cause))
+        }
       })
     sheets = { base, motion: new Map() }
     unitSheets.set(document, sheets)

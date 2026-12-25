@@ -32,8 +32,8 @@ export function griffinFlock(layer) {
     }
   }
   function update() {
-    if (planes && nearby.size < 96) clear()
-    if (planes || nearby.size < 160) return
+    if (planes && nearby.size < 32) clear()
+    if (planes || nearby.size < 48) return
     planes = [0, 1, 2].map((phase) => {
       const plane = document.createElement('div')
       plane.className = 'griffin-flight'
@@ -50,6 +50,8 @@ export function griffinFlock(layer) {
       if (kind !== 'royal_griffin' && (kind !== 'griffin' || custom)) return
       if (visible && sprite.parentNode === layer) {
         if (nearby.has(sprite)) return
+        const { tileX, tileY } = sprite.dataset
+        sprite.style.setProperty('--flap-start', `-${(Number(tileX) + 3 * Number(tileY)) % 4}s`)
         if (planes) mount(sprite)
         else nearby.set(sprite, null)
       } else if (nearby.has(sprite)) {

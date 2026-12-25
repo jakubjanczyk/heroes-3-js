@@ -1,4 +1,4 @@
-import { renderFogLayer, revealFogTiles } from '../../engine/layers/fog-layer.js'
+import { renderFogLayer } from '../../engine/layers/fog-layer.js'
 import { isTileExplored, tilesExploredSince, viewingPlayer } from '../../game/state/queries.js'
 import {
   APP_FACT_HERO_MOVED,
@@ -16,7 +16,7 @@ export const registerFogViewModule = defineModule(
     const createElement = env.document?.createElement?.bind(env.document)
 
     let map = null
-    let covers = new Map()
+    let reveal
     let shownState = null
 
     function renderFog() {
@@ -26,7 +26,7 @@ export const registerFogViewModule = defineModule(
 
       const current = state.get()
       const player = viewingPlayer(current)
-      covers = renderFogLayer({
+      reveal = renderFogLayer({
         container: fogLayer,
         map,
         isExplored: (tile) => isTileExplored(current, player, tile),
@@ -37,7 +37,7 @@ export const registerFogViewModule = defineModule(
 
     function revealExplored() {
       const current = state.get()
-      revealFogTiles(covers, tilesExploredSince(shownState, current, viewingPlayer(current)))
+      reveal?.(tilesExploredSince(shownState, current, viewingPlayer(current)))
       shownState = current
     }
 

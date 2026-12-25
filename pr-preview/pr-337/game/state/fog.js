@@ -6,10 +6,19 @@ export function isInSight(center, tile, radius) {
   return Math.round(Math.hypot(tile.x - center.x, tile.y - center.y)) <= radius
 }
 
+// The fog and minimap both ask for this diff after a step. Remember only
+// the exact pair of masks, without retaining a chain of previous game states.
+const changes = new WeakMap()
+
+export function revealedIndices(previous, explored) {
+  return changes.get(explored)?.get(previous)
+}
+
 function reveal(fog, { player, center, radius }) {
   const { width, height } = fog
   const previous = fog.explored[player] ?? new Uint8Array(width * height)
   let explored = previous
+  const added = []
 
   for (
     let y = Math.max(0, center.y - radius);
@@ -27,10 +36,12 @@ function reveal(fog, { player, center, radius }) {
           explored = new Uint8Array(previous)
         }
         explored[index] = 1
+        added.push(index)
       }
     }
   }
 
+  if (added.length) changes.set(explored, new WeakMap([[previous, added]]))
   return explored === previous && fog.explored[player]
     ? fog
     : { ...fog, explored: { ...fog.explored, [player]: explored } }

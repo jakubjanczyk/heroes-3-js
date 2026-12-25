@@ -42,25 +42,25 @@ function createEntityElement(entityEl, entity, entityStyle, center) {
   return entityEl
 }
 
-export function renderEntityLayer({ container, map, entities, createElement, getEntityStyle }) {
+export function entityRenderer({ map, createElement, getEntityStyle }) {
   const makeElement = getLayerElementFactory(createElement)
-  clearLayerContainer(container)
-  if (typeof getEntityStyle !== 'function') {
-    return
-  }
-  const origin = getMapCenteredOrigin({
-    width: container.clientWidth ?? 0,
-    height: container.clientHeight ?? 0,
-    map
-  })
-
-  for (const entity of entities) {
+  const origin = getMapCenteredOrigin()
+  return (entity) => {
     const entityStyle = getEntityStyle({ entity, map })
-    if (entityStyle) {
-      const center = getTileCenter({ map, tile: entity.tile, origin })
-      const entityEl = createEntityElement(makeElement('div'), entity, entityStyle, center)
-      appendParts(entityEl, entity, entityStyle.parts ?? [], makeElement)
-      container.appendChild(entityEl)
-    }
+    if (!entityStyle) return
+    const center = getTileCenter({ map, tile: entity.tile, origin })
+    const element = createEntityElement(makeElement('div'), entity, entityStyle, center)
+    appendParts(element, entity, entityStyle.parts ?? [], makeElement)
+    return element
+  }
+}
+
+export function renderEntityLayer({ container, entities, ...options }) {
+  clearLayerContainer(container)
+  if (typeof options.getEntityStyle !== 'function') return
+  const render = entityRenderer(options)
+  for (const entity of entities) {
+    const element = render(entity)
+    if (element) container.appendChild(element)
   }
 }

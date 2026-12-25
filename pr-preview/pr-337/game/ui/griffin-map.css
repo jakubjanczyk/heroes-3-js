@@ -339,15 +339,6 @@
     animation: griffin-ruffle 3.8s ease-in-out infinite;
     animation-delay: var(--flap-start, 0s);
   }
-  .entity--monster:nth-child(4n + 1) {
-    --flap-start: -1s;
-  }
-  .entity--monster:nth-child(4n + 2) {
-    --flap-start: -2s;
-  }
-  .entity--monster:nth-child(4n + 3) {
-    --flap-start: -3s;
-  }
   .griffin-flight {
     animation: griffin-fold 2.8s steps(1) infinite;
   }
