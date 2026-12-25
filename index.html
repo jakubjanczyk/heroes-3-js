@@ -41,6 +41,7 @@
     <link rel="preload" href="./game/ui/town-portal.css" as="style" />
     <link rel="preload" href="./game/ui/skeleton-transformer.css" as="style" />
     <link rel="preload" href="./game/ui/hill-fort.css" as="style" />
+    <link rel="preload" href="./game/ui/garrison-window.css" as="style" />
     <link rel="preload" href="./game/ui/university.css" as="style" />
     <link rel="preload" href="./game/ui/mage-guild.css" as="style" />
     <link rel="preload" href="./game/ui/secondary-skill-icon.css" as="style" />
@@ -242,15 +243,17 @@
     <link rel="modulepreload" href="./game/heroes/score.js" />
     <link rel="modulepreload" href="./game/heroes/victory-condition.js" />
     <link rel="modulepreload" href="./app/heroes/modules/game-end-view.module.js" />
+    <link rel="modulepreload" href="./app/heroes/modules/garrison-view.module.js" />
+    <link rel="modulepreload" href="./app/heroes/presentation/army-rearranging.js" />
+    <link rel="modulepreload" href="./game/heroes/army-exchange.js" />
+    <link rel="modulepreload" href="./app/heroes/presentation/split-window.js" />
+    <link rel="modulepreload" href="./app/heroes/presentation/player-flag.js" />
     <link rel="modulepreload" href="./app/heroes/modules/garrisons.module.js" />
     <link rel="modulepreload" href="./app/heroes/modules/hero-army.module.js" />
-    <link rel="modulepreload" href="./game/heroes/army-exchange.js" />
     <link rel="modulepreload" href="./app/heroes/modules/hero-artifacts.module.js" />
     <link rel="modulepreload" href="./app/heroes/modules/hero-dismissal.module.js" />
     <link rel="modulepreload" href="./game/heroes/hero-dismissal.js" />
     <link rel="modulepreload" href="./app/heroes/modules/hero-exchange-view.module.js" />
-    <link rel="modulepreload" href="./app/heroes/presentation/army-rearranging.js" />
-    <link rel="modulepreload" href="./app/heroes/presentation/split-window.js" />
     <link rel="modulepreload" href="./app/heroes/presentation/artifacts.js" />
     <link rel="modulepreload" href="./app/heroes/presentation/secondary-skill-icon.js" />
     <link rel="modulepreload" href="./app/heroes/modules/hero-levels.module.js" />
@@ -271,7 +274,6 @@
     <link rel="modulepreload" href="./app/heroes/presentation/found-resources-box.js" />
     <link rel="modulepreload" href="./app/heroes/presentation/info-box-states.js" />
     <link rel="modulepreload" href="./app/heroes/presentation/kingdom-overview-box.js" />
-    <link rel="modulepreload" href="./app/heroes/presentation/player-flag.js" />
     <link rel="modulepreload" href="./app/heroes/presentation/town-box.js" />
     <link rel="modulepreload" href="./app/heroes/presentation/turn-box.js" />
     <link rel="modulepreload" href="./app/heroes/modules/info-popup.module.js" />
@@ -1183,6 +1185,61 @@
               <svg class="town-hall__cross" viewBox="0 0 24 16" aria-hidden="true"><path d="M7 2 L17 14 M17 2 L7 14" /></svg>
             </button>
           </div>
+        </section>
+      </div>
+    </template>
+
+    <template id="garrison-window-template">
+      <div class="town-hall-backdrop">
+        <section class="garrison-window message-box" role="dialog" aria-modal="true" aria-label="Garrison" tabindex="-1">
+          <h2 class="garrison-window__title">Garrison</h2>
+          <svg class="garrison-window__picture" viewBox="0 0 80 44" aria-hidden="true">
+            <path class="garrison-window__pole" d="M12 12 V1 M68 12 V1" />
+            <path class="garrison-window__banner" d="M12 1 L21 3.5 L12 6 Z M68 1 L77 3.5 L68 6 Z" />
+            <path class="garrison-window__stone" d="M20 20 h4 v3 h5 v-3 h5 v3 h5 v-3 h5 v3 h5 v-3 h5 v3 h5 v-3 h1 V42 H20 Z" />
+            <path class="garrison-window__stone garrison-window__tower" d="M2 12 h4 v3 h4 v-3 h4 v3 h4 v-3 h4 v8 h-2 V42 H4 V20 H2 Z M58 12 h4 v3 h4 v-3 h4 v3 h4 v-3 h4 v8 h-2 V42 H60 V20 H58 Z" />
+            <path class="garrison-window__gate" d="M31 42 V33 a9 7 0 0 1 18 0 V42 Z" />
+            <path class="garrison-window__bars" d="M35 28 V42 M40 26 V42 M45 28 V42 M31 34 H49 M31 38 H49" />
+            <path class="garrison-window__window" d="M12 25 v6 M68 25 v6" />
+          </svg>
+          <div class="garrison-window__armies">
+            <div class="garrison-window__row">
+              <div class="garrison-window__crest"></div>
+              <ul class="garrison-window__slots" data-army="garrison" aria-label="Garrison">
+                <li class="army-slot"></li>
+                <li class="army-slot"></li>
+                <li class="army-slot"></li>
+                <li class="army-slot"></li>
+                <li class="army-slot"></li>
+                <li class="army-slot"></li>
+                <li class="army-slot"></li>
+              </ul>
+            </div>
+            <div class="garrison-window__row">
+              <div class="garrison-window__portrait" role="img"></div>
+              <ul class="garrison-window__slots" data-army="hero" aria-label="Visiting hero army">
+                <li class="army-slot"></li>
+                <li class="army-slot"></li>
+                <li class="army-slot"></li>
+                <li class="army-slot"></li>
+                <li class="army-slot"></li>
+                <li class="army-slot"></li>
+                <li class="army-slot"></li>
+              </ul>
+            </div>
+          </div>
+          <div class="garrison-window__buttons">
+            <button class="building-window__button garrison-window__split" type="button" data-status="Split" aria-label="Split" aria-pressed="false" title="Split" disabled>
+              <svg viewBox="0 0 36 16" aria-hidden="true">
+                <path d="M5 5 m-2 0 a2 2 0 1 0 4 0 a2 2 0 1 0 -4 0 M2 15 L3.5 8 H6.5 L8 15 Z M31 5 m-2 0 a2 2 0 1 0 4 0 a2 2 0 1 0 -4 0 M28 15 L29.5 8 H32.5 L34 15 Z" />
+                <path d="M10 9 L14 5.5 V8 H22 V5.5 L26 9 L22 12.5 V10 H14 V12.5 Z" />
+              </svg>
+            </button>
+            <button class="building-window__button garrison-window__ok" type="button" aria-label="OK" aria-keyshortcuts="Enter Escape" title="OK (Enter)">
+              <svg class="town-hall__check" viewBox="0 0 24 16" aria-hidden="true"><path d="M5 8.5 L9.5 13 L19 3" /></svg>
+            </button>
+          </div>
+          <p class="garrison-window__status" role="status" aria-label="Garrison status bar"></p>
         </section>
       </div>
     </template>
