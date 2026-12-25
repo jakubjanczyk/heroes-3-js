@@ -20,13 +20,17 @@ import {
   flushMicrotasks,
   pressKey,
   readGameData,
-  setupMovementBehaviorApp
+  setupMovementBehaviorApp,
+  waitMs
 } from './app.utils.js'
+import { queryBattleScreen } from './battle.utils.js'
 import { aBonusObject, aHero, aMonster, anArtifactDefinition, aScenario } from './builders.js'
 import { aQuestGuardDefinition, aSeersHutDefinition } from './quest-objects.utils.js'
 
 const NOT_DONE = { level: 5 }
 const DONE_AT_ONCE = { level: 1 }
+const STEP_MS = 100
+const WALK_MS = 2000
 
 const questDefinitions = {
   hero: readGameData('hero.json'),
@@ -69,14 +73,15 @@ const aGuard = (quest) =>
 const edric = () => aHero().withId('hero-3').withName('Edric').ownedBy('blue').at(11, 2)
 const skeletons = () => aMonster().withId('skeletons').withType('SKELETON').withCount(10).at(9, 2)
 
-function setupQuests(entities, { eventLog } = {}) {
+function setupQuests(entities, { eventLog, movementStepDelayMs } = {}) {
   return setupMovementBehaviorApp({
     loadGameOptions: aScenario()
       .withSize(12, 3)
       .withEntities(aHero().at(2, 2), ...entities)
       .withDefinitions(questDefinitions)
       .build(),
-    eventLog
+    eventLog,
+    movementStepDelayMs
   })
 }
 
@@ -170,6 +175,23 @@ describe('The Quest Log', () => {
 
     await pressKey(user, '{Escape}')
 
+    expect(queryQuestLog()).toBeNull()
+  })
+
+  test('closes when a battle starts at the end of the walk it was opened during', async () => {
+    const { user } = await setupQuests([abrahamsHut(NOT_DONE), skeletons()], {
+      movementStepDelayMs: STEP_MS
+    })
+    confirmTileClickByDispatch(ABRAHAMS_HUT.x, ABRAHAMS_HUT.y)
+    await waitMs(WALK_MS)
+    await closeInteractionModal(user)
+    confirmTileClickByDispatch(9, 2)
+    await waitMs(STEP_MS)
+    await openQuestLog(user)
+
+    await waitMs(WALK_MS)
+
+    expect(queryBattleScreen()).toBeTruthy()
     expect(queryQuestLog()).toBeNull()
   })
 
