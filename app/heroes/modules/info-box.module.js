@@ -1,7 +1,7 @@
 import { canDismissStack } from '../../../game/heroes/army-exchange.js'
 import { calendarDateOfTurn } from '../../../game/heroes/calendar.js'
 import { describeCreatureWindow } from '../../../game/heroes/creature-window.js'
-import { getHeroArmy, getTownGarrison } from '../../../game/heroes/hero-army.js'
+import { getGarrison, getHeroArmy } from '../../../game/heroes/hero-army.js'
 import { incomeOfMine } from '../../../game/heroes/mine-income.js'
 import { getHeroLuck, getHeroMorale } from '../../../game/heroes/morale-and-luck.js'
 import { getHeroPrimarySkills } from '../../../game/heroes/primary-skills.js'
@@ -370,7 +370,7 @@ export const registerInfoBoxModule = defineModule(
 
       const { entityId, name } = selectedTown
       const current = state.get()
-      const garrison = getTownGarrison({
+      const garrison = getGarrison({
         entity: { garrison: townGarrison(current, entityId) },
         definitions
       })

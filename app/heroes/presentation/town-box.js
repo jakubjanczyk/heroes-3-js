@@ -1,4 +1,4 @@
-import { renderArmyStack } from './hero-box.js'
+import { fillArmySlots } from './hero-box.js'
 import { showInfoBoxView } from './info-box-view.js'
 
 const NO_FORT = 'No fort'
@@ -33,12 +33,7 @@ export function renderTownBox(container, document, { name, hall, fort, goldIncom
   }
   showBuilding(box.querySelector('.town-box__fort'), { ...fort, name: fort.name ?? NO_FORT })
 
-  const slots = box.querySelectorAll('.army-slot')
-  garrison.forEach((stack, index) => {
-    if (stack) {
-      slots[index].append(renderArmyStack(document, stack))
-    }
-  })
+  fillArmySlots(document, box, garrison)
 
   showInfoBoxView(container, 'town-box', box)
 }
