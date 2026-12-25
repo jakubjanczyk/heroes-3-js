@@ -118,6 +118,7 @@ export const APP_COMMAND_WAR_MACHINE_FACTORY_OPEN_REQUESTED =
 export const APP_COMMAND_WAR_MACHINE_FACTORY_BUY_REQUESTED =
   'command.warMachineFactory.buy.requested'
 export const APP_COMMAND_REFUGEE_CAMP_VISIT_REQUESTED = 'command.refugeeCamp.visit.requested'
+export const APP_COMMAND_MONOLITH_ENTER_REQUESTED = 'command.monolith.enter.requested'
 export const APP_COMMAND_THIEVES_GUILD_OPEN_REQUESTED = 'command.thievesGuild.open.requested'
 export const APP_COMMAND_SCENARIO_INFO_OPEN_REQUESTED = 'command.scenarioInfo.open.requested'
 export const APP_COMMAND_TOWN_GARRISON_STACK_MOVE_REQUESTED =

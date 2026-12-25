@@ -8,6 +8,7 @@ import * as hero from './hero.js'
 import * as hillFort from './hill-fort.js'
 import * as market from './market.js'
 import * as mine from './mine.js'
+import * as monolith from './monolith.js'
 import * as monster from './monster.js'
 import * as obstacle from './obstacle.js'
 import * as prison from './prison.js'
@@ -24,6 +25,7 @@ const presentationByKind = Object.freeze({
   BONUS_OBJECT: bonusObject,
   BORDER_GUARD: borderGuard,
   DEN_OF_THIEVES: denOfThieves,
+  MONOLITH: monolith,
   DWELLING: dwelling,
   GARRISON: garrison,
   HERO: hero,
