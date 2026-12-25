@@ -229,7 +229,10 @@ export const registerSelectionModule = defineModule(
     function finishMove({ heroId = selectedHeroId(), interaction, reachedTile }) {
       isMoving = false
       const target = routesByHeroId.get(heroId)?.target
-      if (!interaction?.kind && target && reachedTile && !sameTile(reachedTile, target)) {
+      const isStoppedShort = target && reachedTile && !sameTile(reachedTile, target)
+      const isOverWhereItStopped =
+        !interaction?.kind || sameTile(interaction.targetTile, reachedTile)
+      if (isStoppedShort && isOverWhereItStopped) {
         emitPreviewOf(heroId)
         return
       }

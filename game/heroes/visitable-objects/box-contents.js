@@ -4,6 +4,27 @@ import { MAX_SECONDARY_SKILLS } from '../secondary-skills.js'
 import { hasSpellBook, maxLearnableSpellLevel } from '../spell-book.js'
 import { getHeroSpellPoints } from '../spell-points.js'
 import { listOf } from '../word-lists.js'
+import { fillText } from './definitions.js'
+
+const CONTENTS_MESSAGES = Object.freeze({
+  learns: '{hero} learns something.',
+  'spellPoints.gained': '{hero} gains magical energy.',
+  'spellPoints.lost': '{hero} loses magical energy.',
+  'morale.rises': "{hero}'s spirits rise.",
+  'morale.drops': "{hero}'s spirits drop.",
+  'luck.rises': "{hero}'s luck increases.",
+  'luck.drops': "{hero}'s luck takes a turn for the worse.",
+  'resources.found': '{hero} has found treasure.',
+  'resources.lost': '{hero} has lost treasure.',
+  'artifacts.found': '{hero} has found treasure.',
+  'spells.one': '{hero} learns a spell.',
+  'spells.many': '{hero} learns spells.',
+  'spells.tooHigh':
+    ' Unfortunately, you do not have the wisdom to understand the spell, and you are unable to learn it.',
+  'spells.noBook': 'Unfortunately, you have no Spell Book to record the spell with.',
+  'creatures.one': "A {creatures} joins {hero}'s army.",
+  'creatures.many': "{creatures} join {hero}'s army."
+})
 
 const hasAny = (object) => Object.keys(object ?? {}).length > 0
 const total = (resources) => Object.values(resources).reduce((sum, amount) => sum + amount, 0)
@@ -115,11 +136,9 @@ function creaturesGroup({ creatures = [] }, { hero, definitions }) {
   }
 }
 
-// What opening the box gives, one message for each group that gives something, in the order
-// they are shown; one 'empty' message when nothing is given.
 export const BATTLE_DEFENDER_BOX_GUARDS = 'BOX_GUARDS'
 
-export function boxContentsGroups(contents = {}, context, treasury) {
+function contentsGroups(contents, context, treasury) {
   const resources = resourcesGains(contents, treasury)
   const groups = [
     { messageKeys: [learningKey(contents)], gains: learningGains(contents, context) },
@@ -134,6 +153,23 @@ export function boxContentsGroups(contents = {}, context, treasury) {
   const said = [spellsGroup(contents, context), creaturesGroup(contents, context)].filter(
     (group) => group?.messageKeys.length > 0
   )
-  const all = [...groups, ...said]
-  return all.length > 0 ? all : [{ messageKeys: ['empty'], gains: [] }]
+  return [...groups, ...said]
+}
+
+// One message for each group of contents that gives something, in the order they are shown.
+export function contentsNotices(contents = {}, context, treasury) {
+  return contentsGroups(contents, context, treasury).map(({ messageKeys, gains, values }) => ({
+    message: messageKeys
+      .map((key) =>
+        fillText(
+          CONTENTS_MESSAGES[key],
+          {},
+          { hero: context.hero.name, ...values },
+          context.definitions
+        )
+      )
+      .join('')
+      .trim(),
+    gains
+  }))
 }
