@@ -170,6 +170,8 @@
 
 .entity--monolith {
   background: oklch(0.48 0.14 var(--monolith-hue));
+  padding: 0;
+  font-size: 6.5px;
 }
 
 .entity--monolith[data-monolith-type$="_1"] {

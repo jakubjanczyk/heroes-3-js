@@ -38,7 +38,7 @@ Checked against the Heroes 3 wiki's raw page source (`Monolith`, `Subterranean_G
 - **The trip is saved as the hero's move** (`fact.hero.moved` with `teleported: true`), which holds where they went, so a reload needs no new roll and there is no new fact.
 - **A route ends on a monolith** and isn't planned through one: the exit may be random or under the fog.
 - **Computer heroes** don't go to monoliths yet: their targets are listed by kind (`COMPUTER_HERO_TARGET_KINDS`).
-- **Demo map**: a Two Way pair at (8, 11), near Valeska, and (30, 26), in the open field south-east of the Rampart town; a One Way Entrance at (28, 26) whose Exit is at (9, 12), below the first town. None of the four closes off a path or an object (checked by comparing what can be reached with and without them; (10, 15) would have shut off the Quest Guard at (9, 16)).
+- **Demo map**: a Two Way pair at (8, 11), near Valeska, and (30, 26), in the open field south-east of the Rampart town; a One Way Entrance at (32, 26) whose Exit is at (9, 12), below the first town. None of the four closes off a path or an object (checked by comparing what can be reached with and without them; (10, 15) would have shut off the Quest Guard at (9, 16)).
 
 ## For the build (7.9.1)
 
