@@ -1600,14 +1600,11 @@ A button lists its keys in `aria-keyshortcuts`; the screen on top takes the keys
 - [ ] Shortcuts shown in tooltip on hover over buttons
 
 ### 10.7 Save/Load System
-- [ ] Save game to named slot (extends current event log persistence)
-- [ ] Multiple save slots
-- [ ] Auto-save at start of each turn
-- [ ] Load game from save list
-- [ ] Save metadata: scenario name, date, turn number, screenshot
-- [ ] Delete old saves
-- [ ] Confirm before overwriting existing save
-- [ ] Save to IndexedDB (local) or exportable file
+The browser keeps the current game after every step. This adds games saved under a name, in four parts. See `docs/notes/2026-12-25-save-and-load.md`.
+- [ ] 10.7.1 Saving and loading: Save Game and Load Game in System Options, each with a list of the saved games; a name, a question before overwriting one and before losing the current game; each save with its scenario, in-game date and when it was saved
+- [ ] 10.7.2 Autosave on each End Turn, and Load Game in the window a lost game ends with
+- [ ] 10.7.3 Deleting a save, Reset turned into Restart Scenario with a question first, and the keys `S`, `L` and `R`
+- [ ] 10.7.4 A save downloaded as a file and opened again, to move a game to another device
 
 ---
 
@@ -1724,7 +1721,7 @@ First: the game state store, steps 1 to 4 of `docs/notes/2026-10-25-game-state-s
 51. Scenario format v2 (9.1)
 52. Multiple scenarios + selector (9.2)
 53. Keyboard shortcuts (10.6)
-54. Save/Load system (10.7)
+54. Save/Load system (10.7), in four parts: saving and loading, autosave, deleting with restart and keys, saves as files
 55. Sound effects (10.4)
 56. Music per context (10.5)
 57. Entity sprites (10.1)
