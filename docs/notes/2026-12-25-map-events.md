@@ -8,7 +8,7 @@ Roadmap 7.22, work order 80. What a scenario makes happen on its own: on a day, 
 - **7.22.1b Repeating events and events for some players**: `every`, `players`, and the computer players' resources. Done.
 - **7.22.2a Event tiles**: an invisible spot that works like a Pandora's Box nobody can refuse. Done.
 - **7.22.2b Guarded event tiles**: a battle before it gives anything. Its rules are below; its scenarios are for its own plan.
-- **7.22.3 Town events**: a timed event of one town, for its owner, which can also add a building or creatures. It uses the days, the repeats and the message of 7.22.1. Planned below, under 7.22.3.
+- **7.22.3 Town events**: a timed event of one town, for its owner, which can also add a building or creatures. It uses the days, the repeats and the message of 7.22.1. Done.
 - Not planned, expansion only: events for some difficulties only, events for neutral towns.
 
 # 7.22.1 Timed events (built)
@@ -229,7 +229,7 @@ After a reload
 
 Already covered, so no new test: each kind of content, spells above the hero's Wisdom, a full backpack and a full army (`behavior.bonus-objects.test.js`, the same code).
 
-# 7.22.3 Town events
+# 7.22.3 Town events (built)
 
 ## The rules, as checked
 
@@ -273,23 +273,16 @@ Expansion only, left out: events for neutral towns, and for some difficulties.
 - **A building the town's type doesn't have** is skipped.
 - **The message doesn't name the town**; its text is the map maker's.
 - **A building in the message** has its name under initials, as other things without a picture do (10.1 brings the pictures).
-- **Until the user says otherwise**, the two engine-only rules a player would notice are followed: the town can still build that day, and a hero there doesn't get the new building's bonus at once.
+- **Two engine-only rules a player would notice** are followed, as agreed: the town can still build that day, and a hero there doesn't get the new building's bonus at once.
 - **Demo map**: Whitemoon, day 3, for red: a Blacksmith and 10 Pikemen, with a message in our own wording. Days 2 and 4 have the map's events.
 - **Saves**: a game under way gets the town events of the days that start after it is loaded.
 
-## For the build
+## How it is built
 
-- **Refactor first** (small, its own commit in the same PR): `timedEventsOnDay` (`game/heroes/timed-events.js`) works out a whole day at once and carries each player's resources along in `held`. Town events would need the same for the buildings standing. Instead, let `startDay` (`app/heroes/modules/timed-events.module.js`) go through the day's events one at a time, each worked out from `state.get()` after the facts of the one before; `held` and `addTo` go. The messages still go into one microtask queued before the first fact. `behavior.timed-events.test.js` covers it.
-- **Rules**, `game/heroes/timed-events.js`: the day's events for a player are the map's, then those of each of `townIdsOf(state, player)` (`game/heroes/state/towns.js`), with the same `isOnDay` and `isFor`. For a town's event also: its new buildings (in `townBuildingsCatalogue(definitions, type).buildings`, not in `builtIn`) and its creatures (those whose tier has a standing dwelling, counting the event's own new ones: `recruitableCreaturesByTier`, `game/heroes/creature-recruitment.js:6`, whose last creature of a tier is the one to picture).
-- **Facts**, no new type, sent together with `emitAll` for each event:
-  - `fact.town.building.built` `{ entityId, buildingId, byEvent: true }` for each building, first, because `stockNewDwelling` (`towns.js:125`) sets the dwelling's count rather than adding to it;
-  - then `fact.timedEvent.happened` with `townId` and `creatures` added. `kingdomsSlice`, the `timedEvents` slice (day 1 not repeated by a reload), the resource bar and the victory check then need no change.
-- **State**, `townsSlice` (`game/heroes/state/towns.js`): `buildBuilding` (`:137`) leaves `builtToday` as it was when `byEvent`; a new handler of `fact.timedEvent.happened` adds `creatures` to `available` by tier.
-- **Who already reacts to a building**: the Mage Guild teaches the hero there (`mage-guild.module.js:263`), the Portal of Summoning fills (`summoning-portal.module.js:81`), the fog, town list and info box redraw. `town-visit-bonuses.module.js:55` skips a fact with `byEvent`.
-- **Message**: `openMessage` passes `describeGains` the resources, then the buildings, then the creatures (`{ type: 'creatures', joined }`, which exists). A new `building` entry in `PICTURES_BY_GAIN` (`app/heroes/presentation/visit-rewards.js`): the name as label and caption, `initialsOf(name)`.
-- **Module**: keep the towns' lists from `fact.world.ready` (`scenario.entities`, `isTown`), next to `timedEvents`.
-- **Tests**: `withTimedEvents(events)` on `aTown()` (`tests/behavior/builders.js:90`). `aTimedEvent` and the setup are in `behavior.timed-events.test.js`; the new tests go in a file of their own, so move what both use somewhere shared. In the town: `enterTownAt`, `readHallStatus`, `buildInTown`, `openFortWindow` and `readFortCard` ("Available: N"), `readMageGuildLevels` (`town-screen.utils.js`). A computer's town: the right-click popup, as `behavior.computer-towns.test.js:381` reads it.
-- **Work in progress**: 7.22.2b changes `visitable-objects.module.js`, `visits.js`, `game/heroes/state/map-objects.js` and its own section of this note; 7.19.2 changes the garrison modules, `armies.js` and `map-objects.js`. Neither touches the files above. Shared: `scenarios/scenario.json` (different entries), neighbouring roadmap lines. PR #383 drops the `isRestoring` guard from `timed-events.module.js` and moves the event names; whichever merges second needs a small merge.
+- `timed-events.module.js` goes through a day's events one at a time, each worked out from the state the one before left: for each player the map's, then those of each of their towns.
+- A town's event is saved as `fact.town.building.built` with `byEvent` for each building, then `fact.timedEvent.happened` with `townId` and `creatures`, sent together. The buildings come first, because a new dwelling's first week replaces what was for hire.
+- `byEvent` leaves the town its build of the day (`towns.js`) and gives a hero there no visit bonus (`town-visit-bonuses.module.js`).
+- `creatures` holds the creature pictured, the upgraded one when its dwelling stands; it counts by tier, so both are for hire.
 
 ## Scenarios
 
@@ -302,6 +295,7 @@ A town event
 - leaves the town its own build of the day
 - adds its creatures to those for hire
 - adds its creatures on top of the first week's of a dwelling it puts up
+- pictures its creatures as the upgraded ones when the upgraded dwelling stands
 - adds no creatures whose dwelling the town doesn't have, nor pictures them
 - shows its message without the building when the town already has it
 - happens again when it repeats, adding its creatures again

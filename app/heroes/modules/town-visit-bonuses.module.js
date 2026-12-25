@@ -13,7 +13,7 @@ import {
 import { defineModule } from '../../modules/shared/module-runtime.js'
 
 // The hero in a town visits each of its buildings that gives a bonus (`visit` in the building's
-// data), on walking in and when one is built while the hero is there.
+// data), on walking in and when the player builds one while the hero is there.
 export const registerTownVisitBonusesModule = defineModule(
   ({ emit, state }) => {
     let definitions = {}
@@ -54,6 +54,9 @@ export const registerTownVisitBonusesModule = defineModule(
         {
           type: APP_FACT_TOWN_BUILDING_BUILT,
           handler: ({ detail }) => {
+            if (detail.byEvent) {
+              return
+            }
             const town = townsById.get(detail.entityId)
             const heroId = town && heroIdAt(state.get(), town.tile)
             visitBuildings(detail.entityId, heroId, detail.buildingId)

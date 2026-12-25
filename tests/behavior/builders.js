@@ -430,6 +430,13 @@ export const aSpellDefinition = () =>
     })
   )
 
+// On day 2, once, for every player, unless told otherwise; an event of the scenario or of a town.
+export const aTimedEvent = (event = {}) => ({
+  day: 2,
+  message: 'A stranger was seen on the road.',
+  ...event
+})
+
 export const aScenario = () =>
   builder(
     {
