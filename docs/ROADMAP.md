@@ -1293,14 +1293,14 @@ In three parts; see `docs/notes/2026-12-18-creature-banks.md`:
   - [x] 7.14.1 Keymaster's Tent and Border Guard: the tent gives the player the key of its colour; the guard asks the player's heroes to pass and is gone for everyone once one has; see `docs/notes/2026-12-20-quests.md`
   - [x] 7.14.2 Border Gate: the same key, the gate stays and the player's heroes walk through it; see `docs/notes/2026-12-20-quests.md`, 7.14.2
 - [ ] Border Gates guarded by an army: the hero fights it before passing; and a test map with a gate of every colour
-- [ ] **Seer's Hut** and **Quest Guard**, in four parts, then the Quest Log; see `docs/notes/2026-12-22-seers-hut.md`
+- [x] **Seer's Hut** and **Quest Guard**, in four parts, then the Quest Log; see `docs/notes/2026-12-22-seers-hut.md`
   - [x] 7.14.3 Seer's Hut: asks for a hero level, primary skills or resources and gives its reward once a hero comes back with the quest done; the scenario sets both
   - [x] 7.14.4 Artifact and creature quests: the hero hands them over, also a part of an assembled combination artifact; see `docs/notes/2026-12-22-seers-hut.md`, 7.14.4
   - [x] 7.14.5 The other quests, in three parts; see `docs/notes/2026-12-22-seers-hut.md`, 7.14.5
     - [x] 7.14.5a Being a given hero, or flying a given colour's flag
     - [x] 7.14.5b The time limit on any quest: the seer says how many days are left, and the hut is abandoned once the last one has passed
     - [x] 7.14.5c Beating a given hero or a given group of monsters; it counts for the player who beat them, whichever of their heroes comes back
-  - [ ] 7.14.6 Quest Guard: the same quests, but it blocks the way and goes away once passed; see `docs/notes/2026-12-22-seers-hut.md`, 7.14.6
+  - [x] 7.14.6 Quest Guard: the same quests, but it blocks the way and goes away once passed; see `docs/notes/2026-12-22-seers-hut.md`, 7.14.6
 - [ ] 7.14.7 Quest Log: the button (shown disabled since 1.3) opens the list of the player's quests and what each still needs
 - [ ] The computer taking quests it can finish (8.4)
 
