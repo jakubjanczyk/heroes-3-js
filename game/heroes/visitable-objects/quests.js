@@ -179,11 +179,19 @@ export function visitQuestGiver(context) {
   }
 }
 
+const leavesTheMap = ({ definitions, entity }) =>
+  visitableDefinition(definitions, entity).goneOnceDone ? { removesEntity: true, notices: [] } : {}
+
 export function completeQuest(context) {
   const quest = openQuest(context.state, context.entity)
   const payment = quest?.pay(quest.wanted, context)
   return payment
-    ? { ...payment, gains: questReward(context, payment.left), completesQuest: true }
+    ? {
+        ...payment,
+        ...leavesTheMap(context),
+        gains: questReward(context, payment.left),
+        completesQuest: true
+      }
     : null
 }
 
