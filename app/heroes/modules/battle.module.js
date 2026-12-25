@@ -630,8 +630,9 @@ export const registerBattleModule = defineModule(
       tell(emit)
       defender.win(fought)
       emit(APP_COMMAND_HERO_EXPERIENCE_GAIN_REQUESTED, { heroId, amount: experience })
+      defender.afterWin?.(fought)
       if (!isUnseen()) {
-        defender.afterWin?.(fought)
+        defender.showAfterWin?.(fought)
       }
     }
 
