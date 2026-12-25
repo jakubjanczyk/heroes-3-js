@@ -17,7 +17,7 @@ import {
   readGameData,
   setupMovementBehaviorApp
 } from './app.utils.js'
-import { aHero, aScenario, aTown } from './builders.js'
+import { aHero, aScenario, aTimedEvent, aTown } from './builders.js'
 import { openThievesGuildOf, readThievesGuildRanking } from './town-screen.utils.js'
 
 const GIFT = 'The King sends you a gift.'
@@ -29,13 +29,6 @@ const FIRST_DAY_OF_WEEK_TWO = 8
 const COMPUTER_STARTING_WOOD_AND_ORE = 20
 const BEYOND_A_DAYS_WALK = 58
 
-const aTimedEvent = ({ day = 2, every, players, message = NEWS, resources } = {}) => ({
-  day,
-  message,
-  ...(every ? { every } : {}),
-  ...(players ? { players } : {}),
-  ...(resources ? { resources } : {})
-})
 const aGift = ({ gold = 1000, ...event } = {}) =>
   aTimedEvent({ message: GIFT, resources: { GOLD_PILE: gold }, ...event })
 const aGiftOfWood = ({ wood, ...event }) =>

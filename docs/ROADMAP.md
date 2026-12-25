@@ -197,11 +197,14 @@ As in H3: a one-line status bar between the map and the resource bar. Text only,
 - [x] Hovering a hero or town in the lists, a resource in the resource bar or the date names it; a right click shows the hero's or town's box, or the resource's or date's help popup. See `docs/notes/2026-12-03-adventure-panel-help.md`. The resource bar's income popup waits for 3.2's income items
 
 ### 2.6 Kingdom Overview Screen
-The full screen behind the Kingdom overview button (shown disabled since 1.3); the info box's small overview is 2.4b.
-- [ ] Every hero of the player in a row: portrait, primary skills, morale, luck, spell points, secondary skills, army and artifacts
-- [ ] Every town in a row: picture, name, income, its garrison and visiting hero, the creatures it can recruit
-- [ ] The player's mines by resource, the daily income of each resource and the gold total
-- [ ] Clicking a hero or town opens its screen
+The full screen behind the Kingdom overview button (shown disabled since 1.3); the info box's small overview is 2.4b. In seven parts. See `docs/notes/2026-12-25-kingdom-overview.md`.
+- [x] 2.6.1 The heroes: the button or K opens the screen, a row for each hero with portrait, primary skills, morale, luck, experience, spell points, specialty, secondary skills and army; clicking a hero opens the hero screen
+- [ ] 2.6.2 What a hero's row explains: status bar texts, and the messages and popups the hero screen has
+- [ ] 2.6.3 The heroes' artifacts: worn, Misc and the backpack
+- [ ] 2.6.4 The towns, in place of the heroes: picture, name, hall, fort, income, its garrison and visiting hero, creature growth and the creatures it can recruit; clicking a town opens it
+- [ ] 2.6.5 The player's mines by kind and the gold a day
+- [ ] 2.6.6 Controlled locations: the player's dwellings and garrisons, by kind
+- [ ] 2.6.7 Moving creatures and artifacts from the overview, also between heroes
 
 ---
 
@@ -1375,7 +1378,7 @@ In six parts. See `docs/notes/2026-12-25-map-events.md`.
   - [x] 7.22.2a An invisible spot that stops a hero walking onto it, shows the scenario's message and gives what a Pandora's Box can, to the first hero (or each, as the scenario says) of the players it names
   - [x] 7.22.2b Guarded event tiles: its message, a battle against its guards, then what the tile gives; for the player's heroes
   - [x] 7.22.2c Computer heroes set off guarded event tiles too: they fight the guards unseen and get what the tile gives; see `docs/notes/2026-12-25-computer-event-tiles.md`
-- [ ] 7.22.3 Town events: a message, resources, a building or creatures for a town's owner on a set day
+- [x] 7.22.3 Town events: on a day the scenario sets, a town's owner gets a message, resources, buildings in the town and creatures for hire there; see `docs/notes/2026-12-25-map-events.md`, 7.22.3
 
 ### 7.23 Weekly Events
 - [x] The weeks and months named, with their growth in towns: 6.3.5 and 6.3.6
@@ -1754,7 +1757,7 @@ What most real maps use and the roadmap had not planned. The data-only objects c
 78. Scouting objects (7.18)
 79. Weekly events (7.23) and tavern rumours (6.2)
 80. Map events (7.22), in six parts: one-time events, repeating events and events for some players, event tiles, guarded event tiles, computer heroes on guarded event tiles, town events
-81. Kingdom Overview screen (2.6)
+81. Kingdom Overview screen (2.6), in seven parts: the heroes, what their rows explain, their artifacts, the towns, mines and income, controlled locations, rearranging
 82. Underground level (7.21), with the Subterranean Gate (7.9)
 
 ---
