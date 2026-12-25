@@ -3,6 +3,7 @@
 import { screen, within } from '@testing-library/dom'
 import { expect } from 'vitest'
 
+import { holdRightButtonOn } from './adventure-map.utils.js'
 import { readArmySlots } from './adventure-panels.utils.js'
 import { shiftClick } from './app.utils.js'
 
@@ -79,4 +80,9 @@ export async function clickGarrisonWindowSplit(user) {
 
 export async function closeGarrisonWindow(user) {
   await clickButton(user, 'OK')
+}
+
+export async function readGarrisonPopup(user, { x, y }) {
+  await holdRightButtonOn(user, x, y)
+  return screen.getByRole('tooltip')
 }

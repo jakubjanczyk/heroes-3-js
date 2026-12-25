@@ -23,13 +23,13 @@ The Heroes 3 wiki's raw page source (`Garrison`) says enemies have to beat a gar
 - **Danger**: the hero stays on the tile beside the garrison, so that is the tile weighed for enemy heroes in reach (8.4.8d).
 - **The battle** is unseen, as every battle without the player. After a win the garrison is empty and flies the hero's flag; no garrison window opens. After a loss the hero is gone and the garrison keeps its survivors.
 - **An empty garrison** isn't a target; a hero takes it when passing through, as now (7.17.3).
-- **The player's garrison** with creatures stays a wall to computer heroes until 7.17.12, when the player can play its side.
+- **The player's garrison** with creatures stayed a wall to computer heroes until 7.17.12 (below), when the player could play its side.
 - **No new event or saved fact.**
 - **Demo map**: a neutral `GARRISON_VERTICAL` with 28 Zombies, its entrance at (52, 49), 6 steps from blue's Sir Mullich, who takes it on day 3. It closes the way to blue's own Archers' Tower at (53, 47) and nothing else that can be visited. The planned 8 Pikemen were worth only 80 experience, so blue passed them by for all of the first five days.
 
 ## Left for later
 
-- The player's garrisons (7.17.12), and leaving creatures in the computer's own (7.17.13).
+- Leaving creatures in the computer's own garrisons (7.17.13).
 - Weighing what lies behind a garrison, or behind a monster in a pass (8.4). It needs routes planned as if the garrison were open.
 - A hero standing on an Anti-Magic Garrison's tile is still weighed as if the attacker could cast (the tile's rule is 7.17.10).
 
@@ -54,7 +54,7 @@ choosing a garrison
 - blue's hero attacks a neutral garrison it is stronger than, which then flies blue's flag
 - blue's hero attacks tan's garrison it is stronger than, which then flies blue's flag
 - blue's hero leaves alone a garrison it isn't stronger than by more than a tenth
-- blue's hero leaves alone the player's garrison, however weak
+- blue's hero leaves alone the player's garrison, however weak (removed in 7.17.12)
 - blue's hero goes to a farther garrison worth more experience than a nearer small pile
 - blue's hero doesn't set out for an empty neutral garrison
 - blue's hero leaves alone an Anti-Magic Garrison it would beat only with its magic
@@ -71,7 +71,7 @@ after the battle
 
 # 7.17.12 Computer heroes attack the player's garrison (2026-12-25)
 
-Planned, not built yet.
+Built as planned. Its tests are in `tests/behavior/behavior.computer-garrisons.test.js`.
 
 ## The rules, as checked
 
@@ -95,7 +95,7 @@ How the original computer player weighs garrisons couldn't be checked: the wiki 
 - **A player's hero on the garrison** is the target, not the garrison (`openTargets` does that already).
 - **No message** that a garrison was attacked or lost, as for towns.
 - **No new event or saved fact.**
-- **Demo map**, if agreed: a red garrison near blue's Sir Mullich (57, 52), in the open so that it cuts no one off. (58, 58) has free tiles around it. Choose its creatures in the build, so that blue attacks within the first days and the player can win: too little experience and blue passes it by, as with the 8 Pikemen of 7.17.11. The red garrison at (18, 20) is too far away for blue to reach soon.
+- **Demo map**: a red `GARRISON` with 4 Champions, its entrance at (60, 44), in the open so that it cuts no one off. Blue's Sir Mullich attacks it on day 2 or 3, and it won 4 of 6 trial battles with Auto combat (3 Champions won only 1 of 4). The planned place, (58, 58), didn't work: he recruits elementals at Starcrest's dwellings on day 1 and then goes north, so he never came. By then his army also beats 25 Pikemen with 15 Archers, or 10 Crusaders.
 
 ## Left for later
 

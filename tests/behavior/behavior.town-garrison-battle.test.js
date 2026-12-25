@@ -33,7 +33,7 @@ import {
   queryBattleScreen,
   readBattleResultsMessage,
   readBattleResultsSide,
-  readBattleStacks,
+  readBattleStackNames,
   retreat,
   waitForBattleResults,
   winBattle
@@ -97,11 +97,6 @@ async function captureTown(user) {
   await winBattle(user)
   await waitMs()
 }
-
-const readBattleStackNames = () =>
-  readBattleStacks()
-    .map(({ stack }) => stack)
-    .sort()
 
 // One Angel (speed 12) against 20 Swordsmen (speed 5): the Angel moves first, to where the
 // Swordsmen walk up and attack it; its strike back kills 2 of them.

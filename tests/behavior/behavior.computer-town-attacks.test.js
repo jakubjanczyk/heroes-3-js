@@ -1,5 +1,4 @@
 // @vitest-environment jsdom
-import { within } from '@testing-library/dom'
 import { describe, expect, test } from 'vitest'
 
 import {
@@ -24,14 +23,15 @@ import {
 } from './app.utils.js'
 import {
   clickBattleButton,
-  closeBattleResults,
+  closeResultsAndWait,
   getBattleButton,
-  getBattleScreen,
   LOWEST_ROLLS,
   moveActiveStackTo,
   queryBattleScreen,
+  readBattleHeroes,
   readBattleResultsMessage,
   readBattleResultsSide,
+  readBattleStackNames,
   readBattleStacks,
   waitForBattleResults
 } from './battle.utils.js'
@@ -200,27 +200,12 @@ async function playWithAutoCombat(user) {
   await waitForBattleResults()
 }
 
-async function closeResultsAndWait(user) {
-  await closeBattleResults(user)
-  await waitMs(COMPUTER_TURN_MS)
-}
-
 async function openWhitemoon(user) {
   await user.dblClick(getTownInTownList(TOWN))
   await waitMs()
 }
 
 const readTownFlags = () => readOwnerFlags(getTownEntity('town-1'))
-
-const readBattleHeroes = () =>
-  within(getBattleScreen())
-    .queryAllByRole('img', { name: new RegExp(`^(${HERO}|${BLUE_HERO})$`) })
-    .map((figure) => figure.getAttribute('aria-label'))
-
-const readBattleStackNames = () =>
-  readBattleStacks()
-    .map(({ stack }) => stack)
-    .sort()
 
 describe('computer heroes attacking towns behavior', () => {
   describe('choosing a town', () => {
@@ -278,7 +263,7 @@ describe('computer heroes attacking towns behavior', () => {
         })
       )
 
-      expect(readBattleHeroes()).toEqual([BLUE_HERO, HERO])
+      expect(readBattleHeroes(HERO, BLUE_HERO)).toEqual([BLUE_HERO, HERO])
     })
 
     // Eleven Weaklings (660) beat the red hero's five Skeletons (300) alone, but not with the
@@ -399,7 +384,7 @@ describe('computer heroes attacking towns behavior', () => {
         })
       )
 
-      expect(readBattleHeroes()).toEqual([BLUE_HERO, HERO])
+      expect(readBattleHeroes(HERO, BLUE_HERO)).toEqual([BLUE_HERO, HERO])
     })
   })
 
@@ -408,7 +393,7 @@ describe('computer heroes attacking towns behavior', () => {
       await startBlueTurn(aGarrisonThatWins())
 
       expect({
-        heroes: readBattleHeroes(),
+        heroes: readBattleHeroes(HERO, BLUE_HERO),
         stacks: readBattleStackNames(),
         turn: readTurnBox().name
       }).toEqual({

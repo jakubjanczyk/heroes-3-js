@@ -452,6 +452,13 @@ export async function closeBattleResults(user) {
   await user.click(within(getBattleResults()).getByRole('button', { name: 'OK' }))
 }
 
+const COMPUTER_TURN_MS = 2000
+
+export async function closeResultsAndWait(user) {
+  await closeBattleResults(user)
+  await waitMs(COMPUTER_TURN_MS)
+}
+
 // Waits for the battle to be over and closes the results window, back to the adventure map.
 export async function waitForBattleToEnd() {
   await waitForBattleResults()
@@ -597,3 +604,14 @@ export function readBattleHeroSpellPoints(name) {
   const box = within(getBattleHeroWindow(name)).getByRole('group', { name: 'Spell Points' })
   return [...box.children].map(({ textContent }) => textContent).join(' ')
 }
+
+export const readBattleStackNames = () =>
+  readBattleStacks()
+    .map(({ stack }) => stack)
+    .sort()
+
+// Which of the named heroes stand on the battle screen, the attacker first.
+export const readBattleHeroes = (...names) =>
+  within(getBattleScreen())
+    .queryAllByRole('img', { name: new RegExp(`^(${names.join('|')})$`) })
+    .map((figure) => figure.getAttribute('aria-label'))
