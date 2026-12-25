@@ -23,6 +23,7 @@ import {
 } from './hero-screen.utils.js'
 import {
   clickHeroInKingdomOverview,
+  clickPartOfHeroRow,
   closeKingdomOverview,
   getHeroRow,
   openKingdomOverview,
@@ -143,6 +144,15 @@ describe('kingdom overview behavior', () => {
       await pressKey(user, '{Escape}')
 
       expect(queryKingdomOverviewScreen()).toBeNull()
+    })
+
+    test('Escape leaves it open while a message is over it', async () => {
+      const { user } = await startOnKingdomOverview(christian())
+      await clickPartOfHeroRow(user, CHRISTIAN, 'Attack')
+
+      await pressKey(user, '{Escape}')
+
+      expect(queryKingdomOverviewScreen()).toBeTruthy()
     })
   })
 

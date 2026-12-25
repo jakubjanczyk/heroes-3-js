@@ -1,7 +1,7 @@
 import { defineModule } from './shared/module-runtime.js'
 
-const OPEN_DIALOGS =
-  'dialog[open], [role="dialog"][aria-modal="true"], [role="alertdialog"][aria-modal="true"]'
+const OPEN_DIALOGS = '[role="dialog"][aria-modal="true"], [role="alertdialog"][aria-modal="true"]'
+const MESSAGE_ON_TOP = 'dialog[open]'
 const ADVENTURE_PANEL = '.adventure-panel'
 
 function keyName(key) {
@@ -17,15 +17,17 @@ const pressesFocusedButton = (event) =>
   (event.key === ' ' || event.key === 'Enter') &&
   Boolean(event.target?.closest?.('button, [role="button"], input, select, textarea, a[href]'))
 
-// A key presses the enabled button listing it in `aria-keyshortcuts` on the top screen: the last
-// open dialog, else the adventure panel. So a shortcut works exactly when a click would.
+// A key presses the enabled button listing it in `aria-keyshortcuts` on the top screen: an open
+// message, else the last open dialog, else the adventure panel. So a shortcut works exactly when a
+// click would.
 export const registerKeyboardShortcutsModule = defineModule(
   ({ env }) => {
     const document = env.document
     const gameShell = document?.querySelector('.game-shell')
 
     function findTopScreen() {
-      const dialogs = gameShell.querySelectorAll(OPEN_DIALOGS)
+      const messages = gameShell.querySelectorAll(MESSAGE_ON_TOP)
+      const dialogs = messages.length > 0 ? messages : gameShell.querySelectorAll(OPEN_DIALOGS)
       return dialogs.length > 0
         ? dialogs[dialogs.length - 1]
         : gameShell.querySelector(ADVENTURE_PANEL)

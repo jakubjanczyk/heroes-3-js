@@ -35,12 +35,16 @@ export function showMoraleOrLuck(frame, document, kind, { state, title, valueTex
   frame.classList.add('morale-luck')
   frame.dataset.explains = kind
   frame.dataset.state = state
-  frame.dataset.status = title
+  frame.dataset.status = `View ${title} Info`
 
   const value = document.createElement('span')
   value.className = 'morale-luck__value'
   value.textContent = valueText
   frame.replaceChildren(renderMoraleOrLuckIcon(document, kind), value)
+}
+
+export function modifierLines(modifiers) {
+  return modifiers.length > 0 ? modifiers : ['None']
 }
 
 function paragraph(document, className, text) {
@@ -64,9 +68,7 @@ export function renderMoraleOrLuckPopup(
     heading,
     paragraph(document, 'info-popup__line', description),
     paragraph(document, 'info-popup__line info-popup__line--heading', modifiersHeading),
-    ...(modifiers.length > 0 ? modifiers : ['None']).map((modifier) =>
-      paragraph(document, 'info-popup__line', modifier)
-    )
+    ...modifierLines(modifiers).map((modifier) => paragraph(document, 'info-popup__line', modifier))
   )
   return popup
 }

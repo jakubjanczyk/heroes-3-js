@@ -265,14 +265,32 @@
   }
 }
 
+.kingdom-overview__bottom {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: calc(4 * var(--px));
+  margin-block-start: calc(3 * var(--px));
+}
+
+.kingdom-overview__status-bar {
+  block-size: calc(18 * var(--px));
+  overflow: hidden;
+  background: linear-gradient(180deg, #4a3520, #2b1d10);
+  border: 1px solid #120b05;
+  box-shadow: inset 0 0 0 1px rgb(122 90 34 / 0.55);
+  font-size: calc(11 * var(--px));
+  line-height: calc(17 * var(--px));
+  text-align: center;
+  white-space: nowrap;
+}
+
 .kingdom-overview__close {
-  justify-self: end;
   appearance: none;
   display: grid;
   place-items: center;
   inline-size: calc(52 * var(--px));
   block-size: calc(30 * var(--px));
-  margin-block-start: calc(3 * var(--px));
   padding: 0;
   background: linear-gradient(180deg, #2c1a0e, #170d06);
   border: 1px solid black;

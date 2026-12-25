@@ -1,13 +1,18 @@
 import { describeExperience } from '../../../game/heroes/hero-experience.js'
 import { specialtyOf } from '../../../game/heroes/hero-specialty.js'
 import { getHeroLuck, getHeroMorale } from '../../../game/heroes/morale-and-luck.js'
-import { describePrimarySkill, PRIMARY_SKILLS } from '../../../game/heroes/primary-skills.js'
+import {
+  describePrimarySkill,
+  getHeroPrimarySkills,
+  PRIMARY_SKILLS
+} from '../../../game/heroes/primary-skills.js'
 import { describeSecondarySkill } from '../../../game/heroes/secondary-skills.js'
 import { describeSpellPoints, getHeroSpellPoints } from '../../../game/heroes/spell-points.js'
 import { renderDescriptionPopup } from './artifacts.js'
-import { renderMoraleOrLuckPopup } from './morale-and-luck.js'
+import { modifierLines, renderMoraleOrLuckPopup } from './morale-and-luck.js'
 import { renderPrimarySkillPopupPicture } from './primary-skill-icons.js'
 import { renderSpecialtyPopupPicture } from './specialty-picture.js'
+import { describeGains, primarySkillWithValue } from './visit-rewards.js'
 
 const DEFAULT_HERO_NAME = 'Hero'
 
@@ -38,12 +43,50 @@ const POPUP_PICTURES = Object.freeze({
     renderSpecialtyPopupPicture(document, hero, definitions)
 })
 
+const MESSAGE_PICTURES = Object.freeze({
+  primarySkill: ({ skill }, hero, definitions) =>
+    getHeroPrimarySkills({ entity: hero, definitions })
+      .filter(({ key }) => key === skill)
+      .map(({ key, value }) =>
+        primarySkillWithValue(
+          PRIMARY_SKILLS.find((primarySkill) => primarySkill.key === key),
+          value
+        )
+      ),
+  secondarySkill: ({ skillIndex }, hero, definitions) =>
+    describeGains(
+      [{ type: 'secondarySkill', ...hero.secondarySkills[Number(skillIndex)] }],
+      definitions
+    )
+})
+
+export function heroTitle({ name = DEFAULT_HERO_NAME, heroClass }, definitions) {
+  const className = definitions?.heroClasses?.[heroClass]?.name
+  return className ? `${name} the ${className}` : name
+}
+
 export function explainedPartAt(target) {
   return target?.closest?.('[data-explains]') ?? null
 }
 
-export function describeHeroPart({ dataset }, hero, definitions) {
+function describeHeroPart({ dataset }, hero, definitions) {
   return DESCRIPTIONS[dataset.explains](dataset, hero, definitions)
+}
+
+function messageLines({ description, lines = [description], modifiersHeading, modifiers }) {
+  return modifiers ? [...lines, modifiersHeading, ...modifierLines(modifiers)] : lines
+}
+
+export function describeHeroPartMessage(part, hero, definitions) {
+  const description = describeHeroPart(part, hero, definitions)
+  const [message, ...details] = messageLines(description)
+  const { explains } = part.dataset
+  return {
+    title: explains === 'specialty' ? null : description.title,
+    message,
+    details,
+    rewards: MESSAGE_PICTURES[explains]?.(part.dataset, hero, definitions) ?? []
+  }
 }
 
 export function renderHeroPartPopup(document, part, hero, definitions) {

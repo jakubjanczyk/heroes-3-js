@@ -14,6 +14,15 @@ const MORALE_AND_LUCK = Object.freeze([
   { key: 'luck', name: 'Luck' }
 ])
 
+export function primarySkillWithValue({ key, name }, value) {
+  return {
+    label: `${value} ${name}`,
+    amount: value,
+    caption: [String(value)],
+    picture: primarySkillPictureUrl(key)
+  }
+}
+
 // The pictures under a map object's message, one per thing the hero gains or a quest wants. Movement points and
 // upgraded creatures have none.
 const PICTURES_BY_GAIN = Object.freeze({
@@ -40,12 +49,9 @@ const PICTURES_BY_GAIN = Object.freeze({
     }
   ],
   wantedPrimarySkills: ({ primarySkills }) =>
-    PRIMARY_SKILLS.filter(({ key }) => primarySkills[key]).map(({ key, name }) => ({
-      label: `${primarySkills[key]} ${name}`,
-      amount: primarySkills[key],
-      caption: [String(primarySkills[key])],
-      picture: primarySkillPictureUrl(key)
-    })),
+    PRIMARY_SKILLS.filter(({ key }) => primarySkills[key]).map((skill) =>
+      primarySkillWithValue(skill, primarySkills[skill.key])
+    ),
   wantedHero: ({ name }) => [{ label: name, caption: [name], initials: name.charAt(0) }],
   wantedCreature: ({ creature }, definitions) => {
     const name = definitions.monsters?.[creature]?.namePlural ?? creature
