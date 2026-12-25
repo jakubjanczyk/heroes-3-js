@@ -9,6 +9,7 @@ import {
   getTerrainTile,
   queryMinimapHeroMarker
 } from './adventure-map.utils.js'
+import { answerMessage } from './adventure-panels.utils.js'
 import {
   createMemoryEventLog,
   flushMicrotasks,
@@ -529,6 +530,42 @@ describe('minimap behavior', () => {
       await visitTheWatchtower()
 
       expect(getMinimapDotTile(queryMinimapHeroMarker('hero-2'))).toEqual({ x: 9, y: 1 })
+    })
+
+    test('given a town on the land a bought map reveals when the player buys the map then the town gets its marker', async () => {
+      const { user } = await setupApp(
+        aFoggyScenario()
+          .withEntities(
+            aHero().at(2, 2),
+            aBonusObject().withType('MAP_SELLER').at(2, 1),
+            aTown().at(25, 2)
+          )
+          .withStartingResources({ GOLD_PILE: 700 })
+          .withDefinitions({
+            bonusObjects: {
+              MAP_SELLER: {
+                name: 'Map Seller',
+                visits: 'oncePerPlayerOfKind',
+                cost: { GOLD_PILE: 700 },
+                asksFirst: true,
+                reveals: { terrain: 'land' },
+                messages: {
+                  offer: 'A map for 700 gold?',
+                  tooPoor: 'Come back with 700 gold.',
+                  visited: 'You have all my maps.'
+                }
+              }
+            }
+          })
+          .build()
+      )
+      confirmTileClickByDispatch(2, 1)
+      await flushMicrotasks()
+      expect(getTownDots()).toHaveLength(0)
+
+      await answerMessage(user, 'Yes')
+
+      expect(getTownDots().map(getMinimapDotTile)).toEqual([{ x: 25, y: 2 }])
     })
 
     test('given a dwelling when the minimap renders then its tiles are drawn neutral grey', async () => {
