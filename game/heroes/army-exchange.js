@@ -46,15 +46,35 @@ function isLastHeroStackLeaving(armies, from, to) {
   return isHeroArmy(from.army) && to.army !== from.army && stackCount(armies[from.army]) === 1
 }
 
+function stackLeavingGarrison(armies, from, to) {
+  if (from.army === to.army) {
+    return null
+  }
+  if (from.army === GARRISON) {
+    return armies[GARRISON][from.slot]
+  }
+  const target = armies[to.army][to.slot]
+  const isSwap = target && target.creature !== armies[from.army][from.slot].creature
+  return to.army === GARRISON && isSwap ? target : null
+}
+
+function stackThatHasToStay(armies, from, to) {
+  return armies.creaturesStay ? stackLeavingGarrison(armies, from, to) : null
+}
+
 // A stack moved onto another slot: onto an empty slot it moves, onto a stack of the same creature
 // it merges, onto another creature the two swap. `armies` holds the armies by name (`garrison`
 // for a town's, any other name for a hero's); `from` and `to` are each `{ army, slot }`. Returns
 // the armies after the move, or null when it isn't allowed: an army that isn't there, an empty
 // slot to move, or a hero left with no creatures. A hero's last stack moved onto an empty slot of
-// another army leaves one creature behind instead.
+// another army leaves one creature behind instead. With `armies.creaturesStay`, nothing leaves the
+// garrison.
 export function moveStack(armies, from, to) {
   const stack = armies[from.army]?.[from.slot]
   if (!stack || !armies[to.army] || isSameSlot(from, to)) {
+    return null
+  }
+  if (stackThatHasToStay(armies, from, to)) {
     return null
   }
   if (!armies[to.army][to.slot] && isLastHeroStackLeaving(armies, from, to)) {
@@ -76,7 +96,8 @@ export function canSplitStack(armies, from, to) {
     Boolean(stack) &&
     Boolean(armies[to.army]) &&
     !isSameSlot(from, to) &&
-    (!target || target.creature === stack.creature)
+    (!target || target.creature === stack.creature) &&
+    !stackThatHasToStay(armies, from, to)
   )
 }
 
@@ -98,11 +119,13 @@ export function splitStackLimits(armies, from, to) {
   const betweenArmies = from.army !== to.army
   const keepsOne = (armyName) =>
     betweenArmies && isHeroArmy(armyName) && stackCount(armies[armyName]) === 1
+  const rightCount = target?.count ?? 0
+  const garrisonKeepsAll = armies.creaturesStay && betweenArmies && to.army === GARRISON
   return {
     leftCount: stack.count,
-    rightCount: target?.count ?? 0,
-    leftMin: keepsOne(from.army) ? 1 : 0,
-    rightMin: keepsOne(to.army) ? 1 : 0
+    rightCount,
+    leftMin: Number(keepsOne(from.army)),
+    rightMin: garrisonKeepsAll ? rightCount : Number(keepsOne(to.army))
   }
 }
 
@@ -114,9 +137,9 @@ export function splitStack(armies, from, to, rightCount) {
     return null
   }
 
-  const { leftCount, rightCount: currentRightCount } = splitStackLimits(armies, from, to)
+  const { leftCount, rightCount: currentRightCount, rightMin } = splitStackLimits(armies, from, to)
   const total = leftCount + currentRightCount
-  if (!Number.isInteger(rightCount) || rightCount < 0 || rightCount > total) {
+  if (!Number.isInteger(rightCount) || rightCount < rightMin || rightCount > total) {
     return null
   }
   if (rightCount === currentRightCount) {
@@ -203,19 +226,34 @@ export function swapArmies(armies, firstArmy, secondArmy) {
   }
 }
 
+const CANNOT_REMOVE_TEXT = '%s (cannot remove)'
+
 export const TOWN_SELECT_TEXT = {
   garrison: 'Select %s (in garrison)',
   hero: 'Select %s (visiting)'
+}
+
+function describeUnselectedHover(armies, { army, slot }, selectText) {
+  const stack = armies[army]?.[slot]
+  if (!stack) {
+    return 'Empty'
+  }
+  const text = armies.creaturesStay && army === GARRISON ? CANNOT_REMOVE_TEXT : selectText[army]
+  return text.replace('%s', stack.singularName)
 }
 
 export function describeSlotHover(armies, selected, hovered, selectText = TOWN_SELECT_TEXT) {
   const stack = armies[hovered.army]?.[hovered.slot]
   const selectedStack = selected && armies[selected.army]?.[selected.slot]
   if (!selectedStack) {
-    return stack ? selectText[hovered.army].replace('%s', stack.singularName) : 'Empty'
+    return describeUnselectedHover(armies, hovered, selectText)
   }
   if (selected.army === hovered.army && selected.slot === hovered.slot) {
     return `View ${stack.singularName}`
+  }
+  const stayingStack = stackThatHasToStay(armies, selected, hovered)
+  if (stayingStack) {
+    return CANNOT_REMOVE_TEXT.replace('%s', stayingStack.singularName)
   }
   if (!stack) {
     return hovered.army === GARRISON && isLastHeroStackLeaving(armies, selected, hovered)
@@ -229,8 +267,8 @@ export function describeSlotHover(armies, selected, hovered, selectText = TOWN_S
 }
 
 // A hero always keeps one stack; a garrison can be left empty.
-export function canDismissStack(army, { isHero }) {
-  return !isHero || stackCount(army) > 1
+export function canDismissStack(army, { isHero, creaturesStay = false }) {
+  return !creaturesStay && (!isHero || stackCount(army) > 1)
 }
 
 export function dismissStack(army, slot) {

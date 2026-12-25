@@ -64,9 +64,14 @@ export const garrisonsSlice = {
     Object.fromEntries(
       (scenario?.entities ?? [])
         .filter(isGarrison)
-        .map(({ id, type, owner, garrison }) => [
+        .map(({ id, type, owner, garrison, creaturesStay }) => [
           id,
-          { type, owner: owner ?? null, garrison: garrison ?? [] }
+          {
+            type,
+            owner: owner ?? null,
+            garrison: garrison ?? [],
+            creaturesStay: Boolean(creaturesStay)
+          }
         ])
     ),
   on: {
@@ -377,6 +382,10 @@ export function garrisonCreatures(state, garrisonId) {
 
 export function garrisonOwner(state, garrisonId) {
   return state.garrisons[garrisonId]?.owner ?? null
+}
+
+export function doGarrisonCreaturesStay(state, garrisonId) {
+  return state.garrisons[garrisonId]?.creaturesStay ?? false
 }
 
 export function isGarrisonDefendedAgainst(state, garrisonId, player) {

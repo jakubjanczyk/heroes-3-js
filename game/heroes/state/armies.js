@@ -2,7 +2,7 @@ import { heroOwner, heroTile, viewingPlayer } from '../../state/queries.js'
 import { stackUpgrade } from '../creature-upgrade.js'
 import { townBuildingsCatalogue } from '../town-buildings.js'
 import { heroById } from './hero-details.js'
-import { garrisonCreatures, garrisonOwner } from './map-objects.js'
+import { doGarrisonCreaturesStay, garrisonCreatures, garrisonOwner } from './map-objects.js'
 import { builtIn, townGarrison, townIdAt, townOwner, townType } from './towns.js'
 
 export function viewingPlayersArmy(state, { heroId, townId, garrisonId }) {
@@ -13,7 +13,11 @@ export function viewingPlayersArmy(state, { heroId, townId, garrisonId }) {
   }
   if (garrisonId) {
     return garrisonOwner(state, garrisonId) === player
-      ? { army: garrisonCreatures(state, garrisonId), isHero: false }
+      ? {
+          army: garrisonCreatures(state, garrisonId),
+          isHero: false,
+          creaturesStay: doGarrisonCreaturesStay(state, garrisonId)
+        }
       : null
   }
   return townOwner(state, townId) === player

@@ -245,6 +245,9 @@ export const aGarrison = () =>
       },
       ownedBy(player) {
         garrison.owner = player
+      },
+      whoseCreaturesStay() {
+        garrison.creaturesStay = true
       }
     })
   )

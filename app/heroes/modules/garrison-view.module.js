@@ -48,7 +48,7 @@ export const registerGarrisonViewModule = defineModule(
 
     function dismissRequestFor({ army, slot }) {
       if (army === 'garrison') {
-        return { garrisonId: view.entityId, slot }
+        return view.creaturesStay ? null : { garrisonId: view.entityId, slot }
       }
       return view.hero.canDismiss ? { heroId: view.hero.id, slot } : null
     }
@@ -98,16 +98,26 @@ export const registerGarrisonViewModule = defineModule(
       }
     }
 
-    function render() {
+    function showOwnerFlag() {
       const crest = createPlayerFlag(document, view.owner)
       crest.classList.add('garrison-window__crest')
       part('.garrison-window__crest').replaceWith(crest)
+    }
+
+    function render() {
+      if (!view.creaturesStay) {
+        showOwnerFlag()
+      }
       const portrait = part('.garrison-window__portrait')
       portrait.setAttribute('aria-label', `${view.hero.name} portrait`)
       portrait.textContent = view.hero.name.charAt(0)
       fillSlots('garrison', view.garrison)
       fillSlots('hero', view.hero.army)
-      rearranging.showArmies({ garrison: view.garrison, hero: view.hero.army })
+      rearranging.showArmies({
+        garrison: view.garrison,
+        hero: view.hero.army,
+        creaturesStay: view.creaturesStay
+      })
     }
 
     function open() {

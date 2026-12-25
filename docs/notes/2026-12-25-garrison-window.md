@@ -40,7 +40,7 @@ In the engine only:
 
 ## Left for later
 
-- Creatures that can't be taken out (7.17.8, planned at the end of this note), computer heroes leaving creatures (7.17.13), guarding a mine with the same window (7.19.2).
+- Computer heroes leaving creatures (7.17.13), guarding a mine with the same window (7.19.2).
 - A garrison with a monster guarding its tile: the hero fights the monster, and the window doesn't open afterwards. The engine opens it then.
 
 ## How it is built
@@ -86,9 +86,9 @@ afterwards
 
 Already covered, so no new test: merging, swapping and moving within one row, and the other status bar texts (`behavior.town-garrison-exchange.test.js`, the same code), and that enemies have to fight a garrison with creatures (`behavior.map-garrisons.test.js`).
 
-# 7.17.8 Creatures that can't be taken out (planned 2026-12-25)
+# 7.17.8 Creatures that can't be taken out
 
-Planned; the scenarios and decisions are approved.
+Built 2026-12-25.
 
 ## The rules, as checked
 
