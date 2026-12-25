@@ -198,6 +198,9 @@ export const APP_FACT_TOWN_CREATURES_RECRUITED = 'fact.town.creatures.recruited'
 export const APP_FACT_TOWN_GARRISON_CHANGED = 'fact.town.garrison.changed'
 // What an owned town's buildings with weekly resources (the Mystic Pond) made as the week started.
 export const APP_FACT_TOWN_RESOURCES_PRODUCED = 'fact.town.resources.produced'
+// One of the scenario's timed events, by its place in the scenario's list; `resources` is the
+// signed change, never more taken than the player had.
+export const APP_FACT_TIMED_EVENT_HAPPENED = 'fact.timedEvent.happened'
 // The creature a town's Portal of Summoning offers until the next roll.
 export const APP_FACT_TOWN_PORTAL_SUMMONED = 'fact.town.portal.summoned'
 export const APP_FACT_MINE_CAPTURED = 'fact.mine.captured'
@@ -376,6 +379,7 @@ const APP_PERSISTED_FACT_TYPES = new Set([
   APP_FACT_TOWN_CREATURES_RECRUITED,
   APP_FACT_TOWN_GARRISON_CHANGED,
   APP_FACT_TOWN_RESOURCES_PRODUCED,
+  APP_FACT_TIMED_EVENT_HAPPENED,
   APP_FACT_TOWN_PORTAL_SUMMONED,
   APP_FACT_RESOURCES_SPENT,
   APP_FACT_MINE_CAPTURED,
