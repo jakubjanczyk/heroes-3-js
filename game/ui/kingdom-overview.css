@@ -8,6 +8,8 @@
   padding: var(--space-xs);
   background: rgb(0 0 0 / 0.6);
   container-type: size;
+  -webkit-user-select: none;
+  user-select: none;
 
   &:focus {
     outline: none;
