@@ -2,7 +2,7 @@
 
 Roadmap 7.22.2c, work order 80. The event tiles' own rules are in `docs/notes/2026-12-25-map-events.md`, 7.22.2. This part has its own note because 7.22.3 is changing that one at the same time.
 
-Planned, not built yet.
+Done. Nothing is left for later but the boxes and banks (8.4), digging (7.11) and boats (7.10).
 
 ## The rules, as checked
 
@@ -31,13 +31,13 @@ The wiki doesn't say what the computer knows about events, and one web search di
 - **No new event or saved fact.** A save from before this part needs nothing.
 - **Demo map**: unchanged. Its two events are for red only, and nothing of a computer hero's event is drawn for the player.
 
-## For the build
+## How it is built
 
 - **`game/heroes/event-tiles.js:13`**: `happensFor` drops its check on `viewingPlayer`, and the import. With guards left it happens for every hero it is for.
 - **`app/heroes/modules/visitable-objects.module.js:375`**: `attackedBy` opens the message for whoever is attacked. For a hero who isn't the viewing player's (`isViewingPlayers`, `:253`) it calls `fightGuards` at once. `answerForOtherPlayer` (`:259`) stays, so boxes and banks don't reach it.
 - **`app/heroes/modules/battle.module.js:633`**: `afterWin` runs only for battles the player sees. The boxes' `afterWin` (`app/heroes/battle-defenders.js:172`) gives the contents, the others (`:121`, `:195`, `:247`) only open a window or a message. See the refactor.
 - **Works already**: `accept` gives the contents and `giveAndTell` shows messages only to the viewing player. A computer's turn drops a beaten hero and otherwise goes on (`playNextMove`, `computer-players.module.js`). An unseen battle is played before the next move is planned.
-- **Check in the build**: queued interactions resume in a microtask after each monster is beaten (`interaction.module.js`), and the computer's next move is a microtask too. With two monsters guarding the event's tile, the hero might move on before the event happens. If so, fix it with a test of its own.
+- **Order of a monster's battle and the event**: the event waits for the monster beside its tile, then comes before the hero's next move. With two monsters guarding the tile the question doesn't come up: a computer hero never stops where it would fight more than the one monster it goes for (`reachesTarget`, `game/heroes/computer-heroes.js:198`).
 - **Refactor first** (small, its own commit in the same PR): split the hook in two. `afterWin` runs after every win and is the boxes' and banks' alone; `showAfterWin` runs only for a battle the player saw, and is the dwelling's, the mine's and the garrison's. Covered by the guarded box and bank tests, `behavior.computer-battles.test.js` (dwelling, Abandoned Mine) and `behavior.computer-garrisons.test.js` ("no garrison window").
 - **Tests**: `aGameAgainstBlue` in `behavior.event-tiles.test.js:184` has blue walk over the event to a pile; it needs blue's army as an option. The Thieves' Guild ranking shows blue's wood. The player's hero gets there by Dimension Door, as in the test this part replaces.
 - **Work in progress**: PR #383 changes the imports of the three `app/` files, so expect a small merge. 7.22.3 (town events) and 2.6.1 (Kingdom Overview) share only the roadmap.

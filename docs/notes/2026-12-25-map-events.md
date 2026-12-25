@@ -8,7 +8,7 @@ Roadmap 7.22, work order 80. What a scenario makes happen on its own: on a day, 
 - **7.22.1b Repeating events and events for some players**: `every`, `players`, and the computer players' resources. Done.
 - **7.22.2a Event tiles**: an invisible spot that works like a Pandora's Box nobody can refuse. Done.
 - **7.22.2b Guarded event tiles**: a battle before it gives anything, for the player's heroes. Done.
-- **7.22.2c Computer heroes on guarded event tiles**: they fight the guards too. Not planned in detail yet.
+- **7.22.2c Computer heroes on guarded event tiles**: they fight the guards too. Done; see `docs/notes/2026-12-25-computer-event-tiles.md`.
 - **7.22.3 Town events**: a timed event of one town, for its owner, which can also add a building or creatures. It uses the days, the repeats and the message of 7.22.1.
 - Not planned, expansion only: events for some difficulties only, events for neutral towns.
 

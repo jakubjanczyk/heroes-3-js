@@ -1,10 +1,12 @@
 // @vitest-environment jsdom
+import { screen } from '@testing-library/dom'
 import { describe, expect, test } from 'vitest'
 
 import {
   clickTile,
   confirmMove,
   expectHeroAt,
+  expectMonsterNotPresent,
   expectPreviewTargetAt,
   expectResourceNotPresent,
   getEventEntity,
@@ -43,6 +45,7 @@ import {
 } from './battle.utils.js'
 import {
   ARMY_THAT_WINS,
+  aCreatureDefinition,
   aHero,
   aMonster,
   anEvent,
@@ -71,6 +74,25 @@ const EVENT_TILE = { x: 2, y: 0 }
 const STARTING_GOLD = 500
 const COMPUTER_STARTING_WOOD_AND_ORE = 20
 const COMPUTER_TURN_MS = 2000
+const WOOD_GIFT = 5
+const BLUES_WOOD_AND_ORE_WITH_THE_GIFT = COMPUTER_STARTING_WOOD_AND_ORE + WOOD_GIFT
+
+const MONK_DEFENSE = 7
+const MONK_HEALTH = 30
+const MONK_HEALTH_DOUBLED_FOR_LONG_RANGE = 2 * MONK_HEALTH
+
+const KILLS_ONE_MONK_THEN_DIES = aCreatureDefinition()
+  .withName('Sharpshooter')
+  .withNamePlural('Sharpshooters')
+  .withAttack(MONK_DEFENSE)
+  .withDefense(0)
+  .withAbilities(['ranged'])
+  .withShots(1)
+  .withDamage({ min: MONK_HEALTH_DOUBLED_FOR_LONG_RANGE, max: MONK_HEALTH_DOUBLED_FOR_LONG_RANGE })
+  .withHealth(1)
+  .withSpeed(20)
+  .withAiValue(10000)
+  .build()
 
 const DIMENSION_DOOR = aSpellDefinition()
   .withName('Dimension Door')
@@ -100,7 +122,7 @@ const gameDefinitions = {
   heroClasses: readGameData('hero-classes.json'),
   heroes: readGameData('heroes.json'),
   secondarySkills: readGameData('secondary-skills.json'),
-  monsters: readGameData('monsters.json'),
+  monsters: { ...readGameData('monsters.json'), SHARPSHOOTER: KILLS_ONE_MONK_THEN_DIES },
   resources: readGameData('resources.json'),
   towns: readGameData('towns.json'),
   buildings: readGameData('buildings.json'),
@@ -181,21 +203,38 @@ const aHeroWalledInWithDimensionDoor = () =>
     .withSpells(['DIMENSION_DOOR'])
     .at(32, 8)
 
-const aGameAgainstBlue = (event) =>
+const aBlueHero = () => aHero().withId('blue-hero').ownedBy('blue')
+const aBlueHeroThatWins = () => aBlueHero().withArmy(ARMY_THAT_WINS)
+const aBlueHeroThatLoses = () =>
+  aBlueHero()
+    .withPrimarySkills({ attack: 0, defense: 0, power: 1, knowledge: 1 })
+    .withArmy([{ creature: 'SHARPSHOOTER', count: 1 }])
+
+const aGuardedGiftOfWood = () =>
+  anEvent()
+    .withMessage(MESSAGE)
+    .withContents({ resources: { WOOD_PILE: WOOD_GIFT } })
+    .withGuards(NINE_MONKS)
+
+const aGameAgainstBlue = (
+  event,
+  { blueHero = aBlueHero(), redsWood = COMPUTER_STARTING_WOOD_AND_ORE + 1, others = [] } = {}
+) =>
   aScenario()
     .withSize(MAP_WITH_BLUE.width, MAP_WITH_BLUE.height)
     .withTiles(tilesWithBluesWayWalledIn())
     .withRockAround(32, 8)
     .withEntities(
       aHeroWalledInWithDimensionDoor(),
-      aHero().withId('blue-hero').ownedBy('blue').at(BLUE_START.x, BLUE_START.y),
+      blueHero.at(BLUE_START.x, BLUE_START.y),
       aResource().withId('pile').at(BLUES_PILE.x, BLUES_PILE.y),
       event.at(ON_BLUES_WAY.x, ON_BLUES_WAY.y),
       aTownWithTavern('Whitemoon').at(4, 3),
-      aTownWithTavern('Blackburn').at(12, 3)
+      aTownWithTavern('Blackburn').at(12, 3),
+      ...others
     )
     .withDefinitions(gameDefinitions)
-    .withStartingResources({ WOOD_PILE: COMPUTER_STARTING_WOOD_AND_ORE + 1 })
+    .withStartingResources({ WOOD_PILE: redsWood })
 
 function setupApp(scenario, { eventLog } = {}) {
   return setupMovementBehaviorApp({
@@ -218,6 +257,17 @@ async function closeMessage(user) {
 async function playBluesTurn(user) {
   await clickEndTurn(user)
   await waitMs(COMPUTER_TURN_MS)
+}
+
+async function walkOntoTheEventOnBluesWay(user) {
+  await castSpellFromMap(user, 'Dimension Door')
+  await clickTile(user, ON_BLUES_WAY.x + 1, ON_BLUES_WAY.y)
+  await walkTo(user, ON_BLUES_WAY.x, ON_BLUES_WAY.y)
+}
+
+async function readWoodAndOreRanking(user) {
+  await openThievesGuildOf(user, 'Whitemoon')
+  return readThievesGuildRanking('Wood & Ore')
 }
 
 async function closeResults(user) {
@@ -529,35 +579,116 @@ describe('event tiles behavior', () => {
 
       expectInteractionModalClosed()
       expectResourceNotPresent('pile')
-      await openThievesGuildOf(user, 'Whitemoon')
-      expect(readThievesGuildRanking('Wood & Ore')).toEqual({ '1st': ['blue'], '2nd': ['red'] })
+      expect(await readWoodAndOreRanking(user)).toEqual({ '1st': ['blue'], '2nd': ['red'] })
     })
 
     test("a one-time event a computer hero set off is gone for the player's heroes", async () => {
       const { user } = await setupApp(aGameAgainstBlue(anEventOnTheWay()))
       await playBluesTurn(user)
 
-      await castSpellFromMap(user, 'Dimension Door')
-      await clickTile(user, ON_BLUES_WAY.x + 1, ON_BLUES_WAY.y)
-      await walkTo(user, ON_BLUES_WAY.x, ON_BLUES_WAY.y)
+      await walkOntoTheEventOnBluesWay(user)
+
+      expectHeroAt(ON_BLUES_WAY.x, ON_BLUES_WAY.y)
+      expectInteractionModalClosed()
+    })
+  })
+
+  describe('a computer hero on a guarded event tile', () => {
+    test('gets what it holds after a win', async () => {
+      const { user } = await setupApp(
+        aGameAgainstBlue(aGuardedGiftOfWood(), { blueHero: aBlueHeroThatWins() })
+      )
+
+      await playBluesTurn(user)
+
+      expect(await readWoodAndOreRanking(user)).toEqual({ '1st': ['blue'], '2nd': ['red'] })
+    })
+
+    test('goes on after a win and picks up the pile behind it the same day', async () => {
+      const { user } = await setupApp(
+        aGameAgainstBlue(aGuardedGiftOfWood(), { blueHero: aBlueHeroThatWins() })
+      )
+
+      await playBluesTurn(user)
+
+      expectHeroAt(BLUES_PILE.x + 1, BLUES_PILE.y, 'blue-hero')
+      expectResourceNotPresent('pile')
+    })
+
+    test("leaves nothing of a one-time event for the player's heroes after a win", async () => {
+      const { user } = await setupApp(
+        aGameAgainstBlue(aGuardedGiftOfWood(), { blueHero: aBlueHeroThatWins() })
+      )
+      await playBluesTurn(user)
+
+      await walkOntoTheEventOnBluesWay(user)
 
       expectHeroAt(ON_BLUES_WAY.x, ON_BLUES_WAY.y)
       expectInteractionModalClosed()
     })
 
-    test("a computer hero walks over a guarded event, and it still happens for the player's hero", async () => {
-      const { user } = await setupApp(aGameAgainstBlue(aGuardedGift()))
-      await playBluesTurn(user)
-      expectInteractionModalClosed()
-      expectResourceNotPresent('pile')
+    test('is gone from the map after a loss, and its player gets nothing the event holds', async () => {
+      const { user } = await setupApp(
+        aGameAgainstBlue(aGuardedGiftOfWood(), { blueHero: aBlueHeroThatLoses() })
+      )
 
-      await castSpellFromMap(user, 'Dimension Door')
-      await clickTile(user, ON_BLUES_WAY.x + 1, ON_BLUES_WAY.y)
-      await walkTo(user, ON_BLUES_WAY.x, ON_BLUES_WAY.y)
+      await playBluesTurn(user)
+
+      expect(getHeroEntity('blue-hero')).toBeNull()
+      expect(await readWoodAndOreRanking(user)).toEqual({ '1st': ['red'], '2nd': ['blue'] })
+    })
+
+    test("leaves the guards that survived it to the player's hero, who sees the message", async () => {
+      const { user } = await setupApp(
+        aGameAgainstBlue(aGuardedGiftOfWood(), { blueHero: aBlueHeroThatLoses() })
+      )
+      await playBluesTurn(user)
+
+      await walkOntoTheEventOnBluesWay(user)
       expect(readMessage()).toBe(MESSAGE)
       await closeMessage(user)
 
-      expect(readGuardStacks()).toEqual(['Monks 9'])
+      expect(readGuardStacks()).toEqual([SURVIVING_MONKS])
+    })
+
+    test('opens no message, battle or other window for the player', async () => {
+      const { user } = await setupApp(
+        aGameAgainstBlue(aGuardedGiftOfWood(), { blueHero: aBlueHeroThatWins() })
+      )
+
+      await playBluesTurn(user)
+
+      expect(getHeroEntity('blue-hero')).toBeTruthy()
+      expect(queryBattleScreen()).toBeNull()
+      expect(screen.queryByRole('dialog')).toBeNull()
+    })
+
+    test('fights a monster guarding the tile, then the guards, and gets what the event holds', async () => {
+      const { user } = await setupApp(
+        aGameAgainstBlue(aGuardedGiftOfWood(), {
+          blueHero: aBlueHeroThatWins(),
+          others: [aMonster().at(ON_BLUES_WAY.x - 1, ON_BLUES_WAY.y)]
+        })
+      )
+
+      await playBluesTurn(user)
+
+      expectMonsterNotPresent()
+      expect(await readWoodAndOreRanking(user)).toEqual({ '1st': ['blue'], '2nd': ['red'] })
+    })
+
+    test('keeps what it gave, once, after a reload', async () => {
+      const eventLog = createMemoryEventLog()
+      const scenario = aGameAgainstBlue(aGuardedGiftOfWood(), {
+        blueHero: aBlueHeroThatWins(),
+        redsWood: BLUES_WOOD_AND_ORE_WITH_THE_GIFT
+      })
+      const { user } = await setupApp(scenario, { eventLog })
+      await playBluesTurn(user)
+
+      const reloaded = await setupApp(scenario, { eventLog })
+
+      expect(await readWoodAndOreRanking(reloaded.user)).toEqual({ '1st': ['red', 'blue'] })
     })
   })
 

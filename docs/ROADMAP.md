@@ -1371,10 +1371,10 @@ See `docs/notes/2026-12-06-signs.md`.
 In six parts. See `docs/notes/2026-12-25-map-events.md`.
 - [x] 7.22.1a One-time events: on a day the scenario sets, the player gets a message and gains or loses resources
 - [x] 7.22.1b Repeating events and events for some players: again every so many days; only for the players it names, or for everyone, computer players included, when it names none
-- [ ] 7.22.2 Event tiles, in three parts; see `docs/notes/2026-12-25-map-events.md`, 7.22.2
+- [x] 7.22.2 Event tiles, in three parts; see `docs/notes/2026-12-25-map-events.md`, 7.22.2
   - [x] 7.22.2a An invisible spot that stops a hero walking onto it, shows the scenario's message and gives what a Pandora's Box can, to the first hero (or each, as the scenario says) of the players it names
   - [x] 7.22.2b Guarded event tiles: its message, a battle against its guards, then what the tile gives; for the player's heroes
-  - [ ] 7.22.2c Computer heroes set off guarded event tiles too: they fight the guards unseen and get what the tile gives; see `docs/notes/2026-12-25-computer-event-tiles.md`
+  - [x] 7.22.2c Computer heroes set off guarded event tiles too: they fight the guards unseen and get what the tile gives; see `docs/notes/2026-12-25-computer-event-tiles.md`
 - [ ] 7.22.3 Town events: a message, resources, a building or creatures for a town's owner on a set day
 
 ### 7.23 Weekly Events
