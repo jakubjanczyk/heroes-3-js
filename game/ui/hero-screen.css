@@ -215,24 +215,6 @@
   flex: none;
   inline-size: calc(38 * var(--px));
   block-size: calc(32 * var(--px));
-  background: center / contain no-repeat;
-
-  &[hidden] {
-    display: none;
-  }
-}
-
-.hero-screen__specialty-picture--creature {
-  position: relative;
-
-  & .army-slot__creature {
-    position: absolute;
-    inset: 0;
-  }
-}
-
-.hero-screen__specialty-picture--skill .secondary-skill-icon {
-  block-size: 100%;
 }
 
 .hero-screen__morale {

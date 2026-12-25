@@ -29,6 +29,7 @@
 @import url("./game/ui/university.css") layer(ui);
 @import url("./game/ui/mage-guild.css") layer(ui);
 @import url("./game/ui/secondary-skill-icon.css") layer(ui);
+@import url("./game/ui/specialty-picture.css") layer(ui);
 @import url("./game/ui/morale-luck.css") layer(ui);
 @import url("./game/ui/game-end.css") layer(ui);
 @import url("./game/ui/scenario-info.css") layer(ui);
