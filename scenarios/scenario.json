@@ -382,6 +382,8 @@
     {"id": "seers-hut-4", "kind": "BONUS_OBJECT", "type": "SEERS_HUT", "tile": {"x": 10, "y": 17}, "quest": {"creatures": [{"creature": "PIKEMAN", "count": 10}]}, "reward": {"creatures": [{"creature": "GRIFFIN", "count": 5}]}},
     {"id": "seers-hut-5", "kind": "BONUS_OBJECT", "type": "SEERS_HUT", "tile": {"x": 10, "y": 19}, "quest": {"hero": "Gem"}, "reward": {"primarySkills": {"power": 2}}},
     {"id": "seers-hut-6", "kind": "BONUS_OBJECT", "type": "SEERS_HUT", "tile": {"x": 13, "y": 22}, "quest": {"player": "red"}, "reward": {"resources": {"GOLD_PILE": 2000}}},
+    {"id": "seers-hut-7", "kind": "BONUS_OBJECT", "type": "SEERS_HUT", "tile": {"x": 3, "y": 0}, "quest": {"beatenMonster": "monster-19"}, "reward": {"experience": 1000}},
+    {"id": "seers-hut-8", "kind": "BONUS_OBJECT", "type": "SEERS_HUT", "tile": {"x": 0, "y": 6}, "quest": {"beatenHero": "Edric"}, "reward": {"artifacts": ["SWORD_OF_HELLFIRE"]}},
     {"id": "sanctuary-1", "kind": "BONUS_OBJECT", "type": "SANCTUARY", "tile": {"x": 11, "y": 16}},
     {"id": "bonus-2", "kind": "BONUS_OBJECT", "type": "MERCENARY_CAMP", "tile": {"x": 4, "y": 1}},
     {"id": "bank-1", "kind": "BONUS_OBJECT", "type": "CYCLOPS_STOCKPILE", "tile": {"x": 1, "y": 0}},

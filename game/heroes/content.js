@@ -38,6 +38,7 @@ import {
   visitableObjectsSlice
 } from './state/map-objects.js'
 import { nativeTerrainsSlice } from './state/native-terrains.js'
+import { questTargetsSlice } from './state/quest-targets.js'
 import { refugeeCampsSlice } from './state/refugee-camps.js'
 import { scenarioGoalSlice } from './state/scenario-goal.js'
 import { tavernSlice } from './state/tavern.js'
@@ -95,7 +96,8 @@ export const heroesContent = Object.freeze({
     nativeTerrainsSlice,
     fogSlice,
     scenarioGoalSlice,
-    timedEventsSlice
+    timedEventsSlice,
+    questTargetsSlice
   ]),
   terrainTypes: heroesTerrainTypes
 })
