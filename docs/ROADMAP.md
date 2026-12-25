@@ -1578,11 +1578,10 @@ Visual and audio excellence. Last mile.
 ### 10.6 Keyboard Shortcuts
 A button lists its keys in `aria-keyshortcuts`; the screen on top takes the keys (`app/modules/keyboard-shortcuts.module.js`, see `docs/notes/2026-10-20-wait-defend-auto-combat.md`). A new shortcut is that attribute on its button.
 - [x] Shortcut mechanism: a key presses the enabled button that lists it, on the top screen only
-- [ ] `M` or click: move selected hero
-- [ ] `E` or button: end turn
-- [ ] `Space`: next hero with remaining movement
-- [ ] `H`: hero list
-- [ ] `T` / `K`: town list
+- [ ] 10.6.1 The adventure map buttons' keys: `E` end turn, `H` next hero, `M` move hero, `C` cast spell, `A` Adventure options, `O` System options; a key that stops a walking hero does nothing else. See `docs/notes/2026-12-25-adventure-map-keys.md`
+- [ ] 10.6.2 Heroes and towns by key: `Z` sleep and `W` wake, `T` next town, `Enter` for the selected hero or town
+- [ ] Keys that come with their features: `K` Kingdom Overview (2.6), `Space` use an object again (7.9), `U` underground (7.21), `V` View World (4.8.8.5), `P` puzzle map and `D` dig (7.11), save, load and restart (10.7)
+- [ ] `I` Scenario information, `G` Thieves' Guild
 - [x] `Arrow keys`: scroll map (camera input, not a button)
 - [ ] `+`/`-`: zoom in/out
 - [ ] `Escape`: close current modal/panel/view
@@ -1592,7 +1591,6 @@ A button lists its keys in `aria-keyshortcuts`; the screen on top takes the keys
 - [x] `D` or `Space`: defend (in combat)
 - [x] `A`: Auto combat
 - [ ] `R`: retreat, `S`: surrender (in combat, with those actions)
-- [ ] Adventure map buttons (end turn, next hero, move...) get their H3 keys
 - [ ] Number keys `1-7`: select creature stack in combat
 - [ ] Shortcuts shown in tooltip on hover over buttons
 
@@ -1720,7 +1718,7 @@ First: the game state store, steps 1 to 4 of `docs/notes/2026-10-25-game-state-s
 50. Engine public API (9.3)
 51. Scenario format v2 (9.1)
 52. Multiple scenarios + selector (9.2)
-53. Keyboard shortcuts (10.6)
+53. Keyboard shortcuts (10.6): the adventure map buttons' keys, then heroes and towns by key; the rest come with their features
 54. Save/Load system (10.7)
 55. Sound effects (10.4)
 56. Music per context (10.5)
