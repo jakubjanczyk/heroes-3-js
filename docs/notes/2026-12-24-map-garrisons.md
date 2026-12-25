@@ -2,7 +2,7 @@
 
 Roadmap 7.17, work order 77: a garrison standing in a pass. Whoever isn't its owner has to beat its creatures to get through.
 
-7.17.1 to 7.17.4 are built, and so are 7.17.6 and 7.17.7 (`docs/notes/2026-12-25-garrison-window.md`); 7.17.2 to 7.17.4 have their own sections at the end of this note. The later parts are only outlined below.
+7.17.1 to 7.17.7 are built; 7.17.6 and 7.17.7 are in `docs/notes/2026-12-25-garrison-window.md`, and 7.17.2 to 7.17.5 have their own sections at the end of this note. The later parts are only outlined below.
 
 ## The parts
 
