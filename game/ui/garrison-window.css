@@ -140,7 +140,7 @@
 
 .garrison-window__split {
   & svg {
-    block-size: 1.2rem;
+    block-size: 0.9rem;
     fill: var(--trim-gold-light);
   }
 
