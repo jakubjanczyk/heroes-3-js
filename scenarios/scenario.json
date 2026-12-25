@@ -5,6 +5,13 @@
     "The red Border Gate opens only to those who have been to the red Keymaster's Tent.",
     "A hero sits locked in a Prison, and will serve whoever sets them free."
   ],
+  "timedEvents": [
+    {
+      "day": 2,
+      "message": "Word of your cause has spread. The people of these lands send what they can spare.",
+      "resources": {"GOLD_PILE": 1000, "WOOD_PILE": 5}
+    }
+  ],
   "terrain": {
     "width": 64,
     "height": 64,
