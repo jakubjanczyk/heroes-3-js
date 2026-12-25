@@ -1379,7 +1379,7 @@ In six parts. See `docs/notes/2026-12-25-map-events.md`.
   - [x] 7.22.2a An invisible spot that stops a hero walking onto it, shows the scenario's message and gives what a Pandora's Box can, to the first hero (or each, as the scenario says) of the players it names
   - [x] 7.22.2b Guarded event tiles: its message, a battle against its guards, then what the tile gives; for the player's heroes
   - [ ] 7.22.2c Computer heroes set off guarded event tiles too, once 7.17.12 is in
-- [ ] 7.22.3 Town events: a message, resources, a building or creatures for a town's owner on a set day
+- [x] 7.22.3 Town events: on a day the scenario sets, a town's owner gets a message, resources, buildings in the town and creatures for hire there; see `docs/notes/2026-12-25-map-events.md`, 7.22.3
 
 ### 7.23 Weekly Events
 - [x] The weeks and months named, with their growth in towns: 6.3.5 and 6.3.6
