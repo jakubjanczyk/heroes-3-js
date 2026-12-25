@@ -276,6 +276,7 @@
     <link rel="modulepreload" href="./app/heroes/modules/info-popup.module.js" />
     <link rel="modulepreload" href="./game/heroes/info-popup-text.js" />
     <link rel="modulepreload" href="./game/heroes/status-bar-text.js" />
+    <link rel="modulepreload" href="./app/heroes/presentation/garrison-box.js" />
     <link rel="modulepreload" href="./app/heroes/modules/mage-guild.module.js" />
     <link rel="modulepreload" href="./app/heroes/modules/mage-guild-view.module.js" />
     <link rel="modulepreload" href="./app/heroes/presentation/mage-guild-room.js" />
@@ -544,6 +545,19 @@
       </div>
       <span class="town-box__income" aria-label="Daily income" title="Daily income"></span>
       <ul class="town-box__garrison" aria-label="Garrison" data-army="garrison">
+        <li class="army-slot"></li>
+        <li class="army-slot"></li>
+        <li class="army-slot"></li>
+        <li class="army-slot"></li>
+        <li class="army-slot"></li>
+        <li class="army-slot"></li>
+        <li class="army-slot"></li>
+      </ul>
+    </template>
+
+    <template id="garrison-box-template">
+      <h2 class="garrison-box__name"></h2>
+      <ul class="garrison-box__creatures" aria-label="Garrison">
         <li class="army-slot"></li>
         <li class="army-slot"></li>
         <li class="army-slot"></li>
