@@ -18,6 +18,14 @@ export const registerWalkStopModule = defineModule(
       }
     }
 
+    // The key that starts a walk keeps repeating while held, so only a new press stops the walk.
+    function stopWalkOnly(event) {
+      if (isPlayersHeroWalking && !event.repeat) {
+        event.stopImmediatePropagation()
+        requestStop()
+      }
+    }
+
     return {
       subscriptions: [
         {
@@ -37,7 +45,16 @@ export const registerWalkStopModule = defineModule(
       ],
       domSubscriptions: [
         ...(viewport ? [{ target: viewport, type: 'click', handler: requestStop }] : []),
-        ...(env.document ? [{ target: env.document, type: 'keydown', handler: requestStop }] : [])
+        ...(env.document
+          ? [
+              {
+                target: env.document,
+                type: 'keydown',
+                handler: stopWalkOnly,
+                options: { capture: true }
+              }
+            ]
+          : [])
       ]
     }
   },
