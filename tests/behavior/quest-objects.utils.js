@@ -55,3 +55,30 @@ export const questTexts = (variant) => ({
     rollover: '(defeat {wanted})'
   }
 })
+
+export const aSeersHutDefinition = () => ({
+  name: "Seer's Hut",
+  visits: 'always',
+  holdsQuest: true,
+  toldName: '{seer} the Seer',
+  timeLimit: 'Return in {days} days.',
+  rolls: {
+    seer: { per: 'game', anyOf: ['Abraham', 'Goldwyn'] },
+    variant: { per: 'game', anyOf: [0, 1] }
+  },
+  quests: [questTexts('First'), questTexts('Second')]
+})
+
+export const aQuestGuardDefinition = () => ({
+  name: 'Quest Guard',
+  visits: 'always',
+  holdsQuest: true,
+  standsBeside: true,
+  goneOnceDone: true,
+  timeLimit: 'Return in {days} days.',
+  rolls: { variant: { per: 'game', anyOf: [0, 1] } },
+  quests: [
+    { ...questTexts('First'), empty: 'First: too late.' },
+    { ...questTexts('Second'), empty: 'Second: too late.' }
+  ]
+})

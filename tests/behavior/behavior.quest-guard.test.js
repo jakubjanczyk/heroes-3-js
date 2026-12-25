@@ -25,7 +25,7 @@ import {
   setupMovementBehaviorApp
 } from './app.utils.js'
 import { aBonusObject, aHero, aScenario } from './builders.js'
-import { questTexts } from './quest-objects.utils.js'
+import { aQuestGuardDefinition } from './quest-objects.utils.js'
 import { releaseRightButton } from './town-screen.utils.js'
 
 const TOLL = { resources: { WOOD_PILE: 10 } }
@@ -40,19 +40,7 @@ const guardDefinitions = {
   resources: readGameData('resources.json'),
   secondarySkills: readGameData('secondary-skills.json'),
   bonusObjects: {
-    GUARD: {
-      name: 'Quest Guard',
-      visits: 'always',
-      holdsQuest: true,
-      standsBeside: true,
-      goneOnceDone: true,
-      timeLimit: 'Return in {days} days.',
-      rolls: { variant: { per: 'game', anyOf: [0, 1] } },
-      quests: [
-        { ...questTexts('First'), empty: 'First: too late.' },
-        { ...questTexts('Second'), empty: 'Second: too late.' }
-      ]
-    }
+    GUARD: aQuestGuardDefinition()
   }
 }
 

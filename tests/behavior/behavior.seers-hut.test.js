@@ -61,7 +61,7 @@ import {
   readHeroScreenPrimarySkills,
   readHeroScreenSecondarySkills
 } from './hero-screen.utils.js'
-import { questTexts } from './quest-objects.utils.js'
+import { aSeersHutDefinition } from './quest-objects.utils.js'
 import {
   clickSpellBookControl,
   openSpellBookFromMap,
@@ -124,18 +124,7 @@ const hutDefinitions = {
       .build()
   },
   bonusObjects: {
-    HUT: {
-      name: "Seer's Hut",
-      visits: 'always',
-      holdsQuest: true,
-      toldName: '{seer} the Seer',
-      timeLimit: 'Return in {days} days.',
-      rolls: {
-        seer: { per: 'game', anyOf: ['Abraham', 'Goldwyn'] },
-        variant: { per: 'game', anyOf: [0, 1] }
-      },
-      quests: [questTexts('First'), questTexts('Second')]
-    },
+    HUT: aSeersHutDefinition(),
     CAMP: {
       name: 'Camp',
       visits: 'oncePerHero',
