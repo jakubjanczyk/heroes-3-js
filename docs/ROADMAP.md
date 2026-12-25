@@ -1336,7 +1336,7 @@ In thirteen small parts. See `docs/notes/2026-12-24-map-garrisons.md`, and `docs
 - [x] 7.17.7 Splitting stacks and dismissing creatures in that window
 - [x] 7.17.8 Creatures the scenario says can't be taken out
 - [x] 7.17.9 The **Anti-Magic Garrison**: heroes can't cast in its battles, nor can creatures on their turn; what a creature's hit does (Blind, Disease) still works
-- [ ] 7.17.10 No adventure spells from the Anti-Magic Garrison's tile, and no magic for a hero attacked on it
+- [x] 7.17.10 No adventure spells from the Anti-Magic Garrison's tile, and no magic in a battle against a hero attacked on it; see `docs/notes/2026-12-24-map-garrisons.md`, 7.17.10
 - [x] 7.17.11 Computer heroes attack neutral garrisons and other computers' that they are stronger than, for the experience, which opens the way; see `docs/notes/2026-12-25-computer-garrisons.md`
 - [ ] 7.17.12 Computer heroes attack the player's garrison, and the player plays its side of the battle
 - [ ] 7.17.13 Computer heroes leave creatures in their garrisons
@@ -1368,7 +1368,7 @@ See `docs/notes/2026-12-06-signs.md`.
 ### 7.22 Map Events
 In four parts. See `docs/notes/2026-12-25-map-events.md`.
 - [x] 7.22.1a One-time events: on a day the scenario sets, the player gets a message and gains or loses resources
-- [ ] 7.22.1b Repeating events and events for some players: again every so many days, only for the players it names, the computer's too
+- [x] 7.22.1b Repeating events and events for some players: again every so many days; only for the players it names, or for everyone, computer players included, when it names none
 - [ ] 7.22.2 Event tiles: an invisible spot that gives a message, experience, skills, resources, artifacts, creatures or a battle to the first hero (or each, as the scenario says) stepping on it, for the players it names
 - [ ] 7.22.3 Town events: a message, resources, a building or creatures for a town's owner on a set day
 
