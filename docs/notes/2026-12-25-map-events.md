@@ -92,14 +92,37 @@ After a reload
 
 ### 7.22.1b Repeating events and events for some players
 
-The demo map gets the weekly gold loss from day 4.
+Planned, waiting for approval.
 
-Left to build on 7.22.1a: `timedEventsOnDay` (`game/heroes/timed-events.js`) compares only `day` and looks only at the viewing player. It needs `every`, `players` and a pass over `playerColors(state)`; the module must then open messages only for the viewing player's events. The saved fact already names its player, so its shape stays.
+The rules above were checked again for this part (the wiki's `Map_Editor`, "Timed Events", and the engine's event code):
+
+- A repeat counts from the event's first day: day 4 with `every: 7` is days 4, 11, 18 and so on (engine; the wiki says "every chosen time interval"). It never ends by itself.
+- An event names one or more players (wiki). A computer player gets or loses the resources like the player does (engine).
+
+What changes in the game:
+
+- An event without `players` is now for every player still in the game, not only the one at the screen. The demo's gift on day 2 therefore gets `"players": ["red"]`, as its text is about the player.
+- **Demo map**: a second event, `day` 4, `every` 7, `players` `["red"]`, `GOLD_PILE` -500, with a message in our own wording.
+
+For the build:
+
+- **Rules**: `timedEventsOnDay` (`game/heroes/timed-events.js:22`) compares only `day` and looks only at `viewingPlayer`. It becomes a pass over `playerColors(state)` (`game/state/queries.js:18`), which leaves out the players who have lost. Each player's `held` starts from their own `resourcesOf`. An event happens when `turnNumber === day`, or with `every` when `turnNumber > day` and `(turnNumber - day) % every === 0`; and when `players` is missing or holds the colour.
+- **Module**: `startDay` (`app/heroes/modules/timed-events.module.js:32`) opens a message only for the facts whose `player` is the viewing player's.
+- **No change** to the saved fact, which already names its player, nor to `kingdomsSlice` (`game/heroes/state/kingdoms.js:107`), the `timedEvents` slice, the resource bar, which draws only the viewing player's resources, or the victory check (`checkGoal`, `app/heroes/modules/game-end.module.js`), which already looks at every player. A computer player can so win by an event's resources, where the scenario lets computers win (`computerCanWin`).
+- **Saves**: a game under way gets the computer players' events, and the repeats, from its next day on.
+- **Tests**: extend `aTimedEvent` in `behavior.timed-events.test.js` with `every` and `players`. The computer's resources show in the Thieves' Guild: `readThievesGuildRanking('Wood & Ore')` (`tests/behavior/town-screen.utils.js:645`) needs two towns with a Tavern. A computer player starts with 10 wood and 10 ore, so red starts with a little more than 20 and the event puts blue ahead. `openGuild` is local to `behavior.thieves-guild.test.js:113`; move it to `town-screen.utils.js` rather than copy it.
+- **Refactoring first**: none needed.
+- **PR #383** (open) edits the same module: it drops the `isRestoring` guard and moves the event names to `app/heroes/events.js`. Those lines are not the ones this part changes, except in `startDay`; whichever merges second needs a small merge.
+
+Scenarios, added to `tests/behavior/behavior.timed-events.test.js`:
 
 A timed event
-- happens again every so many days when it repeats
+- happens again every so many days when it repeats, and not on the days between
 
 Who an event is for
-- happens for the player when it names no players
-- shows the player nothing when it is for another player
-- gives a computer player its resources
+- happens for the player when the player is among those it names
+- does nothing for the player when it is for another player
+- gives a computer player it names its resources
+- gives a computer player its resources too when it names no players
+
+That it happens for the player when it names no players is what the tests of 7.22.1a already check.
