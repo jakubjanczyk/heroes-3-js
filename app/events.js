@@ -23,7 +23,8 @@ export const APP_COMMAND_HERO_EXPERIENCE_GAIN_REQUESTED = 'command.hero.experien
 export const APP_COMMAND_HERO_DISMISS_REQUESTED = 'command.hero.dismiss.requested'
 export const APP_COMMAND_HERO_STACK_MOVE_REQUESTED = 'command.hero.stackMove.requested'
 export const APP_COMMAND_HERO_STACK_SPLIT_REQUESTED = 'command.hero.stackSplit.requested'
-// The stack in `slot` of the army of `heroId`, or of the garrison of `townId` or `garrisonId`.
+// The stack in `slot` of the army of `heroId`, or of the garrison of `townId` or `garrisonId`,
+// a mine's id too.
 export const APP_COMMAND_STACK_DISMISS_REQUESTED = 'command.stack.dismiss.requested'
 export const APP_COMMAND_STACK_UPGRADE_REQUESTED = 'command.stack.upgrade.requested'
 // Each names a place as a worn slot, `{ slot: 'WEAPON' }`, or a backpack frame, `{ backpack: 0 }`.
@@ -213,6 +214,8 @@ export const APP_FACT_MINE_CAPTURED = 'fact.mine.captured'
 // What each Abandoned Mine gives and the creatures infesting it, rolled once per game.
 export const APP_FACT_MINES_ROLLED = 'fact.mines.rolled'
 export const APP_FACT_MINE_GUARDS_CHANGED = 'fact.mine.guards.changed'
+// The creatures a player leaves in their mine, slot by slot.
+export const APP_FACT_MINE_GARRISON_CHANGED = 'fact.mine.garrison.changed'
 export const APP_FACT_GARRISON_CAPTURED = 'fact.garrison.captured'
 export const APP_FACT_GARRISON_CREATURES_CHANGED = 'fact.garrison.creatures.changed'
 export const APP_FACT_DWELLING_FLAGGED = 'fact.dwelling.flagged'
@@ -396,6 +399,7 @@ const APP_PERSISTED_FACT_TYPES = new Set([
   APP_FACT_MINE_CAPTURED,
   APP_FACT_MINES_ROLLED,
   APP_FACT_MINE_GUARDS_CHANGED,
+  APP_FACT_MINE_GARRISON_CHANGED,
   APP_FACT_GARRISON_CAPTURED,
   APP_FACT_GARRISON_CREATURES_CHANGED,
   APP_FACT_DWELLING_FLAGGED,

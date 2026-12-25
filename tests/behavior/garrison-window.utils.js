@@ -1,4 +1,4 @@
-// The window between a map garrison and the hero visiting it. Slots count from 1.
+// The window between a map garrison, or a mine, and the hero visiting it. Slots count from 1.
 
 import { screen, within } from '@testing-library/dom'
 import { expect } from 'vitest'
@@ -7,17 +7,22 @@ import { holdRightButtonOn } from './adventure-map.utils.js'
 import { readArmySlots } from './adventure-panels.utils.js'
 import { shiftClick } from './app.utils.js'
 
-const GARRISON_LIST = 'Garrison'
+const WINDOW_TITLE = /^(Garrison|Leave Guards)$/
+const GARRISON_LIST = /^(Garrison|Guards)$/
 const HERO_LIST = 'Visiting hero army'
 
 export function queryGarrisonWindow() {
-  return screen.queryByRole('dialog', { name: 'Garrison' })
+  return screen.queryByRole('dialog', { name: WINDOW_TITLE })
 }
 
 function getGarrisonWindow() {
   const garrisonWindow = queryGarrisonWindow()
   expect(garrisonWindow).toBeTruthy()
   return garrisonWindow
+}
+
+export function readGarrisonWindowTitle() {
+  return within(getGarrisonWindow()).getByRole('heading').textContent
 }
 
 export function readGarrisonWindowCreatures() {

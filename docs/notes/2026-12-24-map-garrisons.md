@@ -22,7 +22,7 @@ One small PR each. "Until then" says how the game behaves while a part isn't bui
 | 7.17.10 Anti-Magic Garrison: its tile | No adventure spells from its tile, and no magic for a hero attacked there | 7.17.9 | Both work there as anywhere |
 | 7.17.11 The computer takes garrisons | Computer heroes attack neutral ones and other computers' when they can win | 7.17.2 | A garrison they would have to fight is a wall to them |
 | 7.17.12 The computer attacks the player's | The battle, with the player playing the garrison's side | 7.17.6, 7.17.11 | The player's garrison with creatures is safe |
-| 7.17.13 The computer leaves creatures | Computer heroes leave guards in their garrisons | 7.17.6, 7.17.11 | Theirs hold only what the scenario gave them |
+| 7.17.13 The computer leaves creatures | Dropped: no source has them do it, see the end of this note | 7.17.6, 7.17.11 | Theirs hold only what the scenario gave them |
 
 7.17.3, 7.17.4, 7.17.5 and 7.17.9 can be built in any order. 7.19.2 (guarding a mine) needs the window of 7.17.6. Border Gates with an army (7.14) can reuse the battle of 7.17.1.
 
@@ -396,3 +396,12 @@ a hero attacked on the garrison's tile
 - after a reload, the hero still can't cast in the battle against a blue hero there
 
 No test of its own for creatures casting in these battles: the flag is the one 7.17.9 tests.
+
+# 7.17.13 Computer heroes leaving creatures: dropped
+
+Checked 2026-12-25 while planning 7.19.2. No source has the computer do this:
+
+- An open-source engine's computer player does the opposite. When its hero visits its own garrison, it takes the best creatures out of it, unless the game's settings or the campaign forbid it. It never leaves any.
+- The Heroes 3 wiki (`Garrison`, `Mine`) says nothing about the computer, and two web searches found nothing.
+
+So the part would have been a rule of our own, and we dropped it.

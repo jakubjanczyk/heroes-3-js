@@ -1,7 +1,3 @@
-export const BATTLE_DEFENDER_MINE_GUARDS = 'MINE_GUARDS'
-
-export const ABANDONED_MINE_TERRAIN = 'subterranean'
-
 export const isAbandonedMine = (mineType, definitions) =>
   Array.isArray(definitions?.mines?.[mineType]?.incomes)
 

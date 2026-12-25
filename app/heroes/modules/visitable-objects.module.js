@@ -325,6 +325,10 @@ export const registerVisitableObjectsModule = defineModule(
         return
       }
 
+      if (result.outcome === 'attacked') {
+        attackedBy({ heroId, entityId: entity.id }, result)
+        return
+      }
       saveVisit({ heroId, entity, player, result, entrance })
       if (result.outcome === 'choice' || result.outcome === 'question') {
         if (isViewingPlayers(heroId)) {

@@ -4,11 +4,13 @@ import {
   APP_COMMAND_STACK_DISMISS_REQUESTED,
   APP_FACT_GARRISON_CREATURES_CHANGED,
   APP_FACT_HERO_ARMY_CHANGED,
+  APP_FACT_MINE_GARRISON_CHANGED,
   APP_FACT_TOWN_GARRISON_CHANGED,
   APP_UI_INTERACTION_MODAL_CONFIRMED,
   APP_UI_NOTICE_OPENED
 } from '../../events.js'
 import { defineModule } from '../../modules/shared/module-runtime.js'
+import { stationedArmyChanged } from '../stationed-army-fact.js'
 
 const DISMISS_SUBJECT = 'stack-dismissal'
 const DISMISS_QUESTION = 'Are you sure you want to dismiss this army?'
@@ -41,7 +43,11 @@ export const registerStackDismissalModule = defineModule(
       if (request.heroId) {
         emit(APP_FACT_HERO_ARMY_CHANGED, { heroId: request.heroId, army })
       } else if (request.garrisonId) {
-        emit(APP_FACT_GARRISON_CREATURES_CHANGED, { entityId: request.garrisonId, garrison: army })
+        const { type, detail } = stationedArmyChanged(state.get(), {
+          entityId: request.garrisonId,
+          garrison: army
+        })
+        emit(type, detail)
       } else {
         emit(APP_FACT_TOWN_GARRISON_CHANGED, { entityId: request.townId, garrison: army })
       }
@@ -71,6 +77,7 @@ export const registerStackDismissalModule = defineModule(
     produces: [
       APP_FACT_GARRISON_CREATURES_CHANGED,
       APP_FACT_HERO_ARMY_CHANGED,
+      APP_FACT_MINE_GARRISON_CHANGED,
       APP_FACT_TOWN_GARRISON_CHANGED,
       APP_UI_NOTICE_OPENED
     ]
