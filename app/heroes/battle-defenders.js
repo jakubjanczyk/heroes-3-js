@@ -23,6 +23,7 @@ import { splitMonster } from '../../game/heroes/monster-stacks.js'
 import { createSiegeWalls } from '../../game/heroes/siege-walls.js'
 import { spellDamage } from '../../game/heroes/spell-book.js'
 import { heroById } from '../../game/heroes/state/hero-details.js'
+import { isMagicBlockedAt } from '../../game/heroes/state/map-objects.js'
 import {
   builtIn,
   townGarrison as garrisonOf,
@@ -45,7 +46,7 @@ import {
 import { NO_DEFENDER_BONUSES, townDefenderBonuses } from '../../game/heroes/town-visit-bonuses.js'
 import { BATTLE_DEFENDER_BANK_GUARDS } from '../../game/heroes/visitable-objects/banks.js'
 import { BATTLE_DEFENDER_BOX_GUARDS } from '../../game/heroes/visitable-objects/box-contents.js'
-import { heroOwner } from '../../game/state/queries.js'
+import { heroOwner, heroTile } from '../../game/state/queries.js'
 import {
   APP_COMMAND_BOX_OPEN_REQUESTED,
   APP_COMMAND_HERO_EXPERIENCE_GAIN_REQUESTED,
@@ -231,7 +232,7 @@ const townGarrison = {
 // The hero stays on the tile next to it.
 const mapGarrison = {
   ...anyGarrison,
-  blocksMagic: ({ entityType }, definitions) =>
+  blocksMagic: ({ started: { entityType }, definitions }) =>
     Boolean(definitions.garrisons?.[entityType]?.blocksMagic),
   win({ emit, state, heroId, started: { entityId } }) {
     emit(APP_FACT_GARRISON_CREATURES_CHANGED, { entityId, garrison: [] })
@@ -306,6 +307,8 @@ export function captureDefendedTown({ emit, state, heroId, started: { defender }
 // The beaten hero leaves the map, and the town it defended is taken. A hero takes a surrender, so
 // it has no surrender refusal.
 const enemyHero = {
+  blocksMagic: ({ started: { defender }, state }) =>
+    isMagicBlockedAt(state.get(), heroTile(state.get(), defender.heroId)),
   side: ({ started, state, definitions }) => ({
     ...heroBattleSide(heroById(state.get(), started.defender.heroId), definitions, {
       defendingTown: Boolean(started.defender.townId)

@@ -1,3 +1,4 @@
+import { sameTile } from '../../../engine/tile-utils.js'
 import {
   isDwelling,
   isEntityKind,
@@ -60,17 +61,19 @@ export const minesSlice = {
 
 export const garrisonsSlice = {
   key: 'garrisons',
-  initial: ({ scenario }) =>
+  initial: ({ scenario, definitions }) =>
     Object.fromEntries(
       (scenario?.entities ?? [])
         .filter(isGarrison)
-        .map(({ id, type, owner, garrison, creaturesStay }) => [
+        .map(({ id, type, tile, owner, garrison, creaturesStay }) => [
           id,
           {
             type,
             owner: owner ?? null,
             garrison: garrison ?? [],
-            creaturesStay: Boolean(creaturesStay)
+            creaturesStay: Boolean(creaturesStay),
+            tile,
+            blocksMagic: Boolean(definitions?.garrisons?.[type]?.blocksMagic)
           }
         ])
     ),
@@ -386,6 +389,12 @@ export function garrisonOwner(state, garrisonId) {
 
 export function doGarrisonCreaturesStay(state, garrisonId) {
   return state.garrisons[garrisonId]?.creaturesStay ?? false
+}
+
+export function isMagicBlockedAt(state, tile) {
+  return Object.values(state.garrisons).some(
+    (garrison) => garrison.blocksMagic && sameTile(garrison.tile, tile)
+  )
 }
 
 export function isGarrisonDefendedAgainst(state, garrisonId, player) {
