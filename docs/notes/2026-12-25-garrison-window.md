@@ -40,7 +40,7 @@ In the engine only:
 
 ## Left for later
 
-- Creatures that can't be taken out (7.17.8; the wiki says the flag beside the garrison's row is only shown when they can be), computer heroes leaving creatures (7.17.13), guarding a mine with the same window (7.19.2).
+- Creatures that can't be taken out (7.17.8, planned at the end of this note), computer heroes leaving creatures (7.17.13), guarding a mine with the same window (7.19.2).
 - A garrison with a monster guarding its tile: the hero fights the monster, and the window doesn't open afterwards. The engine opens it then.
 
 ## How it is built
@@ -85,3 +85,77 @@ afterwards
 - a blue hero who stops on blue's own garrison opens no window
 
 Already covered, so no new test: merging, swapping and moving within one row, and the other status bar texts (`behavior.town-garrison-exchange.test.js`, the same code), and that enemies have to fight a garrison with creatures (`behavior.map-garrisons.test.js`).
+
+# 7.17.8 Creatures that can't be taken out (planned 2026-12-25)
+
+Planned; the scenarios and decisions are approved.
+
+## The rules, as checked
+
+Checked against the Heroes 3 wiki's raw page source (`Garrison`, its two screenshots of the window, `Translation_Data/TCommand.txt`) and an open-source engine's garrison object, window and army exchange code. A web search led only back to the wiki.
+
+In both sources:
+
+- The scenario can say a garrison's creatures aren't removable. By default they are.
+- A hero can still add creatures. Once added, they can't be taken out either.
+
+On the wiki only:
+
+- The owner's flag at the start of the garrison's row is there only when the creatures are removable. In the other screenshot that cell is empty; nothing else in the window differs.
+
+In the engine only:
+
+- Creatures can't go to the hero as a whole stack, by merging, by swapping or by a split.
+- A hero's stack goes onto an empty slot or the same creature, not onto another creature, since a swap would take that one out.
+- Splitting a hero's stack onto the same creature in the garrison can't leave the garrison fewer than it had.
+- Moving, merging, swapping and splitting inside the garrison's own row is allowed.
+- Its stacks can't be dismissed.
+- The setting belongs to the garrison, so it holds for whoever owns it, also after it is won.
+- Its message for a refused move is the engine's own wording, not the game's.
+
+The text: `TCommand` 34 is "%s (cannot remove)". No source says where the game shows it. It sits among the status bar texts for hovering stacks ("Select %s (visiting)", "Select %s (discarded creatures)"), and no other checked rule needs it, so we take it for this one.
+
+## What we decided
+
+- **In the scenario**: `"creaturesStay": true` on the garrison. Without it, nothing changes.
+- **The window**: no flag at the start of the garrison's row; the cell stays, empty. The flag on the map stays.
+- **A refused move** does nothing: no message, both armies as they were, the stack still selected.
+- **The status bar** says "Pikeman (cannot remove)" with the creature that would have to come out: over a garrison stack with nothing selected, over the hero's slots with a garrison stack selected, and over a garrison stack of another creature with a hero's stack selected. Inside the garrison's row, with one of its stacks selected, the texts are the usual ones.
+- **The creature window** has no Dismiss for its stacks.
+- **The popup and the minimap** are unchanged.
+- **No new event or saved fact**: the setting comes from the scenario, as the garrison's `type` does.
+
+## For the build
+
+- **State**: `garrisonsSlice` (`game/heroes/state/map-objects.js:61`) keeps `creaturesStay`, with a query beside `garrisonOwner` (line 378).
+- **Rules**: `game/heroes/army-exchange.js`. Pass the setting inside `armies` (`{ garrison, hero, creaturesStay }`), so no signature changes: `copyArmies` spreads it and `isHeroLeftEmpty` skips what isn't an array. One helper says whether a move takes creatures out of the garrison, for:
+  - `moveStack` (line 55): null when it does, swaps included;
+  - `canSplitStack` (line 72): false from the garrison to the hero, which `mustSplitStack` and `splitStack` follow;
+  - `splitStackLimits` (line 95): `rightMin` is the garrison's own count when the hero's stack is split onto it; `splitStack` (line 112) refuses less;
+  - `describeSlotHover` (line 211): the text above.
+- **Dismissing**: `canDismissStack` (line 232) refuses it, with the setting added to what `viewingPlayersArmy` (`game/heroes/state/armies.js:8`) returns for a `garrisonId`; `stack-dismissal.module.js:20` already passes that on.
+- **Modules**: `garrisons.module.js` adds the setting to the armies in `rearrange` and to `ui.garrison.updated` in `showVisit`. `garrison-view.module.js` leaves the crest out in `render`, passes the setting to `rearranging.showArmies`, and gives no Dismiss in `dismissRequestFor`.
+- **Tests**: `behavior.garrison-window.test.js`, a `whoseCreaturesStay()` on `aGarrison()` (`tests/behavior/builders.js:238`), and `readGarrisonWindowRowPictures` (`garrison-window.utils.js`), which gives null for a cell without a picture if the empty cell has no `aria-label`.
+- **Demo map**: `"creaturesStay": true` on `garrison-4`, the empty blue one at (21, 23): a hero takes it, leaves creatures, and can't get them back. `garrison-3` at (18, 20) stays as the one to compare with.
+- **No refactor first**: the rules sit in one file, and the window passes `armies` through untouched.
+- PR #383 (architecture clean-ups, open) changes the imports and the replay handling in `garrisons.module.js` and `stack-dismissal.module.js`, and moves the events to `app/heroes/events.js`. This part adds no event and stays out of those lines.
+
+## Scenarios for 7.17.8
+
+`tests/behavior/behavior.garrison-window.test.js`, a garrison whose creatures stay
+- shows no flag beside its creatures
+- a hero's stack can be left in an empty slot
+- a stack just left there can't be taken back
+- a garrison stack doesn't move to the hero (three cases: onto an empty slot, the same creature, another creature)
+- a hero's stack doesn't swap with another creature in the garrison
+- splitting a hero's stack onto the same creature can't leave the garrison fewer than it had
+- shift-clicking a hero's slot with a garrison stack selected opens no split window
+- two garrison stacks can swap places
+- a garrison stack can be split onto an empty garrison slot
+- a garrison stack's creature window has no Dismiss
+- hovering a garrison stack says "Pikeman (cannot remove)"
+- hovering a hero's slot with a garrison stack selected says "Pikeman (cannot remove)"
+- hovering another creature in the garrison with a hero's stack selected says "Pikeman (cannot remove)"
+- creatures left in one the hero has won can't be taken back
+
+Already covered, so no new test: taking creatures out of a garrison without the setting, and its flag (same file). The setting isn't saved, so a reload has no test of its own.
