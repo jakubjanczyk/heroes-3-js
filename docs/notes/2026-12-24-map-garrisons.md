@@ -2,7 +2,7 @@
 
 Roadmap 7.17, work order 77: a garrison standing in a pass. Whoever isn't its owner has to beat its creatures to get through.
 
-7.17.1 to 7.17.9 are built; 7.17.6 to 7.17.8 are in `docs/notes/2026-12-25-garrison-window.md`, and 7.17.2 to 7.17.5 and 7.17.9 have their own sections at the end of this note. 7.17.10 is planned in the last section; the later parts are only outlined below.
+7.17.1 to 7.17.10 are built; 7.17.6 to 7.17.8 are in `docs/notes/2026-12-25-garrison-window.md`, and 7.17.2 to 7.17.5, 7.17.9 and 7.17.10 have their own sections at the end of this note. The later parts are only outlined below.
 
 ## The parts
 
@@ -337,7 +337,7 @@ after a reload
 
 # 7.17.10 Anti-Magic Garrison: its tile (2026-12-25)
 
-Approved 2026-12-25.
+Built 2026-12-25.
 
 ## The rules, as checked
 

@@ -1541,7 +1541,11 @@ export const registerBattleModule = defineModule(
               obstacles: walls || layout ? [] : battlefieldObstaclesOf(started),
               defenderBonuses,
               layout,
-              magicBlocked: battleDefenderOf(started).blocksMagic?.(started, definitions),
+              magicBlocked: battleDefenderOf(started).blocksMagic?.({
+                started,
+                state,
+                definitions
+              }),
               definitions
             })
             showBattle()
