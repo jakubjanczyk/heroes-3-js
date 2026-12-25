@@ -95,11 +95,11 @@ function orderModulesByPhase(modules) {
     .map((entry) => entry.registerModule)
 }
 
-export function registerModules({ bus, env, config, state }) {
+export function registerModules({ bus, env, config, state, screen, replay }) {
   const modules = [...CORE_MODULES, ...(config?.content?.modules ?? [])]
   assertModuleMetadata(modules)
 
-  const runtime = { bus, env, config, state }
+  const runtime = { bus, env, config, state, screen, replay }
   const disposers = orderModulesByPhase(modules)
     .map((registerModule) => registerModule(runtime))
     .filter((dispose) => typeof dispose === 'function')

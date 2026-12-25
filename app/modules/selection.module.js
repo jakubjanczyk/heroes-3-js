@@ -31,7 +31,6 @@ import {
   APP_FACT_PREVIEW_TARGET_SELECTED,
   APP_FACT_ROUTE_PLANNED,
   APP_FACT_WORLD_READY,
-  APP_UI_ADVENTURE_MAP_COVERED,
   APP_UI_ADVENTURE_MAP_UNCOVERED,
   APP_UI_HERO_SELECTED,
   APP_UI_INTERACTION_MODAL_CLOSED,
@@ -39,13 +38,18 @@ import {
   APP_UI_PREVIEW_UPDATED,
   APP_UI_SELECTED_HERO_CLICKED,
   APP_UI_SYSTEM_OPTIONS_CLOSED,
-  APP_UI_SYSTEM_OPTIONS_OPENED,
   APP_UI_TOWN_SELECTED
 } from '../events.js'
 import { defineModule } from './shared/module-runtime.js'
 
+const MAP_MAY_BE_FREE_AFTER = [
+  APP_UI_INTERACTION_MODAL_CLOSED,
+  APP_UI_SYSTEM_OPTIONS_CLOSED,
+  APP_UI_ADVENTURE_MAP_UNCOVERED
+]
+
 export const registerSelectionModule = defineModule(
-  ({ emit, config, state }) => {
+  ({ emit, config, state, screen }) => {
     const heroRoutes = createHeroRoutes({
       entityBehaviors: createEntityBehaviors(config?.content?.entityBehaviors),
       movementRules: resolveMovementRules(config?.content?.movementRules),
@@ -55,10 +59,6 @@ export const registerSelectionModule = defineModule(
     let requestedTile = null
     // Each hero keeps the route planned for them while another hero is selected.
     const routesByHeroId = new Map()
-    let isMoving = false
-    let isInteractionModalOpen = false
-    let isSystemOptionsOpen = false
-    let isMapCovered = false
     let isTownSelected = false
 
     function selectedHeroId() {
@@ -79,14 +79,7 @@ export const registerSelectionModule = defineModule(
     }
 
     function isMapIdle() {
-      return (
-        isWorldReady &&
-        !isMoving &&
-        !isInteractionModalOpen &&
-        !isSystemOptionsOpen &&
-        !isMapCovered &&
-        !isTownSelected
-      )
+      return isWorldReady && screen.canActOnMap() && !isTownSelected
     }
 
     function canMove() {
@@ -109,6 +102,12 @@ export const registerSelectionModule = defineModule(
         maxAffordableSteps: affordableStepCount(),
         canMove: canMove()
       })
+    }
+
+    function emitPreviewOfRoute() {
+      if (selectedRoute()) {
+        emitPreview()
+      }
     }
 
     function emitPreviewOf(heroId) {
@@ -215,7 +214,6 @@ export const registerSelectionModule = defineModule(
     }
 
     function finishMove({ heroId = selectedHeroId(), interaction, reachedTile }) {
-      isMoving = false
       const target = routesByHeroId.get(heroId)?.target
       if (!interaction?.kind && target && reachedTile && !sameTile(reachedTile, target)) {
         emitPreviewOf(heroId)
@@ -239,11 +237,8 @@ export const registerSelectionModule = defineModule(
         },
         {
           type: APP_FACT_MOVEMENT_POINTS_CHANGED,
-          handler: () => {
-            if (selectedRoute()) {
-              emitPreview()
-            }
-          }
+          hearsReplay: true,
+          handler: emitPreviewOfRoute
         },
         {
           type: APP_COMMAND_TILE_CLICKED,
@@ -257,7 +252,7 @@ export const registerSelectionModule = defineModule(
         {
           type: APP_COMMAND_HERO_SELECT_REQUESTED,
           handler: (event) => {
-            if (isWorldReady && !isMoving) {
+            if (isWorldReady && !screen.isHeroWalking()) {
               requestSelectHero(event.detail.heroId)
             }
           }
@@ -295,15 +290,11 @@ export const registerSelectionModule = defineModule(
         },
         {
           type: APP_FACT_MOVE_STARTED,
-          handler: () => {
-            isMoving = true
-            if (selectedRoute()) {
-              emitPreview()
-            }
-          }
+          handler: emitPreviewOfRoute
         },
         {
           type: APP_FACT_HERO_MOVED,
+          hearsReplay: true,
           handler: (event) => {
             const heroId = event.detail.heroId ?? selectedHeroId()
             if (event.detail.teleported) {
@@ -319,41 +310,9 @@ export const registerSelectionModule = defineModule(
         },
         {
           type: APP_UI_INTERACTION_MODAL_OPENED,
-          handler: () => {
-            isInteractionModalOpen = true
-            requestClearRoute()
-          }
+          handler: () => requestClearRoute()
         },
-        {
-          type: APP_UI_INTERACTION_MODAL_CLOSED,
-          handler: () => {
-            isInteractionModalOpen = false
-          }
-        },
-        {
-          type: APP_UI_SYSTEM_OPTIONS_OPENED,
-          handler: () => {
-            isSystemOptionsOpen = true
-          }
-        },
-        {
-          type: APP_UI_SYSTEM_OPTIONS_CLOSED,
-          handler: () => {
-            isSystemOptionsOpen = false
-          }
-        },
-        {
-          type: APP_UI_ADVENTURE_MAP_COVERED,
-          handler: () => {
-            isMapCovered = true
-          }
-        },
-        {
-          type: APP_UI_ADVENTURE_MAP_UNCOVERED,
-          handler: () => {
-            isMapCovered = false
-          }
-        },
+        ...MAP_MAY_BE_FREE_AFTER.map((type) => ({ type, handler: emitPreviewOfRoute })),
         {
           type: APP_UI_TOWN_SELECTED,
           handler: () => {
@@ -370,6 +329,7 @@ export const registerSelectionModule = defineModule(
         },
         {
           type: APP_FACT_HERO_SELECTED,
+          hearsReplay: true,
           handler: () => {
             isTownSelected = false
             emitPreview()
@@ -377,6 +337,7 @@ export const registerSelectionModule = defineModule(
         },
         {
           type: APP_FACT_PREVIEW_TARGET_SELECTED,
+          hearsReplay: true,
           handler: (event) => {
             const { heroId = selectedHeroId(), tile, path } = event.detail ?? {}
             // Saves from before routes were stored in this fact carry no path; drop those.
@@ -391,6 +352,7 @@ export const registerSelectionModule = defineModule(
         },
         {
           type: APP_FACT_PREVIEW_CLEARED,
+          hearsReplay: true,
           handler: (event) => clearRoute(event.detail?.heroId ?? selectedHeroId())
         }
       ]
@@ -412,11 +374,7 @@ export const registerSelectionModule = defineModule(
       APP_FACT_HERO_MOVED,
       APP_FACT_MOVE_FINISHED,
       APP_UI_INTERACTION_MODAL_OPENED,
-      APP_UI_INTERACTION_MODAL_CLOSED,
-      APP_UI_SYSTEM_OPTIONS_OPENED,
-      APP_UI_SYSTEM_OPTIONS_CLOSED,
-      APP_UI_ADVENTURE_MAP_COVERED,
-      APP_UI_ADVENTURE_MAP_UNCOVERED,
+      ...MAP_MAY_BE_FREE_AFTER,
       APP_UI_TOWN_SELECTED,
       APP_UI_HERO_SELECTED,
       APP_FACT_HERO_SELECTED,

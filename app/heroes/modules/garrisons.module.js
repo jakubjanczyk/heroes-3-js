@@ -7,16 +7,13 @@ import {
   APP_FACT_GARRISON_CAPTURED,
   APP_FACT_HERO_MOVED,
   APP_FACT_MOVE_FINISHED,
-  APP_FACT_WORLD_READY,
-  APP_UI_RESTORE_COMPLETED,
-  APP_UI_RESTORE_STARTED
+  APP_FACT_WORLD_READY
 } from '../../events.js'
 import { defineModule } from '../../modules/shared/module-runtime.js'
 
 export const registerGarrisonsModule = defineModule(
   ({ emit, state }) => {
     let garrisons = []
-    let isRestoring = false
 
     function captureEmptyGarrisonAt(tile, heroId) {
       const garrison = garrisons.find(
@@ -41,14 +38,12 @@ export const registerGarrisonsModule = defineModule(
             garrisons = (event.detail.scenario?.entities ?? []).filter(isGarrison)
           }
         },
-        { type: APP_UI_RESTORE_STARTED, handler: () => (isRestoring = true) },
-        { type: APP_UI_RESTORE_COMPLETED, handler: () => (isRestoring = false) },
         {
           type: APP_FACT_HERO_MOVED,
           handler: (event) => {
             const { heroId, to } = event.detail
             const isFlying = Boolean(heroById(state.get(), heroId)?.flight)
-            if (!isRestoring && !isFlying) {
+            if (!isFlying) {
               captureEmptyGarrisonAt(to, heroId)
             }
           }
@@ -64,13 +59,7 @@ export const registerGarrisonsModule = defineModule(
   {
     id: 'garrisons',
     phase: 'domain',
-    consumes: [
-      APP_FACT_WORLD_READY,
-      APP_UI_RESTORE_STARTED,
-      APP_UI_RESTORE_COMPLETED,
-      APP_FACT_HERO_MOVED,
-      APP_FACT_MOVE_FINISHED
-    ],
+    consumes: [APP_FACT_WORLD_READY, APP_FACT_HERO_MOVED, APP_FACT_MOVE_FINISHED],
     produces: [APP_FACT_GARRISON_CAPTURED]
   }
 )

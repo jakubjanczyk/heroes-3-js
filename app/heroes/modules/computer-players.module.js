@@ -54,15 +54,12 @@ import {
   APP_FACT_PLAYER_TURN_ENDED,
   APP_FACT_WORLD_READY,
   APP_UI_INTERACTION_MODAL_CLOSED,
-  APP_UI_INTERACTION_MODAL_OPENED,
-  APP_UI_NOTICE_OPENED,
-  APP_UI_RESTORE_COMPLETED,
-  APP_UI_RESTORE_STARTED
+  APP_UI_RESTORE_COMPLETED
 } from '../../events.js'
 import { defineModule } from '../../modules/shared/module-runtime.js'
 
 export const registerComputerPlayersModule = defineModule(
-  ({ emit, config, state }) => {
+  ({ emit, config, state, screen }) => {
     const entityBehaviors = createEntityBehaviors(config?.content?.entityBehaviors)
     const movementRules = resolveMovementRules(config?.content?.movementRules)
     let planningHeroId = null
@@ -79,7 +76,6 @@ export const registerComputerPlayersModule = defineModule(
     let map = null
     let definitions = {}
     let townIdsNextToWater = new Set()
-    let isRestoring = false
     // The computer player whose turn is being played, and its heroes still to move.
     let turn = null
     // The player fights a battle a computer hero started, then reads what it led to, before the
@@ -87,7 +83,6 @@ export const registerComputerPlayersModule = defineModule(
     // so the ends can be counted before the starts.
     let battlesStarted = 0
     let battlesEnded = 0
-    let openWindowCount = 0
     let isWaitingForPlayer = false
 
     // The routes of `heroId`, with `absentHeroId` taken off the map.
@@ -234,7 +229,7 @@ export const registerComputerPlayersModule = defineModule(
     }
 
     function playNextMoveWhenFree() {
-      isWaitingForPlayer = battlesStarted > battlesEnded || openWindowCount > 0
+      isWaitingForPlayer = battlesStarted > battlesEnded || screen.isWindowOpen()
       if (turn && !isWaitingForPlayer) {
         playNextMove()
       }
@@ -285,7 +280,6 @@ export const registerComputerPlayersModule = defineModule(
       const current = state.get()
       const player = activePlayer(current)
       if (
-        isRestoring ||
         turn ||
         !routePlanner ||
         !player ||
@@ -319,35 +313,20 @@ export const registerComputerPlayersModule = defineModule(
             turn = null
             battlesStarted = 0
             battlesEnded = 0
-            openWindowCount = 0
             isWaitingForPlayer = false
           }
         },
-        { type: APP_FACT_BATTLE_STARTED, handler: () => (battlesStarted += 1) },
+        { type: APP_FACT_BATTLE_STARTED, hearsReplay: true, handler: () => (battlesStarted += 1) },
         {
           type: APP_FACT_BATTLE_ENDED,
+          hearsReplay: true,
           handler: () => {
             battlesEnded += 1
             resumeOnceFree()
           }
         },
-        { type: APP_UI_INTERACTION_MODAL_OPENED, handler: () => (openWindowCount += 1) },
-        { type: APP_UI_NOTICE_OPENED, handler: () => (openWindowCount += 1) },
-        {
-          type: APP_UI_INTERACTION_MODAL_CLOSED,
-          handler: () => {
-            openWindowCount = Math.max(0, openWindowCount - 1)
-            resumeOnceFree()
-          }
-        },
-        { type: APP_UI_RESTORE_STARTED, handler: () => (isRestoring = true) },
-        {
-          type: APP_UI_RESTORE_COMPLETED,
-          handler: () => {
-            isRestoring = false
-            playIfComputersTurn()
-          }
-        },
+        { type: APP_UI_INTERACTION_MODAL_CLOSED, handler: resumeOnceFree },
+        { type: APP_UI_RESTORE_COMPLETED, handler: playIfComputersTurn },
         { type: APP_FACT_PLAYER_TURN_ENDED, handler: () => queueMicrotask(playIfComputersTurn) },
         {
           type: APP_FACT_MOVE_FINISHED,
@@ -366,14 +345,11 @@ export const registerComputerPlayersModule = defineModule(
     phase: 'domain',
     consumes: [
       APP_FACT_WORLD_READY,
-      APP_UI_RESTORE_STARTED,
       APP_UI_RESTORE_COMPLETED,
       APP_FACT_PLAYER_TURN_ENDED,
       APP_FACT_MOVE_FINISHED,
       APP_FACT_BATTLE_STARTED,
       APP_FACT_BATTLE_ENDED,
-      APP_UI_INTERACTION_MODAL_OPENED,
-      APP_UI_NOTICE_OPENED,
       APP_UI_INTERACTION_MODAL_CLOSED
     ],
     produces: [

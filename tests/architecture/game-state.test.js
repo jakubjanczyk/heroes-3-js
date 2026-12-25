@@ -43,4 +43,14 @@ describe('game state', () => {
   test('only the replay emits saved facts without saving them, so live play and a reload agree', () => {
     expect(filesMatching(/log: false/)).toEqual(['app/restore-session.js'])
   })
+
+  test('no module tracks the replay itself; the module runtime does', () => {
+    expect(filesMatching(/\bisRestoring\b/)).toEqual([])
+  })
+
+  test('only the screen state counts open windows and remembers what covers the map', () => {
+    expect(filesMatching(/let (open\w*Count|isMapCovered|isSystemOptionsOpen)\b/)).toEqual([
+      'app/screen-state.js'
+    ])
+  })
 })

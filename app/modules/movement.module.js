@@ -189,6 +189,7 @@ export const registerMovementModule = defineModule(
         },
         {
           type: APP_FACT_ENTITY_REMOVED,
+          hearsReplay: true,
           handler: () => {
             // A hero lost in battle moves no more.
             if (!heroRoutes.getHero()) {

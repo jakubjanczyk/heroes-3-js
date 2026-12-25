@@ -7,9 +7,7 @@ import {
   APP_FACT_BATTLE_STARTED,
   APP_FACT_HERO_SPELLS_LEARNED,
   APP_FACT_WORLD_READY,
-  APP_UI_NOTICE_OPENED,
-  APP_UI_RESTORE_COMPLETED,
-  APP_UI_RESTORE_STARTED
+  APP_UI_NOTICE_OPENED
 } from '../../events.js'
 import { defineModule } from '../../modules/shared/module-runtime.js'
 import { noticesWithPictures } from '../presentation/notice-windows.js'
@@ -21,7 +19,6 @@ export const registerEagleEyeModule = defineModule(
     const random =
       typeof config?.eagleEyeRandom === 'function' ? config.eagleEyeRandom : Math.random
     let definitions = {}
-    let isRestoring = false
     let heroIds = {}
     let casts = []
 
@@ -65,12 +62,11 @@ export const registerEagleEyeModule = defineModule(
             definitions = event.detail.definitions ?? {}
           }
         },
-        { type: APP_UI_RESTORE_STARTED, handler: () => (isRestoring = true) },
-        { type: APP_UI_RESTORE_COMPLETED, handler: () => (isRestoring = false) },
         // The first side may cast before this hears that the battle started, so the casts are
         // cleared when a battle ends.
         {
           type: APP_FACT_BATTLE_STARTED,
+          hearsReplay: true,
           handler: (event) => {
             heroIds = {
               attacker: event.detail.heroId,
@@ -80,14 +76,17 @@ export const registerEagleEyeModule = defineModule(
         },
         {
           type: APP_FACT_BATTLE_SPELL_CAST,
+          hearsReplay: true,
           handler: (event) => casts.push(event.detail)
         },
         {
           type: APP_FACT_BATTLE_ENDED,
-          handler: (event) => {
-            if (!isRestoring) {
-              learnFromLoser(event.detail.winner)
-            }
+          handler: (event) => learnFromLoser(event.detail.winner)
+        },
+        {
+          type: APP_FACT_BATTLE_ENDED,
+          hearsReplay: true,
+          handler: () => {
             casts = []
           }
         }
@@ -99,8 +98,6 @@ export const registerEagleEyeModule = defineModule(
     phase: 'domain',
     consumes: [
       APP_FACT_WORLD_READY,
-      APP_UI_RESTORE_STARTED,
-      APP_UI_RESTORE_COMPLETED,
       APP_FACT_BATTLE_STARTED,
       APP_FACT_BATTLE_SPELL_CAST,
       APP_FACT_BATTLE_ENDED

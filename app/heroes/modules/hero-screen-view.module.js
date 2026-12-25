@@ -161,7 +161,7 @@ function renderSecondarySkill(slot, document, skill) {
 }
 
 export const registerHeroScreenViewModule = defineModule(
-  ({ emit, env, state }) => {
+  ({ emit, env, state, screen }) => {
     const document = env.document
     const gameShell = document?.querySelector('.game-shell')
     let heroScreen = null
@@ -173,7 +173,6 @@ export const registerHeroScreenViewModule = defineModule(
       className: `${ARTIFACT_PICTURE} hero-screen__held-artifact`
     })
     let definitions = {}
-    let isMapCovered = false
     // Whether this screen covered the map, so closing it uncovers only what it covered: over the
     // town screen, the map stays covered.
     let coversMap = false
@@ -515,7 +514,7 @@ export const registerHeroScreenViewModule = defineModule(
       gameShell.append(heroScreen)
       // The dialog takes the focus, so Enter closes it rather than pressing the button that opened it.
       heroScreen.focus()
-      if (!isMapCovered) {
+      if (!screen.isMapCovered()) {
         coversMap = true
         emit(APP_UI_ADVENTURE_MAP_COVERED, {})
       }
@@ -711,18 +710,6 @@ export const registerHeroScreenViewModule = defineModule(
             if (heroScreen) {
               fillHeroScreen()
             }
-          }
-        },
-        {
-          type: APP_UI_ADVENTURE_MAP_COVERED,
-          handler: () => {
-            isMapCovered = true
-          }
-        },
-        {
-          type: APP_UI_ADVENTURE_MAP_UNCOVERED,
-          handler: () => {
-            isMapCovered = false
           }
         },
         { type: APP_UI_SELECTED_HERO_CLICKED, handler: openHeroScreen },

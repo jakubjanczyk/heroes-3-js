@@ -70,7 +70,7 @@ function initialsOf(name) {
 // The spell book: the hero's spells two pages to a spread, by school and by kind. In battle,
 // clicking a spell the hero can cast there picks it; any other spell shows its description.
 export const registerSpellBookViewModule = defineModule(
-  ({ emit, env, state }) => {
+  ({ emit, env, state, screen }) => {
     const document = env.document
     const gameShell = document?.querySelector('.game-shell')
     const castSpellButton = document?.getElementById('cast-spell-button')
@@ -78,7 +78,6 @@ export const registerSpellBookViewModule = defineModule(
     let book = null
     let heroId = null
     let popup = null
-    let isMapCovered = false
     let coversMap = false
     // The book opens where the player last left it: on the map for each kind of spell, and in
     // battle, where it shows only the combat spells.
@@ -205,7 +204,7 @@ export const registerSpellBookViewModule = defineModule(
       showSpread()
       gameShell.append(book)
       book.focus()
-      if (!isMapCovered) {
+      if (!screen.isMapCovered()) {
         coversMap = true
         emit(APP_UI_ADVENTURE_MAP_COVERED, {})
       }
@@ -390,18 +389,6 @@ export const registerSpellBookViewModule = defineModule(
         {
           type: APP_UI_SPELL_BOOK_OPEN_REQUESTED,
           handler: (event) => open(event.detail.heroId, event.detail)
-        },
-        {
-          type: APP_UI_ADVENTURE_MAP_COVERED,
-          handler: () => {
-            isMapCovered = true
-          }
-        },
-        {
-          type: APP_UI_ADVENTURE_MAP_UNCOVERED,
-          handler: () => {
-            isMapCovered = false
-          }
         }
       ],
       domSubscriptions: [
