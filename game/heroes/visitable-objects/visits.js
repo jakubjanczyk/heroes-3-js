@@ -223,7 +223,7 @@ export function resolveVisit({ state, definitions, entity, heroId, random, entra
   }
 
   if (entity.kind === 'EVENT') {
-    return setOff(context)
+    return eventAttacked(context) ?? setOff(context)
   }
   const definition = visitableDefinition(definitions, entity)
   if (definition.holdsQuest) {
@@ -286,20 +286,29 @@ const rewardsBought = (definition) => definition.rewards ?? (mapSoldBy(definitio
 // take them any more.
 export function resolveAcceptedOffer({ state, definitions, entity, heroId, choice, random }) {
   const context = contextOf({ state, definitions, entity, heroId, random })
-  const definition = visitableDefinition(definitions, entity)
-  if (context && definition.holdsQuest) {
+  if (!context) {
+    return null
+  }
+  if (entity.kind === 'EVENT') {
+    return { ...setOff(context, { saysMessage: false }), usesUp: true }
+  }
+  return acceptedFrom(visitableDefinition(definitions, entity), context, choice)
+}
+
+function acceptedFrom(definition, context, choice) {
+  if (definition.holdsQuest) {
     return completeQuest(context)
   }
-  if (context && isBank(definition)) {
+  if (isBank(definition)) {
     return bankAttacked(definition, context) ?? looted(definition, context)
   }
-  if (context && definition.holdsContents) {
+  if (definition.holdsContents) {
     return attacked(context) ?? opened(definition, context)
   }
-  if (context && asksEveryVisit(definition)) {
+  if (asksEveryVisit(definition)) {
     return searched(definition, context)
   }
-  if (!context || hasUsed(definition, context)) {
+  if (hasUsed(definition, context)) {
     return null
   }
   const cost = costOf(definition, context.values)
@@ -347,6 +356,11 @@ function attacked({ state, entity }) {
     return null
   }
   return { outcome: 'attacked', guards, message: ATTACKED_MESSAGE }
+}
+
+function eventAttacked(context) {
+  const attack = attacked(context)
+  return attack && { ...attack, message: context.entity.message ?? attack.message }
 }
 
 export function bankGuardsLeft({ state, definitions, entity }) {
@@ -415,9 +429,9 @@ function opened(definition, context) {
   }
 }
 
-// An event tile says its own message first, then what it gives.
-function setOff(context) {
-  const { message } = context.entity
+// An event tile says its own message first, unless its guards came after it, then what it gives.
+function setOff(context, { saysMessage = true } = {}) {
+  const message = saysMessage && context.entity.message
   const found = contentsNoticesOf(context)
   return {
     outcome: 'given',

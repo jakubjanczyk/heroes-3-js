@@ -31,10 +31,14 @@ import {
   waitMs
 } from './app.utils.js'
 import {
+  castSpellAt,
   closeBattleResults,
   LOWEST_ROLLS,
+  moveActiveStackTo,
   queryBattleScreen,
+  readBattleResultsSide,
   retreat,
+  waitForBattleResults,
   winBattle
 } from './battle.utils.js'
 import {
@@ -47,6 +51,13 @@ import {
   aSpellDefinition,
   aTown
 } from './builders.js'
+import {
+  killAMonkAndRetreat,
+  MARKSMEN,
+  NINE_MONKS,
+  readGuardStacks,
+  SURVIVING_MONKS
+} from './guards.utils.js'
 import { clickHeroInHeroList, holdRightButtonOnHeroScreenBox } from './hero-screen.utils.js'
 import { GRASS, ROCK } from './terrain-codes.js'
 import { openThievesGuildOf, readThievesGuildRanking } from './town-screen.utils.js'
@@ -54,6 +65,8 @@ import { openThievesGuildOf, readThievesGuildRanking } from './town-screen.utils
 const HERO = 'Sir Christian'
 const OTHER_HERO = 'Edric'
 const MESSAGE = 'An old man waves you over to his cart.'
+const ATTACKED = 'You should have known better - you are attacked!'
+const FOUND_TREASURE = 'Sir Christian has found treasure.'
 const EVENT_TILE = { x: 2, y: 0 }
 const STARTING_GOLD = 500
 const COMPUTER_STARTING_WOOD_AND_ORE = 20
@@ -73,6 +86,15 @@ const DIMENSION_DOOR = aSpellDefinition()
   })
   .build()
 
+const FIREBALL_THAT_KILLS_BOTH_LAST_STACKS = aSpellDefinition()
+  .withName('Fireball')
+  .withSchools(['FIRE'])
+  .withCosts([15, 12, 12, 12])
+  .withDamage({ base: [100, 100, 100, 100], perPower: 0 })
+  .withArea({ from: 0, to: 1 })
+  .describedAs('Fireball description.')
+  .build()
+
 const gameDefinitions = {
   hero: readGameData('hero.json'),
   heroClasses: readGameData('hero-classes.json'),
@@ -83,12 +105,14 @@ const gameDefinitions = {
   towns: readGameData('towns.json'),
   buildings: readGameData('buildings.json'),
   tavern: readGameData('tavern.json'),
-  spells: { DIMENSION_DOOR }
+  spells: { DIMENSION_DOOR, FIREBALL: FIREBALL_THAT_KILLS_BOTH_LAST_STACKS }
 }
 
 const anEventOnTheWay = () => anEvent().withMessage(MESSAGE).at(EVENT_TILE.x, EVENT_TILE.y)
 const aGiftOfGold = (gold = 1000) =>
   anEventOnTheWay().withContents({ resources: { GOLD_PILE: gold } })
+
+const aGuardedGift = (guards = NINE_MONKS) => aGiftOfGold(1000).withGuards(guards)
 
 const aWalkingHero = () => aHero().withName(HERO).withSecondarySkills([]).at(0, 0)
 
@@ -99,20 +123,30 @@ const aCorridor = ({ hero = aWalkingHero(), event = anEventOnTheWay(), others = 
     .withDefinitions(gameDefinitions)
     .withStartingResources({ GOLD_PILE: STARTING_GOLD })
 
-const aCorridorWithTwoHeroes = (event) =>
+const aHeroThatWins = () => aWalkingHero().withArmy(ARMY_THAT_WINS)
+const aHeroWithMarksmen = () => aWalkingHero().withArmy(MARKSMEN)
+
+const aHeroWithFireballAndOneSwordsman = () =>
+  aWalkingHero()
+    .withPrimarySkills({ power: 1, knowledge: 3 })
+    .withSpellBook(true)
+    .withSpells(['FIREBALL'])
+    .withArmy([{ creature: 'SWORDSMAN', count: 1 }])
+
+const aCorridorWithTwoHeroes = (event, hero = aWalkingHero()) =>
   aCorridor({
-    hero: aWalkingHero().at(1, 0),
+    hero: hero.at(1, 0),
     event,
     others: [aHero().withId('hero-2').withName(OTHER_HERO).at(0, 0)]
   })
 
-const aFieldWithAGuardedEvent = ({ army }) =>
+const aFieldWithAMonsterBesideTheEvent = ({ army, event = aGiftOfGold(1000) }) =>
   aScenario()
     .withSize(6, 3)
     .withEntities(
       aWalkingHero().withArmy(army).at(0, 2),
       aHero().withId('hero-2').withName(OTHER_HERO).at(0, 0),
-      aGiftOfGold(1000).at(3, 2),
+      event.at(3, 2),
       aMonster().at(4, 1)
     )
     .withDefinitions(gameDefinitions)
@@ -189,6 +223,26 @@ async function playBluesTurn(user) {
 async function closeResults(user) {
   await closeBattleResults(user)
   await flushMicrotasks()
+}
+
+async function setOffAndFight(user) {
+  await walkTo(user, EVENT_TILE.x, EVENT_TILE.y)
+  await closeMessage(user)
+}
+
+async function setOffAndWin(user) {
+  await setOffAndFight(user)
+  await winBattle(user)
+  await flushMicrotasks()
+}
+
+async function killTheLastStacksOfBothSides(user) {
+  await moveActiveStackTo(user, 6, 5)
+  await waitMs(1000)
+  await moveActiveStackTo(user, 6, 10)
+  await waitMs(1000)
+  await castSpellAt(user, 'Fireball', { row: 6, column: 11 })
+  await waitForBattleResults()
 }
 
 describe('event tiles behavior', () => {
@@ -288,6 +342,125 @@ describe('event tiles behavior', () => {
     })
   })
 
+  describe('a guarded event tile', () => {
+    test('shows its message, and gives nothing yet', async () => {
+      const { user } = await setupApp(aCorridor({ event: aGuardedGift() }))
+
+      await walkTo(user, 5, 0)
+
+      expectHeroAt(EVENT_TILE.x, EVENT_TILE.y)
+      expect(readMessage()).toBe(MESSAGE)
+      expectResourceTotal('Gold', STARTING_GOLD)
+    })
+
+    test('starts a battle against each guard stack the scenario sets once the message is closed', async () => {
+      const { user } = await setupApp(
+        aCorridor({
+          hero: aHeroWithMarksmen(),
+          event: aGuardedGift([
+            { creature: 'MONK', count: 9 },
+            { creature: 'SWORDSMAN', count: 4 }
+          ])
+        })
+      )
+
+      await walkTo(user, 5, 0)
+      expect(queryBattleScreen()).toBeNull()
+      await closeMessage(user)
+
+      expect(readGuardStacks().sort()).toEqual(['Monks 9', 'Swordsmen 4'])
+    })
+
+    test('says the hero is attacked when it has no message of its own', async () => {
+      const { user } = await setupApp(aCorridor({ event: aGuardedGift().withMessage(undefined) }))
+
+      await walkTo(user, 5, 0)
+
+      expect(readMessage()).toBe(ATTACKED)
+    })
+
+    test('gives what it holds once the battle is won, without its own message again', async () => {
+      const { user } = await setupApp(aCorridor({ hero: aHeroThatWins(), event: aGuardedGift() }))
+
+      await setOffAndWin(user)
+      expect(readMessage()).toBe(FOUND_TREASURE)
+      expect(readMessageRewards()).toEqual(['1000 Gold'])
+      await closeMessage(user)
+
+      expectInteractionModalClosed()
+      expectResourceTotal('Gold', STARTING_GOLD + 1000)
+    })
+
+    test('says nothing after the battle when it holds nothing', async () => {
+      const { user } = await setupApp(
+        aCorridor({ hero: aHeroThatWins(), event: anEventOnTheWay().withGuards(NINE_MONKS) })
+      )
+
+      await setOffAndWin(user)
+
+      expect(queryBattleScreen()).toBeNull()
+      expectInteractionModalClosed()
+    })
+
+    test('is over after the win: the next hero walks over it', async () => {
+      const { user } = await setupApp(aCorridorWithTwoHeroes(aGuardedGift(), aHeroThatWins()))
+      await setOffAndWin(user)
+      await closeMessage(user)
+      await walkTo(user, 5, 0)
+
+      await clickHeroInHeroList(user, OTHER_HERO)
+      await walkTo(user, 4, 0)
+
+      expectHeroAt(4, 0, 'hero-2')
+      expectInteractionModalClosed()
+      expectResourceTotal('Gold', STARTING_GOLD + 1000)
+    })
+  })
+
+  describe('when the guards win', () => {
+    test('a hero who retreats gets nothing it holds', async () => {
+      const { user } = await setupApp(aCorridorWithTwoHeroes(aGuardedGift(), aHeroWithMarksmen()))
+
+      await setOffAndFight(user)
+      await killAMonkAndRetreat(user)
+
+      expect(getHeroEntity()).toBeNull()
+      expectInteractionModalClosed()
+      expectResourceTotal('Gold', STARTING_GOLD)
+    })
+
+    test('the next hero fights only the guards that survived', async () => {
+      const { user } = await setupApp(aCorridorWithTwoHeroes(aGuardedGift(), aHeroWithMarksmen()))
+      await setOffAndFight(user)
+      await killAMonkAndRetreat(user)
+
+      await walkTo(user, 5, 0)
+      expect(readMessage()).toBe(MESSAGE)
+      await closeMessage(user)
+
+      expect(readGuardStacks()).toEqual([SURVIVING_MONKS])
+    })
+
+    test('a one-time event is gone when the last stacks of both sides die', async () => {
+      const { user } = await setupApp(
+        aCorridorWithTwoHeroes(
+          aGuardedGift([{ creature: 'PIKEMAN', count: 3 }]),
+          aHeroWithFireballAndOneSwordsman()
+        )
+      )
+      await setOffAndFight(user)
+      await killTheLastStacksOfBothSides(user)
+      expect(readBattleResultsSide('Attacker')).toEqual([HERO, 'Defeated'])
+      await closeResults(user)
+
+      await walkTo(user, 5, 0)
+
+      expectHeroAt(5, 0, 'hero-2')
+      expectInteractionModalClosed()
+      expectResourceTotal('Gold', STARTING_GOLD)
+    })
+  })
+
   describe('how often it happens', () => {
     test('a one-time event lets the next hero walk over it', async () => {
       const { user } = await setupApp(aCorridorWithTwoHeroes(aGiftOfGold(1000)))
@@ -315,6 +488,25 @@ describe('event tiles behavior', () => {
 
       expectHeroAt(EVENT_TILE.x, EVENT_TILE.y)
       expect(readMessage()).toBe(MESSAGE)
+    })
+  })
+
+  describe('a guarded event for every visit', () => {
+    test("its guards don't come back: the next visit shows the message and gives what it holds, with no battle", async () => {
+      const { user } = await setupApp(
+        aCorridor({ hero: aHeroThatWins(), event: aGuardedGift().onEveryVisit() })
+      )
+      await setOffAndWin(user)
+      await closeMessage(user)
+      await walkTo(user, 4, 0)
+
+      await walkTo(user, 0, 0)
+      expect(readMessage()).toBe(MESSAGE)
+      await closeMessage(user)
+
+      expect(queryBattleScreen()).toBeNull()
+      expect(readMessage()).toBe(FOUND_TREASURE)
+      expectResourceTotal('Gold', STARTING_GOLD + 2000)
     })
   })
 
@@ -352,11 +544,41 @@ describe('event tiles behavior', () => {
       expectHeroAt(ON_BLUES_WAY.x, ON_BLUES_WAY.y)
       expectInteractionModalClosed()
     })
+
+    test("a computer hero walks over a guarded event, and it still happens for the player's hero", async () => {
+      const { user } = await setupApp(aGameAgainstBlue(aGuardedGift()))
+      await playBluesTurn(user)
+      expectInteractionModalClosed()
+      expectResourceNotPresent('pile')
+
+      await castSpellFromMap(user, 'Dimension Door')
+      await clickTile(user, ON_BLUES_WAY.x + 1, ON_BLUES_WAY.y)
+      await walkTo(user, ON_BLUES_WAY.x, ON_BLUES_WAY.y)
+      expect(readMessage()).toBe(MESSAGE)
+      await closeMessage(user)
+
+      expect(readGuardStacks()).toEqual(['Monks 9'])
+    })
   })
 
   describe('on a tile a monster guards', () => {
+    test("the guards' battle comes after the monster's", async () => {
+      const { user } = await setupApp(
+        aFieldWithAMonsterBesideTheEvent({ army: ARMY_THAT_WINS, event: aGuardedGift() })
+      )
+
+      await walkTo(user, 3, 2)
+      expect(readGuardStacks()).not.toContain('Monks 9')
+      await winBattle(user)
+      await flushMicrotasks()
+      expect(readMessage()).toBe(MESSAGE)
+      await closeMessage(user)
+
+      expect(readGuardStacks()).toEqual(['Monks 9'])
+    })
+
     test('the event comes after the battle is won', async () => {
-      const { user } = await setupApp(aFieldWithAGuardedEvent({ army: ARMY_THAT_WINS }))
+      const { user } = await setupApp(aFieldWithAMonsterBesideTheEvent({ army: ARMY_THAT_WINS }))
 
       await walkTo(user, 3, 2)
       expect(queryBattleScreen()).toBeTruthy()
@@ -370,7 +592,7 @@ describe('event tiles behavior', () => {
 
     test("the event doesn't happen when the hero retreats", async () => {
       const { user } = await setupApp(
-        aFieldWithAGuardedEvent({ army: [{ creature: 'MARKSMAN', count: 20 }] })
+        aFieldWithAMonsterBesideTheEvent({ army: [{ creature: 'MARKSMAN', count: 20 }] })
       )
 
       await walkTo(user, 3, 2)
@@ -389,6 +611,35 @@ describe('event tiles behavior', () => {
       const scenario = aCorridor({ event: aGiftOfGold(1000) })
       const { user } = await setupApp(scenario, { eventLog })
       await walkTo(user, 3, 0)
+
+      const reloaded = await setupApp(scenario, { eventLog })
+      await walkTo(reloaded.user, 4, 0)
+      await walkTo(reloaded.user, 1, 0)
+
+      expectHeroAt(1, 0)
+      expectInteractionModalClosed()
+      expectResourceTotal('Gold', STARTING_GOLD + 1000)
+    })
+
+    test('the guards that survived are still there', async () => {
+      const eventLog = createMemoryEventLog()
+      const scenario = aCorridorWithTwoHeroes(aGuardedGift(), aHeroWithMarksmen())
+      const { user } = await setupApp(scenario, { eventLog })
+      await setOffAndFight(user)
+      await killAMonkAndRetreat(user)
+
+      const reloaded = await setupApp(scenario, { eventLog })
+      await setOffAndFight(reloaded.user)
+
+      expect(readGuardStacks()).toEqual([SURVIVING_MONKS])
+    })
+
+    test("after a win against its guards, the hero keeps what it gave and it doesn't happen again", async () => {
+      const eventLog = createMemoryEventLog()
+      const scenario = aCorridor({ hero: aHeroThatWins(), event: aGuardedGift() })
+      const { user } = await setupApp(scenario, { eventLog })
+      await setOffAndWin(user)
+      await closeMessage(user)
 
       const reloaded = await setupApp(scenario, { eventLog })
       await walkTo(reloaded.user, 4, 0)
