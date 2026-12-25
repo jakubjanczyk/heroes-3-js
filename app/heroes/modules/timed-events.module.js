@@ -1,6 +1,6 @@
 import { haveTimedEventsHappened } from '../../../game/heroes/state/timed-events.js'
-import { timedEventsOnDay } from '../../../game/heroes/timed-events.js'
-import { turnNumber, viewingPlayer } from '../../../game/state/queries.js'
+import { resourceChangeOf, timedEventsOnDay } from '../../../game/heroes/timed-events.js'
+import { playerColors, turnNumber, viewingPlayer } from '../../../game/state/queries.js'
 import {
   APP_COMMAND_GAME_SETUP_REQUESTED,
   APP_FACT_TIMED_EVENT_HAPPENED,
@@ -16,7 +16,7 @@ import { describeGains } from '../presentation/visit-rewards.js'
 const FIRST_DAY = 1
 
 export const registerTimedEventsModule = defineModule(
-  ({ emit, emitAll, state }) => {
+  ({ emit, state }) => {
     let timedEvents = []
     let definitions = {}
     let isRestoring = false
@@ -33,16 +33,23 @@ export const registerTimedEventsModule = defineModule(
       if (isRestoring) {
         return
       }
-      const current = state.get()
-      const happened = timedEventsOnDay(timedEvents, day, current)
-      const shown = happened.filter(({ player }) => player === viewingPlayer(current))
+      const shown = []
       // After the new week's window, before the victory these facts may bring.
-      queueMicrotask(() => {
-        for (const { event } of shown) {
-          openMessage(timedEvents[event])
+      queueMicrotask(() => shown.forEach(openMessage))
+      const viewer = viewingPlayer(state.get())
+      for (const player of playerColors(state.get())) {
+        for (const { event, timedEvent } of timedEventsOnDay(timedEvents, day, player)) {
+          emit(APP_FACT_TIMED_EVENT_HAPPENED, {
+            event,
+            turnNumber: day,
+            player,
+            resources: resourceChangeOf(timedEvent, player, state.get())
+          })
+          if (player === viewer) {
+            shown.push(timedEvent)
+          }
         }
-      })
-      emitAll(happened.map((detail) => ({ type: APP_FACT_TIMED_EVENT_HAPPENED, detail })))
+      }
     }
 
     // No turn ends before the first day, and setup is asked for again on every reload.

@@ -1,4 +1,3 @@
-import { playerColors } from '../state/queries.js'
 import { resourcesOf } from './state/kingdoms.js'
 
 function changeWithin(held, resources) {
@@ -10,14 +9,6 @@ function changeWithin(held, resources) {
   )
 }
 
-function addTo(held, change) {
-  const total = { ...held }
-  for (const [resourceType, amount] of Object.entries(change)) {
-    total[resourceType] = (total[resourceType] ?? 0) + amount
-  }
-  return total
-}
-
 function isOnDay({ day, every }, turnNumber) {
   if (!every || turnNumber < day) {
     return turnNumber === day
@@ -27,21 +18,12 @@ function isOnDay({ day, every }, turnNumber) {
 
 const isFor = ({ players }, player) => !players || players.includes(player)
 
-function timedEventsOfPlayer(timedEvents, turnNumber, player, state) {
-  let held = resourcesOf(state, player)
-  const happened = []
-  for (const [event, timedEvent] of timedEvents.entries()) {
-    if (isOnDay(timedEvent, turnNumber) && isFor(timedEvent, player)) {
-      const change = changeWithin(held, timedEvent.resources ?? {})
-      held = addTo(held, change)
-      happened.push({ event, turnNumber, player, resources: change })
-    }
-  }
-  return happened
+export function timedEventsOnDay(timedEvents, turnNumber, player) {
+  return [...timedEvents.entries()]
+    .filter(([, timedEvent]) => isOnDay(timedEvent, turnNumber) && isFor(timedEvent, player))
+    .map(([event, timedEvent]) => ({ event, timedEvent }))
 }
 
-export function timedEventsOnDay(timedEvents, turnNumber, state) {
-  return playerColors(state).flatMap((player) =>
-    timedEventsOfPlayer(timedEvents, turnNumber, player, state)
-  )
+export function resourceChangeOf({ resources = {} }, player, state) {
+  return changeWithin(resourcesOf(state, player), resources)
 }
