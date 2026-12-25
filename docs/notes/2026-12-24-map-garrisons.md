@@ -37,7 +37,7 @@ In both sources:
 - No walls, moat or arrow towers.
 - Its name is "Garrison".
 - The scenario can say its creatures can't be taken out (then more can be added, but not removed); by default they can (7.17.8).
-- The Anti-Magic Garrison: no spells by heroes or creatures in its battles. The wiki adds: no adventure spells on its tile, a hero attacked there fights without magic too, and exceptions for the Angelic Alliance, the Armor of the Damned and Faerie Dragons (7.17.9 and 7.17.10; the two artifacts' spells and Faerie Dragons aren't in the game yet).
+- The Anti-Magic Garrison: no spells by heroes or creatures in its battles (which creature abilities count is under 7.17.9 below). The wiki adds: no adventure spells on its tile, a hero attacked there fights without magic too, and exceptions for the Angelic Alliance, the Armor of the Damned and Faerie Dragons (7.17.9 and 7.17.10; the two artifacts' spells and Faerie Dragons aren't in the game yet).
 
 In the engine only; the wiki doesn't say:
 
@@ -90,7 +90,7 @@ Not checked: the fandom wiki can't be reached from the session, and a web search
 
 ## Left
 
-- The parts 7.17.6 to 7.17.13 above.
+- The parts 7.17.10 to 7.17.13 above.
 
 # 7.17.2 Garrisons with an owner (2026-12-24)
 
@@ -263,3 +263,74 @@ From an open-source engine's minimap, garrison and fog code. The game's manual (
 - a vanquished player's garrison turns grey on the minimap
 
 No test of their own, as the code is shared and tested with mines: the fog over an unexplored one, and the 3 tiles around it. Winning one in battle saves the same fact as walking onto it.
+
+# 7.17.9 Anti-Magic Garrison: its battles (2026-12-25)
+
+Built.
+
+## The rules, as checked
+
+Checked against the Heroes 3 wiki's raw page source (`Garrison`, `Spell_immunity`, `Orb_of_Inhibition`, `Walking_Dead_and_Zombie`, `Spellcaster`, `Translation_Data/GENRLTXT.TXT`, `Translation_Data/Garrison.txt`) and an open-source engine's garrison, spell casting and battle window code. Footprints from the game's object table (homm3tools' copy).
+
+- **No hero casts a spell** in its battle, attacker or defender (both).
+- **Creatures can't cast on their turn** (both; the wiki's `Spell_immunity` table lists them one by one): Master Genies, Ogre Magi, the Storm, Ice, Energy and Magma Elementals' protections, the Pit Lords' summoning, the Archangels' resurrection.
+- **What a creature does with a hit still works** (both): Blind, Disease, Curse, Aging, Stone Gaze, Paralyzing Venom, Poison, Weakness and dispelling, the Thunderbirds' lightning, Death Stare. So do life drain, mana drain, regeneration, Death Cloud, the Magogs' fireball, Fire Shield and Rebirth. The `Garrison` page alone reads as if every "spellcasting creature" were stopped; the table and the Zombies' page, which names the garrison, are more exact.
+- **Exceptions** (wiki only): Faerie Dragons still cast, and the Angelic Alliance and the Armor of the Damned still cast their spells at the start. None of these is in the game yet.
+- **The message** when the player clicks Cast spell: `GENRLTXT` 684, "This garrison has a powerful enchantment that suppresses all other magic." Which text is shown there is the engine's. 699, "An aura of anti-magic prevents spellcasting in this garrison.", also fits; no source says where it is used. It may be the adventure spells' (7.17.10).
+- **A hero with no spell book** gets no message (engine only).
+- **Clicking the hero's figure** does nothing (engine only).
+- **The name** is "Anti-magic Garrison" in `Translation_Data/Garrison.txt`. `ObjNames.txt` has only "Garrison", for both kinds.
+- Everything else is as for the plain garrison.
+
+**Footprints**, decoded with Marletto Tower and the Water Wheel as the check, are the plain garrison's:
+
+```
+horizontal    vertical
+#E#           #
+              E
+              #
+```
+
+Not checked: the other fan wikis, which can't be reached from the session. One web search found nothing on creature abilities or the message.
+
+## What we decided
+
+- **Two new types** in `game/data/garrisons.json`: `ANTI_MAGIC_GARRISON` and `ANTI_MAGIC_GARRISON_VERTICAL`, named "Anti-magic Garrison", with `"blocksMagic": true`. The owner, the flag, the popup, the minimap and the window come with the kind.
+- **The window's title** stays "Garrison" (`GENRLTXT` 594).
+- **Cast spell** stays enabled when only the garrison stops the hero, and opens the message instead of the spell book.
+- **Under Auto combat** neither the hero nor the creatures try to cast; the computer's creatures attack instead.
+- **No new event or saved fact**: `fact.battle.started` already holds the garrison's type, so a reload finds the rule again.
+- **Demo map**: `garrison-1` (9, 20), 8 steps from Valeska, becomes an `ANTI_MAGIC_GARRISON_VERTICAL`. Valeska has a spell book, Master Genies and Pit Lords, so all three show there. A rough search found no free place within 16 steps of Valeska where a new garrison cuts nothing off. Blue's `garrison-2` (16, 14) remains as a plain one to fight.
+
+## Left for later
+
+- The garrison's tile: adventure spells, and a hero attacked on it (7.17.10).
+- The exceptions, when Faerie Dragons or the two artifacts' spells are built, and the Archangels' resurrection, which must be stopped here.
+- The Orb of Inhibition stops the same magic, so it can set the same battle flag.
+- Its own picture (10.1).
+
+## How it is built
+
+- **The rule**: `mapGarrison` (`app/heroes/battle-defenders.js`) says whether its battle blocks magic, from the garrison's type; `createBattle` (`game/heroes/battle.js`) keeps it on the battle as `magicBlocked`.
+- **Where it stops casting**, for the player and the computer alike: `canHeroCast` (`game/heroes/hero-casts.js`), `canStackCast` (`game/heroes/battle-spellcasters.js`) and `getSummonCorpses` (`game/heroes/battle-demons.js`). Spells cast by a hit don't ask.
+- **The message**: the battle module sends `castSpellRefusal` beside `canCastSpell`, and the battle screen shows it in place of the spell book. Clicking the hero's figure asks only `canCastSpell`, so it does nothing.
+- **Tests**: `startBattle` also attacks a garrison.
+
+## Scenarios for 7.17.9
+
+`tests/behavior/behavior.anti-magic-garrison.test.js`
+
+the hero
+- clicking Cast spell says the garrison suppresses all other magic, and the spell book stays closed
+- Cast spell is disabled for a hero without a spell book
+- a hero who knows Magic Arrow doesn't cast it under Auto combat
+- a hero can still open the spell book in a plain garrison's battle
+
+creatures
+- the player's Master Genies can't cast on another of the hero's stacks
+- the player's Pit Lords can't summon Demons from a dead stack
+- the garrison's own Master Genies attack instead of casting
+- Zombies still spread disease with a hit
+
+after a reload
+- the hero still can't cast in the battle under way
