@@ -24,7 +24,7 @@ import {
   startingBankGuards,
   strongestGuardsName
 } from './banks.js'
-import { boxContentsGroups } from './box-contents.js'
+import { contentsNotices } from './box-contents.js'
 import {
   choicesOf,
   describePrice,
@@ -392,33 +392,23 @@ function looted(definition, context) {
   }
 }
 
+function contentsNoticesOf(context) {
+  const { state, heroId, entity } = context
+  return contentsNotices(entity.contents, context, resourcesOf(state, heroOwner(state, heroId)))
+}
+
 // What opening an object that holds what the map put in it gives: each group of what it holds
 // comes with its own message, and the object is gone.
 function opened(definition, context) {
-  const { state, heroId, entity, hero } = context
-  const treasury = resourcesOf(state, heroOwner(state, heroId))
-  const groups = boxContentsGroups(entity.contents, context, treasury)
-  const values = { ...context.values, hero: hero.name }
+  const found = contentsNoticesOf(context)
+  const notices = found.length > 0 ? found : [{ message: definition.messages?.empty, gains: [] }]
   return {
     cost: {},
-    gains: groups.flatMap(({ gains }) => gains),
+    gains: notices.flatMap(({ gains }) => gains),
     visits: definition.visits,
     usesUp: true,
     removesEntity: true,
-    notices: groups.map(({ messageKeys, gains, values: groupValues }) => ({
-      message: messageKeys
-        .map((key) =>
-          fillText(
-            definition.messages?.[key],
-            definition,
-            { ...values, ...groupValues },
-            context.definitions
-          )
-        )
-        .join('')
-        .trim(),
-      gains
-    }))
+    notices
   }
 }
 

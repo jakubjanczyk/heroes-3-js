@@ -9,7 +9,7 @@ import { isTargetBeatenBy, questTarget } from '../state/quest-targets.js'
 import { isHeroNamedBeatenBy } from '../state/scenario-goal.js'
 import { canAfford } from '../treasury.js'
 import { listOf } from '../word-lists.js'
-import { boxContentsGroups } from './box-contents.js'
+import { contentsNotices } from './box-contents.js'
 import { fillText, visitableDefinition } from './definitions.js'
 
 const treasuryOf = ({ state, heroId }) => resourcesOf(state, heroOwner(state, heroId))
@@ -142,8 +142,8 @@ function withTimeLimit(text, { state, entity, definitions }) {
 
 function questReward(context, left) {
   const paidContext = { ...context, hero: { ...context.hero, ...left } }
-  const groups = boxContentsGroups(context.entity.reward, paidContext, treasuryOf(context))
-  return groups.flatMap(({ gains }) => gains)
+  const notices = contentsNotices(context.entity.reward, paidContext, treasuryOf(context))
+  return notices.flatMap(({ gains }) => gains)
 }
 
 const refused = (message, shownGains = []) => ({
