@@ -9,6 +9,7 @@ import {
   MOVEMENT_INTERACTION_KIND_ARTIFACT_PICK_UP,
   MOVEMENT_INTERACTION_KIND_BONUS_OBJECT_VISIT,
   MOVEMENT_INTERACTION_KIND_DWELLING_VISIT,
+  MOVEMENT_INTERACTION_KIND_GARRISON_ATTACK,
   MOVEMENT_INTERACTION_KIND_HERO_MEET,
   MOVEMENT_INTERACTION_KIND_MINE_ENTER,
   MOVEMENT_INTERACTION_KIND_MONSTER_COMBAT,
@@ -24,6 +25,7 @@ import { PRIMARY_SKILLS } from './primary-skills.js'
 import { heroById } from './state/hero-details.js'
 import {
   dwellingOwner,
+  garrisonCreatures,
   mineOwner,
   monsterCount,
   treasureChestContents
@@ -268,6 +270,8 @@ const WORTH_OF_KIND = Object.freeze({
       [{ creature: target.type, count: monsterCount(state, target.id) ?? target.count }],
       definitions
     ),
+  [MOVEMENT_INTERACTION_KIND_GARRISON_ATTACK]: (target, { state, definitions }) =>
+    armyExperience(garrisonCreatures(state, target.id), definitions),
   [MOVEMENT_INTERACTION_KIND_HERO_MEET]: enemyHeroWorth,
   [MOVEMENT_INTERACTION_KIND_TOWN_VISIT]: townWorth,
   [MOVEMENT_INTERACTION_KIND_ARTIFACT_PICK_UP]: (target, { definitions }) =>

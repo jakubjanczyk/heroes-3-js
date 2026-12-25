@@ -151,23 +151,6 @@ describe('computer turns behavior', () => {
     expectResourcePresent('pile')
   })
 
-  test("a blue hero doesn't attack a garrison in its way", async () => {
-    const { user } = await setupApp(
-      aRowScenario(
-        aBlueHero(15),
-        aGarrison()
-          .withCreatures([{ creature: WALKER, count: 1 }])
-          .at(17, 0),
-        aPile('pile', 19)
-      )
-    )
-
-    await endTurn(user)
-
-    expectHeroAt(15, 0, 'hero-2')
-    expectResourcePresent('pile')
-  })
-
   test("a blue hero walks through blue's own garrison", async () => {
     const { user } = await setupApp(
       aRowScenario(

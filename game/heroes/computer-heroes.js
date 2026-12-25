@@ -8,7 +8,8 @@ import {
   heroTile,
   isRemoved,
   isTileExplored,
-  unexploredTilesInSight
+  unexploredTilesInSight,
+  viewingPlayer
 } from '../state/queries.js'
 import { hasFullBackpack } from './artifacts.js'
 import { computerChoiceAt } from './computer-choices.js'
@@ -20,6 +21,7 @@ import {
   MOVEMENT_INTERACTION_KIND_ARTIFACT_PICK_UP,
   MOVEMENT_INTERACTION_KIND_BONUS_OBJECT_VISIT,
   MOVEMENT_INTERACTION_KIND_DWELLING_VISIT,
+  MOVEMENT_INTERACTION_KIND_GARRISON_ATTACK,
   MOVEMENT_INTERACTION_KIND_HERO_MEET,
   MOVEMENT_INTERACTION_KIND_MINE_ENTER,
   MOVEMENT_INTERACTION_KIND_MONSTER_COMBAT,
@@ -34,6 +36,9 @@ import { heroById } from './state/hero-details.js'
 import {
   dwellingGuardsAgainst,
   dwellingOwner,
+  garrisonCreatures,
+  garrisonOwner,
+  isGarrisonDefendedAgainst,
   mineOwner,
   monsterCount,
   objectGuards
@@ -48,6 +53,7 @@ export const COMPUTER_HERO_TARGET_KINDS = Object.freeze([
   MOVEMENT_INTERACTION_KIND_MINE_ENTER,
   MOVEMENT_INTERACTION_KIND_DWELLING_VISIT,
   MOVEMENT_INTERACTION_KIND_MONSTER_COMBAT,
+  MOVEMENT_INTERACTION_KIND_GARRISON_ATTACK,
   MOVEMENT_INTERACTION_KIND_TOWN_VISIT,
   MOVEMENT_INTERACTION_KIND_ARTIFACT_PICK_UP,
   MOVEMENT_INTERACTION_KIND_TREASURE_CHEST_OPEN,
@@ -118,6 +124,20 @@ function canBeatObjectGuards(state, target, { heroId, definitions }) {
   )
 }
 
+// The player's garrison is left alone: a battle against it would be fought without the player.
+function canTakeGarrison(state, target, { player, heroId, definitions }) {
+  return (
+    garrisonOwner(state, target.id) !== viewingPlayer(state) &&
+    isGarrisonDefendedAgainst(state, target.id, player) &&
+    canBeat({
+      hero: heroById(state, heroId),
+      enemyArmy: garrisonCreatures(state, target.id),
+      definitions,
+      magicBlocked: Boolean(definitions?.garrisons?.[target.type]?.blocksMagic)
+    })
+  )
+}
+
 function canTakeArtifact(state, target, context) {
   return (
     !isRemoved(state, target.id) &&
@@ -159,6 +179,7 @@ const isWorthGoingTo = {
       enemyArmy: [{ creature: target.type, count: monsterCount(state, target.id) ?? target.count }],
       definitions
     }),
+  [MOVEMENT_INTERACTION_KIND_GARRISON_ATTACK]: canTakeGarrison,
   [MOVEMENT_INTERACTION_KIND_TOWN_VISIT]: isTownWorthGoingTo,
   [MOVEMENT_INTERACTION_KIND_ARTIFACT_PICK_UP]: canTakeArtifact,
   [MOVEMENT_INTERACTION_KIND_TREASURE_CHEST_OPEN]: (state, target) => !isRemoved(state, target.id),
@@ -237,13 +258,14 @@ function reachesToday(routes, path) {
   return routes.chargeStepsToday(path).length === path.length - 1
 }
 
-// A hero fighting at a monster or another hero stays on the tile before it.
+const KINDS_FOUGHT_FROM_THE_TILE_BEFORE = [
+  MOVEMENT_INTERACTION_KIND_MONSTER_COMBAT,
+  MOVEMENT_INTERACTION_KIND_GARRISON_ATTACK,
+  MOVEMENT_INTERACTION_KIND_HERO_MEET
+]
+
 function standingTile({ target, path }) {
-  return [MOVEMENT_INTERACTION_KIND_MONSTER_COMBAT, MOVEMENT_INTERACTION_KIND_HERO_MEET].includes(
-    target.kind
-  )
-    ? path.at(-2)
-    : path.at(-1)
+  return KINDS_FOUGHT_FROM_THE_TILE_BEFORE.includes(target.kind) ? path.at(-2) : path.at(-1)
 }
 
 // A hero standing in a town is attacked with the town.

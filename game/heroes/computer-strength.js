@@ -43,11 +43,11 @@ export function magicStrength(hero, definitions, spellPoints) {
   return Math.sqrt((1 + 0.05 * skills.knowledge * share) * (1 + 0.05 * skills.power * share))
 }
 
-export function heroStrength(hero, definitions) {
+export function heroStrength(hero, definitions, { magicBlocked = false } = {}) {
   return (
     getArmyStrength(hero.army, definitions) *
     fightingStrength(hero, definitions) *
-    magicStrength(hero, definitions)
+    (magicBlocked ? 1 : magicStrength(hero, definitions))
   )
 }
 
@@ -55,8 +55,11 @@ export function outmatches(strength, enemyStrength) {
   return strength > enemyStrength * SAFE_ATTACK_RATIO
 }
 
-export function canBeat({ hero, enemyArmy, definitions }) {
-  return outmatches(heroStrength(hero, definitions), getArmyStrength(enemyArmy, definitions))
+export function canBeat({ hero, enemyArmy, definitions, magicBlocked = false }) {
+  return outmatches(
+    heroStrength(hero, definitions, { magicBlocked }),
+    getArmyStrength(enemyArmy, definitions)
+  )
 }
 
 // The walls count once for whatever defends the town, and nothing when nobody does.

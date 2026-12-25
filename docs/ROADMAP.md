@@ -363,6 +363,7 @@ See `docs/notes/2026-10-25-heroes-meeting.md`.
 - [x] The arrow under each slot sends that stack to the other hero; move all left, move all right and swap armies buttons
 - [ ] Status bar texts and right-click popups over the rest of the screen
 - [ ] Dragging stacks between heroes, later
+- [ ] The View Quest Log button beside each hero (7.14.7 builds the log)
 
 #### 4.5.4 Tavern: hiring heroes
 See `docs/notes/2026-10-25-tavern.md`.
@@ -1301,7 +1302,9 @@ In three parts; see `docs/notes/2026-12-18-creature-banks.md`:
     - [x] 7.14.5b The time limit on any quest: the seer says how many days are left, and the hut is abandoned once the last one has passed
     - [x] 7.14.5c Beating a given hero or a given group of monsters; it counts for the player who beat them, whichever of their heroes comes back
   - [x] 7.14.6 Quest Guard: the same quests, but it blocks the way and goes away once passed; see `docs/notes/2026-12-22-seers-hut.md`, 7.14.6
-- [ ] 7.14.7 Quest Log: the button (shown disabled since 1.3) opens the list of the player's quests and what each still needs
+- [ ] 7.14.7 Quest Log, in two parts; see `docs/notes/2026-12-25-quest-log.md`
+  - [x] 7.14.7a The table: the button (shown disabled since 1.3) opens the player's quests, each with who asked and what it wants
+  - [ ] 7.14.7b A click in the table shows the hut, the guard or what is to be beaten on the map; the log opens from the hero screen too
 - [ ] The computer taking quests it can finish (8.4)
 
 ### 7.15 Prison
@@ -1337,7 +1340,7 @@ In thirteen small parts. See `docs/notes/2026-12-24-map-garrisons.md`, and `docs
 - [x] 7.17.8 Creatures the scenario says can't be taken out
 - [x] 7.17.9 The **Anti-Magic Garrison**: heroes can't cast in its battles, nor can creatures on their turn; what a creature's hit does (Blind, Disease) still works
 - [x] 7.17.10 No adventure spells from the Anti-Magic Garrison's tile, and no magic in a battle against a hero attacked on it; see `docs/notes/2026-12-24-map-garrisons.md`, 7.17.10
-- [ ] 7.17.11 Computer heroes attack neutral garrisons and other computers'
+- [x] 7.17.11 Computer heroes attack neutral garrisons and other computers' that they are stronger than, for the experience, which opens the way; see `docs/notes/2026-12-25-computer-garrisons.md`
 - [ ] 7.17.12 Computer heroes attack the player's garrison, and the player plays its side of the battle
 - [ ] 7.17.13 Computer heroes leave creatures in their garrisons
 

@@ -80,15 +80,18 @@ const QUEST_KINDS = Object.freeze({
   player: {
     pay: (player, { state, heroId }) => (heroOwner(state, heroId) === player ? FREE : null),
     describe: (player) => player,
-    pictured: (player) => ({ type: 'wantedFlag', player })
+    pictured: (player) => ({ type: 'wantedFlag', player }),
+    isLogged: false
   },
   beatenHero: {
+    isToBeat: true,
     pay: (name, { state, heroId }) =>
       isHeroNamedBeatenBy(state, name, heroOwner(state, heroId)) ? FREE : null,
     describe: (name) => name,
     pictured: (name) => ({ type: 'wantedHero', name })
   },
   beatenMonster: {
+    isToBeat: true,
     pay: (entityId, { state, heroId }) =>
       isTargetBeatenBy(state, entityId, heroOwner(state, heroId)) ? FREE : null,
     describe: (entityId, definitions, state) => {
@@ -211,4 +214,24 @@ export function withQuestGiverName(state, entity, definitions) {
   }
   const values = visitableValues(state, entity.id)
   return { ...entity, displayName: fillText(definition.toldName, definition, values, definitions) }
+}
+
+export function playerQuests(state, entities, definitions) {
+  const quests = entities.flatMap((entity) => {
+    const quest = questKnownToPlayer(state, entity)
+    if (!quest || quest.isLogged === false) {
+      return []
+    }
+    const definition = visitableDefinition(definitions, entity)
+    const { displayName } = withQuestGiverName(state, entity, definitions)
+    return [
+      {
+        name: displayName ?? definition.name,
+        wanted: [quest.pictured(quest.wanted, state)].flat(),
+        isToBeat: Boolean(quest.isToBeat),
+        isGuard: Boolean(definition.goneOnceDone)
+      }
+    ]
+  })
+  return [...quests.filter(({ isGuard }) => !isGuard), ...quests.filter(({ isGuard }) => isGuard)]
 }
