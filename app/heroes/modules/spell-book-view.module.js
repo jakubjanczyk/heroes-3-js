@@ -457,9 +457,7 @@ export const registerSpellBookViewModule = defineModule(
       APP_FACT_TOWN_OPENED,
       APP_FACT_TOWN_LEFT,
       APP_UI_HERO_SELECTED,
-      APP_UI_SPELL_BOOK_OPEN_REQUESTED,
-      APP_UI_ADVENTURE_MAP_COVERED,
-      APP_UI_ADVENTURE_MAP_UNCOVERED
+      APP_UI_SPELL_BOOK_OPEN_REQUESTED
     ],
     produces: [
       APP_UI_ADVENTURE_MAP_COVERED,
