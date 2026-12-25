@@ -1,12 +1,9 @@
 import { isEntityKind } from '../../../game/domain/entity-queries.js'
 import { treasureChestContents } from '../../../game/heroes/state/map-objects.js'
 import { isChestRolled, rollChestContents } from '../../../game/heroes/treasure-chest.js'
-import {
-  APP_COMMAND_GAME_SETUP_REQUESTED,
-  APP_FACT_TREASURE_CHESTS_ROLLED,
-  APP_FACT_WORLD_READY
-} from '../../events.js'
+import { APP_COMMAND_GAME_SETUP_REQUESTED, APP_FACT_WORLD_READY } from '../../events.js'
 import { defineModule } from '../../modules/shared/module-runtime.js'
+import { APP_FACT_TREASURE_CHESTS_ROLLED } from '../events.js'
 
 export const registerTreasureChestsModule = defineModule(
   ({ emit, config, state }) => {

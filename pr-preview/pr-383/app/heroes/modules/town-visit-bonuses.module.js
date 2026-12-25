@@ -1,16 +1,14 @@
-import { isTown } from '../../../game/domain/entity-queries.js'
+import { isTown } from '../../../game/heroes/entity-kinds.js'
 import { builtIn, townType } from '../../../game/heroes/state/towns.js'
 import { visitedBuildingsOf } from '../../../game/heroes/town-visit-bonuses.js'
 import { heroIdAt } from '../../../game/state/queries.js'
+import { APP_FACT_WORLD_READY } from '../../events.js'
+import { defineModule } from '../../modules/shared/module-runtime.js'
 import {
   APP_COMMAND_TOWN_BUILDING_VISIT_REQUESTED,
   APP_FACT_TOWN_BUILDING_BUILT,
-  APP_FACT_TOWN_VISITED,
-  APP_FACT_WORLD_READY,
-  APP_UI_RESTORE_COMPLETED,
-  APP_UI_RESTORE_STARTED
-} from '../../events.js'
-import { defineModule } from '../../modules/shared/module-runtime.js'
+  APP_FACT_TOWN_VISITED
+} from '../events.js'
 
 // The hero in a town visits each of its buildings that gives a bonus (`visit` in the building's
 // data), on walking in and when one is built while the hero is there.
@@ -18,11 +16,9 @@ export const registerTownVisitBonusesModule = defineModule(
   ({ emit, state }) => {
     let definitions = {}
     let townsById = new Map()
-    // Facts replayed on load already include the bonuses given then.
-    let isRestoring = false
 
     function visitBuildings(townId, heroId, onlyBuildingId = null) {
-      if (isRestoring || !heroId || !townsById.has(townId)) {
+      if (!heroId || !townsById.has(townId)) {
         return
       }
       const current = state.get()
@@ -58,22 +54,14 @@ export const registerTownVisitBonusesModule = defineModule(
             const heroId = town && heroIdAt(state.get(), town.tile)
             visitBuildings(detail.entityId, heroId, detail.buildingId)
           }
-        },
-        { type: APP_UI_RESTORE_STARTED, handler: () => (isRestoring = true) },
-        { type: APP_UI_RESTORE_COMPLETED, handler: () => (isRestoring = false) }
+        }
       ]
     }
   },
   {
     id: 'town-visit-bonuses',
     phase: 'domain',
-    consumes: [
-      APP_FACT_WORLD_READY,
-      APP_FACT_TOWN_VISITED,
-      APP_FACT_TOWN_BUILDING_BUILT,
-      APP_UI_RESTORE_STARTED,
-      APP_UI_RESTORE_COMPLETED
-    ],
+    consumes: [APP_FACT_WORLD_READY, APP_FACT_TOWN_VISITED, APP_FACT_TOWN_BUILDING_BUILT],
     produces: [APP_COMMAND_TOWN_BUILDING_VISIT_REQUESTED]
   }
 )

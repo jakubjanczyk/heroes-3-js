@@ -1,11 +1,11 @@
+import { defineModule } from '../../modules/shared/module-runtime.js'
 import {
   APP_COMMAND_TOWN_RECRUIT_REQUESTED,
   APP_FACT_TOWN_CREATURES_RECRUITED,
   APP_FACT_TOWN_LEFT,
   APP_UI_TOWN_MESSAGE_OPENED,
   APP_UI_TOWN_UPDATED
-} from '../../events.js'
-import { defineModule } from '../../modules/shared/module-runtime.js'
+} from '../events.js'
 import { openRecruitWindow } from '../presentation/recruit-window.js'
 
 export const registerTownRecruitViewModule = defineModule(

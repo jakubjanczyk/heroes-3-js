@@ -143,6 +143,22 @@ import {
   viewingPlayer
 } from '../../../game/state/queries.js'
 import {
+  APP_FACT_ENTITY_REMOVED,
+  APP_FACT_WORLD_READY,
+  APP_UI_RESTORE_COMPLETED
+} from '../../events.js'
+import { defineModule } from '../../modules/shared/module-runtime.js'
+import {
+  battleDefenderEvents,
+  battleDefenderName,
+  battleDefenderOf,
+  captureDefendedTown,
+  defendedTownExperience,
+  siegeWallsOf,
+  townDefenderBonusesOf,
+  townLetsDefenderRetreat
+} from '../battle-defenders.js'
+import {
   APP_COMMAND_BATTLE_AUTO_COMBAT_REQUESTED,
   APP_COMMAND_BATTLE_CATAPULT_AIM_REQUESTED,
   APP_COMMAND_BATTLE_DEMONS_SUMMON_REQUESTED,
@@ -184,29 +200,14 @@ import {
   APP_FACT_BATTLE_TOWER_SHOT,
   APP_FACT_BATTLE_TURN_ENDED,
   APP_FACT_BATTLE_WALL_BATTERED,
-  APP_FACT_ENTITY_REMOVED,
   APP_FACT_HERO_ARMY_CHANGED,
   APP_FACT_HERO_ARTIFACTS_CHANGED,
   APP_FACT_HERO_WENT_TO_TAVERN,
   APP_FACT_RESOURCES_GAINED,
   APP_FACT_RESOURCES_SPENT,
-  APP_FACT_WORLD_READY,
   APP_UI_BATTLE_SPELL_AFFECTS_NO_ONE,
-  APP_UI_BATTLE_UPDATED,
-  APP_UI_RESTORE_COMPLETED,
-  APP_UI_RESTORE_STARTED
-} from '../../events.js'
-import { defineModule } from '../../modules/shared/module-runtime.js'
-import {
-  battleDefenderEvents,
-  battleDefenderName,
-  battleDefenderOf,
-  captureDefendedTown,
-  defendedTownExperience,
-  siegeWallsOf,
-  townDefenderBonusesOf,
-  townLetsDefenderRetreat
-} from '../battle-defenders.js'
+  APP_UI_BATTLE_UPDATED
+} from '../events.js'
 import { armyWithRaisedDead } from '../necromancy-raising.js'
 
 const DEFAULT_STEP_DELAY_MS = 180
@@ -242,7 +243,7 @@ const sleep = (ms) =>
 // The battle the hero is fighting. The monster's stacks play by `battle-ai.js`, and so do the
 // hero's while Auto combat is on.
 export const registerBattleModule = defineModule(
-  ({ emit, emitAll, config, state }) => {
+  ({ emit, emitAll, config, state, isReplaying }) => {
     const stepDelayMs = config?.battleStepDelayMs ?? DEFAULT_STEP_DELAY_MS
     const random = typeof config?.random === 'function' ? config.random : Math.random
     const moraleRandom =
@@ -263,7 +264,6 @@ export const registerBattleModule = defineModule(
     let definitions = {}
     let started = null
     let battle = null
-    let isRestoring = false
     // A move or attack is saved as one fact; until the walk ends the battle is shown as before.
     let moving = null
     // The catapult's stone or a tower's arrow in flight: the battle is shown as before until it
@@ -368,7 +368,7 @@ export const registerBattleModule = defineModule(
 
     // A reload shows the battle as it is, without the effects that led there.
     function takeNewEffects() {
-      const effects = isRestoring ? [] : battle.effects.slice(effectsShown)
+      const effects = isReplaying() ? [] : battle.effects.slice(effectsShown)
       effectsShown = battle.effects.length
       return effects
     }
@@ -1504,11 +1504,9 @@ export const registerBattleModule = defineModule(
             leavingSide = 'attacker'
           }
         },
-        { type: APP_UI_RESTORE_STARTED, handler: () => (isRestoring = true) },
         {
           type: APP_UI_RESTORE_COMPLETED,
           handler: () => {
-            isRestoring = false
             if (battle) {
               continueBattle()
             }
@@ -1516,6 +1514,7 @@ export const registerBattleModule = defineModule(
         },
         {
           type: APP_FACT_BATTLE_STARTED,
+          hearsReplay: true,
           handler: (event) => {
             started = event.detail
             effectsShown = 0
@@ -1541,13 +1540,14 @@ export const registerBattleModule = defineModule(
               definitions
             })
             showBattle()
-            if (!isRestoring) {
+            if (!isReplaying()) {
               continueBattle()
             }
           }
         },
         {
           type: APP_FACT_BATTLE_STACK_MOVED,
+          hearsReplay: true,
           handler: (event) => {
             if (!battle) {
               return
@@ -1560,6 +1560,7 @@ export const registerBattleModule = defineModule(
         },
         {
           type: APP_FACT_BATTLE_STACK_PLACED,
+          hearsReplay: true,
           handler: (event) => {
             if (!battle) {
               return
@@ -1572,6 +1573,7 @@ export const registerBattleModule = defineModule(
         },
         {
           type: APP_FACT_BATTLE_TACTICS_ENDED,
+          hearsReplay: true,
           handler: () => {
             if (!battle) {
               return
@@ -1583,6 +1585,7 @@ export const registerBattleModule = defineModule(
         },
         {
           type: APP_FACT_BATTLE_STACK_ATTACKED,
+          hearsReplay: true,
           handler: (event) => {
             if (!battle) {
               return
@@ -1594,6 +1597,7 @@ export const registerBattleModule = defineModule(
         },
         {
           type: APP_FACT_BATTLE_STACK_SHOT,
+          hearsReplay: true,
           handler: (event) => {
             if (!battle) {
               return
@@ -1605,6 +1609,7 @@ export const registerBattleModule = defineModule(
         },
         {
           type: APP_FACT_BATTLE_STACK_HEALED,
+          hearsReplay: true,
           handler: (event) => {
             if (!battle) {
               return
@@ -1616,6 +1621,7 @@ export const registerBattleModule = defineModule(
         },
         {
           type: APP_FACT_BATTLE_STACK_CAST,
+          hearsReplay: true,
           handler: (event) => {
             if (!battle) {
               return
@@ -1627,6 +1633,7 @@ export const registerBattleModule = defineModule(
         },
         {
           type: APP_FACT_BATTLE_DEMONS_SUMMONED,
+          hearsReplay: true,
           handler: (event) => {
             if (!battle) {
               return
@@ -1638,6 +1645,7 @@ export const registerBattleModule = defineModule(
         },
         {
           type: APP_FACT_BATTLE_SPELL_CAST,
+          hearsReplay: true,
           handler: (event) => {
             if (!battle) {
               return
@@ -1660,6 +1668,7 @@ export const registerBattleModule = defineModule(
         },
         {
           type: APP_FACT_BATTLE_CATAPULT_SHOT,
+          hearsReplay: true,
           handler: (event) => {
             if (!battle) {
               return
@@ -1671,6 +1680,7 @@ export const registerBattleModule = defineModule(
         },
         {
           type: APP_FACT_BATTLE_WALL_BATTERED,
+          hearsReplay: true,
           handler: (event) => {
             if (!battle) {
               return
@@ -1682,6 +1692,7 @@ export const registerBattleModule = defineModule(
         },
         {
           type: APP_FACT_BATTLE_TOWER_SHOT,
+          hearsReplay: true,
           handler: (event) => {
             if (!battle) {
               return
@@ -1693,6 +1704,7 @@ export const registerBattleModule = defineModule(
         },
         {
           type: APP_FACT_BATTLE_TURN_ENDED,
+          hearsReplay: true,
           handler: (event) => {
             if (!battle) {
               return
@@ -1704,6 +1716,7 @@ export const registerBattleModule = defineModule(
         },
         {
           type: APP_FACT_BATTLE_STACK_REBORN,
+          hearsReplay: true,
           handler: (event) => {
             if (!battle) {
               return
@@ -1715,6 +1728,7 @@ export const registerBattleModule = defineModule(
         },
         {
           type: APP_FACT_BATTLE_SPELL_POINTS_DRAINED,
+          hearsReplay: true,
           handler: (event) => {
             if (!battle) {
               return
@@ -1726,6 +1740,7 @@ export const registerBattleModule = defineModule(
         },
         {
           type: APP_FACT_BATTLE_STACK_FROZE,
+          hearsReplay: true,
           handler: (event) => {
             if (!battle) {
               return
@@ -1737,6 +1752,7 @@ export const registerBattleModule = defineModule(
         },
         {
           type: APP_FACT_BATTLE_STACK_WAITED,
+          hearsReplay: true,
           handler: (event) => {
             if (!battle) {
               return
@@ -1748,6 +1764,7 @@ export const registerBattleModule = defineModule(
         },
         {
           type: APP_FACT_BATTLE_STACK_DEFENDED,
+          hearsReplay: true,
           handler: (event) => {
             if (!battle) {
               return
@@ -1759,6 +1776,7 @@ export const registerBattleModule = defineModule(
         },
         {
           type: APP_FACT_BATTLE_AUTO_COMBAT_CHANGED,
+          hearsReplay: true,
           handler: (event) => {
             if (!battle) {
               return
@@ -1771,6 +1789,7 @@ export const registerBattleModule = defineModule(
         },
         {
           type: APP_FACT_BATTLE_FINISHED,
+          hearsReplay: true,
           handler: (event) => {
             if (!battle) {
               return
@@ -1784,6 +1803,7 @@ export const registerBattleModule = defineModule(
         },
         {
           type: APP_FACT_BATTLE_ENDED,
+          hearsReplay: true,
           handler: () => {
             started = null
             battle = null
@@ -1985,7 +2005,6 @@ export const registerBattleModule = defineModule(
     phase: 'domain',
     consumes: [
       APP_FACT_WORLD_READY,
-      APP_UI_RESTORE_STARTED,
       APP_UI_RESTORE_COMPLETED,
       APP_FACT_BATTLE_STARTED,
       APP_FACT_BATTLE_STACK_MOVED,

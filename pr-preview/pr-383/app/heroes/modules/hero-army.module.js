@@ -7,6 +7,7 @@ import {
 } from '../../../game/heroes/army-exchange.js'
 import { heroById } from '../../../game/heroes/state/hero-details.js'
 import { selectedHeroIdOf, viewingPlayer } from '../../../game/state/queries.js'
+import { defineModule } from '../../modules/shared/module-runtime.js'
 import {
   APP_COMMAND_HERO_STACK_MOVE_REQUESTED,
   APP_COMMAND_HERO_STACK_SPLIT_REQUESTED,
@@ -16,8 +17,7 @@ import {
   APP_COMMAND_HEROES_STACK_SEND_REQUESTED,
   APP_COMMAND_HEROES_STACK_SPLIT_REQUESTED,
   APP_FACT_HERO_ARMY_CHANGED
-} from '../../events.js'
-import { defineModule } from '../../modules/shared/module-runtime.js'
+} from '../events.js'
 
 const ARMY_SIDES = ['left', 'right']
 

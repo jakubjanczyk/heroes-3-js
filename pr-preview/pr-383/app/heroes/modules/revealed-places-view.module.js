@@ -5,7 +5,6 @@ import {
 import { heroTile, viewingPlayer } from '../../../game/state/queries.js'
 import {
   APP_COMMAND_CAMERA_CENTER_ON_TILE,
-  APP_FACT_MAP_OBJECT_VISITED,
   APP_FACT_WORLD_READY,
   APP_UI_ADVENTURE_MAP_COVERED,
   APP_UI_ADVENTURE_MAP_UNCOVERED,
@@ -15,6 +14,7 @@ import {
   APP_UI_REVEALED_PLACES_SHOWN
 } from '../../events.js'
 import { defineModule } from '../../modules/shared/module-runtime.js'
+import { APP_FACT_MAP_OBJECT_VISITED } from '../events.js'
 
 const PLACE_SHOWN_MS = 2000
 

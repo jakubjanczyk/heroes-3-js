@@ -1,7 +1,8 @@
-import { isHero, isTown } from '../../domain/entity-queries.js'
+import { isHero } from '../../domain/entity-queries.js'
 import { DEFAULT_PLAYER } from '../../state/core-slices.js'
 import { createFogSlice } from '../../state/fog.js'
 import { heroOwner, heroTile } from '../../state/queries.js'
+import { isTown } from '../entity-kinds.js'
 import { prisonerInFact } from '../prisoners.js'
 import { secondarySkillLevel, startingSecondarySkills } from '../secondary-skills.js'
 import { townBuildingsCatalogue } from '../town-buildings.js'
@@ -14,6 +15,12 @@ const SCOUTING_SIGHT = Object.freeze({ BASIC: 1, ADVANCED: 2, EXPERT: 3 })
 const TOWN_SIGHT_RADIUS = 5
 // Any other object a player owns, such as a mine.
 const OBJECT_SIGHT_RADIUS = 3
+
+const NOT_LAND = Object.freeze(['water', 'rock', 'subterranean'])
+
+const IS_ON_MAP_OF = Object.freeze({
+  land: (terrain) => !NOT_LAND.includes(terrain.name)
+})
 
 // A building with a `sightRadius` (the Lookout Tower) widens its town's.
 function townSightRadius(definitions, townType, built) {
@@ -99,6 +106,9 @@ export const fogSlice = createFogSlice({
         radius: reveals.radius
       }))
     },
+    'fact.map.revealed': ({ player, terrain }, { map }) => [
+      { player, includes: (tile) => IS_ON_MAP_OF[terrain](map.getTerrainType(tile)) }
+    ],
     'fact.town.captured': ({ entityId, owner = DEFAULT_PLAYER }, context) =>
       townSight(entityId, owner, context),
     'fact.town.building.built': ({ entityId, buildingId }, context) =>

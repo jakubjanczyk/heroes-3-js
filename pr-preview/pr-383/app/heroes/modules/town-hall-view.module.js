@@ -1,10 +1,10 @@
+import { defineModule } from '../../modules/shared/module-runtime.js'
 import {
   APP_COMMAND_TOWN_BUILD_REQUESTED,
   APP_FACT_TOWN_BUILDING_BUILT,
   APP_FACT_TOWN_LEFT,
   APP_UI_TOWN_UPDATED
-} from '../../events.js'
-import { defineModule } from '../../modules/shared/module-runtime.js'
+} from '../events.js'
 
 const STATUS_TEXT = {
   built: () => 'Built',

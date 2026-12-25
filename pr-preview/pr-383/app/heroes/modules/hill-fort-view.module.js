@@ -1,10 +1,6 @@
-import {
-  APP_COMMAND_HILL_FORT_UPGRADE_REQUESTED,
-  APP_UI_ADVENTURE_MAP_COVERED,
-  APP_UI_ADVENTURE_MAP_UNCOVERED,
-  APP_UI_HILL_FORT_UPDATED
-} from '../../events.js'
+import { APP_UI_ADVENTURE_MAP_COVERED, APP_UI_ADVENTURE_MAP_UNCOVERED } from '../../events.js'
 import { defineModule } from '../../modules/shared/module-runtime.js'
+import { APP_COMMAND_HILL_FORT_UPGRADE_REQUESTED, APP_UI_HILL_FORT_UPDATED } from '../events.js'
 import { renderArmyStack } from '../presentation/hero-box.js'
 
 const ARMY_SLOTS = 7

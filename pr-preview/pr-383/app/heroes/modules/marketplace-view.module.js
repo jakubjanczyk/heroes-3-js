@@ -1,5 +1,7 @@
 import { ARMY_SLOT_COUNT } from '../../../game/heroes/hero-army.js'
 import { mostLots } from '../../../game/heroes/marketplace.js'
+import { APP_UI_ADVENTURE_MAP_COVERED, APP_UI_ADVENTURE_MAP_UNCOVERED } from '../../events.js'
+import { defineModule } from '../../modules/shared/module-runtime.js'
 import {
   APP_COMMAND_BLACK_MARKET_PURCHASE_REQUESTED,
   APP_COMMAND_FREELANCERS_GUILD_OPEN_REQUESTED,
@@ -7,12 +9,9 @@ import {
   APP_COMMAND_MARKETPLACE_OPEN_REQUESTED,
   APP_COMMAND_MARKETPLACE_TRADE_REQUESTED,
   APP_FACT_TOWN_LEFT,
-  APP_UI_ADVENTURE_MAP_COVERED,
-  APP_UI_ADVENTURE_MAP_UNCOVERED,
   APP_UI_MARKETPLACE_UPDATED,
   APP_UI_TOWN_UPDATED
-} from '../../events.js'
-import { defineModule } from '../../modules/shared/module-runtime.js'
+} from '../events.js'
 import { shortCreatureName } from '../presentation/short-creature-name.js'
 
 const INSPECT_OUR_WARES =

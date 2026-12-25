@@ -3,15 +3,17 @@ import { resourcesOf } from '../../../game/heroes/state/kingdoms.js'
 import { canAfford } from '../../../game/heroes/treasury.js'
 import { viewingPlayer } from '../../../game/state/queries.js'
 import {
-  APP_COMMAND_STACK_UPGRADE_REQUESTED,
-  APP_FACT_HERO_ARMY_CHANGED,
-  APP_FACT_RESOURCES_SPENT,
-  APP_FACT_TOWN_GARRISON_CHANGED,
   APP_FACT_WORLD_READY,
   APP_UI_INTERACTION_MODAL_CONFIRMED,
   APP_UI_NOTICE_OPENED
 } from '../../events.js'
 import { defineModule } from '../../modules/shared/module-runtime.js'
+import {
+  APP_COMMAND_STACK_UPGRADE_REQUESTED,
+  APP_FACT_HERO_ARMY_CHANGED,
+  APP_FACT_RESOURCES_SPENT,
+  APP_FACT_TOWN_GARRISON_CHANGED
+} from '../events.js'
 import { describeGains } from '../presentation/visit-rewards.js'
 
 const UPGRADE_SUBJECT = 'stack-upgrade'

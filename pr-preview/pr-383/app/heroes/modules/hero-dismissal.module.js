@@ -1,11 +1,11 @@
 import { canDismissHero } from '../../../game/heroes/hero-dismissal.js'
 import {
-  APP_COMMAND_HERO_DISMISS_REQUESTED,
   APP_FACT_ENTITY_REMOVED,
   APP_UI_INTERACTION_MODAL_CONFIRMED,
   APP_UI_NOTICE_OPENED
 } from '../../events.js'
 import { defineModule } from '../../modules/shared/module-runtime.js'
+import { APP_COMMAND_HERO_DISMISS_REQUESTED } from '../events.js'
 
 const DISMISS_SUBJECT = 'hero-dismissal'
 const DISMISS_QUESTION = 'Are you sure you want to dismiss this Hero?'

@@ -1,4 +1,4 @@
-import { activePlayer, viewingPlayer } from '../../../game/state/queries.js'
+import { isOtherPlayersTurn } from '../../../game/state/queries.js'
 import {
   APP_FACT_PLAYER_TURN_ENDED,
   APP_FACT_TURN_ENDED,
@@ -12,9 +12,8 @@ export const registerMinimapShieldViewModule = defineModule(
 
     function showShieldDuringComputersTurn() {
       const current = state.get()
-      const player = current ? activePlayer(current) : null
       if (shield) {
-        shield.hidden = !player || player === viewingPlayer(current)
+        shield.hidden = !current || !isOtherPlayersTurn(current)
       }
     }
 

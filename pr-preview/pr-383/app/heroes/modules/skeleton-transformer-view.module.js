@@ -1,13 +1,12 @@
+import { APP_UI_ADVENTURE_MAP_COVERED, APP_UI_ADVENTURE_MAP_UNCOVERED } from '../../events.js'
+import { defineModule } from '../../modules/shared/module-runtime.js'
 import {
   APP_COMMAND_SKELETON_TRANSFORMER_OPEN_REQUESTED,
   APP_COMMAND_SKELETON_TRANSFORMER_REQUESTED,
   APP_FACT_TOWN_LEFT,
-  APP_UI_ADVENTURE_MAP_COVERED,
-  APP_UI_ADVENTURE_MAP_UNCOVERED,
   APP_UI_SKELETON_TRANSFORMER_OPENED,
   APP_UI_TOWN_UPDATED
-} from '../../events.js'
-import { defineModule } from '../../modules/shared/module-runtime.js'
+} from '../events.js'
 import { renderArmyStack } from '../presentation/hero-box.js'
 
 const ARMY_SLOTS = 7

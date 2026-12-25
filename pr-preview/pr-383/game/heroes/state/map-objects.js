@@ -1,12 +1,7 @@
-import {
-  isDwelling,
-  isEntityKind,
-  isGarrison,
-  isMine,
-  isTown
-} from '../../domain/entity-queries.js'
+import { isEntityKind } from '../../domain/entity-queries.js'
 import { DEFAULT_PLAYER } from '../../state/core-slices.js'
 import { calendarDateOfTurn } from '../calendar.js'
+import { isDwelling, isGarrison, isMine, isTown } from '../entity-kinds.js'
 import {
   flaggedDwellingCountsByCreature,
   guardsOfDwelling,
@@ -229,6 +224,10 @@ export const visitableObjectsSlice = {
       })),
     'fact.quest.completed': (objects, { entityId }) =>
       updateObject(objects, entityId, () => ({ questCompleted: true })),
+    'fact.map.revealed': (objects, { entityId, player }) =>
+      updateObject(objects, entityId, ({ mapSoldTo = [] }) => ({
+        mapSoldTo: [...mapSoldTo, player]
+      })),
     'fact.turn.ended': forgetWeeklyVisits
   }
 }
@@ -415,6 +414,12 @@ export function isPickedUp(state, entityId) {
 
 export function hasBeenInside(state, entityId, player) {
   return state.visitableObjects?.[entityId]?.visitedBy.includes(player) ?? false
+}
+
+export function hasBoughtMapFromKind(state, type, player) {
+  return Object.values(state.visitableObjects ?? {}).some(
+    (object) => object.type === type && object.mapSoldTo?.includes(player)
+  )
 }
 
 export function isQuestCompleted(state, entityId) {

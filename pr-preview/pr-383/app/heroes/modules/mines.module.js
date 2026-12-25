@@ -1,15 +1,14 @@
-import { isMine } from '../../../game/domain/entity-queries.js'
 import { isAbandonedMine, rollAbandonedMine } from '../../../game/heroes/abandoned-mine.js'
+import { isMine } from '../../../game/heroes/entity-kinds.js'
 import { drawnMineIncome, objectGuards } from '../../../game/heroes/state/map-objects.js'
 import { heroOwner } from '../../../game/state/queries.js'
 import {
   APP_COMMAND_GAME_SETUP_REQUESTED,
   APP_FACT_INTERACTION_REACHED,
-  APP_FACT_MINE_CAPTURED,
-  APP_FACT_MINES_ROLLED,
   APP_FACT_WORLD_READY
 } from '../../events.js'
 import { defineModule } from '../../modules/shared/module-runtime.js'
+import { APP_FACT_MINE_CAPTURED, APP_FACT_MINES_ROLLED } from '../events.js'
 
 // A hero arriving at a mine without guards captures it for the hero's owner. The mines' income is
 // paid with each new day as part of the game state.

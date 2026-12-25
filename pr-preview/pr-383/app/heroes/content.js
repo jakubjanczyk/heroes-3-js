@@ -1,5 +1,9 @@
 import { heroesContent } from '../../game/heroes/content.js'
-import { APP_FACT_MONSTER_DEFEATED } from '../events.js'
+import {
+  APP_FACT_MONSTER_DEFEATED,
+  APP_UI_TOWN_SELECTED,
+  HEROES_SAVED_FACT_TYPES
+} from './events.js'
 import { heroesOutcomeEffects, heroesOutcomeEvents } from './interaction-outcomes.js'
 import { registerAdventureCursorModule } from './modules/adventure-cursor.module.js'
 import { registerAdventureOptionsViewModule } from './modules/adventure-options-view.module.js'
@@ -54,6 +58,7 @@ import { registerTavernModule } from './modules/tavern.module.js'
 import { registerTavernViewModule } from './modules/tavern-view.module.js'
 import { registerThievesGuildModule } from './modules/thieves-guild.module.js'
 import { registerThievesGuildViewModule } from './modules/thieves-guild-view.module.js'
+import { registerTimedEventsModule } from './modules/timed-events.module.js'
 import { registerTownModule } from './modules/town.module.js'
 import { registerTownFortViewModule } from './modules/town-fort-view.module.js'
 import { registerTownGateModule } from './modules/town-gate.module.js'
@@ -79,6 +84,8 @@ export const heroesAppContent = Object.freeze({
   outcomeEvents: heroesOutcomeEvents,
   // The next of the hero's queued interactions waits for the battle under way to be won.
   queuedInteractionsResumeOn: APP_FACT_MONSTER_DEFEATED,
+  heroDeselectedOn: [APP_UI_TOWN_SELECTED],
+  savedFactTypes: HEROES_SAVED_FACT_TYPES,
   entityPresentation: Object.freeze({
     getEntityStyle: getEntityLayerStyle,
     getFadeOutSpec: getEntityFadeOutSpec
@@ -87,6 +94,7 @@ export const heroesAppContent = Object.freeze({
     registerTurnModule,
     registerTownWeeklyResourcesModule,
     registerSummoningPortalModule,
+    registerTimedEventsModule,
     registerMinesModule,
     registerDwellingsModule,
     registerGarrisonsModule,

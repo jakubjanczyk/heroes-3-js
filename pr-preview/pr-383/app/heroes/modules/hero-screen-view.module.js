@@ -25,31 +25,33 @@ import {
 } from '../../../game/state/queries.js'
 import {
   APP_COMMAND_CAMERA_CENTER_ON_TILE,
+  APP_COMMAND_HERO_SELECT_REQUESTED,
+  APP_FACT_ENTITY_REMOVED,
+  APP_FACT_HERO_SELECTED,
+  APP_FACT_WORLD_READY,
+  APP_UI_ADVENTURE_MAP_COVERED,
+  APP_UI_ADVENTURE_MAP_UNCOVERED,
+  APP_UI_NOTICE_OPENED,
+  APP_UI_SELECTED_HERO_CLICKED
+} from '../../events.js'
+import { defineModule } from '../../modules/shared/module-runtime.js'
+import {
   APP_COMMAND_HERO_ARTIFACT_COMBINATION_REQUESTED,
   APP_COMMAND_HERO_ARTIFACT_PUT_BACK_REQUESTED,
   APP_COMMAND_HERO_ARTIFACT_PUT_REQUESTED,
   APP_COMMAND_HERO_ARTIFACT_TAKE_REQUESTED,
   APP_COMMAND_HERO_BACKPACK_SCROLL_REQUESTED,
   APP_COMMAND_HERO_DISMISS_REQUESTED,
-  APP_COMMAND_HERO_SELECT_REQUESTED,
   APP_COMMAND_HERO_STACK_MOVE_REQUESTED,
   APP_COMMAND_HERO_STACK_SPLIT_REQUESTED,
   APP_COMMAND_STACK_DISMISS_REQUESTED,
   APP_COMMAND_STACK_UPGRADE_REQUESTED,
-  APP_FACT_ENTITY_REMOVED,
   APP_FACT_HERO_ARMY_CHANGED,
   APP_FACT_HERO_ARTIFACTS_CHANGED,
-  APP_FACT_HERO_SELECTED,
-  APP_FACT_WORLD_READY,
-  APP_UI_ADVENTURE_MAP_COVERED,
-  APP_UI_ADVENTURE_MAP_UNCOVERED,
   APP_UI_ADVENTURE_SPELL_PICKED,
   APP_UI_HERO_SCREEN_OPEN_REQUESTED,
-  APP_UI_NOTICE_OPENED,
-  APP_UI_SELECTED_HERO_CLICKED,
   APP_UI_SPELL_BOOK_OPEN_REQUESTED
-} from '../../events.js'
-import { defineModule } from '../../modules/shared/module-runtime.js'
+} from '../events.js'
 import { createArmyRearranging } from '../presentation/army-rearranging.js'
 import {
   createHeldArtifactPicture,
@@ -161,7 +163,7 @@ function renderSecondarySkill(slot, document, skill) {
 }
 
 export const registerHeroScreenViewModule = defineModule(
-  ({ emit, env, state }) => {
+  ({ emit, env, state, screen }) => {
     const document = env.document
     const gameShell = document?.querySelector('.game-shell')
     let heroScreen = null
@@ -173,7 +175,6 @@ export const registerHeroScreenViewModule = defineModule(
       className: `${ARTIFACT_PICTURE} hero-screen__held-artifact`
     })
     let definitions = {}
-    let isMapCovered = false
     // Whether this screen covered the map, so closing it uncovers only what it covered: over the
     // town screen, the map stays covered.
     let coversMap = false
@@ -515,7 +516,7 @@ export const registerHeroScreenViewModule = defineModule(
       gameShell.append(heroScreen)
       // The dialog takes the focus, so Enter closes it rather than pressing the button that opened it.
       heroScreen.focus()
-      if (!isMapCovered) {
+      if (!screen.isMapCovered()) {
         coversMap = true
         emit(APP_UI_ADVENTURE_MAP_COVERED, {})
       }
@@ -713,18 +714,6 @@ export const registerHeroScreenViewModule = defineModule(
             }
           }
         },
-        {
-          type: APP_UI_ADVENTURE_MAP_COVERED,
-          handler: () => {
-            isMapCovered = true
-          }
-        },
-        {
-          type: APP_UI_ADVENTURE_MAP_UNCOVERED,
-          handler: () => {
-            isMapCovered = false
-          }
-        },
         { type: APP_UI_SELECTED_HERO_CLICKED, handler: openHeroScreen },
         { type: APP_UI_HERO_SCREEN_OPEN_REQUESTED, handler: openHeroScreen },
         { type: APP_UI_ADVENTURE_SPELL_PICKED, handler: closeHeroScreen }
@@ -838,8 +827,6 @@ export const registerHeroScreenViewModule = defineModule(
       APP_FACT_HERO_ARMY_CHANGED,
       APP_FACT_HERO_ARTIFACTS_CHANGED,
       APP_FACT_HERO_SELECTED,
-      APP_UI_ADVENTURE_MAP_COVERED,
-      APP_UI_ADVENTURE_MAP_UNCOVERED,
       APP_UI_ADVENTURE_SPELL_PICKED,
       APP_UI_SELECTED_HERO_CLICKED,
       APP_UI_HERO_SCREEN_OPEN_REQUESTED

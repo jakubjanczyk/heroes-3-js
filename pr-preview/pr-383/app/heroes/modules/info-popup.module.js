@@ -25,12 +25,11 @@ import { visitedText } from '../../../game/heroes/visitable-objects/visits.js'
 import { heroOwner, isTileExplored, viewingPlayer } from '../../../game/state/queries.js'
 import {
   APP_FACT_WORLD_READY,
-  APP_UI_OBJECT_INFO_DISMISSED,
-  APP_UI_OBJECT_INFO_REQUESTED,
   APP_UI_TILE_INFO_DISMISSED,
   APP_UI_TILE_INFO_REQUESTED
 } from '../../events.js'
 import { defineModule } from '../../modules/shared/module-runtime.js'
+import { APP_UI_OBJECT_INFO_DISMISSED, APP_UI_OBJECT_INFO_REQUESTED } from '../events.js'
 import { createMapObjects } from '../map-objects.js'
 import { renderHeroBox } from '../presentation/hero-box.js'
 import { renderTownBox } from '../presentation/town-box.js'

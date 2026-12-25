@@ -6,18 +6,20 @@ import { dwellingGuardsAgainst } from '../../../game/heroes/state/map-objects.js
 import { creaturesForHireAt } from '../../../game/heroes/state/recruit-sources.js'
 import { activePlayer, heroOwner, viewingPlayer } from '../../../game/state/queries.js'
 import {
+  APP_FACT_INTERACTION_REACHED,
+  APP_FACT_WORLD_READY,
+  APP_UI_NOTICE_OPENED
+} from '../../events.js'
+import { defineModule } from '../../modules/shared/module-runtime.js'
+import {
   APP_COMMAND_DWELLING_RECRUIT_REQUESTED,
   APP_FACT_DWELLING_CREATURES_RECRUITED,
   APP_FACT_DWELLING_FLAGGED,
   APP_FACT_HERO_ARMY_CHANGED,
-  APP_FACT_INTERACTION_REACHED,
   APP_FACT_RESOURCES_SPENT,
-  APP_FACT_WORLD_READY,
   APP_UI_DWELLING_RECRUIT_OPEN_REQUESTED,
-  APP_UI_DWELLING_RECRUIT_UPDATED,
-  APP_UI_NOTICE_OPENED
-} from '../../events.js'
-import { defineModule } from '../../modules/shared/module-runtime.js'
+  APP_UI_DWELLING_RECRUIT_UPDATED
+} from '../events.js'
 
 function noRoomMessage(stack) {
   return `The ${stack.name} would join your hero, but there aren't enough provisions to support them.`

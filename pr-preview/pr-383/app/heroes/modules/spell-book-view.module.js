@@ -16,6 +16,15 @@ import { getHeroSpellPoints } from '../../../game/heroes/spell-points.js'
 import { heroById } from '../../../game/heroes/state/hero-details.js'
 import { selectedHeroIdOf, viewingPlayer } from '../../../game/state/queries.js'
 import {
+  APP_FACT_HERO_HIRED,
+  APP_FACT_HERO_SELECTED,
+  APP_FACT_WORLD_READY,
+  APP_UI_ADVENTURE_MAP_COVERED,
+  APP_UI_ADVENTURE_MAP_UNCOVERED,
+  APP_UI_HERO_SELECTED
+} from '../../events.js'
+import { defineModule } from '../../modules/shared/module-runtime.js'
+import {
   APP_COMMAND_BATTLE_SPELL_CAST_REQUESTED,
   APP_COMMAND_HERO_ADVENTURE_SPELL_CAST_REQUESTED,
   APP_FACT_ARTIFACT_PICKED_UP,
@@ -23,23 +32,16 @@ import {
   APP_FACT_BLACK_MARKET_ARTIFACT_BOUGHT,
   APP_FACT_HERO_ARTIFACTS_CAPTURED,
   APP_FACT_HERO_ARTIFACTS_CHANGED,
-  APP_FACT_HERO_HIRED,
-  APP_FACT_HERO_SELECTED,
   APP_FACT_TOWN_LEFT,
   APP_FACT_TOWN_OPENED,
   APP_FACT_TOWN_VISITED,
   APP_FACT_TREASURE_CHEST_OPENED,
-  APP_FACT_WORLD_READY,
-  APP_UI_ADVENTURE_MAP_COVERED,
-  APP_UI_ADVENTURE_MAP_UNCOVERED,
   APP_UI_ADVENTURE_SPELL_PICKED,
   APP_UI_BATTLE_SPELL_AFFECTS_NO_ONE,
   APP_UI_BATTLE_SPELL_PICKED,
   APP_UI_BATTLE_UPDATED,
-  APP_UI_HERO_SELECTED,
   APP_UI_SPELL_BOOK_OPEN_REQUESTED
-} from '../../events.js'
-import { defineModule } from '../../modules/shared/module-runtime.js'
+} from '../events.js'
 import { renderDescriptionPopup } from '../presentation/artifacts.js'
 
 // A worn artifact can give a spell book, which enables Cast spell.
@@ -70,7 +72,7 @@ function initialsOf(name) {
 // The spell book: the hero's spells two pages to a spread, by school and by kind. In battle,
 // clicking a spell the hero can cast there picks it; any other spell shows its description.
 export const registerSpellBookViewModule = defineModule(
-  ({ emit, env, state }) => {
+  ({ emit, env, state, screen }) => {
     const document = env.document
     const gameShell = document?.querySelector('.game-shell')
     const castSpellButton = document?.getElementById('cast-spell-button')
@@ -78,7 +80,6 @@ export const registerSpellBookViewModule = defineModule(
     let book = null
     let heroId = null
     let popup = null
-    let isMapCovered = false
     let coversMap = false
     // The book opens where the player last left it: on the map for each kind of spell, and in
     // battle, where it shows only the combat spells.
@@ -205,7 +206,7 @@ export const registerSpellBookViewModule = defineModule(
       showSpread()
       gameShell.append(book)
       book.focus()
-      if (!isMapCovered) {
+      if (!screen.isMapCovered()) {
         coversMap = true
         emit(APP_UI_ADVENTURE_MAP_COVERED, {})
       }
@@ -390,18 +391,6 @@ export const registerSpellBookViewModule = defineModule(
         {
           type: APP_UI_SPELL_BOOK_OPEN_REQUESTED,
           handler: (event) => open(event.detail.heroId, event.detail)
-        },
-        {
-          type: APP_UI_ADVENTURE_MAP_COVERED,
-          handler: () => {
-            isMapCovered = true
-          }
-        },
-        {
-          type: APP_UI_ADVENTURE_MAP_UNCOVERED,
-          handler: () => {
-            isMapCovered = false
-          }
         }
       ],
       domSubscriptions: [
@@ -468,9 +457,7 @@ export const registerSpellBookViewModule = defineModule(
       APP_FACT_TOWN_OPENED,
       APP_FACT_TOWN_LEFT,
       APP_UI_HERO_SELECTED,
-      APP_UI_SPELL_BOOK_OPEN_REQUESTED,
-      APP_UI_ADVENTURE_MAP_COVERED,
-      APP_UI_ADVENTURE_MAP_UNCOVERED
+      APP_UI_SPELL_BOOK_OPEN_REQUESTED
     ],
     produces: [
       APP_UI_ADVENTURE_MAP_COVERED,

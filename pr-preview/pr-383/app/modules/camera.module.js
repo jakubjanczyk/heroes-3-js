@@ -1,9 +1,9 @@
 import { createCamera } from '../../engine/camera.js'
 import { attachCameraInput } from '../../engine/input.js'
 import {
-  activePlayer,
   heroOwner,
   heroTile,
+  isOtherPlayersTurn,
   isTileExplored,
   selectedHeroIdOf,
   viewingPlayer
@@ -17,19 +17,12 @@ import {
   APP_FACT_MOVE_FINISHED,
   APP_FACT_MOVE_STARTED,
   APP_FACT_WORLD_READY,
-  APP_UI_ADVENTURE_MAP_COVERED,
-  APP_UI_ADVENTURE_MAP_UNCOVERED,
   APP_UI_CAMERA_UPDATED,
-  APP_UI_INTERACTION_MODAL_CLOSED,
-  APP_UI_INTERACTION_MODAL_OPENED,
   APP_UI_MAP_AIMING_ENDED,
   APP_UI_MAP_AIMING_STARTED,
   APP_UI_MAP_EDGE_SCROLLED,
-  APP_UI_NOTICE_OPENED,
   APP_UI_RESTORE_COMPLETED,
   APP_UI_RESTORE_STARTED,
-  APP_UI_SYSTEM_OPTIONS_CLOSED,
-  APP_UI_SYSTEM_OPTIONS_OPENED,
   APP_UI_TILE_HOVERED,
   APP_UI_TILE_INFO_DISMISSED,
   APP_UI_TILE_INFO_REQUESTED,
@@ -38,7 +31,7 @@ import {
 import { defineModule } from './shared/module-runtime.js'
 
 export const registerCameraModule = defineModule(
-  ({ emit, env, config, state }) => {
+  ({ emit, env, config, state, screen }) => {
     const viewport = env.document?.querySelector('.viewport')
     const configuredStepDurationMs = Number(config?.movementStepDelayMs ?? 220)
     const cameraStepDurationMs = Number.isFinite(configuredStepDurationMs)
@@ -47,9 +40,6 @@ export const registerCameraModule = defineModule(
     let camera = null
     let map = null
     let detachCameraInput = null
-    let isSystemOptionsOpen = false
-    let isMapCovered = false
-    let openDialogCount = 0
     let isAiming = false
 
     function stopAiming() {
@@ -68,12 +58,6 @@ export const registerCameraModule = defineModule(
     function centerOnSelectedHero() {
       const current = state.get()
       centerOn(heroTile(current, selectedHeroIdOf(current, viewingPlayer(current))))
-    }
-
-    function isOtherPlayersTurn() {
-      const current = state.get()
-      const player = activePlayer(current)
-      return Boolean(player) && player !== viewingPlayer(current)
     }
 
     // Another player's hero is followed only on a step the player can see one end of.
@@ -112,10 +96,6 @@ export const registerCameraModule = defineModule(
           height: viewport?.clientHeight ?? 0
         }
       })
-    }
-
-    function dialogOpened() {
-      openDialogCount += 1
     }
 
     function emitWorldMotionUpdated({ followHero = undefined, stepDurationMs = undefined } = {}) {
@@ -159,18 +139,9 @@ export const registerCameraModule = defineModule(
 
             const inputCamera = {
               moveBy(dx, dy) {
-                // Arrow keys and edge scrolling must not move the map behind a dialog, the System
-                // options popup or a screen covering it, such as the battle.
-                if (
-                  isSystemOptionsOpen ||
-                  isMapCovered ||
-                  openDialogCount > 0 ||
-                  isOtherPlayersTurn()
-                ) {
-                  return
+                if (screen.isMapFree() && !isOtherPlayersTurn(state.get())) {
+                  emit(APP_COMMAND_CAMERA_PAN_BY, { dx, dy })
                 }
-
-                emit(APP_COMMAND_CAMERA_PAN_BY, { dx, dy })
               },
               getOffset: camera.getOffset?.bind(camera)
             }
@@ -224,30 +195,6 @@ export const registerCameraModule = defineModule(
           }
         },
         {
-          type: APP_UI_SYSTEM_OPTIONS_OPENED,
-          handler: () => {
-            isSystemOptionsOpen = true
-          }
-        },
-        {
-          type: APP_UI_SYSTEM_OPTIONS_CLOSED,
-          handler: () => {
-            isSystemOptionsOpen = false
-          }
-        },
-        {
-          type: APP_UI_ADVENTURE_MAP_COVERED,
-          handler: () => {
-            isMapCovered = true
-          }
-        },
-        {
-          type: APP_UI_ADVENTURE_MAP_UNCOVERED,
-          handler: () => {
-            isMapCovered = false
-          }
-        },
-        {
           type: APP_UI_MAP_AIMING_STARTED,
           handler: () => {
             isAiming = true
@@ -257,14 +204,6 @@ export const registerCameraModule = defineModule(
           type: APP_UI_MAP_AIMING_ENDED,
           handler: () => {
             isAiming = false
-          }
-        },
-        { type: APP_UI_INTERACTION_MODAL_OPENED, handler: dialogOpened },
-        { type: APP_UI_NOTICE_OPENED, handler: dialogOpened },
-        {
-          type: APP_UI_INTERACTION_MODAL_CLOSED,
-          handler: () => {
-            openDialogCount = Math.max(0, openDialogCount - 1)
           }
         },
         {
@@ -345,13 +284,6 @@ export const registerCameraModule = defineModule(
       APP_FACT_WORLD_READY,
       APP_UI_RESTORE_STARTED,
       APP_UI_RESTORE_COMPLETED,
-      APP_UI_SYSTEM_OPTIONS_OPENED,
-      APP_UI_SYSTEM_OPTIONS_CLOSED,
-      APP_UI_ADVENTURE_MAP_COVERED,
-      APP_UI_ADVENTURE_MAP_UNCOVERED,
-      APP_UI_INTERACTION_MODAL_OPENED,
-      APP_UI_NOTICE_OPENED,
-      APP_UI_INTERACTION_MODAL_CLOSED,
       APP_UI_MAP_AIMING_STARTED,
       APP_UI_MAP_AIMING_ENDED,
       APP_COMMAND_CAMERA_PAN_BY,

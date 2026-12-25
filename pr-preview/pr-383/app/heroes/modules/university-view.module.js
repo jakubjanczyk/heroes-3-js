@@ -1,13 +1,12 @@
+import { APP_UI_ADVENTURE_MAP_COVERED, APP_UI_ADVENTURE_MAP_UNCOVERED } from '../../events.js'
+import { defineModule } from '../../modules/shared/module-runtime.js'
 import {
   APP_COMMAND_UNIVERSITY_LEARN_REQUESTED,
   APP_COMMAND_UNIVERSITY_OPEN_REQUESTED,
   APP_FACT_TOWN_LEFT,
-  APP_UI_ADVENTURE_MAP_COVERED,
-  APP_UI_ADVENTURE_MAP_UNCOVERED,
   APP_UI_TOWN_UPDATED,
   APP_UI_UNIVERSITY_UPDATED
-} from '../../events.js'
-import { defineModule } from '../../modules/shared/module-runtime.js'
+} from '../events.js'
 import { renderDescriptionPopup } from '../presentation/artifacts.js'
 import { renderSecondarySkillIcon } from '../presentation/secondary-skill-icon.js'
 

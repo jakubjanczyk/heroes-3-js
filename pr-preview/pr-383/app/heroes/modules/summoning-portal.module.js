@@ -4,22 +4,21 @@ import { hasSummoningPortal, rollSummoningPortal } from '../../../game/heroes/su
 import { townBuildingsCatalogue } from '../../../game/heroes/town-buildings.js'
 import {
   APP_COMMAND_GAME_SETUP_REQUESTED,
+  APP_FACT_TURN_ENDED,
+  APP_FACT_WORLD_READY
+} from '../../events.js'
+import { defineModule } from '../../modules/shared/module-runtime.js'
+import {
   APP_FACT_DWELLING_FLAGGED,
   APP_FACT_TOWN_BUILDING_BUILT,
   APP_FACT_TOWN_CAPTURED,
-  APP_FACT_TOWN_PORTAL_SUMMONED,
-  APP_FACT_TURN_ENDED,
-  APP_FACT_WORLD_READY,
-  APP_UI_RESTORE_COMPLETED,
-  APP_UI_RESTORE_STARTED
-} from '../../events.js'
-import { defineModule } from '../../modules/shared/module-runtime.js'
+  APP_FACT_TOWN_PORTAL_SUMMONED
+} from '../events.js'
 
 export const registerSummoningPortalModule = defineModule(
   ({ emitAll, config, state }) => {
     const random = typeof config?.random === 'function' ? config.random : Math.random
     let definitions = {}
-    let isRestoring = false
 
     function portalTownIds({ owner, isEmpty = false } = {}) {
       const { towns } = state.get()
@@ -36,9 +35,6 @@ export const registerSummoningPortalModule = defineModule(
     }
 
     function summon(townIds, { isPlague = false } = {}) {
-      if (isRestoring) {
-        return
-      }
       const current = state.get()
       emitAll(
         townIds.flatMap((townId) => {
@@ -89,9 +85,7 @@ export const registerSummoningPortalModule = defineModule(
         {
           type: APP_FACT_DWELLING_FLAGGED,
           handler: ({ detail }) => summon(portalTownIds({ owner: detail.owner, isEmpty: true }))
-        },
-        { type: APP_UI_RESTORE_STARTED, handler: () => (isRestoring = true) },
-        { type: APP_UI_RESTORE_COMPLETED, handler: () => (isRestoring = false) }
+        }
       ]
     }
   },
@@ -104,9 +98,7 @@ export const registerSummoningPortalModule = defineModule(
       APP_FACT_TURN_ENDED,
       APP_FACT_TOWN_BUILDING_BUILT,
       APP_FACT_TOWN_CAPTURED,
-      APP_FACT_DWELLING_FLAGGED,
-      APP_UI_RESTORE_STARTED,
-      APP_UI_RESTORE_COMPLETED
+      APP_FACT_DWELLING_FLAGGED
     ],
     produces: [APP_FACT_TOWN_PORTAL_SUMMONED]
   }

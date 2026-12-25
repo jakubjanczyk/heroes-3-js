@@ -25,14 +25,21 @@ import {
   viewingPlayer
 } from '../../../game/state/queries.js'
 import {
-  APP_COMMAND_BOX_OPEN_REQUESTED,
   APP_COMMAND_GAME_SETUP_REQUESTED,
+  APP_FACT_ENTITY_REMOVED,
+  APP_FACT_MOVEMENT_POINTS_CHANGED,
+  APP_FACT_WORLD_READY,
+  APP_UI_INTERACTION_MODAL_CONFIRMED,
+  APP_UI_NOTICE_OPENED
+} from '../../events.js'
+import { defineModule } from '../../modules/shared/module-runtime.js'
+import {
+  APP_COMMAND_BOX_OPEN_REQUESTED,
   APP_COMMAND_HERO_EXPERIENCE_GAIN_REQUESTED,
   APP_COMMAND_MAP_OBJECT_VISIT_REQUESTED,
   APP_COMMAND_TOWN_BUILDING_VISIT_REQUESTED,
   APP_FACT_ARTIFACT_PICKED_UP,
   APP_FACT_BATTLE_STARTED,
-  APP_FACT_ENTITY_REMOVED,
   APP_FACT_HERO_ARMY_CHANGED,
   APP_FACT_HERO_ARTIFACTS_CHANGED,
   APP_FACT_HERO_BATTLE_BONUS_GAINED,
@@ -44,15 +51,11 @@ import {
   APP_FACT_HERO_WEEK_BONUS_GAINED,
   APP_FACT_MAP_OBJECT_VALUES_ROLLED,
   APP_FACT_MAP_OBJECT_VISITED,
-  APP_FACT_MOVEMENT_POINTS_CHANGED,
+  APP_FACT_MAP_REVEALED,
   APP_FACT_QUEST_COMPLETED,
   APP_FACT_RESOURCES_GAINED,
-  APP_FACT_RESOURCES_SPENT,
-  APP_FACT_WORLD_READY,
-  APP_UI_INTERACTION_MODAL_CONFIRMED,
-  APP_UI_NOTICE_OPENED
-} from '../../events.js'
-import { defineModule } from '../../modules/shared/module-runtime.js'
+  APP_FACT_RESOURCES_SPENT
+} from '../events.js'
 import { describeGains } from '../presentation/visit-rewards.js'
 
 const OFFER_SUBJECT = 'mapObject.offer'
@@ -176,7 +179,10 @@ export const registerVisitableObjectsModule = defineModule(
     }
 
     // Gives the gains and returns what has to wait until the message is shown.
-    function give({ heroId, entity }, { cost, left, gains, visits, outcome, completesQuest }) {
+    function give(
+      { heroId, entity },
+      { cost, left, gains, visits, outcome, completesQuest, soldMap }
+    ) {
       const player = heroOwner(state.get(), heroId)
       if (hasAny(cost)) {
         emit(APP_FACT_RESOURCES_SPENT, {
@@ -194,6 +200,9 @@ export const registerVisitableObjectsModule = defineModule(
       }
       if (completesQuest) {
         emit(APP_FACT_QUEST_COMPLETED, { entityId: entity.id, heroId, player })
+      }
+      if (soldMap) {
+        emit(APP_FACT_MAP_REVEALED, { entityId: entity.id, heroId, player, terrain: soldMap })
       }
 
       const context = { heroId, player, entity, movementPoints: movementPointsChanged }
@@ -443,6 +452,7 @@ export const registerVisitableObjectsModule = defineModule(
       APP_FACT_ARTIFACT_PICKED_UP,
       APP_FACT_BATTLE_STARTED,
       APP_FACT_ENTITY_REMOVED,
+      APP_FACT_MAP_REVEALED,
       APP_FACT_MAP_OBJECT_VISITED,
       APP_FACT_MAP_OBJECT_VALUES_ROLLED,
       APP_FACT_HERO_BONUS_OBJECT_VISITED,
