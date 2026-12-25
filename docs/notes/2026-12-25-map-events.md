@@ -7,7 +7,8 @@ Roadmap 7.22, work order 80. What a scenario makes happen on its own: on a day, 
 - **7.22.1a One-time events**: a message and resources on a set day, once, for the player. Done; what 7.22.1b adds is under its scenarios.
 - **7.22.1b Repeating events and events for some players**: `every`, `players`, and the computer players' resources. Done.
 - **7.22.2a Event tiles**: an invisible spot that works like a Pandora's Box nobody can refuse. Done.
-- **7.22.2b Guarded event tiles**: a battle before it gives anything. Its rules are below; its scenarios are for its own plan.
+- **7.22.2b Guarded event tiles**: a battle before it gives anything, for the player's heroes. Planned, not built yet.
+- **7.22.2c Computer heroes on guarded event tiles**: they fight the guards too. Not planned in detail yet.
 - **7.22.3 Town events**: a timed event of one town, for its owner, which can also add a building or creatures. It uses the days, the repeats and the message of 7.22.1.
 - Not planned, expansion only: events for some difficulties only, events for neutral towns.
 
@@ -128,7 +129,7 @@ That it happens for the player when it names no players is what the tests of 7.2
 
 # 7.22.2 Event tiles
 
-7.22.2a is done; 7.22.2b is left.
+7.22.2a is done; 7.22.2b is planned at the end of this note; 7.22.2c is left.
 
 ## The rules, as checked
 
@@ -228,3 +229,96 @@ After a reload
 - a hero landing on an event tile doesn't set it off
 
 Already covered, so no new test: each kind of content, spells above the hero's Wisdom, a full backpack and a full army (`behavior.bonus-objects.test.js`, the same code).
+
+# 7.22.2b Guarded event tiles
+
+Planned, not built yet.
+
+## The rules, as checked
+
+Checked again for this part against the Heroes 3 wiki's raw page source (`Event`, `Map_Editor_-_Objects` "Events and Pandora's Boxes", `Pandora's_Box`, `Translation_Data/advevent.txt`) and an open-source engine's event and box code.
+
+In both sources:
+
+- The guards attack as soon as the event's message is accepted. The hero can't refuse.
+- What the event holds is given only after the guards are beaten.
+- With no message of its own (engine), it says `advevent` 16: "You should have known better - you are attacked!" (text on the wiki).
+
+On the wiki only:
+
+- The guards of an event for every visit are not reset. The engine has no rule that restores them either.
+
+In the engine only:
+
+- After the win, what it holds comes with the Pandora's Box's messages; the event's own message is not repeated. An event with guards and nothing to give says nothing after the battle.
+- A hero who loses doesn't use the event up: it stays, with the guards that survived.
+- Both sides wiped out: a one-time event is gone and what it held is lost. (A guarded Pandora's Box stays, with no guards: 7.12.4c.)
+- A computer hero sets it off and fights, like the player's.
+
+### Where the sources differ
+
+- **An event for every visit, once its guards are beaten.** The wiki: the event "will play out" on every visit, which would include its message. The engine: a later visit shows only the messages for what it gives. Proposed: the message again, then what it gives, as an unguarded event does.
+
+## What we decided (7.22.2b)
+
+- **In the scenario**, `guards` on the event, written as a Pandora's Box's:
+
+  ```json
+  { "id": "event-2", "kind": "EVENT", "type": "EVENT", "tile": { "x": 0, "y": 5 }, "message": "...", "guards": [{ "creature": "PIKEMAN", "count": 5 }], "contents": { "resources": { "GOLD_PILE": 1000 } } }
+  ```
+
+- **Setting it off** opens the message; closing it starts the battle. The battle is the box's: the stacks as set, named by the first in the results window, no surrender.
+- **After a win**, closing the results window brings the messages for what it holds. The battle's own experience is given too.
+- **After a loss or a retreat** the event stays armed, and the next hero gets the message and fights the survivors.
+- **On a tile a monster guards**, the monster's battle comes first, then the event's message and its own battle.
+- **A reload while the message is open** drops the message, as it does for a guarded box: nothing is given, no battle starts, and the event goes off when a hero next enters the tile. Saving the open message would need a new fact, which a rare case isn't worth.
+- **Computer heroes** walk over an event whose guards are not beaten, and it stays armed (7.22.2c changes that). Once the guards are beaten, an event for every visit works for them as in 7.22.2a.
+- **Demo map**: `event-2` for red at (0, 5), a free tile beside the first event, with a few weak guards Lord Haart beats, some gold and a message in our own wording. Check in the build that it can be walked to.
+
+## For the build (7.22.2b)
+
+- **Guards' state**: `'EVENT'` in `GUARDED_KINDS` (`game/heroes/state/map-objects.js:304`). `objectGuards(state, id)` and the saved `fact.box.guards.changed` then work for events. No new event or saved fact.
+- **Whether it happens**: `happensFor` (`game/heroes/event-tiles.js`), which the walk reads through `stopsWalk`:
+  - with guards left, only for a hero of the viewing player (`viewingPlayer`, `game/state/queries.js`);
+  - a one-time event that had `guards` and has none left is over, visited or not. That is what loses it when both sides are wiped out, with no change to `battle-defenders.js`. The opening after a win doesn't ask `happensFor`.
+- **Visit**: `resolveVisit` (`game/heroes/visitable-objects/visits.js:225`) returns `outcome: 'attacked'` with the event's message, or `advevent` 16's, while guards are left. `resolveAcceptedOffer` (`:287`) gets an event branch: `setOff` without the event's own message, and `usesUp: true` so that `accept` saves the visit.
+- **Module**: `visit` (`app/heroes/modules/visitable-objects.module.js:316`) hands an `attacked` result to `attackedBy` (`:371`) before `saveVisit`, so that nothing is marked visited until the win. `fightGuards`, `command.box.open.requested` and `accept` then work as they are, with `BATTLE_DEFENDER_BOX_GUARDS`. `accept` with `usesUp` and an empty `notices` list must give nothing and say nothing.
+- **Refactor first** (small, its own commit in the same PR): the attacked text sits in `PANDORAS_BOX` in `game/data/bonus-objects.json:557`. Move it beside `CONTENTS_MESSAGES` (`game/heroes/visitable-objects/box-contents.js`), as 7.22.2a did with the texts for what a box gives, so that the box and the event share it. The guarded box tests in `behavior.bonus-objects.test.js:1571` cover it.
+- **Tests**: `aFieldWithAGuardedEvent` in `behavior.event-tiles.test.js` means a tile a monster guards; rename it (`aFieldWithAMonsterBesideTheEvent`) so that the new builder can say what it is. `SURVIVING_MONKS`, `readGuardStacks` and the fight-then-retreat steps are local to `behavior.bonus-objects.test.js` (from `:1531`): move them to a new `tests/behavior/guards.utils.js`, not to `battle.utils.js`, which 7.17.12 is editing. The both-sides-wiped-out set-up is `behavior.battle-area-spells.test.js:436` (Fireball on the last stacks of both sides).
+- **Work in progress**: 7.17.12 edits `game/heroes/computer-heroes.js`, `app/heroes/battle-defenders.js` and `tests/behavior/battle.utils.js`; this part touches none of them. PR #383 changes imports and replay handling in `visitable-objects.module.js` and `map-objects.js`, and its scenario check may need `guards` on an event; whichever merges second needs a small merge.
+
+## Left for 7.22.2c
+
+- The battle module calls a defender's `afterWin`, which opens a box or an event, only for battles the player sees (`app/heroes/modules/battle.module.js:632`). A computer hero's win therefore needs its own way to be given what the event holds, in `app/heroes/battle-defenders.js`, which 7.17.12 is changing. `happensFor` then drops its check on the viewing player.
+
+## Scenarios (7.22.2b)
+
+`tests/behavior/behavior.event-tiles.test.js`
+
+A guarded event tile
+- shows its message, and gives nothing yet
+- starts a battle against each guard stack the scenario sets once the message is closed
+- says the hero is attacked when it has no message of its own
+- gives what it holds once the battle is won, without its own message again
+- says nothing after the battle when it holds nothing
+- is over after the win: the next hero walks over it
+
+When the guards win
+- a hero who retreats gets nothing it holds
+- the next hero fights only the guards that survived
+- a one-time event is gone when the last stacks of both sides die
+
+An event for every visit
+- its guards don't come back: the next visit shows the message and gives what it holds, with no battle
+
+On a tile a monster guards
+- the guards' battle comes after the monster's
+
+Who it is for
+- a computer hero walks over it, and it still happens for the player's hero
+
+After a reload
+- the guards that survived are still there
+- after a win, the hero keeps what it gave and it doesn't happen again
+
+Already covered, so no new test: the battle's own experience, refusing surrender and each kind of content (`behavior.bonus-objects.test.js`, the same code).
