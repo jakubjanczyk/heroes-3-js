@@ -1,40 +1,63 @@
-import { tileKey } from '../tile-utils.js'
-import { clearLayerContainer, getLayerElementFactory } from './dom-layer-utils.js'
+import {
+  clearLayerContainer,
+  compactMap,
+  forEachTileRun,
+  getLayerElementFactory,
+  setTileSpan
+} from './dom-layer-utils.js'
 import { getMapCenteredOrigin, getTileTopLeft } from './layout.js'
 
-// Covers every tile `isExplored` turns down. Returns the covers by tile key, so revealing a tile
-// later only removes its own.
+// Store fog as rows of covered intervals. Only rows crossing the newly revealed
+// tiles need to change. Keep the mask local so updates never read stale game state.
 export function renderFogLayer({ container, map, isExplored, createElement }) {
   const makeElement = getLayerElementFactory(createElement)
   clearLayerContainer(container)
   const origin = getMapCenteredOrigin()
-  const covers = new Map()
+  const compact = compactMap(map)
+  const rows = new Array(map.height)
 
-  for (let y = 0; y < map.height; y += 1) {
-    for (let x = 0; x < map.width; x += 1) {
-      const tile = { x, y }
-      if (isExplored(tile)) {
-        continue
+  function draw(y) {
+    const { covered, elements } = rows[y]
+    for (const element of elements) element.remove()
+    elements.length = 0
+    forEachTileRun(
+      map,
+      (x) => covered[x],
+      (start, width, hidden) => {
+        if (!hidden) return
+        const cover = makeElement('div')
+        const topLeft = getTileTopLeft({ map, tile: { x: start, y }, origin })
+        cover.className = 'fog-tile'
+        cover.style.transform = `translate(${topLeft.x}px, ${topLeft.y}px)`
+        setTileSpan(cover, map, start, y, width)
+        container.appendChild(cover)
+        if (compact) elements.push(cover)
+        else elements[start] = cover
       }
-
-      const coverEl = makeElement('div')
-      const topLeft = getTileTopLeft({ map, tile, origin })
-      coverEl.className = 'fog-tile'
-      coverEl.style.transform = `translate(${topLeft.x}px, ${topLeft.y}px)`
-      coverEl.dataset.x = String(x)
-      coverEl.dataset.y = String(y)
-      container.appendChild(coverEl)
-      covers.set(tileKey(tile), coverEl)
-    }
+    )
   }
 
-  return covers
-}
+  for (let y = 0; y < map.height; y += 1) {
+    const covered = new Uint8Array(map.width)
+    for (let x = 0; x < map.width; x++) {
+      if (!isExplored({ x, y })) covered[x] = 1
+    }
+    rows[y] = { covered, elements: [] }
+    draw(y)
+  }
 
-export function revealFogTiles(covers, tiles) {
-  for (const tile of tiles) {
-    const key = tileKey(tile)
-    covers.get(key)?.remove()
-    covers.delete(key)
+  return (tiles) => {
+    const dirty = new Set()
+    for (const { x, y } of tiles) {
+      const row = rows[y]
+      if (!row?.covered[x]) continue
+      row.covered[x] = 0
+      if (compact) dirty.add(y)
+      else {
+        row.elements[x].remove()
+        row.elements[x] = null
+      }
+    }
+    for (const y of dirty) draw(y)
   }
 }

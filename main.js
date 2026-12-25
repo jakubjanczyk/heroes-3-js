@@ -29,6 +29,7 @@ async function start() {
   try {
     await bootApp({
       busDebug: true,
+      busLogger: query.has('bus-log') ? undefined : null,
       config: options.config,
       eventLog: createEventLog({ dbName: options.dbName })
     })

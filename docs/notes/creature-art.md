@@ -20,7 +20,11 @@ CSS changes `--pose` in discrete steps. Combat also drives it through the Web An
 | 5–7 | Recoil, fallen and idle |
 | 8–15 | Eight phases of a mounted stride |
 
-On the map, the standard and Royal Griffins retain separate body and wing gradients in `game/ui/griffin-map.css`. Keep colour under the wing pivot so the shoulder stays solid as it turns. At 160 nearby Griffins the game groups the wings into three shared layers. Below 96 it restores individual motion. Custom Griffins use the Studio poses. Other guards share four staggered groups. A single timer changes the idle pose at the boundaries of each group’s watch interval. Leaving the viewport removes a guard from the timer, and reduced motion pauses it.
+On the map, the standard and Royal Griffins retain separate body and wing gradients in `game/ui/griffin-map.css`. Keep colour under the wing pivot so the shoulder stays solid as it turns. At 48 nearby Griffins the game groups the wings into three shared layers. Below 32 it restores individual motion. While the layers are active, Chrome gets a compositing hint for nearby guards so a pose change can repaint one stack at a time. Custom Griffins use the Studio poses. Other guards share 16 staggered groups. Each 8 by 4 region alternates two groups to keep adjacent guards out of sync. A single timer changes the idle pose at the boundaries of each group’s watch interval. Leaving the 24 px margin around the map viewport removes a guard from the timer, and reduced motion pauses it.
+
+On maps with at least 1,024 objects, Chrome mounts nearby stationary objects in 8 × 8 tile regions. The camera keeps two tiles of extra space on each side before rounding out to whole regions. The sprite observer controls animation separately, so a region can be ready before its creatures start moving. The order of overlapping objects still comes from the scenario.
+
+For a new stationary object, `windowOffsets` in `app/heroes/presentation/entities/registry.js` can return every tile the picture covers, relative to its anchor. Leave moving objects and objects with live owner flags unlisted so their elements stay available for updates. Derive animation timing from tile coordinates because sibling positions change as the player pans.
 
 ## Add or replace one drawing
 

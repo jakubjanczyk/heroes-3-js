@@ -1,4 +1,4 @@
-import { isInSight } from './fog.js'
+import { isInSight, revealedIndices } from './fog.js'
 
 export function activePlayer(state) {
   return state.players.activePlayer
@@ -171,6 +171,10 @@ export function tilesExploredSince(before, state, player) {
     return []
   }
 
+  const added = revealedIndices(previous, explored)
+  if (added) {
+    return added.map((index) => ({ x: index % fog.width, y: Math.floor(index / fog.width) }))
+  }
   const tiles = []
   for (let index = 0; index < explored.length; index += 1) {
     if (explored[index] === 1 && previous?.[index] !== 1) {

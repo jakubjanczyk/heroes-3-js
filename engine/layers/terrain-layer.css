@@ -47,3 +47,26 @@
 .road__arm--diagonal {
   inline-size: 22.63px;
 }
+
+/* Repeat the square grid over each continuous stretch of terrain. */
+.terrain-run {
+  border: none;
+  box-shadow: none;
+}
+.terrain-run::before,
+.terrain-run::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  --edge: color-mix(in oklab, var(--color-bg-deep) 62%, transparent);
+  background-size: 32px 32px;
+}
+.terrain-run::before {
+  background-image: linear-gradient(var(--edge) 1px, transparent 1px 31px, var(--edge) 31px);
+}
+.terrain-run::after {
+  background-image:
+    linear-gradient(90deg, var(--edge) 1px, transparent 1px 31px, var(--edge) 31px),
+    linear-gradient(color-mix(in oklab, white 6%, transparent) 2px, transparent 2px);
+  mask: linear-gradient(transparent 1px, black 1px 31px, transparent 31px) 0 0 / 100% 32px;
+}

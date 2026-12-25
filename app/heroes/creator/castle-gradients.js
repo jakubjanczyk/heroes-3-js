@@ -94,12 +94,18 @@ async function draw({ name, season = -1, keep, recipe, studio, ids }) {
     else if (name === 'castle') rules.push(rule(piece, background))
     else rules.push(unitRule(piece, background))
   }
-  return rules.join('\n')
+  return rules
+}
+
+function stylesheet(rules, studio) {
+  // Studio edits a live stylesheet. The game can hand the browser a local CSS resource
+  // without flattening and copying several megabytes of text across the worker boundary.
+  return studio ? rules.join('\n') : new Blob(rules, { type: 'text/css' })
 }
 
 self.onmessage = async ({ data }) => {
   try {
-    self.postMessage(await draw(data))
+    self.postMessage(stylesheet(await draw(data), data.studio))
   } catch (error) {
     console.error(error)
     self.postMessage(null)

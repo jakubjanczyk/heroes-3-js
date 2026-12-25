@@ -7,9 +7,11 @@ import {
   APP_FACT_HERO_HIRED,
   APP_FACT_HERO_MOVED,
   APP_FACT_WORLD_READY,
+  APP_UI_CAMERA_UPDATED,
   APP_UI_RESTORE_COMPLETED,
   APP_UI_RESTORE_STARTED
 } from '../events.js'
+import { windowEntities } from './entity-window.js'
 import { defineModule } from './shared/module-runtime.js'
 import { observeVisibleSprites } from './visible-sprites.js'
 
@@ -25,6 +27,7 @@ export const registerEntityViewModule = defineModule(
       : 220
     const fadeOutTimers = new Set()
 
+    let camera
     let sprites
     let map = null
     let definitions = {}
@@ -93,15 +96,27 @@ export const registerEntityViewModule = defineModule(
       }
 
       sprites?.disconnect()
-      renderEntityLayer({
+      const options = {
         container: entityLayer,
         map,
         entities: entitiesOnMap(),
         createElement,
         getEntityStyle: (args) => getEntityStyle({ ...args, definitions })
-      })
+      }
       presentation?.installSpriteStyles?.(env.document)
-      sprites = observeVisibleSprites(entityLayer, presentation?.batchSprites)
+      if (
+        presentation?.windowOffsets &&
+        options.entities.length >= 1024 &&
+        env.window?.ResizeObserver &&
+        env.window.IntersectionObserver &&
+        camera?.viewportSize?.width &&
+        camera.viewportSize.height
+      ) {
+        sprites = windowEntities(options, presentation, definitions, camera)
+      } else {
+        renderEntityLayer(options)
+        sprites = observeVisibleSprites(entityLayer, presentation?.batchSprites)
+      }
       applyHeroRestoreMotionOverride()
     }
 
@@ -110,6 +125,7 @@ export const registerEntityViewModule = defineModule(
         return
       }
 
+      sprites?.forget?.(entityId)
       const el = entityLayer.querySelector?.(`[data-entity-id="${entityId}"]`)
       if (!el) {
         return
@@ -136,6 +152,13 @@ export const registerEntityViewModule = defineModule(
 
     return {
       subscriptions: [
+        {
+          type: APP_UI_CAMERA_UPDATED,
+          handler: (event) => {
+            camera = event.detail
+            sprites?.pan?.(camera)
+          }
+        },
         {
           type: APP_FACT_WORLD_READY,
           handler: (event) => {
@@ -202,6 +225,7 @@ export const registerEntityViewModule = defineModule(
     id: 'entity-view',
     phase: 'view',
     consumes: [
+      APP_UI_CAMERA_UPDATED,
       APP_FACT_WORLD_READY,
       APP_FACT_HERO_MOVED,
       APP_FACT_HERO_HIRED,

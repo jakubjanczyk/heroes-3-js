@@ -6,7 +6,7 @@ import { typeToClass } from './shared.js'
 
 // The tiles around the entrance the object's picture covers: those it blocks, unless its data
 // gives a wider `picture`.
-function pictureBox(definitions, entity) {
+export function pictureBox(definitions, entity) {
   const { picture } = visitableDefinition(definitions, entity)
   if (picture) {
     return picture

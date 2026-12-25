@@ -63,7 +63,11 @@ import { registerTreasureChestsModule } from './modules/treasure-chests.module.j
 import { registerTurnModule } from './modules/turn.module.js'
 import { registerVisitableObjectsModule } from './modules/visitable-objects.module.js'
 import { installCreatureStyles } from './presentation/creature-art.js'
-import { getEntityFadeOutSpec, getEntityLayerStyle } from './presentation/entities/registry.js'
+import {
+  getEntityFadeOutSpec,
+  getEntityLayerStyle,
+  windowOffsets
+} from './presentation/entities/registry.js'
 import { mapAnimations } from './presentation/map-watch.js'
 
 export const heroesAppContent = Object.freeze({
@@ -75,6 +79,7 @@ export const heroesAppContent = Object.freeze({
   entityPresentation: Object.freeze({
     installSpriteStyles: installCreatureStyles,
     batchSprites: mapAnimations,
+    windowOffsets,
     getEntityStyle: getEntityLayerStyle,
     getFadeOutSpec: getEntityFadeOutSpec
   }),
