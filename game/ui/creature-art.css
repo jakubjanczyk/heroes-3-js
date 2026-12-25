@@ -226,10 +226,11 @@
   --pose: 6;
 }
 @media (prefers-reduced-motion: no-preference) {
-  .entity--monster[data-sprite][data-nearby]::before {
+  :root[data-unit-fallback] .entity--monster[data-sprite][data-nearby]::before {
     animation: creature-watch 5.3s steps(1) var(--watch-delay, 0s) infinite;
   }
-  :root[data-custom-griffin] .entity[data-sprite="griffin"][data-nearby]::before {
+  :root[data-custom-griffin][data-unit-fallback]
+    .entity[data-sprite="griffin"][data-nearby]::before {
     animation: griffin-map-wings 5.3s steps(1) infinite;
   }
   .entity--monster[data-sprite][data-nearby]:nth-child(4n + 1) {

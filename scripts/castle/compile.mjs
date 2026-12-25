@@ -1,5 +1,6 @@
 import { execFileSync } from 'node:child_process'
 import { join } from 'node:path'
+import { pathToFileURL } from 'node:url'
 import { sites, sizes } from '../../app/heroes/presentation/castle-sites.js'
 import { encodeStops, writeDrawing } from './stops.mjs'
 
@@ -110,15 +111,14 @@ function tolerance(id, y) {
   return 18
 }
 
-function layer(directory, id, width, height) {
-  const name = id === 'LAND' ? 'land' : id.replace(/^UPG_/, '')
-  const land = name === 'land'
-  const w = basePieces[id] ? width * 3 : width
-  const h = basePieces[id] ? height * 3 : height
+export function layer(filename, id, width, height, shared = false) {
+  const land = id === 'LAND'
+  const w = shared && basePieces[id] ? width * 3 : width
+  const h = shared && basePieces[id] ? height * 3 : height
   const source = execFileSync(
     'magick',
     [
-      join(directory, `${name}.png`),
+      filename,
       ...(land
         ? []
         : [
@@ -149,15 +149,24 @@ function layer(directory, id, width, height) {
     ],
     { maxBuffer: 8000000 }
   )
-  const pixels = fit(source, id, width, height, w, h)
+  if (source.length !== 4 * w * h) throw Error('Expected one building layer.')
+  return castleDrawing(id, width, height, shared ? fit(source, id, width, height, w, h) : source)
+}
+
+export function castleDrawing(id, width, height, pixels) {
   const bytes = encodeStops(pixels, width, height, (y) => tolerance(id, y))
   const hit = sites[id] ? outline({ pixels, width, height }) : undefined
   return { id, width, height, hit, bytes }
 }
 
-const directory = process.argv[2]
-if (!directory) throw Error('Pass the Castle source directory.')
-const parts = Object.entries({ ...sizes, LAND: [0, 0, 1000, 468] }).map(
-  ([id, [, , width, height]]) => layer(directory, id, width, height)
-)
-writeDrawing('castle', parts)
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const directory = process.argv[2]
+  if (!directory) throw Error('Pass the Castle source directory.')
+  const parts = Object.entries({ ...sizes, LAND: [0, 0, 1000, 468] }).map(
+    ([id, [, , width, height]]) => {
+      const name = id === 'LAND' ? 'land' : id.replace(/^UPG_/, '')
+      return layer(join(directory, `${name}.png`), id, width, height, true)
+    }
+  )
+  writeDrawing('castle', parts)
+}

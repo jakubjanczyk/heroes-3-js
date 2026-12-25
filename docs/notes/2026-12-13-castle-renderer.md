@@ -1,5 +1,7 @@
 # Castle lighting and materials
 
+Start with the [asset workshop and style guide](asset-workshop.md) for a single draft, isolated preview or incremental build.
+
 Run `npm run dev:static` and double-click Whitemoon in [the local game](http://localhost:8080/) in Chrome. Use HTTPS or localhost for CSS Paint. Add `?castle=sunset` or `?castle=winter` for alternative lighting. The default is daylight.
 
 ## What Chrome draws

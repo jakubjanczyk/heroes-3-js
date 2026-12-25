@@ -108,15 +108,19 @@ export function readDrawing(name) {
     return { ...piece, bytes }
   })
 }
-export function writeDrawing(name, parts) {
+export function packDrawing(parts) {
   const header = Buffer.from(
     JSON.stringify(parts.map(({ bytes, ...piece }) => ({ ...piece, length: bytes.length })))
   )
   const length = Buffer.alloc(4)
   length.writeUInt32LE(header.length)
-  const bundle = gzipSync(Buffer.concat([length, header, ...parts.map((p) => p.bytes)]), {
+  return gzipSync(Buffer.concat([length, header, ...parts.map((p) => p.bytes)]), {
     level: 9
   })
+}
+
+export function writeDrawing(name, parts) {
+  const bundle = packDrawing(parts)
   writeFileSync(`app/heroes/creator/${name}.gradients.gz`, bundle)
   console.log(name, parts.length, bundle.length)
 }

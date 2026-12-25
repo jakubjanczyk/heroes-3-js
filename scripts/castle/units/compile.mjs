@@ -1,5 +1,6 @@
-import { readFileSync } from 'node:fs'
+import { mkdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { pathToFileURL } from 'node:url'
 import { creatures } from '../../../app/heroes/presentation/creatures/index.js'
 import { encodeStops, readDrawing, writeDrawing } from '../stops.mjs'
 import { campfire, campfirePalette } from './campfire.mjs'
@@ -9,11 +10,21 @@ import landmarks from './landmarks.mjs'
 import { gallop, passingStep } from './movement.mjs'
 import { bounds, decode, frames } from './sheet.mjs'
 
-const labels = ['portrait', 'ready', 'idle', 'raised', 'pass', 'down', 'attack', 'recoil', 'fallen']
+export const labels = [
+  'portrait',
+  'ready',
+  'idle',
+  'raised',
+  'pass',
+  'down',
+  'attack',
+  'recoil',
+  'fallen'
+]
 const order = [1, 3, 4, 5, 6, 7, 8, 2]
 const size = 112
 
-function drawing(id, pose, pixels, width = size, height = size) {
+export function drawing(id, pose, pixels, width = size, height = size) {
   const bytes = encodeStops(pixels, width, height, () => (pose === 'portrait' ? 10 : 15))
   return { id, pose, width, height, bytes }
 }
@@ -57,8 +68,7 @@ function onMap(sheet, bodies, id) {
   }))
 }
 
-function unit(directory, { id, motion }, core, moves) {
-  const sheet = decode(readFileSync(join(directory, `${id}.png`)))
+export function unit(sheet, { id, motion }, core, moves) {
   const [bust, ...bodies] = Array.from({ length: 9 }, (_, i) => bounds(sheet, i))
   const poses = [...frames(sheet, [bust], size, size, 2), ...frames(sheet, bodies, size, size, 4)]
   const art = poses.map((buf, i) => shade(id, buf, size, labels[i]))
@@ -81,24 +91,38 @@ function compile(directory, selected) {
     throw Error('Pass the directory of Castle creature sheets and optionally a unit ID.')
   if (selected && !creatures.some((c) => c.id === selected))
     throw Error(`Unknown creature: ${selected}`)
-  const core = [
-    prop('MINE', landmarks.mine, 96, 56, landmarks.palette),
-    prop('MILL', landmarks.tower, 40, 48, landmarks.palette),
-    prop('SAILS', landmarks.sails, 40, 40, landmarks.palette),
-    prop('FIRE', campfire, 28, 28, campfirePalette),
-    prop('COURT', roost, 132, 96, roostPalette)
-  ]
-  const moves = []
   const previous = selected ? [readDrawing('units'), readDrawing('motion')] : null
+  const core = previous
+    ? previous[0].filter((piece) => piece.pose === 'prop')
+    : [
+        prop('MINE', landmarks.mine, 96, 56, landmarks.palette),
+        prop('MILL', landmarks.tower, 40, 48, landmarks.palette),
+        prop('SAILS', landmarks.sails, 40, 40, landmarks.palette),
+        prop('FIRE', campfire, 28, 28, campfirePalette),
+        prop('COURT', roost, 132, 96, roostPalette)
+      ]
+  const moves = []
   for (const creature of creatures) {
-    if (!selected || creature.id === selected) unit(directory, creature, core, moves)
+    if (!selected || creature.id === selected)
+      unit(decode(readFileSync(join(directory, `${creature.id}.png`))), creature, core, moves)
     else {
       core.push(...previous[0].filter((piece) => piece.id === creature.id))
       moves.push(...previous[1].filter((piece) => piece.id === creature.id))
     }
   }
-  writeDrawing('units', core)
-  writeDrawing('motion', moves)
+  saveUnits(core, moves, selected)
 }
 
-compile(process.argv[2], process.argv[3])
+function saveUnits(core, moves, selected) {
+  writeDrawing('units', core)
+  writeDrawing('motion', moves)
+  mkdirSync('app/heroes/creator/motion', { recursive: true })
+  for (const { id } of creatures) {
+    if (selected && id !== selected) continue
+    const frames = moves.filter((piece) => piece.id === id)
+    if (frames.length) writeDrawing(`motion/${id}`, frames)
+  }
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href)
+  compile(process.argv[2], process.argv[3])

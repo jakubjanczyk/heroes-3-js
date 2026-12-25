@@ -74,6 +74,7 @@ export const registerTownScreenViewModule = defineModule(
     let shownTownId = null
     let creatureWindows = { garrison: [], hero: [] }
     let pictureBuildings = new Map()
+    let castleLayout
     let buildingPopup = null
     let upgrades = { garrison: [], hero: [] }
     let creatureWindow = null
@@ -318,9 +319,15 @@ export const registerTownScreenViewModule = defineModule(
         ? picture.filter(({ buildingId }) => castleSite(buildingId))
         : picture
       const layer = view.querySelector('.town-screen__buildings')
+      pictureBuildings = new Map(buildings.map((building) => [building.buildingId, building]))
+      // Troop counts and popup details can change without altering a single button.
+      const layout =
+        painted &&
+        JSON.stringify(buildings.map(({ buildingId, name, action }) => [buildingId, name, action]))
+      if (layout && castleLayout === layout && layer.childElementCount) return
+      castleLayout = layout
       layer.replaceChildren(...buildings.map((building) => renderBuilding(building, art, painted)))
       if (painted) castleGround(layer, buildings)
-      pictureBuildings = new Map(buildings.map((building) => [building.buildingId, building]))
     }
 
     function openBuildingPopup(buildingElement) {
@@ -491,6 +498,7 @@ export const registerTownScreenViewModule = defineModule(
       closeCreatureWindow()
       closeBuildingPopup()
       closeStackDialog()
+      castleLayout = null
       townScreen.remove()
       townScreen = null
       rearranging = null

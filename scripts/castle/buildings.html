@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="../../../game/ui/town.css">
+  <title>Castle studies</title>
+  <style>
+    * { box-sizing: border-box }
+    body { margin: 0; background: #10191e; color: #e8dfcb; font: 14px system-ui,sans-serif }
+    main { max-width: 1040px; margin: auto; padding: 18px }
+    header, nav, section { display: flex; align-items: center; flex-wrap: wrap; gap: 14px }
+    header { justify-content: space-between; padding-bottom: 16px }
+    h1 { margin: 0; font: 30px Georgia,serif; color: #ffdc97 }
+    select { background: #243942; color: inherit; border: 1px solid #536872; padding: 8px; border-radius: 4px }
+    a { color: #edcc91 }
+    section { justify-content: space-evenly; background: #1b2b33; padding: 14px; border-block: 1px solid #405156 }
+    figure { text-align: center; margin: 0 }
+    figcaption { margin-top: 8px; color: #b6c8cd; font-size: 13px }
+    .sample { position: relative; overflow: hidden; width: min(250px,76vw); height: 154px; background: #33444a }
+    .sample > span { top: 50%; left: 50%; translate: -50% -50%; mask-image: none; scale: min(1,tan(atan2(248px,var(--piece-width))),tan(atan2(152px,var(--piece-height)))) }
+    .town-hall__picture { width: 134px; height: 86px; margin: auto }
+    .building-thumbnail { width: 9rem; height: auto; }
+    figure .castle-landscape { transform: none; }
+    #scene { container-type: size; aspect-ratio: 1000/468; margin-top: 16px }
+    input { accent-color: #eac57c }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Castle studies</h1>
+      <nav>
+        <select aria-label="Building"></select>
+        <label><input type="checkbox" checked> Neighbours</label>
+        <a href="../../../">Game copy</a>
+      </nav>
+    </header>
+    <section>
+      <figure><div class="sample"></div><figcaption>Complete drawing</figcaption></figure>
+      <figure><div class="town-hall__picture"></div><figcaption>Construction</figcaption></figure>
+      <figure><div class="town-hall__picture building-thumbnail"></div><figcaption>Information</figcaption></figure>
+    </section>
+    <div id="scene">Preparing Castle lighting…</div>
+  </main>
+  <script type="module">
+    import { castleBuilding, castleGround, castlePicture } from '../presentation/castle-landscape.js'
+    import { sites, sizes } from '../presentation/castle-sites.js'
+    import { prepareCastle } from './castle.js'
+
+    const list = document.querySelector('select')
+    const neighbours = document.querySelector('input')
+    const scene = document.querySelector('#scene')
+    const ids = [...Object.keys(sizes), 'LAND']
+    for (const id of ids) list.add(new Option(id.replaceAll('_', ' '), id))
+    const group = id => id.replace(/^UPG_/, '').replace(/_\d$/, '')
+      .replace(/^(VILLAGE_HALL|CITY_HALL|CAPITOL)$/, 'TOWN_HALL')
+      .replace(/^(FORT|CITADEL)$/, 'CASTLE')
+    const normal = Object.keys(sites).filter(id =>
+      !sites[`UPG_${id}`] && !['FORT','CITADEL','TOWN_HALL','VILLAGE_HALL','CITY_HALL'].includes(id)
+      && (!id.startsWith('MAGE_GUILD') || id === 'MAGE_GUILD_4'))
+    function draw() {
+      const id = list.value
+      for (const frame of document.querySelectorAll('figure > div')) {
+        const part = document.createElement('span')
+        if (id === 'LAND') part.className = 'castle-landscape'
+        part.dataset.castleArt = id
+        frame.replaceChildren(part)
+      }
+      const visible = neighbours.checked ? normal.filter(other => group(other) !== group(id)) : []
+      if (sites[id]) visible.push(id)
+      const town = castlePicture(document, 'Castle')
+      for (const key of visible) {
+        const button = castleBuilding(document,key)
+        button.className = 'town-building'
+        button.title = key
+        button.onclick = () => { location.hash = key }
+        town.lastChild.append(button)
+      }
+      castleGround(town.lastChild, visible.map(buildingId => ({buildingId})))
+      scene.replaceChildren(town)
+    }
+    const painting = prepareCastle(document)
+    if (!painting) throw Error('Use Chrome on localhost or HTTPS.')
+    painting.onError = () => { scene.textContent = 'Could not load the Castle renderer.' }
+    painting.onLoad = () => {
+      list.onchange = () => { location.hash = list.value }
+      neighbours.onchange = draw
+      window.onhashchange = () => {
+        list.value = ids.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'CASTLE'
+        draw()
+      }
+      window.onhashchange()
+    }
+  </script>
+</body>
+</html>
