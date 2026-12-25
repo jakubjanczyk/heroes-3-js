@@ -190,6 +190,9 @@ export const aMoat = () =>
 export const aMine = () =>
   builder({ id: 'mine-1', kind: 'MINE', type: 'GOLD_MINE', tile: { x: 1, y: 0 } }, (mine) => ({
     ...placeable(mine),
+    withCreatures(stacks) {
+      mine.garrison = stacks
+    },
     ownedByPlayer() {
       mine.owner = 'red'
     },

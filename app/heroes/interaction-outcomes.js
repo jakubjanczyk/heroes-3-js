@@ -1,4 +1,3 @@
-import { BATTLE_DEFENDER_MINE_GUARDS } from '../../game/heroes/abandoned-mine.js'
 import { BATTLE_DEFENDER_ARTIFACT_GUARDS } from '../../game/heroes/artifacts.js'
 import { BORDER_GUARD_NO_KEY, BORDER_GUARD_PASS_QUESTION } from '../../game/heroes/border-guard.js'
 import { BATTLE_DEFENDER_ENEMY_HERO } from '../../game/heroes/enemy-hero-battle.js'
@@ -26,6 +25,10 @@ import {
 } from '../../game/heroes/interaction-kinds.js'
 import { BATTLE_DEFENDER_DWELLING_GUARDS } from '../../game/heroes/map-dwellings.js'
 import { BATTLE_DEFENDER_MAP_GARRISON } from '../../game/heroes/map-garrison.js'
+import {
+  BATTLE_DEFENDER_MINE_GARRISON,
+  BATTLE_DEFENDER_MINE_GUARDS
+} from '../../game/heroes/mine-battles.js'
 import { describeMonsterGroupInText } from '../../game/heroes/monster-count.js'
 import { MEETING_FLEE, MEETING_JOIN, MEETING_OFFER } from '../../game/heroes/monster-mood.js'
 import { PRISON_FREED, PRISON_NO_ROOM } from '../../game/heroes/prison.js'
@@ -139,14 +142,17 @@ const ABANDONED_MINE_MESSAGE =
   'You come upon an abandoned mine.  The mine appears to be infested with Troglodytes.  ' +
   'Do you wish to enter?'
 
-function askToEnterAbandonedMine(outcome) {
+const LEFT_GUARDS_MESSAGE =
+  'Unfortunately, it appears that the owner has left some guards.  Do you wish to fight them?'
+
+function askToFightInMine(outcome, { message, defender }) {
   return {
     modal: {
       interactionKind: outcome.kind,
       entityId: outcome.entityId,
       entityType: outcome.entityType,
       title: null,
-      message: ABANDONED_MINE_MESSAGE,
+      message,
       isQuestion: true
     },
     factsOnModalClosed: [],
@@ -157,12 +163,28 @@ function askToEnterAbandonedMine(outcome) {
           type: APP_FACT_BATTLE_STARTED,
           detail: {
             ...toEntityFactDetail(outcome),
-            defender: { kind: BATTLE_DEFENDER_MINE_GUARDS, stacks: outcome.guards }
+            defender
           }
         }
       ]
     }
   }
+}
+
+function enterMine(outcome) {
+  if (outcome.guards) {
+    return askToFightInMine(outcome, {
+      message: ABANDONED_MINE_MESSAGE,
+      defender: { kind: BATTLE_DEFENDER_MINE_GUARDS, stacks: outcome.guards }
+    })
+  }
+  if (outcome.garrison) {
+    return askToFightInMine(outcome, {
+      message: LEFT_GUARDS_MESSAGE,
+      defender: { kind: BATTLE_DEFENDER_MINE_GARRISON, stacks: outcome.garrison }
+    })
+  }
+  return { facts: [] }
 }
 
 const FULL_LOAD_MESSAGE = 'You cannot pick up this artifact, you already have a full load!'
@@ -478,8 +500,7 @@ export const heroesOutcomeEffects = Object.freeze({
       }
     ]
   }),
-  [INTERACTION_OUTCOME_KIND_MINE_ENTERED]: (outcome) =>
-    outcome.guards ? askToEnterAbandonedMine(outcome) : { facts: [] },
+  [INTERACTION_OUTCOME_KIND_MINE_ENTERED]: enterMine,
   [INTERACTION_OUTCOME_KIND_RESOURCE_COLLECTED]: (outcome) => ({
     facts: [
       {

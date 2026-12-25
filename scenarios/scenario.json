@@ -329,6 +329,7 @@
     {"id": "mine-6", "kind": "MINE", "type": "CRYSTAL_CAVERN", "tile": {"x": 17, "y": 26}},
     {"id": "mine-7", "kind": "MINE", "type": "GEM_POND", "tile": {"x": 36, "y": 28}},
     {"id": "mine-8", "kind": "MINE", "type": "ABANDONED_MINE", "resources": ["GOLD_PILE"], "tile": {"x": 21, "y": 19}},
+    {"id": "mine-9", "kind": "MINE", "type": "CRYSTAL_CAVERN", "owner": "blue", "tile": {"x": 24, "y": 24}, "garrison": [{"creature": "PIKEMAN", "count": 6}, {"creature": "ARCHER", "count": 2}]},
     {"id": "dwelling-1", "kind": "DWELLING", "type": "GUARDHOUSE", "tile": {"x": 15, "y": 3}},
     {"id": "dwelling-2", "kind": "DWELLING", "type": "GRIFFIN_TOWER", "tile": {"x": 27, "y": 27}},
     {"id": "dwelling-3", "kind": "DWELLING", "type": "PORTAL_OF_GLORY", "tile": {"x": 45, "y": 37}},

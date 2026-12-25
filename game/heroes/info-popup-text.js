@@ -1,6 +1,27 @@
+import { describeStack } from './hero-army.js'
+import { describeMonsterGroupInText } from './monster-count.js'
 import { describeTile, getEntityName } from './status-bar-text.js'
 import { isVisitableObject } from './visitable-objects/definitions.js'
 import { describeVisitableObject } from './visitable-objects/visits.js'
+
+function describeStationedStack(stack, definitions, exactCount) {
+  const { count, name, pluralName } = describeStack(stack, definitions)
+  return exactCount ? `${count} ${name}` : describeMonsterGroupInText(count, pluralName)
+}
+
+export function describeGuardedBy({ army, definitions, exactCount }) {
+  const stacks = army.filter(Boolean)
+  return stacks.length > 0
+    ? `Guarded by ${stacks.map((stack) => describeStationedStack(stack, definitions, exactCount)).join(', ')}`
+    : null
+}
+
+function describeFlag({ ownerColorName, drawnResourceName }) {
+  if (!ownerColorName) {
+    return []
+  }
+  return [`(${ownerColorName})`, ...(drawnResourceName ? [`(${drawnResourceName})`] : [])]
+}
 
 // What the right-click popup says about a map tile: the same name the status bar
 // shows, then the owner's colour on its own line for an owned object ("Gold Mine", "(Red)"). An
@@ -15,7 +36,8 @@ export function getInfoPopupLines({
   values = {},
   exactCount = false,
   universitySkillNames = null,
-  refugees = null
+  refugees = null,
+  guardedByText = null
 }) {
   if (isVisitableObject(entity)) {
     return [
@@ -49,8 +71,9 @@ export function getInfoPopupLines({
   }
 
   const name = describeTile({ entity, terrainName, definitions, exactCount })
-  if (!ownerColorName) {
-    return [name]
-  }
-  return [name, `(${ownerColorName})`, ...(drawnResourceName ? [`(${drawnResourceName})`] : [])]
+  return [
+    name,
+    ...describeFlag({ ownerColorName, drawnResourceName }),
+    ...(guardedByText ? [guardedByText] : [])
+  ]
 }

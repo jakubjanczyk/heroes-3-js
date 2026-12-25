@@ -1342,7 +1342,7 @@ In thirteen small parts. See `docs/notes/2026-12-24-map-garrisons.md`, and `docs
 - [x] 7.17.10 No adventure spells from the Anti-Magic Garrison's tile, and no magic in a battle against a hero attacked on it; see `docs/notes/2026-12-24-map-garrisons.md`, 7.17.10
 - [x] 7.17.11 Computer heroes attack neutral garrisons and other computers' that they are stronger than, for the experience, which opens the way; see `docs/notes/2026-12-25-computer-garrisons.md`
 - [x] 7.17.12 Computer heroes attack the player's garrison, and the player plays its side of the battle; see `docs/notes/2026-12-25-computer-garrisons.md`, 7.17.12
-- [ ] 7.17.13 Computer heroes leave creatures in their garrisons
+- [x] ~~7.17.13 Computer heroes leave creatures in their garrisons~~ Dropped: no source has them do it, see the end of `docs/notes/2026-12-24-map-garrisons.md`
 
 ### 7.18 Scouting Objects
 In four parts. See `docs/notes/2026-12-23-scouting-objects.md`.
@@ -1355,7 +1355,7 @@ In four parts. See `docs/notes/2026-12-23-scouting-objects.md`.
 ### 7.19 Abandoned Mine
 See `docs/notes/2026-12-22-abandoned-mine.md`.
 - [x] 7.19.1 A mine infested with 100 to 249 Troglodytes: the hero fights them, then the mine is flagged like the others (3.3) and gives one resource drawn when the game starts, never wood
-- [ ] 7.19.2 Leaving creatures in any mine to guard it against the other players, with the garrison window of 7.17.6
+- [x] 7.19.2 Leaving creatures in any mine, with the garrison window of 7.17.6: an enemy hero has to beat them to take it, a computer hero included; see `docs/notes/2026-12-22-abandoned-mine.md`, 7.19.2
 
 ### 7.20 Signs and Ocean Bottles
 See `docs/notes/2026-12-06-signs.md`.

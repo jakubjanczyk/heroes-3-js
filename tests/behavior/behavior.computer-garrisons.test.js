@@ -10,7 +10,7 @@ import {
   getHeroEntity,
   readOwnerFlags
 } from './adventure-map.utils.js'
-import { clickEndTurn, readArmySlots, readTurnBox } from './adventure-panels.utils.js'
+import { readArmySlots, readTurnBox } from './adventure-panels.utils.js'
 import {
   createMemoryEventLog,
   readGameData,
@@ -18,7 +18,6 @@ import {
   waitMs
 } from './app.utils.js'
 import {
-  clickBattleButton,
   closeResultsAndWait,
   getBattleButton,
   LOWEST_ROLLS,
@@ -28,56 +27,24 @@ import {
   readBattleHeroes,
   readBattleResultsMessage,
   readBattleStackNames,
-  readBattleStacks,
-  waitForBattleResults
+  readBattleStacks
 } from './battle.utils.js'
 import {
   ARMY_THAT_WINS,
-  aCreatureDefinition,
   aGarrison,
   aHero,
   aResource,
   aScenario,
   aSpellDefinition
 } from './builders.js'
+import { endTurn, playWithAutoCombat, RIGGED_CREATURES } from './computer-attack.utils.js'
 import { queryGarrisonWindow, readGarrisonPopup } from './garrison-window.utils.js'
-
-const aCreature = ({ name, aiValue, power = 0, damage = 1, health = 1, speed = 5 }) =>
-  aCreatureDefinition()
-    .withName(name)
-    .withNamePlural(`${name}s`)
-    .withAttack(power)
-    .withDefense(power)
-    .withDamage({ min: damage, max: damage })
-    .withHealth(health)
-    .withSpeed(speed)
-    .withAiValue(aiValue)
-    .build()
 
 const definitions = {
   hero: readGameData('hero.json'),
   heroClasses: readGameData('hero-classes.json'),
   resources: { GOLD_PILE: { name: 'Gold', amount: 100, price: 1 } },
-  monsters: {
-    KNIGHT: aCreature({ name: 'Knight', aiValue: 100, power: 20, damage: 50, health: 100 }),
-    WEAKLING: aCreature({ name: 'Weakling', aiValue: 100 }),
-    PUNCHBAG: aCreature({ name: 'Punchbag', aiValue: 1, health: 1000 }),
-    PAPER_TIGER: aCreature({
-      name: 'Paper Tiger',
-      aiValue: 1,
-      power: 50,
-      damage: 1000,
-      health: 1000
-    }),
-    GLASS_TIGER: aCreature({
-      name: 'Glass Tiger',
-      aiValue: 1,
-      power: 50,
-      damage: 1000,
-      health: 100
-    }),
-    STINGER: aCreature({ name: 'Stinger', aiValue: 100, damage: 50, speed: 20 })
-  },
+  monsters: RIGGED_CREATURES,
   spells: {
     MAGIC_ARROW: aSpellDefinition()
       .withName('Magic Arrow')
@@ -91,8 +58,6 @@ const definitions = {
     ANTI_MAGIC: { name: 'Anti-magic Garrison', blocksMagic: true }
   }
 }
-
-const COMPUTER_TURN_MS = 2000
 
 const HERO = 'Lord Haart'
 const BLUE_HERO = 'Valeska'
@@ -134,20 +99,10 @@ const setupApp = (scenario, options = {}) =>
     ...options
   })
 
-async function endTurn(user) {
-  await clickEndTurn(user)
-  await waitMs(COMPUTER_TURN_MS)
-}
-
 async function startBlueTurn(scenario, options) {
   const app = await setupApp(scenario, options)
   await endTurn(app.user)
   return app
-}
-
-async function playWithAutoCombat(user) {
-  await clickBattleButton(user, 'Auto combat')
-  await waitForBattleResults()
 }
 
 const aGarrisonThatWins = () => aRowScenario(aBlueHero(10), aRedGarrisonOf('PAPER_TIGER', 1))

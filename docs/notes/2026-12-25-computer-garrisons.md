@@ -29,7 +29,7 @@ The Heroes 3 wiki's raw page source (`Garrison`) says enemies have to beat a gar
 
 ## Left for later
 
-- Leaving creatures in the computer's own garrisons (7.17.13).
+- Leaving creatures in the computer's own garrisons (7.17.13, since dropped).
 - Weighing what lies behind a garrison, or behind a monster in a pass (8.4). It needs routes planned as if the garrison were open.
 - A hero standing on an Anti-Magic Garrison's tile is still weighed as if the attacker could cast (the tile's rule is 7.17.10).
 
@@ -99,7 +99,7 @@ How the original computer player weighs garrisons couldn't be checked: the wiki 
 
 ## Left for later
 
-- Computer heroes leaving creatures in their garrisons (7.17.13).
+- Computer heroes leaving creatures in their garrisons (7.17.13, since dropped).
 - Weighing what lies behind a garrison (8.4).
 - A hero standing on an Anti-Magic Garrison's tile is still weighed as if the attacker could cast.
 
