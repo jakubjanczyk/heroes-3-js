@@ -2,7 +2,7 @@ import { setStyleVar } from '../../../engine/layers/dom-layer-utils.js'
 import { clamp } from '../../../engine/math-utils.js'
 import { isDwelling, isGarrison, isMine, isTown } from '../../../game/domain/entity-queries.js'
 import { FOOTPRINT_BLOCKER_KIND } from '../../../game/footprint-utils.js'
-import { flaggedObjectOwner } from '../../../game/heroes/state/map-objects.js'
+import { flaggedObjectOwner, garrisonOwner } from '../../../game/heroes/state/map-objects.js'
 import { townOwner } from '../../../game/heroes/state/towns.js'
 import {
   heroIdsOf,
@@ -77,7 +77,7 @@ export const registerMinimapViewModule = defineModule(
     function ownerOnMinimap(entity) {
       const current = state.get()
       return isGarrison(entity)
-        ? current.garrisons[entity.id].owner
+        ? garrisonOwner(current, entity.id)
         : flaggedObjectOwner(current, entity.id)
     }
 

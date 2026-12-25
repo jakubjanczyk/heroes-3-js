@@ -11,7 +11,7 @@ Roadmap 6.3.1: a town holds creatures of its own, apart from the visiting hero's
 ## What we do
 
 - A town in the scenario can have `"garrison": [...]`, written like a hero's `army`: up to seven `{ creature, count }` stacks, with `null` for an empty slot. The demo scenario gives Whitemoon 12 Pikemen and 6 Archers.
-- The town screen, the town box in the info box and the right-click popup show the garrison's stacks in their slots (`getTownGarrison` in `game/heroes/hero-army.js`).
+- The town screen, the town box in the info box and the right-click popup show the garrison's stacks in their slots (`getGarrison` in `game/heroes/hero-army.js`).
 - There are no sieges yet (5.10), so nothing could take a garrisoned town. Loading a scenario fails when a town the player does not own has a garrison, or when a garrison has more than seven stacks.
 
 ## Not yet
