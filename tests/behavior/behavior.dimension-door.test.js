@@ -14,6 +14,7 @@ import {
 import {
   clickEndTurn,
   closeInteractionModal,
+  expectInteractionModalClosed,
   expectMovementPoints,
   getHeroInfoBox,
   readMessage,
@@ -33,6 +34,7 @@ import {
   aBorderGuard,
   aHero,
   aMonster,
+  anEvent,
   aScenario,
   aSpellDefinition,
   aTown
@@ -301,6 +303,17 @@ describe('Dimension Door behavior', () => {
 
       expectHeroAt(14, 10)
       expect(queryBattleScreen()).toBeNull()
+    })
+
+    test("given an event tile when the hero lands on it then it doesn't happen", async () => {
+      const { user } = await setupApp(
+        aDoorScenario({ others: [anEvent().withMessage('A stranger calls out.').at(14, 10)] })
+      )
+
+      await castDimensionDoorTo(user, 14, 10)
+
+      expectHeroAt(14, 10)
+      expectInteractionModalClosed()
     })
   })
 

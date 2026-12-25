@@ -227,6 +227,18 @@ export const aBonusObject = () =>
     placeable
   )
 
+// An invisible event tile: it happens once, for every player, unless told otherwise.
+export const anEvent = () =>
+  builder({ id: 'event-1', kind: 'EVENT', type: 'EVENT', tile: { x: 1, y: 0 } }, (event) => ({
+    ...placeable(event),
+    forPlayers(...players) {
+      event.players = players
+    },
+    onEveryVisit() {
+      event.everyVisit = true
+    }
+  }))
+
 // Its type is a key of the scenario's own `borderGuards` definitions.
 export const aBorderGuard = () =>
   builder(

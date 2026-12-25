@@ -15,8 +15,10 @@ import {
 } from './adventure-map.utils.js'
 import {
   clickEndTurn,
+  expectInteractionModalClosed,
   expectMovementPoints,
   getHeroInfoBox,
+  readMessage,
   readSpellPoints
 } from './adventure-panels.utils.js'
 import { castSpellFromMap } from './adventure-spells.utils.js'
@@ -26,6 +28,7 @@ import {
   aGarrison,
   aHero,
   aMonster,
+  anEvent,
   anObstacle,
   aResource,
   aScenario,
@@ -268,6 +271,33 @@ describe('Fly behavior', () => {
 
       expectHeroAt(2, 0)
       expect(readOwnerFlags(getGarrisonEntity())).toEqual(['Red player flag'])
+    })
+
+    test("given an event tile under the route when the hero flies over it then it doesn't happen", async () => {
+      const { user } = await setupFlyingApp(
+        aFlyScenario({
+          rows: [grassRow(4)],
+          others: [anEvent().withMessage('A stranger calls out.').at(2, 0)]
+        })
+      )
+
+      await confirmMove(user, 3, 0)
+
+      expectHeroAt(3, 0)
+      expectInteractionModalClosed()
+    })
+
+    test('given an event tile when the flying hero lands on it then it happens', async () => {
+      const { user } = await setupFlyingApp(
+        aFlyScenario({
+          rows: [grassRow(4)],
+          others: [anEvent().withMessage('A stranger calls out.').at(2, 0)]
+        })
+      )
+
+      await confirmMove(user, 2, 0)
+
+      expect(readMessage()).toBe('A stranger calls out.')
     })
   })
 

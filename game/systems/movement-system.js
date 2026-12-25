@@ -47,16 +47,18 @@ function clampDelayMs(delayMs) {
 // `getStepCost(from, to, routeCost)` is what the route search minimises; `getStepCharges(path)`
 // lists what each step of `path` the hero can still take costs. `getGuardsAt(tile)` lists the
 // entities that fight a hero stepping onto `tile`, in the order it fights them; a route can't go
-// on from there. `getFlightPoints()` is how many movement points the hero can still fly with
-// today, or null when they walk: in the air they cross water, objects and guarded tiles, and the
-// route must land before those points run out. `getStepDelayMs(from, to)` is how long one step
-// takes, `stepDelayMs` for every step unless given.
+// on from there. `getWalkStopperAt(tile)` is the entity that ends a walk over `tile`, unknown to
+// the player beforehand, or null. `getFlightPoints()` is how many movement points the hero can
+// still fly with today, or null when they walk: in the air they cross water, objects and guarded
+// tiles, and the route must land before those points run out. `getStepDelayMs(from, to)` is how
+// long one step takes, `stepDelayMs` for every step unless given.
 export function createMovementSystem({
   getHero,
   map,
   occupancy,
   entityBehaviors,
   getGuardsAt = () => [],
+  getWalkStopperAt = () => null,
   isExplored = () => true,
   sleep = defaultSleep,
   stepDelayMs = 80,
@@ -145,17 +147,19 @@ export function createMovementSystem({
     })
   }
 
-  // The first step of `path`, from `firstStepIndex` up to `lastStepIndex`, that lands on a
-  // guarded tile.
-  function firstGuardedStep(path, lastStepIndex, firstStepIndex = 1) {
+  // The first step of `path`, up to `lastStepIndex`, that lands on a tile `isStop(tile)`.
+  function firstStopStep(path, lastStepIndex, isStop) {
+    const firstStepIndex = firstLandingStep(path, lastStepIndex)
     for (let stepIndex = firstStepIndex; stepIndex <= lastStepIndex; stepIndex += 1) {
-      if (guardsAt(path[stepIndex]).length > 0) {
+      if (isStop(path[stepIndex])) {
         return stepIndex
       }
     }
 
     return null
   }
+
+  const isGuarded = (tile) => guardsAt(tile).length > 0
 
   // A flying hero passes over the guarded tiles of today's steps until they land.
   function firstLandingStep(path, lastStepIndex) {
@@ -165,11 +169,11 @@ export function createMovementSystem({
     return Math.max(1, Math.min(getStepCharges(path).length, lastStepIndex))
   }
 
-  function battlesWith(guards) {
-    return guards.map((guard) => ({
-      entityId: guard.id,
-      kind: entityBehaviors.getArrivalInteraction(guard)?.movementInteractionKind,
-      targetTile: guard.tile
+  function interactionsWith(entities) {
+    return entities.map((entity) => ({
+      entityId: entity.id,
+      kind: entityBehaviors.getArrivalInteraction(entity)?.movementInteractionKind,
+      targetTile: entity.tile
     }))
   }
 
@@ -180,7 +184,7 @@ export function createMovementSystem({
     const toTile = path[path.length - 1]
     const visitsTargetFromNextTo = hero ? isVisitedFromNextTo(toTile, hero) : false
     const lastStepIndex = path.length - (visitsTargetFromNextTo ? 2 : 1)
-    const guardedStep = firstGuardedStep(path, lastStepIndex, firstLandingStep(path, lastStepIndex))
+    const guardedStep = firstStopStep(path, lastStepIndex, isGuarded)
     if (guardedStep !== null) {
       return path.slice(0, guardedStep + 1)
     }
@@ -267,20 +271,23 @@ export function createMovementSystem({
   }
 
   // Where the walk ends and what the hero does there, in order: the battles with the guards of
-  // the first guarded tile it steps onto, else of the target it visits, then the target itself.
+  // the first guarded tile it steps onto, else of the target it visits, then what stops a walk
+  // over that tile, then the target itself.
   function planStop({ path, cappedStepCount, interaction }) {
     const walkedStepCount = interaction?.stopBeforeTarget ? cappedStepCount - 1 : cappedStepCount
-    const guardedStep = firstGuardedStep(
+    const stopStep = firstStopStep(
       path,
       walkedStepCount,
-      firstLandingStep(path, walkedStepCount)
+      (tile) => isGuarded(tile) || getWalkStopperAt(tile) !== null
     )
-    if (guardedStep !== null) {
-      const entersTarget = interaction && guardedStep === path.length - 1
+    if (stopStep !== null) {
+      const entersTarget = interaction && stopStep === path.length - 1
+      const stopTile = path[stopStep]
+      const walkStopper = getWalkStopperAt(stopTile)
       return {
-        executedStepCount: guardedStep,
+        executedStepCount: stopStep,
         interactions: [
-          ...battlesWith(guardsAt(path[guardedStep])),
+          ...interactionsWith([...guardsAt(stopTile), ...(walkStopper ? [walkStopper] : [])]),
           ...(entersTarget ? [interaction] : [])
         ],
         chargesTargetStep: false
@@ -294,7 +301,7 @@ export function createMovementSystem({
     const targetGuards = interaction.stopBeforeTarget ? guardsAt(interaction.targetTile) : []
     return {
       executedStepCount: walkedStepCount,
-      interactions: [...battlesWith(targetGuards), interaction],
+      interactions: [...interactionsWith(targetGuards), interaction],
       // Visiting from the tile next to the target still costs the step onto it.
       chargesTargetStep: Boolean(interaction.stopBeforeTarget)
     }
@@ -447,7 +454,7 @@ export function createMovementSystem({
 
   // The battles a hero fights on arriving at `tile` without walking there.
   function battlesOnArrivalAt(tile) {
-    return battlesWith(guardsAt(tile))
+    return interactionsWith(guardsAt(tile))
   }
 
   return {

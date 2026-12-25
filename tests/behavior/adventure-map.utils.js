@@ -88,6 +88,10 @@ export function readBonusObjectName(entityId = 'bonus-1') {
   return getBonusObjectEntity(entityId)?.textContent ?? null
 }
 
+export function getEventEntity(entityId = 'event-1') {
+  return document.querySelector(`[data-entity-id="${entityId}"]`)
+}
+
 export function getArtifactEntity(entityId = 'artifact-1') {
   return document.querySelector(`.entity--artifact[data-entity-id="${entityId}"]`)
 }

@@ -382,6 +382,7 @@
     {"id": "wagon-1", "kind": "BONUS_OBJECT", "type": "WAGON", "tile": {"x": 1, "y": 11}},
     {"id": "pandoras-box-1", "kind": "BONUS_OBJECT", "type": "PANDORAS_BOX", "tile": {"x": 4, "y": 3}, "contents": {"experience": 500, "primarySkills": {"knowledge": 1}, "resources": {"GOLD_PILE": 1000}, "artifacts": ["CENTAURS_AXE"], "spells": ["HASTE", "FIREBALL"], "creatures": [{"creature": "ARCHER", "count": 6}]}},
     {"id": "pandoras-box-2", "kind": "BONUS_OBJECT", "type": "PANDORAS_BOX", "tile": {"x": 6, "y": 4}, "guards": [{"creature": "PIKEMAN", "count": 8}, {"creature": "ARCHER", "count": 4}], "contents": {"experience": 1000, "resources": {"GOLD_PILE": 2000}}},
+    {"id": "event-1", "kind": "EVENT", "type": "EVENT", "tile": {"x": 1, "y": 5}, "players": ["red"], "message": "A pedlar hiding in the bushes begs you to see them safely past the griffins. They pay you before you can answer.", "contents": {"resources": {"GOLD_PILE": 500}}},
     {"id": "warriors-tomb-1", "kind": "BONUS_OBJECT", "type": "WARRIORS_TOMB", "tile": {"x": 5, "y": 15}},
     {"id": "corpse-1", "kind": "BONUS_OBJECT", "type": "CORPSE", "tile": {"x": 3, "y": 11}},
     {"id": "sign-1", "kind": "BONUS_OBJECT", "type": "SIGN", "message": "Welcome, traveller. The town lies just to the north.", "tile": {"x": 9, "y": 11}},
