@@ -19,6 +19,11 @@ import { createPlayerFlag } from '../presentation/player-flag.js'
 
 const SELECT_TEXT = { garrison: 'Move %s', hero: 'Move %s' }
 
+const PLACES = {
+  GARRISON: { title: 'Garrison', armyLabel: 'Garrison' },
+  MINE: { title: 'Leave Guards', armyLabel: 'Guards' }
+}
+
 function armySlotAt(target) {
   return target?.closest?.('.garrison-window__slots > .army-slot') ?? null
 }
@@ -120,10 +125,23 @@ export const registerGarrisonViewModule = defineModule(
       })
     }
 
+    function showPlace() {
+      const { title, armyLabel } = PLACES[view.kind]
+      part('.garrison-window').setAttribute('aria-label', title)
+      part('.garrison-window__title').textContent = title
+      part('[data-army="garrison"]').setAttribute('aria-label', armyLabel)
+      for (const picture of backdrop.querySelectorAll('.garrison-window__picture')) {
+        if (picture.dataset.kind !== view.kind) {
+          picture.remove()
+        }
+      }
+    }
+
     function open() {
       backdrop = document
         .getElementById('garrison-window-template')
         .content.firstElementChild.cloneNode(true)
+      showPlace()
       gameShell.append(backdrop)
       rearranging = createArmyRearranging({
         document,

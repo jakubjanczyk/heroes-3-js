@@ -54,6 +54,7 @@ const gameDefinitions = {
   mines: {
     ABANDONED_MINE: {
       name: 'Abandoned Mine',
+      battleTerrain: 'subterranean',
       guards: { creature: 'TROGLODYTE', min: 10, max: 12 },
       incomes: [
         { resource: 'ORE_PILE', amount: 2 },

@@ -1355,7 +1355,7 @@ In four parts. See `docs/notes/2026-12-23-scouting-objects.md`.
 ### 7.19 Abandoned Mine
 See `docs/notes/2026-12-22-abandoned-mine.md`.
 - [x] 7.19.1 A mine infested with 100 to 249 Troglodytes: the hero fights them, then the mine is flagged like the others (3.3) and gives one resource drawn when the game starts, never wood
-- [ ] 7.19.2 Leaving creatures in any mine, with the garrison window of 7.17.6: an enemy hero has to beat them to take it, a computer hero included; see `docs/notes/2026-12-22-abandoned-mine.md`, 7.19.2
+- [x] 7.19.2 Leaving creatures in any mine, with the garrison window of 7.17.6: an enemy hero has to beat them to take it, a computer hero included; see `docs/notes/2026-12-22-abandoned-mine.md`, 7.19.2
 
 ### 7.20 Signs and Ocean Bottles
 See `docs/notes/2026-12-06-signs.md`.

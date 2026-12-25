@@ -40,7 +40,10 @@ export const minesSlice = {
     Object.fromEntries(
       (scenario?.entities ?? [])
         .filter(isMine)
-        .map((mine) => [mine.id, { type: mine.type, owner: mine.owner ?? null }])
+        .map((mine) => [
+          mine.id,
+          { type: mine.type, owner: mine.owner ?? null, garrison: mine.garrison ?? [] }
+        ])
     ),
   on: {
     'fact.mine.captured': (mines, { entityId, owner = DEFAULT_PLAYER }) =>
@@ -55,6 +58,8 @@ export const minesSlice = {
           .map(([mineId, { income }]) => [mineId, { ...mines[mineId], income }])
       )
     }),
+    'fact.mine.garrison.changed': (mines, { entityId, garrison }) =>
+      updateObject(mines, entityId, () => ({ garrison })),
     'fact.player.vanquished': unflagObjectsOf
   }
 }
@@ -342,6 +347,14 @@ export function mineOwner(state, mineId) {
   return state.mines[mineId]?.owner ?? null
 }
 
+export function mineGarrison(state, mineId) {
+  return state.mines[mineId]?.garrison ?? []
+}
+
+export function isMineDefendedAgainst(state, mineId, player) {
+  return mineOwner(state, mineId) !== player && hasCreatures(mineGarrison(state, mineId))
+}
+
 export function drawnMineIncome(state, mineId) {
   return state.mines[mineId]?.income ?? null
 }
@@ -388,9 +401,18 @@ export function garrisonOwner(state, garrisonId) {
 }
 
 export function stationedArmy(state, entityId) {
+  const mine = state.mines[entityId]
+  if (mine) {
+    return { kind: 'MINE', army: mine.garrison, owner: mine.owner, creaturesStay: false }
+  }
   const garrison = state.garrisons[entityId]
   return garrison
-    ? { army: garrison.garrison, owner: garrison.owner, creaturesStay: garrison.creaturesStay }
+    ? {
+        kind: 'GARRISON',
+        army: garrison.garrison,
+        owner: garrison.owner,
+        creaturesStay: garrison.creaturesStay
+      }
     : null
 }
 

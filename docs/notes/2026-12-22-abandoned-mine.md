@@ -47,7 +47,7 @@ The game's text for taking it says "You gain control of an Abandoned Gold Mine. 
 
 # 7.19.2 Leaving creatures in a mine
 
-Planned 2026-12-25.
+Planned and built 2026-12-25.
 
 ## The rules, as checked
 
@@ -86,26 +86,20 @@ Not confirmed:
 - **A player out of the game**: the mine loses its flag and keeps its creatures; the next hero is asked the same question.
 - **The popup** gets a "Guarded by" line: "Guarded by 20 Pikemen" with exact numbers on the player's own mine, size words ("Guarded by a pack of Pikemen") on another's. The status bar stays as it is, as for garrisons.
 - **In the scenario**: `"garrison": [{ "creature", "count" }]` on a mine with an owner, as on a garrison. The game's map maker probably has no such setting (not checked), but without it the player never meets a guarded enemy mine, since computers leave no creatures.
-- **Demo map**: Valeska can guard the Gold Mine at (14, 16) once she has it. A new blue mine with a few weak creatures goes within two days' walk of her; choose the tile in the build with `scripts/demo-map.mjs`.
+- **Demo map**: Valeska can guard the Gold Mine at (14, 16) once she has it. A blue Crystal Cavern at (24, 24), guarded by 6 Pikemen and 2 Archers, is within two days' walk of her.
 
 ## Left for later
 
 - Computer heroes leaving creatures in mines, if ever: no source has them do it (see the dropped 7.17.13 in `docs/notes/2026-12-24-map-garrisons.md`).
 - Bonuses for creatures on their native terrain, which no battle has yet.
 
-## For the build (7.19.2)
+## Where it is in the code (7.19.2)
 
-- **State**: `minesSlice` (`game/heroes/state/map-objects.js:43`) keeps `garrison`, from the scenario or `[]`, with queries `mineGarrison` and `isMineDefendedAgainst(state, mineId, player)` beside `isGarrisonDefendedAgainst`. Not in `objectGuards`: that holds the Troglodytes, has no empty slots, and its `GUARDED_KINDS` line is being changed by 7.22.2b.
-- **One new saved fact**, `fact.mine.garrison.changed` `{ entityId, garrison }`, in `app/events.js` and its list of saved facts. An old save has none, so its mines are empty.
-- **Refactor first** (small, its own commit in the same PR): `garrisons.module.js`, `viewingPlayersArmy` (`game/heroes/state/armies.js:8`) and `stack-dismissal.module.js:43` each read a garrison's creatures, owner and `creaturesStay` themselves. Give them one query, `stationedArmy(state, entityId)`, and one helper that names the fact for a changed army. The mine is then a second case in those two places. `behavior.garrison-window.test.js` covers it.
-- **Opening**: on `fact.interaction.reached`, `mines.module.js` emits `ui.garrison.openRequested` when the mine was already the hero's player's, but not during a restore. `openVisit` in `garrisons.module.js` already keeps other players' heroes out.
-- **The window**: `ui.garrison.updated` gets the title and which picture to show; `garrison-view.module.js` and `garrison-window-template` (`index.html`) use them for the dialog's name, the heading and the row's label.
-- **The question**: `resolveArrivalOutcome` in `game/heroes/entity-behaviors/mine.js` (it gets `heroId`) adds the creatures left there when the hero isn't the owner's. `INTERACTION_OUTCOME_KIND_MINE_ENTERED` in `app/heroes/interaction-outcomes.js:481` then asks, beside `askToEnterAbandonedMine` (`:142`), with `otherPlayersChoice: 'yes'`. `captureOnArrival` (`mines.module.js`) must not take a mine with creatures.
-- **The battle**: a new defender, `BATTLE_DEFENDER_MINE_GARRISON`, in `app/heroes/battle-defenders.js`, from `anyGarrison` and `garrisonAfter`, with `owner` so that the player plays its side. The ground: `"battleTerrain": "subterranean"` in `game/data/mines.json` for the three mines. `battleTerrainOf` (`app/heroes/modules/battle.module.js:389`) reads a fixed `terrain` today, so it has to be worked out from the mine's type.
-- **The computer**: `MOVEMENT_INTERACTION_KIND_MINE_ENTER` in `isWorthGoingTo` (`game/heroes/computer-heroes.js:161`) also weighs the creatures left there.
-- **The popup**: `getInfoPopupLines` (`game/heroes/info-popup-text.js:8`), called by `info-popup.module.js:206`; size words from `game/heroes/monster-count.js` (`inText`).
-- **Tests**: `aMine()` (`tests/behavior/builders.js:190`) gets `withCreatures`. `garrison-window.utils.js` finds the dialog by the name "Garrison" and has to take the mine's title too. `readCapturedMine` is in `adventure-panels.utils.js`; the computer's set-up is in `behavior.computer-garrisons.test.js`.
-- **Work in progress**: 7.22.2b changes another part of `map-objects.js` and `builders.js`, and no other file here but the shared lists (`scenario.json`, the roadmap). PR #383 changes the imports in most of these files, moves the events to `app/heroes/events.js` and the restore handling into the module runtime; whichever merges second needs a small merge.
+- `stationedArmy(state, entityId)` (`game/heroes/state/map-objects.js`) reads the creatures left in a garrison or a mine; `stationedArmyChanged` (`app/heroes/stationed-army-fact.js`) names the fact for a change to them.
+- `fact.mine.garrison.changed` `{ entityId, garrison }` is the new saved fact. An old save has none, so its mines hold what the scenario gave them.
+- `mines.module.js` asks for the window, `garrisons.module.js` and `garrison-view.module.js` run it, the same as a garrison's.
+- The battle is the `MINE_GARRISON` defender in `app/heroes/battle-defenders.js`. `battleTerrain` in `game/data/mines.json` is the ground a mine's battles are on, the Troglodytes' too.
+- `canTakeMine` (`game/heroes/computer-heroes.js`) decides whether a computer hero goes for a mine.
 
 ## Scenarios (7.19.2)
 
@@ -137,7 +131,7 @@ The computer
 - blue's hero leaves alone a guarded mine it isn't stronger than by more than a tenth
 - the guards win: the mine still flies the player's flag, with the creatures that survived
 - the guards lose: the mine flies blue's flag
-- a blue hero who visits blue's own mine opens no window
+- a blue hero who beats the guards of tan's mine stands in blue's own mine, and opens no window (a computer hero never walks onto a mine it already owns, so this is the way to be in one)
 
 The popup
 - the player's own mine says what guards it, with exact numbers

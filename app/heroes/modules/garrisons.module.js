@@ -14,6 +14,7 @@ import {
   APP_FACT_GARRISON_CREATURES_CHANGED,
   APP_FACT_HERO_ARMY_CHANGED,
   APP_FACT_HERO_MOVED,
+  APP_FACT_MINE_GARRISON_CHANGED,
   APP_FACT_MOVE_FINISHED,
   APP_FACT_WORLD_READY,
   APP_UI_GARRISON_OPEN_REQUESTED,
@@ -60,9 +61,10 @@ export const registerGarrisonsModule = defineModule(
       const { heroId, entityId } = visit
       const current = state.get()
       const hero = heroById(current, heroId)
-      const { army: creatures, owner, creaturesStay } = stationedArmy(current, entityId)
+      const { kind, army: creatures, owner, creaturesStay } = stationedArmy(current, entityId)
       emit(APP_UI_GARRISON_UPDATED, {
         entityId,
+        kind,
         owner,
         creaturesStay,
         garrison: getGarrison({ entity: { garrison: creatures }, definitions }),
@@ -108,7 +110,7 @@ export const registerGarrisonsModule = defineModule(
         facts.push({ type: APP_FACT_HERO_ARMY_CHANGED, detail: { heroId, army: changed.hero } })
       }
       if (changed.garrison !== armies.garrison) {
-        facts.push(stationedArmyChanged({ entityId, garrison: changed.garrison }))
+        facts.push(stationedArmyChanged(state.get(), { entityId, garrison: changed.garrison }))
       }
       emitAll(facts)
     }
@@ -160,7 +162,8 @@ export const registerGarrisonsModule = defineModule(
             rearrange((armies) => splitStack(armies, from, to, count))
         },
         { type: APP_FACT_HERO_ARMY_CHANGED, handler: showOpenVisit },
-        { type: APP_FACT_GARRISON_CREATURES_CHANGED, handler: showOpenVisit }
+        { type: APP_FACT_GARRISON_CREATURES_CHANGED, handler: showOpenVisit },
+        { type: APP_FACT_MINE_GARRISON_CHANGED, handler: showOpenVisit }
       ]
     }
   },
@@ -175,6 +178,7 @@ export const registerGarrisonsModule = defineModule(
       APP_FACT_MOVE_FINISHED,
       APP_FACT_HERO_ARMY_CHANGED,
       APP_FACT_GARRISON_CREATURES_CHANGED,
+      APP_FACT_MINE_GARRISON_CHANGED,
       APP_UI_GARRISON_OPEN_REQUESTED,
       APP_COMMAND_GARRISON_LEAVE_REQUESTED,
       APP_COMMAND_GARRISON_STACK_MOVE_REQUESTED,
@@ -184,6 +188,7 @@ export const registerGarrisonsModule = defineModule(
       APP_FACT_GARRISON_CAPTURED,
       APP_FACT_GARRISON_CREATURES_CHANGED,
       APP_FACT_HERO_ARMY_CHANGED,
+      APP_FACT_MINE_GARRISON_CHANGED,
       APP_UI_GARRISON_UPDATED
     ]
   }

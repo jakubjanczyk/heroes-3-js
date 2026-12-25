@@ -1,7 +1,3 @@
-import {
-  ABANDONED_MINE_TERRAIN,
-  BATTLE_DEFENDER_MINE_GUARDS
-} from '../../game/heroes/abandoned-mine.js'
 import { towerWithStructures } from '../../game/heroes/arrow-towers.js'
 import { giveAllArtifacts } from '../../game/heroes/artifact-exchange.js'
 import {
@@ -19,11 +15,16 @@ import {
 import { describeStack } from '../../game/heroes/hero-army.js'
 import { BATTLE_DEFENDER_DWELLING_GUARDS } from '../../game/heroes/map-dwellings.js'
 import { BATTLE_DEFENDER_MAP_GARRISON } from '../../game/heroes/map-garrison.js'
+import {
+  BATTLE_DEFENDER_MINE_GARRISON,
+  BATTLE_DEFENDER_MINE_GUARDS,
+  mineBattleTerrain
+} from '../../game/heroes/mine-battles.js'
 import { splitMonster } from '../../game/heroes/monster-stacks.js'
 import { createSiegeWalls } from '../../game/heroes/siege-walls.js'
 import { spellDamage } from '../../game/heroes/spell-book.js'
 import { heroById } from '../../game/heroes/state/hero-details.js'
-import { garrisonOwner, isMagicBlockedAt } from '../../game/heroes/state/map-objects.js'
+import { garrisonOwner, isMagicBlockedAt, mineOwner } from '../../game/heroes/state/map-objects.js'
 import {
   builtIn,
   townGarrison as garrisonOf,
@@ -61,6 +62,7 @@ import {
   APP_FACT_HERO_ARMY_CHANGED,
   APP_FACT_HERO_ARTIFACTS_CAPTURED,
   APP_FACT_MINE_CAPTURED,
+  APP_FACT_MINE_GARRISON_CHANGED,
   APP_FACT_MINE_GUARDS_CHANGED,
   APP_FACT_MONSTER_COUNT_CHANGED,
   APP_FACT_MONSTER_DEFEATED,
@@ -180,9 +182,12 @@ const bankGuards = { ...boxGuards, layout: BATTLE_LAYOUT_BANK }
 
 const MINE_RESTORED = 'You beat the Troglodytes and are able to restore the mine to production.'
 
+const terrainOfMine = ({ started: { entityType }, definitions }) =>
+  mineBattleTerrain(entityType, definitions)
+
 const mineGuards = {
   ...objectGuards,
-  terrain: ABANDONED_MINE_TERRAIN,
+  terrain: terrainOfMine,
   win({ emit, state, heroId, started: { entityId, entityType } }) {
     emit(APP_FACT_MINE_GUARDS_CHANGED, { entityId, stacks: [] })
     emit(APP_FACT_MINE_CAPTURED, { entityId, entityType, owner: heroOwner(state.get(), heroId) })
@@ -244,6 +249,22 @@ const mapGarrison = {
   },
   lose(fought) {
     fought.emit(APP_FACT_GARRISON_CREATURES_CHANGED, {
+      entityId: fought.started.entityId,
+      garrison: garrisonAfter(fought)
+    })
+  }
+}
+
+const mineGarrison = {
+  ...anyGarrison,
+  terrain: terrainOfMine,
+  owner: ({ started, state }) => mineOwner(state.get(), started.entityId),
+  win({ emit, state, heroId, started: { entityId, entityType } }) {
+    emit(APP_FACT_MINE_GARRISON_CHANGED, { entityId, garrison: [] })
+    emit(APP_FACT_MINE_CAPTURED, { entityId, entityType, owner: heroOwner(state.get(), heroId) })
+  },
+  lose(fought) {
+    fought.emit(APP_FACT_MINE_GARRISON_CHANGED, {
       entityId: fought.started.entityId,
       garrison: garrisonAfter(fought)
     })
@@ -366,6 +387,7 @@ const defenders = {
   [BATTLE_DEFENDER_BOX_GUARDS]: boxGuards,
   [BATTLE_DEFENDER_BANK_GUARDS]: bankGuards,
   [BATTLE_DEFENDER_MINE_GUARDS]: mineGuards,
+  [BATTLE_DEFENDER_MINE_GARRISON]: mineGarrison,
   [BATTLE_DEFENDER_TOWN_GARRISON]: townGarrison,
   [BATTLE_DEFENDER_MAP_GARRISON]: mapGarrison,
   [BATTLE_DEFENDER_ENEMY_HERO]: enemyHero
@@ -456,6 +478,7 @@ export const battleDefenderEvents = Object.freeze([
   APP_FACT_HERO_ARMY_CHANGED,
   APP_FACT_HERO_ARTIFACTS_CAPTURED,
   APP_FACT_MINE_CAPTURED,
+  APP_FACT_MINE_GARRISON_CHANGED,
   APP_FACT_MINE_GUARDS_CHANGED,
   APP_FACT_MONSTER_COUNT_CHANGED,
   APP_FACT_MONSTER_DEFEATED,

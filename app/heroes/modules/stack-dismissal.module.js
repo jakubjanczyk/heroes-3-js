@@ -4,6 +4,7 @@ import {
   APP_COMMAND_STACK_DISMISS_REQUESTED,
   APP_FACT_GARRISON_CREATURES_CHANGED,
   APP_FACT_HERO_ARMY_CHANGED,
+  APP_FACT_MINE_GARRISON_CHANGED,
   APP_FACT_TOWN_GARRISON_CHANGED,
   APP_UI_INTERACTION_MODAL_CONFIRMED,
   APP_UI_NOTICE_OPENED
@@ -42,7 +43,7 @@ export const registerStackDismissalModule = defineModule(
       if (request.heroId) {
         emit(APP_FACT_HERO_ARMY_CHANGED, { heroId: request.heroId, army })
       } else if (request.garrisonId) {
-        const { type, detail } = stationedArmyChanged({
+        const { type, detail } = stationedArmyChanged(state.get(), {
           entityId: request.garrisonId,
           garrison: army
         })
@@ -76,6 +77,7 @@ export const registerStackDismissalModule = defineModule(
     produces: [
       APP_FACT_GARRISON_CREATURES_CHANGED,
       APP_FACT_HERO_ARMY_CHANGED,
+      APP_FACT_MINE_GARRISON_CHANGED,
       APP_FACT_TOWN_GARRISON_CHANGED,
       APP_UI_NOTICE_OPENED
     ]
