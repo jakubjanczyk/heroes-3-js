@@ -4,13 +4,13 @@ Roadmap 7.22, work order 80. What a scenario makes happen on its own: on a day, 
 
 ## The parts
 
-- **7.22.1a One-time events**: a message and resources on a set day, once, for the player. Planned below.
+- **7.22.1a One-time events**: a message and resources on a set day, once, for the player. Done; what 7.22.1b adds is under its scenarios.
 - **7.22.1b Repeating events and events for some players**: `every`, `players`, and the computer players' resources. Planned below.
 - **7.22.2 Event tiles**: an invisible spot that works like a Pandora's Box nobody can refuse. It touches the visitable objects and the walk, and is the largest part.
 - **7.22.3 Town events**: a timed event of one town, for its owner, which can also add a building or creatures. It uses the days, the repeats and the message of 7.22.1.
 - Not planned, expansion only: events for some difficulties only, events for neutral towns.
 
-# 7.22.1 Timed events (planned)
+# 7.22.1 Timed events (7.22.1a built, 7.22.1b planned)
 
 ## The rules, as checked
 
@@ -52,7 +52,7 @@ Checked against the Heroes 3 wiki's raw page source (`Map_Editor`, "Timed Events
 - **One new saved fact**, `fact.timedEvent.happened` `{ event, turnNumber, player, resources }`: the event's place in the list, and the signed change after the limit. In `app/events.js`, also in the list of saved facts (from line 370). Emitted for an event with no resources too, so that day 1's message isn't repeated by a reload.
 - **State**: `kingdomsSlice` adds the change (`changeResources`). A small slice keeps the last day whose events have happened, registered in `game/heroes/content.js` (`stateSlices`, line 76).
 - **Module**, new `app/heroes/modules/timed-events.module.js` (domain), registered in `app/heroes/content.js`. Modelled on `town-weekly-resources.module.js`, with the same `isRestoring` guard:
-  - on `fact.turn.ended` it emits the facts at once and opens the player's messages in a microtask, as `game-end.module.js` does (`queueTurnStartWarning`), because `turn.module.js` opens the week's window only after that fact;
+  - on `fact.turn.ended` it emits the facts at once and opens the player's messages in a microtask queued before them, so they also come before a victory the facts bring, as `game-end.module.js` does (`queueTurnStartWarning`), because `turn.module.js` opens the week's window only after that fact;
   - day 1 has no `fact.turn.ended`: it uses `command.game.setup.requested` (`app/boot-app.js:126`), which also comes after every reload, so only on day 1 and only when the slice says day 1's events haven't happened.
 - **Message**: `ui.notice.opened` with `title: null` and `rewards: describeGains([{ type: 'resources', resources }], definitions)` (`app/heroes/presentation/visit-rewards.js`), which already writes "-5 Wood" for a negative amount.
 - **Listeners to add**: `hud.module.js` (the resource bar) and `CHECKED_AFTER` in `game-end.module.js` (the resource victory).
@@ -93,6 +93,8 @@ After a reload
 ### 7.22.1b Repeating events and events for some players
 
 The demo map gets the weekly gold loss from day 4.
+
+Left to build on 7.22.1a: `timedEventsOnDay` (`game/heroes/timed-events.js`) compares only `day` and looks only at the viewing player. It needs `every`, `players` and a pass over `playerColors(state)`; the module must then open messages only for the viewing player's events. The saved fact already names its player, so its shape stays.
 
 A timed event
 - happens again every so many days when it repeats
