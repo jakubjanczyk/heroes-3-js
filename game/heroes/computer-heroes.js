@@ -37,6 +37,8 @@ import {
   dwellingOwner,
   garrisonCreatures,
   isGarrisonDefendedAgainst,
+  isMineDefendedAgainst,
+  mineGarrison,
   mineOwner,
   monsterCount,
   objectGuards
@@ -122,6 +124,20 @@ function canBeatObjectGuards(state, target, { heroId, definitions }) {
   )
 }
 
+function canTakeMine(state, target, context) {
+  const { player, heroId, definitions } = context
+  return (
+    mineOwner(state, target.id) !== player &&
+    canBeatObjectGuards(state, target, context) &&
+    (!isMineDefendedAgainst(state, target.id, player) ||
+      canBeat({
+        hero: heroById(state, heroId),
+        enemyArmy: mineGarrison(state, target.id),
+        definitions
+      }))
+  )
+}
+
 function canTakeGarrison(state, target, { player, heroId, definitions }) {
   return (
     isGarrisonDefendedAgainst(state, target.id, player) &&
@@ -158,8 +174,7 @@ function gainsFromVisit(state, target, { player, heroId, definitions, treasury }
 
 const isWorthGoingTo = {
   [MOVEMENT_INTERACTION_KIND_RESOURCE_COLLECT]: (state, target) => !isRemoved(state, target.id),
-  [MOVEMENT_INTERACTION_KIND_MINE_ENTER]: (state, target, context) =>
-    mineOwner(state, target.id) !== context.player && canBeatObjectGuards(state, target, context),
+  [MOVEMENT_INTERACTION_KIND_MINE_ENTER]: canTakeMine,
   [MOVEMENT_INTERACTION_KIND_DWELLING_VISIT]: (
     state,
     target,

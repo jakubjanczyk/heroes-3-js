@@ -5,7 +5,7 @@ import {
   getHeroArmy,
   getHeroArmyBySize
 } from '../../../game/heroes/hero-army.js'
-import { getInfoPopupLines } from '../../../game/heroes/info-popup-text.js'
+import { describeGuardedBy, getInfoPopupLines } from '../../../game/heroes/info-popup-text.js'
 import { getHeroLuck, getHeroMorale } from '../../../game/heroes/morale-and-luck.js'
 import { getHeroPrimarySkills } from '../../../game/heroes/primary-skills.js'
 import { getHeroSpellPoints } from '../../../game/heroes/spell-points.js'
@@ -13,6 +13,7 @@ import {
   drawnMineIncome,
   flaggedObjectOwner,
   garrisonOwner,
+  stationedArmy,
   visitableValues
 } from '../../../game/heroes/state/map-objects.js'
 import { refugeesAt } from '../../../game/heroes/state/refugee-camps.js'
@@ -90,6 +91,18 @@ export const registerInfoPopupModule = defineModule(
     function drawnResourceNameOf(entity) {
       const income = entity && drawnMineIncome(state.get(), entity.id)
       return income ? (definitions.resources?.[income.resource]?.name ?? null) : null
+    }
+
+    function guardedByTextOf(entity) {
+      if (entity?.kind !== 'MINE') {
+        return null
+      }
+      const { army, owner } = stationedArmy(state.get(), entity.id)
+      return describeGuardedBy({
+        army,
+        definitions,
+        exactCount: owner === viewingPlayer(state.get())
+      })
     }
 
     function refugeesOf(entity) {
@@ -198,7 +211,8 @@ export const registerInfoPopupModule = defineModule(
         values: entity ? visitableValues(state.get(), entity.id) : {},
         exactCount: seenThroughVisions(state.get(), entity, definitions),
         universitySkillNames: universitySkillNamesOf(entity),
-        refugees: refugeesOf(entity)
+        refugees: refugeesOf(entity),
+        guardedByText: guardedByTextOf(entity)
       })
       for (const line of lines) {
         fillLine(line)

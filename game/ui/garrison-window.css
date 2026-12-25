@@ -28,6 +28,24 @@
   stroke-width: 1;
 }
 
+.garrison-window__hill {
+  fill: #6f6354;
+  stroke: #2f261a;
+  stroke-width: 1;
+}
+
+.garrison-window__crag {
+  fill: none;
+  stroke: #4a4035;
+  stroke-width: 1;
+}
+
+.garrison-window__beam {
+  fill: #7a5a2c;
+  stroke: #2f261a;
+  stroke-width: 1;
+}
+
 .garrison-window__tower {
   fill: #c2b391;
 }

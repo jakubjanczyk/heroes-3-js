@@ -390,7 +390,8 @@ export const registerBattleModule = defineModule(
     let map = null
 
     const battleTerrainOf = (started) =>
-      battleDefenderOf(started).terrain ?? map?.getTerrainType(started.tile)?.name
+      battleDefenderOf(started).terrain?.({ started, definitions }) ??
+      map?.getTerrainType(started.tile)?.name
 
     const battlefieldObstaclesOf = (started) => {
       const placed =
