@@ -55,17 +55,17 @@ The user sent two screenshots of the original screen (2026-12-25), one of the he
 
 ## The parts
 
-2.6.1 and 2.6.2 are built; 2.6.3 to 2.6.7 are left.
+2.6.1 and 2.6.2 are built, 2.6.3 is planned (below); 2.6.4 to 2.6.7 are left.
 
 Seven parts, each its own PR. The later ones build on 2.6.1 but not on each other, except 2.6.7.
 
 1. **2.6.1 The heroes**: the screen, a row for each hero without artifacts, opening the hero screen from it.
 2. **2.6.2 What a hero's row explains**: status bar texts, the messages and right-click popups of skills, specialty, experience, spell points, morale and luck, and the creatures' popups (built, see below).
-3. **2.6.3 The heroes' artifacts**: worn, Misc and backpack, with their popups.
+3. **2.6.3 The heroes' artifacts**: equipped, miscellaneous and backpack, with their popups (planned, see below).
 4. **2.6.4 The towns**: the two buttons, a row for each town, opening the town.
 5. **2.6.5 Mines and daily income**.
 6. **2.6.6 Controlled locations**.
-7. **2.6.7 Rearranging from the overview**: creatures and artifacts, also between heroes; with it clicking a creature and its status bar texts, and the hero screen shown while the right button is held on a portrait.
+7. **2.6.7 Rearranging from the overview**: creatures and artifacts, also between heroes; with it clicking a creature and its status bar texts, asking to combine artifacts or take a combination apart, and the hero screen shown while the right button is held on a portrait.
 
 Garrison heroes wait for 6.4. Pictures wait for 10.1.
 
@@ -215,3 +215,94 @@ Holding a finger
 - Escape leaves the overview open while a message is over it (with the Escape fix)
 
 Changed: `behavior.morale-and-luck.test.js` (`:212`) expects "View Good Morale Info" on the hero screen.
+
+## 2.6.3 The heroes' artifacts (planned 2026-12-26)
+
+### The rules, as checked
+
+Checked against the wiki's copies of the game's text files (`Overview.txt`, `GENRLTXT.TXT`, `HeroScrn.txt`, `artraits.txt`), its changelog of the game's patches, the user's screenshot of the heroes (above) and an open-source engine's overview window. "Engine only" marks what nothing else says. The manual's picture (page 57) shows the towns, so it doesn't help here.
+
+- **Where:** the lower part of a row's right half: "Artifacts", three buttons beside it, and one line of artifacts under them (screenshot, `Overview.txt` and engine).
+- **The buttons:** "Equipped", "Miscellaneous" and "In Backpack" (`GENRLTXT.TXT` has the three together; that they are the buttons' labels is engine only). One is on at a time, "Equipped" when the screen opens, each row on its own (engine only).
+- **Equipped**, nine places: helmet, cape, necklace, weapon, shield, torso, right ring, left ring, feet (engine only for the order).
+- **Miscellaneous**, "items which are in effect but do not need to be equipped" (`Overview.txt`), nine places: the five misc slots, the Ballista, the Ammo Cart, the First Aid Tent and the spell book. The Catapult isn't there (engine only).
+- **Backpack**, eight places with an arrow at each end. The arrows move the backpack round by one, as the hero screen's do, and are greyed out while everything fits (engine only).
+- **Status bar:** "View Equipped Artifacts", "View Miscellaneous Items", "View Hero's Backpack" over the buttons (`Overview.txt`); "View %s Info" over an artifact and "Empty" over an empty place (`HeroScrn.txt`).
+- **A right click** on a button shows its help (`Overview.txt`):
+  - "Equipped": "Displays the artifacts that the hero currently has equipped."
+  - "Miscellaneous": "Displays items which are in effect but do not need to be equipped."
+  - "Backpack": "Displays items that are currently in the hero's backpack."
+- **A right click** on an artifact shows its description; on a place locked by a combination, nothing (engine only). On a combination it asks to take it apart, and on the last part of a full set to combine it, as on the hero screen (engine only).
+- **A click** on an artifact picks it up (engine; the changelog's "Clicking on a hero's equipped artifact in the kingdom overview screen will not switch automatically to the back pack" agrees that a click does something there). A click on the spell book opens it (engine; `artraits.txt`: "Left-click on the spell book to view your spells.").
+
+Not confirmed in the game: everything marked "engine only".
+
+### What we decided
+
+- Looking only: clicking an artifact does nothing until 2.6.7, which moves them. Asking to combine or take apart also changes what the hero wears, so it comes with 2.6.7; until then a right click on those artifacts shows their description.
+- The spell book opens on a click, since that moves nothing. It first selects its hero and centres the map on them, as clicking the portrait does: a spell picked from it is cast on the map, by that hero.
+- The arrows turn the hero's real backpack, so the hero screen shows the same order afterwards, also after a reload.
+- A row keeps the list picked while the overview is open, also after its hero's screen was opened and closed. Opening the overview again starts at "Equipped".
+- A finger held still shows the popups too, as for the rest of the row (2.6.2).
+- A place locked by a combination looks and reads as on the hero screen ("Locked", "Locked by Angelic Alliance").
+- The spell book's place says "View Spells", as on the hero screen, and "Empty" without a book. Its popup is `artraits.txt`'s text above.
+- No pictures yet (10.1): an artifact shows its name in its frame, as on the hero screen.
+- On a desktop the line fills the free lower half of the row, so four rows still fit. On a portrait phone each row gets taller by the two lines.
+
+### For the build (2.6.3)
+
+- **Refactor first** (small, its own commit): the popup of an artifact is put together the same way in `hero-screen-view.module.js:351` and `hero-exchange-view.module.js:220`. Move it to `renderArtifactPopup(document, artifactId, definitions)` in `app/heroes/presentation/artifacts.js` before a third copy appears. `behavior.hero-screen-artifacts.test.js` ("descriptions and status bar") and `behavior.hero-exchange-artifacts.test.js` cover it.
+- **New file** `app/heroes/presentation/kingdom-overview-artifacts.js`: fills a row's three lists and shows the picked one. `showArtifactFrames` (`app/heroes/presentation/artifacts.js`) does the frames as it is: it takes the row's `[data-artifact-slot]` places and its backpack places, sets the status texts and `data-artifact`, and shows locks. `kingdom-overview-view.module.js` keeps the picked list by hero id and forgets it on closing, because `showHeroes` draws every row anew.
+- **Events:** nothing new. `APP_COMMAND_HERO_BACKPACK_SCROLL_REQUESTED` gets an optional `heroId`: its handler (`hero-artifacts.module.js:311`) passes it to `rearrange`, which already falls back to the selected hero. The overview also produces `APP_UI_SPELL_BOOK_OPEN_REQUESTED` with `heroId`; it already closes on `APP_UI_ADVENTURE_SPELL_PICKED`. Selecting and centring are the first half of `openHero`.
+- **Arrows:** disabled with eight artifacts or fewer in the backpack. `scrollBackpack` (`game/heroes/artifacts.js`) refuses only up to five, so it needs no change. A scroll draws the row anew: give the focus back to the same arrow, or a second Enter would press Exit.
+- **Popups:** `openPopup` in the view module gets two more sources, a place with `data-artifact` and a list button; both use `showCreatureWindowUnder`, as the last row is near the bottom. A click on an artifact has to stay silent.
+- **Markup:** in `kingdom-overview-hero-template` (`index.html:1036`), under the secondary skills: a `role="group"` "Artifacts" with three `aria-pressed` buttons (`data-status`), and the lists "Equipped", "Miscellaneous" (its last place the spell book's button) and "In Backpack" (with two arrows). The lists not shown are `hidden`.
+- **Styles:** `game/ui/kingdom-overview.css`, `.kingdom-overview__skills`: a second and third grid row across all columns, about 18 and 42 of the row's pixels, which fits the 114 it has. A grid list needs its own `&[hidden] { display: none }`. The portrait phone's `min-block-size` grows.
+- **Test helpers** (`tests/behavior/kingdom-overview.utils.js`): `portraitIn` finds the row's only button, which breaks once a row has more: take the first one. New: picking a list, reading the shown places, hovering, clicking, holding and touching a place, clicking an arrow. The spell book's readers are in `spell-book.utils.js`; `anArtifactDefinition` and `aWarMachineDefinition` in `builders.js`.
+- **Demo map:** check that a red hero wears something in each list for the screenshots; else set it in the screenshot's own scenario.
+- **Work in progress:** PR #383 moves the event imports of `hero-artifacts.module.js`, `hero-screen-view.module.js` and `hero-exchange-view.module.js`, PR #370 and the session on 10.7.1 add screens to `index.html`, `events.js` and `styles.css`: neighbouring lines only. The session on 7.9.2 works on the computer heroes.
+
+### Scenarios (2.6.3)
+
+`tests/behavior/behavior.kingdom-overview-artifacts.test.js` (new)
+
+The lists
+- shows the equipped artifacts first, each in its place
+- "Miscellaneous" shows the misc artifacts, the war machines and the spell book
+- "In Backpack" shows the backpack's first eight artifacts in order
+- picking a list in one hero's row leaves the other heroes' rows as they were
+- the picked list is still shown after opening and closing the hero's screen
+- opening the overview again starts at the equipped artifacts
+- shows a place locked by a combination as locked
+- shows a spell book's place empty for a hero without one
+
+The backpack's arrows
+- the right arrow shows the second to the ninth of nine artifacts
+- the left arrow shows the ninth and then the first seven
+- the arrows turn the backpack of the row's hero, not the selected one's
+- pressing Enter again on an arrow moves the backpack again
+- the arrows are greyed out with eight artifacts or fewer
+- the hero screen shows the order the backpack was left in
+
+The spell book
+- clicking it opens that hero's spell book
+- its hero is the selected one back on the map
+- casting an adventure spell from it closes the overview
+
+The status bar
+- says what each of the three buttons shows
+- names an artifact
+- says "Empty" over an empty place
+
+Holding the right button
+- on an artifact shows its name and description until the button is let go
+- on each of the three buttons shows its help
+- on the spell book shows its help
+- on an empty place shows nothing
+- on a locked place shows nothing
+
+Holding a finger
+- on an artifact shows its description until the finger lifts
+
+`tests/behavior/behavior.kingdom-overview.test.js` (added to)
+- an artifact moved to the backpack on the hero screen has moved in the overview
