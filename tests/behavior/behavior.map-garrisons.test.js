@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { screen, within } from '@testing-library/dom'
+import { within } from '@testing-library/dom'
 import { describe, expect, test } from 'vitest'
 
 import {
@@ -8,7 +8,6 @@ import {
   expectNoPreview,
   getGarrisonEntity,
   getMapCursor,
-  holdRightButtonOn,
   hoverTile,
   readOwnerFlags
 } from './adventure-map.utils.js'
@@ -27,13 +26,13 @@ import {
   moveActiveStackTo,
   queryBattleScreen,
   readBattleResultsSide,
-  readBattleStacks,
+  readBattleStackNames,
   retreat,
   waitForBattleResults,
   winBattle
 } from './battle.utils.js'
 import { ARMY_THAT_WINS, aGarrison, aHero, aScenario, aTown } from './builders.js'
-import { closeGarrisonWindow } from './garrison-window.utils.js'
+import { closeGarrisonWindow, readGarrisonPopup } from './garrison-window.utils.js'
 import { clickHeroInHeroList } from './hero-screen.utils.js'
 import { releaseRightButton } from './town-screen.utils.js'
 
@@ -99,11 +98,6 @@ const aScenarioWithTaverns = (taverns, garrison, army = ARMY_THAT_WINS) =>
 
 const aBlueGarrison = () => aGarrison().withCreatures(PIKEMEN_AND_ARCHERS).ownedBy('blue')
 
-async function readGarrisonPopup(user) {
-  await holdRightButtonOn(user, ENTRANCE.x, ENTRANCE.y)
-  return screen.getByRole('tooltip')
-}
-
 async function setupApp(scenario = aPassScenario(), { eventLog } = {}) {
   return setupMovementBehaviorApp({
     loadGameOptions: scenario.build(),
@@ -123,11 +117,6 @@ async function captureGarrison(user) {
   await waitMs()
   await closeGarrisonWindow(user)
 }
-
-const readBattleStackNames = () =>
-  readBattleStacks()
-    .map(({ stack }) => stack)
-    .sort()
 
 // The Angel (speed 12) moves first, to where the Swordsmen (speed 5) walk up and attack it; its
 // strike back kills 2 of them.
@@ -302,7 +291,7 @@ describe('map garrisons behavior', () => {
     test("shows the player's own garrison with the exact number in each stack", async () => {
       const { user } = await setupApp(aPassScenario({ owner: 'red' }))
 
-      const popup = await readGarrisonPopup(user)
+      const popup = await readGarrisonPopup(user, ENTRANCE)
 
       expect(within(popup).getByRole('heading').textContent).toBe('Garrison')
       expect(readArmySlots(popup, 'Garrison')).toEqual([
@@ -319,7 +308,7 @@ describe('map garrisons behavior', () => {
     test("shows another player's garrison as empty when the player has no Tavern", async () => {
       const { user } = await setupApp(aScenarioWithTaverns(0, aBlueGarrison()))
 
-      const popup = await readGarrisonPopup(user)
+      const popup = await readGarrisonPopup(user, ENTRANCE)
 
       expect(within(popup).getByRole('heading').textContent).toBe('Garrison')
       expect(readArmySlots(popup, 'Garrison')).toEqual(['', '', '', '', '', '', ''])
@@ -328,7 +317,7 @@ describe('map garrisons behavior', () => {
     test("shows another player's garrison's creatures without their sizes when the player has one Tavern", async () => {
       const { user } = await setupApp(aScenarioWithTaverns(1, aBlueGarrison()))
 
-      const popup = await readGarrisonPopup(user)
+      const popup = await readGarrisonPopup(user, ENTRANCE)
 
       expect(readArmySlots(popup, 'Garrison')).toEqual(['Pikemen', '', 'Archers', '', '', '', ''])
     })
@@ -339,7 +328,7 @@ describe('map garrisons behavior', () => {
     ])("shows %s garrison's sizes as words when the player has two Taverns", async (_whose, owner) => {
       const { user } = await setupApp(aScenarioWithTaverns(2, aBlueGarrison().ownedBy(owner)))
 
-      const popup = await readGarrisonPopup(user)
+      const popup = await readGarrisonPopup(user, ENTRANCE)
 
       expect(readArmySlots(popup, 'Garrison')).toEqual([
         'Pikemen Pack',
@@ -356,12 +345,16 @@ describe('map garrisons behavior', () => {
       const { user } = await setupApp(
         aScenarioWithTaverns(2, aGarrison().withCreatures(SWORDSMEN), ONE_ANGEL)
       )
-      expect(readArmySlots(await readGarrisonPopup(user), 'Garrison')[0]).toBe('Swordsmen Lots')
+      expect(readArmySlots(await readGarrisonPopup(user, ENTRANCE), 'Garrison')[0]).toBe(
+        'Swordsmen Lots'
+      )
       await releaseRightButton(user)
 
       await retreatAfterSwordsmenLoseTwo(user)
 
-      expect(readArmySlots(await readGarrisonPopup(user), 'Garrison')[0]).toBe('Swordsmen Pack')
+      expect(readArmySlots(await readGarrisonPopup(user, ENTRANCE), 'Garrison')[0]).toBe(
+        'Swordsmen Pack'
+      )
     })
 
     test("shows the scenario's own title and description under the creatures", async () => {
@@ -375,7 +368,7 @@ describe('map garrisons behavior', () => {
         )
       )
 
-      const popup = await readGarrisonPopup(user)
+      const popup = await readGarrisonPopup(user, ENTRANCE)
 
       const title = within(popup).getByText('The northern pass')
       expect(title.nextElementSibling.textContent).toBe('Blue has held it for years.')

@@ -108,7 +108,7 @@ Checked against the Heroes 3 wiki's raw page source (`Garrison`) and an open-sou
 - **In the scenario**: `"owner": "blue"`, as a mine or town has. Without it the garrison is neutral, as now.
 - **No new saved fact**: the owner at the start comes from the scenario, later ones from `fact.garrison.captured`; `fact.player.vanquished` makes it neutral.
 - **The cursor** over the player's own garrison is the horse of a place to visit, as over an empty one now; the swords stay for one the hero has to fight.
-- **Computer heroes** walk through their own player's garrisons, since they use the same routes. One they would have to fight is still a wall to them (7.17.11, 7.17.12).
+- **Computer heroes** walk through their own player's garrisons, since they use the same routes. One they would have to fight they attack when they are strong enough (7.17.11, 7.17.12; see `docs/notes/2026-12-25-computer-garrisons.md`).
 - **Not yet**: the popup and the status bar don't name the owner; nor does the minimap (7.17.5).
 
 ## How it is built

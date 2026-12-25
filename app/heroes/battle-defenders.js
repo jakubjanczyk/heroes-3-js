@@ -23,7 +23,7 @@ import { splitMonster } from '../../game/heroes/monster-stacks.js'
 import { createSiegeWalls } from '../../game/heroes/siege-walls.js'
 import { spellDamage } from '../../game/heroes/spell-book.js'
 import { heroById } from '../../game/heroes/state/hero-details.js'
-import { isMagicBlockedAt } from '../../game/heroes/state/map-objects.js'
+import { garrisonOwner, isMagicBlockedAt } from '../../game/heroes/state/map-objects.js'
 import {
   builtIn,
   townGarrison as garrisonOf,
@@ -232,6 +232,7 @@ const townGarrison = {
 // The hero stays on the tile next to it.
 const mapGarrison = {
   ...anyGarrison,
+  owner: ({ started, state }) => garrisonOwner(state.get(), started.entityId),
   blocksMagic: ({ started: { entityType }, definitions }) =>
     Boolean(definitions.garrisons?.[entityType]?.blocksMagic),
   win({ emit, state, heroId, started: { entityId } }) {

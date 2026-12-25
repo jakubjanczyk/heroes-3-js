@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { screen, within } from '@testing-library/dom'
+import { screen } from '@testing-library/dom'
 import { describe, expect, test } from 'vitest'
 
 import {
@@ -33,14 +33,15 @@ import {
   castSpellAt,
   clickBattleButton,
   closeBattleResults,
+  closeResultsAndWait,
   getBattleButton,
-  getBattleScreen,
   LOWEST_ROLLS,
   moveActiveStackTo,
   playOnToNextRound,
   queryBattleScreen,
   querySurrenderDialog,
   readActiveStack,
+  readBattleHeroes,
   readBattleQuestion,
   readBattleResultsMessage,
   readBattleResultsSide,
@@ -258,16 +259,6 @@ async function winWithAutoCombat(user) {
   await waitForBattleResults()
 }
 
-async function closeResultsAndWait(user) {
-  await closeBattleResults(user)
-  await waitMs(COMPUTER_TURN_MS)
-}
-
-const readBattleHeroes = () =>
-  within(getBattleScreen())
-    .getAllByRole('img', { name: new RegExp(`^(${HERO}|${BLUE_HERO})$`) })
-    .map((figure) => figure.getAttribute('aria-label'))
-
 describe('computer heroes attacking the player behavior', () => {
   describe('choosing a fight', () => {
     // Ten Skeletons are worth 600, and a tenth more is 660. Twelve Weaklings are worth 720.
@@ -308,7 +299,7 @@ describe('computer heroes attacking the player behavior', () => {
     test("the battle screen opens during blue's turn, blue's hero on the left and the red hero on the right", async () => {
       await startBlueAttack(aFightTheRedHeroWins())
 
-      expect({ heroes: readBattleHeroes(), turn: readTurnBox().name }).toEqual({
+      expect({ heroes: readBattleHeroes(HERO, BLUE_HERO), turn: readTurnBox().name }).toEqual({
         heroes: [BLUE_HERO, HERO],
         turn: "Blue player's turn"
       })

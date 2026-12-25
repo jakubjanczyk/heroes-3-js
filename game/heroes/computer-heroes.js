@@ -8,8 +8,7 @@ import {
   heroTile,
   isRemoved,
   isTileExplored,
-  unexploredTilesInSight,
-  viewingPlayer
+  unexploredTilesInSight
 } from '../state/queries.js'
 import { hasFullBackpack } from './artifacts.js'
 import { computerChoiceAt } from './computer-choices.js'
@@ -37,7 +36,6 @@ import {
   dwellingGuardsAgainst,
   dwellingOwner,
   garrisonCreatures,
-  garrisonOwner,
   isGarrisonDefendedAgainst,
   mineOwner,
   monsterCount,
@@ -124,10 +122,8 @@ function canBeatObjectGuards(state, target, { heroId, definitions }) {
   )
 }
 
-// The player's garrison is left alone: a battle against it would be fought without the player.
 function canTakeGarrison(state, target, { player, heroId, definitions }) {
   return (
-    garrisonOwner(state, target.id) !== viewingPlayer(state) &&
     isGarrisonDefendedAgainst(state, target.id, player) &&
     canBeat({
       hero: heroById(state, heroId),
