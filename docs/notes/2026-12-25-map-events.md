@@ -177,7 +177,7 @@ In the engine only:
 - **A full backpack, a full army, eight skills**: as for the box (`docs/notes/2026-12-06-pickups.md`, 7.12.4).
 - **One event per tile, and not on another object's tile.** The game's editor may allow both; not checked.
 - **Morale and luck** it gives are listed as "Event Visit" in the hero's popups, as other objects are by their name.
-- **Demo map**: one one-time event for red at (1, 5), a free tile two steps from Valeska once they have taken the Boots of Speed at (2, 4), with some gold and a message in our own wording.
+- **Demo map**: one one-time event for red at (1, 5), a free tile two steps from Lord Haart once they have taken the Boots of Speed at (2, 4), with some gold and a message in our own wording.
 
 ## For the build (7.22.2a)
 
