@@ -5,6 +5,8 @@ import { giveUpCreatures } from '../creature-recruitment.js'
 import { getHeroPrimarySkills, PRIMARY_SKILLS } from '../primary-skills.js'
 import { resourcesOf } from '../state/kingdoms.js'
 import { hasBeenInside, isQuestCompleted, visitableValues } from '../state/map-objects.js'
+import { isTargetBeatenBy, questTarget } from '../state/quest-targets.js'
+import { isHeroNamedBeatenBy } from '../state/scenario-goal.js'
 import { canAfford } from '../treasury.js'
 import { listOf } from '../word-lists.js'
 import { boxContentsGroups } from './box-contents.js'
@@ -79,6 +81,25 @@ const QUEST_KINDS = Object.freeze({
     pay: (player, { state, heroId }) => (heroOwner(state, heroId) === player ? FREE : null),
     describe: (player) => player,
     pictured: (player) => ({ type: 'wantedFlag', player })
+  },
+  beatenHero: {
+    pay: (name, { state, heroId }) =>
+      isHeroNamedBeatenBy(state, name, heroOwner(state, heroId)) ? FREE : null,
+    describe: (name) => name,
+    pictured: (name) => ({ type: 'wantedHero', name })
+  },
+  beatenMonster: {
+    pay: (entityId, { state, heroId }) =>
+      isTargetBeatenBy(state, entityId, heroOwner(state, heroId)) ? FREE : null,
+    describe: (entityId, definitions, state) => {
+      const { creature } = questTarget(state, entityId)
+      return definitions.monsters?.[creature]?.namePlural ?? creature
+    },
+    region: (entityId, state) => questTarget(state, entityId).region,
+    pictured: (entityId, state) => ({
+      type: 'wantedCreature',
+      creature: questTarget(state, entityId).creature
+    })
   }
 })
 
@@ -101,7 +122,11 @@ function questText({ state, entity, definitions }, quest, key) {
   return fillText(
     quest ? texts[quest.kind][key] : texts[key],
     definition,
-    { ...values, wanted: quest?.describe(quest.wanted, definitions) },
+    {
+      ...values,
+      wanted: quest?.describe(quest.wanted, definitions, state),
+      region: quest?.region?.(quest.wanted, state)
+    },
     definitions
   )
 }
@@ -137,7 +162,7 @@ export function visitQuestGiver(context) {
   }
 
   const isTold = hasBeenInside(state, entity.id, heroOwner(state, heroId))
-  const pictured = [quest.pictured(quest.wanted)].flat()
+  const pictured = [quest.pictured(quest.wanted, state)].flat()
   const payment = quest.pay(quest.wanted, context)
   if (!payment) {
     const text = questText(context, quest, isTold ? 'progress' : 'quest')

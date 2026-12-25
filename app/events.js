@@ -133,6 +133,7 @@ export const APP_FACT_HERO_SLEPT = 'fact.hero.slept'
 export const APP_FACT_HERO_WOKE = 'fact.hero.woke'
 export const APP_FACT_ROUTE_PLANNED = 'fact.route.planned'
 export const APP_FACT_MOVEMENT_POINTS_CHANGED = 'fact.hero.movementPoints.changed'
+// `player` is whose hero made a monster leave the map, beaten, fled or joined.
 export const APP_FACT_ENTITY_REMOVED = 'fact.entity.removed'
 export const APP_FACT_ENTITIES_ADDED = 'fact.entities.added'
 export const APP_FACT_PREVIEW_TARGET_SELECTED = 'fact.preview.target.selected'

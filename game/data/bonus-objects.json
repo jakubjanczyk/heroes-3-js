@@ -1580,6 +1580,18 @@
           "progress": "Your flag is not {wanted}.  I have nothing for you.  Begone!",
           "complete": "Ah, one who bears the {wanted} flag.  Here is a prize for you.  Do you accept?",
           "rollover": "(seeks hero with {wanted} flag)"
+        },
+        "beatenHero": {
+          "quest": "I was once rich and famous, but {wanted} the terrible was my downfall.  I lost my lands, I lost my title, and I lost my family.  Please, bring the villain to justice.",
+          "progress": "Oh, I wish you brought better news.  It aches my heart that {wanted} still roams free.",
+          "complete": "I thought the day would never come!  {wanted} is no more.  Please, will you accept this reward?",
+          "rollover": "(defeat {wanted})"
+        },
+        "beatenMonster": {
+          "quest": "{wanted} are menacing the {region} region of this land.  If you could be so bold as to defeat them, I would reward you richly.",
+          "progress": "Don't lose heart.  Defeating the {wanted} is a difficult task, but you will surely succeed.",
+          "complete": "At last, you defeated the {wanted}, and the countryside is safe again!  Are you ready to accept the reward?",
+          "rollover": "(defeat {wanted})"
         }
       },
       {
@@ -1625,6 +1637,18 @@
           "progress": "Your flag is not {wanted}.  I have nothing for you.  Begone!",
           "complete": "Ah, one who bears the {wanted} flag.  Here is a prize for you.  Do you accept?",
           "rollover": "(seeks hero with {wanted} flag)"
+        },
+        "beatenHero": {
+          "quest": "Long ago I was in love, but {wanted} killed my sweetheart.  Please, destroy this evil villian so I may live the rest of my life knowing my love's killer has been brought to justice.",
+          "progress": "Still, the murder of my love, {wanted} is left to freely wander the world.",
+          "complete": "Now I may continue with my sad life, that {wanted} has been brought to justice.  For this comfort would you accept a reward?",
+          "rollover": "(defeat {wanted})"
+        },
+        "beatenMonster": {
+          "quest": "A group of {wanted} have driven us from our homes.  If you could drive them off we could go home, and would leave you with great rewards.",
+          "progress": "The {wanted} have not been driven off.  Until then we cannot go home.",
+          "complete": "The {wanted} are gone from our home and we can return!  Will you accept this reward?",
+          "rollover": "(defeat {wanted})"
         }
       },
       {
@@ -1670,6 +1694,18 @@
           "progress": "Your flag is not {wanted}.  I have nothing for you.  Begone!",
           "complete": "Ah, one who bears the {wanted} flag.  Here is a prize for you.  Do you accept?",
           "rollover": "(seeks hero with {wanted} flag)"
+        },
+        "beatenHero": {
+          "quest": "We were driven from our home by {wanted}.  If you could make sure they will never bother us again we would reward you greatly.",
+          "progress": "{wanted} is still out there and can harm us.  Not until they are gone will we leave.",
+          "complete": "We are finally able to return to our home, no that {wanted} has been defeated.  Would you accept a reward as a token of our gratitude?",
+          "rollover": "(defeat {wanted})"
+        },
+        "beatenMonster": {
+          "quest": "In order to get to my sick mother I have to get by the {wanted} first.  I am not a great warrior, but could reward you if the path was cleared.",
+          "progress": "My route is still infested with {wanted}.  Please hurry, mother becomes more ill each day.",
+          "complete": "The route is clear, I thank you deeply.  Take this as a symbol of my gratitude.",
+          "rollover": "(defeat {wanted})"
         }
       }
     ]

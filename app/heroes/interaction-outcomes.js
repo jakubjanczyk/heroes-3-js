@@ -245,8 +245,8 @@ function battleWithMonsters(outcome) {
   }
 }
 
-function groupLeaves(outcome) {
-  return { type: APP_FACT_ENTITY_REMOVED, detail: { entityId: outcome.entityId } }
+function groupLeaves({ entityId, player }) {
+  return { type: APP_FACT_ENTITY_REMOVED, detail: { entityId, player } }
 }
 
 function askToPursue(outcome) {

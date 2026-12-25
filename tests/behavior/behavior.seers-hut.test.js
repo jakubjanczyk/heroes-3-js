@@ -2,12 +2,14 @@
 import { describe, expect, test } from 'vitest'
 import {
   confirmTileClickByDispatch,
+  expectMonsterNotPresent,
   holdRightButtonOn,
   hoverTile,
   readInfoPopupLines
 } from './adventure-map.utils.js'
 import {
   answerMessage,
+  clickEndTurn,
   closeInteractionModal,
   endTurns,
   expectResourceTotal,
@@ -27,9 +29,27 @@ import {
   createMemoryEventLog,
   flushMicrotasks,
   readGameData,
-  setupMovementBehaviorApp
+  setupMovementBehaviorApp,
+  waitMs
 } from './app.utils.js'
-import { aBonusObject, aHero, anArtifactDefinition, aScenario } from './builders.js'
+import {
+  closeBattleResults,
+  LOWEST_ROLLS,
+  pickSpell,
+  shootAt,
+  waitForBattleResults,
+  winBattle
+} from './battle.utils.js'
+import {
+  ARMY_THAT_WINS,
+  aBonusObject,
+  aCreatureDefinition,
+  aHero,
+  aMonster,
+  anArtifactDefinition,
+  aScenario,
+  aTown
+} from './builders.js'
 import {
   clickHeroInHeroList,
   closeHeroScreen,
@@ -52,6 +72,31 @@ const LEVEL_TWO_EXPERIENCE = 1000
 const LEVEL_THREE_EXPERIENCE = 2000
 const FULL_BACKPACK = new Array(65).fill('AXE')
 const FULL_BACKPACK_BUT_ONE = new Array(64).fill('AXE')
+
+// Shoots before anything else moves, and is worth so much that what it leaves of a weak army flees.
+const CRUSHER = aCreatureDefinition()
+  .withName('Crusher')
+  .withNamePlural('Crushers')
+  .withAttack(0)
+  .withDamage({ min: 10, max: 10 })
+  .withSpeed(20)
+  .withAbilities(['ranged'])
+  .withShots(12)
+  .withAiValue(10000)
+  .build()
+
+const SPRINTER = aCreatureDefinition()
+  .withName('Sprinter')
+  .withNamePlural('Sprinters')
+  .withAttack(0)
+  .withDefense(0)
+  .withDamage({ min: 1, max: 1 })
+  .withHealth(10)
+  .withSpeed(10)
+  .withAiValue(10)
+  .build()
+
+const COMPUTER_TURN_MS = 2000
 
 const questTexts = (variant) => ({
   empty: `${variant}: {seer} is gone.`,
@@ -96,6 +141,18 @@ const questTexts = (variant) => ({
     progress: `${variant}: your flag is not {wanted}.`,
     complete: `${variant}: you bear the {wanted} flag. Accept?`,
     rollover: '(seeks hero with {wanted} flag)'
+  },
+  beatenHero: {
+    quest: `${variant}: bring {wanted} to justice.`,
+    progress: `${variant}: {wanted} still roams free.`,
+    complete: `${variant}: {wanted} is no more. Accept?`,
+    rollover: '(defeat {wanted})'
+  },
+  beatenMonster: {
+    quest: `${variant}: rid the {region} region of the {wanted}.`,
+    progress: `${variant}: the {wanted} are still there.`,
+    complete: `${variant}: the {wanted} are gone. Accept?`,
+    rollover: '(defeat {wanted})'
   }
 })
 
@@ -103,10 +160,13 @@ const hutDefinitions = {
   hero: readGameData('hero.json'),
   heroClasses: readGameData('hero-classes.json'),
   heroes: readGameData('heroes.json'),
-  monsters: readGameData('monsters.json'),
+  monsters: { ...readGameData('monsters.json'), CRUSHER, SPRINTER },
   resources: readGameData('resources.json'),
   secondarySkills: readGameData('secondary-skills.json'),
   spells: readGameData('spells.json'),
+  towns: readGameData('towns.json'),
+  buildings: readGameData('buildings.json'),
+  tavern: readGameData('tavern.json'),
   artifacts: {
     AXE: anArtifactDefinition().withName('Axe').withPrimarySkills({ attack: 2 }).build(),
     AMULET: anArtifactDefinition().withName('Amulet').withSlot('NECKLACE').build(),
@@ -157,30 +217,33 @@ const aSeerHero = () =>
 const aHut = () =>
   aBonusObject().withId('hut').withType('HUT').withSeer('Abraham').withVariant(0).at(2, 1)
 
+const stack = (creature, count) => ({ creature, count })
+
 // The hut's entrance is at (2, 1) with the hero right below it; the camp at (4, 1) adds 1 Attack.
 function setupHutMap({
   quest,
   reward,
   hut = aHut(),
   hero = aSeerHero(),
-  otherHeroes = [],
+  others = [],
+  size = [5, 3],
   startingResources = {},
   random,
   eventLog
 } = {}) {
   return setupMovementBehaviorApp({
     loadGameOptions: aScenario()
-      .withSize(5, 3)
+      .withSize(...size)
       .withEntities(
         hero.at(2, 2),
-        ...otherHeroes,
+        ...others,
         quest ? hut.withQuest(quest).withReward(reward ?? { experience: 500 }) : hut,
         aBonusObject().withId('camp').withType('CAMP').at(4, 1)
       )
       .withDefinitions(hutDefinitions)
       .withStartingResources(startingResources)
       .build(),
-    appConfig: random ? { random } : {},
+    appConfig: { fadeOutMsByKind: { MONSTER: 0 }, ...(random ? { random } : {}) },
     eventLog
   })
 }
@@ -244,6 +307,34 @@ async function readPopupOnHut(user) {
   return lines
 }
 
+const anEnemyHero = (army = [stack('PIKEMAN', 1)]) =>
+  aHero().withId('hero-3').withName('Edric').ownedBy('blue').withArmy(army).at(3, 2)
+
+// A computer's hero retreats only when a tavern can take it in.
+const aTavernTown = () =>
+  aTown().withId('blue-town').ownedBy('blue').withBuildings(['TAVERN']).at(9, 8)
+
+const skeletons = () => aMonster().withId('skeletons').withType('SKELETON').withCount(10).at(3, 2)
+
+const aHunt = (quest, others) => ({
+  quest,
+  hero: aSeerHero().withArmy(ARMY_THAT_WINS),
+  others,
+  size: [12, 12],
+  random: LOWEST_ROLLS
+})
+const aHeroHunt = (enemy = anEnemyHero(), ...others) =>
+  aHunt({ beatenHero: 'Edric' }, [enemy, ...others])
+const aMonsterHunt = (monster, ...others) =>
+  aHunt({ beatenMonster: 'skeletons' }, [monster, ...others])
+
+async function beatTheTarget(user) {
+  await walkTo(3, 2)
+  await waitMs()
+  await winBattle(user)
+  await waitMs()
+}
+
 const ATTACK_THREE = { primarySkills: { attack: 3 } }
 const DONE_AT_ONCE = { level: 1 }
 
@@ -271,7 +362,7 @@ describe("A Seer's Hut", () => {
   test("reminds another of the player's heroes too, without telling the quest again", async () => {
     const { user } = await setupHutMap({
       quest: { level: 5 },
-      otherHeroes: [aHero().withId('hero-2').withName('Valeska').at(1, 2)]
+      others: [aHero().withId('hero-2').withName('Valeska').at(1, 2)]
     })
     await visitAndLeave(user)
 
@@ -670,7 +761,7 @@ describe('What a seer asks for', () => {
   test("a hero: turns away another of the player's heroes", async () => {
     const { user } = await setupHutMap({
       quest: { hero: 'Valeska' },
-      otherHeroes: [aSecondHero()]
+      others: [aSecondHero()]
     })
     await visitAndLeave(user)
 
@@ -683,7 +774,7 @@ describe('What a seer asks for', () => {
   test('a hero: offers the reward to the hero the seer wants', async () => {
     const { user } = await setupHutMap({
       quest: { hero: 'Valeska' },
-      otherHeroes: [aSecondHero()]
+      others: [aSecondHero()]
     })
     await visitAndLeave(user)
 
@@ -721,6 +812,145 @@ describe('What a seer asks for', () => {
 
     expect(readMessage()).toBe('First: you bear the red flag. Accept?')
     expect(readMessageButtons()).toEqual(['Yes', 'No'])
+  })
+
+  test('beating a hero: names and pictures the hero the seer wants beaten', async () => {
+    await setupHutMap(aHeroHunt())
+
+    await visitHut()
+
+    expect(readMessage()).toBe('First: bring Edric to justice.')
+    expect(readMessagePictures()).toEqual(['Edric'])
+  })
+
+  test('beating a hero: offers the reward once the player has beaten them', async () => {
+    const { user } = await setupHutMap(aHeroHunt())
+    await visitAndLeave(user)
+    await beatTheTarget(user)
+
+    await visitHut()
+
+    expect(readMessage()).toBe('First: Edric is no more. Accept?')
+    expect(readMessageButtons()).toEqual(['Yes', 'No'])
+  })
+
+  test('beating a hero: offers the reward once they have retreated from the player', async () => {
+    const { user } = await setupHutMap({
+      ...aHeroHunt(anEnemyHero([stack('SPRINTER', 15)]), aTavernTown()),
+      hero: aSeerHero().withArmy([stack('CRUSHER', 10)])
+    })
+    await visitAndLeave(user)
+    await walkTo(3, 2)
+    await waitMs()
+    await shootAt(user, 6, 15)
+    await waitForBattleResults()
+    await closeBattleResults(user)
+
+    await visitHut()
+
+    expect(readMessage()).toBe('First: Edric is no more. Accept?')
+  })
+
+  test('beating monsters: names and pictures the creatures, with no number', async () => {
+    await setupHutMap(aMonsterHunt(skeletons().at(4, 4)))
+
+    await visitHut()
+
+    expect(readMessage()).toBe('First: rid the central region of the Skeletons.')
+    expect(readMessagePictures()).toEqual(['Skeletons'])
+  })
+
+  test.each([
+    { region: 'northern', x: 7, y: 3 },
+    { region: 'northeastern', x: 8, y: 3 },
+    { region: 'eastern', x: 8, y: 4 },
+    { region: 'southeastern', x: 8, y: 8 },
+    { region: 'southern', x: 4, y: 8 },
+    { region: 'southwestern', x: 3, y: 8 },
+    { region: 'western', x: 3, y: 7 },
+    { region: 'northwestern', x: 0, y: 3 },
+    { region: 'central', x: 7, y: 7 }
+  ])('beating monsters: says they are in the $region part of the map', async ({ region, x, y }) => {
+    await setupHutMap(aMonsterHunt(skeletons().at(x, y)))
+
+    await visitHut()
+
+    expect(readMessage()).toBe(`First: rid the ${region} region of the Skeletons.`)
+  })
+
+  test('beating monsters: offers the reward once the player has beaten them', async () => {
+    const { user } = await setupHutMap(aMonsterHunt(skeletons()))
+    await beatTheTarget(user)
+
+    await visitHut()
+    await closeInteractionModal(user)
+
+    expect(readMessage()).toBe('First: the Skeletons are gone. Accept?')
+    expect(readMessageButtons()).toEqual(['Yes', 'No'])
+  })
+
+  test('beating monsters: offers the reward once they have fled from the player', async () => {
+    const { user } = await setupHutMap(
+      aMonsterHunt(skeletons().withNeverFlees(false).withDisposition('HOSTILE'))
+    )
+    await walkTo(3, 2)
+    await answerMessage(user, 'No')
+    await waitMs()
+
+    await visitHut()
+    await closeInteractionModal(user)
+
+    expect(readMessage()).toBe('First: the Skeletons are gone. Accept?')
+  })
+
+  test('beating monsters: offers the reward once they have joined the player', async () => {
+    const { user } = await setupHutMap(
+      aMonsterHunt(skeletons().withNeverFlees(false).withDisposition('COMPLIANT'))
+    )
+    await walkTo(3, 2)
+    await answerMessage(user, 'Yes')
+    await waitMs()
+
+    await visitHut()
+    await closeInteractionModal(user)
+
+    expect(readMessage()).toBe('First: the Skeletons are gone. Accept?')
+  })
+
+  test("beating monsters: offers the reward when they fell together with the hero's last stack", async () => {
+    const { user } = await setupHutMap({
+      ...aMonsterHunt(skeletons(), aSecondHero()),
+      hero: aSeerHero()
+        .withPrimarySkills({ attack: 0, defense: 0, power: 10, knowledge: 10 })
+        .withArmy([stack('PIKEMAN', 1)])
+        .withSpells(['ARMAGEDDON'])
+    })
+    await walkTo(3, 2)
+    await waitMs()
+    await pickSpell(user, 'Armageddon')
+    await waitForBattleResults()
+    await closeBattleResults(user)
+
+    await visitHut()
+    await closeInteractionModal(user)
+
+    expect(readMessage()).toBe('First: the Skeletons are gone. Accept?')
+  })
+
+  test('beating monsters: is not done when another player beat them', async () => {
+    const { user } = await setupHutMap({
+      ...aMonsterHunt(skeletons().at(27, 2), anEnemyHero([stack('ANGEL', 1)]).at(24, 2)),
+      size: [30, 3]
+    })
+    await visitAndLeave(user)
+    await clickEndTurn(user)
+    await waitMs(COMPUTER_TURN_MS)
+    expectMonsterNotPresent('skeletons')
+
+    await visitHut()
+
+    expect(readMessage()).toBe('First: the Skeletons are still there.')
+    expect(readMessageButtons()).toEqual(['OK'])
   })
 })
 
@@ -934,6 +1164,30 @@ describe('More on the reward', () => {
 })
 
 describe('After a reload', () => {
+  test('a beaten hero still counts', async () => {
+    const eventLog = createMemoryEventLog()
+    const { user } = await setupHutMap({ ...aHeroHunt(), eventLog })
+    await beatTheTarget(user)
+
+    const { user: reloadedUser } = await setupHutMap({ ...aHeroHunt(), eventLog })
+    await visitHut()
+    await closeInteractionModal(reloadedUser)
+
+    expect(readMessage()).toBe('First: Edric is no more. Accept?')
+  })
+
+  test('beaten monsters still count', async () => {
+    const eventLog = createMemoryEventLog()
+    const { user } = await setupHutMap({ ...aMonsterHunt(skeletons()), eventLog })
+    await beatTheTarget(user)
+
+    const { user: reloadedUser } = await setupHutMap({ ...aMonsterHunt(skeletons()), eventLog })
+    await visitHut()
+    await closeInteractionModal(reloadedUser)
+
+    expect(readMessage()).toBe('First: the Skeletons are gone. Accept?')
+  })
+
   test.each([
     {
       handedOver: 'artifacts',

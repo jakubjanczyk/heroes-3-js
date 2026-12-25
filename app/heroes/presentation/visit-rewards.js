@@ -47,6 +47,10 @@ const PICTURES_BY_GAIN = Object.freeze({
       picture: primarySkillPictureUrl(key)
     })),
   wantedHero: ({ name }) => [{ label: name, caption: [name], initials: name.charAt(0) }],
+  wantedCreature: ({ creature }, definitions) => {
+    const name = definitions.monsters?.[creature]?.namePlural ?? creature
+    return [{ label: name, caption: [], initials: initialsOf(name) }]
+  },
   wantedFlag: ({ player }) => [{ label: `${playerName(player)} flag`, caption: [], player }],
   secondarySkill: ({ skill, level }, definitions) => {
     const learned = describeSecondarySkill({ skill, level }, definitions)
