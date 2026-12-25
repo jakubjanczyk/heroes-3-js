@@ -1,9 +1,9 @@
 import {
   describeStack,
+  getGarrison,
+  getGarrisonSeenWithTaverns,
   getHeroArmy,
-  getHeroArmyBySize,
-  getTownGarrison,
-  getTownGarrisonSeenWithTaverns
+  getHeroArmyBySize
 } from '../../../game/heroes/hero-army.js'
 import { getInfoPopupLines } from '../../../game/heroes/info-popup-text.js'
 import { getHeroLuck, getHeroMorale } from '../../../game/heroes/morale-and-luck.js'
@@ -136,13 +136,13 @@ export const registerInfoPopupModule = defineModule(
         isViewingPlayersTown(state.get(), entity.id) ||
         seenThroughVisions(state.get(), entity, definitions)
       ) {
-        return { name, hall, fort, goldIncome, garrison: getTownGarrison({ entity, definitions }) }
+        return { name, hall, fort, goldIncome, garrison: getGarrison({ entity, definitions }) }
       }
       const taverns = tavernCountOf(state.get(), viewingPlayer(state.get()))
       return {
         name,
         fort,
-        garrison: getTownGarrisonSeenWithTaverns({ entity, definitions, taverns })
+        garrison: getGarrisonSeenWithTaverns({ entity, definitions, taverns })
       }
     }
 
