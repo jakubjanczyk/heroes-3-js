@@ -1303,7 +1303,7 @@ In three parts; see `docs/notes/2026-12-18-creature-banks.md`:
     - [x] 7.14.5c Beating a given hero or a given group of monsters; it counts for the player who beat them, whichever of their heroes comes back
   - [x] 7.14.6 Quest Guard: the same quests, but it blocks the way and goes away once passed; see `docs/notes/2026-12-22-seers-hut.md`, 7.14.6
 - [ ] 7.14.7 Quest Log, in two parts; see `docs/notes/2026-12-25-quest-log.md`
-  - [ ] 7.14.7a The table: the button (shown disabled since 1.3) opens the player's quests, each with who asked and what it wants
+  - [x] 7.14.7a The table: the button (shown disabled since 1.3) opens the player's quests, each with who asked and what it wants
   - [ ] 7.14.7b A click in the table shows the hut, the guard or what is to be beaten on the map; the log opens from the hero screen too
 - [ ] The computer taking quests it can finish (8.4)
 

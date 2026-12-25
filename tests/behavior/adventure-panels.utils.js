@@ -114,6 +114,51 @@ export function getQuestLogButton() {
   return screen.getByRole('button', { name: 'Quest log' })
 }
 
+export function queryQuestLog() {
+  return screen.queryByRole('dialog', { name: 'Quest Log' })
+}
+
+export async function openQuestLog(user) {
+  await user.click(getQuestLogButton())
+  expect(queryQuestLog()).toBeTruthy()
+}
+
+export async function closeQuestLog(user) {
+  await user.click(within(queryQuestLog()).getByRole('button', { name: 'Close' }))
+}
+
+function questLogRows() {
+  return within(queryQuestLog()).getAllByRole('row')
+}
+
+export function readQuestLogNames() {
+  return questLogRows().map((row) => within(row).getByRole('rowheader').textContent)
+}
+
+const questLogPictures = (row) => within(within(row).getByRole('cell')).getAllByRole('img')
+
+// Per quest, what it wants, e.g. [['10 Pikemen'], ['Axe', 'Helm']].
+export function readQuestLogWanted() {
+  return questLogRows().map((row) =>
+    questLogPictures(row).map((picture) => picture.getAttribute('aria-label'))
+  )
+}
+
+export function readQuestLogCrossedOut() {
+  return questLogRows()
+    .flatMap(questLogPictures)
+    .filter((picture) => picture.getAttribute('aria-description') === 'To be beaten')
+    .map((picture) => picture.getAttribute('aria-label'))
+}
+
+export async function hoverInQuestLog(user, name) {
+  await user.hover(within(queryQuestLog()).getByRole('img', { name }))
+}
+
+export function readQuestLogStatusBar() {
+  return within(queryQuestLog()).getByRole('status', { name: 'Quest Log status' }).textContent
+}
+
 export function getSystemOptionsButton() {
   return screen.getByRole('button', { name: 'System options' })
 }

@@ -38,6 +38,7 @@ import { registerMinimapShieldViewModule } from './modules/minimap-shield-view.m
 import { registerMinimapViewModule } from './modules/minimap-view.module.js'
 import { registerMusicModule } from './modules/music.module.js'
 import { registerOwnerFlagViewModule } from './modules/owner-flag-view.module.js'
+import { registerQuestLogViewModule } from './modules/quest-log-view.module.js'
 import { registerRefugeeCampModule } from './modules/refugee-camp.module.js'
 import { registerRevealedPlacesViewModule } from './modules/revealed-places-view.module.js'
 import { registerScenarioInfoModule } from './modules/scenario-info.module.js'
@@ -155,6 +156,7 @@ export const heroesAppContent = Object.freeze({
     registerHeroScreenViewModule,
     registerSpellBookViewModule,
     registerTownPortalViewModule,
+    registerQuestLogViewModule,
     registerSkeletonTransformerViewModule,
     registerHeroExchangeViewModule,
     registerMusicModule
