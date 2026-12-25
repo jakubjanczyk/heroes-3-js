@@ -12,17 +12,15 @@ import {
 } from 'fast-check'
 import { describe, expect, test } from 'vitest'
 
+import { APP_FACT_WORLD_READY, APP_UI_RESTORE_STARTED } from '../../app/events.js'
+import { createGameStateStore, savedFactTypes } from '../../app/game-state.js'
+import { heroesAppContent } from '../../app/heroes/content.js'
 import {
   APP_COMMAND_BATTLE_AUTO_COMBAT_REQUESTED,
   APP_FACT_BATTLE_ENDED,
   APP_FACT_BATTLE_STARTED,
-  APP_FACT_WORLD_READY,
-  APP_UI_BATTLE_UPDATED,
-  APP_UI_RESTORE_STARTED,
-  shouldPersistFactEvent
-} from '../../app/events.js'
-import { createGameStateStore } from '../../app/game-state.js'
-import { heroesAppContent } from '../../app/heroes/content.js'
+  APP_UI_BATTLE_UPDATED
+} from '../../app/heroes/events.js'
 import { registerBattleModule } from '../../app/heroes/modules/battle.module.js'
 import { createReplayState } from '../../app/replay-state.js'
 import { createBus } from '../../engine/bus.js'
@@ -136,8 +134,8 @@ async function loadWorld(scenario) {
     url.endsWith('scenario.json')
       ? Response.json(scenario)
       : new Response(await readFile(path.join(REPO_ROOT, url)))
-  const { terrainTypes, roadTypes, primarySkills } = heroesAppContent
-  const loaded = await loadGame({ fetch, terrainTypes, primarySkills })
+  const { terrainTypes, roadTypes } = heroesAppContent
+  const loaded = await loadGame({ fetch, ...heroesAppContent })
   const built = buildWorld({
     ...loaded,
     entityBehaviors: createEntityBehaviors(heroesAppContent.entityBehaviors),
@@ -162,11 +160,12 @@ function startBattleApp(world, { rolls = 1 } = {}) {
   }
   const store = createGameStateStore({ content: heroesAppContent, config })
   const replayState = createReplayState()
+  const savedTypes = savedFactTypes(heroesAppContent)
   const savedFacts = []
   const settledViews = []
   const seenTypes = new Set()
   const bus = createBus({
-    shouldLogEvent: shouldPersistFactEvent,
+    shouldLogEvent: (type) => savedTypes.has(type),
     eventLog: { record: async (fact) => savedFacts.push(JSON.parse(JSON.stringify(fact))) },
     beforeDispatch: (event) => {
       seenTypes.add(event.type)

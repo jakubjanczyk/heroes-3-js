@@ -1,4 +1,4 @@
-import { isTown } from '../../../game/domain/entity-queries.js'
+import { isTown } from '../../../game/heroes/entity-kinds.js'
 import {
   BUY_SPELL_BOOK_QUESTION,
   extraSpellPlaces,
@@ -19,9 +19,15 @@ import { builtIn, townOwner } from '../../../game/heroes/state/towns.js'
 import { townBuildingsCatalogue } from '../../../game/heroes/town-buildings.js'
 import { activePlayer, heroIdAt } from '../../../game/state/queries.js'
 import {
+  APP_FACT_HERO_HIRED,
+  APP_FACT_WORLD_READY,
+  APP_UI_INTERACTION_MODAL_CONFIRMED,
+  APP_UI_NOTICE_OPENED
+} from '../../events.js'
+import { defineModule } from '../../modules/shared/module-runtime.js'
+import {
   APP_COMMAND_MAGE_GUILD_LEARN_REQUESTED,
   APP_COMMAND_MAGE_GUILD_OPEN_REQUESTED,
-  APP_FACT_HERO_HIRED,
   APP_FACT_HERO_SPELL_BOOK_BOUGHT,
   APP_FACT_HERO_SPELLS_LEARNED,
   APP_FACT_MAGE_GUILD_SPELLS_ROLLED,
@@ -29,12 +35,8 @@ import {
   APP_FACT_TOWN_BUILDING_BUILT,
   APP_FACT_TOWN_LEFT,
   APP_FACT_TOWN_VISITED,
-  APP_FACT_WORLD_READY,
-  APP_UI_INTERACTION_MODAL_CONFIRMED,
-  APP_UI_MAGE_GUILD_UPDATED,
-  APP_UI_NOTICE_OPENED
-} from '../../events.js'
-import { defineModule } from '../../modules/shared/module-runtime.js'
+  APP_UI_MAGE_GUILD_UPDATED
+} from '../events.js'
 import { SPELL_BOOK_PICTURE } from '../presentation/artifacts.js'
 
 const SPELL_BOOK_SUBJECT = 'mageGuild.spellBook'

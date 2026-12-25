@@ -1,4 +1,4 @@
-import { isTown } from '../../../game/domain/entity-queries.js'
+import { isTown } from '../../../game/heroes/entity-kinds.js'
 import { haveTimedEventsHappened } from '../../../game/heroes/state/timed-events.js'
 import { townIdsOf, townType } from '../../../game/heroes/state/towns.js'
 import {
@@ -10,13 +10,12 @@ import { townBuildingsCatalogue } from '../../../game/heroes/town-buildings.js'
 import { playerColors, turnNumber, viewingPlayer } from '../../../game/state/queries.js'
 import {
   APP_COMMAND_GAME_SETUP_REQUESTED,
-  APP_FACT_TIMED_EVENT_HAPPENED,
-  APP_FACT_TOWN_BUILDING_BUILT,
   APP_FACT_TURN_ENDED,
   APP_FACT_WORLD_READY,
   APP_UI_NOTICE_OPENED
 } from '../../events.js'
 import { defineModule } from '../../modules/shared/module-runtime.js'
+import { APP_FACT_TIMED_EVENT_HAPPENED, APP_FACT_TOWN_BUILDING_BUILT } from '../events.js'
 import { describeGains } from '../presentation/visit-rewards.js'
 
 const FIRST_DAY = 1

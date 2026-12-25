@@ -1,14 +1,16 @@
 import { ALTAR_CAPACITY } from '../../../game/heroes/altar-of-sacrifice.js'
 import {
-  APP_COMMAND_ALTAR_SACRIFICE_REQUESTED,
-  APP_COMMAND_MARKETPLACE_OPEN_REQUESTED,
-  APP_FACT_HERO_SECONDARY_SKILL_LEARNED,
   APP_UI_ADVENTURE_MAP_COVERED,
   APP_UI_ADVENTURE_MAP_UNCOVERED,
-  APP_UI_ALTAR_UPDATED,
   APP_UI_NOTICE_OPENED
 } from '../../events.js'
 import { defineModule } from '../../modules/shared/module-runtime.js'
+import {
+  APP_COMMAND_ALTAR_SACRIFICE_REQUESTED,
+  APP_COMMAND_MARKETPLACE_OPEN_REQUESTED,
+  APP_FACT_HERO_SECONDARY_SKILL_LEARNED,
+  APP_UI_ALTAR_UPDATED
+} from '../events.js'
 import { renderDescriptionPopup } from '../presentation/artifacts.js'
 import { showCreatureWindowUnder } from '../presentation/creature-window.js'
 import { createHoldPopup } from '../presentation/hold-popup.js'

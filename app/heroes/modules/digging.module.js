@@ -8,13 +8,12 @@ import {
 } from '../../../game/state/queries.js'
 import { createMapEntities } from '../../../game/systems/map-entities.js'
 import {
-  APP_COMMAND_HERO_DIG_REQUESTED,
-  APP_FACT_HOLE_DUG,
   APP_FACT_MOVEMENT_POINTS_CHANGED,
   APP_FACT_WORLD_READY,
   APP_UI_NOTICE_OPENED
 } from '../../events.js'
 import { defineModule } from '../../modules/shared/module-runtime.js'
+import { APP_COMMAND_HERO_DIG_REQUESTED, APP_FACT_HOLE_DUG } from '../events.js'
 
 export const registerDiggingModule = defineModule(
   ({ emit, emitAll, state }) => {

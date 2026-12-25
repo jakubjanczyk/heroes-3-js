@@ -1,13 +1,9 @@
 import { BATTLE_DEFENDER_ENEMY_HERO } from '../../../game/heroes/enemy-hero-battle.js'
 import { monolithExits } from '../../../game/heroes/monoliths.js'
 import { heroIdAt } from '../../../game/state/queries.js'
-import {
-  APP_COMMAND_MONOLITH_ENTER_REQUESTED,
-  APP_FACT_BATTLE_STARTED,
-  APP_FACT_HERO_MOVED,
-  APP_FACT_WORLD_READY
-} from '../../events.js'
+import { APP_FACT_HERO_MOVED, APP_FACT_WORLD_READY } from '../../events.js'
 import { defineModule } from '../../modules/shared/module-runtime.js'
+import { APP_COMMAND_MONOLITH_ENTER_REQUESTED, APP_FACT_BATTLE_STARTED } from '../events.js'
 
 export const registerMonolithsModule = defineModule(
   ({ emit, config, state }) => {

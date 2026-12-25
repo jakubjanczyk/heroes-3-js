@@ -1,11 +1,13 @@
-import { isGarrison } from '../../../game/domain/entity-queries.js'
 import { canDismissStack, moveStack, splitStack } from '../../../game/heroes/army-exchange.js'
 import { describeCreatureWindows } from '../../../game/heroes/creature-window.js'
+import { isGarrison } from '../../../game/heroes/entity-kinds.js'
 import { getGarrison, getHeroArmy } from '../../../game/heroes/hero-army.js'
 import { heroById } from '../../../game/heroes/state/hero-details.js'
 import { garrisonCreatures, stationedArmy } from '../../../game/heroes/state/map-objects.js'
 import { hasCreatures } from '../../../game/heroes/town-garrison.js'
 import { heroOwner, viewingPlayer } from '../../../game/state/queries.js'
+import { APP_FACT_HERO_MOVED, APP_FACT_MOVE_FINISHED, APP_FACT_WORLD_READY } from '../../events.js'
+import { defineModule } from '../../modules/shared/module-runtime.js'
 import {
   APP_COMMAND_GARRISON_LEAVE_REQUESTED,
   APP_COMMAND_GARRISON_STACK_MOVE_REQUESTED,
@@ -13,14 +15,10 @@ import {
   APP_FACT_GARRISON_CAPTURED,
   APP_FACT_GARRISON_CREATURES_CHANGED,
   APP_FACT_HERO_ARMY_CHANGED,
-  APP_FACT_HERO_MOVED,
   APP_FACT_MINE_GARRISON_CHANGED,
-  APP_FACT_MOVE_FINISHED,
-  APP_FACT_WORLD_READY,
   APP_UI_GARRISON_OPEN_REQUESTED,
   APP_UI_GARRISON_UPDATED
-} from '../../events.js'
-import { defineModule } from '../../modules/shared/module-runtime.js'
+} from '../events.js'
 import { stationedArmyChanged } from '../stationed-army-fact.js'
 
 export const registerGarrisonsModule = defineModule(

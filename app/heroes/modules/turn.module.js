@@ -15,22 +15,24 @@ import {
 } from '../../../game/state/queries.js'
 import { createMapEntities } from '../../../game/systems/map-entities.js'
 import {
-  APP_COMMAND_END_TURN_REQUESTED,
   APP_COMMAND_TURN_SPEND_MOVEMENT_POINTS_REQUESTED,
   APP_FACT_ENTITIES_ADDED,
-  APP_FACT_HERO_SECONDARY_SKILL_LEARNED,
-  APP_FACT_MONSTER_COUNT_CHANGED,
   APP_FACT_MOVE_FINISHED,
   APP_FACT_MOVE_STARTED,
   APP_FACT_MOVEMENT_POINTS_CHANGED,
   APP_FACT_PLAYER_TURN_ENDED,
   APP_FACT_TURN_ENDED,
-  APP_FACT_WEEK_NAMED,
   APP_FACT_WORLD_READY,
   APP_UI_INTERACTION_MODAL_CONFIRMED,
   APP_UI_NOTICE_OPENED
 } from '../../events.js'
 import { defineModule } from '../../modules/shared/module-runtime.js'
+import {
+  APP_COMMAND_END_TURN_REQUESTED,
+  APP_FACT_HERO_SECONDARY_SKILL_LEARNED,
+  APP_FACT_MONSTER_COUNT_CHANGED,
+  APP_FACT_WEEK_NAMED
+} from '../events.js'
 
 const END_TURN_REMINDER_SUBJECT = 'end-turn-reminder'
 const END_TURN_REMINDER =

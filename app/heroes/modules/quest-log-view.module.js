@@ -2,17 +2,19 @@ import { exploredTileToBeat } from '../../../game/heroes/visitable-objects/quest
 import { playerQuests } from '../../../game/heroes/visitable-objects/quests.js'
 import {
   APP_COMMAND_CAMERA_CENTER_ON_TILE,
-  APP_FACT_MAP_OBJECT_VISITED,
-  APP_FACT_QUEST_COMPLETED,
   APP_FACT_TURN_ENDED,
   APP_FACT_WORLD_READY,
   APP_UI_ADVENTURE_MAP_COVERED,
-  APP_UI_ADVENTURE_MAP_UNCOVERED,
-  APP_UI_QUEST_LOG_OPEN_REQUESTED,
-  APP_UI_QUEST_LOG_PLACE_PICKED
+  APP_UI_ADVENTURE_MAP_UNCOVERED
 } from '../../events.js'
 import { defineModule } from '../../modules/shared/module-runtime.js'
 import { renderCaption, renderPicture } from '../../ui/captioned-picture.js'
+import {
+  APP_FACT_MAP_OBJECT_VISITED,
+  APP_FACT_QUEST_COMPLETED,
+  APP_UI_QUEST_LOG_OPEN_REQUESTED,
+  APP_UI_QUEST_LOG_PLACE_PICKED
+} from '../events.js'
 import { describeGains } from '../presentation/visit-rewards.js'
 
 const ROWS_SHOWN = 5

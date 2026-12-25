@@ -1,5 +1,10 @@
 import { heroesContent } from '../../game/heroes/content.js'
-import { APP_FACT_MONSTER_DEFEATED } from '../events.js'
+import {
+  APP_FACT_MONSTER_DEFEATED,
+  APP_UI_NEXT_TOWN_REQUESTED,
+  APP_UI_TOWN_SELECTED,
+  HEROES_SAVED_FACT_TYPES
+} from './events.js'
 import { heroesOutcomeEffects, heroesOutcomeEvents } from './interaction-outcomes.js'
 import { registerAdventureCursorModule } from './modules/adventure-cursor.module.js'
 import { registerAdventureOptionsViewModule } from './modules/adventure-options-view.module.js'
@@ -91,6 +96,9 @@ export const heroesAppContent = Object.freeze({
   outcomeEvents: heroesOutcomeEvents,
   // The next of the hero's queued interactions waits for the battle under way to be won.
   queuedInteractionsResumeOn: APP_FACT_MONSTER_DEFEATED,
+  heroDeselectedOn: [APP_UI_TOWN_SELECTED],
+  mapRequestsByKey: { T: APP_UI_NEXT_TOWN_REQUESTED },
+  savedFactTypes: HEROES_SAVED_FACT_TYPES,
   entityPresentation: Object.freeze({
     getEntityStyle: getEntityLayerStyle,
     getFadeOutSpec: getEntityFadeOutSpec

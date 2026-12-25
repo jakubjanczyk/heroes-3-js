@@ -1,4 +1,6 @@
 import { describeAvailableCreatures } from '../../../game/heroes/creature-recruitment.js'
+import { APP_UI_ADVENTURE_MAP_COVERED, APP_UI_ADVENTURE_MAP_UNCOVERED } from '../../events.js'
+import { defineModule } from '../../modules/shared/module-runtime.js'
 import {
   APP_COMMAND_STACK_DISMISS_REQUESTED,
   APP_COMMAND_STACK_UPGRADE_REQUESTED,
@@ -7,12 +9,9 @@ import {
   APP_COMMAND_TOWN_STACK_MOVE_REQUESTED,
   APP_COMMAND_TOWN_STACK_SPLIT_REQUESTED,
   APP_FACT_TOWN_LEFT,
-  APP_UI_ADVENTURE_MAP_COVERED,
-  APP_UI_ADVENTURE_MAP_UNCOVERED,
   APP_UI_HERO_SCREEN_OPEN_REQUESTED,
   APP_UI_TOWN_UPDATED
-} from '../../events.js'
-import { defineModule } from '../../modules/shared/module-runtime.js'
+} from '../events.js'
 import { createArmyRearranging } from '../presentation/army-rearranging.js'
 import { renderBuildingPopup } from '../presentation/building-popup.js'
 import {

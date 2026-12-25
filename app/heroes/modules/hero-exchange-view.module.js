@@ -10,6 +10,12 @@ import { describeSecondarySkill } from '../../../game/heroes/secondary-skills.js
 import { getHeroSpellPoints } from '../../../game/heroes/spell-points.js'
 import { heroById } from '../../../game/heroes/state/hero-details.js'
 import {
+  APP_FACT_WORLD_READY,
+  APP_UI_ADVENTURE_MAP_COVERED,
+  APP_UI_ADVENTURE_MAP_UNCOVERED
+} from '../../events.js'
+import { defineModule } from '../../modules/shared/module-runtime.js'
+import {
   APP_COMMAND_HERO_ARTIFACT_COMBINATION_REQUESTED,
   APP_COMMAND_HEROES_ARMIES_SWAP_REQUESTED,
   APP_COMMAND_HEROES_ARMY_SEND_REQUESTED,
@@ -25,12 +31,8 @@ import {
   APP_COMMAND_STACK_DISMISS_REQUESTED,
   APP_FACT_HERO_ARMY_CHANGED,
   APP_FACT_HERO_ARTIFACTS_CHANGED,
-  APP_FACT_WORLD_READY,
-  APP_UI_ADVENTURE_MAP_COVERED,
-  APP_UI_ADVENTURE_MAP_UNCOVERED,
   APP_UI_HERO_EXCHANGE_OPEN_REQUESTED
-} from '../../events.js'
-import { defineModule } from '../../modules/shared/module-runtime.js'
+} from '../events.js'
 import { createArmyRearranging } from '../presentation/army-rearranging.js'
 import {
   createHeldArtifactPicture,

@@ -38,8 +38,7 @@ import {
   APP_UI_INTERACTION_MODAL_OPENED,
   APP_UI_PREVIEW_UPDATED,
   APP_UI_SELECTED_HERO_CLICKED,
-  APP_UI_SYSTEM_OPTIONS_CLOSED,
-  APP_UI_TOWN_SELECTED
+  APP_UI_SYSTEM_OPTIONS_CLOSED
 } from '../events.js'
 import { defineModule } from './shared/module-runtime.js'
 
@@ -48,6 +47,8 @@ const MAP_MAY_BE_FREE_AFTER = [
   APP_UI_SYSTEM_OPTIONS_CLOSED,
   APP_UI_ADVENTURE_MAP_UNCOVERED
 ]
+
+const deselectingEvents = (config) => config?.content?.heroDeselectedOn ?? []
 
 export const registerSelectionModule = defineModule(
   ({ emit, config, state, screen }) => {
@@ -60,7 +61,7 @@ export const registerSelectionModule = defineModule(
     let requestedTile = null
     // Each hero keeps the route planned for them while another hero is selected.
     const routesByHeroId = new Map()
-    let isTownSelected = false
+    let isHeroDeselected = false
 
     function selectedHeroId() {
       return selectedHeroIdOf(state.get(), viewingPlayer(state.get()))
@@ -80,7 +81,7 @@ export const registerSelectionModule = defineModule(
     }
 
     function isMapIdle() {
-      return isWorldReady && screen.canActOnMap() && !isTownSelected
+      return isWorldReady && screen.canActOnMap() && !isHeroDeselected
     }
 
     function canMove() {
@@ -245,7 +246,7 @@ export const registerSelectionModule = defineModule(
           handler: (event) => {
             heroRoutes.onWorldReady(event.detail)
             isWorldReady = true
-            isTownSelected = false
+            isHeroDeselected = false
             routesByHeroId.clear()
             emitPreview()
           }
@@ -333,17 +334,17 @@ export const registerSelectionModule = defineModule(
           handler: () => requestClearRoute()
         },
         ...MAP_MAY_BE_FREE_AFTER.map((type) => ({ type, handler: emitPreviewOfRoute })),
-        {
-          type: APP_UI_TOWN_SELECTED,
+        ...deselectingEvents(config).map((type) => ({
+          type,
           handler: () => {
-            isTownSelected = true
+            isHeroDeselected = true
             emitPreview()
           }
-        },
+        })),
         {
           type: APP_UI_HERO_SELECTED,
           handler: () => {
-            isTownSelected = false
+            isHeroDeselected = false
             emitPreview()
           }
         },
@@ -351,7 +352,7 @@ export const registerSelectionModule = defineModule(
           type: APP_FACT_HERO_SELECTED,
           hearsReplay: true,
           handler: () => {
-            isTownSelected = false
+            isHeroDeselected = false
             emitPreview()
           }
         },
@@ -381,7 +382,7 @@ export const registerSelectionModule = defineModule(
   {
     id: 'selection',
     phase: 'domain',
-    consumes: [
+    consumes: (config) => [
       APP_FACT_WORLD_READY,
       APP_FACT_MOVEMENT_POINTS_CHANGED,
       APP_COMMAND_TILE_CLICKED,
@@ -396,7 +397,7 @@ export const registerSelectionModule = defineModule(
       APP_FACT_MOVE_FINISHED,
       APP_UI_INTERACTION_MODAL_OPENED,
       ...MAP_MAY_BE_FREE_AFTER,
-      APP_UI_TOWN_SELECTED,
+      ...deselectingEvents(config),
       APP_UI_HERO_SELECTED,
       APP_FACT_HERO_SELECTED,
       APP_FACT_PREVIEW_TARGET_SELECTED,

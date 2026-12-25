@@ -1,16 +1,18 @@
 import { selectedHeroIdOf, viewingPlayer } from '../../../game/state/queries.js'
 import {
-  APP_COMMAND_HERO_DIG_REQUESTED,
-  APP_COMMAND_PUZZLE_MAP_OPEN_REQUESTED,
-  APP_COMMAND_SCENARIO_INFO_OPEN_REQUESTED,
   APP_FACT_HERO_SELECTED,
   APP_FACT_WORLD_READY,
   APP_UI_ADVENTURE_MAP_COVERED,
   APP_UI_ADVENTURE_MAP_UNCOVERED,
-  APP_UI_HERO_SELECTED,
-  APP_UI_TOWN_SELECTED
+  APP_UI_HERO_SELECTED
 } from '../../events.js'
 import { defineModule } from '../../modules/shared/module-runtime.js'
+import {
+  APP_COMMAND_HERO_DIG_REQUESTED,
+  APP_COMMAND_PUZZLE_MAP_OPEN_REQUESTED,
+  APP_COMMAND_SCENARIO_INFO_OPEN_REQUESTED,
+  APP_UI_TOWN_SELECTED
+} from '../events.js'
 
 export const registerAdventureOptionsViewModule = defineModule(
   ({ emit, env, state }) => {

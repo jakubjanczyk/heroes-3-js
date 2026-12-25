@@ -1,5 +1,5 @@
-import { APP_UI_OBJECT_INFO_DISMISSED, APP_UI_OBJECT_INFO_REQUESTED } from '../../events.js'
 import { defineModule } from '../../modules/shared/module-runtime.js'
+import { APP_UI_OBJECT_INFO_DISMISSED, APP_UI_OBJECT_INFO_REQUESTED } from '../events.js'
 import {
   ADVENTURE_BUTTON_HELP,
   DATE_HELP,

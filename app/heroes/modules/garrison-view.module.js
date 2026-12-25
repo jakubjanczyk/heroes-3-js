@@ -1,13 +1,12 @@
+import { APP_UI_ADVENTURE_MAP_COVERED, APP_UI_ADVENTURE_MAP_UNCOVERED } from '../../events.js'
+import { defineModule } from '../../modules/shared/module-runtime.js'
 import {
   APP_COMMAND_GARRISON_LEAVE_REQUESTED,
   APP_COMMAND_GARRISON_STACK_MOVE_REQUESTED,
   APP_COMMAND_GARRISON_STACK_SPLIT_REQUESTED,
   APP_COMMAND_STACK_DISMISS_REQUESTED,
-  APP_UI_ADVENTURE_MAP_COVERED,
-  APP_UI_ADVENTURE_MAP_UNCOVERED,
   APP_UI_GARRISON_UPDATED
-} from '../../events.js'
-import { defineModule } from '../../modules/shared/module-runtime.js'
+} from '../events.js'
 import { createArmyRearranging } from '../presentation/army-rearranging.js'
 import {
   openCreatureDialog,

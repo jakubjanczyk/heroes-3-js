@@ -1,13 +1,12 @@
 import { SCHOLAR, scholarMessage, scholarTeaching } from '../../../game/heroes/scholar.js'
 import { describeSecondarySkill } from '../../../game/heroes/secondary-skills.js'
 import { heroById } from '../../../game/heroes/state/hero-details.js'
+import { APP_FACT_WORLD_READY, APP_UI_NOTICE_OPENED } from '../../events.js'
+import { defineModule } from '../../modules/shared/module-runtime.js'
 import {
   APP_COMMAND_HEROES_SPELLS_TEACH_REQUESTED,
-  APP_FACT_HERO_SPELLS_LEARNED,
-  APP_FACT_WORLD_READY,
-  APP_UI_NOTICE_OPENED
-} from '../../events.js'
-import { defineModule } from '../../modules/shared/module-runtime.js'
+  APP_FACT_HERO_SPELLS_LEARNED
+} from '../events.js'
 import { noticesWithPictures } from '../presentation/notice-windows.js'
 import { initialsOf } from '../presentation/secondary-skill-icon.js'
 

@@ -12,10 +12,12 @@
 
 ## Architecture
 
-- Modules talk only through the event bus (`app/events.js`): `command.*` asks, `fact.*` is what happened (the saved facts are listed there and replayed on load), `ui.*` is for the screen. A module never calls another one.
+- Modules talk only through the event bus: `command.*` asks, `fact.*` is what happened, `ui.*` is for the screen. A module never calls another one. Events the core uses are in `app/events.js`, this game's in `app/heroes/events.js`; each file ends with its saved facts, the ones replayed on load.
 - Each module declares what it `consumes` and `produces`, and is a `domain` module (decides, emits facts) or a `view` module (draws, emits commands).
 - The game state is rebuilt from the saved facts by the slices (`game/state/`, `game/heroes/state/`); only fact handlers change it, and modules only read it through `state.get()` and its queries.
-- `engine/` never imports from `game/`, and core `game/` code never imports `game/heroes/` (`tests/architecture/`).
+- During a replay a domain module hears a fact only when its subscription says `hearsReplay: true`: set it to rebuild something the module keeps in memory, and leave it off where the handler decides something. A view module hears every fact and asks `isReplaying()` before animating. Facts, commands and windows a module emits during a replay are dropped.
+- To know whether a window is open, the map is covered or a hero is walking, ask `screen` (`app/screen-state.js`), which every module gets beside `state`: `screen.canActOnMap()`, `screen.isWindowOpen()`, ...
+- `engine/` never imports from `game/`, and core code (`game/`, `app/`) never imports this game's (`game/heroes/`, `app/heroes/`): it reads what it needs from `config.content`, such as which events deselect the hero or which data files to load. `tests/architecture/` checks these rules.
 
 ## Token Use
 
