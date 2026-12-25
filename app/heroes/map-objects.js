@@ -1,13 +1,13 @@
 import { sameTile } from '../../engine/tile-utils.js'
 import { FOOTPRINT_BLOCKER_KIND } from '../../game/footprint-utils.js'
 import { heroById } from '../../game/heroes/state/hero-details.js'
-import { monsterCount } from '../../game/heroes/state/map-objects.js'
+import { garrisonCreatures, monsterCount } from '../../game/heroes/state/map-objects.js'
 import { townGarrison } from '../../game/heroes/state/towns.js'
 import { heroEntity } from '../../game/state/queries.js'
 import { createMapEntities } from '../../game/systems/map-entities.js'
 
 // What stands on each map tile, for views that describe a tile: a hero, what is still on the map,
-// how many creatures a monster has left, what a town's garrison holds, and every tile of a mine's
+// how many creatures a monster has left, what a town's or map garrison holds, and every tile of a mine's
 // or town's footprint.
 export function createMapObjects(gameState) {
   const mapEntities = createMapEntities(gameState.get)
@@ -34,8 +34,12 @@ export function createMapObjects(gameState) {
       return { ...entity, count }
     }
 
-    return state.towns.byId[entity.id]
-      ? { ...entity, garrison: townGarrison(state, entity.id) }
+    if (state.towns.byId[entity.id]) {
+      return { ...entity, garrison: townGarrison(state, entity.id) }
+    }
+
+    return entity.kind === 'GARRISON'
+      ? { ...entity, garrison: garrisonCreatures(state, entity.id) }
       : entity
   }
 

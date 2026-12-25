@@ -12,6 +12,7 @@ import { getHeroSpellPoints } from '../../../game/heroes/spell-points.js'
 import {
   drawnMineIncome,
   flaggedObjectOwner,
+  garrisonOwner,
   visitableValues
 } from '../../../game/heroes/state/map-objects.js'
 import { refugeesAt } from '../../../game/heroes/state/refugee-camps.js'
@@ -32,6 +33,7 @@ import {
 } from '../../events.js'
 import { defineModule } from '../../modules/shared/module-runtime.js'
 import { createMapObjects } from '../map-objects.js'
+import { renderGarrisonBox } from '../presentation/garrison-box.js'
 import { renderHeroBox } from '../presentation/hero-box.js'
 import { renderTownBox } from '../presentation/town-box.js'
 
@@ -126,6 +128,11 @@ export const registerInfoPopupModule = defineModule(
       popup.appendChild(box)
     }
 
+    function garrisonSeenWithPlayersTaverns(entity) {
+      const taverns = tavernCountOf(state.get(), viewingPlayer(state.get()))
+      return getGarrisonSeenWithTaverns({ entity, definitions, taverns })
+    }
+
     function describeTown(entity) {
       const { hall, fort, goldIncome } = describeTownBox({
         catalogue: townBuildingsCatalogue(definitions, entity.type),
@@ -138,12 +145,7 @@ export const registerInfoPopupModule = defineModule(
       ) {
         return { name, hall, fort, goldIncome, garrison: getGarrison({ entity, definitions }) }
       }
-      const taverns = tavernCountOf(state.get(), viewingPlayer(state.get()))
-      return {
-        name,
-        fort,
-        garrison: getGarrisonSeenWithTaverns({ entity, definitions, taverns })
-      }
+      return { name, fort, garrison: garrisonSeenWithPlayersTaverns(entity) }
     }
 
     // The player's own town gets the same box as the info box; any other town shows less.
@@ -152,6 +154,20 @@ export const registerInfoPopupModule = defineModule(
       const box = document.createElement('div')
       renderTownBox(box, document, describeTown(entity))
       popup.appendChild(box)
+    }
+
+    function fillGarrisonBox(entity) {
+      popup.classList.add('info-popup--garrison')
+      const box = document.createElement('div')
+      const isOwn = garrisonOwner(state.get(), entity.id) === viewingPlayer(state.get())
+      renderGarrisonBox(box, document, {
+        name: getEntityName({ entity, definitions }),
+        garrison: isOwn
+          ? getGarrison({ entity, definitions })
+          : garrisonSeenWithPlayersTaverns(entity)
+      })
+      popup.appendChild(box)
+      fillMetadata(entity.metadata ?? {})
     }
 
     function fillLine(text) {
@@ -231,6 +247,8 @@ export const registerInfoPopupModule = defineModule(
         fillHeroBox(entity)
       } else if (entity?.kind === 'TOWN') {
         fillTownBox(entity)
+      } else if (entity?.kind === 'GARRISON') {
+        fillGarrisonBox(entity)
       } else {
         fillLines(entity, tile)
       }

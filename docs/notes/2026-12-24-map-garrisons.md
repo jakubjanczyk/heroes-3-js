@@ -2,7 +2,7 @@
 
 Roadmap 7.17, work order 77: a garrison standing in a pass. Whoever isn't its owner has to beat its creatures to get through.
 
-7.17.1 to 7.17.3 are built and 7.17.4 is planned; 7.17.2 to 7.17.4 have their own sections at the end of this note. The later parts are only outlined below.
+7.17.1 to 7.17.4 are built; 7.17.2 to 7.17.4 have their own sections at the end of this note. The later parts are only outlined below.
 
 ## The parts
 
@@ -76,7 +76,7 @@ Not checked: the fandom wiki can't be reached from the session, and a web search
 ## Agreed or proposed for the later parts
 
 - **7.17.3**: built, see the end of this note.
-- **7.17.4**: planned, see the end of this note.
+- **7.17.4**: built, see the end of this note.
 - **7.17.5**: `getFlaggedObjectCovering` in `app/heroes/modules/minimap-view.module.js`.
 - **7.17.6 and 7.17.7**: `moveStack` and `splitStack` (`game/heroes/army-exchange.js`) already know a `garrison` army, and `createArmyRearranging` (`app/heroes/presentation/army-rearranging.js`) has a `canSplit` option, so the window starts with it off.
 - **7.17.12**: the defender in `app/heroes/battle-defenders.js` needs an `owner`, as `townGarrison` has, for the player to see and play the battle.
@@ -90,7 +90,7 @@ Not checked: the fandom wiki can't be reached from the session, and a web search
 
 ## Left
 
-- The parts 7.17.4 to 7.17.13 above.
+- The parts 7.17.5 to 7.17.13 above.
 - What a garrison shows its owner around it (3 tiles) belongs with 7.17.5, once 7.18.1 has changed the fog.
 
 # 7.17.2 Garrisons with an owner (2026-12-24)
@@ -110,12 +110,12 @@ Checked against the Heroes 3 wiki's raw page source (`Garrison`) and an open-sou
 - **No new saved fact**: the owner at the start comes from the scenario, later ones from `fact.garrison.captured`; `fact.player.vanquished` makes it neutral.
 - **The cursor** over the player's own garrison is the horse of a place to visit, as over an empty one now; the swords stay for one the hero has to fight.
 - **Computer heroes** walk through their own player's garrisons, since they use the same routes. One they would have to fight is still a wall to them (7.17.11, 7.17.12).
-- **Not yet**: a hero stopping on their own garrison opens no window (7.17.6); the popup and the status bar don't name the owner (7.17.4); nor does the minimap (7.17.5).
+- **Not yet**: a hero stopping on their own garrison opens no window (7.17.6); the popup and the status bar don't name the owner; nor does the minimap (7.17.5).
 
 ## How it is built
 
 - **Rules**: `garrisonsSlice` (`game/heroes/state/map-objects.js`) reads the scenario's `owner` and clears it on `fact.player.vanquished`. `isGarrisonDefendedAgainst` says who has to fight; the garrison's `isOpenTo` asks it for the hero's player, the adventure cursor for the player at the screen.
-- **The flag** of a player out of the game comes down because the map draws flags only for players still in it (`playerColors`). So nothing the player sees yet shows that the owner is cleared in the state as well; the popup (7.17.4) will only if it names the owner.
+- **The flag** of a player out of the game comes down because the map draws flags only for players still in it (`playerColors`). So nothing the player sees yet shows that the owner is cleared in the state as well, nor does the popup (7.17.4), which doesn't name the owner.
 - **Tests**: `aGarrison().ownedBy(player)`.
 - **Demo map**:
   - a blue `GARRISON_VERTICAL` at (16, 14), closing the way to the Border Guard at (16, 12) and the Red Keymaster's Tent at (17, 9), and nothing else;
@@ -186,7 +186,7 @@ No reload test of its own: "a garrison the player won is still theirs, and empty
 
 # 7.17.4 The popup (2026-12-24)
 
-Planned, not built.
+Built.
 
 ## The rules, as checked
 
@@ -204,21 +204,18 @@ Not checked: a neutral garrison isn't mentioned on either Tavern page ("enemy", 
 ## What we decided
 
 - **The same Tavern rule as a town's popup**, a neutral garrison included, as agreed for neutral towns in 8.1.18.
-- **No owner line** (to confirm): the flag on the map says whose it is, as for towns. Mines and dwellings keep their "(Blue)" line.
+- **No owner line**: the flag on the map says whose it is, as for towns. Mines and dwellings keep their "(Blue)" line.
 - **A garrison that looks empty but isn't** still has the swords cursor. The `Thieves' Guild` page says the same of towns: "an attack icon will still be shown".
 - **The status bar** still says "Garrison".
 - **A scenario's own title and description** for a garrison stay, under the box.
 - No new event or saved fact.
 
-## For the build
+## How it is built
 
-- **State**: `withState` in `app/heroes/map-objects.js:27` adds a town's garrison to its entity; do the same for a map garrison with `garrisonCreatures` (`game/heroes/state/map-objects.js`). The entity's own `garrison` is only what the scenario started with.
-- **Popup**: `fill` in `app/heroes/modules/info-popup.module.js` gets a `GARRISON` branch beside `fillTownBox`. The viewer owns it when `state.garrisons[id].owner` is `viewingPlayer`; add a `garrisonOwner` query beside `garrisonCreatures`. Then `fillMetadata`, which `fillLines` calls now.
-- **What is seen**: `getTownGarrison` and `getTownGarrisonSeenWithTaverns` (`game/heroes/hero-army.js:38` and `:47`), `tavernCountOf` (`game/heroes/state/towns.js:253`).
-- **The box**: a `garrison-box-template` in `index.html` (name as a heading, a list labelled "Garrison" with seven `.army-slot`) and `app/heroes/presentation/garrison-box.js`, filling the slots with `renderArmyStack`. The slot styles are the town box's (`game/ui/hud.css:797` to `:940`), the popup's width `.info-popup--town` (`game/ui/info-popup.css:31`).
-- **Refactor first** (small, own commit): `getTownGarrison` and `getTownGarrisonSeenWithTaverns` become `getGarrison` and `getGarrisonSeenWithTaverns`, as they serve both. Used in `info-popup`, `info-box` and `town` modules. `behavior.town-box.test.js` and `behavior.visions.test.js` cover them.
-- **Test helpers**: `holdRightButtonOn` (`adventure-map.utils.js`), `readArmySlots` (`adventure-panels.utils.js`), `thePlayersTowns` in `behavior.town-box.test.js:135` as the example for towns with a Tavern.
-- **Demo map**: nothing to add. `garrison-3` (18, 20) is the player's, `garrison-2` (16, 14) blue's, `garrison-1` (9, 20) neutral. Whitemoon has a Tavern, so building a second one elsewhere shows the size words.
+- **State**: `withState` (`app/heroes/map-objects.js`) gives a map garrison's entity the creatures it holds now, as it does a town's; `garrisonOwner` (`game/heroes/state/map-objects.js`) says whose it is.
+- **Popup**: `fillGarrisonBox` in `app/heroes/modules/info-popup.module.js`, sharing the Tavern rule with towns (`getGarrison` and `getGarrisonSeenWithTaverns`, `game/heroes/hero-army.js`).
+- **The box**: `garrison-box-template` in `index.html` and `app/heroes/presentation/garrison-box.js`, with the town box's name and slot styles. `fillArmySlots` (`hero-box.js`) fills the slots of all three boxes.
+- **Demo map**: `garrison-3` (18, 20) is the player's, `garrison-2` (16, 14) blue's, `garrison-1` (9, 20) neutral. Whitemoon has a Tavern, so building a second one elsewhere shows the size words.
 
 ## Scenarios for 7.17.4
 
