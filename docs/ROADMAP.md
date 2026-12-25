@@ -1300,7 +1300,7 @@ In three parts; see `docs/notes/2026-12-18-creature-banks.md`:
     - [x] 7.14.5a Being a given hero, or flying a given colour's flag
     - [x] 7.14.5b The time limit on any quest: the seer says how many days are left, and the hut is abandoned once the last one has passed
     - [x] 7.14.5c Beating a given hero or a given group of monsters; it counts for the player who beat them, whichever of their heroes comes back
-  - [ ] 7.14.6 Quest Guard: the same quests, but it blocks the way and goes away once passed
+  - [ ] 7.14.6 Quest Guard: the same quests, but it blocks the way and goes away once passed; see `docs/notes/2026-12-22-seers-hut.md`, 7.14.6
 - [ ] 7.14.7 Quest Log: the button (shown disabled since 1.3) opens the list of the player's quests and what each still needs
 - [ ] The computer taking quests it can finish (8.4)
 
