@@ -60,12 +60,12 @@ The user sent two screenshots of the original screen (2026-12-25), one of the he
 Seven parts, each its own PR. The later ones build on 2.6.1 but not on each other, except 2.6.7.
 
 1. **2.6.1 The heroes**: the screen, a row for each hero without artifacts, opening the hero screen from it.
-2. **2.6.2 What a hero's row explains**: status bar texts, the messages and right-click popups of skills, specialty, experience, spell points, morale, luck and creatures.
+2. **2.6.2 What a hero's row explains**: status bar texts, the messages and right-click popups of skills, specialty, experience, spell points, morale and luck, and the creatures' popups (planned below).
 3. **2.6.3 The heroes' artifacts**: worn, Misc and backpack, with their popups.
 4. **2.6.4 The towns**: the two buttons, a row for each town, opening the town.
 5. **2.6.5 Mines and daily income**.
 6. **2.6.6 Controlled locations**.
-7. **2.6.7 Rearranging from the overview**: creatures and artifacts, also between heroes.
+7. **2.6.7 Rearranging from the overview**: creatures and artifacts, also between heroes; with it clicking a creature and its status bar texts, and the hero screen shown while the right button is held on a portrait.
 
 Garrison heroes wait for 6.4. Pictures wait for 10.1.
 
@@ -134,3 +134,84 @@ Opening a hero
 - casting an adventure spell from the hero's spell book closes the overview
 
 Changed: `behavior.hud.test.js` no longer expects the button disabled; `behavior.adventure-panel-help.test.js` uses the Underground button as its greyed-out one.
+
+## 2.6.2 What a hero's row explains (planned 2026-12-25)
+
+### The rules, as checked
+
+Checked against the wiki's copies of the game's text files (`HeroScrn.txt`, `GENRLTXT.TXT`, `ARRAYTXT.TXT`, `Overview.txt`; rows counted from 0) and an open-source engine's overview window. The wiki has the texts, but not that the overview uses them: that is engine only.
+
+- **Status bar**, the hero screen's texts:
+  - a primary skill: "View %s Info" (`HeroScrn.txt` 1);
+  - morale and luck: "View Good Morale Info", "View Neutral Morale Info", "View Bad Morale Info" (3 to 5), the same for luck (6 to 8);
+  - experience: "View Experience Info" (9); spell points: "View Spell Points Info" (22); specialty: "View Special Ability Info" (27);
+  - a secondary skill: "View %s %s Info", level and name (21); nothing over an empty place;
+  - the portrait: "%s the %s", name and class (`GENRLTXT.TXT` 15);
+  - the button that closes the screen: "Exit" (`GENRLTXT.TXT` 600).
+- **A click** on any of these but the portrait and Exit opens a message, and **a right click** shows the same text while held (engine only). The texts are the ones the hero screen's popups have: `ARRAYTXT.TXT` 2 to 5 for the primary skills, `GENRLTXT.TXT` 2 for experience and 205 for spell points, the skill's own description, the specialty's description, and morale or luck with its modifiers. Primary and secondary skills come with their picture.
+- **A creature**: a right click shows its window. A click selects it, to move it (2.6.7).
+- **The portrait**: a right click shows the hero screen while held (engine only).
+
+### What we decided
+
+- A click opens the message and a held right button the popup, for the same parts and with the same text.
+- A finger held still shows the popup too, as on the adventure map's panel, so a phone can read a creature's window.
+- Until 2.6.7 a click on a creature does nothing and the status bar stays empty over it, as "Select Pikeman" would name something that can't be done yet.
+- The status bar stands beside the Exit button, in the line that button already takes, so the rows keep their height on a phone.
+- The browser's own tooltips (`title`) on the row's parts go: the status bar says it.
+- **Morale and luck on the other screens too:** the hero screen and the heroes' meeting say "Good Morale" today, where the game's text is "View Good Morale Info". The text is set in one place, so all three change.
+
+### Escape under a message
+
+A message opened over a screen doesn't get Escape: the screen behind it closes, and the message stays. Seen in Chromium on `main`, with the specialty's message over the hero screen. The keyboard module takes the last dialog in the page as the top one, and a message is in `.viewport`, before the screens. PR #370 (7.16.10a) has the fix in `findTopScreen` (`app/modules/keyboard-shortcuts.module.js:26`): an open message comes first. This part makes it easy to run into, so it needs the same fix, with the same lines, so the two merge cleanly.
+
+### For the build (2.6.2)
+
+- **Refactor first** (its own commit): `hero-screen-view.module.js` works out what each part explains inside its popup code (`renderPrimarySkillPopup` `:368`, `describeBox` `:378`, `renderPopupFor` `:388`, `describeSpecialty` `:562`), always for the selected hero. Move it to a new `app/heroes/presentation/hero-explanations.js`, given the hero, the definitions and which part: it returns the title, the lines and the picture, and renders the popup from them. The hero screen's popups and the overview's popups and messages then share it. Artifacts, Dismiss Hero and army slots stay in the hero screen. `behavior.hero-screen.test.js` ("right-click popups"), `behavior.hero-specialties.test.js` and `behavior.morale-and-luck.test.js` cover it.
+- **Module:** `kingdom-overview-view.module.js` only. The hero is the row's (`renderHero` `:90`), not the selected one. No new event: it also produces `ui.notice.opened` (`APP_UI_NOTICE_OPENED`), as `showSpecialtyMessage` does (`hero-screen-view.module.js:584`). Nothing is saved.
+- **The message** (`showInteraction`, `app/ui/interaction-modal.element.js`): `title`, `message`, `details` for further lines (experience, the modifiers of morale and luck), `rewards` for a picture. `describeGains` (`app/heroes/presentation/visit-rewards.js`) has the pictures of a secondary skill and, as `wantedPrimarySkills`, of a primary skill with its value, but leaves out a skill at 0.
+- **Popups:** `createHoldPopup` (`app/heroes/presentation/hold-popup.js`) handles the right button and the held finger, as in `adventure-panel-help.module.js:116`. Its `contextmenu` handler stops the browser's menu on the whole target, so keep it to the overview. Place every popup with `showCreatureWindowUnder` (`creature-window.js:174`), which puts it above when there is no room below: the last row is near the bottom. A creature's popup is `renderCreatureWindow` with `describeCreatureWindow({ ...stack, hero, definitions })`. Closing the overview closes the popup.
+- **Status bar:** `data-status` on the parts, read on `mouseover` and `mouseout` as `hero-screen-view.module.js:760` to `:788`. `secondarySkillStatusText` has the secondary skills' text. `showMoraleOrLuck` (`app/heroes/presentation/morale-and-luck.js:31`) sets morale's and luck's.
+- **Markup and styles:** `kingdom-overview-template` (`index.html:1018`) gets the status bar (`role="status"`, labelled "Kingdom Overview status bar") beside Exit; the row template (`:1033`) its `data-status` texts. `game/ui/kingdom-overview.css`: `.kingdom-overview__window` and `.kingdom-overview__close`; `.hero-screen__status-bar` (`hero-screen.css:591`) has the look.
+- **Test helpers:** hovering, clicking, holding the right button and holding a finger on a part of a row, and reading the status bar, in `tests/behavior/kingdom-overview.utils.js`. `readMessageTitle`, `readMessage`, `readMessageDetails` and `readMessagePictures` are in `adventure-panels.utils.js`, the creature window's readers in `creature-window.utils.js`.
+- **Work in progress:** PR #383 moves the event imports of `hero-screen-view.module.js`, and moves many events to a new `app/heroes/events.js`: whichever merges second needs a small merge.
+
+### Scenarios (2.6.2)
+
+`tests/behavior/behavior.kingdom-overview-explanations.test.js` (new)
+
+The status bar
+- names the hero and their class over the portrait
+- says "View Attack Info" over Attack, and the same for the other primary skills
+- says what a click explains over experience, spell points and the specialty
+- names the level and the skill over a secondary skill
+- stays empty over an empty secondary skill place
+- says "View Good Morale Info" over good morale
+- says "Exit" over the Exit button
+- is cleared when the mouse moves off a part
+
+Clicking a part opens a message
+- a primary skill: its description and picture
+- a primary skill at 0: its picture too
+- experience: the level, the next level and the experience in full
+- spell points: the hero's points and maximum
+- the specialty: its description
+- a secondary skill: its description and picture
+- morale: its description and modifiers
+- luck: its description and modifiers
+- with two heroes, the message is about the hero whose row was clicked
+- closing the message comes back to the overview
+
+Holding the right button
+- on a skill shows its description until the button is let go
+- on a creature shows its window, with the attack and defense that row's hero gives it
+- on an empty army slot shows nothing
+
+Holding a finger
+- on a creature shows its window until the finger lifts
+- on a skill shows its popup, and lifting the finger opens no message
+
+`tests/behavior/behavior.kingdom-overview.test.js` (added to)
+- Escape leaves the overview open while a message is over it (with the Escape fix)
+
+Changed: `behavior.morale-and-luck.test.js` (`:212`) expects "View Good Morale Info" on the hero screen.
