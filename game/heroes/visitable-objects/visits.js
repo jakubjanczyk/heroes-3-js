@@ -24,7 +24,7 @@ import {
   startingBankGuards,
   strongestGuardsName
 } from './banks.js'
-import { contentsNotices } from './box-contents.js'
+import { ATTACKED_MESSAGE, contentsNotices } from './box-contents.js'
 import {
   choicesOf,
   describePrice,
@@ -294,7 +294,7 @@ export function resolveAcceptedOffer({ state, definitions, entity, heroId, choic
     return bankAttacked(definition, context) ?? looted(definition, context)
   }
   if (context && definition.holdsContents) {
-    return attacked(definition, context) ?? opened(definition, context)
+    return attacked(context) ?? opened(definition, context)
   }
   if (context && asksEveryVisit(definition)) {
     return searched(definition, context)
@@ -341,12 +341,12 @@ function searched(definition, context) {
 }
 
 // A box with guards left is fought for first; it opens once they are beaten.
-function attacked(definition, { state, entity }) {
+function attacked({ state, entity }) {
   const guards = objectGuards(state, entity.id)
   if (guards.length === 0) {
     return null
   }
-  return { outcome: 'attacked', guards, message: definition.messages?.attacked }
+  return { outcome: 'attacked', guards, message: ATTACKED_MESSAGE }
 }
 
 export function bankGuardsLeft({ state, definitions, entity }) {
