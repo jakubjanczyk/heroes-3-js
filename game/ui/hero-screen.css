@@ -490,7 +490,7 @@
   --h: 32;
 }
 
-:is(.hero-screen__split, .hero-screen__dismiss) {
+:is(.hero-screen__split, .hero-screen__dismiss, .hero-screen__quest-log) {
   appearance: none;
   display: grid;
   place-items: center;

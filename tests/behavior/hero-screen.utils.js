@@ -325,6 +325,10 @@ export async function hoverHeroScreenSplitButton(user) {
   await user.hover(getHeroScreenSplitButton())
 }
 
+export function getHeroScreenQuestLogButton() {
+  return within(getHeroScreen()).getByRole('button', { name: 'Quest Log' })
+}
+
 export function getHeroScreenDismissButton() {
   return within(getHeroScreen()).getByRole('button', { name: 'Dismiss Hero' })
 }
