@@ -1,3 +1,7 @@
+import { APP_UI_INTERACTION_MODAL_OPENED, APP_UI_NOTICE_OPENED } from '../../events.js'
+import { createReplayState } from '../../replay-state.js'
+import { createScreenState } from '../../screen-state.js'
+
 const MODULE_PHASES = ['domain', 'view']
 
 function noop() {}
@@ -48,7 +52,21 @@ function resolveEventTypes(eventTypes, config) {
   return new Set(isFunction(eventTypes) ? eventTypes(config) : eventTypes)
 }
 
-export function createModuleRuntime({ bus, env, config, state }, meta = normalizeModuleMeta()) {
+// The saved facts already hold what these led to, so during a replay a module can't ask for,
+// decide or announce anything again.
+function isHeldDuringReplay(type) {
+  return (
+    type.startsWith('command.') ||
+    type.startsWith('fact.') ||
+    type === APP_UI_INTERACTION_MODAL_OPENED ||
+    type === APP_UI_NOTICE_OPENED
+  )
+}
+
+export function createModuleRuntime(
+  { bus, env, config, state, screen = createScreenState(), replay = createReplayState() },
+  meta = normalizeModuleMeta()
+) {
   const disposers = []
   const consumes = resolveEventTypes(meta.consumes, config)
   const produces = resolveEventTypes(meta.produces, config)
@@ -62,16 +80,31 @@ export function createModuleRuntime({ bus, env, config, state }, meta = normaliz
     return disposer
   }
 
-  function on(type, handler, options) {
+  // What a domain module decided on hearing a fact is saved too, so during a replay it hears only
+  // the facts it asks for with `hearsReplay`, to rebuild what it keeps in memory.
+  function isDeafTo(type, hearsReplay) {
+    return meta.phase === 'domain' && type.startsWith('fact.') && !hearsReplay
+  }
+
+  function skippingReplay(handler) {
+    return (event) => {
+      if (!replay.isReplaying()) {
+        handler(event)
+      }
+    }
+  }
+
+  function on(type, handler, { hearsReplay = false } = {}) {
     if (!consumes.has(type)) {
       throw new Error(`Module "${meta.id}" listens to "${type}" without declaring it in consumes`)
     }
 
-    bus.addEventListener(type, handler, options)
+    const listener = isDeafTo(type, hearsReplay) ? skippingReplay(handler) : handler
+    bus.addEventListener(type, listener)
 
     if (isFunction(bus.removeEventListener)) {
       return registerDisposer(() => {
-        bus.removeEventListener(type, handler, options)
+        bus.removeEventListener(type, listener)
       })
     }
 
@@ -96,9 +129,13 @@ export function createModuleRuntime({ bus, env, config, state }, meta = normaliz
     }
   }
 
+  const isAllowedNow = (type) => !(replay.isReplaying() && isHeldDuringReplay(type))
+
   function emit(type, detail, options) {
     assertProduces(type)
-    bus.emit(type, detail, options)
+    if (isAllowedNow(type)) {
+      bus.emit(type, detail, options)
+    }
   }
 
   function emitAll(events, options) {
@@ -106,7 +143,10 @@ export function createModuleRuntime({ bus, env, config, state }, meta = normaliz
       assertProduces(type)
     }
 
-    bus.emitAll(events, options)
+    bus.emitAll(
+      events.filter(({ type }) => isAllowedNow(type)),
+      options
+    )
   }
 
   function dispose() {
@@ -123,6 +163,8 @@ export function createModuleRuntime({ bus, env, config, state }, meta = normaliz
     env,
     config,
     state,
+    screen,
+    isReplaying: replay.isReplaying,
     on,
     onDom,
     emit,
@@ -150,9 +192,9 @@ export function defineModule(setup, meta = {}) {
     }
 
     if (isObject(moduleDefinition)) {
-      for (const { type, handler, options } of toList(moduleDefinition.subscriptions)) {
+      for (const { type, handler, hearsReplay } of toList(moduleDefinition.subscriptions)) {
         assertSubscription(moduleMeta, type, handler)
-        moduleRuntime.on(type, handler, options)
+        moduleRuntime.on(type, handler, { hearsReplay })
       }
 
       for (const { type, handler, options, target } of toList(moduleDefinition.domSubscriptions)) {

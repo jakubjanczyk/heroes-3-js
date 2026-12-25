@@ -12,10 +12,12 @@
 
 ## Architecture
 
-- Modules talk only through the event bus (`app/events.js`): `command.*` asks, `fact.*` is what happened (the saved facts are listed there and replayed on load), `ui.*` is for the screen. A module never calls another one.
+- Modules talk only through the event bus: `command.*` asks, `fact.*` is what happened, `ui.*` is for the screen. A module never calls another one. Events the core uses are in `app/events.js`, this game's in `app/heroes/events.js`; each file ends with its saved facts, the ones replayed on load.
 - Each module declares what it `consumes` and `produces`, and is a `domain` module (decides, emits facts) or a `view` module (draws, emits commands).
 - The game state is rebuilt from the saved facts by the slices (`game/state/`, `game/heroes/state/`); only fact handlers change it, and modules only read it through `state.get()` and its queries.
-- `engine/` never imports from `game/`, and core `game/` code never imports `game/heroes/` (`tests/architecture/`).
+- During a replay a domain module hears a fact only when its subscription says `hearsReplay: true`: set it to rebuild something the module keeps in memory, and leave it off where the handler decides something. A view module hears every fact and asks `isReplaying()` before animating. Facts, commands and windows a module emits during a replay are dropped.
+- To know whether a window is open, the map is covered or a hero is walking, ask `screen` (`app/screen-state.js`), which every module gets beside `state`: `screen.canActOnMap()`, `screen.isWindowOpen()`, ...
+- `engine/` never imports from `game/`, and core code (`game/`, `app/`) never imports this game's (`game/heroes/`, `app/heroes/`): it reads what it needs from `config.content`, such as which events deselect the hero or which data files to load. `tests/architecture/` checks these rules.
 
 ## Token Use
 
@@ -33,12 +35,14 @@ Run locally:
 - `npm run dev` — starts a local static server at `http://localhost:8080/`.
 - `npm test` — runs unit tests once (CI-friendly).
 - `npm run test:watch` — runs tests in watch mode.
+- `npm run test:browser` — plays the app in Chromium on desktop and phone sizes (`tests/browser/`, about 40 s).
 - `npm run lint` — runs Biome checks (lint + formatting diagnostics), then `scripts/check-wording.mjs`, which fails on the wording the comment rules below ban (VCMI anywhere, "Heroes 3" in code).
 - `npm run lint:fix` — applies Biome fixes/formatting.
 
 Continuous integration:
 
-- Every PR and every push to `main` runs `npm ci`, `npm run lint` and `npm test` on Node 22 (`.github/workflows/test.yml`).
+- Every PR and every push to `main` runs lint, the browser tests and the other tests, split into 4 parallel parts, on Node 22 (`.github/workflows/test.yml`). The `test` check passes only when all of them did.
+- Two hooks in `.claude/hooks/` send failures back to the agent: `lint-edited-file.mjs` runs Biome on each edited file, and `check-before-stopping.mjs` runs lint and the unit tests before a turn with changed code ends. Behavior tests stay yours to run.
 
 Deployment (GitHub Pages, served from the `gh-pages` branch):
 
@@ -75,7 +79,7 @@ Deployment (GitHub Pages, served from the `gh-pages` branch):
 
 - Follow the `writing-tests` skill (`.claude/skills/writing-tests/SKILL.md`) for any feature, behavior change or bug fix: list scenarios first, get them approved, write tests before the code. The rules below are this repo's specifics on top of it.
 - Test runner: Vitest.
-- While iterating, run only the tests the change touches (`npx vitest run tests/behavior/behavior.camera.test.js`, or `-t "<test name>"`); the full suite takes over a minute. Run the full `npm test` once at the end, before pushing.
+- While iterating, run only the tests the change touches (`npx vitest run tests/behavior/behavior.camera.test.js`, or `-t "<test name>"`); the full suite takes several minutes. Run the full `npm test` once at the end, before pushing.
 - Test files: `**/*.test.js` (co-located with source files).
 - Keep tests deterministic (no network, no wall-clock dependencies unless mocked).
 - For new features, start by adding behavior coverage in `tests/behavior/` for that feature before implementation work.
@@ -84,6 +88,8 @@ Deployment (GitHub Pages, served from the `gh-pages` branch):
 - Behavior test files share a worker and its jsdom page (`isolate: false` in `vitest.config.mjs`), which halves the run. After each test, `tests/behavior/reset-page.setup.js` stops the app and removes the app's styles; anything else a test changes on `window` or `document` it must put back itself.
 - Build test scenarios with the builders in `tests/behavior/builders.js` (`aScenario()`, `aHero()`, `aMonster()`, ...), based on `@jjanczyk/object-builder`; change only what matters for the test case.
 - Shared behavior test helpers are split by screen: `app.utils.js` (starting the app, waiting, reloads), `adventure-map.utils.js`, `adventure-panels.utils.js` (hero box, resource bar, buttons, dialogs), `battle.utils.js` (including `startBattle` and `reloadBattle`) and `town-screen.utils.js`, all in `tests/behavior/`. Put a new helper in the file for the screen it drives.
+- Browser tests (`tests/browser/*.spec.js`, Playwright) are only for what jsdom can't see: layout, scrolling, whether something covers a button, touch. Any error on the page fails them too. They and `scripts/screenshot.mjs` play the app through `scripts/play-app.mjs`; put a new way to play there.
+- Property tests play random games and check what must hold in every one: `tests/property/` (battles) and `tests/behavior/behavior.reload-property.test.js`. A failure prints the smallest game that breaks the rule. After changing battle rules, the battle AI or what is saved, search wider than the usual 20 games: `PROPERTY_SEED=7 PROPERTY_RUNS=100 PROPERTY_SECONDS=100 npx vitest run --project property`. Turn what it finds into a behavior test before fixing it.
 - Behavior tests are the main safety net. Add a unit test only when it catches something a behavior test can't, for example:
   - subtle algorithms (pathfinding)
   - storage and browser APIs behavior tests don't use (IndexedDB event log, native dialog quirks, music)

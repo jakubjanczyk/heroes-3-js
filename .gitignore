@@ -10,3 +10,4 @@ pnpm-debug.log*
 .idea
 
 docs_bkp
+test-results/

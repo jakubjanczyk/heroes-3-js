@@ -2,8 +2,14 @@ import { calendarDateOfTurn, formatCalendarDate } from '../../../game/heroes/cal
 import { resourcesOf } from '../../../game/heroes/state/kingdoms.js'
 import { viewingPlayer } from '../../../game/state/queries.js'
 import {
-  APP_COMMAND_END_TURN_REQUESTED,
   APP_COMMAND_MOVE_CONTINUE_REQUESTED,
+  APP_FACT_TURN_ENDED,
+  APP_FACT_WORLD_READY,
+  APP_UI_PREVIEW_UPDATED
+} from '../../events.js'
+import { defineModule } from '../../modules/shared/module-runtime.js'
+import {
+  APP_COMMAND_END_TURN_REQUESTED,
   APP_FACT_BLACK_MARKET_ARTIFACT_BOUGHT,
   APP_FACT_HERO_CREATURES_SOLD,
   APP_FACT_RESOURCE_COLLECTED,
@@ -11,12 +17,8 @@ import {
   APP_FACT_RESOURCES_SPENT,
   APP_FACT_RESOURCES_TRADED,
   APP_FACT_TIMED_EVENT_HAPPENED,
-  APP_FACT_TREASURE_CHEST_OPENED,
-  APP_FACT_TURN_ENDED,
-  APP_FACT_WORLD_READY,
-  APP_UI_PREVIEW_UPDATED
-} from '../../events.js'
-import { defineModule } from '../../modules/shared/module-runtime.js'
+  APP_FACT_TREASURE_CHEST_OPENED
+} from '../events.js'
 
 export const registerHudModule = defineModule(
   ({ emit, env, state }) => {

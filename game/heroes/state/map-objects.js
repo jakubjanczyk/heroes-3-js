@@ -1,12 +1,7 @@
-import {
-  isDwelling,
-  isEntityKind,
-  isGarrison,
-  isMine,
-  isTown
-} from '../../domain/entity-queries.js'
+import { isEntityKind } from '../../domain/entity-queries.js'
 import { DEFAULT_PLAYER } from '../../state/core-slices.js'
 import { calendarDateOfTurn } from '../calendar.js'
+import { isDwelling, isGarrison, isMine, isTown } from '../entity-kinds.js'
 import {
   flaggedDwellingCountsByCreature,
   guardsOfDwelling,

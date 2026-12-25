@@ -1,9 +1,6 @@
-import {
-  APP_COMMAND_SCENARIO_INFO_OPEN_REQUESTED,
-  APP_UI_ADVENTURE_MAP_COVERED,
-  APP_UI_ADVENTURE_MAP_UNCOVERED
-} from '../../events.js'
+import { APP_UI_ADVENTURE_MAP_COVERED, APP_UI_ADVENTURE_MAP_UNCOVERED } from '../../events.js'
 import { defineModule } from '../../modules/shared/module-runtime.js'
+import { APP_COMMAND_SCENARIO_INFO_OPEN_REQUESTED } from '../events.js'
 
 export const registerAdventureOptionsViewModule = defineModule(
   ({ emit, env }) => {

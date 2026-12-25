@@ -1,5 +1,6 @@
-import { isHero, isTown } from '../../../game/domain/entity-queries.js'
+import { isHero } from '../../../game/domain/entity-queries.js'
 import { startingArtifacts } from '../../../game/heroes/artifacts.js'
+import { isTown } from '../../../game/heroes/entity-kinds.js'
 import { getHeroArmy } from '../../../game/heroes/hero-army.js'
 import { getHeroLuck, getHeroMorale } from '../../../game/heroes/morale-and-luck.js'
 import { fullMovementPoints } from '../../../game/heroes/movement-points.js'
@@ -31,18 +32,16 @@ import {
   heroMovementPoints,
   turnNumber
 } from '../../../game/state/queries.js'
+import { APP_FACT_HERO_HIRED, APP_FACT_HERO_SELECTED, APP_FACT_WORLD_READY } from '../../events.js'
+import { defineModule } from '../../modules/shared/module-runtime.js'
 import {
   APP_COMMAND_TAVERN_HIRE_REQUESTED,
   APP_COMMAND_TAVERN_OPEN_REQUESTED,
-  APP_FACT_HERO_HIRED,
-  APP_FACT_HERO_SELECTED,
   APP_FACT_RESOURCES_SPENT,
   APP_FACT_TAVERN_HEROES_OFFERED,
   APP_FACT_TOWN_LEFT,
-  APP_FACT_WORLD_READY,
   APP_UI_TAVERN_UPDATED
-} from '../../events.js'
-import { defineModule } from '../../modules/shared/module-runtime.js'
+} from '../events.js'
 
 const HIRED_HERO_ID_PREFIX = 'hired-hero-'
 

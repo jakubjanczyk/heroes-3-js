@@ -46,6 +46,7 @@ import { NO_DEFENDER_BONUSES, townDefenderBonuses } from '../../game/heroes/town
 import { BATTLE_DEFENDER_BANK_GUARDS } from '../../game/heroes/visitable-objects/banks.js'
 import { BATTLE_DEFENDER_BOX_GUARDS } from '../../game/heroes/visitable-objects/box-contents.js'
 import { heroOwner } from '../../game/state/queries.js'
+import { APP_FACT_ENTITY_REMOVED, APP_UI_NOTICE_OPENED } from '../events.js'
 import {
   APP_COMMAND_BOX_OPEN_REQUESTED,
   APP_COMMAND_HERO_EXPERIENCE_GAIN_REQUESTED,
@@ -54,7 +55,6 @@ import {
   APP_FACT_BOX_GUARDS_CHANGED,
   APP_FACT_DWELLING_FLAGGED,
   APP_FACT_DWELLING_GUARDS_CHANGED,
-  APP_FACT_ENTITY_REMOVED,
   APP_FACT_GARRISON_CAPTURED,
   APP_FACT_GARRISON_CREATURES_CHANGED,
   APP_FACT_HERO_ARMY_CHANGED,
@@ -65,9 +65,8 @@ import {
   APP_FACT_MONSTER_DEFEATED,
   APP_FACT_TOWN_CAPTURED,
   APP_FACT_TOWN_GARRISON_CHANGED,
-  APP_UI_DWELLING_RECRUIT_OPEN_REQUESTED,
-  APP_UI_NOTICE_OPENED
-} from '../events.js'
+  APP_UI_DWELLING_RECRUIT_OPEN_REQUESTED
+} from './events.js'
 import { armyWithRaisedDead } from './necromancy-raising.js'
 
 const sumOf = (stacks) => stacks.reduce((sum, stack) => sum + stack.count, 0)

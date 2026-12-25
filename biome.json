@@ -33,6 +33,9 @@
     "enabled": true,
     "rules": {
       "recommended": true,
+      "correctness": {
+        "noUndeclaredVariables": "error"
+      },
       "suspicious": {
         "noConsole": "off"
       },

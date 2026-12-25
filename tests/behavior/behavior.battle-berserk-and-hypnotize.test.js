@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { describe, expect, test } from 'vitest'
 
-import { createMemoryEventLog, getCursorOver, waitMs } from './app.utils.js'
+import { createMemoryEventLog, getCursorOver, readGameData, waitMs } from './app.utils.js'
 import {
   castSpellAt,
   clickBattleButton,
@@ -34,6 +34,8 @@ import {
   REMOVING_AND_HEALING_SPELLS,
   stack
 } from './battle-lasting-spells.fixtures.js'
+
+const { BALLISTA } = readGameData('artifacts.json')
 
 const aMindCaster = ({ fire, air, water, ...options } = {}) =>
   aCaster({
@@ -437,6 +439,26 @@ describe('battle Berserk and Hypnotize behavior', () => {
       await waitMs(1000)
 
       expect([readCombatMessages().length, getBattleButton('Defend').disabled]).toEqual([1, false])
+    })
+
+    test.each([
+      { shooters: 'Archers', army: [stack('ARCHER', 10)], artifacts: [] },
+      { shooters: 'a Ballista', army: [stack('SWORDSMAN', 10)], artifacts: ['BALLISTA'] }
+    ])('given the monster’s only Pikemen are hypnotized and the hero has $shooters when Auto combat is on then nobody shoots and the player takes over', async ({
+      army,
+      artifacts
+    }) => {
+      const { user } = await startBattle(
+        aFight({ hero: aMindCaster({ army, artifacts }), count: 5, artifacts: { BALLISTA } })
+      )
+      await castSpellAt(user, 'Hypnotize', ENEMY_HEX)
+
+      await clickBattleButton(user, 'Auto combat')
+      await waitMs(1000)
+
+      expect(damageBy('Archers')).toEqual([])
+      expect(damageBy('Ballista')).toEqual([])
+      expect(getBattleButton('Defend').disabled).toBe(false)
     })
 
     test('given the hero hypnotized the Pikemen when the page reloads and the Swordsmen defend then the player plays the Pikemen’s turn', async () => {

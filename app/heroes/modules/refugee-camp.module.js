@@ -3,14 +3,16 @@ import { rollRefugees } from '../../../game/heroes/refugee-camp.js'
 import { refugeesAt } from '../../../game/heroes/state/refugee-camps.js'
 import { heroOwner, viewingPlayer } from '../../../game/state/queries.js'
 import {
-  APP_COMMAND_REFUGEE_CAMP_VISIT_REQUESTED,
-  APP_FACT_REFUGEE_CAMP_CREATURE_ROLLED,
   APP_FACT_WORLD_READY,
-  APP_UI_DWELLING_RECRUIT_OPEN_REQUESTED,
   APP_UI_INTERACTION_MODAL_CONFIRMED,
   APP_UI_NOTICE_OPENED
 } from '../../events.js'
 import { defineModule } from '../../modules/shared/module-runtime.js'
+import {
+  APP_COMMAND_REFUGEE_CAMP_VISIT_REQUESTED,
+  APP_FACT_REFUGEE_CAMP_CREATURE_ROLLED,
+  APP_UI_DWELLING_RECRUIT_OPEN_REQUESTED
+} from '../events.js'
 
 const RECRUIT_SUBJECT = 'refugee-camp'
 const DESERTED = 'The camp is deserted.  Perhaps you should try next week.'

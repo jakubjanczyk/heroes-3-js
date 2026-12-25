@@ -1139,7 +1139,9 @@
 /* Short screens (a landscape phone, a small laptop window): army slots in one row. */
 @media (height < 48rem) {
   .minimap {
-    --minimap-max-height: 28dvh;
+    /* 18.5rem is what the rest of the screen needs with the button rows at their smallest: a larger
+       minimap pushes the End turn button under the info box. */
+    --minimap-max-height: max(3rem, min(28dvh, 100dvh - 18.5rem));
   }
 
   .status-bar {

@@ -14,6 +14,8 @@ import {
   isOnBattlefield,
   isSameHex
 } from '../../../game/heroes/battlefield.js'
+import { APP_UI_ADVENTURE_MAP_COVERED, APP_UI_ADVENTURE_MAP_UNCOVERED } from '../../events.js'
+import { defineModule } from '../../modules/shared/module-runtime.js'
 import {
   APP_COMMAND_BATTLE_AUTO_COMBAT_REQUESTED,
   APP_COMMAND_BATTLE_CATAPULT_AIM_REQUESTED,
@@ -34,15 +36,10 @@ import {
   APP_COMMAND_BATTLE_TACTICS_STACK_SELECT_REQUESTED,
   APP_COMMAND_BATTLE_WALL_BATTERING_REQUESTED,
   APP_FACT_BATTLE_ENDED,
-  APP_UI_ADVENTURE_MAP_COVERED,
-  APP_UI_ADVENTURE_MAP_UNCOVERED,
   APP_UI_BATTLE_SPELL_PICKED,
   APP_UI_BATTLE_UPDATED,
-  APP_UI_RESTORE_COMPLETED,
-  APP_UI_RESTORE_STARTED,
   APP_UI_SPELL_BOOK_OPEN_REQUESTED
-} from '../../events.js'
-import { defineModule } from '../../modules/shared/module-runtime.js'
+} from '../events.js'
 import { renderBattleHeroWindow } from '../presentation/battle-hero-window.js'
 import {
   openCreatureDialog,
@@ -161,7 +158,7 @@ function renderSpellBolt(document, { spellName, from, to }) {
 const DEFAULT_LONG_PRESS_MS = 500
 
 export const registerBattleViewModule = defineModule(
-  ({ emit, env, config }) => {
+  ({ emit, env, config, isReplaying }) => {
     const longPressMs = config?.longPressMs ?? DEFAULT_LONG_PRESS_MS
     const document = env.document
     const gameShell = document?.querySelector('.game-shell')
@@ -179,7 +176,6 @@ export const registerBattleViewModule = defineModule(
     let pointer = null
     let pointerType = 'mouse'
     let messageLog = null
-    let isRestoring = false
     let question = null
     let resultsWindow = null
     // A spell the player picked from the book, cast on the next stack clicked that it can target:
@@ -862,7 +858,7 @@ export const registerBattleViewModule = defineModule(
 
     function placeStack(element, from, to) {
       const hexElement = hexElementAt(to)
-      if (!from || isRestoring || typeof element.animate !== 'function') {
+      if (!from || isReplaying() || typeof element.animate !== 'function') {
         hexElement.append(element)
         return
       }
@@ -1011,7 +1007,7 @@ export const registerBattleViewModule = defineModule(
 
     // A reload comes back to the phase without its message.
     function showTacticsPhaseStart(battle, previous) {
-      if (battle.tactics && !previous?.tactics && !isRestoring) {
+      if (battle.tactics && !previous?.tactics && !isReplaying()) {
         askQuestion({ name: TACTICS_PHASE, text: TACTICS_PHASE_TEXT, canCancel: false })
       }
     }
@@ -1520,8 +1516,6 @@ export const registerBattleViewModule = defineModule(
 
     return {
       subscriptions: [
-        { type: APP_UI_RESTORE_STARTED, handler: () => (isRestoring = true) },
-        { type: APP_UI_RESTORE_COMPLETED, handler: () => (isRestoring = false) },
         {
           type: APP_UI_BATTLE_UPDATED,
           handler: (event) => {
@@ -1654,13 +1648,7 @@ export const registerBattleViewModule = defineModule(
   {
     id: 'battle-view',
     phase: 'view',
-    consumes: [
-      APP_UI_RESTORE_STARTED,
-      APP_UI_RESTORE_COMPLETED,
-      APP_UI_BATTLE_UPDATED,
-      APP_UI_BATTLE_SPELL_PICKED,
-      APP_FACT_BATTLE_ENDED
-    ],
+    consumes: [APP_UI_BATTLE_UPDATED, APP_UI_BATTLE_SPELL_PICKED, APP_FACT_BATTLE_ENDED],
     produces: [
       APP_COMMAND_BATTLE_AUTO_COMBAT_REQUESTED,
       APP_COMMAND_BATTLE_CATAPULT_AIM_REQUESTED,

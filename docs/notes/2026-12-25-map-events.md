@@ -49,7 +49,7 @@ Checked against the Heroes 3 wiki's raw page source (`Map_Editor`, "Timed Events
 ## For the build
 
 - **Rules**, new `game/heroes/timed-events.js`: which events happen on a day (`day === event.day`, or `every` and a whole number of repeats since), for which of `playerColors(state)` (`game/state/queries.js`), and the change in resources, never below what the player holds (`resourcesOf`, `game/heroes/state/kingdoms.js`). Work out each event after the one before it has been applied.
-- **One new saved fact**, `fact.timedEvent.happened` `{ event, turnNumber, player, resources }`: the event's place in the list, and the signed change after the limit. In `app/events.js`, also in the list of saved facts (from line 370). Emitted for an event with no resources too, so that day 1's message isn't repeated by a reload.
+- **One new saved fact**, `fact.timedEvent.happened` `{ event, turnNumber, player, resources }`: the event's place in the list, and the signed change after the limit. In `app/heroes/events.js`, also in the list of saved facts at its end. Emitted for an event with no resources too, so that day 1's message isn't repeated by a reload.
 - **State**: `kingdomsSlice` adds the change (`changeResources`). A small slice keeps the last day whose events have happened, registered in `game/heroes/content.js` (`stateSlices`, line 76).
 - **Module**, new `app/heroes/modules/timed-events.module.js` (domain), registered in `app/heroes/content.js`. Modelled on `town-weekly-resources.module.js`, with the same `isRestoring` guard:
   - on `fact.turn.ended` it emits the facts at once and opens the player's messages in a microtask queued before them, so they also come before a victory the facts bring, as `game-end.module.js` does (`queueTurnStartWarning`), because `turn.module.js` opens the week's window only after that fact;
@@ -59,7 +59,7 @@ Checked against the Heroes 3 wiki's raw page source (`Map_Editor`, "Timed Events
 - **Tests**: `createLoadGame` in `tests/behavior/app.utils.js:98` passes on only the scenario keys it knows, so add `timedEvents`, as `rumours` is. Helpers, all there: `clickEndTurn`, `endTurns`, `readMessage`, `readMessagePictures`, `expectResourceTotal`, `closeInteractionModal` (`adventure-panels.utils.js`), `createMemoryEventLog` for reloads. The computer's resources show in the Thieves' Guild ranking (`behavior.thieves-guild.test.js`).
 - **Demo map** (`scenarios/scenario.json`): a gift on day 2, and one that takes gold every week from day 4. None on day 1, which would put a window over every start of the demo.
 - **No refactor first**: nothing existing has to change shape.
-- **Shared with work in progress**: only the lists every part adds to (`app/events.js`, the two `content.js`, `scenarios/scenario.json`, the roadmap).
+- **Shared with work in progress**: only the lists every part adds to (`app/heroes/events.js`, the two `content.js`, `scenarios/scenario.json`, the roadmap).
 
 ## Scenarios
 

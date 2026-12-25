@@ -1,10 +1,10 @@
 import { scenarioInfo } from '../../../game/heroes/scenario-info.js'
+import { APP_FACT_WORLD_READY } from '../../events.js'
+import { defineModule } from '../../modules/shared/module-runtime.js'
 import {
   APP_COMMAND_SCENARIO_INFO_OPEN_REQUESTED,
-  APP_FACT_WORLD_READY,
   APP_UI_SCENARIO_INFO_UPDATED
-} from '../../events.js'
-import { defineModule } from '../../modules/shared/module-runtime.js'
+} from '../events.js'
 
 export const registerScenarioInfoModule = defineModule(
   ({ emit, state }) => {

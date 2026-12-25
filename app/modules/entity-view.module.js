@@ -16,7 +16,7 @@ import {
 import { defineModule } from './shared/module-runtime.js'
 
 export const registerEntityViewModule = defineModule(
-  ({ env, config, state }) => {
+  ({ env, config, state, isReplaying }) => {
     const presentation = config?.content?.entityPresentation
     const getEntityStyle = presentation?.getEntityStyle ?? (() => null)
     const entityLayer = env.document?.querySelector('.entity-layer')
@@ -30,10 +30,9 @@ export const registerEntityViewModule = defineModule(
 
     let map = null
     let definitions = {}
-    let isRestoring = false
 
     function applyHeroRestoreMotionOverride() {
-      if (!entityLayer || !isRestoring) {
+      if (!entityLayer || !isReplaying()) {
         return
       }
 
@@ -62,7 +61,7 @@ export const registerEntityViewModule = defineModule(
 
       heroElement.dataset.tileX = String(tile.x)
       heroElement.dataset.tileY = String(tile.y)
-      heroElement.style.transition = isRestoring || teleported ? 'none' : ''
+      heroElement.style.transition = isReplaying() || teleported ? 'none' : ''
       const hero = heroEntity(state.get(), heroId)
       const heroStyle = hero ? getEntityStyle({ entity: hero, map }) : null
       const offsetX = Number(heroStyle?.offsetX)
@@ -118,7 +117,7 @@ export const registerEntityViewModule = defineModule(
       const durationMs = Number(
         config?.fadeOutMsByKind?.[entityKind] ?? fadeOutSpec?.durationMs ?? 0
       )
-      if (isRestoring || !fadeOutSpec || durationMs <= 0) {
+      if (isReplaying() || !fadeOutSpec || durationMs <= 0) {
         el.remove()
         return
       }
@@ -168,15 +167,11 @@ export const registerEntityViewModule = defineModule(
         },
         {
           type: APP_UI_RESTORE_STARTED,
-          handler: () => {
-            isRestoring = true
-            applyHeroRestoreMotionOverride()
-          }
+          handler: applyHeroRestoreMotionOverride
         },
         {
           type: APP_UI_RESTORE_COMPLETED,
           handler: () => {
-            isRestoring = false
             if (!entityLayer) {
               return
             }

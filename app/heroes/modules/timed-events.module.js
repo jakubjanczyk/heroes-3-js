@@ -3,14 +3,12 @@ import { timedEventsOnDay } from '../../../game/heroes/timed-events.js'
 import { turnNumber } from '../../../game/state/queries.js'
 import {
   APP_COMMAND_GAME_SETUP_REQUESTED,
-  APP_FACT_TIMED_EVENT_HAPPENED,
   APP_FACT_TURN_ENDED,
   APP_FACT_WORLD_READY,
-  APP_UI_NOTICE_OPENED,
-  APP_UI_RESTORE_COMPLETED,
-  APP_UI_RESTORE_STARTED
+  APP_UI_NOTICE_OPENED
 } from '../../events.js'
 import { defineModule } from '../../modules/shared/module-runtime.js'
+import { APP_FACT_TIMED_EVENT_HAPPENED } from '../events.js'
 import { describeGains } from '../presentation/visit-rewards.js'
 
 const FIRST_DAY = 1
@@ -19,7 +17,6 @@ export const registerTimedEventsModule = defineModule(
   ({ emit, emitAll, state }) => {
     let timedEvents = []
     let definitions = {}
-    let isRestoring = false
 
     function openMessage({ message, resources = {} }) {
       emit(APP_UI_NOTICE_OPENED, {
@@ -30,9 +27,6 @@ export const registerTimedEventsModule = defineModule(
     }
 
     function startDay(day) {
-      if (isRestoring) {
-        return
-      }
       const happened = timedEventsOnDay(timedEvents, day, state.get())
       // After the new week's window, before the victory these facts may bring.
       queueMicrotask(() => {
@@ -61,22 +55,14 @@ export const registerTimedEventsModule = defineModule(
           }
         },
         { type: APP_COMMAND_GAME_SETUP_REQUESTED, handler: startFirstDay },
-        { type: APP_FACT_TURN_ENDED, handler: ({ detail }) => startDay(detail.turnNumber) },
-        { type: APP_UI_RESTORE_STARTED, handler: () => (isRestoring = true) },
-        { type: APP_UI_RESTORE_COMPLETED, handler: () => (isRestoring = false) }
+        { type: APP_FACT_TURN_ENDED, handler: ({ detail }) => startDay(detail.turnNumber) }
       ]
     }
   },
   {
     id: 'timed-events',
     phase: 'domain',
-    consumes: [
-      APP_FACT_WORLD_READY,
-      APP_COMMAND_GAME_SETUP_REQUESTED,
-      APP_FACT_TURN_ENDED,
-      APP_UI_RESTORE_STARTED,
-      APP_UI_RESTORE_COMPLETED
-    ],
+    consumes: [APP_FACT_WORLD_READY, APP_COMMAND_GAME_SETUP_REQUESTED, APP_FACT_TURN_ENDED],
     produces: [APP_FACT_TIMED_EVENT_HAPPENED, APP_UI_NOTICE_OPENED]
   }
 )

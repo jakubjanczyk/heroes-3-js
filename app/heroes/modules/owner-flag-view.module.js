@@ -2,18 +2,20 @@ import { dwellingIdsOf, garrisonIdsOf, mineIdsOf } from '../../../game/heroes/st
 import { townIdsOf } from '../../../game/heroes/state/towns.js'
 import { heroIdsOf, playerColors } from '../../../game/state/queries.js'
 import {
-  APP_FACT_DWELLING_FLAGGED,
   APP_FACT_ENTITIES_ADDED,
-  APP_FACT_GARRISON_CAPTURED,
   APP_FACT_HERO_FREED,
   APP_FACT_HERO_HIRED,
   APP_FACT_HERO_MOVED,
-  APP_FACT_MINE_CAPTURED,
   APP_FACT_PLAYER_VANQUISHED,
-  APP_FACT_TOWN_CAPTURED,
   APP_FACT_WORLD_READY
 } from '../../events.js'
 import { defineModule } from '../../modules/shared/module-runtime.js'
+import {
+  APP_FACT_DWELLING_FLAGGED,
+  APP_FACT_GARRISON_CAPTURED,
+  APP_FACT_MINE_CAPTURED,
+  APP_FACT_TOWN_CAPTURED
+} from '../events.js'
 import { createPlayerFlag, paintPlayerFlag } from '../presentation/player-flag.js'
 
 export const registerOwnerFlagViewModule = defineModule(

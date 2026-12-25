@@ -3,8 +3,7 @@ import { join } from 'node:path'
 
 import { describe, expect, test } from 'vitest'
 
-import { shouldPersistFactEvent } from '../../app/events.js'
-import { gameStateSlices } from '../../app/game-state.js'
+import { gameStateSlices, savedFactTypes } from '../../app/game-state.js'
 import { heroesAppContent } from '../../app/heroes/content.js'
 import { combineSlices } from '../../game/state/combine-slices.js'
 
@@ -26,8 +25,10 @@ describe('game state', () => {
   test('only saved facts change the state, so a reload builds the state the player had', () => {
     const { factTypes } = combineSlices(gameStateSlices(heroesAppContent))
 
+    const savedFacts = savedFactTypes(heroesAppContent)
+
     expect(factTypes.size).toBeGreaterThan(0)
-    expect([...factTypes].filter((type) => !shouldPersistFactEvent(type))).toEqual([])
+    expect([...factTypes].filter((type) => !savedFacts.has(type))).toEqual([])
   })
 
   test('two slices cannot share a key', () => {
@@ -42,5 +43,15 @@ describe('game state', () => {
 
   test('only the replay emits saved facts without saving them, so live play and a reload agree', () => {
     expect(filesMatching(/log: false/)).toEqual(['app/restore-session.js'])
+  })
+
+  test('no module tracks the replay itself; the module runtime does', () => {
+    expect(filesMatching(/\bisRestoring\b/)).toEqual([])
+  })
+
+  test('only the screen state counts open windows and remembers what covers the map', () => {
+    expect(filesMatching(/let (open\w*Count|isMapCovered|isSystemOptionsOpen)\b/)).toEqual([
+      'app/screen-state.js'
+    ])
   })
 })

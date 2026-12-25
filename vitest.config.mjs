@@ -1,5 +1,7 @@
 import { configDefaults, defineConfig } from 'vitest/config'
 
+import { PROPERTY_TIMEOUT_MS } from './tests/property/property-runs.js'
+
 export default defineConfig({
   test: {
     projects: [
@@ -7,7 +9,14 @@ export default defineConfig({
         test: {
           name: 'unit',
           include: ['**/*.test.js'],
-          exclude: [...configDefaults.exclude, 'tests/behavior/**']
+          exclude: [...configDefaults.exclude, 'tests/behavior/**', 'tests/property/**']
+        }
+      },
+      {
+        test: {
+          name: 'property',
+          include: ['tests/property/**/*.test.js'],
+          testTimeout: PROPERTY_TIMEOUT_MS
         }
       },
       {

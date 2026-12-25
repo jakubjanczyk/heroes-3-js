@@ -9,9 +9,7 @@ import {
   APP_FACT_WORLD_READY,
   APP_UI_INTERACTION_MODAL_CLOSED,
   APP_UI_INTERACTION_MODAL_OPENED,
-  APP_UI_NOTICE_OPENED,
-  APP_UI_RESTORE_COMPLETED,
-  APP_UI_RESTORE_STARTED
+  APP_UI_RESTORE_COMPLETED
 } from '../events.js'
 import { getInteractionEffects } from './shared/interaction-outcomes.js'
 import { defineModule } from './shared/module-runtime.js'
@@ -22,7 +20,7 @@ function resumeEventTypes(config) {
 }
 
 export const registerInteractionModule = defineModule(
-  ({ emit, config, state }) => {
+  ({ emit, config, state, screen }) => {
     const entityBehaviors = createEntityBehaviors(config?.content?.entityBehaviors)
     const random =
       typeof config?.interactionRandom === 'function' ? config.interactionRandom : Math.random
@@ -38,8 +36,6 @@ export const registerInteractionModule = defineModule(
     let queuedInteractions = []
     let interactingHeroId = null
     let isNextInteractionDue = false
-    let openModalCount = 0
-    let isRestoring = false
 
     function emitFacts(facts) {
       for (const fact of facts ?? []) {
@@ -111,7 +107,7 @@ export const registerInteractionModule = defineModule(
     // The next queued interaction waits for every popup to close, e.g. a level-up won in the
     // battle before it. The queue left after it is saved first, so a restore knows it happened.
     function resolveNextWhenFree() {
-      if (!isNextInteractionDue || openModalCount > 0 || isRestoring) {
+      if (!isNextInteractionDue || screen.isWindowOpen()) {
         return
       }
 
@@ -136,17 +132,9 @@ export const registerInteractionModule = defineModule(
             // Queued interactions saved before they named their hero were the only hero's.
             interactingHeroId = firstHeroIdOf(state.get(), viewingPlayer(state.get()))
             isNextInteractionDue = false
-            openModalCount = 0
           }
         },
-        { type: APP_UI_RESTORE_STARTED, handler: () => (isRestoring = true) },
-        {
-          type: APP_UI_RESTORE_COMPLETED,
-          handler: () => {
-            isRestoring = false
-            resolveNextWhenFree()
-          }
-        },
+        { type: APP_UI_RESTORE_COMPLETED, handler: resolveNextWhenFree },
         {
           type: APP_FACT_MOVE_FINISHED,
           handler: (event) => {
@@ -166,6 +154,7 @@ export const registerInteractionModule = defineModule(
         },
         {
           type: APP_FACT_INTERACTIONS_QUEUED,
+          hearsReplay: true,
           handler: (event) => {
             queuedInteractions = [...event.detail.interactions]
             interactingHeroId = event.detail.heroId ?? interactingHeroId
@@ -173,19 +162,19 @@ export const registerInteractionModule = defineModule(
           }
         },
         // What the resume event sets off (a level-up, ...) runs first.
-        ...resumeEventTypes(config).map((type) => ({
-          type,
-          handler: () => {
-            isNextInteractionDue = queuedInteractions.length > 0
-            queueMicrotask(resolveNextWhenFree)
-          }
-        })),
-        { type: APP_UI_INTERACTION_MODAL_OPENED, handler: () => (openModalCount += 1) },
-        { type: APP_UI_NOTICE_OPENED, handler: () => (openModalCount += 1) },
+        ...resumeEventTypes(config).flatMap((type) => [
+          {
+            type,
+            hearsReplay: true,
+            handler: () => {
+              isNextInteractionDue = queuedInteractions.length > 0
+            }
+          },
+          { type, handler: () => queueMicrotask(resolveNextWhenFree) }
+        ]),
         {
           type: APP_UI_INTERACTION_MODAL_CLOSED,
           handler: (event) => {
-            openModalCount = Math.max(0, openModalCount - 1)
             const choice = event.detail?.choice
             const facts = [...(eventsByChoice[choice] ?? []), ...factsOnModalClosed]
             const next = nextByChoice[choice ?? 'closed']
@@ -208,13 +197,10 @@ export const registerInteractionModule = defineModule(
     phase: 'domain',
     consumes: (config) => [
       APP_FACT_WORLD_READY,
-      APP_UI_RESTORE_STARTED,
       APP_UI_RESTORE_COMPLETED,
       APP_FACT_MOVE_FINISHED,
       APP_FACT_INTERACTIONS_QUEUED,
       ...resumeEventTypes(config),
-      APP_UI_INTERACTION_MODAL_OPENED,
-      APP_UI_NOTICE_OPENED,
       APP_UI_INTERACTION_MODAL_CLOSED
     ],
     produces: (config) => [
