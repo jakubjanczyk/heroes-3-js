@@ -25,14 +25,15 @@ const isUseful = (spell, context) => !spell.usefulWhen || USEFUL_WHEN[spell.usef
 
 const hasSpell = (stack, spellId) => (stack.spells ?? []).some((spell) => spell.spellId === spellId)
 
-const hasCastsLeft = (caster) => Boolean(caster?.casts) && caster.castsLeft > 0
+const canStackCast = (battle, caster) =>
+  !battle.magicBlocked && Boolean(caster?.casts) && caster.castsLeft > 0
 
 // The spells the caster can give the stack, in the order of its list: those it isn't immune to,
 // doesn't have already and that would do something.
 export function getCasterSpellIds(battle, caster, target) {
   const side = fightsFor(caster)
   if (
-    !hasCastsLeft(caster) ||
+    !canStackCast(battle, caster) ||
     target.id === caster.id ||
     !isLiving(target) ||
     fightsFor(target) !== side
@@ -54,7 +55,7 @@ export function getCasterSpellIds(battle, caster, target) {
 }
 
 export const getCastTargets = (battle, caster) =>
-  hasCastsLeft(caster)
+  canStackCast(battle, caster)
     ? battle.stacks.filter((stack) => getCasterSpellIds(battle, caster, stack).length > 0)
     : []
 
