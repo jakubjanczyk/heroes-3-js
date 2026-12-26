@@ -4,7 +4,7 @@ Roadmap 10.6, the adventure map's part. How a key reaches a button: `docs/notes/
 
 ## The rules, as checked
 
-Checked against the Heroes 3 wiki's "Keybinds" page (raw source) and the reference engine's key bindings. The wiki's page also holds keys added by fan expansions and the HD mod and doesn't mark which, so a key is taken as the game's when both agree, or as noted.
+Checked against the Heroes 3 wiki's "Keybinds" page (raw source) and the reference engine's key bindings, and on 2026-12-26 also against the wiki's copy of the game's manual (`Restoration_of_Erathia_Manual`, "Keyboard Shortcuts", page 134). The wiki's page also holds keys added by fan expansions and the HD mod and doesn't mark which, so a key is taken as the game's when both agree, or as noted.
 
 | Key | Does | Sources |
 | --- | --- | --- |
@@ -17,8 +17,8 @@ Checked against the Heroes 3 wiki's "Keybinds" page (raw source) and the referen
 | Z / W | Sleep hero / wake hero, each only that one way | both |
 | K | Kingdom overview | both |
 | Q | Quest log | both |
-| T | Next town | both |
-| Enter | Open the selected hero's or town's screen | both |
+| T | Next town | both; the manual has no T |
+| Enter | Centre the map on the selected hero or town | they disagree: both open the screen, the manual says "Return – Centers current hero or town on Adventure Map" |
 | Space | Use again the object the hero stands on | both |
 | U | Surface / underground | both |
 | I, V, P, D | Scenario information, View World, puzzle map, dig | both |
@@ -29,14 +29,14 @@ Checked against the Heroes 3 wiki's "Keybinds" page (raw source) and the referen
 - A key does nothing when its button is greyed out or a window is open over the map (the engine).
 - A key pressed while a hero walks stops the walk and does nothing else (the engine; the wiki doesn't say). `2026-12-02-movement-skills-and-native-terrain.md`, 4.6.5, decided the same for a click.
 
-Not checked: the printed manual and three keyboard guides, which can't be opened from a cloud session. A search summary of the guides agrees on E, H, M, T, Z and W, on O for the system options and on C for the spell book, but says Enter centres the map on the hero or town. Settle Enter when 10.6.2 is planned.
+The manual's list agrees on E, H, M, C, A, O, Z, W, K, Q, U, V, P, D and I. Its text on the wiki runs several columns together, so S, L, R and M (main menu) can't be tied to one screen with certainty. It also says the arrow keys move the current hero and Ctrl with an arrow scrolls the map; ours scroll without Ctrl. The keyboard guides on other sites can't be opened from a cloud session; a search summary of them agrees with the manual on Enter.
 
 The roadmap's earlier guesses (Space for the next hero, H for the hero list, T / K for the town list) were wrong and are replaced.
 
 ## The parts
 
 - **10.6.1 The buttons' keys** (built): E, H, M, C, A and O.
-- **10.6.2 Heroes and towns by key**: Z and W, T, and Enter. They change the hero and town lists' modules, which 2.6.1 (the hero list) and PR #383 (both) are changing.
+- **10.6.2 Heroes and towns by key**: Z and W, T, and Enter. Planned below.
 - With their features: K (2.6.1), Space (with the monoliths, 7.9), U (7.21), V (4.8.8.5), P and D (7.11), S, L and restart (10.7).
 - Later: I and G for windows that are now a click or two away, zoom, picking a stack in battle.
 
@@ -54,3 +54,49 @@ The roadmap's earlier guesses (Space for the next hero, H for the hero list, T /
 - **No new events, facts or data.**
 - **Tests**: new `tests/behavior/behavior.adventure-keys.test.js`, and two more in `tests/behavior/behavior.stop-walk.test.js`. Helpers: `pressKey` (`app.utils.js:363`), `expectCalendarDate`, `queryAdventureOptions`, `querySystemOptions`, `readSelectedHeroInHeroList`, `END_TURN_REMINDER` (`adventure-panels.utils.js`), `querySpellBook` (`spell-book.utils.js:6`). `holdKey` (`app.utils.js`) holds a key: user-event's own `{m>3}` leaves `repeat` off, which a browser sets. The existing test that a key stops a walk presses `a`, which is now a shortcut.
 - **Other branches**: PR #405 changes another line of the same button group; PR #370 changes `keyboard-shortcuts.module.js`, which this part leaves alone.
+
+# 10.6.2 Heroes and towns by key (planned 2026-12-26)
+
+## The rules, as checked
+
+- **Z puts the selected hero to sleep, W wakes them**, each only that one way (manual, wiki and engine). After Z the next awake hero is selected, as with the button (`2026-12-03-sleeping-heroes.md`).
+- **T selects the next town** in the town list's order and centres the map on it (the wiki and the engine for the key; the rest is the engine only). With a hero selected it takes the first town, after the last town the first again. With the only town already selected it centres the map on it again. It doesn't open the town screen.
+- **Enter**: the sources disagree. The manual centres the map on the selected hero or town; the wiki's `Keybinds` page, which mixes in the HD mod's keys, and the engine open the hero's or town's screen. We follow the manual.
+- **Next Hero stays H.** The manual, the wiki and the engine have no key for a previous hero or town on the adventure map.
+
+## Decisions
+
+- T and Enter act like Space: only with the map on top, and not while a spell waits for a tile. Holding a key acts once.
+- An Enter that closes a window does only that.
+- A button reached with Tab is still pressed by Enter, a hero's or town's portrait included.
+- T with no town does nothing. Nothing new on the screen, no touch gesture, no new saved fact.
+
+## For the build
+
+- **Z and W**: `renderSleepHeroButton()` (`app/heroes/modules/hero-panel.module.js`) sets the button's `aria-keyshortcuts` to Z or W along with its label; `index.html` starts it with Z. The shortcuts' module does the rest.
+- **T and Enter**: `app/modules/keyboard-shortcuts.module.js` asks with two new `ui.*` events (`app/events.js`), beside the Space branch and under the same condition (`canVisitAgain()`, without its "no town selected" part). `town-list.module.js` answers T with its own `selectTown()`, which already centres the map. Enter is answered by `hero-panel.module.js` (`centerOnHero()`, only while `isHeroSelected`) and `town-list.module.js` (only with a `selectedTownId`).
+- **An Enter that closes a window** should not reach the map as things stand: the windows with an Enter listener of their own either stop the event or listen on `window`, after the shortcuts' listener on the document (read in the code, not tried). The last scenario holds that; it is green before the code, so break the condition once to see it go red.
+- **Tests**: `tests/behavior/behavior.adventure-keys.test.js`. Helpers: `pressKey` (`app.utils.js:367`; Enter is `{Enter}`), `readSleepingHeroesInHeroList`, `readSelectedHeroInHeroList`, `getTownInTownList`, `getTownInfoBox` (`adventure-panels.utils.js`), `getMapViewCentreTile` and `panCamera` (`adventure-map.utils.js:334`, `:317`), `queryTownScreen` (`town-screen.utils.js:14`). `behavior.town-ownership.test.js:164` has a map large enough to centre on a town.
+- **Other branches**: PR #383 changes imports in `town-list.module.js` and `hero-panel.module.js`, and moves the town events to `app/heroes/events.js`; PR #370 changes `keyboard-shortcuts.module.js`; PR #411 adds a template to `index.html`. Expect small conflicts.
+
+## Scenarios
+
+`tests/behavior/behavior.adventure-keys.test.js`
+
+- given an awake hero is selected when the player presses Z then they fall asleep
+- given a sleeping hero is selected when the player presses Z then they stay asleep
+- given a sleeping hero is selected when the player presses W then they wake up
+- given an awake hero is selected when the player presses W then they stay awake
+- given a hero is selected when the player presses T then the first town is selected and the map centres on it
+- given the first of two towns is selected when the player presses T then the second is selected
+- given the last town is selected when the player presses T then the first is selected
+- given the only town is selected and the map was scrolled away when the player presses T then the map centres on the town and its screen stays closed
+- given the player has no town when they press T then the hero stays selected
+- given a hero is selected and the map was scrolled away when the player presses Enter then the map centres on the hero
+- given a town is selected and the map was scrolled away when the player presses Enter then the map centres on the town
+- given a window that Enter closes is open and the map was scrolled away when the player presses Enter then the window closes and the map stays where it was
+
+## Left for later
+
+- I and G, zoom, and picking a stack in battle by number (10.6); U (7.21), V (4.8.8.5), D (7.11.2), S, L and restart (10.7).
+- The arrow keys moving the hero, and the town screen's Up and Down for the previous and next town (manual).
