@@ -29,12 +29,14 @@ export const registerWorldModule = defineModule(
             hasStarted = true
             void (async () => {
               try {
-                const { scenario, definitions } = await loadGame({
+                const { scenario, definitions: original } = await loadGame({
                   fetch: env.fetch,
+                  customizeScenario: config.customizeScenario,
                   terrainTypes,
                   primarySkills
                 })
 
+                const definitions = config.customizeDefinitions?.(original) ?? original
                 const { map, staticOccupancy } = buildWorld({
                   scenario,
                   definitions,

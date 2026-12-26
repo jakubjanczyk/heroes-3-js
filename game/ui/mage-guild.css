@@ -287,3 +287,18 @@
   font: inherit;
   cursor: inherit;
 }
+
+.mage-guild__window.castle-view {
+  container-type: size;
+}
+
+.mage-guild__window.castle-view::before {
+  content: "";
+  position: absolute;
+  inline-size: var(--piece-width);
+  block-size: var(--piece-height);
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  scale: tan(atan2(100cqh, var(--piece-height)));
+}

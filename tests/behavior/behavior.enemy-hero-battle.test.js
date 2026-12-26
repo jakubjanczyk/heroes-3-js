@@ -209,12 +209,9 @@ const aMullichWithRoyalGriffins = () =>
     .withPrimarySkills({ attack: 0, defense: 0 })
     .withArmy([stack('ROYAL_GRIFFIN', 10)])
 
-// Sir Mullich's Royal Griffins wait out of reach while the Swordsmen keep out of theirs; next round
-// the Griffins defend and the Swordsmen walk up to column 8, then the Griffins attack them, and the
-// Swordsmen strike back.
 async function swordsmenStrikeBackAtMullich(user) {
   await attackBlueHero()
-  await moveActiveStackTo(user, 6, 2)
+  await clickBattleButton(user, 'Defend')
   await waitMs(1000)
   await clickBattleButton(user, 'Defend')
   await waitMs(1000)
@@ -350,9 +347,6 @@ describe('attacking an enemy hero behavior', () => {
     })
 
     describe("the blue hero's primary skills", () => {
-      // Royal Griffins have 9 Attack and 9 Defense and deal 3-6 damage each, and fly 9 hexes. The
-      // hero's stay out of reach; the blue hero's, with nowhere out of theirs, fly up to row 6,
-      // column 6.
       const aFightOfRoyalGriffins = (blueSkills) =>
         aFightWithAHero({
           hero: aCaster()
@@ -362,8 +356,8 @@ describe('attacking an enemy hero behavior', () => {
         })
 
       async function royalGriffinsAttack(user) {
-        await moveActiveStackTo(user, 6, 4)
-        await attackBattleHexFrom(user, 6, 6, 'left')
+        await moveActiveStackTo(user, 6, 3)
+        await attackBattleHexFrom(user, 6, 5, 'left')
       }
 
       test('given a blue hero with Attack 4 when its stack strikes back then it hits harder', async () => {

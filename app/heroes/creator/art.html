@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:,">
+  <title>Creature studies</title>
+  <link rel="stylesheet" href="../../../game/ui/creature-art.css">
+  <link rel="stylesheet" href="../../../game/ui/griffin-map.css">
+  <style>
+    * { box-sizing: border-box }
+    body { margin: 0; color: #e8dfcb; background: #10191e; font: 14px system-ui, sans-serif }
+    main { max-width: 1032px; margin: auto; padding: 28px 20px }
+    header, nav, section { display: flex; align-items: center; flex-wrap: wrap; gap: 12px }
+    header { justify-content: space-between; padding-bottom: 18px }
+    h1 { margin: 0; font: 30px Georgia, serif; color: #ffdc97 }
+    select, button { background: #243942; color: inherit; border: 1px solid #536872; padding: 8px 14px; border-radius: 4px; font: inherit; cursor: pointer }
+    a { color: #edcc91; margin-inline: 8px }
+    section { justify-content: space-around; background: #1b2b33; padding: 22px 12px; border-block: 1px solid #405156 }
+    figure { text-align: center; margin: 0 }
+    figcaption { margin-top: 12px; color: #b6c8cd; font-size: 13px }
+    figure > div { position: relative; margin: auto }
+    #recruit { width: min(268px,78vw); aspect-ratio: 268/196; outline: 1px solid #ba955e }
+    #portrait { width: 128px; height: 128px }
+    #standing { width: 72px; height: 72px }
+    #map { --watch-delay: -1.3s; width: 22px; height: 22px; margin-block: 25px }
+    #sizes { align-items: flex-end; margin-top: 18px }
+    #sizes div { width: 64px; height: 64px }
+    #sizes .hero-box div { width: 48px; height: 48px }
+    #sizes .creature-growth div { width: 57px; height: 36px }
+    #sizes .casualties div { width: 32px; height: 32px }
+    #poses { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(204px,100%),1fr)); margin-top: 18px; row-gap: 24px }
+    #poses figure > div { width: 160px; height: 160px }
+    #roster { display: grid; grid-template-columns: repeat(auto-fit,minmax(124px,1fr)); margin-block: 18px; gap: 20px 8px }
+    #roster button { padding: 0; background: transparent; border: 0; color: #edcc91; margin: 0; text-decoration: none; display: grid; justify-content: center; grid-template-columns: 64px 64px; text-align: center; row-gap: 6px }
+    #roster button:hover { color: white; text-decoration: underline }
+    #roster button > span:first-child, #roster button > span:nth-child(2) { position: relative; width: 64px; height: 64px }
+    #roster .creature-art--battle .creature-art__sprite { bottom: 0; top: auto; translate: -50% 0; transform-origin: bottom; scale: tan(atan2(min(100cqw, 75cqh * var(--body-height)), 64px)) }
+    #sizes .battle-stack div { overflow: visible }
+    #roster strong { grid-column: span 2; font-weight: normal }
+    #objects div { width: 32px; height: 32px; margin-top: 32px }
+    #objects [data-bonus-object-type] { display: grid; place-items: center }
+    #objects [data-mine-type] { width: 96px; height: 64px; margin-top: 0 }
+    #objects [data-mine-type]::before { content: ""; position: absolute }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Creature studies</h1>
+      <nav>
+        <select aria-label="Creature"></select>
+        <button type="button">Pause</button>
+        <a href="../../../">Play</a>
+      </nav>
+    </header>
+    <section aria-label="In-game sizes">
+      <figure><div id="recruit"></div><figcaption>Recruitment</figcaption></figure>
+      <figure><div id="portrait"></div><figcaption>Army portrait · 2×</figcaption></figure>
+      <figure><div id="standing"></div><figcaption>Details</figcaption></figure>
+      <figure><div id="map" class="entity entity--monster" data-nearby></div><figcaption>Map · 1×</figcaption></figure>
+    </section>
+    <section id="sizes" aria-label="Compare creature frames">
+      <figure class="hero-box"><div data-kind="portrait"></div><figcaption>Hero panel</figcaption></figure>
+      <figure class="creature-growth"><div data-kind="portrait"></div><figcaption>Town growth</figcaption></figure>
+      <figure><div data-kind="portrait"></div><figcaption>Army</figcaption></figure>
+      <figure><div data-kind="folded"></div><figcaption>Fort / split</figcaption></figure>
+      <figure class="battle-stack battle-stack--double-wide"><div data-kind="battle"></div><figcaption>Battle</figcaption></figure>
+      <figure class="casualties"><div data-kind="portrait"></div><figcaption>Casualties</figcaption></figure>
+    </section>
+    <section id="poses" aria-label="Battle poses"></section>
+    <section id="roster" aria-label="All creatures"></section>
+    <section id="objects" aria-label="Adventure map objects">
+      <figure><div class="entity" data-mine-type="GOLD_MINE"></div><figcaption>Gold Mine</figcaption></figure>
+      <figure><div class="entity" data-sprite="windmill" data-nearby></div><figcaption>Windmill</figcaption></figure>
+      <figure><div class="entity" data-bonus-object-type="CAMPFIRE"></div><figcaption>Campfire</figcaption></figure>
+    </section>
+  </main>
+  <script type="module">
+    import { addCreatureArt, installCreatureStyles, mapSprite } from '../presentation/creature-art.js'
+    import { creatures } from '../presentation/creatures/index.js'
+
+    const select = document.querySelector('select')
+    const button = document.querySelector('button')
+    const roster = [...creatures]
+    // Show each base unit above its upgrade at full width.
+    const order = ['PIKEMAN', 'ARCHER', 'GRIFFIN', 'SWORDSMAN', 'MONK', 'CAVALIER', 'ANGEL',
+      'HALBERDIER', 'MARKSMAN', 'ROYAL_GRIFFIN', 'CRUSADER', 'ZEALOT', 'CHAMPION', 'ARCHANGEL']
+    const rank = ({ id }) => order.includes(id) ? order.indexOf(id) : order.length
+    roster.sort((a, b) => rank(a) - rank(b))
+    for (const { id, name } of roster) {
+      select.add(new Option(name, id))
+      const link = document.createElement('button')
+      link.onclick = () => { location.hash = id }
+      for (const kind of ['portrait', 'battle']) {
+        const frame = document.createElement('span')
+        addCreatureArt(document, frame, id, kind)
+        link.append(frame)
+      }
+      const label = document.createElement('strong')
+      label.textContent = name
+      link.append(label)
+      document.querySelector('#roster').append(link)
+    }
+    const id = location.hash.slice(1)
+    if (mapSprite(id)) select.value = id
+    select.onchange = () => { location.hash = select.value }
+    window.onhashchange = () => { window.scrollTo(0, 0); location.reload() }
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) button.hidden = true
+    let paused = false
+    button.onclick = () => {
+      paused = !paused
+      for (const animation of document.getAnimations()) {
+        if (paused) animation.pause()
+        else animation.play()
+      }
+      button.textContent = paused ? 'Animate' : 'Pause'
+    }
+    installCreatureStyles(document)
+    document.querySelector('#map').dataset.sprite = mapSprite(select.value)
+    for (const kind of ['recruit', 'portrait', 'standing']) {
+      addCreatureArt(document, document.getElementById(kind), select.value, kind)
+    }
+    for (const frame of document.querySelectorAll('#sizes [data-kind]')) {
+      addCreatureArt(document, frame, select.value, frame.dataset.kind)
+    }
+    const motion = roster.find(entry => entry.id === select.value).motion
+    const moves = motion === 'fly' ? ['Wings up', 'Glide', 'Wings down'] : ['Stride', 'Passing step', 'Stride']
+    const labels = ['Ready', ...moves, 'Attack', 'Recoil', 'Fallen', 'On guard']
+    const poses = labels.map((text, index) => [text, index])
+    if (motion === 'ride') {
+      const stride = ['Gather', 'Hind contact', 'Push off', 'Reach', 'Fore contact', 'Transfer', 'Lift', 'Suspension']
+      poses.splice(1, 3, ...stride.map((text, i) => [text, 8 + i]))
+    }
+    poses.forEach(([text, index]) => {
+      const figure = document.createElement('figure')
+      const frame = document.createElement('div')
+      const caption = document.createElement('figcaption')
+      caption.textContent = text
+      figure.append(frame, caption)
+      addCreatureArt(document, frame, select.value, 'battle')
+      frame.querySelector('.creature-art__sprite').style.setProperty('--pose', index)
+      document.querySelector('#poses').append(figure)
+    })
+  </script>
+</body>
+</html>

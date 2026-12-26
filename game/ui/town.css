@@ -1665,6 +1665,7 @@
 }
 
 .castle-scene {
+  contain: layout paint style;
   position: relative;
   inline-size: min(100cqw, calc(100cqh * 1000 / 468));
   aspect-ratio: 1000 / 468;
@@ -1681,13 +1682,48 @@
   inline-size: 1000px;
   block-size: 468px;
   transform-origin: top left;
-  transform: translateZ(0) scale(tan(atan2(100cqw, 1000px)));
+  transform: scale(tan(atan2(100cqw, 1000px)));
 }
 
 [data-castle-art] {
   position: absolute;
   inline-size: var(--piece-width);
   block-size: var(--piece-height);
+}
+
+.castle-scene .town-screen__buildings::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: paint(castle-ground);
+}
+
+[data-castle-art="WALL"] {
+  pointer-events: none;
+  transform-origin: left top;
+  mask-image: linear-gradient(black 51%, transparent);
+}
+
+[data-castle-art$="PORTAL_OF_GLORY"] {
+  mask-image:
+    radial-gradient(ellipse 66% 53% at 50% 50%, #000 65%, transparent 98%),
+    linear-gradient(black 58%, transparent 94%);
+}
+
+.castle-scene .town-building[data-castle-art="BLACKSMITH"]::before {
+  content: "";
+  position: absolute;
+  left: 108px;
+  bottom: calc(100% - 1px);
+  width: 43px;
+  height: 29px;
+  background:
+    radial-gradient(6px 9px at 9px 28px, #d6d3e2d9, transparent),
+    radial-gradient(9px 7px at 13px 22px, #fffefbf2, #c0bdced4 48%, transparent),
+    radial-gradient(12px 8px at 20px 17px, #fbfaffde, #d6d3e2ac 54%, transparent),
+    radial-gradient(11px 9px at 27px 13px, #ebe9f4d0, transparent),
+    radial-gradient(13px 9px at 30px 9px, #fffefb75, transparent);
 }
 
 .castle-scene .town-building {
@@ -1700,8 +1736,14 @@
   transform-origin: bottom center;
   scale: tan(atan2(var(--site-width), var(--piece-width)));
 
-  &:not(:hover, :focus-visible) {
-    filter: drop-shadow(2px 3px 2px #2419098c);
+  pointer-events: none;
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: auto;
+    clip-path: var(--site-outline, inset(4%));
   }
 }
 
@@ -1713,14 +1755,12 @@
     radial-gradient(ellipse at 50% 91%, #544523 0%, transparent 42%),
     linear-gradient(#386bb0, #cddff4 62%, #93a067 65%, #707636 80%, #97734a);
 
-  &:has([data-castle-art])::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    inline-size: var(--piece-width);
-    block-size: var(--piece-height);
-    transform-origin: top left;
-    scale: tan(atan2(100cqw, var(--piece-width))) tan(atan2(100cqh, var(--piece-height)));
+  &:has([data-castle-art$="PORTAL_OF_GLORY"]) {
+    background: linear-gradient(#386bb0, #9fbfe4 74%, #eef6ff);
+  }
+
+  &:has([data-castle-art="SHIPYARD"]) {
+    background: linear-gradient(#558cca, #cddff4 63%, #4582ac 64%, #92c3d6);
   }
 
   & > [data-castle-art] {
@@ -1729,6 +1769,11 @@
     translate: -50% -50%;
     scale: min(tan(atan2(94cqw, var(--piece-width))), tan(atan2(94cqh, var(--piece-height))));
     filter: drop-shadow(1px 2px 1px #24190988);
+  }
+
+  & > [data-castle-art$="PORTAL_OF_GLORY"] {
+    filter: none;
+    mask-image: linear-gradient(black 63%, transparent 92%);
   }
 
   & > svg {
@@ -1748,4 +1793,63 @@
   display: flex;
   align-items: center;
   gap: var(--space-sm);
+}
+
+.town-panel__summary
+  :is(.town-panel__picture, .town-panel__hall, .town-panel__fort):has(> .town-hall__picture) {
+  background: none;
+}
+
+.town-panel__summary .town-hall__picture:has(> *) {
+  position: absolute;
+  inset: 0;
+  aspect-ratio: auto;
+  pointer-events: none;
+}
+
+.castle-landscape,
+.mage-guild__window.castle-view::before {
+  background: paint(castle-valley);
+  --piece-width: 1000px;
+  --piece-height: 468px;
+}
+
+[data-castle-art] {
+  background: paint(castle-site);
+}
+
+.castle-scene .town-building[data-castle-art$="GRIFFIN_TOWER"] {
+  --site-outline: polygon(0 100%, 16% 42%, 27% 28%, 27% 0, 76% 0, 88% 40%, 100% 100%);
+}
+.castle-scene .town-building[data-castle-art$="HALL"],
+.castle-scene .town-building[data-castle-art="CAPITOL"] {
+  --site-outline: polygon(0 36%, 18% 18%, 42% 16%, 51% 0, 84% 0, 100% 40%, 100% 100%, 0 100%);
+}
+.castle-scene .town-building[data-castle-art="CASTLE"] {
+  --site-outline: polygon(
+    0 98%,
+    0 58%,
+    8% 58%,
+    8% 23%,
+    25% 22%,
+    31% 26%,
+    31% 40%,
+    36% 40%,
+    36% 2%,
+    61% 0,
+    68% 4%,
+    68% 19%,
+    85% 17%,
+    92% 20%,
+    92% 55%,
+    100% 59%,
+    100% 93%,
+    81% 99%
+  );
+}
+
+:root[data-keep="wasm"] [data-castle-art="CASTLE"] {
+  --piece-width: 262px;
+  --piece-height: 182px;
+  background: paint(castle-keep);
 }

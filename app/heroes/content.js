@@ -62,8 +62,13 @@ import { registerTownWeeklyResourcesModule } from './modules/town-weekly-resourc
 import { registerTreasureChestsModule } from './modules/treasure-chests.module.js'
 import { registerTurnModule } from './modules/turn.module.js'
 import { registerVisitableObjectsModule } from './modules/visitable-objects.module.js'
-import { getEntityFadeOutSpec, getEntityLayerStyle } from './presentation/entities/registry.js'
-import { installGriffinStyle } from './presentation/griffin-map.js'
+import { installCreatureStyles } from './presentation/creature-art.js'
+import {
+  getEntityFadeOutSpec,
+  getEntityLayerStyle,
+  windowOffsets
+} from './presentation/entities/registry.js'
+import { mapAnimations } from './presentation/map-watch.js'
 
 export const heroesAppContent = Object.freeze({
   ...heroesContent,
@@ -72,7 +77,9 @@ export const heroesAppContent = Object.freeze({
   // The next of the hero's queued interactions waits for the battle under way to be won.
   queuedInteractionsResumeOn: APP_FACT_MONSTER_DEFEATED,
   entityPresentation: Object.freeze({
-    installSpriteStyles: installGriffinStyle,
+    installSpriteStyles: installCreatureStyles,
+    batchSprites: mapAnimations,
+    windowOffsets,
     getEntityStyle: getEntityLayerStyle,
     getFadeOutSpec: getEntityFadeOutSpec
   }),

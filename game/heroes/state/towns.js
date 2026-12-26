@@ -130,10 +130,10 @@ function stockNewDwelling(town, buildingId, definitions) {
   return available
 }
 
-function buildBuilding(towns, { entityId, buildingId }, { definitions }) {
+function buildBuilding(towns, { entityId, buildingId }, { definitions, config }) {
   return updateTown(towns, entityId, (town) => ({
     built: town.built.includes(buildingId) ? town.built : [...town.built, buildingId],
-    builtToday: true,
+    builtToday: entityId !== config?.unlimitedConstructionTownId,
     available: stockNewDwelling(town, buildingId, definitions)
   }))
 }

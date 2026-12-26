@@ -52,3 +52,21 @@ export function getEntityFadeOutSpec({ entityKind }) {
   const presentation = presentationByKind[entityKind] ?? null
   return presentation?.fadeOut ?? null
 }
+
+// Heroes move and owner flags are updated in place. Only stationary objects
+// with known footprints can safely leave the DOM between camera visits.
+const singleTile = new Set(['MONSTER', 'RESOURCE', 'TREASURE_CHEST', 'ARTIFACT'])
+const center = [{ x: 0, y: 0 }]
+
+export function windowOffsets(entity, definitions) {
+  if (singleTile.has(entity.kind)) return center
+  if (entity.kind === 'RESOURCE_GENERATOR') {
+    const { left, right, rows } = resourceGenerator.pictureBox(definitions, entity)
+    const tiles = []
+    for (let y = 1 - rows; y <= 0; y++) {
+      for (let x = -left; x <= right; x++) tiles.push({ x, y })
+    }
+    return tiles
+  }
+  if (entity.kind === 'OBSTACLE') return definitions.obstacles?.[entity.type]?.blocks
+}

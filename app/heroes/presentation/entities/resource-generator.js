@@ -6,7 +6,7 @@ import { typeToClass } from './shared.js'
 
 // The tiles around the entrance the object's picture covers: those it blocks, unless its data
 // gives a wider `picture`.
-function pictureBox(definitions, entity) {
+export function pictureBox(definitions, entity) {
   const { picture } = visitableDefinition(definitions, entity)
   if (picture) {
     return picture
@@ -20,7 +20,7 @@ function pictureBox(definitions, entity) {
   }
 }
 
-// No pictures yet: the object shows its name across its tiles.
+// Keep the name as a fallback for objects without artwork.
 export function getEntityLayerStyle({ entity, map, definitions = {} }) {
   const box = pictureBox(definitions, entity)
   const width = map.tileWidth * (box.left + 1 + box.right)
@@ -32,6 +32,9 @@ export function getEntityLayerStyle({ entity, map, definitions = {} }) {
     offsetX: -Math.round(map.tileWidth * (box.left + 0.5)),
     offsetY: -Math.round(height - map.tileHeight / 2),
     label: definitions.resourceGenerators?.[entity.type]?.name ?? null,
-    dataset: { resourceGeneratorType: entity.type }
+    dataset: {
+      resourceGeneratorType: entity.type,
+      ...(entity.type === 'WINDMILL' && { sprite: 'windmill' })
+    }
   }
 }

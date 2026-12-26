@@ -1,7 +1,7 @@
 import { APP_FACT_TOWN_LEFT, APP_UI_TOWN_UPDATED } from '../../events.js'
 import { defineModule } from '../../modules/shared/module-runtime.js'
 import { showBuildingArt } from '../presentation/building-picture.js'
-import { addGriffin } from '../presentation/griffin.js'
+import { addCreatureArt } from '../presentation/creature-art.js'
 
 function formatDamage({ min, max }) {
   return min === max ? String(min) : `${min}-${max}`
@@ -66,7 +66,7 @@ export const registerTownFortViewModule = defineModule(
         )
       }
       const picture = article.querySelector('.fort-card__creature')
-      if (!addGriffin(document, picture, card.name, 'folded')) picture.textContent = card.name
+      if (!addCreatureArt(document, picture, card.name, 'folded')) picture.textContent = card.name
       renderStats(article.querySelector('.fort-card__stats'), card.stats)
       return article
     }

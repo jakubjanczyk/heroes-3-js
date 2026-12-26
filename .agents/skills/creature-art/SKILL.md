@@ -1,0 +1,14 @@
+---
+name: creature-art
+description: Create or revise creature sprites, Castle building layers and map props with the local art workshop. Inspect original game references, compile independent artwork to CSS gradients and compare the preview in Chrome.
+---
+
+Use the [asset workshop](../../../docs/notes/asset-workshop.md) and its style guide. Run commands at the repository root. Keep original authoring files outside the website. Use original artwork and the existing WebAssembly and CSS renderer. Keep runtime images, SVG and canvas out of these assets.
+
+1. Find the ID in `game/data/monsters.json`, `app/heroes/presentation/castle-sites.js` or the workshop’s five prop slots. For a standard Griffin colour variation use Griffin Studio. Keep game rules separate.
+2. Run `npm run art -- init ID ../art`. Reuse an existing draft if one exists. Before drawing or revising anything, find and visually inspect the original Heroes of Might and Magic III asset in each relevant view. Follow the [reference checklist](../../../docs/notes/asset-workshop.md#original-game-references) even for an older brief. Record sources, the exact variant, observations and missing views. Our gallery is a secondary consistency check.
+3. Compare the closest two existing silhouettes in the gallery. Use the generated palette and row strings for a text-only source. Draw ready or the complete building first. Compare the smallest size before adding detail.
+4. For creatures, complete all nine named drawings. Keep the same body proportions and connected joints. For cutouts, draw hidden walls and foundations. For props, preserve the pivot and any flag clearance. The [creature notes](../../../docs/notes/creature-art.md) explain the two Griffin map exceptions and the horse rig.
+5. Run `npm run art -- preview ID ../art/ID.json` then `npm run dev:static`. Inspect the printed isolated link in Chrome. Check every pose and a full loop, or toggle building neighbours and check the isolated thumbnail. Use the printed game copy to check the actual scale on desktop and phone. For creatures check both battle directions, the army, recruitment, details, reduced motion and map. Check the computed gradients and network panel. An isolated draft does not install artwork.
+6. Compare the draft side by side with the original at gameplay size. Correct mismatches in silhouette, scale, palette, equipment and motion, then preview again. Report which references you viewed, remaining differences and any unverified views. Never claim a match from memory or from the workshop checks alone.
+7. For a requested implementation run `npm run art -- build ID ../art/ID.json` and `npm run art -- check`. For a preview-only request leave the game untouched. Review the catalogue diff, shared and individual pack sizes, and any required CSS sizing. Run lint and check the resulting game. Report the source path, previews checked, costs and any gaps.

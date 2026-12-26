@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:,">
+  <title>Griffin Studio</title>
+  <link rel="stylesheet" href="studio.css">
+  <script type="module" src="studio.js"></script>
+</head>
+<body>
+  <header>
+    <div><small>Castle &nbsp; / &nbsp; Creature workshop</small><h1>Griffin Studio</h1></div>
+    <div class="row town-options">
+      <label>Castle <select id="castle"><option value="day">Daylight</option><option value="sunset">Sunset</option><option value="winter">Winter</option></select></label>
+      <a id="standard" href="../../../">Standard game</a>
+    </div>
+  </header>
+  <main>
+    <section aria-label="Creature preview">
+      <div id="scene"><div id="battle"></div><button id="pause" type="button">Pause</button></div>
+      <div class="summary">
+        <div><small>Tier III &nbsp; · &nbsp; Flying</small><h2 id="title"></h2></div>
+        <div class="sample"><div id="map"></div><small>Map</small></div>
+        <div class="sample"><div id="portrait"></div><small>Army</small></div>
+      </div>
+    </section>
+    <form>
+      <fieldset><legend>Starting design</legend><div class="row" id="presets"></div></fieldset>
+      <label class="row">Name <input name="prefix" maxlength="12" required autocomplete="off" aria-label="Name prefix"> Griffin</label>
+      <div class="row paints">
+        <label><input type="color" name="coat">Coat</label>
+        <label><input type="color" name="wings">Wings</label>
+        <label><input type="color" name="crest">Crest</label>
+      </div>
+      <label class="row">Markings<select name="pattern"><option value="0">Solid</option><option value="1">Striped</option><option value="2">Spotted</option><option value="3">Chevron</option></select></label>
+      <fieldset id="stats"><legend>Base stats</legend></fieldset>
+      <div class="row">
+        <button id="save" type="button">Save</button>
+        <button id="share" type="button">Copy link</button>
+        <button id="play" type="submit" disabled>Play variant</button>
+      </div>
+      <input id="link" aria-label="Share link" hidden readonly>
+      <div id="status" role="status">Preparing previews…</div>
+    </form>
+  </main>
+  <footer>
+    <label>Saved here <select id="library"><option value="">Choose a design</option></select></label>
+    <p>Changes all standard Griffins on both sides. Each design has its own game save. Shared links include the design only.</p>
+  </footer>
+</body>
+</html>

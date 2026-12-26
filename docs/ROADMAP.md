@@ -602,7 +602,7 @@ See `docs/notes/2026-10-20-battle-turns-and-movement.md`.
 - [x] Pathfinding on hex grid (around other stacks; obstacles when there are some)
 - [x] Movement range highlighted (reachable hexes)
 - [x] Flying creatures ignore ground obstacles, can move to any hex in range
-- [x] Double-wide creatures (e.g. Cavalier) occupy 2 hexes, the back half behind them; edge columns past each side take only back halves
+- [x] Double-wide creatures (e.g. Cavalier) occupy 2 hexes, the back half behind them; both halves stay inside the playable grid
 - [x] Click to move stack to hex
 - [x] Movement animation (stack slides across hexes)
 - [x] Status bar over a reachable hex: "Move Skeletons here" / "Fly Angels here"
@@ -1462,6 +1462,9 @@ After every step of a battle the battle screen redraws more than changed. A test
 Visual and audio excellence. Last mile.
 
 ### 10.1 Entity Sprites
+- [x] [Castle creature art](notes/creature-art.md) — all seven tiers and upgrades, plus the Gold Mine and Windmill on the map
+- [x] [Castle lighting and materials](notes/2026-12-13-castle-renderer.md) — cache the town and building views in Chrome and use CSS Paint for ground details
+- [x] [Griffin Studio](notes/2026-12-13-griffin-studio.md) — a shareable Griffin variant with its own local game
 - [ ] Sprite images for each entity type (hero, all creature types, towns, mines, resources, objects)
 - [ ] Sprite sheets for animated entities
 - [ ] Direction-aware hero sprite (facing direction of movement)

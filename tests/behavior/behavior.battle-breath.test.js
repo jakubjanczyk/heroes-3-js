@@ -194,9 +194,9 @@ describe('battle breath behavior', () => {
       aBreathFight({ army: BREATHERS_AND_A_WAITER, monster: 'BULK' })
     )
 
-    await breatheOnTheTargetFrom(user, 'left')
+    await breatheOnTheTargetFrom(user, 'left', { row: 6, column: 14 })
 
-    expect(stackOn(TARGET)).toBe(`Bulks ${THREE_DIE_OF_TEN}`)
+    expect(stackOn({ row: 6, column: 14 })).toBe(`Bulks ${THREE_DIE_OF_TEN}`)
     expect(readCombatMessages()).toContain('The Breathers do 30 damage. 3 Bulks perish.')
   })
 
@@ -205,9 +205,9 @@ describe('battle breath behavior', () => {
       aBreathFight({ army: BREATHERS_AND_A_WAITER, monster: 'BULK', ...SEVEN_STACKS_OF_TEN })
     )
 
-    await breatheOnTheTargetFrom(user, 'bottom-left')
+    await breatheOnTheTargetFrom(user, 'bottom-left', { row: 6, column: 14 })
 
-    expect(stackOn(BEYOND_THE_TARGET_FROM_BOTTOM_LEFT)).toBe(`Bulks ${THREE_DIE_OF_TEN}`)
+    expect(stackOn({ row: 5, column: 14 })).toBe(`Bulks ${THREE_DIE_OF_TEN}`)
   })
 
   test("given the Breathers' hit kills the whole target then the stack beyond still loses creatures", async () => {
@@ -249,11 +249,11 @@ describe('battle breath behavior', () => {
         count: 3
       })
     )
-    await moveTheRunnerTo(user, { row: 6, column: 13 })
+    await moveTheRunnerTo(user, { row: 6, column: 12 })
 
-    await breatheOnTheTargetFrom(user, 'left')
+    await breatheOnTheTargetFrom(user, 'left', { row: 6, column: 14 })
 
-    expect(stackOn({ row: 6, column: 13 })).toBe(`Runners ${THREE_DIE_OF_TEN}`)
+    expect(stackOn({ row: 6, column: 12 })).toBe(`Runners ${THREE_DIE_OF_TEN}`)
   })
 
   test.each([

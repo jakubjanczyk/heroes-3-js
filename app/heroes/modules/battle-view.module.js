@@ -33,8 +33,6 @@ import {
   APP_COMMAND_BATTLE_TACTICS_NEXT_REQUESTED,
   APP_COMMAND_BATTLE_TACTICS_STACK_SELECT_REQUESTED,
   APP_FACT_BATTLE_ENDED,
-  APP_FACT_BATTLE_STACK_ATTACKED,
-  APP_FACT_BATTLE_STACK_SHOT,
   APP_FACT_WORLD_READY,
   APP_UI_ADVENTURE_MAP_COVERED,
   APP_UI_ADVENTURE_MAP_UNCOVERED,
@@ -47,11 +45,15 @@ import {
 import { defineModule } from '../../modules/shared/module-runtime.js'
 import { renderBattleHeroWindow } from '../presentation/battle-hero-window.js'
 import {
+  addCreatureArt,
+  animateCreatureMove,
+  animateCreatureStrikes
+} from '../presentation/creature-art.js'
+import {
   openCreatureDialog,
   renderCreatureWindow,
   showCreatureWindowUnder
 } from '../presentation/creature-window.js'
-import { addGriffin, animateGriffinStrikes, flyGriffin } from '../presentation/griffin.js'
 import { renderMoraleOrLuckIcon } from '../presentation/morale-and-luck.js'
 import { shortCreatureName } from '../presentation/short-creature-name.js'
 import {
@@ -172,6 +174,7 @@ export const registerBattleViewModule = defineModule(
     let statusBar = null
     let battlefield = null
     let stackElements = new Map()
+    let nextFoot = 1
     const stackEffectsEndAt = new Map()
     let shown = null
     let reachableKeys = new Set()
@@ -214,7 +217,7 @@ export const registerBattleViewModule = defineModule(
         stack.classList.add('battle-stack--war-machine')
         stack.querySelector('.battle-stack__creature').append(picture)
       }
-      addGriffin(document, stack.querySelector('.battle-stack__creature'), creature, 'battle')
+      addCreatureArt(document, stack.querySelector('.battle-stack__creature'), creature, 'battle')
       const backHalf = document.createElement('div')
       backHalf.className = 'battle-stack__back-half'
       backHalf.setAttribute('role', 'img')
@@ -859,13 +862,62 @@ export const registerBattleViewModule = defineModule(
       hexElement.append(element)
       const after = element.getBoundingClientRect()
       const duration = shown.stepDelayMs * getHexDistance(from, to)
-      flyGriffin(element, duration)
+      animateCreatureMove(element, duration, nextFoot)
+      nextFoot = 4 - nextFoot
       element.animate(
         [
           { translate: `${before.left - after.left}px ${before.top - after.top}px` },
           { translate: '0 0' }
         ],
         { duration, easing: 'linear' }
+      )
+    }
+
+    // In staggered rows a one-hex guard can line up with the centre of a wide
+    // figure above. Shift the drawings apart without changing their hexes.
+    function overlapsSingleAndWide(stack, direction) {
+      const { row, column } = stack.hex
+      const offset = row % 2 === 0 ? 1 : -1
+      if (stack.doubleWide) {
+        if (offset === direction) return false
+        const below = findLivingStackOn({ row: row + 1, column: column + offset })
+        return below?.side === stack.side && !below.doubleWide
+      }
+      if (offset !== direction) return false
+      const above = findLivingStackOn({ row: row - 1, column: column + offset })
+      return above?.side === stack.side && above.doubleWide && above.hex.column === column + offset
+    }
+
+    function arrangeStackArt(element, stack) {
+      // A neighbouring stack or its count can use the space beside the feet.
+      const direction = stack.side === 'attacker' ? 1 : -1
+      const { row, column } = stack.hex
+      const next = column + direction
+      const beyond = findLivingStackOn({ row, column: next + direction })
+      // When the following row steps forward, its helmet can sit under this count.
+      const below =
+        !stack.doubleWide &&
+        row % 2 === (direction === 1 ? 1 : 0) &&
+        findLivingStackOn({ row: row + 1, column })
+      const crowded =
+        below ||
+        next < 0 ||
+        next >= BATTLEFIELD_COLUMNS ||
+        findLivingStackOn({ row, column: next }) ||
+        (beyond && beyond.side !== stack.side)
+      element.classList.toggle('battle-stack--count-below', Boolean(crowded))
+
+      const mixed = stack.count > 0 && overlapsSingleAndWide(stack, direction)
+      element.classList.toggle('battle-stack--forward', mixed && !stack.doubleWide && !crowded)
+      const packed =
+        stack.doubleWide &&
+        [-1, 1].some((offset) => {
+          const neighbour = findLivingStackOn({ row: row + offset, column })
+          return neighbour?.doubleWide && neighbour.hex.column === column
+        })
+      element.classList.toggle(
+        'battle-stack--packed',
+        Boolean(packed || (mixed && stack.doubleWide))
       )
     }
 
@@ -889,6 +941,7 @@ export const registerBattleViewModule = defineModule(
         elements.backHalf.remove()
       }
 
+      arrangeStackArt(element, stack)
       element.classList.toggle('battle-stack--active', isActive)
       const creature = element.querySelector('.battle-stack__creature')
       if (isActive) {
@@ -1004,6 +1057,10 @@ export const registerBattleViewModule = defineModule(
       }
     }
 
+    function showStrikes({ strikes, stepDelayMs }) {
+      if (strikes && !isRestoring) animateCreatureStrikes(stackElements, strikes, stepDelayMs)
+    }
+
     function showBattle(battle) {
       if (!gameShell) {
         return
@@ -1018,6 +1075,8 @@ export const registerBattleViewModule = defineModule(
       reachableKeys = new Set(battle.reachableHexes.map(hexKey))
 
       showStacks(battle, previous)
+      if (!battle.moving) nextFoot = 1
+      showStrikes(battle)
       showWalls(battle.walls)
       showMoat(battle.moat)
       showObstacles(battle.obstacles)
@@ -1249,7 +1308,7 @@ export const registerBattleViewModule = defineModule(
           creature.setAttribute('role', 'img')
           creature.setAttribute('aria-label', name)
           creature.title = name
-          addGriffin(document, creature, name)
+          addCreatureArt(document, creature, name)
           const caption = document.createElement('span')
           caption.className = 'battle-results__name-caption'
           caption.setAttribute('aria-hidden', 'true')
@@ -1313,6 +1372,7 @@ export const registerBattleViewModule = defineModule(
       hexes = []
       battlefield = null
       stackElements = new Map()
+      nextFoot = 1
       stackEffectsEndAt.clear()
       shown = null
       reachableKeys = new Set()
@@ -1501,14 +1561,8 @@ export const registerBattleViewModule = defineModule(
       }
     }
 
-    function showStrikes({ detail }) {
-      if (!isRestoring) animateGriffinStrikes(stackElements, detail.strikes)
-    }
-
     return {
       subscriptions: [
-        { type: APP_FACT_BATTLE_STACK_ATTACKED, handler: showStrikes },
-        { type: APP_FACT_BATTLE_STACK_SHOT, handler: showStrikes },
         {
           type: APP_FACT_WORLD_READY,
           handler: (event) => {
@@ -1655,8 +1709,6 @@ export const registerBattleViewModule = defineModule(
       APP_UI_RESTORE_COMPLETED,
       APP_UI_BATTLE_UPDATED,
       APP_UI_BATTLE_SPELL_PICKED,
-      APP_FACT_BATTLE_STACK_ATTACKED,
-      APP_FACT_BATTLE_STACK_SHOT,
       APP_FACT_BATTLE_ENDED
     ],
     produces: [
