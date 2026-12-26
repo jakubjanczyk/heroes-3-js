@@ -30,5 +30,125 @@
   "BORDER_GUARD_BLACK": {
     "name": "Black Border Guard",
     "key": "BLACK"
+  },
+  "BORDER_GATE_LIGHT_BLUE": {
+    "name": "Light blue Border Gate",
+    "key": "LIGHT_BLUE",
+    "isGate": true,
+    "footprint": [
+      {
+        "x": -1,
+        "y": 0
+      },
+      {
+        "x": 1,
+        "y": 0
+      }
+    ]
+  },
+  "BORDER_GATE_GREEN": {
+    "name": "Green Border Gate",
+    "key": "GREEN",
+    "isGate": true,
+    "footprint": [
+      {
+        "x": -1,
+        "y": 0
+      },
+      {
+        "x": 1,
+        "y": 0
+      }
+    ]
+  },
+  "BORDER_GATE_RED": {
+    "name": "Red Border Gate",
+    "key": "RED",
+    "isGate": true,
+    "footprint": [
+      {
+        "x": -1,
+        "y": 0
+      },
+      {
+        "x": 1,
+        "y": 0
+      }
+    ]
+  },
+  "BORDER_GATE_DARK_BLUE": {
+    "name": "Dark blue Border Gate",
+    "key": "DARK_BLUE",
+    "isGate": true,
+    "footprint": [
+      {
+        "x": -1,
+        "y": 0
+      },
+      {
+        "x": 1,
+        "y": 0
+      }
+    ]
+  },
+  "BORDER_GATE_BROWN": {
+    "name": "Brown Border Gate",
+    "key": "BROWN",
+    "isGate": true,
+    "footprint": [
+      {
+        "x": -1,
+        "y": 0
+      },
+      {
+        "x": 1,
+        "y": 0
+      }
+    ]
+  },
+  "BORDER_GATE_PURPLE": {
+    "name": "Purple Border Gate",
+    "key": "PURPLE",
+    "isGate": true,
+    "footprint": [
+      {
+        "x": -1,
+        "y": 0
+      },
+      {
+        "x": 1,
+        "y": 0
+      }
+    ]
+  },
+  "BORDER_GATE_WHITE": {
+    "name": "White Border Gate",
+    "key": "WHITE",
+    "isGate": true,
+    "footprint": [
+      {
+        "x": -1,
+        "y": 0
+      },
+      {
+        "x": 1,
+        "y": 0
+      }
+    ]
+  },
+  "BORDER_GATE_BLACK": {
+    "name": "Black Border Gate",
+    "key": "BLACK",
+    "isGate": true,
+    "footprint": [
+      {
+        "x": -1,
+        "y": 0
+      },
+      {
+        "x": 1,
+        "y": 0
+      }
+    ]
   }
 }

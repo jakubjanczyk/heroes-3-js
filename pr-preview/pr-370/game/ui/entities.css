@@ -101,6 +101,10 @@
   --mine-tint: hue-rotate(176deg) saturate(1.35);
 }
 
+.entity--mine-type-abandoned-mine {
+  --mine-tint: grayscale(0.8) brightness(0.65);
+}
+
 .entity--dwelling {
   z-index: var(--z-entity-dwelling);
   pointer-events: none;
@@ -140,9 +144,12 @@
 .entity--bonus-object,
 .entity--market,
 .entity--den-of-thieves,
+.entity--monolith,
+.entity--prison,
 .entity--hill-fort,
 .entity--university,
 .entity--border-guard,
+.entity--garrison,
 .entity--refugee-camp,
 .entity--war-machine-factory {
   z-index: var(--z-entity-bonus-object);
@@ -161,6 +168,44 @@
   text-shadow: 0 1px 1px black;
 }
 
+.entity--monolith {
+  background: oklch(0.48 0.14 var(--monolith-hue));
+  padding: 0;
+  font-size: 6.5px;
+}
+
+.entity--monolith[data-monolith-type$="_1"] {
+  --monolith-hue: 25;
+}
+
+.entity--monolith[data-monolith-type$="_2"] {
+  --monolith-hue: 250;
+}
+
+.entity--monolith[data-monolith-type$="_3"] {
+  --monolith-hue: 145;
+}
+
+.entity--monolith[data-monolith-type$="_4"] {
+  --monolith-hue: 85;
+}
+
+.entity--monolith[data-monolith-type$="_5"] {
+  --monolith-hue: 310;
+}
+
+.entity--monolith[data-monolith-type$="_6"] {
+  --monolith-hue: 200;
+}
+
+.entity--monolith[data-monolith-type$="_7"] {
+  --monolith-hue: 350;
+}
+
+.entity--monolith[data-monolith-type$="_8"] {
+  --monolith-hue: 55;
+}
+
 .entity--bonus-object {
   --walkable-tile: linear-gradient(
     color-mix(in oklab, oklch(0.7 0.08 85) 45%, transparent),
@@ -171,6 +216,7 @@
 }
 
 .entity--border-guard,
+.entity--garrison,
 .entity--bonus-object[class*="keymasters-tent"] {
   padding: 0;
   font-size: 8px;

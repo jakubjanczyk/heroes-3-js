@@ -32,6 +32,7 @@ export const heroCastCost = (battle, { hero, spell, side }) =>
 
 export function canHeroCast(battle, { hero, spell, spellId, side, definitions }) {
   return (
+    !battle.magicBlocked &&
     !hasCastThisRound(battle, side) &&
     hasSpellBook(hero) &&
     knownSpells(hero, definitions).includes(spellId) &&

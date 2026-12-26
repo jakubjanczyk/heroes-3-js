@@ -1,8 +1,11 @@
-import { dwellingIdsOf, mineIdsOf } from '../../../game/heroes/state/map-objects.js'
+import { dwellingIdsOf, garrisonIdsOf, mineIdsOf } from '../../../game/heroes/state/map-objects.js'
 import { townIdsOf } from '../../../game/heroes/state/towns.js'
 import { heroIdsOf, playerColors } from '../../../game/state/queries.js'
 import {
   APP_FACT_DWELLING_FLAGGED,
+  APP_FACT_ENTITIES_ADDED,
+  APP_FACT_GARRISON_CAPTURED,
+  APP_FACT_HERO_FREED,
   APP_FACT_HERO_HIRED,
   APP_FACT_HERO_MOVED,
   APP_FACT_MINE_CAPTURED,
@@ -41,7 +44,7 @@ export const registerOwnerFlagViewModule = defineModule(
       }
     }
 
-    // The map draws its objects again when a hero comes onto it, so every flag is put back each time.
+    // The map draws its objects again when a hero or a monster comes onto it, so every flag is put back each time.
     function showAllFlags() {
       const current = state.get()
       const allOwnedIds = new Set()
@@ -50,7 +53,8 @@ export const registerOwnerFlagViewModule = defineModule(
           ...heroIdsOf(current, player),
           ...townIdsOf(current, player),
           ...mineIdsOf(current, player),
-          ...dwellingIdsOf(current, player)
+          ...dwellingIdsOf(current, player),
+          ...garrisonIdsOf(current, player)
         ]
         for (const entityId of ownedIds) {
           showFlagOn(entityId, player)
@@ -64,8 +68,11 @@ export const registerOwnerFlagViewModule = defineModule(
       subscriptions: [
         { type: APP_FACT_WORLD_READY, handler: showAllFlags },
         { type: APP_FACT_HERO_HIRED, handler: showAllFlags },
+        { type: APP_FACT_HERO_FREED, handler: showAllFlags },
+        { type: APP_FACT_ENTITIES_ADDED, handler: showAllFlags },
         { type: APP_FACT_HERO_MOVED, handler: showAllFlags },
         { type: APP_FACT_DWELLING_FLAGGED, handler: showAllFlags },
+        { type: APP_FACT_GARRISON_CAPTURED, handler: showAllFlags },
         { type: APP_FACT_MINE_CAPTURED, handler: showAllFlags },
         { type: APP_FACT_TOWN_CAPTURED, handler: showAllFlags },
         { type: APP_FACT_PLAYER_VANQUISHED, handler: showAllFlags }
@@ -78,9 +85,12 @@ export const registerOwnerFlagViewModule = defineModule(
     consumes: [
       APP_FACT_WORLD_READY,
       APP_FACT_HERO_HIRED,
+      APP_FACT_HERO_FREED,
+      APP_FACT_ENTITIES_ADDED,
       APP_FACT_HERO_MOVED,
       APP_FACT_MINE_CAPTURED,
       APP_FACT_DWELLING_FLAGGED,
+      APP_FACT_GARRISON_CAPTURED,
       APP_FACT_TOWN_CAPTURED,
       APP_FACT_PLAYER_VANQUISHED
     ],

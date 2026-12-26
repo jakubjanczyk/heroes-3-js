@@ -1,3 +1,4 @@
+import { rollMonthGroups } from '../../../game/heroes/month-groups.js'
 import { isMonthName, rollWeekName, weekNameMessage } from '../../../game/heroes/special-weeks.js'
 import {
   decideMaxMovementPoints,
@@ -8,13 +9,17 @@ import {
   activePlayer,
   gameResult,
   hasHeroThatMayStillMove,
+  heroIdAt,
   isDayOver,
   viewingPlayer
 } from '../../../game/state/queries.js'
+import { createMapEntities } from '../../../game/systems/map-entities.js'
 import {
   APP_COMMAND_END_TURN_REQUESTED,
   APP_COMMAND_TURN_SPEND_MOVEMENT_POINTS_REQUESTED,
+  APP_FACT_ENTITIES_ADDED,
   APP_FACT_HERO_SECONDARY_SKILL_LEARNED,
+  APP_FACT_MONSTER_COUNT_CHANGED,
   APP_FACT_MOVE_FINISHED,
   APP_FACT_MOVE_STARTED,
   APP_FACT_MOVEMENT_POINTS_CHANGED,
@@ -34,15 +39,41 @@ const END_TURN_REMINDER =
 export const registerTurnModule = defineModule(
   ({ emit, emitAll, config, state }) => {
     const weekRandom = typeof config?.weekRandom === 'function' ? config.weekRandom : Math.random
+    const monthGroupsRandom =
+      typeof config?.monthGroupsRandom === 'function' ? config.monthGroupsRandom : Math.random
+    const mapEntities = createMapEntities(state.get)
     const now = typeof config?.now === 'function' ? config.now : () => Date.now()
     const moveDurationThresholdMs = config?.moveDurationThresholdMs ?? 16
     const endTurnPostMoveGraceMs = config?.endTurnPostMoveGraceMs ?? 32
     const shouldApplyPostMoveGrace = Number(config?.movementStepDelayMs ?? 220) > 0
 
     let isMoving = false
+    let map = null
     let definitions = {}
     let moveStartedAt = 0
     let suppressEndTurnUntil = 0
+
+    function monthGroupFacts(month, turnNumber) {
+      const entities = rollMonthGroups({
+        month,
+        turnNumber,
+        map,
+        isTaken: (tile) =>
+          mapEntities.objectAt(tile) !== null || Boolean(heroIdAt(state.get(), tile)),
+        monsters: definitions.monsters,
+        random: monthGroupsRandom
+      })
+      if (entities.length === 0) {
+        return []
+      }
+      return [
+        { type: APP_FACT_ENTITIES_ADDED, detail: { entities } },
+        ...entities.map(({ id, count }) => ({
+          type: APP_FACT_MONSTER_COUNT_CHANGED,
+          detail: { entityId: id, count }
+        }))
+      ]
+    }
 
     function startNewDay() {
       const newDay = decideNewDay(state.get(), { definitions })
@@ -50,6 +81,8 @@ export const registerTurnModule = defineModule(
       emitAll([
         ...(weekName ? [{ type: APP_FACT_WEEK_NAMED, detail: weekName }] : []),
         { type: APP_FACT_TURN_ENDED, detail: { turnNumber: newDay.turnNumber } },
+        // After the turn has ended, so the groups don't grow on the day they appear.
+        ...monthGroupFacts(weekName, newDay.turnNumber),
         ...newDay.movementPoints.map((detail) => ({
           type: APP_FACT_MOVEMENT_POINTS_CHANGED,
           detail
@@ -107,6 +140,8 @@ export const registerTurnModule = defineModule(
           handler: (event) => {
             isMoving = false
             suppressEndTurnUntil = 0
+            map = event.detail.map
+            mapEntities.onWorldReady(event.detail)
             definitions = event.detail?.definitions ?? {}
           }
         },
@@ -180,6 +215,8 @@ export const registerTurnModule = defineModule(
       APP_UI_INTERACTION_MODAL_CONFIRMED
     ],
     produces: [
+      APP_FACT_ENTITIES_ADDED,
+      APP_FACT_MONSTER_COUNT_CHANGED,
       APP_FACT_MOVEMENT_POINTS_CHANGED,
       APP_FACT_PLAYER_TURN_ENDED,
       APP_FACT_TURN_ENDED,

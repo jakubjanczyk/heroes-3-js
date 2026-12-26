@@ -1,4 +1,11 @@
-import { isDwelling, isEntityKind, isMine, isTown } from '../../domain/entity-queries.js'
+import { sameTile } from '../../../engine/tile-utils.js'
+import {
+  isDwelling,
+  isEntityKind,
+  isGarrison,
+  isMine,
+  isTown
+} from '../../domain/entity-queries.js'
 import { DEFAULT_PLAYER } from '../../state/core-slices.js'
 import { calendarDateOfTurn } from '../calendar.js'
 import {
@@ -7,6 +14,7 @@ import {
   weeklyGrowthOfDwelling
 } from '../map-dwellings.js'
 import { townBuildingsCatalogue } from '../town-buildings.js'
+import { hasCreatures } from '../town-garrison.js'
 import { townBuildingVisitEntity } from '../town-visit-bonuses.js'
 import { scenarioChestContents } from '../treasure-chest.js'
 import {
@@ -16,7 +24,7 @@ import {
   visitableDefinition
 } from '../visitable-objects/definitions.js'
 
-// A player out of the game leaves their mines and dwellings without a flag.
+// A player out of the game leaves their mines, dwellings and garrisons without a flag.
 function unflagObjectsOf(objects, { player }) {
   return Object.fromEntries(
     Object.entries(objects).map(([objectId, object]) => [
@@ -32,13 +40,53 @@ export const minesSlice = {
     Object.fromEntries(
       (scenario?.entities ?? [])
         .filter(isMine)
-        .map((mine) => [mine.id, { type: mine.type, owner: mine.owner ?? null }])
+        .map((mine) => [
+          mine.id,
+          { type: mine.type, owner: mine.owner ?? null, garrison: mine.garrison ?? [] }
+        ])
     ),
   on: {
     'fact.mine.captured': (mines, { entityId, owner = DEFAULT_PLAYER }) =>
       mines[entityId] && mines[entityId].owner !== owner
         ? { ...mines, [entityId]: { ...mines[entityId], owner } }
         : mines,
+    'fact.mines.rolled': (mines, { mines: rolled }) => ({
+      ...mines,
+      ...Object.fromEntries(
+        Object.entries(rolled)
+          .filter(([mineId]) => mines[mineId])
+          .map(([mineId, { income }]) => [mineId, { ...mines[mineId], income }])
+      )
+    }),
+    'fact.mine.garrison.changed': (mines, { entityId, garrison }) =>
+      updateObject(mines, entityId, () => ({ garrison })),
+    'fact.player.vanquished': unflagObjectsOf
+  }
+}
+
+export const garrisonsSlice = {
+  key: 'garrisons',
+  initial: ({ scenario, definitions }) =>
+    Object.fromEntries(
+      (scenario?.entities ?? [])
+        .filter(isGarrison)
+        .map(({ id, type, tile, owner, garrison, creaturesStay }) => [
+          id,
+          {
+            type,
+            owner: owner ?? null,
+            garrison: garrison ?? [],
+            creaturesStay: Boolean(creaturesStay),
+            tile,
+            blocksMagic: Boolean(definitions?.garrisons?.[type]?.blocksMagic)
+          }
+        ])
+    ),
+  on: {
+    'fact.garrison.captured': (garrisons, { entityId, owner }) =>
+      updateObject(garrisons, entityId, () => ({ owner })),
+    'fact.garrison.creatures.changed': (garrisons, { entityId, garrison }) =>
+      updateObject(garrisons, entityId, () => ({ garrison })),
     'fact.player.vanquished': unflagObjectsOf
   }
 }
@@ -192,6 +240,12 @@ export const visitableObjectsSlice = {
           ? entrancesUsedThisWeek
           : [...entrancesUsedThisWeek, entranceKey(entrance)]
       })),
+    'fact.quest.completed': (objects, { entityId }) =>
+      updateObject(objects, entityId, () => ({ questCompleted: true })),
+    'fact.map.revealed': (objects, { entityId, player }) =>
+      updateObject(objects, entityId, ({ mapSoldTo = [] }) => ({
+        mapSoldTo: [...mapSoldTo, player]
+      })),
     'fact.turn.ended': forgetWeeklyVisits
   }
 }
@@ -252,12 +306,12 @@ export function monsterMood(state, entityId) {
   return state.monsterMoods?.[entityId] ?? null
 }
 
-const GUARDED_KINDS = ['ARTIFACT', 'BONUS_OBJECT']
+const GUARDED_KINDS = ['ARTIFACT', 'BONUS_OBJECT', 'EVENT']
 
 const guardsChanged = (guards, { entityId, stacks }) => ({ ...guards, [entityId]: stacks })
 
-// The stacks guarding each artifact or box the scenario guards, fewer after a battle the guards
-// won.
+// The stacks guarding each artifact, box or event the scenario guards and each Abandoned Mine,
+// fewer after a battle the guards won.
 export const objectGuardsSlice = {
   key: 'objectGuards',
   initial: ({ scenario }) =>
@@ -271,7 +325,12 @@ export const objectGuardsSlice = {
     ),
   on: {
     'fact.artifact.guards.changed': guardsChanged,
-    'fact.box.guards.changed': guardsChanged
+    'fact.box.guards.changed': guardsChanged,
+    'fact.mine.guards.changed': guardsChanged,
+    'fact.mines.rolled': (guards, { mines }) => ({
+      ...guards,
+      ...Object.fromEntries(Object.entries(mines).map(([mineId, mine]) => [mineId, mine.guards]))
+    })
   }
 }
 
@@ -286,6 +345,18 @@ export function foughtObjectGuards(state, entityId) {
 
 export function mineOwner(state, mineId) {
   return state.mines[mineId]?.owner ?? null
+}
+
+export function mineGarrison(state, mineId) {
+  return state.mines[mineId]?.garrison ?? []
+}
+
+export function isMineDefendedAgainst(state, mineId, player) {
+  return mineOwner(state, mineId) !== player && hasCreatures(mineGarrison(state, mineId))
+}
+
+export function drawnMineIncome(state, mineId) {
+  return state.mines[mineId]?.income ?? null
 }
 
 export function dwellingOwner(state, dwellingId) {
@@ -321,6 +392,49 @@ export function mineIdsOf(state, player) {
   return Object.keys(state.mines).filter((mineId) => state.mines[mineId].owner === player)
 }
 
+export function garrisonCreatures(state, garrisonId) {
+  return state.garrisons[garrisonId]?.garrison ?? []
+}
+
+export function garrisonOwner(state, garrisonId) {
+  return state.garrisons[garrisonId]?.owner ?? null
+}
+
+export function stationedArmy(state, entityId) {
+  const mine = state.mines[entityId]
+  if (mine) {
+    return { kind: 'MINE', army: mine.garrison, owner: mine.owner, creaturesStay: false }
+  }
+  const garrison = state.garrisons[entityId]
+  return garrison
+    ? {
+        kind: 'GARRISON',
+        army: garrison.garrison,
+        owner: garrison.owner,
+        creaturesStay: garrison.creaturesStay
+      }
+    : null
+}
+
+export function isMagicBlockedAt(state, tile) {
+  return Object.values(state.garrisons).some(
+    (garrison) => garrison.blocksMagic && sameTile(garrison.tile, tile)
+  )
+}
+
+export function isGarrisonDefendedAgainst(state, garrisonId, player) {
+  return (
+    state.garrisons[garrisonId]?.owner !== player &&
+    hasCreatures(garrisonCreatures(state, garrisonId))
+  )
+}
+
+export function garrisonIdsOf(state, player) {
+  return Object.keys(state.garrisons).filter(
+    (garrisonId) => state.garrisons[garrisonId].owner === player
+  )
+}
+
 export function visitableValues(state, entityId) {
   return state.visitableObjects?.[entityId]?.values ?? {}
 }
@@ -352,6 +466,27 @@ export function isPickedUp(state, entityId) {
 
 export function hasBeenInside(state, entityId, player) {
   return state.visitableObjects?.[entityId]?.visitedBy.includes(player) ?? false
+}
+
+export function hasBoughtMapFromKind(state, type, player) {
+  return Object.values(state.visitableObjects ?? {}).some(
+    (object) => object.type === type && object.mapSoldTo?.includes(player)
+  )
+}
+
+const obelisksOf = (state) =>
+  Object.values(state.visitableObjects ?? {}).filter(({ type }) => type === 'OBELISK')
+
+export function obeliskCount(state) {
+  return obelisksOf(state).length
+}
+
+export function obelisksVisitedBy(state, player) {
+  return obelisksOf(state).filter(({ visitedBy }) => visitedBy.includes(player)).length
+}
+
+export function isQuestCompleted(state, entityId) {
+  return state.visitableObjects?.[entityId]?.questCompleted ?? false
 }
 
 export function monsterCount(state, entityId) {

@@ -56,7 +56,7 @@ export function playerColorsOf(scenario) {
 }
 
 // The first player after `index` in colour order who is still in the game.
-function nextPlayerInGame(players, index) {
+export function nextPlayerInGame(players, index) {
   return players.colors.slice(index).find((color) => !players.vanquished.includes(color)) ?? null
 }
 
@@ -104,6 +104,19 @@ function startingMovementPoints(hero, { config, definitions }, base) {
   )
 }
 
+function addHero(heroes, { heroId, player, tile, movementPoints }, { config }) {
+  const max = maxMovementPointsOf(config)
+  return {
+    ...heroes,
+    [heroId]: {
+      owner: player,
+      tile,
+      removed: false,
+      movementPoints: movementPoints ?? { value: max, max }
+    }
+  }
+}
+
 const heroesSlice = {
   key: 'heroes',
   initial: (world) => {
@@ -127,18 +140,8 @@ const heroesSlice = {
     'fact.hero.movementPoints.changed': updateHero(changeMovementPoints),
     'fact.hero.slept': updateHero(() => ({ isAsleep: true })),
     'fact.hero.woke': updateHero(() => ({ isAsleep: false })),
-    'fact.hero.hired': (heroes, { heroId, player, tile, movementPoints }, { config }) => {
-      const max = maxMovementPointsOf(config)
-      return {
-        ...heroes,
-        [heroId]: {
-          owner: player,
-          tile,
-          removed: false,
-          movementPoints: movementPoints ?? { value: max, max }
-        }
-      }
-    },
+    'fact.hero.hired': addHero,
+    'fact.hero.freed': addHero,
     'fact.entity.removed': (heroes, { entityId }) =>
       heroes[entityId] ? { ...heroes, [entityId]: { ...heroes[entityId], removed: true } } : heroes
   }
@@ -146,13 +149,21 @@ const heroesSlice = {
 
 const mapObjectsSlice = {
   key: 'mapObjects',
-  initial: () => ({ removedEntityIds: [] }),
+  initial: () => ({ removedEntityIds: [], addedEntities: [] }),
   on: {
     'fact.entity.removed': (mapObjects, { entityId }) =>
       mapObjects.removedEntityIds.includes(entityId)
         ? mapObjects
-        : { removedEntityIds: [...mapObjects.removedEntityIds, entityId] },
+        : {
+            ...mapObjects,
+            removedEntityIds: [...mapObjects.removedEntityIds, entityId]
+          },
+    'fact.entities.added': (mapObjects, { entities }) => ({
+      ...mapObjects,
+      addedEntities: [...mapObjects.addedEntities, ...entities]
+    }),
     'fact.hero.hired': (mapObjects, { heroId }) => ({
+      ...mapObjects,
       removedEntityIds: mapObjects.removedEntityIds.filter((entityId) => entityId !== heroId)
     })
   }

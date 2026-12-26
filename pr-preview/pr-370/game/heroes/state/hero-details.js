@@ -9,6 +9,7 @@ import {
 } from '../artifacts.js'
 import { calendarDateOfTurn } from '../calendar.js'
 import { levelForExperience } from '../hero-experience.js'
+import { prisonerInFact } from '../prisoners.js'
 import {
   heroOfTheGame,
   lastOfferedLevelsAfter,
@@ -264,6 +265,10 @@ export const heroDetailsSlice = {
       [heroId]: heroes[heroId]
         ? { ...heroes[heroId], army, ...(spellPoints === undefined ? {} : { spellPoints }) }
         : detailsOf({ name, heroClass, army, artifacts: warMachines }, definitions)
+    }),
+    'fact.hero.freed': (heroes, detail, { scenario, definitions }) => ({
+      ...heroes,
+      [detail.heroId]: detailsOf(prisonerInFact(scenario, detail), definitions)
     })
   })
 }

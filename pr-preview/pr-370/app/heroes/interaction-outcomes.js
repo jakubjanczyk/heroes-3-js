@@ -8,10 +8,15 @@ import {
   INTERACTION_OUTCOME_KIND_BORDER_GUARD_MET,
   INTERACTION_OUTCOME_KIND_DEN_OF_THIEVES_VISITED,
   INTERACTION_OUTCOME_KIND_DWELLING_VISITED,
+  INTERACTION_OUTCOME_KIND_GARRISON_ATTACKED,
   INTERACTION_OUTCOME_KIND_HERO_ATTACKED,
   INTERACTION_OUTCOME_KIND_HEROES_MET,
   INTERACTION_OUTCOME_KIND_HILL_FORT_VISITED,
   INTERACTION_OUTCOME_KIND_MARKET_VISITED,
+  INTERACTION_OUTCOME_KIND_MINE_ENTERED,
+  INTERACTION_OUTCOME_KIND_MONOLITH_ENTERED,
+  INTERACTION_OUTCOME_KIND_MONOLITH_EXIT_VISITED,
+  INTERACTION_OUTCOME_KIND_PRISON_VISITED,
   INTERACTION_OUTCOME_KIND_REFUGEE_CAMP_VISITED,
   INTERACTION_OUTCOME_KIND_RESOURCE_COLLECTED,
   INTERACTION_OUTCOME_KIND_RESOURCE_GENERATOR_VISITED,
@@ -21,8 +26,15 @@ import {
   INTERACTION_OUTCOME_KIND_WAR_MACHINE_FACTORY_VISITED
 } from '../../game/heroes/interaction-kinds.js'
 import { BATTLE_DEFENDER_DWELLING_GUARDS } from '../../game/heroes/map-dwellings.js'
+import { BATTLE_DEFENDER_MAP_GARRISON } from '../../game/heroes/map-garrison.js'
+import {
+  BATTLE_DEFENDER_MINE_GARRISON,
+  BATTLE_DEFENDER_MINE_GUARDS
+} from '../../game/heroes/mine-battles.js'
+import { MONOLITH_NO_LONGER_WORKS } from '../../game/heroes/monoliths.js'
 import { describeMonsterGroupInText } from '../../game/heroes/monster-count.js'
 import { MEETING_FLEE, MEETING_JOIN, MEETING_OFFER } from '../../game/heroes/monster-mood.js'
+import { PRISON_FREED, PRISON_NO_ROOM } from '../../game/heroes/prison.js'
 import { BATTLE_DEFENDER_TOWN_GARRISON } from '../../game/heroes/town-garrison.js'
 import { TREASURE_CHEST_GOLD_RESOURCE } from '../../game/heroes/treasure-chest.js'
 import {
@@ -32,6 +44,7 @@ import {
   APP_COMMAND_HILL_FORT_OPEN_REQUESTED,
   APP_COMMAND_MAP_OBJECT_VISIT_REQUESTED,
   APP_COMMAND_MARKETPLACE_OPEN_REQUESTED,
+  APP_COMMAND_MONOLITH_ENTER_REQUESTED,
   APP_COMMAND_REFUGEE_CAMP_VISIT_REQUESTED,
   APP_COMMAND_THIEVES_GUILD_OPEN_REQUESTED,
   APP_COMMAND_UNIVERSITY_OPEN_REQUESTED,
@@ -40,6 +53,7 @@ import {
   APP_FACT_BATTLE_STARTED,
   APP_FACT_ENTITY_REMOVED,
   APP_FACT_HERO_ARMY_CHANGED,
+  APP_FACT_HERO_FREED,
   APP_FACT_MONSTER_MOOD_ROLLED,
   APP_FACT_RESOURCE_COLLECTED,
   APP_FACT_RESOURCES_SPENT,
@@ -128,6 +142,55 @@ function askToFightArtifactGuards(outcome) {
   }
 }
 
+const ABANDONED_MINE_MESSAGE =
+  'You come upon an abandoned mine.  The mine appears to be infested with Troglodytes.  ' +
+  'Do you wish to enter?'
+
+const LEFT_GUARDS_MESSAGE =
+  'Unfortunately, it appears that the owner has left some guards.  Do you wish to fight them?'
+
+function askToFightInMine(outcome, { message, defender }) {
+  return {
+    modal: {
+      interactionKind: outcome.kind,
+      entityId: outcome.entityId,
+      entityType: outcome.entityType,
+      title: null,
+      message,
+      isQuestion: true
+    },
+    factsOnModalClosed: [],
+    otherPlayersChoice: 'yes',
+    eventsByChoice: {
+      yes: [
+        {
+          type: APP_FACT_BATTLE_STARTED,
+          detail: {
+            ...toEntityFactDetail(outcome),
+            defender
+          }
+        }
+      ]
+    }
+  }
+}
+
+function enterMine(outcome) {
+  if (outcome.guards) {
+    return askToFightInMine(outcome, {
+      message: ABANDONED_MINE_MESSAGE,
+      defender: { kind: BATTLE_DEFENDER_MINE_GUARDS, stacks: outcome.guards }
+    })
+  }
+  if (outcome.garrison) {
+    return askToFightInMine(outcome, {
+      message: LEFT_GUARDS_MESSAGE,
+      defender: { kind: BATTLE_DEFENDER_MINE_GARRISON, stacks: outcome.garrison }
+    })
+  }
+  return { facts: [] }
+}
+
 const FULL_LOAD_MESSAGE = 'You cannot pick up this artifact, you already have a full load!'
 
 function tellBackpackIsFull(outcome) {
@@ -208,8 +271,8 @@ function battleWithMonsters(outcome) {
   }
 }
 
-function groupLeaves(outcome) {
-  return { type: APP_FACT_ENTITY_REMOVED, detail: { entityId: outcome.entityId } }
+function groupLeaves({ entityId, player }) {
+  return { type: APP_FACT_ENTITY_REMOVED, detail: { entityId, player } }
 }
 
 function askToPursue(outcome) {
@@ -343,15 +406,32 @@ function visitDenOfThieves(outcome) {
   }
 }
 
+function freePrisoner(outcome) {
+  const { entityId, entityType, tile, freed } = outcome
+  const modal = { interactionKind: outcome.kind, entityId, entityType, title: null }
+  if (!freed) {
+    return { modal: { ...modal, message: PRISON_NO_ROOM } }
+  }
+  return {
+    facts: [
+      { type: APP_FACT_ENTITY_REMOVED, detail: { entityId } },
+      { type: APP_FACT_HERO_FREED, detail: { ...freed, entityId, tile } }
+    ],
+    modal: { ...modal, message: PRISON_FREED }
+  }
+}
+
 // Every event the outcomes below can emit, declared so the interaction module may emit them.
 export const heroesOutcomeEvents = Object.freeze([
   APP_FACT_ARTIFACT_PICKED_UP,
+  APP_COMMAND_MONOLITH_ENTER_REQUESTED,
   APP_COMMAND_THIEVES_GUILD_OPEN_REQUESTED,
   APP_COMMAND_DWELLING_RECRUIT_REQUESTED,
   APP_UI_DWELLING_RECRUIT_OPEN_REQUESTED,
   APP_FACT_BATTLE_STARTED,
   APP_FACT_ENTITY_REMOVED,
   APP_FACT_HERO_ARMY_CHANGED,
+  APP_FACT_HERO_FREED,
   APP_FACT_MONSTER_MOOD_ROLLED,
   APP_FACT_RESOURCE_COLLECTED,
   APP_FACT_RESOURCES_SPENT,
@@ -373,6 +453,23 @@ export const heroesOutcomeEffects = Object.freeze({
   [INTERACTION_OUTCOME_KIND_ARTIFACT_PICKED_UP]: pickUpArtifact,
   [INTERACTION_OUTCOME_KIND_BATTLE_STARTED]: meetMonsters,
   [INTERACTION_OUTCOME_KIND_DEN_OF_THIEVES_VISITED]: visitDenOfThieves,
+  [INTERACTION_OUTCOME_KIND_MONOLITH_ENTERED]: (outcome) => ({
+    facts: [
+      {
+        type: APP_COMMAND_MONOLITH_ENTER_REQUESTED,
+        detail: { heroId: outcome.heroId, entityId: outcome.entityId }
+      }
+    ]
+  }),
+  [INTERACTION_OUTCOME_KIND_MONOLITH_EXIT_VISITED]: (outcome) => ({
+    modal: {
+      interactionKind: outcome.kind,
+      entityId: outcome.entityId,
+      entityType: outcome.entityType,
+      title: null,
+      message: MONOLITH_NO_LONGER_WORKS
+    }
+  }),
   [INTERACTION_OUTCOME_KIND_DWELLING_VISITED]: (outcome) => {
     const dwelling = { heroId: outcome.heroId, entityId: outcome.entityId }
     if (outcome.guards) {
@@ -425,6 +522,7 @@ export const heroesOutcomeEffects = Object.freeze({
       }
     ]
   }),
+  [INTERACTION_OUTCOME_KIND_MINE_ENTERED]: enterMine,
   [INTERACTION_OUTCOME_KIND_RESOURCE_COLLECTED]: (outcome) => ({
     facts: [
       {
@@ -466,6 +564,7 @@ export const heroesOutcomeEffects = Object.freeze({
       ]
     }
   }),
+  [INTERACTION_OUTCOME_KIND_PRISON_VISITED]: freePrisoner,
   [INTERACTION_OUTCOME_KIND_REFUGEE_CAMP_VISITED]: (outcome) => ({
     facts: [
       {
@@ -484,6 +583,17 @@ export const heroesOutcomeEffects = Object.freeze({
       {
         type: APP_COMMAND_MAP_OBJECT_VISIT_REQUESTED,
         detail: { heroId: outcome.heroId, entityId: outcome.entityId, tile: outcome.tile }
+      }
+    ]
+  }),
+  [INTERACTION_OUTCOME_KIND_GARRISON_ATTACKED]: (outcome) => ({
+    facts: [
+      {
+        type: APP_FACT_BATTLE_STARTED,
+        detail: {
+          ...toEntityFactDetail(outcome),
+          defender: { kind: BATTLE_DEFENDER_MAP_GARRISON, stacks: outcome.garrison }
+        }
       }
     ]
   }),

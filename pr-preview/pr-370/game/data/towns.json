@@ -1500,7 +1500,8 @@
         "name": "Cover of Darkness",
         "cost": { "GOLD_PILE": 1000 },
         "requires": ["FORT"],
-        "description": "The Cover of Darkness covers your city with a permanent shroud to all other players."
+        "description": "The Cover of Darkness covers your city with a permanent shroud to all other players.",
+        "coversRadius": 20
       },
       "UNEARTHED_GRAVES": {
         "name": "Unearthed Graves",

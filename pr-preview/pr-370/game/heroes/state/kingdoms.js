@@ -104,6 +104,8 @@ export const kingdomsSlice = {
       changeResources(kingdoms, player, resources),
     'fact.town.resources.produced': (kingdoms, { player, resources }) =>
       changeResources(kingdoms, player, resources),
+    'fact.timedEvent.happened': (kingdoms, { player, resources }) =>
+      changeResources(kingdoms, player, resources),
     'fact.resources.spent': (kingdoms, { player = DEFAULT_PLAYER, resources }) =>
       changeResources(kingdoms, player, resources, -1),
     'fact.resources.traded': (kingdoms, { player, given, received }) =>

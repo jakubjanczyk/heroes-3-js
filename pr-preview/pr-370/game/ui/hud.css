@@ -794,7 +794,7 @@
   }
 }
 
-:is(.hero-box, .town-box) {
+:is(.hero-box, .town-box, .garrison-box) {
   & .army-slot__count {
     position: absolute;
     inset-inline-end: 2px;
@@ -819,8 +819,8 @@
   }
 }
 
-/* The town box's slots are narrower than the hero box's. */
-.town-box .army-slot__count--word {
+/* These slots are narrower than the hero box's. */
+:is(.town-box, .garrison-box) .army-slot__count--word {
   font-size: 0.5rem;
   letter-spacing: -0.02em;
 }
@@ -907,6 +907,20 @@
 
   & .town-box__name {
     grid-area: name;
+  }
+
+  & .town-box__garrison {
+    grid-area: garrison;
+  }
+}
+
+.garrison-box {
+  display: grid;
+  gap: var(--space-xs);
+}
+
+:is(.town-box, .garrison-box) {
+  & :is(.town-box__name, .garrison-box__name) {
     margin: 0;
     padding: 0 var(--space-2xs);
     font-size: var(--font-size-md);
@@ -920,8 +934,7 @@
     white-space: nowrap;
   }
 
-  & .town-box__garrison {
-    grid-area: garrison;
+  & :is(.town-box__garrison, .garrison-box__creatures) {
     display: grid;
     grid-template-columns: repeat(7, minmax(0, 1fr));
     gap: 2px;

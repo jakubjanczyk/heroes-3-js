@@ -4,19 +4,16 @@ import { combinationQuestionAt } from '../../../game/heroes/combination-artifact
 import { describeCreatureWindow } from '../../../game/heroes/creature-window.js'
 import { getHeroArmy } from '../../../game/heroes/hero-army.js'
 import { canDismissHero } from '../../../game/heroes/hero-dismissal.js'
-import { describeExperience, levelForExperience } from '../../../game/heroes/hero-experience.js'
-import { specialtyOf, specialtyResourceOf } from '../../../game/heroes/hero-specialty.js'
+import { levelForExperience } from '../../../game/heroes/hero-experience.js'
+import { specialtyOf } from '../../../game/heroes/hero-specialty.js'
 import { getHeroLuck, getHeroMorale } from '../../../game/heroes/morale-and-luck.js'
-import {
-  describePrimarySkill,
-  getHeroPrimarySkills,
-  PRIMARY_SKILLS
-} from '../../../game/heroes/primary-skills.js'
+import { getHeroPrimarySkills } from '../../../game/heroes/primary-skills.js'
 import { describeSecondarySkill } from '../../../game/heroes/secondary-skills.js'
 import { hasSpellBook } from '../../../game/heroes/spell-book.js'
-import { describeSpellPoints, getHeroSpellPoints } from '../../../game/heroes/spell-points.js'
+import { getHeroSpellPoints } from '../../../game/heroes/spell-points.js'
 import { upgradeOfStack } from '../../../game/heroes/state/armies.js'
 import { heroById } from '../../../game/heroes/state/hero-details.js'
+import { playerQuests } from '../../../game/heroes/visitable-objects/quests.js'
 import {
   heroIdsOf,
   heroTile,
@@ -46,6 +43,8 @@ import {
   APP_UI_ADVENTURE_SPELL_PICKED,
   APP_UI_HERO_SCREEN_OPEN_REQUESTED,
   APP_UI_NOTICE_OPENED,
+  APP_UI_QUEST_LOG_OPEN_REQUESTED,
+  APP_UI_QUEST_LOG_PLACE_PICKED,
   APP_UI_SELECTED_HERO_CLICKED,
   APP_UI_SPELL_BOOK_OPEN_REQUESTED
 } from '../../events.js'
@@ -55,6 +54,7 @@ import {
   createHeldArtifactPicture,
   placeOfArtifactFrame,
   renderArtifactPicture,
+  renderArtifactPopup,
   renderDescriptionPopup,
   showArtifactFrames
 } from '../presentation/artifacts.js'
@@ -64,13 +64,13 @@ import {
   showCreatureWindowUnder
 } from '../presentation/creature-window.js'
 import { renderArmyStack } from '../presentation/hero-box.js'
-import { renderMoraleOrLuckPopup, showMoraleOrLuck } from '../presentation/morale-and-luck.js'
-import { renderPrimarySkillPopupPicture } from '../presentation/primary-skill-icons.js'
-import { getResourceSpriteStyle } from '../presentation/resource-sprites.js'
+import { explainedPartAt, renderHeroPartPopup } from '../presentation/hero-explanations.js'
+import { showMoraleOrLuck } from '../presentation/morale-and-luck.js'
 import {
   renderSecondarySkillIcon,
   secondarySkillStatusText
 } from '../presentation/secondary-skill-icon.js'
+import { showSpecialtyPicture } from '../presentation/specialty-picture.js'
 
 const DEFAULT_HERO_NAME = 'Hero'
 const SELECT_TEXT = { hero: 'Select %s' }
@@ -86,14 +86,6 @@ function armySlotAt(target) {
   return target?.closest?.('.hero-screen__army > .army-slot') ?? null
 }
 
-function secondarySkillAt(target) {
-  return target?.closest?.('.hero-screen__secondary-skill[data-skill-index]') ?? null
-}
-
-function moraleOrLuckAt(target) {
-  return target?.closest?.('[data-morale-luck]') ?? null
-}
-
 function artifactFrameAt(target) {
   return (
     target?.closest?.('[data-artifact-slot]') ??
@@ -106,10 +98,6 @@ function artifactAt(target) {
   return target?.closest?.('[data-artifact]') ?? null
 }
 
-function spellPointsAt(target) {
-  return target?.closest?.('[data-spell-points]') ?? null
-}
-
 function occupiedArmySlotAt(target) {
   const slot = armySlotAt(target)
   return slot?.querySelector('.army-slot__creature') ? slot : null
@@ -119,14 +107,6 @@ function dismissButtonAt(target) {
   return target?.closest?.('.hero-screen__dismiss') ?? null
 }
 
-function primarySkillAt(target) {
-  return target?.closest?.('.hero-screen__primary-skill') ?? null
-}
-
-function experienceAt(target) {
-  return target?.closest?.('.hero-screen__experience') ?? null
-}
-
 function specialtyAt(target) {
   return target?.closest?.('.hero-screen__specialty') ?? null
 }
@@ -134,12 +114,7 @@ function specialtyAt(target) {
 function popupSourceAt(target) {
   return (
     occupiedArmySlotAt(target) ??
-    specialtyAt(target) ??
-    primarySkillAt(target) ??
-    experienceAt(target) ??
-    secondarySkillAt(target) ??
-    moraleOrLuckAt(target) ??
-    spellPointsAt(target) ??
+    explainedPartAt(target) ??
     artifactAt(target) ??
     dismissButtonAt(target)
   )
@@ -173,6 +148,7 @@ export const registerHeroScreenViewModule = defineModule(
       className: `${ARTIFACT_PICTURE} hero-screen__held-artifact`
     })
     let definitions = {}
+    let entities = []
     let isMapCovered = false
     // Whether this screen covered the map, so closing it uncovers only what it covered: over the
     // town screen, the map stays covered.
@@ -194,6 +170,7 @@ export const registerHeroScreenViewModule = defineModule(
       const heroTitle = heroClass ? `${heroName} the ${heroClass.name}` : heroName
       portrait.dataset.status = heroTitle
       showDismissButton(hero, heroTitle)
+      showQuestLogButton()
       showHeroList(hero?.id)
       heroScreen.querySelector('.hero-screen__name').textContent = heroName
       heroScreen.querySelector('.hero-screen__level').textContent =
@@ -218,6 +195,16 @@ export const registerHeroScreenViewModule = defineModule(
         delete button.dataset.status
       } else {
         button.dataset.status = `Dismiss ${heroTitle}`
+      }
+    }
+
+    function showQuestLogButton() {
+      const button = heroScreen.querySelector('.hero-screen__quest-log')
+      button.disabled = playerQuests(state.get(), entities, definitions).length === 0
+      if (button.disabled) {
+        delete button.dataset.status
+      } else {
+        button.dataset.status = 'View Quest Log'
       }
     }
 
@@ -337,34 +324,16 @@ export const registerHeroScreenViewModule = defineModule(
       const skills = describedSkills(hero)
       heroScreen.querySelectorAll('.hero-screen__secondary-skill').forEach((slot, index) => {
         if (skills[index]) {
+          slot.dataset.explains = 'secondarySkill'
           slot.dataset.skillIndex = String(index)
           renderSecondarySkill(slot, document, skills[index])
           return
         }
+        delete slot.dataset.explains
         delete slot.dataset.skillIndex
         delete slot.dataset.status
         slot.replaceChildren()
       })
-    }
-
-    function renderPrimarySkillPopup(key) {
-      const { name } = PRIMARY_SKILLS.find((skill) => skill.key === key)
-      const { title, description } = describePrimarySkill(key)
-      return renderDescriptionPopup(document, {
-        title,
-        description,
-        picture: renderPrimarySkillPopupPicture(document, key, name)
-      })
-    }
-
-    function describeBox(source) {
-      if (specialtyAt(source)) {
-        return describeSpecialty(selectedHero())
-      }
-      if (experienceAt(source)) {
-        return describeExperience(selectedHero()?.experience ?? 0)
-      }
-      return null
     }
 
     function renderPopupFor(source) {
@@ -377,36 +346,10 @@ export const registerHeroScreenViewModule = defineModule(
           describeCreatureWindow({ ...stack, hero, definitions })
         )
       }
-      if (primarySkillAt(source)) {
-        return renderPrimarySkillPopup(source.dataset.skill)
+      if (explainedPartAt(source)) {
+        return renderHeroPartPopup(document, source, selectedHero(), definitions)
       }
-      const boxDescription = describeBox(source)
-      if (boxDescription) {
-        return renderDescriptionPopup(document, boxDescription)
-      }
-      const kind = source.dataset.moraleLuck
-      if (kind) {
-        return renderMoraleOrLuckPopup(document, describeMoraleOrLuck[kind](selectedHero()))
-      }
-      if (spellPointsAt(source)) {
-        const hero = selectedHero()
-        return renderDescriptionPopup(
-          document,
-          describeSpellPoints({
-            name: hero?.name ?? DEFAULT_HERO_NAME,
-            ...getHeroSpellPoints({ entity: hero, definitions })
-          })
-        )
-      }
-      const artifact = artifactDefinition(source.dataset.artifact, definitions)
-      if (artifact) {
-        return renderDescriptionPopup(document, {
-          title: artifact.name,
-          description: artifact.description
-        })
-      }
-      const skill = describedSkills(selectedHero())[Number(source.dataset.skillIndex)]
-      return renderDescriptionPopup(document, skill)
+      return renderArtifactPopup(document, source.dataset.artifact, definitions)
     }
 
     // Right-clicking an artifact that can be assembled or taken apart asks instead.
@@ -541,83 +484,16 @@ export const registerHeroScreenViewModule = defineModule(
       }
     }
 
-    function specialtyCreatureName(hero) {
-      const creature = specialtyOf(hero, definitions)?.creature
-      return creature ? (definitions?.monsters?.[creature]?.name ?? null) : null
-    }
-
-    function specialtySkillName(hero) {
-      const skill = specialtyOf(hero, definitions)?.secondarySkill
-      return skill ? (definitions?.secondarySkills?.[skill]?.name ?? null) : null
-    }
-
-    function renderSkillPicture(skillName) {
-      const picture = renderSecondarySkillIcon(document, { name: skillName })
-      picture.setAttribute('role', 'img')
-      picture.setAttribute('aria-label', skillName)
-      return picture
-    }
-
-    function specialtyPopupPicture(hero) {
-      const creatureName = specialtyCreatureName(hero)
-      if (creatureName) {
-        const picture = document.createElement('div')
-        picture.className = 'army-slot info-popup__creature'
-        picture.append(renderArmyStack(document, { name: creatureName }))
-        return picture
-      }
-      const skillName = specialtySkillName(hero)
-      return skillName ? renderSkillPicture(skillName) : undefined
-    }
-
-    function describeSpecialty(hero) {
-      const specialty = specialtyOf(hero, definitions)
-      const picture = specialtyPopupPicture(hero)
-      return {
-        title: specialty?.name,
-        description: specialty?.description ?? '',
-        ...(picture ? { picture } : {})
-      }
-    }
-
-    function showSpecialtyCreature(picture, hero) {
-      const creatureName = specialtyCreatureName(hero)
-      picture.replaceChildren()
-      if (creatureName) {
-        picture.append(renderArmyStack(document, { name: creatureName }))
-        picture.firstChild.removeAttribute('role')
-      }
-      return creatureName
-    }
-
-    function showSpecialtySkill(picture, hero) {
-      const skillName = specialtySkillName(hero)
-      if (skillName) {
-        const icon = renderSecondarySkillIcon(document, { name: skillName })
-        picture.append(icon)
-      }
-      return skillName
-    }
-
     function showSpecialty(hero) {
-      heroScreen.querySelector('.hero-screen__specialty .hero-screen__box-value').textContent =
+      const box = heroScreen.querySelector('.hero-screen__specialty')
+      box.querySelector('.hero-screen__box-value').textContent =
         specialtyOf(hero, definitions)?.name ?? ''
-      const picture = heroScreen.querySelector('.hero-screen__specialty-picture')
-      const creatureName = showSpecialtyCreature(picture, hero)
-      const skillName = creatureName ? null : showSpecialtySkill(picture, hero)
-      picture.classList.toggle('hero-screen__specialty-picture--creature', Boolean(creatureName))
-      picture.classList.toggle('hero-screen__specialty-picture--skill', Boolean(skillName))
-      if (creatureName || skillName) {
-        picture.hidden = false
-        picture.setAttribute('aria-label', creatureName ?? skillName)
-        picture.style.backgroundImage = ''
-        return
-      }
-      const resource = specialtyResourceOf(hero, definitions)
-      picture.hidden = !resource
-      picture.setAttribute('aria-label', definitions?.resources?.[resource]?.name ?? resource ?? '')
-      const image = resource ? getResourceSpriteStyle(resource).backgroundImage : null
-      picture.style.backgroundImage = image ? `url("${image}")` : ''
+      showSpecialtyPicture(
+        box.querySelector('.hero-screen__specialty-picture'),
+        document,
+        hero,
+        definitions
+      )
     }
 
     function showSpecialtyMessage() {
@@ -630,6 +506,11 @@ export const registerHeroScreenViewModule = defineModule(
     function clickControl(target) {
       if (target.closest('.hero-screen__spell-book')) {
         emit(APP_UI_SPELL_BOOK_OPEN_REQUESTED, { heroId: selectedHero()?.id })
+        return true
+      }
+
+      if (target.closest('.hero-screen__quest-log')) {
+        emit(APP_UI_QUEST_LOG_OPEN_REQUESTED, { showsPlaces: coversMap })
         return true
       }
 
@@ -674,6 +555,7 @@ export const registerHeroScreenViewModule = defineModule(
           type: APP_FACT_WORLD_READY,
           handler: (event) => {
             definitions = event.detail.definitions
+            entities = event.detail.scenario.entities
           }
         },
         {
@@ -727,7 +609,8 @@ export const registerHeroScreenViewModule = defineModule(
         },
         { type: APP_UI_SELECTED_HERO_CLICKED, handler: openHeroScreen },
         { type: APP_UI_HERO_SCREEN_OPEN_REQUESTED, handler: openHeroScreen },
-        { type: APP_UI_ADVENTURE_SPELL_PICKED, handler: closeHeroScreen }
+        { type: APP_UI_ADVENTURE_SPELL_PICKED, handler: closeHeroScreen },
+        { type: APP_UI_QUEST_LOG_PLACE_PICKED, handler: closeHeroScreen }
       ],
       domSubscriptions: [
         {
@@ -841,10 +724,12 @@ export const registerHeroScreenViewModule = defineModule(
       APP_UI_ADVENTURE_MAP_COVERED,
       APP_UI_ADVENTURE_MAP_UNCOVERED,
       APP_UI_ADVENTURE_SPELL_PICKED,
+      APP_UI_QUEST_LOG_PLACE_PICKED,
       APP_UI_SELECTED_HERO_CLICKED,
       APP_UI_HERO_SCREEN_OPEN_REQUESTED
     ],
     produces: [
+      APP_UI_QUEST_LOG_OPEN_REQUESTED,
       APP_COMMAND_CAMERA_CENTER_ON_TILE,
       APP_COMMAND_HERO_ARTIFACT_COMBINATION_REQUESTED,
       APP_COMMAND_HERO_ARTIFACT_TAKE_REQUESTED,

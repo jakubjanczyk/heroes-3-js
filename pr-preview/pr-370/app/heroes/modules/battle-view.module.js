@@ -34,7 +34,6 @@ import {
   APP_COMMAND_BATTLE_TACTICS_STACK_SELECT_REQUESTED,
   APP_COMMAND_BATTLE_WALL_BATTERING_REQUESTED,
   APP_FACT_BATTLE_ENDED,
-  APP_FACT_WORLD_READY,
   APP_UI_ADVENTURE_MAP_COVERED,
   APP_UI_ADVENTURE_MAP_UNCOVERED,
   APP_UI_BATTLE_SPELL_PICKED,
@@ -166,7 +165,6 @@ export const registerBattleViewModule = defineModule(
     const longPressMs = config?.longPressMs ?? DEFAULT_LONG_PRESS_MS
     const document = env.document
     const gameShell = document?.querySelector('.game-shell')
-    let map = null
     let battleScreen = null
     let hexes = []
     let statusBar = null
@@ -832,11 +830,10 @@ export const registerBattleViewModule = defineModule(
     function openBattle(battle) {
       battleScreen = cloneTemplate('battle-screen-template')
 
-      const terrainName = map?.getTerrainType(battle.tile)?.name
-      if (terrainName) {
+      if (battle.terrain) {
         battleScreen
           .querySelector('.battle-screen__ground')
-          .classList.add(`terrain-tile--${terrainName}`)
+          .classList.add(`terrain-tile--${battle.terrain}`)
       }
 
       showHero('attacker', { name: battle.heroName, owner: battle.heroOwner })
@@ -1168,6 +1165,7 @@ export const registerBattleViewModule = defineModule(
       canDefend,
       canRetreat,
       canCastSpell,
+      castSpellRefusal,
       autoCombat,
       surrenderRefusal,
       surrender,
@@ -1180,7 +1178,7 @@ export const registerBattleViewModule = defineModule(
       battleScreen.querySelector('.battle-bar__tactics').hidden = !tactics
       button('surrender').title = surrenderRefusal ?? 'Surrender (S)'
       button('surrender').disabled = !surrender
-      button('cast-spell').disabled = !canCastSpell
+      button('cast-spell').disabled = !canCastSpell && !castSpellRefusal
       button('wait').disabled = !canWait
       button('defend').disabled = !canDefend
       button('retreat').disabled = !canRetreat
@@ -1338,12 +1336,20 @@ export const registerBattleViewModule = defineModule(
       emit(APP_UI_ADVENTURE_MAP_UNCOVERED, {})
     }
 
+    function openSpellBook() {
+      if (shown.castSpellRefusal) {
+        askQuestion({ name: 'Cast spell', text: shown.castSpellRefusal, canCancel: false })
+        return
+      }
+      emit(APP_UI_SPELL_BOOK_OPEN_REQUESTED, { heroId: shown.casterHeroId, kind: 'combat' })
+    }
+
     function pressBattleButton(action) {
       pickedSpell = null
       if (COMMAND_BY_ACTION[action]) {
         emit(COMMAND_BY_ACTION[action], {})
       } else if (action === 'cast-spell') {
-        emit(APP_UI_SPELL_BOOK_OPEN_REQUESTED, { heroId: shown.casterHeroId, kind: 'combat' })
+        openSpellBook()
       } else if (action === 'retreat') {
         askToRetreat()
       } else if (action === 'surrender') {
@@ -1523,12 +1529,6 @@ export const registerBattleViewModule = defineModule(
 
     return {
       subscriptions: [
-        {
-          type: APP_FACT_WORLD_READY,
-          handler: (event) => {
-            map = event.detail.map
-          }
-        },
         { type: APP_UI_RESTORE_STARTED, handler: () => (isRestoring = true) },
         { type: APP_UI_RESTORE_COMPLETED, handler: () => (isRestoring = false) },
         {
@@ -1664,7 +1664,6 @@ export const registerBattleViewModule = defineModule(
     id: 'battle-view',
     phase: 'view',
     consumes: [
-      APP_FACT_WORLD_READY,
       APP_UI_RESTORE_STARTED,
       APP_UI_RESTORE_COMPLETED,
       APP_UI_BATTLE_UPDATED,

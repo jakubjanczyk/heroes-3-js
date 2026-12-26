@@ -1,3 +1,4 @@
+import { playerName } from '../../../game/heroes/game-end.js'
 import { PRIMARY_SKILLS } from '../../../game/heroes/primary-skills.js'
 import { describeSecondarySkill } from '../../../game/heroes/secondary-skills.js'
 import { getChestExperiencePicture } from './adventure-sprites.js'
@@ -13,7 +14,16 @@ const MORALE_AND_LUCK = Object.freeze([
   { key: 'luck', name: 'Luck' }
 ])
 
-// The pictures under a map object's message, one per thing the hero gains. Movement points and
+export function primarySkillWithValue({ key, name }, value) {
+  return {
+    label: `${value} ${name}`,
+    amount: value,
+    caption: [String(value)],
+    picture: primarySkillPictureUrl(key)
+  }
+}
+
+// The pictures under a map object's message, one per thing the hero gains or a quest wants. Movement points and
 // upgraded creatures have none.
 const PICTURES_BY_GAIN = Object.freeze({
   experience: ({ amount }) => [
@@ -31,6 +41,23 @@ const PICTURES_BY_GAIN = Object.freeze({
       caption: [`+${primarySkills[key]}`],
       picture: primarySkillPictureUrl(key)
     })),
+  wantedLevel: ({ level }) => [
+    {
+      label: `Level ${level}`,
+      caption: [`Level ${level}`],
+      picture: getChestExperiencePicture()
+    }
+  ],
+  wantedPrimarySkills: ({ primarySkills }) =>
+    PRIMARY_SKILLS.filter(({ key }) => primarySkills[key]).map((skill) =>
+      primarySkillWithValue(skill, primarySkills[skill.key])
+    ),
+  wantedHero: ({ name }) => [{ label: name, caption: [name], initials: name.charAt(0) }],
+  wantedCreature: ({ creature }, definitions) => {
+    const name = definitions.monsters?.[creature]?.namePlural ?? creature
+    return [{ label: name, caption: [], initials: initialsOf(name) }]
+  },
+  wantedFlag: ({ player }) => [{ label: `${playerName(player)} flag`, caption: [], player }],
   secondarySkill: ({ skill, level }, definitions) => {
     const learned = describeSecondarySkill({ skill, level }, definitions)
     return [
@@ -60,6 +87,8 @@ const PICTURES_BY_GAIN = Object.freeze({
     amount === undefined
       ? []
       : [{ label: `${signed(amount)} Spell Points`, amount, caption: [signed(amount)] }],
+  buildings: ({ names }) =>
+    names.map((name) => ({ label: name, caption: [name], initials: initialsOf(name) })),
   creatures: ({ joined }, definitions) =>
     joined.map(({ creature, count }) => {
       const monster = definitions.monsters?.[creature]

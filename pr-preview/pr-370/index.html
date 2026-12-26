@@ -30,24 +30,30 @@
     <link rel="preload" href="./game/ui/hud.css" as="style" />
     <link rel="preload" href="./game/ui/minimap.css" as="style" />
     <link rel="preload" href="./game/ui/message-box.css" as="style" />
+    <link rel="preload" href="./game/ui/captioned-picture.css" as="style" />
     <link rel="preload" href="./game/ui/interaction-modal.css" as="style" />
     <link rel="preload" href="./game/ui/info-popup.css" as="style" />
     <link rel="preload" href="./game/ui/cursors.css" as="style" />
     <link rel="preload" href="./game/ui/battle.css" as="style" />
     <link rel="preload" href="./game/ui/town.css" as="style" />
+    <link rel="preload" href="./game/ui/kingdom-overview.css" as="style" />
     <link rel="preload" href="./game/ui/hero-screen.css" as="style" />
     <link rel="preload" href="./game/ui/hero-exchange.css" as="style" />
     <link rel="preload" href="./game/ui/spell-book.css" as="style" />
     <link rel="preload" href="./game/ui/town-portal.css" as="style" />
+    <link rel="preload" href="./game/ui/quest-log.css" as="style" />
     <link rel="preload" href="./game/ui/skeleton-transformer.css" as="style" />
     <link rel="preload" href="./game/ui/hill-fort.css" as="style" />
+    <link rel="preload" href="./game/ui/garrison-window.css" as="style" />
     <link rel="preload" href="./game/ui/university.css" as="style" />
     <link rel="preload" href="./game/ui/altar-of-sacrifice.css" as="style" />
     <link rel="preload" href="./game/ui/mage-guild.css" as="style" />
     <link rel="preload" href="./game/ui/secondary-skill-icon.css" as="style" />
+    <link rel="preload" href="./game/ui/specialty-picture.css" as="style" />
     <link rel="preload" href="./game/ui/morale-luck.css" as="style" />
     <link rel="preload" href="./game/ui/game-end.css" as="style" />
     <link rel="preload" href="./game/ui/scenario-info.css" as="style" />
+    <link rel="preload" href="./game/ui/puzzle-map.css" as="style" />
     <link rel="preload" href="./app/modules/dev/bus-dev-panel.css" as="style" />
     <link rel="modulepreload" href="./app/boot-app.js" />
     <link rel="modulepreload" href="./engine/bus.js" />
@@ -64,20 +70,21 @@
     <link rel="modulepreload" href="./game/domain/value-objects/movement-points.js" />
     <link rel="modulepreload" href="./app/heroes/content.js" />
     <link rel="modulepreload" href="./game/heroes/content.js" />
-    <link rel="modulepreload" href="./game/heroes/artifacts.js" />
     <link rel="modulepreload" href="./game/heroes/entity-behaviors/artifact.js" />
+    <link rel="modulepreload" href="./game/heroes/artifacts.js" />
     <link rel="modulepreload" href="./game/heroes/interaction-kinds.js" />
     <link rel="modulepreload" href="./game/heroes/state/hero-details.js" />
     <link rel="modulepreload" href="./engine/tile-utils.js" />
     <link rel="modulepreload" href="./game/heroes/calendar.js" />
     <link rel="modulepreload" href="./game/heroes/hero-experience.js" />
+    <link rel="modulepreload" href="./game/heroes/prisoners.js" />
+    <link rel="modulepreload" href="./game/state/queries.js" />
+    <link rel="modulepreload" href="./game/state/fog.js" />
     <link rel="modulepreload" href="./game/heroes/secondary-skills.js" />
     <link rel="modulepreload" href="./game/heroes/spell-points.js" />
     <link rel="modulepreload" href="./game/heroes/hero-specialty.js" />
     <link rel="modulepreload" href="./game/heroes/town-income.js" />
     <link rel="modulepreload" href="./game/heroes/visitable-objects/rewards.js" />
-    <link rel="modulepreload" href="./game/state/queries.js" />
-    <link rel="modulepreload" href="./game/state/fog.js" />
     <link rel="modulepreload" href="./game/heroes/primary-skills.js" />
     <link rel="modulepreload" href="./game/heroes/visitable-objects/definitions.js" />
     <link rel="modulepreload" href="./game/heroes/town-visit-bonuses.js" />
@@ -99,10 +106,14 @@
     <link rel="modulepreload" href="./game/heroes/border-guard.js" />
     <link rel="modulepreload" href="./game/heroes/entity-behaviors/den-of-thieves.js" />
     <link rel="modulepreload" href="./game/heroes/entity-behaviors/dwelling.js" />
+    <link rel="modulepreload" href="./game/heroes/entity-behaviors/event.js" />
+    <link rel="modulepreload" href="./game/heroes/event-tiles.js" />
+    <link rel="modulepreload" href="./game/heroes/entity-behaviors/garrison.js" />
     <link rel="modulepreload" href="./game/heroes/entity-behaviors/hero.js" />
     <link rel="modulepreload" href="./game/heroes/entity-behaviors/hill-fort.js" />
     <link rel="modulepreload" href="./game/heroes/entity-behaviors/market.js" />
     <link rel="modulepreload" href="./game/heroes/entity-behaviors/mine.js" />
+    <link rel="modulepreload" href="./game/heroes/entity-behaviors/monolith.js" />
     <link rel="modulepreload" href="./game/heroes/entity-behaviors/monster.js" />
     <link rel="modulepreload" href="./game/heroes/creature-recruitment.js" />
     <link rel="modulepreload" href="./game/heroes/monster-mood.js" />
@@ -117,23 +128,30 @@
     <link rel="modulepreload" href="./game/heroes/mine-income.js" />
     <link rel="modulepreload" href="./game/heroes/starting-resources.js" />
     <link rel="modulepreload" href="./game/heroes/entity-behaviors/obstacle.js" />
+    <link rel="modulepreload" href="./game/heroes/entity-behaviors/prison.js" />
+    <link rel="modulepreload" href="./game/heroes/prison.js" />
+    <link rel="modulepreload" href="./game/heroes/starting-movement-points.js" />
+    <link rel="modulepreload" href="./game/heroes/movement-points.js" />
+    <link rel="modulepreload" href="./game/heroes/tavern.js" />
     <link rel="modulepreload" href="./game/heroes/entity-behaviors/refugee-camp.js" />
     <link rel="modulepreload" href="./game/heroes/entity-behaviors/resource.js" />
     <link rel="modulepreload" href="./game/heroes/entity-behaviors/resource-generator.js" />
     <link rel="modulepreload" href="./game/heroes/entity-behaviors/treasure-chest.js" />
     <link rel="modulepreload" href="./game/heroes/entity-behaviors/university.js" />
     <link rel="modulepreload" href="./game/heroes/entity-behaviors/war-machine-factory.js" />
-    <link rel="modulepreload" href="./game/heroes/movement-points.js" />
     <link rel="modulepreload" href="./game/heroes/movement-rules.js" />
     <link rel="modulepreload" href="./game/heroes/state/native-terrains.js" />
     <link rel="modulepreload" href="./game/heroes/road-types.js" />
     <link rel="modulepreload" href="./game/heroes/state/black-markets.js" />
     <link rel="modulepreload" href="./game/heroes/state/fog.js" />
+    <link rel="modulepreload" href="./game/heroes/state/grail.js" />
+    <link rel="modulepreload" href="./game/heroes/state/holes.js" />
     <link rel="modulepreload" href="./game/heroes/state/mage-guilds.js" />
+    <link rel="modulepreload" href="./game/heroes/state/quest-targets.js" />
     <link rel="modulepreload" href="./game/heroes/state/refugee-camps.js" />
     <link rel="modulepreload" href="./game/heroes/state/scenario-goal.js" />
     <link rel="modulepreload" href="./game/heroes/state/tavern.js" />
-    <link rel="modulepreload" href="./game/heroes/tavern.js" />
+    <link rel="modulepreload" href="./game/heroes/state/timed-events.js" />
     <link rel="modulepreload" href="./game/heroes/state/universities.js" />
     <link rel="modulepreload" href="./game/heroes/state/week-name.js" />
     <link rel="modulepreload" href="./game/heroes/terrain-types.js" />
@@ -147,6 +165,9 @@
     <link rel="modulepreload" href="./game/heroes/siege-walls.js" />
     <link rel="modulepreload" href="./game/heroes/spell-resistance.js" />
     <link rel="modulepreload" href="./game/heroes/battle-results.js" />
+    <link rel="modulepreload" href="./game/heroes/map-garrison.js" />
+    <link rel="modulepreload" href="./game/heroes/mine-battles.js" />
+    <link rel="modulepreload" href="./game/heroes/monoliths.js" />
     <link rel="modulepreload" href="./app/heroes/presentation/adventure-sprites.js" />
     <link rel="modulepreload" href="./app/heroes/presentation/adventure-sprite-atlas.js" />
     <link rel="modulepreload" href="./app/heroes/presentation/atlas-sprites.js" />
@@ -158,6 +179,7 @@
     <link rel="modulepreload" href="./game/systems/hero-routes.js" />
     <link rel="modulepreload" href="./game/domain/movement/guards.js" />
     <link rel="modulepreload" href="./game/domain/movement/travel-days.js" />
+    <link rel="modulepreload" href="./game/systems/map-entities.js" />
     <link rel="modulepreload" href="./game/domain/removed-entities.js" />
     <link rel="modulepreload" href="./game/domain/tile-occupant.js" />
     <link rel="modulepreload" href="./game/systems/movement-system.js" />
@@ -167,6 +189,7 @@
     <link rel="modulepreload" href="./app/modules/shared/module-runtime.js" />
     <link rel="modulepreload" href="./app/heroes/map-objects.js" />
     <link rel="modulepreload" href="./game/footprint-utils.js" />
+    <link rel="modulepreload" href="./game/heroes/digging.js" />
     <link rel="modulepreload" href="./app/heroes/modules/adventure-options-view.module.js" />
     <link rel="modulepreload" href="./app/heroes/modules/adventure-panel-help.module.js" />
     <link rel="modulepreload" href="./app/heroes/presentation/adventure-panel-help.js" />
@@ -202,6 +225,7 @@
     <link rel="modulepreload" href="./game/heroes/artifact-exchange.js" />
     <link rel="modulepreload" href="./game/heroes/visitable-objects/banks.js" />
     <link rel="modulepreload" href="./game/heroes/visitable-objects/box-contents.js" />
+    <link rel="modulepreload" href="./game/heroes/word-lists.js" />
     <link rel="modulepreload" href="./app/heroes/necromancy-raising.js" />
     <link rel="modulepreload" href="./game/heroes/necromancy.js" />
     <link rel="modulepreload" href="./app/heroes/modules/battle-view.module.js" />
@@ -215,19 +239,24 @@
     <link rel="modulepreload" href="./app/heroes/modules/computer-players.module.js" />
     <link rel="modulepreload" href="./game/heroes/computer-heroes.js" />
     <link rel="modulepreload" href="./game/heroes/computer-choices.js" />
+    <link rel="modulepreload" href="./game/heroes/computer-monoliths.js" />
+    <link rel="modulepreload" href="./game/heroes/computer-weighing.js" />
+    <link rel="modulepreload" href="./game/heroes/monolith-trips.js" />
     <link rel="modulepreload" href="./game/heroes/computer-recruiting.js" />
     <link rel="modulepreload" href="./game/heroes/computer-threats.js" />
     <link rel="modulepreload" href="./game/heroes/computer-worth.js" />
     <link rel="modulepreload" href="./game/heroes/visitable-objects/visits.js" />
+    <link rel="modulepreload" href="./game/heroes/visitable-objects/quests.js" />
+    <link rel="modulepreload" href="./game/heroes/combination-artifacts.js" />
     <link rel="modulepreload" href="./game/heroes/computer-towns.js" />
     <link rel="modulepreload" href="./game/heroes/mage-guild.js" />
     <link rel="modulepreload" href="./game/heroes/state/building-context.js" />
+    <link rel="modulepreload" href="./app/heroes/modules/digging.module.js" />
     <link rel="modulepreload" href="./app/heroes/modules/dwelling-recruit-view.module.js" />
     <link rel="modulepreload" href="./app/heroes/modules/dwellings.module.js" />
     <link rel="modulepreload" href="./game/heroes/state/recruit-sources.js" />
     <link rel="modulepreload" href="./app/heroes/modules/eagle-eye.module.js" />
     <link rel="modulepreload" href="./game/heroes/eagle-eye.js" />
-    <link rel="modulepreload" href="./game/heroes/word-lists.js" />
     <link rel="modulepreload" href="./app/heroes/presentation/notice-windows.js" />
     <link rel="modulepreload" href="./app/heroes/modules/game-end.module.js" />
     <link rel="modulepreload" href="./game/heroes/game-end.js" />
@@ -235,15 +264,18 @@
     <link rel="modulepreload" href="./game/heroes/score.js" />
     <link rel="modulepreload" href="./game/heroes/victory-condition.js" />
     <link rel="modulepreload" href="./app/heroes/modules/game-end-view.module.js" />
-    <link rel="modulepreload" href="./app/heroes/modules/hero-army.module.js" />
+    <link rel="modulepreload" href="./app/heroes/modules/garrison-view.module.js" />
+    <link rel="modulepreload" href="./app/heroes/presentation/army-rearranging.js" />
     <link rel="modulepreload" href="./game/heroes/army-exchange.js" />
+    <link rel="modulepreload" href="./app/heroes/presentation/split-window.js" />
+    <link rel="modulepreload" href="./app/heroes/presentation/player-flag.js" />
+    <link rel="modulepreload" href="./app/heroes/modules/garrisons.module.js" />
+    <link rel="modulepreload" href="./app/heroes/stationed-army-fact.js" />
+    <link rel="modulepreload" href="./app/heroes/modules/hero-army.module.js" />
     <link rel="modulepreload" href="./app/heroes/modules/hero-artifacts.module.js" />
-    <link rel="modulepreload" href="./game/heroes/combination-artifacts.js" />
     <link rel="modulepreload" href="./app/heroes/modules/hero-dismissal.module.js" />
     <link rel="modulepreload" href="./game/heroes/hero-dismissal.js" />
     <link rel="modulepreload" href="./app/heroes/modules/hero-exchange-view.module.js" />
-    <link rel="modulepreload" href="./app/heroes/presentation/army-rearranging.js" />
-    <link rel="modulepreload" href="./app/heroes/presentation/split-window.js" />
     <link rel="modulepreload" href="./app/heroes/presentation/secondary-skill-icon.js" />
     <link rel="modulepreload" href="./app/heroes/modules/hero-levels.module.js" />
     <link rel="modulepreload" href="./app/heroes/presentation/primary-skill-icons.js" />
@@ -251,10 +283,15 @@
     <link rel="modulepreload" href="./app/heroes/modules/hero-screen-view.module.js" />
     <link rel="modulepreload" href="./game/heroes/state/armies.js" />
     <link rel="modulepreload" href="./game/heroes/creature-upgrade.js" />
+    <link rel="modulepreload" href="./app/heroes/presentation/hero-explanations.js" />
+    <link rel="modulepreload" href="./app/heroes/presentation/specialty-picture.js" />
     <link rel="modulepreload" href="./app/heroes/presentation/resource-sprites.js" />
     <link rel="modulepreload" href="./app/heroes/presentation/homm3-resource-atlas.js" />
+    <link rel="modulepreload" href="./app/heroes/presentation/visit-rewards.js" />
     <link rel="modulepreload" href="./app/heroes/modules/hill-fort.module.js" />
     <link rel="modulepreload" href="./app/heroes/modules/hill-fort-view.module.js" />
+    <link rel="modulepreload" href="./app/heroes/modules/holes-view.module.js" />
+    <link rel="modulepreload" href="./engine/layers/layout.js" />
     <link rel="modulepreload" href="./app/heroes/modules/hud.module.js" />
     <link rel="modulepreload" href="./app/heroes/modules/info-box.module.js" />
     <link rel="modulepreload" href="./app/heroes/presentation/captured-mine-box.js" />
@@ -263,12 +300,14 @@
     <link rel="modulepreload" href="./app/heroes/presentation/found-resources-box.js" />
     <link rel="modulepreload" href="./app/heroes/presentation/info-box-states.js" />
     <link rel="modulepreload" href="./app/heroes/presentation/kingdom-overview-box.js" />
-    <link rel="modulepreload" href="./app/heroes/presentation/player-flag.js" />
     <link rel="modulepreload" href="./app/heroes/presentation/town-box.js" />
     <link rel="modulepreload" href="./app/heroes/presentation/turn-box.js" />
     <link rel="modulepreload" href="./app/heroes/modules/info-popup.module.js" />
     <link rel="modulepreload" href="./game/heroes/info-popup-text.js" />
     <link rel="modulepreload" href="./game/heroes/status-bar-text.js" />
+    <link rel="modulepreload" href="./app/heroes/presentation/garrison-box.js" />
+    <link rel="modulepreload" href="./app/heroes/modules/kingdom-overview-view.module.js" />
+    <link rel="modulepreload" href="./app/heroes/presentation/kingdom-overview-artifacts.js" />
     <link rel="modulepreload" href="./app/heroes/modules/mage-guild.module.js" />
     <link rel="modulepreload" href="./app/heroes/modules/mage-guild-view.module.js" />
     <link rel="modulepreload" href="./app/heroes/presentation/mage-guild-room.js" />
@@ -287,16 +326,26 @@
     <link rel="modulepreload" href="./game/heroes/marketplace.js" />
     <link rel="modulepreload" href="./app/heroes/modules/marketplace-view.module.js" />
     <link rel="modulepreload" href="./app/heroes/modules/mines.module.js" />
+    <link rel="modulepreload" href="./game/heroes/abandoned-mine.js" />
     <link rel="modulepreload" href="./app/heroes/modules/minimap-shield-view.module.js" />
     <link rel="modulepreload" href="./app/heroes/modules/minimap-view.module.js" />
     <link rel="modulepreload" href="./engine/layers/dom-layer-utils.js" />
     <link rel="modulepreload" href="./engine/math-utils.js" />
+    <link rel="modulepreload" href="./app/heroes/modules/monoliths.module.js" />
     <link rel="modulepreload" href="./app/heroes/modules/music.module.js" />
     <link rel="modulepreload" href="./game/audio/load-music-tracks.js" />
     <link rel="modulepreload" href="./game/audio/music-player.js" />
     <link rel="modulepreload" href="./app/heroes/modules/owner-flag-view.module.js" />
+    <link rel="modulepreload" href="./app/heroes/modules/puzzle-map.module.js" />
+    <link rel="modulepreload" href="./game/heroes/puzzle-map.js" />
+    <link rel="modulepreload" href="./app/heroes/modules/puzzle-map-view.module.js" />
+    <link rel="modulepreload" href="./app/heroes/presentation/puzzle-pieces.js" />
+    <link rel="modulepreload" href="./app/heroes/modules/quest-log-view.module.js" />
+    <link rel="modulepreload" href="./game/heroes/visitable-objects/quest-places.js" />
+    <link rel="modulepreload" href="./app/ui/captioned-picture.js" />
     <link rel="modulepreload" href="./app/heroes/modules/refugee-camp.module.js" />
     <link rel="modulepreload" href="./game/heroes/refugee-camp.js" />
+    <link rel="modulepreload" href="./app/heroes/modules/revealed-places-view.module.js" />
     <link rel="modulepreload" href="./app/heroes/modules/scenario-info.module.js" />
     <link rel="modulepreload" href="./game/heroes/scenario-info.js" />
     <link rel="modulepreload" href="./app/heroes/modules/scenario-info-view.module.js" />
@@ -308,16 +357,19 @@
     <link rel="modulepreload" href="./app/heroes/modules/spell-book-view.module.js" />
     <link rel="modulepreload" href="./app/heroes/modules/stack-dismissal.module.js" />
     <link rel="modulepreload" href="./app/heroes/modules/stack-upgrade.module.js" />
-    <link rel="modulepreload" href="./app/heroes/presentation/visit-rewards.js" />
     <link rel="modulepreload" href="./app/heroes/modules/status-bar.module.js" />
     <link rel="modulepreload" href="./app/heroes/modules/summoning-portal.module.js" />
     <link rel="modulepreload" href="./game/heroes/summoning-portal.js" />
     <link rel="modulepreload" href="./app/heroes/modules/system-options.module.js" />
     <link rel="modulepreload" href="./app/heroes/modules/tavern.module.js" />
+    <link rel="modulepreload" href="./game/heroes/rumours.js" />
+    <link rel="modulepreload" href="./game/heroes/thieves-guild.js" />
+    <link rel="modulepreload" href="./game/heroes/state/kingdom-report.js" />
     <link rel="modulepreload" href="./app/heroes/modules/tavern-view.module.js" />
     <link rel="modulepreload" href="./app/heroes/modules/thieves-guild.module.js" />
-    <link rel="modulepreload" href="./game/heroes/thieves-guild.js" />
     <link rel="modulepreload" href="./app/heroes/modules/thieves-guild-view.module.js" />
+    <link rel="modulepreload" href="./app/heroes/modules/timed-events.module.js" />
+    <link rel="modulepreload" href="./game/heroes/timed-events.js" />
     <link rel="modulepreload" href="./app/heroes/modules/town.module.js" />
     <link rel="modulepreload" href="./game/heroes/fort-window.js" />
     <link rel="modulepreload" href="./game/heroes/town-picture.js" />
@@ -335,6 +387,7 @@
     <link rel="modulepreload" href="./app/heroes/modules/town-weekly-resources.module.js" />
     <link rel="modulepreload" href="./app/heroes/modules/treasure-chests.module.js" />
     <link rel="modulepreload" href="./app/heroes/modules/turn.module.js" />
+    <link rel="modulepreload" href="./game/heroes/month-groups.js" />
     <link rel="modulepreload" href="./game/heroes/turn-system.js" />
     <link rel="modulepreload" href="./app/heroes/modules/university.module.js" />
     <link rel="modulepreload" href="./game/heroes/university.js" />
@@ -349,12 +402,15 @@
     <link rel="modulepreload" href="./app/heroes/presentation/entities/border-guard.js" />
     <link rel="modulepreload" href="./app/heroes/presentation/entities/den-of-thieves.js" />
     <link rel="modulepreload" href="./app/heroes/presentation/entities/dwelling.js" />
+    <link rel="modulepreload" href="./app/heroes/presentation/entities/garrison.js" />
     <link rel="modulepreload" href="./app/heroes/presentation/entities/hero.js" />
     <link rel="modulepreload" href="./app/heroes/presentation/entities/hill-fort.js" />
     <link rel="modulepreload" href="./app/heroes/presentation/entities/market.js" />
     <link rel="modulepreload" href="./app/heroes/presentation/entities/mine.js" />
+    <link rel="modulepreload" href="./app/heroes/presentation/entities/monolith.js" />
     <link rel="modulepreload" href="./app/heroes/presentation/entities/monster.js" />
     <link rel="modulepreload" href="./app/heroes/presentation/entities/obstacle.js" />
+    <link rel="modulepreload" href="./app/heroes/presentation/entities/prison.js" />
     <link rel="modulepreload" href="./app/heroes/presentation/entities/refugee-camp.js" />
     <link rel="modulepreload" href="./app/heroes/presentation/entities/resource.js" />
     <link rel="modulepreload" href="./app/heroes/presentation/entities/resource-generator.js" />
@@ -367,7 +423,6 @@
     <link rel="modulepreload" href="./app/modules/register-modules.js" />
     <link rel="modulepreload" href="./app/modules/camera.module.js" />
     <link rel="modulepreload" href="./engine/camera.js" />
-    <link rel="modulepreload" href="./engine/layers/layout.js" />
     <link rel="modulepreload" href="./engine/input.js" />
     <link rel="modulepreload" href="./engine/edge-pan-controller.js" />
     <link rel="modulepreload" href="./app/modules/entity-view.module.js" />
@@ -404,6 +459,7 @@
           <div class="viewport" aria-label="Viewport">
             <div class="world" aria-label="World">
               <div class="terrain-layer" aria-label="Terrain"></div>
+              <div class="hole-layer" aria-label="Holes"></div>
               <div class="entity-layer" aria-label="Entities"></div>
               <div class="fog-layer" aria-label="Fog of war"></div>
               <div class="effects-layer" aria-label="Effects"></div>
@@ -430,35 +486,35 @@
             <ul class="hero-list" id="hero-list" aria-label="Heroes"></ul>
             <span id="hero-asleep-description" hidden>asleep</span>
             <div class="adventure-buttons">
-                <button class="adventure-button" id="kingdom-overview-button" type="button" aria-label="Kingdom overview" disabled>
+                <button class="adventure-button" id="kingdom-overview-button" type="button" aria-label="Kingdom overview" aria-keyshortcuts="K">
                   <svg class="adventure-button__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V9l4 3 4-6 4 6 4-3v11z"/></svg>
                 </button>
                 <button class="adventure-button" id="underground-button" type="button" aria-label="Underground" disabled>
                   <svg class="adventure-button__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l5-7 4 5 3-3 6 5z"/><circle cx="17" cy="7" r="2"/></svg>
                 </button>
-                <button class="adventure-button" id="quest-log-button" type="button" aria-label="Quest log" disabled>
+                <button class="adventure-button" id="quest-log-button" type="button" aria-label="Quest log" aria-keyshortcuts="Q" disabled>
                   <svg class="adventure-button__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h10l2 3v15H6z"/><path d="M9 9h6M9 13h6M9 17h4" class="adventure-button__line"/></svg>
                 </button>
-                <button class="adventure-button" id="sleep-hero-button" type="button" aria-label="Sleep hero" disabled>
+                <button class="adventure-button" id="sleep-hero-button" type="button" aria-label="Sleep hero" aria-keyshortcuts="Z" disabled>
                   <svg class="adventure-button__icon adventure-button__icon--sleep" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4a8 8 0 1 0 6 12 7 7 0 0 1-6-12z"/></svg>
                   <svg class="adventure-button__icon adventure-button__icon--wake" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1" class="adventure-button__line"/></svg>
                 </button>
-                <button class="adventure-button" id="move-hero-button" type="button" aria-label="Move hero" disabled>
+                <button class="adventure-button" id="move-hero-button" type="button" aria-label="Move hero" aria-keyshortcuts="M" disabled>
                   <svg class="adventure-button__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h5l1 9 5 3v4H7z"/><path d="M5 21h14" class="adventure-button__line"/></svg>
                 </button>
-                <button class="adventure-button" id="cast-spell-button" type="button" aria-label="Cast spell" disabled>
+                <button class="adventure-button" id="cast-spell-button" type="button" aria-label="Cast spell" aria-keyshortcuts="C" disabled>
                   <svg class="adventure-button__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h6a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H5zM19 4h-4a2 2 0 0 0-2 2v14a2 2 0 0 1 2-2h4z"/></svg>
                 </button>
-                <button class="adventure-button" id="adventure-options-button" type="button" aria-label="Adventure options">
+                <button class="adventure-button" id="adventure-options-button" type="button" aria-label="Adventure options" aria-keyshortcuts="A">
                   <svg class="adventure-button__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l3 6 6 1-4.5 4 1 6-5.5-3-5.5 3 1-6L3 10l6-1z"/></svg>
                 </button>
-                <button class="adventure-button" id="system-options-button" type="button" aria-label="System options">
+                <button class="adventure-button" id="system-options-button" type="button" aria-label="System options" aria-keyshortcuts="O">
                   <svg class="adventure-button__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zm8 4l2-2-2-3-3 1-1-3h-3l-1 3-3-1-2 3 2 2-2 2 2 3 3-1 1 3h3l1-3 3 1 2-3z" fill-rule="evenodd"/></svg>
                 </button>
-                <button class="adventure-button" id="next-hero-button" type="button" aria-label="Next hero">
+                <button class="adventure-button" id="next-hero-button" type="button" aria-label="Next hero" aria-keyshortcuts="H">
                   <svg class="adventure-button__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h9V4l7 8-7 8v-4H4z"/></svg>
                 </button>
-                <button class="adventure-button" id="end-turn-button" type="button" aria-label="End turn">
+                <button class="adventure-button" id="end-turn-button" type="button" aria-label="End turn" aria-keyshortcuts="E">
                   <svg class="adventure-button__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v2l-4 7 4 7v2H6v-2l4-7-4-7z"/></svg>
                 </button>
             </div>
@@ -529,6 +585,19 @@
       </div>
       <span class="town-box__income" aria-label="Daily income" title="Daily income"></span>
       <ul class="town-box__garrison" aria-label="Garrison" data-army="garrison">
+        <li class="army-slot"></li>
+        <li class="army-slot"></li>
+        <li class="army-slot"></li>
+        <li class="army-slot"></li>
+        <li class="army-slot"></li>
+        <li class="army-slot"></li>
+        <li class="army-slot"></li>
+      </ul>
+    </template>
+
+    <template id="garrison-box-template">
+      <h2 class="garrison-box__name"></h2>
+      <ul class="garrison-box__creatures" aria-label="Garrison">
         <li class="army-slot"></li>
         <li class="army-slot"></li>
         <li class="army-slot"></li>
@@ -1073,6 +1142,23 @@
       </div>
     </template>
 
+    <template id="quest-log-template">
+      <div class="town-hall-backdrop">
+        <section class="quest-log message-box" role="dialog" aria-modal="true" aria-label="Quest Log" tabindex="-1">
+          <h2 class="window-title">Quest Log</h2>
+          <div class="quest-log__scroller">
+            <table class="quest-log__table">
+              <tbody></tbody>
+            </table>
+          </div>
+          <button class="building-window__button" type="button" data-quest-log-action="close" data-status="Close" aria-label="Close" aria-keyshortcuts="Enter Escape">
+            <svg class="quest-log__close" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" /><path d="M6.5 6.5 L17.5 17.5" /></svg>
+          </button>
+          <p class="quest-log__status" role="status" aria-label="Quest Log status"></p>
+        </section>
+      </div>
+    </template>
+
     <template id="hill-fort-template">
       <div class="town-hall-backdrop">
         <section class="hill-fort message-box" role="dialog" aria-modal="true" aria-label="Hill Fort" tabindex="-1">
@@ -1185,6 +1271,68 @@
       </div>
     </template>
 
+    <template id="garrison-window-template">
+      <div class="town-hall-backdrop">
+        <section class="garrison-window message-box" role="dialog" aria-modal="true" aria-label="Garrison" tabindex="-1">
+          <h2 class="garrison-window__title">Garrison</h2>
+          <svg class="garrison-window__picture" data-kind="MINE" viewBox="0 0 80 44" aria-hidden="true">
+            <path class="garrison-window__hill" d="M2 42 L9 27 L18 21 L26 9 L38 3 L51 6 L60 17 L70 24 L78 42 Z" />
+            <path class="garrison-window__crag" d="M18 21 L23 30 M26 9 L30 16 M51 6 L49 13 M60 17 L63 28" />
+            <path class="garrison-window__gate" d="M28 42 V21 H52 V42 Z" />
+            <path class="garrison-window__beam" d="M24 42 V18 H28 V42 Z M52 42 V18 H56 V42 Z M21 15 H59 V20 H21 Z" />
+            <path class="garrison-window__bars" d="M36 42 L38.5 29 M44 42 L41.5 29 M35 40 H45 M36.5 35 H43.5 M37.5 31 H42.5" />
+          </svg>
+          <svg class="garrison-window__picture" data-kind="GARRISON" viewBox="0 0 80 44" aria-hidden="true">
+            <path class="garrison-window__pole" d="M12 12 V1 M68 12 V1" />
+            <path class="garrison-window__banner" d="M12 1 L21 3.5 L12 6 Z M68 1 L77 3.5 L68 6 Z" />
+            <path class="garrison-window__stone" d="M20 20 h4 v3 h5 v-3 h5 v3 h5 v-3 h5 v3 h5 v-3 h5 v3 h5 v-3 h1 V42 H20 Z" />
+            <path class="garrison-window__stone garrison-window__tower" d="M2 12 h4 v3 h4 v-3 h4 v3 h4 v-3 h4 v8 h-2 V42 H4 V20 H2 Z M58 12 h4 v3 h4 v-3 h4 v3 h4 v-3 h4 v8 h-2 V42 H60 V20 H58 Z" />
+            <path class="garrison-window__gate" d="M31 42 V33 a9 7 0 0 1 18 0 V42 Z" />
+            <path class="garrison-window__bars" d="M35 28 V42 M40 26 V42 M45 28 V42 M31 34 H49 M31 38 H49" />
+            <path class="garrison-window__window" d="M12 25 v6 M68 25 v6" />
+          </svg>
+          <div class="garrison-window__armies">
+            <div class="garrison-window__row">
+              <div class="garrison-window__crest"></div>
+              <ul class="garrison-window__slots" data-army="garrison" aria-label="Garrison">
+                <li class="army-slot"></li>
+                <li class="army-slot"></li>
+                <li class="army-slot"></li>
+                <li class="army-slot"></li>
+                <li class="army-slot"></li>
+                <li class="army-slot"></li>
+                <li class="army-slot"></li>
+              </ul>
+            </div>
+            <div class="garrison-window__row">
+              <div class="garrison-window__portrait" role="img"></div>
+              <ul class="garrison-window__slots" data-army="hero" aria-label="Visiting hero army">
+                <li class="army-slot"></li>
+                <li class="army-slot"></li>
+                <li class="army-slot"></li>
+                <li class="army-slot"></li>
+                <li class="army-slot"></li>
+                <li class="army-slot"></li>
+                <li class="army-slot"></li>
+              </ul>
+            </div>
+          </div>
+          <div class="garrison-window__buttons">
+            <button class="building-window__button garrison-window__split" type="button" data-status="Split" aria-label="Split" aria-pressed="false" title="Split" disabled>
+              <svg viewBox="0 0 36 16" aria-hidden="true">
+                <path d="M5 5 m-2 0 a2 2 0 1 0 4 0 a2 2 0 1 0 -4 0 M2 15 L3.5 8 H6.5 L8 15 Z M31 5 m-2 0 a2 2 0 1 0 4 0 a2 2 0 1 0 -4 0 M28 15 L29.5 8 H32.5 L34 15 Z" />
+                <path d="M10 9 L14 5.5 V8 H22 V5.5 L26 9 L22 12.5 V10 H14 V12.5 Z" />
+              </svg>
+            </button>
+            <button class="building-window__button garrison-window__ok" type="button" aria-label="OK" aria-keyshortcuts="Enter Escape" title="OK (Enter)">
+              <svg class="town-hall__check" viewBox="0 0 24 16" aria-hidden="true"><path d="M5 8.5 L9.5 13 L19 3" /></svg>
+            </button>
+          </div>
+          <p class="garrison-window__status" role="status" aria-label="Garrison status bar"></p>
+        </section>
+      </div>
+    </template>
+
     <!--
       Adventure Options: View World, View Puzzle, Dig, View Scenario Info and Replay Opponent Turn,
       each disabled until the game has what it needs, and Okay.
@@ -1195,8 +1343,8 @@
           <h2 class="window-title">Adventure Options</h2>
           <div class="adventure-options__actions">
             <button class="adventure-options__button" type="button" aria-label="View World" title="View World (not available yet)" disabled>View World</button>
-            <button class="adventure-options__button" type="button" aria-label="View Puzzle" title="View Puzzle (not available yet)" disabled>View Puzzle</button>
-            <button class="adventure-options__button" type="button" aria-label="Dig" title="Dig (not available yet)" disabled>Dig</button>
+            <button class="adventure-options__button" type="button" data-adventure-options-action="puzzle" aria-label="View Puzzle" aria-keyshortcuts="P" title="See the map of the buried object (P)">View Puzzle</button>
+            <button class="adventure-options__button" type="button" data-adventure-options-action="dig" aria-label="Dig" aria-keyshortcuts="D" title="Search the area for the buried Grail (D)">Dig</button>
             <button class="adventure-options__button" type="button" data-adventure-options-action="scenario-info" aria-label="View Scenario Info" title="View information about the current scenario">View Scenario Info</button>
             <button class="adventure-options__button" type="button" aria-label="Replay Opponent Turn" title="Replay Opponent Turn (not available yet)" disabled>Replay Opponent Turn</button>
           </div>
@@ -1281,6 +1429,60 @@
     </template>
 
     <!--
+      The puzzle map: 19 x 17 tiles of the map around the Grail, 10 units each, under 48 pieces of
+      one painted landscape; the title and Okay on the panel beside it.
+    -->
+    <template id="puzzle-map-template">
+      <div class="puzzle-map-backdrop" tabindex="-1">
+        <section class="puzzle-map message-box" role="dialog" aria-modal="true" aria-labelledby="puzzle-map-title" tabindex="-1">
+          <div class="puzzle-map__board">
+            <div class="puzzle-map__terrain"></div>
+            <svg class="puzzle-map__picture" viewBox="0 0 190 170" aria-hidden="true">
+              <defs>
+                <linearGradient id="puzzle-map-sky" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stop-color="#3f6f9c" /><stop offset="0.6" stop-color="#a9c3c4" /><stop offset="1" stop-color="#f0d9a4" />
+                </linearGradient>
+                <linearGradient id="puzzle-map-meadow" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stop-color="#8b9440" /><stop offset="1" stop-color="#3d5022" />
+                </linearGradient>
+                <pattern id="puzzle-map-scene" patternUnits="userSpaceOnUse" width="190" height="170">
+                  <rect width="190" height="100" fill="url(#puzzle-map-sky)" />
+                  <circle cx="148" cy="30" r="10" fill="#fbeec0" />
+                  <path fill="#f2ead8" opacity="0.8" d="M14 28q6-9 15-5q6-8 15-1q9-2 11 6zM96 18q5-7 12-4q6-6 12 0q8-1 9 4zM120 50q5-6 12-3q7-5 13 1q7 0 8 4z" />
+                  <path fill="#7389a0" d="M0 78L22 48L40 68L66 34L92 72L118 44L142 70L166 46L190 72V110H0Z" />
+                  <path fill="#e9eef0" d="M66 34L78 52L70 49L65 56L58 47L54 50ZM118 44L127 54L119 52L112 57L109 53ZM22 48L29 56L22 55L16 57Z" />
+                  <path fill="#5d7a4a" d="M0 90Q40 68 90 80T190 78V120H0Z" />
+                  <g stroke="#4a4234" stroke-width="0.6">
+                    <path fill="#c9bfa6" d="M72 84V58h4v3h4v-3h4v3h4v-3h4v3h4v-3h4v3h4v-3h4v3h4v-3h4V84Z" />
+                    <path fill="#ddd3b8" d="M64 86V48h3v3h4v-3h4v3h3V86ZM110 86V44h3v3h4v-3h4v3h3V86ZM86 84V36h3v3h5v-3h5v3h3V84Z" />
+                    <path fill="#9d3b2e" d="M94 36V24l10 4l-10 4M71 48V38l8 3l-8 3M117 44V34l8 3l-8 3" />
+                    <path fill="#3b2c1e" d="M90 84V72a4.5 4.5 0 0 1 9 0V84ZM69.5 60h3v6h-3zM115.5 57h3v6h-3zM92.5 48h3v7h-3z" />
+                  </g>
+                  <path fill="#33502f" d="M4 82l3.6 7.1h-7.1z M4 86.2l5.2 7.1h-10.3z M4 90.5l6.5 7.1h-12.9z M13 79l4.0 8.0h-7.9z M13 83.8l5.8 8.0h-11.6z M13 88.5l7.2 8.0h-14.4z M22 86l3.1 6.3h-6.3z M22 89.8l4.6 6.3h-9.1z M22 93.5l5.7 6.3h-11.4z M31 84l2.9 5.9h-5.9z M31 87.5l4.3 5.9h-8.5z M31 91.0l5.3 5.9h-10.6z M40 79l4.0 8.0h-7.9z M40 83.8l5.8 8.0h-11.6z M40 88.5l7.2 8.0h-14.4z M49 85l3.6 7.1h-7.1z M49 89.2l5.2 7.1h-10.3z M49 93.5l6.5 7.1h-12.9z M58 82l3.3 6.7h-6.7z M58 86.0l4.9 6.7h-9.7z M58 90.0l6.1 6.7h-12.2z M67 84l3.8 7.6h-7.5z M67 88.5l5.5 7.6h-10.9z M67 93.0l6.8 7.6h-13.7z M76 85l3.1 6.3h-6.3z M76 88.8l4.6 6.3h-9.1z M76 92.5l5.7 6.3h-11.4z M85 81l3.6 7.1h-7.1z M85 85.2l5.2 7.1h-10.3z M85 89.5l6.5 7.1h-12.9z M94 86l2.7 5.5h-5.4z M94 89.2l4.0 5.5h-7.9z M94 92.5l4.9 5.5h-9.9z M103 86l3.6 7.1h-7.1z M103 90.2l5.2 7.1h-10.3z M103 94.5l6.5 7.1h-12.9z M112 84l3.3 6.7h-6.7z M112 88.0l4.9 6.7h-9.7z M112 92.0l6.1 6.7h-12.2z M121 82l3.6 7.1h-7.1z M121 86.2l5.2 7.1h-10.3z M121 90.5l6.5 7.1h-12.9z M130 82l3.8 7.6h-7.5z M130 86.5l5.5 7.6h-10.9z M130 91.0l6.8 7.6h-13.7z M139 80l3.8 7.6h-7.5z M139 84.5l5.5 7.6h-10.9z M139 89.0l6.8 7.6h-13.7z M148 84l4.0 8.0h-7.9z M148 88.8l5.8 8.0h-11.6z M148 93.5l7.2 8.0h-14.4z M157 86l3.3 6.7h-6.7z M157 90.0l4.9 6.7h-9.7z M157 94.0l6.1 6.7h-12.2z M166 83l3.3 6.7h-6.7z M166 87.0l4.9 6.7h-9.7z M166 91.0l6.1 6.7h-12.2z M175 84l3.6 7.1h-7.1z M175 88.2l5.2 7.1h-10.3z M175 92.5l6.5 7.1h-12.9z M184 81l3.6 7.1h-7.1z M184 85.2l5.2 7.1h-10.3z M184 89.5l6.5 7.1h-12.9z" />
+                  <path fill="url(#puzzle-map-meadow)" d="M0 102Q50 90 96 98T190 98V170H0Z" />
+                  <path fill="#c8ad74" d="M92 84Q98 96 88 106Q70 120 92 134Q112 148 96 170H142Q146 146 116 130Q94 118 106 106Q114 96 98 84Z" />
+                  <path fill="#5f93ab" d="M190 112Q160 108 148 118Q140 128 160 132Q180 134 190 146Z" />
+                  <path fill="none" stroke="#a9cbd3" d="M156 118q8-3 16 0M164 126q10-3 20 1M176 134q6-1 12 3" />
+                  <path fill="#23391f" d="M8 100l9.6 19.3h-19.2z M8 111.5l14.0 19.3h-28.0z M8 123.0l17.5 19.3h-35.0z M24 104l7.1 14.3h-14.2z M24 112.5l10.3 14.3h-20.7z M24 121.0l12.9 14.3h-25.8z M172 100l8.4 16.8h-16.7z M172 110.0l12.2 16.8h-24.3z M172 120.0l15.2 16.8h-30.4z M186 98l10.9 21.8h-21.7z M186 111.0l15.8 21.8h-31.6z M186 124.0l19.8 21.8h-39.5z M156 106l5.4 10.9h-10.9z M156 112.5l7.9 10.9h-15.8z M156 119.0l9.9 10.9h-19.8z" />
+                  <path fill="#6e675b" d="M36 160q2-16 16-15q14-4 18 9q6 2 5 8ZM136 164q3-10 12-9q10-1 12 9Z" />
+                  <path fill="#938b7b" d="M40 156q4-10 13-9q8-1 11 5q-14-2-24 4ZM140 161q3-5 9-4q5 0 7 3q-9-2-16 1Z" />
+                  <path fill="#d8b64c" d="M20 158h2v2h-2zM28 164h2v2h-2zM12 164h2v2h-2zM82 150h2v2h-2zM78 160h2v2h-2zM166 158h2v2h-2zM174 164h2v2h-2z" />
+                </pattern>
+              </defs>
+              <g class="puzzle-map__pieces" fill="url(#puzzle-map-scene)"></g>
+            </svg>
+          </div>
+          <div class="puzzle-map__panel">
+            <h2 class="window-title" id="puzzle-map-title">Puzzle Map</h2>
+            <button class="building-window__button" type="button" data-puzzle-map-action="okay" aria-label="Okay" aria-keyshortcuts="Enter Escape" title="Okay (Enter)">
+              <svg class="town-hall__check" viewBox="0 0 24 16" aria-hidden="true"><path d="M5 8.5 L9.5 13 L19 3" /></svg>
+            </button>
+          </div>
+        </section>
+      </div>
+    </template>
+
+    <!--
       The hero screen. Its parts sit where the game draws them, in the game's 670 x 584
       pixels (--x, --y), and the window scales as a whole. Frames for what the game has no data
       for yet (specialty, spell points, the spell book, Quest Log, Dismiss Hero,
@@ -1329,6 +1531,131 @@
         </div>
       </section>
     </template>
+    <template id="kingdom-overview-template">
+      <section class="kingdom-overview" role="dialog" aria-modal="true" aria-label="Kingdom Overview" tabindex="-1">
+        <div class="kingdom-overview__window">
+          <div class="kingdom-overview__headings">
+            <h2>Hero/Stats</h2>
+            <h2>Skills</h2>
+          </div>
+          <ul class="kingdom-overview__rows" aria-label="Your heroes"></ul>
+          <div class="kingdom-overview__bottom">
+            <div class="kingdom-overview__status-bar" role="status" aria-label="Kingdom Overview status bar"></div>
+            <button class="kingdom-overview__close" type="button" aria-label="Exit" aria-keyshortcuts="Enter Escape" data-status="Exit">
+              <svg viewBox="0 0 24 16" aria-hidden="true"><path d="M5 8.5 L9.5 13 L19 3" /></svg>
+            </button>
+          </div>
+        </div>
+      </section>
+    </template>
+
+    <template id="kingdom-overview-hero-template">
+      <li class="kingdom-overview__row">
+        <div class="kingdom-overview__stats">
+          <button class="kingdom-overview__portrait" type="button"></button>
+          <h3 class="kingdom-overview__name"></h3>
+          <ul class="kingdom-overview__primary-skills" aria-label="Primary skills">
+            <li class="kingdom-overview__cell" data-explains="primarySkill" data-skill="attack" data-status="View Attack Info">
+              <svg class="kingdom-overview__icon" viewBox="0 0 24 24" role="img" aria-label="Attack"><path d="M4 4l16 16M20 4L4 20M3 15l6 6M15 21l6-6"/></svg>
+              <span class="kingdom-overview__value"></span>
+            </li>
+            <li class="kingdom-overview__cell" data-explains="primarySkill" data-skill="defense" data-status="View Defense Info">
+              <svg class="kingdom-overview__icon" viewBox="0 0 24 24" role="img" aria-label="Defense"><path d="M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5z"/></svg>
+              <span class="kingdom-overview__value"></span>
+            </li>
+            <li class="kingdom-overview__cell" data-explains="primarySkill" data-skill="power" data-status="View Power Info">
+              <svg class="kingdom-overview__icon" viewBox="0 0 24 24" role="img" aria-label="Power"><path d="M2 5c3-1 7-1 10 1 3-2 7-2 10-1v14c-3-1-7-1-10 1-3-2-7-2-10-1zM12 6v14"/></svg>
+              <span class="kingdom-overview__value"></span>
+            </li>
+            <li class="kingdom-overview__cell" data-explains="primarySkill" data-skill="knowledge" data-status="View Knowledge Info">
+              <svg class="kingdom-overview__icon" viewBox="0 0 24 24" role="img" aria-label="Knowledge"><path d="M4 3h4v18H4zM10 3h4v18h-4zM16 4l3.5-1 2.5 17-3.5 1z"/></svg>
+              <span class="kingdom-overview__value"></span>
+            </li>
+          </ul>
+          <div class="kingdom-overview__luck"></div>
+          <div class="kingdom-overview__morale"></div>
+          <ul class="kingdom-overview__army" aria-label="Army">
+            <li class="army-slot"></li>
+            <li class="army-slot"></li>
+            <li class="army-slot"></li>
+            <li class="army-slot"></li>
+            <li class="army-slot"></li>
+            <li class="army-slot"></li>
+            <li class="army-slot"></li>
+          </ul>
+        </div>
+        <div class="kingdom-overview__skills">
+          <div class="kingdom-overview__cell" role="group" aria-label="Spell Points" data-explains="spellPoints" data-status="View Spell Points Info">
+            <svg class="kingdom-overview__icon kingdom-overview__icon--filled" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c-3 5-6 8-6 12a6 6 0 0 0 12 0c0-4-3-7-6-12z"/></svg>
+            <span class="kingdom-overview__value kingdom-overview__spell-points"></span>
+          </div>
+          <div class="kingdom-overview__cell" role="group" aria-label="Experience" data-explains="experience" data-status="View Experience Info">
+            <svg class="kingdom-overview__icon kingdom-overview__icon--filled" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.2l-6.1 3.4 1.4-6.8-5.1-4.7 6.9-.8z"/></svg>
+            <span class="kingdom-overview__value kingdom-overview__experience"></span>
+          </div>
+          <div class="kingdom-overview__cell kingdom-overview__specialty" role="group" aria-label="Specialty">
+            <span class="specialty-picture kingdom-overview__specialty-picture" role="img" hidden></span>
+          </div>
+          <ul class="kingdom-overview__secondary-skills" aria-label="Secondary skills">
+            <li class="kingdom-overview__cell"></li>
+            <li class="kingdom-overview__cell"></li>
+            <li class="kingdom-overview__cell"></li>
+            <li class="kingdom-overview__cell"></li>
+            <li class="kingdom-overview__cell"></li>
+            <li class="kingdom-overview__cell"></li>
+            <li class="kingdom-overview__cell"></li>
+            <li class="kingdom-overview__cell"></li>
+          </ul>
+          <div class="kingdom-overview__artifacts-heading" role="group" aria-label="Artifacts">
+            <span>Artifacts</span>
+            <button class="kingdom-overview__artifacts-button" type="button" aria-pressed="false" data-shows-artifacts="equipped" data-status="View Equipped Artifacts" data-help="Displays the artifacts that the hero currently has equipped.">Equipped</button>
+            <button class="kingdom-overview__artifacts-button" type="button" aria-pressed="false" data-shows-artifacts="misc" data-status="View Miscellaneous Items" data-help="Displays items which are in effect but do not need to be equipped.">Miscellaneous</button>
+            <button class="kingdom-overview__artifacts-button" type="button" aria-pressed="false" data-shows-artifacts="backpack" data-status="View Hero's Backpack" data-help="Displays items that are currently in the hero's backpack.">In Backpack</button>
+          </div>
+          <ul class="kingdom-overview__artifacts" aria-label="Equipped" data-artifacts="equipped">
+            <li class="kingdom-overview__cell" data-artifact-slot="HELMET" aria-label="Helmet"></li>
+            <li class="kingdom-overview__cell" data-artifact-slot="CAPE" aria-label="Cape"></li>
+            <li class="kingdom-overview__cell" data-artifact-slot="NECKLACE" aria-label="Necklace"></li>
+            <li class="kingdom-overview__cell" data-artifact-slot="WEAPON" aria-label="Weapon"></li>
+            <li class="kingdom-overview__cell" data-artifact-slot="SHIELD" aria-label="Shield"></li>
+            <li class="kingdom-overview__cell" data-artifact-slot="TORSO" aria-label="Torso"></li>
+            <li class="kingdom-overview__cell" data-artifact-slot="RIGHT_RING" aria-label="Right ring"></li>
+            <li class="kingdom-overview__cell" data-artifact-slot="LEFT_RING" aria-label="Left ring"></li>
+            <li class="kingdom-overview__cell" data-artifact-slot="FEET" aria-label="Feet"></li>
+          </ul>
+          <ul class="kingdom-overview__artifacts" aria-label="Miscellaneous" data-artifacts="misc" hidden>
+            <li class="kingdom-overview__cell" data-artifact-slot="MISC_1" aria-label="Misc 1"></li>
+            <li class="kingdom-overview__cell" data-artifact-slot="MISC_2" aria-label="Misc 2"></li>
+            <li class="kingdom-overview__cell" data-artifact-slot="MISC_3" aria-label="Misc 3"></li>
+            <li class="kingdom-overview__cell" data-artifact-slot="MISC_4" aria-label="Misc 4"></li>
+            <li class="kingdom-overview__cell" data-artifact-slot="MISC_5" aria-label="Misc 5"></li>
+            <li class="kingdom-overview__cell" data-artifact-slot="BALLISTA" aria-label="Ballista"></li>
+            <li class="kingdom-overview__cell" data-artifact-slot="AMMO_CART" aria-label="Ammo Cart"></li>
+            <li class="kingdom-overview__cell" data-artifact-slot="FIRST_AID_TENT" aria-label="First Aid Tent"></li>
+            <li class="kingdom-overview__cell kingdom-overview__spell-book" aria-label="Spell Book" data-status="Empty"></li>
+          </ul>
+          <div class="kingdom-overview__backpack" data-artifacts="backpack" hidden>
+            <button class="kingdom-overview__backpack-arrow" type="button" data-direction="left" aria-label="Scroll backpack left">
+              <svg viewBox="0 0 12 24" aria-hidden="true"><path d="M9 3L3 12l6 9"/></svg>
+            </button>
+            <ul class="kingdom-overview__artifacts kingdom-overview__backpack-places" aria-label="In Backpack">
+              <li class="kingdom-overview__cell"></li>
+              <li class="kingdom-overview__cell"></li>
+              <li class="kingdom-overview__cell"></li>
+              <li class="kingdom-overview__cell"></li>
+              <li class="kingdom-overview__cell"></li>
+              <li class="kingdom-overview__cell"></li>
+              <li class="kingdom-overview__cell"></li>
+              <li class="kingdom-overview__cell"></li>
+            </ul>
+            <button class="kingdom-overview__backpack-arrow" type="button" data-direction="right" aria-label="Scroll backpack right">
+              <svg viewBox="0 0 12 24" aria-hidden="true"><path d="M3 3l6 9-6 9"/></svg>
+            </button>
+          </div>
+        </div>
+      </li>
+    </template>
+
     <template id="hero-screen-template">
       <section class="hero-screen" role="dialog" aria-modal="true" aria-label="Hero screen" tabindex="-1">
         <div class="hero-screen__window">
@@ -1339,39 +1666,39 @@
             <h3 class="hero-screen__level"></h3>
           </div>
           <ul class="hero-screen__primary-skills hero-screen__box" aria-label="Primary skills">
-            <li class="hero-screen__primary-skill" data-skill="attack" data-status="View Attack Info">
+            <li class="hero-screen__primary-skill" data-explains="primarySkill" data-skill="attack" data-status="View Attack Info">
               <span class="hero-screen__label">Attack</span>
               <svg class="hero-screen__skill-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4l16 16M20 4L4 20M3 15l6 6M15 21l6-6"/></svg>
               <span class="hero-screen__skill-value"></span>
             </li>
-            <li class="hero-screen__primary-skill" data-skill="defense" data-status="View Defense Info">
+            <li class="hero-screen__primary-skill" data-explains="primarySkill" data-skill="defense" data-status="View Defense Info">
               <span class="hero-screen__label">Defense</span>
               <svg class="hero-screen__skill-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5z"/></svg>
               <span class="hero-screen__skill-value"></span>
             </li>
-            <li class="hero-screen__primary-skill" data-skill="power" data-status="View Power Info">
+            <li class="hero-screen__primary-skill" data-explains="primarySkill" data-skill="power" data-status="View Power Info">
               <span class="hero-screen__label">Power</span>
               <svg class="hero-screen__skill-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5c3-1 7-1 10 1 3-2 7-2 10-1v14c-3-1-7-1-10 1-3-2-7-2-10-1zM12 6v14"/></svg>
               <span class="hero-screen__skill-value"></span>
             </li>
-            <li class="hero-screen__primary-skill" data-skill="knowledge" data-status="View Knowledge Info">
+            <li class="hero-screen__primary-skill" data-explains="primarySkill" data-skill="knowledge" data-status="View Knowledge Info">
               <span class="hero-screen__label">Knowledge</span>
               <svg class="hero-screen__skill-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3h4v18H4zM10 3h4v18h-4zM16 4l3.5-1 2.5 17-3.5 1z"/></svg>
               <span class="hero-screen__skill-value"></span>
             </li>
           </ul>
-          <div class="hero-screen__box hero-screen__specialty" role="group" aria-label="Specialty" data-status="View Special Ability Info">
-            <span class="hero-screen__specialty-picture" role="img" hidden></span>
+          <div class="hero-screen__box hero-screen__specialty" role="group" aria-label="Specialty" data-explains="specialty" data-status="View Special Ability Info">
+            <span class="specialty-picture hero-screen__specialty-picture" role="img" hidden></span>
             <span class="hero-screen__box-value"></span>
           </div>
           <div class="hero-screen__box hero-screen__morale"></div>
           <div class="hero-screen__box hero-screen__luck"></div>
-          <div class="hero-screen__box hero-screen__experience" role="group" aria-label="Experience" data-status="View Experience Info">
+          <div class="hero-screen__box hero-screen__experience" role="group" aria-label="Experience" data-explains="experience" data-status="View Experience Info">
             <svg class="hero-screen__box-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.2l-6.1 3.4 1.4-6.8-5.1-4.7 6.9-.8z"/></svg>
             <span class="hero-screen__label">Experience</span>
             <span class="hero-screen__box-value"></span>
           </div>
-          <div class="hero-screen__box hero-screen__spell-points" role="group" aria-label="Spell Points" data-status="View Spell Points Info" data-spell-points>
+          <div class="hero-screen__box hero-screen__spell-points" role="group" aria-label="Spell Points" data-explains="spellPoints" data-status="View Spell Points Info">
             <svg class="hero-screen__box-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c-3 5-6 8-6 12a6 6 0 0 0 12 0c0-4-3-7-6-12z"/></svg>
             <span class="hero-screen__label">Spell Points</span>
             <span class="hero-screen__box-value"></span>
@@ -1429,7 +1756,9 @@
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5 L16 12 L9 19" /></svg>
             </button>
           </div>
-          <span class="hero-screen__slot hero-screen__button-frame" style="--x: 314; --y: 429" aria-hidden="true"></span>
+          <button class="hero-screen__slot hero-screen__button-frame hero-screen__quest-log" type="button" style="--x: 314; --y: 429" aria-label="Quest Log" aria-keyshortcuts="Q">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3 h10 l2 3 v15 H6 z M9 9 h6 M9 13 h6 M9 17 h4" /></svg>
+          </button>
           <button class="hero-screen__slot hero-screen__button-frame hero-screen__dismiss" type="button" style="--x: 454; --y: 429" aria-label="Dismiss Hero">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6 a2.5 2.5 0 1 0 0.01 0 M9 11 v6 M9 17 l-3 4 M9 17 l3 4 M5 13 h8 M15 8 l6 6 M21 8 l-6 6" /></svg>
           </button>

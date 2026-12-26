@@ -110,6 +110,23 @@ export function joinCreatures(army, creatures) {
   return { army: joinedArmy, joined }
 }
 
+function giveUpStack(army, { creature, count }) {
+  let owed = count
+  const left = army.map((stack) => {
+    if (stack?.creature !== creature) {
+      return stack
+    }
+    const taken = Math.min(owed, stack.count)
+    owed -= taken
+    return stack.count > taken ? { ...stack, count: stack.count - taken } : null
+  })
+  return owed === 0 ? left : null
+}
+
+export function giveUpCreatures(army, creatures) {
+  return creatures.reduce((left, wanted) => left && giveUpStack(left, wanted), army)
+}
+
 export function describeAvailableCreatures({ available, name, singularName, growth }) {
   return `${available} ${available === 1 ? singularName : name} available, +${growth} growth`
 }
