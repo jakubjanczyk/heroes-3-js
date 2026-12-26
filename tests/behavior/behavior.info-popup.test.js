@@ -263,12 +263,12 @@ describe('info popup behavior', () => {
       expect(readArmySlots(popup, 'Garrison')).toEqual(['', 'Swordsmen 5', '', '', '', '', ''])
     })
 
-    test('given an empty tile when the player holds the right button on it then the popup shows the terrain name', async () => {
+    test('given clear ground when the player holds the right button on it then the popup shows "(digging ok)" on a line of its own under the terrain name', async () => {
       const { user } = await setupApp(aScenario().withSize(3).withTiles([0, 0, SWAMP]))
 
       await holdRightButtonOn(user, 2, 0)
 
-      expectInfoPopupLines(['Swamp'])
+      expectInfoPopupLines(['Swamp', '(digging ok)'])
     })
 
     test('given a defeated monster when the player holds the right button on its tile then the popup shows the terrain name', async () => {
@@ -279,7 +279,7 @@ describe('info popup behavior', () => {
 
       await holdRightButtonOn(user, 1, 0)
 
-      expectInfoPopupLines(['Grass'])
+      expectInfoPopupLines(['Grass', '(digging ok)'])
     })
 
     test('given a popup is open when the player releases the right button then it closes', async () => {

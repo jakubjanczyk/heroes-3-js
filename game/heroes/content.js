@@ -26,7 +26,9 @@ import { heroesRoadTypes } from './road-types.js'
 import { startingMovementPoints } from './starting-movement-points.js'
 import { blackMarketsSlice } from './state/black-markets.js'
 import { fogSlice } from './state/fog.js'
+import { grailSlice } from './state/grail.js'
 import { heroDetailsSlice } from './state/hero-details.js'
+import { holesSlice } from './state/holes.js'
 import { kingdomsSlice } from './state/kingdoms.js'
 import { mageGuildsSlice } from './state/mage-guilds.js'
 import {
@@ -87,6 +89,8 @@ export const heroesContent = Object.freeze({
     dwellingsSlice,
     garrisonsSlice,
     visitableObjectsSlice,
+    grailSlice,
+    holesSlice,
     monsterCountsSlice,
     monsterMoodsSlice,
     objectGuardsSlice,

@@ -36,6 +36,7 @@ import {
   APP_FACT_TREASURE_CHEST_OPENED,
   APP_FACT_TURN_ENDED,
   APP_FACT_WORLD_READY,
+  APP_UI_CENTER_ON_SELECTION_REQUESTED,
   APP_UI_HERO_SCREEN_OPEN_REQUESTED,
   APP_UI_HERO_SELECTED,
   APP_UI_TOWN_SELECTED
@@ -203,6 +204,7 @@ export const registerHeroPanelModule = defineModule(
       sleepHeroButton.disabled = heroId === null
       sleepHeroButton.dataset.heroAsleep = String(isAsleep)
       sleepHeroButton.setAttribute('aria-label', label)
+      sleepHeroButton.setAttribute('aria-keyshortcuts', isAsleep ? 'W' : 'Z')
     }
 
     function toggleSleep() {
@@ -308,6 +310,14 @@ export const registerHeroPanelModule = defineModule(
           }
         },
         {
+          type: APP_UI_CENTER_ON_SELECTION_REQUESTED,
+          handler: () => {
+            if (isHeroSelected) {
+              centerOnHero(selectedHeroId())
+            }
+          }
+        },
+        {
           type: APP_UI_TOWN_SELECTED,
           handler: () => {
             isHeroSelected = false
@@ -379,6 +389,7 @@ export const registerHeroPanelModule = defineModule(
       APP_FACT_HERO_SELECTED,
       APP_FACT_MOVEMENT_POINTS_CHANGED,
       APP_UI_HERO_SCREEN_OPEN_REQUESTED,
+      APP_UI_CENTER_ON_SELECTION_REQUESTED,
       APP_UI_TOWN_SELECTED,
       APP_FACT_TURN_ENDED,
       APP_FACT_TOWN_LEFT,

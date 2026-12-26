@@ -5,8 +5,9 @@ A monolith is a gate on the adventure map: a hero who steps onto it stands at on
 ## Parts
 
 - **7.9.1 Monoliths** (built): One Way Entrances and Exits, and Two Way monoliths, for the player's heroes.
-- **7.9.2 Computer heroes through monoliths**: the computer weighs what lies on the other side; the wiki's "exit shown under the fog when an enemy hero goes through" belongs here.
+- **7.9.2 Computer heroes through monoliths** (built): a computer hero goes through for what lies on the other side, or to find out what does; the player's map view shows where it came out.
 - **7.9.3 Visiting again with Space**: a hero standing on a monolith, or on any other object that can be used repeatedly, uses it again without stepping off. Not only monoliths' rule, so a part of its own. 10.6 lists Space for the next hero: settle that when 7.9.3 is planned.
+- **7.9.4 Monoliths in the computer's danger and defence** (built): a computer hero fleeing or going back to defend a town counts the way through a monolith, and so does the reach it gives an enemy hero. Left out of 7.9.2 to keep it to one PR.
 - With other features: the **Subterranean Gate** with the underground level (7.21), the **Whirlpool** with boats (7.10).
 
 ## The rules, as checked
@@ -52,3 +53,147 @@ Checked against the Heroes 3 wiki's raw page source (`Monolith`, `Subterranean_G
 - **Tests**: new `tests/behavior/behavior.monoliths.test.js`, with the test's own `monoliths` definitions; `clickTile`, `confirmMove`, `expectHeroAt`, `isTileExplored`, `getMapViewCentreTile` (`adventure-map.utils.js`), `readMessage`, `expectMovementPoints` (`adventure-panels.utils.js`), `queryBattleScreen` (`battle.utils.js`), reloads as in `behavior.dimension-door.test.js`.
 - **Merges**: PR #383 splits the event files and touches most modules; 7.22.3 and PR #370 also add lines to `scenarios/scenario.json` and `app/heroes/content.js`. Put the monoliths' lines beside the Den of Thieves', not at the end.
 - No refactor first: the travel, the kind and the battle all have a place to plug into.
+
+## Plan for 7.9.2
+
+A computer hero uses monoliths as a way to somewhere: it goes in when what lies beyond is worth more for the days than anything on its own side, or, with nothing to go to, when its owner hasn't seen where the monolith leads.
+
+### The rules, as checked
+
+How the original game's computer plays monoliths isn't documented: the wiki says nothing about it and two web searches found nothing (a forum thread that may discuss it couldn't be opened from here). So the choices are ours, checked against an open-source engine's computer player.
+
+- **What the player sees** (both sources): the wiki says that when an enemy hero enters a monolith on open ground, its exit is "shown" even in a shrouded area. The engine moves the map view to the exit when the player can see either end, with a short transition. Neither says the fog lifts; in the engine only the hero's own side gets the tiles it reveals.
+- **What lies beyond** (the engine): a two-way monolith is part of the computer's routes, so whatever its exits lead to is weighed with the rest. One-way ones are left out of the routes and tried on purpose, by a hero that can be spared, as there may be no way back.
+- **An exit the computer hasn't seen** (the engine) is a reason to go in, as exploration.
+- **A safe landing** (the engine, for one-way monoliths): every exit is in sight, one is free of its own heroes, and none lands the hero by a danger it can't beat.
+
+### What we decided
+
+- **Every exit explored**: the hero weighs each possible exit by the best target it could reach from there (worth over days, as 8.4.8; the days are those to the monolith and on from the exit). The trip scores the average over the exits, as the exit is picked at random; an exit with nothing beyond counts 0. The best score wins, trip or target.
+- **Movement**: what is left after the step onto the monolith is what the hero has at the exit, so a target beyond may be reached the same day.
+- **Danger**: a target beyond is weighed for a stronger enemy hero's reach as any other (8.4.8d).
+- **An exit not explored yet**: the computer doesn't know what is there, so the monolith counts only as exploration (8.4.8b), after every target. It counts as many tiles as the hero's sight covers, times the share of its exits not explored.
+- **One-way monoliths count the same as two-way ones.** Differs from the engine: no hero is picked as the one to spare, and one that can't get back goes on from where it is.
+- **An enemy hero on an explored exit**: too strong for the hero, the monolith is left alone; else that exit is worth what the enemy hero is worth. On an unexplored exit the computer doesn't know, and the battle happens however strong the enemy is.
+- **No exit to go to** (none on the map, or its own heroes on all of them): not a target. One Way Exits never are.
+- **One trip at a time**: a second monolith beyond the first isn't planned through; the hero decides again once it is out.
+- **A guarded monolith** is as any other target: the hero goes for the monster if it can beat it, then for the monolith.
+- **The map view** goes to the exit when the player can see the hero go in or come out; the fog stays. It already does this (`followHero`, `app/modules/camera.module.js:80`), but steps under the fog take no time, so the view would leave at once; the computer's turn rests there for half a second.
+- **No new event or saved fact**: the trip is `fact.hero.moved` with `teleported: true`, as the player's.
+- **An exit whose targets are worth nothing** counts as one with nothing beyond.
+- **Demo map**: unchanged. Blue's heroes start at (57, 52) and (55, 50); the Two Way monolith at (30, 26) is on open ground and leads to (8, 11) by the player's first town, so blue may come out there once it has explored that far. Checked over two weeks of play with the player's heroes standing still: blue didn't get to the monolith's far end in that time.
+
+### For the build
+
+- **Routes from an exit**: `createHeroRoutes` (`game/systems/hero-routes.js:19`) takes where the hero stands and its movement points from the state, in `getHero` (`:76`) and `movementPoints` (`:93`). Add an option beside `getAbsentHeroId` that puts the hero on another tile with given movement points; `routesOf(heroId, options)` (`app/heroes/modules/computer-players.module.js:94`) passes it on. Everything else (guards, fog, leaving an exit by the sides or below, flight) then works as it is.
+- **The exits**: `monolithExits` (`game/heroes/monoliths.js:6`) already leaves out the monolith itself and exits with the owner's heroes. The module passes the map's monoliths to `decideComputerHeroMove` (`game/heroes/computer-heroes.js:417`) beside `targets`; they stay out of `COMPUTER_HERO_TARGET_KINDS`, as they have no worth of their own.
+- **The decision**: a new `game/heroes/computer-monoliths.js`, called from `bestTarget` (`computer-heroes.js:397`). `computer-heroes.js` is long already.
+- **Entering** works for any hero: the outcome's `APP_COMMAND_MONOLITH_ENTER_REQUESTED` isn't kept to the viewing player (`app/heroes/interaction-outcomes.js:456`), and `monoliths.module.js` takes the hero's owner from the state. The next move is planned after the trip (`APP_FACT_MOVE_FINISHED`, `computer-players.module.js:353`).
+- **The rest at the exit**: in `computer-players.module.js`, before the next move after a teleported `APP_FACT_HERO_MOVED` with an end the player has explored; dropped on `APP_FACT_WORLD_READY`.
+- **Cost**: one more route search for each exit of each monolith the hero can reach, and each enemy hero's reach for the targets beyond. Two things keep it down: the danger of a tile is worked out once in a decision, and a monolith isn't weighed when even the best target anywhere, over the days to the monolith, wouldn't beat what the hero can go to on its own side. On the demo map a decision takes 60 to 80 ms on average and up to 170 ms; with the whole map explored it takes about 1.3 to 1.7 times what it did before.
+- **Tests**: new `tests/behavior/behavior.computer-monoliths.test.js`, with the monolith definitions of `behavior.monoliths.test.js`, `aMonolith()` (`builders.js:287`), `withRockAround` (`builders.js:476`) to close off the far side, the resource piles and prices of `behavior.computer-weighing.test.js`, `RIGGED_CREATURES`, `endTurn` and `playWithAutoCombat` (`computer-attack.utils.js`), and `getMapViewCentreTile` as in `behavior.computer-turns.test.js` ("the map follows a blue hero ...").
+- **Merges**: PR #383 rewrites the waiting part of `computer-players.module.js`. No other open PR touches these files.
+
+Refactor first (small, its own commit): `goTo` (`computer-heroes.js:363`) plans, scores, checks the danger and picks in one go. Split off the weighing, which gives scored candidates for a set of routes, from the pick, so the targets beyond an exit are weighed by the same code. Covered by `behavior.computer-weighing.test.js` and `behavior.computer-threats.test.js`.
+
+### Scenarios
+
+`tests/behavior/behavior.computer-monoliths.test.js` (new)
+
+Going for what lies beyond
+- blue's hero goes through a Two Way monolith to a mine it can only reach that way, and flags it the same day
+- blue's hero goes through a One Way Entrance to a pile beyond its Exit
+- blue's hero reaches a monolith too far for one day on the next day, and goes through
+- blue's hero takes a pile on its own side before one of the same worth farther away through the monolith
+- with several exits, blue's hero takes a pile on its own side worth more than the exits' average, though less than the best of them
+- blue's hero leaves the monolith alone when there is nothing to go to beyond it
+- blue's hero leaves the monolith alone when a stronger red hero could reach the pile beyond it next turn
+- blue's hero leaves the monolith alone when blue's other hero stands on its only exit
+
+An exit blue hasn't explored
+- with nothing to go to, blue's hero goes through to see what is there
+- blue's hero picks up the pile it finds on the other side
+- blue's hero goes to a pile it knows of before trying the monolith
+- once through, blue's hero explores on from there instead of going back
+
+An enemy hero on the exit
+- blue's hero attacks a weaker red hero on the exit: the battle screen opens
+- after winning, blue's hero is still at the entrance, and the player's turn comes
+- blue's hero leaves the monolith alone when the red hero on the exit is too strong for it
+- blue's hero runs into a red hero on an exit blue hasn't explored, however strong
+
+What the player sees
+- the player sees blue's hero go in: the map view moves to the exit, and the fog stays over it
+- the map view rests at the exit before blue goes on
+- blue's hero coming out of the fog onto ground the player has explored is shown there
+- when the player can see neither end, the map view stays where it was
+- no window opens for the player when blue's hero goes through
+- after a reload during blue's turn, blue's hero goes on from where it came out
+
+Already covered, so no new test: a guarded entrance and several exits' rolls (the same code for every hero), and the danger rules in themselves (`behavior.computer-threats.test.js`).
+
+## Plan for 7.9.4
+
+A computer hero counts monoliths when it works out where a stronger enemy hero could be next turn, when it keeps away from one, and when it goes back to a town in danger. Follows 8.4.7 and 8.4.8d (`docs/notes/2026-11-15-ai-decision-making.md`); only the ways to get somewhere are new.
+
+### The rules, as checked
+
+How the original game's computer does this isn't documented: the wiki says nothing about it. Checked against the open-source engine's computer player only.
+
+- **An enemy hero's reach** (the engine) goes through two-way monoliths whose exits that hero's owner sees, at no cost for the trip, and any of the exits counts. One-way monoliths are left out, as the exit is picked at random.
+- **Keeping away and going back to defend** (the engine) use the same routes, two-way monoliths included. A threatened hero never escapes into a one-way entrance.
+- **A hero standing on a two-way monolith** goes through again for no movement points (the wiki: the space bar; 7.9.3).
+
+### What we decided
+
+- **One-way monoliths count the same as two-way ones**, as in 7.9.2. Differs from the engine.
+- **An enemy hero's reach**: every tile it can walk to with a new day's movement points, and every tile it can walk to from each possible exit with what is left after the step onto the monolith; the exit itself too. No battle on either walk. With several exits every one counts, as it may come out at any.
+- **Which monoliths an enemy hero can use**: those whose entrance, and the exit in question, its owner has explored, as its routes already keep to its owner's explored tiles. An exit with one of its own heroes on it is closed to it; so is one where another of the computer player's heroes stands, as that means a battle. The hero that is deciding counts as gone, as it does now.
+- **An enemy hero standing on a monolith** can go through at once with all its movement points.
+- **Keeping away through a monolith**: only when every possible exit is explored by the hero's owner, none has an enemy hero on it, and from each the hero can get to a safe tile today, or is safe on the exit itself. It costs the walk to the monolith and the longest of the walks from the exits; the cheapest way wins, on foot or through, and on foot on a tie.
+- **Going back to defend through a monolith**: under the same conditions, when the town can be reached today from every exit.
+- **The rest of the danger rules** use the same reach, so they change with it: targets left alone or weighed down (8.4.8d), and a threatened town building its walls first (`threatenedTownIds`).
+- **One trip at a time**, for the enemy hero's reach too, as in 7.9.2.
+- **A computer hero standing on a monolith** doesn't go through again without stepping off: 7.9.3's key is the player's.
+- **What the player sees**: nothing new; the trip and the map view are 7.9.2's.
+
+### How it is built
+
+- **The ways through**: `game/heroes/monolith-trips.js`. `waysThrough` lists the monoliths a hero can use, `exitsOnNewDay` where an enemy hero may come out next turn and with what left, `routesFromExit` the deciding hero's routes from an exit today.
+- **The reach**: `createDangerMap` (`game/heroes/computer-threats.js`) plans from each of those exits as well as from where the enemy hero stands. Towns in danger use the same map.
+- **Fleeing and defending**: `tripsToday` (`game/heroes/computer-monoliths.js`) costs each trip by its longest walk on from an exit. The hero decides again once it is out, so nothing is remembered or saved.
+- **Cost**: an enemy hero's exits are worked out once in a decision, and the route search from an exit stops when the points left there run out (`maxCost`, `engine/pathfinding.js`). On the demo map over three days, a decision takes 14 ms on average in the fog (17 ms before) and 0.8 s with the whole map explored (0.7 s before).
+
+### Left
+
+- Trips through two monoliths in a row aren't planned.
+- With the whole map explored a decision was already slow before this part: the searches on foot still cover the whole map. `maxCost` could cut those too.
+
+### Scenarios
+
+`tests/behavior/behavior.computer-monolith-threats.test.js` (new)
+
+A red hero's reach
+- blue's hero keeps away from a stronger red hero that could reach it next turn through a Two Way monolith
+- blue's hero keeps away from a stronger red hero that could reach it through a One Way Entrance
+- blue's hero keeps away from a stronger red hero standing on a monolith, though stepping off and on again would leave red too few movement points
+- with several exits, blue's hero keeps away from one red might come out at
+- blue's hero leaves alone a pile on its own side that a stronger red hero could reach through a monolith
+- blue's hero takes a pile too far from the exit for what red's day has left
+- blue's hero takes its pile when red hasn't explored the monolith's exit
+- blue's hero takes its pile when blue's other hero stands on the only exit
+
+Keeping away through a monolith
+- with no safe tile on its own side, blue's hero goes through and stops out of red's reach
+- blue's hero walks to a safe tile nearer than the way through
+- blue's hero doesn't go through when one of the exits leaves it in red's reach
+- blue's hero doesn't go through to an exit blue hasn't explored
+
+Going back to defend a town
+- blue's hero goes through a monolith into its town that a red hero could take next turn
+- blue's hero goes back to its town that a red hero could reach only through a monolith
+- blue's hero goes on to its pile when its town is too far for today even through the monolith
+- blue's hero goes on to its pile when only one of the exits is near enough to its town
+
+`tests/behavior/behavior.computer-towns.test.js`, "a threatened town"
+- blue's town that a red hero could reach only through a monolith builds its Citadel first

@@ -474,6 +474,17 @@ export function hasBoughtMapFromKind(state, type, player) {
   )
 }
 
+const obelisksOf = (state) =>
+  Object.values(state.visitableObjects ?? {}).filter(({ type }) => type === 'OBELISK')
+
+export function obeliskCount(state) {
+  return obelisksOf(state).length
+}
+
+export function obelisksVisitedBy(state, player) {
+  return obelisksOf(state).filter(({ visitedBy }) => visitedBy.includes(player)).length
+}
+
 export function isQuestCompleted(state, entityId) {
   return state.visitableObjects?.[entityId]?.questCompleted ?? false
 }

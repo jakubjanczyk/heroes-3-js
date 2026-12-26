@@ -27,13 +27,16 @@ import {
   closeKingdomOverview,
   getHeroRow,
   openKingdomOverview,
+  pickArtifactList,
   queryKingdomOverviewScreen,
   readArmyInHeroRow,
+  readBackpackInHeroRow,
   readBoxInHeroRow,
   readHeroesInKingdomOverview,
   readNameInHeroRow,
   readSecondarySkillsInHeroRow,
-  readSpecialtyInHeroRow
+  readSpecialtyInHeroRow,
+  readWornArtifactsInHeroRow
 } from './kingdom-overview.utils.js'
 import { clickSpell } from './spell-book.utils.js'
 
@@ -358,6 +361,21 @@ describe('kingdom overview behavior', () => {
         'Power 1',
         'Knowledge 1'
       ])
+    })
+
+    test('an artifact moved to the backpack on the hero screen has moved in the overview', async () => {
+      const { user } = await startOnHeroScreenFromOverview(
+        CHRISTIAN,
+        christian().withArtifacts([AXE])
+      )
+      await clickHeroScreenArtifactSlot(user, 'Weapon')
+      await clickHeroScreenBackpackFrame(user, 1)
+
+      await closeHeroScreen(user)
+
+      expect(readWornArtifactsInHeroRow(CHRISTIAN, 'Equipped')).toEqual({})
+      await pickArtifactList(user, CHRISTIAN, 'In Backpack')
+      expect(readBackpackInHeroRow(CHRISTIAN)).toEqual(["Centaur's Axe"])
     })
 
     test('a hero dismissed on the hero screen is gone from the overview', async () => {

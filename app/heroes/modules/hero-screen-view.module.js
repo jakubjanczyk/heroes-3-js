@@ -54,6 +54,7 @@ import {
   createHeldArtifactPicture,
   placeOfArtifactFrame,
   renderArtifactPicture,
+  renderArtifactPopup,
   renderDescriptionPopup,
   showArtifactFrames
 } from '../presentation/artifacts.js'
@@ -348,11 +349,7 @@ export const registerHeroScreenViewModule = defineModule(
       if (explainedPartAt(source)) {
         return renderHeroPartPopup(document, source, selectedHero(), definitions)
       }
-      const artifact = artifactDefinition(source.dataset.artifact, definitions)
-      return renderDescriptionPopup(document, {
-        title: artifact.name,
-        description: artifact.description
-      })
+      return renderArtifactPopup(document, source.dataset.artifact, definitions)
     }
 
     // Right-clicking an artifact that can be assembled or taken apart asks instead.

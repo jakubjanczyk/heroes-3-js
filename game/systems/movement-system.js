@@ -226,8 +226,8 @@ export function createMovementSystem({
     return path && path.length >= 2 ? path : null
   }
 
-  // `planRoute` for each of `toTiles`, from one search.
-  function planRoutes(toTiles) {
+  // `planRoute` for each of `toTiles`, from one search, which gives up past `maxCost`.
+  function planRoutes(toTiles, { maxCost } = {}) {
     const hero = getHero()
     if (!hero?.tile) {
       return toTiles.map(() => null)
@@ -239,7 +239,8 @@ export function createMovementSystem({
     )
     const paths = findPaths({
       ...routeRules(hero, (tile) => visitedFromNextTo.has(tileKey(tile))),
-      toTiles: targets
+      toTiles: targets,
+      maxCost
     })
     return toTiles.map((toTile) => {
       const path = paths[targets.indexOf(toTile)] ?? null
@@ -457,11 +458,29 @@ export function createMovementSystem({
     return interactionsWith(guardsAt(tile))
   }
 
+  // Whether something stands under the hero to visit again, and what the hero does with it. An
+  // object open to the hero has no interaction: arriving there is the whole visit.
+  function visitHere() {
+    const tile = getHero()?.tile
+    if (!tile) {
+      return null
+    }
+
+    const object = occupancy.getObjectAt(tile)
+    if (entityBehaviors.isOpenTo(object, getArrivalContext())) {
+      return { tile, interaction: null }
+    }
+
+    const visited = isEntrance(tile) ? object : getWalkStopperAt(tile)
+    return visited ? { tile, interaction: interactionsWith([visited])[0] } : null
+  }
+
   return {
     planRoute,
     planRoutes,
     getPathToBattle,
     battlesOnArrivalAt,
+    visitHere,
     moveHeroTo,
     stop
   }

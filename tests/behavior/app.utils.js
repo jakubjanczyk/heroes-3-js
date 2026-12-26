@@ -117,6 +117,7 @@ export function createLoadGame({
   lossCondition,
   rumours,
   timedEvents,
+  grail,
   name,
   description,
   entities = [{ id: 'hero-1', kind: 'HERO', type: 'HERO', tile: { x: 0, y: 0 } }],
@@ -145,7 +146,8 @@ export function createLoadGame({
       ...(victoryCondition ? { victoryCondition: { ...victoryCondition } } : {}),
       ...(lossCondition ? { lossCondition: { ...lossCondition } } : {}),
       ...(rumours ? { rumours: [...rumours] } : {}),
-      ...(timedEvents ? { timedEvents: [...timedEvents] } : {})
+      ...(timedEvents ? { timedEvents: [...timedEvents] } : {}),
+      ...(grail ? { grail: { ...grail } } : {})
     },
     definitions: {
       hero: {},

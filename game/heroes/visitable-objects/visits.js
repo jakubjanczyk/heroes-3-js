@@ -65,6 +65,8 @@ const VISIT_LIMITS = Object.freeze({
     ),
   oncePerPlayerOfKind: ({ state, heroId, entity }) =>
     hasBoughtMapFromKind(state, entity.type, heroOwner(state, heroId)),
+  oncePerPlayerEach: ({ state, heroId, entity }) =>
+    hasBeenInside(state, entity.id, heroOwner(state, heroId)),
   oncePerWeek: ({ state, entity, entrance }) => wasVisitedThisWeek(state, entity.id, entrance),
   oncePerDayOfKind: ({ state, heroId, entity }) =>
     state.heroDetails[heroId]?.drankToday?.includes(entity.type) ?? false,
@@ -474,6 +476,15 @@ function statusTextOf(state, entity, definition, definitions) {
   return fillText(definition.statusText, definition, values, definitions)
 }
 
+const VISITED_BY_PLAYER = Object.freeze({
+  oncePerGame: ({ state, player, entity }) => hasBeenInside(state, entity.id, player),
+  oncePerPlayer: ({ state, player, definition, definitions }) =>
+    playerHasKey(state, player, definition.key, definitions),
+  oncePerPlayerOfKind: ({ state, player, entity }) =>
+    hasBoughtMapFromKind(state, entity.type, player),
+  oncePerPlayerEach: ({ state, player, entity }) => hasBeenInside(state, entity.id, player)
+})
+
 const visitedLabel = (visited) => (visited ? '(Visited)' : '(Not visited)')
 
 // What the status bar and popup add to the object's name: whether the player's selected hero
@@ -494,16 +505,12 @@ export function visitedText(state, entity, definitions) {
   if (definition.statusText) {
     return statusTextOf(state, entity, definition, definitions)
   }
-  if (definition.visits === 'oncePerGame') {
-    return visitedLabel(hasBeenInside(state, entity.id, viewingPlayer(state)))
+  const player = viewingPlayer(state)
+  const visitedByPlayer = VISITED_BY_PLAYER[definition.visits]
+  if (visitedByPlayer) {
+    return visitedLabel(visitedByPlayer({ state, player, entity, definition, definitions }))
   }
-  if (definition.visits === 'oncePerPlayer') {
-    return visitedLabel(playerHasKey(state, viewingPlayer(state), definition.key, definitions))
-  }
-  if (definition.visits === 'oncePerPlayerOfKind') {
-    return visitedLabel(hasBoughtMapFromKind(state, entity.type, viewingPlayer(state)))
-  }
-  const heroId = selectedHeroIdOf(state, viewingPlayer(state))
+  const heroId = selectedHeroIdOf(state, player)
   if (!heroId || !LIMITS_OF_EACH_HERO.includes(definition.visits)) {
     return null
   }

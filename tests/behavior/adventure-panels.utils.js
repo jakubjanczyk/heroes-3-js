@@ -69,6 +69,12 @@ export function readTownList() {
     .map((town) => town.getAttribute('aria-label'))
 }
 
+export function readSelectedTownInTownList() {
+  return within(getTownList())
+    .queryAllByRole('button', { pressed: true })
+    .map((town) => town.getAttribute('aria-label'))
+}
+
 export function getTownInfoBox() {
   return screen.getByRole('region', { name: 'Town info' })
 }
@@ -707,6 +713,40 @@ export async function openScenarioInfo(user) {
   const scenarioInfo = queryScenarioInfo()
   expect(scenarioInfo).toBeTruthy()
   return scenarioInfo
+}
+
+export async function dig(user) {
+  const adventureOptions = await openAdventureOptions(user)
+  await user.click(within(adventureOptions).getByRole('button', { name: 'Dig' }))
+}
+
+export function queryPuzzleMap() {
+  return screen.queryByRole('dialog', { name: 'Puzzle Map' })
+}
+
+export async function openPuzzleMap(user) {
+  const adventureOptions = await openAdventureOptions(user)
+  await user.click(within(adventureOptions).getByRole('button', { name: 'View Puzzle' }))
+  expect(queryPuzzleMap()).toBeTruthy()
+}
+
+export async function closePuzzleMap(user) {
+  await user.click(within(queryPuzzleMap()).getByRole('button', { name: 'Okay' }))
+}
+
+const PUZZLE_PIECES = 48
+
+export function readUncoveredPieces() {
+  return PUZZLE_PIECES - queryPuzzleMap().querySelectorAll('.puzzle-map__piece').length
+}
+
+// The terrain of the tile the cross stands on, or null while no cross shows.
+export function readGrailTerrain() {
+  const cross = within(queryPuzzleMap()).queryByRole('img', { name: 'The Grail is buried here' })
+  const terrainClass = [...(cross?.parentElement.classList ?? [])].find((name) =>
+    name.startsWith('terrain-tile--')
+  )
+  return terrainClass?.replace('terrain-tile--', '') ?? null
 }
 
 export async function clickBackInScenarioInfo(user) {
