@@ -13,7 +13,7 @@ function paintSizes() {
     .join('')
 }
 
-function gradients(view, name, { season, keep, ids } = {}) {
+function gradients(view, name, { season, ids } = {}) {
   return new Promise((resolve, reject) => {
     const worker = new view.Worker(new URL('./castle-gradients.js', import.meta.url), {
       type: 'module'
@@ -31,7 +31,7 @@ function gradients(view, name, { season, keep, ids } = {}) {
       name === 'units'
         ? parseRecipe(new URLSearchParams(view.location.search).get('griffin'))
         : null
-    worker.postMessage({ name, season, keep, recipe, ids })
+    worker.postMessage({ name, season, recipe, ids })
   })
 }
 
@@ -50,18 +50,13 @@ async function install(document) {
   const view = document.defaultView
   const params = new URLSearchParams(view.location.search)
   const season = Math.max(0, ['day', 'sunset', 'winter'].indexOf(params.get('castle')))
-  const keep = params.get('keep') === 'wasm'
-  const registration = registerPaint(view, keep ? '../paint/keep/register.js' : './castle-paint.js')
-  const styles =
-    params.get('townArt') === 'paint'
-      ? paintFallback(view)
-      : gradients(view, 'castle', { season, keep }).catch((error) => {
-          console.error(error)
-          return paintFallback(view)
-        })
+  const registration = registerPaint(view, './castle-paint.js')
+  const styles = gradients(view, 'castle', { season }).catch((error) => {
+    console.error(error)
+    return paintFallback(view)
+  })
   const [, css] = await Promise.all([registration, styles])
   await adopt(document, css)
-  if (keep) document.documentElement.dataset.keep = 'wasm'
   document.documentElement.style.setProperty('--castle-season', season)
 }
 
@@ -93,7 +88,7 @@ export function prepareCastle(document) {
 
 async function adopt(document, css) {
   // A linked sheet lets Chrome defer parsing unused declarations. Keep the
-  // constructed-sheet path for paint mode and sites that disallow blob URLs.
+  // constructed-sheet path for the paint fallback and sites that disallow blob URLs.
   const view = document.defaultView
   if (typeof css !== 'string') {
     const link = document.createElement('link')

@@ -2011,9 +2011,3 @@
     81% 99%
   );
 }
-
-:root[data-keep="wasm"] [data-castle-art="CASTLE"] {
-  --piece-width: 262px;
-  --piece-height: 182px;
-  background: paint(castle-keep);
-}

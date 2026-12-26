@@ -58,30 +58,28 @@ async function motion(ids) {
   }
 }
 
-async function load(name, ids) {
-  return Promise.all([
+async function load(name, ids, studio) {
+  const [pack, program] = await Promise.all([
     ids ? motion(ids) : unpack(name),
     resource('gradient.wasm')
       .then((r) => r.arrayBuffer())
       .then((bytes) => WebAssembly.instantiate(bytes))
   ])
-}
-
-function include(piece, keep, studio) {
-  if (keep && piece.id === 'CASTLE') return false
-  return !studio || piece.id === 'GRIFFIN' || piece.id === 'COURT'
+  const drawings = studio
+    ? pack.filter(({ piece }) => piece.id === 'GRIFFIN' || piece.id === 'COURT')
+    : pack
+  return [drawings, program]
 }
 
 // Studio keeps the same worker while the colour picker is open.
 let resources
-async function draw({ name, season = -1, keep, recipe, studio, ids }) {
-  resources ??= load(name, ids)
+async function draw({ name, season = -1, recipe, studio, ids }) {
+  resources ??= load(name, ids, studio)
   const [pack, program] = await resources
   const wasm = program.instance.exports
   const decoder = new TextDecoder()
   const rules = []
   for (const { piece, source } of pack) {
-    if (!include(piece, keep, studio)) continue
     const custom = piece.id === 'GRIFFIN' && recipe
     if (custom) dye(wasm, recipe, piece.pose)
     new Uint8Array(wasm.memory.buffer, wasm.input(), source.length).set(source)
