@@ -10,6 +10,7 @@ import { heroById } from '../../../game/heroes/state/hero-details.js'
 import { heroIdsOf, heroTile, viewingPlayer } from '../../../game/state/queries.js'
 import {
   APP_COMMAND_CAMERA_CENTER_ON_TILE,
+  APP_COMMAND_HERO_BACKPACK_SCROLL_REQUESTED,
   APP_COMMAND_HERO_SELECT_REQUESTED,
   APP_FACT_ENTITY_REMOVED,
   APP_FACT_HERO_ARMY_CHANGED,
@@ -19,9 +20,11 @@ import {
   APP_UI_ADVENTURE_MAP_UNCOVERED,
   APP_UI_ADVENTURE_SPELL_PICKED,
   APP_UI_HERO_SCREEN_OPEN_REQUESTED,
-  APP_UI_NOTICE_OPENED
+  APP_UI_NOTICE_OPENED,
+  APP_UI_SPELL_BOOK_OPEN_REQUESTED
 } from '../../events.js'
 import { defineModule } from '../../modules/shared/module-runtime.js'
+import { renderArtifactPopup, renderDescriptionPopup } from '../presentation/artifacts.js'
 import { renderCreatureWindow, showCreatureWindowUnder } from '../presentation/creature-window.js'
 import { fillArmySlots } from '../presentation/hero-box.js'
 import {
@@ -31,6 +34,11 @@ import {
   renderHeroPartPopup
 } from '../presentation/hero-explanations.js'
 import { createHoldPopup } from '../presentation/hold-popup.js'
+import {
+  FIRST_ARTIFACT_LIST,
+  fillArtifactLists,
+  showArtifactList
+} from '../presentation/kingdom-overview-artifacts.js'
 import { showMoraleOrLuck } from '../presentation/morale-and-luck.js'
 import {
   renderSecondarySkillIcon,
@@ -54,6 +62,7 @@ export const registerKingdomOverviewViewModule = defineModule(
     let definitions = {}
     let overview = null
     let popup = null
+    const pickedArtifactLists = new Map()
 
     function renderLabelledIcon(name) {
       const icon = renderSecondarySkillIcon(document, { name })
@@ -133,6 +142,8 @@ export const registerKingdomOverviewViewModule = defineModule(
       showSpecialty(row, hero)
       showSecondarySkills(row, hero)
       fillArmySlots(document, row, getHeroArmy({ entity: hero, definitions }))
+      fillArtifactLists(document, row, hero, definitions)
+      showArtifactList(row, pickedArtifactLists.get(heroId) ?? FIRST_ARTIFACT_LIST)
       return row
     }
 
@@ -152,18 +163,27 @@ export const registerKingdomOverviewViewModule = defineModule(
       popup = null
     }
 
+    function renderPopupFor(source) {
+      if (explainedPartAt(source)) {
+        return renderHeroPartPopup(document, source, heroOfRowAt(source), definitions)
+      }
+      if (source.dataset.artifact) {
+        return renderArtifactPopup(document, source.dataset.artifact, definitions)
+      }
+      if (source.dataset.help) {
+        return renderDescriptionPopup(document, { description: source.dataset.help })
+      }
+      return source.querySelector('.army-slot__creature') && renderCreaturePopup(source)
+    }
+
     function openPopup(target) {
       closePopup()
-      const part = explainedPartAt(target)
-      const slot = target.closest('.army-slot')
-      if (part) {
-        popup = renderHeroPartPopup(document, part, heroOfRowAt(part), definitions)
-      } else if (slot?.querySelector('.army-slot__creature')) {
-        popup = renderCreaturePopup(slot)
-      } else {
+      const source = target.closest('[data-explains], [data-artifact], [data-help], .army-slot')
+      popup = source && renderPopupFor(source)
+      if (!popup) {
         return false
       }
-      showCreatureWindowUnder(gameShell, part ?? slot, popup)
+      showCreatureWindowUnder(gameShell, source, popup)
       return true
     }
 
@@ -225,6 +245,7 @@ export const registerKingdomOverviewViewModule = defineModule(
       holdPopup.release()
       overview?.remove()
       overview = null
+      pickedArtifactLists.clear()
     }
 
     function close() {
@@ -234,13 +255,44 @@ export const registerKingdomOverviewViewModule = defineModule(
       }
     }
 
-    function openHero(heroId) {
+    function selectHero(heroId) {
       emit(APP_COMMAND_HERO_SELECT_REQUESTED, { heroId })
       const tile = heroTile(state.get(), heroId)
       if (tile) {
         emit(APP_COMMAND_CAMERA_CENTER_ON_TILE, { tile })
       }
-      emit(APP_UI_HERO_SCREEN_OPEN_REQUESTED, {})
+    }
+
+    function pickArtifactList(button) {
+      const row = button.closest('.kingdom-overview__row')
+      const listName = button.dataset.showsArtifacts
+      pickedArtifactLists.set(row.dataset.heroId, listName)
+      showArtifactList(row, listName)
+    }
+
+    // The scroll draws the rows anew, so the focus goes back to the arrow for the next Enter.
+    function scrollBackpack(arrow) {
+      const { direction } = arrow.dataset
+      const { heroId } = arrow.closest('.kingdom-overview__row').dataset
+      emit(APP_COMMAND_HERO_BACKPACK_SCROLL_REQUESTED, { heroId, direction })
+      overview.querySelector(`[data-hero-id="${heroId}"] [data-direction="${direction}"]`)?.focus()
+    }
+
+    const clickActions = {
+      '.kingdom-overview__close': close,
+      '.kingdom-overview__portrait': (portrait) => {
+        selectHero(heroOfRowAt(portrait).id)
+        emit(APP_UI_HERO_SCREEN_OPEN_REQUESTED, {})
+      },
+      '[data-shows-artifacts]': pickArtifactList,
+      '.kingdom-overview__backpack-arrow': scrollBackpack,
+      '.kingdom-overview__spell-book-button': (spellBook) => {
+        const { id: heroId } = heroOfRowAt(spellBook)
+        selectHero(heroId)
+        emit(APP_UI_SPELL_BOOK_OPEN_REQUESTED, { heroId })
+      },
+      '[data-explains]': (part) =>
+        emit(APP_UI_NOTICE_OPENED, describeHeroPartMessage(part, heroOfRowAt(part), definitions))
     }
 
     function onClick(event) {
@@ -248,18 +300,12 @@ export const registerKingdomOverviewViewModule = defineModule(
         return
       }
       event.stopPropagation()
-      if (event.target.closest('.kingdom-overview__close')) {
-        close()
-        return
-      }
-      const portrait = event.target.closest('.kingdom-overview__portrait')
-      if (portrait) {
-        openHero(heroOfRowAt(portrait).id)
-        return
-      }
-      const part = explainedPartAt(event.target)
-      if (part) {
-        emit(APP_UI_NOTICE_OPENED, describeHeroPartMessage(part, heroOfRowAt(part), definitions))
+      for (const [selector, act] of Object.entries(clickActions)) {
+        const clicked = event.target.closest(selector)
+        if (clicked) {
+          act(clicked)
+          return
+        }
       }
     }
 
@@ -303,11 +349,13 @@ export const registerKingdomOverviewViewModule = defineModule(
     ],
     produces: [
       APP_COMMAND_CAMERA_CENTER_ON_TILE,
+      APP_COMMAND_HERO_BACKPACK_SCROLL_REQUESTED,
       APP_COMMAND_HERO_SELECT_REQUESTED,
       APP_UI_ADVENTURE_MAP_COVERED,
       APP_UI_ADVENTURE_MAP_UNCOVERED,
       APP_UI_HERO_SCREEN_OPEN_REQUESTED,
-      APP_UI_NOTICE_OPENED
+      APP_UI_NOTICE_OPENED,
+      APP_UI_SPELL_BOOK_OPEN_REQUESTED
     ]
   }
 )

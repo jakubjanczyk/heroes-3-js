@@ -1090,6 +1090,52 @@
             <li class="kingdom-overview__cell"></li>
             <li class="kingdom-overview__cell"></li>
           </ul>
+          <div class="kingdom-overview__artifacts-heading" role="group" aria-label="Artifacts">
+            <span>Artifacts</span>
+            <button class="kingdom-overview__artifacts-button" type="button" aria-pressed="false" data-shows-artifacts="equipped" data-status="View Equipped Artifacts" data-help="Displays the artifacts that the hero currently has equipped.">Equipped</button>
+            <button class="kingdom-overview__artifacts-button" type="button" aria-pressed="false" data-shows-artifacts="misc" data-status="View Miscellaneous Items" data-help="Displays items which are in effect but do not need to be equipped.">Miscellaneous</button>
+            <button class="kingdom-overview__artifacts-button" type="button" aria-pressed="false" data-shows-artifacts="backpack" data-status="View Hero's Backpack" data-help="Displays items that are currently in the hero's backpack.">In Backpack</button>
+          </div>
+          <ul class="kingdom-overview__artifacts" aria-label="Equipped" data-artifacts="equipped">
+            <li class="kingdom-overview__cell" data-artifact-slot="HELMET" aria-label="Helmet"></li>
+            <li class="kingdom-overview__cell" data-artifact-slot="CAPE" aria-label="Cape"></li>
+            <li class="kingdom-overview__cell" data-artifact-slot="NECKLACE" aria-label="Necklace"></li>
+            <li class="kingdom-overview__cell" data-artifact-slot="WEAPON" aria-label="Weapon"></li>
+            <li class="kingdom-overview__cell" data-artifact-slot="SHIELD" aria-label="Shield"></li>
+            <li class="kingdom-overview__cell" data-artifact-slot="TORSO" aria-label="Torso"></li>
+            <li class="kingdom-overview__cell" data-artifact-slot="RIGHT_RING" aria-label="Right ring"></li>
+            <li class="kingdom-overview__cell" data-artifact-slot="LEFT_RING" aria-label="Left ring"></li>
+            <li class="kingdom-overview__cell" data-artifact-slot="FEET" aria-label="Feet"></li>
+          </ul>
+          <ul class="kingdom-overview__artifacts" aria-label="Miscellaneous" data-artifacts="misc" hidden>
+            <li class="kingdom-overview__cell" data-artifact-slot="MISC_1" aria-label="Misc 1"></li>
+            <li class="kingdom-overview__cell" data-artifact-slot="MISC_2" aria-label="Misc 2"></li>
+            <li class="kingdom-overview__cell" data-artifact-slot="MISC_3" aria-label="Misc 3"></li>
+            <li class="kingdom-overview__cell" data-artifact-slot="MISC_4" aria-label="Misc 4"></li>
+            <li class="kingdom-overview__cell" data-artifact-slot="MISC_5" aria-label="Misc 5"></li>
+            <li class="kingdom-overview__cell" data-artifact-slot="BALLISTA" aria-label="Ballista"></li>
+            <li class="kingdom-overview__cell" data-artifact-slot="AMMO_CART" aria-label="Ammo Cart"></li>
+            <li class="kingdom-overview__cell" data-artifact-slot="FIRST_AID_TENT" aria-label="First Aid Tent"></li>
+            <li class="kingdom-overview__cell kingdom-overview__spell-book" aria-label="Spell Book" data-status="Empty"></li>
+          </ul>
+          <div class="kingdom-overview__backpack" data-artifacts="backpack" hidden>
+            <button class="kingdom-overview__backpack-arrow" type="button" data-direction="left" aria-label="Scroll backpack left">
+              <svg viewBox="0 0 12 24" aria-hidden="true"><path d="M9 3L3 12l6 9"/></svg>
+            </button>
+            <ul class="kingdom-overview__artifacts kingdom-overview__backpack-places" aria-label="In Backpack">
+              <li class="kingdom-overview__cell"></li>
+              <li class="kingdom-overview__cell"></li>
+              <li class="kingdom-overview__cell"></li>
+              <li class="kingdom-overview__cell"></li>
+              <li class="kingdom-overview__cell"></li>
+              <li class="kingdom-overview__cell"></li>
+              <li class="kingdom-overview__cell"></li>
+              <li class="kingdom-overview__cell"></li>
+            </ul>
+            <button class="kingdom-overview__backpack-arrow" type="button" data-direction="right" aria-label="Scroll backpack right">
+              <svg viewBox="0 0 12 24" aria-hidden="true"><path d="M3 3l6 9-6 9"/></svg>
+            </button>
+          </div>
         </div>
       </li>
     </template>
