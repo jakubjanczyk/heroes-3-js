@@ -55,13 +55,13 @@ The user sent two screenshots of the original screen (2026-12-25), one of the he
 
 ## The parts
 
-2.6.1 and 2.6.2 are built, 2.6.3 is planned (below); 2.6.4 to 2.6.7 are left.
+2.6.1 to 2.6.3 are built; 2.6.4 to 2.6.7 are left.
 
 Seven parts, each its own PR. The later ones build on 2.6.1 but not on each other, except 2.6.7.
 
 1. **2.6.1 The heroes**: the screen, a row for each hero without artifacts, opening the hero screen from it.
 2. **2.6.2 What a hero's row explains**: status bar texts, the messages and right-click popups of skills, specialty, experience, spell points, morale and luck, and the creatures' popups (built, see below).
-3. **2.6.3 The heroes' artifacts**: equipped, miscellaneous and backpack, with their popups (planned, see below).
+3. **2.6.3 The heroes' artifacts**: equipped, miscellaneous and backpack, with their popups (built, see below).
 4. **2.6.4 The towns**: the two buttons, a row for each town, opening the town.
 5. **2.6.5 Mines and daily income**.
 6. **2.6.6 Controlled locations**.
@@ -216,7 +216,7 @@ Holding a finger
 
 Changed: `behavior.morale-and-luck.test.js` (`:212`) expects "View Good Morale Info" on the hero screen.
 
-## 2.6.3 The heroes' artifacts (planned 2026-12-26)
+## 2.6.3 The heroes' artifacts (built 2026-12-26)
 
 ### The rules, as checked
 
