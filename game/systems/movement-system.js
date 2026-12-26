@@ -9,7 +9,7 @@ function isStep(from, to) {
 }
 
 // `canCross(tile)` says whether the hero may still go through a tile between the ends.
-function isValidPlannedPath({ path, fromTile, toTile, map, canStandOn, canCross }) {
+function isValidPlannedPath({ path, fromTile, toTile, map, canEndOn, canCross }) {
   if (!Array.isArray(path) || path.length < 2) {
     return false
   }
@@ -19,12 +19,10 @@ function isValidPlannedPath({ path, fromTile, toTile, map, canStandOn, canCross 
   }
 
   const lastIndex = path.length - 1
-  return path.every((tile, index) => {
-    const isEnd = index === 0 || index === lastIndex
+  return path.slice(1).every((tile, index) => {
+    const isEnd = index + 1 === lastIndex
     return (
-      map.inBounds(tile) &&
-      (isEnd ? canStandOn(tile) : canCross(tile)) &&
-      (index === 0 || isStep(path[index - 1], tile))
+      map.inBounds(tile) && (isEnd ? canEndOn(tile) : canCross(tile)) && isStep(path[index], tile)
     )
   })
 }
@@ -44,6 +42,8 @@ function clampDelayMs(delayMs) {
 
 // `getHero` returns the moving hero ({ id, tile }); `occupancy.getAt(tile)` says what blocks a tile,
 // and `occupancy.getObjectAt(tile)` what map object stands there under any hero.
+// `canStandOn(tile)` says which tiles the hero can go through, and `canEndOn(tile)` which ones a
+// route can end on: a hero ashore can end theirs on a boat, one in a boat on the shore.
 // `getStepCost(from, to, routeCost)` is what the route search minimises; `getStepCharges(path)`
 // lists what each step of `path` the hero can still take costs. `getGuardsAt(tile)` lists the
 // entities that fight a hero stepping onto `tile`, in the order it fights them; a route can't go
@@ -58,6 +58,7 @@ export function createMovementSystem({
   occupancy,
   entityBehaviors,
   canStandOn = map.isPassable,
+  canEndOn = canStandOn,
   getGuardsAt = () => [],
   getWalkStopperAt = () => null,
   isExplored = () => true,
@@ -126,7 +127,7 @@ export function createMovementSystem({
     return {
       fromTile: hero.tile,
       map,
-      canEndOn: canStandOn,
+      canEndOn,
       getStepCost,
       // A hero never walks or flies through tiles its owner has not explored.
       canPass: (tile, routeCost) =>
@@ -317,7 +318,7 @@ export function createMovementSystem({
       fromTile: hero.tile,
       toTile,
       map,
-      canStandOn,
+      canEndOn,
       canCross: (tile) => canCross(tile, hero)
     })
     if (isStillValid) {
@@ -379,7 +380,12 @@ export function createMovementSystem({
       }
       currentTile = { x: stepTile.x, y: stepTile.y }
       onTileReached(currentTile)
-      onStep({ hero, from: stepFromTile, to: stepTile })
+      onStep({
+        hero,
+        from: stepFromTile,
+        to: stepTile,
+        isRouteEnd: stepIndex === path.length - 2
+      })
       spendMovementPoints(stepCharges[stepIndex])
     }
 

@@ -283,6 +283,9 @@ export const aDenOfThieves = () =>
     placeable
   )
 
+export const aBoat = () =>
+  builder({ id: 'boat-1', kind: 'BOAT', type: 'BOAT', tile: { x: 1, y: 0 } }, placeable)
+
 // Its type is a key of the scenario's own `monoliths` definitions; the tile is its entrance.
 export const aMonolith = () =>
   builder(

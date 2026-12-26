@@ -1,4 +1,5 @@
 import * as artifact from './artifact.js'
+import * as boat from './boat.js'
 import * as bonusObject from './bonus-object.js'
 import * as borderGuard from './border-guard.js'
 import * as denOfThieves from './den-of-thieves.js'
@@ -22,6 +23,7 @@ import * as warMachineFactory from './war-machine-factory.js'
 
 const presentationByKind = Object.freeze({
   ARTIFACT: artifact,
+  BOAT: boat,
   BONUS_OBJECT: bonusObject,
   BORDER_GUARD: borderGuard,
   DEN_OF_THIEVES: denOfThieves,

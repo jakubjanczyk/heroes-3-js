@@ -88,6 +88,10 @@ export function readBonusObjectName(entityId = 'bonus-1') {
   return getBonusObjectEntity(entityId)?.textContent ?? null
 }
 
+export function getBoatEntity(entityId = 'boat-1') {
+  return document.querySelector(`.entity--boat[data-entity-id="${entityId}"]`)
+}
+
 export function getEventEntity(entityId = 'event-1') {
   return document.querySelector(`[data-entity-id="${entityId}"]`)
 }
@@ -139,6 +143,12 @@ export function expectHeroAt(x, y, heroId = 'hero-1') {
   expect(heroEntity?.dataset.tileX).toBe(String(x))
   expect(heroEntity?.dataset.tileY).toBe(String(y))
   return heroEntity
+}
+
+export function expectBoatAt(x, y, entityId = 'boat-1') {
+  const boatEntity = getBoatEntity(entityId)
+  expect(boatEntity?.dataset.tileX).toBe(String(x))
+  expect(boatEntity?.dataset.tileY).toBe(String(y))
 }
 
 export function expectMonsterPresent(entityId = 'monster-1') {

@@ -1,4 +1,5 @@
 import { createMap } from '../engine/map.js'
+import { isBoat } from './domain/entity-queries.js'
 
 async function fetchJson(fetch, url) {
   const res = await fetch(url)
@@ -32,7 +33,8 @@ function assertEntitiesOnPassableTiles(scenario, map) {
 
   for (const entity of entities) {
     const tile = entity.tile ?? {}
-    if (map.isPassable(tile)) {
+    const floats = isBoat(entity) && map.getTerrainType(tile)?.isWater
+    if (map.isPassable(tile) || floats) {
       continue
     }
 

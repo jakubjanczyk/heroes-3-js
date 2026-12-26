@@ -13,6 +13,7 @@ import { flushMicrotasks, readGameData, setupMovementBehaviorApp, waitMs } from 
 import { winBattle } from './battle.utils.js'
 import {
   ARMY_THAT_WINS,
+  aBoat,
   aDwelling,
   aHero,
   aMine,
@@ -114,6 +115,16 @@ describe('status bar behavior', () => {
     await hoverTile(user, 2, 0)
 
     expectStatusBarText(text)
+  })
+
+  test('given a boat when the mouse is over it then the status bar shows Boat', async () => {
+    const { user } = await setupApp(
+      aScenario().withSize(2).withTiles([GRASS, WATER]).withEntities(aHero(), aBoat().at(1, 0))
+    )
+
+    await hoverTile(user, 1, 0)
+
+    expectStatusBarText('Boat')
   })
 
   test('given a pack of Griffins when the mouse is over them then the status bar shows Pack of Griffins', async () => {
