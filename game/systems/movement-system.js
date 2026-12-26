@@ -457,11 +457,29 @@ export function createMovementSystem({
     return interactionsWith(guardsAt(tile))
   }
 
+  // Whether something stands under the hero to visit again, and what the hero does with it. An
+  // object open to the hero has no interaction: arriving there is the whole visit.
+  function visitHere() {
+    const tile = getHero()?.tile
+    if (!tile) {
+      return null
+    }
+
+    const object = occupancy.getObjectAt(tile)
+    if (entityBehaviors.isOpenTo(object, getArrivalContext())) {
+      return { tile, interaction: null }
+    }
+
+    const visited = isEntrance(tile) ? object : getWalkStopperAt(tile)
+    return visited ? { tile, interaction: interactionsWith([visited])[0] } : null
+  }
+
   return {
     planRoute,
     planRoutes,
     getPathToBattle,
     battlesOnArrivalAt,
+    visitHere,
     moveHeroTo,
     stop
   }

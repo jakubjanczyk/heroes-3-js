@@ -1241,7 +1241,7 @@ See `docs/notes/2026-10-30-combination-artifacts.md`.
 See `docs/notes/2026-12-25-monoliths.md`.
 - [x] 7.9.1 **Monoliths**: a One Way Entrance takes a hero to an Exit of its set, a Two Way one to another of its set, at random when there are several; the trip costs no movement points; an enemy hero on the exit is fought
 - [x] 7.9.2 Computer heroes travel through monoliths: for what lies beyond, weighed with their other targets, or to explore where one leads; the player's map view shows where they came out
-- [ ] 7.9.3 Space uses again what the hero stands on (a monolith, or any other object that can be used repeatedly), without stepping off and for no movement points
+- [x] 7.9.3 Space uses again what the hero stands on (a monolith, or any other object that can be used repeatedly), without stepping off and for no movement points. See `docs/notes/2026-12-26-visit-again-key.md`
 - [ ] 7.9.4 The computer counts monoliths when a hero flees or goes back to defend a town, and in what an enemy hero can reach
 - [ ] **Subterranean Gate**: travel between surface and underground layers, with the underground level (7.21)
 - [ ] **Whirlpool**: random teleport on water, with boats (7.10)
@@ -1582,7 +1582,7 @@ A button lists its keys in `aria-keyshortcuts`; the screen on top takes the keys
 - [x] Shortcut mechanism: a key presses the enabled button that lists it, on the top screen only
 - [x] 10.6.1 The adventure map buttons' keys: `E` end turn, `H` next hero, `M` move hero, `C` cast spell, `A` Adventure options, `O` System options; a key that stops a walking hero does nothing else. See `docs/notes/2026-12-25-adventure-map-keys.md`
 - [ ] 10.6.2 Heroes and towns by key: `Z` sleep and `W` wake, `T` next town, `Enter` for the selected hero or town
-- [ ] Keys that come with their features: `K` Kingdom Overview (2.6), `Space` use an object again (7.9), `U` underground (7.21), `V` View World (4.8.8.5), `P` puzzle map and `D` dig (7.11), save, load and restart (10.7)
+- [ ] Keys that come with their features: `K` Kingdom Overview (2.6), `U` underground (7.21), `V` View World (4.8.8.5), `P` puzzle map and `D` dig (7.11), save, load and restart (10.7)
 - [ ] `I` Scenario information, `G` Thieves' Guild
 - [x] `Arrow keys`: scroll map (camera input, not a button)
 - [ ] `+`/`-`: zoom in/out
