@@ -59,6 +59,8 @@ export const registerTownScreenViewModule = defineModule(
     const document = env.document
     const gameShell = document?.querySelector('.game-shell')
     let townScreen = null
+    let isMapCovered = false
+    let coversMap = false
     let rearranging = null
     let isVisitingHeroFramed = false
     let shownTownId = null
@@ -381,7 +383,10 @@ export const registerTownScreenViewModule = defineModule(
             emit(APP_COMMAND_TOWN_STACK_SPLIT_REQUESTED, { entityId: shownTownId, ...split }),
           onView: openStackDialog
         })
-        emit(APP_UI_ADVENTURE_MAP_COVERED, {})
+        if (!isMapCovered) {
+          coversMap = true
+          emit(APP_UI_ADVENTURE_MAP_COVERED, {})
+        }
       }
 
       townScreen.querySelector('.town-panel__name').textContent = name
@@ -415,13 +420,18 @@ export const registerTownScreenViewModule = defineModule(
       townScreen = null
       rearranging = null
       isVisitingHeroFramed = false
-      emit(APP_UI_ADVENTURE_MAP_UNCOVERED, {})
+      if (coversMap) {
+        coversMap = false
+        emit(APP_UI_ADVENTURE_MAP_UNCOVERED, {})
+      }
     }
 
     return {
       subscriptions: [
         { type: APP_UI_TOWN_UPDATED, handler: (event) => showTown(event.detail) },
-        { type: APP_FACT_TOWN_LEFT, handler: closeTown }
+        { type: APP_FACT_TOWN_LEFT, handler: closeTown },
+        { type: APP_UI_ADVENTURE_MAP_COVERED, handler: () => (isMapCovered = true) },
+        { type: APP_UI_ADVENTURE_MAP_UNCOVERED, handler: () => (isMapCovered = false) }
       ],
       domSubscriptions: [
         {
@@ -563,7 +573,12 @@ export const registerTownScreenViewModule = defineModule(
   {
     id: 'town-screen-view',
     phase: 'view',
-    consumes: [APP_UI_TOWN_UPDATED, APP_FACT_TOWN_LEFT],
+    consumes: [
+      APP_UI_TOWN_UPDATED,
+      APP_FACT_TOWN_LEFT,
+      APP_UI_ADVENTURE_MAP_COVERED,
+      APP_UI_ADVENTURE_MAP_UNCOVERED
+    ],
     produces: [
       APP_COMMAND_TOWN_LEAVE_REQUESTED,
       APP_COMMAND_TOWN_OPEN_REQUESTED,

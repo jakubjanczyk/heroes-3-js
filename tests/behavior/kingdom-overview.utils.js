@@ -1,7 +1,7 @@
 import { screen, within } from '@testing-library/dom'
 import { expect } from 'vitest'
 
-import { getKingdomOverviewButton, readArmySlots } from './adventure-panels.utils.js'
+import { getKingdomOverviewButton, readArmySlots, readTownBox } from './adventure-panels.utils.js'
 
 export function queryKingdomOverviewScreen() {
   return screen.queryByRole('dialog', { name: 'Kingdom Overview' })
@@ -22,24 +22,63 @@ export async function closeKingdomOverview(user) {
   await user.click(within(getKingdomOverviewScreen()).getByRole('button', { name: 'Exit' }))
 }
 
-function getPlaces() {
-  const list = within(getKingdomOverviewScreen()).getByRole('list', { name: 'Your heroes' })
-  return [...list.children]
+function getPlaces(listName) {
+  const list = within(getKingdomOverviewScreen()).queryByRole('list', { name: listName })
+  return [...(list?.children ?? [])]
 }
 
 const portraitIn = (place) => within(place).queryAllByRole('button')[0]
 
-// Each place's hero by name, '' for a place without one.
-export function readHeroesInKingdomOverview() {
-  return getPlaces().map((place) => portraitIn(place)?.getAttribute('aria-label') ?? '')
-}
+const nameInPlace = (place) => portraitIn(place)?.getAttribute('aria-label') ?? ''
 
-export function getHeroRow(heroName) {
-  const row = getPlaces().find(
-    (place) => portraitIn(place)?.getAttribute('aria-label') === heroName
-  )
+function getRow(listName, name) {
+  const row = getPlaces(listName).find((place) => nameInPlace(place) === name)
   expect(row).toBeTruthy()
   return row
+}
+
+// Each place's hero by name, '' for a place without one; no places while the towns are shown.
+export function readHeroesInKingdomOverview() {
+  return getPlaces('Your heroes').map(nameInPlace)
+}
+
+// As the heroes; no places while the heroes are shown.
+export function readTownsInKingdomOverview() {
+  return getPlaces('Your towns').map(nameInPlace)
+}
+
+export const getHeroRow = (heroName) => getRow('Your heroes', heroName)
+
+const getTownRow = (townName) => getRow('Your towns', townName)
+
+// The buttons beside Exit: View Heroes or View Towns.
+export async function pickKingdomOverviewList(user, buttonName) {
+  await user.click(within(getKingdomOverviewScreen()).getByRole('button', { name: buttonName }))
+}
+
+export async function clickTownInKingdomOverview(user, townName) {
+  await user.click(portraitIn(getTownRow(townName)))
+}
+
+export function readNameInTownRow(townName) {
+  return readText(within(getTownRow(townName)).getByRole('heading'))
+}
+
+export const readBuildingsAndIncomeInTownRow = (townName) => readTownBox(getTownRow(townName))
+
+export const readGarrisonInTownRow = (townName) => readArmySlots(getTownRow(townName), 'Garrison')
+
+export const readVisitingHeroArmyInTownRow = (townName) =>
+  readArmySlots(getTownRow(townName), 'Visiting hero army')
+
+// The hero's name, or null when nobody visits the town.
+export function readVisitingHeroInTownRow(townName) {
+  const visiting = within(getTownRow(townName)).getByRole('group', { name: 'Visiting Hero' })
+  const armySlots = within(visiting).getByRole('list')
+  const hero = within(visiting)
+    .queryAllByRole('img')
+    .find((picture) => !armySlots.contains(picture))
+  return hero?.getAttribute('aria-label') ?? null
 }
 
 export async function clickHeroInKingdomOverview(user, heroName) {

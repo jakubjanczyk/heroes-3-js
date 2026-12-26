@@ -12,7 +12,7 @@ import { showMoraleOrLuck } from './morale-and-luck.js'
 import { renderSecondarySkillIcon, secondarySkillStatusText } from './secondary-skill-icon.js'
 import { showSpecialtyPicture } from './specialty-picture.js'
 
-const DEFAULT_HERO_NAME = 'Hero'
+export const DEFAULT_HERO_NAME = 'Hero'
 
 function renderLabelledIcon(document, name) {
   const icon = renderSecondarySkillIcon(document, { name })

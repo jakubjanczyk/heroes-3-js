@@ -1,13 +1,25 @@
+import { isTown } from '../../../game/domain/entity-queries.js'
 import { describeCreatureWindow } from '../../../game/heroes/creature-window.js'
+import { getTownName } from '../../../game/heroes/entity-behaviors/town.js'
+import { getGarrison, getHeroArmy } from '../../../game/heroes/hero-army.js'
 import { heroById } from '../../../game/heroes/state/hero-details.js'
-import { heroIdsOf, heroTile, viewingPlayer } from '../../../game/state/queries.js'
+import {
+  builtIn,
+  townGarrison,
+  townType,
+  viewingPlayersTownIds
+} from '../../../game/heroes/state/towns.js'
+import { describeTownBox, townBuildingsCatalogue } from '../../../game/heroes/town-buildings.js'
+import { heroIdAt, heroIdsOf, heroTile, viewingPlayer } from '../../../game/state/queries.js'
 import {
   APP_COMMAND_CAMERA_CENTER_ON_TILE,
   APP_COMMAND_HERO_BACKPACK_SCROLL_REQUESTED,
   APP_COMMAND_HERO_SELECT_REQUESTED,
+  APP_COMMAND_TOWN_OPEN_REQUESTED,
   APP_FACT_ENTITY_REMOVED,
   APP_FACT_HERO_ARMY_CHANGED,
   APP_FACT_HERO_ARTIFACTS_CHANGED,
+  APP_FACT_TOWN_LEFT,
   APP_FACT_WORLD_READY,
   APP_UI_ADVENTURE_MAP_COVERED,
   APP_UI_ADVENTURE_MAP_UNCOVERED,
@@ -29,7 +41,8 @@ import {
   FIRST_ARTIFACT_LIST,
   showArtifactList
 } from '../presentation/kingdom-overview-artifacts.js'
-import { renderHeroRow } from '../presentation/kingdom-overview-hero-row.js'
+import { DEFAULT_HERO_NAME, renderHeroRow } from '../presentation/kingdom-overview-hero-row.js'
+import { renderTownRow } from '../presentation/kingdom-overview-town-row.js'
 
 const PLACES_SHOWN = 4
 const DEFAULT_LONG_PRESS_MS = 500
@@ -46,6 +59,8 @@ export const registerKingdomOverviewViewModule = defineModule(
     let definitions = {}
     let overview = null
     let popup = null
+    let townsById = new Map()
+    let shownList = 'heroes'
     const pickedArtifactLists = new Map()
 
     function renderHero(heroId) {
@@ -54,6 +69,39 @@ export const registerKingdomOverviewViewModule = defineModule(
         definitions,
         shownArtifacts: pickedArtifactLists.get(heroId) ?? FIRST_ARTIFACT_LIST
       })
+    }
+
+    function describeVisitingHero(townId) {
+      const heroId = heroIdAt(state.get(), townsById.get(townId).tile)
+      const hero = heroById(state.get(), heroId)
+      return (
+        hero && {
+          name: hero.name ?? DEFAULT_HERO_NAME,
+          army: getHeroArmy({ entity: hero, definitions })
+        }
+      )
+    }
+
+    function renderTown(townId) {
+      const current = state.get()
+      return renderTownRow(document, {
+        townId,
+        name: getTownName({ entity: townsById.get(townId), definitions }),
+        ...describeTownBox({
+          catalogue: townBuildingsCatalogue(definitions, townType(current, townId)),
+          built: builtIn(current, townId)
+        }),
+        garrison: getGarrison({
+          entity: { garrison: townGarrison(current, townId) },
+          definitions
+        }),
+        visitingHero: describeVisitingHero(townId)
+      })
+    }
+
+    const renderRowsOf = {
+      heroes: () => heroIdsOf(state.get(), viewingPlayer(state.get())).map(renderHero),
+      towns: () => viewingPlayersTownIds(state.get()).map(renderTown)
     }
 
     function heroOfRowAt(target) {
@@ -87,7 +135,9 @@ export const registerKingdomOverviewViewModule = defineModule(
 
     function openPopup(target) {
       closePopup()
-      const source = target.closest('[data-explains], [data-artifact], [data-help], .army-slot')
+      const source = target.closest(
+        '[data-explains], [data-artifact], [data-help], .kingdom-overview__army > .army-slot'
+      )
       popup = source && renderPopupFor(source)
       if (!popup) {
         return false
@@ -120,16 +170,37 @@ export const registerKingdomOverviewViewModule = defineModule(
       return place
     }
 
-    function showHeroes() {
+    function showList() {
       if (!overview) {
         return
       }
-      const heroes = heroIdsOf(state.get(), viewingPlayer(state.get())).map(renderHero)
+      for (const part of overview.querySelectorAll('[data-list]')) {
+        part.hidden = part.dataset.list !== shownList
+      }
+      for (const button of overview.querySelectorAll('[data-shows-list]')) {
+        button.disabled = button.dataset.showsList === shownList
+      }
+      const rows = renderRowsOf[shownList]()
       const emptyPlaces = Array.from(
-        { length: Math.max(0, PLACES_SHOWN - heroes.length) },
+        { length: Math.max(0, PLACES_SHOWN - rows.length) },
         renderEmptyPlace
       )
-      overview.querySelector('.kingdom-overview__rows').replaceChildren(...heroes, ...emptyPlaces)
+      overview
+        .querySelector(`.kingdom-overview__rows[data-list="${shownList}"]`)
+        .replaceChildren(...rows, ...emptyPlaces)
+    }
+
+    // The overview takes the focus from the button clicked, so Enter closes the top screen.
+    function pickList(button) {
+      shownList = button.dataset.showsList
+      showList()
+      overview.focus()
+    }
+
+    function openTown(picture) {
+      const { townId } = picture.closest('.kingdom-overview__row').dataset
+      overview.focus()
+      emit(APP_COMMAND_TOWN_OPEN_REQUESTED, { entityId: townId })
     }
 
     function open() {
@@ -139,7 +210,7 @@ export const registerKingdomOverviewViewModule = defineModule(
       overview = document
         .getElementById('kingdom-overview-template')
         .content.firstElementChild.cloneNode(true)
-      showHeroes()
+      showList()
       overview.addEventListener('mouseover', onMouseOver)
       overview.addEventListener('mouseleave', () => showStatus(''))
       for (const { type, handler, options } of holdPopup.subscriptionsOn(overview)) {
@@ -193,6 +264,8 @@ export const registerKingdomOverviewViewModule = defineModule(
         selectHero(heroOfRowAt(portrait).id)
         emit(APP_UI_HERO_SCREEN_OPEN_REQUESTED, {})
       },
+      '[data-shows-list]': pickList,
+      '.kingdom-overview__town-picture': openTown,
       '[data-shows-artifacts]': pickArtifactList,
       '.kingdom-overview__backpack-arrow': scrollBackpack,
       '.kingdom-overview__spell-book-button': (spellBook) => {
@@ -224,11 +297,14 @@ export const registerKingdomOverviewViewModule = defineModule(
           type: APP_FACT_WORLD_READY,
           handler: (event) => {
             definitions = event.detail.definitions
+            const towns = event.detail.scenario.entities.filter(isTown)
+            townsById = new Map(towns.map((town) => [town.id, town]))
           }
         },
-        { type: APP_FACT_HERO_ARMY_CHANGED, handler: showHeroes },
-        { type: APP_FACT_HERO_ARTIFACTS_CHANGED, handler: showHeroes },
-        { type: APP_FACT_ENTITY_REMOVED, handler: showHeroes },
+        { type: APP_FACT_HERO_ARMY_CHANGED, handler: showList },
+        { type: APP_FACT_HERO_ARTIFACTS_CHANGED, handler: showList },
+        { type: APP_FACT_ENTITY_REMOVED, handler: showList },
+        { type: APP_FACT_TOWN_LEFT, handler: showList },
         { type: APP_UI_ADVENTURE_SPELL_PICKED, handler: close }
       ],
       domSubscriptions: [
@@ -254,12 +330,14 @@ export const registerKingdomOverviewViewModule = defineModule(
       APP_FACT_ENTITY_REMOVED,
       APP_FACT_HERO_ARMY_CHANGED,
       APP_FACT_HERO_ARTIFACTS_CHANGED,
+      APP_FACT_TOWN_LEFT,
       APP_UI_ADVENTURE_SPELL_PICKED
     ],
     produces: [
       APP_COMMAND_CAMERA_CENTER_ON_TILE,
       APP_COMMAND_HERO_BACKPACK_SCROLL_REQUESTED,
       APP_COMMAND_HERO_SELECT_REQUESTED,
+      APP_COMMAND_TOWN_OPEN_REQUESTED,
       APP_UI_ADVENTURE_MAP_COVERED,
       APP_UI_ADVENTURE_MAP_UNCOVERED,
       APP_UI_HERO_SCREEN_OPEN_REQUESTED,

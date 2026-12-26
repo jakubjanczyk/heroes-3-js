@@ -55,7 +55,7 @@ The user sent two screenshots of the original screen (2026-12-25), one of the he
 
 ## The parts
 
-2.6.1 to 2.6.3 are built; 2.6.4 to 2.6.7 are left.
+2.6.1 to 2.6.4a are built; 2.6.4b to 2.6.7 are left.
 
 Seven parts, each its own PR. The later ones build on 2.6.1 but not on each other, except 2.6.7.
 
@@ -307,7 +307,7 @@ Holding a finger
 `tests/behavior/behavior.kingdom-overview.test.js` (added to)
 - an artifact moved to the backpack on the hero screen has moved in the overview
 
-## 2.6.4 The towns (planned 2026-12-26)
+## 2.6.4 The towns (2.6.4a built 2026-12-26)
 
 ### The rules, as checked
 
@@ -335,21 +335,15 @@ The engine also has shortcuts of its own (the hall opens the Hall, the fort a wi
 - Until 2.6.4c the town's name for the picture's button is all a row says: no status bar text or popup, and a right click on its creatures shows nothing. The two buttons get their status bar texts and help at once, as they are markup only.
 - Moving creatures between the garrison and the hero is 2.6.7.
 
-### For the build (2.6.4a)
+### How 2.6.4a was built
 
-- **Refactor first** (small, its own commit): `kingdom-overview-view.module.js` is 361 lines, and drawing a hero's row (`:71` to `:154`, `renderLabelledIcon` to `renderHero`) needs nothing of the module but the document, the hero, the definitions and the picked artifact list. Move it to `app/heroes/presentation/kingdom-overview-hero-row.js`, with the town's row in `kingdom-overview-town-row.js` beside it. `behavior.kingdom-overview*.test.js` cover it.
-- **The row's data:** `viewingPlayersTownIds`, `builtIn`, `townGarrison`, `townType` (`game/heroes/state/towns.js`); `describeTownBox` with `townBuildingsCatalogue` (`game/heroes/town-buildings.js`) for hall, fort and gold; `getGarrison`, `getHeroArmy` (`game/heroes/hero-army.js`); the visiting hero with `heroIdAt` and `heroById`, as `visitingHeroOf` (`town.module.js`); `getTownName` (`entity-behaviors/town.js`), with the scenario's towns kept from `APP_FACT_WORLD_READY` as `town-list.module.js` does.
-- **Drawing:** export `showBuilding` from `app/heroes/presentation/town-box.js` for the hall and fort icons; `.hall-icon` and the fort's look are in `game/ui/hud.css` (`:652`, `:865`), the fort's under `.town-box__fort`. `fillArmySlots` (`hero-box.js`) fills every `.army-slot` it finds from the first, so give it each half of the row, not the row.
-- **The view module:** `showHeroes` becomes "draw the list being shown". The shown list is a variable kept when the overview closes. `openPopup` takes any `.army-slot` for a hero's: a town's slots must not reach `renderCreaturePopup`, or it fails with no hero.
-- **Events:** nothing new or saved. It also produces `APP_COMMAND_TOWN_OPEN_REQUESTED` with `entityId`, and draws the list anew on `APP_FACT_TOWN_LEFT`: one event for everything done in the town.
-- **The town over the overview:** `.town-screen` has `z-index: 20` (`game/ui/town.css:6`), under the overview's 25: raise it to 25, as later screens are appended after it. `town-screen-view.module.js` always uncovers the map on closing: let it uncover only what it covered, as `hero-screen-view.module.js` does with `coversMap`, or the map counts as uncovered under the overview.
-- **Markup** (`index.html:1072`): the headings change with the list (`Hero/Stats`, `Skills` / `Town`, `Garrison Hero`, `Visiting Hero`), the list's label is "Your heroes" or "Your towns", the two buttons stand beside Exit with `data-status` and `data-help`. New `kingdom-overview-town-template`.
-- **Styles:** `game/ui/kingdom-overview.css`. The town's row has three columns; in portrait the halves stand one above the other, as a hero's.
-- **Test helpers:** in `tests/behavior/kingdom-overview.utils.js`, switching lists and reading a town's row; `readArmySlots(container, listName)` and `readTownBox` (`adventure-panels.utils.js:38`, `:83`) read the parts if the row uses the same labels. `leaveTown`, `clickVisitingHeroSlot` and `clickGarrisonSlot` are in `town-screen.utils.js`.
-- **Demo map:** Whitemoon is red's only town. For the screenshots use a scenario of their own with two or three of them.
-- **Work in progress:** PR #383 edits `town-screen-view.module.js` and `events.js`' imports; PR #370, PR #411 and the sessions on 7.10.1a and 7.11.2a may add neighbouring lines to `index.html`.
+- A hero's row is drawn by `app/heroes/presentation/kingdom-overview-hero-row.js`, a town's by `kingdom-overview-town-row.js` beside it; `kingdom-overview-view.module.js` gathers what a town's row shows.
+- The template holds the headings and the rows of both lists, each marked with `data-list`; the module hides the list not shown and draws only the other.
+- The overview is drawn anew on `APP_FACT_TOWN_LEFT`, one event for everything done in the town. Nothing new is saved.
+- The town screen has the overview's `z-index` and is appended after it, so it lies on top. It uncovers the map on closing only when it covered it.
+- **For 2.6.4b and 2.6.4c:** a right click takes only the army slots of a hero's row (`.kingdom-overview__army`), so a town's slots need their own popup.
 
-### Scenarios (2.6.4a, approved)
+### Scenarios (2.6.4a)
 
 `tests/behavior/behavior.kingdom-overview-towns.test.js` (new)
 
