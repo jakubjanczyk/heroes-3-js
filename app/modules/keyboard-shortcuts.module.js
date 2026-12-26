@@ -1,3 +1,12 @@
+import {
+  APP_COMMAND_OBJECT_REVISIT_REQUESTED,
+  APP_FACT_HERO_SELECTED,
+  APP_FACT_WORLD_READY,
+  APP_UI_HERO_SELECTED,
+  APP_UI_MAP_AIMING_ENDED,
+  APP_UI_MAP_AIMING_STARTED,
+  APP_UI_TOWN_SELECTED
+} from '../events.js'
 import { defineModule } from './shared/module-runtime.js'
 
 const OPEN_DIALOGS = '[role="dialog"][aria-modal="true"], [role="alertdialog"][aria-modal="true"]'
@@ -19,18 +28,19 @@ const pressesFocusedButton = (event) =>
 
 // A key presses the enabled button listing it in `aria-keyshortcuts` on the top screen: an open
 // message, else the last open dialog, else the adventure panel. So a shortcut works exactly when a
-// click would.
+// click would. Space, which no button lists, visits again what the selected hero stands on.
 export const registerKeyboardShortcutsModule = defineModule(
-  ({ env }) => {
+  ({ emit, env }) => {
     const document = env.document
     const gameShell = document?.querySelector('.game-shell')
+    const adventurePanel = gameShell?.querySelector(ADVENTURE_PANEL)
+    let isTownSelected = false
+    let isAiming = false
 
     function findTopScreen() {
       const messages = gameShell.querySelectorAll(MESSAGE_ON_TOP)
       const dialogs = messages.length > 0 ? messages : gameShell.querySelectorAll(OPEN_DIALOGS)
-      return dialogs.length > 0
-        ? dialogs[dialogs.length - 1]
-        : gameShell.querySelector(ADVENTURE_PANEL)
+      return dialogs.length > 0 ? dialogs[dialogs.length - 1] : adventurePanel
     }
 
     function findButtonFor(key) {
@@ -40,8 +50,49 @@ export const registerKeyboardShortcutsModule = defineModule(
       )
     }
 
+    function canVisitAgain() {
+      return findTopScreen() === adventurePanel && !isTownSelected && !isAiming
+    }
+
+    function pressButtonFor(event) {
+      const button = findButtonFor(keyName(event.key))
+      if (button && !button.disabled) {
+        event.preventDefault()
+        button.click()
+      }
+    }
+
     return {
+      subscriptions: [
+        {
+          type: APP_FACT_WORLD_READY,
+          handler: () => {
+            isTownSelected = false
+            isAiming = false
+          }
+        },
+        { type: APP_UI_TOWN_SELECTED, handler: () => (isTownSelected = true) },
+        { type: APP_UI_HERO_SELECTED, handler: () => (isTownSelected = false) },
+        { type: APP_FACT_HERO_SELECTED, handler: () => (isTownSelected = false) },
+        { type: APP_UI_MAP_AIMING_STARTED, handler: () => (isAiming = true) },
+        { type: APP_UI_MAP_AIMING_ENDED, handler: () => (isAiming = false) }
+      ],
       domSubscriptions: [
+        // A clicked button would take the focus, and Space would press it again.
+        ...(adventurePanel
+          ? [
+              {
+                target: adventurePanel,
+                type: 'mousedown',
+                handler: (event) => {
+                  if (event.target.closest('button')) {
+                    event.preventDefault()
+                    document.activeElement?.blur()
+                  }
+                }
+              }
+            ]
+          : []),
         {
           target: document,
           type: 'keydown',
@@ -57,17 +108,29 @@ export const registerKeyboardShortcutsModule = defineModule(
               return
             }
 
-            const button = findButtonFor(keyName(event.key))
-            if (!button || button.disabled) {
+            if (event.key === ' ' && canVisitAgain()) {
+              event.preventDefault()
+              emit(APP_COMMAND_OBJECT_REVISIT_REQUESTED, {})
               return
             }
 
-            event.preventDefault()
-            button.click()
+            pressButtonFor(event)
           }
         }
       ]
     }
   },
-  { id: 'keyboard-shortcuts', phase: 'view', consumes: [], produces: [] }
+  {
+    id: 'keyboard-shortcuts',
+    phase: 'view',
+    consumes: [
+      APP_FACT_WORLD_READY,
+      APP_UI_TOWN_SELECTED,
+      APP_UI_HERO_SELECTED,
+      APP_FACT_HERO_SELECTED,
+      APP_UI_MAP_AIMING_STARTED,
+      APP_UI_MAP_AIMING_ENDED
+    ],
+    produces: [APP_COMMAND_OBJECT_REVISIT_REQUESTED]
+  }
 )
