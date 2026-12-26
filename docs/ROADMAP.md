@@ -1240,8 +1240,9 @@ See `docs/notes/2026-10-30-combination-artifacts.md`.
 ### 7.9 Map Portals & Teleporters
 See `docs/notes/2026-12-25-monoliths.md`.
 - [x] 7.9.1 **Monoliths**: a One Way Entrance takes a hero to an Exit of its set, a Two Way one to another of its set, at random when there are several; the trip costs no movement points; an enemy hero on the exit is fought
-- [ ] 7.9.2 Computer heroes travel through monoliths
+- [x] 7.9.2 Computer heroes travel through monoliths: for what lies beyond, weighed with their other targets, or to explore where one leads; the player's map view shows where they came out
 - [ ] 7.9.3 Space uses again what the hero stands on (a monolith, or any other object that can be used repeatedly), without stepping off and for no movement points
+- [ ] 7.9.4 The computer counts monoliths when a hero flees or goes back to defend a town, and in what an enemy hero can reach
 - [ ] **Subterranean Gate**: travel between surface and underground layers, with the underground level (7.21)
 - [ ] **Whirlpool**: random teleport on water, with boats (7.10)
 
@@ -1727,7 +1728,7 @@ First: the game state store, steps 1 to 4 of `docs/notes/2026-10-25-game-state-s
 57. Entity sprites (10.1)
 58. Terrain sprites (10.2)
 59. Animations (10.3)
-60. Map portals (7.9), in three parts: monoliths, computer heroes through them, Space to visit again; the Subterranean Gate comes with the underground level (82) and the Whirlpool with boats (61)
+60. Map portals (7.9), in four parts: monoliths, computer heroes through them, Space to visit again, monoliths in the computer's danger and defence; the Subterranean Gate comes with the underground level (82) and the Whirlpool with boats (61)
 61. Water & boats (7.10)
 61b. The Grail (7.11): obelisks and the puzzle map, digging, the Grail buildings
 62. Hot-seat multiplayer (8.2)
