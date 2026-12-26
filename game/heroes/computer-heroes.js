@@ -12,9 +12,19 @@ import {
 } from '../state/queries.js'
 import { hasFullBackpack } from './artifacts.js'
 import { computerChoiceAt } from './computer-choices.js'
+import { monolithsToExplore, weighMonoliths } from './computer-monoliths.js'
 import { dwellingRecruitCount, stacksLedOutOfTown } from './computer-recruiting.js'
 import { canBeat, heroStrength, outmatches, withWalls } from './computer-strength.js'
 import { createDangerMap } from './computer-threats.js'
+import {
+  byScore,
+  isSafeAt,
+  reachableByCost,
+  reachesToday,
+  scoreFor,
+  strengthInTown,
+  weighTargets
+} from './computer-weighing.js'
 import { createTargetWorth, heroRisk, teachesWorthlessSkill } from './computer-worth.js'
 import {
   MOVEMENT_INTERACTION_KIND_ARTIFACT_PICK_UP,
@@ -198,27 +208,6 @@ const isWorthGoingTo = {
   [MOVEMENT_INTERACTION_KIND_BONUS_OBJECT_VISIT]: gainsFromVisit
 }
 
-// A monster is reached by fighting it, and only it; anything else without a fight.
-function reachesTarget(routes, target, path) {
-  const pathToBattle = routes.getPathToBattle(path)
-  if (target.kind !== MOVEMENT_INTERACTION_KIND_MONSTER_COMBAT) {
-    return pathToBattle === null
-  }
-  if (pathToBattle === null || pathToBattle.length === path.length) {
-    return pathToBattle !== null
-  }
-  const battles = routes.battlesOnArrivalAt(pathToBattle.at(-1))
-  return (
-    pathToBattle.length === path.length - 1 &&
-    battles.length > 0 &&
-    battles.every(({ entityId }) => entityId === target.id)
-  )
-}
-
-function byCostThenTile(a, b) {
-  return a.cost - b.cost || a.tile.y - b.tile.y || a.tile.x - b.tile.x
-}
-
 function emptyExploredTiles({ state, player, map, isEmpty }) {
   const tiles = []
   for (let y = 0; y < map.height; y += 1) {
@@ -248,37 +237,6 @@ function revealWorth({ reveals }) {
   return reveals ** 2
 }
 
-// The targets the hero can reach, each with its route and what the route costs, nearest first.
-function reachableByCost(targets, routes) {
-  const paths = routes.planRoutes(targets.map(({ tile }) => tile))
-  return targets
-    .map((target, index) => ({ target, tile: target.tile, path: paths[index] }))
-    .filter(({ target, path }) => path !== null && reachesTarget(routes, target, path))
-    .map((target) => ({ ...target, cost: routes.routeCost(target.path) }))
-    .sort(byCostThenTile)
-}
-
-// A target's score is its worth over the days the route takes, the movement points it costs over
-// the hero's day of them; the highest first, then the nearest.
-function byWorthForDays(maxMovementPoints) {
-  const scoreOf = (candidate) => candidate.worth / (Math.max(candidate.cost, 1) / maxMovementPoints)
-  return (a, b) => scoreOf(b) - scoreOf(a) || byCostThenTile(a, b)
-}
-
-function reachesToday(routes, path) {
-  return routes.chargeStepsToday(path).length === path.length - 1
-}
-
-const KINDS_FOUGHT_FROM_THE_TILE_BEFORE = [
-  MOVEMENT_INTERACTION_KIND_MONSTER_COMBAT,
-  MOVEMENT_INTERACTION_KIND_GARRISON_ATTACK,
-  MOVEMENT_INTERACTION_KIND_HERO_MEET
-]
-
-function standingTile({ target, path }) {
-  return KINDS_FOUGHT_FROM_THE_TILE_BEFORE.includes(target.kind) ? path.at(-2) : path.at(-1)
-}
-
 // A hero standing in a town is attacked with the town.
 function enemyHeroTargets({ state, player, heroId, definitions }) {
   const hero = heroById(state, heroId)
@@ -301,23 +259,8 @@ function ownTownsOf(state, targets, player) {
   )
 }
 
-function strengthInTown(decision, town) {
-  const { state, hero, definitions } = decision
-  const army = joinGarrison(hero.army, townGarrison(state, town.id)).army
-  return withWalls(state, town.id, heroStrength({ ...hero, army }, definitions))
-}
-
 function garrisonStrength({ state, definitions }, town) {
   return withWalls(state, town.id, getArmyStrength(townGarrison(state, town.id), definitions))
-}
-
-function strengthAt(decision, tile) {
-  const town = decision.ownTowns.find((ownTown) => sameTile(ownTown.tile, tile))
-  return town ? strengthInTown(decision, town) : heroStrength(decision.hero, decision.definitions)
-}
-
-function isSafeAt(decision, tile, danger) {
-  return danger === 0 || outmatches(strengthAt(decision, tile), danger)
 }
 
 function movesTo(nearest) {
@@ -356,28 +299,25 @@ function safeTilesToday(decision) {
   return reachable.filter(({ tile }, index) => isSafeAt(decision, tile, danger[index]))
 }
 
-// Where a stronger enemy hero can reach it next turn, a target the hero gets to today is worth
-// less what the hero risks there; one further off isn't a target, as the hero would flee its
-// danger the next day before getting there. An exploration tile there isn't one either. A hero
-// already in such reach goes to the best target out of it, else to the best as it is.
-function goTo(decision, candidates, { worthOf, risk = null }) {
-  const { routes, isThreatened } = decision
-  const order = byWorthForDays(decision.maxMovementPoints)
-  const reachable = reachableByCost(candidates, routes)
-    .map((candidate) => ({ ...candidate, worth: worthOf(candidate.target) }))
-    .sort(order)
-  const danger = decision.dangerAt(reachable.map(standingTile))
-  const weighed = reachable
-    .flatMap((candidate, index) => {
-      if (isSafeAt(decision, standingTile(candidate), danger[index])) {
-        return [candidate]
-      }
-      const worth = candidate.worth - risk
-      const isWorthTheRisk = risk !== null && !isThreatened && worth > 0
-      return isWorthTheRisk && reachesToday(routes, candidate.path) ? [{ ...candidate, worth }] : []
-    })
-    .sort(order)
-  return weighed[0] ?? (decision.isThreatened ? reachable[0] : undefined)
+function bestDespiteDanger({ maxMovementPoints }, reachable, worthOf) {
+  return reachable
+    .map((candidate) => ({
+      ...candidate,
+      score: scoreFor({ worth: worthOf(candidate.target), cost: candidate.cost, maxMovementPoints })
+    }))
+    .sort(byScore)[0]
+}
+
+// A hero already in a stronger enemy hero's reach goes to the best target out of it, else to the
+// best as it is.
+function goTo(decision, candidates, { worthOf, risk, tripsBeating = () => [] }) {
+  const reachable = reachableByCost(candidates, decision.routes)
+  const weighed = weighTargets(decision, reachable, { worthOf, risk })
+  const scoreToBeat = Math.max(0, ...weighed.map(({ score }) => score))
+  const [best] = [...weighed, ...tripsBeating(scoreToBeat)].sort(byScore)
+  return (
+    best ?? (decision.isThreatened ? bestDespiteDanger(decision, reachable, worthOf) : undefined)
+  )
 }
 
 // A hero standing on another target is attacked as a hero, not as what it stands on, unless it
@@ -396,20 +336,26 @@ function openTargets({ state, heroId, player, targets, definitions, treasury }) 
 
 function bestTarget(decision, targets) {
   const { state, player, map, routes, hero, definitions } = decision
-  const { worthOf } = createTargetWorth(decision)
-  const exploration = () =>
-    explorationTiles({
+  const weighing = {
+    worthOf: createTargetWorth(decision).worthOf,
+    risk: heroRisk(hero, definitions)
+  }
+  const open = openTargets({ ...decision, targets })
+  const tripsBeating = (scoreToBeat) =>
+    weighMonoliths(decision, { ...weighing, openTargets: open, scoreToBeat })
+  const exploration = () => [
+    ...explorationTiles({
       state,
       player,
       map,
       isEmpty: routes.isEmpty,
       sightRadius: heroSightRadius(hero)
-    })
+    }),
+    ...monolithsToExplore(decision)
+  ]
   return (
-    goTo(decision, openTargets({ ...decision, targets }), {
-      worthOf,
-      risk: heroRisk(hero, definitions)
-    }) ?? goTo(decision, exploration(), { worthOf: revealWorth })
+    goTo(decision, open, { ...weighing, tripsBeating }) ??
+    goTo(decision, exploration(), { worthOf: revealWorth })
   )
 }
 
@@ -419,6 +365,7 @@ export function decideComputerHeroMove({
   map,
   heroId,
   targets,
+  monoliths,
   routesOf,
   definitions,
   treasury
@@ -434,6 +381,8 @@ export function decideComputerHeroMove({
     hero: heroById(state, heroId),
     definitions,
     treasury,
+    monoliths,
+    routesOf,
     routes: routesOf(heroId),
     maxMovementPoints: heroMovementPoints(state, heroId)?.max || 1,
     ownTowns: ownTownsOf(state, targets, player),

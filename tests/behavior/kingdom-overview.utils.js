@@ -27,7 +27,7 @@ function getPlaces() {
   return [...list.children]
 }
 
-const portraitIn = (place) => within(place).queryByRole('button')
+const portraitIn = (place) => within(place).queryAllByRole('button')[0]
 
 // Each place's hero by name, '' for a place without one.
 export function readHeroesInKingdomOverview() {
@@ -152,4 +152,93 @@ export async function touchArmySlotOfHeroRow(user, heroName, slot) {
 
 export async function liftFinger(user) {
   await user.pointer({ keys: '[/TouchA]' })
+}
+
+function getArtifactListButton(heroName, listName) {
+  const artifacts = within(getHeroRow(heroName)).getByRole('group', { name: 'Artifacts' })
+  return within(artifacts).getByRole('button', { name: listName })
+}
+
+// The lists: Equipped, Miscellaneous or In Backpack.
+export async function pickArtifactList(user, heroName, listName) {
+  await user.click(getArtifactListButton(heroName, listName))
+}
+
+export async function hoverArtifactListButton(user, heroName, listName) {
+  await user.hover(getArtifactListButton(heroName, listName))
+}
+
+export async function holdRightButtonOnArtifactListButton(user, heroName, listName) {
+  await user.pointer({
+    keys: '[MouseRight>]',
+    target: getArtifactListButton(heroName, listName)
+  })
+}
+
+const queryArtifactList = (heroName, listName) =>
+  within(getHeroRow(heroName)).queryByRole('list', { name: listName })
+
+const readArtifactIn = (place) => {
+  const picture = within(place).queryByRole('img')
+  return picture?.getAttribute('aria-label') ?? picture?.getAttribute('alt')
+}
+
+const placesWithArtifacts = (list) => within(list).getAllByRole('listitem').filter(readArtifactIn)
+
+// As { '<place>': '<artifact>' }, or null while another list is shown.
+export function readWornArtifactsInHeroRow(heroName, listName) {
+  const list = queryArtifactList(heroName, listName)
+  return (
+    list &&
+    Object.fromEntries(
+      placesWithArtifacts(list).map((place) => [
+        place.getAttribute('aria-label'),
+        readArtifactIn(place)
+      ])
+    )
+  )
+}
+
+// The artifacts in order, or null while another list is shown.
+export function readBackpackInHeroRow(heroName) {
+  const list = queryArtifactList(heroName, 'In Backpack')
+  return list && placesWithArtifacts(list).map(readArtifactIn)
+}
+
+// A place of the list shown, by its name, e.g. 'Weapon', 'Misc 1' or 'Spell Book'.
+function getArtifactPlace(heroName, placeName) {
+  return within(getHeroRow(heroName)).getByRole('listitem', { name: placeName })
+}
+
+export async function hoverArtifactPlace(user, heroName, placeName) {
+  await user.hover(getArtifactPlace(heroName, placeName))
+}
+
+export async function holdRightButtonOnArtifactPlace(user, heroName, placeName) {
+  await user.pointer({ keys: '[MouseRight>]', target: getArtifactPlace(heroName, placeName) })
+}
+
+export async function touchArtifactPlace(user, heroName, placeName) {
+  await user.pointer({ keys: '[TouchA>]', target: getArtifactPlace(heroName, placeName) })
+}
+
+const getSpellBookButton = (heroName) =>
+  within(getHeroRow(heroName)).getByRole('button', { name: 'Spell Book' })
+
+export async function clickSpellBookInHeroRow(user, heroName) {
+  await user.click(getSpellBookButton(heroName))
+}
+
+export async function holdRightButtonOnSpellBookInHeroRow(user, heroName) {
+  await user.pointer({ keys: '[MouseRight>]', target: getSpellBookButton(heroName) })
+}
+
+export function getBackpackArrow(heroName, direction) {
+  return within(getHeroRow(heroName)).getByRole('button', {
+    name: `Scroll backpack ${direction}`
+  })
+}
+
+export async function clickBackpackArrow(user, heroName, direction) {
+  await user.click(getBackpackArrow(heroName, direction))
 }

@@ -200,11 +200,11 @@ As in H3: a one-line status bar between the map and the resource bar. Text only,
 The full screen behind the Kingdom overview button (shown disabled since 1.3); the info box's small overview is 2.4b. In seven parts. See `docs/notes/2026-12-25-kingdom-overview.md`.
 - [x] 2.6.1 The heroes: the button or K opens the screen, a row for each hero with portrait, primary skills, morale, luck, experience, spell points, specialty, secondary skills and army; clicking a hero opens the hero screen
 - [x] 2.6.2 What a hero's row explains: status bar texts, a message on a click and a popup on a right click or a held finger for skills, specialty, experience, spell points, morale and luck, and the creatures' popups
-- [ ] 2.6.3 The heroes' artifacts: worn, Misc and the backpack
+- [x] 2.6.3 The heroes' artifacts: a line in each row with the equipped ones, the miscellaneous ones (war machines and spell book too) or the backpack, by three buttons; their descriptions, the backpack's arrows, and the spell book opening on a click
 - [ ] 2.6.4 The towns, in place of the heroes: picture, name, hall, fort, income, its garrison and visiting hero, creature growth and the creatures it can recruit; clicking a town opens it
 - [ ] 2.6.5 The player's mines by kind and the gold a day
 - [ ] 2.6.6 Controlled locations: the player's dwellings and garrisons, by kind
-- [ ] 2.6.7 Moving creatures and artifacts from the overview, also between heroes; the hero screen while the right button is held on a portrait
+- [ ] 2.6.7 Moving creatures and artifacts from the overview, also between heroes; combining artifacts and taking them apart there; the hero screen while the right button is held on a portrait
 
 ---
 
@@ -1240,8 +1240,9 @@ See `docs/notes/2026-10-30-combination-artifacts.md`.
 ### 7.9 Map Portals & Teleporters
 See `docs/notes/2026-12-25-monoliths.md`.
 - [x] 7.9.1 **Monoliths**: a One Way Entrance takes a hero to an Exit of its set, a Two Way one to another of its set, at random when there are several; the trip costs no movement points; an enemy hero on the exit is fought
-- [ ] 7.9.2 Computer heroes travel through monoliths
+- [x] 7.9.2 Computer heroes travel through monoliths: for what lies beyond, weighed with their other targets, or to explore where one leads; the player's map view shows where they came out
 - [x] 7.9.3 Space uses again what the hero stands on (a monolith, or any other object that can be used repeatedly), without stepping off and for no movement points. See `docs/notes/2026-12-26-visit-again-key.md`
+- [ ] 7.9.4 The computer counts monoliths when a hero flees or goes back to defend a town, and in what an enemy hero can reach
 - [ ] **Subterranean Gate**: travel between surface and underground layers, with the underground level (7.21)
 - [ ] **Whirlpool**: random teleport on water, with boats (7.10)
 
@@ -1727,7 +1728,7 @@ First: the game state store, steps 1 to 4 of `docs/notes/2026-10-25-game-state-s
 57. Entity sprites (10.1)
 58. Terrain sprites (10.2)
 59. Animations (10.3)
-60. Map portals (7.9), in three parts: monoliths, computer heroes through them, Space to visit again; the Subterranean Gate comes with the underground level (82) and the Whirlpool with boats (61)
+60. Map portals (7.9), in four parts: monoliths, computer heroes through them, Space to visit again, monoliths in the computer's danger and defence; the Subterranean Gate comes with the underground level (82) and the Whirlpool with boats (61)
 61. Water & boats (7.10)
 61b. The Grail (7.11): obelisks and the puzzle map, digging, the Grail buildings
 62. Hot-seat multiplayer (8.2)
