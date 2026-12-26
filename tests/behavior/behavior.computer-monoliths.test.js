@@ -1,10 +1,8 @@
 // @vitest-environment jsdom
 import { describe, expect, test } from 'vitest'
 import {
-  expectHeroAt,
   expectResourceNotPresent,
   expectResourcePresent,
-  getHeroEntity,
   getMapViewCentreTile,
   getMineEntity,
   isTileExplored,
@@ -15,36 +13,27 @@ import {
   expectCalendarDate,
   expectInteractionModalClosed
 } from './adventure-panels.utils.js'
-import {
-  createMemoryEventLog,
-  readGameData,
-  setupMovementBehaviorApp,
-  waitMs
-} from './app.utils.js'
+import { createMemoryEventLog, waitMs } from './app.utils.js'
 import { loadAppStyles } from './app-styles.js'
 import { closeResultsAndWait, queryBattleScreen } from './battle.utils.js'
-import { aHero, aMine, aMonolith, aResource, aScenario } from './builders.js'
-import { endTurn, playWithAutoCombat, RIGGED_CREATURES } from './computer-attack.utils.js'
-import { GRASS, ROCK } from './terrain-codes.js'
-
-const definitions = {
-  hero: readGameData('hero.json'),
-  heroClasses: readGameData('hero-classes.json'),
-  heroes: readGameData('heroes.json'),
-  secondarySkills: readGameData('secondary-skills.json'),
-  monsters: RIGGED_CREATURES,
-  mines: readGameData('mines.json'),
-  resources: {
-    GOLD_PILE: { name: 'Gold', amount: 100, price: 1 },
-    WOOD_PILE: { name: 'Wood', amount: 5, price: 250 },
-    GEMS_PILE: { name: 'Gems', amount: 5, price: 500 }
-  },
-  monoliths: {
-    ENTRANCE: { name: 'Entrance', set: 'RED', isEntrance: true, isExit: false },
-    EXIT: { name: 'Exit', set: 'RED', isEntrance: false, isExit: true },
-    TWO_WAY: { name: 'Two Way', set: 'GREEN', isEntrance: true, isExit: true }
-  }
-}
+import { aMine } from './builders.js'
+import { endTurn, playWithAutoCombat } from './computer-attack.utils.js'
+import {
+  aBlueHero,
+  aMapWithWalls,
+  anotherRedHero,
+  aOneWayPairAt,
+  aPile,
+  aRedHero,
+  aTwoWayPairAt,
+  blueHeroX,
+  expectBlueHeroAt,
+  KNIGHTS,
+  monolith,
+  setupApp,
+  startBlueTurn,
+  WEAKLINGS
+} from './computer-monoliths.utils.js'
 
 const WIDTH = 50
 const HEIGHT = 4
@@ -58,77 +47,36 @@ const BEYOND_THE_SECOND_WALL = { x: 44, y: 2 }
 const NEXT_TO_THE_WALL = { x: 19, y: 3 }
 const FAR_CORNER = { x: 0, y: 3 }
 
-const PICKS_THE_FIRST = () => 0
 const PICKS_THE_LAST = () => 0.99
 
-const NO_SKILLS = { attack: 0, defense: 0, power: 1, knowledge: 1 }
-const KNIGHTS = (count) => [{ creature: 'KNIGHT', count }]
-const WEAKLINGS = (count) => [{ creature: 'WEAKLING', count }]
+const aTwoWayPair = ({ gate = GATE } = {}) => aTwoWayPairAt(gate, FAR_GATE)
+const aOneWayPair = () => aOneWayPairAt(GATE, FAR_GATE)
 
-const at = (entity, { x, y }) => entity.at(x, y)
-
-const aRedHero = (tile = FAR_CORNER, army = WEAKLINGS(1)) =>
-  at(aHero().withPrimarySkills(NO_SKILLS).withArmy(army), tile)
-const anotherRedHero = (tile, army) => aRedHero(tile, army).withId('hero-4').ownedBy('red')
-const aBlueHero = (tile = START, army = KNIGHTS(5)) =>
-  aRedHero(tile, army).withId('hero-2').ownedBy('blue')
-
-const monolith = (id, type, tile) => at(aMonolith().withId(id).withType(type), tile)
-const aTwoWayPair = ({ gate = GATE, farGate = FAR_GATE } = {}) => [
-  monolith('gate', 'TWO_WAY', gate),
-  monolith('far-gate', 'TWO_WAY', farGate)
-]
-const aOneWayPair = () => [
-  monolith('entrance', 'ENTRANCE', GATE),
-  monolith('exit', 'EXIT', FAR_GATE)
-]
-
-const aPile = (id, x, type = 'WOOD_PILE') => aResource().withId(id).withType(type).at(x, 3)
-
-const tilesWithWallsAt = (...columns) =>
-  Array.from({ length: WIDTH * HEIGHT }, (_, index) =>
-    columns.includes(index % WIDTH) ? ROCK : GRASS
-  )
-
-function aWalledMap(redHeroTile, ...entities) {
-  return aScenario()
-    .withSize(WIDTH, HEIGHT)
-    .withTiles(tilesWithWallsAt(WALL_X, SECOND_WALL_X))
-    .withRockAround(redHeroTile.x, redHeroTile.y)
-    .withEntities(aRedHero(redHeroTile), ...entities)
-    .withDefinitions(definitions)
-}
+const aWalledMap = (redHeroTile, ...entities) =>
+  aMapWithWalls({
+    width: WIDTH,
+    height: HEIGHT,
+    walls: [WALL_X, SECOND_WALL_X],
+    redHeroTile
+  }).withEntities(aRedHero(redHeroTile, WEAKLINGS(1)), ...entities)
 
 const aMapWith = (...entities) => aWalledMap(FAR_CORNER, ...entities)
 const aFoggyMapWith = (...entities) => aMapWith(...entities).withFogOfWar(true)
 
-function setupApp(scenario, { random = PICKS_THE_FIRST, ...options } = {}) {
-  return setupMovementBehaviorApp({
-    loadGameOptions: scenario.build(),
-    appConfig: { random },
-    ...options
-  })
-}
-
-async function startBlueTurn(scenario, options) {
-  const app = await setupApp(scenario, options)
-  await endTurn(app.user)
-  return app
-}
-
-const expectBlueHeroAt = ({ x, y }) => expectHeroAt(x, y, 'hero-2')
-const blueHeroX = () => Number(getHeroEntity('hero-2').dataset.tileX)
-
 describe('computer heroes through monoliths behavior', () => {
   describe('going for what lies beyond', () => {
     test("blue's hero goes through a Two Way monolith to a mine it can only reach that way, and flags it the same day", async () => {
-      await startBlueTurn(aMapWith(aBlueHero(), ...aTwoWayPair(), aMine().withId('mine').at(34, 2)))
+      await startBlueTurn(
+        aMapWith(aBlueHero(START), ...aTwoWayPair(), aMine().withId('mine').at(34, 2))
+      )
 
       expect(readOwnerFlags(getMineEntity('mine'))).toEqual(['Blue player flag'])
     })
 
     test("blue's hero goes through a One Way Entrance to a pile beyond its Exit", async () => {
-      await startBlueTurn(aMapWith(aBlueHero(), ...aOneWayPair(), aPile('pile', 33)))
+      await startBlueTurn(
+        aMapWith(aBlueHero(START), ...aOneWayPair(), aPile('pile', { x: 33, y: 3 }))
+      )
 
       expectResourceNotPresent('pile')
     })
@@ -139,7 +87,7 @@ describe('computer heroes through monoliths behavior', () => {
         aMapWith(
           aBlueHero(NEXT_TO_THE_WALL),
           ...aTwoWayPair({ gate: farFromBlue }),
-          aPile('pile', 33)
+          aPile('pile', { x: 33, y: 3 })
         )
       )
       expect(blueHeroX()).toBeLessThan(WALL_X)
@@ -151,7 +99,12 @@ describe('computer heroes through monoliths behavior', () => {
 
     test("blue's hero takes a pile on its own side before one of the same worth farther away through the monolith", async () => {
       await startBlueTurn(
-        aMapWith(aBlueHero(), ...aTwoWayPair(), aPile('near-pile', 19), aPile('far-pile', 37))
+        aMapWith(
+          aBlueHero(START),
+          ...aTwoWayPair(),
+          aPile('near-pile', { x: 19, y: 3 }),
+          aPile('far-pile', { x: 37, y: 3 })
+        )
       )
 
       expectResourceNotPresent('near-pile')
@@ -161,11 +114,11 @@ describe('computer heroes through monoliths behavior', () => {
     test("with several exits, blue's hero takes a pile on its own side worth more than the exits' average, though less than the best of them", async () => {
       await startBlueTurn(
         aMapWith(
-          aBlueHero(),
+          aBlueHero(START),
           ...aOneWayPair(),
           monolith('exit-to-nothing', 'EXIT', BEYOND_THE_SECOND_WALL),
-          aPile('near-wood', 19),
-          aPile('far-gems', 33, 'GEMS_PILE')
+          aPile('near-wood', { x: 19, y: 3 }),
+          aPile('far-gems', { x: 33, y: 3 }, 'GEMS_PILE')
         ),
         { random: PICKS_THE_LAST }
       )
@@ -174,7 +127,7 @@ describe('computer heroes through monoliths behavior', () => {
     })
 
     test("blue's hero leaves the monolith alone when there is nothing to go to beyond it", async () => {
-      await startBlueTurn(aMapWith(aBlueHero(), ...aTwoWayPair()))
+      await startBlueTurn(aMapWith(aBlueHero(START), ...aTwoWayPair()))
 
       expectBlueHeroAt(START)
     })
@@ -182,9 +135,9 @@ describe('computer heroes through monoliths behavior', () => {
     test("blue's hero leaves the monolith alone when a stronger red hero could reach the pile beyond it next turn", async () => {
       await startBlueTurn(
         aMapWith(
-          aBlueHero(),
-          ...aTwoWayPair(),
-          aPile('pile', 33),
+          aBlueHero(START),
+          ...aOneWayPair(),
+          aPile('pile', { x: 33, y: 3 }),
           anotherRedHero({ x: 36, y: 3 }, KNIGHTS(50))
         )
       )
@@ -195,10 +148,10 @@ describe('computer heroes through monoliths behavior', () => {
     test("blue's hero leaves the monolith alone when blue's other hero stands on its only exit", async () => {
       await startBlueTurn(
         aMapWith(
-          aBlueHero(),
+          aBlueHero(START),
           aBlueHero(FAR_GATE, WEAKLINGS(1)).withId('hero-3'),
           ...aTwoWayPair(),
-          aPile('pile', 33)
+          aPile('pile', { x: 33, y: 3 })
         )
       )
 
@@ -208,25 +161,29 @@ describe('computer heroes through monoliths behavior', () => {
 
   describe("an exit blue hasn't explored", () => {
     test("with nothing to go to, blue's hero goes through to see what is there", async () => {
-      await startBlueTurn(aFoggyMapWith(aBlueHero(), ...aTwoWayPair()))
+      await startBlueTurn(aFoggyMapWith(aBlueHero(START), ...aTwoWayPair()))
 
       expect(blueHeroX()).toBeGreaterThan(WALL_X)
     })
 
     test("blue's hero picks up the pile it finds on the other side", async () => {
-      await startBlueTurn(aFoggyMapWith(aBlueHero(), ...aTwoWayPair(), aPile('pile', 33)))
+      await startBlueTurn(
+        aFoggyMapWith(aBlueHero(START), ...aTwoWayPair(), aPile('pile', { x: 33, y: 3 }))
+      )
 
       expectResourceNotPresent('pile')
     })
 
     test("blue's hero goes to a pile it knows of before trying the monolith", async () => {
-      await startBlueTurn(aFoggyMapWith(aBlueHero(), ...aOneWayPair(), aPile('near-pile', 19)))
+      await startBlueTurn(
+        aFoggyMapWith(aBlueHero(START), ...aOneWayPair(), aPile('near-pile', { x: 19, y: 3 }))
+      )
 
       expectResourceNotPresent('near-pile')
     })
 
     test("once through, blue's hero explores on from there instead of going back", async () => {
-      await startBlueTurn(aFoggyMapWith(aBlueHero(), ...aTwoWayPair()))
+      await startBlueTurn(aFoggyMapWith(aBlueHero(START), ...aTwoWayPair()))
 
       expect(blueHeroX()).toBeGreaterThan(WALL_X)
       expect(blueHeroX()).not.toBe(FAR_GATE.x)
@@ -236,7 +193,7 @@ describe('computer heroes through monoliths behavior', () => {
   describe('an enemy hero on the exit', () => {
     test("blue's hero attacks a weaker red hero on the exit: the battle screen opens", async () => {
       await startBlueTurn(
-        aMapWith(aBlueHero(), ...aTwoWayPair(), anotherRedHero(FAR_GATE, WEAKLINGS(1)))
+        aMapWith(aBlueHero(START), ...aTwoWayPair(), anotherRedHero(FAR_GATE, WEAKLINGS(1)))
       )
 
       expect(queryBattleScreen()).toBeTruthy()
@@ -244,7 +201,7 @@ describe('computer heroes through monoliths behavior', () => {
 
     test("after winning, blue's hero is still at the entrance, and the player's turn comes", async () => {
       const { user } = await startBlueTurn(
-        aMapWith(aBlueHero(), ...aTwoWayPair(), anotherRedHero(FAR_GATE, WEAKLINGS(1)))
+        aMapWith(aBlueHero(START), ...aTwoWayPair(), anotherRedHero(FAR_GATE, WEAKLINGS(1)))
       )
 
       await playWithAutoCombat(user)
@@ -257,9 +214,9 @@ describe('computer heroes through monoliths behavior', () => {
     test("blue's hero leaves the monolith alone when the red hero on the exit is too strong for it", async () => {
       await startBlueTurn(
         aMapWith(
-          aBlueHero(),
-          ...aTwoWayPair(),
-          aPile('pile', 33),
+          aBlueHero(START),
+          ...aOneWayPair(),
+          aPile('pile', { x: 33, y: 3 }),
           anotherRedHero(FAR_GATE, KNIGHTS(50))
         )
       )
@@ -270,7 +227,7 @@ describe('computer heroes through monoliths behavior', () => {
 
     test("blue's hero runs into a red hero on an exit blue hasn't explored, however strong", async () => {
       await startBlueTurn(
-        aFoggyMapWith(aBlueHero(), ...aTwoWayPair(), anotherRedHero(FAR_GATE, KNIGHTS(50)))
+        aFoggyMapWith(aBlueHero(START), ...aTwoWayPair(), anotherRedHero(FAR_GATE, KNIGHTS(50)))
       )
 
       expect(queryBattleScreen()).toBeTruthy()
@@ -290,7 +247,12 @@ describe('computer heroes through monoliths behavior', () => {
     const SEES_NEITHER = { x: 2, y: 3 }
 
     const aWatchedMap = (redHeroTile) =>
-      aWalledMap(redHeroTile, aBlueHero(), ...aTwoWayPair(), aPile('pile', 27)).withFogOfWar(true)
+      aWalledMap(
+        redHeroTile,
+        aBlueHero(START),
+        ...aTwoWayPair(),
+        aPile('pile', { x: 27, y: 3 })
+      ).withFogOfWar(true)
 
     const setupWatchedApp = (scenario, options) =>
       setupApp(scenario, {
