@@ -128,7 +128,7 @@ export const registerMovementModule = defineModule(
           isMoveCommandInProgress = false
           emit(APP_FACT_MOVE_FINISHED, detail)
         },
-        onStep: ({ hero: steppedHero, from, to }) => {
+        onStep: ({ hero: steppedHero, from, to, isRouteEnd }) => {
           const heroId = steppedHero?.id
           if (typeof heroId !== 'string' || heroId.length === 0) {
             return
@@ -137,7 +137,8 @@ export const registerMovementModule = defineModule(
           emit(APP_FACT_HERO_MOVED, {
             heroId,
             from,
-            to
+            to,
+            ...(isRouteEnd ? routes.boardingOrLanding(to) : {})
           })
         }
       })

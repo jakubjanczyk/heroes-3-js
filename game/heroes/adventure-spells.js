@@ -1,4 +1,4 @@
-import { heroIdAt, heroMovementPoints, heroTile } from '../state/queries.js'
+import { heroIdAt, heroMovementPoints, heroTile, isAboard } from '../state/queries.js'
 import { spellSkillLevel } from './spell-book.js'
 
 export const TOO_TIRED_TEXT =
@@ -17,6 +17,12 @@ export const notSkilledEnoughText = (heroName) =>
 
 export function canCastOnMap(spell) {
   return Boolean(spell?.townPortal || spell?.dimensionDoor || spell?.fly || spell?.visions)
+}
+
+const wouldLeaveBoat = (spell) => Boolean(spell?.townPortal || spell?.dimensionDoor || spell?.fly)
+
+export function canHeroCastOnMap(state, heroId, spell) {
+  return canCastOnMap(spell) && !(isAboard(state, heroId) && wouldLeaveBoat(spell))
 }
 
 // The hero's flight for the rest of the day, with the penalty of the level they cast it at.

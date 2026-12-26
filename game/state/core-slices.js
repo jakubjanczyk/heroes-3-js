@@ -1,8 +1,9 @@
-import { isHero } from '../domain/entity-queries.js'
+import { isBoat, isHero } from '../domain/entity-queries.js'
 import {
   normalizeMovementPoints,
   toMovementPointsOrNull
 } from '../domain/value-objects/movement-points.js'
+import { boatIdOf } from './queries.js'
 
 // The only player so far. Facts saved before they named a hero's or a town's owner were all red's.
 export const DEFAULT_PLAYER = 'red'
@@ -169,6 +170,32 @@ const mapObjectsSlice = {
   }
 }
 
+function moveBoat(boats, { heroId, to, boards, lands }) {
+  const boatId = boards ?? boatIdOf({ boats }, heroId)
+  if (!boats[boatId]) {
+    return boats
+  }
+  const boat = lands ? { ...boats[boatId], heroId: null } : { tile: to, heroId }
+  return { ...boats, [boatId]: boat }
+}
+
+const boatsSlice = {
+  key: 'boats',
+  initial: ({ scenario }) =>
+    Object.fromEntries(
+      entitiesOf(scenario)
+        .filter(isBoat)
+        .map(({ id, tile }) => [id, { tile, heroId: null }])
+    ),
+  on: {
+    'fact.hero.moved': moveBoat,
+    'fact.entity.removed': (boats, { entityId }) => {
+      const { [boatIdOf({ boats }, entityId)]: taken, ...others } = boats
+      return taken ? others : boats
+    }
+  }
+}
+
 const dateSlice = {
   key: 'date',
   initial: () => ({ turnNumber: 1 }),
@@ -177,4 +204,10 @@ const dateSlice = {
   }
 }
 
-export const CORE_SLICES = Object.freeze([playersSlice, heroesSlice, mapObjectsSlice, dateSlice])
+export const CORE_SLICES = Object.freeze([
+  playersSlice,
+  heroesSlice,
+  mapObjectsSlice,
+  boatsSlice,
+  dateSlice
+])

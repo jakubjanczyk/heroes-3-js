@@ -6,6 +6,10 @@ export function isHero(entity) {
   return isEntityKind(entity, 'HERO')
 }
 
+export function isBoat(entity) {
+  return isEntityKind(entity, 'BOAT')
+}
+
 export function isTown(entity) {
   return isEntityKind(entity, 'TOWN')
 }
