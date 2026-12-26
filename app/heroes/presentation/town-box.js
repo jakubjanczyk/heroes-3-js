@@ -3,10 +3,14 @@ import { showInfoBoxView } from './info-box-view.js'
 
 const NO_FORT = 'No fort'
 
-function showBuilding(icon, { name, level }) {
+export function showBuilding(icon, { name, level }) {
   icon.setAttribute('aria-label', name)
   icon.title = name
   icon.dataset.level = String(level)
+}
+
+export function showFort(icon, fort) {
+  showBuilding(icon, { ...fort, name: fort.name ?? NO_FORT })
 }
 
 function hideEmptyPlace(element) {
@@ -31,7 +35,7 @@ export function renderTownBox(container, document, { name, hall, fort, goldIncom
     hideEmptyPlace(hallIcon)
     hideEmptyPlace(income)
   }
-  showBuilding(box.querySelector('.town-box__fort'), { ...fort, name: fort.name ?? NO_FORT })
+  showFort(box.querySelector('.town-box__fort'), fort)
 
   fillArmySlots(document, box, garrison)
 

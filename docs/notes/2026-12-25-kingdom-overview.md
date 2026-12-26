@@ -55,14 +55,14 @@ The user sent two screenshots of the original screen (2026-12-25), one of the he
 
 ## The parts
 
-2.6.1 to 2.6.3 are built; 2.6.4 to 2.6.7 are left.
+2.6.1 to 2.6.4a are built; 2.6.4b to 2.6.7 are left.
 
 Seven parts, each its own PR. The later ones build on 2.6.1 but not on each other, except 2.6.7.
 
 1. **2.6.1 The heroes**: the screen, a row for each hero without artifacts, opening the hero screen from it.
 2. **2.6.2 What a hero's row explains**: status bar texts, the messages and right-click popups of skills, specialty, experience, spell points, morale and luck, and the creatures' popups (built, see below).
 3. **2.6.3 The heroes' artifacts**: equipped, miscellaneous and backpack, with their popups (built, see below).
-4. **2.6.4 The towns**: the two buttons, a row for each town, opening the town.
+4. **2.6.4 The towns**, in three: the list (2.6.4a), the creatures' growth and recruiting (2.6.4b), what the row explains (2.6.4c). Planned below.
 5. **2.6.5 Mines and daily income**.
 6. **2.6.6 Controlled locations**.
 7. **2.6.7 Rearranging from the overview**: creatures and artifacts, also between heroes; with it clicking a creature and its status bar texts, asking to combine artifacts or take a combination apart, and the hero screen shown while the right button is held on a portrait.
@@ -306,3 +306,53 @@ Holding a finger
 
 `tests/behavior/behavior.kingdom-overview.test.js` (added to)
 - an artifact moved to the backpack on the hero screen has moved in the overview
+
+## 2.6.4 The towns (2.6.4a built 2026-12-26)
+
+### The rules, as checked
+
+Checked against the wiki's copies of the game's text files (`Overview.txt`, `GENRLTXT.TXT`), the user's screenshot of the towns (above) and an open-source engine's overview window. "Engine only" marks what nothing else says.
+
+- **The two buttons** at the bottom right: "View Heroes" and "View Towns", with the help "View the heroes currently under your command." and "View the towns you control." (`Overview.txt`). The one whose list shows is greyed out (screenshot and engine).
+- **Headings:** "Town", "Garrison Hero", "Visiting Hero" (`Overview.txt`).
+- **A row:** picture, name, hall, fort and gold a day; the garrison hero's place and the visiting hero's, each with seven slots in two lines (screenshot and engine). The garrison's creatures stand in the garrison hero's half also with no hero there (engine only).
+- **Creatures:** at the bottom left "Creature Bonuses" with each dwelling's growth ("+29"), at the bottom right "Creatures Available" with how many it has for hire (screenshot; `GENRLTXT.TXT` 265 and 266). The creature shown is the upgraded one once its dwelling is upgraded (engine only).
+- **The gold a day** is the town's own, mines not counted (engine only).
+- **The towns come** in the town list's order (engine only).
+- **Which list opens:** the one last shown, the heroes the first time (engine only).
+- **A click** on the picture opens the town, and leaving it comes back to the overview (engine only).
+- **For 2.6.4b:** a click on a creature of either line opens its recruit window, and the recruits join the garrison (engine only).
+- **For 2.6.4c** (engine only for which text shows where): over a creature "%s growth per week" (`GENRLTXT.TXT` 588); a right click on a growth lists "Weekly %s growth is %d" with "Basic growth" and the other parts (589 to 591); over the hall and the fort their names, and a right click their descriptions.
+
+The engine also has shortcuts of its own (the hall opens the Hall, the fort a window to recruit everything, the gold the Marketplace). They are not in the original, so they are left out.
+
+### What we decided
+
+- Garrison heroes wait for 6.4: the garrison hero's place stays empty and the garrison's creatures stand beside it.
+- Opening a town selects nothing and doesn't move the map, unlike opening a hero: the town screen doesn't need its town selected.
+- The list last shown is remembered until the page is reloaded; nothing is saved.
+- Until 2.6.4b the lower line of a row is left out, so on a desktop the row keeps its height with the line empty.
+- Until 2.6.4c the town's name for the picture's button is all a row says: no status bar text or popup, and a right click on its creatures shows nothing. The two buttons get their status bar texts and help at once, as they are markup only.
+- Moving creatures between the garrison and the hero is 2.6.7.
+
+### How 2.6.4a was built
+
+- A hero's row is drawn by `app/heroes/presentation/kingdom-overview-hero-row.js`, a town's by `kingdom-overview-town-row.js` beside it; `kingdom-overview-view.module.js` gathers what a town's row shows.
+- The template holds the headings and the rows of both lists, each marked with `data-list`; the module hides the list not shown and draws only the other.
+- The overview is drawn anew on `APP_FACT_TOWN_LEFT`, one event for everything done in the town. Nothing new is saved.
+- The town screen has the overview's `z-index` and is appended after it, so it lies on top. It uncovers the map on closing only when it covered it.
+- **For 2.6.4b and 2.6.4c:** a right click takes only the army slots of a hero's row (`.kingdom-overview__army`), so a town's slots need their own popup.
+
+### Scenarios (2.6.4a)
+
+`tests/behavior/behavior.kingdom-overview-towns.test.js` (new)
+
+- the View Towns button shows the player's towns in the town list's order, without other players' towns
+- the View Heroes button brings the heroes back
+- a town's row shows its name, hall, fort and gold a day
+- a town's row shows the garrison's creatures in their slots
+- a town's row shows the visiting hero and their creatures
+- a town without a fort or a visiting hero shows those places empty
+- opening the overview again shows the list last shown
+- clicking a town's picture opens that town's screen
+- leaving the town comes back to the overview, which shows the creatures moved there
