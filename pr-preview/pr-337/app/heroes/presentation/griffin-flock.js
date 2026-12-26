@@ -25,6 +25,7 @@ export function griffinFlock(layer) {
   }
   function clear() {
     for (const plane of planes) plane.remove()
+    layer.removeAttribute('data-grouped-wings')
     planes = null
     for (const sprite of nearby.keys()) {
       sprite.removeAttribute('data-flock')
@@ -34,6 +35,9 @@ export function griffinFlock(layer) {
   function update() {
     if (planes && nearby.size < 32) clear()
     if (planes || nearby.size < 48) return
+    // A flag changes only when the flock forms or disperses. Checking siblings
+    // in CSS would invalidate the other guards whenever a region enters the map.
+    layer.dataset.groupedWings = ''
     planes = [0, 1, 2].map((phase) => {
       const plane = document.createElement('div')
       plane.className = 'griffin-flight'
