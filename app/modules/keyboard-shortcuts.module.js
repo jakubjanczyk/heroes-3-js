@@ -78,7 +78,7 @@ export const registerKeyboardShortcutsModule = defineModule(
         { type: APP_UI_MAP_AIMING_ENDED, handler: () => (isAiming = false) }
       ],
       domSubscriptions: [
-        // A clicked button would keep the focus, and Space would press it again.
+        // A clicked button would take the focus, and Space would press it again.
         ...(adventurePanel
           ? [
               {
@@ -87,6 +87,7 @@ export const registerKeyboardShortcutsModule = defineModule(
                 handler: (event) => {
                   if (event.target.closest('button')) {
                     event.preventDefault()
+                    document.activeElement?.blur()
                   }
                 }
               }
