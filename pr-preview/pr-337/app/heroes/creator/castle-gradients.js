@@ -21,12 +21,15 @@ async function unpack(name) {
   })
 }
 
+const castleSelectors = {
+  LAND: '.castle-landscape,.mage-guild__window.castle-view::before',
+  BASTION_CARD: '.town-hall__picture > [data-castle-art="GRIFFIN_BASTION"]',
+  VISTA: '.town-hall__picture:has([data-castle-art])::before'
+}
+
 function rule(piece, background) {
   const { id, width, height, hit } = piece
-  const selector =
-    id === 'LAND'
-      ? '.castle-landscape,.mage-guild__window.castle-view::before'
-      : `[data-castle-art="${id}"]`
+  const selector = castleSelectors[id] ?? `[data-castle-art="${id}"]`
   const outline = hit
     ? `--site-outline:polygon(${hit.map(([x, y]) => `${x}px ${y}px`).join(',')});`
     : ''

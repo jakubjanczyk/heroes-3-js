@@ -421,7 +421,7 @@ export const registerBattleModule = defineModule(
       return { shown: moving.battle, stacks, activeStackId: moving.stackId }
     }
 
-    function showBusyBattle(strikes) {
+    function showBusyBattle(strikes, projectileMs = 0) {
       const { shown, stacks, activeStackId, catapultStone = null, towerArrow = null } = busyView()
       emit(APP_UI_BATTLE_UPDATED, {
         tile: started.tile,
@@ -438,6 +438,7 @@ export const registerBattleModule = defineModule(
         activeTower: null,
         moving: true,
         strikes,
+        projectileMs,
         reachableHexes: [],
         attackTargets: [],
         shotTargets: [],
@@ -1099,14 +1100,21 @@ export const registerBattleModule = defineModule(
       if (strikes) {
         // Publish the combat log on contact, including during a return flight.
         moving.battle = { ...moving.battle, messages: battle.messages }
-        showBusyBattle(strikes)
-        // Each blow takes one beat, then leave half a beat for the final recoil.
-        return stepDelayMs * (strikes.length + 0.5)
+        const { projectileMs } = moving
+        showBusyBattle(strikes, projectileMs)
+        // Each projectile lands before the next release. Leave half a beat for recoil.
+        return (stepDelayMs + projectileMs) * strikes.length + stepDelayMs / 2
       }
       const from = moving.hex
       moving.hex = to
       showBattle()
       return stepDelayMs * getHexDistance(from, to)
+    }
+
+    function flightTime(stack, { targetId }) {
+      const target = battle.stacks.find(({ id }) => id === targetId)
+      const distance = getHexDistance(stack.hex, target.hex)
+      return stepDelayMs * (0.65 + distance / 9)
     }
 
     async function walkThenShow({ stack, path, fact, detail }) {
@@ -1118,7 +1126,9 @@ export const registerBattleModule = defineModule(
         return
       }
 
-      moving = { stackId: stack.id, hex: stack.hex, battle }
+      // A shooter may also fight hand to hand. Only a shot has time in flight.
+      const projectileMs = fact === APP_FACT_BATTLE_STACK_SHOT ? flightTime(stack, detail) : 0
+      moving = { stackId: stack.id, hex: stack.hex, battle, projectileMs }
       emit(fact, detail)
       for (const frame of movementFrames(stack, path, detail.strikes)) {
         await sleep(showMovementFrame(frame))

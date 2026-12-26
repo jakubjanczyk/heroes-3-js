@@ -47,7 +47,8 @@ import { renderBattleHeroWindow } from '../presentation/battle-hero-window.js'
 import {
   addCreatureArt,
   animateCreatureMove,
-  animateCreatureStrikes
+  animateCreatureStrikes,
+  stopCreatureMove
 } from '../presentation/creature-art.js'
 import {
   openCreatureDialog,
@@ -174,7 +175,6 @@ export const registerBattleViewModule = defineModule(
     let statusBar = null
     let battlefield = null
     let stackElements = new Map()
-    let nextFoot = 1
     const stackEffectsEndAt = new Map()
     let shown = null
     let reachableKeys = new Set()
@@ -221,7 +221,7 @@ export const registerBattleViewModule = defineModule(
       const backHalf = document.createElement('div')
       backHalf.className = 'battle-stack__back-half'
       backHalf.setAttribute('role', 'img')
-      return { stack, backHalf }
+      return { stack, backHalf, creature }
     }
 
     function drawStack(
@@ -859,18 +859,11 @@ export const registerBattleViewModule = defineModule(
       }
 
       const before = element.getBoundingClientRect()
-      hexElement.append(element)
-      const after = element.getBoundingClientRect()
+      // Preserve the stride across hex boundaries in browsers with atomic moves.
+      if (hexElement.moveBefore && element.isConnected) hexElement.moveBefore(element, null)
+      else hexElement.append(element)
       const duration = shown.stepDelayMs * getHexDistance(from, to)
-      animateCreatureMove(element, duration, nextFoot)
-      nextFoot = 4 - nextFoot
-      element.animate(
-        [
-          { translate: `${before.left - after.left}px ${before.top - after.top}px` },
-          { translate: '0 0' }
-        ],
-        { duration, easing: 'linear' }
-      )
+      animateCreatureMove(element, duration, before)
     }
 
     // In staggered rows a one-hex guard can line up with the centre of a wide
@@ -1057,8 +1050,16 @@ export const registerBattleViewModule = defineModule(
       }
     }
 
-    function showStrikes({ strikes, stepDelayMs }) {
-      if (strikes && !isRestoring) animateCreatureStrikes(stackElements, strikes, stepDelayMs)
+    function showStackMotion({ moving, strikes, stepDelayMs, projectileMs }) {
+      if (moving && !strikes) return
+      for (const { stack } of stackElements.values()) stopCreatureMove(stack, !moving)
+      if (!strikes || isRestoring) return
+      animateCreatureStrikes(stackElements, strikes, {
+        battlefield,
+        stepDelayMs,
+        projectileMs,
+        burstAt: (hex) => centreWithin(battlefield, hexElementAt(hex))
+      })
     }
 
     function showBattle(battle) {
@@ -1075,8 +1076,7 @@ export const registerBattleViewModule = defineModule(
       reachableKeys = new Set(battle.reachableHexes.map(hexKey))
 
       showStacks(battle, previous)
-      if (!battle.moving) nextFoot = 1
-      showStrikes(battle)
+      showStackMotion(battle)
       showWalls(battle.walls)
       showMoat(battle.moat)
       showObstacles(battle.obstacles)
@@ -1372,7 +1372,6 @@ export const registerBattleViewModule = defineModule(
       hexes = []
       battlefield = null
       stackElements = new Map()
-      nextFoot = 1
       stackEffectsEndAt.clear()
       shown = null
       reachableKeys = new Set()

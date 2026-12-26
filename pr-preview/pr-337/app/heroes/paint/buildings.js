@@ -1,6 +1,6 @@
 import { griffin } from './figures.js'
 import { arch, banner, ledge, masonry, tower, wall } from './stone.js'
-import { bush, crag, ridge, street } from './terrain.js'
+import { crag, ridge, street } from './terrain.js'
 import { brotherhood, grounds, hall, house, market, roof } from './timber.js'
 
 function fortress(b, w, h, level) {
@@ -99,26 +99,16 @@ function beacon(b, w, h) {
   rect('#dfac5c', 24, 0, 2, 6)
 }
 
-function aerie(b, _w, h, upgraded) {
-  for (const x of [2, 100]) crag(b, x, h, 74, h * 0.78)
-  masonry(b, 49, 11, 83, h - 21)
-  b.rect('#25172356', 49, 11, 18, h - 20)
-  wall(b, 48, 1, 86, 20)
-  arch(b, 96, 39, 38, h - 51)
-  for (const x of [38, 134]) {
-    if (upgraded) {
-      tower(b, x, 43, 22, h * 0.57)
-      roof(b, x - 12, 15, 24, 29, 0.53)
-    }
-    crag(b, x - 35, h, 75, 72)
+function aerie(b, w, h, upgraded) {
+  masonry(b, 9, 11, w - 18, h - 11)
+  b.rect('#25172356', 9, 11, 18, h - 11)
+  wall(b, 8, 1, w - 16, 20)
+  arch(b, w / 2, 39, 38, h - 51)
+  for (const x of upgraded ? [12, w - 12] : [12]) {
+    tower(b, x, 43, 22, h - 43)
+    roof(b, x - 12, 15, 24, 29, 0.53)
   }
-  for (let i = 0; i < 9; i++) {
-    const y = 61 + i * 2.7
-    b.line('#76614b', 1.2, 78, y, 114, y)
-    b.line('#423028', 1.3, 80 + i * 4, 50, 80 + i * 4, 89)
-  }
-  for (let i = 0; i < 6; i++) ledge(b, 81 - i * 2, h - 23 + i * 3, 29 + i * 3)
-  for (let i = 0; i < 16; i++) bush(b, i < 8 ? 15 + i * 8 : 58 + i * 7, h - 8 - b.random() * 24, 7)
+  for (let i = 0; i < 6; i++) ledge(b, w / 2 - 15 - i * 2, h - 23 + i * 3, 30 + i * 4)
 }
 
 function portal(b, w, h, upgraded) {
@@ -186,6 +176,11 @@ const painters = {
   FORT: (b, w, h) => fortress(b, w, h, 1),
   CITADEL: (b, w, h) => fortress(b, w, h, 2),
   GRIFFIN_TOWER: aerie,
+  GRIFFIN_CRAG: (b, w, h) => {
+    crag(b, 10, h, 65, 81)
+    crag(b, w - 61, h, 59, 67)
+    for (let i = 0; i < 6; i++) ledge(b, w / 2 - 18 - i * 2, h - 26 + i * 4, 36 + i * 4)
+  },
   GRIFFIN_BASTION: (b) => {
     b.at(0, 3.5, 0.63, 0.63, () =>
       griffin(b, 0, { wings: '#cd8a20', coat: '#dda12b', crest: '#fff2a1' })

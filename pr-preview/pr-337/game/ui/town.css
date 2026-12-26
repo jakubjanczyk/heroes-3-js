@@ -1640,6 +1640,40 @@
   }
 }
 
+/* Keep all Castle sites visible together in a short landscape window. */
+@media (min-width: 700px) and (max-height: 610px) {
+  .town-hall:has(.town-hall__slot [data-castle-art]) {
+    inline-size: min(100%, 53rem);
+
+    .town-hall__rows {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: var(--space-2xs);
+      padding: var(--space-2xs);
+    }
+
+    .town-hall__row {
+      display: contents;
+    }
+
+    .town-hall__slot {
+      inline-size: calc(100% / 6 - var(--space-2xs));
+    }
+
+    .town-hall__building > .town-hall__picture {
+      inline-size: 100%;
+      aspect-ratio: auto;
+      block-size: clamp(2rem, 12vh, 4rem);
+    }
+
+    .town-hall__name {
+      padding: 0 0.8rem 0 0.2rem;
+      font-size: 0.7rem;
+    }
+  }
+}
+
 /* On a landscape phone the window's picture would push its buttons off the screen. */
 @media (max-height: 500px) {
   .building-window {
@@ -1702,7 +1736,39 @@
 [data-castle-art="WALL"] {
   pointer-events: none;
   transform-origin: left top;
-  mask-image: linear-gradient(black 51%, transparent);
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 12px 0 0;
+    background:
+      linear-gradient(90deg, #261b11a8, transparent 26%, transparent 76%, #28170899),
+      linear-gradient(transparent 22%, #47331d80 95%);
+  }
+}
+
+/* The western wall passes behind the Griffin Tower's outcrop. */
+.castle-rampart {
+  clip-path: polygon(
+    0 0,
+    0 32px,
+    5px 25px,
+    14px 24px,
+    22px 18px,
+    32px 26px,
+    40px 43px,
+    44px 45px,
+    47px 43px,
+    51px 46px,
+    66px 53px,
+    75px 58px,
+    79px 56px,
+    88px 63px,
+    96px 66px,
+    105px 65px,
+    100% 100%,
+    100% 0
+  );
 }
 
 [data-castle-art$="PORTAL_OF_GLORY"] {
@@ -1763,15 +1829,113 @@
     background: linear-gradient(#558cca, #cddff4 63%, #4582ac 64%, #92c3d6);
   }
 
-  & > [data-castle-art] {
-    left: 50%;
+  /* Frame a different part of the same valley for the sky, shore and hillside. */
+  &:has([data-castle-art])::before {
+    content: "";
+    position: absolute;
     top: 50%;
+    left: 50%;
+    --piece-width: 240px;
+    --piece-height: 112px;
+    width: var(--piece-width);
+    height: var(--piece-height);
+    background: paint(castle-valley);
     translate: -50% -50%;
-    scale: min(tan(atan2(94cqw, var(--piece-width))), tan(atan2(94cqh, var(--piece-height))));
+    scale: max(tan(atan2(100cqw, 132px)), tan(atan2(100cqh, 83px)));
+    transform: translate(14%, 4%);
+    filter: saturate(0.84) brightness(0.86) blur(0.52px);
+  }
+
+  &:has(
+      > :is(
+          [data-castle-art$="TOWER"],
+          [data-castle-art$="BARRACKS"],
+          [data-castle-art$="GUARDHOUSE"],
+          [data-castle-art^="MAGE_GUILD"]
+        )
+    )::before {
+    transform: translate(-2%, 9%);
+  }
+
+  &:has(> [data-castle-art$="PORTAL_OF_GLORY"])::before {
+    scale: max(tan(atan2(100cqw, 72px)), tan(atan2(100cqh, 31px)));
+    transform: translate(2%, 35%);
+  }
+
+  &:has(> :is([data-castle-art="LIGHTHOUSE"], [data-castle-art="SHIPYARD"]))::before {
+    scale: max(tan(atan2(100cqw, 76px)), tan(atan2(100cqh, 35px)));
+    transform: translate(-14%, 4%);
+  }
+
+  & > :is([data-castle-art], .castle-peak, .castle-inn) {
+    position: absolute;
+    width: var(--piece-width);
+    height: var(--piece-height);
+    left: 50%;
+    bottom: 5%;
+    translate: -50% 0;
+    transform-origin: center bottom;
+    scale: min(tan(atan2(94cqw, var(--piece-width))), tan(atan2(90cqh, var(--piece-height))));
     filter: drop-shadow(1px 2px 1px #24190988);
   }
 
+  /* Fit the entire composition once. Keep the town's hit areas and terrain separate. */
+  & > .castle-peak {
+    --piece-width: 170px;
+    --piece-height: 150px;
+
+    & > [data-castle-art$="GRIFFIN_TOWER"] {
+      left: 36px;
+      top: 0;
+      transform-origin: top left;
+      scale: tan(atan2(var(--tower-width, 77px), var(--piece-width)))
+        tan(atan2(126px, var(--piece-height)));
+    }
+
+    & > [data-castle-art="UPG_GRIFFIN_TOWER"] {
+      --tower-width: 88px;
+    }
+
+    & > [data-castle-art="GRIFFIN_CRAG"] {
+      inset: 0;
+    }
+  }
+
+  & > .castle-inn {
+    --piece-width: 174px;
+    --piece-height: 162px;
+
+    & > [data-castle-art="VILLAGE_HALL"] {
+      left: -5px;
+      bottom: 1px;
+      clip-path: inset(58% 47% 0 0);
+      transform-origin: bottom left;
+      scale: 0.9 1;
+    }
+
+    & > [data-castle-art="BROTHERHOOD_OF_THE_SWORD"] {
+      left: 0;
+      top: 0;
+      transform-origin: top left;
+      scale: 1.29 1.04;
+      z-index: 1;
+      clip-path: polygon(0 0, 100% 0, 100% 4%, 85% 32%, 81% 32%, 81% 100%, 0 100%);
+    }
+
+    & > [data-castle-art="TAVERN"] {
+      right: 0;
+      bottom: 0;
+    }
+  }
+
+  & > :is([data-castle-art="MARKETPLACE"], [data-castle-art$="TRAINING_GROUNDS"]) {
+    bottom: 10%;
+  }
+
   & > [data-castle-art$="PORTAL_OF_GLORY"] {
+    bottom: 50%;
+    transform-origin: center;
+    translate: -50% 50%;
     filter: none;
     mask-image: linear-gradient(black 63%, transparent 92%);
   }

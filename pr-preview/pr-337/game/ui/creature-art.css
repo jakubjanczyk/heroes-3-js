@@ -176,7 +176,7 @@
   scale: tan(atan2(min(98cqw, 75cqh * var(--body-height)), 64px));
 }
 .battle-stack:not(.battle-stack--dead) .creature-art--battle .creature-art__sprite {
-  --size: min(152cqh, 108cqh * var(--body-height));
+  --size: min(166cqh, 118cqh * var(--body-height));
   scale: tan(atan2(var(--size), 64px));
   translate: -50% calc(-50% + (100cqh - var(--size)) / 2);
 }
@@ -215,7 +215,8 @@
 .battle-stack--forward.battle-stack--defender .has-creature-art {
   translate: -51% 0;
 }
-.battle-stack--defender .creature-art {
+.battle-stack--defender:not([data-facing="right"]) .creature-art,
+.battle-stack[data-facing="left"] .creature-art {
   scale: -1 1;
 }
 .battle-stack--dead .has-creature-art {
@@ -238,10 +239,11 @@
     .entity[data-sprite="griffin"][data-nearby]::before {
     animation: griffin-map-wings 5.3s steps(1) infinite;
   }
-  :is(.battle-stack--double-wide, .battle-stack--forward) .has-creature-art {
+  :is(.battle-stack--double-wide, .battle-stack--forward):not([data-travelling]) .has-creature-art {
     transition: translate 150ms ease-out;
   }
-  .battle-stack:not(.battle-stack--dead, .battle-stack--petrified) .creature-art--battle {
+  .battle-stack:not(.battle-stack--dead, .battle-stack--petrified, [data-travelling])
+    .creature-art--battle {
     transform-origin: 50% 100%;
     animation: creature-breathe 3.2s steps(2) infinite;
   }
@@ -589,7 +591,8 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .battle-stack:not(.battle-stack--dead, .battle-stack--petrified) [data-creature-art="pikeman"] {
+  .battle-stack:not(.battle-stack--dead, .battle-stack--petrified, [data-travelling])
+    [data-creature-art="pikeman"] {
     animation: pikeman-idle 2.8s ease-in-out infinite;
   }
   .creature-art--recruit[data-creature-art="pikeman"] .creature-art__sprite {

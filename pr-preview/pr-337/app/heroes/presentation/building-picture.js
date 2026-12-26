@@ -1,13 +1,34 @@
 import { castleSite } from './castle-landscape.js'
 import { townArt } from './town-art.js'
 
+function castlePortrait(document, site) {
+  const part = (id) => {
+    const piece = document.createElement('span')
+    piece.dataset.castleArt = id
+    return piece
+  }
+  const building = part(site)
+  if (site === 'BROTHERHOOD_OF_THE_SWORD') {
+    // Use the hall's stone base under the banner and finish the roof with the Tavern gable.
+    const inn = document.createElement('span')
+    inn.className = 'castle-inn'
+    inn.append(part('VILLAGE_HALL'), building, part('TAVERN'))
+    return inn
+  }
+  if (site.endsWith('GRIFFIN_TOWER')) {
+    const peak = document.createElement('span')
+    peak.className = 'castle-peak'
+    peak.append(building, part('GRIFFIN_CRAG'))
+    return peak
+  }
+  return building
+}
+
 export function showBuildingArt(frame, townType, buildingId) {
   const document = frame.ownerDocument
   const site = townType === 'CASTLE' && castleSite(buildingId)
   if (site) {
-    const picture = document.createElement('span')
-    picture.dataset.castleArt = site
-    frame.replaceChildren(picture)
+    frame.replaceChildren(castlePortrait(document, site))
     return
   }
 
