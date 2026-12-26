@@ -16,12 +16,14 @@ import { createMovementSystem } from './movement-system.js'
 // What a hero's routes depend on: where it stands, what is still on the map, where the other
 // heroes stand, which tiles monsters guard, and how far and how the hero moves today, read from
 // the game state. The hero is the player's selected one unless `getHeroId` names another.
+// `getStandingAt` puts it on another tile with other movement points today.
 export function createHeroRoutes({
   entityBehaviors,
   movementRules,
   getState,
   getHeroId,
-  getAbsentHeroId = () => null
+  getAbsentHeroId = () => null,
+  getStandingAt = () => null
 }) {
   const mapEntities = createMapEntities(getState)
   let map = null
@@ -76,7 +78,7 @@ export function createHeroRoutes({
   function getHero() {
     const heroId = routedHeroId()
     return heroId && !mapEntities.removedIds().has(heroId)
-      ? { id: heroId, tile: heroTile(getState(), heroId) }
+      ? { id: heroId, tile: getStandingAt()?.tile ?? heroTile(getState(), heroId) }
       : null
   }
 
@@ -91,7 +93,9 @@ export function createHeroRoutes({
   }
 
   function movementPoints() {
-    return heroMovementPoints(getState(), routedHeroId())
+    const points = heroMovementPoints(getState(), routedHeroId())
+    const standingAt = getStandingAt()
+    return points && standingAt ? { ...points, value: standingAt.movementPoints } : points
   }
 
   function getFlightPoints() {

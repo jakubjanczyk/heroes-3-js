@@ -88,6 +88,10 @@ export function createEventLog({
     return [...cache]
   }
 
+  function isStored() {
+    return db !== null
+  }
+
   async function writesSettled() {
     try {
       await writeQueue
@@ -126,6 +130,7 @@ export function createEventLog({
     record,
     getAll: getAllEntries,
     getAllWritten,
+    isStored,
     replaceAll,
     reset,
     hasExistingSession

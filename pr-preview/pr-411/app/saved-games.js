@@ -6,6 +6,7 @@ import {
   APP_UI_GAME_LOAD_FAILED,
   APP_UI_GAME_SAVE_FAILED,
   APP_UI_GAME_SAVED,
+  APP_UI_SAVED_GAMES_LIST_FAILED,
   APP_UI_SAVED_GAMES_LISTED
 } from './events.js'
 
@@ -22,7 +23,10 @@ export function setupSavedGamesListeners({
     let games = []
     try {
       games = await savedGames.list()
-    } catch {}
+    } catch {
+      appBus.emit(APP_UI_SAVED_GAMES_LIST_FAILED, {})
+      return
+    }
     appBus.emit(APP_UI_SAVED_GAMES_LISTED, {
       games: games.toSorted((a, b) => b.savedAt - a.savedAt)
     })
@@ -43,6 +47,9 @@ export function setupSavedGamesListeners({
   async function load({ name }) {
     let facts = null
     try {
+      if (!appEventLog.isStored()) {
+        throw new Error('The reload would lose the loaded game')
+      }
       facts = await savedGames.read(name)
     } catch {
       appBus.emit(APP_UI_GAME_LOAD_FAILED, { name })

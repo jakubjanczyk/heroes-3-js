@@ -10,6 +10,7 @@ import { registerBattleViewModule } from './modules/battle-view.module.js'
 import { registerBlacksmithModule } from './modules/blacksmith.module.js'
 import { registerBlacksmithViewModule } from './modules/blacksmith-view.module.js'
 import { registerComputerPlayersModule } from './modules/computer-players.module.js'
+import { registerDiggingModule } from './modules/digging.module.js'
 import { registerDwellingRecruitViewModule } from './modules/dwelling-recruit-view.module.js'
 import { registerDwellingsModule } from './modules/dwellings.module.js'
 import { registerEagleEyeModule } from './modules/eagle-eye.module.js'
@@ -26,6 +27,7 @@ import { registerHeroPanelModule } from './modules/hero-panel.module.js'
 import { registerHeroScreenViewModule } from './modules/hero-screen-view.module.js'
 import { registerHillFortModule } from './modules/hill-fort.module.js'
 import { registerHillFortViewModule } from './modules/hill-fort-view.module.js'
+import { registerHolesViewModule } from './modules/holes-view.module.js'
 import { registerHudModule } from './modules/hud.module.js'
 import { registerInfoBoxModule } from './modules/info-box.module.js'
 import { registerInfoPopupModule } from './modules/info-popup.module.js'
@@ -40,6 +42,8 @@ import { registerMinimapViewModule } from './modules/minimap-view.module.js'
 import { registerMonolithsModule } from './modules/monoliths.module.js'
 import { registerMusicModule } from './modules/music.module.js'
 import { registerOwnerFlagViewModule } from './modules/owner-flag-view.module.js'
+import { registerPuzzleMapModule } from './modules/puzzle-map.module.js'
+import { registerPuzzleMapViewModule } from './modules/puzzle-map-view.module.js'
 import { registerQuestLogViewModule } from './modules/quest-log-view.module.js'
 import { registerRefugeeCampModule } from './modules/refugee-camp.module.js'
 import { registerRevealedPlacesViewModule } from './modules/revealed-places-view.module.js'
@@ -126,6 +130,9 @@ export const heroesAppContent = Object.freeze({
     registerComputerPlayersModule,
     registerGameEndModule,
     registerScenarioInfoModule,
+    registerPuzzleMapModule,
+    registerDiggingModule,
+    registerHolesViewModule,
     registerOwnerFlagViewModule,
     registerGameEndViewModule,
     registerMinimapViewModule,
@@ -143,6 +150,7 @@ export const heroesAppContent = Object.freeze({
     registerSavedGamesViewModule,
     registerAdventureOptionsViewModule,
     registerScenarioInfoViewModule,
+    registerPuzzleMapViewModule,
     registerBattleViewModule,
     registerTownScreenViewModule,
     registerTownHallViewModule,

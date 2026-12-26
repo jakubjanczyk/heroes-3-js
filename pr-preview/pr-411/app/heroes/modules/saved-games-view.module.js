@@ -11,6 +11,7 @@ import {
   APP_UI_GAME_SAVED,
   APP_UI_INTERACTION_MODAL_CONFIRMED,
   APP_UI_NOTICE_OPENED,
+  APP_UI_SAVED_GAMES_LIST_FAILED,
   APP_UI_SAVED_GAMES_LISTED,
   APP_UI_SAVED_GAMES_OPENED
 } from '../../events.js'
@@ -42,6 +43,8 @@ export const registerSavedGamesViewModule = defineModule(
     let backdrop = null
     let mode = null
     let games = []
+    let isListed = false
+    let hasTypedName = false
     let name = ''
 
     const part = (selector) => backdrop.querySelector(selector)
@@ -74,7 +77,8 @@ export const registerSavedGamesViewModule = defineModule(
       detail('scenario').textContent = picked?.scenarioName ?? ''
       detail('date').textContent = picked ? inGameDate(picked) : ''
       detail('saved-at').textContent = picked ? savingTime(picked) : ''
-      part('[type="submit"]').disabled = mode === 'save' ? name.trim() === '' : !picked
+      const canSubmit = mode === 'save' ? name.trim() !== '' : Boolean(picked)
+      part('[type="submit"]').disabled = !isListed || !canSubmit
     }
 
     function pick(pickedName) {
@@ -88,8 +92,9 @@ export const registerSavedGamesViewModule = defineModule(
         return
       }
       games = listedGames
+      isListed = true
       part('.saved-games__list').replaceChildren(...games.map(renderGame))
-      pick(games[0]?.name ?? NAME_WITHOUT_SAVES)
+      pick(hasTypedName ? name : (games[0]?.name ?? NAME_WITHOUT_SAVES))
     }
 
     function removeScreen() {
@@ -112,6 +117,8 @@ export const registerSavedGamesViewModule = defineModule(
       emit(APP_UI_ADVENTURE_MAP_COVERED, {})
       mode = openedMode
       games = []
+      isListed = false
+      hasTypedName = false
       backdrop = document
         .getElementById('saved-games-template')
         .content.firstElementChild.cloneNode(true)
@@ -168,6 +175,7 @@ export const registerSavedGamesViewModule = defineModule(
     function onInput(event) {
       if (backdrop?.contains(event.target)) {
         name = event.target.value
+        hasTypedName = true
         renderPicked()
       }
     }
@@ -200,6 +208,10 @@ export const registerSavedGamesViewModule = defineModule(
       subscriptions: [
         { type: APP_UI_SAVED_GAMES_OPENED, handler: (event) => open(event.detail.mode) },
         { type: APP_UI_SAVED_GAMES_LISTED, handler: (event) => showGames(event.detail.games) },
+        {
+          type: APP_UI_SAVED_GAMES_LIST_FAILED,
+          handler: () => tell('Could not read the saved games.')
+        },
         { type: APP_UI_INTERACTION_MODAL_CONFIRMED, handler: (event) => onAnswered(event.detail) },
         {
           type: APP_UI_GAME_SAVED,
@@ -233,6 +245,7 @@ export const registerSavedGamesViewModule = defineModule(
     consumes: [
       APP_UI_SAVED_GAMES_OPENED,
       APP_UI_SAVED_GAMES_LISTED,
+      APP_UI_SAVED_GAMES_LIST_FAILED,
       APP_UI_INTERACTION_MODAL_CONFIRMED,
       APP_UI_GAME_SAVED,
       APP_UI_GAME_SAVE_FAILED,
