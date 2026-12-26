@@ -281,6 +281,10 @@
   font-size: calc(10 * var(--px));
   line-height: calc(14 * var(--px));
   text-align: center;
+
+  & > span {
+    align-self: center;
+  }
 }
 
 .kingdom-overview__artifacts-button,
