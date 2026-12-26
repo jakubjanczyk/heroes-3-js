@@ -1,3 +1,4 @@
+import { tileKey } from '../../engine/tile-utils.js'
 import { enemiesOf, heroIdsOf, heroTile, isTileExplored } from '../state/queries.js'
 import { heroStrength } from './computer-strength.js'
 import { heroById } from './state/hero-details.js'
@@ -18,7 +19,9 @@ function visibleEnemyHeroes({ state, player, definitions }) {
 export function createDangerMap({ state, player, heroId = null, routesOf, definitions }) {
   const enemies = visibleEnemyHeroes({ state, player, definitions })
 
-  return function dangerAt(tiles) {
+  const dangerByTile = new Map()
+
+  function addDangerAt(tiles) {
     const danger = tiles.map(() => 0)
     for (const enemy of enemies) {
       const routes = routesOf(enemy.id, { absentHeroId: heroId })
@@ -28,7 +31,17 @@ export function createDangerMap({ state, player, heroId = null, routesOf, defini
         }
       })
     }
-    return danger
+    tiles.forEach((tile, index) => {
+      dangerByTile.set(tileKey(tile), danger[index])
+    })
+  }
+
+  return function dangerAt(tiles) {
+    const unknown = tiles.filter((tile) => !dangerByTile.has(tileKey(tile)))
+    if (unknown.length > 0) {
+      addDangerAt(unknown)
+    }
+    return tiles.map((tile) => dangerByTile.get(tileKey(tile)))
   }
 }
 
