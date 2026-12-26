@@ -1247,14 +1247,22 @@ See `docs/notes/2026-12-25-monoliths.md`.
 - [ ] **Whirlpool**: random teleport on water, with boats (7.10)
 
 ### 7.10 Water & Boats
+In eleven parts. See `docs/notes/2026-12-26-boats.md`.
 - [x] Water tiles are impassable on foot
-- [ ] Boats: hero boards a boat at shore to travel on water
-- [ ] Boat locations on map (entity type)
-- [ ] Hero movement changes to water movement when on boat
-- [ ] Disembark at any shore tile
-- [ ] Summon Boat spell (creates boat)
-- [ ] Sea monsters and floating resources on water
-- [ ] The sea **Cartographer**: sells a map of all the water for 1000 gold (as the land one, 7.18.3)
+- [ ] 7.10.1 **Boats**, in three parts:
+  - [ ] 7.10.1a Boarding, sailing and landing: a hero boards a boat from the shore, sails and lands; boarding and landing each take the rest of the day
+  - [ ] 7.10.1b Sailing rules and cursors: 1500 movement points at sea, no cutting corners of land, the battle on landing next to a monster, the ship and anchor cursors
+  - [ ] 7.10.1c Dimension Door, Fly and Town Portal at sea
+- [ ] 7.10.2 Faster at sea: Navigation and its specialists, the Necklace of Ocean Guidance, the Sea Captain's Hat
+- [ ] 7.10.3 Heroes at sea: meeting and fighting them; a hero beaten in a boat loses it; the beach and ship to ship battlefields (5.3)
+- [ ] 7.10.4 Shipyards, in towns (6.2) and on the map (7.16)
+- [ ] 7.10.5 Lighthouses: Castle's and the map's
+- [ ] 7.10.6 Pickups at sea (7.12), the Ocean Bottle (7.20), and piles and monsters on water
+- [ ] 7.10.7 Visits at sea: Buoy and Mermaids (7.6), Sirens; the sea **Cartographer**: sells a map of all the water for 1000 gold (as the land one, 7.18.3)
+- [ ] 7.10.8 Shipwreck and Derelict Ship (7.13)
+- [ ] 7.10.9 The Whirlpool (7.9)
+- [ ] 7.10.10 Summon Boat, Scuttle Boat and Water Walk (4.8.8); no landing on a hole and no digging at sea (7.11.2)
+- [ ] 7.10.11 Computer players sail (8.4)
 
 ---
 
