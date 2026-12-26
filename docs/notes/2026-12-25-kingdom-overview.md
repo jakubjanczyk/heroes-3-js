@@ -62,7 +62,7 @@ Seven parts, each its own PR. The later ones build on 2.6.1 but not on each othe
 1. **2.6.1 The heroes**: the screen, a row for each hero without artifacts, opening the hero screen from it.
 2. **2.6.2 What a hero's row explains**: status bar texts, the messages and right-click popups of skills, specialty, experience, spell points, morale and luck, and the creatures' popups (built, see below).
 3. **2.6.3 The heroes' artifacts**: equipped, miscellaneous and backpack, with their popups (built, see below).
-4. **2.6.4 The towns**: the two buttons, a row for each town, opening the town.
+4. **2.6.4 The towns**, in three: the list (2.6.4a), the creatures' growth and recruiting (2.6.4b), what the row explains (2.6.4c). Planned below.
 5. **2.6.5 Mines and daily income**.
 6. **2.6.6 Controlled locations**.
 7. **2.6.7 Rearranging from the overview**: creatures and artifacts, also between heroes; with it clicking a creature and its status bar texts, asking to combine artifacts or take a combination apart, and the hero screen shown while the right button is held on a portrait.
@@ -306,3 +306,59 @@ Holding a finger
 
 `tests/behavior/behavior.kingdom-overview.test.js` (added to)
 - an artifact moved to the backpack on the hero screen has moved in the overview
+
+## 2.6.4 The towns (planned 2026-12-26)
+
+### The rules, as checked
+
+Checked against the wiki's copies of the game's text files (`Overview.txt`, `GENRLTXT.TXT`), the user's screenshot of the towns (above) and an open-source engine's overview window. "Engine only" marks what nothing else says.
+
+- **The two buttons** at the bottom right: "View Heroes" and "View Towns", with the help "View the heroes currently under your command." and "View the towns you control." (`Overview.txt`). The one whose list shows is greyed out (screenshot and engine).
+- **Headings:** "Town", "Garrison Hero", "Visiting Hero" (`Overview.txt`).
+- **A row:** picture, name, hall, fort and gold a day; the garrison hero's place and the visiting hero's, each with seven slots in two lines (screenshot and engine). The garrison's creatures stand in the garrison hero's half also with no hero there (engine only).
+- **Creatures:** at the bottom left "Creature Bonuses" with each dwelling's growth ("+29"), at the bottom right "Creatures Available" with how many it has for hire (screenshot; `GENRLTXT.TXT` 265 and 266). The creature shown is the upgraded one once its dwelling is upgraded (engine only).
+- **The gold a day** is the town's own, mines not counted (engine only).
+- **The towns come** in the town list's order (engine only).
+- **Which list opens:** the one last shown, the heroes the first time (engine only).
+- **A click** on the picture opens the town, and leaving it comes back to the overview (engine only).
+- **For 2.6.4b:** a click on a creature of either line opens its recruit window, and the recruits join the garrison (engine only).
+- **For 2.6.4c** (engine only for which text shows where): over a creature "%s growth per week" (`GENRLTXT.TXT` 588); a right click on a growth lists "Weekly %s growth is %d" with "Basic growth" and the other parts (589 to 591); over the hall and the fort their names, and a right click their descriptions.
+
+The engine also has shortcuts of its own (the hall opens the Hall, the fort a window to recruit everything, the gold the Marketplace). They are not in the original, so they are left out.
+
+### What we decided
+
+- Garrison heroes wait for 6.4: the garrison hero's place stays empty and the garrison's creatures stand beside it.
+- Opening a town selects nothing and doesn't move the map, unlike opening a hero: the town screen doesn't need its town selected.
+- The list last shown is remembered until the page is reloaded; nothing is saved.
+- Until 2.6.4b the lower line of a row is left out, so on a desktop the row keeps its height with the line empty.
+- Until 2.6.4c the town's name for the picture's button is all a row says: no status bar text or popup, and a right click on its creatures shows nothing. The two buttons get their status bar texts and help at once, as they are markup only.
+- Moving creatures between the garrison and the hero is 2.6.7.
+
+### For the build (2.6.4a)
+
+- **Refactor first** (small, its own commit): `kingdom-overview-view.module.js` is 361 lines, and drawing a hero's row (`:71` to `:154`, `renderLabelledIcon` to `renderHero`) needs nothing of the module but the document, the hero, the definitions and the picked artifact list. Move it to `app/heroes/presentation/kingdom-overview-hero-row.js`, with the town's row in `kingdom-overview-town-row.js` beside it. `behavior.kingdom-overview*.test.js` cover it.
+- **The row's data:** `viewingPlayersTownIds`, `builtIn`, `townGarrison`, `townType` (`game/heroes/state/towns.js`); `describeTownBox` with `townBuildingsCatalogue` (`game/heroes/town-buildings.js`) for hall, fort and gold; `getGarrison`, `getHeroArmy` (`game/heroes/hero-army.js`); the visiting hero with `heroIdAt` and `heroById`, as `visitingHeroOf` (`town.module.js`); `getTownName` (`entity-behaviors/town.js`), with the scenario's towns kept from `APP_FACT_WORLD_READY` as `town-list.module.js` does.
+- **Drawing:** export `showBuilding` from `app/heroes/presentation/town-box.js` for the hall and fort icons; `.hall-icon` and the fort's look are in `game/ui/hud.css` (`:652`, `:865`), the fort's under `.town-box__fort`. `fillArmySlots` (`hero-box.js`) fills every `.army-slot` it finds from the first, so give it each half of the row, not the row.
+- **The view module:** `showHeroes` becomes "draw the list being shown". The shown list is a variable kept when the overview closes. `openPopup` takes any `.army-slot` for a hero's: a town's slots must not reach `renderCreaturePopup`, or it fails with no hero.
+- **Events:** nothing new or saved. It also produces `APP_COMMAND_TOWN_OPEN_REQUESTED` with `entityId`, and draws the list anew on `APP_FACT_TOWN_LEFT`: one event for everything done in the town.
+- **The town over the overview:** `.town-screen` has `z-index: 20` (`game/ui/town.css:6`), under the overview's 25: raise it to 25, as later screens are appended after it. `town-screen-view.module.js` always uncovers the map on closing: let it uncover only what it covered, as `hero-screen-view.module.js` does with `coversMap`, or the map counts as uncovered under the overview.
+- **Markup** (`index.html:1072`): the headings change with the list (`Hero/Stats`, `Skills` / `Town`, `Garrison Hero`, `Visiting Hero`), the list's label is "Your heroes" or "Your towns", the two buttons stand beside Exit with `data-status` and `data-help`. New `kingdom-overview-town-template`.
+- **Styles:** `game/ui/kingdom-overview.css`. The town's row has three columns; in portrait the halves stand one above the other, as a hero's.
+- **Test helpers:** in `tests/behavior/kingdom-overview.utils.js`, switching lists and reading a town's row; `readArmySlots(container, listName)` and `readTownBox` (`adventure-panels.utils.js:38`, `:83`) read the parts if the row uses the same labels. `leaveTown`, `clickVisitingHeroSlot` and `clickGarrisonSlot` are in `town-screen.utils.js`.
+- **Demo map:** Whitemoon is red's only town. For the screenshots use a scenario of their own with two or three of them.
+- **Work in progress:** PR #383 edits `town-screen-view.module.js` and `events.js`' imports; PR #370, PR #411 and the sessions on 7.10.1a and 7.11.2a may add neighbouring lines to `index.html`.
+
+### Scenarios (2.6.4a, approved)
+
+`tests/behavior/behavior.kingdom-overview-towns.test.js` (new)
+
+- the View Towns button shows the player's towns in the town list's order, without other players' towns
+- the View Heroes button brings the heroes back
+- a town's row shows its name, hall, fort and gold a day
+- a town's row shows the garrison's creatures in their slots
+- a town's row shows the visiting hero and their creatures
+- a town without a fort or a visiting hero shows those places empty
+- opening the overview again shows the list last shown
+- clicking a town's picture opens that town's screen
+- leaving the town comes back to the overview, which shows the creatures moved there
