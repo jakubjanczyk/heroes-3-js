@@ -8,7 +8,9 @@ import {
   APP_FACT_TOWN_CAPTURED,
   APP_FACT_TURN_ENDED,
   APP_FACT_WORLD_READY,
+  APP_UI_CENTER_ON_SELECTION_REQUESTED,
   APP_UI_HERO_SELECTED,
+  APP_UI_NEXT_TOWN_REQUESTED,
   APP_UI_TOWN_SELECTED
 } from '../../events.js'
 import { defineModule } from '../../modules/shared/module-runtime.js'
@@ -46,7 +48,18 @@ export const registerTownListModule = defineModule(
         entityId: townId,
         name: getTownName({ entity: town, definitions })
       })
-      emit(APP_COMMAND_CAMERA_CENTER_ON_TILE, { tile: town.tile })
+      centerOnTown(townId)
+    }
+
+    function centerOnTown(townId) {
+      emit(APP_COMMAND_CAMERA_CENTER_ON_TILE, { tile: townsById.get(townId).tile })
+    }
+
+    function selectNextTown() {
+      const townIds = viewingPlayersTownIds(state.get())
+      if (townIds.length > 0) {
+        selectTown(townIds[(townIds.indexOf(selectedTownId) + 1) % townIds.length])
+      }
     }
 
     function townClickedIn(event) {
@@ -98,6 +111,15 @@ export const registerTownListModule = defineModule(
         ...[APP_FACT_TOWN_CAPTURED, APP_FACT_TOWN_BUILDING_BUILT, APP_FACT_TURN_ENDED].map(
           (type) => ({ type, handler: () => render() })
         ),
+        { type: APP_UI_NEXT_TOWN_REQUESTED, handler: selectNextTown },
+        {
+          type: APP_UI_CENTER_ON_SELECTION_REQUESTED,
+          handler: () => {
+            if (selectedTownId) {
+              centerOnTown(selectedTownId)
+            }
+          }
+        },
         {
           type: APP_UI_HERO_SELECTED,
           handler: () => {
@@ -118,7 +140,9 @@ export const registerTownListModule = defineModule(
       APP_FACT_TOWN_CAPTURED,
       APP_FACT_TOWN_BUILDING_BUILT,
       APP_FACT_TURN_ENDED,
-      APP_UI_HERO_SELECTED
+      APP_UI_HERO_SELECTED,
+      APP_UI_NEXT_TOWN_REQUESTED,
+      APP_UI_CENTER_ON_SELECTION_REQUESTED
     ],
     produces: [
       APP_UI_TOWN_SELECTED,

@@ -69,6 +69,12 @@ export function readTownList() {
     .map((town) => town.getAttribute('aria-label'))
 }
 
+export function readSelectedTownInTownList() {
+  return within(getTownList())
+    .queryAllByRole('button', { pressed: true })
+    .map((town) => town.getAttribute('aria-label'))
+}
+
 export function getTownInfoBox() {
   return screen.getByRole('region', { name: 'Town info' })
 }

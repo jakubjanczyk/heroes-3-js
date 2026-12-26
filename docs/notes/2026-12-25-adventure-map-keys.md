@@ -36,7 +36,7 @@ The roadmap's earlier guesses (Space for the next hero, H for the hero list, T /
 ## The parts
 
 - **10.6.1 The buttons' keys** (built): E, H, M, C, A and O.
-- **10.6.2 Heroes and towns by key**: Z and W, T, and Enter. Planned below.
+- **10.6.2 Heroes and towns by key**: Z and W, T, and Enter. Built, see below.
 - With their features: K (2.6.1), Space (with the monoliths, 7.9), U (7.21), V (4.8.8.5), P and D (7.11), S, L and restart (10.7).
 - Later: I and G for windows that are now a click or two away, zoom, picking a stack in battle.
 
@@ -55,7 +55,7 @@ The roadmap's earlier guesses (Space for the next hero, H for the hero list, T /
 - **Tests**: new `tests/behavior/behavior.adventure-keys.test.js`, and two more in `tests/behavior/behavior.stop-walk.test.js`. Helpers: `pressKey` (`app.utils.js:363`), `expectCalendarDate`, `queryAdventureOptions`, `querySystemOptions`, `readSelectedHeroInHeroList`, `END_TURN_REMINDER` (`adventure-panels.utils.js`), `querySpellBook` (`spell-book.utils.js:6`). `holdKey` (`app.utils.js`) holds a key: user-event's own `{m>3}` leaves `repeat` off, which a browser sets. The existing test that a key stops a walk presses `a`, which is now a shortcut.
 - **Other branches**: PR #405 changes another line of the same button group; PR #370 changes `keyboard-shortcuts.module.js`, which this part leaves alone.
 
-# 10.6.2 Heroes and towns by key (planned 2026-12-26)
+# 10.6.2 Heroes and towns by key (built 2026-12-26)
 
 ## The rules, as checked
 
@@ -71,11 +71,11 @@ The roadmap's earlier guesses (Space for the next hero, H for the hero list, T /
 - A button reached with Tab is still pressed by Enter, a hero's or town's portrait included.
 - T with no town does nothing. Nothing new on the screen, no touch gesture, no new saved fact.
 
-## For the build
+## How it is built (10.6.2)
 
 - **Z and W**: `renderSleepHeroButton()` (`app/heroes/modules/hero-panel.module.js`) sets the button's `aria-keyshortcuts` to Z or W along with its label; `index.html` starts it with Z. The shortcuts' module does the rest.
-- **T and Enter**: `app/modules/keyboard-shortcuts.module.js` asks with two new `ui.*` events (`app/events.js`), beside the Space branch and under the same condition (`canVisitAgain()`, without its "no town selected" part). `town-list.module.js` answers T with its own `selectTown()`, which already centres the map. Enter is answered by `hero-panel.module.js` (`centerOnHero()`, only while `isHeroSelected`) and `town-list.module.js` (only with a `selectedTownId`).
-- **An Enter that closes a window** should not reach the map as things stand: the windows with an Enter listener of their own either stop the event or listen on `window`, after the shortcuts' listener on the document (read in the code, not tried). The last scenario holds that; it is green before the code, so break the condition once to see it go red.
+- **T and Enter**: `app/modules/keyboard-shortcuts.module.js` asks with `ui.nextTown.requested` and `ui.centerOnSelection.requested`, under the same condition as Space (the map on top, no spell waiting for a tile). `town-list.module.js` answers T by selecting the next town, which centres the map. Enter is answered by `hero-panel.module.js` while a hero is selected and by `town-list.module.js` while a town is.
+- **An Enter that closes a window** doesn't reach the map, since the window is still on top when the key arrives. The last scenario holds that.
 - **Tests**: `tests/behavior/behavior.adventure-keys.test.js`. Helpers: `pressKey` (`app.utils.js:367`; Enter is `{Enter}`), `readSleepingHeroesInHeroList`, `readSelectedHeroInHeroList`, `getTownInTownList`, `getTownInfoBox` (`adventure-panels.utils.js`), `getMapViewCentreTile` and `panCamera` (`adventure-map.utils.js:334`, `:317`), `queryTownScreen` (`town-screen.utils.js:14`). `behavior.town-ownership.test.js:164` has a map large enough to centre on a town.
 - **Other branches**: PR #383 changes imports in `town-list.module.js` and `hero-panel.module.js`, and moves the town events to `app/heroes/events.js`; PR #370 changes `keyboard-shortcuts.module.js`; PR #411 adds a template to `index.html`. Expect small conflicts.
 
