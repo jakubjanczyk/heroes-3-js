@@ -1,6 +1,6 @@
 import { describeStack } from './hero-army.js'
 import { describeMonsterGroupInText } from './monster-count.js'
-import { describeTile, getEntityName } from './status-bar-text.js'
+import { describeGround, describeTile, getEntityName } from './status-bar-text.js'
 import { isVisitableObject } from './visitable-objects/definitions.js'
 import { describeVisitableObject } from './visitable-objects/visits.js'
 
@@ -28,7 +28,7 @@ function describeFlag({ ownerColorName, drawnResourceName }) {
 // object each hero uses once says what it gives and whether the selected hero has used it.
 export function getInfoPopupLines({
   entity,
-  terrainName,
+  ground,
   definitions,
   ownerColorName = null,
   drawnResourceName = null,
@@ -39,6 +39,10 @@ export function getInfoPopupLines({
   refugees = null,
   guardedByText = null
 }) {
+  if (!entity) {
+    return describeGround(ground)
+  }
+
   if (isVisitableObject(entity)) {
     return [
       getEntityName({ entity, definitions }),
@@ -47,15 +51,15 @@ export function getInfoPopupLines({
     ]
   }
 
-  if (entity?.kind === 'BORDER_GUARD') {
+  if (entity.kind === 'BORDER_GUARD') {
     return [getEntityName({ entity, definitions }), ...(visitedText ? [visitedText] : [])]
   }
 
-  if (entity?.kind === 'HILL_FORT') {
+  if (entity.kind === 'HILL_FORT') {
     return [getEntityName({ entity, definitions }), definitions.hillForts[entity.type].description]
   }
 
-  if (entity?.kind === 'UNIVERSITY') {
+  if (entity.kind === 'UNIVERSITY') {
     return [
       getEntityName({ entity, definitions }),
       definitions.universities[entity.type].description,
@@ -63,14 +67,14 @@ export function getInfoPopupLines({
     ]
   }
 
-  if (entity?.kind === 'REFUGEE_CAMP') {
+  if (entity.kind === 'REFUGEE_CAMP') {
     return [
       getEntityName({ entity, definitions }),
       ...(refugees ? [`${refugees.count} ${refugees.name}`] : [])
     ]
   }
 
-  const name = describeTile({ entity, terrainName, definitions, exactCount })
+  const name = describeTile({ entity, definitions, exactCount })
   return [
     name,
     ...describeFlag({ ownerColorName, drawnResourceName }),

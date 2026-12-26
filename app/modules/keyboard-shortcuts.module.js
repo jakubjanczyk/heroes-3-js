@@ -2,9 +2,11 @@ import {
   APP_COMMAND_OBJECT_REVISIT_REQUESTED,
   APP_FACT_HERO_SELECTED,
   APP_FACT_WORLD_READY,
+  APP_UI_CENTER_ON_SELECTION_REQUESTED,
   APP_UI_HERO_SELECTED,
   APP_UI_MAP_AIMING_ENDED,
   APP_UI_MAP_AIMING_STARTED,
+  APP_UI_NEXT_TOWN_REQUESTED,
   APP_UI_TOWN_SELECTED
 } from '../events.js'
 import { defineModule } from './shared/module-runtime.js'
@@ -12,6 +14,10 @@ import { defineModule } from './shared/module-runtime.js'
 const OPEN_DIALOGS = '[role="dialog"][aria-modal="true"], [role="alertdialog"][aria-modal="true"]'
 const MESSAGE_ON_TOP = 'dialog[open]'
 const ADVENTURE_PANEL = '.adventure-panel'
+const MAP_REQUESTS_BY_KEY = {
+  T: APP_UI_NEXT_TOWN_REQUESTED,
+  Enter: APP_UI_CENTER_ON_SELECTION_REQUESTED
+}
 
 function keyName(key) {
   if (key === ' ') {
@@ -28,7 +34,8 @@ const pressesFocusedButton = (event) =>
 
 // A key presses the enabled button listing it in `aria-keyshortcuts` on the top screen: an open
 // message, else the last open dialog, else the adventure panel. So a shortcut works exactly when a
-// click would. Space, which no button lists, visits again what the selected hero stands on.
+// click would. The map's own keys, which no button lists: Space visits again
+// what the selected hero stands on, T selects the next town and Enter centres on the selection.
 export const registerKeyboardShortcutsModule = defineModule(
   ({ emit, env }) => {
     const document = env.document
@@ -50,8 +57,14 @@ export const registerKeyboardShortcutsModule = defineModule(
       )
     }
 
-    function canVisitAgain() {
-      return findTopScreen() === adventurePanel && !isTownSelected && !isAiming
+    function findMapRequestFor(key) {
+      if (findTopScreen() !== adventurePanel || isAiming) {
+        return null
+      }
+      if (key === 'Space') {
+        return isTownSelected ? null : APP_COMMAND_OBJECT_REVISIT_REQUESTED
+      }
+      return MAP_REQUESTS_BY_KEY[key] ?? null
     }
 
     function pressButtonFor(event) {
@@ -108,9 +121,10 @@ export const registerKeyboardShortcutsModule = defineModule(
               return
             }
 
-            if (event.key === ' ' && canVisitAgain()) {
+            const mapRequest = findMapRequestFor(keyName(event.key))
+            if (mapRequest) {
               event.preventDefault()
-              emit(APP_COMMAND_OBJECT_REVISIT_REQUESTED, {})
+              emit(mapRequest, {})
               return
             }
 
@@ -131,6 +145,10 @@ export const registerKeyboardShortcutsModule = defineModule(
       APP_UI_MAP_AIMING_STARTED,
       APP_UI_MAP_AIMING_ENDED
     ],
-    produces: [APP_COMMAND_OBJECT_REVISIT_REQUESTED]
+    produces: [
+      APP_COMMAND_OBJECT_REVISIT_REQUESTED,
+      APP_UI_NEXT_TOWN_REQUESTED,
+      APP_UI_CENTER_ON_SELECTION_REQUESTED
+    ]
   }
 )

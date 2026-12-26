@@ -23,6 +23,10 @@ export function getRoadOn(x, y) {
   return document.querySelector(`.road[data-x="${x}"][data-y="${y}"]`)
 }
 
+export function queryHoleOn(x, y) {
+  return document.querySelector(`.hole[data-x="${x}"][data-y="${y}"]`)
+}
+
 export function getHeroEntity(heroId = 'hero-1') {
   return document.querySelector(`.entity--hero[data-entity-id="${heroId}"]`)
 }

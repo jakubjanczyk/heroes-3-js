@@ -8,6 +8,8 @@ export const APP_COMMAND_MAP_TILE_AIMED = 'command.mapTile.aimed'
 export const APP_COMMAND_HERO_TELEPORT_REQUESTED = 'command.hero.teleport.requested'
 // The selected hero visits what they stand on, without a step.
 export const APP_COMMAND_OBJECT_REVISIT_REQUESTED = 'command.object.revisit.requested'
+// The selected hero digs for the Grail where they stand.
+export const APP_COMMAND_HERO_DIG_REQUESTED = 'command.hero.dig.requested'
 export const APP_COMMAND_MOVE_CONTINUE_REQUESTED = 'command.move.continue.requested'
 export const APP_COMMAND_MOVE_STOP_REQUESTED = 'command.move.stop.requested'
 export const APP_COMMAND_ROUTE_REQUESTED = 'command.route.requested'
@@ -236,6 +238,7 @@ export const APP_FACT_MAP_OBJECT_VALUES_ROLLED = 'fact.mapObject.values.rolled'
 export const APP_FACT_MAP_REVEALED = 'fact.map.revealed'
 // The Grail's tile, and how far from the middle of the puzzle map its cross stands.
 export const APP_FACT_GRAIL_BURIED = 'fact.grail.buried'
+export const APP_FACT_HOLE_DUG = 'fact.hole.dug'
 export const APP_FACT_HERO_BONUS_OBJECT_VISITED = 'fact.hero.bonusObject.visited'
 export const APP_FACT_QUEST_COMPLETED = 'fact.quest.completed'
 export const APP_FACT_HERO_SPELL_POINTS_RESTORED = 'fact.hero.spellPoints.restored'
@@ -306,6 +309,9 @@ export const APP_UI_TOWN_UPDATED = 'ui.town.updated'
 // With a town selected instead of the hero, clicking the map does not move the hero.
 export const APP_UI_TOWN_SELECTED = 'ui.town.selected'
 export const APP_UI_HERO_SELECTED = 'ui.hero.selected'
+export const APP_UI_NEXT_TOWN_REQUESTED = 'ui.nextTown.requested'
+// The map centres on the selected hero, or on the selected town.
+export const APP_UI_CENTER_ON_SELECTION_REQUESTED = 'ui.centerOnSelection.requested'
 // The player clicked the selected hero on the map, when the map takes clicks.
 export const APP_UI_SELECTED_HERO_CLICKED = 'ui.selectedHero.clicked'
 export const APP_UI_HERO_SCREEN_OPEN_REQUESTED = 'ui.heroScreen.openRequested'
@@ -418,6 +424,7 @@ const APP_PERSISTED_FACT_TYPES = new Set([
   APP_FACT_MAP_OBJECT_VALUES_ROLLED,
   APP_FACT_MAP_REVEALED,
   APP_FACT_GRAIL_BURIED,
+  APP_FACT_HOLE_DUG,
   APP_FACT_HERO_BONUS_OBJECT_VISITED,
   APP_FACT_QUEST_COMPLETED,
   APP_FACT_HERO_SPELL_POINTS_RESTORED,

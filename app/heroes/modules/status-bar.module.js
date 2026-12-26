@@ -41,7 +41,7 @@ export const registerStatusBarModule = defineModule(
             showText(
               getStatusBarText({
                 entity: withQuestGiverName(state.get(), entity, definitions),
-                terrainName: mapObjects.getTerrainName(tile),
+                ground: mapObjects.getGroundAt(tile),
                 definitions,
                 visitedText: visitedText(state.get(), entity, definitions),
                 exactCount: seenThroughVisions(state.get(), entity, definitions)
