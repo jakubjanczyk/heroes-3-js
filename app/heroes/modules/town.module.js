@@ -9,7 +9,7 @@ import {
 import { describeCreatureWindows } from '../../../game/heroes/creature-window.js'
 import { getTownName } from '../../../game/heroes/entity-behaviors/town.js'
 import { describeFort } from '../../../game/heroes/fort-window.js'
-import { getHeroArmy, getTownGarrison } from '../../../game/heroes/hero-army.js'
+import { getGarrison, getHeroArmy } from '../../../game/heroes/hero-army.js'
 import { upgradeOfStack } from '../../../game/heroes/state/armies.js'
 import { buildingContextOf } from '../../../game/heroes/state/building-context.js'
 import { heroById } from '../../../game/heroes/state/hero-details.js'
@@ -276,7 +276,7 @@ export const registerTownModule = defineModule(
         entityId: openTownId,
         townType: townType(current, openTownId),
         name: nameOf(openTownId),
-        garrison: getTownGarrison({
+        garrison: getGarrison({
           entity: { garrison: townGarrison(current, openTownId) },
           definitions
         }),

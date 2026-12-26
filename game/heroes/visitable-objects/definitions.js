@@ -3,6 +3,7 @@ import { TOWN_BUILDING_KIND, townBuildingVisit } from '../town-visit-bonuses.js'
 
 const DEFINITIONS_KEY_BY_KIND = Object.freeze({
   BONUS_OBJECT: 'bonusObjects',
+  EVENT: 'events',
   RESOURCE_GENERATOR: 'resourceGenerators'
 })
 
@@ -18,6 +19,19 @@ export function visitableDefinition(definitions, { kind, type, townType, buildin
     return townBuildingVisit(definitions, townType, buildingId) ?? {}
   }
   return definitions?.[DEFINITIONS_KEY_BY_KIND[kind]]?.[type] ?? {}
+}
+
+export const mapSoldBy = (definition) => definition.reveals?.terrain ?? null
+
+export function revealCentres(scenario, definitions, entity) {
+  const definition = visitableDefinition(definitions, entity)
+  const { reveals } = definition
+  if (!reveals || mapSoldBy(definition)) {
+    return []
+  }
+  return reveals.around
+    ? scenario.entities.filter(({ type }) => type === reveals.around).map(({ tile }) => tile)
+    : [entity.tile]
 }
 
 export function visitableFootprint(definitions, entity) {

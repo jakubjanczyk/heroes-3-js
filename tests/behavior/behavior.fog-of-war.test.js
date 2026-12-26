@@ -17,6 +17,7 @@ import {
   readPreviewPathTiles
 } from './adventure-map.utils.js'
 import {
+  clickEndTurn,
   closeInteractionModal,
   closeLevelUpPopup,
   expectStatusBarText,
@@ -36,7 +37,9 @@ import {
   aMonster,
   aScenario,
   aTown,
-  aTreasureChest
+  aTownDefinition,
+  aTreasureChest,
+  WALKER
 } from './builders.js'
 import { GRASS, ROCK } from './terrain-codes.js'
 import { buildInTown, enterTownAt, leaveTown } from './town-screen.utils.js'
@@ -143,6 +146,66 @@ async function buildALookoutTowerInTheTown(user) {
   await buildInTown(user, 'Lookout Tower')
   await leaveTown(user)
 }
+
+const COMPUTER_TURN_MS = 2000
+const COVERING_TOWN = { x: 20, y: 2 }
+const COVERED_ON_ITS_ROW = [14, 26]
+const JUST_BEYOND_THE_COVER = [13, 27]
+const LOOKOUT_TOWN = { x: 35, y: 2 }
+const FARTHEST_COVERED_TILE_SEEN_FROM_IT = { x: 19, y: 2 }
+const TOO_STRONG = [{ creature: WALKER, count: 1000 }]
+
+const aCoveringTown = ({ x, y } = COVERING_TOWN) =>
+  aTown().withId('covering-town').withBuildings(['SHROUD']).withGarrison(TOO_STRONG).at(x, y)
+
+const aCoveredScenario = ({ hero = { x: 5, y: 2 }, town, others = [] }) =>
+  aFoggyScenario()
+    .withSize(60, 5)
+    .withEntities(
+      aHero().at(hero.x, hero.y),
+      aBonusObject()
+        .withType('WATCHTOWER')
+        .at(hero.x, hero.y - 1),
+      town,
+      ...others
+    )
+    .withDefinitions({
+      ...gameDefinitions,
+      towns: {
+        CASTLE: aTownDefinition()
+          .withBuildings({
+            SHROUD: { name: 'Shroud', cost: { GOLD_PILE: 1000 }, coversRadius: 6 },
+            LOOKOUT_TOWER: { name: 'Lookout Tower', cost: { GOLD_PILE: 1000 }, sightRadius: 16 }
+          })
+          .build()
+      },
+      bonusObjects: {
+        WATCHTOWER: {
+          name: 'Watchtower',
+          visits: 'always',
+          reveals: { radius: 35 },
+          messages: { gives: 'You see distant lands.' }
+        }
+      }
+    })
+
+async function setupCoveredApp({ hero = { x: 5, y: 2 }, ...rest }) {
+  const session = {
+    eventLog: createMemoryEventLog(),
+    loadGameOptions: aCoveredScenario({ hero, ...rest }).build()
+  }
+  const { user } = await setupMovementBehaviorApp(session)
+  await confirmMove(user, hero.x, hero.y - 1)
+  await closeInteractionModal(user)
+  return { user, reload: () => setupMovementBehaviorApp(session) }
+}
+
+async function endTurn(user) {
+  await clickEndTurn(user)
+  await waitMs(COMPUTER_TURN_MS)
+}
+
+const exploredOnTheCoveringTownsRow = (xs) => xs.map((x) => isTileExplored(x, COVERING_TOWN.y))
 
 describe('fog of war behavior', () => {
   test('given a new game when the map renders then tiles beyond the hero sight are covered in black', async () => {
@@ -376,6 +439,124 @@ describe('fog of war behavior', () => {
       await setupMovementBehaviorApp(session)
 
       expect(exploredOnTheTownsRow(SEEN_FROM_THE_LOOKOUT_TOWER)).toEqual([true, true])
+    })
+  })
+
+  describe('a town that covers the land around it', () => {
+    test("another player's town covers the explored tiles within its radius and none beyond it once the player ends their turn", async () => {
+      const { user } = await setupCoveredApp({ town: aCoveringTown().ownedBy('blue') })
+      expect(exploredOnTheCoveringTownsRow(COVERED_ON_ITS_ROW)).toEqual([true, true])
+
+      await endTurn(user)
+
+      expect(exploredOnTheCoveringTownsRow(COVERED_ON_ITS_ROW)).toEqual([false, false])
+      expect(exploredOnTheCoveringTownsRow(JUST_BEYOND_THE_COVER)).toEqual([true, true])
+    })
+
+    test("the tiles the player's hero sees stay explored", async () => {
+      const { user } = await setupCoveredApp({
+        hero: { x: 12, y: 3 },
+        town: aCoveringTown().ownedBy('blue')
+      })
+
+      await endTurn(user)
+
+      expect(isTileExplored(17, 3)).toBe(true)
+      expect(isTileExplored(18, 3)).toBe(false)
+    })
+
+    test("the tiles around the player's own town and mine stay explored", async () => {
+      const { user } = await setupCoveredApp({
+        town: aCoveringTown().ownedBy('blue'),
+        others: [aTown().ownedByPlayer().at(29, 2), aMine().ownedByPlayer().at(14, 4)]
+      })
+
+      await endTurn(user)
+
+      expect(isTileExplored(24, 2)).toBe(true)
+      expect(isTileExplored(23, 2)).toBe(false)
+      expect(isTileExplored(17, 4)).toBe(true)
+      expect(isTileExplored(18, 4)).toBe(false)
+    })
+
+    test('tiles the player explores again are covered again the next day', async () => {
+      const { user } = await setupCoveredApp({ town: aCoveringTown().ownedBy('blue') })
+      await endTurn(user)
+      await confirmMove(user, 9, 2)
+      await confirmMove(user, 5, 2)
+      expect(isTileExplored(14, 2)).toBe(true)
+
+      await endTurn(user)
+
+      expect(isTileExplored(14, 2)).toBe(false)
+    })
+
+    test('a hero walking back uncovers the tiles', async () => {
+      const { user } = await setupCoveredApp({ town: aCoveringTown().ownedBy('blue') })
+      await endTurn(user)
+
+      await confirmMove(user, 9, 2)
+
+      expect(isTileExplored(14, 2)).toBe(true)
+      expect(isTileExplored(15, 2)).toBe(false)
+    })
+
+    test("the player's own town covers nothing for the player", async () => {
+      const { user } = await setupCoveredApp({ town: aCoveringTown().ownedByPlayer() })
+
+      await endTurn(user)
+
+      expect(exploredOnTheCoveringTownsRow(COVERED_ON_ITS_ROW)).toEqual([true, true])
+    })
+
+    test('a neutral town covers nothing', async () => {
+      const { user } = await setupCoveredApp({ town: aCoveringTown() })
+
+      await endTurn(user)
+
+      expect(exploredOnTheCoveringTownsRow(COVERED_ON_ITS_ROW)).toEqual([true, true])
+    })
+
+    test("a Lookout Tower's tiles within the radius are explored again when the player's turn starts", async () => {
+      const { x, y } = FARTHEST_COVERED_TILE_SEEN_FROM_IT
+      const { user } = await setupCoveredApp({
+        town: aCoveringTown().ownedBy('blue'),
+        others: [
+          aTown()
+            .ownedByPlayer()
+            .withBuildings(['LOOKOUT_TOWER'])
+            .at(LOOKOUT_TOWN.x, LOOKOUT_TOWN.y)
+        ]
+      })
+
+      await endTurn(user)
+
+      expect(isTileExplored(x, y)).toBe(true)
+      expect(isTileExplored(x - 1, y)).toBe(false)
+    })
+
+    test('a route drawn over tiles that are then covered goes away', async () => {
+      const twoDaysAway = { x: 22, y: 4 }
+      const { user } = await setupCoveredApp({
+        hero: { x: 0, y: 3 },
+        town: aCoveringTown({ x: 24, y: 2 }).ownedBy('blue')
+      })
+      await confirmMove(user, twoDaysAway.x, twoDaysAway.y)
+      expect(readPreviewPathTiles()).toContainEqual(twoDaysAway)
+
+      await endTurn(user)
+
+      expectNoPreview()
+    })
+
+    test('the tiles are still covered after a reload', async () => {
+      const { user, reload } = await setupCoveredApp({ town: aCoveringTown().ownedBy('blue') })
+      await endTurn(user)
+
+      await reload()
+
+      expect(exploredOnTheCoveringTownsRow(COVERED_ON_ITS_ROW)).toEqual([false, false])
+      expect(exploredOnTheCoveringTownsRow(JUST_BEYOND_THE_COVER)).toEqual([true, true])
     })
   })
 

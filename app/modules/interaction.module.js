@@ -1,5 +1,6 @@
 import { createEntityBehaviors } from '../../game/domain/entity-behaviors.js'
 import { firstHeroIdOf, heroEntity, heroOwner, viewingPlayer } from '../../game/state/queries.js'
+import { createMapEntities } from '../../game/systems/map-entities.js'
 import {
   APP_FACT_ENTITY_REMOVED,
   APP_FACT_INTERACTION_REACHED,
@@ -25,7 +26,7 @@ export const registerInteractionModule = defineModule(
     const entityBehaviors = createEntityBehaviors(config?.content?.entityBehaviors)
     const random =
       typeof config?.interactionRandom === 'function' ? config.interactionRandom : Math.random
-    let entitiesById = new Map()
+    const mapEntities = createMapEntities(state.get)
     let definitions = {}
     let factsOnModalClosed = []
     // For a modal that asks the player to choose: what to emit for each choice, before
@@ -79,7 +80,7 @@ export const registerInteractionModule = defineModule(
 
     function resolve(interaction, fallbackTile) {
       const entity =
-        entitiesById.get(interaction?.entityId) ?? heroEntity(state.get(), interaction?.entityId)
+        mapEntities.byId(interaction?.entityId) ?? heroEntity(state.get(), interaction?.entityId)
       if (!entity) {
         return
       }
@@ -126,7 +127,7 @@ export const registerInteractionModule = defineModule(
           type: APP_FACT_WORLD_READY,
           handler: (event) => {
             const world = event.detail
-            entitiesById = new Map(world.scenario.entities.map((entity) => [entity.id, entity]))
+            mapEntities.onWorldReady(world)
             definitions = world.definitions ?? {}
             factsOnModalClosed = []
             eventsByChoice = {}

@@ -9,11 +9,13 @@ import {
   getTerrainTile,
   queryMinimapHeroMarker
 } from './adventure-map.utils.js'
+import { answerMessage, clickEndTurn, closeInteractionModal } from './adventure-panels.utils.js'
 import {
   createMemoryEventLog,
   flushMicrotasks,
   readGameData,
-  setupMovementBehaviorApp
+  setupMovementBehaviorApp,
+  waitMs
 } from './app.utils.js'
 import { loadAppStyles } from './app-styles.js'
 import {
@@ -24,14 +26,18 @@ import {
   waitForBattleResults
 } from './battle.utils.js'
 import {
+  aBonusObject,
   aDwelling,
+  aGarrison,
   aHero,
   aMine,
   aMonster,
   anObstacle,
   aResource,
   aScenario,
-  aTown
+  aTown,
+  aTownDefinition,
+  WALKER
 } from './builders.js'
 import { ALL_TERRAINS, GRASS, SAND } from './terrain-codes.js'
 
@@ -39,6 +45,8 @@ const PLAYER_RED = 'rgb(255, 0, 0)'
 const PLAYER_BLUE = 'rgb(49, 82, 255)'
 const NEUTRAL_GREY = 'rgb(132, 132, 132)'
 const BLACK = 'rgb(0, 0, 0)'
+
+const COMPUTER_TURN_MS = 2000
 
 // The tiles a Guardhouse whose entrance is at (2, 1) blocks.
 const GUARDHOUSE_TILES = [
@@ -59,6 +67,29 @@ const GUARDHOUSE_DEFINITIONS = {
     }
   }
 }
+
+const GARRISON_TILES = [
+  [1, 1],
+  [2, 1],
+  [3, 1]
+]
+
+const aGarrisonScenario = (garrison) =>
+  aScenario()
+    .withSize(5, 3)
+    .withEntities(aHero().at(2, 2), garrison.at(2, 1))
+    .withDefinitions({
+      garrisons: {
+        GARRISON: {
+          name: 'Garrison',
+          footprint: [
+            { x: -1, y: 0 },
+            { x: 1, y: 0 }
+          ]
+        }
+      }
+    })
+    .build()
 
 const DEFAULT_MINIMAP_BOUNDS = {
   left: 0,
@@ -395,6 +426,37 @@ describe('minimap behavior', () => {
       expect(colours).toEqual(new Array(3).fill(PLAYER_RED))
     })
 
+    test('given a neutral garrison when the minimap renders then its three tiles are drawn neutral grey', async () => {
+      await loadAppStyles()
+      await setupApp(aGarrisonScenario(aGarrison()))
+
+      const colours = GARRISON_TILES.map(([x, y]) => backgroundOf(getMinimapTile(x, y)))
+
+      expect(colours).toEqual(new Array(3).fill(NEUTRAL_GREY))
+    })
+
+    test("given another player's garrison when the minimap renders then its tiles are drawn in that player's colour", async () => {
+      await loadAppStyles()
+      await setupApp(aGarrisonScenario(aGarrison().ownedBy('blue')))
+
+      const colours = GARRISON_TILES.map(([x, y]) => backgroundOf(getMinimapTile(x, y)))
+
+      expect(colours).toEqual(new Array(3).fill(PLAYER_BLUE))
+    })
+
+    test('given an empty blue garrison when the hero walks through it then its tiles turn the player colour', async () => {
+      await loadAppStyles()
+      await setupApp(aGarrisonScenario(aGarrison().ownedBy('blue')))
+
+      confirmTileClickByDispatch(2, 0)
+      await waitMs()
+
+      expectHeroAt(2, 0)
+      const colours = GARRISON_TILES.map(([x, y]) => backgroundOf(getMinimapTile(x, y)))
+
+      expect(colours).toEqual(new Array(3).fill(PLAYER_RED))
+    })
+
     test('given a town when the minimap renders then its marker is neutral grey', async () => {
       await loadAppStyles()
       await setupApp(aScenario().withSize(8, 7).withEntities(aHero(), aTown().at(4, 3)).build())
@@ -491,6 +553,149 @@ describe('minimap behavior', () => {
       )
 
       expect(queryMinimapHeroMarker('hero-2')).toBeNull()
+    })
+
+    const aWatchtowerScenario = (...entities) =>
+      aFoggyScenario()
+        .withEntities(aHero().at(2, 2), aBonusObject().withType('WATCHTOWER').at(2, 1), ...entities)
+        .withDefinitions({
+          bonusObjects: {
+            WATCHTOWER: {
+              name: 'Watchtower',
+              visits: 'always',
+              reveals: { radius: 8 },
+              messages: { gives: 'You see distant lands.' }
+            }
+          }
+        })
+
+    async function visitTheWatchtower() {
+      confirmTileClickByDispatch(2, 1)
+      await flushMicrotasks()
+    }
+
+    test('given a town on the tiles an object reveals when the hero visits the object then the town gets its marker', async () => {
+      await setupApp(aWatchtowerScenario(aTown().at(9, 2)).build())
+      expect(getTownDots()).toHaveLength(0)
+
+      await visitTheWatchtower()
+
+      expect(getTownDots().map(getMinimapDotTile)).toEqual([{ x: 9, y: 2 }])
+    })
+
+    test("given another player's hero on the tiles an object reveals when the hero visits the object then that hero gets a marker", async () => {
+      await setupApp(aWatchtowerScenario(aHero().withId('hero-2').ownedBy('blue').at(9, 1)).build())
+      expect(queryMinimapHeroMarker('hero-2')).toBeNull()
+
+      await visitTheWatchtower()
+
+      expect(getMinimapDotTile(queryMinimapHeroMarker('hero-2'))).toEqual({ x: 9, y: 1 })
+    })
+
+    const COVERED_BY_THE_BLUE_TOWN = { x: 9, y: 1 }
+
+    async function setupCoveredApp(entities = [], tiles = new Array(30 * 3).fill(GRASS)) {
+      const { definitions } = aWatchtowerScenario().build()
+      const { user } = await setupApp(
+        aWatchtowerScenario(
+          aTown()
+            .withId('covering-town')
+            .ownedBy('blue')
+            .withBuildings(['SHROUD'])
+            .withGarrison([{ creature: WALKER, count: 1000 }])
+            .at(14, 2),
+          ...entities
+        )
+          .withTiles(tiles)
+          .withDefinitions({
+            ...definitions,
+            towns: {
+              CASTLE: aTownDefinition()
+                .withBuildings({
+                  SHROUD: { name: 'Shroud', cost: { GOLD_PILE: 1000 }, coversRadius: 6 }
+                })
+                .build()
+            }
+          })
+          .build()
+      )
+      await visitTheWatchtower()
+      await closeInteractionModal(user)
+      return {
+        endTurn: async () => {
+          await clickEndTurn(user)
+          await waitMs(COMPUTER_TURN_MS)
+        }
+      }
+    }
+
+    test("given explored tiles another player's town covers when the player ends their turn then they are drawn black again", async () => {
+      await loadAppStyles()
+      const { endTurn } = await setupCoveredApp()
+      const { x, y } = COVERED_BY_THE_BLUE_TOWN
+      expect(backgroundOf(getMinimapTile(x, y))).not.toBe(BLACK)
+
+      await endTurn()
+
+      expect(backgroundOf(getMinimapTile(x, y))).toBe(BLACK)
+    })
+
+    test("given a town on tiles another player's town covers when the player ends their turn then it loses its marker", async () => {
+      const { endTurn } = await setupCoveredApp([aTown().at(9, 2)])
+      expect(getTownDots().map(getMinimapDotTile)).toEqual([{ x: 9, y: 2 }])
+
+      await endTurn()
+
+      expect(getTownDots()).toHaveLength(0)
+    })
+
+    test("given another player's hero on tiles that player's town covers when the player ends their turn then the hero loses their marker", async () => {
+      const { x, y } = COVERED_BY_THE_BLUE_TOWN
+      const { endTurn } = await setupCoveredApp(
+        [aHero().withId('hero-2').ownedBy('blue').at(x, y)],
+        aFoggyScenario().withRockAround(x, y).build().tiles
+      )
+      expect(queryMinimapHeroMarker('hero-2')).toBeTruthy()
+
+      await endTurn()
+
+      expect(queryMinimapHeroMarker('hero-2')).toBeNull()
+    })
+
+    test('given a town on the land a bought map reveals when the player buys the map then the town gets its marker', async () => {
+      const { user } = await setupApp(
+        aFoggyScenario()
+          .withEntities(
+            aHero().at(2, 2),
+            aBonusObject().withType('MAP_SELLER').at(2, 1),
+            aTown().at(25, 2)
+          )
+          .withStartingResources({ GOLD_PILE: 700 })
+          .withDefinitions({
+            bonusObjects: {
+              MAP_SELLER: {
+                name: 'Map Seller',
+                visits: 'oncePerPlayerOfKind',
+                cost: { GOLD_PILE: 700 },
+                asksFirst: true,
+                reveals: { terrain: 'land' },
+                messages: {
+                  offer: 'A map for 700 gold?',
+                  tooPoor: 'Come back with 700 gold.',
+                  visited: 'You have all my maps.'
+                }
+              }
+            }
+          })
+          .build()
+      )
+      confirmTileClickByDispatch(2, 1)
+      await flushMicrotasks()
+      expect(getTownDots()).toHaveLength(0)
+
+      await answerMessage(user, 'Yes')
+
+      expect(getTownDots().map(getMinimapDotTile)).toEqual([{ x: 25, y: 2 }])
     })
 
     test('given a dwelling when the minimap renders then its tiles are drawn neutral grey', async () => {

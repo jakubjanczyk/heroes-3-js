@@ -23,12 +23,23 @@ export function getRoadOn(x, y) {
   return document.querySelector(`.road[data-x="${x}"][data-y="${y}"]`)
 }
 
+export function queryHoleOn(x, y) {
+  return document.querySelector(`.hole[data-x="${x}"][data-y="${y}"]`)
+}
+
 export function getHeroEntity(heroId = 'hero-1') {
   return document.querySelector(`.entity--hero[data-entity-id="${heroId}"]`)
 }
 
 export function getMonsterEntity(entityId = 'monster-1') {
   return document.querySelector(`.entity--monster[data-entity-id="${entityId}"]`)
+}
+
+export function readMonsterTiles() {
+  return [...document.querySelectorAll('.entity-layer .entity--monster')].map(({ dataset }) => ({
+    x: Number(dataset.tileX),
+    y: Number(dataset.tileY)
+  }))
 }
 
 export function getResourceEntity(entityId = 'resource-1') {
@@ -55,6 +66,10 @@ export function getMineEntity(entityId = 'mine-1') {
   return document.querySelector(`.entity--mine[data-entity-id="${entityId}"]`)
 }
 
+export function getGarrisonEntity(entityId = 'garrison-1') {
+  return document.querySelector(`.entity--garrison[data-entity-id="${entityId}"]`)
+}
+
 export function getDwellingEntity(entityId = 'dwelling-1') {
   return document.querySelector(`.entity--dwelling[data-entity-id="${entityId}"]`)
 }
@@ -75,6 +90,10 @@ export function getBonusObjectEntity(entityId = 'bonus-1') {
 // The name written on a Learning Stone, Mercenary Camp and the like while it has no picture.
 export function readBonusObjectName(entityId = 'bonus-1') {
   return getBonusObjectEntity(entityId)?.textContent ?? null
+}
+
+export function getEventEntity(entityId = 'event-1') {
+  return document.querySelector(`[data-entity-id="${entityId}"]`)
 }
 
 export function getArtifactEntity(entityId = 'artifact-1') {

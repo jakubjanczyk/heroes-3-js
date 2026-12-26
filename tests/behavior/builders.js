@@ -190,6 +190,9 @@ export const aMoat = () =>
 export const aMine = () =>
   builder({ id: 'mine-1', kind: 'MINE', type: 'GOLD_MINE', tile: { x: 1, y: 0 } }, (mine) => ({
     ...placeable(mine),
+    withCreatures(stacks) {
+      mine.garrison = stacks
+    },
     ownedByPlayer() {
       mine.owner = 'red'
     },
@@ -227,6 +230,18 @@ export const aBonusObject = () =>
     placeable
   )
 
+// An invisible event tile: it happens once, for every player, unless told otherwise.
+export const anEvent = () =>
+  builder({ id: 'event-1', kind: 'EVENT', type: 'EVENT', tile: { x: 1, y: 0 } }, (event) => ({
+    ...placeable(event),
+    forPlayers(...players) {
+      event.players = players
+    },
+    onEveryVisit() {
+      event.everyVisit = true
+    }
+  }))
+
 // Its type is a key of the scenario's own `borderGuards` definitions.
 export const aBorderGuard = () =>
   builder(
@@ -234,10 +249,44 @@ export const aBorderGuard = () =>
     placeable
   )
 
+// Its type is a key of the scenario's own `garrisons` definitions; the tile is its entrance.
+export const aGarrison = () =>
+  builder(
+    { id: 'garrison-1', kind: 'GARRISON', type: 'GARRISON', tile: { x: 1, y: 0 } },
+    (garrison) => ({
+      ...placeable(garrison),
+      withCreatures(stacks) {
+        garrison.garrison = stacks
+      },
+      ownedBy(player) {
+        garrison.owner = player
+      },
+      whoseCreaturesStay() {
+        garrison.creaturesStay = true
+      }
+    })
+  )
+
+// The tile is its entrance, the right of its two tiles. The prisoner is a built hero.
+export const aPrison = () =>
+  builder({ id: 'prison-1', kind: 'PRISON', type: 'PRISON', tile: { x: 1, y: 0 } }, (prison) => ({
+    ...placeable(prison),
+    holding({ tile: _tile, kind: _kind, type: _type, ...prisoner }) {
+      prison.prisoner = prisoner
+    }
+  }))
+
 // The tile is its entrance, the right of its two tiles.
 export const aDenOfThieves = () =>
   builder(
     { id: 'den-1', kind: 'DEN_OF_THIEVES', type: 'DEN_OF_THIEVES', tile: { x: 1, y: 0 } },
+    placeable
+  )
+
+// Its type is a key of the scenario's own `monoliths` definitions; the tile is its entrance.
+export const aMonolith = () =>
+  builder(
+    { id: 'monolith-1', kind: 'MONOLITH', type: 'MONOLITH_TWO_WAY_1', tile: { x: 1, y: 0 } },
     placeable
   )
 
@@ -390,6 +439,13 @@ export const aSpellDefinition = () =>
       }
     })
   )
+
+// On day 2, once, for every player, unless told otherwise; an event of the scenario or of a town.
+export const aTimedEvent = (event = {}) => ({
+  day: 2,
+  message: 'A stranger was seen on the road.',
+  ...event
+})
 
 export const aScenario = () =>
   builder(

@@ -10,6 +10,8 @@ export const TOWN_PORTAL_PROMPT = 'Select the town to teleport to.'
 
 export const DIMENSION_DOOR_FAILED_TEXT = 'Dimension Door failed!'
 
+export const ANTI_MAGIC_AURA_TEXT = 'An aura of anti-magic prevents spellcasting in this garrison.'
+
 export const notSkilledEnoughText = (heroName) =>
   `${heroName} is not skilled enough to cast this spell again today.`
 

@@ -34,6 +34,7 @@ import {
   APP_FACT_BATTLE_STARTED,
   APP_FACT_ENTITY_REMOVED,
   APP_FACT_HERO_ARMY_CHANGED,
+  APP_FACT_HERO_ARTIFACTS_CHANGED,
   APP_FACT_HERO_BATTLE_BONUS_GAINED,
   APP_FACT_HERO_BONUS_OBJECT_VISITED,
   APP_FACT_HERO_PRIMARY_SKILLS_GAINED,
@@ -43,7 +44,9 @@ import {
   APP_FACT_HERO_WEEK_BONUS_GAINED,
   APP_FACT_MAP_OBJECT_VALUES_ROLLED,
   APP_FACT_MAP_OBJECT_VISITED,
+  APP_FACT_MAP_REVEALED,
   APP_FACT_MOVEMENT_POINTS_CHANGED,
+  APP_FACT_QUEST_COMPLETED,
   APP_FACT_RESOURCES_GAINED,
   APP_FACT_RESOURCES_SPENT,
   APP_FACT_WORLD_READY,
@@ -174,7 +177,10 @@ export const registerVisitableObjectsModule = defineModule(
     }
 
     // Gives the gains and returns what has to wait until the message is shown.
-    function give({ heroId, entity }, { cost, gains, visits, outcome }) {
+    function give(
+      { heroId, entity },
+      { cost, left, gains, visits, outcome, completesQuest, soldMap }
+    ) {
       const player = heroOwner(state.get(), heroId)
       if (hasAny(cost)) {
         emit(APP_FACT_RESOURCES_SPENT, {
@@ -183,6 +189,18 @@ export const registerVisitableObjectsModule = defineModule(
           reason: 'mapObject.visit',
           entityId: entity.id
         })
+      }
+      if (left?.artifacts) {
+        emit(APP_FACT_HERO_ARTIFACTS_CHANGED, { heroId, artifacts: left.artifacts })
+      }
+      if (left?.army) {
+        emit(APP_FACT_HERO_ARMY_CHANGED, { heroId, army: left.army })
+      }
+      if (completesQuest) {
+        emit(APP_FACT_QUEST_COMPLETED, { entityId: entity.id, heroId, player })
+      }
+      if (soldMap) {
+        emit(APP_FACT_MAP_REVEALED, { entityId: entity.id, heroId, player, terrain: soldMap })
       }
 
       const context = { heroId, player, entity, movementPoints: movementPointsChanged }
@@ -215,15 +233,19 @@ export const registerVisitableObjectsModule = defineModule(
       )
     }
 
+    function openNotices(notices) {
+      for (const { message, gains } of notices) {
+        openMessage(message, rewardsOf(gains))
+      }
+    }
+
     function giveAndTell(visit, result) {
       const afterMessage = give(visit, result)
       if (result.removesEntity) {
         emit(APP_FACT_ENTITY_REMOVED, { entityId: visit.entity.id })
       }
       if (isViewingPlayers(visit.heroId)) {
-        for (const { message, gains } of noticesOf(result)) {
-          openMessage(message, rewardsOf(gains))
-        }
+        openNotices(noticesOf(result))
       }
       emitAll(afterMessage)
     }
@@ -262,6 +284,7 @@ export const registerVisitableObjectsModule = defineModule(
         openMessage(result.message, { choices, canCancel: hasAny(result.cost), subject })
         return
       }
+      openNotices(result.notices ?? [])
       openMessage(result.message, {
         ...rewardsOf(result.gains),
         isQuestion: true,
@@ -302,6 +325,10 @@ export const registerVisitableObjectsModule = defineModule(
         return
       }
 
+      if (result.outcome === 'attacked') {
+        attackedBy({ heroId, entityId: entity.id }, result)
+        return
+      }
       saveVisit({ heroId, entity, player, result, entrance })
       if (result.outcome === 'choice' || result.outcome === 'question') {
         if (isViewingPlayers(heroId)) {
@@ -348,6 +375,10 @@ export const registerVisitableObjectsModule = defineModule(
     function attackedBy({ heroId, entityId }, accepted) {
       if (accepted.fightsAtOnce) {
         fightGuards({ heroId, entityId }, accepted.guards, BATTLE_DEFENDER_BANK_GUARDS)
+        return
+      }
+      if (!isViewingPlayers(heroId)) {
+        fightGuards({ heroId, entityId })
         return
       }
       openMessage(accepted.message, { subject: { kind: ATTACKED_SUBJECT, heroId, entityId } })
@@ -427,6 +458,7 @@ export const registerVisitableObjectsModule = defineModule(
       APP_FACT_ARTIFACT_PICKED_UP,
       APP_FACT_BATTLE_STARTED,
       APP_FACT_ENTITY_REMOVED,
+      APP_FACT_MAP_REVEALED,
       APP_FACT_MAP_OBJECT_VISITED,
       APP_FACT_MAP_OBJECT_VALUES_ROLLED,
       APP_FACT_HERO_BONUS_OBJECT_VISITED,
@@ -437,7 +469,9 @@ export const registerVisitableObjectsModule = defineModule(
       APP_FACT_HERO_BATTLE_BONUS_GAINED,
       APP_FACT_HERO_WEEK_BONUS_GAINED,
       APP_FACT_HERO_ARMY_CHANGED,
+      APP_FACT_HERO_ARTIFACTS_CHANGED,
       APP_FACT_MOVEMENT_POINTS_CHANGED,
+      APP_FACT_QUEST_COMPLETED,
       APP_FACT_RESOURCES_GAINED,
       APP_FACT_RESOURCES_SPENT,
       APP_UI_NOTICE_OPENED,

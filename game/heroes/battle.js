@@ -392,6 +392,7 @@ export function createBattle({
   obstacles = [],
   defenderBonuses = NO_DEFENDER_BONUSES,
   layout = null,
+  magicBlocked = false,
   definitions
 }) {
   const sides = {
@@ -481,6 +482,7 @@ export function createBattle({
     // The parts the catapult aimed at this round, shot by shot.
     catapultAims: [],
     sideTraits,
+    magicBlocked,
     definitions
   }
   const tactics = layout ? null : tacticsOf(sides)

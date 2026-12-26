@@ -3,12 +3,15 @@ import * as bonusObject from './bonus-object.js'
 import * as borderGuard from './border-guard.js'
 import * as denOfThieves from './den-of-thieves.js'
 import * as dwelling from './dwelling.js'
+import * as garrison from './garrison.js'
 import * as hero from './hero.js'
 import * as hillFort from './hill-fort.js'
 import * as market from './market.js'
 import * as mine from './mine.js'
+import * as monolith from './monolith.js'
 import * as monster from './monster.js'
 import * as obstacle from './obstacle.js'
+import * as prison from './prison.js'
 import * as refugeeCamp from './refugee-camp.js'
 import * as resource from './resource.js'
 import * as resourceGenerator from './resource-generator.js'
@@ -22,13 +25,16 @@ const presentationByKind = Object.freeze({
   BONUS_OBJECT: bonusObject,
   BORDER_GUARD: borderGuard,
   DEN_OF_THIEVES: denOfThieves,
+  MONOLITH: monolith,
   DWELLING: dwelling,
+  GARRISON: garrison,
   HERO: hero,
   HILL_FORT: hillFort,
   MARKET: market,
   MINE: mine,
   MONSTER: monster,
   OBSTACLE: obstacle,
+  PRISON: prison,
   REFUGEE_CAMP: refugeeCamp,
   RESOURCE: resource,
   RESOURCE_GENERATOR: resourceGenerator,

@@ -31,7 +31,7 @@ import {
   queryBattleResults,
   readBattleResultsMessage,
   readBattleResultsSide,
-  readBattleStacks,
+  readBattleStackNames,
   readCombatMessages,
   reloadBattle,
   retreat,
@@ -72,11 +72,6 @@ const ALWAYS = () => 0
 
 const HIGH_MORALE = (name) => `High morale enables the ${name} to attack again.`
 const GOOD_LUCK = (name) => `Good luck shines on the ${name}.`
-
-const readBattleStackNames = () =>
-  readBattleStacks()
-    .map(({ stack }) => stack)
-    .sort()
 
 async function winWithAutoCombat(user) {
   await clickBattleButton(user, 'Auto combat')

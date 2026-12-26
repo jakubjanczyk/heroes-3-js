@@ -6,6 +6,10 @@ export const APP_COMMAND_MOVE_REQUESTED = 'command.move.requested'
 export const APP_COMMAND_MAP_TILE_AIMED = 'command.mapTile.aimed'
 // The hero stands on `tile` at once, and fights the monsters guarding it.
 export const APP_COMMAND_HERO_TELEPORT_REQUESTED = 'command.hero.teleport.requested'
+// The selected hero visits what they stand on, without a step.
+export const APP_COMMAND_OBJECT_REVISIT_REQUESTED = 'command.object.revisit.requested'
+// The selected hero digs for the Grail where they stand.
+export const APP_COMMAND_HERO_DIG_REQUESTED = 'command.hero.dig.requested'
 export const APP_COMMAND_MOVE_CONTINUE_REQUESTED = 'command.move.continue.requested'
 export const APP_COMMAND_MOVE_STOP_REQUESTED = 'command.move.stop.requested'
 export const APP_COMMAND_ROUTE_REQUESTED = 'command.route.requested'
@@ -23,7 +27,8 @@ export const APP_COMMAND_HERO_EXPERIENCE_GAIN_REQUESTED = 'command.hero.experien
 export const APP_COMMAND_HERO_DISMISS_REQUESTED = 'command.hero.dismiss.requested'
 export const APP_COMMAND_HERO_STACK_MOVE_REQUESTED = 'command.hero.stackMove.requested'
 export const APP_COMMAND_HERO_STACK_SPLIT_REQUESTED = 'command.hero.stackSplit.requested'
-// The stack in `slot` of the army of `heroId`, or of the garrison of `townId`.
+// The stack in `slot` of the army of `heroId`, or of the garrison of `townId` or `garrisonId`,
+// a mine's id too.
 export const APP_COMMAND_STACK_DISMISS_REQUESTED = 'command.stack.dismiss.requested'
 export const APP_COMMAND_STACK_UPGRADE_REQUESTED = 'command.stack.upgrade.requested'
 // Each names a place as a worn slot, `{ slot: 'WEAPON' }`, or a backpack frame, `{ backpack: 0 }`.
@@ -91,6 +96,9 @@ export const APP_COMMAND_TAVERN_OPEN_REQUESTED = 'command.tavern.open.requested'
 export const APP_COMMAND_TAVERN_HIRE_REQUESTED = 'command.tavern.hire.requested'
 export const APP_COMMAND_MAGE_GUILD_OPEN_REQUESTED = 'command.mageGuild.open.requested'
 export const APP_COMMAND_MAGE_GUILD_LEARN_REQUESTED = 'command.mageGuild.learn.requested'
+export const APP_COMMAND_GARRISON_STACK_MOVE_REQUESTED = 'command.garrison.stackMove.requested'
+export const APP_COMMAND_GARRISON_STACK_SPLIT_REQUESTED = 'command.garrison.stackSplit.requested'
+export const APP_COMMAND_GARRISON_LEAVE_REQUESTED = 'command.garrison.leave.requested'
 export const APP_COMMAND_HILL_FORT_OPEN_REQUESTED = 'command.hillFort.open.requested'
 export const APP_COMMAND_HILL_FORT_UPGRADE_REQUESTED = 'command.hillFort.upgrade.requested'
 export const APP_COMMAND_UNIVERSITY_OPEN_REQUESTED = 'command.university.open.requested'
@@ -116,8 +124,10 @@ export const APP_COMMAND_WAR_MACHINE_FACTORY_OPEN_REQUESTED =
 export const APP_COMMAND_WAR_MACHINE_FACTORY_BUY_REQUESTED =
   'command.warMachineFactory.buy.requested'
 export const APP_COMMAND_REFUGEE_CAMP_VISIT_REQUESTED = 'command.refugeeCamp.visit.requested'
+export const APP_COMMAND_MONOLITH_ENTER_REQUESTED = 'command.monolith.enter.requested'
 export const APP_COMMAND_THIEVES_GUILD_OPEN_REQUESTED = 'command.thievesGuild.open.requested'
 export const APP_COMMAND_SCENARIO_INFO_OPEN_REQUESTED = 'command.scenarioInfo.open.requested'
+export const APP_COMMAND_PUZZLE_MAP_OPEN_REQUESTED = 'command.puzzleMap.open.requested'
 export const APP_COMMAND_TOWN_GARRISON_STACK_MOVE_REQUESTED =
   'command.town.garrisonStackMove.requested'
 
@@ -135,7 +145,9 @@ export const APP_FACT_HERO_SLEPT = 'fact.hero.slept'
 export const APP_FACT_HERO_WOKE = 'fact.hero.woke'
 export const APP_FACT_ROUTE_PLANNED = 'fact.route.planned'
 export const APP_FACT_MOVEMENT_POINTS_CHANGED = 'fact.hero.movementPoints.changed'
+// `player` is whose hero made a monster leave the map, beaten, fled or joined.
 export const APP_FACT_ENTITY_REMOVED = 'fact.entity.removed'
+export const APP_FACT_ENTITIES_ADDED = 'fact.entities.added'
 export const APP_FACT_PREVIEW_TARGET_SELECTED = 'fact.preview.target.selected'
 export const APP_FACT_PREVIEW_CLEARED = 'fact.preview.cleared'
 // A player's turn is over; the new day is APP_FACT_TURN_ENDED, once every player's turn is.
@@ -193,15 +205,27 @@ export const APP_FACT_TOWN_VISITED = 'fact.town.visited'
 export const APP_FACT_TOWN_OPENED = 'fact.town.opened'
 export const APP_FACT_TOWN_LEFT = 'fact.town.left'
 export const APP_FACT_TOWN_CAPTURED = 'fact.town.captured'
+// `byEvent`: put up by the town's timed event, not built by its owner.
 export const APP_FACT_TOWN_BUILDING_BUILT = 'fact.town.building.built'
 // Creatures bought from a town's dwelling, leaving fewer there to buy.
 export const APP_FACT_TOWN_CREATURES_RECRUITED = 'fact.town.creatures.recruited'
 export const APP_FACT_TOWN_GARRISON_CHANGED = 'fact.town.garrison.changed'
 // What an owned town's buildings with weekly resources (the Mystic Pond) made as the week started.
 export const APP_FACT_TOWN_RESOURCES_PRODUCED = 'fact.town.resources.produced'
+// One of the scenario's timed events, by its place in the scenario's list; `resources` is the
+// signed change, never more taken than the player had. A town's own event has its `townId`, its
+// place in that town's list, and the `creatures` added to those for hire there.
+export const APP_FACT_TIMED_EVENT_HAPPENED = 'fact.timedEvent.happened'
 // The creature a town's Portal of Summoning offers until the next roll.
 export const APP_FACT_TOWN_PORTAL_SUMMONED = 'fact.town.portal.summoned'
 export const APP_FACT_MINE_CAPTURED = 'fact.mine.captured'
+// What each Abandoned Mine gives and the creatures infesting it, rolled once per game.
+export const APP_FACT_MINES_ROLLED = 'fact.mines.rolled'
+export const APP_FACT_MINE_GUARDS_CHANGED = 'fact.mine.guards.changed'
+// The creatures a player leaves in their mine, slot by slot.
+export const APP_FACT_MINE_GARRISON_CHANGED = 'fact.mine.garrison.changed'
+export const APP_FACT_GARRISON_CAPTURED = 'fact.garrison.captured'
+export const APP_FACT_GARRISON_CREATURES_CHANGED = 'fact.garrison.creatures.changed'
 export const APP_FACT_DWELLING_FLAGGED = 'fact.dwelling.flagged'
 export const APP_FACT_DWELLING_CREATURES_RECRUITED = 'fact.dwelling.creatures.recruited'
 export const APP_FACT_DWELLING_GUARDS_CHANGED = 'fact.dwelling.guards.changed'
@@ -213,7 +237,12 @@ export const APP_FACT_RESOURCES_TRADED = 'fact.resources.traded'
 export const APP_FACT_MAP_OBJECT_VISITED = 'fact.mapObject.visited'
 // The values a map object rolls once per game or once per week, such as a Witch Hut's skill.
 export const APP_FACT_MAP_OBJECT_VALUES_ROLLED = 'fact.mapObject.values.rolled'
+export const APP_FACT_MAP_REVEALED = 'fact.map.revealed'
+// The Grail's tile, and how far from the middle of the puzzle map its cross stands.
+export const APP_FACT_GRAIL_BURIED = 'fact.grail.buried'
+export const APP_FACT_HOLE_DUG = 'fact.hole.dug'
 export const APP_FACT_HERO_BONUS_OBJECT_VISITED = 'fact.hero.bonusObject.visited'
+export const APP_FACT_QUEST_COMPLETED = 'fact.quest.completed'
 export const APP_FACT_HERO_SPELL_POINTS_RESTORED = 'fact.hero.spellPoints.restored'
 export const APP_FACT_HERO_PRIMARY_SKILLS_GAINED = 'fact.hero.primarySkills.gained'
 export const APP_FACT_HERO_BATTLE_BONUS_GAINED = 'fact.hero.battleBonus.gained'
@@ -232,6 +261,8 @@ export const APP_FACT_HERO_ARTIFACTS_CHANGED = 'fact.hero.artifacts.changed'
 export const APP_FACT_HERO_ARTIFACTS_CAPTURED = 'fact.hero.artifacts.captured'
 // A hero hired in a town's tavern, who comes onto the map at the town's entrance.
 export const APP_FACT_HERO_HIRED = 'fact.hero.hired'
+// A hero freed from a Prison, who takes its place on the map.
+export const APP_FACT_HERO_FREED = 'fact.hero.freed'
 // The heroes a player's taverns offer this week, and the barkeep's rumour.
 export const APP_FACT_TAVERN_HEROES_OFFERED = 'fact.tavern.heroesOffered'
 // A hero who retreated or surrendered waits in their player's taverns with the army they kept.
@@ -271,16 +302,25 @@ export const APP_UI_SYSTEM_OPTIONS_CLOSED = 'ui.systemOptions.closed'
 // A screen such as the battle covers the adventure map, which ignores the player until it closes.
 export const APP_UI_ADVENTURE_MAP_COVERED = 'ui.adventureMap.covered'
 export const APP_UI_ADVENTURE_MAP_UNCOVERED = 'ui.adventureMap.uncovered'
+// The view goes round the places a visit revealed, and the player's input waits until it is back.
+export const APP_UI_REVEALED_PLACES_SHOWING = 'ui.revealedPlaces.showing'
+export const APP_UI_REVEALED_PLACES_SHOWN = 'ui.revealedPlaces.shown'
 // The battle as the player sees it: where the stacks stand, whose turn it is and where it can go.
 export const APP_UI_BATTLE_UPDATED = 'ui.battle.updated'
 export const APP_UI_TOWN_UPDATED = 'ui.town.updated'
 // With a town selected instead of the hero, clicking the map does not move the hero.
 export const APP_UI_TOWN_SELECTED = 'ui.town.selected'
 export const APP_UI_HERO_SELECTED = 'ui.hero.selected'
+export const APP_UI_NEXT_TOWN_REQUESTED = 'ui.nextTown.requested'
+// The map centres on the selected hero, or on the selected town.
+export const APP_UI_CENTER_ON_SELECTION_REQUESTED = 'ui.centerOnSelection.requested'
 // The player clicked the selected hero on the map, when the map takes clicks.
 export const APP_UI_SELECTED_HERO_CLICKED = 'ui.selectedHero.clicked'
 export const APP_UI_HERO_SCREEN_OPEN_REQUESTED = 'ui.heroScreen.openRequested'
 export const APP_UI_SPELL_BOOK_OPEN_REQUESTED = 'ui.spellBook.openRequested'
+export const APP_UI_QUEST_LOG_OPEN_REQUESTED = 'ui.questLog.openRequested'
+// A place clicked in the Quest Log, about to be shown on the map: the hero screen closes.
+export const APP_UI_QUEST_LOG_PLACE_PICKED = 'ui.questLog.placePicked'
 // A spell picked from the book in battle, waiting for the player to click its target.
 export const APP_UI_BATTLE_SPELL_PICKED = 'ui.battle.spellPicked'
 export const APP_UI_BATTLE_SPELL_AFFECTS_NO_ONE = 'ui.battle.spellAffectsNoOne'
@@ -303,7 +343,10 @@ export const APP_UI_DWELLING_RECRUIT_UPDATED = 'ui.dwelling.recruit.updated'
 export const APP_UI_TAVERN_UPDATED = 'ui.tavern.updated'
 export const APP_UI_THIEVES_GUILD_UPDATED = 'ui.thievesGuild.updated'
 export const APP_UI_SCENARIO_INFO_UPDATED = 'ui.scenarioInfo.updated'
+export const APP_UI_PUZZLE_MAP_UPDATED = 'ui.puzzleMap.updated'
 export const APP_UI_MAGE_GUILD_UPDATED = 'ui.mageGuild.updated'
+export const APP_UI_GARRISON_OPEN_REQUESTED = 'ui.garrison.openRequested'
+export const APP_UI_GARRISON_UPDATED = 'ui.garrison.updated'
 export const APP_UI_HILL_FORT_UPDATED = 'ui.hillFort.updated'
 export const APP_UI_UNIVERSITY_UPDATED = 'ui.university.updated'
 export const APP_UI_MARKETPLACE_UPDATED = 'ui.marketplace.updated'
@@ -320,6 +363,7 @@ const APP_PERSISTED_FACT_TYPES = new Set([
   APP_FACT_HERO_WOKE,
   APP_FACT_MOVEMENT_POINTS_CHANGED,
   APP_FACT_ENTITY_REMOVED,
+  APP_FACT_ENTITIES_ADDED,
   APP_FACT_PREVIEW_TARGET_SELECTED,
   APP_FACT_PREVIEW_CLEARED,
   APP_FACT_INTERACTIONS_QUEUED,
@@ -365,9 +409,15 @@ const APP_PERSISTED_FACT_TYPES = new Set([
   APP_FACT_TOWN_CREATURES_RECRUITED,
   APP_FACT_TOWN_GARRISON_CHANGED,
   APP_FACT_TOWN_RESOURCES_PRODUCED,
+  APP_FACT_TIMED_EVENT_HAPPENED,
   APP_FACT_TOWN_PORTAL_SUMMONED,
   APP_FACT_RESOURCES_SPENT,
   APP_FACT_MINE_CAPTURED,
+  APP_FACT_MINES_ROLLED,
+  APP_FACT_MINE_GUARDS_CHANGED,
+  APP_FACT_MINE_GARRISON_CHANGED,
+  APP_FACT_GARRISON_CAPTURED,
+  APP_FACT_GARRISON_CREATURES_CHANGED,
   APP_FACT_DWELLING_FLAGGED,
   APP_FACT_DWELLING_CREATURES_RECRUITED,
   APP_FACT_DWELLING_GUARDS_CHANGED,
@@ -375,7 +425,11 @@ const APP_PERSISTED_FACT_TYPES = new Set([
   APP_FACT_RESOURCES_TRADED,
   APP_FACT_MAP_OBJECT_VISITED,
   APP_FACT_MAP_OBJECT_VALUES_ROLLED,
+  APP_FACT_MAP_REVEALED,
+  APP_FACT_GRAIL_BURIED,
+  APP_FACT_HOLE_DUG,
   APP_FACT_HERO_BONUS_OBJECT_VISITED,
+  APP_FACT_QUEST_COMPLETED,
   APP_FACT_HERO_SPELL_POINTS_RESTORED,
   APP_FACT_HERO_PRIMARY_SKILLS_GAINED,
   APP_FACT_HERO_BATTLE_BONUS_GAINED,
@@ -390,6 +444,7 @@ const APP_PERSISTED_FACT_TYPES = new Set([
   APP_FACT_HERO_ARTIFACTS_CHANGED,
   APP_FACT_HERO_ARTIFACTS_CAPTURED,
   APP_FACT_HERO_HIRED,
+  APP_FACT_HERO_FREED,
   APP_FACT_HERO_WENT_TO_TAVERN,
   APP_FACT_TAVERN_HEROES_OFFERED,
   APP_FACT_MAGE_GUILD_SPELLS_ROLLED,

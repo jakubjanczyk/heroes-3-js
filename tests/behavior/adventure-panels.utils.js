@@ -69,6 +69,12 @@ export function readTownList() {
     .map((town) => town.getAttribute('aria-label'))
 }
 
+export function readSelectedTownInTownList() {
+  return within(getTownList())
+    .queryAllByRole('button', { pressed: true })
+    .map((town) => town.getAttribute('aria-label'))
+}
+
 export function getTownInfoBox() {
   return screen.getByRole('region', { name: 'Town info' })
 }
@@ -112,6 +118,63 @@ export function getKingdomOverviewButton() {
 
 export function getQuestLogButton() {
   return screen.getByRole('button', { name: 'Quest log' })
+}
+
+export function queryQuestLog() {
+  return screen.queryByRole('dialog', { name: 'Quest Log' })
+}
+
+export async function openQuestLog(user) {
+  await user.click(getQuestLogButton())
+  expect(queryQuestLog()).toBeTruthy()
+}
+
+export async function closeQuestLog(user) {
+  await user.click(within(queryQuestLog()).getByRole('button', { name: 'Close' }))
+}
+
+function questLogRows() {
+  return within(queryQuestLog()).getAllByRole('row')
+}
+
+export function readQuestLogNames() {
+  return questLogRows().map((row) => within(row).getByRole('rowheader').textContent)
+}
+
+const questLogPictures = (row) => within(within(row).getByRole('cell')).getAllByRole('img')
+
+// Per quest, what it wants, e.g. [['10 Pikemen'], ['Axe', 'Helm']].
+export function readQuestLogWanted() {
+  return questLogRows().map((row) =>
+    questLogPictures(row).map((picture) => picture.getAttribute('aria-label'))
+  )
+}
+
+export function readQuestLogCrossedOut() {
+  return questLogRows()
+    .flatMap(questLogPictures)
+    .filter((picture) => picture.getAttribute('aria-description') === 'To be beaten')
+    .map((picture) => picture.getAttribute('aria-label'))
+}
+
+export async function hoverInQuestLog(user, name) {
+  await user.hover(within(queryQuestLog()).getByRole('img', { name }))
+}
+
+export async function hoverQuestGiverInQuestLog(user, name) {
+  await user.hover(within(queryQuestLog()).getByText(name))
+}
+
+export async function clickQuestGiverInQuestLog(user, name) {
+  await user.click(within(queryQuestLog()).getByText(name))
+}
+
+export async function clickWantedInQuestLog(user, name) {
+  await user.click(within(queryQuestLog()).getByRole('img', { name }))
+}
+
+export function readQuestLogStatusBar() {
+  return within(queryQuestLog()).getByRole('status', { name: 'Quest Log status' }).textContent
 }
 
 export function getSystemOptionsButton() {
@@ -650,6 +713,40 @@ export async function openScenarioInfo(user) {
   const scenarioInfo = queryScenarioInfo()
   expect(scenarioInfo).toBeTruthy()
   return scenarioInfo
+}
+
+export async function dig(user) {
+  const adventureOptions = await openAdventureOptions(user)
+  await user.click(within(adventureOptions).getByRole('button', { name: 'Dig' }))
+}
+
+export function queryPuzzleMap() {
+  return screen.queryByRole('dialog', { name: 'Puzzle Map' })
+}
+
+export async function openPuzzleMap(user) {
+  const adventureOptions = await openAdventureOptions(user)
+  await user.click(within(adventureOptions).getByRole('button', { name: 'View Puzzle' }))
+  expect(queryPuzzleMap()).toBeTruthy()
+}
+
+export async function closePuzzleMap(user) {
+  await user.click(within(queryPuzzleMap()).getByRole('button', { name: 'Okay' }))
+}
+
+const PUZZLE_PIECES = 48
+
+export function readUncoveredPieces() {
+  return PUZZLE_PIECES - queryPuzzleMap().querySelectorAll('.puzzle-map__piece').length
+}
+
+// The terrain of the tile the cross stands on, or null while no cross shows.
+export function readGrailTerrain() {
+  const cross = within(queryPuzzleMap()).queryByRole('img', { name: 'The Grail is buried here' })
+  const terrainClass = [...(cross?.parentElement.classList ?? [])].find((name) =>
+    name.startsWith('terrain-tile--')
+  )
+  return terrainClass?.replace('terrain-tile--', '') ?? null
 }
 
 export async function clickBackInScenarioInfo(user) {

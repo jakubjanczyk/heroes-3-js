@@ -1,14 +1,17 @@
 // @vitest-environment jsdom
 import { beforeEach, describe, expect, test } from 'vitest'
 
-import { getTownInTownList } from './adventure-panels.utils.js'
+import { confirmTileClickByDispatch } from './adventure-map.utils.js'
+import { closeInteractionModal, closePuzzleMap } from './adventure-panels.utils.js'
 import {
   createMemoryEventLog,
+  flushMicrotasks,
   pressKey,
   readGameData,
   setupMovementBehaviorApp
 } from './app.utils.js'
 import {
+  aBonusObject,
   aCreatureDefinition,
   aHero,
   aMine,
@@ -20,8 +23,7 @@ import {
   enterTownAt,
   getThievesGuildExit,
   leaveTown,
-  openTavern,
-  openThievesGuild,
+  openThievesGuildOf,
   queryTavern,
   queryThievesGuild,
   readBestHeroes,
@@ -47,6 +49,12 @@ const gameDefinitions = {
 }
 
 const TAVERN = ['TAVERN']
+
+const OBELISK = {
+  name: 'Obelisk',
+  visits: 'oncePerPlayerEach',
+  messages: { gives: 'A piece of a map.', visited: 'Nothing new.' }
+}
 
 const monsters = {
   ...gameDefinitions.monsters,
@@ -117,15 +125,9 @@ async function setupApp(scenario, { eventLog } = {}) {
   })
 }
 
-async function openGuild(user) {
-  await user.dblClick(getTownInTownList('Whitemoon'))
-  await openTavern(user)
-  await openThievesGuild(user)
-}
-
 async function startInGuild(scenario) {
   const app = await setupApp(scenario)
-  await openGuild(app.user)
+  await openThievesGuildOf(app.user, 'Whitemoon')
   return app
 }
 
@@ -224,10 +226,32 @@ describe('thieves guild behavior', () => {
       })
     })
 
-    test('every player shares 1st for obelisks found', async () => {
-      await startInGuild(aGuildScenario({ others: [aBlueHero(), aTanHero()] }))
+    test('the player who has visited more obelisks ranks higher', async () => {
+      const hero = aRedHero()
+      const { x, y } = hero.build().tile
+      const obeliskTile = { x: x - 1, y }
+      const { user } = await setupApp(
+        aGuildScenario({
+          red: [hero],
+          others: [
+            aBlueHero(),
+            aTanHero(),
+            aBonusObject().withType('OBELISK').at(obeliskTile.x, obeliskTile.y)
+          ],
+          definitions: { bonusObjects: { OBELISK } }
+        })
+      )
+      confirmTileClickByDispatch(obeliskTile.x, obeliskTile.y)
+      await flushMicrotasks()
+      await closeInteractionModal(user)
+      await closePuzzleMap(user)
 
-      expect(readThievesGuildRanking('Obelisks Found')).toEqual({ '1st': ['red', 'blue', 'tan'] })
+      await openThievesGuildOf(user, 'Whitemoon')
+
+      expect(readThievesGuildRanking('Obelisks Found')).toEqual({
+        '1st': ['red'],
+        '2nd': ['blue', 'tan']
+      })
     })
 
     // Red's second sword goes to the backpack: two artifacts against blue's one.
@@ -315,7 +339,7 @@ describe('thieves guild behavior', () => {
       await leaveTown(user)
 
       const reloaded = await setupApp(scenario, { eventLog })
-      await openGuild(reloaded.user)
+      await openThievesGuildOf(reloaded.user, 'Whitemoon')
 
       expect(readThievesGuildRanking('Number of Towns')).toEqual({
         '1st': ['red'],

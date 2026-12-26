@@ -197,11 +197,14 @@ As in H3: a one-line status bar between the map and the resource bar. Text only,
 - [x] Hovering a hero or town in the lists, a resource in the resource bar or the date names it; a right click shows the hero's or town's box, or the resource's or date's help popup. See `docs/notes/2026-12-03-adventure-panel-help.md`. The resource bar's income popup waits for 3.2's income items
 
 ### 2.6 Kingdom Overview Screen
-The full screen behind the Kingdom overview button (shown disabled since 1.3); the info box's small overview is 2.4b.
-- [ ] Every hero of the player in a row: portrait, primary skills, morale, luck, spell points, secondary skills, army and artifacts
-- [ ] Every town in a row: picture, name, income, its garrison and visiting hero, the creatures it can recruit
-- [ ] The player's mines by resource, the daily income of each resource and the gold total
-- [ ] Clicking a hero or town opens its screen
+The full screen behind the Kingdom overview button (shown disabled since 1.3); the info box's small overview is 2.4b. In seven parts. See `docs/notes/2026-12-25-kingdom-overview.md`.
+- [x] 2.6.1 The heroes: the button or K opens the screen, a row for each hero with portrait, primary skills, morale, luck, experience, spell points, specialty, secondary skills and army; clicking a hero opens the hero screen
+- [x] 2.6.2 What a hero's row explains: status bar texts, a message on a click and a popup on a right click or a held finger for skills, specialty, experience, spell points, morale and luck, and the creatures' popups
+- [x] 2.6.3 The heroes' artifacts: a line in each row with the equipped ones, the miscellaneous ones (war machines and spell book too) or the backpack, by three buttons; their descriptions, the backpack's arrows, and the spell book opening on a click
+- [ ] 2.6.4 The towns, in place of the heroes: picture, name, hall, fort, income, its garrison and visiting hero, creature growth and the creatures it can recruit; clicking a town opens it
+- [ ] 2.6.5 The player's mines by kind and the gold a day
+- [ ] 2.6.6 Controlled locations: the player's dwellings and garrisons, by kind
+- [ ] 2.6.7 Moving creatures and artifacts from the overview, also between heroes; combining artifacts and taking them apart there; the hero screen while the right button is held on a portrait
 
 ---
 
@@ -363,6 +366,7 @@ See `docs/notes/2026-10-25-heroes-meeting.md`.
 - [x] The arrow under each slot sends that stack to the other hero; move all left, move all right and swap armies buttons
 - [ ] Status bar texts and right-click popups over the rest of the screen
 - [ ] Dragging stacks between heroes, later
+- [ ] The View Quest Log button beside each hero (7.14.7 builds the log)
 
 #### 4.5.4 Tavern: hiring heroes
 See `docs/notes/2026-10-25-tavern.md`.
@@ -374,7 +378,7 @@ See `docs/notes/2026-10-25-tavern.md`.
 - [x] Only the two heroes offered at the start of a week bring a starting army; a hero who takes a hired one's place brings a single first-level creature
 - [ ] Heroes of the other classes and factions; at the start of each week the left-most hero is of the faction the player started as, whichever tavern it is
 - [x] The Thieves' Guild button opens the Thieves' Guild (8.1.17)
-- [ ] Rumours about the other players and the Grail (8.1, 7.x)
+- [x] Rumours about the other players (6.2); those about the Grail come with 7.11
 
 #### 4.5.5 A defeated hero
 See `docs/notes/2026-10-26-defeated-hero.md`.
@@ -843,7 +847,7 @@ See `docs/notes/2026-10-21-town-buildings.md`.
   - Citadel: moat + tower, +50% creature growth
   - Castle: 2 towers, +100% creature growth (replaces the Citadel's +50%, doesn't add to it)
 - [ ] **Tavern**: recruit heroes, +1 morale to visiting hero
-  - [ ] Rumours: the tavern window shows a rumour of the week, from the game's list or the scenario's own
+  - [x] Rumours, in one part: the rumour of the week is one from the game's list, one of the scenario's own, or a hint about the player with the strongest army, the highest income or the most artifacts; see `docs/notes/2026-10-25-tavern.md`, "Rumours". The hint about the most obelisks and those about the Grail come with 7.11
 - [x] **Marketplace**: trade resources (exchange ratios depend on marketplace count), 7.16.1
   - [ ] Giving resources to another player, with hot-seat (8.2)
 - [x] **Resource Silo**: provides +1 of a specific resource per day (faction-dependent)
@@ -1234,12 +1238,13 @@ See `docs/notes/2026-10-30-combination-artifacts.md`.
 - [ ] A beaten hero's artifacts going to the winner (4.5.5, needs enemy heroes)
 
 ### 7.9 Map Portals & Teleporters
-- [ ] **Monolith One-Way Entrance/Exit**: teleport between paired locations
-- [ ] **Monolith Two-Way**: bidirectional teleport
-- [ ] **Subterranean Gate**: travel between surface and underground layers
-- [ ] **Whirlpool**: random teleport on water (sea)
-- [ ] Portal pairing defined in scenario JSON
-- [ ] Stepping on entrance teleports hero to exit (costs movement points)
+See `docs/notes/2026-12-25-monoliths.md`.
+- [x] 7.9.1 **Monoliths**: a One Way Entrance takes a hero to an Exit of its set, a Two Way one to another of its set, at random when there are several; the trip costs no movement points; an enemy hero on the exit is fought
+- [x] 7.9.2 Computer heroes travel through monoliths: for what lies beyond, weighed with their other targets, or to explore where one leads; the player's map view shows where they came out
+- [x] 7.9.3 Space uses again what the hero stands on (a monolith, or any other object that can be used repeatedly), without stepping off and for no movement points. See `docs/notes/2026-12-26-visit-again-key.md`
+- [x] 7.9.4 The computer counts monoliths when a hero flees or goes back to defend a town, and in what an enemy hero can reach
+- [ ] **Subterranean Gate**: travel between surface and underground layers, with the underground level (7.21)
+- [ ] **Whirlpool**: random teleport on water, with boats (7.10)
 
 ### 7.10 Water & Boats
 - [x] Water tiles are impassable on foot
@@ -1249,17 +1254,19 @@ See `docs/notes/2026-10-30-combination-artifacts.md`.
 - [ ] Disembark at any shore tile
 - [ ] Summon Boat spell (creates boat)
 - [ ] Sea monsters and floating resources on water
+- [ ] The sea **Cartographer**: sells a map of all the water for 1000 gold (as the land one, 7.18.3)
 
 ---
 
 ### 7.11 The Grail
-Checked against the Heroes 3 wiki (Grail). Split into parts when it comes up.
-- [ ] Obelisks on the map: each one visited reveals a part of the puzzle map, which shows where the Grail is buried
-- [ ] Digging: takes all of a hero's movement points (none spent that day) and a free backpack slot; only the buried spot gives the Grail
-- [ ] The Grail carried like an artifact, lost if its hero retreats, surrenders or is beaten
-- [ ] Taken into a town, it builds the town's Grail building: +5000 gold a day and +50% creature growth, plus the faction's own bonus (Castle's Colossus: +2 morale for all the owner's heroes; the others with their factions, 6.5)
-- [ ] The Grail building counts as a structure for the arrow towers (5.10.9b)
-- [ ] The computer digging for the Grail (8.4)
+See `docs/notes/2026-12-26-grail.md`.
+- [x] 7.11.1 **Obelisks and the puzzle map**: each obelisk visited uncovers more of the puzzle map, which shows where the Grail is buried; View Puzzle in Adventure Options; the Thieves' Guild's Obelisks Found row
+- [x] 7.11.2a **Digging**: Dig in Adventure Options takes a whole day's movement points (none spent that day) and leaves a hole; needs clear ground and a free backpack slot; the terrain's name says "(digging ok)" where a hero can dig. Nothing is found yet
+- [ ] 7.11.2b **Finding the Grail**: digging on the buried spot gives it. It is carried in the backpack like an artifact, and lost if its hero retreats, surrenders or is beaten
+- [ ] 7.11.3 **The Grail building**: taken into a town, the Grail builds it: +5000 gold a day and +50% creature growth, plus Castle's Colossus (+2 morale for all the owner's heroes). It counts as a structure for the arrow towers (5.10.9b) and in the score (8.5.5)
+- [ ] 7.11.4 The other factions' Grail bonuses (6.5)
+- [ ] 7.11.5 The barkeep's rumours about who has found the most obelisks and where the Grail is; see `docs/notes/2026-10-25-tavern.md`, "Rumours"
+- [ ] 7.11.6 Computer players visit obelisks and dig for the Grail (8.4)
 
 Sections 7.12 to 7.23 are objects and world rules the game has that were not yet planned. Each one's rules, numbers and texts are checked with the `game-sources` skill, and its size with the `new-map-object` skill, when it is planned. Where an object only needs reward types and visit limits that exist, it is data only (`game/data/bonus-objects.json`).
 
@@ -1287,18 +1294,28 @@ In three parts; see `docs/notes/2026-12-18-creature-banks.md`:
 - [ ] The computer weighing a bank against its guards (8.4)
 
 ### 7.14 Quests
-- [ ] **Seer's Hut**: asks for something (a hero level, primary skills, beating a hero or monster, artifacts, creatures, resources, being a given hero or class) and gives its reward when it is brought; the scenario sets both
-- [ ] **Quest Guard**: the same, but it blocks the way and goes away once the quest is done
-- [ ] **Keymaster's Tent** (eight colours) and **Border Guard** / **Border Gate** of the same colour: a hero who has visited the tent can pass
+- [x] **Keymaster's Tent** (eight colours) and **Border Guard** / **Border Gate** of the same colour: a hero who has visited the tent can pass
   - [x] 7.14.1 Keymaster's Tent and Border Guard: the tent gives the player the key of its colour; the guard asks the player's heroes to pass and is gone for everyone once one has; see `docs/notes/2026-12-20-quests.md`
-  - [ ] 7.14.2 Border Gate: the same key, the gate stays and the player's heroes walk through it
-- [ ] Border Gates guarded by an army: the hero fights it before passing; and a test map with a gate of every colour
-- [ ] Quest Log: the button (shown disabled since 1.3) opens the list of the player's quests and what each still needs
+  - [x] 7.14.2 Border Gate: the same key, the gate stays and the player's heroes walk through it; see `docs/notes/2026-12-20-quests.md`, 7.14.2
+- [x] **Seer's Hut** and **Quest Guard**, in four parts, then the Quest Log; see `docs/notes/2026-12-22-seers-hut.md`
+  - [x] 7.14.3 Seer's Hut: asks for a hero level, primary skills or resources and gives its reward once a hero comes back with the quest done; the scenario sets both
+  - [x] 7.14.4 Artifact and creature quests: the hero hands them over, also a part of an assembled combination artifact; see `docs/notes/2026-12-22-seers-hut.md`, 7.14.4
+  - [x] 7.14.5 The other quests, in three parts; see `docs/notes/2026-12-22-seers-hut.md`, 7.14.5
+    - [x] 7.14.5a Being a given hero, or flying a given colour's flag
+    - [x] 7.14.5b The time limit on any quest: the seer says how many days are left, and the hut is abandoned once the last one has passed
+    - [x] 7.14.5c Beating a given hero or a given group of monsters; it counts for the player who beat them, whichever of their heroes comes back
+  - [x] 7.14.6 Quest Guard: the same quests, but it blocks the way and goes away once passed; see `docs/notes/2026-12-22-seers-hut.md`, 7.14.6
+- [x] 7.14.7 Quest Log, in two parts; see `docs/notes/2026-12-25-quest-log.md`
+  - [x] 7.14.7a The table: the button (shown disabled since 1.3) opens the player's quests, each with who asked and what it wants
+  - [x] 7.14.7b A click in the table shows the hut, the guard or what is to be beaten on the map; the log opens from the hero screen too; see `docs/notes/2026-12-25-quest-log.md`, 7.14.7b
 - [ ] The computer taking quests it can finish (8.4)
 
 ### 7.15 Prison
-- [ ] A hero from the scenario sits in the Prison; the first of the player's heroes to visit frees them, if the player has fewer than the heroes allowed (4.5)
-- [ ] The freed hero joins with the level, skills, spells and artifacts the scenario gives them
+In one part. See `docs/notes/2026-12-22-prison.md`.
+- [x] A hero from the scenario sits in the Prison; the first of the player's heroes to visit frees them, if the player has fewer than the heroes allowed (4.5)
+- [x] The freed hero joins with the level, skills, spells, artifacts and army the scenario gives them, or their usual starting army when it gives none
+- [x] A hero in a Prison is never for hire in a tavern
+- [ ] The computer freeing prisoners (8.4)
 
 ### 7.16 Trading and Services
 The Marketplace and the Trading Post first, then the services one part each. See `docs/notes/2026-11-26-trading.md`.
@@ -1317,18 +1334,33 @@ The Marketplace and the Trading Post first, then the services one part each. See
 - [ ] **Shipyard** on the map, with boats (7.10)
 
 ### 7.17 Map Garrisons
-- [ ] A garrison standing in a pass: a battle against its creatures, no hero needed; the winner flags it and can leave creatures in it
-- [ ] Only its owner's heroes walk through it; its creatures defend it like a town's garrison
-- [ ] The **Anti-Magic Garrison**: no spells in its battles
+In thirteen small parts. See `docs/notes/2026-12-24-map-garrisons.md`, and `docs/notes/2026-12-25-garrison-window.md` for 7.17.6 to 7.17.8.
+- [x] 7.17.1 Fighting a neutral garrison: a battle against its creatures, no hero needed; the winner flags it, and the way is open once it is empty
+- [x] 7.17.2 Garrisons with an owner: that player's heroes walk through, the others' have to fight
+- [x] 7.17.3 Taking an empty garrison by walking onto it, also on the way through; a flying hero only by landing on it
+- [x] 7.17.4 The popup shows its creatures: exact numbers to its owner, to others what their Taverns show, as for a town
+- [x] 7.17.5 Its tiles on the minimap in its owner's colour, grey when neutral
+- [x] 7.17.6 Leaving creatures in it: the window between the garrison and the visiting hero
+- [x] 7.17.7 Splitting stacks and dismissing creatures in that window
+- [x] 7.17.8 Creatures the scenario says can't be taken out
+- [x] 7.17.9 The **Anti-Magic Garrison**: heroes can't cast in its battles, nor can creatures on their turn; what a creature's hit does (Blind, Disease) still works
+- [x] 7.17.10 No adventure spells from the Anti-Magic Garrison's tile, and no magic in a battle against a hero attacked on it; see `docs/notes/2026-12-24-map-garrisons.md`, 7.17.10
+- [x] 7.17.11 Computer heroes attack neutral garrisons and other computers' that they are stronger than, for the experience, which opens the way; see `docs/notes/2026-12-25-computer-garrisons.md`
+- [x] 7.17.12 Computer heroes attack the player's garrison, and the player plays its side of the battle; see `docs/notes/2026-12-25-computer-garrisons.md`, 7.17.12
+- [x] ~~7.17.13 Computer heroes leave creatures in their garrisons~~ Dropped: no source has them do it, see the end of `docs/notes/2026-12-24-map-garrisons.md`
 
 ### 7.18 Scouting Objects
-- [ ] **Redwood Observatory** and **Pillar of Fire**: reveal the map around them
-- [ ] **Cartographers** (land, sea, underground): reveal the whole of that part of the map for gold
-- [ ] **Hut of the Magi**: shows the places of every **Eye of the Magi** on the map
-- [ ] **Cover of Darkness** on the map: hides the land around it from the other players (fog of war, 7.1)
+In four parts. See `docs/notes/2026-12-23-scouting-objects.md`.
+- [x] 7.18.1 **Redwood Observatory** and **Pillar of Fire**: a visit reveals the map within 20 tiles of them
+- [x] 7.18.2 **Hut of the Magi**: reveals 10 tiles around every **Eye of the Magi** on the map and shows each one in turn
+- [x] 7.18.3 **Cartographer** on land: sells a map that reveals all the land for 1000 gold, once per player; the sea's comes with boats (7.10) and the underground's with the underground level (7.21)
+- [x] 7.18.4 **Cover of Darkness** on the map, and Necropolis's building (6.5.14a): hide the land around them from the other players (fog of war, 7.1)
+- [ ] The computer going to a scouting object to explore (8.4)
 
 ### 7.19 Abandoned Mine
-- [ ] A gold mine taken by creatures: the hero fights them, then the mine is flagged like the others (3.3)
+See `docs/notes/2026-12-22-abandoned-mine.md`.
+- [x] 7.19.1 A mine infested with 100 to 249 Troglodytes: the hero fights them, then the mine is flagged like the others (3.3) and gives one resource drawn when the game starts, never wood
+- [x] 7.19.2 Leaving creatures in any mine, with the garrison window of 7.17.6: an enemy hero has to beat them to take it, a computer hero included; see `docs/notes/2026-12-22-abandoned-mine.md`, 7.19.2
 
 ### 7.20 Signs and Ocean Bottles
 See `docs/notes/2026-12-06-signs.md`.
@@ -1339,15 +1371,21 @@ See `docs/notes/2026-12-06-signs.md`.
 - [ ] A scenario with two levels, surface and underground, each with its own terrain, objects and fog of war
 - [ ] The Underground button (shown disabled since 1.3) switches the map and the minimap between them
 - [ ] The Subterranean Gate (7.9) takes a hero between them; the rest of the game (pathfinding, the computer, View Earth) across both
+- [ ] The underground **Cartographer**: sells a map of all the subterranean ground for 1000 gold (as the land one, 7.18.3)
 
 ### 7.22 Map Events
-- [ ] Timed events: on a day the scenario sets, the players it names get a message and resources
-- [ ] Event tiles: an invisible spot that gives a message, experience, skills, resources, artifacts, creatures or a battle to the first hero (or each, as the scenario says) stepping on it, for the players it names
-- [ ] Town events: a building or creatures added to a town on a set day
+In six parts. See `docs/notes/2026-12-25-map-events.md`.
+- [x] 7.22.1a One-time events: on a day the scenario sets, the player gets a message and gains or loses resources
+- [x] 7.22.1b Repeating events and events for some players: again every so many days; only for the players it names, or for everyone, computer players included, when it names none
+- [x] 7.22.2 Event tiles, in three parts; see `docs/notes/2026-12-25-map-events.md`, 7.22.2
+  - [x] 7.22.2a An invisible spot that stops a hero walking onto it, shows the scenario's message and gives what a Pandora's Box can, to the first hero (or each, as the scenario says) of the players it names
+  - [x] 7.22.2b Guarded event tiles: its message, a battle against its guards, then what the tile gives; for the player's heroes
+  - [x] 7.22.2c Computer heroes set off guarded event tiles too: they fight the guards unseen and get what the tile gives; see `docs/notes/2026-12-25-computer-event-tiles.md`
+- [x] 7.22.3 Town events: on a day the scenario sets, a town's owner gets a message, resources, buildings in the town and creatures for hire there; see `docs/notes/2026-12-25-map-events.md`, 7.22.3
 
 ### 7.23 Weekly Events
 - [x] The weeks and months named, with their growth in towns: 6.3.5 and 6.3.6
-- [ ] A creature's month brings new wandering groups of it onto the map (each free land tile 0.5%)
+- [x] A creature's month brings new wandering groups of it onto the map (each free land tile 0.5%), and the eight creatures of the later factions that can have a month get theirs; see `docs/notes/2026-12-03-special-weeks-and-months.md`, 7.23
 
 ## Milestone 8: AI & Opponents
 
@@ -1545,11 +1583,10 @@ Visual and audio excellence. Last mile.
 ### 10.6 Keyboard Shortcuts
 A button lists its keys in `aria-keyshortcuts`; the screen on top takes the keys (`app/modules/keyboard-shortcuts.module.js`, see `docs/notes/2026-10-20-wait-defend-auto-combat.md`). A new shortcut is that attribute on its button.
 - [x] Shortcut mechanism: a key presses the enabled button that lists it, on the top screen only
-- [ ] `M` or click: move selected hero
-- [ ] `E` or button: end turn
-- [ ] `Space`: next hero with remaining movement
-- [ ] `H`: hero list
-- [ ] `T` / `K`: town list
+- [x] 10.6.1 The adventure map buttons' keys: `E` end turn, `H` next hero, `M` move hero, `C` cast spell, `A` Adventure options, `O` System options; a key that stops a walking hero does nothing else. See `docs/notes/2026-12-25-adventure-map-keys.md`
+- [x] 10.6.2 Heroes and towns by key: `Z` sleep and `W` wake, `T` next town, `Enter` centres the map on the selected hero or town. See `docs/notes/2026-12-25-adventure-map-keys.md`, 10.6.2
+- [ ] Keys that come with their features: `K` Kingdom Overview (2.6), `U` underground (7.21), `V` View World (4.8.8.5), `P` puzzle map and `D` dig (7.11), save, load and restart (10.7)
+- [ ] `I` Scenario information, `G` Thieves' Guild
 - [x] `Arrow keys`: scroll map (camera input, not a button)
 - [ ] `+`/`-`: zoom in/out
 - [ ] `Escape`: close current modal/panel/view
@@ -1559,7 +1596,6 @@ A button lists its keys in `aria-keyshortcuts`; the screen on top takes the keys
 - [x] `D` or `Space`: defend (in combat)
 - [x] `A`: Auto combat
 - [ ] `R`: retreat, `S`: surrender (in combat, with those actions)
-- [ ] Adventure map buttons (end turn, next hero, move...) get their H3 keys
 - [ ] Number keys `1-7`: select creature stack in combat
 - [ ] Shortcuts shown in tooltip on hover over buttons
 
@@ -1687,16 +1723,16 @@ First: the game state store, steps 1 to 4 of `docs/notes/2026-10-25-game-state-s
 50. Engine public API (9.3)
 51. Scenario format v2 (9.1)
 52. Multiple scenarios + selector (9.2)
-53. Keyboard shortcuts (10.6)
+53. Keyboard shortcuts (10.6): the adventure map buttons' keys, then heroes and towns by key; the rest come with their features
 54. Save/Load system (10.7)
 55. Sound effects (10.4)
 56. Music per context (10.5)
 57. Entity sprites (10.1)
 58. Terrain sprites (10.2)
 59. Animations (10.3)
-60. Map portals (7.9)
+60. Map portals (7.9), in four parts: monoliths, computer heroes through them, Space to visit again, monoliths in the computer's danger and defence; the Subterranean Gate comes with the underground level (82) and the Whirlpool with boats (61)
 61. Water & boats (7.10)
-61b. The Grail (7.11): obelisks and the puzzle map, digging, the Grail buildings
+61b. The Grail (7.11), in seven parts: obelisks and the puzzle map, digging, finding the Grail, the Grail building, the other factions' bonuses, rumours, the computer
 62. Hot-seat multiplayer (8.2)
 63. Map editor (9.6)
 64. Quieter event bus (9.4): no route events on hover
@@ -1718,11 +1754,11 @@ What most real maps use and the roadmap had not planned. The data-only objects c
 74. Trading and services (7.16): the Marketplace (6.2), then the Trading Post, then Hill Fort, University, Refugee Camp, Black Market, Sanctuary, Altar of Sacrifice
 75. Quests (7.14): Keymaster's Tent and Border Guard, then Seer's Hut and Quest Guard, then the Quest Log
 76. Prison (7.15)
-77. Map garrisons (7.17) and the Abandoned Mine (7.19)
+77. Map garrisons (7.17), in thirteen small parts: fighting a neutral one, owners, taking an empty one, the popup, the minimap, leaving creatures, splitting stacks, creatures that stay, the Anti-Magic Garrison (two parts), the computer (three parts); and the Abandoned Mine (7.19), whose guards (7.19.2) need 7.17.6
 78. Scouting objects (7.18)
 79. Weekly events (7.23) and tavern rumours (6.2)
-80. Map events (7.22)
-81. Kingdom Overview screen (2.6)
+80. Map events (7.22), in six parts: one-time events, repeating events and events for some players, event tiles, guarded event tiles, computer heroes on guarded event tiles, town events
+81. Kingdom Overview screen (2.6), in seven parts: the heroes, what their rows explain, their artifacts, the towns, mines and income, controlled locations, rearranging
 82. Underground level (7.21), with the Subterranean Gate (7.9)
 
 ---

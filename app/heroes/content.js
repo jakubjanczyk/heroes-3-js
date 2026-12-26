@@ -12,11 +12,14 @@ import { registerBattleViewModule } from './modules/battle-view.module.js'
 import { registerBlacksmithModule } from './modules/blacksmith.module.js'
 import { registerBlacksmithViewModule } from './modules/blacksmith-view.module.js'
 import { registerComputerPlayersModule } from './modules/computer-players.module.js'
+import { registerDiggingModule } from './modules/digging.module.js'
 import { registerDwellingRecruitViewModule } from './modules/dwelling-recruit-view.module.js'
 import { registerDwellingsModule } from './modules/dwellings.module.js'
 import { registerEagleEyeModule } from './modules/eagle-eye.module.js'
 import { registerGameEndModule } from './modules/game-end.module.js'
 import { registerGameEndViewModule } from './modules/game-end-view.module.js'
+import { registerGarrisonViewModule } from './modules/garrison-view.module.js'
+import { registerGarrisonsModule } from './modules/garrisons.module.js'
 import { registerHeroArmyModule } from './modules/hero-army.module.js'
 import { registerHeroArtifactsModule } from './modules/hero-artifacts.module.js'
 import { registerHeroDismissalModule } from './modules/hero-dismissal.module.js'
@@ -26,9 +29,11 @@ import { registerHeroPanelModule } from './modules/hero-panel.module.js'
 import { registerHeroScreenViewModule } from './modules/hero-screen-view.module.js'
 import { registerHillFortModule } from './modules/hill-fort.module.js'
 import { registerHillFortViewModule } from './modules/hill-fort-view.module.js'
+import { registerHolesViewModule } from './modules/holes-view.module.js'
 import { registerHudModule } from './modules/hud.module.js'
 import { registerInfoBoxModule } from './modules/info-box.module.js'
 import { registerInfoPopupModule } from './modules/info-popup.module.js'
+import { registerKingdomOverviewViewModule } from './modules/kingdom-overview-view.module.js'
 import { registerMageGuildModule } from './modules/mage-guild.module.js'
 import { registerMageGuildViewModule } from './modules/mage-guild-view.module.js'
 import { registerMarketplaceModule } from './modules/marketplace.module.js'
@@ -36,9 +41,14 @@ import { registerMarketplaceViewModule } from './modules/marketplace-view.module
 import { registerMinesModule } from './modules/mines.module.js'
 import { registerMinimapShieldViewModule } from './modules/minimap-shield-view.module.js'
 import { registerMinimapViewModule } from './modules/minimap-view.module.js'
+import { registerMonolithsModule } from './modules/monoliths.module.js'
 import { registerMusicModule } from './modules/music.module.js'
 import { registerOwnerFlagViewModule } from './modules/owner-flag-view.module.js'
+import { registerPuzzleMapModule } from './modules/puzzle-map.module.js'
+import { registerPuzzleMapViewModule } from './modules/puzzle-map-view.module.js'
+import { registerQuestLogViewModule } from './modules/quest-log-view.module.js'
 import { registerRefugeeCampModule } from './modules/refugee-camp.module.js'
+import { registerRevealedPlacesViewModule } from './modules/revealed-places-view.module.js'
 import { registerScenarioInfoModule } from './modules/scenario-info.module.js'
 import { registerScenarioInfoViewModule } from './modules/scenario-info-view.module.js'
 import { registerScholarModule } from './modules/scholar.module.js'
@@ -54,6 +64,7 @@ import { registerTavernModule } from './modules/tavern.module.js'
 import { registerTavernViewModule } from './modules/tavern-view.module.js'
 import { registerThievesGuildModule } from './modules/thieves-guild.module.js'
 import { registerThievesGuildViewModule } from './modules/thieves-guild-view.module.js'
+import { registerTimedEventsModule } from './modules/timed-events.module.js'
 import { registerTownModule } from './modules/town.module.js'
 import { registerTownFortViewModule } from './modules/town-fort-view.module.js'
 import { registerTownGateModule } from './modules/town-gate.module.js'
@@ -87,8 +98,10 @@ export const heroesAppContent = Object.freeze({
     registerTurnModule,
     registerTownWeeklyResourcesModule,
     registerSummoningPortalModule,
+    registerTimedEventsModule,
     registerMinesModule,
     registerDwellingsModule,
+    registerGarrisonsModule,
     registerVisitableObjectsModule,
     registerTreasureChestsModule,
     registerHeroLevelsModule,
@@ -101,6 +114,7 @@ export const heroesAppContent = Object.freeze({
     registerTownModule,
     registerTavernModule,
     registerThievesGuildModule,
+    registerMonolithsModule,
     registerMageGuildModule,
     registerMarketplaceModule,
     registerAltarOfSacrificeModule,
@@ -118,10 +132,14 @@ export const heroesAppContent = Object.freeze({
     registerComputerPlayersModule,
     registerGameEndModule,
     registerScenarioInfoModule,
+    registerPuzzleMapModule,
+    registerDiggingModule,
+    registerHolesViewModule,
     registerOwnerFlagViewModule,
     registerGameEndViewModule,
     registerMinimapViewModule,
     registerMinimapShieldViewModule,
+    registerRevealedPlacesViewModule,
     registerHudModule,
     registerAdventurePanelHelpModule,
     registerStatusBarModule,
@@ -133,6 +151,7 @@ export const heroesAppContent = Object.freeze({
     registerSystemOptionsModule,
     registerAdventureOptionsViewModule,
     registerScenarioInfoViewModule,
+    registerPuzzleMapViewModule,
     registerBattleViewModule,
     registerTownScreenViewModule,
     registerTownHallViewModule,
@@ -144,6 +163,7 @@ export const heroesAppContent = Object.freeze({
     registerMageGuildViewModule,
     registerMarketplaceViewModule,
     registerAltarOfSacrificeViewModule,
+    registerGarrisonViewModule,
     registerHillFortViewModule,
     registerUniversityViewModule,
     registerBlacksmithViewModule,
@@ -151,6 +171,8 @@ export const heroesAppContent = Object.freeze({
     registerHeroScreenViewModule,
     registerSpellBookViewModule,
     registerTownPortalViewModule,
+    registerQuestLogViewModule,
+    registerKingdomOverviewViewModule,
     registerSkeletonTransformerViewModule,
     registerHeroExchangeViewModule,
     registerMusicModule

@@ -1,28 +1,34 @@
 import { setStyleVar } from '../../../engine/layers/dom-layer-utils.js'
 import { clamp } from '../../../engine/math-utils.js'
-import { isDwelling, isMine, isTown } from '../../../game/domain/entity-queries.js'
+import { isDwelling, isGarrison, isMine, isTown } from '../../../game/domain/entity-queries.js'
 import { FOOTPRINT_BLOCKER_KIND } from '../../../game/footprint-utils.js'
-import { flaggedObjectOwner } from '../../../game/heroes/state/map-objects.js'
+import { flaggedObjectOwner, garrisonOwner } from '../../../game/heroes/state/map-objects.js'
 import { townOwner } from '../../../game/heroes/state/towns.js'
 import {
+  fogChangesSince,
   heroIdsOf,
   heroOwner,
   heroTile,
   isTileExplored,
   playerColors,
-  tilesExploredSince,
   viewingPlayer
 } from '../../../game/state/queries.js'
 import {
   APP_COMMAND_CAMERA_CENTER_ON_TILE,
   APP_FACT_DWELLING_FLAGGED,
   APP_FACT_ENTITY_REMOVED,
+  APP_FACT_GARRISON_CAPTURED,
+  APP_FACT_HERO_FREED,
   APP_FACT_HERO_HIRED,
   APP_FACT_HERO_MOVED,
   APP_FACT_HERO_SECONDARY_SKILL_LEARNED,
+  APP_FACT_MAP_OBJECT_VISITED,
+  APP_FACT_MAP_REVEALED,
   APP_FACT_MINE_CAPTURED,
+  APP_FACT_PLAYER_TURN_ENDED,
   APP_FACT_PLAYER_VANQUISHED,
   APP_FACT_TOWN_CAPTURED,
+  APP_FACT_TURN_ENDED,
   APP_FACT_WORLD_READY,
   APP_UI_CAMERA_UPDATED,
   APP_UI_DEV_FOG_OF_WAR_CHANGED
@@ -67,7 +73,14 @@ export const registerMinimapViewModule = defineModule(
 
     function getFlaggedObjectCovering(tile) {
       const entity = getObjectCovering(tile)
-      return isMine(entity) || isDwelling(entity) ? entity : null
+      return isMine(entity) || isDwelling(entity) || isGarrison(entity) ? entity : null
+    }
+
+    function ownerOnMinimap(entity) {
+      const current = state.get()
+      return isGarrison(entity)
+        ? garrisonOwner(current, entity.id)
+        : flaggedObjectOwner(current, entity.id)
     }
 
     function isExplored(tile) {
@@ -88,18 +101,18 @@ export const registerMinimapViewModule = defineModule(
         classNames.push('minimap-tile--blocked')
       }
       const flaggedObject = getFlaggedObjectCovering(tile)
-      if (flaggedObject && !flaggedObjectOwner(state.get(), flaggedObject.id)) {
+      if (flaggedObject && !ownerOnMinimap(flaggedObject)) {
         classNames.push('minimap-tile--neutral')
       }
 
       return classNames.join(' ')
     }
 
-    // A tile covered by a mine or dwelling takes its owner's colour instead of the terrain's.
+    // A tile covered by a mine, dwelling or garrison takes its owner's colour instead of the terrain's.
     function paintTile(element, tile) {
       element.className = getTileClassName(tile)
       const flaggedObject = isExplored(tile) ? getFlaggedObjectCovering(tile) : null
-      const owner = flaggedObject ? flaggedObjectOwner(state.get(), flaggedObject.id) : null
+      const owner = flaggedObject ? ownerOnMinimap(flaggedObject) : null
       if (owner) {
         element.dataset.player = owner
       } else {
@@ -154,15 +167,17 @@ export const registerMinimapViewModule = defineModule(
       }
     }
 
-    // The towns are drawn again only when tiles were explored, since one may have come into view.
+    // The towns are drawn again only when tiles were explored or covered, since one may have come
+    // into view or gone out of it.
     function renderExplored() {
       const current = state.get()
-      const explored = tilesExploredSince(shownState, current, viewingPlayer(current))
+      const { explored, covered } = fogChangesSince(shownState, current, viewingPlayer(current))
+      const changed = [...explored, ...covered]
       shownState = current
-      for (const tile of explored) {
+      for (const tile of changed) {
         paintTile(tileElements[tile.y * map.width + tile.x], tile)
       }
-      if (explored.length > 0) {
+      if (changed.length > 0) {
         renderTowns()
         renderHeroes()
       }
@@ -381,8 +396,41 @@ export const registerMinimapViewModule = defineModule(
           }
         },
         {
+          type: APP_FACT_MAP_REVEALED,
+          handler: () => {
+            if (tileElements.length > 0) {
+              renderExplored()
+            }
+          }
+        },
+        {
+          type: APP_FACT_MAP_OBJECT_VISITED,
+          handler: () => {
+            if (tileElements.length > 0) {
+              renderExplored()
+            }
+          }
+        },
+        ...[APP_FACT_PLAYER_TURN_ENDED, APP_FACT_TURN_ENDED].map((type) => ({
+          type,
+          handler: () => {
+            if (tileElements.length > 0) {
+              renderExplored()
+            }
+          }
+        })),
+        {
           type: APP_FACT_HERO_HIRED,
           handler: () => renderHeroes()
+        },
+        {
+          type: APP_FACT_HERO_FREED,
+          handler: () => {
+            if (tileElements.length > 0) {
+              renderExplored()
+            }
+            renderHeroes()
+          }
         },
         {
           type: APP_FACT_ENTITY_REMOVED,
@@ -394,6 +442,10 @@ export const registerMinimapViewModule = defineModule(
         },
         {
           type: APP_FACT_MINE_CAPTURED,
+          handler: (event) => renderFlaggedObjectTiles(event.detail.entityId)
+        },
+        {
+          type: APP_FACT_GARRISON_CAPTURED,
           handler: (event) => renderFlaggedObjectTiles(event.detail.entityId)
         },
         {
@@ -436,11 +488,17 @@ export const registerMinimapViewModule = defineModule(
       APP_FACT_HERO_MOVED,
       APP_FACT_HERO_SECONDARY_SKILL_LEARNED,
       APP_FACT_HERO_HIRED,
+      APP_FACT_HERO_FREED,
       APP_FACT_ENTITY_REMOVED,
       APP_FACT_DWELLING_FLAGGED,
+      APP_FACT_GARRISON_CAPTURED,
+      APP_FACT_MAP_REVEALED,
+      APP_FACT_MAP_OBJECT_VISITED,
       APP_FACT_MINE_CAPTURED,
+      APP_FACT_PLAYER_TURN_ENDED,
       APP_FACT_PLAYER_VANQUISHED,
       APP_FACT_TOWN_CAPTURED,
+      APP_FACT_TURN_ENDED,
       APP_UI_CAMERA_UPDATED,
       APP_UI_DEV_FOG_OF_WAR_CHANGED
     ],

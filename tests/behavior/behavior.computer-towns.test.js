@@ -16,6 +16,7 @@ import {
   waitMs
 } from './app.utils.js'
 import { ARMY_THAT_WINS, aHero, aMine, aResource, aScenario, aTown } from './builders.js'
+import { aMapWithWalls, aTwoWayPairAt, MONOLITHS } from './computer-monoliths.utils.js'
 import {
   enterTownAt,
   leaveTown,
@@ -102,15 +103,12 @@ const GREENFIELD = { x: 12, y: 3 }
 const aBlueKirkwall = () => aTown().withId('town-1').named('Kirkwall').ownedBy('blue').at(4, 3)
 const aBlueGreenfield = () => aTown().withId('town-2').named('Greenfield').ownedBy('blue').at(12, 3)
 
+const aRedHeroWithAnArmy = () => aHero().withArmy([{ creature: 'SKELETON', count: 10 }])
+
 const aTownScenario = (...entities) =>
   aScenario()
     .withSize(30, 7)
-    .withEntities(
-      aHero()
-        .withArmy([{ creature: 'SKELETON', count: 10 }])
-        .at(4, 5),
-      ...entities
-    )
+    .withEntities(aRedHeroWithAnArmy().at(4, 5), ...entities)
     .withDefinitions(gameDefinitions)
 
 async function setupApp(scenario, options = {}) {
@@ -479,13 +477,32 @@ describe('computer towns building behavior', () => {
       const { user } = await setupApp(
         aScenario()
           .withSize(60, 7)
-          .withEntities(aHero().at(40, 5), aBlueKirkwall().withBuildings(['TAVERN', 'FORT']))
+          .withEntities(
+            aRedHeroWithAnArmy().at(40, 5),
+            aBlueKirkwall().withBuildings(['TAVERN', 'FORT'])
+          )
           .withDefinitions(gameDefinitions)
       )
 
       await endDays(user)
 
       expect(await readKirkwallFort(user)).toEqual(['Fort'])
+    })
+
+    test("blue's town that a red hero could reach only through a monolith builds its Citadel first", async () => {
+      const { user } = await setupApp(
+        aMapWithWalls({ width: 60, height: 7, walls: [30], redHeroTile: { x: 59, y: 0 } })
+          .withEntities(
+            aRedHeroWithAnArmy().at(40, 5),
+            aBlueKirkwall().withBuildings(['TAVERN', 'FORT']),
+            ...aTwoWayPairAt({ x: 10, y: 5 }, { x: 38, y: 5 })
+          )
+          .withDefinitions({ ...gameDefinitions, monoliths: MONOLITHS })
+      )
+
+      await endDays(user)
+
+      expect(await readKirkwallFort(user)).toEqual(['Citadel'])
     })
 
     // Blue sees five tiles round Kirkwall; the red hero, 13 tiles from its gate, is out of

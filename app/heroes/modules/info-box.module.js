@@ -1,7 +1,8 @@
 import { canDismissStack } from '../../../game/heroes/army-exchange.js'
 import { calendarDateOfTurn } from '../../../game/heroes/calendar.js'
 import { describeCreatureWindow } from '../../../game/heroes/creature-window.js'
-import { getHeroArmy, getTownGarrison } from '../../../game/heroes/hero-army.js'
+import { getGarrison, getHeroArmy } from '../../../game/heroes/hero-army.js'
+import { incomeOfMine } from '../../../game/heroes/mine-income.js'
 import { getHeroLuck, getHeroMorale } from '../../../game/heroes/morale-and-luck.js'
 import { getHeroPrimarySkills } from '../../../game/heroes/primary-skills.js'
 import { getHeroSpellPoints } from '../../../game/heroes/spell-points.js'
@@ -38,6 +39,7 @@ import {
   APP_FACT_HERO_BATTLE_BONUS_GAINED,
   APP_FACT_HERO_BONUS_OBJECT_VISITED,
   APP_FACT_HERO_LEVELED_UP,
+  APP_FACT_HERO_PRIMARY_SKILLS_GAINED,
   APP_FACT_HERO_SECONDARY_SKILL_LEARNED,
   APP_FACT_HERO_SPELL_POINTS_RESTORED,
   APP_FACT_MINE_CAPTURED,
@@ -368,7 +370,7 @@ export const registerInfoBoxModule = defineModule(
 
       const { entityId, name } = selectedTown
       const current = state.get()
-      const garrison = getTownGarrison({
+      const garrison = getGarrison({
         entity: { garrison: townGarrison(current, entityId) },
         definitions
       })
@@ -417,6 +419,7 @@ export const registerInfoBoxModule = defineModule(
           }
         },
         { type: APP_FACT_HERO_LEVELED_UP, handler: () => render() },
+        { type: APP_FACT_HERO_PRIMARY_SKILLS_GAINED, handler: () => render() },
         { type: APP_FACT_HERO_SECONDARY_SKILL_LEARNED, handler: () => render() },
         { type: APP_FACT_HERO_BONUS_OBJECT_VISITED, handler: () => render() },
         { type: APP_FACT_ARTIFACT_PICKED_UP, handler: () => render() },
@@ -467,8 +470,9 @@ export const registerInfoBoxModule = defineModule(
           type: APP_FACT_MINE_CAPTURED,
           handler: (event) => {
             const mine = definitions?.mines?.[event.detail.entityType]
-            if (!isRestoring && mine) {
-              const { resource, amount } = mine.income
+            const income = incomeOfMine(state.get().mines[event.detail.entityId], definitions)
+            if (!isRestoring && mine && income) {
+              const { resource, amount } = income
               send('mineCaptured', {
                 mine: {
                   name: mine.name,
@@ -534,6 +538,7 @@ export const registerInfoBoxModule = defineModule(
       APP_FACT_HERO_SPELL_POINTS_RESTORED,
       APP_FACT_WORLD_READY,
       APP_FACT_HERO_LEVELED_UP,
+      APP_FACT_HERO_PRIMARY_SKILLS_GAINED,
       APP_FACT_HERO_SECONDARY_SKILL_LEARNED,
       APP_FACT_HERO_BONUS_OBJECT_VISITED,
       APP_FACT_ARTIFACT_PICKED_UP,

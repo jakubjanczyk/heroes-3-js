@@ -100,9 +100,17 @@ function angelsModifier(creatures) {
   return raising ? [{ text: `${raising.definition.namePlural} in army`, value: 1 }] : []
 }
 
+const EVENT_NAME = 'Event'
+
+function visitedObjectName(entityType, definitions) {
+  return entityType === 'EVENT'
+    ? EVENT_NAME
+    : (definitions?.bonusObjects?.[entityType]?.name ?? entityType)
+}
+
 function objectBonusModifiers(hero, kind, definitions) {
   return (hero?.battleBonuses ?? []).map((bonus) => ({
-    text: `${definitions?.bonusObjects?.[bonus.entityType]?.name ?? bonus.entityType} Visit`,
+    text: `${visitedObjectName(bonus.entityType, definitions)} Visit`,
     value: bonus[kind]
   }))
 }

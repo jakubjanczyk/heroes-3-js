@@ -29,18 +29,9 @@ import {
   createMemoryEventLog,
   flushMicrotasks,
   readGameData,
-  setupMovementBehaviorApp,
-  waitMs
+  setupMovementBehaviorApp
 } from './app.utils.js'
-import {
-  clickBattleHex,
-  closeBattleResults,
-  LOWEST_ROLLS,
-  queryBattleScreen,
-  readBattleStacks,
-  retreat,
-  winBattle
-} from './battle.utils.js'
+import { LOWEST_ROLLS, queryBattleScreen, winBattle } from './battle.utils.js'
 import {
   ARMY_THAT_WINS,
   aBonusObject,
@@ -49,6 +40,13 @@ import {
   anArtifactDefinition,
   aScenario
 } from './builders.js'
+import {
+  killAMonkAndRetreat,
+  MARKSMEN,
+  NINE_MONKS,
+  readGuardStacks,
+  SURVIVING_MONKS
+} from './guards.utils.js'
 import {
   clickHeroInHeroList,
   closeHeroScreen,
@@ -1043,24 +1041,7 @@ const boxDefinitions = {
       holdsContents: true,
       messages: {
         offer: BOX_OFFER,
-        empty: BOX_EMPTY,
-        learns: '{hero} learns something.',
-        'spellPoints.gained': '{hero} gains magical energy.',
-        'spellPoints.lost': '{hero} loses magical energy.',
-        'morale.rises': "{hero}'s spirits rise.",
-        'morale.drops': "{hero}'s spirits drop.",
-        'luck.rises': "{hero}'s luck increases.",
-        'luck.drops': "{hero}'s luck takes a turn for the worse.",
-        'resources.found': '{hero} has found treasure.',
-        'resources.lost': '{hero} has lost treasure.',
-        'artifacts.found': '{hero} has found treasure.',
-        'spells.one': '{hero} learns a spell.',
-        'spells.many': '{hero} learns spells.',
-        'spells.tooHigh': WISDOM_TOO_LOW,
-        'spells.noBook': NO_SPELL_BOOK,
-        'creatures.one': "A {creatures} joins {hero}'s army.",
-        'creatures.many': "{creatures} join {hero}'s army.",
-        attacked: BOX_ATTACKED
+        empty: BOX_EMPTY
       }
     }
   }
@@ -1545,11 +1526,9 @@ describe("Pandora's Box", () => {
   })
 })
 
-const NINE_MONKS = [{ creature: 'MONK', count: 9 }]
-
 const aBoxHeroThatWins = () => aBoxHero().withArmy(ARMY_THAT_WINS)
 
-const aBoxHeroWithMarksmen = () => aBoxHero().withArmy([{ creature: 'MARKSMAN', count: 20 }])
+const aBoxHeroWithMarksmen = () => aBoxHero().withArmy(MARKSMEN)
 
 const SECOND_HERO = () => aBoxHero().withId('hero-2').withName('Lord Haart').at(3, 2)
 
@@ -1565,23 +1544,9 @@ async function beatBoxGuards(user) {
   await flushMicrotasks()
 }
 
-// The Marksmen, faster than the Monks, shoot first and kill one Monk (30 health) in two turns'
-// shooting at their lowest damage. The hero retreats on their next turn.
-const SURVIVING_MONKS = 'Monks 8'
-
 async function killSomeBoxGuardsAndRetreat(user) {
   await fightBoxGuards(user)
-  await clickBattleHex(user, 6, 15)
-  await waitMs()
-  await retreat(user)
-  await closeBattleResults(user)
-  await flushMicrotasks()
-}
-
-function readGuardStacks() {
-  return readBattleStacks()
-    .filter(({ column }) => column >= 14)
-    .map(({ stack }) => stack)
+  await killAMonkAndRetreat(user)
 }
 
 describe("guarded Pandora's Box", () => {

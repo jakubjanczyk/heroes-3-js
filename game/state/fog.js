@@ -6,23 +6,37 @@ export function isInSight(center, tile, radius) {
   return Math.round(Math.hypot(tile.x - center.x, tile.y - center.y)) <= radius
 }
 
-function reveal(fog, { player, center, radius }) {
+function tilesAround({ width, height }, { center, radius }) {
+  return {
+    left: Math.max(0, center.x - radius),
+    right: Math.min(width - 1, center.x + radius),
+    top: Math.max(0, center.y - radius),
+    bottom: Math.min(height - 1, center.y + radius),
+    includes: (tile) => isInSight(center, tile, radius)
+  }
+}
+
+const tilesOfWholeMap = ({ width, height }, { includes }) => ({
+  left: 0,
+  right: width - 1,
+  top: 0,
+  bottom: height - 1,
+  includes
+})
+
+function reveal(fog, sight) {
+  const { player } = sight
   const { width, height } = fog
   const previous = fog.explored[player] ?? new Uint8Array(width * height)
+  const { left, right, top, bottom, includes } = sight.includes
+    ? tilesOfWholeMap(fog, sight)
+    : tilesAround(fog, sight)
   let explored = previous
 
-  for (
-    let y = Math.max(0, center.y - radius);
-    y <= Math.min(height - 1, center.y + radius);
-    y += 1
-  ) {
-    for (
-      let x = Math.max(0, center.x - radius);
-      x <= Math.min(width - 1, center.x + radius);
-      x += 1
-    ) {
+  for (let y = top; y <= bottom; y += 1) {
+    for (let x = left; x <= right; x += 1) {
       const index = y * width + x
-      if (explored[index] === 0 && isInSight(center, { x, y }, radius)) {
+      if (explored[index] === 0 && includes({ x, y })) {
         if (explored === previous) {
           explored = new Uint8Array(previous)
         }
@@ -36,8 +50,35 @@ function reveal(fog, { player, center, radius }) {
     : { ...fog, explored: { ...fog.explored, [player]: explored } }
 }
 
+function cover(fog, { player, inSight, ...area }) {
+  const previous = fog.explored[player]
+  if (!previous) {
+    return fog
+  }
+  const { left, right, top, bottom, includes } = tilesAround(fog, area)
+  const isSeen = (tile) => inSight.some(({ center, radius }) => isInSight(center, tile, radius))
+  const explored = new Uint8Array(previous)
+  let isChanged = false
+
+  for (let y = top; y <= bottom; y += 1) {
+    for (let x = left; x <= right; x += 1) {
+      const index = y * fog.width + x
+      if (explored[index] === 1 && includes({ x, y }) && !isSeen({ x, y })) {
+        explored[index] = 0
+        isChanged = true
+      }
+    }
+  }
+
+  return isChanged ? { ...fog, explored: { ...fog.explored, [player]: explored } } : fog
+}
+
 function revealAll(fog, sights) {
   return fog.enabled ? sights.reduce(reveal, fog) : fog
+}
+
+function coverAll(fog, covers) {
+  return fog.enabled ? covers.reduce(cover, fog) : fog
 }
 
 function ownerOf(entity) {
@@ -45,8 +86,11 @@ function ownerOf(entity) {
 }
 
 // Each player's explored tiles. `sight` says how far each object a player owns at the start sees
-// (`sightRadiusOf`), and which facts reveal tiles to whom (`revealsOn`).
-export function createFogSlice({ sightRadiusOf, revealsOn }) {
+// (`sightRadiusOf`), which facts reveal tiles to whom (`revealsOn`), and which cover them again but
+// for those the player has `inSight` (`coversOn`).
+export function createFogSlice({ sightRadiusOf, revealsOn, coversOn }) {
+  const nothing = () => []
+  const factTypes = [...new Set([...Object.keys(revealsOn), ...Object.keys(coversOn)])]
   return {
     key: 'fog',
     initial: (world) => {
@@ -65,10 +109,15 @@ export function createFogSlice({ sightRadiusOf, revealsOn }) {
       return revealAll(fog, sights)
     },
     on: Object.fromEntries(
-      Object.entries(revealsOn).map(([type, sightsOn]) => [
-        type,
-        (fog, detail, context) => revealAll(fog, sightsOn(detail, context))
-      ])
+      factTypes.map((type) => {
+        const sightsOn = revealsOn[type] ?? nothing
+        const areasOn = coversOn[type] ?? nothing
+        return [
+          type,
+          (fog, detail, context) =>
+            coverAll(revealAll(fog, sightsOn(detail, context)), areasOn(detail, context))
+        ]
+      })
     )
   }
 }

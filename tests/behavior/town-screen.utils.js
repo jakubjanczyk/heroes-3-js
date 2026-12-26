@@ -2,7 +2,7 @@ import { fireEvent, screen, within } from '@testing-library/dom'
 import { expect } from 'vitest'
 
 import { confirmTileClickByDispatch } from './adventure-map.utils.js'
-import { readArmySlots } from './adventure-panels.utils.js'
+import { getTownInTownList, readArmySlots } from './adventure-panels.utils.js'
 import { flushMicrotasks, shiftClick } from './app.utils.js'
 import {
   clickRecruitMax,
@@ -603,6 +603,12 @@ function getThievesGuild() {
 export async function openThievesGuild(user) {
   await user.click(within(getTavern()).getByRole('button', { name: "Thieves' Guild" }))
   getThievesGuild()
+}
+
+export async function openThievesGuildOf(user, townName) {
+  await user.dblClick(getTownInTownList(townName))
+  await openTavern(user)
+  await openThievesGuild(user)
 }
 
 export function getThievesGuildExit() {

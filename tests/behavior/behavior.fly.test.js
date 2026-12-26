@@ -9,18 +9,31 @@ import {
   expectPreviewOverLimitDashAt,
   expectPreviewTargetAt,
   expectResourcePresent,
-  getPreviewOverLimitDashAt
+  getGarrisonEntity,
+  getPreviewOverLimitDashAt,
+  readOwnerFlags
 } from './adventure-map.utils.js'
 import {
   clickEndTurn,
+  expectInteractionModalClosed,
   expectMovementPoints,
   getHeroInfoBox,
+  readMessage,
   readSpellPoints
 } from './adventure-panels.utils.js'
 import { castSpellFromMap } from './adventure-spells.utils.js'
 import { createMemoryEventLog, readGameData, setupMovementBehaviorApp } from './app.utils.js'
 import { queryBattleScreen } from './battle.utils.js'
-import { aHero, aMonster, anObstacle, aResource, aScenario, aSpellDefinition } from './builders.js'
+import {
+  aGarrison,
+  aHero,
+  aMonster,
+  anEvent,
+  anObstacle,
+  aResource,
+  aScenario,
+  aSpellDefinition
+} from './builders.js'
 import { DIRT_ROAD, GRASS, ROCK, SAND, SWAMP, WATER } from './terrain-codes.js'
 
 const spells = {
@@ -53,6 +66,7 @@ const gameDefinitions = {
   monsters: readGameData('monsters.json'),
   resources: readGameData('resources.json'),
   obstacles: { MOUNTAIN },
+  garrisons: { GARRISON: { name: 'Garrison' } },
   spells
 }
 
@@ -235,6 +249,55 @@ describe('Fly behavior', () => {
       await confirmMove(user, 7, 2)
 
       expect(queryBattleScreen()).toBeTruthy()
+    })
+
+    test("given an empty garrison under the route when the hero flies over it then it doesn't become theirs", async () => {
+      const { user } = await setupFlyingApp(
+        aFlyScenario({ rows: [grassRow(4)], others: [aGarrison().at(2, 0)] })
+      )
+
+      await confirmMove(user, 3, 0)
+
+      expectHeroAt(3, 0)
+      expect(readOwnerFlags(getGarrisonEntity())).toEqual([])
+    })
+
+    test('given an empty garrison when the flying hero lands on it then it becomes theirs', async () => {
+      const { user } = await setupFlyingApp(
+        aFlyScenario({ rows: [grassRow(4)], others: [aGarrison().at(2, 0)] })
+      )
+
+      await confirmMove(user, 2, 0)
+
+      expectHeroAt(2, 0)
+      expect(readOwnerFlags(getGarrisonEntity())).toEqual(['Red player flag'])
+    })
+
+    test("given an event tile under the route when the hero flies over it then it doesn't happen", async () => {
+      const { user } = await setupFlyingApp(
+        aFlyScenario({
+          rows: [grassRow(4)],
+          others: [anEvent().withMessage('A stranger calls out.').at(2, 0)]
+        })
+      )
+
+      await confirmMove(user, 3, 0)
+
+      expectHeroAt(3, 0)
+      expectInteractionModalClosed()
+    })
+
+    test('given an event tile when the flying hero lands on it then it happens', async () => {
+      const { user } = await setupFlyingApp(
+        aFlyScenario({
+          rows: [grassRow(4)],
+          others: [anEvent().withMessage('A stranger calls out.').at(2, 0)]
+        })
+      )
+
+      await confirmMove(user, 2, 0)
+
+      expect(readMessage()).toBe('A stranger calls out.')
     })
   })
 
