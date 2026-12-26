@@ -7,11 +7,14 @@ import {
   expectBoatAt,
   expectHeroAt,
   expectNoPreview,
-  getBoatEntity
+  getBoatEntity,
+  getHeroEntity,
+  readOwnerFlags
 } from './adventure-map.utils.js'
 import { answerMessage, endTurns, expectMovementPoints } from './adventure-panels.utils.js'
 import { castSpellFromMap } from './adventure-spells.utils.js'
 import { createMemoryEventLog, readGameData, setupMovementBehaviorApp } from './app.utils.js'
+import { loadAppStyles } from './app-styles.js'
 import {
   aBoat,
   aHero,
@@ -100,6 +103,24 @@ describe('boats behavior', () => {
 
     expectHeroAt(2, 0)
     expectBoatAt(2, 0)
+  })
+
+  test('given a hero in a boat then the boat flies their flag and the hero is not drawn', async () => {
+    await loadAppStyles()
+    await setupHeroAtSea()
+
+    expect(readOwnerFlags(getBoatEntity())).toEqual(['Red player flag'])
+    expect(window.getComputedStyle(getHeroEntity()).visibility).toBe('hidden')
+  })
+
+  test('given a hero who landed then they are drawn again and the boat flies no flag', async () => {
+    await loadAppStyles()
+    const { user } = await setupHeroAtSea(aShoreScenario({ rows: ['gwg'] }))
+
+    await confirmMove(user, 2, 0)
+
+    expect(window.getComputedStyle(getHeroEntity()).visibility).toBe('visible')
+    expect(readOwnerFlags(getBoatEntity())).toEqual([])
   })
 
   test('given a hero at sea when they land on a clear shore tile then they have no movement points left', async () => {

@@ -2,7 +2,7 @@ import { setStyleVar } from '../../engine/layers/dom-layer-utils.js'
 import { renderEntityLayer } from '../../engine/layers/entity-layer.js'
 import { getMapCenteredOrigin, getTileCenter } from '../../engine/layers/layout.js'
 import { isBoat } from '../../game/domain/entity-queries.js'
-import { boatIdOf, boatTile, heroEntity } from '../../game/state/queries.js'
+import { boatIdOf, boatTile, heroEntity, isAboard } from '../../game/state/queries.js'
 import { createMapEntities } from '../../game/systems/map-entities.js'
 import {
   APP_FACT_ENTITIES_ADDED,
@@ -76,6 +76,13 @@ export const registerEntityViewModule = defineModule(
       return true
     }
 
+    function hideHeroesAboard() {
+      for (const element of entityLayer?.querySelectorAll?.('.entity--hero') ?? []) {
+        const isInBoat = isAboard(state.get(), element.dataset.entityId)
+        element.classList.toggle('entity--in-boat', isInBoat)
+      }
+    }
+
     function updateHeroPosition({ heroId, tile, teleported }) {
       const boatId = boatIdOf(state.get(), heroId)
       if (boatId) {
@@ -121,6 +128,7 @@ export const registerEntityViewModule = defineModule(
         createElement,
         getEntityStyle: (args) => getEntityStyle({ ...args, definitions })
       })
+      hideHeroesAboard()
       applyHeroRestoreMotionOverride()
     }
 
@@ -171,6 +179,7 @@ export const registerEntityViewModule = defineModule(
             const toTile = event.detail?.to
             const teleported = Boolean(event.detail?.teleported)
             if (updateHeroPosition({ heroId, tile: toTile, teleported })) {
+              hideHeroesAboard()
               return
             }
 

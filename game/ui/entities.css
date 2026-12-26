@@ -73,6 +73,20 @@
   inset-inline-start: 14px;
 }
 
+/* A boat flies the flag of the hero aboard from its mast. */
+.entity--boat .owner-flag {
+  inset-block-start: -3px;
+  inset-inline-start: 24px;
+}
+
+/* A hero boarding walks to the boat before they go out of sight. */
+.entity--in-boat {
+  visibility: hidden;
+  transition:
+    transform var(--hero-step-duration, var(--duration-fast)) linear,
+    visibility 0s var(--hero-step-duration, var(--duration-fast));
+}
+
 .entity--mine-type-gold-mine {
   --mine-tint: hue-rotate(16deg) saturate(1.1);
 }
