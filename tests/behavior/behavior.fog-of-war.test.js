@@ -549,6 +549,19 @@ describe('fog of war behavior', () => {
       expectNoPreview()
     })
 
+    test('a route that went away under covered tiles stays away after a reload', async () => {
+      const { user, reload } = await setupCoveredApp({
+        hero: { x: 0, y: 3 },
+        town: aCoveringTown({ x: 24, y: 2 }).ownedBy('blue')
+      })
+      await confirmMove(user, 22, 4)
+      await endTurn(user)
+
+      await reload()
+
+      expectNoPreview()
+    })
+
     test('the tiles are still covered after a reload', async () => {
       const { user, reload } = await setupCoveredApp({ town: aCoveringTown().ownedBy('blue') })
       await endTurn(user)

@@ -44,8 +44,7 @@ export async function loadWorld(scenario) {
   }
   const loaded = await loadGame({
     fetch,
-    terrainTypes: heroesContent.terrainTypes,
-    primarySkills: heroesContent.primarySkills
+    ...heroesContent
   })
   const { map, staticOccupancy } = buildWorld({
     ...loaded,

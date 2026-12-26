@@ -189,6 +189,26 @@ describe('defeat behavior', () => {
     expectResourcePresent('pile')
   })
 
+  test("Restart answers in the Defeated window opened during blue's turn", async () => {
+    const { envWindow, reloadCalls } = createWindowWithReloadSpy()
+    const { user } = await setupMovementBehaviorApp({
+      loadGameOptions: aBlueAttack().build(),
+      appConfig: { random: LOWEST_ROLLS },
+      envWindow
+    })
+    await clickEndTurn(user)
+    await waitMs(COMPUTER_TURN_MS)
+    await clickBattleButton(user, 'Auto combat')
+    await waitForBattleResults()
+    await closeBattleResults(user)
+    await answerMessage(user, 'OK')
+
+    await restartGame(user, 'Defeated')
+    await waitMs()
+
+    expect(reloadCalls).toHaveLength(1)
+  })
+
   test("blue's hero taking the player's last town while the player has no hero loses the game", async () => {
     const { user } = await setupMovementBehaviorApp({
       loadGameOptions: aGame(

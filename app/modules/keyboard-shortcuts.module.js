@@ -5,19 +5,20 @@ import {
   APP_UI_CENTER_ON_SELECTION_REQUESTED,
   APP_UI_HERO_SELECTED,
   APP_UI_MAP_AIMING_ENDED,
-  APP_UI_MAP_AIMING_STARTED,
-  APP_UI_NEXT_TOWN_REQUESTED,
-  APP_UI_TOWN_SELECTED
+  APP_UI_MAP_AIMING_STARTED
 } from '../events.js'
 import { defineModule } from './shared/module-runtime.js'
 
 const OPEN_DIALOGS = '[role="dialog"][aria-modal="true"], [role="alertdialog"][aria-modal="true"]'
 const MESSAGE_ON_TOP = 'dialog[open]'
 const ADVENTURE_PANEL = '.adventure-panel'
-const MAP_REQUESTS_BY_KEY = {
-  T: APP_UI_NEXT_TOWN_REQUESTED,
+
+const deselectingEvents = (config) => config?.content?.heroDeselectedOn ?? []
+
+const mapRequestsByKey = (config) => ({
+  ...config?.content?.mapRequestsByKey,
   Enter: APP_UI_CENTER_ON_SELECTION_REQUESTED
-}
+})
 
 function keyName(key) {
   if (key === ' ') {
@@ -35,13 +36,14 @@ const pressesFocusedButton = (event) =>
 // A key presses the enabled button listing it in `aria-keyshortcuts` on the top screen: an open
 // message, else the last open dialog, else the adventure panel. So a shortcut works exactly when a
 // click would. The map's own keys, which no button lists: Space visits again
-// what the selected hero stands on, T selects the next town and Enter centres on the selection.
+// what the selected hero stands on, Enter centres on the selection, and the content adds its own.
 export const registerKeyboardShortcutsModule = defineModule(
-  ({ emit, env }) => {
+  ({ emit, env, config }) => {
     const document = env.document
     const gameShell = document?.querySelector('.game-shell')
     const adventurePanel = gameShell?.querySelector(ADVENTURE_PANEL)
-    let isTownSelected = false
+    const requestsByKey = mapRequestsByKey(config)
+    let isHeroDeselected = false
     let isAiming = false
 
     function findTopScreen() {
@@ -62,9 +64,9 @@ export const registerKeyboardShortcutsModule = defineModule(
         return null
       }
       if (key === 'Space') {
-        return isTownSelected ? null : APP_COMMAND_OBJECT_REVISIT_REQUESTED
+        return isHeroDeselected ? null : APP_COMMAND_OBJECT_REVISIT_REQUESTED
       }
-      return MAP_REQUESTS_BY_KEY[key] ?? null
+      return requestsByKey[key] ?? null
     }
 
     function pressButtonFor(event) {
@@ -80,13 +82,16 @@ export const registerKeyboardShortcutsModule = defineModule(
         {
           type: APP_FACT_WORLD_READY,
           handler: () => {
-            isTownSelected = false
+            isHeroDeselected = false
             isAiming = false
           }
         },
-        { type: APP_UI_TOWN_SELECTED, handler: () => (isTownSelected = true) },
-        { type: APP_UI_HERO_SELECTED, handler: () => (isTownSelected = false) },
-        { type: APP_FACT_HERO_SELECTED, handler: () => (isTownSelected = false) },
+        ...deselectingEvents(config).map((type) => ({
+          type,
+          handler: () => (isHeroDeselected = true)
+        })),
+        { type: APP_UI_HERO_SELECTED, handler: () => (isHeroDeselected = false) },
+        { type: APP_FACT_HERO_SELECTED, handler: () => (isHeroDeselected = false) },
         { type: APP_UI_MAP_AIMING_STARTED, handler: () => (isAiming = true) },
         { type: APP_UI_MAP_AIMING_ENDED, handler: () => (isAiming = false) }
       ],
@@ -137,18 +142,17 @@ export const registerKeyboardShortcutsModule = defineModule(
   {
     id: 'keyboard-shortcuts',
     phase: 'view',
-    consumes: [
+    consumes: (config) => [
       APP_FACT_WORLD_READY,
-      APP_UI_TOWN_SELECTED,
+      ...deselectingEvents(config),
       APP_UI_HERO_SELECTED,
       APP_FACT_HERO_SELECTED,
       APP_UI_MAP_AIMING_STARTED,
       APP_UI_MAP_AIMING_ENDED
     ],
-    produces: [
+    produces: (config) => [
       APP_COMMAND_OBJECT_REVISIT_REQUESTED,
-      APP_UI_NEXT_TOWN_REQUESTED,
-      APP_UI_CENTER_ON_SELECTION_REQUESTED
+      ...Object.values(mapRequestsByKey(config))
     ]
   }
 )

@@ -3,15 +3,15 @@ import { describeWarMachineOffer, warMachineCost } from '../../../game/heroes/bl
 import { heroById } from '../../../game/heroes/state/hero-details.js'
 import { resourcesOf } from '../../../game/heroes/state/kingdoms.js'
 import { heroIdAt, heroOwner, viewingPlayer } from '../../../game/state/queries.js'
+import { APP_FACT_WORLD_READY } from '../../events.js'
+import { defineModule } from '../../modules/shared/module-runtime.js'
 import {
   APP_COMMAND_WAR_MACHINE_FACTORY_BUY_REQUESTED,
   APP_COMMAND_WAR_MACHINE_FACTORY_OPEN_REQUESTED,
   APP_FACT_HERO_ARTIFACTS_CHANGED,
   APP_FACT_RESOURCES_SPENT,
-  APP_FACT_WORLD_READY,
   APP_UI_WAR_MACHINE_FACTORY_UPDATED
-} from '../../events.js'
-import { defineModule } from '../../modules/shared/module-runtime.js'
+} from '../events.js'
 
 export const registerWarMachineFactoryModule = defineModule(
   ({ emit, emitAll, state }) => {

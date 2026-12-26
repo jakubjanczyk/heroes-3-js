@@ -1,16 +1,18 @@
 import { PUZZLE_COLUMNS } from '../../../game/heroes/puzzle-map.js'
 import { viewingPlayer } from '../../../game/state/queries.js'
 import {
-  APP_COMMAND_PUZZLE_MAP_OPEN_REQUESTED,
-  APP_FACT_MAP_OBJECT_VISITED,
   APP_FACT_WORLD_READY,
   APP_UI_ADVENTURE_MAP_COVERED,
   APP_UI_ADVENTURE_MAP_UNCOVERED,
   APP_UI_INTERACTION_MODAL_CLOSED,
-  APP_UI_PUZZLE_MAP_UPDATED,
   APP_UI_RESTORE_COMPLETED
 } from '../../events.js'
 import { defineModule } from '../../modules/shared/module-runtime.js'
+import {
+  APP_COMMAND_PUZZLE_MAP_OPEN_REQUESTED,
+  APP_FACT_MAP_OBJECT_VISITED,
+  APP_UI_PUZZLE_MAP_UPDATED
+} from '../events.js'
 import { PUZZLE_PIECE_PATHS } from '../presentation/puzzle-pieces.js'
 
 const PIECES_FADE_MS = 1500

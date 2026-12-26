@@ -1,5 +1,5 @@
 import { stationedArmy } from '../../game/heroes/state/map-objects.js'
-import { APP_FACT_GARRISON_CREATURES_CHANGED, APP_FACT_MINE_GARRISON_CHANGED } from '../events.js'
+import { APP_FACT_GARRISON_CREATURES_CHANGED, APP_FACT_MINE_GARRISON_CHANGED } from './events.js'
 
 const FACT_BY_KIND = {
   GARRISON: APP_FACT_GARRISON_CREATURES_CHANGED,

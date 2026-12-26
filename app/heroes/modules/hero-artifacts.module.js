@@ -26,6 +26,12 @@ import {
 import { heroById } from '../../../game/heroes/state/hero-details.js'
 import { heroOwner, selectedHeroIdOf, viewingPlayer } from '../../../game/state/queries.js'
 import {
+  APP_FACT_WORLD_READY,
+  APP_UI_INTERACTION_MODAL_CONFIRMED,
+  APP_UI_NOTICE_OPENED
+} from '../../events.js'
+import { defineModule } from '../../modules/shared/module-runtime.js'
+import {
   APP_COMMAND_HERO_ARTIFACT_COMBINATION_REQUESTED,
   APP_COMMAND_HERO_ARTIFACT_PUT_BACK_REQUESTED,
   APP_COMMAND_HERO_ARTIFACT_PUT_REQUESTED,
@@ -41,14 +47,8 @@ import {
   APP_FACT_BLACK_MARKET_ARTIFACT_BOUGHT,
   APP_FACT_HERO_ARTIFACTS_CAPTURED,
   APP_FACT_HERO_ARTIFACTS_CHANGED,
-  APP_FACT_TREASURE_CHEST_OPENED,
-  APP_FACT_WORLD_READY,
-  APP_UI_INTERACTION_MODAL_CONFIRMED,
-  APP_UI_NOTICE_OPENED,
-  APP_UI_RESTORE_COMPLETED,
-  APP_UI_RESTORE_STARTED
-} from '../../events.js'
-import { defineModule } from '../../modules/shared/module-runtime.js'
+  APP_FACT_TREASURE_CHEST_OPENED
+} from '../events.js'
 import { noticesWithPictures } from '../presentation/notice-windows.js'
 
 const SIDES = ['left', 'right']
@@ -67,7 +67,6 @@ const QUESTIONS = Object.freeze({
 export const registerHeroArtifactsModule = defineModule(
   ({ emit, state }) => {
     let definitions = {}
-    let isRestoring = false
 
     const selectedHeroId = () => selectedHeroIdOf(state.get(), viewingPlayer(state.get()))
 
@@ -97,7 +96,7 @@ export const registerHeroArtifactsModule = defineModule(
     function offerToAssemble(heroId, artifactId) {
       const artifacts = heroById(state.get(), heroId)?.artifacts
       const combination = artifacts && combinationToAssemble(artifacts, artifactId, definitions)
-      if (!isRestoring && combination) {
+      if (combination) {
         ask(heroId, { action: 'assemble', artifact: combination })
       }
     }
@@ -105,7 +104,7 @@ export const registerHeroArtifactsModule = defineModule(
     function tellScrollFound(heroId, artifactId) {
       const spell = artifactDefinition(artifactId, definitions)?.scrollSpell
       const isViewingPlayers = heroOwner(state.get(), heroId) === viewingPlayer(state.get())
-      if (!spell || isRestoring || !isViewingPlayers) {
+      if (!spell || !isViewingPlayers) {
         return
       }
       const name = definitions.spells?.[spell]?.name ?? spell
@@ -126,9 +125,6 @@ export const registerHeroArtifactsModule = defineModule(
     // The player is told what their hero captured and asked about each combination it completes,
     // after the message; another player's hero assembles them straight away.
     function tellCaptured({ heroId, artifacts: captured }) {
-      if (isRestoring) {
-        return
-      }
       const isViewingPlayers = heroOwner(state.get(), heroId) === viewingPlayer(state.get())
       if (isViewingPlayers) {
         showCaptured(captured)
@@ -301,8 +297,6 @@ export const registerHeroArtifactsModule = defineModule(
             }
           }
         },
-        { type: APP_UI_RESTORE_STARTED, handler: () => (isRestoring = true) },
-        { type: APP_UI_RESTORE_COMPLETED, handler: () => (isRestoring = false) },
         {
           type: APP_COMMAND_HERO_ARTIFACT_PUT_BACK_REQUESTED,
           handler: () => rearrange((artifacts) => putBackHeldArtifact(artifacts, definitions))
@@ -369,8 +363,6 @@ export const registerHeroArtifactsModule = defineModule(
       APP_FACT_TREASURE_CHEST_OPENED,
       APP_FACT_HERO_ARTIFACTS_CAPTURED,
       APP_UI_INTERACTION_MODAL_CONFIRMED,
-      APP_UI_RESTORE_STARTED,
-      APP_UI_RESTORE_COMPLETED,
       APP_COMMAND_HERO_ARTIFACT_COMBINATION_REQUESTED,
       APP_COMMAND_HERO_ARTIFACT_TAKE_REQUESTED,
       APP_COMMAND_HERO_ARTIFACT_PUT_REQUESTED,

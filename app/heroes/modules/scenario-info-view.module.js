@@ -1,6 +1,7 @@
 import { DIFFICULTY_LEVELS } from '../../../game/heroes/scenario-info.js'
-import { APP_FACT_WORLD_READY, APP_UI_SCENARIO_INFO_UPDATED } from '../../events.js'
+import { APP_FACT_WORLD_READY } from '../../events.js'
 import { defineModule } from '../../modules/shared/module-runtime.js'
+import { APP_UI_SCENARIO_INFO_UPDATED } from '../events.js'
 import { createPlayerFlag } from '../presentation/player-flag.js'
 
 const DIFFICULTY_PIECES = ['\u265F', '\u265E', '\u265C', '\u265B', '\u265A']
