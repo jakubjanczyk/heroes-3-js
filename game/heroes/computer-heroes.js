@@ -310,10 +310,11 @@ function bestDespiteDanger({ maxMovementPoints }, reachable, worthOf) {
 
 // A hero already in a stronger enemy hero's reach goes to the best target out of it, else to the
 // best as it is.
-function goTo(decision, candidates, { worthOf, risk, trips = [] }) {
+function goTo(decision, candidates, { worthOf, risk, tripsBeating = () => [] }) {
   const reachable = reachableByCost(candidates, decision.routes)
   const weighed = weighTargets(decision, reachable, { worthOf, risk })
-  const [best] = [...weighed, ...trips].sort(byScore)
+  const scoreToBeat = Math.max(0, ...weighed.map(({ score }) => score))
+  const [best] = [...weighed, ...tripsBeating(scoreToBeat)].sort(byScore)
   return (
     best ?? (decision.isThreatened ? bestDespiteDanger(decision, reachable, worthOf) : undefined)
   )
@@ -340,7 +341,8 @@ function bestTarget(decision, targets) {
     risk: heroRisk(hero, definitions)
   }
   const open = openTargets({ ...decision, targets })
-  const trips = weighMonoliths(decision, { ...weighing, openTargets: open })
+  const tripsBeating = (scoreToBeat) =>
+    weighMonoliths(decision, { ...weighing, openTargets: open, scoreToBeat })
   const exploration = () => [
     ...explorationTiles({
       state,
@@ -352,7 +354,7 @@ function bestTarget(decision, targets) {
     ...monolithsToExplore(decision)
   ]
   return (
-    goTo(decision, open, { ...weighing, trips }) ??
+    goTo(decision, open, { ...weighing, tripsBeating }) ??
     goTo(decision, exploration(), { worthOf: revealWorth })
   )
 }

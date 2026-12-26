@@ -5,7 +5,7 @@ A monolith is a gate on the adventure map: a hero who steps onto it stands at on
 ## Parts
 
 - **7.9.1 Monoliths** (built): One Way Entrances and Exits, and Two Way monoliths, for the player's heroes.
-- **7.9.2 Computer heroes through monoliths** (planned below): a computer hero goes through for what lies on the other side, or to find out what does; the player's map view shows where it came out.
+- **7.9.2 Computer heroes through monoliths** (built): a computer hero goes through for what lies on the other side, or to find out what does; the player's map view shows where it came out.
 - **7.9.3 Visiting again with Space**: a hero standing on a monolith, or on any other object that can be used repeatedly, uses it again without stepping off. Not only monoliths' rule, so a part of its own. 10.6 lists Space for the next hero: settle that when 7.9.3 is planned.
 - **7.9.4 Monoliths in the computer's danger and defence**: a computer hero fleeing or going back to defend a town counts the way through a monolith, and so does the reach it gives an enemy hero. Left out of 7.9.2 to keep it to one PR.
 - With other features: the **Subterranean Gate** with the underground level (7.21), the **Whirlpool** with boats (7.10).
@@ -78,9 +78,10 @@ How the original game's computer plays monoliths isn't documented: the wiki says
 - **No exit to go to** (none on the map, or its own heroes on all of them): not a target. One Way Exits never are.
 - **One trip at a time**: a second monolith beyond the first isn't planned through; the hero decides again once it is out.
 - **A guarded monolith** is as any other target: the hero goes for the monster if it can beat it, then for the monolith.
-- **The map view** goes to the exit when the player can see the hero go in or come out; the fog stays. It already does this (`followHero`, `app/modules/camera.module.js:80`), but steps under the fog take no time, so the view would leave at once. Proposed, to agree: the computer's turn rests there for half a second.
+- **The map view** goes to the exit when the player can see the hero go in or come out; the fog stays. It already does this (`followHero`, `app/modules/camera.module.js:80`), but steps under the fog take no time, so the view would leave at once; the computer's turn rests there for half a second.
 - **No new event or saved fact**: the trip is `fact.hero.moved` with `teleported: true`, as the player's.
-- **Demo map**: unchanged. Blue's heroes start at (57, 52) and (55, 50); the Two Way monolith at (30, 26) is on open ground and leads to (8, 11) by the player's first town, so blue may come out there once it has explored that far. To check when built: on which day that happens in a played game, and whether it is too early.
+- **An exit whose targets are worth nothing** counts as one with nothing beyond.
+- **Demo map**: unchanged. Blue's heroes start at (57, 52) and (55, 50); the Two Way monolith at (30, 26) is on open ground and leads to (8, 11) by the player's first town, so blue may come out there once it has explored that far. Checked over two weeks of play with the player's heroes standing still: blue didn't get to the monolith's far end in that time.
 
 ### For the build
 
@@ -89,7 +90,7 @@ How the original game's computer plays monoliths isn't documented: the wiki says
 - **The decision**: a new `game/heroes/computer-monoliths.js`, called from `bestTarget` (`computer-heroes.js:397`). `computer-heroes.js` is long already.
 - **Entering** works for any hero: the outcome's `APP_COMMAND_MONOLITH_ENTER_REQUESTED` isn't kept to the viewing player (`app/heroes/interaction-outcomes.js:456`), and `monoliths.module.js` takes the hero's owner from the state. The next move is planned after the trip (`APP_FACT_MOVE_FINISHED`, `computer-players.module.js:353`).
 - **The rest at the exit**: in `computer-players.module.js`, before the next move after a teleported `APP_FACT_HERO_MOVED` with an end the player has explored; dropped on `APP_FACT_WORLD_READY`.
-- **Cost**: one more route search for each exit of each monolith the hero can reach, and each enemy hero's reach for the targets beyond. Measure a computer turn on the demo map before and after.
+- **Cost**: one more route search for each exit of each monolith the hero can reach, and each enemy hero's reach for the targets beyond. Two things keep it down: the danger of a tile is worked out once in a decision, and a monolith isn't weighed when even the best target anywhere, over the days to the monolith, wouldn't beat what the hero can go to on its own side. On the demo map a decision takes 60 to 80 ms on average and up to 170 ms; with the whole map explored it takes about 1.3 to 1.7 times what it did before.
 - **Tests**: new `tests/behavior/behavior.computer-monoliths.test.js`, with the monolith definitions of `behavior.monoliths.test.js`, `aMonolith()` (`builders.js:287`), `withRockAround` (`builders.js:476`) to close off the far side, the resource piles and prices of `behavior.computer-weighing.test.js`, `RIGGED_CREATURES`, `endTurn` and `playWithAutoCombat` (`computer-attack.utils.js`), and `getMapViewCentreTile` as in `behavior.computer-turns.test.js` ("the map follows a blue hero ...").
 - **Merges**: PR #383 rewrites the waiting part of `computer-players.module.js`. No other open PR touches these files.
 

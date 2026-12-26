@@ -63,8 +63,9 @@ function canBeatHero({ hero, state, definitions }, enemyHeroId) {
 
 // Monoliths whose every exit is explored, scored by the average of the best the hero could go to
 // from each, as the exit is picked at random. One that may lead to a fight it would lose, or
-// with nothing beyond any exit, is left out.
-export function weighMonoliths(decision, { openTargets, worthOf, risk }) {
+// that scores no more than `scoreToBeat`, is left out. The routes from an exit are slow to search,
+// so a monolith too far for even the best target anywhere to beat that score isn't weighed.
+export function weighMonoliths(decision, { openTargets, worthOf, risk, scoreToBeat }) {
   const { state, routes, maxMovementPoints } = decision
   const enemyOn = ({ tile }) => heroIdAt(state, tile)
   const explored = waysThrough(decision).filter(
@@ -73,7 +74,9 @@ export function weighMonoliths(decision, { openTargets, worthOf, risk }) {
       exits.every((exit) => enemyOn(exit) === null || canBeatHero(decision, enemyOn(exit)))
   )
 
+  const worth = Math.max(0, ...openTargets.map(worthOf))
   return reachableByCost(explored, routes)
+    .filter(({ cost }) => scoreFor({ worth, cost, maxMovementPoints }) > scoreToBeat)
     .map((candidate) => {
       const { path, cost } = candidate
       const scores = candidate.target.exits.map((exit) => {
@@ -90,7 +93,7 @@ export function weighMonoliths(decision, { openTargets, worthOf, risk }) {
       })
       return { ...candidate, score: scores.reduce((sum, score) => sum + score, 0) / scores.length }
     })
-    .filter(({ score }) => score > 0)
+    .filter(({ score }) => score > scoreToBeat)
 }
 
 function countTilesInSight(radius) {
