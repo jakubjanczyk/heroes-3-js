@@ -1,4 +1,4 @@
-import { isTown } from '../../../game/domain/entity-queries.js'
+import { isTown } from '../../../game/heroes/entity-kinds.js'
 import { describeSecondarySkill } from '../../../game/heroes/secondary-skills.js'
 import { heroById } from '../../../game/heroes/state/hero-details.js'
 import { resourcesOf } from '../../../game/heroes/state/kingdoms.js'
@@ -11,16 +11,16 @@ import {
   universitySkillStates
 } from '../../../game/heroes/university.js'
 import { heroIdAt, heroOwner, viewingPlayer } from '../../../game/state/queries.js'
+import { APP_FACT_WORLD_READY } from '../../events.js'
+import { defineModule } from '../../modules/shared/module-runtime.js'
 import {
   APP_COMMAND_UNIVERSITY_LEARN_REQUESTED,
   APP_COMMAND_UNIVERSITY_OPEN_REQUESTED,
   APP_FACT_HERO_SECONDARY_SKILL_LEARNED,
   APP_FACT_RESOURCES_SPENT,
   APP_FACT_UNIVERSITY_SKILLS_ROLLED,
-  APP_FACT_WORLD_READY,
   APP_UI_UNIVERSITY_UPDATED
-} from '../../events.js'
-import { defineModule } from '../../modules/shared/module-runtime.js'
+} from '../events.js'
 
 const LEARNED_LEVEL = 'BASIC'
 

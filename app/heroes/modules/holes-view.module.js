@@ -1,7 +1,8 @@
 import { getMapCenteredOrigin, getTileTopLeft } from '../../../engine/layers/layout.js'
 import { holeTiles } from '../../../game/heroes/state/holes.js'
-import { APP_FACT_HOLE_DUG, APP_FACT_WORLD_READY } from '../../events.js'
+import { APP_FACT_WORLD_READY } from '../../events.js'
 import { defineModule } from '../../modules/shared/module-runtime.js'
+import { APP_FACT_HOLE_DUG } from '../events.js'
 
 export const registerHolesViewModule = defineModule(
   ({ env, state }) => {

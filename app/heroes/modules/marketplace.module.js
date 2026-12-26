@@ -17,6 +17,8 @@ import {
 } from '../../../game/heroes/state/towns.js'
 import { townBuildingsCatalogue } from '../../../game/heroes/town-buildings.js'
 import { heroIdAt, heroOwner, viewingPlayer } from '../../../game/state/queries.js'
+import { APP_FACT_WORLD_READY, APP_UI_NOTICE_OPENED } from '../../events.js'
+import { defineModule } from '../../modules/shared/module-runtime.js'
 import {
   APP_COMMAND_BLACK_MARKET_PURCHASE_REQUESTED,
   APP_COMMAND_FREELANCERS_GUILD_OPEN_REQUESTED,
@@ -27,12 +29,9 @@ import {
   APP_FACT_BLACK_MARKET_STOCKED,
   APP_FACT_HERO_CREATURES_SOLD,
   APP_FACT_RESOURCES_TRADED,
-  APP_FACT_WORLD_READY,
   APP_UI_MARKETPLACE_UPDATED,
-  APP_UI_NOTICE_OPENED,
   APP_UI_TOWN_MESSAGE_OPENED
-} from '../../events.js'
-import { defineModule } from '../../modules/shared/module-runtime.js'
+} from '../events.js'
 
 const NO_ROOM_IN_BACKPACK = 'There is not enough room in your backpack.'
 

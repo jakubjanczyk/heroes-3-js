@@ -6,15 +6,15 @@ import {
 import { experienceToNextLevel } from '../../../game/heroes/hero-experience.js'
 import { heroById } from '../../../game/heroes/state/hero-details.js'
 import { heroIdAt, heroOwner, viewingPlayer } from '../../../game/state/queries.js'
+import { APP_FACT_WORLD_READY } from '../../events.js'
+import { defineModule } from '../../modules/shared/module-runtime.js'
 import {
   APP_COMMAND_ALTAR_SACRIFICE_REQUESTED,
   APP_COMMAND_HERO_EXPERIENCE_GAIN_REQUESTED,
   APP_COMMAND_MARKETPLACE_OPEN_REQUESTED,
   APP_FACT_HERO_ARTIFACTS_CHANGED,
-  APP_FACT_WORLD_READY,
   APP_UI_ALTAR_UPDATED
-} from '../../events.js'
-import { defineModule } from '../../modules/shared/module-runtime.js'
+} from '../events.js'
 
 export const registerAltarOfSacrificeModule = defineModule(
   ({ emit, state }) => {

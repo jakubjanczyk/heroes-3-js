@@ -12,10 +12,10 @@ import {
   APP_UI_INTERACTION_MODAL_CONFIRMED,
   APP_UI_NOTICE_OPENED,
   APP_UI_SAVED_GAMES_LIST_FAILED,
-  APP_UI_SAVED_GAMES_LISTED,
-  APP_UI_SAVED_GAMES_OPENED
+  APP_UI_SAVED_GAMES_LISTED
 } from '../../events.js'
 import { defineModule } from '../../modules/shared/module-runtime.js'
+import { APP_UI_SAVED_GAMES_OPENED } from '../events.js'
 
 const NAME_WITHOUT_SAVES = 'NEWGAME'
 const OVERWRITE_SUBJECT = 'overwrite-saved-game'

@@ -1,6 +1,6 @@
-import { isTown } from '../../../game/domain/entity-queries.js'
 import { describeCreatureWindow } from '../../../game/heroes/creature-window.js'
 import { getTownName } from '../../../game/heroes/entity-behaviors/town.js'
+import { isTown } from '../../../game/heroes/entity-kinds.js'
 import { getGarrison, getHeroArmy } from '../../../game/heroes/hero-army.js'
 import { heroById } from '../../../game/heroes/state/hero-details.js'
 import {
@@ -13,22 +13,24 @@ import { describeTownBox, townBuildingsCatalogue } from '../../../game/heroes/to
 import { heroIdAt, heroIdsOf, heroTile, viewingPlayer } from '../../../game/state/queries.js'
 import {
   APP_COMMAND_CAMERA_CENTER_ON_TILE,
-  APP_COMMAND_HERO_BACKPACK_SCROLL_REQUESTED,
   APP_COMMAND_HERO_SELECT_REQUESTED,
-  APP_COMMAND_TOWN_OPEN_REQUESTED,
   APP_FACT_ENTITY_REMOVED,
-  APP_FACT_HERO_ARMY_CHANGED,
-  APP_FACT_HERO_ARTIFACTS_CHANGED,
-  APP_FACT_TOWN_LEFT,
   APP_FACT_WORLD_READY,
   APP_UI_ADVENTURE_MAP_COVERED,
   APP_UI_ADVENTURE_MAP_UNCOVERED,
-  APP_UI_ADVENTURE_SPELL_PICKED,
-  APP_UI_HERO_SCREEN_OPEN_REQUESTED,
-  APP_UI_NOTICE_OPENED,
-  APP_UI_SPELL_BOOK_OPEN_REQUESTED
+  APP_UI_NOTICE_OPENED
 } from '../../events.js'
 import { defineModule } from '../../modules/shared/module-runtime.js'
+import {
+  APP_COMMAND_HERO_BACKPACK_SCROLL_REQUESTED,
+  APP_COMMAND_TOWN_OPEN_REQUESTED,
+  APP_FACT_HERO_ARMY_CHANGED,
+  APP_FACT_HERO_ARTIFACTS_CHANGED,
+  APP_FACT_TOWN_LEFT,
+  APP_UI_ADVENTURE_SPELL_PICKED,
+  APP_UI_HERO_SCREEN_OPEN_REQUESTED,
+  APP_UI_SPELL_BOOK_OPEN_REQUESTED
+} from '../events.js'
 import { renderArtifactPopup, renderDescriptionPopup } from '../presentation/artifacts.js'
 import { renderCreatureWindow, showCreatureWindowUnder } from '../presentation/creature-window.js'
 import {

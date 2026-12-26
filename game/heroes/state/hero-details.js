@@ -1,5 +1,5 @@
 import { sameTile } from '../../../engine/tile-utils.js'
-import { isHero, isTown } from '../../domain/entity-queries.js'
+import { isHero } from '../../domain/entity-queries.js'
 import { updateHero } from '../../state/core-slices.js'
 import {
   artifactGrantsSpellBook,
@@ -8,6 +8,7 @@ import {
   startingArtifacts
 } from '../artifacts.js'
 import { calendarDateOfTurn } from '../calendar.js'
+import { isTown } from '../entity-kinds.js'
 import { levelForExperience } from '../hero-experience.js'
 import { prisonerInFact } from '../prisoners.js'
 import {

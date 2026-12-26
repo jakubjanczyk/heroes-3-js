@@ -1,5 +1,5 @@
-import { APP_FACT_TOWN_LEFT, APP_UI_TOWN_UPDATED } from '../../events.js'
 import { defineModule } from '../../modules/shared/module-runtime.js'
+import { APP_FACT_TOWN_LEFT, APP_UI_TOWN_UPDATED } from '../events.js'
 
 function formatDamage({ min, max }) {
   return min === max ? String(min) : `${min}-${max}`

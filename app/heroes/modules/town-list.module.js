@@ -1,19 +1,21 @@
-import { isTown } from '../../../game/domain/entity-queries.js'
 import { getTownName } from '../../../game/heroes/entity-behaviors/town.js'
+import { isTown } from '../../../game/heroes/entity-kinds.js'
 import { hasBuiltToday, viewingPlayersTownIds } from '../../../game/heroes/state/towns.js'
 import {
   APP_COMMAND_CAMERA_CENTER_ON_TILE,
-  APP_COMMAND_TOWN_OPEN_REQUESTED,
-  APP_FACT_TOWN_BUILDING_BUILT,
-  APP_FACT_TOWN_CAPTURED,
   APP_FACT_TURN_ENDED,
   APP_FACT_WORLD_READY,
   APP_UI_CENTER_ON_SELECTION_REQUESTED,
-  APP_UI_HERO_SELECTED,
-  APP_UI_NEXT_TOWN_REQUESTED,
-  APP_UI_TOWN_SELECTED
+  APP_UI_HERO_SELECTED
 } from '../../events.js'
 import { defineModule } from '../../modules/shared/module-runtime.js'
+import {
+  APP_COMMAND_TOWN_OPEN_REQUESTED,
+  APP_FACT_TOWN_BUILDING_BUILT,
+  APP_FACT_TOWN_CAPTURED,
+  APP_UI_NEXT_TOWN_REQUESTED,
+  APP_UI_TOWN_SELECTED
+} from '../events.js'
 import { markSelectedTown, renderTownList } from '../presentation/town-list.js'
 
 // The town list on the adventure panel. Clicking a town selects it and centres

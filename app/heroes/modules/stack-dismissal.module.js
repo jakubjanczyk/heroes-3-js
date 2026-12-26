@@ -1,15 +1,14 @@
 import { canDismissStack, dismissStack } from '../../../game/heroes/army-exchange.js'
 import { viewingPlayersArmy } from '../../../game/heroes/state/armies.js'
+import { APP_UI_INTERACTION_MODAL_CONFIRMED, APP_UI_NOTICE_OPENED } from '../../events.js'
+import { defineModule } from '../../modules/shared/module-runtime.js'
 import {
   APP_COMMAND_STACK_DISMISS_REQUESTED,
   APP_FACT_GARRISON_CREATURES_CHANGED,
   APP_FACT_HERO_ARMY_CHANGED,
   APP_FACT_MINE_GARRISON_CHANGED,
-  APP_FACT_TOWN_GARRISON_CHANGED,
-  APP_UI_INTERACTION_MODAL_CONFIRMED,
-  APP_UI_NOTICE_OPENED
-} from '../../events.js'
-import { defineModule } from '../../modules/shared/module-runtime.js'
+  APP_FACT_TOWN_GARRISON_CHANGED
+} from '../events.js'
 import { stationedArmyChanged } from '../stationed-army-fact.js'
 
 const DISMISS_SUBJECT = 'stack-dismissal'

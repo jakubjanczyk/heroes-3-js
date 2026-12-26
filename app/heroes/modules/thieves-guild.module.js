@@ -2,12 +2,12 @@ import { kingdomReports } from '../../../game/heroes/state/kingdom-report.js'
 import { builtIn, tavernCountOf, townOwner } from '../../../game/heroes/state/towns.js'
 import { thievesGuildReport } from '../../../game/heroes/thieves-guild.js'
 import { heroIdAt, heroOwner, viewingPlayer } from '../../../game/state/queries.js'
+import { APP_FACT_WORLD_READY } from '../../events.js'
+import { defineModule } from '../../modules/shared/module-runtime.js'
 import {
   APP_COMMAND_THIEVES_GUILD_OPEN_REQUESTED,
-  APP_FACT_WORLD_READY,
   APP_UI_THIEVES_GUILD_UPDATED
-} from '../../events.js'
-import { defineModule } from '../../modules/shared/module-runtime.js'
+} from '../events.js'
 
 export const registerThievesGuildModule = defineModule(
   ({ emit, state }) => {

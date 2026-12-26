@@ -1,11 +1,10 @@
 import {
   APP_FACT_HERO_HIRED,
-  APP_FACT_TOWN_LEFT,
   APP_UI_ADVENTURE_MAP_COVERED,
-  APP_UI_ADVENTURE_MAP_UNCOVERED,
-  APP_UI_THIEVES_GUILD_UPDATED
+  APP_UI_ADVENTURE_MAP_UNCOVERED
 } from '../../events.js'
 import { defineModule } from '../../modules/shared/module-runtime.js'
+import { APP_FACT_TOWN_LEFT, APP_UI_THIEVES_GUILD_UPDATED } from '../events.js'
 import { createPlayerFlag } from '../presentation/player-flag.js'
 
 const CLOSING_KEYS = new Set(['Escape', 'Enter'])

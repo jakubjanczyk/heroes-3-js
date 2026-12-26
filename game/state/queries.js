@@ -9,6 +9,11 @@ export function viewingPlayer(state) {
   return state.players.humanPlayer
 }
 
+export function isOtherPlayersTurn(state) {
+  const player = activePlayer(state)
+  return Boolean(player) && player !== viewingPlayer(state)
+}
+
 // Every player has ended their turn and the new day hasn't started yet.
 export function isDayOver(state) {
   return activePlayer(state) === null

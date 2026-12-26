@@ -2,14 +2,13 @@ import { buryGrail, puzzleMap } from '../../../game/heroes/puzzle-map.js'
 import { buriedGrail } from '../../../game/heroes/state/grail.js'
 import { obeliskCount, obelisksVisitedBy } from '../../../game/heroes/state/map-objects.js'
 import { heroIdAt, viewingPlayer } from '../../../game/state/queries.js'
+import { APP_COMMAND_GAME_SETUP_REQUESTED, APP_FACT_WORLD_READY } from '../../events.js'
+import { defineModule } from '../../modules/shared/module-runtime.js'
 import {
-  APP_COMMAND_GAME_SETUP_REQUESTED,
   APP_COMMAND_PUZZLE_MAP_OPEN_REQUESTED,
   APP_FACT_GRAIL_BURIED,
-  APP_FACT_WORLD_READY,
   APP_UI_PUZZLE_MAP_UPDATED
-} from '../../events.js'
-import { defineModule } from '../../modules/shared/module-runtime.js'
+} from '../events.js'
 
 export const registerPuzzleMapModule = defineModule(
   ({ emit, config, state }) => {
