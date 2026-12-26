@@ -13,6 +13,7 @@ import {
   APP_COMMAND_HERO_TELEPORT_REQUESTED,
   APP_COMMAND_MOVE_REQUESTED,
   APP_COMMAND_MOVE_STOP_REQUESTED,
+  APP_COMMAND_OBJECT_REVISIT_REQUESTED,
   APP_COMMAND_ROUTE_REQUESTED,
   APP_COMMAND_TURN_SPEND_MOVEMENT_POINTS_REQUESTED,
   APP_FACT_ENTITY_REMOVED,
@@ -58,6 +59,24 @@ export const registerMovementModule = defineModule(
           reachedTile: tile,
           interaction,
           queuedInteractions
+        })
+      }
+    }
+
+    function revisit() {
+      const heroId = heroRoutes.getHero()?.id
+      if (!heroId || isMoveCommandInProgress || !isHeroOwnersTurn(heroId)) {
+        return
+      }
+
+      const visit = movement?.visitHere()
+      if (visit) {
+        emit(APP_FACT_MOVE_FINISHED, {
+          moved: false,
+          heroId,
+          targetTile: visit.tile,
+          reachedTile: visit.tile,
+          ...(visit.interaction ? { interaction: visit.interaction } : {})
         })
       }
     }
@@ -208,6 +227,7 @@ export const registerMovementModule = defineModule(
           type: APP_COMMAND_HERO_TELEPORT_REQUESTED,
           handler: (event) => teleport(event.detail)
         },
+        { type: APP_COMMAND_OBJECT_REVISIT_REQUESTED, handler: revisit },
         {
           type: APP_COMMAND_MOVE_REQUESTED,
           handler: (event) => move(event.detail)
@@ -228,7 +248,8 @@ export const registerMovementModule = defineModule(
       APP_COMMAND_ROUTE_REQUESTED,
       APP_COMMAND_MOVE_REQUESTED,
       APP_COMMAND_MOVE_STOP_REQUESTED,
-      APP_COMMAND_HERO_TELEPORT_REQUESTED
+      APP_COMMAND_HERO_TELEPORT_REQUESTED,
+      APP_COMMAND_OBJECT_REVISIT_REQUESTED
     ],
     produces: [
       APP_COMMAND_TURN_SPEND_MOVEMENT_POINTS_REQUESTED,
