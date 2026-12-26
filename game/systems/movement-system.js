@@ -9,7 +9,7 @@ function isStep(from, to) {
 }
 
 // `canCross(tile)` says whether the hero may still go through a tile between the ends.
-function isValidPlannedPath({ path, fromTile, toTile, map, canCross }) {
+function isValidPlannedPath({ path, fromTile, toTile, map, canStandOn, canCross }) {
   if (!Array.isArray(path) || path.length < 2) {
     return false
   }
@@ -23,7 +23,7 @@ function isValidPlannedPath({ path, fromTile, toTile, map, canCross }) {
     const isEnd = index === 0 || index === lastIndex
     return (
       map.inBounds(tile) &&
-      (isEnd ? map.isPassable(tile) : canCross(tile)) &&
+      (isEnd ? canStandOn(tile) : canCross(tile)) &&
       (index === 0 || isStep(path[index - 1], tile))
     )
   })
@@ -57,6 +57,7 @@ export function createMovementSystem({
   map,
   occupancy,
   entityBehaviors,
+  canStandOn = map.isPassable,
   getGuardsAt = () => [],
   getWalkStopperAt = () => null,
   isExplored = () => true,
@@ -108,12 +109,12 @@ export function createMovementSystem({
   }
 
   function canFlyOver(tile) {
-    return map.isPassable(tile) || map.getTerrainType(tile)?.flyable === true
+    return canStandOn(tile) || map.getTerrainType(tile)?.flyable === true
   }
 
   // Whether the hero may go through `tile` on some route, with or without flying.
   function canCross(tile, hero) {
-    const walkable = map.isPassable(tile) && !isTakenByOther(tile, hero)
+    const walkable = canStandOn(tile) && !isTakenByOther(tile, hero)
     return walkable || (getFlightPoints() !== null && canFlyOver(tile))
   }
 
@@ -121,10 +122,11 @@ export function createMovementSystem({
   function routeRules(hero, visitsFromNextTo) {
     const flightPoints = getFlightPoints()
     const isAirborne = (routeCost) => flightPoints !== null && routeCost <= flightPoints
-    const canWalkOn = (tile) => map.isPassable(tile) && !isTakenByOther(tile, hero)
+    const canWalkOn = (tile) => canStandOn(tile) && !isTakenByOther(tile, hero)
     return {
       fromTile: hero.tile,
       map,
+      canEndOn: canStandOn,
       getStepCost,
       // A hero never walks or flies through tiles its owner has not explored.
       canPass: (tile, routeCost) =>
@@ -315,6 +317,7 @@ export function createMovementSystem({
       fromTile: hero.tile,
       toTile,
       map,
+      canStandOn,
       canCross: (tile) => canCross(tile, hero)
     })
     if (isStillValid) {

@@ -82,9 +82,13 @@ export function createHeroRoutes({
       : null
   }
 
+  function canStandOn(tile) {
+    return map.isPassable(tile)
+  }
+
   function canLand(tile) {
     const occupant = occupancy.getAt(tile)
-    return map.isPassable(tile) && (occupant === null || occupant.id === routedHeroId())
+    return canStandOn(tile) && (occupant === null || occupant.id === routedHeroId())
   }
 
   function heroMovement() {
@@ -192,6 +196,7 @@ export function createHeroRoutes({
         map,
         occupancy,
         entityBehaviors,
+        canStandOn,
         getGuardsAt: (tile) => currentGuardedTiles().getGuardsAt(tile),
         getWalkStopperAt: walkStopperAt,
         getStepCost,

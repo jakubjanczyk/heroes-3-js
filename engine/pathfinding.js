@@ -144,13 +144,15 @@ function stepTo(current, next, { order, getStepCost }) {
 
 // Cheapest route by `getStepCost(from, to, routeCost)`; among equally cheap routes, the one with
 // fewest turns. `routeCost` is what the route cost before the step, or with it for `canPass` and
-// `canLeave`. `canPass(tile, routeCost)` says whether a route may go through `tile` (by default a
+// `canLeave`. `canEndOn(tile)` says whether a route may end on `tile` (by default a passable one);
+// `canPass(tile, routeCost)` says whether a route may go through `tile` (by default a
 // passable tile `isBlocked` doesn't block); `canLeave(from, to, routeCost)` whether a route that
 // got to `from` may go on to `to`.
 export function findPath({
   fromTile,
   toTile,
   map,
+  canEndOn = map.isPassable,
   isBlocked = () => false,
   canPass = (tile) => map.isPassable(tile) && !isBlocked(tile),
   getStepCost = () => 1,
@@ -164,7 +166,7 @@ export function findPath({
     return [fromTile]
   }
 
-  if (!map.isPassable(toTile)) {
+  if (!canEndOn(toTile)) {
     return null
   }
 
@@ -192,6 +194,7 @@ export function findPaths({
   fromTile,
   toTiles,
   map,
+  canEndOn = map.isPassable,
   isBlocked = () => false,
   canPass = (tile) => map.isPassable(tile) && !isBlocked(tile),
   getStepCost = () => 1,
@@ -205,7 +208,7 @@ export function findPaths({
 
   const indexesByTile = new Map()
   toTiles.forEach((toTile, index) => {
-    if (paths[index] || !map.inBounds(toTile) || !map.isPassable(toTile)) {
+    if (paths[index] || !map.inBounds(toTile) || !canEndOn(toTile)) {
       return
     }
     const key = tileKey(toTile)
