@@ -1,39 +1,3 @@
-@property --world-offset-x {
-  syntax: "<length>";
-  inherits: false;
-  initial-value: 0px;
-}
-
-@property --world-offset-y {
-  syntax: "<length>";
-  inherits: false;
-  initial-value: 0px;
-}
-
-@property --entity-center-x {
-  syntax: "<length>";
-  inherits: false;
-  initial-value: 0px;
-}
-
-@property --entity-center-y {
-  syntax: "<length>";
-  inherits: false;
-  initial-value: 0px;
-}
-
-@property --entity-offset-x {
-  syntax: "<length>";
-  inherits: false;
-  initial-value: 0px;
-}
-
-@property --entity-offset-y {
-  syntax: "<length>";
-  inherits: false;
-  initial-value: 0px;
-}
-
 :root {
   color-scheme: dark;
   /* The neutral grey and the eight player colours. */

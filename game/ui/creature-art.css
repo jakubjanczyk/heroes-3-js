@@ -228,7 +228,7 @@
 @media (prefers-reduced-motion: no-preference) {
   /* When the wings share layers, isolate the changing poses underneath so
      one creature turning does not repaint its neighbours. */
-  .entity-layer:has(> .griffin-flight) > .entity--monster[data-nearby]:not([data-flock]) {
+  .entity-layer[data-grouped-wings] > .entity--monster[data-nearby]:not([data-flock]) {
     will-change: transform;
   }
   :root[data-unit-fallback] .entity--monster[data-sprite][data-nearby]::before {
@@ -237,15 +237,6 @@
   :root[data-custom-griffin][data-unit-fallback]
     .entity[data-sprite="griffin"][data-nearby]::before {
     animation: griffin-map-wings 5.3s steps(1) infinite;
-  }
-  :not(.entity-layer) > .entity--monster[data-sprite][data-nearby]:nth-child(4n + 1) {
-    --watch-delay: -1.3s;
-  }
-  :not(.entity-layer) > .entity--monster[data-sprite][data-nearby]:nth-child(4n + 2) {
-    --watch-delay: -2.7s;
-  }
-  :not(.entity-layer) > .entity--monster[data-sprite][data-nearby]:nth-child(4n + 3) {
-    --watch-delay: -4s;
   }
   :is(.battle-stack--double-wide, .battle-stack--forward) .has-creature-art {
     transition: translate 150ms ease-out;

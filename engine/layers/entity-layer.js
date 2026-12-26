@@ -26,10 +26,6 @@ function createEntityElement(entityEl, entity, entityStyle, center) {
   }
   setStyleVar(entityEl, '--entity-width', `${entityStyle.width}px`)
   setStyleVar(entityEl, '--entity-height', `${entityStyle.height}px`)
-  setStyleVar(entityEl, '--entity-center-x', `${center.x}px`)
-  setStyleVar(entityEl, '--entity-center-y', `${center.y}px`)
-  setStyleVar(entityEl, '--entity-offset-x', `${entityStyle.offsetX}px`)
-  setStyleVar(entityEl, '--entity-offset-y', `${entityStyle.offsetY}px`)
   if (entityStyle.label) {
     entityEl.textContent = entityStyle.label
   }
