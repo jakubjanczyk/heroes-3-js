@@ -2,6 +2,7 @@ import {
   APP_COMMAND_MUSIC_TOGGLE_REQUESTED,
   APP_COMMAND_RESET_SESSION_REQUESTED,
   APP_UI_MUSIC_STATE_CHANGED,
+  APP_UI_SAVED_GAMES_OPENED,
   APP_UI_SYSTEM_OPTIONS_CLOSED,
   APP_UI_SYSTEM_OPTIONS_OPENED
 } from '../../events.js'
@@ -11,7 +12,6 @@ function musicLabel(enabled) {
   return enabled ? 'Music: On' : 'Music: Off'
 }
 
-// The System options popup behind the gear button: Music, Reset and Return to game.
 export const registerSystemOptionsModule = defineModule(
   ({ emit, env }) => {
     const systemOptionsButton = env.document?.getElementById('system-options-button')
@@ -48,6 +48,11 @@ export const registerSystemOptionsModule = defineModule(
       }
     }
 
+    function openSavedGames(mode) {
+      closeSystemOptions()
+      emit(APP_UI_SAVED_GAMES_OPENED, { mode })
+    }
+
     function openSystemOptions() {
       if (dialog || !env.document || !gameShell) {
         return
@@ -71,6 +76,8 @@ export const registerSystemOptionsModule = defineModule(
       actions.className = 'system-options__actions'
       actions.append(
         musicButton,
+        createButton('Load Game', () => openSavedGames('load')),
+        createButton('Save Game', () => openSavedGames('save')),
         createButton('Reset', () => {
           emit(APP_COMMAND_RESET_SESSION_REQUESTED, {})
         }),
@@ -140,6 +147,7 @@ export const registerSystemOptionsModule = defineModule(
     produces: [
       APP_COMMAND_MUSIC_TOGGLE_REQUESTED,
       APP_COMMAND_RESET_SESSION_REQUESTED,
+      APP_UI_SAVED_GAMES_OPENED,
       APP_UI_SYSTEM_OPTIONS_OPENED,
       APP_UI_SYSTEM_OPTIONS_CLOSED
     ]

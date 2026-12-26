@@ -65,24 +65,28 @@ export function createDisposer() {
   }
 }
 
-export function setupResetListener(appBus, appEventLog, window, onResetStart) {
-  let hasResetStarted = false
+export function createGameRestart({ window, stopApp }) {
+  let hasStarted = false
 
-  const handleResetRequested = () => {
-    if (hasResetStarted) {
+  return async (changeSavedFacts) => {
+    if (hasStarted) {
       return
     }
 
-    hasResetStarted = true
-    onResetStart?.()
+    hasStarted = true
+    stopApp()
+    try {
+      await changeSavedFacts()
+    } catch {
+      // Nothing was changed, so the reload brings the current game back.
+    }
+    window?.location?.reload?.()
+  }
+}
 
-    void (async () => {
-      try {
-        await appEventLog.reset?.()
-      } finally {
-        window?.location?.reload?.()
-      }
-    })()
+export function setupResetListener(appBus, appEventLog, restartGame) {
+  const handleResetRequested = () => {
+    void restartGame(() => appEventLog.reset?.())
   }
 
   appBus.addEventListener(APP_COMMAND_RESET_SESSION_REQUESTED, handleResetRequested)
