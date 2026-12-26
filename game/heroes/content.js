@@ -1,4 +1,5 @@
 import { artifactBehavior } from './entity-behaviors/artifact.js'
+import { boatBehavior } from './entity-behaviors/boat.js'
 import { bonusObjectBehavior } from './entity-behaviors/bonus-object.js'
 import { borderGuardBehavior } from './entity-behaviors/border-guard.js'
 import { denOfThievesBehavior } from './entity-behaviors/den-of-thieves.js'
@@ -55,6 +56,7 @@ import { heroesTerrainTypes } from './terrain-types.js'
 export const heroesContent = Object.freeze({
   entityBehaviors: Object.freeze([
     artifactBehavior,
+    boatBehavior,
     bonusObjectBehavior,
     borderGuardBehavior,
     denOfThievesBehavior,

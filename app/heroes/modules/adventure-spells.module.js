@@ -4,7 +4,7 @@ import { resolveMovementRules } from '../../../game/domain/movement/movement-rul
 import {
   ANTI_MAGIC_AURA_TEXT,
   aimsAtTile,
-  canCastOnMap,
+  canHeroCastOnMap,
   decideDimensionDoor,
   decideTownPortal,
   decideTownPortalTo,
@@ -81,7 +81,10 @@ export const registerAdventureSpellsModule = defineModule(
     function castableSpell(heroId, spellId) {
       const hero = heroById(state.get(), heroId)
       const spell = definitions.spells?.[spellId]
-      if (!knownSpells(hero, definitions).includes(spellId) || !canCastOnMap(spell)) {
+      if (
+        !knownSpells(hero, definitions).includes(spellId) ||
+        !canHeroCastOnMap(state.get(), heroId, spell)
+      ) {
         return null
       }
       return spellCost(hero, spell) > hero.spellPoints ? null : { hero, spell }

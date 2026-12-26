@@ -23,6 +23,8 @@ const DEFINITIONS_KEY_BY_KIND = Object.freeze({
   TOWN: 'towns'
 })
 
+const BOAT_NAME = 'Boat'
+
 export function capitalize(text) {
   return text.charAt(0).toUpperCase() + text.slice(1)
 }
@@ -41,6 +43,10 @@ export function getEntityName({ entity, definitions }) {
   }
   if (entity.kind === 'TREASURE_CHEST') {
     return TREASURE_CHEST_NAME
+  }
+
+  if (entity.kind === 'BOAT') {
+    return BOAT_NAME
   }
 
   const definition = definitions[DEFINITIONS_KEY_BY_KIND[entity.kind]][entity.type]

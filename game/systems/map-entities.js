@@ -1,6 +1,7 @@
 import { tileKey } from '../../engine/tile-utils.js'
 import { NO_REMOVED_ENTITIES } from '../domain/removed-entities.js'
 import { getOccupantAt } from '../domain/tile-occupant.js'
+import { emptyBoatIdAt } from '../state/queries.js'
 
 export function createMapEntities(getState) {
   let staticOccupancy = null
@@ -38,6 +39,12 @@ export function createMapEntities(getState) {
     return entity && !currentRemovedIds().has(entity.id) ? entity : null
   }
 
+  function emptyBoatAt(tile) {
+    const boatId = emptyBoatIdAt(getState(), tile)
+    indexAdded()
+    return boatId ? { ...entitiesById.get(boatId), tile } : null
+  }
+
   return {
     onWorldReady(world) {
       staticOccupancy = world.staticOccupancy
@@ -56,6 +63,8 @@ export function createMapEntities(getState) {
     },
     removedIds: currentRemovedIds,
     objectAt: (tile) =>
-      addedAt(tile) ?? getOccupantAt({ tile, staticOccupancy, removedIds: currentRemovedIds() })
+      addedAt(tile) ??
+      getOccupantAt({ tile, staticOccupancy, removedIds: currentRemovedIds() }) ??
+      emptyBoatAt(tile)
   }
 }

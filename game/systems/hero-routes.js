@@ -2,10 +2,12 @@ import { sameTile } from '../../engine/tile-utils.js'
 import { indexGuardedTiles } from '../domain/movement/guards.js'
 import { countTravelDays } from '../domain/movement/travel-days.js'
 import {
+  emptyBoatIdAt,
   heroIdAt,
   heroMovementPoints,
   heroOwner,
   heroTile,
+  isAboard,
   isTileExplored,
   selectedHeroIdOf,
   viewingPlayer
@@ -82,14 +84,41 @@ export function createHeroRoutes({
       : null
   }
 
+  const isHeroAboard = () => isAboard(getState(), routedHeroId())
+
+  const isWater = (tile) => map.getTerrainType(tile)?.isWater === true
+
+  function canStandOn(tile) {
+    return isHeroAboard() ? isWater(tile) : map.isPassable(tile)
+  }
+
+  function canEndOn(tile) {
+    if (!isHeroAboard()) {
+      return canStandOn(tile) || emptyBoatIdAt(getState(), tile) !== null
+    }
+    const isClearLand = map.isPassable(tile) && walkStopperAt(tile) === null
+    return !isTaken(tile) && (isWater(tile) || isClearLand)
+  }
+
+  const boardsOrLandsOn = (tile) => !canStandOn(tile) && canEndOn(tile)
+
+  // What the last step of a route, onto `tile`, does besides moving the hero.
+  function boardingOrLanding(tile) {
+    if (!boardsOrLandsOn(tile)) {
+      return {}
+    }
+    return isHeroAboard() ? { lands: true } : { boards: emptyBoatIdAt(getState(), tile) }
+  }
+
   function canLand(tile) {
     const occupant = occupancy.getAt(tile)
-    return map.isPassable(tile) && (occupant === null || occupant.id === routedHeroId())
+    return canStandOn(tile) && (occupant === null || occupant.id === routedHeroId())
   }
 
   function heroMovement() {
     const heroId = routedHeroId()
-    return heroId ? movementRules.movementOf(getState(), heroId) : { flight: null }
+    const movement = heroId ? movementRules.movementOf(getState(), heroId) : { flight: null }
+    return isHeroAboard() ? { ...movement, flight: null } : movement
   }
 
   function movementPoints() {
@@ -122,6 +151,7 @@ export function createHeroRoutes({
       path,
       remainingMovementPoints,
       canLand,
+      lastStepEndsDay: boardsOrLandsOn(path.at(-1)),
       ...movement,
       flight: flies ? movement.flight : null
     })
@@ -173,6 +203,7 @@ export function createHeroRoutes({
   return {
     occupancy,
     isTaken,
+    boardingOrLanding,
     getHero,
     arrivalContext,
     chargeStepsToday,
@@ -192,6 +223,8 @@ export function createHeroRoutes({
         map,
         occupancy,
         entityBehaviors,
+        canStandOn,
+        canEndOn,
         getGuardsAt: (tile) => currentGuardedTiles().getGuardsAt(tile),
         getWalkStopperAt: walkStopperAt,
         getStepCost,

@@ -75,6 +75,30 @@ export function heroIdAt(state, tile) {
   )
 }
 
+export function boatTile(state, boatId) {
+  return state.boats[boatId]?.tile ?? null
+}
+
+export function boatIdOf(state, heroId) {
+  return (
+    Object.keys(state.boats).find((boatId) => heroId && state.boats[boatId].heroId === heroId) ??
+    null
+  )
+}
+
+export function isAboard(state, heroId) {
+  return boatIdOf(state, heroId) !== null
+}
+
+export function emptyBoatIdAt(state, tile) {
+  return (
+    Object.keys(state.boats).find((boatId) => {
+      const boat = state.boats[boatId]
+      return boat.heroId === null && boat.tile.x === tile.x && boat.tile.y === tile.y
+    }) ?? null
+  )
+}
+
 export function heroIdsOf(state, player) {
   return Object.keys(state.heroes).filter(
     (heroId) => state.heroes[heroId].owner === player && !state.heroes[heroId].removed
