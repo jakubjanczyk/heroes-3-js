@@ -4,7 +4,35 @@ const paving = [
   ['#655846', '#dfded5', '#89827a', '#a49484']
 ]
 
+// The flights turn downhill and narrow as the trees cover the lower steps.
+function approach(ctx, left, top, width, colors) {
+  const [dark, light, stone, mid] = colors
+  ctx.save()
+  for (let step = 0; step < 8; step++) {
+    const x = left - Math.round(step * step * 0.36)
+    const y = top + step * 2
+    const span = width - step * 2
+    ctx.globalAlpha = Math.min(1, (8 - step) / 4)
+    ctx.fillStyle = '#211b15'
+    ctx.fillRect(x - 1, y + 1, span + 3, 3)
+    ctx.fillStyle = dark
+    ctx.fillRect(x, y + 1, span, 1)
+    ctx.fillStyle = light
+    ctx.fillRect(x, y, span, 1)
+    for (let i = step % 3; i < span; i += 7) {
+      ctx.fillStyle = stone
+      ctx.fillRect(x + i, y + 1, 3, 1)
+      ctx.fillStyle = mid
+      ctx.fillRect(x + i, y, 2, 1)
+    }
+  }
+  ctx.restore()
+}
+
 function paintStreet(ctx, active, colors) {
+  if (active.includes('FORT')) approach(ctx, 817, 222, 28, colors)
+  if (active.includes('CITADEL')) approach(ctx, 826, 222, 21, colors)
+  if (active.includes('GRIFFIN_TOWER')) approach(ctx, 171, 158, 21, colors)
   let seed = 683
   function rand() {
     seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0

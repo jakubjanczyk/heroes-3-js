@@ -1,4 +1,5 @@
 import { describeAvailableCreatures } from '../../../game/heroes/creature-recruitment.js'
+import { FORT_CHAIN, HALL_CHAIN } from '../../../game/heroes/town-buildings.js'
 import {
   APP_COMMAND_STACK_DISMISS_REQUESTED,
   APP_COMMAND_STACK_UPGRADE_REQUESTED,
@@ -229,8 +230,8 @@ export const registerTownScreenViewModule = defineModule(
     }
 
     function showPanelArt(townType, hall, fort) {
-      const wall = ['FORT', 'CITADEL', 'CASTLE'][fort?.level - 1]
-      const house = hall.level === 1 ? 'VILLAGE_HALL' : 'TOWN_HALL'
+      const wall = FORT_CHAIN[fort?.level - 1]
+      const house = HALL_CHAIN[hall.level - 1]
       for (const [part, site] of [
         ['picture', wall ?? house],
         ['hall', house],

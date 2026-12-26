@@ -45,6 +45,7 @@
     <div id="scene">Preparing Castle lighting…</div>
   </main>
   <script type="module">
+    import { showBuildingArt } from '../presentation/building-picture.js'
     import { castleBuilding, castleGround, castlePicture } from '../presentation/castle-landscape.js'
     import { sites, sizes } from '../presentation/castle-sites.js'
     import { prepareCastle } from './castle.js'
@@ -63,6 +64,10 @@
     function draw() {
       const id = list.value
       for (const frame of document.querySelectorAll('figure > div')) {
+        if (sites[id] && frame.classList.contains('town-hall__picture')) {
+          showBuildingArt(frame, 'CASTLE', id)
+          continue
+        }
         const part = document.createElement('span')
         if (id === 'LAND') part.className = 'castle-landscape'
         part.dataset.castleArt = id

@@ -3,7 +3,12 @@ import { readFileSync } from 'node:fs'
 import { sites, sizes } from '../../app/heroes/presentation/castle-sites.js'
 import { readDrawing } from './stops.mjs'
 
-export const plots = { ...sizes, LAND: [0, 0, 1000, 468] }
+export const plots = {
+  ...sizes,
+  LAND: [0, 0, 1000, 468],
+  VISTA: [0, 0, 240, 112],
+  BASTION_CARD: [0, 0, 88, 100]
+}
 export const props = {
   MINE: [96, 56],
   MILL: [40, 48],

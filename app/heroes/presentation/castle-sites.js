@@ -1,10 +1,10 @@
 // Centre, ground line, width and height in the 1000 × 468 town.
 export const sites = {
   GRIFFIN_BASTION: [57, 154, 40, 46],
-  GRIFFIN_TOWER: [161, 182, 183, 142],
-  UPG_GRIFFIN_TOWER: [161, 182, 183, 160],
-  BARRACKS: [305, 195, 50, 76],
-  UPG_BARRACKS: [305, 195, 56, 95],
+  GRIFFIN_TOWER: [163, 159, 92, 111],
+  UPG_GRIFFIN_TOWER: [169, 159, 104, 128],
+  BARRACKS: [305, 195, 50, 98],
+  UPG_BARRACKS: [305, 195, 56, 111],
   GUARDHOUSE: [412, 208, 68, 87],
   UPG_GUARDHOUSE: [412, 208, 80, 104],
   ARCHERS_TOWER: [513, 218, 42, 75],
@@ -14,27 +14,27 @@ export const sites = {
   CASTLE: [830, 232, 210, 197],
   LIGHTHOUSE: [720, 245, 50, 125],
   SHIPYARD: [678, 261, 77, 80],
-  MAGE_GUILD_1: [965, 308, 61, 119],
-  MAGE_GUILD_2: [965, 308, 61, 157],
-  MAGE_GUILD_3: [965, 308, 61, 195],
-  MAGE_GUILD_4: [965, 308, 61, 234],
-  MAGE_GUILD_5: [965, 308, 61, 272],
-  TAVERN: [31, 464, 116, 161],
-  BROTHERHOOD_OF_THE_SWORD: [38, 331, 69, 100],
-  TOWN_HALL: [157, 426, 194, 187],
-  CITY_HALL: [157, 427, 241, 238],
-  CAPITOL: [157, 427, 255, 277],
-  TRAINING_GROUNDS: [399, 355, 338, 113],
-  UPG_TRAINING_GROUNDS: [399, 355, 338, 129],
-  STABLES: [569, 297, 124, 55],
+  MAGE_GUILD_1: [962, 308, 61, 119],
+  MAGE_GUILD_2: [962, 308, 61, 157],
+  MAGE_GUILD_3: [962, 308, 61, 195],
+  MAGE_GUILD_4: [962, 308, 61, 234],
+  MAGE_GUILD_5: [962, 308, 61, 272],
+  TAVERN: [59, 464, 116, 161],
+  BROTHERHOOD_OF_THE_SWORD: [51, 332, 69, 100],
+  TOWN_HALL: [183, 426, 174, 154],
+  CITY_HALL: [183, 427, 210, 206],
+  CAPITOL: [183, 427, 255, 248],
+  TRAINING_GROUNDS: [417, 355, 338, 113],
+  UPG_TRAINING_GROUNDS: [417, 355, 338, 129],
+  STABLES: [581, 297, 124, 55],
   BLACKSMITH: [405, 458, 208, 131],
   MONASTERY: [759, 315, 148, 87],
   UPG_MONASTERY: [759, 315, 148, 109],
   RESOURCE_SILO: [652, 362, 47, 91],
   MARKETPLACE: [708, 456, 249, 85],
-  VILLAGE_HALL: [157, 423, 167, 162],
-  FORT: [825, 226, 132, 81],
-  CITADEL: [825, 226, 155, 110]
+  VILLAGE_HALL: [183, 423, 136, 134],
+  FORT: [832, 223, 132, 81],
+  CITADEL: [838, 223, 155, 110]
 }
 
 export const wallSize = [120, 70]
@@ -45,4 +45,9 @@ export const foreground = {
   STREET: [675, 245, 325, 192, 335]
 }
 
-export const sizes = { ...sites, ...foreground, WALL: [0, 0, ...wallSize] }
+export const sizes = {
+  ...sites,
+  ...foreground,
+  WALL: [0, 0, ...wallSize],
+  GRIFFIN_CRAG: [0, 0, 170, 150]
+}

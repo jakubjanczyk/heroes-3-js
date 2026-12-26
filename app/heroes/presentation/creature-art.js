@@ -1,6 +1,7 @@
 import { prepareCastle, prepareUnits } from '../creator/castle.js'
 import { creatures } from './creatures/index.js'
 import { applyPlumage, griffinVariants } from './griffin-variant.js'
+import { launchProjectile } from './projectile.js'
 
 const byName = new Map()
 const byId = new Map()
@@ -67,56 +68,140 @@ function playPoses(sprite, poses, timing) {
     '--pose': String(pose),
     easing: 'steps(1)'
   }))
-  sprite.animate(frames, timing)
+  return sprite.animate(frames, timing)
 }
 
-export function animateCreatureMove(stack, duration, foot) {
-  const sprite = stack.querySelector('.creature-art__sprite')
-  if (!canAnimate(sprite)) return
-  if (stack.querySelector('[data-motion="ride"]')) {
-    const start = foot === 1 ? 8 : 12
-    playPoses(sprite, [start, start + 1, start + 2, start + 3, start === 8 ? 12 : 8], { duration })
-    return
+const journeys = new WeakMap()
+
+export function stopCreatureMove(stack, resetFacing) {
+  const journey = journeys.get(stack)
+  if (journey) {
+    for (const animation of Object.values(journey)) animation.cancel()
+    journeys.delete(stack)
+    delete stack.dataset.travelling
   }
-  // A ground step takes one hex. Alternate the leading foot across consecutive steps.
-  if (stack.querySelector('[data-motion="walk"], [data-motion="shoot"]')) {
-    playPoses(sprite, [foot, 2, 4 - foot], { duration })
-    sprite.animate(
-      [{ transform: 'none' }, { transform: 'translateY(-1px)' }, { transform: 'none' }],
-      { duration, easing: 'ease-in-out' }
-    )
-    return
-  }
-  const beats = Math.max(1, Math.round(duration / 350))
-  playPoses(sprite, [1, 2, 3, 2, 1], { duration: duration / beats, iterations: beats })
+  if (resetFacing && stack.dataset.facing) delete stack.dataset.facing
 }
-export function animateCreatureStrikes(stacks, strikes, duration) {
-  function react(id, distance, delay) {
-    const stack = stacks.get(id)?.stack
-    const frame = stack?.querySelector('.has-creature-art')
-    if (!canAnimate(frame) || stack.classList.contains('battle-stack--dead')) return
-    const striking = distance > 0
-    playPoses(frame.querySelector('.creature-art__sprite'), striking ? [0, 4, 4, 0] : [5, 0], {
-      duration,
-      delay
-    })
-    const direction = stack.classList.contains('battle-stack--attacker') ? 1 : -1
-    const motion = frame.querySelector('.creature-art')?.dataset.motion
-    if (motion === 'shoot' && striking) distance = 4
-    const lift = motion === 'fly' ? '-9%' : '0'
-    frame.animate(
-      [
-        { translate: '0 0' },
-        { translate: striking ? `${-direction * 5}% 0` : '0 0', offset: 0.2 },
-        { translate: `${direction * distance}% ${lift}`, offset: 0.45 },
-        { translate: '0 0' }
-      ],
-      { duration, delay }
-    )
+
+function face(stack, dx) {
+  const facing = dx > 0 ? 'right' : 'left'
+  if (Math.abs(dx) > 0.5 && stack.dataset.facing !== facing) stack.dataset.facing = facing
+}
+
+function stride(sprite, motion, duration) {
+  if (motion === 'fly') {
+    const beats = Math.max(1, Math.round(duration / 360))
+    return playPoses(sprite, [1, 2, 3, 2, 1], { duration: duration / beats, iterations: beats })
   }
-  strikes.forEach(({ attackerId, defenderId, fireShield, alsoHits = [] }, i) => {
-    if (!fireShield) react(attackerId, 32, i * duration)
-    react(defenderId, -16, (i + 0.45) * duration)
-    for (const hit of alsoHits) react(hit.defenderId, -16, (i + 0.45) * duration)
+  const poses = motion === 'ride' ? [8, 9, 10, 11, 12, 13, 14, 15, 8] : [1, 2, 3, 2, 1]
+  return playPoses(sprite, poses, { duration: duration * 2, iterations: Infinity })
+}
+
+function fly(art, duration, before, after) {
+  // The shadow and count stay on the ground. Leave room above the top row.
+  const ceiling = art.closest('.battle-screen__field').getBoundingClientRect().top
+  const room = (before.top + after.top) / 2 - ceiling - after.height
+  const lift = Math.max(0, Math.min(room, after.height * 0.85, duration / 16))
+  return art.animate(
+    [
+      { translate: '0 0', easing: 'ease-out' },
+      { translate: `0 -${lift}px`, easing: 'ease-in' },
+      { translate: '0 0' }
+    ],
+    { duration }
+  )
+}
+
+export function animateCreatureMove(stack, duration, before) {
+  if (!duration || !canAnimate(stack)) return
+  const journey = journeys.get(stack) ?? {}
+  journey.travel?.cancel()
+  const after = stack.getBoundingClientRect()
+  const dx = after.left - before.left
+  face(stack, dx)
+  stack.dataset.travelling = ''
+  const art = stack.querySelector('.creature-art')
+  const motion = art?.dataset.motion
+  const flying = motion === 'fly'
+  journey.travel = stack.animate(
+    [{ translate: `${-dx}px ${before.top - after.top}px` }, { translate: '0 0' }],
+    { duration, easing: flying ? 'cubic-bezier(.27,.12,.73,.88)' : 'linear' }
+  )
+  if (art && !journey.stride) {
+    const sprite = art.querySelector('.creature-art__sprite')
+    journey.stride = stride(sprite, motion, duration)
+    if (flying) journey.lift = fly(art, duration, before, after)
+    else
+      journey.bounce = sprite.animate(
+        [{ transform: 'none' }, { transform: 'translateY(-2px)' }, { transform: 'none' }],
+        { duration, easing: 'ease-in-out', iterations: Infinity }
+      )
+  }
+  journeys.set(stack, journey)
+}
+
+function strikePose(stack, direction, striking, timing, ranged) {
+  const art = stack.querySelector('.creature-art')
+  if (!art) return
+  const sprite = art.querySelector('.creature-art__sprite')
+  playPoses(sprite, striking ? [0, 4, 4, 0] : [5, 0], timing)
+  const reach = ranged ? 5 : 26
+  const distance = striking ? reach : 14
+  const lift = art.dataset.motion === 'fly' && striking ? '-9%' : '0'
+  // Move the art inside the frame so packed stacks keep their stagger and shadow.
+  art.animate(
+    [
+      { translate: '0 0' },
+      { translate: striking ? `${-direction * 4}% 0` : '0 0', offset: 0.17 },
+      { translate: `${direction * distance}% ${lift}`, offset: 0.45 },
+      { translate: '0 0' }
+    ],
+    timing
+  )
+}
+
+function strikeDirection(stack, dx) {
+  return Math.sign(dx) || (stack.classList.contains('battle-stack--attacker') ? 1 : -1)
+}
+
+function aimAt(stack, field) {
+  const rect = stack.querySelector('.battle-stack__creature').getBoundingClientRect()
+  return {
+    x: rect.left + rect.width / 2 - field.left,
+    y: rect.top + rect.height * 0.56 - field.top
+  }
+}
+
+export function animateCreatureStrikes(stacks, strikes, options) {
+  const { battlefield, stepDelayMs, projectileMs = 0, burstAt } = options
+  if (!canAnimate(battlefield)) return
+  const field = battlefield.getBoundingClientRect()
+  const ranged = projectileMs > 0
+  strikes.forEach(({ attackerId, defenderId, fireShield, alsoHits = [], areaShot }, i) => {
+    const attacker = stacks.get(attackerId)
+    const defender = stacks.get(defenderId)
+    if (!attacker || !defender) return
+    const from = aimAt(attacker.stack, field)
+    const to = areaShot ? burstAt(areaShot.hex) : aimAt(defender.stack, field)
+    const dx = to.x - from.x
+    const direction = strikeDirection(attacker.stack, dx)
+    const delay = i * (stepDelayMs + projectileMs)
+    const release = delay + stepDelayMs * 0.45
+    if (!fireShield) {
+      face(attacker.stack, dx)
+      strikePose(attacker.stack, direction, true, { duration: stepDelayMs, delay }, ranged)
+      if (ranged)
+        launchProjectile(battlefield, attacker.creature, from, to, {
+          delay: release,
+          duration: projectileMs
+        })
+      else face(defender.stack, -dx)
+    }
+    const hit = { duration: stepDelayMs, delay: release + projectileMs }
+    strikePose(defender.stack, direction, false, hit, ranged)
+    for (const target of alsoHits) {
+      const other = stacks.get(target.defenderId)
+      if (other) strikePose(other.stack, direction, false, hit, ranged)
+    }
   })
 }
