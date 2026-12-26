@@ -40,6 +40,8 @@ import { registerMinimapViewModule } from './modules/minimap-view.module.js'
 import { registerMonolithsModule } from './modules/monoliths.module.js'
 import { registerMusicModule } from './modules/music.module.js'
 import { registerOwnerFlagViewModule } from './modules/owner-flag-view.module.js'
+import { registerPuzzleMapModule } from './modules/puzzle-map.module.js'
+import { registerPuzzleMapViewModule } from './modules/puzzle-map-view.module.js'
 import { registerQuestLogViewModule } from './modules/quest-log-view.module.js'
 import { registerRefugeeCampModule } from './modules/refugee-camp.module.js'
 import { registerRevealedPlacesViewModule } from './modules/revealed-places-view.module.js'
@@ -125,6 +127,7 @@ export const heroesAppContent = Object.freeze({
     registerComputerPlayersModule,
     registerGameEndModule,
     registerScenarioInfoModule,
+    registerPuzzleMapModule,
     registerOwnerFlagViewModule,
     registerGameEndViewModule,
     registerMinimapViewModule,
@@ -141,6 +144,7 @@ export const heroesAppContent = Object.freeze({
     registerSystemOptionsModule,
     registerAdventureOptionsViewModule,
     registerScenarioInfoViewModule,
+    registerPuzzleMapViewModule,
     registerBattleViewModule,
     registerTownScreenViewModule,
     registerTownHallViewModule,
