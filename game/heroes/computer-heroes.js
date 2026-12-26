@@ -12,6 +12,7 @@ import {
 } from '../state/queries.js'
 import { hasFullBackpack } from './artifacts.js'
 import { computerChoiceAt } from './computer-choices.js'
+import { monolithsToExplore, weighMonoliths } from './computer-monoliths.js'
 import { dwellingRecruitCount, stacksLedOutOfTown } from './computer-recruiting.js'
 import { canBeat, heroStrength, outmatches, withWalls } from './computer-strength.js'
 import { createDangerMap } from './computer-threats.js'
@@ -309,9 +310,10 @@ function bestDespiteDanger({ maxMovementPoints }, reachable, worthOf) {
 
 // A hero already in a stronger enemy hero's reach goes to the best target out of it, else to the
 // best as it is.
-function goTo(decision, candidates, { worthOf, risk }) {
+function goTo(decision, candidates, { worthOf, risk, trips = [] }) {
   const reachable = reachableByCost(candidates, decision.routes)
-  const [best] = weighTargets(decision, reachable, { worthOf, risk }).sort(byScore)
+  const weighed = weighTargets(decision, reachable, { worthOf, risk })
+  const [best] = [...weighed, ...trips].sort(byScore)
   return (
     best ?? (decision.isThreatened ? bestDespiteDanger(decision, reachable, worthOf) : undefined)
   )
@@ -333,20 +335,25 @@ function openTargets({ state, heroId, player, targets, definitions, treasury }) 
 
 function bestTarget(decision, targets) {
   const { state, player, map, routes, hero, definitions } = decision
-  const { worthOf } = createTargetWorth(decision)
-  const exploration = () =>
-    explorationTiles({
+  const weighing = {
+    worthOf: createTargetWorth(decision).worthOf,
+    risk: heroRisk(hero, definitions)
+  }
+  const open = openTargets({ ...decision, targets })
+  const trips = weighMonoliths(decision, { ...weighing, openTargets: open })
+  const exploration = () => [
+    ...explorationTiles({
       state,
       player,
       map,
       isEmpty: routes.isEmpty,
       sightRadius: heroSightRadius(hero)
-    })
+    }),
+    ...monolithsToExplore(decision)
+  ]
   return (
-    goTo(decision, openTargets({ ...decision, targets }), {
-      worthOf,
-      risk: heroRisk(hero, definitions)
-    }) ?? goTo(decision, exploration(), { worthOf: revealWorth })
+    goTo(decision, open, { ...weighing, trips }) ??
+    goTo(decision, exploration(), { worthOf: revealWorth })
   )
 }
 
@@ -356,6 +363,7 @@ export function decideComputerHeroMove({
   map,
   heroId,
   targets,
+  monoliths,
   routesOf,
   definitions,
   treasury
@@ -371,6 +379,8 @@ export function decideComputerHeroMove({
     hero: heroById(state, heroId),
     definitions,
     treasury,
+    monoliths,
+    routesOf,
     routes: routesOf(heroId),
     maxMovementPoints: heroMovementPoints(state, heroId)?.max || 1,
     ownTowns: ownTownsOf(state, targets, player),
