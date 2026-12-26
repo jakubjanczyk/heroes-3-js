@@ -377,6 +377,10 @@ export const registerVisitableObjectsModule = defineModule(
         fightGuards({ heroId, entityId }, accepted.guards, BATTLE_DEFENDER_BANK_GUARDS)
         return
       }
+      if (!isViewingPlayers(heroId)) {
+        fightGuards({ heroId, entityId })
+        return
+      }
       openMessage(accepted.message, { subject: { kind: ATTACKED_SUBJECT, heroId, entityId } })
     }
 

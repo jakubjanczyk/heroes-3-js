@@ -65,22 +65,22 @@
                   <svg class="adventure-button__icon adventure-button__icon--sleep" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4a8 8 0 1 0 6 12 7 7 0 0 1-6-12z"/></svg>
                   <svg class="adventure-button__icon adventure-button__icon--wake" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1" class="adventure-button__line"/></svg>
                 </button>
-                <button class="adventure-button" id="move-hero-button" type="button" aria-label="Move hero" disabled>
+                <button class="adventure-button" id="move-hero-button" type="button" aria-label="Move hero" aria-keyshortcuts="M" disabled>
                   <svg class="adventure-button__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h5l1 9 5 3v4H7z"/><path d="M5 21h14" class="adventure-button__line"/></svg>
                 </button>
-                <button class="adventure-button" id="cast-spell-button" type="button" aria-label="Cast spell" disabled>
+                <button class="adventure-button" id="cast-spell-button" type="button" aria-label="Cast spell" aria-keyshortcuts="C" disabled>
                   <svg class="adventure-button__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h6a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H5zM19 4h-4a2 2 0 0 0-2 2v14a2 2 0 0 1 2-2h4z"/></svg>
                 </button>
-                <button class="adventure-button" id="adventure-options-button" type="button" aria-label="Adventure options">
+                <button class="adventure-button" id="adventure-options-button" type="button" aria-label="Adventure options" aria-keyshortcuts="A">
                   <svg class="adventure-button__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l3 6 6 1-4.5 4 1 6-5.5-3-5.5 3 1-6L3 10l6-1z"/></svg>
                 </button>
-                <button class="adventure-button" id="system-options-button" type="button" aria-label="System options">
+                <button class="adventure-button" id="system-options-button" type="button" aria-label="System options" aria-keyshortcuts="O">
                   <svg class="adventure-button__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zm8 4l2-2-2-3-3 1-1-3h-3l-1 3-3-1-2 3 2 2-2 2 2 3 3-1 1 3h3l1-3 3 1 2-3z" fill-rule="evenodd"/></svg>
                 </button>
-                <button class="adventure-button" id="next-hero-button" type="button" aria-label="Next hero">
+                <button class="adventure-button" id="next-hero-button" type="button" aria-label="Next hero" aria-keyshortcuts="H">
                   <svg class="adventure-button__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h9V4l7 8-7 8v-4H4z"/></svg>
                 </button>
-                <button class="adventure-button" id="end-turn-button" type="button" aria-label="End turn">
+                <button class="adventure-button" id="end-turn-button" type="button" aria-label="End turn" aria-keyshortcuts="E">
                   <svg class="adventure-button__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v2l-4 7 4 7v2H6v-2l4-7-4-7z"/></svg>
                 </button>
             </div>
@@ -1045,9 +1045,12 @@
             <h2>Skills</h2>
           </div>
           <ul class="kingdom-overview__rows" aria-label="Your heroes"></ul>
-          <button class="kingdom-overview__close" type="button" aria-label="Exit" aria-keyshortcuts="Enter Escape" title="Exit">
-            <svg viewBox="0 0 24 16" aria-hidden="true"><path d="M5 8.5 L9.5 13 L19 3" /></svg>
-          </button>
+          <div class="kingdom-overview__bottom">
+            <div class="kingdom-overview__status-bar" role="status" aria-label="Kingdom Overview status bar"></div>
+            <button class="kingdom-overview__close" type="button" aria-label="Exit" aria-keyshortcuts="Enter Escape" data-status="Exit">
+              <svg viewBox="0 0 24 16" aria-hidden="true"><path d="M5 8.5 L9.5 13 L19 3" /></svg>
+            </button>
+          </div>
         </div>
       </section>
     </template>
@@ -1058,19 +1061,19 @@
           <button class="kingdom-overview__portrait" type="button"></button>
           <h3 class="kingdom-overview__name"></h3>
           <ul class="kingdom-overview__primary-skills" aria-label="Primary skills">
-            <li class="kingdom-overview__cell" data-skill="attack" title="Attack">
+            <li class="kingdom-overview__cell" data-explains="primarySkill" data-skill="attack" data-status="View Attack Info">
               <svg class="kingdom-overview__icon" viewBox="0 0 24 24" role="img" aria-label="Attack"><path d="M4 4l16 16M20 4L4 20M3 15l6 6M15 21l6-6"/></svg>
               <span class="kingdom-overview__value"></span>
             </li>
-            <li class="kingdom-overview__cell" data-skill="defense" title="Defense">
+            <li class="kingdom-overview__cell" data-explains="primarySkill" data-skill="defense" data-status="View Defense Info">
               <svg class="kingdom-overview__icon" viewBox="0 0 24 24" role="img" aria-label="Defense"><path d="M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5z"/></svg>
               <span class="kingdom-overview__value"></span>
             </li>
-            <li class="kingdom-overview__cell" data-skill="power" title="Power">
+            <li class="kingdom-overview__cell" data-explains="primarySkill" data-skill="power" data-status="View Power Info">
               <svg class="kingdom-overview__icon" viewBox="0 0 24 24" role="img" aria-label="Power"><path d="M2 5c3-1 7-1 10 1 3-2 7-2 10-1v14c-3-1-7-1-10 1-3-2-7-2-10-1zM12 6v14"/></svg>
               <span class="kingdom-overview__value"></span>
             </li>
-            <li class="kingdom-overview__cell" data-skill="knowledge" title="Knowledge">
+            <li class="kingdom-overview__cell" data-explains="primarySkill" data-skill="knowledge" data-status="View Knowledge Info">
               <svg class="kingdom-overview__icon" viewBox="0 0 24 24" role="img" aria-label="Knowledge"><path d="M4 3h4v18H4zM10 3h4v18h-4zM16 4l3.5-1 2.5 17-3.5 1z"/></svg>
               <span class="kingdom-overview__value"></span>
             </li>
@@ -1088,11 +1091,11 @@
           </ul>
         </div>
         <div class="kingdom-overview__skills">
-          <div class="kingdom-overview__cell" role="group" aria-label="Spell Points" title="Spell Points">
+          <div class="kingdom-overview__cell" role="group" aria-label="Spell Points" data-explains="spellPoints" data-status="View Spell Points Info">
             <svg class="kingdom-overview__icon kingdom-overview__icon--filled" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c-3 5-6 8-6 12a6 6 0 0 0 12 0c0-4-3-7-6-12z"/></svg>
             <span class="kingdom-overview__value kingdom-overview__spell-points"></span>
           </div>
-          <div class="kingdom-overview__cell" role="group" aria-label="Experience" title="Experience">
+          <div class="kingdom-overview__cell" role="group" aria-label="Experience" data-explains="experience" data-status="View Experience Info">
             <svg class="kingdom-overview__icon kingdom-overview__icon--filled" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.2l-6.1 3.4 1.4-6.8-5.1-4.7 6.9-.8z"/></svg>
             <span class="kingdom-overview__value kingdom-overview__experience"></span>
           </div>
@@ -1123,39 +1126,39 @@
             <h3 class="hero-screen__level"></h3>
           </div>
           <ul class="hero-screen__primary-skills hero-screen__box" aria-label="Primary skills">
-            <li class="hero-screen__primary-skill" data-skill="attack" data-status="View Attack Info">
+            <li class="hero-screen__primary-skill" data-explains="primarySkill" data-skill="attack" data-status="View Attack Info">
               <span class="hero-screen__label">Attack</span>
               <svg class="hero-screen__skill-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4l16 16M20 4L4 20M3 15l6 6M15 21l6-6"/></svg>
               <span class="hero-screen__skill-value"></span>
             </li>
-            <li class="hero-screen__primary-skill" data-skill="defense" data-status="View Defense Info">
+            <li class="hero-screen__primary-skill" data-explains="primarySkill" data-skill="defense" data-status="View Defense Info">
               <span class="hero-screen__label">Defense</span>
               <svg class="hero-screen__skill-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5z"/></svg>
               <span class="hero-screen__skill-value"></span>
             </li>
-            <li class="hero-screen__primary-skill" data-skill="power" data-status="View Power Info">
+            <li class="hero-screen__primary-skill" data-explains="primarySkill" data-skill="power" data-status="View Power Info">
               <span class="hero-screen__label">Power</span>
               <svg class="hero-screen__skill-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5c3-1 7-1 10 1 3-2 7-2 10-1v14c-3-1-7-1-10 1-3-2-7-2-10-1zM12 6v14"/></svg>
               <span class="hero-screen__skill-value"></span>
             </li>
-            <li class="hero-screen__primary-skill" data-skill="knowledge" data-status="View Knowledge Info">
+            <li class="hero-screen__primary-skill" data-explains="primarySkill" data-skill="knowledge" data-status="View Knowledge Info">
               <span class="hero-screen__label">Knowledge</span>
               <svg class="hero-screen__skill-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3h4v18H4zM10 3h4v18h-4zM16 4l3.5-1 2.5 17-3.5 1z"/></svg>
               <span class="hero-screen__skill-value"></span>
             </li>
           </ul>
-          <div class="hero-screen__box hero-screen__specialty" role="group" aria-label="Specialty" data-status="View Special Ability Info">
+          <div class="hero-screen__box hero-screen__specialty" role="group" aria-label="Specialty" data-explains="specialty" data-status="View Special Ability Info">
             <span class="specialty-picture hero-screen__specialty-picture" role="img" hidden></span>
             <span class="hero-screen__box-value"></span>
           </div>
           <div class="hero-screen__box hero-screen__morale"></div>
           <div class="hero-screen__box hero-screen__luck"></div>
-          <div class="hero-screen__box hero-screen__experience" role="group" aria-label="Experience" data-status="View Experience Info">
+          <div class="hero-screen__box hero-screen__experience" role="group" aria-label="Experience" data-explains="experience" data-status="View Experience Info">
             <svg class="hero-screen__box-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.2l-6.1 3.4 1.4-6.8-5.1-4.7 6.9-.8z"/></svg>
             <span class="hero-screen__label">Experience</span>
             <span class="hero-screen__box-value"></span>
           </div>
-          <div class="hero-screen__box hero-screen__spell-points" role="group" aria-label="Spell Points" data-status="View Spell Points Info" data-spell-points>
+          <div class="hero-screen__box hero-screen__spell-points" role="group" aria-label="Spell Points" data-explains="spellPoints" data-status="View Spell Points Info">
             <svg class="hero-screen__box-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c-3 5-6 8-6 12a6 6 0 0 0 12 0c0-4-3-7-6-12z"/></svg>
             <span class="hero-screen__label">Spell Points</span>
             <span class="hero-screen__box-value"></span>
