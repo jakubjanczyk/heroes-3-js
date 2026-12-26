@@ -291,7 +291,8 @@ export const registerComputerPlayersModule = defineModule(
         player,
         towns: targets().filter(({ id }) => townOwner(state.get(), id) === player),
         routesOf,
-        definitions
+        definitions,
+        monoliths: monoliths()
       })
       let kept = null
       for (const townId of townIdsOf(state.get(), player)) {

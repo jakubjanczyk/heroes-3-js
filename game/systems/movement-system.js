@@ -226,8 +226,8 @@ export function createMovementSystem({
     return path && path.length >= 2 ? path : null
   }
 
-  // `planRoute` for each of `toTiles`, from one search.
-  function planRoutes(toTiles) {
+  // `planRoute` for each of `toTiles`, from one search, which gives up past `maxCost`.
+  function planRoutes(toTiles, { maxCost } = {}) {
     const hero = getHero()
     if (!hero?.tile) {
       return toTiles.map(() => null)
@@ -239,7 +239,8 @@ export function createMovementSystem({
     )
     const paths = findPaths({
       ...routeRules(hero, (tile) => visitedFromNextTo.has(tileKey(tile))),
-      toTiles: targets
+      toTiles: targets,
+      maxCost
     })
     return toTiles.map((toTile) => {
       const path = paths[targets.indexOf(toTile)] ?? null

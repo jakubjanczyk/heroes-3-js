@@ -186,7 +186,8 @@ export function findPath({
 }
 
 // The cheapest route to each of `toTiles`, as `findPath` would find it, or null for one it can't
-// reach, from one search instead of one per tile.
+// reach, from one search instead of one per tile. No route goes on once it has cost more than
+// `maxCost`, though its last step may take it over.
 export function findPaths({
   fromTile,
   toTiles,
@@ -194,7 +195,8 @@ export function findPaths({
   isBlocked = () => false,
   canPass = (tile) => map.isPassable(tile) && !isBlocked(tile),
   getStepCost = () => 1,
-  canLeave = () => true
+  canLeave = () => true,
+  maxCost = Number.POSITIVE_INFINITY
 }) {
   const paths = toTiles.map((toTile) => (sameTile(fromTile, toTile) ? [fromTile] : null))
   if (!map.inBounds(fromTile)) {
@@ -221,6 +223,7 @@ export function findPaths({
     canPass,
     getStepCost,
     canLeave,
+    maxCost,
     isTarget: (tile) => indexesByTile.has(tileKey(tile)),
     onTargetReached: (path) => {
       const key = tileKey(path.at(-1))
@@ -264,7 +267,13 @@ function expandFrom(current, search) {
 // Searches outwards from `fromTile`, calling `onTargetReached(path)` with the cheapest route to each
 // tile `isTarget` names, until it returns true or nothing is left to search. A target is only
 // gone through when `canPass` lets a route through it.
-function searchRoute({ fromTile, toTile = null, onTargetReached, ...rules }) {
+function searchRoute({
+  fromTile,
+  toTile = null,
+  onTargetReached,
+  maxCost = Number.POSITIVE_INFINITY,
+  ...rules
+}) {
   const startState = {
     key: stateKey(fromTile, 0, 0),
     tile: fromTile,
@@ -289,7 +298,8 @@ function searchRoute({ fromTile, toTile = null, onTargetReached, ...rules }) {
     if (isReachedTarget && onTargetReached(reconstructPath(search.cameFrom, current))) {
       return
     }
-    if (!isReachedTarget || rules.canPass(current.tile, current.cost)) {
+    const mayGoOn = !isReachedTarget || rules.canPass(current.tile, current.cost)
+    if (mayGoOn && current.cost <= maxCost) {
       expandFrom(current, search)
     }
   }
