@@ -131,3 +131,70 @@ What the player sees
 - after a reload during blue's turn, blue's hero goes on from where it came out
 
 Already covered, so no new test: a guarded entrance and several exits' rolls (the same code for every hero), and the danger rules in themselves (`behavior.computer-threats.test.js`).
+
+## Plan for 7.9.4
+
+A computer hero counts monoliths when it works out where a stronger enemy hero could be next turn, when it keeps away from one, and when it goes back to a town in danger. Follows 8.4.7 and 8.4.8d (`docs/notes/2026-11-15-ai-decision-making.md`); only the ways to get somewhere are new.
+
+### The rules, as checked
+
+How the original game's computer does this isn't documented: the wiki says nothing about it. Checked against the open-source engine's computer player only.
+
+- **An enemy hero's reach** (the engine) goes through two-way monoliths whose exits that hero's owner sees, at no cost for the trip, and any of the exits counts. One-way monoliths are left out, as the exit is picked at random.
+- **Keeping away and going back to defend** (the engine) use the same routes, two-way monoliths included. A threatened hero never escapes into a one-way entrance.
+- **A hero standing on a two-way monolith** goes through again for no movement points (the wiki: the space bar; 7.9.3).
+
+### What we decided
+
+- **One-way monoliths count the same as two-way ones**, as in 7.9.2. Differs from the engine.
+- **An enemy hero's reach**: every tile it can walk to with a new day's movement points, and every tile it can walk to from each possible exit with what is left after the step onto the monolith; the exit itself too. No battle on either walk. With several exits every one counts, as it may come out at any.
+- **Which monoliths an enemy hero can use**: those whose entrance, and the exit in question, its owner has explored, as its routes already keep to its owner's explored tiles. An exit with one of its own heroes on it is closed to it; so is one where another of the computer player's heroes stands, as that means a battle. The hero that is deciding counts as gone, as it does now.
+- **An enemy hero standing on a monolith** can go through at once with all its movement points.
+- **Keeping away through a monolith**: only when every possible exit is explored by the hero's owner, none has an enemy hero on it, and from each the hero can get to a safe tile today, or is safe on the exit itself. It costs the walk to the monolith and the longest of the walks from the exits; the cheapest way wins, on foot or through, and on foot on a tie.
+- **Going back to defend through a monolith**: under the same conditions, when the town can be reached today from every exit.
+- **The rest of the danger rules** use the same reach, so they change with it: targets left alone or weighed down (8.4.8d), and a threatened town building its walls first (`threatenedTownIds`).
+- **One trip at a time**, for the enemy hero's reach too, as in 7.9.2.
+- **A computer hero standing on a monolith** doesn't go through again without stepping off: 7.9.3's key is the player's.
+- **What the player sees**: nothing new; the trip and the map view are 7.9.2's.
+
+### For the build
+
+- **Refactor first** (small, its own commit): `waysThrough` and `movementPointsAtExit` (`game/heroes/computer-monoliths.js:19`, `:42`) move to a new `game/heroes/monolith-trips.js` that takes any hero and its owner, so the danger, the escape, the defence and the weighing share them. `computer-threats.js` then needn't import the weighing. Covered by `behavior.computer-monoliths.test.js`.
+- **The reach**: `addDangerAt` in `createDangerMap` (`game/heroes/computer-threats.js:19`) also plans from each exit, with `routesOf(enemy.id, { absentHeroId, standingAt })`; `routesOf` (`app/heroes/modules/computer-players.module.js:105`) already takes both together. Leftover points are the new day's maximum less `routeCost` of the path to the monolith. From an exit use `chargeStepsToday`, not `reachesOnNewDay`, which reads the maximum and ignores `standingAt` (`game/systems/hero-routes.js:135`).
+- **Own tile**: `planRoutes` gives null for the tile the hero stands on (`game/systems/movement-system.js:246`), so the exit itself, and a monolith an enemy hero already stands on, need handling of their own.
+- **`monolithExits`** (`game/heroes/monoliths.js:6`) leaves out only exits with the hero's own heroes; the exits its owner hasn't explored and those with another hero on them are filtered by the caller.
+- **The monoliths** are passed to `createDangerMap` from `decideComputerHeroMove` (`game/heroes/computer-heroes.js:389`) and to `threatenedTownIds` from `buildInTowns` (`computer-players.module.js:289`).
+- **Escape and defence**: `safeTilesToday` (`computer-heroes.js:291`) and `defendTown` (`:272`) each get the ways through as further candidates, whose move is the walk to the monolith. The hero decides again once it is out, with what it has left, so nothing has to be remembered. `computer-heroes.js` is long: put the trips' part in `computer-monoliths.js`.
+- **Cost**: one more route search for each enemy hero and exit it can get to. Work out each enemy's ways through once in a decision, and skip the exits when the monolith is out of its reach. 7.9.2 measured 60 to 80 ms a decision on the demo map; measure again the same way.
+- **Tests that change**: in `behavior.computer-monoliths.test.js`, "blue's hero leaves the monolith alone when a stronger red hero could reach the pile beyond it next turn" and "... when the red hero on the exit is too strong for it" use a Two Way pair, through which that red hero now threatens blue's hero where it stands. They get a One Way pair, which red can't come back through; what they check stays.
+- **Test helpers**: the walled map, `aTwoWayPair`, `aOneWayPair` and `startBlueTurn` of `behavior.computer-monoliths.test.js` are needed by the new file too: move them to `computer-monoliths.utils.js`. Towns as in `behavior.computer-threats.test.js` (`aBlueTown`, a gate and its footprint).
+- **Merges**: PR #383 also changes `computer-players.module.js`; PR #414 ticks 7.9.3, the line above this one in the roadmap. No other open PR touches these files.
+
+### Scenarios
+
+`tests/behavior/behavior.computer-monolith-threats.test.js` (new)
+
+A red hero's reach
+- blue's hero keeps away from a stronger red hero that could reach it next turn through a Two Way monolith
+- blue's hero keeps away from a stronger red hero that could reach it through a One Way Entrance
+- blue's hero keeps away from a stronger red hero standing on a monolith, though stepping off and on again would leave red too few movement points
+- with several exits, blue's hero keeps away from one red might come out at
+- blue's hero leaves alone a pile on its own side that a stronger red hero could reach through a monolith
+- blue's hero takes a pile too far from the exit for what red's day has left
+- blue's hero takes its pile when red hasn't explored the monolith's exit
+- blue's hero takes its pile when blue's other hero stands on the only exit
+
+Keeping away through a monolith
+- with no safe tile on its own side, blue's hero goes through and stops out of red's reach
+- blue's hero walks to a safe tile nearer than the way through
+- blue's hero doesn't go through when one of the exits leaves it in red's reach
+- blue's hero doesn't go through to an exit blue hasn't explored
+
+Going back to defend a town
+- blue's hero goes through a monolith into its town that a red hero could take next turn
+- blue's hero goes back to its town that a red hero could reach only through a monolith
+- blue's hero goes on to its pile when its town is too far for today even through the monolith
+- blue's hero goes on to its pile when only one of the exits is near enough to its town
+
+`tests/behavior/behavior.computer-towns.test.js`, "a threatened town"
+- blue's town that a red hero could reach only through a monolith builds its Citadel first
