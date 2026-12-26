@@ -709,6 +709,11 @@ export async function openScenarioInfo(user) {
   return scenarioInfo
 }
 
+export async function dig(user) {
+  const adventureOptions = await openAdventureOptions(user)
+  await user.click(within(adventureOptions).getByRole('button', { name: 'Dig' }))
+}
+
 export function queryPuzzleMap() {
   return screen.queryByRole('dialog', { name: 'Puzzle Map' })
 }

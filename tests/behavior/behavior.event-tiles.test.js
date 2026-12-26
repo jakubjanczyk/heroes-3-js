@@ -303,12 +303,12 @@ describe('event tiles behavior', () => {
       expect(getEventEntity()).toBeNull()
     })
 
-    test('shows nothing in the status bar, as an empty tile', async () => {
+    test('reads as any other clear ground in the status bar', async () => {
       const { user } = await setupApp(aCorridor())
 
       await hoverTile(user, EVENT_TILE.x, EVENT_TILE.y)
 
-      expectStatusBarText('Grass')
+      expectStatusBarText('Grass (digging ok)')
     })
 
     test('stops a hero walking over it and shows its message', async () => {
