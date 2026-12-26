@@ -1,54 +1,19 @@
 import { isInSight } from '../state/fog.js'
-import { heroIdAt, heroMovementPoints, isTileExplored } from '../state/queries.js'
+import { heroIdAt, isTileExplored } from '../state/queries.js'
 import { canBeat } from './computer-strength.js'
-import {
-  byScore,
-  reachableByCost,
-  reachesToday,
-  scoreFor,
-  weighTargets
-} from './computer-weighing.js'
-import {
-  MOVEMENT_INTERACTION_KIND_HERO_MEET,
-  MOVEMENT_INTERACTION_KIND_MONOLITH_ENTER
-} from './interaction-kinds.js'
-import { monolithExits } from './monoliths.js'
+import { byScore, reachableByCost, scoreFor, weighTargets } from './computer-weighing.js'
+import { MOVEMENT_INTERACTION_KIND_HERO_MEET } from './interaction-kinds.js'
+import { routesFromExit, waysThrough } from './monolith-trips.js'
 import { heroSightRadius } from './state/fog.js'
 import { heroById } from './state/hero-details.js'
-
-function waysThrough({ state, player, heroId, definitions, monoliths }) {
-  return monoliths
-    .filter(
-      ({ type, tile }) =>
-        definitions.monoliths[type].isEntrance &&
-        isTileExplored(state, player, tile) &&
-        [null, heroId].includes(heroIdAt(state, tile))
-    )
-    .map((monolith) => ({
-      ...monolith,
-      kind: MOVEMENT_INTERACTION_KIND_MONOLITH_ENTER,
-      exits: monolithExits({ state, definitions, monoliths, monolith, heroId })
-    }))
-    .filter(({ exits }) => exits.length > 0)
-}
 
 const isExploredBy =
   ({ state, player }) =>
   ({ tile }) =>
     isTileExplored(state, player, tile)
 
-// The step onto the monolith is paid like any other and the trip is free, so the hero has at the
-// exit what that step leaves it, if it gets there today.
-function movementPointsAtExit({ state, heroId, routes }, path) {
-  const points = heroMovementPoints(state, heroId)?.value ?? 0
-  const spent = routes.chargeStepsToday(path).reduce((sum, charge) => sum + charge, 0)
-  return reachesToday(routes, path) ? Math.max(0, points - spent) : 0
-}
-
 function scoreFromExit(decision, exit, { path, cost, openTargets, worthOf, risk }) {
-  const routes = decision.routesOf(decision.heroId, {
-    standingAt: { tile: exit.tile, movementPoints: movementPointsAtExit(decision, path) }
-  })
+  const routes = routesFromExit(decision, exit, path)
   const reachable = reachableByCost(openTargets, routes).map((candidate) => ({
     ...candidate,
     cost: cost + candidate.cost
