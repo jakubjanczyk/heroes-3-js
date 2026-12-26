@@ -36,7 +36,7 @@ import {
   createHeldArtifactPicture,
   placeOfArtifactFrame,
   renderArtifactPicture,
-  renderDescriptionPopup,
+  renderArtifactPopup,
   showArtifactFrames
 } from '../presentation/artifacts.js'
 import { openCreatureDialog } from '../presentation/creature-window.js'
@@ -216,11 +216,7 @@ export const registerHeroExchangeViewModule = defineModule(
       if (askAboutCombination(source)) {
         return
       }
-      const artifact = artifactDefinition(source.dataset.artifact, definitions)
-      popup = renderDescriptionPopup(document, {
-        title: artifact.name,
-        description: artifact.description
-      })
+      popup = renderArtifactPopup(document, source.dataset.artifact, definitions)
       gameShell.append(popup)
 
       const sourceBox = source.getBoundingClientRect()
