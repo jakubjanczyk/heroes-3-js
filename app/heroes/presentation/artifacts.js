@@ -94,6 +94,11 @@ export function renderDescriptionPopup(
   return popup
 }
 
+export function renderArtifactPopup(document, artifactId, definitions) {
+  const { name, description } = artifactDefinition(artifactId, definitions)
+  return renderDescriptionPopup(document, { title: name, description })
+}
+
 export function createHeldArtifactPicture({ document, className }) {
   let picture = null
   let pointer = { x: 0, y: 0 }
