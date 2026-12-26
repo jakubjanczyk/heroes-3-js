@@ -24,7 +24,8 @@ async function unpack(name) {
 const castleSelectors = {
   LAND: '.castle-landscape,.mage-guild__window.castle-view::before',
   BASTION_CARD: '.town-hall__picture > [data-castle-art="GRIFFIN_BASTION"]',
-  VISTA: '.town-hall__picture:has([data-castle-art])::before'
+  VISTA:
+    '.town-hall__picture:has([data-castle-art])::before,:is(.hero-screen__army,.town-panel__slots) .creature-art--portrait::before'
 }
 
 function rule(piece, background) {
