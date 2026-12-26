@@ -69,6 +69,15 @@ export function createMemoryEventLog() {
     getAll() {
       return [...entries]
     },
+    isStored() {
+      return true
+    },
+    async getAllWritten() {
+      return structuredClone(entries)
+    },
+    async replaceAll(newEntries) {
+      entries.splice(0, entries.length, ...newEntries)
+    },
     async reset() {
       entries.length = 0
     },
@@ -286,6 +295,7 @@ export async function setupMovementBehaviorApp({
   movementStepDelayMs = 0,
   appConfig = {},
   eventLog,
+  savedGames,
   envWindow
 } = {}) {
   stopRunningApp()
@@ -319,6 +329,7 @@ export async function setupMovementBehaviorApp({
     window: envWindow ?? window,
     ...(AudioCtor ? { AudioCtor } : {}),
     ...(eventLog ? { eventLog } : {}),
+    ...(savedGames ? { savedGames } : {}),
     config: {
       musicTracks,
       movementStepDelayMs,

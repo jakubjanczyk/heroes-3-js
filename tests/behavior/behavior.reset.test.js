@@ -14,6 +14,12 @@ import {
   setupMovementBehaviorApp
 } from './app.utils.js'
 import { aScenario } from './builders.js'
+import {
+  createMemorySavedGames,
+  openLoadScreen,
+  readSavedGamesList,
+  saveGameAs
+} from './saved-games.utils.js'
 
 describe('reset session behavior', () => {
   test('given persisted progress when player clicks Reset then session is cleared and next boot starts from initial scenario', async () => {
@@ -58,5 +64,22 @@ describe('reset session behavior', () => {
     await setupMovementBehaviorApp(sharedOptions)
 
     expectCalendarDate({ month: 1, week: 1, day: 1 })
+  })
+
+  test('given a saved game when player clicks Reset then the saved game is still in the list', async () => {
+    const { envWindow } = createWindowWithReloadSpy()
+    const sharedOptions = {
+      eventLog: createMemoryEventLog(),
+      savedGames: createMemorySavedGames(),
+      loadGameOptions: aScenario().build()
+    }
+    const firstSession = await setupMovementBehaviorApp({ ...sharedOptions, envWindow })
+    await saveGameAs(firstSession.user, 'Castle')
+
+    await clickResetSession(firstSession.user)
+    const { user } = await setupMovementBehaviorApp(sharedOptions)
+
+    await openLoadScreen(user)
+    expect(readSavedGamesList()).toEqual(['Castle Month: 1, Week: 1, Day: 1'])
   })
 })
