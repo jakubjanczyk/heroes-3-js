@@ -144,6 +144,7 @@
     <link rel="modulepreload" href="./game/heroes/state/black-markets.js" />
     <link rel="modulepreload" href="./game/heroes/state/fog.js" />
     <link rel="modulepreload" href="./game/heroes/state/grail.js" />
+    <link rel="modulepreload" href="./game/heroes/state/holes.js" />
     <link rel="modulepreload" href="./game/heroes/state/mage-guilds.js" />
     <link rel="modulepreload" href="./game/heroes/state/quest-targets.js" />
     <link rel="modulepreload" href="./game/heroes/state/refugee-camps.js" />
@@ -187,6 +188,7 @@
     <link rel="modulepreload" href="./app/modules/shared/module-runtime.js" />
     <link rel="modulepreload" href="./app/heroes/map-objects.js" />
     <link rel="modulepreload" href="./game/footprint-utils.js" />
+    <link rel="modulepreload" href="./game/heroes/digging.js" />
     <link rel="modulepreload" href="./app/heroes/modules/adventure-options-view.module.js" />
     <link rel="modulepreload" href="./app/heroes/modules/adventure-panel-help.module.js" />
     <link rel="modulepreload" href="./app/heroes/presentation/adventure-panel-help.js" />
@@ -244,6 +246,7 @@
     <link rel="modulepreload" href="./game/heroes/computer-towns.js" />
     <link rel="modulepreload" href="./game/heroes/mage-guild.js" />
     <link rel="modulepreload" href="./game/heroes/state/building-context.js" />
+    <link rel="modulepreload" href="./app/heroes/modules/digging.module.js" />
     <link rel="modulepreload" href="./app/heroes/modules/dwelling-recruit-view.module.js" />
     <link rel="modulepreload" href="./app/heroes/modules/dwellings.module.js" />
     <link rel="modulepreload" href="./game/heroes/state/recruit-sources.js" />
@@ -283,6 +286,8 @@
     <link rel="modulepreload" href="./app/heroes/presentation/visit-rewards.js" />
     <link rel="modulepreload" href="./app/heroes/modules/hill-fort.module.js" />
     <link rel="modulepreload" href="./app/heroes/modules/hill-fort-view.module.js" />
+    <link rel="modulepreload" href="./app/heroes/modules/holes-view.module.js" />
+    <link rel="modulepreload" href="./engine/layers/layout.js" />
     <link rel="modulepreload" href="./app/heroes/modules/hud.module.js" />
     <link rel="modulepreload" href="./app/heroes/modules/info-box.module.js" />
     <link rel="modulepreload" href="./app/heroes/presentation/captured-mine-box.js" />
@@ -414,7 +419,6 @@
     <link rel="modulepreload" href="./app/modules/register-modules.js" />
     <link rel="modulepreload" href="./app/modules/camera.module.js" />
     <link rel="modulepreload" href="./engine/camera.js" />
-    <link rel="modulepreload" href="./engine/layers/layout.js" />
     <link rel="modulepreload" href="./engine/input.js" />
     <link rel="modulepreload" href="./engine/edge-pan-controller.js" />
     <link rel="modulepreload" href="./app/modules/entity-view.module.js" />
@@ -451,6 +455,7 @@
           <div class="viewport" aria-label="Viewport">
             <div class="world" aria-label="World">
               <div class="terrain-layer" aria-label="Terrain"></div>
+              <div class="hole-layer" aria-label="Holes"></div>
               <div class="entity-layer" aria-label="Entities"></div>
               <div class="fog-layer" aria-label="Fog of war"></div>
               <div class="effects-layer" aria-label="Effects"></div>
@@ -1307,7 +1312,7 @@
           <div class="adventure-options__actions">
             <button class="adventure-options__button" type="button" aria-label="View World" title="View World (not available yet)" disabled>View World</button>
             <button class="adventure-options__button" type="button" data-adventure-options-action="puzzle" aria-label="View Puzzle" aria-keyshortcuts="P" title="See the map of the buried object (P)">View Puzzle</button>
-            <button class="adventure-options__button" type="button" aria-label="Dig" title="Dig (not available yet)" disabled>Dig</button>
+            <button class="adventure-options__button" type="button" data-adventure-options-action="dig" aria-label="Dig" aria-keyshortcuts="D" title="Search the area for the buried Grail (D)">Dig</button>
             <button class="adventure-options__button" type="button" data-adventure-options-action="scenario-info" aria-label="View Scenario Info" title="View information about the current scenario">View Scenario Info</button>
             <button class="adventure-options__button" type="button" aria-label="Replay Opponent Turn" title="Replay Opponent Turn (not available yet)" disabled>Replay Opponent Turn</button>
           </div>

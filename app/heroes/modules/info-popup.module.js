@@ -203,7 +203,7 @@ export const registerInfoPopupModule = defineModule(
       const owner = entity && flaggedObjectOwner(state.get(), entity.id)
       const lines = getInfoPopupLines({
         entity: withQuestGiverName(state.get(), entity, definitions),
-        terrainName: mapObjects.getTerrainName(tile),
+        ground: mapObjects.getGroundAt(tile),
         definitions,
         ownerColorName: owner ? capitalize(owner) : null,
         drawnResourceName: drawnResourceNameOf(entity),
