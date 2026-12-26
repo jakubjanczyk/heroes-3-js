@@ -48,6 +48,7 @@ import {
 
 const LOAD_QUESTION = 'Are you sure you want to load a new game? (Your current game will be lost)'
 const STEP_MS = 100
+const SLOW_READ_MS = 5000
 const LONGER_THAN_THE_WALK_MS = 2000
 
 async function walkTo(x, y) {
@@ -204,6 +205,45 @@ describe('saving a game', () => {
 
     expect(readMessage()).toBe('Could not save game as "Castle".')
     expect(querySaveScreen()).toBeTruthy()
+  })
+
+  test('given the saves cannot be read when the save screen opens then a message says so and nothing can be saved', async () => {
+    const savedGames = {
+      ...createMemorySavedGames(),
+      list: () => Promise.reject(new Error('The storage is gone'))
+    }
+    const { user } = await startGame({ savedGames })
+
+    await openSaveScreen(user)
+
+    expect(readMessage()).toBe('Could not read the saved games.')
+    await answerSavedGamesQuestion(user, 'OK')
+    await typeName(user, 'Castle')
+    expect(getSaveButton().disabled).toBe(true)
+  })
+
+  test('given the saves are still being read when the player types a name then it can be saved only once they are', async () => {
+    const memorySavedGames = createMemorySavedGames()
+    const savedGames = {
+      ...memorySavedGames,
+      async list() {
+        await new Promise((resolve) => setTimeout(resolve, SLOW_READ_MS))
+        return memorySavedGames.list()
+      }
+    }
+    await memorySavedGames.save({ name: 'Castle', turnNumber: 1, scenarioName: '', facts: [] })
+    await waitMs(1000)
+    await memorySavedGames.save({ name: 'Newer', turnNumber: 1, scenarioName: '', facts: [] })
+    const { user } = await startGame({ savedGames })
+    await openSaveScreen(user)
+
+    await typeName(user, 'Castle')
+
+    expect(getSaveButton().disabled).toBe(true)
+    await waitMs(SLOW_READ_MS)
+    expect(getNameField().value).toBe('Castle')
+    await clickSave(user)
+    expect(readMessage()).toBe('Castle exists.  Overwrite?')
   })
 
   test('given the save screen when the player closes it then nothing is saved', async () => {
@@ -386,6 +426,19 @@ describe('loading a game', () => {
     await closeSavedGamesScreen(user)
     await walkTo(2, 0)
     expectHeroAt(2, 0)
+  })
+})
+
+describe('loading when the browser does not keep the current game', () => {
+  test('given a saved game when the player loads it then a message says it could not be loaded and the current game goes on', async () => {
+    const eventLog = { ...createMemoryEventLog(), isStored: () => false }
+    const { user, reloadCalls } = await startGame({ eventLog })
+    await saveGameAs(user, 'Castle')
+
+    await loadGame(user, 'Castle')
+
+    expect(readMessage()).toBe('Could not load game "Castle".')
+    expect(reloadCalls).toHaveLength(0)
   })
 })
 

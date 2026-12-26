@@ -170,4 +170,12 @@ describe('saving and loading the event log', () => {
 
     expect(types(eventLog.getAll())).toEqual([MOVED])
   })
+
+  test('without a database the log says the game is not stored', async () => {
+    const eventLog = await openedEventLog({
+      openDatabase: () => Promise.reject(new Error('no indexeddb'))
+    })
+
+    expect(eventLog.isStored()).toBe(false)
+  })
 })

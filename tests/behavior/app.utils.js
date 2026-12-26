@@ -69,6 +69,9 @@ export function createMemoryEventLog() {
     getAll() {
       return [...entries]
     },
+    isStored() {
+      return true
+    },
     async getAllWritten() {
       return structuredClone(entries)
     },
