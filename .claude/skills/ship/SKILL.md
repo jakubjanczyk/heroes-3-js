@@ -7,7 +7,7 @@ description: Use when a feature or fix is implemented and its tests pass, to fin
 
 ## 1. Check
 
-- Run the full `npm test` and `npm run lint` once. Fix what fails; don't skip or loosen a test.
+- Run `npm run lint` and the tests the change touches, as `AGENTS.md` says; CI runs the full suite on the PR. Fix what fails; don't skip or loosen a test.
 - Tick the roadmap boxes the change finished in `docs/ROADMAP.md`, also in later parts it finished on the way (data added for spells the part didn't cast, say), and update the note's "left" section.
 
 ## 2. Commit and push

@@ -79,7 +79,7 @@ Deployment (GitHub Pages, served from the `gh-pages` branch):
 
 - Follow the `writing-tests` skill (`.claude/skills/writing-tests/SKILL.md`) for any feature, behavior change or bug fix: list scenarios first, get them approved, write tests before the code. The rules below are this repo's specifics on top of it.
 - Test runner: Vitest.
-- While iterating, run only the tests the change touches (`npx vitest run tests/behavior/behavior.camera.test.js`, or `-t "<test name>"`); the full suite takes several minutes. Run the full `npm test` once at the end, before pushing.
+- Run only the tests the change touches, while iterating and before pushing (`npx vitest run tests/behavior/behavior.camera.test.js`, or `-t "<test name>"`). For a change to code many screens share (the module runtime, the bus, the store), that includes the behavior tests of several screens. CI runs the full suite on the PR, which takes about 8 minutes locally; the work is finished once its `test` check passes.
 - Test files: `**/*.test.js` (co-located with source files).
 - Keep tests deterministic (no network, no wall-clock dependencies unless mocked).
 - For new features, start by adding behavior coverage in `tests/behavior/` for that feature before implementation work.
