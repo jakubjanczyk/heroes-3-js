@@ -49,6 +49,7 @@ import { registerPuzzleMapViewModule } from './modules/puzzle-map-view.module.js
 import { registerQuestLogViewModule } from './modules/quest-log-view.module.js'
 import { registerRefugeeCampModule } from './modules/refugee-camp.module.js'
 import { registerRevealedPlacesViewModule } from './modules/revealed-places-view.module.js'
+import { registerSavedGamesViewModule } from './modules/saved-games-view.module.js'
 import { registerScenarioInfoModule } from './modules/scenario-info.module.js'
 import { registerScenarioInfoViewModule } from './modules/scenario-info-view.module.js'
 import { registerScholarModule } from './modules/scholar.module.js'
@@ -149,6 +150,7 @@ export const heroesAppContent = Object.freeze({
     registerInfoBoxModule,
     registerTownListModule,
     registerSystemOptionsModule,
+    registerSavedGamesViewModule,
     registerAdventureOptionsViewModule,
     registerScenarioInfoViewModule,
     registerPuzzleMapViewModule,

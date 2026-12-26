@@ -53,12 +53,14 @@
     <link rel="preload" href="./game/ui/morale-luck.css" as="style" />
     <link rel="preload" href="./game/ui/game-end.css" as="style" />
     <link rel="preload" href="./game/ui/scenario-info.css" as="style" />
+    <link rel="preload" href="./game/ui/saved-games.css" as="style" />
     <link rel="preload" href="./game/ui/puzzle-map.css" as="style" />
     <link rel="preload" href="./app/modules/dev/bus-dev-panel.css" as="style" />
     <link rel="modulepreload" href="./app/boot-app.js" />
     <link rel="modulepreload" href="./engine/bus.js" />
     <link rel="modulepreload" href="./engine/eventlog.js" />
     <link rel="modulepreload" href="./engine/db.js" />
+    <link rel="modulepreload" href="./engine/saved-games.js" />
     <link rel="modulepreload" href="./app/boot-lifecycle.js" />
     <link rel="modulepreload" href="./app/events.js" />
     <link rel="modulepreload" href="./app/game-state.js" />
@@ -349,6 +351,7 @@
     <link rel="modulepreload" href="./app/heroes/modules/refugee-camp.module.js" />
     <link rel="modulepreload" href="./game/heroes/refugee-camp.js" />
     <link rel="modulepreload" href="./app/heroes/modules/revealed-places-view.module.js" />
+    <link rel="modulepreload" href="./app/heroes/modules/saved-games-view.module.js" />
     <link rel="modulepreload" href="./app/heroes/modules/scenario-info.module.js" />
     <link rel="modulepreload" href="./game/heroes/scenario-info.js" />
     <link rel="modulepreload" href="./app/heroes/modules/scenario-info-view.module.js" />
@@ -454,6 +457,7 @@
     <link rel="modulepreload" href="./game/load.js" />
     <link rel="modulepreload" href="./app/modules/world-view.module.js" />
     <link rel="modulepreload" href="./app/restore-session.js" />
+    <link rel="modulepreload" href="./app/saved-games.js" />
     <link rel="modulepreload" href="./app/session-db-name.js" />
   </head>
   <body>
@@ -1429,6 +1433,28 @@
             <button class="scenario-info__back" type="button" data-scenario-info-action="back" aria-label="Back" aria-keyshortcuts="Escape Enter" title="Return to the previous screen.">Back</button>
           </div>
         </section>
+      </div>
+    </template>
+
+    <template id="saved-games-template">
+      <div class="saved-games-backdrop">
+        <form class="saved-games" role="dialog" aria-modal="true" aria-labelledby="saved-games-title" tabindex="-1" autocomplete="off">
+          <h2 class="saved-games__title" id="saved-games-title"></h2>
+          <ul class="saved-games__list" aria-label="Saved games"></ul>
+          <dl class="saved-games__card">
+            <dt>Scenario Name:</dt>
+            <dd data-saved-games="scenario"></dd>
+            <dt>Date:</dt>
+            <dd data-saved-games="date"></dd>
+            <dt>Saved:</dt>
+            <dd data-saved-games="saved-at"></dd>
+          </dl>
+          <label class="saved-games__name">Name <input class="saved-games__name-field" type="text" maxlength="30" spellcheck="false" enterkeyhint="done" /></label>
+          <div class="saved-games__buttons">
+            <button class="saved-games__button" type="submit"></button>
+            <button class="saved-games__button" type="button" data-saved-games="back">Back</button>
+          </div>
+        </form>
       </div>
     </template>
 
