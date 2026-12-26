@@ -5,6 +5,8 @@ import { registerAdventureCursorModule } from './modules/adventure-cursor.module
 import { registerAdventureOptionsViewModule } from './modules/adventure-options-view.module.js'
 import { registerAdventurePanelHelpModule } from './modules/adventure-panel-help.module.js'
 import { registerAdventureSpellsModule } from './modules/adventure-spells.module.js'
+import { registerAltarOfSacrificeModule } from './modules/altar-of-sacrifice.module.js'
+import { registerAltarOfSacrificeViewModule } from './modules/altar-of-sacrifice-view.module.js'
 import { registerBattleModule } from './modules/battle.module.js'
 import { registerBattleViewModule } from './modules/battle-view.module.js'
 import { registerBlacksmithModule } from './modules/blacksmith.module.js'
@@ -115,6 +117,7 @@ export const heroesAppContent = Object.freeze({
     registerMonolithsModule,
     registerMageGuildModule,
     registerMarketplaceModule,
+    registerAltarOfSacrificeModule,
     registerHillFortModule,
     registerUniversityModule,
     registerBlacksmithModule,
@@ -159,6 +162,7 @@ export const heroesAppContent = Object.freeze({
     registerThievesGuildViewModule,
     registerMageGuildViewModule,
     registerMarketplaceViewModule,
+    registerAltarOfSacrificeViewModule,
     registerGarrisonViewModule,
     registerHillFortViewModule,
     registerUniversityViewModule,

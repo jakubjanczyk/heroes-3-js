@@ -1,12 +1,12 @@
 {
-  "CASTLE": { "nativeTerrain": "grass" },
-  "RAMPART": { "nativeTerrain": "grass" },
-  "TOWER": { "nativeTerrain": "snow" },
-  "INFERNO": { "nativeTerrain": "lava" },
-  "NECROPOLIS": { "nativeTerrain": "dirt" },
-  "DUNGEON": { "nativeTerrain": "subterranean" },
-  "STRONGHOLD": { "nativeTerrain": "rough" },
-  "FORTRESS": { "nativeTerrain": "swamp" },
-  "CONFLUX": { "nativeTerrain": "grass" },
+  "CASTLE": { "nativeTerrain": "grass", "alignment": "good" },
+  "RAMPART": { "nativeTerrain": "grass", "alignment": "good" },
+  "TOWER": { "nativeTerrain": "snow", "alignment": "good" },
+  "INFERNO": { "nativeTerrain": "lava", "alignment": "evil" },
+  "NECROPOLIS": { "nativeTerrain": "dirt", "alignment": "evil" },
+  "DUNGEON": { "nativeTerrain": "subterranean", "alignment": "evil" },
+  "STRONGHOLD": { "nativeTerrain": "rough", "alignment": "neutral" },
+  "FORTRESS": { "nativeTerrain": "swamp", "alignment": "neutral" },
+  "CONFLUX": { "nativeTerrain": "grass", "alignment": "neutral" },
   "NEUTRAL": {}
 }

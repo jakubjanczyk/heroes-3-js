@@ -46,6 +46,7 @@
     <link rel="preload" href="./game/ui/hill-fort.css" as="style" />
     <link rel="preload" href="./game/ui/garrison-window.css" as="style" />
     <link rel="preload" href="./game/ui/university.css" as="style" />
+    <link rel="preload" href="./game/ui/altar-of-sacrifice.css" as="style" />
     <link rel="preload" href="./game/ui/mage-guild.css" as="style" />
     <link rel="preload" href="./game/ui/secondary-skill-icon.css" as="style" />
     <link rel="preload" href="./game/ui/specialty-picture.css" as="style" />
@@ -197,6 +198,15 @@
     <link rel="modulepreload" href="./app/heroes/presentation/hold-popup.js" />
     <link rel="modulepreload" href="./app/heroes/modules/adventure-spells.module.js" />
     <link rel="modulepreload" href="./game/heroes/visions.js" />
+    <link rel="modulepreload" href="./app/heroes/modules/altar-of-sacrifice.module.js" />
+    <link rel="modulepreload" href="./game/heroes/altar-of-sacrifice.js" />
+    <link rel="modulepreload" href="./app/heroes/modules/altar-of-sacrifice-view.module.js" />
+    <link rel="modulepreload" href="./app/heroes/presentation/artifacts.js" />
+    <link rel="modulepreload" href="./app/heroes/presentation/creature-window.js" />
+    <link rel="modulepreload" href="./app/heroes/presentation/hero-box.js" />
+    <link rel="modulepreload" href="./app/heroes/presentation/info-box-view.js" />
+    <link rel="modulepreload" href="./app/heroes/presentation/morale-and-luck.js" />
+    <link rel="modulepreload" href="./app/heroes/presentation/short-creature-name.js" />
     <link rel="modulepreload" href="./app/heroes/modules/battle.module.js" />
     <link rel="modulepreload" href="./game/heroes/arrow-towers.js" />
     <link rel="modulepreload" href="./game/heroes/self-aimed-shots.js" />
@@ -219,13 +229,8 @@
     <link rel="modulepreload" href="./game/heroes/word-lists.js" />
     <link rel="modulepreload" href="./app/heroes/necromancy-raising.js" />
     <link rel="modulepreload" href="./game/heroes/necromancy.js" />
-    <link rel="modulepreload" href="./app/heroes/presentation/short-creature-name.js" />
     <link rel="modulepreload" href="./app/heroes/modules/battle-view.module.js" />
     <link rel="modulepreload" href="./app/heroes/presentation/battle-hero-window.js" />
-    <link rel="modulepreload" href="./app/heroes/presentation/morale-and-luck.js" />
-    <link rel="modulepreload" href="./app/heroes/presentation/creature-window.js" />
-    <link rel="modulepreload" href="./app/heroes/presentation/hero-box.js" />
-    <link rel="modulepreload" href="./app/heroes/presentation/info-box-view.js" />
     <link rel="modulepreload" href="./app/heroes/presentation/siege.js" />
     <link rel="modulepreload" href="./app/heroes/presentation/war-machines.js" />
     <link rel="modulepreload" href="./app/heroes/modules/blacksmith.module.js" />
@@ -272,7 +277,6 @@
     <link rel="modulepreload" href="./app/heroes/modules/hero-dismissal.module.js" />
     <link rel="modulepreload" href="./game/heroes/hero-dismissal.js" />
     <link rel="modulepreload" href="./app/heroes/modules/hero-exchange-view.module.js" />
-    <link rel="modulepreload" href="./app/heroes/presentation/artifacts.js" />
     <link rel="modulepreload" href="./app/heroes/presentation/secondary-skill-icon.js" />
     <link rel="modulepreload" href="./app/heroes/modules/hero-levels.module.js" />
     <link rel="modulepreload" href="./app/heroes/presentation/primary-skill-icons.js" />
@@ -1175,6 +1179,34 @@
             <svg class="town-hall__check" viewBox="0 0 24 16" aria-hidden="true"><path d="M5 8.5 L9.5 13 L19 3" /></svg>
           </button>
           <p class="hill-fort__status" role="status" aria-label="Hill Fort status">(Upgrade creatures)</p>
+        </section>
+      </div>
+    </template>
+
+    <template id="altar-of-sacrifice-template">
+      <div class="town-hall-backdrop">
+        <section class="altar message-box" role="dialog" aria-modal="true" aria-label="Altar of Sacrifice" tabindex="-1">
+          <h2 class="altar__title window-title">Altar of Sacrifice</h2>
+          <div class="altar__half">
+            <h3 class="altar__subtitle" data-altar="hero-title"></h3>
+            <ul class="altar__artifacts" data-altar="hero"></ul>
+          </div>
+          <div class="altar__half">
+            <h3 class="altar__subtitle">Sacrifice artifacts for experience</h3>
+            <ul class="altar__artifacts" data-altar="altar" aria-label="Altar"></ul>
+          </div>
+          <dl class="altar__experience">
+            <div><dt id="altar-next-level">Experience needed to reach next level</dt><dd data-altar="next-level" aria-labelledby="altar-next-level"></dd></div>
+            <div><dt id="altar-total">Total experience on the Altar</dt><dd data-altar="total" aria-labelledby="altar-total"></dd></div>
+          </dl>
+          <div class="altar__buttons">
+            <button class="building-window__button altar__button" type="button" data-altar-action="all">All artifacts</button>
+            <button class="building-window__button altar__button" type="button" data-altar-action="backpack">Backpack</button>
+            <button class="building-window__button altar__button" type="button" data-altar-action="sacrifice">Sacrifice</button>
+            <button class="building-window__button" type="button" data-altar-action="done" aria-label="Done" aria-keyshortcuts="Enter Escape" title="Done (Enter)">
+              <svg class="town-hall__check" viewBox="0 0 24 16" aria-hidden="true"><path d="M5 8.5 L9.5 13 L19 3" /></svg>
+            </button>
+          </div>
         </section>
       </div>
     </template>

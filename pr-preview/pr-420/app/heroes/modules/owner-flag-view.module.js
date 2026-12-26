@@ -1,6 +1,6 @@
 import { dwellingIdsOf, garrisonIdsOf, mineIdsOf } from '../../../game/heroes/state/map-objects.js'
 import { townIdsOf } from '../../../game/heroes/state/towns.js'
-import { heroIdsOf, playerColors } from '../../../game/state/queries.js'
+import { boatIdOf, heroIdsOf, playerColors } from '../../../game/state/queries.js'
 import {
   APP_FACT_DWELLING_FLAGGED,
   APP_FACT_ENTITIES_ADDED,
@@ -49,8 +49,10 @@ export const registerOwnerFlagViewModule = defineModule(
       const current = state.get()
       const allOwnedIds = new Set()
       for (const player of playerColors(current)) {
+        const heroIds = heroIdsOf(current, player)
         const ownedIds = [
-          ...heroIdsOf(current, player),
+          ...heroIds,
+          ...heroIds.map((heroId) => boatIdOf(current, heroId)).filter(Boolean),
           ...townIdsOf(current, player),
           ...mineIdsOf(current, player),
           ...dwellingIdsOf(current, player),
