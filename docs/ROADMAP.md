@@ -1258,14 +1258,13 @@ See `docs/notes/2026-12-25-monoliths.md`.
 ---
 
 ### 7.11 The Grail
-Checked against the Heroes 3 wiki (Grail). Split into parts when it comes up.
-- [ ] Obelisks on the map: each one visited reveals a part of the puzzle map, which shows where the Grail is buried
-- [ ] Digging: takes all of a hero's movement points (none spent that day) and a free backpack slot; only the buried spot gives the Grail
-- [ ] The Grail carried like an artifact, lost if its hero retreats, surrenders or is beaten
-- [ ] Taken into a town, it builds the town's Grail building: +5000 gold a day and +50% creature growth, plus the faction's own bonus (Castle's Colossus: +2 morale for all the owner's heroes; the others with their factions, 6.5)
-- [ ] The Grail building counts as a structure for the arrow towers (5.10.9b)
-- [ ] The barkeep's rumours about who has found the most obelisks and where the Grail is; see `docs/notes/2026-10-25-tavern.md`, "Rumours"
-- [ ] The computer digging for the Grail (8.4)
+See `docs/notes/2026-12-26-grail.md`.
+- [ ] 7.11.1 **Obelisks and the puzzle map**: each obelisk visited uncovers more of the puzzle map, which shows where the Grail is buried; View Puzzle in Adventure Options; the Thieves' Guild's Obelisks Found row
+- [ ] 7.11.2 **Digging**: takes all of a hero's movement points (none spent that day) and a free backpack slot; only the buried spot gives the Grail. It is carried like an artifact, and lost if its hero retreats, surrenders or is beaten
+- [ ] 7.11.3 **The Grail building**: taken into a town, the Grail builds it: +5000 gold a day and +50% creature growth, plus Castle's Colossus (+2 morale for all the owner's heroes). It counts as a structure for the arrow towers (5.10.9b) and in the score (8.5.5)
+- [ ] 7.11.4 The other factions' Grail bonuses (6.5)
+- [ ] 7.11.5 The barkeep's rumours about who has found the most obelisks and where the Grail is; see `docs/notes/2026-10-25-tavern.md`, "Rumours"
+- [ ] 7.11.6 Computer players visit obelisks and dig for the Grail (8.4)
 
 Sections 7.12 to 7.23 are objects and world rules the game has that were not yet planned. Each one's rules, numbers and texts are checked with the `game-sources` skill, and its size with the `new-map-object` skill, when it is planned. Where an object only needs reward types and visit limits that exist, it is data only (`game/data/bonus-objects.json`).
 
@@ -1729,7 +1728,7 @@ First: the game state store, steps 1 to 4 of `docs/notes/2026-10-25-game-state-s
 59. Animations (10.3)
 60. Map portals (7.9), in three parts: monoliths, computer heroes through them, Space to visit again; the Subterranean Gate comes with the underground level (82) and the Whirlpool with boats (61)
 61. Water & boats (7.10)
-61b. The Grail (7.11): obelisks and the puzzle map, digging, the Grail buildings
+61b. The Grail (7.11), in six parts: obelisks and the puzzle map, digging, the Grail building, the other factions' bonuses, rumours, the computer
 62. Hot-seat multiplayer (8.2)
 63. Map editor (9.6)
 64. Quieter event bus (9.4): no route events on hover
