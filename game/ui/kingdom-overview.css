@@ -46,6 +46,15 @@
   grid-template-columns: minmax(0, 330fr) minmax(0, 390fr);
 }
 
+.kingdom-overview__headings--towns,
+.kingdom-overview__row--town {
+  grid-template-columns: minmax(0, 236fr) repeat(2, minmax(0, 242fr));
+}
+
+.kingdom-overview [data-list][hidden] {
+  display: none;
+}
+
 .kingdom-overview__headings h2 {
   margin: 0;
   color: var(--hud-text-gold);
@@ -61,7 +70,7 @@
   gap: calc(3 * var(--px));
   margin: 0;
   padding: 0;
-  overflow-y: auto;
+  overflow: hidden auto;
   scrollbar-width: thin;
   scrollbar-color: var(--trim-gold-dark) #120b05;
   list-style: none;
@@ -90,10 +99,12 @@
   padding: calc(4 * var(--px));
 }
 
-.kingdom-overview__portrait {
-  grid-area: portrait;
+.kingdom-overview__portrait,
+.kingdom-overview__town-picture,
+.kingdom-overview__hero-place {
   appearance: none;
   display: grid;
+  grid-area: portrait;
   place-items: center;
   padding: 0;
   background: radial-gradient(
@@ -113,6 +124,77 @@
   &:focus-visible {
     outline: 2px solid var(--trim-gold-light);
   }
+}
+
+.kingdom-overview__town,
+.kingdom-overview__town-army {
+  display: grid;
+  align-content: start;
+  gap: calc(3 * var(--px)) calc(4 * var(--px));
+  padding: calc(4 * var(--px));
+}
+
+.kingdom-overview__town {
+  grid-template-columns: calc(58 * var(--px)) minmax(0, 2fr) minmax(0, 1fr);
+  grid-template-rows: calc(17 * var(--px)) calc(47 * var(--px));
+  grid-template-areas:
+    "portrait name name"
+    "portrait buildings income";
+}
+
+.kingdom-overview__town-picture {
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M3 18V8h2V6h2v2h2V4h2v4h2V6h2v2h2v10z' fill='rgb(222,220,212)'/%3E%3C/svg%3E")
+    50% 70% / 80% no-repeat,
+    linear-gradient(180deg, oklch(0.6 0.1 245), oklch(0.5 0.11 135) 75%);
+}
+
+.kingdom-overview__buildings {
+  grid-area: buildings;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: calc(2 * var(--px));
+}
+
+.kingdom-overview__hall,
+.kingdom-overview__fort,
+.kingdom-overview__income {
+  background-color: #0d0f14;
+  border: 1px solid #120b05;
+}
+
+.kingdom-overview__income {
+  grid-area: income;
+  display: grid;
+  place-items: center;
+  color: var(--hud-text-gold);
+  font-size: calc(12 * var(--px));
+  font-variant-numeric: tabular-nums;
+}
+
+.kingdom-overview__town-army {
+  grid-template-columns: calc(58 * var(--px)) minmax(0, 1fr);
+  grid-template-rows: calc(67 * var(--px));
+  grid-template-areas: "portrait army";
+}
+
+.kingdom-overview__hero-place {
+  cursor: inherit;
+
+  &:empty {
+    background: rgb(0 0 0 / 0.3);
+  }
+}
+
+.kingdom-overview__town-slots {
+  grid-area: army;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  gap: calc(3 * var(--px));
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
 .kingdom-overview__name {
@@ -213,7 +295,10 @@
 .kingdom-overview__army {
   grid-area: army;
   grid-template-columns: repeat(7, minmax(0, 1fr));
+}
 
+.kingdom-overview__army,
+.kingdom-overview__town-slots {
   & .army-slot {
     position: relative;
     background: #0d0f14;
@@ -393,7 +478,7 @@
 
 .kingdom-overview__bottom {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr) repeat(3, auto);
   align-items: center;
   gap: calc(4 * var(--px));
   margin-block-start: calc(3 * var(--px));
@@ -411,7 +496,7 @@
   white-space: nowrap;
 }
 
-.kingdom-overview__close {
+.kingdom-overview__button {
   appearance: none;
   display: grid;
   place-items: center;
@@ -432,6 +517,10 @@
     stroke-width: 3;
     stroke-linecap: round;
     stroke-linejoin: round;
+  }
+
+  &:disabled svg {
+    opacity: 0.3;
   }
 
   &:focus-visible {
