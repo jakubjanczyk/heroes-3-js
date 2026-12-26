@@ -1,4 +1,5 @@
 import {
+  APP_COMMAND_PUZZLE_MAP_OPEN_REQUESTED,
   APP_COMMAND_SCENARIO_INFO_OPEN_REQUESTED,
   APP_UI_ADVENTURE_MAP_COVERED,
   APP_UI_ADVENTURE_MAP_UNCOVERED
@@ -44,14 +45,8 @@ export const registerAdventureOptionsViewModule = defineModule(
         close()
       } else if (action === 'scenario-info') {
         emit(APP_COMMAND_SCENARIO_INFO_OPEN_REQUESTED, {})
-      }
-    }
-
-    function onKeyDown(event) {
-      if (backdrop && (event.key === 'Escape' || event.key === 'Enter')) {
-        event.preventDefault()
-        event.stopPropagation()
-        close()
+      } else if (action === 'puzzle') {
+        emit(APP_COMMAND_PUZZLE_MAP_OPEN_REQUESTED, {})
       }
     }
 
@@ -65,8 +60,7 @@ export const registerAdventureOptionsViewModule = defineModule(
             open()
           }
         },
-        { target: gameShell, type: 'click', handler: onClick },
-        { target: env.window, type: 'keydown', handler: onKeyDown }
+        { target: gameShell, type: 'click', handler: onClick }
       ],
       dispose: () => {
         backdrop?.remove()
@@ -81,7 +75,8 @@ export const registerAdventureOptionsViewModule = defineModule(
     produces: [
       APP_UI_ADVENTURE_MAP_COVERED,
       APP_UI_ADVENTURE_MAP_UNCOVERED,
-      APP_COMMAND_SCENARIO_INFO_OPEN_REQUESTED
+      APP_COMMAND_SCENARIO_INFO_OPEN_REQUESTED,
+      APP_COMMAND_PUZZLE_MAP_OPEN_REQUESTED
     ]
   }
 )

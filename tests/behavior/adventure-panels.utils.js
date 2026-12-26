@@ -709,6 +709,35 @@ export async function openScenarioInfo(user) {
   return scenarioInfo
 }
 
+export function queryPuzzleMap() {
+  return screen.queryByRole('dialog', { name: 'Puzzle Map' })
+}
+
+export async function openPuzzleMap(user) {
+  const adventureOptions = await openAdventureOptions(user)
+  await user.click(within(adventureOptions).getByRole('button', { name: 'View Puzzle' }))
+  expect(queryPuzzleMap()).toBeTruthy()
+}
+
+export async function closePuzzleMap(user) {
+  await user.click(within(queryPuzzleMap()).getByRole('button', { name: 'Okay' }))
+}
+
+const PUZZLE_PIECES = 48
+
+export function readUncoveredPieces() {
+  return PUZZLE_PIECES - queryPuzzleMap().querySelectorAll('.puzzle-map__piece').length
+}
+
+// The terrain of the tile the cross stands on, or null while no cross shows.
+export function readGrailTerrain() {
+  const cross = within(queryPuzzleMap()).queryByRole('img', { name: 'The Grail is buried here' })
+  const terrainClass = [...(cross?.parentElement.classList ?? [])].find((name) =>
+    name.startsWith('terrain-tile--')
+  )
+  return terrainClass?.replace('terrain-tile--', '') ?? null
+}
+
 export async function clickBackInScenarioInfo(user) {
   await user.click(within(queryScenarioInfo()).getByRole('button', { name: 'Back' }))
 }
