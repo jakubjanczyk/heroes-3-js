@@ -12,7 +12,7 @@ import {
 } from '../state/queries.js'
 import { hasFullBackpack } from './artifacts.js'
 import { computerChoiceAt } from './computer-choices.js'
-import { monolithsToExplore, weighMonoliths } from './computer-monoliths.js'
+import { monolithsToExplore, tripsToday, weighMonoliths } from './computer-monoliths.js'
 import { dwellingRecruitCount, stacksLedOutOfTown } from './computer-recruiting.js'
 import { canBeat, heroStrength, outmatches, withWalls } from './computer-strength.js'
 import { createDangerMap } from './computer-threats.js'
@@ -267,10 +267,35 @@ function movesTo(nearest) {
   return { targetTile: nearest.tile, path: nearest.path }
 }
 
+function reachedToday(targets, routes) {
+  return reachableByCost(targets, routes).filter(({ path }) => reachesToday(routes, path))
+}
+
+function nearestOnFootOrThrough(decision, nearestOnFoot, costFrom) {
+  const [trip] = tripsToday(decision, {
+    costFrom,
+    costToBeat: nearestOnFoot?.cost ?? Number.POSITIVE_INFINITY
+  })
+  return trip ?? nearestOnFoot
+}
+
+function nearestTownToday(decision, towns) {
+  const [onFoot] = reachedToday(towns, decision.routes)
+  return towns.reduce(
+    (nearest, town) =>
+      nearestOnFootOrThrough(
+        decision,
+        nearest,
+        (_, routes) => reachedToday([town], routes)[0]?.cost ?? null
+      ),
+    onFoot
+  )
+}
+
 // Its own town an enemy hero could take next turn, and that the hero would hold, it goes back to
 // today, or stays in.
 function defendTown(decision) {
-  const { state, heroId, routes, ownTowns, dangerAt } = decision
+  const { state, heroId, ownTowns, dangerAt } = decision
   const free = ownTowns.filter((town) => [null, heroId].includes(heroIdAt(state, town.tile)))
   const danger = dangerAt(free.map(({ tile }) => tile))
   const threatened = free.filter(
@@ -282,21 +307,28 @@ function defendTown(decision) {
   if (threatened.some((town) => sameTile(town.tile, decision.tile))) {
     return { stays: true }
   }
-  const [nearest] = reachableByCost(threatened, routes).filter(({ path }) =>
-    reachesToday(routes, path)
-  )
+  const nearest = nearestTownToday(decision, threatened)
   return nearest ? movesTo(nearest) : null
 }
 
-function safeTilesToday(decision) {
-  const { state, map, player, routes, ownTowns } = decision
+function safeTilesToday(decision, routes) {
+  const { state, map, player, ownTowns } = decision
   const tiles = [
     ...emptyExploredTiles({ state, player, map, isEmpty: routes.isEmpty }),
     ...ownTowns.filter((town) => heroIdAt(state, town.tile) === null).map(({ tile }) => tile)
   ].map((tile) => ({ tile }))
-  const reachable = reachableByCost(tiles, routes).filter(({ path }) => reachesToday(routes, path))
+  const reachable = reachedToday(tiles, routes)
   const danger = decision.dangerAt(reachable.map(({ tile }) => tile))
   return reachable.filter(({ tile }, index) => isSafeAt(decision, tile, danger[index]))
+}
+
+function nearestSafety(decision) {
+  const isSafe = (tile) => isSafeAt(decision, tile, decision.dangerAt([tile])[0])
+  return nearestOnFootOrThrough(
+    decision,
+    safeTilesToday(decision, decision.routes)[0],
+    (exit, routes) => (isSafe(exit.tile) ? 0 : (safeTilesToday(decision, routes)[0]?.cost ?? null))
+  )
 }
 
 function bestDespiteDanger({ maxMovementPoints }, reachable, worthOf) {
@@ -386,7 +418,7 @@ export function decideComputerHeroMove({
     routes: routesOf(heroId),
     maxMovementPoints: heroMovementPoints(state, heroId)?.max || 1,
     ownTowns: ownTownsOf(state, targets, player),
-    dangerAt: createDangerMap({ state, player, heroId, routesOf, definitions })
+    dangerAt: createDangerMap({ state, player, heroId, routesOf, definitions, monoliths })
   }
 
   const defence = defendTown(decision)
@@ -395,8 +427,8 @@ export function decideComputerHeroMove({
   }
 
   decision.isThreatened = !isSafeAt(decision, tile, decision.dangerAt([tile])[0])
-  const [safeTile] = decision.isThreatened ? safeTilesToday(decision) : []
-  const nearest = safeTile ?? bestTarget(decision, targets)
+  const nearest =
+    (decision.isThreatened ? nearestSafety(decision) : undefined) ?? bestTarget(decision, targets)
   if (!nearest || decision.routes.chargeStepsToday(nearest.path).length === 0) {
     return null
   }
