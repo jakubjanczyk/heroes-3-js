@@ -1,4 +1,5 @@
 import * as artifact from './artifact.js'
+import * as boat from './boat.js'
 import * as bonusObject from './bonus-object.js'
 import * as borderGuard from './border-guard.js'
 import * as denOfThieves from './den-of-thieves.js'
@@ -8,6 +9,7 @@ import * as hero from './hero.js'
 import * as hillFort from './hill-fort.js'
 import * as market from './market.js'
 import * as mine from './mine.js'
+import * as monolith from './monolith.js'
 import * as monster from './monster.js'
 import * as obstacle from './obstacle.js'
 import * as prison from './prison.js'
@@ -21,9 +23,11 @@ import * as warMachineFactory from './war-machine-factory.js'
 
 const presentationByKind = Object.freeze({
   ARTIFACT: artifact,
+  BOAT: boat,
   BONUS_OBJECT: bonusObject,
   BORDER_GUARD: borderGuard,
   DEN_OF_THIEVES: denOfThieves,
+  MONOLITH: monolith,
   DWELLING: dwelling,
   GARRISON: garrison,
   HERO: hero,

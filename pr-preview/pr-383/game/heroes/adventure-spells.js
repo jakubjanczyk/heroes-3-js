@@ -1,4 +1,4 @@
-import { heroIdAt, heroMovementPoints, heroTile } from '../state/queries.js'
+import { heroIdAt, heroMovementPoints, heroTile, isAboard } from '../state/queries.js'
 import { spellSkillLevel } from './spell-book.js'
 
 export const TOO_TIRED_TEXT =
@@ -10,11 +10,19 @@ export const TOWN_PORTAL_PROMPT = 'Select the town to teleport to.'
 
 export const DIMENSION_DOOR_FAILED_TEXT = 'Dimension Door failed!'
 
+export const ANTI_MAGIC_AURA_TEXT = 'An aura of anti-magic prevents spellcasting in this garrison.'
+
 export const notSkilledEnoughText = (heroName) =>
   `${heroName} is not skilled enough to cast this spell again today.`
 
 export function canCastOnMap(spell) {
   return Boolean(spell?.townPortal || spell?.dimensionDoor || spell?.fly || spell?.visions)
+}
+
+const wouldLeaveBoat = (spell) => Boolean(spell?.townPortal || spell?.dimensionDoor || spell?.fly)
+
+export function canHeroCastOnMap(state, heroId, spell) {
+  return canCastOnMap(spell) && !(isAboard(state, heroId) && wouldLeaveBoat(spell))
 }
 
 // The hero's flight for the rest of the day, with the penalty of the level they cast it at.

@@ -35,7 +35,7 @@ export function getHeroArmyBySize({ entity, definitions }) {
   return withSizeWords(getHeroArmy({ entity, definitions }))
 }
 
-export function getTownGarrison({ entity, definitions }) {
+export function getGarrison({ entity, definitions }) {
   return describeSlots(entity?.garrison, definitions)
 }
 
@@ -44,8 +44,8 @@ const TAVERNS_FOR_SIZE_WORDS = 2
 
 // What the player's Taverns show of a garrison that isn't theirs: with none it looks empty, with
 // one its creatures without their sizes, with two or more each size as a word.
-export function getTownGarrisonSeenWithTaverns({ entity, definitions, taverns }) {
-  const garrison = getTownGarrison({ entity, definitions })
+export function getGarrisonSeenWithTaverns({ entity, definitions, taverns }) {
+  const garrison = getGarrison({ entity, definitions })
   if (taverns >= TAVERNS_FOR_SIZE_WORDS) {
     return withSizeWords(garrison)
   }

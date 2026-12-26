@@ -9,6 +9,7 @@ export function createBus({
   const writeLog = typeof log === 'function' ? log : () => {}
   const recordEvent = typeof eventLog?.record === 'function' ? eventLog.record.bind(eventLog) : null
   let isSilent = false
+  let isClosed = false
 
   function debugLog(entry) {
     if (!debug) {
@@ -48,28 +49,9 @@ export function createBus({
     })
   }
 
-  function removeAllEventListeners(type) {
-    if (typeof type === 'string') {
-      listenersByType.delete(type)
-      debugLog({
-        action: 'remove-all',
-        type,
-        subscribers: 0
-      })
-      return
-    }
-
-    listenersByType.clear()
-    debugLog({
-      action: 'remove-all',
-      type: '*',
-      subscribers: 0
-    })
-  }
-
   function record(type, detail, options) {
     const shouldRecord = options?.log !== false && shouldLogEvent(type, detail)
-    if (!shouldRecord || !recordEvent) {
+    if (isClosed || !shouldRecord || !recordEvent) {
       return
     }
 
@@ -138,10 +120,16 @@ export function createBus({
     dispatchCommit(events.map(({ type, detail }) => ({ type, detail, options })))
   }
 
+  // A walk under way still emits its next step after the app has stopped; it must not be saved.
+  function close() {
+    isClosed = true
+    listenersByType.clear()
+  }
+
   return {
     addEventListener,
     removeEventListener,
-    removeAllEventListeners,
+    close,
     emit,
     emitAll,
     get silent() {

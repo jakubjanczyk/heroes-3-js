@@ -54,10 +54,11 @@ function armySlotAt(target) {
 }
 
 export const registerTownScreenViewModule = defineModule(
-  ({ emit, env }) => {
+  ({ emit, env, screen }) => {
     const document = env.document
     const gameShell = document?.querySelector('.game-shell')
     let townScreen = null
+    let coversMap = false
     let rearranging = null
     let isVisitingHeroFramed = false
     let shownTownId = null
@@ -380,7 +381,10 @@ export const registerTownScreenViewModule = defineModule(
             emit(APP_COMMAND_TOWN_STACK_SPLIT_REQUESTED, { entityId: shownTownId, ...split }),
           onView: openStackDialog
         })
-        emit(APP_UI_ADVENTURE_MAP_COVERED, {})
+        if (!screen.isMapCovered()) {
+          coversMap = true
+          emit(APP_UI_ADVENTURE_MAP_COVERED, {})
+        }
       }
 
       townScreen.querySelector('.town-panel__name').textContent = name
@@ -414,7 +418,10 @@ export const registerTownScreenViewModule = defineModule(
       townScreen = null
       rearranging = null
       isVisitingHeroFramed = false
-      emit(APP_UI_ADVENTURE_MAP_UNCOVERED, {})
+      if (coversMap) {
+        coversMap = false
+        emit(APP_UI_ADVENTURE_MAP_UNCOVERED, {})
+      }
     }
 
     return {

@@ -1,6 +1,10 @@
 import { isAbandonedMine, rollAbandonedMine } from '../../../game/heroes/abandoned-mine.js'
 import { isMine } from '../../../game/heroes/entity-kinds.js'
-import { drawnMineIncome, objectGuards } from '../../../game/heroes/state/map-objects.js'
+import {
+  drawnMineIncome,
+  isMineDefendedAgainst,
+  objectGuards
+} from '../../../game/heroes/state/map-objects.js'
 import { heroOwner } from '../../../game/state/queries.js'
 import {
   APP_COMMAND_GAME_SETUP_REQUESTED,
@@ -8,9 +12,14 @@ import {
   APP_FACT_WORLD_READY
 } from '../../events.js'
 import { defineModule } from '../../modules/shared/module-runtime.js'
-import { APP_FACT_MINE_CAPTURED, APP_FACT_MINES_ROLLED } from '../events.js'
+import {
+  APP_FACT_MINE_CAPTURED,
+  APP_FACT_MINES_ROLLED,
+  APP_UI_GARRISON_OPEN_REQUESTED
+} from '../events.js'
 
-// A hero arriving at a mine without guards captures it for the hero's owner. The mines' income is
+// A hero arriving at a mine without guards captures it for the hero's owner; one arriving at a mine
+// that is already its owner's may leave creatures there. The mines' income is
 // paid with each new day as part of the game state.
 export const registerMinesModule = defineModule(
   ({ emit, config, state }) => {
@@ -29,12 +38,26 @@ export const registerMinesModule = defineModule(
       }
     }
 
-    function captureOnArrival({ entityId, heroId }) {
+    function visitOnArrival({ entityId, heroId }) {
       const current = state.get()
       const mine = current.mines[entityId]
       const owner = heroOwner(current, heroId)
-      const isGuarded = objectGuards(current, entityId).length > 0
-      if (mine && owner && mine.owner !== owner && !isGuarded) {
+      if (!mine || !owner) {
+        return
+      }
+      if (mine.owner !== owner) {
+        captureUnguarded({ entityId, mine, owner })
+      } else {
+        emit(APP_UI_GARRISON_OPEN_REQUESTED, { heroId, entityId })
+      }
+    }
+
+    function captureUnguarded({ entityId, mine, owner }) {
+      const current = state.get()
+      const isGuarded =
+        objectGuards(current, entityId).length > 0 ||
+        isMineDefendedAgainst(current, entityId, owner)
+      if (!isGuarded) {
         emit(APP_FACT_MINE_CAPTURED, { entityId, entityType: mine.type, owner })
       }
     }
@@ -53,7 +76,7 @@ export const registerMinesModule = defineModule(
         { type: APP_COMMAND_GAME_SETUP_REQUESTED, handler: rollMissingMines },
         {
           type: APP_FACT_INTERACTION_REACHED,
-          handler: (event) => captureOnArrival(event.detail)
+          handler: (event) => visitOnArrival(event.detail)
         }
       ]
     }
@@ -66,6 +89,6 @@ export const registerMinesModule = defineModule(
       APP_COMMAND_GAME_SETUP_REQUESTED,
       APP_FACT_INTERACTION_REACHED
     ],
-    produces: [APP_FACT_MINE_CAPTURED, APP_FACT_MINES_ROLLED]
+    produces: [APP_FACT_MINE_CAPTURED, APP_FACT_MINES_ROLLED, APP_UI_GARRISON_OPEN_REQUESTED]
   }
 )

@@ -30,6 +30,7 @@ import {
   APP_FACT_PREVIEW_CLEARED,
   APP_FACT_PREVIEW_TARGET_SELECTED,
   APP_FACT_ROUTE_PLANNED,
+  APP_FACT_TURN_ENDED,
   APP_FACT_WORLD_READY,
   APP_UI_ADVENTURE_MAP_UNCOVERED,
   APP_UI_HERO_SELECTED,
@@ -124,6 +125,17 @@ export const registerSelectionModule = defineModule(
       emitPreviewOf(heroId)
     }
 
+    // Another player may have covered explored tiles again since the route was planned.
+    function clearRoutesOverUnexploredTiles() {
+      const current = state.get()
+      for (const [heroId, { path }] of routesByHeroId) {
+        const player = heroOwner(current, heroId)
+        if (path.some((tile) => !isTileExplored(current, player, tile))) {
+          clearRoute(heroId)
+        }
+      }
+    }
+
     function requestClearRoute(heroId = selectedHeroId()) {
       if (routesByHeroId.has(heroId)) {
         emit(APP_FACT_PREVIEW_CLEARED, { heroId })
@@ -216,7 +228,10 @@ export const registerSelectionModule = defineModule(
 
     function finishMove({ heroId = selectedHeroId(), interaction, reachedTile }) {
       const target = routesByHeroId.get(heroId)?.target
-      if (!interaction?.kind && target && reachedTile && !sameTile(reachedTile, target)) {
+      const isStoppedShort = target && reachedTile && !sameTile(reachedTile, target)
+      const isOverWhereItStopped =
+        !interaction?.kind || sameTile(interaction.targetTile, reachedTile)
+      if (isStoppedShort && isOverWhereItStopped) {
         emitPreviewOf(heroId)
         return
       }
@@ -288,6 +303,11 @@ export const registerSelectionModule = defineModule(
 
             emit(APP_FACT_PREVIEW_TARGET_SELECTED, { heroId: selectedHeroId(), tile, path })
           }
+        },
+        {
+          type: APP_FACT_TURN_ENDED,
+          hearsReplay: true,
+          handler: clearRoutesOverUnexploredTiles
         },
         {
           type: APP_FACT_MOVE_STARTED,
@@ -371,6 +391,7 @@ export const registerSelectionModule = defineModule(
       APP_COMMAND_HERO_WAKE_REQUESTED,
       APP_COMMAND_MOVE_CONTINUE_REQUESTED,
       APP_FACT_ROUTE_PLANNED,
+      APP_FACT_TURN_ENDED,
       APP_FACT_MOVE_STARTED,
       APP_FACT_HERO_MOVED,
       APP_FACT_MOVE_FINISHED,

@@ -36,12 +36,14 @@ import {
   heroIdsOf,
   heroOwner,
   heroTile,
+  isTileExplored,
   viewingPlayer
 } from '../../../game/state/queries.js'
 import { createHeroRoutes } from '../../../game/systems/hero-routes.js'
 import { createMapEntities } from '../../../game/systems/map-entities.js'
 import {
   APP_COMMAND_MOVE_REQUESTED,
+  APP_FACT_HERO_MOVED,
   APP_FACT_MOVE_FINISHED,
   APP_FACT_PLAYER_TURN_ENDED,
   APP_FACT_WORLD_READY,
@@ -60,18 +62,22 @@ import {
   APP_FACT_BATTLE_STARTED
 } from '../events.js'
 
+const MONOLITH_EXIT_SHOWN_MS = 500
+
 export const registerComputerPlayersModule = defineModule(
   ({ emit, config, state, screen }) => {
     const entityBehaviors = createEntityBehaviors(config?.content?.entityBehaviors)
     const movementRules = resolveMovementRules(config?.content?.movementRules)
     let planningHeroId = null
     let absentHeroId = null
+    let standingAt = null
     const heroRoutes = createHeroRoutes({
       entityBehaviors,
       movementRules,
       getState: state.get,
       getHeroId: () => planningHeroId,
-      getAbsentHeroId: () => absentHeroId
+      getAbsentHeroId: () => absentHeroId,
+      getStandingAt: () => standingAt
     })
     const mapEntities = createMapEntities(state.get)
     let routePlanner = null
@@ -86,14 +92,20 @@ export const registerComputerPlayersModule = defineModule(
     let battlesStarted = 0
     let battlesEnded = 0
     let isWaitingForPlayer = false
+    // Steps under the fog take no time, so without a rest the map view would leave the monolith a
+    // hero came out of before the player sees it.
+    let isExitToBeShown = false
+    let exitShownTimer = null
 
-    // The routes of `heroId`, with `absentHeroId` taken off the map.
+    // The routes of `heroId`, with `absentHeroId` taken off the map, or from `standingAt`: a tile
+    // and the movement points it has left there.
     function routesOf(heroId, options = {}) {
       const forHero =
         (plan) =>
         (...args) => {
           planningHeroId = heroId
           absentHeroId = options.absentHeroId ?? null
+          standingAt = options.standingAt ?? null
           return plan(...args)
         }
       return {
@@ -125,6 +137,10 @@ export const registerComputerPlayersModule = defineModule(
       })
     }
 
+    function monoliths() {
+      return mapEntities.all().filter(({ kind }) => kind === 'MONOLITH')
+    }
+
     // What a computer player may spend on recruits and objects' prices: what it has beyond what
     // it keeps for a building.
     function spendableOf(player) {
@@ -137,6 +153,7 @@ export const registerComputerPlayersModule = defineModule(
         map,
         heroId,
         targets: targets(),
+        monoliths: monoliths(),
         routesOf,
         definitions,
         treasury: spendableOf(heroOwner(state.get(), heroId))
@@ -232,8 +249,28 @@ export const registerComputerPlayersModule = defineModule(
 
     function playNextMoveWhenFree() {
       isWaitingForPlayer = battlesStarted > battlesEnded || screen.isWindowOpen()
-      if (turn && !isWaitingForPlayer) {
-        playNextMove()
+      if (!turn || isWaitingForPlayer) {
+        return
+      }
+      if (isExitToBeShown) {
+        isExitToBeShown = false
+        exitShownTimer = setTimeout(playNextMoveWhenFree, MONOLITH_EXIT_SHOWN_MS)
+        return
+      }
+      playNextMove()
+    }
+
+    function stopShowingExit() {
+      isExitToBeShown = false
+      clearTimeout(exitShownTimer)
+    }
+
+    function showExitIfSeen({ heroId, from, to, teleported }) {
+      const current = state.get()
+      const player = viewingPlayer(current)
+      if (teleported && turn?.heroIds[0] === heroId) {
+        isExitToBeShown =
+          isTileExplored(current, player, from) || isTileExplored(current, player, to)
       }
     }
 
@@ -251,7 +288,8 @@ export const registerComputerPlayersModule = defineModule(
         player,
         towns: targets().filter(({ id }) => townOwner(state.get(), id) === player),
         routesOf,
-        definitions
+        definitions,
+        monoliths: monoliths()
       })
       let kept = null
       for (const townId of townIdsOf(state.get(), player)) {
@@ -316,8 +354,10 @@ export const registerComputerPlayersModule = defineModule(
             battlesStarted = 0
             battlesEnded = 0
             isWaitingForPlayer = false
+            stopShowingExit()
           }
         },
+        { type: APP_FACT_HERO_MOVED, handler: (event) => showExitIfSeen(event.detail) },
         { type: APP_FACT_BATTLE_STARTED, hearsReplay: true, handler: () => (battlesStarted += 1) },
         {
           type: APP_FACT_BATTLE_ENDED,
@@ -339,7 +379,8 @@ export const registerComputerPlayersModule = defineModule(
             }
           }
         }
-      ]
+      ],
+      dispose: stopShowingExit
     }
   },
   {
@@ -349,6 +390,7 @@ export const registerComputerPlayersModule = defineModule(
       APP_FACT_WORLD_READY,
       APP_UI_RESTORE_COMPLETED,
       APP_FACT_PLAYER_TURN_ENDED,
+      APP_FACT_HERO_MOVED,
       APP_FACT_MOVE_FINISHED,
       APP_FACT_BATTLE_STARTED,
       APP_FACT_BATTLE_ENDED,

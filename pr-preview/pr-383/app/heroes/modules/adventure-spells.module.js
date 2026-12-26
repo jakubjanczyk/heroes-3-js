@@ -1,8 +1,9 @@
 import { createEntityBehaviors } from '../../../game/domain/entity-behaviors.js'
 import { resolveMovementRules } from '../../../game/domain/movement/movement-rules.js'
 import {
+  ANTI_MAGIC_AURA_TEXT,
   aimsAtTile,
-  canCastOnMap,
+  canHeroCastOnMap,
   decideDimensionDoor,
   decideTownPortal,
   decideTownPortalTo,
@@ -13,6 +14,7 @@ import { getTownName } from '../../../game/heroes/entity-behaviors/town.js'
 import { isTown } from '../../../game/heroes/entity-kinds.js'
 import { knownSpells, spellCost } from '../../../game/heroes/spell-book.js'
 import { heroById } from '../../../game/heroes/state/hero-details.js'
+import { isMagicBlockedAt } from '../../../game/heroes/state/map-objects.js'
 import { townIdsOf } from '../../../game/heroes/state/towns.js'
 import { visionsOf } from '../../../game/heroes/visions.js'
 import { heroMovementPoints, heroOwner, heroTile } from '../../../game/state/queries.js'
@@ -81,7 +83,10 @@ export const registerAdventureSpellsModule = defineModule(
     function castableSpell(heroId, spellId) {
       const hero = heroById(state.get(), heroId)
       const spell = definitions.spells?.[spellId]
-      if (!knownSpells(hero, definitions).includes(spellId) || !canCastOnMap(spell)) {
+      if (
+        !knownSpells(hero, definitions).includes(spellId) ||
+        !canHeroCastOnMap(state.get(), heroId, spell)
+      ) {
         return null
       }
       return spellCost(hero, spell) > hero.spellPoints ? null : { hero, spell }
@@ -110,18 +115,14 @@ export const registerAdventureSpellsModule = defineModule(
       ])
     }
 
-    function startAiming(heroId, spellId) {
-      const { hero, spell } = castableSpell(heroId, spellId) ?? {}
-      if (!hero) {
-        return
-      }
+    function startAiming(hero, spellId, spell) {
       const { failure } = decideDimensionDoor({ state: state.get(), hero, spell, spellId })
       if (failure) {
         emit(APP_UI_NOTICE_OPENED, { title: null, message: failure })
         return
       }
-      aim = { heroId, spellId }
-      emit(APP_UI_MAP_AIMING_STARTED, { heroId, spellId })
+      aim = { heroId: hero.id, spellId }
+      emit(APP_UI_MAP_AIMING_STARTED, aim)
     }
 
     function castAt(tile) {
@@ -178,15 +179,17 @@ export const registerAdventureSpellsModule = defineModule(
     }
 
     function cast({ heroId, spellId, townId }) {
-      if (aimsAtTile(definitions.spells?.[spellId])) {
-        startAiming(heroId, spellId)
-        return
-      }
       const { hero, spell } = castableSpell(heroId, spellId) ?? {}
       if (!hero) {
         return
       }
-      if (spell.fly || spell.visions) {
+      if (isMagicBlockedAt(state.get(), heroTile(state.get(), heroId))) {
+        emit(APP_UI_NOTICE_OPENED, { title: null, message: ANTI_MAGIC_AURA_TEXT })
+        return
+      }
+      if (aimsAtTile(spell)) {
+        startAiming(hero, spellId, spell)
+      } else if (spell.fly || spell.visions) {
         castLastingSpell(hero, spellId, spell)
       } else {
         castTownPortal(hero, spellId, spell, townId)

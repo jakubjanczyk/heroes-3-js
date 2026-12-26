@@ -5,9 +5,11 @@ import { giveUpCreatures } from '../creature-recruitment.js'
 import { getHeroPrimarySkills, PRIMARY_SKILLS } from '../primary-skills.js'
 import { resourcesOf } from '../state/kingdoms.js'
 import { hasBeenInside, isQuestCompleted, visitableValues } from '../state/map-objects.js'
+import { isTargetBeatenBy, questTarget } from '../state/quest-targets.js'
+import { isHeroNamedBeatenBy } from '../state/scenario-goal.js'
 import { canAfford } from '../treasury.js'
 import { listOf } from '../word-lists.js'
-import { boxContentsGroups } from './box-contents.js'
+import { contentsNotices } from './box-contents.js'
 import { fillText, visitableDefinition } from './definitions.js'
 
 const treasuryOf = ({ state, heroId }) => resourcesOf(state, heroOwner(state, heroId))
@@ -78,7 +80,29 @@ const QUEST_KINDS = Object.freeze({
   player: {
     pay: (player, { state, heroId }) => (heroOwner(state, heroId) === player ? FREE : null),
     describe: (player) => player,
-    pictured: (player) => ({ type: 'wantedFlag', player })
+    pictured: (player) => ({ type: 'wantedFlag', player }),
+    isLogged: false
+  },
+  beatenHero: {
+    isToBeat: true,
+    pay: (name, { state, heroId }) =>
+      isHeroNamedBeatenBy(state, name, heroOwner(state, heroId)) ? FREE : null,
+    describe: (name) => name,
+    pictured: (name) => ({ type: 'wantedHero', name })
+  },
+  beatenMonster: {
+    isToBeat: true,
+    pay: (entityId, { state, heroId }) =>
+      isTargetBeatenBy(state, entityId, heroOwner(state, heroId)) ? FREE : null,
+    describe: (entityId, definitions, state) => {
+      const { creature } = questTarget(state, entityId)
+      return definitions.monsters?.[creature]?.namePlural ?? creature
+    },
+    region: (entityId, state) => questTarget(state, entityId).region,
+    pictured: (entityId, state) => ({
+      type: 'wantedCreature',
+      creature: questTarget(state, entityId).creature
+    })
   }
 })
 
@@ -101,7 +125,11 @@ function questText({ state, entity, definitions }, quest, key) {
   return fillText(
     quest ? texts[quest.kind][key] : texts[key],
     definition,
-    { ...values, wanted: quest?.describe(quest.wanted, definitions) },
+    {
+      ...values,
+      wanted: quest?.describe(quest.wanted, definitions, state),
+      region: quest?.region?.(quest.wanted, state)
+    },
     definitions
   )
 }
@@ -117,8 +145,8 @@ function withTimeLimit(text, { state, entity, definitions }) {
 
 function questReward(context, left) {
   const paidContext = { ...context, hero: { ...context.hero, ...left } }
-  const groups = boxContentsGroups(context.entity.reward, paidContext, treasuryOf(context))
-  return groups.flatMap(({ gains }) => gains)
+  const notices = contentsNotices(context.entity.reward, paidContext, treasuryOf(context))
+  return notices.flatMap(({ gains }) => gains)
 }
 
 const refused = (message, shownGains = []) => ({
@@ -137,7 +165,7 @@ export function visitQuestGiver(context) {
   }
 
   const isTold = hasBeenInside(state, entity.id, heroOwner(state, heroId))
-  const pictured = [quest.pictured(quest.wanted)].flat()
+  const pictured = [quest.pictured(quest.wanted, state)].flat()
   const payment = quest.pay(quest.wanted, context)
   if (!payment) {
     const text = questText(context, quest, isTold ? 'progress' : 'quest')
@@ -154,11 +182,19 @@ export function visitQuestGiver(context) {
   }
 }
 
+const leavesTheMap = ({ definitions, entity }) =>
+  visitableDefinition(definitions, entity).goneOnceDone ? { removesEntity: true, notices: [] } : {}
+
 export function completeQuest(context) {
   const quest = openQuest(context.state, context.entity)
   const payment = quest?.pay(quest.wanted, context)
   return payment
-    ? { ...payment, gains: questReward(context, payment.left), completesQuest: true }
+    ? {
+        ...payment,
+        ...leavesTheMap(context),
+        gains: questReward(context, payment.left),
+        completesQuest: true
+      }
     : null
 }
 
@@ -178,4 +214,25 @@ export function withQuestGiverName(state, entity, definitions) {
   }
   const values = visitableValues(state, entity.id)
   return { ...entity, displayName: fillText(definition.toldName, definition, values, definitions) }
+}
+
+export function playerQuests(state, entities, definitions) {
+  const quests = entities.flatMap((entity) => {
+    const quest = questKnownToPlayer(state, entity)
+    if (!quest || quest.isLogged === false) {
+      return []
+    }
+    const definition = visitableDefinition(definitions, entity)
+    const { displayName } = withQuestGiverName(state, entity, definitions)
+    return [
+      {
+        entity,
+        name: displayName ?? definition.name,
+        wanted: [quest.pictured(quest.wanted, state)].flat(),
+        isToBeat: Boolean(quest.isToBeat),
+        isGuard: Boolean(definition.goneOnceDone)
+      }
+    ]
+  })
+  return [...quests.filter(({ isGuard }) => !isGuard), ...quests.filter(({ isGuard }) => isGuard)]
 }

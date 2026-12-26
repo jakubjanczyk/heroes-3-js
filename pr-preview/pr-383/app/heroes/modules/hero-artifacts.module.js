@@ -303,8 +303,8 @@ export const registerHeroArtifactsModule = defineModule(
         },
         {
           type: APP_COMMAND_HERO_BACKPACK_SCROLL_REQUESTED,
-          handler: ({ detail: { direction } }) =>
-            rearrange((artifacts) => scrollBackpack(artifacts, direction))
+          handler: ({ detail: { heroId, direction } }) =>
+            rearrange((artifacts) => scrollBackpack(artifacts, direction), heroId)
         },
         {
           type: APP_COMMAND_HEROES_ARTIFACT_TAKE_REQUESTED,

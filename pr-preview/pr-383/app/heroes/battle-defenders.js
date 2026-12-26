@@ -1,7 +1,3 @@
-import {
-  ABANDONED_MINE_TERRAIN,
-  BATTLE_DEFENDER_MINE_GUARDS
-} from '../../game/heroes/abandoned-mine.js'
 import { towerWithStructures } from '../../game/heroes/arrow-towers.js'
 import { giveAllArtifacts } from '../../game/heroes/artifact-exchange.js'
 import {
@@ -19,10 +15,16 @@ import {
 import { describeStack } from '../../game/heroes/hero-army.js'
 import { BATTLE_DEFENDER_DWELLING_GUARDS } from '../../game/heroes/map-dwellings.js'
 import { BATTLE_DEFENDER_MAP_GARRISON } from '../../game/heroes/map-garrison.js'
+import {
+  BATTLE_DEFENDER_MINE_GARRISON,
+  BATTLE_DEFENDER_MINE_GUARDS,
+  mineBattleTerrain
+} from '../../game/heroes/mine-battles.js'
 import { splitMonster } from '../../game/heroes/monster-stacks.js'
 import { createSiegeWalls } from '../../game/heroes/siege-walls.js'
 import { spellDamage } from '../../game/heroes/spell-book.js'
 import { heroById } from '../../game/heroes/state/hero-details.js'
+import { garrisonOwner, isMagicBlockedAt, mineOwner } from '../../game/heroes/state/map-objects.js'
 import {
   builtIn,
   townGarrison as garrisonOf,
@@ -45,7 +47,7 @@ import {
 import { NO_DEFENDER_BONUSES, townDefenderBonuses } from '../../game/heroes/town-visit-bonuses.js'
 import { BATTLE_DEFENDER_BANK_GUARDS } from '../../game/heroes/visitable-objects/banks.js'
 import { BATTLE_DEFENDER_BOX_GUARDS } from '../../game/heroes/visitable-objects/box-contents.js'
-import { heroOwner } from '../../game/state/queries.js'
+import { heroOwner, heroTile } from '../../game/state/queries.js'
 import { APP_FACT_ENTITY_REMOVED, APP_UI_NOTICE_OPENED } from '../events.js'
 import {
   APP_COMMAND_BOX_OPEN_REQUESTED,
@@ -60,12 +62,14 @@ import {
   APP_FACT_HERO_ARMY_CHANGED,
   APP_FACT_HERO_ARTIFACTS_CAPTURED,
   APP_FACT_MINE_CAPTURED,
+  APP_FACT_MINE_GARRISON_CHANGED,
   APP_FACT_MINE_GUARDS_CHANGED,
   APP_FACT_MONSTER_COUNT_CHANGED,
   APP_FACT_MONSTER_DEFEATED,
   APP_FACT_TOWN_CAPTURED,
   APP_FACT_TOWN_GARRISON_CHANGED,
-  APP_UI_DWELLING_RECRUIT_OPEN_REQUESTED
+  APP_UI_DWELLING_RECRUIT_OPEN_REQUESTED,
+  APP_UI_GARRISON_OPEN_REQUESTED
 } from './events.js'
 import { armyWithRaisedDead } from './necromancy-raising.js'
 
@@ -88,16 +92,16 @@ const monster = {
     })
   }),
   surrenderRefusal: NEUTRAL_SURRENDER_REFUSAL,
-  win({ emit, started: { entityId, entityType, tile } }) {
+  win({ emit, state, heroId, started: { entityId, entityType, tile } }) {
     emit(APP_FACT_MONSTER_DEFEATED, { entityId, entityType, tile })
-    emit(APP_FACT_ENTITY_REMOVED, { entityId })
+    emit(APP_FACT_ENTITY_REMOVED, { entityId, player: heroOwner(state.get(), heroId) })
   },
   // A monster a spell killed with the hero's last stack leaves the map too.
-  lose({ emit, started: { entityId }, survivors: all }) {
+  lose({ emit, state, heroId, started: { entityId }, survivors: all }) {
     const survivors = withoutRaisedDemons(all)
     emit(APP_FACT_MONSTER_COUNT_CHANGED, { entityId, count: sumOf(survivors) })
     if (survivors.length === 0) {
-      emit(APP_FACT_ENTITY_REMOVED, { entityId })
+      emit(APP_FACT_ENTITY_REMOVED, { entityId, player: heroOwner(state.get(), heroId) })
     }
   }
 }
@@ -113,7 +117,7 @@ const dwellingGuards = {
     emit(APP_FACT_DWELLING_GUARDS_CHANGED, { entityId, count: 0 })
     emit(APP_FACT_DWELLING_FLAGGED, { entityId, entityType, owner: heroOwner(state.get(), heroId) })
   },
-  afterWin({ emit, heroId, started: { entityId } }) {
+  showAfterWin({ emit, heroId, started: { entityId } }) {
     emit(APP_UI_DWELLING_RECRUIT_OPEN_REQUESTED, { heroId, entityId })
   },
   lose({ emit, started: { entityId }, survivors }) {
@@ -177,14 +181,17 @@ const bankGuards = { ...boxGuards, layout: BATTLE_LAYOUT_BANK }
 
 const MINE_RESTORED = 'You beat the Troglodytes and are able to restore the mine to production.'
 
+const terrainOfMine = ({ started: { entityType }, definitions }) =>
+  mineBattleTerrain(entityType, definitions)
+
 const mineGuards = {
   ...objectGuards,
-  terrain: ABANDONED_MINE_TERRAIN,
+  terrain: terrainOfMine,
   win({ emit, state, heroId, started: { entityId, entityType } }) {
     emit(APP_FACT_MINE_GUARDS_CHANGED, { entityId, stacks: [] })
     emit(APP_FACT_MINE_CAPTURED, { entityId, entityType, owner: heroOwner(state.get(), heroId) })
   },
-  afterWin({ emit }) {
+  showAfterWin({ emit }) {
     emit(APP_UI_NOTICE_OPENED, { title: null, message: MINE_RESTORED })
   },
   lose({ emit, started: { entityId }, survivors }) {
@@ -229,12 +236,34 @@ const townGarrison = {
 // The hero stays on the tile next to it.
 const mapGarrison = {
   ...anyGarrison,
+  owner: ({ started, state }) => garrisonOwner(state.get(), started.entityId),
+  blocksMagic: ({ started: { entityType }, definitions }) =>
+    Boolean(definitions.garrisons?.[entityType]?.blocksMagic),
   win({ emit, state, heroId, started: { entityId } }) {
     emit(APP_FACT_GARRISON_CREATURES_CHANGED, { entityId, garrison: [] })
     emit(APP_FACT_GARRISON_CAPTURED, { entityId, owner: heroOwner(state.get(), heroId) })
   },
+  showAfterWin({ emit, heroId, started: { entityId } }) {
+    emit(APP_UI_GARRISON_OPEN_REQUESTED, { heroId, entityId })
+  },
   lose(fought) {
     fought.emit(APP_FACT_GARRISON_CREATURES_CHANGED, {
+      entityId: fought.started.entityId,
+      garrison: garrisonAfter(fought)
+    })
+  }
+}
+
+const mineGarrison = {
+  ...anyGarrison,
+  terrain: terrainOfMine,
+  owner: ({ started, state }) => mineOwner(state.get(), started.entityId),
+  win({ emit, state, heroId, started: { entityId, entityType } }) {
+    emit(APP_FACT_MINE_GARRISON_CHANGED, { entityId, garrison: [] })
+    emit(APP_FACT_MINE_CAPTURED, { entityId, entityType, owner: heroOwner(state.get(), heroId) })
+  },
+  lose(fought) {
+    fought.emit(APP_FACT_MINE_GARRISON_CHANGED, {
       entityId: fought.started.entityId,
       garrison: garrisonAfter(fought)
     })
@@ -299,6 +328,8 @@ export function captureDefendedTown({ emit, state, heroId, started: { defender }
 // The beaten hero leaves the map, and the town it defended is taken. A hero takes a surrender, so
 // it has no surrender refusal.
 const enemyHero = {
+  blocksMagic: ({ started: { defender }, state }) =>
+    isMagicBlockedAt(state.get(), heroTile(state.get(), defender.heroId)),
   side: ({ started, state, definitions }) => ({
     ...heroBattleSide(heroById(state.get(), started.defender.heroId), definitions, {
       defendingTown: Boolean(started.defender.townId)
@@ -355,6 +386,7 @@ const defenders = {
   [BATTLE_DEFENDER_BOX_GUARDS]: boxGuards,
   [BATTLE_DEFENDER_BANK_GUARDS]: bankGuards,
   [BATTLE_DEFENDER_MINE_GUARDS]: mineGuards,
+  [BATTLE_DEFENDER_MINE_GARRISON]: mineGarrison,
   [BATTLE_DEFENDER_TOWN_GARRISON]: townGarrison,
   [BATTLE_DEFENDER_MAP_GARRISON]: mapGarrison,
   [BATTLE_DEFENDER_ENEMY_HERO]: enemyHero
@@ -445,11 +477,13 @@ export const battleDefenderEvents = Object.freeze([
   APP_FACT_HERO_ARMY_CHANGED,
   APP_FACT_HERO_ARTIFACTS_CAPTURED,
   APP_FACT_MINE_CAPTURED,
+  APP_FACT_MINE_GARRISON_CHANGED,
   APP_FACT_MINE_GUARDS_CHANGED,
   APP_FACT_MONSTER_COUNT_CHANGED,
   APP_FACT_MONSTER_DEFEATED,
   APP_FACT_TOWN_CAPTURED,
   APP_FACT_TOWN_GARRISON_CHANGED,
   APP_UI_DWELLING_RECRUIT_OPEN_REQUESTED,
+  APP_UI_GARRISON_OPEN_REQUESTED,
   APP_UI_NOTICE_OPENED
 ])

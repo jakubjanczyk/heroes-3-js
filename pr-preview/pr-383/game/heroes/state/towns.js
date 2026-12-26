@@ -134,12 +134,23 @@ function stockNewDwelling(town, buildingId, definitions) {
   return available
 }
 
-function buildBuilding(towns, { entityId, buildingId }, { definitions }) {
+function buildBuilding(towns, { entityId, buildingId, byEvent = false }, { definitions }) {
   return updateTown(towns, entityId, (town) => ({
     built: town.built.includes(buildingId) ? town.built : [...town.built, buildingId],
-    builtToday: true,
+    builtToday: byEvent ? town.builtToday : true,
     available: stockNewDwelling(town, buildingId, definitions)
   }))
+}
+
+function addCreaturesForHire(towns, { townId, creatures = [] }, { definitions }) {
+  return updateTown(towns, townId, (town) => {
+    const available = [...town.available]
+    for (const { creature, count } of creatures) {
+      const index = definitions.monsters[creature].tier - 1
+      available[index] = (available[index] ?? 0) + count
+    }
+    return { available }
+  })
 }
 
 function recruitCreatures(towns, { entityId, tier, count, source }) {
@@ -214,6 +225,7 @@ export const townsSlice = {
     'fact.town.captured': captureTown,
     'fact.player.turn.ended': countDayWithoutTown,
     'fact.town.building.built': buildBuilding,
+    'fact.timedEvent.happened': addCreaturesForHire,
     'fact.town.creatures.recruited': recruitCreatures,
     'fact.town.garrison.changed': (towns, { entityId, garrison }) =>
       updateTown(towns, entityId, () => ({ garrison })),

@@ -1,4 +1,3 @@
-import { BATTLE_DEFENDER_MINE_GUARDS } from '../../game/heroes/abandoned-mine.js'
 import { BATTLE_DEFENDER_ARTIFACT_GUARDS } from '../../game/heroes/artifacts.js'
 import { BORDER_GUARD_NO_KEY, BORDER_GUARD_PASS_QUESTION } from '../../game/heroes/border-guard.js'
 import { BATTLE_DEFENDER_ENEMY_HERO } from '../../game/heroes/enemy-hero-battle.js'
@@ -15,6 +14,8 @@ import {
   INTERACTION_OUTCOME_KIND_HILL_FORT_VISITED,
   INTERACTION_OUTCOME_KIND_MARKET_VISITED,
   INTERACTION_OUTCOME_KIND_MINE_ENTERED,
+  INTERACTION_OUTCOME_KIND_MONOLITH_ENTERED,
+  INTERACTION_OUTCOME_KIND_MONOLITH_EXIT_VISITED,
   INTERACTION_OUTCOME_KIND_PRISON_VISITED,
   INTERACTION_OUTCOME_KIND_REFUGEE_CAMP_VISITED,
   INTERACTION_OUTCOME_KIND_RESOURCE_COLLECTED,
@@ -26,6 +27,11 @@ import {
 } from '../../game/heroes/interaction-kinds.js'
 import { BATTLE_DEFENDER_DWELLING_GUARDS } from '../../game/heroes/map-dwellings.js'
 import { BATTLE_DEFENDER_MAP_GARRISON } from '../../game/heroes/map-garrison.js'
+import {
+  BATTLE_DEFENDER_MINE_GARRISON,
+  BATTLE_DEFENDER_MINE_GUARDS
+} from '../../game/heroes/mine-battles.js'
+import { MONOLITH_NO_LONGER_WORKS } from '../../game/heroes/monoliths.js'
 import { describeMonsterGroupInText } from '../../game/heroes/monster-count.js'
 import { MEETING_FLEE, MEETING_JOIN, MEETING_OFFER } from '../../game/heroes/monster-mood.js'
 import { PRISON_FREED, PRISON_NO_ROOM } from '../../game/heroes/prison.js'
@@ -39,6 +45,7 @@ import {
   APP_COMMAND_HILL_FORT_OPEN_REQUESTED,
   APP_COMMAND_MAP_OBJECT_VISIT_REQUESTED,
   APP_COMMAND_MARKETPLACE_OPEN_REQUESTED,
+  APP_COMMAND_MONOLITH_ENTER_REQUESTED,
   APP_COMMAND_REFUGEE_CAMP_VISIT_REQUESTED,
   APP_COMMAND_THIEVES_GUILD_OPEN_REQUESTED,
   APP_COMMAND_UNIVERSITY_OPEN_REQUESTED,
@@ -138,14 +145,17 @@ const ABANDONED_MINE_MESSAGE =
   'You come upon an abandoned mine.  The mine appears to be infested with Troglodytes.  ' +
   'Do you wish to enter?'
 
-function askToEnterAbandonedMine(outcome) {
+const LEFT_GUARDS_MESSAGE =
+  'Unfortunately, it appears that the owner has left some guards.  Do you wish to fight them?'
+
+function askToFightInMine(outcome, { message, defender }) {
   return {
     modal: {
       interactionKind: outcome.kind,
       entityId: outcome.entityId,
       entityType: outcome.entityType,
       title: null,
-      message: ABANDONED_MINE_MESSAGE,
+      message,
       isQuestion: true
     },
     factsOnModalClosed: [],
@@ -156,12 +166,28 @@ function askToEnterAbandonedMine(outcome) {
           type: APP_FACT_BATTLE_STARTED,
           detail: {
             ...toEntityFactDetail(outcome),
-            defender: { kind: BATTLE_DEFENDER_MINE_GUARDS, stacks: outcome.guards }
+            defender
           }
         }
       ]
     }
   }
+}
+
+function enterMine(outcome) {
+  if (outcome.guards) {
+    return askToFightInMine(outcome, {
+      message: ABANDONED_MINE_MESSAGE,
+      defender: { kind: BATTLE_DEFENDER_MINE_GUARDS, stacks: outcome.guards }
+    })
+  }
+  if (outcome.garrison) {
+    return askToFightInMine(outcome, {
+      message: LEFT_GUARDS_MESSAGE,
+      defender: { kind: BATTLE_DEFENDER_MINE_GARRISON, stacks: outcome.garrison }
+    })
+  }
+  return { facts: [] }
 }
 
 const FULL_LOAD_MESSAGE = 'You cannot pick up this artifact, you already have a full load!'
@@ -244,8 +270,8 @@ function battleWithMonsters(outcome) {
   }
 }
 
-function groupLeaves(outcome) {
-  return { type: APP_FACT_ENTITY_REMOVED, detail: { entityId: outcome.entityId } }
+function groupLeaves({ entityId, player }) {
+  return { type: APP_FACT_ENTITY_REMOVED, detail: { entityId, player } }
 }
 
 function askToPursue(outcome) {
@@ -397,6 +423,7 @@ function freePrisoner(outcome) {
 // Every event the outcomes below can emit, declared so the interaction module may emit them.
 export const heroesOutcomeEvents = Object.freeze([
   APP_FACT_ARTIFACT_PICKED_UP,
+  APP_COMMAND_MONOLITH_ENTER_REQUESTED,
   APP_COMMAND_THIEVES_GUILD_OPEN_REQUESTED,
   APP_COMMAND_DWELLING_RECRUIT_REQUESTED,
   APP_UI_DWELLING_RECRUIT_OPEN_REQUESTED,
@@ -425,6 +452,23 @@ export const heroesOutcomeEffects = Object.freeze({
   [INTERACTION_OUTCOME_KIND_ARTIFACT_PICKED_UP]: pickUpArtifact,
   [INTERACTION_OUTCOME_KIND_BATTLE_STARTED]: meetMonsters,
   [INTERACTION_OUTCOME_KIND_DEN_OF_THIEVES_VISITED]: visitDenOfThieves,
+  [INTERACTION_OUTCOME_KIND_MONOLITH_ENTERED]: (outcome) => ({
+    facts: [
+      {
+        type: APP_COMMAND_MONOLITH_ENTER_REQUESTED,
+        detail: { heroId: outcome.heroId, entityId: outcome.entityId }
+      }
+    ]
+  }),
+  [INTERACTION_OUTCOME_KIND_MONOLITH_EXIT_VISITED]: (outcome) => ({
+    modal: {
+      interactionKind: outcome.kind,
+      entityId: outcome.entityId,
+      entityType: outcome.entityType,
+      title: null,
+      message: MONOLITH_NO_LONGER_WORKS
+    }
+  }),
   [INTERACTION_OUTCOME_KIND_DWELLING_VISITED]: (outcome) => {
     const dwelling = { heroId: outcome.heroId, entityId: outcome.entityId }
     if (outcome.guards) {
@@ -477,8 +521,7 @@ export const heroesOutcomeEffects = Object.freeze({
       }
     ]
   }),
-  [INTERACTION_OUTCOME_KIND_MINE_ENTERED]: (outcome) =>
-    outcome.guards ? askToEnterAbandonedMine(outcome) : { facts: [] },
+  [INTERACTION_OUTCOME_KIND_MINE_ENTERED]: enterMine,
   [INTERACTION_OUTCOME_KIND_RESOURCE_COLLECTED]: (outcome) => ({
     facts: [
       {

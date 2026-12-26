@@ -33,8 +33,7 @@ const RANKED_ROWS = [
     value: (kingdom) =>
       sumOf(kingdom.resources, ['MERCURY_PILE', 'SULFUR_PILE', 'CRYSTAL_PILE', 'GEMS_PILE'])
   },
-  // No obelisks are on the map yet, so every player has found none.
-  { name: 'Obelisks Found', taverns: 3, value: () => 0 },
+  { name: 'Obelisks Found', taverns: 3, value: (kingdom) => kingdom.obelisks },
   { name: 'Artifacts', taverns: 4, value: artifactsFound },
   { name: 'Kingdom Army Strength', taverns: 4, value: kingdomArmyStrength },
   { name: 'Income', taverns: 5, value: dailyGold }

@@ -213,6 +213,7 @@ import { armyWithRaisedDead } from '../necromancy-raising.js'
 const DEFAULT_STEP_DELAY_MS = 180
 const DEFAULT_HERO_NAME = 'Hero'
 const FLIGHT_STEPS = 4
+const MAGIC_SUPPRESSED = 'This garrison has a powerful enchantment that suppresses all other magic.'
 
 // A sacrificed stack is gone from the battlefield, with no corpse, and so is one raised as Demons.
 const withHexes = (stacks, definitions) =>
@@ -389,7 +390,8 @@ export const registerBattleModule = defineModule(
     let map = null
 
     const battleTerrainOf = (started) =>
-      battleDefenderOf(started).terrain ?? map?.getTerrainType(started.tile)?.name
+      battleDefenderOf(started).terrain?.({ started, definitions }) ??
+      map?.getTerrainType(started.tile)?.name
 
     const battlefieldObstaclesOf = (started) => {
       const placed =
@@ -583,6 +585,11 @@ export const registerBattleModule = defineModule(
     function playerActions() {
       const canAct = isPlayersTurn()
       const canLeadHero = isLeadingHerosTurn()
+      const canOpenSpellBook =
+        canLeadHero &&
+        !isTacticsPhase(battle) &&
+        !hasCastThisRound(battle, playerSide) &&
+        hasSpellBook(heroById(state.get(), playerHeroId()))
       return {
         canWait: (canAct || isShootersTurn()) && !hasWaited(battle, turnStackId()),
         canDefend: canAct || isShootersTurn(),
@@ -593,11 +600,8 @@ export const registerBattleModule = defineModule(
         casterHeroId: playerHeroId() ?? null,
         extraSpellCost: battleSpellCostChange(battle.stacks, playerSide),
         tactics: isShownTactics(),
-        canCastSpell:
-          canLeadHero &&
-          !isTacticsPhase(battle) &&
-          !hasCastThisRound(battle, playerSide) &&
-          hasSpellBook(heroById(state.get(), playerHeroId()))
+        canCastSpell: canOpenSpellBook && !battle.magicBlocked,
+        castSpellRefusal: canOpenSpellBook && battle.magicBlocked ? MAGIC_SUPPRESSED : null
       }
     }
 
@@ -626,8 +630,9 @@ export const registerBattleModule = defineModule(
       tell(emit)
       defender.win(fought)
       emit(APP_COMMAND_HERO_EXPERIENCE_GAIN_REQUESTED, { heroId, amount: experience })
+      defender.afterWin?.(fought)
       if (!isUnseen()) {
-        defender.afterWin?.(fought)
+        defender.showAfterWin?.(fought)
       }
     }
 
@@ -1537,6 +1542,11 @@ export const registerBattleModule = defineModule(
               obstacles: walls || layout ? [] : battlefieldObstaclesOf(started),
               defenderBonuses,
               layout,
+              magicBlocked: battleDefenderOf(started).blocksMagic?.({
+                started,
+                state,
+                definitions
+              }),
               definitions
             })
             showBattle()

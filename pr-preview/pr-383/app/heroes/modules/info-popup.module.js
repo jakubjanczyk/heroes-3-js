@@ -1,17 +1,19 @@
 import {
   describeStack,
+  getGarrison,
+  getGarrisonSeenWithTaverns,
   getHeroArmy,
-  getHeroArmyBySize,
-  getTownGarrison,
-  getTownGarrisonSeenWithTaverns
+  getHeroArmyBySize
 } from '../../../game/heroes/hero-army.js'
-import { getInfoPopupLines } from '../../../game/heroes/info-popup-text.js'
+import { describeGuardedBy, getInfoPopupLines } from '../../../game/heroes/info-popup-text.js'
 import { getHeroLuck, getHeroMorale } from '../../../game/heroes/morale-and-luck.js'
 import { getHeroPrimarySkills } from '../../../game/heroes/primary-skills.js'
 import { getHeroSpellPoints } from '../../../game/heroes/spell-points.js'
 import {
   drawnMineIncome,
   flaggedObjectOwner,
+  garrisonOwner,
+  stationedArmy,
   visitableValues
 } from '../../../game/heroes/state/map-objects.js'
 import { refugeesAt } from '../../../game/heroes/state/refugee-camps.js'
@@ -31,6 +33,7 @@ import {
 import { defineModule } from '../../modules/shared/module-runtime.js'
 import { APP_UI_OBJECT_INFO_DISMISSED, APP_UI_OBJECT_INFO_REQUESTED } from '../events.js'
 import { createMapObjects } from '../map-objects.js'
+import { renderGarrisonBox } from '../presentation/garrison-box.js'
 import { renderHeroBox } from '../presentation/hero-box.js'
 import { renderTownBox } from '../presentation/town-box.js'
 
@@ -89,6 +92,18 @@ export const registerInfoPopupModule = defineModule(
       return income ? (definitions.resources?.[income.resource]?.name ?? null) : null
     }
 
+    function guardedByTextOf(entity) {
+      if (entity?.kind !== 'MINE') {
+        return null
+      }
+      const { army, owner } = stationedArmy(state.get(), entity.id)
+      return describeGuardedBy({
+        army,
+        definitions,
+        exactCount: owner === viewingPlayer(state.get())
+      })
+    }
+
     function refugeesOf(entity) {
       const refugees = entity && refugeesAt(state.get(), entity.id)
       return refugees?.available
@@ -125,6 +140,11 @@ export const registerInfoPopupModule = defineModule(
       popup.appendChild(box)
     }
 
+    function garrisonSeenWithPlayersTaverns(entity) {
+      const taverns = tavernCountOf(state.get(), viewingPlayer(state.get()))
+      return getGarrisonSeenWithTaverns({ entity, definitions, taverns })
+    }
+
     function describeTown(entity) {
       const { hall, fort, goldIncome } = describeTownBox({
         catalogue: townBuildingsCatalogue(definitions, entity.type),
@@ -135,14 +155,9 @@ export const registerInfoPopupModule = defineModule(
         isViewingPlayersTown(state.get(), entity.id) ||
         seenThroughVisions(state.get(), entity, definitions)
       ) {
-        return { name, hall, fort, goldIncome, garrison: getTownGarrison({ entity, definitions }) }
+        return { name, hall, fort, goldIncome, garrison: getGarrison({ entity, definitions }) }
       }
-      const taverns = tavernCountOf(state.get(), viewingPlayer(state.get()))
-      return {
-        name,
-        fort,
-        garrison: getTownGarrisonSeenWithTaverns({ entity, definitions, taverns })
-      }
+      return { name, fort, garrison: garrisonSeenWithPlayersTaverns(entity) }
     }
 
     // The player's own town gets the same box as the info box; any other town shows less.
@@ -151,6 +166,20 @@ export const registerInfoPopupModule = defineModule(
       const box = document.createElement('div')
       renderTownBox(box, document, describeTown(entity))
       popup.appendChild(box)
+    }
+
+    function fillGarrisonBox(entity) {
+      popup.classList.add('info-popup--garrison')
+      const box = document.createElement('div')
+      const isOwn = garrisonOwner(state.get(), entity.id) === viewingPlayer(state.get())
+      renderGarrisonBox(box, document, {
+        name: getEntityName({ entity, definitions }),
+        garrison: isOwn
+          ? getGarrison({ entity, definitions })
+          : garrisonSeenWithPlayersTaverns(entity)
+      })
+      popup.appendChild(box)
+      fillMetadata(entity.metadata ?? {})
     }
 
     function fillLine(text) {
@@ -173,7 +202,7 @@ export const registerInfoPopupModule = defineModule(
       const owner = entity && flaggedObjectOwner(state.get(), entity.id)
       const lines = getInfoPopupLines({
         entity: withQuestGiverName(state.get(), entity, definitions),
-        terrainName: mapObjects.getTerrainName(tile),
+        ground: mapObjects.getGroundAt(tile),
         definitions,
         ownerColorName: owner ? capitalize(owner) : null,
         drawnResourceName: drawnResourceNameOf(entity),
@@ -181,7 +210,8 @@ export const registerInfoPopupModule = defineModule(
         values: entity ? visitableValues(state.get(), entity.id) : {},
         exactCount: seenThroughVisions(state.get(), entity, definitions),
         universitySkillNames: universitySkillNamesOf(entity),
-        refugees: refugeesOf(entity)
+        refugees: refugeesOf(entity),
+        guardedByText: guardedByTextOf(entity)
       })
       for (const line of lines) {
         fillLine(line)
@@ -230,6 +260,8 @@ export const registerInfoPopupModule = defineModule(
         fillHeroBox(entity)
       } else if (entity?.kind === 'TOWN') {
         fillTownBox(entity)
+      } else if (entity?.kind === 'GARRISON') {
+        fillGarrisonBox(entity)
       } else {
         fillLines(entity, tile)
       }

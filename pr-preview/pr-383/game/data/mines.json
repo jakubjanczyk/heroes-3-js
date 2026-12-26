@@ -1,6 +1,7 @@
 {
   "GOLD_MINE": {
     "name": "Gold Mine",
+    "battleTerrain": "subterranean",
     "income": { "resource": "GOLD_PILE", "amount": 1000 }
   },
   "SAWMILL": {
@@ -21,6 +22,7 @@
   },
   "CRYSTAL_CAVERN": {
     "name": "Crystal Cavern",
+    "battleTerrain": "subterranean",
     "income": { "resource": "CRYSTAL_PILE", "amount": 1 }
   },
   "GEM_POND": {
@@ -29,6 +31,7 @@
   },
   "ABANDONED_MINE": {
     "name": "Abandoned Mine",
+    "battleTerrain": "subterranean",
     "guards": { "creature": "TROGLODYTE", "min": 100, "max": 249 },
     "incomes": [
       { "resource": "MERCURY_PILE", "amount": 1 },

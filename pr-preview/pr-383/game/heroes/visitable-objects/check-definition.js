@@ -60,7 +60,7 @@ function missingQuestTexts({ holdsQuest, timeLimit, quests = [] }) {
 const isFoundValue = (definition, placeholder) =>
   (['guards', 'loot'].includes(placeholder) && Boolean(definition.bank)) ||
   (placeholder === 'artifact' && allRewards(definition).some(({ type }) => type === 'artifact')) ||
-  (['wanted', 'days'].includes(placeholder) && Boolean(definition.holdsQuest)) ||
+  (['wanted', 'region', 'days'].includes(placeholder) && Boolean(definition.holdsQuest)) ||
   (['hero', 'creatures'].includes(placeholder) && definition.holdsContents)
 
 function placeholdersIn(definition) {

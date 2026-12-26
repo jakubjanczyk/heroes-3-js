@@ -327,6 +327,10 @@ export const registerVisitableObjectsModule = defineModule(
         return
       }
 
+      if (result.outcome === 'attacked') {
+        attackedBy({ heroId, entityId: entity.id }, result)
+        return
+      }
       saveVisit({ heroId, entity, player, result, entrance })
       if (result.outcome === 'choice' || result.outcome === 'question') {
         if (isViewingPlayers(heroId)) {
@@ -373,6 +377,10 @@ export const registerVisitableObjectsModule = defineModule(
     function attackedBy({ heroId, entityId }, accepted) {
       if (accepted.fightsAtOnce) {
         fightGuards({ heroId, entityId }, accepted.guards, BATTLE_DEFENDER_BANK_GUARDS)
+        return
+      }
+      if (!isViewingPlayers(heroId)) {
+        fightGuards({ heroId, entityId })
         return
       }
       openMessage(accepted.message, { subject: { kind: ATTACKED_SUBJECT, heroId, entityId } })

@@ -10,5 +10,10 @@
     "marketplaces": 5,
     "sells": "artifacts",
     "stock": ["TREASURE", "TREASURE", "TREASURE", "MINOR", "MINOR", "MINOR", "MAJOR"]
+  },
+  "ALTAR_OF_SACRIFICE": {
+    "name": "Altar of Sacrifice",
+    "footprint": [{ "x": -1, "y": 0 }],
+    "sacrifices": true
   }
 }

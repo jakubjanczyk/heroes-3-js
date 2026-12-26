@@ -4,9 +4,12 @@ import { APP_UI_INTERACTION_MODAL_CONFIRMED, APP_UI_NOTICE_OPENED } from '../../
 import { defineModule } from '../../modules/shared/module-runtime.js'
 import {
   APP_COMMAND_STACK_DISMISS_REQUESTED,
+  APP_FACT_GARRISON_CREATURES_CHANGED,
   APP_FACT_HERO_ARMY_CHANGED,
+  APP_FACT_MINE_GARRISON_CHANGED,
   APP_FACT_TOWN_GARRISON_CHANGED
 } from '../events.js'
+import { stationedArmyChanged } from '../stationed-army-fact.js'
 
 const DISMISS_SUBJECT = 'stack-dismissal'
 const DISMISS_QUESTION = 'Are you sure you want to dismiss this army?'
@@ -19,15 +22,15 @@ export const registerStackDismissalModule = defineModule(
       return allowed ? dismissStack(owned.army, request.slot) : null
     }
 
-    function ask({ heroId, townId, slot }) {
-      if (!dismissal({ heroId, townId, slot })) {
+    function ask({ heroId, townId, garrisonId, slot }) {
+      if (!dismissal({ heroId, townId, garrisonId, slot })) {
         return
       }
       emit(APP_UI_NOTICE_OPENED, {
         title: null,
         message: DISMISS_QUESTION,
         isQuestion: true,
-        subject: { kind: DISMISS_SUBJECT, heroId, townId, slot }
+        subject: { kind: DISMISS_SUBJECT, heroId, townId, garrisonId, slot }
       })
     }
 
@@ -38,6 +41,12 @@ export const registerStackDismissalModule = defineModule(
       }
       if (request.heroId) {
         emit(APP_FACT_HERO_ARMY_CHANGED, { heroId: request.heroId, army })
+      } else if (request.garrisonId) {
+        const { type, detail } = stationedArmyChanged(state.get(), {
+          entityId: request.garrisonId,
+          garrison: army
+        })
+        emit(type, detail)
       } else {
         emit(APP_FACT_TOWN_GARRISON_CHANGED, { entityId: request.townId, garrison: army })
       }
@@ -64,6 +73,12 @@ export const registerStackDismissalModule = defineModule(
     id: 'stack-dismissal',
     phase: 'domain',
     consumes: [APP_COMMAND_STACK_DISMISS_REQUESTED, APP_UI_INTERACTION_MODAL_CONFIRMED],
-    produces: [APP_FACT_HERO_ARMY_CHANGED, APP_FACT_TOWN_GARRISON_CHANGED, APP_UI_NOTICE_OPENED]
+    produces: [
+      APP_FACT_GARRISON_CREATURES_CHANGED,
+      APP_FACT_HERO_ARMY_CHANGED,
+      APP_FACT_MINE_GARRISON_CHANGED,
+      APP_FACT_TOWN_GARRISON_CHANGED,
+      APP_UI_NOTICE_OPENED
+    ]
   }
 )

@@ -665,6 +665,27 @@
   --hall-picture: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 16'%3E%3Cpath d='M10 1L19 6H1z' fill='rgb(230,190,70)'/%3E%3Cpath d='M2 7h16v8H2z' fill='rgb(232,226,210)'/%3E%3Cpath d='M4 8h2v6H4zM9 8h2v6H9zM14 8h2v6h-2z' fill='rgb(150,140,120)'/%3E%3C/svg%3E");
 }
 
+/* The fort's towers tell its level, and the moat under a Citadel's and a Castle's walls. */
+.fort-icon {
+  background-position: 50% 55%;
+  background-size: auto 70%;
+  background-repeat: no-repeat;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 16'%3E%3Cpath d='M3 15V6h2v2h2V6h2v2h2V6h2v2h2V6h2v9z' fill='rgb(170,165,155)'/%3E%3C/svg%3E");
+}
+
+.fort-icon[data-level="0"] {
+  opacity: 0.35;
+  filter: grayscale(1);
+}
+
+.fort-icon[data-level="2"] {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 19'%3E%3Cpath d='M1 15V6h2v2h2V6h2v2h1V2h4v6h1V6h2v2h2V6h2v9z' fill='rgb(185,180,170)'/%3E%3Cpath d='M0 15.5h20V19H0z' fill='rgb(60,115,185)'/%3E%3C/svg%3E");
+}
+
+.fort-icon[data-level="3"] {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 19'%3E%3Cpath d='M1 15V3h3v3h3V5h2V1h2v4h2v1h3V3h3v12z' fill='rgb(205,200,190)'/%3E%3Cpath d='M0 15.5h20V19H0z' fill='rgb(60,115,185)'/%3E%3C/svg%3E");
+}
+
 /*
  * Hero box, shared by the info box and the hero's right-click popup: the portrait
  * on the left, the name and the four primary skills beside it, then the army in two rows.
@@ -794,7 +815,7 @@
   }
 }
 
-:is(.hero-box, .town-box) {
+:is(.hero-box, .town-box, .garrison-box) {
   & .army-slot__count {
     position: absolute;
     inset-inline-end: 2px;
@@ -819,8 +840,8 @@
   }
 }
 
-/* The town box's slots are narrower than the hero box's. */
-.town-box .army-slot__count--word {
+/* These slots are narrower than the hero box's. */
+:is(.town-box, .garrison-box) .army-slot__count--word {
   font-size: 0.5rem;
   letter-spacing: -0.02em;
 }
@@ -869,32 +890,6 @@
     border: 1px solid #2a2d36;
   }
 
-  /* In place of the game's pictures: the hall's roof and the fort's towers tell the level, and
-     the moat under a Citadel's and a Castle's walls. */
-  & .town-box__hall,
-  & .town-box__fort {
-    background-position: 50% 55%;
-    background-size: auto 70%;
-    background-repeat: no-repeat;
-  }
-
-  & .town-box__fort {
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 16'%3E%3Cpath d='M3 15V6h2v2h2V6h2v2h2V6h2v2h2V6h2v9z' fill='rgb(170,165,155)'/%3E%3C/svg%3E");
-  }
-
-  & .town-box__fort[data-level="0"] {
-    opacity: 0.35;
-    filter: grayscale(1);
-  }
-
-  & .town-box__fort[data-level="2"] {
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 19'%3E%3Cpath d='M1 15V6h2v2h2V6h2v2h1V2h4v6h1V6h2v2h2V6h2v9z' fill='rgb(185,180,170)'/%3E%3Cpath d='M0 15.5h20V19H0z' fill='rgb(60,115,185)'/%3E%3C/svg%3E");
-  }
-
-  & .town-box__fort[data-level="3"] {
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 19'%3E%3Cpath d='M1 15V3h3v3h3V5h2V1h2v4h2v1h3V3h3v12z' fill='rgb(205,200,190)'/%3E%3Cpath d='M0 15.5h20V19H0z' fill='rgb(60,115,185)'/%3E%3C/svg%3E");
-  }
-
   & .town-box__income {
     grid-area: income;
     display: grid;
@@ -907,6 +902,20 @@
 
   & .town-box__name {
     grid-area: name;
+  }
+
+  & .town-box__garrison {
+    grid-area: garrison;
+  }
+}
+
+.garrison-box {
+  display: grid;
+  gap: var(--space-xs);
+}
+
+:is(.town-box, .garrison-box) {
+  & :is(.town-box__name, .garrison-box__name) {
     margin: 0;
     padding: 0 var(--space-2xs);
     font-size: var(--font-size-md);
@@ -920,8 +929,7 @@
     white-space: nowrap;
   }
 
-  & .town-box__garrison {
-    grid-area: garrison;
+  & :is(.town-box__garrison, .garrison-box__creatures) {
     display: grid;
     grid-template-columns: repeat(7, minmax(0, 1fr));
     gap: 2px;

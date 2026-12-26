@@ -1,6 +1,7 @@
 import { heroesContent } from '../../game/heroes/content.js'
 import {
   APP_FACT_MONSTER_DEFEATED,
+  APP_UI_NEXT_TOWN_REQUESTED,
   APP_UI_TOWN_SELECTED,
   HEROES_SAVED_FACT_TYPES
 } from './events.js'
@@ -9,16 +10,20 @@ import { registerAdventureCursorModule } from './modules/adventure-cursor.module
 import { registerAdventureOptionsViewModule } from './modules/adventure-options-view.module.js'
 import { registerAdventurePanelHelpModule } from './modules/adventure-panel-help.module.js'
 import { registerAdventureSpellsModule } from './modules/adventure-spells.module.js'
+import { registerAltarOfSacrificeModule } from './modules/altar-of-sacrifice.module.js'
+import { registerAltarOfSacrificeViewModule } from './modules/altar-of-sacrifice-view.module.js'
 import { registerBattleModule } from './modules/battle.module.js'
 import { registerBattleViewModule } from './modules/battle-view.module.js'
 import { registerBlacksmithModule } from './modules/blacksmith.module.js'
 import { registerBlacksmithViewModule } from './modules/blacksmith-view.module.js'
 import { registerComputerPlayersModule } from './modules/computer-players.module.js'
+import { registerDiggingModule } from './modules/digging.module.js'
 import { registerDwellingRecruitViewModule } from './modules/dwelling-recruit-view.module.js'
 import { registerDwellingsModule } from './modules/dwellings.module.js'
 import { registerEagleEyeModule } from './modules/eagle-eye.module.js'
 import { registerGameEndModule } from './modules/game-end.module.js'
 import { registerGameEndViewModule } from './modules/game-end-view.module.js'
+import { registerGarrisonViewModule } from './modules/garrison-view.module.js'
 import { registerGarrisonsModule } from './modules/garrisons.module.js'
 import { registerHeroArmyModule } from './modules/hero-army.module.js'
 import { registerHeroArtifactsModule } from './modules/hero-artifacts.module.js'
@@ -29,9 +34,11 @@ import { registerHeroPanelModule } from './modules/hero-panel.module.js'
 import { registerHeroScreenViewModule } from './modules/hero-screen-view.module.js'
 import { registerHillFortModule } from './modules/hill-fort.module.js'
 import { registerHillFortViewModule } from './modules/hill-fort-view.module.js'
+import { registerHolesViewModule } from './modules/holes-view.module.js'
 import { registerHudModule } from './modules/hud.module.js'
 import { registerInfoBoxModule } from './modules/info-box.module.js'
 import { registerInfoPopupModule } from './modules/info-popup.module.js'
+import { registerKingdomOverviewViewModule } from './modules/kingdom-overview-view.module.js'
 import { registerMageGuildModule } from './modules/mage-guild.module.js'
 import { registerMageGuildViewModule } from './modules/mage-guild-view.module.js'
 import { registerMarketplaceModule } from './modules/marketplace.module.js'
@@ -39,10 +46,15 @@ import { registerMarketplaceViewModule } from './modules/marketplace-view.module
 import { registerMinesModule } from './modules/mines.module.js'
 import { registerMinimapShieldViewModule } from './modules/minimap-shield-view.module.js'
 import { registerMinimapViewModule } from './modules/minimap-view.module.js'
+import { registerMonolithsModule } from './modules/monoliths.module.js'
 import { registerMusicModule } from './modules/music.module.js'
 import { registerOwnerFlagViewModule } from './modules/owner-flag-view.module.js'
+import { registerPuzzleMapModule } from './modules/puzzle-map.module.js'
+import { registerPuzzleMapViewModule } from './modules/puzzle-map-view.module.js'
+import { registerQuestLogViewModule } from './modules/quest-log-view.module.js'
 import { registerRefugeeCampModule } from './modules/refugee-camp.module.js'
 import { registerRevealedPlacesViewModule } from './modules/revealed-places-view.module.js'
+import { registerSavedGamesViewModule } from './modules/saved-games-view.module.js'
 import { registerScenarioInfoModule } from './modules/scenario-info.module.js'
 import { registerScenarioInfoViewModule } from './modules/scenario-info-view.module.js'
 import { registerScholarModule } from './modules/scholar.module.js'
@@ -85,6 +97,7 @@ export const heroesAppContent = Object.freeze({
   // The next of the hero's queued interactions waits for the battle under way to be won.
   queuedInteractionsResumeOn: APP_FACT_MONSTER_DEFEATED,
   heroDeselectedOn: [APP_UI_TOWN_SELECTED],
+  mapRequestsByKey: { T: APP_UI_NEXT_TOWN_REQUESTED },
   savedFactTypes: HEROES_SAVED_FACT_TYPES,
   entityPresentation: Object.freeze({
     getEntityStyle: getEntityLayerStyle,
@@ -110,8 +123,10 @@ export const heroesAppContent = Object.freeze({
     registerTownModule,
     registerTavernModule,
     registerThievesGuildModule,
+    registerMonolithsModule,
     registerMageGuildModule,
     registerMarketplaceModule,
+    registerAltarOfSacrificeModule,
     registerHillFortModule,
     registerUniversityModule,
     registerBlacksmithModule,
@@ -126,6 +141,9 @@ export const heroesAppContent = Object.freeze({
     registerComputerPlayersModule,
     registerGameEndModule,
     registerScenarioInfoModule,
+    registerPuzzleMapModule,
+    registerDiggingModule,
+    registerHolesViewModule,
     registerOwnerFlagViewModule,
     registerGameEndViewModule,
     registerMinimapViewModule,
@@ -140,8 +158,10 @@ export const heroesAppContent = Object.freeze({
     registerInfoBoxModule,
     registerTownListModule,
     registerSystemOptionsModule,
+    registerSavedGamesViewModule,
     registerAdventureOptionsViewModule,
     registerScenarioInfoViewModule,
+    registerPuzzleMapViewModule,
     registerBattleViewModule,
     registerTownScreenViewModule,
     registerTownHallViewModule,
@@ -152,6 +172,8 @@ export const heroesAppContent = Object.freeze({
     registerThievesGuildViewModule,
     registerMageGuildViewModule,
     registerMarketplaceViewModule,
+    registerAltarOfSacrificeViewModule,
+    registerGarrisonViewModule,
     registerHillFortViewModule,
     registerUniversityViewModule,
     registerBlacksmithViewModule,
@@ -159,6 +181,8 @@ export const heroesAppContent = Object.freeze({
     registerHeroScreenViewModule,
     registerSpellBookViewModule,
     registerTownPortalViewModule,
+    registerQuestLogViewModule,
+    registerKingdomOverviewViewModule,
     registerSkeletonTransformerViewModule,
     registerHeroExchangeViewModule,
     registerMusicModule

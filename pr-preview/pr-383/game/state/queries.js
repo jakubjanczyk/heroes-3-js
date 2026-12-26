@@ -80,6 +80,30 @@ export function heroIdAt(state, tile) {
   )
 }
 
+export function boatTile(state, boatId) {
+  return state.boats[boatId]?.tile ?? null
+}
+
+export function boatIdOf(state, heroId) {
+  return (
+    Object.keys(state.boats).find((boatId) => heroId && state.boats[boatId].heroId === heroId) ??
+    null
+  )
+}
+
+export function isAboard(state, heroId) {
+  return boatIdOf(state, heroId) !== null
+}
+
+export function emptyBoatIdAt(state, tile) {
+  return (
+    Object.keys(state.boats).find((boatId) => {
+      const boat = state.boats[boatId]
+      return boat.heroId === null && boat.tile.x === tile.x && boat.tile.y === tile.y
+    }) ?? null
+  )
+}
+
 export function heroIdsOf(state, player) {
   return Object.keys(state.heroes).filter(
     (heroId) => state.heroes[heroId].owner === player && !state.heroes[heroId].removed
@@ -167,20 +191,27 @@ export function unexploredTilesInSight(state, player, center, radius) {
   return count
 }
 
-// The tiles explored since `before`, an earlier state.
-export function tilesExploredSince(before, state, player) {
-  const fog = state.fog
-  const previous = before?.fog?.explored[player]
-  const explored = fog?.explored[player]
-  if (!fog?.enabled || !explored || explored === previous) {
-    return []
-  }
-
+function tilesOnlyExploredIn(explored, other, width) {
   const tiles = []
   for (let index = 0; index < explored.length; index += 1) {
-    if (explored[index] === 1 && previous?.[index] !== 1) {
-      tiles.push({ x: index % fog.width, y: Math.floor(index / fog.width) })
+    if (explored[index] === 1 && other?.[index] !== 1) {
+      tiles.push({ x: index % width, y: Math.floor(index / width) })
     }
   }
   return tiles
+}
+
+// The tiles explored, and those covered again, since `before`, an earlier state.
+export function fogChangesSince(before, state, player) {
+  const fog = state.fog
+  const previous = before?.fog?.explored[player]
+  const current = fog?.explored[player]
+  if (!fog?.enabled || !current || current === previous) {
+    return { explored: [], covered: [] }
+  }
+
+  return {
+    explored: tilesOnlyExploredIn(current, previous, fog.width),
+    covered: previous ? tilesOnlyExploredIn(previous, current, fog.width) : []
+  }
 }
