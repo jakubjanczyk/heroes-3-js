@@ -1,11 +1,4 @@
 import { describeCreatureWindow } from '../../../game/heroes/creature-window.js'
-import { getHeroArmy } from '../../../game/heroes/hero-army.js'
-import { shortExperience } from '../../../game/heroes/hero-experience.js'
-import { specialtyOf } from '../../../game/heroes/hero-specialty.js'
-import { getHeroLuck, getHeroMorale } from '../../../game/heroes/morale-and-luck.js'
-import { getHeroPrimarySkills } from '../../../game/heroes/primary-skills.js'
-import { describeSecondarySkill } from '../../../game/heroes/secondary-skills.js'
-import { getHeroSpellPoints } from '../../../game/heroes/spell-points.js'
 import { heroById } from '../../../game/heroes/state/hero-details.js'
 import { heroIdsOf, heroTile, viewingPlayer } from '../../../game/state/queries.js'
 import {
@@ -26,28 +19,19 @@ import {
 import { defineModule } from '../../modules/shared/module-runtime.js'
 import { renderArtifactPopup, renderDescriptionPopup } from '../presentation/artifacts.js'
 import { renderCreatureWindow, showCreatureWindowUnder } from '../presentation/creature-window.js'
-import { fillArmySlots } from '../presentation/hero-box.js'
 import {
   describeHeroPartMessage,
   explainedPartAt,
-  heroTitle,
   renderHeroPartPopup
 } from '../presentation/hero-explanations.js'
 import { createHoldPopup } from '../presentation/hold-popup.js'
 import {
   FIRST_ARTIFACT_LIST,
-  fillArtifactLists,
   showArtifactList
 } from '../presentation/kingdom-overview-artifacts.js'
-import { showMoraleOrLuck } from '../presentation/morale-and-luck.js'
-import {
-  renderSecondarySkillIcon,
-  secondarySkillStatusText
-} from '../presentation/secondary-skill-icon.js'
-import { showSpecialtyPicture } from '../presentation/specialty-picture.js'
+import { renderHeroRow } from '../presentation/kingdom-overview-hero-row.js'
 
 const PLACES_SHOWN = 4
-const DEFAULT_HERO_NAME = 'Hero'
 const DEFAULT_LONG_PRESS_MS = 500
 
 function statusSourceAt(target) {
@@ -64,87 +48,12 @@ export const registerKingdomOverviewViewModule = defineModule(
     let popup = null
     const pickedArtifactLists = new Map()
 
-    function renderLabelledIcon(name) {
-      const icon = renderSecondarySkillIcon(document, { name })
-      icon.setAttribute('role', 'img')
-      icon.setAttribute('aria-label', name)
-      return icon
-    }
-
-    function renderValue(text) {
-      const value = document.createElement('span')
-      value.className = 'kingdom-overview__value'
-      value.textContent = text
-      return value
-    }
-
-    function showSpecialty(row, hero) {
-      const name = specialtyOf(hero, definitions)?.name
-      if (!name) {
-        return
-      }
-      const box = row.querySelector('.kingdom-overview__specialty')
-      box.dataset.explains = 'specialty'
-      box.dataset.status = 'View Special Ability Info'
-      const picture = box.querySelector('.specialty-picture')
-      showSpecialtyPicture(picture, document, hero, definitions)
-      if (picture.hidden) {
-        picture.replaceWith(renderLabelledIcon(name))
-      }
-    }
-
-    function showSecondarySkills(row, hero) {
-      const places = row.querySelectorAll('.kingdom-overview__secondary-skills > li')
-      for (const [index, skill] of (hero.secondarySkills ?? []).entries()) {
-        const described = describeSecondarySkill(skill, definitions)
-        const { name, levelName } = described
-        const place = places[index]
-        place.dataset.explains = 'secondarySkill'
-        place.dataset.skillIndex = String(index)
-        place.dataset.status = secondarySkillStatusText(described)
-        place.append(renderLabelledIcon(name), renderValue(levelName))
-      }
-    }
-
-    function showPrimarySkills(row, hero) {
-      for (const { key, value } of getHeroPrimarySkills({ entity: hero, definitions })) {
-        row.querySelector(`[data-skill="${key}"] .kingdom-overview__value`).textContent =
-          String(value)
-      }
-    }
-
-    function showMoraleAndLuck(row, hero) {
-      const morale = getHeroMorale({ entity: hero, definitions })
-      const luck = getHeroLuck({ entity: hero, definitions })
-      showMoraleOrLuck(row.querySelector('.kingdom-overview__morale'), document, 'morale', morale)
-      showMoraleOrLuck(row.querySelector('.kingdom-overview__luck'), document, 'luck', luck)
-    }
-
     function renderHero(heroId) {
-      const hero = heroById(state.get(), heroId)
-      const name = hero.name ?? DEFAULT_HERO_NAME
-      const row = document
-        .getElementById('kingdom-overview-hero-template')
-        .content.firstElementChild.cloneNode(true)
-      const portrait = row.querySelector('.kingdom-overview__portrait')
-      row.dataset.heroId = heroId
-      portrait.setAttribute('aria-label', name)
-      portrait.dataset.status = heroTitle(hero, definitions)
-      portrait.textContent = name.charAt(0)
-      row.querySelector('.kingdom-overview__name').textContent = name
-      const { value, max } = getHeroSpellPoints({ entity: hero, definitions })
-      row.querySelector('.kingdom-overview__spell-points').textContent = `${value}/${max}`
-      row.querySelector('.kingdom-overview__experience').textContent = shortExperience(
-        hero.experience ?? 0
-      )
-      showPrimarySkills(row, hero)
-      showMoraleAndLuck(row, hero)
-      showSpecialty(row, hero)
-      showSecondarySkills(row, hero)
-      fillArmySlots(document, row, getHeroArmy({ entity: hero, definitions }))
-      fillArtifactLists(document, row, hero, definitions)
-      showArtifactList(row, pickedArtifactLists.get(heroId) ?? FIRST_ARTIFACT_LIST)
-      return row
+      return renderHeroRow(document, {
+        hero: heroById(state.get(), heroId),
+        definitions,
+        shownArtifacts: pickedArtifactLists.get(heroId) ?? FIRST_ARTIFACT_LIST
+      })
     }
 
     function heroOfRowAt(target) {
