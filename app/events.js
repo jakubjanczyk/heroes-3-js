@@ -121,6 +121,7 @@ export const APP_COMMAND_REFUGEE_CAMP_VISIT_REQUESTED = 'command.refugeeCamp.vis
 export const APP_COMMAND_MONOLITH_ENTER_REQUESTED = 'command.monolith.enter.requested'
 export const APP_COMMAND_THIEVES_GUILD_OPEN_REQUESTED = 'command.thievesGuild.open.requested'
 export const APP_COMMAND_SCENARIO_INFO_OPEN_REQUESTED = 'command.scenarioInfo.open.requested'
+export const APP_COMMAND_PUZZLE_MAP_OPEN_REQUESTED = 'command.puzzleMap.open.requested'
 export const APP_COMMAND_TOWN_GARRISON_STACK_MOVE_REQUESTED =
   'command.town.garrisonStackMove.requested'
 
@@ -231,6 +232,8 @@ export const APP_FACT_MAP_OBJECT_VISITED = 'fact.mapObject.visited'
 // The values a map object rolls once per game or once per week, such as a Witch Hut's skill.
 export const APP_FACT_MAP_OBJECT_VALUES_ROLLED = 'fact.mapObject.values.rolled'
 export const APP_FACT_MAP_REVEALED = 'fact.map.revealed'
+// The Grail's tile, and how far from the middle of the puzzle map its cross stands.
+export const APP_FACT_GRAIL_BURIED = 'fact.grail.buried'
 export const APP_FACT_HERO_BONUS_OBJECT_VISITED = 'fact.hero.bonusObject.visited'
 export const APP_FACT_QUEST_COMPLETED = 'fact.quest.completed'
 export const APP_FACT_HERO_SPELL_POINTS_RESTORED = 'fact.hero.spellPoints.restored'
@@ -330,6 +333,7 @@ export const APP_UI_DWELLING_RECRUIT_UPDATED = 'ui.dwelling.recruit.updated'
 export const APP_UI_TAVERN_UPDATED = 'ui.tavern.updated'
 export const APP_UI_THIEVES_GUILD_UPDATED = 'ui.thievesGuild.updated'
 export const APP_UI_SCENARIO_INFO_UPDATED = 'ui.scenarioInfo.updated'
+export const APP_UI_PUZZLE_MAP_UPDATED = 'ui.puzzleMap.updated'
 export const APP_UI_MAGE_GUILD_UPDATED = 'ui.mageGuild.updated'
 export const APP_UI_GARRISON_OPEN_REQUESTED = 'ui.garrison.openRequested'
 export const APP_UI_GARRISON_UPDATED = 'ui.garrison.updated'
@@ -411,6 +415,7 @@ const APP_PERSISTED_FACT_TYPES = new Set([
   APP_FACT_MAP_OBJECT_VISITED,
   APP_FACT_MAP_OBJECT_VALUES_ROLLED,
   APP_FACT_MAP_REVEALED,
+  APP_FACT_GRAIL_BURIED,
   APP_FACT_HERO_BONUS_OBJECT_VISITED,
   APP_FACT_QUEST_COMPLETED,
   APP_FACT_HERO_SPELL_POINTS_RESTORED,

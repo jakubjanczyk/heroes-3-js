@@ -66,14 +66,14 @@ async function conditionsOf(scenario) {
 
 describe('scenario info behavior', () => {
   describe('adventure options', () => {
-    test('the Adventure options button opens Adventure Options with only View Scenario Info and Okay working', async () => {
+    test('the Adventure options button opens Adventure Options with only View Puzzle, View Scenario Info and Okay working', async () => {
       const { user } = await setupApp(aGame(aRedHero()))
 
       await openAdventureOptions(user)
 
       expect(readAdventureOptionsButtons()).toEqual([
         { name: 'View World', disabled: true },
-        { name: 'View Puzzle', disabled: true },
+        { name: 'View Puzzle', disabled: false },
         { name: 'Dig', disabled: true },
         { name: 'View Scenario Info', disabled: false },
         { name: 'Replay Opponent Turn', disabled: true },

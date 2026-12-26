@@ -1259,7 +1259,7 @@ See `docs/notes/2026-12-25-monoliths.md`.
 
 ### 7.11 The Grail
 See `docs/notes/2026-12-26-grail.md`.
-- [ ] 7.11.1 **Obelisks and the puzzle map**: each obelisk visited uncovers more of the puzzle map, which shows where the Grail is buried; View Puzzle in Adventure Options; the Thieves' Guild's Obelisks Found row
+- [x] 7.11.1 **Obelisks and the puzzle map**: each obelisk visited uncovers more of the puzzle map, which shows where the Grail is buried; View Puzzle in Adventure Options; the Thieves' Guild's Obelisks Found row
 - [ ] 7.11.2 **Digging**: takes all of a hero's movement points (none spent that day) and a free backpack slot; only the buried spot gives the Grail. It is carried like an artifact, and lost if its hero retreats, surrenders or is beaten
 - [ ] 7.11.3 **The Grail building**: taken into a town, the Grail builds it: +5000 gold a day and +50% creature growth, plus Castle's Colossus (+2 morale for all the owner's heroes). It counts as a structure for the arrow towers (5.10.9b) and in the score (8.5.5)
 - [ ] 7.11.4 The other factions' Grail bonuses (6.5)

@@ -881,7 +881,7 @@
           <h2 class="window-title">Adventure Options</h2>
           <div class="adventure-options__actions">
             <button class="adventure-options__button" type="button" aria-label="View World" title="View World (not available yet)" disabled>View World</button>
-            <button class="adventure-options__button" type="button" aria-label="View Puzzle" title="View Puzzle (not available yet)" disabled>View Puzzle</button>
+            <button class="adventure-options__button" type="button" data-adventure-options-action="puzzle" aria-label="View Puzzle" aria-keyshortcuts="P" title="See the map of the buried object (P)">View Puzzle</button>
             <button class="adventure-options__button" type="button" aria-label="Dig" title="Dig (not available yet)" disabled>Dig</button>
             <button class="adventure-options__button" type="button" data-adventure-options-action="scenario-info" aria-label="View Scenario Info" title="View information about the current scenario">View Scenario Info</button>
             <button class="adventure-options__button" type="button" aria-label="Replay Opponent Turn" title="Replay Opponent Turn (not available yet)" disabled>Replay Opponent Turn</button>
@@ -961,6 +961,60 @@
               <div class="scenario-info__difficulty-rating"><dt>Rating:</dt><dd class="scenario-info__rating"></dd></div>
             </dl>
             <button class="scenario-info__back" type="button" data-scenario-info-action="back" aria-label="Back" aria-keyshortcuts="Escape Enter" title="Return to the previous screen.">Back</button>
+          </div>
+        </section>
+      </div>
+    </template>
+
+    <!--
+      The puzzle map: 19 x 17 tiles of the map around the Grail, 10 units each, under 48 pieces of
+      one painted landscape; the title and Okay on the panel beside it.
+    -->
+    <template id="puzzle-map-template">
+      <div class="puzzle-map-backdrop" tabindex="-1">
+        <section class="puzzle-map message-box" role="dialog" aria-modal="true" aria-labelledby="puzzle-map-title" tabindex="-1">
+          <div class="puzzle-map__board">
+            <div class="puzzle-map__terrain"></div>
+            <svg class="puzzle-map__picture" viewBox="0 0 190 170" aria-hidden="true">
+              <defs>
+                <linearGradient id="puzzle-map-sky" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stop-color="#3f6f9c" /><stop offset="0.6" stop-color="#a9c3c4" /><stop offset="1" stop-color="#f0d9a4" />
+                </linearGradient>
+                <linearGradient id="puzzle-map-meadow" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stop-color="#8b9440" /><stop offset="1" stop-color="#3d5022" />
+                </linearGradient>
+                <pattern id="puzzle-map-scene" patternUnits="userSpaceOnUse" width="190" height="170">
+                  <rect width="190" height="100" fill="url(#puzzle-map-sky)" />
+                  <circle cx="148" cy="30" r="10" fill="#fbeec0" />
+                  <path fill="#f2ead8" opacity="0.8" d="M14 28q6-9 15-5q6-8 15-1q9-2 11 6zM96 18q5-7 12-4q6-6 12 0q8-1 9 4zM120 50q5-6 12-3q7-5 13 1q7 0 8 4z" />
+                  <path fill="#7389a0" d="M0 78L22 48L40 68L66 34L92 72L118 44L142 70L166 46L190 72V110H0Z" />
+                  <path fill="#e9eef0" d="M66 34L78 52L70 49L65 56L58 47L54 50ZM118 44L127 54L119 52L112 57L109 53ZM22 48L29 56L22 55L16 57Z" />
+                  <path fill="#5d7a4a" d="M0 90Q40 68 90 80T190 78V120H0Z" />
+                  <g stroke="#4a4234" stroke-width="0.6">
+                    <path fill="#c9bfa6" d="M72 84V58h4v3h4v-3h4v3h4v-3h4v3h4v-3h4v3h4v-3h4v3h4v-3h4V84Z" />
+                    <path fill="#ddd3b8" d="M64 86V48h3v3h4v-3h4v3h3V86ZM110 86V44h3v3h4v-3h4v3h3V86ZM86 84V36h3v3h5v-3h5v3h3V84Z" />
+                    <path fill="#9d3b2e" d="M94 36V24l10 4l-10 4M71 48V38l8 3l-8 3M117 44V34l8 3l-8 3" />
+                    <path fill="#3b2c1e" d="M90 84V72a4.5 4.5 0 0 1 9 0V84ZM69.5 60h3v6h-3zM115.5 57h3v6h-3zM92.5 48h3v7h-3z" />
+                  </g>
+                  <path fill="#33502f" d="M4 82l3.6 7.1h-7.1z M4 86.2l5.2 7.1h-10.3z M4 90.5l6.5 7.1h-12.9z M13 79l4.0 8.0h-7.9z M13 83.8l5.8 8.0h-11.6z M13 88.5l7.2 8.0h-14.4z M22 86l3.1 6.3h-6.3z M22 89.8l4.6 6.3h-9.1z M22 93.5l5.7 6.3h-11.4z M31 84l2.9 5.9h-5.9z M31 87.5l4.3 5.9h-8.5z M31 91.0l5.3 5.9h-10.6z M40 79l4.0 8.0h-7.9z M40 83.8l5.8 8.0h-11.6z M40 88.5l7.2 8.0h-14.4z M49 85l3.6 7.1h-7.1z M49 89.2l5.2 7.1h-10.3z M49 93.5l6.5 7.1h-12.9z M58 82l3.3 6.7h-6.7z M58 86.0l4.9 6.7h-9.7z M58 90.0l6.1 6.7h-12.2z M67 84l3.8 7.6h-7.5z M67 88.5l5.5 7.6h-10.9z M67 93.0l6.8 7.6h-13.7z M76 85l3.1 6.3h-6.3z M76 88.8l4.6 6.3h-9.1z M76 92.5l5.7 6.3h-11.4z M85 81l3.6 7.1h-7.1z M85 85.2l5.2 7.1h-10.3z M85 89.5l6.5 7.1h-12.9z M94 86l2.7 5.5h-5.4z M94 89.2l4.0 5.5h-7.9z M94 92.5l4.9 5.5h-9.9z M103 86l3.6 7.1h-7.1z M103 90.2l5.2 7.1h-10.3z M103 94.5l6.5 7.1h-12.9z M112 84l3.3 6.7h-6.7z M112 88.0l4.9 6.7h-9.7z M112 92.0l6.1 6.7h-12.2z M121 82l3.6 7.1h-7.1z M121 86.2l5.2 7.1h-10.3z M121 90.5l6.5 7.1h-12.9z M130 82l3.8 7.6h-7.5z M130 86.5l5.5 7.6h-10.9z M130 91.0l6.8 7.6h-13.7z M139 80l3.8 7.6h-7.5z M139 84.5l5.5 7.6h-10.9z M139 89.0l6.8 7.6h-13.7z M148 84l4.0 8.0h-7.9z M148 88.8l5.8 8.0h-11.6z M148 93.5l7.2 8.0h-14.4z M157 86l3.3 6.7h-6.7z M157 90.0l4.9 6.7h-9.7z M157 94.0l6.1 6.7h-12.2z M166 83l3.3 6.7h-6.7z M166 87.0l4.9 6.7h-9.7z M166 91.0l6.1 6.7h-12.2z M175 84l3.6 7.1h-7.1z M175 88.2l5.2 7.1h-10.3z M175 92.5l6.5 7.1h-12.9z M184 81l3.6 7.1h-7.1z M184 85.2l5.2 7.1h-10.3z M184 89.5l6.5 7.1h-12.9z" />
+                  <path fill="url(#puzzle-map-meadow)" d="M0 102Q50 90 96 98T190 98V170H0Z" />
+                  <path fill="#c8ad74" d="M92 84Q98 96 88 106Q70 120 92 134Q112 148 96 170H142Q146 146 116 130Q94 118 106 106Q114 96 98 84Z" />
+                  <path fill="#5f93ab" d="M190 112Q160 108 148 118Q140 128 160 132Q180 134 190 146Z" />
+                  <path fill="none" stroke="#a9cbd3" d="M156 118q8-3 16 0M164 126q10-3 20 1M176 134q6-1 12 3" />
+                  <path fill="#23391f" d="M8 100l9.6 19.3h-19.2z M8 111.5l14.0 19.3h-28.0z M8 123.0l17.5 19.3h-35.0z M24 104l7.1 14.3h-14.2z M24 112.5l10.3 14.3h-20.7z M24 121.0l12.9 14.3h-25.8z M172 100l8.4 16.8h-16.7z M172 110.0l12.2 16.8h-24.3z M172 120.0l15.2 16.8h-30.4z M186 98l10.9 21.8h-21.7z M186 111.0l15.8 21.8h-31.6z M186 124.0l19.8 21.8h-39.5z M156 106l5.4 10.9h-10.9z M156 112.5l7.9 10.9h-15.8z M156 119.0l9.9 10.9h-19.8z" />
+                  <path fill="#6e675b" d="M36 160q2-16 16-15q14-4 18 9q6 2 5 8ZM136 164q3-10 12-9q10-1 12 9Z" />
+                  <path fill="#938b7b" d="M40 156q4-10 13-9q8-1 11 5q-14-2-24 4ZM140 161q3-5 9-4q5 0 7 3q-9-2-16 1Z" />
+                  <path fill="#d8b64c" d="M20 158h2v2h-2zM28 164h2v2h-2zM12 164h2v2h-2zM82 150h2v2h-2zM78 160h2v2h-2zM166 158h2v2h-2zM174 164h2v2h-2z" />
+                </pattern>
+              </defs>
+              <g class="puzzle-map__pieces" fill="url(#puzzle-map-scene)"></g>
+            </svg>
+          </div>
+          <div class="puzzle-map__panel">
+            <h2 class="window-title" id="puzzle-map-title">Puzzle Map</h2>
+            <button class="building-window__button" type="button" data-puzzle-map-action="okay" aria-label="Okay" aria-keyshortcuts="Enter Escape" title="Okay (Enter)">
+              <svg class="town-hall__check" viewBox="0 0 24 16" aria-hidden="true"><path d="M5 8.5 L9.5 13 L19 3" /></svg>
+            </button>
           </div>
         </section>
       </div>
