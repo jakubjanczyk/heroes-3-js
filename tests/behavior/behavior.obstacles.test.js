@@ -95,7 +95,7 @@ describe('obstacles', () => {
 
     await hoverTile(user, 4, 2)
 
-    expectStatusBarText('Grass')
+    expectStatusBarText('Grass (digging ok)')
   })
 
   test("shows the obstacle's name in the right-click popup", async () => {

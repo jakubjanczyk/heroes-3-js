@@ -1,6 +1,8 @@
 import { sameTile } from '../../engine/tile-utils.js'
 import { FOOTPRINT_BLOCKER_KIND } from '../../game/footprint-utils.js'
+import { isDiggableGround } from '../../game/heroes/digging.js'
 import { heroById } from '../../game/heroes/state/hero-details.js'
+import { isHoleAt } from '../../game/heroes/state/holes.js'
 import { garrisonCreatures, monsterCount } from '../../game/heroes/state/map-objects.js'
 import { townGarrison } from '../../game/heroes/state/towns.js'
 import { heroEntity } from '../../game/state/queries.js'
@@ -69,8 +71,13 @@ export function createMapObjects(gameState) {
       }
       return withState(state, mapEntities.byId(entityId))
     },
-    getTerrainName(tile) {
-      return map.getTerrainType(tile).name
+    getGroundAt(tile) {
+      const state = gameState.get()
+      return {
+        terrainName: map.getTerrainType(tile).name,
+        isHole: isHoleAt(state, tile),
+        isDiggable: isDiggableGround(state, map, tile)
+      }
     }
   }
 }
