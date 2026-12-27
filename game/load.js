@@ -120,7 +120,6 @@ function normalizeStaticUrl(url) {
 
 export async function loadGame({
   fetch,
-  customizeScenario,
   terrainTypes,
   primarySkills,
   scenarioUrl = '/scenarios/scenario.json',
@@ -134,7 +133,7 @@ export async function loadGame({
   const normalizedDataBaseUrl = normalizeStaticUrl(dataBaseUrl)
 
   const [
-    originalScenario,
+    scenario,
     hero,
     heroClasses,
     monsters,
@@ -181,7 +180,6 @@ export async function loadGame({
     fetchJsonOrEmpty(fetch, `${normalizedDataBaseUrl}/battle-obstacles.json`)
   ])
 
-  const scenario = customizeScenario?.(originalScenario) ?? originalScenario
   const map = createMap(scenario.terrain, terrainTypes)
   assertKnownTerrainCodes(scenario.terrain, map)
   assertEntitiesOnPassableTiles(scenario, map)

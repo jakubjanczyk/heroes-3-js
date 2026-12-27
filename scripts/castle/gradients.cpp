@@ -1,5 +1,4 @@
 #include "light.h"
-#include "plumage.h"
 
 using Byte = unsigned char;
 static Byte source[1500000];
@@ -31,8 +30,6 @@ static void pigment(int code, int x, int y, bool land, int season) {
   int light = (3 * r + 5 * g + 2 * b) / 10;
   auto c = season < 0 ? Color((r << 16) | (g << 8) | b)
                       : shade(light, r - g, b - g, x, y, land, season);
-  if (season == -2)
-    c = plumageColor(x, y, light);
   put('#');
   for (int shift = 20; shift >= 0; shift -= 4)
     put("0123456789abcdef"[(c >> shift) & 15]);

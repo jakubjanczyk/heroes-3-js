@@ -54,7 +54,7 @@ function checkCastle(parts) {
 }
 
 function render(parts, season) {
-  const module = new WebAssembly.Module(readFileSync('app/heroes/creator/gradient.wasm'))
+  const module = new WebAssembly.Module(readFileSync('app/heroes/gradients/gradient.wasm'))
   const wasm = new WebAssembly.Instance(module).exports
   for (const { id, pose, height, drawing, bytes } of parts) {
     assert(bytes.length <= wasm.output() - wasm.input(), `${id} exceeds the renderer input buffer.`)

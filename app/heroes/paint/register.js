@@ -1,7 +1,7 @@
 import { sizes } from '../presentation/castle-sites.js'
 import { brush } from './brush.js'
 import { building } from './buildings.js'
-import { colors, creature } from './creatures.js'
+import { creature } from './creatures.js'
 import { landmark } from './objects.js'
 import { courtyard, landscape } from './terrain.js'
 
@@ -50,24 +50,12 @@ registerPaint(
   'castle-creature',
   class {
     static get inputProperties() {
-      return ['--unit', '--pose', '--portrait', ...colors.map((key) => `--griffin-${key}`)]
+      return ['--unit', '--pose', '--portrait']
     }
     paint(ctx, size, props) {
       const id = property(props, 'unit').toUpperCase()
-      const recipe = {}
-      if (id === 'GRIFFIN')
-        for (const key of colors) {
-          const value = property(props, `griffin-${key}`)
-          if (value) recipe[key] = key === 'pattern' ? Number(value) : value
-        }
       ctx.scale(size.width / 64, size.height / 64)
-      creature(
-        brush(ctx),
-        id,
-        Number(property(props, 'pose')),
-        property(props, 'portrait') === '1',
-        recipe
-      )
+      creature(brush(ctx), id, Number(property(props, 'pose')), property(props, 'portrait') === '1')
     }
   }
 )

@@ -116,7 +116,7 @@ function compile(directory, selected) {
 function saveUnits(core, moves, selected) {
   writeDrawing('units', core)
   writeDrawing('motion', moves)
-  mkdirSync('app/heroes/creator/motion', { recursive: true })
+  mkdirSync('app/heroes/gradients/motion', { recursive: true })
   for (const { id } of creatures) {
     if (selected && id !== selected) continue
     const frames = moves.filter((piece) => piece.id === id)

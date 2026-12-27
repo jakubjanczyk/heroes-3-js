@@ -5,7 +5,7 @@ description: Create or revise creature sprites, Castle building layers and map p
 
 Use the [asset workshop](../../../docs/notes/asset-workshop.md) and its style guide. Run commands at the repository root. Keep original authoring files outside the website. Use original artwork and the existing WebAssembly and CSS renderer. Keep runtime images, SVG and canvas out of these assets.
 
-1. Find the ID in `game/data/monsters.json`, `app/heroes/presentation/castle-sites.js` or the workshop’s five prop slots. For a standard Griffin colour variation use Griffin Studio. Keep game rules separate.
+1. Find the ID in `game/data/monsters.json`, `app/heroes/presentation/castle-sites.js` or the workshop’s five prop slots. Keep game rules separate.
 2. Run `npm run art -- init ID ../art`. Reuse an existing draft if one exists. Before drawing or revising anything, find and visually inspect the original Heroes of Might and Magic III asset in each relevant view. Follow the [reference checklist](../../../docs/notes/asset-workshop.md#original-game-references) even for an older brief. Record sources, the exact variant, observations and missing views. Our gallery is a secondary consistency check.
 3. Compare the closest two existing silhouettes in the gallery. Use the generated palette and row strings for a text-only source. Draw ready or the complete building first. Compare the smallest size before adding detail.
 4. For creatures, complete all nine named drawings. Keep the same body proportions and connected joints. For cutouts, draw hidden walls and foundations. For props, preserve the pivot and any flag clearance. The [creature notes](../../../docs/notes/creature-art.md) explain the two Griffin map exceptions and the horse rig.

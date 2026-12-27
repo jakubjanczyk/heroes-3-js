@@ -99,7 +99,7 @@ function packStops(offsets, colors) {
   return Buffer.concat([header, Buffer.from(offsets), indices])
 }
 export function readDrawing(name) {
-  const file = gunzipSync(readFileSync(`app/heroes/creator/${name}.gradients.gz`))
+  const file = gunzipSync(readFileSync(`app/heroes/gradients/${name}.gradients.gz`))
   let offset = 4 + file.readUInt32LE(0)
   const entries = JSON.parse(file.toString('utf8', 4, offset))
   return entries.map(({ length, ...piece }) => {
@@ -121,6 +121,6 @@ export function packDrawing(parts) {
 
 export function writeDrawing(name, parts) {
   const bundle = packDrawing(parts)
-  writeFileSync(`app/heroes/creator/${name}.gradients.gz`, bundle)
+  writeFileSync(`app/heroes/gradients/${name}.gradients.gz`, bundle)
   console.log(name, parts.length, bundle.length)
 }

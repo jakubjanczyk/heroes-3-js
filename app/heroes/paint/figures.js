@@ -20,7 +20,7 @@ function wing(b, x, y, spread, plumage, tip) {
 
 export function griffin(b, pose, colors = {}) {
   const { polygon, line, oval, gradient, rect } = b
-  const { coat = '#b77432', wings = '#9c5824', crest = '#ffe6a4', pattern = 0 } = colors
+  const { coat = '#b77432', wings = '#9c5824', crest = '#ffe6a4', stripes = 0 } = colors
   const body = gradient(18, 31, 0, 19, crest, coat, '#442329')
   const spread = [-0.3, 0.35, -0.65, -1.13, -0.1, 0.24, 0, -0.17][pose] ?? 0
   line(ink, 2.4, 19, 40, 9, 47, 3, 38, 5, 29)
@@ -41,7 +41,7 @@ export function griffin(b, pose, colors = {}) {
   oval(ink, 31, 41, 20, 10)
   oval(body, 31, 40, 19, 10)
   oval(body, 20, 43, 8, 7)
-  markings(b, pattern, crest)
+  for (let i = 0; i < stripes; i++) line('#4d291b', 1.7, 16 + 3 * i, 40, 19 + 3 * i, 46)
   const reach = pose === 4 ? 3 : 0
   polygon(ink, 33, 40, 39, 25, 48 + reach, 28, 51, 42, 45, 48, 38, 49)
   polygon(
@@ -242,22 +242,6 @@ function sleeve(b, pose, monk, archer, robe, light) {
     oval(gradient(24, 22, 0, 9, '#fffae7', '#8d99a7', '#252838'), 24, 24, 6, 5)
     line(gilt, 1, 19, 26, 29, 27)
   }
-}
-
-function markings({ line, oval }, pattern, crest) {
-  if (pattern === 1) {
-    for (let i = 0; i < 3; i++) line('#4d291b', 1.7, 16 + 3 * i, 40, 19 + 3 * i, 46)
-  }
-  if (pattern === 2) {
-    for (const [x, y] of [
-      [15, 41],
-      [19, 44],
-      [23, 40],
-      [24, 46]
-    ])
-      oval('#502b21', x, y, 1.4, 1.6)
-  }
-  if (pattern === 3) line(crest, 2, 15, 41, 20, 46, 26, 40)
 }
 
 function polearm(b, id, strike) {

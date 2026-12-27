@@ -8,19 +8,9 @@ const watch = [
   [70, 7],
   [86, 0]
 ]
-const flap = [
-  [64, 1],
-  [69, 2],
-  [74, 3],
-  [78, 2],
-  [82, 1],
-  [86, 0]
-]
-
-function stagger(frames) {
+function stagger() {
   return Array.from({ length: phases }, (_, index) => ({
     offset: (index * cycle) / phases,
-    frames,
     sprites: new Set(),
     pose: 0
   }))
@@ -50,7 +40,7 @@ function advance(group, now, running) {
   let pose = 0
   let delay = Infinity
   if (running && group.sprites.size) {
-    for (const [percent, next] of group.frames) {
+    for (const [percent, next] of watch) {
       const remaining = (percent * cycle) / 100 - time
       if (remaining > 0) {
         delay = remaining
@@ -58,7 +48,7 @@ function advance(group, now, running) {
       }
       pose = next
     }
-    if (delay === Infinity) delay = cycle - time + (group.frames[0][0] * cycle) / 100
+    if (delay === Infinity) delay = cycle - time + (watch[0][0] * cycle) / 100
   }
   if (pose !== group.pose) {
     group.pose = pose
@@ -72,9 +62,7 @@ export function mapAnimations(layer) {
   const document = layer.ownerDocument
   const view = document.defaultView
   const reduced = view.matchMedia('(prefers-reduced-motion: reduce)')
-  const guards = stagger(watch)
-  const custom = document.documentElement.hasAttribute('data-custom-griffin') && stagger(flap)
-  const groups = custom ? guards.concat(custom) : guards
+  const groups = stagger()
   let timer
 
   function sync() {
@@ -91,12 +79,11 @@ export function mapAnimations(layer) {
     change(sprite, visible) {
       const { sprite: kind, tileX, tileY } = sprite.dataset
       if (!kind || !sprite.classList.contains('entity--monster')) return
-      if (kind === 'royal_griffin' || (kind === 'griffin' && !custom)) {
+      if (kind === 'royal_griffin' || kind === 'griffin') {
         flock.change(sprite, visible)
         return
       }
-      const sequence = kind === 'griffin' ? custom : guards
-      const group = sequence[phaseAt(Number(tileX), Number(tileY))]
+      const group = groups[phaseAt(Number(tileX), Number(tileY))]
       if (visible && document.documentElement.hasAttribute('data-unit-fallback')) {
         sprite.style.setProperty('--watch-delay', `-${group.offset}ms`)
       }

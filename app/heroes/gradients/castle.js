@@ -1,6 +1,5 @@
 import { sizes } from '../presentation/castle-sites.js'
 import { creatures } from '../presentation/creatures/index.js'
-import { parseRecipe } from './recipe.js'
 
 const preparations = new WeakMap()
 
@@ -27,11 +26,7 @@ function gradients(view, name, { season, ids } = {}) {
       worker.terminate()
       reject(error)
     }
-    const recipe =
-      name === 'units'
-        ? parseRecipe(new URLSearchParams(view.location.search).get('griffin'))
-        : null
-    worker.postMessage({ name, season, recipe, ids })
+    worker.postMessage({ name, season, ids })
   })
 }
 

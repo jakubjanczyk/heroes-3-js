@@ -122,7 +122,7 @@ function filesFor(spec, source) {
   const changes = compile(spec, source)
   checkArt(roster, changes)
   for (const [name, parts] of changes)
-    files.set(`app/heroes/creator/${name}.gradients.gz`, packDrawing(parts))
+    files.set(`app/heroes/gradients/${name}.gradients.gz`, packDrawing(parts))
   return files
 }
 
@@ -132,14 +132,13 @@ function preview(spec) {
   execFileSync(process.execPath, ['scripts/build-site.mjs', root, '--without-music'])
   const base = `http://localhost:8080/${root}/`
   const page = spec.kind === 'castle' ? 'buildings.html' : 'art.html'
-  if (spec.kind === 'castle')
-    writeFileSync(
-      join(root, 'app/heroes/creator', page),
-      readFileSync('scripts/castle/buildings.html')
-    )
+  writeFileSync(
+    join(root, 'app/heroes/gradients', page),
+    readFileSync(join('scripts/castle', page))
+  )
   const hash = spec.kind === 'object' ? 'objects' : spec.id
   console.log(
-    `Run npm run dev:static and open ${base}app/heroes/creator/${page}#${hash}\nGame copy: ${base}`
+    `Run npm run dev:static and open ${base}app/heroes/gradients/${page}#${hash}\nGame copy: ${base}`
   )
   return root
 }
