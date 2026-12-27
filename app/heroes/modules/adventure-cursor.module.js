@@ -11,7 +11,7 @@ import { isGarrison, isTown } from '../../../game/heroes/entity-kinds.js'
 import { heroById } from '../../../game/heroes/state/hero-details.js'
 import { isGarrisonDefendedAgainst } from '../../../game/heroes/state/map-objects.js'
 import { isDefendedAgainst, isViewingPlayersTown } from '../../../game/heroes/state/towns.js'
-import { heroOwner, isTileExplored, viewingPlayer } from '../../../game/state/queries.js'
+import { heroOwner, isAboard, isTileExplored, viewingPlayer } from '../../../game/state/queries.js'
 import { createHeroRoutes } from '../../../game/systems/hero-routes.js'
 import {
   APP_FACT_ENTITY_REMOVED,
@@ -127,6 +127,16 @@ export const registerAdventureCursorModule = defineModule(
       return isTown(entity) && isDefendedAgainst(current, entity.id, viewingPlayer(current))
     }
 
+    function boatActionOn(tile) {
+      const { boards, lands } = heroRoutes.boardingOrLanding(tile)
+      if (lands) {
+        return ADVENTURE_CURSOR.LAND
+      }
+      return boards || isAboard(state.get(), heroRoutes.getHero()?.id)
+        ? ADVENTURE_CURSOR.SAIL
+        : null
+    }
+
     function showCursorForRoute() {
       const path = routePlanner.planRoute(hoveredTile)
       const pathToBattle = path ? routePlanner.getPathToBattle(path) : null
@@ -139,7 +149,8 @@ export const registerAdventureCursorModule = defineModule(
           entity,
           travelDays,
           attacks: Boolean(pathToBattle) || hasGarrisonToFight(entity),
-          isOwnHero: isOwnHero(entity)
+          isOwnHero: isOwnHero(entity),
+          boatAction: boatActionOn(hoveredTile)
         })
       )
     }
