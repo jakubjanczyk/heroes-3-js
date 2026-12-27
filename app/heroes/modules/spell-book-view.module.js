@@ -1,4 +1,4 @@
-import { canHeroCastOnMap } from '../../../game/heroes/adventure-spells.js'
+import { canCastOnMap } from '../../../game/heroes/adventure-spells.js'
 import { sacrificeTargetIds } from '../../../game/heroes/battle-sacrifice.js'
 import { canCastInBattle } from '../../../game/heroes/battle-spells.js'
 import { fightsFor } from '../../../game/heroes/battle-stats.js'
@@ -286,7 +286,7 @@ export const registerSpellBookViewModule = defineModule(
         emit(APP_UI_BATTLE_SPELL_PICKED, { spellId: spell.id, spellName: spell.name, targeting })
         return
       }
-      if (!inBattle && !isInTown && canHeroCastOnMap(state.get(), heroId, definition)) {
+      if (!inBattle && !isInTown && canCastOnMap(definition)) {
         const caster = heroId
         close()
         emit(APP_UI_ADVENTURE_SPELL_PICKED, {})

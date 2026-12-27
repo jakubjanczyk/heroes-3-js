@@ -13,6 +13,10 @@ function getTownPortalWindow() {
   return screen.getByRole('dialog', { name: 'Town Portal' })
 }
 
+export function queryTownPortalWindow() {
+  return screen.queryByRole('dialog', { name: 'Town Portal' })
+}
+
 export function readTownPortalWindowTowns() {
   return within(getTownPortalWindow())
     .getAllByRole('option')
