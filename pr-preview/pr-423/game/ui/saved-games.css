@@ -1,0 +1,165 @@
+.saved-games-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 31;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  place-items: center;
+  padding: var(--space-sm);
+  background: rgb(0 0 0 / 0.8);
+}
+
+.saved-games {
+  --saved-games-blue: #1a3a92;
+  --saved-games-panel: rgb(8 24 80 / 0.55);
+  --saved-games-label: #f1d77e;
+
+  display: grid;
+  grid-template:
+    "title title" auto
+    "list card" minmax(0, 1fr)
+    "name buttons" auto / 3fr 2fr;
+  gap: var(--space-sm);
+  box-sizing: border-box;
+  inline-size: min(44rem, 100%);
+  block-size: min(32rem, 100%);
+  padding: var(--space-md);
+  border: 0.35rem solid transparent;
+  border-image: linear-gradient(135deg, #f6e39a, #8a6424 30%, #f0cf6c 50%, #7a5a22 75%, #f6e39a) 1;
+  background:
+    radial-gradient(ellipse at 18% 22%, rgb(110 150 255 / 0.22), transparent 38%),
+    radial-gradient(ellipse at 70% 65%, rgb(140 170 255 / 0.14), transparent 40%),
+    var(--saved-games-blue);
+  color: #fff;
+  font-family: Georgia, "Times New Roman", serif;
+
+  &:focus {
+    outline: none;
+  }
+}
+
+.saved-games__title {
+  grid-area: title;
+  margin: 0;
+  color: var(--saved-games-label);
+  font-size: 1.2rem;
+  text-align: center;
+}
+
+.saved-games__list,
+.saved-games__card {
+  margin: 0;
+  border: 1px solid rgb(201 162 74 / 0.75);
+  background: var(--saved-games-panel);
+  overflow-y: auto;
+}
+
+.saved-games__list {
+  grid-area: list;
+  padding: 0;
+  list-style: none;
+}
+
+.saved-games__game {
+  appearance: none;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0 var(--space-sm);
+  inline-size: 100%;
+  padding: 0.55rem 0.75rem;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+
+  &[aria-pressed="true"] {
+    background: rgb(241 215 126 / 0.22);
+    color: var(--saved-games-label);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--trim-gold-light);
+    outline-offset: -2px;
+  }
+}
+
+.saved-games__game-name {
+  overflow-wrap: anywhere;
+}
+
+.saved-games__game-date {
+  font-size: 0.8rem;
+}
+
+.saved-games__card {
+  grid-area: card;
+  padding: 0.55rem 0.75rem;
+
+  & dt {
+    color: var(--saved-games-label);
+    font-size: 0.85rem;
+  }
+
+  & dd {
+    min-block-size: 1.4em;
+    margin: 0 0 var(--space-xs);
+  }
+}
+
+.saved-games__name {
+  grid-area: name;
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+
+  &[hidden] {
+    display: none;
+  }
+}
+
+.saved-games__name-field {
+  flex: 1;
+  min-inline-size: 0;
+  padding: 0.4rem 0.6rem;
+  border: 1px solid rgb(201 162 74 / 0.75);
+  background: rgb(0 0 20 / 0.6);
+  color: #fff;
+  /* A phone zooms the page in on a field with smaller text. */
+  font:
+    1rem Georgia,
+    "Times New Roman",
+    serif;
+}
+
+.saved-games__buttons {
+  grid-area: buttons;
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-xs);
+}
+
+.saved-games__button {
+  appearance: none;
+  flex: 1;
+  padding: 0.4rem 0.6rem;
+  border: 2px solid #7a5a22;
+  border-radius: 2px;
+  background: linear-gradient(180deg, #fbe7a4, #d9a945 45%, #b8862e 55%, #f0cf6c);
+  box-shadow: inset 0 0 0 1px #fff3c4;
+  color: #111;
+  font:
+    bold 1rem Georgia,
+    "Times New Roman",
+    serif;
+  text-transform: uppercase;
+  cursor: pointer;
+
+  &:disabled {
+    filter: grayscale(1) brightness(0.6);
+    cursor: not-allowed;
+  }
+}
