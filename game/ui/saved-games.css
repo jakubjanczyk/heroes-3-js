@@ -16,9 +16,9 @@
 
   display: grid;
   grid-template:
-    "title title" auto
-    "list card" minmax(0, 1fr)
-    "name buttons" auto / 3fr 2fr;
+    "title title title" auto
+    "list list card" minmax(0, 1fr)
+    "name buttons buttons" auto / minmax(0, 2fr) minmax(0, 1fr) minmax(0, 2fr);
   gap: var(--space-sm);
   box-sizing: border-box;
   inline-size: min(44rem, 100%);
@@ -35,6 +35,14 @@
 
   &:focus {
     outline: none;
+  }
+
+  @media (max-width: 40rem) {
+    grid-template:
+      "title title" auto
+      "list card" minmax(0, 1fr)
+      "name name" auto
+      "buttons buttons" auto / 3fr 2fr;
   }
 }
 

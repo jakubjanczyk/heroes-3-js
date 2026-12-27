@@ -1,11 +1,13 @@
 import {
   APP_COMMAND_AUTOSAVE_TOGGLE_REQUESTED,
   APP_COMMAND_GAME_AUTOSAVE_REQUESTED,
+  APP_COMMAND_GAME_DELETE_REQUESTED,
   APP_COMMAND_GAME_LOAD_REQUESTED,
   APP_COMMAND_GAME_SAVE_REQUESTED,
   APP_COMMAND_SAVED_GAMES_LIST_REQUESTED,
   APP_FACT_WORLD_READY,
   APP_UI_AUTOSAVE_STATE_CHANGED,
+  APP_UI_GAME_DELETE_FAILED,
   APP_UI_GAME_LOAD_FAILED,
   APP_UI_GAME_SAVE_FAILED,
   APP_UI_GAME_SAVED,
@@ -97,6 +99,16 @@ export function setupSavedGamesListeners({
     await restartGame(() => appEventLog.replaceAll(facts))
   }
 
+  async function remove({ name }) {
+    try {
+      await savedGames.remove(name)
+    } catch {
+      appBus.emit(APP_UI_GAME_DELETE_FAILED, { name })
+      return
+    }
+    await list()
+  }
+
   const handlers = [
     [
       APP_FACT_WORLD_READY,
@@ -109,7 +121,8 @@ export function setupSavedGamesListeners({
     [APP_COMMAND_GAME_SAVE_REQUESTED, (event) => void save(event.detail)],
     [APP_COMMAND_GAME_AUTOSAVE_REQUESTED, () => void autosave()],
     [APP_COMMAND_AUTOSAVE_TOGGLE_REQUESTED, toggleAutosave],
-    [APP_COMMAND_GAME_LOAD_REQUESTED, (event) => void load(event.detail)]
+    [APP_COMMAND_GAME_LOAD_REQUESTED, (event) => void load(event.detail)],
+    [APP_COMMAND_GAME_DELETE_REQUESTED, (event) => void remove(event.detail)]
   ]
   for (const [type, handler] of handlers) {
     appBus.addEventListener(type, handler)

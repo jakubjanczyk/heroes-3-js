@@ -1,11 +1,13 @@
 import { savedGameKey } from '../../../engine/saved-games.js'
 import { calendarDateOfTurn, formatCalendarDate } from '../../../game/heroes/calendar.js'
 import {
+  APP_COMMAND_GAME_DELETE_REQUESTED,
   APP_COMMAND_GAME_LOAD_REQUESTED,
   APP_COMMAND_GAME_SAVE_REQUESTED,
   APP_COMMAND_SAVED_GAMES_LIST_REQUESTED,
   APP_UI_ADVENTURE_MAP_COVERED,
   APP_UI_ADVENTURE_MAP_UNCOVERED,
+  APP_UI_GAME_DELETE_FAILED,
   APP_UI_GAME_LOAD_FAILED,
   APP_UI_GAME_SAVE_FAILED,
   APP_UI_GAME_SAVED,
@@ -21,6 +23,7 @@ const NAME_WITHOUT_SAVES = 'NEWGAME'
 const AUTOSAVE_NAME = 'AUTOSAVE'
 const OVERWRITE_SUBJECT = 'overwrite-saved-game'
 const LOAD_SUBJECT = 'load-saved-game'
+const DELETE_SUBJECT = 'delete-saved-game'
 const LOAD_QUESTION = 'Are you sure you want to load a new game? (Your current game will be lost)'
 
 const MODES = {
@@ -80,6 +83,7 @@ export const registerSavedGamesViewModule = defineModule(
       detail('saved-at').textContent = picked ? savingTime(picked) : ''
       const canSubmit = mode === 'save' ? name.trim() !== '' : Boolean(picked)
       part('[type="submit"]').disabled = !isListed || !canSubmit
+      detail('delete').disabled = !picked
     }
 
     function pick(pickedName) {
@@ -106,6 +110,10 @@ export const registerSavedGamesViewModule = defineModule(
       isListed = true
       part('.saved-games__list').replaceChildren(...games.map(renderGame))
       pick(hasTypedName ? name : initialPickedName())
+      // Redrawing the list drops the focus from a row, and the keys work only inside the screen.
+      if (document.activeElement !== part('.saved-games__name-field')) {
+        part('.saved-games').focus()
+      }
     }
 
     function removeScreen() {
@@ -136,18 +144,19 @@ export const registerSavedGamesViewModule = defineModule(
       part('.saved-games__title').textContent = MODES[mode].title
       part('[type="submit"]').textContent = MODES[mode].submit
       part('[type="submit"]').disabled = true
+      detail('delete').disabled = true
       part('.saved-games__name').hidden = mode === 'load'
       gameShell.append(backdrop)
       part('.saved-games').focus()
       emit(APP_COMMAND_SAVED_GAMES_LIST_REQUESTED, {})
     }
 
-    function ask(message, kind) {
+    function ask(message, kind, askedName = name.trim()) {
       emit(APP_UI_NOTICE_OPENED, {
         title: null,
         message,
         isQuestion: true,
-        subject: { kind, name: name.trim() }
+        subject: { kind, name: askedName }
       })
     }
 
@@ -161,6 +170,11 @@ export const registerSavedGamesViewModule = defineModule(
       }
     }
 
+    function askToDelete() {
+      const { name: savedName } = pickedGame()
+      ask(`Are you sure you want to delete ${savedName}?`, DELETE_SUBJECT, savedName)
+    }
+
     function onAnswered({ choice, subject }) {
       if (!backdrop || choice !== 'yes') {
         return
@@ -169,6 +183,9 @@ export const registerSavedGamesViewModule = defineModule(
         emit(APP_COMMAND_GAME_SAVE_REQUESTED, { name: subject.name })
       } else if (subject?.kind === LOAD_SUBJECT) {
         emit(APP_COMMAND_GAME_LOAD_REQUESTED, { name: subject.name })
+      } else if (subject?.kind === DELETE_SUBJECT) {
+        hasTypedName = false
+        emit(APP_COMMAND_GAME_DELETE_REQUESTED, { name: subject.name })
       }
     }
 
@@ -200,6 +217,10 @@ export const registerSavedGamesViewModule = defineModule(
         close()
         return
       }
+      if (event.target.closest('[data-saved-games="delete"]')) {
+        askToDelete()
+        return
+      }
       const game = event.target.closest('.saved-games__game')
       if (game) {
         pick(game.dataset.name)
@@ -208,10 +229,16 @@ export const registerSavedGamesViewModule = defineModule(
 
     function onKeyDown(event) {
       const isForMessageOnTop = Boolean(event.target.closest('dialog[open]'))
-      if (backdrop && !isForMessageOnTop && event.key === 'Escape') {
+      if (!backdrop || isForMessageOnTop) {
+        return
+      }
+      if (event.key === 'Escape') {
         event.preventDefault()
         event.stopPropagation()
         close()
+      } else if (event.key === 'Delete' && event.ctrlKey && pickedGame()) {
+        event.preventDefault()
+        askToDelete()
       }
     }
 
@@ -239,6 +266,10 @@ export const registerSavedGamesViewModule = defineModule(
           type: APP_UI_GAME_LOAD_FAILED,
           handler: (event) => tell(`Could not load game "${event.detail.name}".`)
         },
+        {
+          type: APP_UI_GAME_DELETE_FAILED,
+          handler: (event) => tell(`Could not delete game "${event.detail.name}".`)
+        },
         { type: APP_UI_ADVENTURE_MAP_COVERED, handler: removeScreen }
       ],
       domSubscriptions: [
@@ -261,12 +292,14 @@ export const registerSavedGamesViewModule = defineModule(
       APP_UI_GAME_SAVED,
       APP_UI_GAME_SAVE_FAILED,
       APP_UI_GAME_LOAD_FAILED,
+      APP_UI_GAME_DELETE_FAILED,
       APP_UI_ADVENTURE_MAP_COVERED
     ],
     produces: [
       APP_COMMAND_SAVED_GAMES_LIST_REQUESTED,
       APP_COMMAND_GAME_SAVE_REQUESTED,
       APP_COMMAND_GAME_LOAD_REQUESTED,
+      APP_COMMAND_GAME_DELETE_REQUESTED,
       APP_UI_ADVENTURE_MAP_COVERED,
       APP_UI_ADVENTURE_MAP_UNCOVERED,
       APP_UI_NOTICE_OPENED
