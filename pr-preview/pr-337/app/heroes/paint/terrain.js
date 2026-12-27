@@ -243,13 +243,6 @@ function cottage(b, x, y, w, h) {
   rect('#281714', x + w * 0.57, eave + h * 0.11, w * 0.14, h * 0.37)
 }
 
-export function ridge(b) {
-  for (let x = 1; x < 340; x += 26) {
-    if (x % 3 === 0) crag(b, x, 38 + x * 0.04, 34, 32)
-    bush(b, x + 7, 34 + x * 0.047, 9 + b.random() * 6)
-  }
-}
-
 export function street(b) {
   for (let row = 0; row < 3; row++) {
     for (let col = 0; col < 5; col++) {

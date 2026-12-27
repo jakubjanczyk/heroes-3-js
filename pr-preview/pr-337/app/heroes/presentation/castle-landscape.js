@@ -1,11 +1,11 @@
-import { foreground, sites, wallSize } from './castle-sites.js'
+import { foreground, sites } from './castle-sites.js'
 
 // The ends of each span lie inside both versions of the towers.
 // Left, top, width and height in town coordinates.
 const walls = [
   ['GRIFFIN_TOWER', 'BARRACKS', 194, 122, 102, 62],
-  ['BARRACKS', 'GUARDHOUSE', 307, 154, 98, 50],
-  ['GUARDHOUSE', 'ARCHERS_TOWER', 414, 165, 96, 50]
+  ['BARRACKS', 'GUARDHOUSE', 307, 146, 100, 54],
+  ['GUARDHOUSE', 'ARCHERS_TOWER', 414, 158, 103, 54]
 ]
 
 function connectTowers(landscape, active) {
@@ -13,32 +13,55 @@ function connectTowers(landscape, active) {
   const built = active.map(baseSite)
   for (const [west, east, left, top, width, height] of walls) {
     if (!built.includes(west) || !built.includes(east)) continue
-    const wall = landscape.ownerDocument.createElement('span')
-    wall.dataset.castleArt = 'WALL'
-    wall.style.left = `${left}px`
-    wall.style.top = `${top}px`
-    wall.style.transform = `scale(${width / wallSize[0]},${height / wallSize[1]})`
-    if (west === 'GRIFFIN_TOWER') wall.className = 'castle-rampart'
+    const wall = terrainLayer(landscape.ownerDocument, 'WALL', left, top, width, height)
+    wall.style.clipPath = hillsideClip(ridge, left, top, width, height)
     landscape.append(wall)
   }
 }
 
-function shade(x, y, width, height, opacity = 0.78) {
-  return [x, y, width, height, opacity].join(' ')
+function terrainLayer(document, kind, left, top, width, height) {
+  const layer = document.createElement('span')
+  layer.dataset.castleArt = kind
+  layer.style.left = `${left}px`
+  layer.style.top = `${top}px`
+  layer.style.setProperty('--site-width', `${width}px`)
+  layer.style.setProperty('--site-height', `${height}px`)
+  return layer
 }
 
 function baseSite(id) {
-  return id.replace(/^UPG_/, '').replace(/^(CITY_HALL|CAPITOL)$/, 'TOWN_HALL')
+  return id.replace(/^UPG_/, '')
 }
 
 // Follow the exposed rock and treetops in the valley's 1000 × 468 coordinates.
 // Only the town buttons sit behind the hillside. The portraits stay whole.
+const ridge = [
+  194.0, 135.0, 210.0, 136.0, 214.5, 139.5, 219.5, 147.0, 225.0, 159.0, 228.5, 160.0, 231.5, 162.5,
+  234.5, 160.5, 238.5, 162.0, 242.5, 165.5, 246.0, 168.5, 250.0, 168.0, 253.0, 166.5, 255.0, 165.5,
+  257.5, 168.5, 260.5, 174.0, 262.0, 176.0, 265.5, 175.5, 268.5, 172.5, 272.0, 179.0, 275.5, 179.5,
+  279.0, 177.0, 281.5, 176.5, 285.0, 180.0, 287.5, 183.5, 289.0, 185.0, 292.0, 186.0, 293.5, 185.0,
+  295.5, 187.5, 297.0, 190.0, 299.0, 189.0, 301.0, 188.0, 306.5, 188.0, 310.0, 188.0, 314.0, 189.0,
+  318.0, 189.0, 321.0, 190.0, 325.0, 187.5, 329.5, 187.0, 332.5, 190.5, 335.0, 193.5, 338.0, 192.0,
+  341.5, 190.5, 344.5, 187.5, 347.5, 188.0, 351.0, 185.0, 354.0, 183.5, 356.5, 182.0, 358.5, 183.0,
+  360.5, 187.5, 363.5, 189.5, 367.0, 189.0, 371.0, 191.0, 375.0, 190.5, 378.0, 193.5, 380.5, 195.5,
+  384.0, 195.5, 386.5, 198.5, 390.0, 197.0, 394.0, 199.0, 397.5, 198.5, 400.5, 201.5, 404.5, 202.0,
+  407.5, 204.5, 410.5, 204.0, 413.0, 207.0, 417.5, 206.5, 421.0, 207.0, 425.5, 206.0, 431.5, 200.5,
+  434.5, 198.5, 439.0, 196.5, 442.0, 195.5, 446.0, 193.0, 449.0, 191.0, 451.5, 193.0, 455.5, 194.5,
+  459.5, 197.5, 462.0, 200.0, 466.5, 196.0, 470.5, 194.5, 473.5, 197.0, 477.5, 200.5, 481.0, 202.5,
+  485.0, 201.0, 488.0, 202.5, 493.5, 206.5, 498.5, 206.0, 501.0, 208.0, 506.0, 209.0, 509.5, 210.5,
+  513.5, 210.5, 517.5, 204.0, 520.0, 197.5, 521.5, 193.5, 524.0, 190.0, 526.0, 192.5, 529.5, 200.5,
+  531.5, 204.0, 540.0, 207.5
+]
 const hillside = {
+  BARRACKS: ridge,
+  GUARDHOUSE: ridge,
+  ARCHERS_TOWER: ridge,
   GRIFFIN_TOWER: [
-    115, 99, 120, 94, 127, 92, 130, 91, 135, 94, 138, 99, 141, 103, 142, 106, 145, 110, 147, 107,
+    113, 99, 120, 94, 127, 92, 130, 91, 135, 94, 138, 99, 141, 103, 142, 106, 145, 110, 147, 107,
     151, 106, 154, 110, 156, 114, 157, 121, 160, 124, 163, 130, 166, 136, 168, 144, 166, 148, 169,
-    154, 170, 159, 190, 159, 192, 154, 196, 151, 198, 144, 201, 145, 205, 143, 208, 140, 212, 136,
-    216, 138, 219, 141, 223, 145
+    154, 171, 153, 174, 155, 177, 154, 180, 156, 182, 155, 186, 157, 188, 155, 191, 156, 192, 153,
+    194, 154, 196, 151, 198, 144, 201, 145, 205, 143, 208, 140, 212, 136, 216, 138, 219, 141, 223,
+    145
   ],
   FORT: [
     745, 219, 751, 213, 755, 200, 759, 190, 762, 194, 765, 185, 769, 181, 772, 189, 774, 204, 777,
@@ -49,73 +72,31 @@ const hillside = {
   ]
 }
 
-function hillsideClip(site) {
-  const edge = hillside[site === 'CITADEL' ? 'FORT' : baseSite(site)]
+function hillsideClip(edge, left, top, width, height) {
   if (!edge) return ''
-  const [x, bottom, width, height] = sites[site]
   const points = ['0 0']
-  for (let i = 0; i < edge.length; i += 2) {
-    points.push(`${edge[i] - x + width / 2}px ${edge[i + 1] - bottom + height}px`)
+  const right = left + width
+  for (let i = 2; i < edge.length; i += 2) {
+    const [x1, y1, x2, y2] = edge.slice(i - 2, i + 2)
+    if (x2 < left || x1 > right) continue
+    // Interpolate at both boundaries so neighbouring pieces share an exact edge.
+    for (const x of [Math.max(x1, left), Math.min(right, x2)]) {
+      const y = y1 + ((y2 - y1) * (x - x1)) / (x2 - x1)
+      const point = `${((x - left) * 100) / width}% ${((y - top) * 100) / height}%`
+      if (points.at(-1) !== point) points.push(point)
+    }
   }
   return `polygon(${points.join(',')},100% 0)`
-}
-
-function groundShadow(site) {
-  const [x, y, w] = sites[site]
-  switch (baseSite(site)) {
-    case 'GRIFFIN_BASTION':
-      return [shade(x + 2, y, w * 1.4, 8, 0.94)]
-    case 'GRIFFIN_TOWER':
-      return [shade(179, 156, 94, 29, 0.56), shade(150, 122, 59, 29, 0.38)]
-    case 'FORT':
-    case 'CITADEL':
-      return [
-        shade(832, 224, 145, 22, 0.6),
-        shade(784, 213, 48, 27, 0.35),
-        shade(877, 216, 62, 27, 0.35)
-      ]
-    case 'GUARDHOUSE':
-    case 'ARCHERS_TOWER':
-    case 'BARRACKS':
-    case 'CASTLE':
-      return [shade(x, y - 2, w * 1.25, 16, 0.64)]
-    case 'BROTHERHOOD_OF_THE_SWORD':
-    case 'PORTAL_OF_GLORY':
-      return []
-    case 'TRAINING_GROUNDS':
-      return [shade(x - 66, y - 8, 177, 19), shade(x + 78, y - 34, 178, 15)]
-    case 'LIGHTHOUSE':
-      return [shade(x + 2, y - 0.5, w * 1.14, 6)]
-    case 'SHIPYARD':
-      return [shade(x, y - 3, 54, 10, 0.35)]
-    case 'MARKETPLACE':
-      return [-0.32, 0, 0.32]
-        .map((dx) => shade(x + w * dx + 5, y - w * (dx === 0 ? 0.14 : 0.108), w * 0.42, 18))
-        .concat(shade(x + 5, y - 4, w * 0.42, 17))
-    default:
-      return [shade(x + 6, y - 3, w * 1.22, Math.max(12, w * 0.115), 0.63)]
-  }
 }
 
 export function castleGround(buildings, visible) {
   const active = visible.map(({ buildingId }) => castleSite(buildingId))
   connectTowers(buildings.parentElement.querySelector('.castle-landscape'), active)
-  for (const [kind, [left, top, , , depth]] of Object.entries(foreground)) {
-    const layer = buildings.ownerDocument.createElement('span')
-    layer.dataset.castleArt = kind
-    layer.style.cssText = `left:${left}px;top:${top}px;z-index:${depth};pointer-events:none`
+  for (const [kind, [left, top, width, height, depth]] of Object.entries(foreground)) {
+    const layer = terrainLayer(buildings.ownerDocument, kind, left, top, width, height)
+    layer.style.zIndex = String(depth)
     buildings.append(layer)
   }
-  buildings.style.setProperty('--castle-shadows', active.flatMap(groundShadow).join(','))
-  buildings.style.setProperty(
-    '--castle-street',
-    active
-      .map(baseSite)
-      .filter((site) =>
-        ['TAVERN', 'TOWN_HALL', 'BLACKSMITH', 'FORT', 'CITADEL', 'GRIFFIN_TOWER'].includes(site)
-      )
-      .join(' ') || 'none'
-  )
 }
 
 export function castleSite(buildingId) {
@@ -124,14 +105,17 @@ export function castleSite(buildingId) {
 
 export function castleBuilding(document, buildingId) {
   const art = castleSite(buildingId)
-  const [center, ground, width] = sites[art]
+  const [center, ground, width, height] = sites[art]
+  const left = Math.round(center - width / 2)
+  const top = ground - height
+  const edge = hillside[art === 'CITADEL' ? 'FORT' : baseSite(art)]
   const button = document.createElement('button')
   button.type = 'button'
   button.dataset.castleArt = art
-  button.style.clipPath = hillsideClip(art)
+  button.style.clipPath = hillsideClip(edge, left, top, width, height)
   button.style.zIndex = String(art === 'BROTHERHOOD_OF_THE_SWORD' ? sites.TAVERN[1] - 1 : ground)
-  button.style.left = `${center}px`
-  button.style.top = `${ground}px`
+  button.style.left = `${left}px`
+  button.style.top = `${top}px`
   button.style.setProperty('--site-width', `${width}px`)
   return button
 }

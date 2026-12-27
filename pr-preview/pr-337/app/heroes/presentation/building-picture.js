@@ -15,12 +15,6 @@ function castlePortrait(document, site) {
     inn.append(part('VILLAGE_HALL'), building, part('TAVERN'))
     return inn
   }
-  if (site.endsWith('GRIFFIN_TOWER')) {
-    const peak = document.createElement('span')
-    peak.className = 'castle-peak'
-    peak.append(building, part('GRIFFIN_CRAG'))
-    return peak
-  }
   return building
 }
 

@@ -39,8 +39,6 @@ function registerPaint(view, entry) {
   return view.CSS.paintWorklet.addModule(new URL(entry, import.meta.url))
 }
 
-// The ground is the only paint worklet used alongside the gradient buildings.
-// Load the rest of the painters only when the corresponding renderer is needed.
 async function paintFallback(view) {
   await registerPaint(view, '../paint/register.js')
   return paintSizes()
@@ -50,12 +48,10 @@ async function install(document) {
   const view = document.defaultView
   const params = new URLSearchParams(view.location.search)
   const season = Math.max(0, ['day', 'sunset', 'winter'].indexOf(params.get('castle')))
-  const registration = registerPaint(view, './castle-paint.js')
-  const styles = gradients(view, 'castle', { season }).catch((error) => {
+  const css = await gradients(view, 'castle', { season }).catch((error) => {
     console.error(error)
     return paintFallback(view)
   })
-  const [, css] = await Promise.all([registration, styles])
   await adopt(document, css)
   document.documentElement.style.setProperty('--castle-season', season)
 }

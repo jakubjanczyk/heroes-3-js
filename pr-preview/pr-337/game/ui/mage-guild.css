@@ -300,5 +300,6 @@
   left: 50%;
   top: 50%;
   translate: -50% -50%;
-  scale: tan(atan2(100cqh, var(--piece-height)));
+  scale: tan(atan2(calc(100cqh * 1000 / 468), var(--piece-width)))
+    tan(atan2(100cqh, var(--piece-height)));
 }

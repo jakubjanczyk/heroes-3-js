@@ -1,4 +1,3 @@
-import '../creator/castle-paint.js'
 import { sizes } from '../presentation/castle-sites.js'
 import { brush } from './brush.js'
 import { building } from './buildings.js'
