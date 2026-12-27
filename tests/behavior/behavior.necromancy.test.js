@@ -15,7 +15,14 @@ import {
   waitMs
 } from './app.utils.js'
 import { LOWEST_ROLLS, reloadBattle, retreat, startBattle, winBattle } from './battle.utils.js'
-import { aCreatureDefinition, aHero, aMonster, aScenario, aTown } from './builders.js'
+import {
+  aCreatureDefinition,
+  aHero,
+  aMonster,
+  aScenario,
+  aSkillSpecialist,
+  aTown
+} from './builders.js'
 
 const HERO = 'Sandro'
 const COMPUTER_TURN_MS = 2000
@@ -63,12 +70,6 @@ const BRUTE = aCreatureDefinition()
   .withSpeed(30)
   .withAiValue(1000000)
   .build()
-
-const aSkillSpecialist = (name, skill) => ({
-  name,
-  heroClass: 'KNIGHT',
-  specialty: { name: skill, description: 'Receives a 5% per level bonus.', secondarySkill: skill }
-})
 
 const NECROMANCER = 'Gravecaller'
 const LEVEL_10_EXPERIENCE = 14700

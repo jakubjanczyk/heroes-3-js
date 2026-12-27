@@ -27,7 +27,14 @@ import {
   startBattleWithStyles,
   waitForBattleResults
 } from './battle.utils.js'
-import { aHero, aMonster, anArtifactDefinition, aScenario, aSpellDefinition } from './builders.js'
+import {
+  aHero,
+  aMonster,
+  anArtifactDefinition,
+  aScenario,
+  aSkillSpecialist,
+  aSpellDefinition
+} from './builders.js'
 
 const HERO = 'Lord Haart'
 
@@ -51,17 +58,6 @@ const spellDefinitions = {
 const artifactDefinitions = {
   THUNDER: anArtifactDefinition().withName("Titan's Thunder").withSpells(['TITAN_BOLT']).build()
 }
-
-const aSkillSpecialist = (name, skill, extra = {}) => ({
-  name,
-  heroClass: 'KNIGHT',
-  specialty: {
-    name: skill,
-    description: 'Receives a 5% per level bonus.',
-    secondarySkill: skill,
-    ...extra
-  }
-})
 
 const SORCERER = 'Sorcerer'
 const LEVEL_10_EXPERIENCE = 14700
