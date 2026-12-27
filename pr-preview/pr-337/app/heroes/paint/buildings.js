@@ -210,7 +210,7 @@ const painters = {
     colonnade(b, 7, 22, w - 14, h - 26, 4)
     roof(b, 0, 0, w, 22)
   },
-  TRAINING_GROUNDS: (b, _w, h, up) => b.at(0, 0, 1, h / 129, () => grounds(b, up)),
+  TRAINING_GROUNDS: (b, w, h, up) => b.at(0, 0, w / 338, h / 129, () => grounds(b, up)),
   MARKETPLACE: market,
   RESOURCE_SILO: (b, w, h) => {
     masonry(b, 5, 26, w - 10, h - 26, true)
