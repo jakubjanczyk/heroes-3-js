@@ -45,6 +45,14 @@
     }
   }
 
+  & .game-end__actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--space-sm);
+  }
+
+  & .game-end__load,
   & .game-end__restart {
     appearance: none;
     min-inline-size: 8rem;

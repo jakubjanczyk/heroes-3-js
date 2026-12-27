@@ -18,6 +18,7 @@ import { defineModule } from '../../modules/shared/module-runtime.js'
 import { APP_UI_SAVED_GAMES_OPENED } from '../events.js'
 
 const NAME_WITHOUT_SAVES = 'NEWGAME'
+const AUTOSAVE_NAME = 'AUTOSAVE'
 const OVERWRITE_SUBJECT = 'overwrite-saved-game'
 const LOAD_SUBJECT = 'load-saved-game'
 const LOAD_QUESTION = 'Are you sure you want to load a new game? (Your current game will be lost)'
@@ -87,6 +88,16 @@ export const registerSavedGamesViewModule = defineModule(
       renderPicked()
     }
 
+    function initialPickedName() {
+      if (mode === 'save') {
+        const namedSave = games.find(
+          (game) => savedGameKey(game.name) !== savedGameKey(AUTOSAVE_NAME)
+        )
+        return namedSave?.name ?? NAME_WITHOUT_SAVES
+      }
+      return games[0]?.name ?? NAME_WITHOUT_SAVES
+    }
+
     function showGames(listedGames) {
       if (!backdrop) {
         return
@@ -94,7 +105,7 @@ export const registerSavedGamesViewModule = defineModule(
       games = listedGames
       isListed = true
       part('.saved-games__list').replaceChildren(...games.map(renderGame))
-      pick(hasTypedName ? name : (games[0]?.name ?? NAME_WITHOUT_SAVES))
+      pick(hasTypedName ? name : initialPickedName())
     }
 
     function removeScreen() {
