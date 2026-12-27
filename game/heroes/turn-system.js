@@ -20,7 +20,8 @@ export function decideSpendMovementPoints(state, { heroId, amount }) {
   return { heroId, value: movementPoints.value - stepCount, max: movementPoints.max }
 }
 
-// A skill learned, or a boat boarded or left, during the day changes the hero's maximum at once, not the points left today.
+// A skill learned, or a boat boarded or left, during the day changes the hero's maximum at once,
+// not the points left today.
 export function decideMaxMovementPoints(state, { heroId, definitions }) {
   const movementPoints = heroMovementPoints(state, heroId)
   const max = heroFullMovementPoints(state, heroId, definitions)
