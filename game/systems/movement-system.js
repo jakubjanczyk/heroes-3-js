@@ -44,6 +44,7 @@ function clampDelayMs(delayMs) {
 // and `occupancy.getObjectAt(tile)` what map object stands there under any hero.
 // `canStandOn(tile)` says which tiles the hero can go through, and `canEndOn(tile)` which ones a
 // route can end on: a hero ashore can end theirs on a boat, one in a boat on the shore.
+// `canStep(from, to)` says whether the hero can go straight from a tile to one next to it.
 // `getStepCost(from, to, routeCost)` is what the route search minimises; `getStepCharges(path)`
 // lists what each step of `path` the hero can still take costs. `getGuardsAt(tile)` lists the
 // entities that fight a hero stepping onto `tile`, in the order it fights them; a route can't go
@@ -59,6 +60,7 @@ export function createMovementSystem({
   entityBehaviors,
   canStandOn = map.isPassable,
   canEndOn = canStandOn,
+  canStep = () => true,
   getGuardsAt = () => [],
   getWalkStopperAt = () => null,
   isExplored = () => true,
@@ -135,6 +137,7 @@ export function createMovementSystem({
       // The hero fights on the first guarded tile it lands on, so a route ends there, unless it
       // only goes on to visit the target from it.
       canLeave: (from, to, routeCost) =>
+        canStep(from, to) &&
         !crossesEntranceTop(from, to) &&
         (sameTile(from, hero.tile) ||
           isAirborne(routeCost) ||

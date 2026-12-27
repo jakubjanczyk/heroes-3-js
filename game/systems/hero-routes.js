@@ -100,6 +100,14 @@ export function createHeroRoutes({
     return !isTaken(tile) && (isWater(tile) || isClearLand)
   }
 
+  // A boat sails around a corner of land, though its hero may board and land across one.
+  function canStep(from, to) {
+    if (!isHeroAboard() || !isWater(to)) {
+      return true
+    }
+    return isWater({ x: from.x, y: to.y }) && isWater({ x: to.x, y: from.y })
+  }
+
   const boardsOrLandsOn = (tile) => !canStandOn(tile) && canEndOn(tile)
 
   // What the last step of a route, onto `tile`, does besides moving the hero.
@@ -225,6 +233,7 @@ export function createHeroRoutes({
         entityBehaviors,
         canStandOn,
         canEndOn,
+        canStep,
         getGuardsAt: (tile) => currentGuardedTiles().getGuardsAt(tile),
         getWalkStopperAt: walkStopperAt,
         getStepCost,

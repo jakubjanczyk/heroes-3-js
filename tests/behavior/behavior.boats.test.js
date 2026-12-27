@@ -11,14 +11,22 @@ import {
   getHeroEntity,
   readOwnerFlags
 } from './adventure-map.utils.js'
-import { answerMessage, endTurns, expectMovementPoints } from './adventure-panels.utils.js'
+import {
+  answerMessage,
+  closeInteractionModal,
+  endTurns,
+  expectMovementPoints
+} from './adventure-panels.utils.js'
 import { castSpellFromMap } from './adventure-spells.utils.js'
 import { createMemoryEventLog, readGameData, setupMovementBehaviorApp } from './app.utils.js'
 import { loadAppStyles } from './app-styles.js'
+import { getBattleScreen, queryBattleScreen } from './battle.utils.js'
 import {
   aBoat,
+  aBonusObject,
   aHero,
   aMonster,
+  anArtifactDefinition,
   anEvent,
   aResource,
   aScenario,
@@ -54,6 +62,13 @@ const spells = {
     .build()
 }
 
+const FAST_ARMY = [{ creature: 'ANGEL', count: 10 }]
+const FAST_ARMY_LAND_POINTS = 2000
+const POINTS_AT_SEA = 1500
+
+const BOOTS = 'BOOTS'
+const STABLES = 'STABLES'
+
 const gameDefinitions = {
   hero: readGameData('hero.json'),
   heroClasses: readGameData('hero-classes.json'),
@@ -61,7 +76,23 @@ const gameDefinitions = {
   secondarySkills: readGameData('secondary-skills.json'),
   monsters: readGameData('monsters.json'),
   resources: readGameData('resources.json'),
-  spells
+  spells,
+  artifacts: {
+    [BOOTS]: anArtifactDefinition()
+      .withName('Boots')
+      .withSlot('FEET')
+      .withLandMovementPoints(600)
+      .build()
+  },
+  bonusObjects: {
+    [STABLES]: {
+      name: 'Stables',
+      footprint: [],
+      visits: 'whileBonusLasts',
+      rewards: [{ type: 'weekMovementPoints', amount: 400 }],
+      messages: { gives: 'Horses for the week.', visited: 'No more horses this week.' }
+    }
+  }
 }
 
 const TERRAIN_BY_LETTER = { g: GRASS, w: WATER }
@@ -77,7 +108,11 @@ const aShoreScenario = ({ rows = ['gwwg'], hero = aChristian(), others = [] } = 
     .withDefinitions(gameDefinitions)
 
 const setupApp = (scenario, { eventLog } = {}) =>
-  setupMovementBehaviorApp({ loadGameOptions: scenario.build(), eventLog })
+  setupMovementBehaviorApp({
+    loadGameOptions: scenario.build(),
+    appConfig: { interactionModalTransitionMs: 0 },
+    eventLog
+  })
 
 async function setupHeroAtSea(scenario = aShoreScenario(), options) {
   const app = await setupApp(scenario, options)
@@ -200,5 +235,103 @@ describe('boats behavior', () => {
     await castSpellFromMap(user, spellName)
 
     expect(readSpellBookMessage()).toEqual([spellName, `${spellName} description.`])
+  })
+
+  describe('movement points at sea', () => {
+    test('given a fast army and Expert Logistics when a day starts at sea then the hero has 1500 movement points', async () => {
+      const hero = aChristian()
+        .withArmy(FAST_ARMY)
+        .withSecondarySkills([{ skill: 'LOGISTICS', level: 'EXPERT' }])
+
+      await setupHeroAtSea(aShoreScenario({ hero }))
+
+      expectMovementPoints(POINTS_AT_SEA, POINTS_AT_SEA)
+    })
+
+    test('given an artifact that works on land when a day starts at sea then it adds no movement points', async () => {
+      await setupHeroAtSea(aShoreScenario({ hero: aChristian().withArtifacts([BOOTS]) }))
+
+      expectMovementPoints(POINTS_AT_SEA, POINTS_AT_SEA)
+    })
+
+    test('given a visit to the Stables this week when a day starts at sea then they add no movement points', async () => {
+      const { user } = await setupApp(
+        aShoreScenario({
+          rows: ['gw', 'gw'],
+          hero: aChristian().at(0, 1),
+          others: [aBonusObject().withType(STABLES).at(0, 0)]
+        })
+      )
+      await confirmMove(user, 0, 0)
+      await closeInteractionModal(user)
+      await confirmMove(user, 1, 0)
+
+      await endTurns(user, 1)
+
+      expectHeroAt(1, 0)
+      expectMovementPoints(POINTS_AT_SEA, POINTS_AT_SEA)
+    })
+
+    test('given a fast army when the hero boards a boat then their maximum is 1500 at once', async () => {
+      const { user } = await setupApp(aShoreScenario({ hero: aChristian().withArmy(FAST_ARMY) }))
+
+      await confirmMove(user, 1, 0)
+
+      expectMovementPoints(0, POINTS_AT_SEA)
+    })
+
+    test('given a fast army at sea when the hero lands then they have their land maximum at once', async () => {
+      const { user } = await setupHeroAtSea(
+        aShoreScenario({ rows: ['gwg'], hero: aChristian().withArmy(FAST_ARMY) })
+      )
+
+      await confirmMove(user, 2, 0)
+
+      expectMovementPoints(0, FAST_ARMY_LAND_POINTS)
+    })
+  })
+
+  describe('corners of land', () => {
+    test('given a corner of land between two water tiles when the hero sails then the boat goes around it', async () => {
+      const STRAIGHT_STEP = 100
+      const { user } = await setupHeroAtSea(aShoreScenario({ rows: ['gwg', 'gww'] }))
+
+      await confirmMove(user, 2, 1)
+
+      expectBoatAt(2, 1)
+      expectMovementPoints(POINTS_AT_SEA - 2 * STRAIGHT_STEP)
+    })
+
+    test('given land on both sides of a diagonal step to the shore when the hero lands there then they are ashore', async () => {
+      const { user } = await setupHeroAtSea(aShoreScenario({ rows: ['gwg', 'ggg'] }))
+
+      await confirmMove(user, 2, 1)
+
+      expectHeroAt(2, 1)
+      expectBoatAt(1, 0)
+    })
+  })
+
+  describe('monsters on the shore', () => {
+    test('given a monster next to a shore tile when the hero lands there then the battle starts', async () => {
+      const { user } = await setupHeroAtSea(
+        aShoreScenario({ rows: ['gwgg'], others: [aMonster().at(3, 0)] })
+      )
+
+      await confirmMove(user, 2, 0)
+
+      expect(getBattleScreen()).toBeTruthy()
+    })
+
+    test('given a monster on the shore when the hero sails past it then no battle starts', async () => {
+      const { user } = await setupHeroAtSea(
+        aShoreScenario({ rows: ['gwwww', 'ggggg'], others: [aMonster().at(3, 1)] })
+      )
+
+      await confirmMove(user, 4, 0)
+
+      expectHeroAt(4, 0)
+      expect(queryBattleScreen()).toBeNull()
+    })
   })
 })

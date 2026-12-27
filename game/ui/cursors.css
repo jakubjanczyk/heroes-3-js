@@ -104,6 +104,46 @@ button {
     url("../../assets/cursors/exchange-4.png") 16 16,
     pointer;
 }
+.viewport[data-cursor="sail"] {
+  cursor:
+    url("../../assets/cursors/sail.png") 16 16,
+    pointer;
+}
+.viewport[data-cursor="sail-2"] {
+  cursor:
+    url("../../assets/cursors/sail-2.png") 16 16,
+    pointer;
+}
+.viewport[data-cursor="sail-3"] {
+  cursor:
+    url("../../assets/cursors/sail-3.png") 16 16,
+    pointer;
+}
+.viewport[data-cursor="sail-4"] {
+  cursor:
+    url("../../assets/cursors/sail-4.png") 16 16,
+    pointer;
+}
+.viewport[data-cursor="land"] {
+  cursor:
+    url("../../assets/cursors/land.png") 16 16,
+    pointer;
+}
+.viewport[data-cursor="land-2"] {
+  cursor:
+    url("../../assets/cursors/land-2.png") 16 16,
+    pointer;
+}
+.viewport[data-cursor="land-3"] {
+  cursor:
+    url("../../assets/cursors/land-3.png") 16 16,
+    pointer;
+}
+.viewport[data-cursor="land-4"] {
+  cursor:
+    url("../../assets/cursors/land-4.png") 16 16,
+    pointer;
+}
 
 /* While the map scrolls from its edge: an arrow pointing the way it scrolls, its tip the hotspot. */
 .viewport[data-cursor="scroll-n"] {

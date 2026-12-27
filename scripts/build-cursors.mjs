@@ -1,8 +1,9 @@
 // Builds the cursors in assets/cursors (game/ui/cursors.css) from the pixel art below:
 // rows of palette keys, '.' a transparent pixel. Each picture is drawn on a 16x16 grid and saved
-// twice as large, so the cursors keep the chunky pixels of the game. The horse, swords and
-// rearing horse also come numbered 2 to 4, for the day the hero would get there, the edge
-// scrolling arrow comes in all eight directions, and the battle's sword in all six sides of a hex.
+// twice as large, so the cursors keep the chunky pixels of the game. The horse, swords,
+// rearing horse, ship and anchor also come numbered 2 to 4, for the day the hero would get there,
+// the edge scrolling arrow comes in all eight directions, and the battle's sword in all six sides
+// of a hex.
 // Usage: node scripts/build-cursors.mjs [outDir]
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -88,6 +89,46 @@ const EXCHANGE_ROWS = [
   '....kk..........',
   '.....k..........',
   '................'
+]
+
+// Over a boat to board and water to sail to: a ship under sail.
+const SAIL_ROWS = [
+  '.......k........',
+  '......kRkk......',
+  '......kRRRk.....',
+  '......kBkk......',
+  '...kkkkBkkkk....',
+  '..kWWWWBWWWSk...',
+  '..kWWWWBWWWWSk..',
+  '..kWWWWBWWWWSk..',
+  '..kWWWSBWWWSSk..',
+  '..kSSSSBSSSSk...',
+  '...kkkkBkkkk....',
+  'kk....kBk....kk.',
+  'kBkkkkkBkkkkkBk.',
+  '.kBGGGGGGGGGBk..',
+  '..kbBBBBBBBbk...',
+  '...kkkkkkkkk....'
+]
+
+// Over a shore to land on: an anchor.
+const LAND_ROWS = [
+  '......kkk.......',
+  '.....kWSDk......',
+  '.....kSkDk......',
+  '.....kWSDk......',
+  '...kkkkSkkkk....',
+  '..kWSSSSSSSDk...',
+  '...kkkkSkkkk....',
+  '......kSk.......',
+  '.kk...kSk...kk..',
+  'kWSk..kSk..kSDk.',
+  'kSSDk.kSk.kSSDk.',
+  'kSkSk.kSk.kSkDk.',
+  '.k.kSkkSkkSk.k..',
+  '....kSSSSSk.....',
+  '.....kkSkk......',
+  '.......k........'
 ]
 
 // Over an empty tile the hero can walk to: a galloping horse.
@@ -657,7 +698,9 @@ for (const [name, rows] of Object.entries({
   move: MOVE_ROWS,
   attack: ATTACK_ROWS,
   visit: VISIT_ROWS,
-  exchange: EXCHANGE_ROWS
+  exchange: EXCHANGE_ROWS,
+  sail: SAIL_ROWS,
+  land: LAND_ROWS
 })) {
   CURSORS[name] = rows
   for (const day of [2, 3, 4]) {
