@@ -58,6 +58,32 @@ Main Menu, the scenario's own list and a save's difficulty wait for the scenario
 - `replaceAll` in `engine/eventlog.js` clears and writes in one transaction, so a load that fails halfway leaves the current game whole.
 - When a save can't be read the message is "Could not load game "%s".", our own wording: the game's texts have none.
 
+## Plan (10.7.2)
+
+### What we decided
+
+- One autosave, named `AUTOSAVE`, written silently whenever the viewing player ends their turn, right before `fact.player.turn.ended` is emitted (so loading it returns to the end of that turn, before any computer turns, income, new day, or turn-end loss).
+- Answering No to the end-turn reminder does not write `AUTOSAVE`; a computer player ending its turn does not write `AUTOSAVE`; replaying saved facts on reload does not write `AUTOSAVE`.
+- If storage fails during autosave, the error is ignored silently so End Turn still works.
+- **Autosave option (our addition):** Checked against the Restoration of Erathia manual (pages 21–22) and `Translation_Data/Help.txt`, the original game has no Autosave toggle in System Options (autosave is always on). We add an `Autosave: On` / `Autosave: Off` toggle button in System Options (matching `Music: On` / `Music: Off`, with `aria-pressed`), defaulting to On and persisted in `localStorage` (`heroes-3-js.autosave`, safely wrapped so unavailable storage falls back to On) so it survives reloads, loads and resets. When Off, ending a turn does not write `AUTOSAVE`.
+- In Save mode, `AUTOSAVE` is still listed, but skipped when choosing the initial default name (picking the newest other save, or `NEWGAME` if only `AUTOSAVE` exists). In Load mode, `AUTOSAVE` is picked first when it is the newest save.
+- On a defeat (`result === 'defeat'`), the Defeated window shows a `Load Game` button beside `Restart` (not on victory). Closing the Load screen opened from the Defeated window returns to the Defeated window with the map still locked behind it.
+- Open question for approval: when loading from the Defeated window, should clicking Load still ask `"Are you sure you want to load a new game? (Your current game will be lost)"` (same flow as System Options) or load straight away since the game is already lost?
+
+### Touch points for the build
+
+- `engine/eventlog.js:101-104` — change `getAllWritten()` to `queueWrite(() => getAllEntries())` so facts recorded right after an autosave starts (like `fact.player.turn.ended` and `fact.turn.ended`) cannot leak into its snapshot while IndexedDB writes are in flight.
+- `engine/eventlog.test.js:131-140` — add unit test that `getAllWritten()` excludes steps recorded after it was called.
+- `app/events.js:17-19,70-74` — add `APP_COMMAND_GAME_AUTOSAVE_REQUESTED`, `APP_COMMAND_AUTOSAVE_TOGGLE_REQUESTED`, and `APP_UI_AUTOSAVE_STATE_CHANGED`.
+- `app/boot-app.js:141-148` — pass `storage: window?.localStorage` to `setupSavedGamesListeners`.
+- `app/saved-games.js:13-80` — read/write the `heroes-3-js.autosave` preference (default `true`), emit `APP_UI_AUTOSAVE_STATE_CHANGED` on `APP_FACT_WORLD_READY` and `APP_COMMAND_AUTOSAVE_TOGGLE_REQUESTED`, and handle `APP_COMMAND_GAME_AUTOSAVE_REQUESTED` by saving under `'AUTOSAVE'` silently only when autosave is enabled.
+- `app/heroes/modules/system-options.module.js:13-157` — add `Autosave: On` / `Autosave: Off` toggle button beside `Music` (consuming `APP_UI_AUTOSAVE_STATE_CHANGED`, producing `APP_COMMAND_AUTOSAVE_TOGGLE_REQUESTED`).
+- `app/heroes/modules/turn.module.js:112-120,218-226` — in `endTurn(player)`, when `player === viewingPlayer(state.get())`, emit `APP_COMMAND_GAME_AUTOSAVE_REQUESTED` right before `APP_FACT_PLAYER_TURN_ENDED`; declare it in `produces`.
+- `app/heroes/modules/saved-games-view.module.js:20-23,90-98` — skip `AUTOSAVE` when picking the initial default name in `save` mode; keep newest-first (including `AUTOSAVE`) in `load` mode.
+- `index.html:681-691` and `game/ui/game-end.css:48-70` — add `.game-end__actions` with a `Load Game` button (`.game-end__load`) beside `Restart` (`.game-end__restart`).
+- `app/heroes/modules/game-end-view.module.js:55-112` — show `Load Game` only when `result === 'defeat'`; clicking it emits `APP_UI_SAVED_GAMES_OPENED` (`{ mode: 'load' }`) and pauses `stopInput` while the Load screen is open; on `APP_UI_ADVENTURE_MAP_UNCOVERED`, restore `stopInput`, re-emit `APP_UI_ADVENTURE_MAP_COVERED`, and refocus the Defeated window. Declare `APP_UI_ADVENTURE_MAP_UNCOVERED` in `consumes` and `APP_UI_SAVED_GAMES_OPENED` in `produces`.
+- `tests/behavior/behavior.saved-games.test.js` and `tests/behavior/saved-games.utils.js` — add the 10.7.2 scenarios (clearing `localStorage` after each test) and update the three existing tests that end turns before reading the full saved-games list (`lines 159-181` and `270-287`).
+
 ## Left
 
 10.7.2 to 10.7.4, as listed in "The parts".
