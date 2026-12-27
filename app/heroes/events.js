@@ -63,6 +63,7 @@ export const APP_COMMAND_BATTLE_RESULTS_CLOSE_REQUESTED = 'command.battle.result
 export const APP_COMMAND_TOWN_LEAVE_REQUESTED = 'command.town.leave.requested'
 export const APP_COMMAND_TOWN_OPEN_REQUESTED = 'command.town.open.requested'
 export const APP_COMMAND_TOWN_BUILD_REQUESTED = 'command.town.build.requested'
+export const APP_COMMAND_TOWN_HALL_OPEN_REQUESTED = 'command.town.hall.open.requested'
 export const APP_COMMAND_TOWN_RECRUIT_REQUESTED = 'command.town.recruit.requested'
 export const APP_COMMAND_DWELLING_RECRUIT_REQUESTED = 'command.dwelling.recruit.requested'
 // A hero entered a bonus object or a resource generator.
@@ -237,6 +238,7 @@ export const APP_UI_SAVED_GAMES_OPENED = 'ui.savedGames.opened'
 // The battle as the player sees it: where the stacks stand, whose turn it is and where it can go.
 export const APP_UI_BATTLE_UPDATED = 'ui.battle.updated'
 export const APP_UI_TOWN_UPDATED = 'ui.town.updated'
+export const APP_UI_TOWN_HALL_OPENED = 'ui.town.hall.opened'
 // With a town selected instead of the hero, clicking the map does not move the hero.
 export const APP_UI_TOWN_SELECTED = 'ui.town.selected'
 export const APP_UI_NEXT_TOWN_REQUESTED = 'ui.nextTown.requested'

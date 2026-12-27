@@ -236,6 +236,10 @@
         "requires": ["PORTAL_OF_GLORY"],
         "creature": "ARCHANGEL",
         "upgrades": "PORTAL_OF_GLORY"
+      },
+      "GRAIL": {
+        "name": "Colossus",
+        "description": "The presence of the Colossus increases weekly creature generation by 50% and provides your kingdom with an additional 5000 gold each day."
       }
     },
     "hall": [
@@ -298,7 +302,8 @@
       "TRAINING_GROUNDS": { "x": 196, "y": 196, "z": 0 },
       "UPG_TRAINING_GROUNDS": { "x": 196, "y": 196, "z": 0 },
       "PORTAL_OF_GLORY": { "x": 380, "y": 4, "z": -3 },
-      "UPG_PORTAL_OF_GLORY": { "x": 380, "y": 4, "z": -3 }
+      "UPG_PORTAL_OF_GLORY": { "x": 380, "y": 4, "z": -3 },
+      "GRAIL": { "x": 456, "y": 109, "z": -6 }
     }
   },
   "RAMPART": {
@@ -523,6 +528,10 @@
         "requires": ["DRAGON_CLIFFS", "MAGE_GUILD_3"],
         "creature": "GOLD_DRAGON",
         "upgrades": "DRAGON_CLIFFS"
+      },
+      "GRAIL": {
+        "name": "Spirit Guardian",
+        "description": "The presence of the Spirit Guardian increases weekly creature generation by 50% and provides your kingdom with an additional 5000 gold each day."
       }
     },
     "hall": [
@@ -585,7 +594,8 @@
       "UNICORN_GLADE": { "x": 362, "y": 90, "z": -2 },
       "UPG_UNICORN_GLADE": { "x": 362, "y": 90, "z": -2 },
       "DRAGON_CLIFFS": { "x": 502, "y": 27, "z": -5 },
-      "UPG_DRAGON_CLIFFS": { "x": 502, "y": 5, "z": -5 }
+      "UPG_DRAGON_CLIFFS": { "x": 502, "y": 5, "z": -5 },
+      "GRAIL": { "x": 0, "y": 54, "z": -3 }
     }
   },
   "TOWER": {
@@ -919,6 +929,10 @@
         "requires": ["CLOUD_TEMPLE"],
         "creature": "TITAN",
         "upgrades": "CLOUD_TEMPLE"
+      },
+      "GRAIL": {
+        "name": "Skyship",
+        "description": "The presence of the Skyship increases weekly creature generation by 50% and provides your kingdom with an additional 5000 gold each day."
       }
     },
     "hall": [
@@ -1117,7 +1131,8 @@
         "x": 75,
         "y": 91,
         "z": -1
-      }
+      },
+      "GRAIL": { "x": 237, "y": 14, "z": -2 }
     }
   },
   "INFERNO": {
@@ -1348,6 +1363,10 @@
         "requires": ["FORSAKEN_PALACE"],
         "creature": "ARCH_DEVIL",
         "upgrades": "FORSAKEN_PALACE"
+      },
+      "GRAIL": {
+        "name": "Deity of Fire",
+        "description": "The presence of the Deity of Fire increases weekly creature generation by 50% and provides your empire with an additional 5000 gold each day."
       }
     },
     "hall": [
@@ -1411,7 +1430,8 @@
       "FIRE_LAKE": { "x": 220, "y": 350, "z": 5 },
       "UPG_FIRE_LAKE": { "x": 220, "y": 282, "z": 5 },
       "FORSAKEN_PALACE": { "x": 420, "y": 153, "z": -3 },
-      "UPG_FORSAKEN_PALACE": { "x": 420, "y": 105, "z": -3 }
+      "UPG_FORSAKEN_PALACE": { "x": 420, "y": 105, "z": -3 },
+      "GRAIL": { "x": 24, "y": 10, "z": -1 }
     }
   },
   "NECROPOLIS": {
@@ -1630,6 +1650,10 @@
         "requires": ["DRAGON_VAULT"],
         "creature": "GHOST_DRAGON",
         "upgrades": "DRAGON_VAULT"
+      },
+      "GRAIL": {
+        "name": "Soul Prison",
+        "description": "The presence of the Soul Prison increases weekly creature generation by 50% and provides your empire with an additional 5000 gold each day."
       }
     },
     "hall": [
@@ -1693,7 +1717,8 @@
       "UPG_ESTATE": { "x": 615, "y": 193, "z": 2 },
       "UPG_MAUSOLEUM": { "x": 222, "y": 171, "z": 3 },
       "UPG_HALL_OF_DARKNESS": { "x": 0, "y": 30, "z": -2 },
-      "UPG_DRAGON_VAULT": { "x": 662, "y": 23, "z": 0 }
+      "UPG_DRAGON_VAULT": { "x": 662, "y": 23, "z": 0 },
+      "GRAIL": { "x": 410, "y": 88, "z": 0 }
     }
   },
   "DUNGEON": {
@@ -2062,6 +2087,10 @@
             "gives": "A visit to the Academy of Battle Scholars teaches you many new skills (+1000 Experience)."
           }
         }
+      },
+      "GRAIL": {
+        "name": "Guardian of Earth",
+        "description": "The presence of the Guardian of Earth increases weekly creature generation by 50% and provides your empire with an additional 5000 gold each day."
       }
     },
     "hall": [
@@ -2260,7 +2289,8 @@
         "x": 0,
         "y": 326,
         "z": 7
-      }
+      },
+      "GRAIL": { "x": 562, "y": 24, "z": 1 }
     }
   },
   "STRONGHOLD": {
@@ -2616,6 +2646,10 @@
         "requires": ["MARKETPLACE"],
         "description": "The Freelancer's Guild allows you to trade creatures for resources.",
         "market": "creatures"
+      },
+      "GRAIL": {
+        "name": "Warlords' Monument",
+        "description": "The presence of the Warlords' Monument increases weekly creature generation by 50% and provides your kingdom with an additional 5000 gold each day."
       }
     },
     "hall": [
@@ -2809,7 +2843,8 @@
         "x": 473,
         "y": 282,
         "z": 5
-      }
+      },
+      "GRAIL": { "x": 321, "y": 105, "z": 3 }
     }
   },
   "FORTRESS": {
@@ -3037,6 +3072,10 @@
             "gives": "Spending time in the Cage of Warlords, the experienced warriors therein teach you additional defensive skills (+1 Defense)."
           }
         }
+      },
+      "GRAIL": {
+        "name": "Carnivorous Plant",
+        "description": "The presence of the Carnivorous Plant increases weekly creature generation by 50% and provides your kingdom with an additional 5000 gold each day."
       }
     },
     "hall": [
@@ -3092,7 +3131,8 @@
       "CAPITOL": { "x": 166, "y": 2, "z": 3 },
       "MARKETPLACE": { "x": 382, "y": 219, "z": 4 },
       "RESOURCE_SILO": { "x": 448, "y": 210, "z": 2 },
-      "BLACKSMITH": { "x": 360, "y": 160, "z": 1 }
+      "BLACKSMITH": { "x": 360, "y": 160, "z": 1 },
+      "GRAIL": { "x": 468, "y": 260, "z": 5 }
     }
   },
   "CONFLUX": {
@@ -3410,6 +3450,10 @@
           "tier": 1,
           "amount": 10
         }
+      },
+      "GRAIL": {
+        "name": "Aurora Borealis",
+        "description": "The presence of the Aurora Borealis increases weekly creature generation by 50% and provides your kingdom with an additional 5000 gold each day."
       }
     },
     "hall": [
@@ -3596,7 +3640,8 @@
         "x": 449,
         "y": 151,
         "z": 5
-      }
+      },
+      "GRAIL": { "x": 307, "y": 2, "z": 0 }
     }
   }
 }

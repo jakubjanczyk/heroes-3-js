@@ -1,4 +1,4 @@
-import { describeCreatureGrowth, growthWithFortBonus } from './creature-growth.js'
+import { describeCreatureGrowth, dwellingGrowth } from './creature-growth.js'
 import { ARMY_SLOT_COUNT } from './hero-army.js'
 import { fortLevelOf, fortNameOf } from './town-buildings.js'
 import { buildingsInEffect } from './town-income.js'
@@ -60,9 +60,13 @@ export function describeFort({ buildings, built, monsters, available, flaggedDwe
       dwelling: plainDwelling,
       creature,
       available: 0,
-      growth:
-        growthWithFortBonus({ buildings, built, creature }) +
-        (flaggedDwellings[plainDwelling.creature] ?? 0),
+      growth: dwellingGrowth({
+        dwelling: plainDwelling,
+        buildings,
+        built,
+        monsters,
+        flaggedDwellings
+      }),
       canRecruit: false
     })
   })
