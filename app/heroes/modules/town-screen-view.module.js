@@ -75,6 +75,7 @@ export const registerTownScreenViewModule = defineModule(
     let shownTownId = null
     let creatureWindows = { garrison: [], hero: [] }
     let pictureBuildings = new Map()
+    let castleScene
     let castleLayout
     let buildingPopup = null
     let upgrades = { garrison: [], hero: [] }
@@ -300,22 +301,25 @@ export const registerTownScreenViewModule = defineModule(
       return houses
     }
 
-    function showPicture(picture, townType) {
-      const view = townScreen.querySelector('.town-screen__view')
-      const art = townArt(townType)
-      const painted = townType === 'CASTLE'
+    function mountPicture(view, townType, painted, art, picture) {
       if (view.dataset.townType !== townType) {
         view.dataset.townType = townType
         view.classList.toggle('has-landscape', painted)
-        view.replaceChildren(
-          painted ? castlePicture(document, art.backdropName) : createPicture(art)
-        )
+        if (painted) castleScene ??= castlePicture(document, art.backdropName)
+        view.replaceChildren(painted ? castleScene : createPicture(art))
       }
       if (!painted) {
         view
           .querySelector('.town-screen__houses')
           .replaceChildren(...housesShownWith(picture, art).map(renderHouses))
       }
+    }
+
+    function showPicture(picture, townType) {
+      const view = townScreen.querySelector('.town-screen__view')
+      const art = townArt(townType)
+      const painted = townType === 'CASTLE'
+      mountPicture(view, townType, painted, art, picture)
       const buildings = painted
         ? picture.filter(({ buildingId }) => castleSite(buildingId))
         : picture
@@ -326,7 +330,7 @@ export const registerTownScreenViewModule = defineModule(
         painted &&
         JSON.stringify(buildings.map(({ buildingId, name, action }) => [buildingId, name, action]))
       if (layout && castleLayout === layout && layer.childElementCount) return
-      castleLayout = layout
+      if (painted) castleLayout = layout
       layer.replaceChildren(...buildings.map((building) => renderBuilding(building, art, painted)))
       if (painted) castleGround(layer, buildings)
     }
@@ -499,7 +503,7 @@ export const registerTownScreenViewModule = defineModule(
       closeCreatureWindow()
       closeBuildingPopup()
       closeStackDialog()
-      castleLayout = null
+      castleScene?.remove()
       townScreen.remove()
       townScreen = null
       rearranging = null
@@ -660,6 +664,7 @@ export const registerTownScreenViewModule = defineModule(
       dispose: () => {
         clearPendingTown()
         landscape?.dispose()
+        castleScene = null
         closeStackDialog()
         townScreen?.remove()
         townScreen = null

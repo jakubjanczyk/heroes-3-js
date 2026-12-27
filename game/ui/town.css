@@ -1725,71 +1725,28 @@
   block-size: var(--piece-height);
 }
 
-.castle-scene .town-screen__buildings::before {
+.castle-landscape::before {
   content: "";
   position: absolute;
   inset: 0;
+  width: var(--piece-width);
+  height: var(--piece-height);
+  transform-origin: top left;
+  scale: tan(atan2(1000px, var(--piece-width))) tan(atan2(468px, var(--piece-height)));
+}
+
+[data-castle-art="WALL"],
+[data-castle-art="STREET"] {
   pointer-events: none;
-  background: paint(castle-ground);
+  transform-origin: top left;
+  scale: tan(atan2(var(--site-width), var(--piece-width)))
+    tan(atan2(var(--site-height), var(--piece-height)));
 }
 
-[data-castle-art="WALL"] {
-  pointer-events: none;
-  transform-origin: left top;
-
-  &::after {
-    content: "";
-    position: absolute;
-    inset: 12px 0 0;
-    background:
-      linear-gradient(90deg, #261b11a8, transparent 26%, transparent 76%, #28170899),
-      linear-gradient(transparent 22%, #47331d80 95%);
-  }
-}
-
-/* The western wall passes behind the Griffin Tower's outcrop. */
-.castle-rampart {
-  clip-path: polygon(
-    0 0,
-    0 32px,
-    5px 25px,
-    14px 24px,
-    22px 18px,
-    32px 26px,
-    40px 43px,
-    44px 45px,
-    47px 43px,
-    51px 46px,
-    66px 53px,
-    75px 58px,
-    79px 56px,
-    88px 63px,
-    96px 66px,
-    105px 65px,
-    100% 100%,
-    100% 0
-  );
-}
-
-[data-castle-art$="PORTAL_OF_GLORY"] {
+.castle-scene [data-castle-art="UPG_PORTAL_OF_GLORY"] {
   mask-image:
     radial-gradient(ellipse 66% 53% at 50% 50%, #000 65%, transparent 98%),
     linear-gradient(black 58%, transparent 94%);
-}
-
-.castle-scene .town-building[data-castle-art="BLACKSMITH"]::before {
-  content: "";
-  position: absolute;
-  left: 108px;
-  bottom: calc(100% - 1px);
-  width: 43px;
-  height: 29px;
-  background:
-    radial-gradient(6px 9px at 9px 28px, #d6d3e2d9, transparent),
-    radial-gradient(9px 7px at 13px 22px, #fffefbf2, #c0bdced4 48%, transparent),
-    radial-gradient(12px 8px at 20px 17px, #fbfaffde, #d6d3e2ac 54%, transparent),
-    radial-gradient(11px 9px at 27px 13px, #ebe9f4d0, transparent),
-    radial-gradient(13px 9px at 30px 9px, #fffefb75, transparent);
 }
 
 .castle-scene .town-building {
@@ -1798,8 +1755,7 @@
   border: none;
   border-radius: 0;
   cursor: inherit;
-  translate: -50% -100%;
-  transform-origin: bottom center;
+  transform-origin: top left;
   scale: tan(atan2(var(--site-width), var(--piece-width)));
 
   pointer-events: none;
@@ -1867,7 +1823,7 @@
     transform: translate(-14%, 4%);
   }
 
-  & > :is([data-castle-art], .castle-peak, .castle-inn) {
+  & > :is([data-castle-art], .castle-inn) {
     position: absolute;
     width: var(--piece-width);
     height: var(--piece-height);
@@ -1880,27 +1836,6 @@
   }
 
   /* Fit the entire composition once. Keep the town's hit areas and terrain separate. */
-  & > .castle-peak {
-    --piece-width: 170px;
-    --piece-height: 150px;
-
-    & > [data-castle-art$="GRIFFIN_TOWER"] {
-      left: 36px;
-      top: 0;
-      transform-origin: top left;
-      scale: tan(atan2(var(--tower-width, 77px), var(--piece-width)))
-        tan(atan2(126px, var(--piece-height)));
-    }
-
-    & > [data-castle-art="UPG_GRIFFIN_TOWER"] {
-      --tower-width: 88px;
-    }
-
-    & > [data-castle-art="GRIFFIN_CRAG"] {
-      inset: 0;
-    }
-  }
-
   & > .castle-inn {
     --piece-width: 174px;
     --piece-height: 162px;
@@ -1971,7 +1906,7 @@
   pointer-events: none;
 }
 
-.castle-landscape,
+.castle-landscape::before,
 .mage-guild__window.castle-view::before {
   background: paint(castle-valley);
   --piece-width: 1000px;
@@ -1982,9 +1917,6 @@
   background: paint(castle-site);
 }
 
-.castle-scene .town-building[data-castle-art$="GRIFFIN_TOWER"] {
-  --site-outline: polygon(0 100%, 16% 42%, 27% 28%, 27% 0, 76% 0, 88% 40%, 100% 100%);
-}
 .castle-scene .town-building[data-castle-art$="HALL"],
 .castle-scene .town-building[data-castle-art="CAPITOL"] {
   --site-outline: polygon(0 36%, 18% 18%, 42% 16%, 51% 0, 84% 0, 100% 40%, 100% 100%, 0 100%);

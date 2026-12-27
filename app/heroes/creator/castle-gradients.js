@@ -22,14 +22,15 @@ async function unpack(name) {
 }
 
 const castleSelectors = {
-  LAND: '.castle-landscape,.mage-guild__window.castle-view::before',
+  LAND: '.castle-landscape::before,.mage-guild__window.castle-view::before',
   BASTION_CARD: '.town-hall__picture > [data-castle-art="GRIFFIN_BASTION"]',
   VISTA:
     '.town-hall__picture:has([data-castle-art])::before,:is(.hero-screen__army,.town-panel__slots) .creature-art--portrait::before'
 }
 
 function rule(piece, background) {
-  const { id, width, height, hit } = piece
+  const { id, hit } = piece
+  const [width, height] = piece.drawing ?? [piece.width, piece.height]
   const selector = castleSelectors[id] ?? `[data-castle-art="${id}"]`
   const outline = hit
     ? `--site-outline:polygon(${hit.map(([x, y]) => `${x}px ${y}px`).join(',')});`
@@ -86,9 +87,10 @@ async function draw({ name, season = -1, recipe, studio, ids }) {
     new Uint8Array(wasm.memory.buffer, wasm.input(), source.length).set(source)
     const length = wasm.render(
       source.length,
-      piece.height,
+      piece.drawing?.[1] ?? piece.height,
       piece.id === 'LAND',
-      custom ? -2 : season
+      custom ? -2 : season,
+      piece.drawing?.[0] ?? 0
     )
     if (!length) throw Error(`Missing Castle gradients for ${piece.id}`)
     const background = decoder.decode(new Uint8Array(wasm.memory.buffer, wasm.output(), length))

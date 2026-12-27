@@ -1,6 +1,6 @@
 import { griffin } from './figures.js'
 import { arch, banner, ledge, masonry, tower, wall } from './stone.js'
-import { crag, ridge, street } from './terrain.js'
+import { crag, street } from './terrain.js'
 import { brotherhood, grounds, hall, house, market, roof } from './timber.js'
 
 function fortress(b, w, h, level) {
@@ -170,17 +170,11 @@ function ship(b) {
 }
 
 const painters = {
-  RIDGE: ridge,
   STREET: street,
   WALL: (b, w, h) => b.at(0, 0, 2, 2, () => wall(b, 0, 0, w / 2, h / 2)),
   FORT: (b, w, h) => fortress(b, w, h, 1),
   CITADEL: (b, w, h) => fortress(b, w, h, 2),
   GRIFFIN_TOWER: aerie,
-  GRIFFIN_CRAG: (b, w, h) => {
-    crag(b, 10, h, 65, 81)
-    crag(b, w - 61, h, 59, 67)
-    for (let i = 0; i < 6; i++) ledge(b, w / 2 - 18 - i * 2, h - 26 + i * 4, 36 + i * 4)
-  },
   GRIFFIN_BASTION: (b) => {
     b.at(0, 3.5, 0.63, 0.63, () =>
       griffin(b, 0, { wings: '#cd8a20', coat: '#dda12b', crest: '#fff2a1' })

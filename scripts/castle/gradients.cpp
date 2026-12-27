@@ -40,7 +40,7 @@ static void pigment(int code, int x, int y, bool land, int season) {
 
 // Each row contains an ordered list of gradient stops. A straight run
 // between adjacent stops needs no extra samples or explicit positions.
-extern "C" unsigned render(unsigned length, int height, int land, int season) {
+extern "C" unsigned render(unsigned length, int height, int land, int season, int drawingWidth) {
   if (length < 772 || length > sizeof source || height < 1 || height > 500)
     return 0;
   used = 0;
@@ -49,7 +49,14 @@ extern "C" unsigned render(unsigned length, int height, int land, int season) {
                  (unsigned(source[3]) << 24);
   if (end < i || end > length)
     return 0;
-  unsigned color = end;
+  // Detailed drawings store an opacity byte per stop after the palette indices.
+  // Their daylight colours are already lit. Other seasons use town coordinates.
+  if (drawingWidth < 0 || drawingWidth > 1000 || (drawingWidth && (length - end) % 2))
+    return 0;
+  unsigned color = end, colorEnd = drawingWidth ? (length + end) / 2 : length;
+  unsigned alpha = colorEnd;
+  if (drawingWidth && season == 0)
+    season = -1;
   for (int y = height - 1; y >= 0; --y) {
     if (i + 2 > end)
       return 0;
@@ -62,7 +69,7 @@ extern "C" unsigned render(unsigned length, int height, int land, int season) {
     text("linear-gradient(90deg,");
     int x = 0;
     for (int k = 0; k < count; k++) {
-      if (i >= end || color >= length)
+      if (i >= end || color >= colorEnd)
         return 0;
       int delta = source[i++];
       if (delta == 255) {
@@ -72,13 +79,23 @@ extern "C" unsigned render(unsigned length, int height, int land, int season) {
         i += 2;
       }
       x += delta;
-      if (x >= 1000)
+      if (x >= (drawingWidth ? drawingWidth : 1000))
         return 0;
       if (k)
         put(',');
       int code = source[color++];
-      pigment(code, x, y, land, season);
-      if (!k || k + 1 == count || i >= end || delta != source[i]) {
+      if (land && drawingWidth && season >= 0)
+        pigment(code, x * 1000 / drawingWidth, y * 468 / height, land, season);
+      else
+        pigment(code, x, y, land, season);
+      if (drawingWidth) {
+        unsigned opacity = source[alpha++];
+        if (code && opacity < 250) {
+          put("0123456789abcdef"[opacity >> 4]);
+          put("0123456789abcdef"[opacity & 15]);
+        }
+      }
+      if (!k || k + 1 == count || i >= end || delta >= 255 || delta != source[i]) {
         put(' ');
         number(x);
         text(".5px");
@@ -88,5 +105,5 @@ extern "C" unsigned render(unsigned length, int height, int land, int season) {
     number(y);
     text("px");
   }
-  return i == end && color == length && used < sizeof css ? used : 0;
+  return i == end && color == colorEnd && used < sizeof css ? used : 0;
 }

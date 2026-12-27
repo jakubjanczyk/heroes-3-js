@@ -59,24 +59,6 @@ const basePieces = {
   ARCHERS_TOWER(x, y) {
     return [x, 0.13 + 0.87 * y]
   },
-  // The construction cards frame both tower levels with the same outcrop.
-  // Follow the rock faces on either side of the original stairway.
-  GRIFFIN_CRAG(x, y) {
-    const u = x * 340
-    const v = y * 300
-    if (u < 80 && v >= Math.max(106, 266 - u * 2.2)) {
-      if (u < 47 && v < 230) return [(55 + u * 0.6) / 340, y]
-      return [x, y]
-    }
-    if (u < 167 && v >= 126 + Math.abs(u - 136) * 2.4) return [x, y]
-    if (u > 218 && v >= 155 + Math.abs(u - 229) * 2.3) return [x, y]
-    if (u > 239 && u <= 267 && v >= 149 + Math.abs(u - 254) * 1.65) {
-      return [(391 - u) / 340, y]
-    }
-    if (u > 267 && v >= 175) return [x, y]
-    if (v >= 218) return [x, y]
-    return null
-  },
   GRIFFIN_TOWER: (x, y) => aerie(x, y, false),
   UPG_GRIFFIN_TOWER: (x, y) => aerie(x, y, true),
   MONASTERY(x, y) {
@@ -407,7 +389,7 @@ function fit(source, id, width, height, w, h) {
 function tolerance(id, y) {
   if (id === 'VISTA') return 33
   if (id === 'LAND') return y < 145 ? 10 : 30
-  if (id === 'STREET' || id === 'RIDGE') return 24
+  if (id === 'STREET') return 24
   return 18
 }
 
@@ -465,7 +447,6 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   if (!directory) throw Error('Pass the Castle source directory.')
   const sourceNames = {
     LAND: 'land',
-    GRIFFIN_CRAG: 'GRIFFIN_TOWER',
     CAPITOL: 'CITY_HALL',
     TOWN_HALL: 'CITY_HALL'
   }
