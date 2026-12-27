@@ -1,8 +1,13 @@
 import { isAboard } from '../state/queries.js'
-import { specialtyCreatureBonus, withSkillSpecialty } from './hero-specialty.js'
+import {
+  specialtyCreatureBonus,
+  specialtySkillPercent,
+  withSkillSpecialty
+} from './hero-specialty.js'
 import { secondarySkillLevel } from './secondary-skills.js'
 
 const LOGISTICS_PERCENT = Object.freeze({ BASIC: 10, ADVANCED: 20, EXPERT: 30 })
+const NAVIGATION_PERCENT = Object.freeze({ BASIC: 50, ADVANCED: 100, EXPERT: 150 })
 
 const LAND_MOVEMENT_POINTS_BY_SPEED = Object.freeze([
   1300, 1360, 1430, 1500, 1560, 1630, 1700, 1760, 1830, 1900, 1960, 2000
@@ -44,8 +49,19 @@ export function fullMovementPoints(hero, definitions) {
   return base + Math.floor((base * percent) / 100)
 }
 
+function fullMovementPointsAtSea(hero, definitions) {
+  const skillPercent = NAVIGATION_PERCENT[secondarySkillLevel(hero, 'NAVIGATION')]
+  if (!skillPercent) {
+    return MOVEMENT_POINTS_AT_SEA
+  }
+  // Unlike other skills' specialties, this one adds to the skill's percent instead of raising it.
+  const percent = skillPercent + specialtySkillPercent(hero, 'NAVIGATION', definitions)
+  return MOVEMENT_POINTS_AT_SEA + (MOVEMENT_POINTS_AT_SEA * percent) / 100
+}
+
 export function heroFullMovementPoints(state, heroId, definitions) {
+  const hero = state.heroDetails?.[heroId] ?? {}
   return isAboard(state, heroId)
-    ? MOVEMENT_POINTS_AT_SEA
-    : fullMovementPoints(state.heroDetails?.[heroId] ?? {}, definitions)
+    ? fullMovementPointsAtSea(hero, definitions)
+    : fullMovementPoints(hero, definitions)
 }

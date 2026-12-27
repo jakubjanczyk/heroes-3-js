@@ -336,7 +336,7 @@ The H3 hero screen, laid out as the game's; see `docs/notes/2026-10-23-hero-scre
   - In parts; see `docs/notes/2026-12-13-hero-specialties.md`:
     - [x] 4.4.1 The specialty shown in the hero screen (name, "View Special Ability Info", its description on right-click and in a message on click), and the heroes with +350 gold or +1 of a rare resource a day
     - [x] 4.4.2 Creature specialties: Attack and Defense growing with the hero's level, +1 Speed; the Ballista ones
-    - [x] 4.4.3 Secondary skill specialties: +5% of the skill per level for Offense, Archery, Armorer, Resistance, Logistics, Intelligence, Sorcery, Eagle Eye, Necromancy, Estates and Mysticism, with the Mysticism heroes' extra spell point; First Aid with the First Aid Tent's skill (5.11), Navigation with boats (7.10); see `docs/notes/2026-12-13-hero-specialties.md`, 4.4.3
+    - [x] 4.4.3 Secondary skill specialties: +5% of the skill per level for Offense, Archery, Armorer, Resistance, Logistics, Intelligence, Sorcery, Eagle Eye, Necromancy, Estates and Mysticism, with the Mysticism heroes' extra spell point; First Aid with the First Aid Tent's skill (5.11), Navigation with boats (7.10.2); see `docs/notes/2026-12-13-hero-specialties.md`, 4.4.3
     - [x] 4.4.4 Spell specialties; Adela's Bless, Melodia's and Daremyth's Fortune
       - [x] 4.4.4a Spells that do more by level: damage spells, Cure and Hypnotize, by the hero's level over the target's
       - [x] 4.4.4b Spells with extra points: Haste, Prayer, Weakness, Precision, Stone Skin, Bloodlust, Slayer by the target's level; Adela's Bless; the Fortune heroes' +3 luck
@@ -450,7 +450,7 @@ Built in three parts; see `docs/notes/2026-10-26-secondary-skills.md`.
 #### 4.7.3 What the skills do
 Each comes with the feature it changes; the note has every skill's numbers.
 - [x] Logistics, Pathfinding (4.6.1, 4.6.2)
-- [ ] Navigation (7.10)
+- [x] Navigation (7.10.2)
 - [x] Scouting (7.1): sight radius +1 / 2 / 3, see `docs/notes/2026-10-26-secondary-skills.md`
 - [x] Estates (3.2)
 - [x] Learning (4.2)
@@ -1256,7 +1256,7 @@ In eleven parts. See `docs/notes/2026-12-26-boats.md`.
   - [x] 7.10.1a Boarding, sailing and landing: a hero boards a boat from the shore, sails and lands; boarding and landing each take the rest of the day
   - [x] 7.10.1b Sailing rules and cursors: 1500 movement points at sea, no cutting corners of land, the battle on landing next to a monster, the ship and anchor cursors
   - [x] 7.10.1c Dimension Door, Fly and Town Portal at sea
-- [ ] 7.10.2 Faster at sea: Navigation and its specialists, the Necklace of Ocean Guidance, the Sea Captain's Hat (its movement; its boat spells come with 7.10.10, its whirlpool protection with 7.10.9)
+- [x] 7.10.2 Faster at sea: Navigation and its specialists, the Necklace of Ocean Guidance, the Sea Captain's Hat (its movement; its boat spells come with 7.10.10, its whirlpool protection with 7.10.9)
 - [ ] 7.10.3 Heroes at sea: meeting and fighting them; a hero beaten in a boat loses it; the beach and ship to ship battlefields (5.3)
 - [ ] 7.10.4 Shipyards, in towns (6.2) and on the map (7.16)
 - [ ] 7.10.5 Lighthouses: Castle's and the map's
