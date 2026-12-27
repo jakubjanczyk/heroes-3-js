@@ -129,6 +129,83 @@ For 10.7.3b and 10.7.3c (deleting is built, see below). No new saved facts, no n
 - `saved-games-view.module.js` puts the focus back on the screen when the list is redrawn, unless the name field has it: a deleted row takes the focus with it, and Ctrl+Delete and Escape work only inside the screen.
 - The screen's bottom row gives the buttons three fifths of the width, for the third button; on a narrow (portrait) screen the name gets a row of its own above them.
 
+## 10.7.4 Saves as files (planned 2026-12-27)
+
+The player chooses where to save, this browser or a file, and where to load from. A file moves a game to another device, or between the live site and a preview, which keep their saves apart.
+
+### The rules, as checked
+
+- The original's saves are already files, in the `Games` folder of its installation (`NEWGAME.GM1`, `AUTOSAVE.GM1`), so moving a game means copying one. Only players' forum posts say so; the wiki's manual and texts don't. No source has a choice of place, so the choice is our addition.
+- "File Corrupted" (`core.genrltxt.503`, on the wiki only). No source says where the game shows it; we use it for a file that isn't a saved game.
+- The load question (`68`) and "Could not save game as "%s"." (`9`) were checked for 10.7.1.
+
+### Proposed
+
+- Both screens get a choice of two under the title: **Save to: This browser / File** and **Load from: This browser / File**. Each opening starts on This browser, where everything works as before.
+- **Save, File**: the list, the card and Delete are hidden, and a line says what the file will be called. The name field stays, with the name it had. Save downloads the current game under that name and closes the screen. Nothing is written to the browser's saves.
+  - No overwrite question: the browser renames or asks itself when the file exists. The folder is the browser's choice too (its download settings).
+  - No "saved successfully": the page can't know whether the download was finished or cancelled. The browser shows the download.
+- The file is named after the save, `Castle.json`; characters a file name can't hold (`/ \ : * ? " < > |`) become `_`. The name inside the file stays as typed.
+- **Load, File**: a Choose File button stands in the list's place; Delete is hidden. A chosen file's name, scenario, in-game date and saving time are shown, and Load, greyed out until then, asks the usual question. Yes starts that game.
+- A game loaded from a file doesn't join the browser's list: loading changes only the game being played, and there is no name clash to ask about. To keep it there, the player saves it to this browser.
+- A game already saved in the browser is exported by loading it and saving it to a file. Loading replaces the current game, so that one has to be saved first.
+- Changing the choice back and forth keeps the typed name, the picked save and the chosen file while the screen is open. Ctrl+Delete does nothing under File.
+- Saving to a file works also when the browser's saves can't be read or its storage is full.
+- A file that isn't a saved game says "File Corrupted", and Load stays greyed out. That covers a file of another kind, one cut short, one of a newer version, and one holding anything besides facts: a replay emits whatever type an entry has, so a command in a file would run.
+- A file is not protected against editing. A changed file can still give a game that makes no sense, as changed browser storage can.
+- As with the other saves, the scenario itself is not in the file. Checking that it is the same scenario waits for the scenario selector (9.2), as there is only one now.
+
+### For the build
+
+No new saved facts, no new game data; `engine/saved-games.js` stays as it is.
+
+- **The file's format**: a new `app/saved-game-file.js`, two pure functions: a saved game to text, and text to a saved game or an error. JSON with a format name, a version (1), `name`, `scenarioName`, `turnNumber`, `savedAt` and `facts`. Reading checks each one: a name of 1 to 30 characters, a whole `turnNumber` from 1, and entries whose `type` starts with `fact.`.
+- **Commands** (`app/events.js:17`, answered in `app/saved-games.js`): `command.game.file.save.requested { name }` downloads the current game, then `ui.game.file.saved` closes the screen, or the existing `ui.game.saveFailed`; `command.game.file.open.requested { file }` reads the file and emits `ui.game.file.opened { game }` or `ui.game.file.openFailed`; `command.game.file.load.requested { game }` does what `load` does once it has the facts, its `isStored` check and `ui.game.loadFailed` included.
+- **Downloading**: a link with `download` and an object URL, clicked and then revoked. `setupSavedGamesListeners` needs the `document`, given in `app/boot-app.js` where it is called.
+- **The screen**: `app/heroes/modules/saved-games-view.module.js`.
+  - The choice is a `fieldset` of two radio buttons, its legend set from `MODES` beside the title.
+  - `renderPicked` decides what is greyed out and shown for the choice. `isListed` holds back Save under This browser only.
+  - `submit` splits by the choice: a file save skips the overwrite question; a file load asks `LOAD_QUESTION` with a subject of its own.
+  - `onInput` takes any input in the screen for the name field, so it must leave the radio buttons and the file input out.
+  - The hidden `<input type="file" accept=".json,application/json">` is cleared after each choice, or choosing the same file again sends no `change`. A read that ends after another file was chosen, or after the screen closed, is dropped.
+  - `onKeyDown`: Ctrl+Delete only under This browser.
+- **Markup and style**: `saved-games-template` in `index.html:1001`; `game/ui/saved-games.css`. A new grid row under the title holds the choice, both halves full width on a phone; the file panel takes the `list` area.
+- **Refactor first** (small, its own commit): `save` and `autosave` in `app/saved-games.js` both collect the current game's facts, day and scenario; one `currentGame(name)` for both, before saving to a file needs it too. The autosave and saving tests cover it.
+- **Tests**: jsdom has no `URL.createObjectURL`, so a helper in `saved-games.utils.js` stands in for it, puts it back after the test and gives the downloaded file as a `File`; `user.upload` chooses a file. "Another device" is a second `startGame` with its own `createMemorySavedGames` and event log. `startGame` and `walkTo` are local to `behavior.saved-games.test.js`; move them to `saved-games.utils.js` to share them.
+- **Other branches** (2026-12-27): 10.7.3b (waiting for approval) changes System Options and its tests, not these files. 7.11.3a and PRs #337 and #326 work on towns and art; #326 also changes `index.html`, elsewhere in it.
+
+### Scenarios
+
+`tests/behavior/behavior.save-files.test.js` (new)
+
+Saving
+
+- given the save screen when it opens then This browser is chosen
+- given File is chosen when the player saves then the current game is downloaded as a file with the typed name
+- given File is chosen when the player saves then the screen closes and the browser's saves are as they were
+- given a name with characters a file name can't hold when the player saves to a file then the file name has _ in their place
+- given a browser save of the same name when the player saves to a file then the game doesn't ask whether to overwrite
+- given a typed name when the player changes the choice then the name is still there
+- given the browser's saves can't be read when the player chooses File then the game can still be saved
+- given the file can't be made when the player saves to a file then a message says the game could not be saved
+
+Loading
+
+- given the load screen when it opens then This browser is chosen
+- given File is chosen and no file yet then Load is greyed out
+- given a game saved to a file on another device when the player chooses the file then its name, scenario, in-game date and saving time are shown
+- given a chosen file when the player clicks Load then the game asks first
+- given the load question for a file when the player answers No then the current game goes on
+- given the load question for a file when the player answers Yes then the hero, resources and day are as saved
+- given a game loaded from a file when the load screen opens then the browser's list is as it was
+- given a browser save when the player loads it and saves it to a file then the file holds that game
+- given a file that is no saved game (a text file, JSON of another kind, a save cut short, a save holding a command) when the player chooses it then a message says "File Corrupted" and Load is greyed out
+- given a picked browser save when the player chooses File and presses Ctrl+Delete then nothing is asked
+
+`tests/browser/saved-games.spec.js`
+
+- a game saved to a file can be loaded from it after the page is reloaded and the game played on
+
 ## Left
 
 10.7.3b, 10.7.3c and 10.7.4, as listed in "The parts". Deleting several saves at once isn't planned.

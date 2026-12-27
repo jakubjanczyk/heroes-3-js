@@ -1617,7 +1617,7 @@ The browser keeps the current game after every step. This adds games saved under
 - [x] 10.7.3a Deleting a save: a Delete button and Ctrl+Delete on the save and load screens, with a question first
 - [ ] 10.7.3b Reset turned into Restart Scenario, with a question first
 - [ ] 10.7.3c The keys `S`, `L` and `R`, from the map and in System Options
-- [ ] 10.7.4 A save downloaded as a file and opened again, to move a game to another device
+- [ ] 10.7.4 Saves as files: the save and load screens let the player choose this browser or a file, to move a game to another device
 
 ---
 
