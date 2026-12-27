@@ -15,6 +15,7 @@ import {
 } from '../../../game/state/queries.js'
 import { createMapEntities } from '../../../game/systems/map-entities.js'
 import {
+  APP_COMMAND_GAME_AUTOSAVE_REQUESTED,
   APP_COMMAND_TURN_SPEND_MOVEMENT_POINTS_REQUESTED,
   APP_FACT_ENTITIES_ADDED,
   APP_FACT_MOVE_FINISHED,
@@ -112,6 +113,9 @@ export const registerTurnModule = defineModule(
     function endTurn(player) {
       if (!canEndTurn(player)) {
         return
+      }
+      if (player === viewingPlayer(state.get())) {
+        emit(APP_COMMAND_GAME_AUTOSAVE_REQUESTED, {})
       }
       emit(APP_FACT_PLAYER_TURN_ENDED, { player })
       if (isDayOver(state.get()) && !gameResult(state.get())) {
@@ -216,6 +220,7 @@ export const registerTurnModule = defineModule(
       APP_UI_INTERACTION_MODAL_CONFIRMED
     ],
     produces: [
+      APP_COMMAND_GAME_AUTOSAVE_REQUESTED,
       APP_FACT_ENTITIES_ADDED,
       APP_FACT_MONSTER_COUNT_CHANGED,
       APP_FACT_MOVEMENT_POINTS_CHANGED,

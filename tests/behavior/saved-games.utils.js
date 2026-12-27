@@ -125,3 +125,25 @@ export function readSavedGameDetail(label) {
     .find((candidate) => candidate.textContent === label)
   return term.nextElementSibling.textContent
 }
+
+export async function getAutosaveButton(user) {
+  const systemOptions = await openSystemOptions(user)
+  return within(systemOptions).getByRole('button', { name: /^Autosave:/ })
+}
+
+export async function toggleAutosave(user) {
+  const button = await getAutosaveButton(user)
+  await user.click(button)
+  const systemOptions = screen.getByRole('dialog', { name: 'System options' })
+  await user.click(within(systemOptions).getByRole('button', { name: 'Return to game' }))
+}
+
+export function queryGameEndLoadButton(name) {
+  const dialog = screen.queryByRole('dialog', { name })
+  return dialog ? within(dialog).queryByRole('button', { name: 'Load Game' }) : null
+}
+
+export async function openLoadScreenFromDefeated(user) {
+  await user.click(queryGameEndLoadButton('Defeated'))
+  await flushMicrotasks()
+}

@@ -143,7 +143,8 @@ export async function bootApp({
         appEventLog,
         savedGames,
         getState: store.get,
-        restartGame
+        restartGame,
+        storage: window?.localStorage
       })
     )
 
