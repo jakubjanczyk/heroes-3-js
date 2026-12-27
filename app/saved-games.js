@@ -56,11 +56,15 @@ export function setupSavedGamesListeners({
     })
   }
 
-  async function save({ name }) {
+  async function currentGame(name) {
     const { turnNumber } = getState().date
+    const facts = await appEventLog.getAllWritten()
+    return { name, turnNumber, scenarioName, facts }
+  }
+
+  async function save({ name }) {
     try {
-      const facts = await appEventLog.getAllWritten()
-      await savedGames.save({ name, turnNumber, scenarioName, facts })
+      await savedGames.save(await currentGame(name))
     } catch {
       appBus.emit(APP_UI_GAME_SAVE_FAILED, { name })
       return
@@ -72,10 +76,8 @@ export function setupSavedGamesListeners({
     if (!isAutosaveEnabled) {
       return
     }
-    const { turnNumber } = getState().date
     try {
-      const facts = await appEventLog.getAllWritten()
-      await savedGames.save({ name: AUTOSAVE_NAME, turnNumber, scenarioName, facts })
+      await savedGames.save(await currentGame(AUTOSAVE_NAME))
     } catch {}
   }
 
