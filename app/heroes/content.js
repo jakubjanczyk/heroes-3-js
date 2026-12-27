@@ -16,6 +16,7 @@ import { registerBattleModule } from './modules/battle.module.js'
 import { registerBattleViewModule } from './modules/battle-view.module.js'
 import { registerBlacksmithModule } from './modules/blacksmith.module.js'
 import { registerBlacksmithViewModule } from './modules/blacksmith-view.module.js'
+import { registerBoatsModule } from './modules/boats.module.js'
 import { registerComputerPlayersModule } from './modules/computer-players.module.js'
 import { registerDiggingModule } from './modules/digging.module.js'
 import { registerDwellingRecruitViewModule } from './modules/dwelling-recruit-view.module.js'
@@ -105,6 +106,7 @@ export const heroesAppContent = Object.freeze({
   }),
   modules: Object.freeze([
     registerTurnModule,
+    registerBoatsModule,
     registerTownWeeklyResourcesModule,
     registerSummoningPortalModule,
     registerTimedEventsModule,

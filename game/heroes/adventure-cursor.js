@@ -7,6 +7,8 @@ export const ADVENTURE_CURSOR = Object.freeze({
   ATTACK: 'attack',
   VISIT: 'visit',
   EXCHANGE: 'exchange',
+  SAIL: 'sail',
+  LAND: 'land',
   DIMENSION_DOOR: 'dimension-door'
 })
 
@@ -25,9 +27,12 @@ export function getScrollCursor(direction) {
 // Cursors from the 4th day on all show 4.
 const LAST_NUMBERED_DAY = 4
 
-function cursorActionFor(entity, attacks, isOwnHero) {
+function cursorActionFor({ entity, attacks, isOwnHero, boatAction }) {
   if (attacks) {
     return ADVENTURE_CURSOR.ATTACK
+  }
+  if (boatAction) {
+    return boatAction
   }
   if (!entity) {
     return ADVENTURE_CURSOR.MOVE
@@ -41,16 +46,17 @@ function cursorActionFor(entity, attacks, isOwnHero) {
 
 // The cursor over a map tile: the helmet over the selected hero; else, when the hero has a route
 // there, the swords for a monster or an enemy hero or when a battle on the way (`attacks`) stops
-// it, the two heroes trading for another of the player's heroes, the rearing horse for anything
-// else it can visit and the horse for an empty tile, numbered with the day it gets there, or to
-// the battle, when that is not today; else the helmet over another of the player's heroes and the
-// arrow elsewhere.
+// it, the ship or the anchor when it boards, sails or lands (`boatAction`), the two heroes trading
+// for another of the player's heroes, the rearing horse for anything else it can visit and the
+// horse for an empty tile, numbered with the day it gets there, or to the battle, when that is not
+// today; else the helmet over another of the player's heroes and the arrow elsewhere.
 export function getAdventureCursor({
   entity,
   travelDays,
   attacks = false,
   isSelectedHero = false,
-  isOwnHero = isSelectedHero
+  isOwnHero = isSelectedHero,
+  boatAction = null
 }) {
   if (isOwnHero && (isSelectedHero || !travelDays)) {
     return ADVENTURE_CURSOR.HERO
@@ -59,6 +65,6 @@ export function getAdventureCursor({
     return ADVENTURE_CURSOR.ARROW
   }
 
-  const action = cursorActionFor(entity, attacks, isOwnHero)
+  const action = cursorActionFor({ entity, attacks, isOwnHero, boatAction })
   return travelDays === 1 ? action : `${action}-${Math.min(travelDays, LAST_NUMBERED_DAY)}`
 }

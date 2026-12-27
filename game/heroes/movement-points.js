@@ -1,3 +1,4 @@
+import { isAboard } from '../state/queries.js'
 import { specialtyCreatureBonus, withSkillSpecialty } from './hero-specialty.js'
 import { secondarySkillLevel } from './secondary-skills.js'
 
@@ -8,6 +9,8 @@ const LAND_MOVEMENT_POINTS_BY_SPEED = Object.freeze([
 ])
 
 const ARMY_WITHOUT_SPEED_POINTS = 1500
+
+const MOVEMENT_POINTS_AT_SEA = 1500
 
 function slowestSpeed(hero, definitions) {
   const monsters = definitions?.monsters ?? {}
@@ -42,5 +45,7 @@ export function fullMovementPoints(hero, definitions) {
 }
 
 export function heroFullMovementPoints(state, heroId, definitions) {
-  return fullMovementPoints(state.heroDetails?.[heroId] ?? {}, definitions)
+  return isAboard(state, heroId)
+    ? MOVEMENT_POINTS_AT_SEA
+    : fullMovementPoints(state.heroDetails?.[heroId] ?? {}, definitions)
 }

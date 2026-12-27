@@ -2,6 +2,7 @@
 import { screen } from '@testing-library/dom'
 import { describe, expect, test } from 'vitest'
 import {
+  confirmMove,
   confirmTileClickByDispatch,
   getMapCursor,
   holdMouseOverMap,
@@ -10,6 +11,7 @@ import {
   pointerOverTile
 } from './adventure-map.utils.js'
 import {
+  endTurns,
   expectStatusBarText,
   getTownInTownList,
   getTreasureChestDialog,
@@ -20,6 +22,7 @@ import { loadAppStyles } from './app-styles.js'
 import { winBattle } from './battle.utils.js'
 import {
   ARMY_THAT_WINS,
+  aBoat,
   aDwelling,
   aHero,
   aMine,
@@ -389,6 +392,69 @@ describe('adventure map cursor behavior', () => {
     await hoverTile(user, 1, 0)
 
     expect(getMapCursor()).toBe('move')
+  })
+
+  describe('boats', () => {
+    const aLakeScenario = ({ waterTiles = 2, others = [] } = {}) =>
+      aScenario()
+        .withSize(waterTiles + 3, 1)
+        .withTiles([GRASS, ...new Array(waterTiles).fill(WATER), GRASS, GRASS])
+        .withEntities(aHero(), aBoat().at(1, 0), ...others)
+
+    async function setupHeroAtSea(scenario) {
+      const app = await setupApp(scenario)
+      await confirmMove(app.user, 1, 0)
+      await endTurns(app.user, 1)
+      return app
+    }
+
+    test('given a boat the hero can board when the mouse is over it then the cursor is the ship', async () => {
+      const { user } = await setupApp(aLakeScenario())
+
+      await hoverTile(user, 1, 0)
+
+      expect(getMapCursor()).toBe('sail')
+    })
+
+    test('given a hero at sea when the mouse is over water they can sail to then the cursor is the ship', async () => {
+      const { user } = await setupHeroAtSea(aLakeScenario())
+
+      await hoverTile(user, 2, 0)
+
+      expect(getMapCursor()).toBe('sail')
+    })
+
+    test('given a hero at sea when the mouse is over water they reach tomorrow then the ship shows 2', async () => {
+      const { user } = await setupHeroAtSea(aLakeScenario({ waterTiles: 20 }))
+
+      await hoverTile(user, 17, 0)
+
+      expect(getMapCursor()).toBe('sail-2')
+    })
+
+    test('given a hero at sea when the mouse is over a clear shore tile then the cursor is the anchor', async () => {
+      const { user } = await setupHeroAtSea(aLakeScenario())
+
+      await hoverTile(user, 3, 0)
+
+      expect(getMapCursor()).toBe('land')
+    })
+
+    test('given a hero at sea when the mouse is over a shore tile next to a monster then the cursor is the crossed swords', async () => {
+      const { user } = await setupHeroAtSea(aLakeScenario({ others: [aMonster().at(4, 0)] }))
+
+      await hoverTile(user, 3, 0)
+
+      expect(getMapCursor()).toBe('attack')
+    })
+
+    test('given a hero at sea when the mouse is over a shore tile with something on it then the cursor is the arrow', async () => {
+      const { user } = await setupHeroAtSea(aLakeScenario({ others: [aResource().at(3, 0)] }))
+
+      await hoverTile(user, 3, 0)
+
+      expect(getMapCursor()).toBe('arrow')
+    })
   })
 
   describe('with a dialog open over the map', () => {
