@@ -389,6 +389,9 @@ export const anArtifactDefinition = () =>
     })
   )
 
+export const aGrailDefinition = () =>
+  builder({ name: 'The Grail', description: 'Carry the Grail to a city.' })
+
 // slot: BALLISTA, AMMO_CART, FIRST_AID_TENT or CATAPULT, each war machine's own.
 export const aWarMachineDefinition = () =>
   builder({ name: 'War Machine', slot: 'BALLISTA', warMachine: true }, (warMachine) => ({
