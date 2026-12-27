@@ -145,5 +145,10 @@
     "description": "The Shipyard allows you to purchase ships.",
     "cost": { "WOOD_PILE": 20, "GOLD_PILE": 2000 },
     "requiresWater": true
+  },
+  "GRAIL": {
+    "name": "Grail",
+    "income": { "GOLD_PILE": 5000 },
+    "totalGrowthPercent": 50
   }
 }

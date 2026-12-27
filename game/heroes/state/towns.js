@@ -241,6 +241,10 @@ export function townOwner(state, townId) {
   return state.towns.byId[townId]?.owner ?? null
 }
 
+export function townTile(state, townId) {
+  return state.towns.byId[townId]?.tile ?? null
+}
+
 export function townIdsOf(state, player) {
   return state.towns.idsByOwner[player] ?? []
 }

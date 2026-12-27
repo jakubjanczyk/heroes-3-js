@@ -155,12 +155,12 @@ Checked against the Heroes 3 wiki (Score, raw source; `GENRLTXT.TXT` and `ARRAYT
 What we decide for this part:
 
 - The Victorious window shows the five columns under the message. The Defeated window stays as it is.
-- Difficulty is Normal (×1.0) until a scenario setup screen lets the player choose it (9.2); the Grail bonus is 0 until there is a Grail.
+- Difficulty is Normal (×1.0) until a scenario setup screen lets the player choose it (9.2). The Grail bonus came with 7.11.3a (`2026-12-26-grail.md`).
 - The numbers are worked out from the state when the window opens, so a reload shows the same ones.
 - The rank table is data, `game/data/score-ranks.json`.
 - No videos: we have none to play (agreed for 8.5.5).
 
-Left for later: the difficulty (9.2), the Grail bonus (with the Grail), and the Hall of Fame (9.2, with the main menu).
+Left for later: the difficulty (9.2), and the Hall of Fame (9.2, with the main menu).
 
 ## Built in 8.5.5
 

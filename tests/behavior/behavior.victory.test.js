@@ -46,6 +46,7 @@ import {
   ARMY_THAT_WINS,
   aDwelling,
   aGarrison,
+  aGrailDefinition,
   aHero,
   aMine,
   aMonster,
@@ -72,7 +73,8 @@ const definitions = {
   towns: readGameData('towns.json'),
   buildings: readGameData('buildings.json'),
   tavern: readGameData('tavern.json'),
-  scoreRanks: readGameData('score-ranks.json')
+  scoreRanks: readGameData('score-ranks.json'),
+  artifacts: { GRAIL: aGrailDefinition().build() }
 }
 
 const VANQUISHED_BLUE = 'Blue has been vanquished!'
@@ -335,10 +337,11 @@ describe('victory behavior', () => {
   describe('the score', () => {
     const aRedTown = (id, x) => aTown().withId(id).ownedByPlayer().at(x, 2)
     // Red owns Whitemoon and the towns given; blue has only Kirkwall, next to the red hero.
-    const aLastBlueTown = (...redTowns) =>
+    const aLastBlueTown = (...redTowns) => aLastBlueTownFacing(aRedHero(), ...redTowns)
+    const aLastBlueTownFacing = (redHero, ...redTowns) =>
       aScenario()
         .withSize(36, 6)
-        .withEntities(aRedHero().at(14, 3), aWhitemoon(), aBlueTown(), ...redTowns)
+        .withEntities(redHero.at(14, 3), aWhitemoon(), aBlueTown(), ...redTowns)
         .withDefinitions(definitions)
         .withStandardVictoryAndLoss()
 
@@ -382,6 +385,18 @@ describe('victory behavior', () => {
         'Final Score': score,
         'Your Rank': rank
       })
+    })
+
+    test('winning with the Grail built in a town scores 25 more', async () => {
+      await captureTheLastTown(aLastBlueTown(aRedTown('red-3', 22).withBuildings(['GRAIL'])))
+
+      expect(readGameEndScore('Victorious')['Final Score']).toBe(String(224 + 25))
+    })
+
+    test('winning with the Grail only carried scores nothing more', async () => {
+      await captureTheLastTown(aLastBlueTownFacing(aRedHero().withArtifacts(['GRAIL'])))
+
+      expect(readGameEndScore('Victorious')['Final Score']).toBe('224')
     })
 
     test('after a reload the Victorious window shows the same score', async () => {

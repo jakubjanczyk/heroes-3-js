@@ -3,15 +3,16 @@ import { buildingsInEffect } from './town-income.js'
 
 // The weekly growth of a dwelling, or the one it would have if it stood. The Citadel's and Castle's
 // bonus is a share of the creature's own growth, rounded down; a horde building (Griffin Bastion)
-// and each map dwelling of the creature flying the town owner's flag add a flat number.
+// and each map dwelling of the creature flying the town owner's flag add a flat number. The Grail
+// building's bonus is a share of all that, rounded down.
 export function dwellingGrowth({ dwelling, buildings, built, monsters, flaggedDwellings = {} }) {
   const inEffect = standingBuildings({ buildings, built })
   const creature = monsters[dwelling.creature]
-  return (
-    withFortBonus(creature.growth, fortBonusPercentOf(inEffect)) +
+  const growth =
+    withBonus(creature.growth, highestPercent(inEffect, 'creatureGrowthPercent')) +
     (flaggedDwellings[plainCreatureOf(dwelling, buildings)] ?? 0) +
     hordeGrowthOf(creature.tier, inEffect)
-  )
+  return withBonus(growth, highestPercent(inEffect, 'totalGrowthPercent'))
 }
 
 // A town's creatures by tier, as the town screen's panel shows them: for each tier with a dwelling,
@@ -49,10 +50,10 @@ function plainCreatureOf(dwelling, buildings) {
   return dwelling.upgrades ? buildings[dwelling.upgrades]?.creature : dwelling.creature
 }
 
-function fortBonusPercentOf(buildingsStanding) {
-  return Math.max(0, ...buildingsStanding.map((building) => building?.creatureGrowthPercent ?? 0))
+function highestPercent(buildingsStanding, field) {
+  return Math.max(0, ...buildingsStanding.map((building) => building?.[field] ?? 0))
 }
 
-function withFortBonus(growth, fortBonusPercent) {
-  return Math.floor((growth * (100 + fortBonusPercent)) / 100)
+function withBonus(growth, percent) {
+  return Math.floor((growth * (100 + percent)) / 100)
 }

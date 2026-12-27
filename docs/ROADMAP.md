@@ -923,7 +923,7 @@ Stages, one PR each, done in this order:
 - [ ] "Week of the X" (+5 growth) and plague weeks, in two parts; see `docs/notes/2026-12-03-special-weeks-and-months.md`
   - [x] 6.3.5 Special weeks: every week named in a window, a creature's week giving its town dwellings +5
   - [x] 6.3.6 Special months: a creature's month doubling its town dwellings, the Plague halving them all
-- [ ] Growth from the Grail (+1 per flagged map dwelling is 7.4.4)
+- [x] Growth from the Grail (+1 per flagged map dwelling is 7.4.4)
 
 ### 6.4 Town Garrison
 - [x] Town has its own garrison (7 creature stacks, independent of visiting hero) (6.3.1)
@@ -1275,7 +1275,7 @@ See `docs/notes/2026-12-26-grail.md`.
 - [x] 7.11.2a **Digging**: Dig in Adventure Options takes a whole day's movement points (none spent that day) and leaves a hole; needs clear ground and a free backpack slot; the terrain's name says "(digging ok)" where a hero can dig. Nothing is found yet
 - [x] 7.11.2b **Finding the Grail**: digging on the buried spot gives it. It is carried in the backpack like an artifact, and lost if its hero retreats, surrenders or is beaten
 - [ ] 7.11.3 **The Grail building**, in three parts:
-  - [ ] 7.11.3a Building it: with the Grail's hero in a town, the Hall asks whether the town should be its home; the building pays +5000 gold a day, adds 50% to creature growth and gives 25 points in the score (8.5.5). It counts as a structure for the arrow towers (5.10.9b)
+  - [x] 7.11.3a Building it: with the Grail's hero in a town, the Hall asks whether the town should be its home; the building pays +5000 gold a day, adds 50% to creature growth and gives 25 points in the score (8.5.5). It counts as a structure for the arrow towers (5.10.9b)
   - [ ] 7.11.3b Castle's Colossus: +2 morale for all the owner's heroes
   - [ ] 7.11.3c Each town's Grail building drawn on its picture, in place of a plain block; Castle's waits for the new Castle art (10.1)
 - [ ] 7.11.4 The other factions' Grail bonuses (6.5)
