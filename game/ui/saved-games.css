@@ -36,6 +36,14 @@
   &:focus {
     outline: none;
   }
+
+  @media (max-width: 40rem) {
+    grid-template:
+      "title title" auto
+      "list card" minmax(0, 1fr)
+      "name name" auto
+      "buttons buttons" auto / 3fr 2fr;
+  }
 }
 
 .saved-games__title {

@@ -127,7 +127,7 @@ For 10.7.3b and 10.7.3c (deleting is built, see below). No new saved facts, no n
 
 - `engine/saved-games.js` has `remove(name)`; `app/saved-games.js` answers `command.game.delete.requested` with it and lists the games again, or says `ui.game.deleteFailed`.
 - `saved-games-view.module.js` puts the focus back on the screen when the list is redrawn, unless the name field has it: a deleted row takes the focus with it, and Ctrl+Delete and Escape work only inside the screen.
-- The screen's bottom row gives the buttons three fifths of the width, for the third button.
+- The screen's bottom row gives the buttons three fifths of the width, for the third button; on a narrow (portrait) screen the name gets a row of its own above them.
 
 ## Left
 
