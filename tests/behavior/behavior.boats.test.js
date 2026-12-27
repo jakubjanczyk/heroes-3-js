@@ -9,15 +9,19 @@ import {
   expectNoPreview,
   getBoatEntity,
   getHeroEntity,
+  getMapCursor,
+  hoverTile,
   readOwnerFlags
 } from './adventure-map.utils.js'
 import {
   answerMessage,
   closeInteractionModal,
   endTurns,
-  expectMovementPoints
+  expectMovementPoints,
+  readHeroListSpellPoints,
+  readMessage
 } from './adventure-panels.utils.js'
-import { castSpellFromMap } from './adventure-spells.utils.js'
+import { castSpellFromMap, queryTownPortalWindow } from './adventure-spells.utils.js'
 import { createMemoryEventLog, readGameData, setupMovementBehaviorApp } from './app.utils.js'
 import { loadAppStyles } from './app-styles.js'
 import { getBattleScreen, queryBattleScreen } from './battle.utils.js'
@@ -30,10 +34,10 @@ import {
   anEvent,
   aResource,
   aScenario,
-  aSpellDefinition
+  aSpellDefinition,
+  aTown
 } from './builders.js'
 import { clickHeroInHeroList, clickHeroScreenDismissButton } from './hero-screen.utils.js'
-import { readSpellBookMessage } from './spell-book.utils.js'
 import { GRASS, WATER } from './terrain-codes.js'
 
 const HERO = 'Christian'
@@ -48,7 +52,8 @@ const anAdventureSpell = (name) =>
     .withCosts([20, 20, 20, 20])
     .describedAs(`${name} description.`)
 
-const movementPoints = [300, 300, 300, 300]
+const DOOR_MOVEMENT_POINTS = 300
+const movementPoints = new Array(4).fill(DOOR_MOVEMENT_POINTS)
 
 const spells = {
   FLY: anAdventureSpell('Fly')
@@ -58,7 +63,8 @@ const spells = {
     .withDimensionDoor({ castsPerDay: [1, 1, 1, 1], movementPoints, range: { x: 9, y: 8 } })
     .build(),
   TOWN_PORTAL: anAdventureSpell('Town Portal')
-    .withTownPortal({ choosesTown: [false, false, false, false], movementPoints })
+    .withSchools(['EARTH'])
+    .withTownPortal({ choosesTown: [false, false, true, true], movementPoints })
     .build()
 }
 
@@ -76,6 +82,8 @@ const gameDefinitions = {
   secondarySkills: readGameData('secondary-skills.json'),
   monsters: readGameData('monsters.json'),
   resources: readGameData('resources.json'),
+  buildings: readGameData('buildings.json'),
+  towns: { CASTLE: readGameData('towns.json').CASTLE },
   spells,
   artifacts: {
     [BOOTS]: anArtifactDefinition()
@@ -119,6 +127,29 @@ async function setupHeroAtSea(scenario = aShoreScenario(), options) {
   await confirmMove(app.user, 1, 0)
   await endTurns(app.user, 1)
   return app
+}
+
+const aCaster = () =>
+  aChristian()
+    .withPrimarySkills({ knowledge: 10 })
+    .withSpellBook(true)
+    .withSpells(Object.keys(spells))
+
+const aCasterScenario = ({ rows = ['gwwwwwg'], hero = aCaster(), others } = {}) =>
+  aShoreScenario({ rows, hero, others })
+
+const aTownScenario = ({ hero } = {}) =>
+  aCasterScenario({
+    rows: ['gwgggggg', 'gwgggggg', 'gwgggggg', 'gwgggggg'],
+    hero,
+    others: [aTown().ownedByPlayer().at(5, 3)]
+  })
+
+const TOWN_PORTAL_NEEDS_LAND = 'Spell Failed!  Your hero must be on land to cast this spell.'
+
+async function castDimensionDoorTo(user, x, y) {
+  await castSpellFromMap(user, 'Dimension Door')
+  await clickTile(user, x, y)
 }
 
 describe('boats behavior', () => {
@@ -218,25 +249,6 @@ describe('boats behavior', () => {
     expect(getBoatEntity()).toBeNull()
   })
 
-  test.each([
-    'Fly',
-    'Dimension Door',
-    'Town Portal'
-  ])('given a hero at sea when they click %s in the spell book then it only shows its description', async (spellName) => {
-    const { user } = await setupHeroAtSea(
-      aShoreScenario({
-        hero: aChristian()
-          .withPrimarySkills({ knowledge: 10 })
-          .withSpellBook(true)
-          .withSpells(Object.keys(spells))
-      })
-    )
-
-    await castSpellFromMap(user, spellName)
-
-    expect(readSpellBookMessage()).toEqual([spellName, `${spellName} description.`])
-  })
-
   describe('movement points at sea', () => {
     test('given a fast army and Expert Logistics when a day starts at sea then the hero has 1500 movement points', async () => {
       const hero = aChristian()
@@ -332,6 +344,97 @@ describe('boats behavior', () => {
 
       expectHeroAt(4, 0)
       expect(queryBattleScreen()).toBeNull()
+    })
+  })
+
+  describe('spells at sea', () => {
+    test('given a hero at sea when they cast Dimension Door onto water then they arrive there in the boat', async () => {
+      const { user } = await setupHeroAtSea(aCasterScenario())
+
+      await castDimensionDoorTo(user, 5, 0)
+
+      expectHeroAt(5, 0)
+      expectBoatAt(5, 0)
+      expect(readHeroListSpellPoints().value).toBe('80')
+      expectMovementPoints(POINTS_AT_SEA - DOOR_MOVEMENT_POINTS)
+    })
+
+    test('given a hero at sea when they cast Dimension Door onto a clear shore tile then it fails and the cast is spent', async () => {
+      const { user } = await setupHeroAtSea(aCasterScenario())
+
+      await castDimensionDoorTo(user, 6, 0)
+
+      expect(readMessage()).toBe('Dimension Door failed!')
+      expectHeroAt(1, 0)
+      expectBoatAt(1, 0)
+      expect(readHeroListSpellPoints().value).toBe('80')
+      expectMovementPoints(POINTS_AT_SEA - DOOR_MOVEMENT_POINTS)
+    })
+
+    test("given a Dimension Door that failed at sea when the hero casts it again then the day's casts are used up", async () => {
+      const { user } = await setupHeroAtSea(aCasterScenario())
+      await castDimensionDoorTo(user, 6, 0)
+      await closeInteractionModal(user)
+
+      await castSpellFromMap(user, 'Dimension Door')
+
+      expect(readMessage()).toBe('Christian is not skilled enough to cast this spell again today.')
+    })
+
+    test('given a hero at sea casting Dimension Door when the mouse is over a clear shore tile then the cursor is the Dimension Door one', async () => {
+      await loadAppStyles()
+      const { user } = await setupHeroAtSea(aCasterScenario())
+      await castSpellFromMap(user, 'Dimension Door')
+
+      await hoverTile(user, 6, 0)
+
+      expect(getMapCursor()).toBe('dimension-door')
+    })
+
+    test('given a hero at sea casting Dimension Door when the player clicks an empty boat then the cursor is the arrow and nothing is cast', async () => {
+      await loadAppStyles()
+      const { user } = await setupHeroAtSea(
+        aCasterScenario({ others: [aBoat().withId('boat-2').at(4, 0)] })
+      )
+      await castSpellFromMap(user, 'Dimension Door')
+
+      await hoverTile(user, 4, 0)
+      const cursor = getMapCursor()
+      await clickTile(user, 4, 0)
+
+      expect(cursor).toBe('arrow')
+      expectHeroAt(1, 0)
+      expect(readHeroListSpellPoints().value).toBe('100')
+    })
+
+    test("given a hero at sea when they cast Fly then they are told it can't affect a boat and keep their spell points", async () => {
+      const { user } = await setupHeroAtSea(aCasterScenario())
+
+      await castSpellFromMap(user, 'Fly')
+
+      expect(readMessage()).toBe('The flight spell is not powerful enough to affect a boat.')
+      expect(readHeroListSpellPoints().value).toBe('100')
+    })
+
+    test('given a hero at sea when they cast Town Portal then they are told they must be on land and nothing is spent', async () => {
+      const { user } = await setupHeroAtSea(aTownScenario())
+
+      await castSpellFromMap(user, 'Town Portal')
+
+      expect(readMessage()).toBe(TOWN_PORTAL_NEEDS_LAND)
+      expectHeroAt(1, 0)
+      expect(readHeroListSpellPoints().value).toBe('100')
+      expectMovementPoints(POINTS_AT_SEA)
+    })
+
+    test('given a hero at sea with Advanced Earth Magic when they cast Town Portal then they are told they must be on land without picking a town', async () => {
+      const hero = aCaster().withSecondarySkills([{ skill: 'EARTH_MAGIC', level: 'ADVANCED' }])
+      const { user } = await setupHeroAtSea(aTownScenario({ hero }))
+
+      await castSpellFromMap(user, 'Town Portal')
+
+      expect(readMessage()).toBe(TOWN_PORTAL_NEEDS_LAND)
+      expect(queryTownPortalWindow()).toBeNull()
     })
   })
 })

@@ -3,12 +3,13 @@ import { resolveMovementRules } from '../../../game/domain/movement/movement-rul
 import {
   ANTI_MAGIC_AURA_TEXT,
   aimsAtTile,
-  canHeroCastOnMap,
+  canCastOnMap,
   decideDimensionDoor,
   decideTownPortal,
   decideTownPortalTo,
   dimensionDoorTargetAt,
-  flightOf
+  flightOf,
+  refusalAtSea
 } from '../../../game/heroes/adventure-spells.js'
 import { getTownName } from '../../../game/heroes/entity-behaviors/town.js'
 import { isTown } from '../../../game/heroes/entity-kinds.js'
@@ -83,10 +84,7 @@ export const registerAdventureSpellsModule = defineModule(
     function castableSpell(heroId, spellId) {
       const hero = heroById(state.get(), heroId)
       const spell = definitions.spells?.[spellId]
-      if (
-        !knownSpells(hero, definitions).includes(spellId) ||
-        !canHeroCastOnMap(state.get(), heroId, spell)
-      ) {
+      if (!knownSpells(hero, definitions).includes(spellId) || !canCastOnMap(spell)) {
         return null
       }
       return spellCost(hero, spell) > hero.spellPoints ? null : { hero, spell }
@@ -183,8 +181,11 @@ export const registerAdventureSpellsModule = defineModule(
       if (!hero) {
         return
       }
-      if (isMagicBlockedAt(state.get(), heroTile(state.get(), heroId))) {
-        emit(APP_UI_NOTICE_OPENED, { title: null, message: ANTI_MAGIC_AURA_TEXT })
+      const refusal = isMagicBlockedAt(state.get(), heroTile(state.get(), heroId))
+        ? ANTI_MAGIC_AURA_TEXT
+        : refusalAtSea(state.get(), heroId, spell)
+      if (refusal) {
+        emit(APP_UI_NOTICE_OPENED, { title: null, message: refusal })
         return
       }
       if (aimsAtTile(spell)) {

@@ -1252,10 +1252,10 @@ See `docs/notes/2026-12-25-monoliths.md`.
 ### 7.10 Water & Boats
 In eleven parts. See `docs/notes/2026-12-26-boats.md`.
 - [x] Water tiles are impassable on foot
-- [ ] 7.10.1 **Boats**, in three parts:
+- [x] 7.10.1 **Boats**, in three parts:
   - [x] 7.10.1a Boarding, sailing and landing: a hero boards a boat from the shore, sails and lands; boarding and landing each take the rest of the day
   - [x] 7.10.1b Sailing rules and cursors: 1500 movement points at sea, no cutting corners of land, the battle on landing next to a monster, the ship and anchor cursors
-  - [ ] 7.10.1c Dimension Door, Fly and Town Portal at sea
+  - [x] 7.10.1c Dimension Door, Fly and Town Portal at sea
 - [ ] 7.10.2 Faster at sea: Navigation and its specialists, the Necklace of Ocean Guidance, the Sea Captain's Hat
 - [ ] 7.10.3 Heroes at sea: meeting and fighting them; a hero beaten in a boat loses it; the beach and ship to ship battlefields (5.3)
 - [ ] 7.10.4 Shipyards, in towns (6.2) and on the map (7.16)
