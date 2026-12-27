@@ -169,6 +169,13 @@ export async function clickHeroScreenArtifactSlot(user, slot) {
   await user.click(getHeroScreenArtifactSlot(slot))
 }
 
+export async function clickEveryHeroScreenArtifactSlot(user) {
+  const list = within(getHeroScreen()).getByRole('list', { name: 'Artifacts' })
+  for (const slot of within(list).getAllByRole('listitem')) {
+    await user.click(slot)
+  }
+}
+
 // Frames count from 1, as the player sees them from the left.
 export async function clickHeroScreenBackpackFrame(user, frame) {
   await user.click(getHeroScreenBackpackFrame(frame))

@@ -27,13 +27,21 @@ import {
   startBattle,
   surrender
 } from './battle.utils.js'
-import { aHero, aMonster, anArtifactDefinition, aScenario, aTown } from './builders.js'
+import {
+  aGrailDefinition,
+  aHero,
+  aMonster,
+  anArtifactDefinition,
+  aScenario,
+  aTown
+} from './builders.js'
 import {
   clickHeroInHeroList,
   clickHeroScreenDismissButton,
   clickHeroScreenSpellBook,
   readHeroScreenArmy,
   readHeroScreenArtifacts,
+  readHeroScreenBackpack,
   readHeroScreenPrimarySkills,
   readHeroScreenSecondarySkills,
   readHeroScreenSpellBook,
@@ -66,7 +74,8 @@ const gameDefinitions = {
     HELM: anArtifactDefinition()
       .withName('Helm of the Alabaster Unicorn')
       .withSlot('HELMET')
-      .build()
+      .build(),
+    GRAIL: aGrailDefinition().build()
   }
 }
 
@@ -101,6 +110,8 @@ const aChristian = () =>
     .withArmy(PIKEMEN_AND_ARCHERS)
     .at(0, 0)
 
+const aChristianWithGrail = () => aChristian().withArtifacts(['AXE', 'GRAIL'])
+
 const aWhitemoon = () =>
   aTown().named('Whitemoon').ownedByPlayer().withBuildings(['TAVERN']).at(4, 3)
 
@@ -111,9 +122,9 @@ const aTavernScenario = (...entities) =>
     .withDefinitions(gameDefinitions)
     .withStartingResources({ GOLD_PILE: 20000 })
 
-const aRetreatScenario = () =>
+const aRetreatScenario = (christian = aChristian()) =>
   aTavernScenario(
-    aChristian(),
+    christian,
     aMonster().withType('SWORDSMAN').withCount(20).withStacks(1).at(1, 0),
     aWhitemoon()
   )
@@ -121,9 +132,9 @@ const aRetreatScenario = () =>
 // A blue hero with one Angel. It waits; Christian's Pikemen walk into its reach, the Archers
 // defend, and it attacks the Pikemen, leaving 2 of the 10 at the lowest damage roll. Next round it
 // kills the Archers; then Christian surrenders.
-const aSurrenderScenario = () =>
+const aSurrenderScenario = (christian = aChristian()) =>
   aTavernScenario(
-    aChristian(),
+    christian,
     aHero()
       .withId('hero-2')
       .withName(ENEMY_HERO)
@@ -208,6 +219,14 @@ describe('a retreated or surrendered hero in the tavern', () => {
         Helmet: 'Helm of the Alabaster Unicorn',
         Weapon: "Centaur's Axe"
       })
+    })
+
+    test('a hero who retreated is hired again without the Grail', async () => {
+      const { user } = await retreatFromBattle(aRetreatScenario(aChristianWithGrail()))
+
+      await hireAgainAndOpenHeroScreen(user)
+
+      expect(readHeroScreenBackpack()).toEqual([])
     })
 
     test('given the hero retreated when hired again then they have their spell book and spells', async () => {
@@ -308,6 +327,14 @@ describe('a retreated or surrendered hero in the tavern', () => {
         Helmet: 'Helm of the Alabaster Unicorn',
         Weapon: "Centaur's Axe"
       })
+    })
+
+    test('a hero who surrendered is hired again without the Grail', async () => {
+      const { user } = await surrenderInBattle(aSurrenderScenario(aChristianWithGrail()))
+
+      await hireAgainAndOpenHeroScreen(user)
+
+      expect(readHeroScreenBackpack()).toEqual([])
     })
   })
 

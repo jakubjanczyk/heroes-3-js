@@ -16,7 +16,8 @@ import {
   expectStatusBarText,
   getTownInTownList,
   openAdventureOptions,
-  readMessage
+  readMessage,
+  readMessagePictures
 } from './adventure-panels.utils.js'
 import {
   createMemoryEventLog,
@@ -25,34 +26,67 @@ import {
   readGameData,
   setupMovementBehaviorApp
 } from './app.utils.js'
-import { aHero, anArtifactDefinition, aScenario, aTown } from './builders.js'
+import {
+  aBonusObject,
+  aGrailDefinition,
+  aHero,
+  anArtifactDefinition,
+  aScenario,
+  aTown
+} from './builders.js'
+import {
+  clickEveryHeroScreenArtifactSlot,
+  clickHeroInHeroList,
+  clickHeroScreenBackpackFrame,
+  readHeroScreenArtifacts,
+  readHeroScreenBackpack,
+  readHeroScreenHeldArtifact
+} from './hero-screen.utils.js'
 
 const NOTHING_HERE = 'Nothing here. Where could it be?'
 const TRY_TOMORROW = 'Digging for artifacts requires a whole day, try again tomorrow.'
 const FULL_BACKPACK =
   'Searching for the Grail is fruitless.  Your hero could not carry it even if he found it - all his artifact slots are full.'
 const CLEAR_GROUND = 'Try searching on clear ground.'
+const GRAIL_FOUND =
+  'Congratulations! After spending many hours digging here, your hero has uncovered the Grail.'
+const GRAIL_DESCRIPTION = 'Carry the Grail to a city.'
+const OBELISK = { name: 'Obelisk', visits: 'oncePerPlayerEach', messages: {} }
 const WORN_AND_FULL_BACKPACK = 65
 const START = { x: 1, y: 0 }
 
-const aDigger = () => aHero().at(START.x, START.y)
+const HERO = 'Sir Christian'
 
-async function setupApp({ entities = [aDigger()] } = {}) {
+const aDigger = () => aHero().withName(HERO).at(START.x, START.y)
+const anObelisk = () => aBonusObject().withType('OBELISK').at(4, 1)
+
+async function setupApp({ entities = [aDigger()], grail = null } = {}) {
   const session = {
     eventLog: createMemoryEventLog(),
     loadGameOptions: aScenario()
       .withSize(5, 2)
       .withEntities(...entities)
+      .withGrail(grail)
       .withDefinitions({
         towns: readGameData('towns.json'),
         buildings: readGameData('buildings.json'),
-        artifacts: { AXE: anArtifactDefinition().build() }
+        artifacts: { AXE: anArtifactDefinition().build(), GRAIL: aGrailDefinition().build() },
+        bonusObjects: { OBELISK }
       })
       .build()
   }
   const start = () => setupMovementBehaviorApp(session)
   const { user } = await start()
   return { user, reload: start }
+}
+
+const setupAppWithGrailUnderHero = () =>
+  setupApp({ entities: [aDigger(), anObelisk()], grail: START })
+
+async function digUpGrail(user) {
+  await dig(user)
+  await closeInteractionModal(user)
+  await closeInteractionModal(user)
 }
 
 async function walkTo(x, y) {
@@ -100,6 +134,60 @@ describe('digging', () => {
 
     expect(queryHoleOn(START.x, START.y)).toBeTruthy()
     expectMovementPoints(0)
+  })
+})
+
+describe('finding the Grail', () => {
+  test('digging on the buried spot tells the player, then shows the Grail with its description', async () => {
+    const { user } = await setupAppWithGrailUnderHero()
+
+    await dig(user)
+
+    expect(readMessage()).toBe(GRAIL_FOUND)
+    await closeInteractionModal(user)
+    expect(readMessage()).toBe(GRAIL_DESCRIPTION)
+    expect(readMessagePictures()).toEqual(['The Grail'])
+  })
+
+  test('digging on the buried spot leaves a hole', async () => {
+    const { user } = await setupAppWithGrailUnderHero()
+
+    await dig(user)
+
+    expect(queryHoleOn(START.x, START.y)).toBeTruthy()
+  })
+
+  test("the Grail is in the hero's backpack, also after a reload", async () => {
+    const { user, reload } = await setupAppWithGrailUnderHero()
+    await digUpGrail(user)
+    await clickHeroInHeroList(user, HERO)
+    expect(readHeroScreenBackpack()).toEqual(['The Grail'])
+
+    const { user: userAfterReload } = await reload()
+    await clickHeroInHeroList(userAfterReload, HERO)
+
+    expect(readHeroScreenBackpack()).toEqual(['The Grail'])
+  })
+
+  test('on a map with no obelisks, digging on the buried spot finds nothing', async () => {
+    const { user } = await setupApp({ grail: START })
+
+    await dig(user)
+
+    expect(readMessage()).toBe(NOTHING_HERE)
+  })
+})
+
+describe('carrying the Grail', () => {
+  test("it can't be put on any of the hero's slots", async () => {
+    const { user } = await setupApp({ entities: [aDigger().withArtifacts(['GRAIL'])] })
+    await clickHeroInHeroList(user, HERO)
+    await clickHeroScreenBackpackFrame(user, 1)
+
+    await clickEveryHeroScreenArtifactSlot(user)
+
+    expect(readHeroScreenHeldArtifact()).toBe('The Grail')
+    expect(readHeroScreenArtifacts()).toEqual({})
   })
 })
 

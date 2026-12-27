@@ -44,6 +44,7 @@ import { aCaster, aFightWithAHero, HERO, stack } from './battle-lasting-spells.f
 import {
   ARMY_THAT_WINS,
   aCreatureDefinition,
+  aGrailDefinition,
   aHero,
   anArtifactDefinition,
   aScenario,
@@ -110,6 +111,7 @@ const capturableArtifacts = {
   SKULL: anArtifactDefinition().withName('Skull Helmet').withSlot('HELMET').build(),
   CAPE: anArtifactDefinition().withName('Cape of Conjuring').withSlot('CAPE').build(),
   SWORD: anArtifactDefinition().withName('Sword of Judgement').withSlot('WEAPON').build(),
+  GRAIL: aGrailDefinition().build(),
   RING: anArtifactDefinition().withName('Ring of Vitality').withSlot('RING').build(),
   ALLIANCE: anArtifactDefinition()
     .withName('Angelic Alliance')
@@ -585,6 +587,27 @@ describe('attacking an enemy hero behavior', () => {
           'Skull Helmet',
           'Cape of Conjuring'
         ])
+      })
+
+      test("beating an enemy hero who carries the Grail doesn't give it to the winner", async () => {
+        const { user } = await beatBlueHero(aFightForArtifacts({ enemyArtifacts: ['GRAIL'] }))
+
+        await openHeroScreenAfterMessages(user)
+
+        expect(readHeroScreenBackpack()).toEqual([])
+      })
+
+      test('a hero who wins a battle keeps their Grail', async () => {
+        const { user } = await beatBlueHero(
+          aFightForArtifacts({
+            hero: aCaster({ army: ARMY_THAT_WINS, artifacts: ['GRAIL'] }),
+            enemyArtifacts: []
+          })
+        )
+
+        await openHeroScreenAfterMessages(user)
+
+        expect(readHeroScreenBackpack()).toEqual(['The Grail'])
       })
 
       test('a combination artifact the blue hero wore is worn by the hero as a whole', async () => {

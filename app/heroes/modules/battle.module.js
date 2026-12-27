@@ -1,5 +1,5 @@
 import { getTowerTargets, planTowerShot } from '../../../game/heroes/arrow-towers.js'
-import { withoutWornIn } from '../../../game/heroes/artifacts.js'
+import { GRAIL, withoutGrail, withoutWornIn } from '../../../game/heroes/artifacts.js'
 import {
   attackStack,
   batterWalls,
@@ -605,15 +605,17 @@ export const registerBattleModule = defineModule(
       }
     }
 
-    function loseDestroyedWarMachines() {
+    function removeArtifactsLostInBattle({ beatenSide }) {
       const heroIds = { attacker: heroId, defender: defenderHeroOf()?.id }
       for (const [side, sideHeroId] of Object.entries(heroIds)) {
         const artifacts = heroById(state.get(), sideHeroId)?.artifacts
         const destroyed = getDestroyedWarMachines(battle, side)
-        if (artifacts && destroyed.length > 0) {
+        const losesGrail = side === beatenSide && artifacts?.backpack.includes(GRAIL)
+        if (artifacts && (destroyed.length > 0 || losesGrail)) {
+          const kept = withoutWornIn(artifacts, destroyed)
           emit(APP_FACT_HERO_ARTIFACTS_CHANGED, {
             heroId: sideHeroId,
-            artifacts: withoutWornIn(artifacts, destroyed)
+            artifacts: losesGrail ? withoutGrail(kept) : kept
           })
         }
       }
@@ -624,7 +626,7 @@ export const registerBattleModule = defineModule(
       const defender = battleDefenderOf(started)
       const experience = experienceForWin()
       const { army, tell } = attackerArmyWithRaisedDead()
-      loseDestroyedWarMachines()
+      removeArtifactsLostInBattle({ beatenSide: 'defender' })
       emit(APP_FACT_BATTLE_ENDED, { entityId: started.entityId, heroId, winner: 'attacker' })
       emit(APP_FACT_HERO_ARMY_CHANGED, { heroId, army })
       tell(emit)
@@ -643,7 +645,7 @@ export const registerBattleModule = defineModule(
       const survivors = battle.stacks.filter(
         (stack) => stack.side === 'defender' && stack.count > 0
       )
-      loseDestroyedWarMachines()
+      removeArtifactsLostInBattle({ beatenSide: 'attacker' })
       emit(APP_FACT_BATTLE_ENDED, { entityId: started.entityId, heroId, winner: 'defender' })
       defender.lose({ ...fought, survivors })
       emit(APP_FACT_ENTITY_REMOVED, { entityId: heroId })
@@ -659,7 +661,7 @@ export const registerBattleModule = defineModule(
       const experience = experienceForLeftDefender()
       const fought = { emit, state, heroId, started }
       const { army, tell } = attackerArmyWithRaisedDead()
-      loseDestroyedWarMachines()
+      removeArtifactsLostInBattle({ beatenSide: 'defender' })
       emitAll([
         {
           type: APP_FACT_BATTLE_ENDED,

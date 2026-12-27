@@ -737,5 +737,9 @@
     "primarySkills": {},
     "spellDamagePercent": { "WATER": 50 },
     "description": "This powerful orb causes your Water spells to inflict an additional 50% damage."
+  },
+  "GRAIL": {
+    "name": "The Grail",
+    "description": "Carry the Grail to the city of your choice and the populace there will build a fantastic structure which will provide a tremendous advantage to the city's owner."
   }
 }

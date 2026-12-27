@@ -56,6 +56,7 @@ import {
 import {
   ARMY_THAT_WINS,
   aCreatureDefinition,
+  aGrailDefinition,
   aHero,
   anArtifactDefinition,
   aResource,
@@ -63,9 +64,12 @@ import {
   aSpellDefinition,
   aTown
 } from './builders.js'
+import { clickHeroInHeroList, readHeroScreenBackpack } from './hero-screen.utils.js'
 import { GRASS, ROCK } from './terrain-codes.js'
 import {
+  hireHero,
   holdRightButtonOnHeroForHire,
+  leaveTown,
   openTavern,
   readHeroesForHire,
   readHeroForHireDescription,
@@ -159,7 +163,8 @@ const definitions = {
     CRUSHER
   },
   artifacts: {
-    CAPE: anArtifactDefinition().withName('Cape of Conjuring').withSlot('CAPE').build()
+    CAPE: anArtifactDefinition().withName('Cape of Conjuring').withSlot('CAPE').build(),
+    GRAIL: aGrailDefinition().build()
   },
   spells: {
     MAGIC_ARROW: aSpellDefinition()
@@ -651,6 +656,23 @@ describe('computer heroes attacking the player behavior', () => {
         expect(readHeroForHireDescription()).toMatch(
           new RegExp(`^${HERO} is a level 1 .* with 1 artifacts\\.$`)
         )
+      })
+
+      test('a hero who retreated from an attacking enemy hero is hired again without the Grail', async () => {
+        const { user } = await startBlueAttack(
+          aFightNearWhitemoon(
+            aRedHero([stack('PAPER_TIGER', 1)]).withArtifacts(['CAPE', 'GRAIL']),
+            aBlueHero([stack('WEAKLING', 10)])
+          ).withStartingResources({ GOLD_PILE: 10000 })
+        )
+        await retreatAndWait(user)
+
+        await openTavernInWhitemoon(user)
+        await hireHero(user, HERO)
+        await leaveTown(user)
+        await clickHeroInHeroList(user, HERO)
+
+        expect(readHeroScreenBackpack()).toEqual([])
       })
 
       // The wiki: a hero who retreats on the 7th day after their turn is in the new week's tavern.
