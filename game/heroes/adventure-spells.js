@@ -10,6 +10,9 @@ export const TOWN_PORTAL_PROMPT = 'Select the town to teleport to.'
 
 export const DIMENSION_DOOR_FAILED_TEXT = 'Dimension Door failed!'
 
+const FLY_AT_SEA_TEXT = 'The flight spell is not powerful enough to affect a boat.'
+const TOWN_PORTAL_AT_SEA_TEXT = 'Spell Failed!  Your hero must be on land to cast this spell.'
+
 export const ANTI_MAGIC_AURA_TEXT = 'An aura of anti-magic prevents spellcasting in this garrison.'
 
 export const notSkilledEnoughText = (heroName) =>
@@ -19,10 +22,14 @@ export function canCastOnMap(spell) {
   return Boolean(spell?.townPortal || spell?.dimensionDoor || spell?.fly || spell?.visions)
 }
 
-const wouldLeaveBoat = (spell) => Boolean(spell?.townPortal || spell?.dimensionDoor || spell?.fly)
-
-export function canHeroCastOnMap(state, heroId, spell) {
-  return canCastOnMap(spell) && !(isAboard(state, heroId) && wouldLeaveBoat(spell))
+export function refusalAtSea(state, heroId, spell) {
+  if (!isAboard(state, heroId)) {
+    return null
+  }
+  if (spell.fly) {
+    return FLY_AT_SEA_TEXT
+  }
+  return spell.townPortal ? TOWN_PORTAL_AT_SEA_TEXT : null
 }
 
 // The hero's flight for the rest of the day, with the penalty of the level they cast it at.
@@ -109,15 +116,19 @@ export function decideDimensionDoor({ state, hero, spell, spellId }) {
 const isInRange = (from, to, range) =>
   Math.abs(to.x - from.x) <= range.x && Math.abs(to.y - from.y) <= range.y
 
-// What a Dimension Door aimed at `tile` does: nothing (the tile can't be picked), fails on water,
-// or lands there. `isTaken(tile)` says whether a hero or an object stands on or blocks it.
+// What a Dimension Door aimed at `tile` does: nothing (the tile can't be picked), fails (from land
+// onto water, or from a boat onto land), or takes the hero there.
+// `isTaken(tile)` says whether a hero or an object stands on or blocks it.
 export function dimensionDoorTargetAt({ state, hero, spell, map, isTaken, tile }) {
   const { range, movementPoints } = dimensionDoorAt(hero, spell)
   if (!map.inBounds(tile) || !isInRange(heroTile(state, hero.id), tile, range) || isTaken(tile)) {
     return null
   }
-  if (map.getTerrainType(tile)?.isWater) {
-    return { failure: DIMENSION_DOOR_FAILED_TEXT, movementPoints }
+  const isWater = Boolean(map.getTerrainType(tile)?.isWater)
+  if (!isWater && !map.isPassable(tile)) {
+    return null
   }
-  return map.isPassable(tile) ? { destination: tile, movementPoints } : null
+  return isWater === isAboard(state, hero.id)
+    ? { destination: tile, movementPoints }
+    : { failure: DIMENSION_DOOR_FAILED_TEXT, movementPoints }
 }
