@@ -97,21 +97,6 @@ function stride(sprite, motion, duration) {
   return playPoses(sprite, poses, { duration: duration * 2, iterations: Infinity })
 }
 
-function fly(art, duration, before, after) {
-  // The shadow and count stay on the ground. Leave room above the top row.
-  const ceiling = art.closest('.battle-screen__field').getBoundingClientRect().top
-  const room = (before.top + after.top) / 2 - ceiling - after.height
-  const lift = Math.max(0, Math.min(room, after.height * 0.85, duration / 16))
-  return art.animate(
-    [
-      { translate: '0 0', easing: 'ease-out' },
-      { translate: `0 -${lift}px`, easing: 'ease-in' },
-      { translate: '0 0' }
-    ],
-    { duration }
-  )
-}
-
 export function animateCreatureMove(stack, duration, before) {
   if (!duration || !canAnimate(stack)) return
   const journey = journeys.get(stack) ?? {}
@@ -130,8 +115,7 @@ export function animateCreatureMove(stack, duration, before) {
   if (art && !journey.stride) {
     const sprite = art.querySelector('.creature-art__sprite')
     journey.stride = stride(sprite, motion, duration)
-    if (flying) journey.lift = fly(art, duration, before, after)
-    else
+    if (!flying)
       journey.bounce = sprite.animate(
         [{ transform: 'none' }, { transform: 'translateY(-2px)' }, { transform: 'none' }],
         { duration, easing: 'ease-in-out', iterations: Infinity }
