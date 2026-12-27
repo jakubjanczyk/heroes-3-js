@@ -98,6 +98,8 @@ export function withoutWornIn(artifacts, slotIds) {
   return { ...artifacts, worn }
 }
 
+export const carriesGrail = (artifacts) => artifacts?.backpack?.includes(GRAIL) ?? false
+
 export const withoutGrail = (artifacts) => ({
   ...artifacts,
   backpack: artifacts.backpack.filter((artifactId) => artifactId !== GRAIL)

@@ -10,6 +10,7 @@ import {
 import { isLossConditionMet, lossMessage } from '../../../game/heroes/loss-condition.js'
 import { scoreOf } from '../../../game/heroes/score.js'
 import { daysWithoutTownOf, townIdsOf } from '../../../game/heroes/state/towns.js'
+import { hasGrailBuilding } from '../../../game/heroes/town-grail.js'
 import { goalMessage, goalWinner } from '../../../game/heroes/victory-condition.js'
 import {
   activePlayer,
@@ -198,6 +199,7 @@ export const registerGameEndModule = defineModule(
         day: turnNumber(current),
         towns: townIdsOf(current, player).length,
         allEnemiesOut: playerColors(current).every((color) => color === player),
+        isGrailBuilt: hasGrailBuilding(current, player),
         ranks: definitions.scoreRanks
       })
     }

@@ -75,6 +75,7 @@ import { registerTimedEventsModule } from './modules/timed-events.module.js'
 import { registerTownModule } from './modules/town.module.js'
 import { registerTownFortViewModule } from './modules/town-fort-view.module.js'
 import { registerTownGateModule } from './modules/town-gate.module.js'
+import { registerTownGrailModule } from './modules/town-grail.module.js'
 import { registerTownHallViewModule } from './modules/town-hall-view.module.js'
 import { registerTownListModule } from './modules/town-list.module.js'
 import { registerTownPortalViewModule } from './modules/town-portal-view.module.js'
@@ -123,6 +124,7 @@ export const heroesAppContent = Object.freeze({
     registerHeroArtifactsModule,
     registerBattleModule,
     registerTownModule,
+    registerTownGrailModule,
     registerTavernModule,
     registerThievesGuildModule,
     registerMonolithsModule,
