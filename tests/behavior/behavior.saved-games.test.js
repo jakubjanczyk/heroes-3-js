@@ -29,11 +29,14 @@ import {
 import { aHero, aResource, aScenario } from './builders.js'
 import {
   answerSavedGamesQuestion,
+  clickDelete,
   clickLoad,
   clickSave,
   closeSavedGamesScreen,
   createMemorySavedGames,
+  deletePickedGame,
   getAutosaveButton,
+  getDeleteButton,
   getLoadButton,
   getNameField,
   getSaveButton,
@@ -43,6 +46,7 @@ import {
   openSaveScreen,
   overwriteGame,
   pickSavedGame,
+  pressCtrlDelete,
   queryGameEndLoadButton,
   queryLoadScreen,
   querySaveScreen,
@@ -447,6 +451,147 @@ describe('loading a game', () => {
     await closeSavedGamesScreen(user)
     await walkTo(2, 0)
     expectHeroAt(2, 0)
+  })
+})
+
+describe('deleting a saved game', () => {
+  async function startWithSaves(names, options) {
+    const game = await startGame(options)
+    for (const name of names) {
+      await saveGameAs(game.user, name)
+      await waitMs(1000)
+    }
+    return game
+  }
+
+  test('given a picked game when the player clicks Delete then it asks whether to delete it, by name', async () => {
+    const { user } = await startWithSaves(['Castle', 'Newer'])
+    await openLoadScreen(user)
+    await pickSavedGame(user, 'Castle')
+
+    await clickDelete(user)
+
+    expect(readMessage()).toBe('Are you sure you want to delete Castle?')
+  })
+
+  test('given the delete question when the player answers Yes then the game is gone from the list', async () => {
+    const { user } = await startWithSaves(['Castle', 'Newer'])
+    await openLoadScreen(user)
+    await pickSavedGame(user, 'Castle')
+    await clickDelete(user)
+
+    await answerSavedGamesQuestion(user, 'Yes')
+
+    expect(readSavedGamesList()).toEqual(['Newer Month: 1, Week: 1, Day: 1'])
+  })
+
+  test('given the delete question when the player answers No then the game is still in the list', async () => {
+    const { user } = await startWithSaves(['Castle'])
+    await openLoadScreen(user)
+    await clickDelete(user)
+
+    await answerSavedGamesQuestion(user, 'No')
+
+    expect(readSavedGamesList()).toEqual(['Castle Month: 1, Week: 1, Day: 1'])
+  })
+
+  test('given the load screen when the player deletes the picked game then the newest one left is picked', async () => {
+    const { user } = await startWithSaves(['Oldest', 'Middle', 'Newest'])
+    await openLoadScreen(user)
+    await pickSavedGame(user, 'Newest')
+
+    await deletePickedGame(user)
+
+    await clickDelete(user)
+    expect(readMessage()).toBe('Are you sure you want to delete Middle?')
+  })
+
+  test('given the save screen when the player deletes the only save then the name is NEWGAME', async () => {
+    const { user } = await startWithSaves(['Castle'])
+    await openSaveScreen(user)
+    await typeName(user, 'castle')
+
+    await deletePickedGame(user)
+
+    expect(getNameField().value).toBe('NEWGAME')
+  })
+
+  test('given nothing is saved when the load screen opens then Delete is greyed out', async () => {
+    const { user } = await startGame()
+
+    await openLoadScreen(user)
+
+    expect(getDeleteButton().disabled).toBe(true)
+  })
+
+  test('given the save screen when the player types a name nothing is saved under then Delete is greyed out', async () => {
+    const { user } = await startWithSaves(['Castle'])
+    await openSaveScreen(user)
+
+    await typeName(user, 'Tower')
+
+    expect(getDeleteButton().disabled).toBe(true)
+  })
+
+  test('given a picked game when the player presses Ctrl+Delete then it asks whether to delete it', async () => {
+    const { user } = await startWithSaves(['Castle', 'Newer'])
+    await openLoadScreen(user)
+    await pickSavedGame(user, 'Castle')
+
+    await pressCtrlDelete(user)
+
+    expect(readMessage()).toBe('Are you sure you want to delete Castle?')
+  })
+
+  test('given the name field holds the name of a save when the player presses Ctrl+Delete in it then it asks whether to delete that save', async () => {
+    const { user } = await startWithSaves(['Castle', 'Newer'])
+    await openSaveScreen(user)
+    await typeName(user, 'castle')
+
+    await pressCtrlDelete(user)
+
+    expect(readMessage()).toBe('Are you sure you want to delete Castle?')
+  })
+
+  test('given a deleted game when the player presses Ctrl+Delete again then it asks about the next one', async () => {
+    const { user } = await startWithSaves(['Castle', 'Newer'])
+    await openLoadScreen(user)
+    await pickSavedGame(user, 'Newer')
+    await pressCtrlDelete(user)
+    await answerSavedGamesQuestion(user, 'Yes')
+
+    await pressCtrlDelete(user)
+
+    expect(readMessage()).toBe('Are you sure you want to delete Castle?')
+  })
+
+  test('given a game loaded from a save when the player deletes that save then the current game is still there after a reload', async () => {
+    const { user, reload } = await startGame()
+    await walkTo(2, 0)
+    await saveGameAs(user, 'Castle')
+    await loadGame(user, 'Castle')
+    const loadedUser = await reload()
+    await openLoadScreen(loadedUser)
+
+    await deletePickedGame(loadedUser)
+
+    expect(readSavedGamesList()).toEqual([])
+    await reload()
+    expectHeroAt(2, 0)
+  })
+
+  test('given the browser cannot delete the save when the player deletes it then a message says so and the game is still in the list', async () => {
+    const savedGames = {
+      ...createMemorySavedGames(),
+      remove: () => Promise.reject(new Error('The storage is gone'))
+    }
+    const { user } = await startWithSaves(['Castle'], { savedGames })
+    await openLoadScreen(user)
+
+    await deletePickedGame(user)
+
+    expect(readMessage()).toBe('Could not delete game "Castle".')
+    expect(readSavedGamesList()).toEqual(['Castle Month: 1, Week: 1, Day: 1'])
   })
 })
 

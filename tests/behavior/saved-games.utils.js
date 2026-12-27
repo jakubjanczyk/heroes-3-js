@@ -4,7 +4,7 @@ import { screen, within } from '@testing-library/dom'
 
 import { savedGameKey } from '../../engine/saved-games.js'
 import { answerMessage, openSystemOptions } from './adventure-panels.utils.js'
-import { flushMicrotasks } from './app.utils.js'
+import { flushMicrotasks, pressKey } from './app.utils.js'
 
 export function createMemorySavedGames() {
   const gamesByKey = new Map()
@@ -18,6 +18,9 @@ export function createMemorySavedGames() {
     },
     async save(game) {
       gamesByKey.set(savedGameKey(game.name), { ...structuredClone(game), savedAt: Date.now() })
+    },
+    async remove(name) {
+      gamesByKey.delete(savedGameKey(name))
     }
   }
 }
@@ -42,6 +45,10 @@ export function getSaveButton() {
 
 export function getLoadButton() {
   return within(queryLoadScreen()).getByRole('button', { name: 'Load' })
+}
+
+export function getDeleteButton() {
+  return within(savedGamesScreen()).getByRole('button', { name: 'Delete' })
 }
 
 async function openFromSystemOptions(user, buttonName) {
@@ -76,6 +83,14 @@ export async function clickLoad(user) {
   await user.click(getLoadButton())
 }
 
+export async function clickDelete(user) {
+  await user.click(getDeleteButton())
+}
+
+export async function pressCtrlDelete(user) {
+  await pressKey(user, '{Control>}{Delete}{/Control}')
+}
+
 export async function answerSavedGamesQuestion(user, answer) {
   await answerMessage(user, answer)
   await flushMicrotasks()
@@ -108,6 +123,12 @@ export async function loadGame(user, name) {
   await openLoadScreen(user)
   await pickSavedGame(user, name)
   await clickLoad(user)
+  await answerSavedGamesQuestion(user, 'Yes')
+}
+
+// Deletes the picked game.
+export async function deletePickedGame(user) {
+  await clickDelete(user)
   await answerSavedGamesQuestion(user, 'Yes')
 }
 

@@ -1614,7 +1614,7 @@ A button lists its keys in `aria-keyshortcuts`; the screen on top takes the keys
 The browser keeps the current game after every step. This adds games saved under a name, in four parts. See `docs/notes/2026-12-25-save-and-load.md`.
 - [x] 10.7.1 Saving and loading: Save Game and Load Game in System Options, each with a list of the saved games; a name, a question before overwriting one and before losing the current game; each save with its scenario, in-game date and when it was saved
 - [x] 10.7.2 Autosave on each End Turn (with an Autosave On/Off toggle in System Options), and Load Game in the window a lost game ends with
-- [ ] 10.7.3a Deleting a save: a Delete button and Ctrl+Delete on the save and load screens, with a question first
+- [x] 10.7.3a Deleting a save: a Delete button and Ctrl+Delete on the save and load screens, with a question first
 - [ ] 10.7.3b Reset turned into Restart Scenario, with a question first
 - [ ] 10.7.3c The keys `S`, `L` and `R`, from the map and in System Options
 - [ ] 10.7.4 A save downloaded as a file and opened again, to move a game to another device

@@ -45,5 +45,13 @@ export function createSavedGames({ dbName = DEFAULT_DB_NAME, now = () => Date.no
     })
   }
 
-  return { list, read, save }
+  async function remove(name) {
+    const key = savedGameKey(name)
+    await dbWriteTogether(await openedDb(), [GAMES_STORE, FACTS_STORE], (transaction) => {
+      transaction.objectStore(GAMES_STORE).delete(key)
+      transaction.objectStore(FACTS_STORE).delete(key)
+    })
+  }
+
+  return { list, read, remove, save }
 }
