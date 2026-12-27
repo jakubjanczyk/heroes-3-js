@@ -138,6 +138,23 @@ describe('saving and loading the event log', () => {
     expect(types(saved)).toEqual([MOVED])
   })
 
+  test('a save does not hold steps recorded after it was asked for', async () => {
+    let nextId = 0
+    const eventLog = await openedEventLog({
+      add: async () => {
+        await new Promise(setImmediate)
+        nextId += 1
+        return nextId
+      }
+    })
+
+    eventLog.record({ type: MOVED })
+    const savedPromise = eventLog.getAllWritten()
+    eventLog.record({ type: TURN_ENDED })
+
+    expect(types(await savedPromise)).toEqual([MOVED])
+  })
+
   test('replacing the current game waits for the steps still being written', async () => {
     const writes = []
     const eventLog = await openedEventLog({

@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { describe, expect, test, vi } from 'vitest'
+import { afterEach, describe, expect, test, vi } from 'vitest'
 import {
   confirmTileClickByDispatch,
   expectHeroAt,
@@ -7,10 +7,13 @@ import {
   panCamera
 } from './adventure-map.utils.js'
 import {
+  answerMessage,
   clickEndTurn,
+  clickEndTurnButton,
   endTurns,
   expectCalendarDate,
   expectResourceTotal,
+  queryGameEndWindow,
   queryKingdomOverview,
   readMessage
 } from './adventure-panels.utils.js'
@@ -30,21 +33,29 @@ import {
   clickSave,
   closeSavedGamesScreen,
   createMemorySavedGames,
+  getAutosaveButton,
   getLoadButton,
   getNameField,
   getSaveButton,
   loadGame,
   openLoadScreen,
+  openLoadScreenFromDefeated,
   openSaveScreen,
   overwriteGame,
   pickSavedGame,
+  queryGameEndLoadButton,
   queryLoadScreen,
   querySaveScreen,
   readSavedGameDetail,
   readSavedGamesList,
   saveGameAs,
+  toggleAutosave,
   typeName
 } from './saved-games.utils.js'
+
+afterEach(() => {
+  window.localStorage.clear()
+})
 
 const LOAD_QUESTION = 'Are you sure you want to load a new game? (Your current game will be lost)'
 const STEP_MS = 100
@@ -160,16 +171,21 @@ describe('saving a game', () => {
     const { user } = await startGame()
     await saveGameAs(user, 'Castle')
     await clickEndTurn(user)
+    await waitMs(1000)
 
     await overwriteGame(user, 'CASTLE')
 
     await openLoadScreen(user)
-    expect(readSavedGamesList()).toEqual(['CASTLE Month: 1, Week: 1, Day: 2'])
+    expect(readSavedGamesList()).toEqual([
+      'CASTLE Month: 1, Week: 1, Day: 2',
+      'AUTOSAVE Month: 1, Week: 1, Day: 1'
+    ])
   })
 
   test('given the overwrite question when the player answers No then the old save is kept', async () => {
     const { user } = await startGame()
     await saveGameAs(user, 'Castle')
+    await waitMs(1000)
     await clickEndTurn(user)
     await openSaveScreen(user)
     await clickSave(user)
@@ -177,7 +193,10 @@ describe('saving a game', () => {
     await answerSavedGamesQuestion(user, 'No')
 
     expect(querySaveScreen()).toBeTruthy()
-    expect(readSavedGamesList()).toEqual(['Castle Month: 1, Week: 1, Day: 1'])
+    expect(readSavedGamesList()).toEqual([
+      'AUTOSAVE Month: 1, Week: 1, Day: 1',
+      'Castle Month: 1, Week: 1, Day: 1'
+    ])
   })
 
   test('given the overwrite question when the player presses Escape then the save screen stays open', async () => {
@@ -273,6 +292,7 @@ describe('loading a game', () => {
     await endTurns(user, 1)
     await waitMs(1000)
     await saveGameAs(user, 'Apple')
+    await waitMs(1000)
     await endTurns(user, 1)
     await waitMs(1000)
     await saveGameAs(user, 'Mango')
@@ -281,6 +301,7 @@ describe('loading a game', () => {
 
     expect(readSavedGamesList()).toEqual([
       'Mango Month: 1, Week: 1, Day: 3',
+      'AUTOSAVE Month: 1, Week: 1, Day: 2',
       'Apple Month: 1, Week: 1, Day: 2',
       'Zebra Month: 1, Week: 1, Day: 1'
     ])
@@ -463,5 +484,245 @@ describe('keys while a saved games screen is open', () => {
     panCamera('ArrowRight', 20)
 
     expect(getMapViewCentreTile()).toEqual({ x: 20, y: 15 })
+  })
+})
+
+const COMPUTER_TURN_MS = 2000
+
+async function loseByTimeLimit(user) {
+  await clickEndTurn(user)
+  await answerMessage(user, 'OK')
+}
+
+describe('autosave', () => {
+  test('given the player ends their turn then AUTOSAVE is saved silently for that day', async () => {
+    const { user } = await startGame()
+
+    await clickEndTurn(user)
+
+    expect(readMessage()).toBeNull()
+    await openLoadScreen(user)
+    expect(readSavedGamesList()).toEqual(['AUTOSAVE Month: 1, Week: 1, Day: 1'])
+  })
+
+  test('given the player moved before ending their turn when they load AUTOSAVE later then the hero, resources and day are as right before the turn ended', async () => {
+    const { user, reload } = await startGame({
+      scenario: aScenario()
+        .withStartingResources({ GOLD_PILE: 1000 })
+        .withDefinitions({ resources: readGameData('resources.json') })
+        .withEntities(aHero(), aResource().at(4, 0))
+    })
+    await walkTo(2, 0)
+    await clickEndTurn(user)
+    await walkTo(4, 0)
+    expectResourceTotal('Gold', 1100)
+    expectCalendarDate({ month: 1, week: 1, day: 2 })
+
+    await loadGame(user, 'AUTOSAVE')
+
+    await reload()
+    expectHeroAt(2, 0)
+    expectResourceTotal('Gold', 1000)
+    expectCalendarDate({ month: 1, week: 1, day: 1 })
+  })
+
+  test('given the player ends another turn then AUTOSAVE is replaced with the newer day', async () => {
+    const { user } = await startGame()
+    await clickEndTurn(user)
+
+    await clickEndTurn(user)
+
+    await openLoadScreen(user)
+    expect(readSavedGamesList()).toEqual(['AUTOSAVE Month: 1, Week: 1, Day: 2'])
+  })
+
+  test('given a hero may still move when the player answers No to the end-turn reminder then AUTOSAVE is not written', async () => {
+    const { user } = await startGame()
+    await clickEndTurnButton(user)
+
+    await answerMessage(user, 'No')
+
+    await openLoadScreen(user)
+    expect(readSavedGamesList()).toEqual([])
+  })
+
+  test("given a computer player acts after the player ends their turn then the computer's moves are not in AUTOSAVE", async () => {
+    const scenario = aScenario()
+      .withDefinitions({ resources: readGameData('resources.json') })
+      .withEntities(
+        aHero().withId('red-hero').at(0, 0),
+        aHero().withId('blue-hero').ownedBy('blue').at(3, 0),
+        aResource().withId('gold-pile').at(5, 0)
+      )
+    const { user, reload } = await startGame({ scenario })
+
+    await clickEndTurn(user)
+    await waitMs(COMPUTER_TURN_MS)
+    expectHeroAt(4, 0, 'blue-hero')
+
+    await loadGame(user, 'AUTOSAVE')
+
+    await reload()
+    expectHeroAt(3, 0, 'blue-hero')
+    expectCalendarDate({ month: 1, week: 1, day: 1 })
+  })
+
+  test('given the browser cannot store the game when the player ends their turn then the turn still ends without a message', async () => {
+    const savedGames = {
+      ...createMemorySavedGames(),
+      save: () => Promise.reject(new Error('The storage is full'))
+    }
+    const { user } = await startGame({ savedGames })
+
+    await clickEndTurn(user)
+
+    expect(readMessage()).toBeNull()
+    expectCalendarDate({ month: 1, week: 1, day: 2 })
+  })
+})
+
+describe('autosave option', () => {
+  test('given System options is opened then Autosave is On by default', async () => {
+    const { user } = await startGame()
+
+    const button = await getAutosaveButton(user)
+
+    expect(button.textContent).toBe('Autosave: On')
+    expect(button.getAttribute('aria-pressed')).toBe('true')
+  })
+
+  test('given Autosave is turned Off when the player ends their turn then AUTOSAVE is not written', async () => {
+    const { user } = await startGame()
+    await toggleAutosave(user)
+
+    await clickEndTurn(user)
+
+    await openLoadScreen(user)
+    expect(readSavedGamesList()).toEqual([])
+  })
+
+  test('given Autosave is turned Off then back On when the player ends their turn then AUTOSAVE is written', async () => {
+    const { user } = await startGame()
+    await toggleAutosave(user)
+    await toggleAutosave(user)
+
+    await clickEndTurn(user)
+
+    await openLoadScreen(user)
+    expect(readSavedGamesList()).toEqual(['AUTOSAVE Month: 1, Week: 1, Day: 1'])
+  })
+
+  test('given Autosave is turned Off when the page reloads then Autosave is still Off', async () => {
+    const { user, reload } = await startGame()
+    await toggleAutosave(user)
+
+    const reloadedUser = await reload()
+
+    const button = await getAutosaveButton(reloadedUser)
+    expect(button.textContent).toBe('Autosave: Off')
+    expect(button.getAttribute('aria-pressed')).toBe('false')
+  })
+})
+
+describe('default selection with AUTOSAVE', () => {
+  test('given only AUTOSAVE is saved when the save screen opens then the name is NEWGAME', async () => {
+    const { user } = await startGame()
+    await clickEndTurn(user)
+
+    await openSaveScreen(user)
+
+    expect(getNameField().value).toBe('NEWGAME')
+  })
+
+  test('given AUTOSAVE is newer than a named save when the save screen opens then the named save is picked', async () => {
+    const { user } = await startGame()
+    await saveGameAs(user, 'Castle')
+    await waitMs(1000)
+    await clickEndTurn(user)
+
+    await openSaveScreen(user)
+
+    expect(getNameField().value).toBe('Castle')
+  })
+
+  test('given AUTOSAVE is the newest save when the load screen opens then AUTOSAVE is picked', async () => {
+    const { user } = await startGame()
+    await saveGameAs(user, 'Castle')
+    await waitMs(1000)
+    await clickEndTurn(user)
+
+    await openLoadScreen(user)
+
+    expect(readSavedGameDetail('Date:')).toBe('Month: 1, Week: 1, Day: 1')
+    expect(
+      queryLoadScreen().querySelector('[aria-pressed="true"]').getAttribute('aria-label')
+    ).toBe('AUTOSAVE Month: 1, Week: 1, Day: 1')
+  })
+})
+
+describe('loading from the Defeated window', () => {
+  const losingScenario = () =>
+    aScenario().withEntities(aHero().at(0, 0)).withLossCondition({ type: 'timeExpires', days: 1 })
+
+  const winningScenario = () =>
+    aScenario()
+      .withStartingResources({ GOLD_PILE: 900 })
+      .withDefinitions({
+        resources: readGameData('resources.json'),
+        scoreRanks: readGameData('score-ranks.json')
+      })
+      .withEntities(aHero().at(0, 0), aResource().at(1, 0))
+      .withVictoryCondition({
+        type: 'gatherResource',
+        resource: 'GOLD_PILE',
+        amount: 1000,
+        standardVictory: true,
+        computerCanWin: false
+      })
+
+  test('given the player lost the game then the Defeated window has a Load Game button', async () => {
+    const { user } = await startGame({ scenario: losingScenario() })
+
+    await loseByTimeLimit(user)
+
+    expect(queryGameEndLoadButton('Defeated')).toBeTruthy()
+  })
+
+  test('given the player won the game then the Victorious window has no Load Game button', async () => {
+    const { user } = await startGame({ scenario: winningScenario() })
+    await walkTo(1, 0)
+    await answerMessage(user, 'OK')
+
+    expect(queryGameEndWindow('Victorious')).toBeTruthy()
+    expect(queryGameEndLoadButton('Victorious')).toBeNull()
+  })
+
+  test('given the Defeated window when the player loads AUTOSAVE then the game is back before the turn ended', async () => {
+    const { user, reload, reloadCalls } = await startGame({ scenario: losingScenario() })
+    await walkTo(2, 0)
+    await loseByTimeLimit(user)
+
+    await openLoadScreenFromDefeated(user)
+    await clickLoad(user)
+    await answerSavedGamesQuestion(user, 'Yes')
+
+    expect(reloadCalls).toHaveLength(1)
+    await reload()
+    expectHeroAt(2, 0)
+    expectCalendarDate({ month: 1, week: 1, day: 1 })
+    expect(queryGameEndWindow('Defeated')).toBeNull()
+  })
+
+  test('given the Load screen opened from the Defeated window when the player goes back then the Defeated window is still open and the map stays locked', async () => {
+    const { user } = await startGame({ scenario: losingScenario() })
+    await loseByTimeLimit(user)
+    await openLoadScreenFromDefeated(user)
+
+    await closeSavedGamesScreen(user)
+
+    expect(queryLoadScreen()).toBeNull()
+    expect(queryGameEndWindow('Defeated')).toBeTruthy()
+    await walkTo(2, 0)
+    expectHeroAt(0, 0)
   })
 })

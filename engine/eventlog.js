@@ -98,9 +98,8 @@ export function createEventLog({
     } catch {}
   }
 
-  async function getAllWritten() {
-    await writesSettled()
-    return getAllEntries()
+  function getAllWritten() {
+    return queueWrite(() => getAllEntries())
   }
 
   async function replaceAll(entries) {

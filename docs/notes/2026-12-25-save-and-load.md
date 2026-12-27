@@ -58,6 +58,15 @@ Main Menu, the scenario's own list and a save's difficulty wait for the scenario
 - `replaceAll` in `engine/eventlog.js` clears and writes in one transaction, so a load that fails halfway leaves the current game whole.
 - When a save can't be read the message is "Could not load game "%s".", our own wording: the game's texts have none.
 
+## As built (10.7.2, built 2026-12-26)
+
+- `turn.module.js` emits `APP_COMMAND_GAME_AUTOSAVE_REQUESTED` right before `APP_FACT_PLAYER_TURN_ENDED` when the viewing player ends their turn (not on computer turns, not when answering No to the end-turn reminder, and not on replay).
+- `engine/eventlog.js` queues `getAllWritten()` on `writeQueue` so facts recorded right after autosave starts cannot race into the saved snapshot.
+- `app/saved-games.js` handles `APP_COMMAND_GAME_AUTOSAVE_REQUESTED` silently under `'AUTOSAVE'` (ignoring storage errors so End Turn still succeeds) and persists the `Autosave: On` / `Autosave: Off` preference in `localStorage` (`heroes-3-js.autosave`, defaulting to On).
+- `system-options.module.js` shows the `Autosave: On` / `Autosave: Off` toggle beside `Music: On` / `Music: Off` (our addition, since the original game had no Autosave toggle).
+- `saved-games-view.module.js` skips `AUTOSAVE` when picking the default name in Save mode (picking the newest named save or `NEWGAME`), while Load mode picks `AUTOSAVE` first when it is the newest save.
+- `game-end-view.module.js` shows a `Load Game` button beside `Restart` on defeat (not victory), pauses its input lock while the Load screen is open, and restores it when the Load screen closes. Loading from the Defeated window uses the same confirmation prompt as System Options.
+
 ## Left
 
-10.7.2 to 10.7.4, as listed in "The parts".
+10.7.3 and 10.7.4, as listed in "The parts".

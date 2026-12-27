@@ -1,5 +1,7 @@
 import {
+  APP_COMMAND_AUTOSAVE_TOGGLE_REQUESTED,
   APP_COMMAND_RESET_SESSION_REQUESTED,
+  APP_UI_AUTOSAVE_STATE_CHANGED,
   APP_UI_SYSTEM_OPTIONS_CLOSED,
   APP_UI_SYSTEM_OPTIONS_OPENED
 } from '../../events.js'
@@ -14,13 +16,19 @@ function musicLabel(enabled) {
   return enabled ? 'Music: On' : 'Music: Off'
 }
 
+function autosaveLabel(enabled) {
+  return enabled ? 'Autosave: On' : 'Autosave: Off'
+}
+
 export const registerSystemOptionsModule = defineModule(
   ({ emit, env }) => {
     const systemOptionsButton = env.document?.getElementById('system-options-button')
     const gameShell = env.document?.querySelector('.game-shell')
     let isMusicEnabled = false
+    let isAutosaveEnabled = true
     let dialog = null
     let musicButton = null
+    let autosaveButton = null
 
     function createButton(label, onClick) {
       const button = env.document.createElement('button')
@@ -34,13 +42,13 @@ export const registerSystemOptionsModule = defineModule(
       return button
     }
 
-    function renderMusicButton() {
-      if (!musicButton) {
+    function renderToggleButton(button, label, enabled) {
+      if (!button) {
         return
       }
 
-      musicButton.textContent = musicLabel(isMusicEnabled)
-      musicButton.setAttribute('aria-pressed', isMusicEnabled ? 'true' : 'false')
+      button.textContent = label
+      button.setAttribute('aria-pressed', enabled ? 'true' : 'false')
     }
 
     function onKeyDown(event) {
@@ -72,12 +80,18 @@ export const registerSystemOptionsModule = defineModule(
       musicButton = createButton(musicLabel(isMusicEnabled), () => {
         emit(APP_COMMAND_MUSIC_TOGGLE_REQUESTED, {})
       })
-      renderMusicButton()
+      renderToggleButton(musicButton, musicLabel(isMusicEnabled), isMusicEnabled)
+
+      autosaveButton = createButton(autosaveLabel(isAutosaveEnabled), () => {
+        emit(APP_COMMAND_AUTOSAVE_TOGGLE_REQUESTED, {})
+      })
+      renderToggleButton(autosaveButton, autosaveLabel(isAutosaveEnabled), isAutosaveEnabled)
 
       const actions = env.document.createElement('div')
       actions.className = 'system-options__actions'
       actions.append(
         musicButton,
+        autosaveButton,
         createButton('Load Game', () => openSavedGames('load')),
         createButton('Save Game', () => openSavedGames('save')),
         createButton('Reset', () => {
@@ -111,6 +125,7 @@ export const registerSystemOptionsModule = defineModule(
       const closingDialog = dialog
       dialog = null
       musicButton = null
+      autosaveButton = null
       env.document?.removeEventListener('keydown', onKeyDown)
       if (closingDialog.open) {
         closingDialog.close?.()
@@ -135,7 +150,14 @@ export const registerSystemOptionsModule = defineModule(
           type: APP_UI_MUSIC_STATE_CHANGED,
           handler: (event) => {
             isMusicEnabled = Boolean(event.detail.enabled)
-            renderMusicButton()
+            renderToggleButton(musicButton, musicLabel(isMusicEnabled), isMusicEnabled)
+          }
+        },
+        {
+          type: APP_UI_AUTOSAVE_STATE_CHANGED,
+          handler: (event) => {
+            isAutosaveEnabled = Boolean(event.detail.enabled)
+            renderToggleButton(autosaveButton, autosaveLabel(isAutosaveEnabled), isAutosaveEnabled)
           }
         }
       ],
@@ -145,8 +167,9 @@ export const registerSystemOptionsModule = defineModule(
   {
     id: 'system-options',
     phase: 'view',
-    consumes: [APP_UI_MUSIC_STATE_CHANGED],
+    consumes: [APP_UI_MUSIC_STATE_CHANGED, APP_UI_AUTOSAVE_STATE_CHANGED],
     produces: [
+      APP_COMMAND_AUTOSAVE_TOGGLE_REQUESTED,
       APP_COMMAND_MUSIC_TOGGLE_REQUESTED,
       APP_COMMAND_RESET_SESSION_REQUESTED,
       APP_UI_SAVED_GAMES_OPENED,
