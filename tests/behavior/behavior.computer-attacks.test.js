@@ -55,6 +55,7 @@ import {
 } from './battle.utils.js'
 import {
   ARMY_THAT_WINS,
+  aBoat,
   aCreatureDefinition,
   aGrailDefinition,
   aHero,
@@ -65,7 +66,7 @@ import {
   aTown
 } from './builders.js'
 import { clickHeroInHeroList, readHeroScreenBackpack } from './hero-screen.utils.js'
-import { GRASS, ROCK } from './terrain-codes.js'
+import { GRASS, ROCK, WATER } from './terrain-codes.js'
 import {
   hireHero,
   holdRightButtonOnHeroForHire,
@@ -296,6 +297,34 @@ describe('computer heroes attacking the player behavior', () => {
       )
 
       expectResourceNotPresent('near-pile')
+      expect(queryBattleScreen()).not.toBeNull()
+    })
+
+    const SEA_FROM_X = 16
+    const WITH_A_SEA = Array.from({ length: 30 * 3 }, (_, index) =>
+      index % 30 >= SEA_FROM_X ? WATER : GRASS
+    )
+
+    const aSeaAttackScenario = (blueX, redX, ...boats) =>
+      anAttackScenario(
+        aRedHero([stack('SKELETON', 1)]).at(redX, 2),
+        aBlueHero([stack('WEAKLING', 10)]).at(blueX, 2),
+        ...boats
+      ).withTiles(WITH_A_SEA)
+
+    test("blue's hero on the shore attacks a weaker red hero in a boat next to it", async () => {
+      await startBlueAttack(
+        aSeaAttackScenario(SEA_FROM_X - 1, SEA_FROM_X, aBoat().at(SEA_FROM_X, 2))
+      )
+
+      expect(queryBattleScreen()).not.toBeNull()
+    })
+
+    test("blue's hero in a boat attacks a weaker red hero in a boat", async () => {
+      await startBlueAttack(
+        aSeaAttackScenario(20, 23, aBoat().at(20, 2), aBoat().withId('boat-2').at(23, 2))
+      )
+
       expect(queryBattleScreen()).not.toBeNull()
     })
   })

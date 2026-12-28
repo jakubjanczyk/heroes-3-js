@@ -81,7 +81,8 @@ export const heroesContent = Object.freeze({
     warMachineFactoryBehavior
   ]),
   movementRules: heroesMovementRules,
-  startingMovementPoints: ({ hero, definitions }) => startingMovementPoints(hero, definitions),
+  startingMovementPoints: ({ hero, definitions, isAboard }) =>
+    startingMovementPoints(hero, definitions, { isAboard }),
   dataFiles: HEROES_DATA_FILES,
   requiredData: HEROES_REQUIRED_DATA,
   checkScenario,
