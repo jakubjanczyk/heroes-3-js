@@ -3,6 +3,55 @@ import { expect, test } from './game.fixture.js'
 
 const ENOUGH_FOR_A_TAVERN = { GOLD_PILE: 500, WOOD_PILE: 5 }
 
+async function expectPictureAbove(card, name) {
+  const picture = card.locator('.town-hall__picture')
+  await expect(picture).toBeVisible()
+  const { y, height } = await picture.boundingBox()
+  const label = await card.getByText(name, { exact: true }).boundingBox()
+  expect(y + height).toBeLessThanOrEqual(label.y)
+}
+
+async function expectCreaturesOnMeadow(fort) {
+  const cards = fort.getByRole('article')
+  await expect(cards).toHaveCount(7)
+  const misplaced = () =>
+    cards.evaluateAll((articles) =>
+      articles.flatMap((card) => {
+        const frame = card.querySelector('.fort-card__creature')
+        const meadow = getComputedStyle(frame, '::before')
+        const [x, y = x] = meadow.scale.split(' ').map(Number)
+        const box = frame.getBoundingClientRect()
+        const width = Number.parseFloat(meadow.width) * x
+        const height = Number.parseFloat(meadow.height) * y
+        const sprite = frame.querySelector('.creature-art__sprite')
+        const fillsFrame =
+          meadow.backgroundImage !== 'none' &&
+          Math.abs(box.width - width) < 0.5 &&
+          Math.abs(box.height - height) < 0.5
+        const feet = sprite?.getBoundingClientRect().bottom
+        return fillsFrame && feet < box.top + height ? [] : [card.getAttribute('aria-label')]
+      })
+    )
+  await expect.poll(misplaced).toEqual([])
+}
+
+async function openFort(page, startGame, dwellings) {
+  const { walkTo, press } = await startGame(
+    aScenario()
+      .withSize(30, 30)
+      .withEntities(
+        aHero().at(8, 12),
+        aTown()
+          .ownedByPlayer()
+          .withBuildings(['FORT', ...dwellings])
+          .at(8, 10)
+      )
+  )
+  await walkTo(8, 10)
+  await press(page.getByRole('button', { name: 'Fort', exact: true }).last())
+  return { fort: page.getByRole('dialog', { name: 'Fort' }), press }
+}
+
 test.describe('town', () => {
   test('the player opens a town, builds a building and leaves', async ({ page, startGame }) => {
     const { walkTo, press } = await startGame(
@@ -16,11 +65,46 @@ test.describe('town', () => {
     const hall = page.getByRole('dialog', { name: 'Hall' })
 
     await press(town.getByRole('button', { name: 'Village Hall' }).first())
-    await press(hall.getByRole('button', { name: 'Tavern' }))
+    const tavern = hall.getByRole('button', { name: 'Tavern' })
+    await expectPictureAbove(tavern, 'Tavern')
+    await press(tavern)
     await press(page.getByRole('dialog', { name: 'Tavern' }).getByRole('button', { name: 'Build' }))
 
     await expect(town.getByRole('button', { name: 'Tavern' })).toBeVisible()
     await press(town.getByRole('button', { name: 'Leave town' }))
     await expect(town).toBeHidden()
+  })
+
+  test('the Fort keeps creatures on the meadow and dwelling names below the artwork', async ({
+    page,
+    startGame
+  }) => {
+    const { fort, press } = await openFort(page, startGame, ['GUARDHOUSE'])
+    const pikemen = fort.getByRole('article', { name: 'Pikemen' })
+
+    await expectPictureAbove(pikemen, 'Guardhouse')
+    await expectCreaturesOnMeadow(fort)
+    await press(pikemen)
+    await expect(page.getByRole('dialog', { name: 'Recruit Pikemen' })).toBeVisible()
+  })
+
+  test('the Fort keeps upgraded creatures on the meadow', async ({ page, startGame }) => {
+    const dwellings = [
+      'GUARDHOUSE',
+      'ARCHERS_TOWER',
+      'GRIFFIN_TOWER',
+      'BARRACKS',
+      'MONASTERY',
+      'TRAINING_GROUNDS',
+      'PORTAL_OF_GLORY'
+    ]
+    const { fort } = await openFort(
+      page,
+      startGame,
+      dwellings.flatMap((id) => [id, `UPG_${id}`])
+    )
+
+    await expect(fort.getByRole('article', { name: 'Archangels' })).toBeVisible()
+    await expectCreaturesOnMeadow(fort)
   })
 })

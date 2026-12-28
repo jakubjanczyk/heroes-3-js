@@ -719,6 +719,8 @@
 }
 .fort-card__creature.has-creature-art {
   container-type: size;
+  /* The meadow uses the content box, while the creature fills the padding box. */
+  padding: 0;
 }
 .fort-card__creature.has-creature-art::before {
   content: "";
