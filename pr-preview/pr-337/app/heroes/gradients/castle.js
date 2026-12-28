@@ -1,16 +1,6 @@
-import { sizes } from '../presentation/castle-sites.js'
 import { creatures } from '../presentation/creatures/index.js'
 
 const preparations = new WeakMap()
-
-function paintSizes() {
-  return Object.entries(sizes)
-    .map(
-      ([id, [, , width, height]]) =>
-        `[data-castle-art="${id}"]{--building:${id};--piece-width:${width}px;--piece-height:${height}px}`
-    )
-    .join('')
-}
 
 function gradients(view, name, { season, ids } = {}) {
   return new Promise((resolve, reject) => {
@@ -30,29 +20,16 @@ function gradients(view, name, { season, ids } = {}) {
   })
 }
 
-function registerPaint(view, entry) {
-  return view.CSS.paintWorklet.addModule(new URL(entry, import.meta.url))
-}
-
-async function paintFallback(view) {
-  await registerPaint(view, '../paint/register.js')
-  return paintSizes()
-}
-
 async function install(document) {
   const view = document.defaultView
   const params = new URLSearchParams(view.location.search)
   const season = Math.max(0, ['day', 'sunset', 'winter'].indexOf(params.get('castle')))
-  const css = await gradients(view, 'castle', { season }).catch((error) => {
-    console.error(error)
-    return paintFallback(view)
-  })
+  const css = await gradients(view, 'castle', { season })
   await adopt(document, css)
-  document.documentElement.style.setProperty('--castle-season', season)
 }
 
 export function prepareCastle(document) {
-  if (!document.defaultView?.CSS?.paintWorklet) return null
+  if (!document.defaultView?.Worker) return null
   const previous = preparations.get(document)
   if (previous) return previous
   const painting = {
@@ -78,29 +55,26 @@ export function prepareCastle(document) {
 }
 
 async function adopt(document, css) {
-  // A linked sheet lets Chrome defer parsing unused declarations. Keep the
-  // constructed-sheet path for the paint fallback and sites that disallow blob URLs.
+  // A linked sheet lets Chrome defer parsing unused declarations.
   const view = document.defaultView
-  if (typeof css !== 'string') {
-    const link = document.createElement('link')
-    const url = view.URL.createObjectURL(css)
-    try {
-      link.rel = 'stylesheet'
-      link.href = url
-      const loaded = await new Promise((resolve) => {
-        link.onload = () => resolve(true)
-        link.onerror = () => resolve(false)
-        document.head.append(link)
-      })
-      if (loaded) return
-      link.remove()
-      css = await css.text()
-    } finally {
-      view.URL.revokeObjectURL(url)
-    }
+  const link = document.createElement('link')
+  const url = view.URL.createObjectURL(css)
+  try {
+    link.rel = 'stylesheet'
+    link.href = url
+    const loaded = await new Promise((resolve) => {
+      link.onload = () => resolve(true)
+      link.onerror = () => resolve(false)
+      document.head.append(link)
+    })
+    if (loaded) return
+    link.remove()
+  } finally {
+    view.URL.revokeObjectURL(url)
   }
+  // Sites that block blob URLs can still use the same gradient rules.
   const sheet = new view.CSSStyleSheet()
-  await sheet.replace(css)
+  await sheet.replace(await css.text())
   document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet]
 }
 
@@ -108,18 +82,14 @@ const unitSheets = new WeakMap()
 
 export function prepareUnits(document, id) {
   const view = document?.defaultView
-  if (!view?.Worker || !view.CSSStyleSheet?.prototype.replace) return
+  if (!view?.Worker) return
   let sheets = unitSheets.get(document)
   if (!sheets) {
     const base = gradients(view, 'units')
       .then((css) => adopt(document, css))
       .catch((error) => {
-        document.documentElement.dataset.unitFallback = ''
         unitSheets.delete(document)
         console.error(error)
-        if (view.CSS?.paintWorklet) {
-          return registerPaint(view, '../paint/register.js').catch((cause) => console.error(cause))
-        }
       })
     sheets = { base, motion: new Map() }
     unitSheets.set(document, sheets)

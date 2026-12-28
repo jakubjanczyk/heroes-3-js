@@ -1,8 +1,10 @@
 import { unitRule } from './unit-gradients.js'
 
 async function resource(path) {
-  const response = await fetch(new URL(path, import.meta.url))
-  if (!response.ok) throw Error(path)
+  const url = new URL(path, import.meta.url)
+  let response = await fetch(url).catch(() => null)
+  if (!response || response.status >= 500) response = await fetch(url, { cache: 'reload' })
+  if (!response.ok) throw Error(`${path}: HTTP ${response.status}`)
   return response
 }
 

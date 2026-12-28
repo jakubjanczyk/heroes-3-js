@@ -1,9 +1,3 @@
-:root[data-unit-fallback] {
-  --unit-fallback: paint(castle-creature);
-  --court-fallback: paint(castle-court);
-  --object-fallback: paint(castle-object);
-}
-
 /* Map heights use the 32px tile. Battle heights are in hex widths, including
    equipment. The standing and recruitment views keep their own proportions. */
 [data-sprite="pikeman"],
@@ -89,7 +83,6 @@
   width: 43px;
   height: 43px;
   transform-origin: bottom;
-  background: var(--unit-fallback, none);
 }
 @keyframes creature-watch {
   0%,
@@ -142,7 +135,6 @@
   pointer-events: none;
 }
 .creature-art__sprite {
-  background: var(--unit-fallback, none);
   position: absolute;
   width: 64px;
   height: 64px;
@@ -179,7 +171,6 @@
   }
 }
 .creature-art--portrait .creature-art__sprite {
-  --portrait: 1;
   top: auto;
   bottom: 0;
   translate: -50% 0;
@@ -289,9 +280,6 @@
   .entity-layer[data-grouped-wings] > .entity--monster[data-nearby]:not([data-flock]) {
     will-change: transform;
   }
-  :root[data-unit-fallback] .entity--monster[data-sprite][data-nearby]::before {
-    animation: creature-watch 5.3s steps(1) var(--watch-delay, 0s) infinite;
-  }
   :is(.battle-stack--double-wide, .battle-stack--forward):not([data-travelling]) .has-creature-art {
     transition: translate 150ms ease-out;
   }
@@ -341,7 +329,6 @@
 }
 /* Keep the meadow stationary behind the animated creature. */
 :is(.creature-art--recruit, .creature-art--standing)::before {
-  background: var(--court-fallback, none);
   inset: 0;
   content: "";
   position: absolute;
@@ -701,22 +688,6 @@
   }
 }
 
-.entity[data-mine-type="GOLD_MINE"]::before {
-  --landmark: MINE;
-  background: var(--object-fallback, none);
-}
-.entity[data-sprite="windmill"]::before {
-  --landmark: MILL;
-  background: var(--object-fallback, none);
-}
-.entity[data-sprite="windmill"]::after {
-  --landmark: SAILS;
-  background: var(--object-fallback, none);
-}
-.entity[data-bonus-object-type="CAMPFIRE"]::before {
-  --landmark: FIRE;
-  background: var(--object-fallback, none);
-}
 .fort-card__creature.has-creature-art {
   container-type: size;
   /* The meadow uses the content box, while the creature fills the padding box. */
@@ -730,7 +701,6 @@
   height: 96px;
   transform-origin: top left;
   scale: tan(atan2(100cqw, 132px)) tan(atan2(100cqh, 96px));
-  background: var(--court-fallback, none);
 }
 @media (prefers-reduced-motion: no-preference) {
   .creature-art--recruit[data-motion="ride"] .creature-art__sprite {

@@ -84,9 +84,6 @@ export function mapAnimations(layer) {
         return
       }
       const group = groups[phaseAt(Number(tileX), Number(tileY))]
-      if (visible && document.documentElement.hasAttribute('data-unit-fallback')) {
-        sprite.style.setProperty('--watch-delay', `-${group.offset}ms`)
-      }
       track(group, sprite, visible && sprite.parentNode === layer)
     },
     update() {
