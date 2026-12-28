@@ -1888,11 +1888,8 @@
     position: absolute;
     top: 50%;
     left: 50%;
-    --piece-width: 240px;
-    --piece-height: 112px;
     width: var(--piece-width);
     height: var(--piece-height);
-    background: paint(castle-valley);
     translate: -50% -50%;
     scale: max(tan(atan2(100cqw, 132px)), tan(atan2(100cqh, 83px)));
     transform: translate(14%, 4%);
@@ -2001,17 +1998,6 @@
   inset: 0;
   aspect-ratio: auto;
   pointer-events: none;
-}
-
-.castle-landscape::before,
-.mage-guild__window.castle-view::before {
-  background: paint(castle-valley);
-  --piece-width: 1000px;
-  --piece-height: 468px;
-}
-
-[data-castle-art] {
-  background: paint(castle-site);
 }
 
 .castle-scene .town-building[data-castle-art$="HALL"],

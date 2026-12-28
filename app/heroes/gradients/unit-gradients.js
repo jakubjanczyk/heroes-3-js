@@ -11,7 +11,7 @@ function mapRule({ pose, stature, id }, style) {
   const unit = `.entity--monster[data-sprite="${id.toLowerCase()}"][data-nearby]`
   const selector = `${unit}::before`
   if (pose === 'watch') return `@container style(--pose: 7){${selector}{${style}}}`
-  return `${selector}{width:40px;height:48px;scale:calc(40 * var(--stature,1) / ${stature});animation:none;${style}}
+  return `${selector}{width:40px;height:48px;scale:calc(40 * var(--stature,1) / ${stature});${style}}
  @media(prefers-reduced-motion:no-preference){:not(.entity-layer) > ${unit}{animation:creature-watch 5.3s steps(1) infinite;animation-delay:var(--watch-delay,0s)}}`
 }
 
@@ -26,6 +26,5 @@ export function unitRule(piece, background) {
   if (pose === 'portrait') return `${unit}.creature-art--portrait${sprite}::before{${style}}`
   if (pose !== 0) return `@container style(--pose: ${pose}){${poseSelector}{${style}}}`
   return `${unit}{--ready-height:${ready}}
- ${unit}${sprite}{background:none}
  ${poseSelector}{content:"";position:absolute;inset:0 auto auto 0;width:${width}px;height:${width}px;transform-origin:0 0;scale:calc(64 / ${width});${style}}`
 }

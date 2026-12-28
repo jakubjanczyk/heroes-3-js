@@ -1552,7 +1552,7 @@ Visual and audio excellence. Last mile.
 
 ### 10.1 Entity Sprites
 - [x] [Castle creature art](notes/creature-art.md) — all seven tiers and upgrades, plus the Gold Mine and Windmill on the map
-- [x] [Castle lighting and materials](notes/2026-12-13-castle-renderer.md) — cache the town and building views in Chrome and use CSS Paint for ground details
+- [x] [Castle lighting and materials](notes/2026-12-13-castle-renderer.md) — render terrain and buildings with WebAssembly and reuse the generated CSS gradients
 - [ ] Sprite images for each entity type (hero, all creature types, towns, mines, resources, objects)
 - [ ] Sprite sheets for animated entities
 - [ ] Direction-aware hero sprite (facing direction of movement)

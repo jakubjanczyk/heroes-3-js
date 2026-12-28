@@ -52,7 +52,44 @@ async function openFort(page, startGame, dwellings) {
   return { fort: page.getByRole('dialog', { name: 'Fort' }), press }
 }
 
+async function expectFortArtwork(fort) {
+  const pikemen = fort.getByRole('article', { name: 'Pikemen' })
+  const hasGradients = (locator, pseudo) =>
+    locator.evaluate(
+      (element, part) =>
+        getComputedStyle(element, part).backgroundImage.startsWith('linear-gradient('),
+      pseudo
+    )
+  await expect.poll(() => hasGradients(pikemen.locator('[data-castle-art]'))).toBe(true)
+  await expect
+    .poll(() => hasGradients(pikemen.locator('.creature-art__sprite'), '::before'))
+    .toBe(true)
+}
+
 test.describe('town', () => {
+  test('the Fort shows the Guardhouse and Pikemen without CSS Paint support', async ({
+    page,
+    startGame
+  }) => {
+    await page.addInitScript(() => Object.defineProperty(CSS, 'paintWorklet', { value: undefined }))
+
+    const { fort } = await openFort(page, startGame, ['GUARDHOUSE'])
+
+    await expectFortArtwork(fort)
+  })
+
+  test('the Fort keeps its full artwork after an interrupted download', async ({
+    page,
+    startGame
+  }) => {
+    await page.route('**/castle.gradients.gz', (route) => route.abort(), { times: 1 })
+    await page.route('**/units.gradients.gz', (route) => route.abort(), { times: 1 })
+
+    const { fort } = await openFort(page, startGame, ['GUARDHOUSE'])
+
+    await expectFortArtwork(fort)
+  })
+
   test('the player opens a town, builds a building and leaves', async ({ page, startGame }) => {
     const { walkTo, press } = await startGame(
       aScenario()

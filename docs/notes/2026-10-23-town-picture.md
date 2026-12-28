@@ -26,7 +26,7 @@ Roadmap 6.3.5: the town screen's picture draws the buildings the town has, and t
 
 ## Castle landscape prototype
 
-The [Castle renderer](2026-12-13-castle-renderer.md) prepares the artwork in a worker while the adventure map opens. Chrome reuses one locally generated bitmap for the landscape and buildings. CSS Paint draws the ground details for the current town. If a player enters a Castle before the artwork loads, the adventure map or previous town stays visible with a progress cursor. The Castle opens automatically once ready. Another action can cancel the pending visit. If loading fails, the current screen stays open and the next visit retries the download. Other factions keep their own art.
+The [Castle renderer](2026-12-13-castle-renderer.md) prepares the artwork in a worker while the adventure map opens. The landscape, buildings and ground details share one stylesheet of generated gradients. If a player enters a Castle before the artwork loads, the adventure map or previous town stays visible with a progress cursor. The Castle opens automatically once ready. Another action can cancel the pending visit. If loading fails, the current screen stays open and the next visit retries the download. Other factions keep their own art.
 
 The land starts empty. Each building in the town's current picture adds one button with a background from the shared Castle sheet. Fort, Citadel and Castle have separate drawings, as do Village Hall and Town Hall. Later halls, Mage Guild levels and upgraded dwellings reuse their base artwork.
 

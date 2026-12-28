@@ -14,18 +14,9 @@ export function mapSprite(id) {
 }
 
 export function installCreatureStyles(document) {
-  if (!document?.head || document.getElementById('castle-units')) return
+  if (!document?.head) return
   prepareCastle(document)
   prepareUnits(document)
-  const style = document.createElement('style')
-  style.id = 'castle-units'
-  style.textContent = creatures
-    .map(({ id }) => {
-      const unit = mapSprite(id)
-      return `[data-sprite="${unit}"],[data-creature-art="${unit}"]{--unit:${unit}}`
-    })
-    .join('')
-  document.head.append(style)
 }
 
 export function addCreatureArt(document, frame, name, kind = 'portrait') {

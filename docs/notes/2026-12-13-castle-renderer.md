@@ -2,7 +2,7 @@
 
 Start with the [asset workshop and style guide](asset-workshop.md) for a single draft, isolated preview or incremental build.
 
-Run `npm run dev:static` and double-click Whitemoon in [the local game](http://localhost:8080/) in Chrome. Use HTTPS or localhost for CSS Paint. Add `?castle=sunset` or `?castle=winter` for alternative lighting. The default is daylight.
+Run `npm run dev:static` and double-click Whitemoon in [the local game](http://localhost:8080/) in Chrome. Add `?castle=sunset` or `?castle=winter` for alternative lighting. The default is daylight.
 
 ## What Chrome draws
 
@@ -10,7 +10,7 @@ The map preloads the Castle once per document. A worker downloads the compressed
 
 The worker sends the CSS rules as one local stylesheet Blob and exits. Chrome loads it through a temporary URL, which the page revokes after loading. If the browser blocks the URL, the page reads the same CSS into a constructed stylesheet. The town waits for the sheet to load. Reopening the same layout reuses its detached scene and refreshes the building actions. The same CSS rules draw a building in the landscape, in the construction grid and in the information panel. Chrome still has to rasterize these gradients when a town is opened. Reusing the sheet saves downloads and parsing, but repainting can be expensive.
 
-The Castle uses HTML buttons with CSS polygon hit areas. Only the sites present in the town are mounted. Their ground lines and stacking order control overlap. Walls only join built neighbours. The towers and connecting walls share one hillside contour. The full valley stays behind the plots so empty building sites still show terrain. Chrome loads the paint worklets only if the gradient renderer fails. They provide simpler drawings for buildings, terrain, creatures and objects.
+The Castle uses HTML buttons with CSS polygon hit areas. Only the sites present in the town are mounted. Their ground lines and stacking order control overlap. Walls only join built neighbours. The towers and connecting walls share one hillside contour. The full valley stays behind the plots so empty building sites still show terrain. The worker retries a network error or HTTP 5xx response once. If the Castle still cannot load, the current screen stays open. Entering the town again starts a fresh attempt.
 
 The gradients encode **fixed artwork**. The lighting is calculated in the browser. The shapes are sampled offline from the project's original separate art layers. No source PNGs, bitmap atlas, SVGs or canvas elements are needed by this Castle renderer. Other town types use their own renderers.
 
