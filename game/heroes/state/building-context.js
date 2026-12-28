@@ -34,13 +34,13 @@ export function guildWorthContextOf(state, townId, definitions) {
   return { spellcastersWorth, guildLevelElsewhere }
 }
 
-export function buildingContextOf(state, townId, { isNextToWater }) {
+export function buildingContextOf(state, townId, { hasWaterForBoats }) {
   const owner = townOwner(state, townId)
   return {
     town: {
       built: builtIn(state, townId),
       hasBuiltToday: hasBuiltToday(state, townId),
-      isNextToWater
+      hasWaterForBoats
     },
     builtElsewhere: (buildingId) =>
       townIdsOf(state, owner).some(

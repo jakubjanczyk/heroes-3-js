@@ -3092,7 +3092,11 @@
         ["TAVERN"],
         ["BLACKSMITH"]
       ],
-      [["MARKETPLACE", "RESOURCE_SILO"], ["MAGE_GUILD_1", "MAGE_GUILD_2", "MAGE_GUILD_3"]],
+      [
+        ["MARKETPLACE", "RESOURCE_SILO"],
+        ["MAGE_GUILD_1", "MAGE_GUILD_2", "MAGE_GUILD_3"],
+        ["SHIPYARD"]
+      ],
       [["CAGE_OF_WARLORDS"], ["GLYPHS_OF_FEAR", "BLOOD_OBELISK"], ["CAPTAINS_QUARTERS"]],
       [
         ["GNOLL_HUT", "UPG_GNOLL_HUT"],
@@ -3139,6 +3143,7 @@
       "MARKETPLACE": { "x": 382, "y": 219, "z": 4 },
       "RESOURCE_SILO": { "x": 448, "y": 210, "z": 2 },
       "BLACKSMITH": { "x": 360, "y": 160, "z": 1 },
+      "SHIPYARD": { "x": 197, "y": 294, "z": 1 },
       "GRAIL": { "x": 468, "y": 260, "z": 5 }
     }
   },
@@ -3472,7 +3477,8 @@
       ],
       [
         ["MARKETPLACE", "RESOURCE_SILO"],
-        ["MAGE_GUILD_1", "MAGE_GUILD_2", "MAGE_GUILD_3", "MAGE_GUILD_4", "MAGE_GUILD_5"]
+        ["MAGE_GUILD_1", "MAGE_GUILD_2", "MAGE_GUILD_3", "MAGE_GUILD_4", "MAGE_GUILD_5"],
+        ["SHIPYARD"]
       ],
       [["MAGIC_UNIVERSITY"], ["GARDEN_OF_LIFE"]],
       [
@@ -3648,6 +3654,7 @@
         "y": 151,
         "z": 5
       },
+      "SHIPYARD": { "x": 239, "y": 215, "z": 0 },
       "GRAIL": { "x": 307, "y": 2, "z": 0 }
     }
   }
