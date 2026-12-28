@@ -206,7 +206,7 @@ The full screen behind the Kingdom overview button (shown disabled since 1.3); t
   - [ ] 2.6.4b The creatures: each dwelling's growth and the creatures it has for hire; clicking either recruits them
   - [ ] 2.6.4c What a town's row explains: status bar texts and right-click popups; the visiting hero's screen on a click
 - [ ] 2.6.5 The player's mines by kind and the gold a day
-- [ ] 2.6.6 Controlled locations: the player's dwellings and garrisons, by kind
+- [ ] 2.6.6 Controlled locations: the player's dwellings, garrisons and map Shipyards (7.10.4b), by kind
 - [ ] 2.6.7 Moving creatures and artifacts from the overview, also between heroes; combining artifacts and taking them apart there; the hero screen while the right button is held on a portrait
 
 ---
@@ -1270,7 +1270,7 @@ In eleven parts. See `docs/notes/2026-12-26-boats.md`.
 - [ ] 7.10.8 Shipwreck and Derelict Ship (7.13)
 - [ ] 7.10.9 The Whirlpool (7.9)
 - [ ] 7.10.10 Summon Boat, Scuttle Boat and Water Walk (4.8.8); no landing on a hole and no digging at sea (7.11.2)
-- [ ] 7.10.11 Computer players sail (8.4)
+- [ ] 7.10.11 Computer players sail (8.4), and flag the map's Shipyards
 
 ---
 
@@ -1353,7 +1353,7 @@ The Marketplace and the Trading Post first, then the services one part each. See
   - [x] 7.16.10a Artifacts: the altar on the map, and its window where good and neutral heroes give up artifacts for 1000 to 6000 experience each
   - [ ] 7.16.10b Creatures: evil and neutral heroes give up creatures for experience by their AI value; neutral heroes switch between the two windows
 - [x] 7.16.5 **War Machine Factory**: a visiting hero is asked whether to buy war machines, then the recruit window offers the Ballista, the First Aid Tent and the Ammo Cart, one of each the hero lacks, at the Blacksmith's prices; see `docs/notes/2026-11-26-trading.md`, 7.16.5
-- [ ] **Shipyard** on the map, with boats (7.10)
+- [ ] **Shipyard** on the map: 7.10.4b; see `docs/notes/2026-12-26-boats.md`
 
 ### 7.17 Map Garrisons
 In thirteen small parts. See `docs/notes/2026-12-24-map-garrisons.md`, and `docs/notes/2026-12-25-garrison-window.md` for 7.17.6 to 7.17.8.
