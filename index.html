@@ -361,6 +361,7 @@
     <link rel="modulepreload" href="./game/heroes/refugee-camp.js" />
     <link rel="modulepreload" href="./app/heroes/modules/revealed-places-view.module.js" />
     <link rel="modulepreload" href="./app/heroes/modules/saved-games-view.module.js" />
+    <link rel="modulepreload" href="./app/saved-game-file.js" />
     <link rel="modulepreload" href="./app/heroes/modules/scenario-info.module.js" />
     <link rel="modulepreload" href="./game/heroes/scenario-info.js" />
     <link rel="modulepreload" href="./app/heroes/modules/scenario-info-view.module.js" />
@@ -467,6 +468,7 @@
     <link rel="modulepreload" href="./app/modules/world-view.module.js" />
     <link rel="modulepreload" href="./app/restore-session.js" />
     <link rel="modulepreload" href="./app/saved-games.js" />
+    <link rel="modulepreload" href="./engine/download-file.js" />
     <link rel="modulepreload" href="./app/session-db-name.js" />
   </head>
   <body>
@@ -1452,7 +1454,17 @@
       <div class="saved-games-backdrop">
         <form class="saved-games" role="dialog" aria-modal="true" aria-labelledby="saved-games-title" tabindex="-1" autocomplete="off">
           <h2 class="saved-games__title" id="saved-games-title"></h2>
+          <fieldset class="saved-games__places">
+            <legend class="saved-games__places-legend" data-saved-games="places"></legend>
+            <label class="saved-games__place"><input type="radio" name="saved-games-place" value="browser" checked /> This browser</label>
+            <label class="saved-games__place"><input type="radio" name="saved-games-place" value="file" /> File</label>
+          </fieldset>
           <ul class="saved-games__list" aria-label="Saved games"></ul>
+          <div class="saved-games__file" hidden>
+            <output class="saved-games__file-text" data-saved-games="file"></output>
+            <button class="saved-games__button" type="button" data-saved-games="choose-file">Choose File</button>
+            <input type="file" accept=".json,application/json" aria-label="Saved game file" hidden />
+          </div>
           <dl class="saved-games__card">
             <dt>Scenario Name:</dt>
             <dd data-saved-games="scenario"></dd>
