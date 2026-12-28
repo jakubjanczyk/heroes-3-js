@@ -381,7 +381,7 @@ See `docs/notes/2026-10-25-tavern.md`.
 - [x] Only the two heroes offered at the start of a week bring a starting army; a hero who takes a hired one's place brings a single first-level creature
 - [ ] Heroes of the other classes and factions; at the start of each week the left-most hero is of the faction the player started as, whichever tavern it is
 - [x] The Thieves' Guild button opens the Thieves' Guild (8.1.17)
-- [x] Rumours about the other players (6.2); those about the Grail come with 7.11
+- [x] Rumours about the other players (6.2) and about the Grail (7.11.5)
 
 #### 4.5.5 A defeated hero
 See `docs/notes/2026-10-26-defeated-hero.md`.
@@ -850,7 +850,7 @@ See `docs/notes/2026-10-21-town-buildings.md`.
   - Citadel: moat + tower, +50% creature growth
   - Castle: 2 towers, +100% creature growth (replaces the Citadel's +50%, doesn't add to it)
 - [ ] **Tavern**: recruit heroes, +1 morale to visiting hero
-  - [x] Rumours, in one part: the rumour of the week is one from the game's list, one of the scenario's own, or a hint about the player with the strongest army, the highest income or the most artifacts; see `docs/notes/2026-10-25-tavern.md`, "Rumours". The hint about the most obelisks and those about the Grail come with 7.11
+  - [x] Rumours, in one part: the rumour of the week is one from the game's list, one of the scenario's own, or a hint about the player with the strongest army, the highest income or the most artifacts; see `docs/notes/2026-10-25-tavern.md`, "Rumours". The hints about the most obelisks and the Grail are 7.11.5
 - [x] **Marketplace**: trade resources (exchange ratios depend on marketplace count), 7.16.1
   - [ ] Giving resources to another player, with hot-seat (8.2)
 - [x] **Resource Silo**: provides +1 of a specific resource per day (faction-dependent)
@@ -1279,7 +1279,7 @@ See `docs/notes/2026-12-26-grail.md`.
   - [ ] 7.11.3b Castle's Colossus: +2 morale for all the owner's heroes
   - [ ] 7.11.3c Each town's Grail building drawn on its picture, in place of a plain block; Castle's waits for the new Castle art (10.1)
 - [ ] 7.11.4 The other factions' Grail bonuses (6.5)
-- [ ] 7.11.5 The barkeep's rumours about who has found the most obelisks and where the Grail is; see `docs/notes/2026-10-25-tavern.md`, "Rumours"
+- [x] 7.11.5 The barkeep's rumours about who has found the most obelisks and where the Grail is; see `docs/notes/2026-10-25-tavern.md`, "Rumours"
 - [ ] 7.11.6 Computer players visit obelisks and dig for the Grail (8.4)
 
 Sections 7.12 to 7.23 are objects and world rules the game has that were not yet planned. Each one's rules, numbers and texts are checked with the `game-sources` skill, and its size with the `new-map-object` skill, when it is planned. Where an object only needs reward types and visit limits that exist, it is data only (`game/data/bonus-objects.json`).

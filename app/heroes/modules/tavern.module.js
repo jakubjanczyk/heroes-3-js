@@ -1,5 +1,6 @@
 import { isHero } from '../../../game/domain/entity-queries.js'
 import { startingArtifacts } from '../../../game/heroes/artifacts.js'
+import { canGrailBeDugUp } from '../../../game/heroes/digging.js'
 import { isTown } from '../../../game/heroes/entity-kinds.js'
 import { getHeroArmy } from '../../../game/heroes/hero-army.js'
 import { getHeroLuck, getHeroMorale } from '../../../game/heroes/morale-and-luck.js'
@@ -9,6 +10,7 @@ import { prisonersOf, prisonersStillHeld } from '../../../game/heroes/prisoners.
 import { rollRumour, rumourText } from '../../../game/heroes/rumours.js'
 import { startingSecondarySkills } from '../../../game/heroes/secondary-skills.js'
 import { maxSpellPoints } from '../../../game/heroes/spell-points.js'
+import { buriedGrail } from '../../../game/heroes/state/grail.js'
 import { heroById } from '../../../game/heroes/state/hero-details.js'
 import { kingdomReports } from '../../../game/heroes/state/kingdom-report.js'
 import { resourcesOf } from '../../../game/heroes/state/kingdoms.js'
@@ -52,6 +54,7 @@ export const registerTavernModule = defineModule(
     const random = typeof config?.random === 'function' ? config.random : Math.random
     let definitions = {}
     let entities = []
+    let map = null
     let townsById = new Map()
     let pool = []
     let townTypesStartedAs = {}
@@ -148,7 +151,12 @@ export const registerTavernModule = defineModule(
       const offer = tavernOf(current, townOwner(current, openTownId))
       emit(APP_UI_TAVERN_UPDATED, {
         entityId: openTownId,
-        rumour: rumourText(offer?.rumour, { definitions, scenarioRumours }),
+        rumour: rumourText(offer?.rumour, {
+          definitions,
+          scenarioRumours,
+          grailTile: buriedGrail(current)?.tile,
+          map
+        }),
         heroes: (offer?.heroes ?? [])
           .map((hero, slot) => hero && describeHero(hero, slot))
           .filter(Boolean),
@@ -183,6 +191,7 @@ export const registerTavernModule = defineModule(
         definitions,
         scenarioRumours,
         kingdoms: kingdomReports(current, definitions),
+        isGrailHidden: canGrailBeDugUp(current),
         turnNumber: turnNumber(current),
         random
       })
@@ -265,6 +274,7 @@ export const registerTavernModule = defineModule(
           handler: (event) => {
             definitions = event.detail.definitions ?? {}
             entities = event.detail.scenario.entities
+            map = event.detail.map
             scenarioRumours = event.detail.scenario.rumours ?? []
             townsById = new Map(entities.filter(isTown).map((town) => [town.id, town]))
             const heroesOnMap = entities
