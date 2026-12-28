@@ -23,7 +23,8 @@ jobs:
 
       - name: Build site
         if: github.event.action != 'closed'
-        run: node scripts/build-site.mjs _site --without-music
+        # The music is 52 MB, so previews play the main site's copy, two folders up.
+        run: node scripts/build-site.mjs _site --music-from ../..
 
       # Deploys to gh-pages/pr-preview/pr-<number>/, comments the URL on the PR,
       # and removes the preview when the PR is closed.
