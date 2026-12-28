@@ -19,6 +19,9 @@ import {
   visitableDefinition
 } from '../visitable-objects/definitions.js'
 
+// The state slices of the objects that fly their owner's flag; towns and heroes have their own.
+const FLAGGED_OBJECTS_KEYS = Object.freeze(['mines', 'dwellings', 'garrisons'])
+
 // A player out of the game leaves their mines, dwellings and garrisons without a flag.
 function unflagObjectsOf(objects, { player }) {
   return Object.fromEntries(
@@ -378,9 +381,14 @@ export function dwellingIdsOf(state, player) {
   )
 }
 
-// The owner of a mine or dwelling, the objects that fly a player's flag.
 export function flaggedObjectOwner(state, entityId) {
-  return mineOwner(state, entityId) ?? dwellingOwner(state, entityId)
+  return FLAGGED_OBJECTS_KEYS.map((key) => state[key][entityId]?.owner).find(Boolean) ?? null
+}
+
+export function flaggedObjectIdsOf(state, player) {
+  return FLAGGED_OBJECTS_KEYS.flatMap((key) =>
+    Object.keys(state[key]).filter((entityId) => state[key][entityId].owner === player)
+  )
 }
 
 export function mineIdsOf(state, player) {

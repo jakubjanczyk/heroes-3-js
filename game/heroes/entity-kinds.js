@@ -16,6 +16,10 @@ export function isGarrison(entity) {
   return isEntityKind(entity, 'GARRISON')
 }
 
+export function fliesFlag(entity) {
+  return isMine(entity) || isDwelling(entity) || isGarrison(entity)
+}
+
 export function isBonusObject(entity) {
   return isEntityKind(entity, 'BONUS_OBJECT')
 }
