@@ -23,8 +23,8 @@ The site runs directly from the repository. The existing drawing packs use stand
 The in-game event panel stays available. Append `?bus-log` to mirror bus traffic to the browser console when profiling or debugging.
 
 1. For layout, edit the centre, ground line, width and height in `app/heroes/presentation/castle-sites.js`. For overlap, hillside contours and wall positions, edit `castle-landscape.js`. Rebuild the gradients after changing drawing dimensions.
-2. For a full rebuild from the legacy sources, run `node scripts/castle/compile.mjs /path/to/castle-art` from the repository root with ImageMagick 7. The source directory is external to the site. It contains complete transparent layers named after the site IDs, plus `land.png`, `WALL.png` and `STREET.png`. The seven dwelling upgrades use the detailed source without the UPG_ prefix. The base variants use the simpler shapes in `basePieces`. The compiler writes `app/heroes/gradients/castle.gradients.gz`.
-3. After editing `scripts/castle/gradients.cpp` or `light.h`, run `sh scripts/castle/build.sh` with Zig on PATH or set ZIG to its executable. This builds `app/heroes/gradients/gradient.wasm`.
+2. For a full rebuild from the legacy sources, run `node scripts/art/compile.mjs /path/to/castle-art` from the repository root with ImageMagick 7. The source directory is external to the site. It contains complete transparent layers named after the site IDs, plus `land.png`, `WALL.png` and `STREET.png`. The seven dwelling upgrades use the detailed source without the UPG_ prefix. The base variants use the simpler shapes in `basePieces`. The compiler writes `app/heroes/gradients/castle.gradients.gz`.
+3. After editing `scripts/art/gradients.cpp` or `light.h`, run `sh scripts/art/build.sh` with Zig on PATH or set ZIG to its executable. This builds `app/heroes/gradients/gradient.wasm`.
 4. Run `node scripts/screenshot.mjs scripts/inspect-castle.mjs --out /tmp/castle-review` with Playwright and Chromium available. Check both screen sizes, the information panel, the construction grid and each isolated building. Verify the starting town separately.
 
 ## Building previews

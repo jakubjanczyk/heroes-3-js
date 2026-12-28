@@ -2,11 +2,11 @@ import { mkdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { creatures } from '../../../app/heroes/presentation/creatures/index.js'
+import { courtyard, courtyardPalette } from '../../../art-source/castle/courtyard.mjs'
+import { campfire, campfirePalette } from '../../../art-source/objects/campfire.mjs'
+import landmarks from '../../../art-source/objects/landmarks.mjs'
 import { encodeStops, readDrawing, writeDrawing } from '../stops.mjs'
-import { campfire, campfirePalette } from './campfire.mjs'
 import { shadeCastle } from './colours.mjs'
-import { roost, roostPalette } from './griffin-roost.mjs'
-import landmarks from './landmarks.mjs'
 import { gallop, passingStep } from './movement.mjs'
 import { bounds, decode, frames, grid } from './sheet.mjs'
 
@@ -106,7 +106,7 @@ function compile(directory, selected) {
         prop('MILL', landmarks.tower, 40, 48, landmarks.palette),
         prop('SAILS', landmarks.sails, 40, 40, landmarks.palette),
         prop('FIRE', campfire, 28, 28, campfirePalette),
-        prop('COURT', roost, 132, 96, roostPalette)
+        prop('COURT', courtyard, 132, 96, courtyardPalette)
       ]
   const moves = []
   for (const creature of creatures) {

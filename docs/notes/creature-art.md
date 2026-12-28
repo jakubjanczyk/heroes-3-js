@@ -31,9 +31,9 @@ For a new stationary object, `windowOffsets` in `app/heroes/presentation/entitie
 1. Match the ID, singular, plural and motion to the existing unit in `app/heroes/presentation/creatures/index.js`. Register it there if necessary. Keep game rules separate.
 2. Prepare an original square transparent source sheet named after the ID outside the site. Leave a transparent gutter around each of nine equal cells. Use a consistent side view facing right, the same relative scale for every body pose and a distinct silhouette for upgrades.
 3. Put the portrait, ready and idle poses in the top row. Put three movement phases in the middle row. Put attack, recoil and fallen in the last row.
-4. With ImageMagick 7 installed, run `node scripts/castle/units/compile.mjs /path/to/sheets CAVALIER` from the repository root. Replace CAVALIER with the target ID. This updates both shared packs and only that unit’s individual motion pack. Omit the ID to rebuild from the complete external source collection.
-5. Check the material colours in `scripts/castle/units/colours.mjs`, relative height in `game/ui/creature-art.css` and movement in `scripts/castle/units/movement.mjs`. The current mounted stride uses the Cavalier and Champion saddle positions. Adjust the joints for any different mount. Recompile after changing the offline scripts.
-6. Only changes to the C++ renderer or its headers require `sh scripts/castle/build.sh` with Zig installed. The normal static site build copies the precompiled files.
+4. With ImageMagick 7 installed, run `node scripts/art/units/compile.mjs /path/to/sheets CAVALIER` from the repository root. Replace CAVALIER with the target ID. This updates both shared packs and only that unit’s individual motion pack. Omit the ID to rebuild from the complete external source collection.
+5. Check the material colours in `scripts/art/units/colours.mjs`, relative height in `game/ui/creature-art.css` and movement in `scripts/art/units/movement.mjs`. The current mounted stride uses the Cavalier and Champion saddle positions. Adjust the joints for any different mount. Recompile after changing the offline scripts.
+6. Only changes to the C++ renderer or its headers require `sh scripts/art/build.sh` with Zig installed. The normal static site build copies the precompiled files.
 7. Check the gallery, map, hero panel, both army rows, Fort, recruitment, details and battle on desktop and phone. Look for clipped weapons, changes in scale, loose wings and feet sliding between poses. Check reduced motion.
 
 ## Battle facing and projectiles

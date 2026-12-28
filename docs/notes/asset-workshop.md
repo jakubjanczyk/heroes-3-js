@@ -37,7 +37,7 @@ npm run art -- preview TAVERN ../art/TAVERN.json
 
 The preview shows the individual drawing, two thumbnail sizes and the assembled Castle. Click buildings, change the selection and switch off neighbours to inspect the footprint. The building command edits just one registered layer. A base dwelling and its upgrade can have independent sources. Use the same command with `build` after review.
 
-For objects, choose `MINE`, `MILL`, `SAILS`, `FIRE` or `COURT`. Init starts from the original text patterns under `scripts/castle/units`. Keep your edited JSON for later revisions. The courtyard appears behind the recruitment and detail figures. New types of map objects need a selector, a placement rule and registration in the game. New town plots need coordinates and gameplay definitions. The workshop covers existing slots.
+For objects, choose `MINE`, `MILL`, `SAILS`, `FIRE` or `COURT`. The tools in `scripts/art/` read the courtyard from `art-source/castle/courtyard.mjs` and the map objects from `art-source/objects/` when creating a draft. Keep your edited JSON for later revisions. The courtyard appears behind the recruitment and detail figures. New types of map objects need a selector, a placement rule and registration in the game. New town plots need coordinates and gameplay definitions. The workshop covers existing slots.
 
 The older full rebuild commands read their own source directories and the original prop patterns. Reapply individual overrides after a full rebuild. For the underlying formats see [creature art](creature-art.md) and [Castle lighting](2026-12-13-castle-renderer.md).
 

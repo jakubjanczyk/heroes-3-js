@@ -1,15 +1,15 @@
 import { readFileSync } from 'node:fs'
-import { campfire, campfirePalette } from './units/campfire.mjs'
+import { courtyard, courtyardPalette } from '../../art-source/castle/courtyard.mjs'
+import { campfire, campfirePalette } from '../../art-source/objects/campfire.mjs'
+import landmarks from '../../art-source/objects/landmarks.mjs'
 import { labels } from './units/compile.mjs'
-import { roost, roostPalette } from './units/griffin-roost.mjs'
-import landmarks from './units/landmarks.mjs'
 
 const patterns = {
   MINE: [landmarks.mine, landmarks.palette],
   MILL: [landmarks.tower, landmarks.palette],
   SAILS: [landmarks.sails, landmarks.palette],
   FIRE: [campfire, campfirePalette],
-  COURT: [roost, roostPalette]
+  COURT: [courtyard, courtyardPalette]
 }
 
 const palette = {

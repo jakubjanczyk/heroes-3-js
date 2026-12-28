@@ -2,12 +2,12 @@ import { execFileSync } from 'node:child_process'
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { creatures } from '../app/heroes/presentation/creatures/index.js'
-import { checkArt, plots, props } from './castle/art-check.mjs'
-import { castleDrawing, detailedLayer, layer } from './castle/compile.mjs'
-import { template, textSource } from './castle/source.mjs'
-import { packDrawing, readDrawing } from './castle/stops.mjs'
-import { drawing, unit } from './castle/units/compile.mjs'
-import { decode } from './castle/units/sheet.mjs'
+import { checkArt, plots, props } from './art/art-check.mjs'
+import { castleDrawing, detailedLayer, layer } from './art/compile.mjs'
+import { template, textSource } from './art/source.mjs'
+import { packDrawing, readDrawing } from './art/stops.mjs'
+import { drawing, unit } from './art/units/compile.mjs'
+import { decode } from './art/units/sheet.mjs'
 
 const help = `npm run art -- check
 npm run art -- init ID DIRECTORY
@@ -165,10 +165,7 @@ function preview(spec) {
   execFileSync(process.execPath, ['scripts/build-site.mjs', root, '--without-music'])
   const base = `http://localhost:8080/${root}/`
   const page = spec.kind === 'castle' ? 'buildings.html' : 'art.html'
-  writeFileSync(
-    join(root, 'app/heroes/gradients', page),
-    readFileSync(join('scripts/castle', page))
-  )
+  writeFileSync(join(root, 'app/heroes/gradients', page), readFileSync(join('scripts/art', page)))
   const hash = spec.kind === 'object' ? 'objects' : spec.id
   console.log(
     `Run npm run dev:static and open ${base}app/heroes/gradients/${page}#${hash}\nGame copy: ${base}`
