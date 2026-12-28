@@ -1260,7 +1260,9 @@ In eleven parts. See `docs/notes/2026-12-26-boats.md`.
 - [ ] 7.10.3 Heroes at sea, in two parts:
   - [x] 7.10.3a Meeting and fighting a hero in a boat, from the shore and from another boat; a hero beaten in a boat loses it; heroes who start the game in a boat
   - [ ] 7.10.3b The beach, ship's deck and ship to ship battlefields (5.3)
-- [ ] 7.10.4 Shipyards, in towns (6.2) and on the map (7.16)
+- [ ] 7.10.4 Shipyards: a boat for 1000 gold and 10 wood, in two parts:
+  - [ ] 7.10.4a The town's Shipyard (6.2): its window, the boat on the water below the town, and the Shipyard of Fortress and Conflux
+  - [ ] 7.10.4b The Shipyard on the map (7.16): flagged by a visiting hero, then used by its owner without a visit
 - [ ] 7.10.5 Lighthouses: Castle's and the map's
 - [ ] 7.10.6 Pickups at sea (7.12), the Ocean Bottle (7.20), and piles and monsters on water
 - [ ] 7.10.7 Visits at sea: Buoy and Mermaids (7.6), Sirens; the sea **Cartographer**: sells a map of all the water for 1000 gold (as the land one, 7.18.3)
