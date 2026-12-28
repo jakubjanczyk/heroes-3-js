@@ -96,6 +96,13 @@ export function getBoatEntity(entityId = 'boat-1') {
   return document.querySelector(`.entity--boat[data-entity-id="${entityId}"]`)
 }
 
+export function readBoatTiles() {
+  return [...document.querySelectorAll('.entity--boat')].map((boat) => ({
+    x: Number(boat.dataset.tileX),
+    y: Number(boat.dataset.tileY)
+  }))
+}
+
 export function getEventEntity(entityId = 'event-1') {
   return document.querySelector(`[data-entity-id="${entityId}"]`)
 }

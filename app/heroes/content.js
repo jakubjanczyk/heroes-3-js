@@ -59,6 +59,8 @@ import { registerSavedGamesViewModule } from './modules/saved-games-view.module.
 import { registerScenarioInfoModule } from './modules/scenario-info.module.js'
 import { registerScenarioInfoViewModule } from './modules/scenario-info-view.module.js'
 import { registerScholarModule } from './modules/scholar.module.js'
+import { registerShipyardModule } from './modules/shipyard.module.js'
+import { registerShipyardViewModule } from './modules/shipyard-view.module.js'
 import { registerSkeletonTransformerModule } from './modules/skeleton-transformer.module.js'
 import { registerSkeletonTransformerViewModule } from './modules/skeleton-transformer-view.module.js'
 import { registerSpellBookViewModule } from './modules/spell-book-view.module.js'
@@ -134,6 +136,7 @@ export const heroesAppContent = Object.freeze({
     registerHillFortModule,
     registerUniversityModule,
     registerBlacksmithModule,
+    registerShipyardModule,
     registerWarMachineFactoryModule,
     registerRefugeeCampModule,
     registerTownGateModule,
@@ -181,6 +184,7 @@ export const heroesAppContent = Object.freeze({
     registerHillFortViewModule,
     registerUniversityViewModule,
     registerBlacksmithViewModule,
+    registerShipyardViewModule,
     registerWarMachineFactoryViewModule,
     registerHeroScreenViewModule,
     registerSpellBookViewModule,

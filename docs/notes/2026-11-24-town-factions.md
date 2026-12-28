@@ -2549,7 +2549,7 @@ Costs from the wiki's dwelling template (the original's) and building pages; req
 | Blood Obelisk | 1000 gold | Glyphs of Fear | +2 to the defending hero (see below) |
 | Cage of Warlords | 1000 gold | Town Hall, Glyphs of Fear | +1 Defense once per visiting hero |
 
-- Hall, five rows (engine `hallSlots`): halls, forts, Tavern, Blacksmith; Marketplace and Resource Silo, Mage Guild 1–3, Shipyard; Cage of Warlords, Glyphs of Fear then Blood Obelisk (one chain), Captain's Quarters; dwellings 1–4; dwellings 5–7. The Shipyard waits for water (7.10) and is left out, as in the other towns.
+- Hall, five rows (engine `hallSlots`): halls, forts, Tavern, Blacksmith; Marketplace and Resource Silo, Mage Guild 1–3, Shipyard; Cage of Warlords, Glyphs of Fear then Blood Obelisk (one chain), Captain's Quarters; dwellings 1–4; dwellings 5–7. The Shipyard came with 7.10.4a.
 - The Blacksmith sells the First Aid Tent (wiki Blacksmith: "First Aid Tent: Fortress, Rampart …"; engine `warMachine: firstAidTent`). Description as Rampart's: "The Blacksmith provides your armies with First Aid Tents."
 - Resource Silo: +1 wood and +1 ore a day (engine `produce`; as Stronghold's).
 - Captain's Quarters: `horde { tier: 1, amount: 6 }`, `structure: false` (wiki: "Increases weekly production of Gnolls and Gnoll Marauders by 6"; `BldgSpec.txt`: "The Captain's Quarters increase Gnoll production by 6 per week.").
@@ -2592,12 +2592,12 @@ Decided with the user: follow what the game does (the wiki pages and the engine,
 
 ### Left for later (6.5.23)
 
-6.5.23a is built: `FORTRESS` in `towns.json`, `mageGuildChances.FORTRESS`, the neutral town Mirefen on the demo map (entrance 54,35), and three moat tests for the hex in front of the drawbridge, which the existing rules already handled.
+6.5.23a is built: `FORTRESS` in `towns.json`, `mageGuildChances.FORTRESS`, the neutral town Mirefen on the demo map (entrance 56,32 since 7.10.4a), and three moat tests for the hex in front of the drawbridge, which the existing rules already handled.
 
 
 - The town picture (6.5.23b).
 - The Captain's Quarters over the upgraded hut (6.1), as the other hordes.
-- The Shipyard (7.10); the Grail's Carnivorous Plant (+10 Attack and Defense to defenders; 7.11).
+- The Grail's Carnivorous Plant (+10 Attack and Defense to defenders; 7.11).
 - Fortress's heroes, classes and map dwellings: 6.5.24.
 
 ## 6.5.23b Fortress's town picture
@@ -2625,7 +2625,7 @@ Checked against the wiki's raw page source (Fortress: built at the edge of swamp
   - Halls (166,128 to 166,2): a long stilt hall, bigger and taller with each.
   - Tavern (634,219), Marketplace (382,219), Resource Silo (448,210, timber and ore), Blacksmith (360,160, a forge with red glow).
   - Upgrades draw the same building bigger, as the other towns' do.
-  - Not drawn: the Shipyard (7.10), the Grail's Carnivorous Plant (7.11), the Captain's Quarters over the upgraded hut (6.1: the engine's 641,68).
+  - Not drawn: the Grail's Carnivorous Plant (7.11), the Captain's Quarters over the upgraded hut (6.1: the engine's 641,68).
 
 ### What we decided
 
@@ -2642,7 +2642,7 @@ Checked against the wiki's raw page source (Fortress: built at the edge of swamp
 
 ### Left for later (6.5.23b)
 
-- The Captain's Quarters over the upgraded hut (6.1); the Shipyard (7.10); the Carnivorous Plant (7.11).
+- The Captain's Quarters over the upgraded hut (6.1); the Carnivorous Plant (7.11).
 - Animation (10.3) and real sprites (10.1).
 
 ## 6.5.24 Fortress's heroes and map dwellings
@@ -2791,7 +2791,7 @@ Costs from the wiki's dwelling template and building pages; requirements from th
 | Garden of Life | 1000 gold | Magic Lantern | +10 Pixies a week (horde) |
 | Magic University | 10 wood, 10 ore, 5000 gold | Mage Guild 1 | 6.5.26b |
 
-- Hall, five rows (engine `hallSlots`): halls, forts, Tavern, Blacksmith; Marketplace and Resource Silo, Mage Guild 1–5, Shipyard; Magic University, Artifact Merchants, Garden of Life; dwellings 1–4; dwellings 5–7. The Shipyard waits for water (7.10) and the Artifact Merchants for artifact trading (7.16), left out as in the other towns. The Magic University is left out of 6.5.26a's Hall too and comes with 6.5.26b.
+- Hall, five rows (engine `hallSlots`): halls, forts, Tavern, Blacksmith; Marketplace and Resource Silo, Mage Guild 1–5, Shipyard; Magic University, Artifact Merchants, Garden of Life; dwellings 1–4; dwellings 5–7. The Shipyard came with 7.10.4a; the Artifact Merchants wait for artifact trading (7.16). The Magic University is left out of 6.5.26a's Hall too and comes with 6.5.26b.
 - Blacksmith sells the Ballista (wiki Blacksmith: "Ballista: Castle, Dungeon and Conflux"; engine `warMachine: ballista`). Description as Castle's.
 - Resource Silo: +1 mercury a day (wiki Resource Silo; engine `produce mercury 1`). Description "The Resource Silo provides you with an additional +1 mercury each day." (our wording, as the other towns').
 - Garden of Life: `horde { tier: 1, amount: 10 }`, `structure: false` (wiki Garden of Life: "Increases weekly Pixie/Sprite production by 10"; `BldgSpec.txt`: "This structure increases weekly production of Pixies by 10 per week."). The engine's separate upgraded Garden is one building here, as the other hordes.
@@ -2829,7 +2829,7 @@ Costs from the wiki's dwelling template and building pages; requirements from th
 ### Left for later (6.5.26)
 
 - The Magic University (6.5.26b), the town picture (6.5.26c).
-- The Artifact Merchants (7.16); the Shipyard (7.10); the Aurora Borealis (+50% growth, +5000 gold a day, every spell in the Mage Guild; 7.11).
+- The Artifact Merchants (7.16); the Aurora Borealis (+50% growth, +5000 gold a day, every spell in the Mage Guild; 7.11).
 - Conflux's heroes, classes, map dwellings and tavern odds: 6.5.27.
 
 ## 6.5.26c Conflux's town picture
@@ -2852,7 +2852,7 @@ Checked against the wiki's raw page source (Conflux: a town of the elemental pla
   - Fort, Citadel, Castle (349,101): a palace of white stone and crystal spires, more spires with each.
   - Halls (-1,164 to 0,164): a domed hall at the left, bigger with each.
   - Tavern (553,203), Marketplace (347,216), Resource Silo (372,171, mercury flasks), Blacksmith (449,151, a forge).
-  - Not drawn: the Shipyard (7.10), the Artifact Merchants (284,246; 7.16), the Grail's Aurora Borealis (307,2; 7.11).
+  - Not drawn: the Artifact Merchants (284,246; 7.16), the Grail's Aurora Borealis (307,2; 7.11).
 
 ### What we decided (to agree)
 
@@ -2869,7 +2869,7 @@ Checked against the wiki's raw page source (Conflux: a town of the elemental pla
 
 ### Left for later (6.5.26c)
 
-- The Shipyard (7.10); the Artifact Merchants (7.16); the Aurora Borealis (7.11).
+- The Artifact Merchants (7.16); the Aurora Borealis (7.11).
 - Animation (10.3), the backdrop's two animations among it, and real sprites (10.1).
 
 ## 6.5.27 Conflux's heroes and map dwellings

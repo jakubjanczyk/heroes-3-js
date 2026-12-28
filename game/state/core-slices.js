@@ -195,6 +195,12 @@ const boatsSlice = {
   },
   on: {
     'fact.hero.moved': moveBoat,
+    'fact.entities.added': (boats, { entities }) => ({
+      ...boats,
+      ...Object.fromEntries(
+        entities.filter(isBoat).map(({ id, tile }) => [id, { tile, heroId: null }])
+      )
+    }),
     'fact.entity.removed': (boats, { entityId }) => {
       const { [boatIdOf({ boats }, entityId)]: taken, ...others } = boats
       return taken ? others : boats
