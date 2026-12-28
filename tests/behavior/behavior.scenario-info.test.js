@@ -98,6 +98,15 @@ describe('scenario info behavior', () => {
 
       expect(queryAdventureOptions()).toBeNull()
     })
+
+    test('I opens Scenario Information while Adventure Options is open', async () => {
+      const { user } = await setupApp(aGame(aRedHero()))
+      await openAdventureOptions(user)
+
+      await pressKey(user, 'i')
+
+      expect(queryScenarioInfo()).toBeTruthy()
+    })
   })
 
   describe('the scenario', () => {

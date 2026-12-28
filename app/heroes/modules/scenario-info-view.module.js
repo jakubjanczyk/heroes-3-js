@@ -1,5 +1,9 @@
 import { DIFFICULTY_LEVELS } from '../../../game/heroes/scenario-info.js'
-import { APP_FACT_WORLD_READY } from '../../events.js'
+import {
+  APP_FACT_WORLD_READY,
+  APP_UI_ADVENTURE_MAP_COVERED,
+  APP_UI_ADVENTURE_MAP_UNCOVERED
+} from '../../events.js'
 import { defineModule } from '../../modules/shared/module-runtime.js'
 import { APP_UI_SCENARIO_INFO_UPDATED } from '../events.js'
 import { createPlayerFlag } from '../presentation/player-flag.js'
@@ -7,10 +11,11 @@ import { createPlayerFlag } from '../presentation/player-flag.js'
 const DIFFICULTY_PIECES = ['\u265F', '\u265E', '\u265C', '\u265B', '\u265A']
 
 export const registerScenarioInfoViewModule = defineModule(
-  ({ env }) => {
+  ({ emit, env, screen }) => {
     const document = env.document
     const gameShell = document?.querySelector('.game-shell')
     let infoScreen = null
+    let coversMap = false
 
     function part(selector) {
       return infoScreen.querySelector(selector)
@@ -84,9 +89,22 @@ export const registerScenarioInfoViewModule = defineModule(
       part('.scenario-info__rating').textContent = info.rating
     }
 
-    function close() {
+    function remove() {
       infoScreen?.remove()
       infoScreen = null
+    }
+
+    function close() {
+      remove()
+      if (coversMap) {
+        coversMap = false
+        emit(APP_UI_ADVENTURE_MAP_UNCOVERED, {})
+      }
+    }
+
+    function forget() {
+      remove()
+      coversMap = false
     }
 
     function onClick(event) {
@@ -105,7 +123,7 @@ export const registerScenarioInfoViewModule = defineModule(
     }
 
     function open(info) {
-      close()
+      remove()
       if (!gameShell) {
         return
       }
@@ -117,20 +135,24 @@ export const registerScenarioInfoViewModule = defineModule(
       render(info)
       gameShell.append(infoScreen)
       part('.scenario-info').focus()
+      if (!screen.isMapCovered()) {
+        coversMap = true
+        emit(APP_UI_ADVENTURE_MAP_COVERED, {})
+      }
     }
 
     return {
       subscriptions: [
         { type: APP_UI_SCENARIO_INFO_UPDATED, handler: (event) => open(event.detail) },
-        { type: APP_FACT_WORLD_READY, handler: close }
+        { type: APP_FACT_WORLD_READY, handler: forget }
       ],
-      dispose: close
+      dispose: forget
     }
   },
   {
     id: 'scenario-info-view',
     phase: 'view',
     consumes: [APP_UI_SCENARIO_INFO_UPDATED, APP_FACT_WORLD_READY],
-    produces: []
+    produces: [APP_UI_ADVENTURE_MAP_COVERED, APP_UI_ADVENTURE_MAP_UNCOVERED]
   }
 )

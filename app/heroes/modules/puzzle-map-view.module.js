@@ -19,7 +19,7 @@ const PIECES_FADE_MS = 1500
 const SVG_NAMESPACE = 'http://www.w3.org/2000/svg'
 
 export const registerPuzzleMapViewModule = defineModule(
-  ({ emit, env, state }) => {
+  ({ emit, env, state, screen }) => {
     const document = env.document
     const gameShell = document?.querySelector('.game-shell')
     let backdrop = null
@@ -105,6 +105,10 @@ export const registerPuzzleMapViewModule = defineModule(
       renderPieces(puzzle)
       gameShell.append(backdrop)
       backdrop.querySelector('.puzzle-map').focus()
+      if (!screen.isMapCovered()) {
+        coversMap = true
+        emit(APP_UI_ADVENTURE_MAP_COVERED, {})
+      }
     }
 
     function noteVisit({ entityType, player, turnedAway }) {
@@ -118,8 +122,6 @@ export const registerPuzzleMapViewModule = defineModule(
         return
       }
       isWaitingForMessage = false
-      coversMap = true
-      emit(APP_UI_ADVENTURE_MAP_COVERED, {})
       emit(APP_COMMAND_PUZZLE_MAP_OPEN_REQUESTED, {})
     }
 
