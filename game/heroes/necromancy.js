@@ -3,21 +3,23 @@ import { withSkillSpecialty } from './hero-specialty.js'
 import { skillLevelOf } from './spell-book.js'
 
 export const NECROMANCY = 'NECROMANCY'
-export const NECROMANCY_AMPLIFIER = 'NECROMANCY_AMPLIFIER'
 const SKELETON = 'SKELETON'
 const SKELETON_WARRIOR = 'SKELETON_WARRIOR'
 const SKELETON_HEALTH = 6
 const PERCENT_PER_LEVEL = 10
-const PERCENT_PER_AMPLIFIER = 10
 const MAX_PERCENT = 100
 
-export function necromancyPercent(hero, amplifiers, definitions) {
+export function necromancyPercent(hero, definitions) {
   const level = skillLevelOf(hero, NECROMANCY)
   if (level === 0) {
     return 0
   }
   const ownPercent = withSkillSpecialty(hero, NECROMANCY, definitions, level * PERCENT_PER_LEVEL)
-  return Math.min(ownPercent + amplifiers * PERCENT_PER_AMPLIFIER, MAX_PERCENT)
+  const townsPercent = (hero.kingdomBonuses ?? []).reduce(
+    (sum, { necromancy = 0 }) => sum + necromancy,
+    0
+  )
+  return Math.min(ownPercent + townsPercent, MAX_PERCENT)
 }
 
 const healthOf = (stack) => stack.ownHealth ?? stack.health

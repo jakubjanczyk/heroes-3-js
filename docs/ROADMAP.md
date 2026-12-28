@@ -1279,7 +1279,11 @@ See `docs/notes/2026-12-26-grail.md`.
 - [x] 7.11.3 **The Grail building**, in two parts; its pictures (7.11.3c) moved to 10.1, as they wait for the towns' visuals:
   - [x] 7.11.3a Building it: with the Grail's hero in a town, the Hall asks whether the town should be its home; the building pays +5000 gold a day, adds 50% to creature growth and gives 25 points in the score (8.5.5). It counts as a structure for the arrow towers (5.10.9b)
   - [x] 7.11.3b The Colossus and the Spirit Guardian: Castle's gives +2 morale to all the owner's heroes, Rampart's +2 luck
-- [ ] 7.11.4 The other factions' Grail bonuses, all but Castle's and Rampart's (6.5)
+- [ ] 7.11.4 **The other factions' Grail bonuses**, all but Castle's and Rampart's, in four parts:
+  - [x] 7.11.4a The defenders' buildings and the Soul Prison: Dungeon's gives +12 Power, Stronghold's +20 Attack and Fortress's +10 Attack and Defense in a battle for the town; Necropolis's adds 20% to the Necromancy of all the owner's heroes
+  - [ ] 7.11.4b The Skyship (Tower): the owner sees the whole map, and a hero defending the town has 150 more spell points
+  - [ ] 7.11.4c The Deity of Fire (Inferno): every week is a Week of the Imp
+  - [ ] 7.11.4d The Aurora Borealis (Conflux): every spell in the town's Mage Guild
 - [ ] 7.11.5 The barkeep's rumours about who has found the most obelisks and where the Grail is; see `docs/notes/2026-10-25-tavern.md`, "Rumours"
 - [ ] 7.11.6 Computer players visit obelisks and dig for the Grail (8.4)
 
@@ -1747,7 +1751,7 @@ First: the game state store, steps 1 to 4 of `docs/notes/2026-10-25-game-state-s
 59. Animations (10.3)
 60. Map portals (7.9), in four parts: monoliths, computer heroes through them, Space to visit again, monoliths in the computer's danger and defence; the Subterranean Gate comes with the underground level (82) and the Whirlpool with boats (61)
 61. Water & boats (7.10)
-61b. The Grail (7.11), in eight parts: obelisks and the puzzle map, digging, finding the Grail, the Grail building, the Colossus and the Spirit Guardian, the other factions' bonuses, rumours, the computer
+61b. The Grail (7.11), in eleven parts: obelisks and the puzzle map, digging, finding the Grail, the Grail building, the Colossus and the Spirit Guardian, the other factions' bonuses (four parts), rumours, the computer
 62. Hot-seat multiplayer (8.2)
 63. Map editor (9.6)
 64. Quieter event bus (9.4): no route events on hover
