@@ -281,6 +281,17 @@ function blacksmith() {
   ].join('')
 }
 
+function shipyard() {
+  return [
+    ellipse(66, 44, 78, 14, DARK_WATER),
+    rect(0, 26, 90, 6, WOOD, OUTLINE),
+    ...[6, 32, 58, 82].map((x) => rect(x, 32, 4, 18, WOOD_SHADE)),
+    stiltHut(4, 24, 14),
+    `<path d="M46 24 Q70 36 96 24 L92 15 H50 Z" fill="${WOOD}" ${OUTLINE}/>`,
+    `<path d="M58 16v12M70 16v14M82 16v12" stroke="${WOOD_SHADE}" stroke-width="1.5"/>`
+  ].join('')
+}
+
 const BUILDING_ART = {
   VILLAGE_HALL: () => stiltHall(100, 70),
   TOWN_HALL: () => stiltHall(120, 100),
@@ -293,6 +304,7 @@ const BUILDING_ART = {
   MARKETPLACE: marketplace,
   RESOURCE_SILO: resourceSilo,
   BLACKSMITH: blacksmith,
+  SHIPYARD: shipyard,
   MAGE_GUILD_1: () => mageGuild(1),
   MAGE_GUILD_2: () => mageGuild(2),
   MAGE_GUILD_3: () => mageGuild(3),

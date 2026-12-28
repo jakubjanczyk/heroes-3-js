@@ -1,5 +1,8 @@
 import { heroesContent } from '../../game/heroes/content.js'
 import {
+  APP_COMMAND_HERO_DIG_REQUESTED,
+  APP_COMMAND_PUZZLE_MAP_OPEN_REQUESTED,
+  APP_COMMAND_SCENARIO_INFO_OPEN_REQUESTED,
   APP_FACT_MONSTER_DEFEATED,
   APP_UI_NEXT_TOWN_REQUESTED,
   APP_UI_TOWN_SELECTED,
@@ -59,6 +62,8 @@ import { registerSavedGamesViewModule } from './modules/saved-games-view.module.
 import { registerScenarioInfoModule } from './modules/scenario-info.module.js'
 import { registerScenarioInfoViewModule } from './modules/scenario-info-view.module.js'
 import { registerScholarModule } from './modules/scholar.module.js'
+import { registerShipyardModule } from './modules/shipyard.module.js'
+import { registerShipyardViewModule } from './modules/shipyard-view.module.js'
 import { registerSkeletonTransformerModule } from './modules/skeleton-transformer.module.js'
 import { registerSkeletonTransformerViewModule } from './modules/skeleton-transformer-view.module.js'
 import { registerSpellBookViewModule } from './modules/spell-book-view.module.js'
@@ -105,7 +110,12 @@ export const heroesAppContent = Object.freeze({
   // The next of the hero's queued interactions waits for the battle under way to be won.
   queuedInteractionsResumeOn: APP_FACT_MONSTER_DEFEATED,
   heroDeselectedOn: [APP_UI_TOWN_SELECTED],
-  mapRequestsByKey: { T: APP_UI_NEXT_TOWN_REQUESTED },
+  mapRequestsByKey: {
+    T: APP_UI_NEXT_TOWN_REQUESTED,
+    I: APP_COMMAND_SCENARIO_INFO_OPEN_REQUESTED,
+    P: APP_COMMAND_PUZZLE_MAP_OPEN_REQUESTED
+  },
+  heroRequestsByKey: { D: APP_COMMAND_HERO_DIG_REQUESTED },
   savedFactTypes: HEROES_SAVED_FACT_TYPES,
   entityPresentation: Object.freeze({
     installSpriteStyles: installCreatureStyles,
@@ -143,6 +153,7 @@ export const heroesAppContent = Object.freeze({
     registerHillFortModule,
     registerUniversityModule,
     registerBlacksmithModule,
+    registerShipyardModule,
     registerWarMachineFactoryModule,
     registerRefugeeCampModule,
     registerTownGateModule,
@@ -190,6 +201,7 @@ export const heroesAppContent = Object.freeze({
     registerHillFortViewModule,
     registerUniversityViewModule,
     registerBlacksmithViewModule,
+    registerShipyardViewModule,
     registerWarMachineFactoryViewModule,
     registerHeroScreenViewModule,
     registerSpellBookViewModule,

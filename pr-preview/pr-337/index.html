@@ -47,6 +47,7 @@
     <link rel="preload" href="./game/ui/skeleton-transformer.css" as="style" />
     <link rel="preload" href="./game/ui/hill-fort.css" as="style" />
     <link rel="preload" href="./game/ui/garrison-window.css" as="style" />
+    <link rel="preload" href="./game/ui/shipyard.css" as="style" />
     <link rel="preload" href="./game/ui/university.css" as="style" />
     <link rel="preload" href="./game/ui/altar-of-sacrifice.css" as="style" />
     <link rel="preload" href="./game/ui/mage-guild.css" as="style" />
@@ -97,7 +98,7 @@
     <link rel="modulepreload" href="./game/heroes/visitable-objects/definitions.js" />
     <link rel="modulepreload" href="./game/heroes/town-visit-bonuses.js" />
     <link rel="modulepreload" href="./game/heroes/town-buildings.js" />
-    <link rel="modulepreload" href="./game/heroes/entity-behaviors/town.js" />
+    <link rel="modulepreload" href="./game/heroes/treasury.js" />
     <link rel="modulepreload" href="./game/heroes/state/towns.js" />
     <link rel="modulepreload" href="./game/heroes/creature-growth.js" />
     <link rel="modulepreload" href="./game/heroes/hero-army.js" />
@@ -105,8 +106,6 @@
     <link rel="modulepreload" href="./game/heroes/map-dwellings.js" />
     <link rel="modulepreload" href="./game/heroes/special-weeks.js" />
     <link rel="modulepreload" href="./game/heroes/town-garrison.js" />
-    <link rel="modulepreload" href="./game/heroes/entity-behaviors/shared.js" />
-    <link rel="modulepreload" href="./game/heroes/treasury.js" />
     <link rel="modulepreload" href="./game/heroes/state/map-objects.js" />
     <link rel="modulepreload" href="./game/heroes/treasure-chest.js" />
     <link rel="modulepreload" href="./game/heroes/entity-behaviors/boat.js" />
@@ -115,6 +114,7 @@
     <link rel="modulepreload" href="./game/heroes/border-guard.js" />
     <link rel="modulepreload" href="./game/heroes/entity-behaviors/den-of-thieves.js" />
     <link rel="modulepreload" href="./game/heroes/entity-behaviors/dwelling.js" />
+    <link rel="modulepreload" href="./game/heroes/entity-behaviors/shared.js" />
     <link rel="modulepreload" href="./game/heroes/entity-behaviors/event.js" />
     <link rel="modulepreload" href="./game/heroes/event-tiles.js" />
     <link rel="modulepreload" href="./game/heroes/entity-behaviors/garrison.js" />
@@ -145,6 +145,7 @@
     <link rel="modulepreload" href="./game/heroes/entity-behaviors/refugee-camp.js" />
     <link rel="modulepreload" href="./game/heroes/entity-behaviors/resource.js" />
     <link rel="modulepreload" href="./game/heroes/entity-behaviors/resource-generator.js" />
+    <link rel="modulepreload" href="./game/heroes/entity-behaviors/town.js" />
     <link rel="modulepreload" href="./game/heroes/entity-behaviors/treasure-chest.js" />
     <link rel="modulepreload" href="./game/heroes/entity-behaviors/university.js" />
     <link rel="modulepreload" href="./game/heroes/entity-behaviors/war-machine-factory.js" />
@@ -269,6 +270,7 @@
     <link rel="modulepreload" href="./game/heroes/combination-artifacts.js" />
     <link rel="modulepreload" href="./game/heroes/computer-towns.js" />
     <link rel="modulepreload" href="./game/heroes/mage-guild.js" />
+    <link rel="modulepreload" href="./game/heroes/shipyard.js" />
     <link rel="modulepreload" href="./game/heroes/state/building-context.js" />
     <link rel="modulepreload" href="./app/heroes/modules/digging.module.js" />
     <link rel="modulepreload" href="./app/heroes/modules/dwelling-recruit-view.module.js" />
@@ -375,6 +377,8 @@
     <link rel="modulepreload" href="./app/heroes/modules/scenario-info-view.module.js" />
     <link rel="modulepreload" href="./app/heroes/modules/scholar.module.js" />
     <link rel="modulepreload" href="./game/heroes/scholar.js" />
+    <link rel="modulepreload" href="./app/heroes/modules/shipyard.module.js" />
+    <link rel="modulepreload" href="./app/heroes/modules/shipyard-view.module.js" />
     <link rel="modulepreload" href="./app/heroes/modules/skeleton-transformer.module.js" />
     <link rel="modulepreload" href="./game/heroes/skeleton-transformer.js" />
     <link rel="modulepreload" href="./app/heroes/modules/skeleton-transformer-view.module.js" />
@@ -1307,6 +1311,32 @@
       </div>
     </template>
 
+    <template id="shipyard-template">
+      <div class="town-hall-backdrop">
+        <section class="shipyard message-box" role="dialog" aria-modal="true" aria-label="Build A New Ship" tabindex="-1">
+          <h3 class="window-title">Build A New Ship</h3>
+          <svg class="shipyard__picture" viewBox="0 0 120 80" aria-hidden="true">
+            <path fill="#9cc4dc" d="M0 0 H120 V80 H0 Z" />
+            <path fill="#2f6a9a" d="M0 58 Q15 54 30 58 T60 58 T90 58 T120 58 V80 H0 Z" />
+            <path fill="#7a5a2c" stroke="#2f261a" d="M24 48 H98 L88 66 H36 Z" />
+            <path fill="none" stroke="#4a3420" stroke-width="3" d="M60 48 V8" />
+            <path fill="#f0e6cc" stroke="#2f261a" d="M63 12 Q88 26 63 44 Z M57 16 Q38 28 57 42 Z" />
+            <path fill="#b3241c" d="M60 8 L74 4 L60 1 Z" />
+          </svg>
+          <p class="shipyard__cost-label" id="shipyard-cost-label">Resource cost:</p>
+          <ul class="building-window__cost shipyard__cost" aria-labelledby="shipyard-cost-label"></ul>
+          <div class="building-window__buttons">
+            <button class="building-window__button" type="button" data-shipyard-action="build" aria-label="Build ship" aria-keyshortcuts="Enter" title="Build ship (Enter)">
+              <svg class="town-hall__check" viewBox="0 0 24 16" aria-hidden="true"><path d="M5 8.5 L9.5 13 L19 3" /></svg>
+            </button>
+            <button class="building-window__button" type="button" data-shipyard-action="cancel" aria-label="Don't build ship" aria-keyshortcuts="Escape" title="Don't build ship (Escape)">
+              <svg class="town-hall__cross" viewBox="0 0 24 16" aria-hidden="true"><path d="M7 2 L17 14 M17 2 L7 14" /></svg>
+            </button>
+          </div>
+        </section>
+      </div>
+    </template>
+
     <template id="garrison-window-template">
       <div class="town-hall-backdrop">
         <section class="garrison-window message-box" role="dialog" aria-modal="true" aria-label="Garrison" tabindex="-1">
@@ -1381,7 +1411,7 @@
             <button class="adventure-options__button" type="button" aria-label="View World" title="View World (not available yet)" disabled>View World</button>
             <button class="adventure-options__button" type="button" data-adventure-options-action="puzzle" aria-label="View Puzzle" aria-keyshortcuts="P" title="See the map of the buried object (P)">View Puzzle</button>
             <button class="adventure-options__button" type="button" data-adventure-options-action="dig" aria-label="Dig" aria-keyshortcuts="D" title="Search the area for the buried Grail (D)">Dig</button>
-            <button class="adventure-options__button" type="button" data-adventure-options-action="scenario-info" aria-label="View Scenario Info" title="View information about the current scenario">View Scenario Info</button>
+            <button class="adventure-options__button" type="button" data-adventure-options-action="scenario-info" aria-label="View Scenario Info" aria-keyshortcuts="I" title="View information about the current scenario (I)">View Scenario Info</button>
             <button class="adventure-options__button" type="button" aria-label="Replay Opponent Turn" title="Replay Opponent Turn (not available yet)" disabled>Replay Opponent Turn</button>
           </div>
           <div class="building-window__buttons">

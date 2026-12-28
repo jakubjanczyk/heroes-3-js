@@ -1996,15 +1996,7 @@
   background: none;
 }
 
-.town-panel__summary .castle-scene .town-building:not([data-castle-art]) {
-  position: absolute;
-  width: 50px;
-  height: 50px;
-  background: #e6e2d6;
-  border: 1px solid #2a221c;
-}
-
-.town-hall__picture:has(> *) {
+.town-panel__summary .town-hall__picture:has(> *) {
   position: absolute;
   inset: 0;
   aspect-ratio: auto;

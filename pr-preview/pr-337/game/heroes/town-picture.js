@@ -42,11 +42,11 @@ function weeklyResourcesMessage(buildingId, { buildings, producedThisWeek, resou
 
 // What clicking a building opens: the hall the Hall, the fort the Fort window, the Tavern the
 // tavern, the Mage Guild its screen, the Blacksmith or Ballista Yard its war machine's recruit window, the
-// Marketplace the trading window, the Freelancer's Guild its creature-selling window, a dwelling or its horde building (Griffin Bastion) the
+// Marketplace the trading window, the Shipyard its boat-building window, the Freelancer's Guild its creature-selling window, a dwelling or its horde building (Griffin Bastion) the
 // dwelling's recruit window, the Castle Gate its town list, the Portal of Summoning its creature's
 // recruit window, the Mystic Pond its message, the Magic University its University window. The other buildings' screens don't
 // exist yet, so clicking them does nothing.
-const OPENED_BY_ID = { TAVERN: 'tavern', MARKETPLACE: 'marketplace' }
+const OPENED_BY_ID = { TAVERN: 'tavern', MARKETPLACE: 'marketplace', SHIPYARD: 'shipyard' }
 
 function openedBy(buildingId, building, monsters, town) {
   if (OPENED_BY_ID[buildingId]) {
