@@ -1,5 +1,8 @@
 import { heroesContent } from '../../game/heroes/content.js'
 import {
+  APP_COMMAND_HERO_DIG_REQUESTED,
+  APP_COMMAND_PUZZLE_MAP_OPEN_REQUESTED,
+  APP_COMMAND_SCENARIO_INFO_OPEN_REQUESTED,
   APP_FACT_MONSTER_DEFEATED,
   APP_UI_NEXT_TOWN_REQUESTED,
   APP_UI_TOWN_SELECTED,
@@ -101,7 +104,12 @@ export const heroesAppContent = Object.freeze({
   // The next of the hero's queued interactions waits for the battle under way to be won.
   queuedInteractionsResumeOn: APP_FACT_MONSTER_DEFEATED,
   heroDeselectedOn: [APP_UI_TOWN_SELECTED],
-  mapRequestsByKey: { T: APP_UI_NEXT_TOWN_REQUESTED },
+  mapRequestsByKey: {
+    T: APP_UI_NEXT_TOWN_REQUESTED,
+    I: APP_COMMAND_SCENARIO_INFO_OPEN_REQUESTED,
+    P: APP_COMMAND_PUZZLE_MAP_OPEN_REQUESTED
+  },
+  heroRequestsByKey: { D: APP_COMMAND_HERO_DIG_REQUESTED },
   savedFactTypes: HEROES_SAVED_FACT_TYPES,
   entityPresentation: Object.freeze({
     getEntityStyle: getEntityLayerStyle,

@@ -1,23 +1,35 @@
 // @vitest-environment jsdom
 import { describe, expect, test } from 'vitest'
 
-import { clickTile, expectHeroAt, getMapViewCentreTile, panCamera } from './adventure-map.utils.js'
 import {
+  clickTile,
+  confirmMove,
+  expectHeroAt,
+  getMapViewCentreTile,
+  panCamera,
+  queryHoleOn
+} from './adventure-map.utils.js'
+import {
+  clickBackInScenarioInfo,
   clickEndTurn,
+  closePuzzleMap,
   END_TURN_REMINDER,
   expectCalendarDate,
   getSleepHeroButton,
   getTownInTownList,
   openSystemOptions,
   queryAdventureOptions,
+  queryPuzzleMap,
+  queryScenarioInfo,
   querySystemOptions,
   readMessage,
   readSelectedHeroInHeroList,
   readSelectedTownInTownList,
   readSleepingHeroesInHeroList
 } from './adventure-panels.utils.js'
+import { castSpellFromMap } from './adventure-spells.utils.js'
 import { holdKey, pressKey, readGameData, setupMovementBehaviorApp, waitMs } from './app.utils.js'
-import { aHero, aResource, aScenario, aTown } from './builders.js'
+import { aHero, aResource, aScenario, aSpellDefinition, aTown } from './builders.js'
 import { querySpellBook } from './spell-book.utils.js'
 import { getTownScreen, queryTownScreen } from './town-screen.utils.js'
 
@@ -57,6 +69,29 @@ const aLargeMapWith = (...towns) =>
     .withDefinitions(GAME_DEFINITIONS)
 
 const scrollMapAway = () => panCamera('ArrowRight', 3)
+
+const DIMENSION_DOOR = aSpellDefinition()
+  .withName('Dimension Door')
+  .withKind('adventure')
+  .withDimensionDoor({
+    castsPerDay: [1, 1, 1, 1],
+    movementPoints: [300, 300, 300, 300],
+    range: { x: 9, y: 8 }
+  })
+  .build()
+
+const aMapWithASpellcaster = () =>
+  aMapWith(
+    CHRISTIAN()
+      .withPrimarySkills({ knowledge: 10 })
+      .withSpellBook(true)
+      .withSpells(['DIMENSION_DOOR'])
+  ).withDefinitions({ ...GAME_DEFINITIONS, spells: { DIMENSION_DOOR } })
+
+async function walkToRouteEnd(user) {
+  await confirmMove(user, ROUTE_END.x, ROUTE_END.y)
+  await waitMs(LONG_ENOUGH_TO_FINISH_ANY_WALK)
+}
 
 async function setupApp(scenario = aMapWith(CHRISTIAN())) {
   return setupMovementBehaviorApp({
@@ -281,5 +316,99 @@ describe('adventure map keys behavior', () => {
 
     expect(queryTownScreen()).toBeNull()
     expect(getMapViewCentreTile()).toEqual(scrolledAway)
+  })
+
+  describe('Adventure Options by key', () => {
+    test('given the map when the player presses I then Scenario Information opens', async () => {
+      const { user } = await setupApp()
+
+      await pressKey(user, 'i')
+
+      expect(queryScenarioInfo()).toBeTruthy()
+    })
+
+    test('given Scenario Information opened with I when the player closes it then they are back on the map and can send their hero', async () => {
+      const { user } = await setupApp()
+      await pressKey(user, 'i')
+
+      await clickBackInScenarioInfo(user)
+
+      expect(queryScenarioInfo()).toBeNull()
+      expect(queryAdventureOptions()).toBeNull()
+      await walkToRouteEnd(user)
+      expectHeroAt(ROUTE_END.x, ROUTE_END.y)
+    })
+
+    test('given the map when the player presses P then the puzzle map opens', async () => {
+      const { user } = await setupApp()
+
+      await pressKey(user, 'p')
+
+      expect(queryPuzzleMap()).toBeTruthy()
+    })
+
+    test('given the puzzle map opened with P when the player closes it then they are back on the map and can send their hero', async () => {
+      const { user } = await setupApp()
+      await pressKey(user, 'p')
+
+      await closePuzzleMap(user)
+
+      expect(queryPuzzleMap()).toBeNull()
+      expect(queryAdventureOptions()).toBeNull()
+      await walkToRouteEnd(user)
+      expectHeroAt(ROUTE_END.x, ROUTE_END.y)
+    })
+
+    test.each([
+      { window: 'Scenario Information', key: 'i', queryWindow: queryScenarioInfo },
+      { window: 'the puzzle map', key: 'p', queryWindow: queryPuzzleMap }
+    ])("given $window opened by its key when the player presses an arrow key then the map behind it doesn't scroll", async ({
+      key,
+      queryWindow
+    }) => {
+      const { user } = await setupApp(aLargeMapWith())
+      const centreBefore = getMapViewCentreTile()
+      await pressKey(user, key)
+      expect(queryWindow()).toBeTruthy()
+
+      scrollMapAway()
+
+      expect(getMapViewCentreTile()).toEqual(centreBefore)
+    })
+
+    test('given a hero is selected when the player presses D then they dig', async () => {
+      const { user } = await setupApp()
+
+      await pressKey(user, 'd')
+
+      expect(queryHoleOn(0, 0)).toBeTruthy()
+    })
+
+    test('given a town is selected when the player presses D then nobody digs', async () => {
+      const { user } = await setupApp(aLargeMapWith(WHITEMOON()))
+      await user.click(getTownInTownList('Whitemoon'))
+
+      await pressKey(user, 'd')
+
+      expect(queryHoleOn(HERO_TILE.x, HERO_TILE.y)).toBeNull()
+    })
+
+    test('given a spell waits for its tile when the player presses D then nobody digs', async () => {
+      const { user } = await setupApp(aMapWithASpellcaster())
+      await castSpellFromMap(user, 'Dimension Door')
+
+      await pressKey(user, 'd')
+
+      expect(queryHoleOn(0, 0)).toBeNull()
+    })
+
+    test('given another window is open when the player presses P then the puzzle map stays closed', async () => {
+      const { user } = await setupApp()
+      await openSystemOptions(user)
+
+      await pressKey(user, 'p')
+
+      expect(queryPuzzleMap()).toBeNull()
+    })
   })
 })
