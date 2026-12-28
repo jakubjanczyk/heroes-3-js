@@ -455,6 +455,63 @@ describe('adventure map cursor behavior', () => {
 
       expect(getMapCursor()).toBe('arrow')
     })
+
+    const ON_THE_SHORE = { where: 'on the shore', boats: [] }
+    const IN_A_BOAT = { where: 'in a boat', boats: [aBoat().at(1, 0)] }
+
+    const aHeroNextToTheSea = ({ boats }) => aHero().at(boats.length, 0)
+
+    const aMeetingAtSea = (from, other) =>
+      aScenario()
+        .withSize(3, 1)
+        .withTiles([GRASS, WATER, WATER])
+        .withEntities(
+          aHeroNextToTheSea(from),
+          ...from.boats,
+          other.withId('hero-2').at(from.boats.length + 1, 0),
+          aBoat()
+            .withId('boat-2')
+            .at(from.boats.length + 1, 0)
+        )
+
+    test.each([
+      ON_THE_SHORE,
+      IN_A_BOAT
+    ])('given a hero $where when the mouse is over an enemy hero in a boat next to them then the cursor is the crossed swords', async (from) => {
+      const { user } = await setupApp(aMeetingAtSea(from, aHero().ownedBy('blue')))
+
+      await hoverTile(user, from.boats.length + 1, 0)
+
+      expect(getMapCursor()).toBe('attack')
+    })
+
+    test.each([
+      ON_THE_SHORE,
+      IN_A_BOAT
+    ])("given a hero $where when the mouse is over another of the player's heroes in a boat next to them then the cursor is the exchange", async (from) => {
+      const { user } = await setupApp(aMeetingAtSea(from, aHero()))
+
+      await hoverTile(user, from.boats.length + 1, 0)
+
+      expect(getMapCursor()).toBe('exchange')
+    })
+
+    test('given a hero in a boat when the mouse is over an enemy hero on the shore then the cursor is the arrow', async () => {
+      const { user } = await setupApp(
+        aScenario()
+          .withSize(2, 1)
+          .withTiles([WATER, GRASS])
+          .withEntities(
+            aHero(),
+            aBoat().at(0, 0),
+            aHero().withId('hero-2').ownedBy('blue').at(1, 0)
+          )
+      )
+
+      await hoverTile(user, 1, 0)
+
+      expect(getMapCursor()).toBe('arrow')
+    })
   })
 
   describe('with a dialog open over the map', () => {

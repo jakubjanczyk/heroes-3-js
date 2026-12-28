@@ -1257,7 +1257,9 @@ In eleven parts. See `docs/notes/2026-12-26-boats.md`.
   - [x] 7.10.1b Sailing rules and cursors: 1500 movement points at sea, no cutting corners of land, the battle on landing next to a monster, the ship and anchor cursors
   - [x] 7.10.1c Dimension Door, Fly and Town Portal at sea
 - [x] 7.10.2 Faster at sea: Navigation and its specialists, the Necklace of Ocean Guidance, the Sea Captain's Hat (its movement; its boat spells come with 7.10.10, its whirlpool protection with 7.10.9)
-- [ ] 7.10.3 Heroes at sea: meeting and fighting them; a hero beaten in a boat loses it; the beach and ship to ship battlefields (5.3)
+- [ ] 7.10.3 Heroes at sea, in two parts:
+  - [x] 7.10.3a Meeting and fighting a hero in a boat, from the shore and from another boat; a hero beaten in a boat loses it; heroes who start the game in a boat
+  - [ ] 7.10.3b The beach, ship's deck and ship to ship battlefields (5.3)
 - [ ] 7.10.4 Shipyards, in towns (6.2) and on the map (7.16)
 - [ ] 7.10.5 Lighthouses: Castle's and the map's
 - [ ] 7.10.6 Pickups at sea (7.12), the Ocean Bottle (7.20), and piles and monsters on water
