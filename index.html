@@ -841,6 +841,32 @@
       </div>
     </template>
 
+    <template id="shipyard-template">
+      <div class="town-hall-backdrop">
+        <section class="shipyard message-box" role="dialog" aria-modal="true" aria-label="Build A New Ship" tabindex="-1">
+          <h3 class="window-title">Build A New Ship</h3>
+          <svg class="shipyard__picture" viewBox="0 0 120 80" aria-hidden="true">
+            <path fill="#9cc4dc" d="M0 0 H120 V80 H0 Z" />
+            <path fill="#2f6a9a" d="M0 58 Q15 54 30 58 T60 58 T90 58 T120 58 V80 H0 Z" />
+            <path fill="#7a5a2c" stroke="#2f261a" d="M24 48 H98 L88 66 H36 Z" />
+            <path fill="none" stroke="#4a3420" stroke-width="3" d="M60 48 V8" />
+            <path fill="#f0e6cc" stroke="#2f261a" d="M63 12 Q88 26 63 44 Z M57 16 Q38 28 57 42 Z" />
+            <path fill="#b3241c" d="M60 8 L74 4 L60 1 Z" />
+          </svg>
+          <p class="shipyard__cost-label" id="shipyard-cost-label">Resource cost:</p>
+          <ul class="building-window__cost shipyard__cost" aria-labelledby="shipyard-cost-label"></ul>
+          <div class="building-window__buttons">
+            <button class="building-window__button" type="button" data-shipyard-action="build" aria-label="Build ship" aria-keyshortcuts="Enter" title="Build ship (Enter)">
+              <svg class="town-hall__check" viewBox="0 0 24 16" aria-hidden="true"><path d="M5 8.5 L9.5 13 L19 3" /></svg>
+            </button>
+            <button class="building-window__button" type="button" data-shipyard-action="cancel" aria-label="Don't build ship" aria-keyshortcuts="Escape" title="Don't build ship (Escape)">
+              <svg class="town-hall__cross" viewBox="0 0 24 16" aria-hidden="true"><path d="M7 2 L17 14 M17 2 L7 14" /></svg>
+            </button>
+          </div>
+        </section>
+      </div>
+    </template>
+
     <template id="garrison-window-template">
       <div class="town-hall-backdrop">
         <section class="garrison-window message-box" role="dialog" aria-modal="true" aria-label="Garrison" tabindex="-1">

@@ -58,6 +58,12 @@ const aTownScenario = ({ whitemoon = aWhitemoon(), kirkwall = aKirkwall() } = {}
     .withDefinitions(gameDefinitions)
     .withoutStartingResources()
 
+function grassWithWaterAt({ x, y }) {
+  const tiles = new Array(MAP_WIDTH * MAP_HEIGHT).fill(GRASS)
+  tiles[y * MAP_WIDTH + x] = WATER
+  return tiles
+}
+
 const TAVERN_TEXT = 'The Tavern cheers the defenders.'
 const SHARED_BLACKSMITH_TEXT = 'The Blacksmith sells war machines.'
 const CASTLE_BLACKSMITH_TEXT = 'The Blacksmith sells Ballistas.'
@@ -288,15 +294,30 @@ describe('town buildings behavior', () => {
       expect(readHallStatus('Shipyard')).toBe('Needs water nearby')
     })
 
-    test('shows the Shipyard as one that can be built in a town by the water', async () => {
-      // Water on the tile right of the town's building, at (7, 2).
-      const tiles = new Array(MAP_WIDTH * MAP_HEIGHT).fill(GRASS)
-      tiles[2 * MAP_WIDTH + 7] = WATER
-      const { user } = await setupAppInWhitemoon(aTownScenario().withTiles(tiles))
+    test.each([
+      { side: 'left', boatTile: { x: 3, y: 5 } },
+      { side: 'right', boatTile: { x: 5, y: 5 } }
+    ])('shows the Shipyard as one that can be built with water two rows below the entrance, a column to the $side', async ({
+      boatTile
+    }) => {
+      const { user } = await setupAppInWhitemoon(
+        aTownScenario().withTiles(grassWithWaterAt(boatTile))
+      )
 
       await openHall(user)
 
       expect(readHallStatus('Shipyard')).toBe('Can be built')
+    })
+
+    test('shows that the Shipyard needs water nearby with water only beside the town', async () => {
+      const besideTheTown = { x: 7, y: 2 }
+      const { user } = await setupAppInWhitemoon(
+        aTownScenario().withTiles(grassWithWaterAt(besideTheTown))
+      )
+
+      await openHall(user)
+
+      expect(readHallStatus('Shipyard')).toBe('Needs water nearby')
     })
 
     test('shows that nothing more can be built today once the town has built something', async () => {

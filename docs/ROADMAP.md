@@ -830,7 +830,7 @@ See `docs/notes/2026-10-21-town-buildings.md`.
 - [x] Buildings have prerequisites; the window lists the missing ones
 - [x] Build button: select building, construction completes instantly; the Hall closes back to the town screen
 - [x] A scenario can start a town with buildings (`"buildings": [...]`); every town has its Village Hall
-- [x] Shipyard only in a town with water next to it; one Capitol per player
+- [x] Shipyard only in a town with water where its boats go (7.10.4a); one Capitol per player
 - [x] Built buildings visually appear on town view background (6.3.5); see `docs/notes/2026-10-23-town-picture.md`
 - [x] 6.1.1 Building descriptions and right-click info: every building's description in the building window; right-click on a Hall slot shows the building window without buttons, on a building of the town picture its name and description, on a dwelling its creature, how many are available and their cost. See `docs/notes/2026-12-03-building-descriptions.md`.
 - [x] Building name on hover in the town screen's status bar (6.3.5)
@@ -908,7 +908,8 @@ Stages, one PR each, done in this order:
 - [x] Clicking the Tavern opens the tavern window (4.5.4)
 - [x] Clicking the Mage Guild opens its screen (4.8.2.1)
 - [x] Clicking the Blacksmith opens its war machine's recruit window (5.11.6)
-- [ ] Clicking the other buildings opens their screens as they come: Marketplace and Resource Silo, Shipyard (6.2); the Brotherhood, Lighthouse and Stables show their description (moved to the work order, 69c)
+- [x] Clicking the Shipyard opens its window (7.10.4a)
+- [ ] Clicking the other buildings opens their screens as they come: Marketplace and Resource Silo; the Brotherhood, Lighthouse and Stables show their description (moved to the work order, 69c)
 - [x] Right-click info on a building (6.1.1)
 - [ ] A building just built fades in, as in H3
 
@@ -1260,7 +1261,9 @@ In eleven parts. See `docs/notes/2026-12-26-boats.md`.
 - [ ] 7.10.3 Heroes at sea, in two parts:
   - [x] 7.10.3a Meeting and fighting a hero in a boat, from the shore and from another boat; a hero beaten in a boat loses it; heroes who start the game in a boat
   - [ ] 7.10.3b The beach, ship's deck and ship to ship battlefields (5.3)
-- [ ] 7.10.4 Shipyards, in towns (6.2) and on the map (7.16)
+- [ ] 7.10.4 Shipyards: a boat for 1000 gold and 10 wood, in two parts:
+  - [x] 7.10.4a The town's Shipyard (6.2): its window, the boat on the water below the town, and the Shipyard of Fortress and Conflux
+  - [ ] 7.10.4b The Shipyard on the map (7.16): flagged by a visiting hero, then used by its owner without a visit
 - [ ] 7.10.5 Lighthouses: Castle's and the map's
 - [ ] 7.10.6 Pickups at sea (7.12), the Ocean Bottle (7.20), and piles and monsters on water
 - [ ] 7.10.7 Visits at sea: Buoy and Mermaids (7.6), Sirens; the sea **Cartographer**: sells a map of all the water for 1000 gold (as the land one, 7.18.3)

@@ -99,6 +99,8 @@ export const APP_COMMAND_SKELETON_TRANSFORMER_OPEN_REQUESTED =
 export const APP_COMMAND_SKELETON_TRANSFORMER_REQUESTED = 'command.skeletonTransformer.requested'
 export const APP_COMMAND_BLACKSMITH_OPEN_REQUESTED = 'command.blacksmith.open.requested'
 export const APP_COMMAND_BLACKSMITH_BUY_REQUESTED = 'command.blacksmith.buy.requested'
+export const APP_COMMAND_SHIPYARD_OPEN_REQUESTED = 'command.shipyard.open.requested'
+export const APP_COMMAND_SHIPYARD_BUILD_REQUESTED = 'command.shipyard.build.requested'
 export const APP_COMMAND_WAR_MACHINE_FACTORY_OPEN_REQUESTED =
   'command.warMachineFactory.open.requested'
 export const APP_COMMAND_WAR_MACHINE_FACTORY_BUY_REQUESTED =
@@ -275,6 +277,7 @@ export const APP_UI_UNIVERSITY_UPDATED = 'ui.university.updated'
 export const APP_UI_MARKETPLACE_UPDATED = 'ui.marketplace.updated'
 export const APP_UI_ALTAR_UPDATED = 'ui.altar.updated'
 export const APP_UI_BLACKSMITH_UPDATED = 'ui.blacksmith.updated'
+export const APP_UI_SHIPYARD_UPDATED = 'ui.shipyard.updated'
 export const APP_UI_WAR_MACHINE_FACTORY_UPDATED = 'ui.warMachineFactory.updated'
 export const APP_UI_GAME_ENDED = 'ui.game.ended'
 

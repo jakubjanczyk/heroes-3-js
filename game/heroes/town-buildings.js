@@ -1,4 +1,3 @@
-import { townBehavior } from './entity-behaviors/town.js'
 import { dailyIncomeOfTown } from './town-income.js'
 import { canAfford, isShortOf } from './treasury.js'
 
@@ -53,35 +52,18 @@ const isStructure = (building = {}) => building.structure ?? !building.upgrades
 export const structuresIn = (built, buildings) =>
   [...built].filter((buildingId) => isStructure(buildings?.[buildingId])).length
 
-const NEIGHBOUR_OFFSETS = [-1, 0, 1].flatMap((dy) => [-1, 0, 1].map((dx) => ({ x: dx, y: dy })))
-
-// A town can build a Shipyard only by the water: any water tile touching the town.
-export function isTownNextToWater(town, map) {
-  const townTiles = [{ x: 0, y: 0 }, ...townBehavior.footprintOffsets].map((offset) => ({
-    x: town.tile.x + offset.x,
-    y: town.tile.y + offset.y
-  }))
-
-  return townTiles.some((tile) =>
-    NEIGHBOUR_OFFSETS.some(
-      (offset) =>
-        map?.getTerrainType({ x: tile.x + offset.x, y: tile.y + offset.y })?.name === 'water'
-    )
-  )
-}
-
 export function missingRequirements(building, built) {
   return (building.requires ?? []).filter((requiredId) => !built.has(requiredId))
 }
 
-// town: { built, hasBuiltToday, isNextToWater }; builtElsewhere(buildingId) says whether another
+// town: { built, hasBuiltToday, hasWaterForBoats }; builtElsewhere(buildingId) says whether another
 // town of the player has it; treasury is the player's resources by type. A
 // building shows as short of resources only once nothing else stops it.
 export function buildingStatus({ buildingId, building, town, builtElsewhere, treasury }) {
   if (town.built.has(buildingId)) {
     return BUILDING_STATUS.BUILT
   }
-  if (building.requiresWater && !town.isNextToWater) {
+  if (building.requiresWater && !town.hasWaterForBoats) {
     return BUILDING_STATUS.NEEDS_WATER
   }
   if (building.onePerPlayer && builtElsewhere(buildingId)) {

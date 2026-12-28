@@ -14,6 +14,7 @@ import { threatenedTownIds } from '../../../game/heroes/computer-threats.js'
 import { decideTownBuilding } from '../../../game/heroes/computer-towns.js'
 import { isTown } from '../../../game/heroes/entity-kinds.js'
 import { MOVEMENT_INTERACTION_KIND_DWELLING_VISIT } from '../../../game/heroes/interaction-kinds.js'
+import { townBoatTile } from '../../../game/heroes/shipyard.js'
 import {
   buildingContextOf,
   guildWorthContextOf
@@ -28,7 +29,7 @@ import {
   townOwner,
   townType
 } from '../../../game/heroes/state/towns.js'
-import { isTownNextToWater, townBuildingsCatalogue } from '../../../game/heroes/town-buildings.js'
+import { townBuildingsCatalogue } from '../../../game/heroes/town-buildings.js'
 import { leftOver } from '../../../game/heroes/treasury.js'
 import {
   activePlayer,
@@ -83,7 +84,7 @@ export const registerComputerPlayersModule = defineModule(
     let routePlanner = null
     let map = null
     let definitions = {}
-    let townIdsNextToWater = new Set()
+    let townIdsWithWaterForBoats = new Set()
     // The computer player whose turn is being played, and its heroes still to move.
     let turn = null
     // The player fights a battle a computer hero started, then reads what it led to, before the
@@ -294,7 +295,7 @@ export const registerComputerPlayersModule = defineModule(
       let kept = null
       for (const townId of townIdsOf(state.get(), player)) {
         const context = buildingContextOf(state.get(), townId, {
-          isNextToWater: townIdsNextToWater.has(townId)
+          hasWaterForBoats: townIdsWithWaterForBoats.has(townId)
         })
         const decision = decideTownBuilding({
           catalogue: townBuildingsCatalogue(definitions, townType(state.get(), townId)),
@@ -344,9 +345,9 @@ export const registerComputerPlayersModule = defineModule(
             routePlanner = heroRoutes.createMovementSystem()
             map = world.map
             definitions = world.definitions ?? {}
-            townIdsNextToWater = new Set(
+            townIdsWithWaterForBoats = new Set(
               world.scenario.entities
-                .filter((entity) => isTown(entity) && isTownNextToWater(entity, map))
+                .filter((entity) => isTown(entity) && townBoatTile(entity, map))
                 .map(({ id }) => id)
             )
             mapEntities.onWorldReady(world)
