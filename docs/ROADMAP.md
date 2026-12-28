@@ -1276,7 +1276,7 @@ See `docs/notes/2026-12-26-grail.md`.
 - [x] 7.11.2b **Finding the Grail**: digging on the buried spot gives it. It is carried in the backpack like an artifact, and lost if its hero retreats, surrenders or is beaten
 - [ ] 7.11.3 **The Grail building**, in three parts:
   - [x] 7.11.3a Building it: with the Grail's hero in a town, the Hall asks whether the town should be its home; the building pays +5000 gold a day, adds 50% to creature growth and gives 25 points in the score (8.5.5). It counts as a structure for the arrow towers (5.10.9b)
-  - [ ] 7.11.3b The Colossus and the Spirit Guardian: Castle's gives +2 morale to all the owner's heroes, Rampart's +2 luck
+  - [x] 7.11.3b The Colossus and the Spirit Guardian: Castle's gives +2 morale to all the owner's heroes, Rampart's +2 luck
   - [ ] 7.11.3c Each town's Grail building drawn on its picture, in place of a plain block; Castle's waits for the new Castle art (10.1)
 - [ ] 7.11.4 The other factions' Grail bonuses, all but Castle's and Rampart's (6.5)
 - [ ] 7.11.5 The barkeep's rumours about who has found the most obelisks and where the Grail is; see `docs/notes/2026-10-25-tavern.md`, "Rumours"
