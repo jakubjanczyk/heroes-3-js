@@ -36,6 +36,11 @@ function checkUnit({ id, motion }, read) {
     if (onMap) assert(piece.stature > 0, `${id} needs a positive map height.`)
     if (piece.pose === 0) assert(piece.ready > 0, `${id} needs a positive ready height.`)
   }
+  const cycle = parts.filter((p) => typeof p.pose === 'number' && p.pose >= 1 && p.pose <= 3)
+  for (const [i, frame] of cycle.entries()) {
+    const repeated = cycle.slice(0, i).find((p) => p.bytes.equals(frame.bytes))
+    assert(!repeated, `${id} has identical movement poses ${repeated?.pose} and ${frame.pose}.`)
+  }
   if (id !== 'GRIFFIN')
     assert.deepEqual(read(`motion/${id}`), moves, `${id} motion packs disagree.`)
 }
@@ -66,7 +71,7 @@ function render(parts, season) {
       season,
       drawing?.[0] ?? 0
     )
-    assert(length > 0, `Failed to draw ${id} ${pose ?? ''}.`)
+    assert(length > 0, `Failed to draw ${id} ${pose ?? ''} under lighting ${season}.`)
   }
 }
 
@@ -95,7 +100,7 @@ export function checkArt(roster, changes = new Map()) {
     assert(ids.has(p.id) || Object.hasOwn(props, p.id), `Unexpected drawing ${p.id}.`)
   checkCastle(read('castle'))
   render(drawings, -1)
-  render(read('castle'), 0)
+  for (const season of [0, 1, 2]) render(read('castle'), season)
   console.log(
     `Verified ${ids.size} creatures, ${Object.keys(props).length} props and ${read('castle').length} Castle layers with the game’s WebAssembly renderer.`
   )

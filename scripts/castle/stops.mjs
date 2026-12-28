@@ -2,12 +2,14 @@ import { execFileSync } from 'node:child_process'
 import { readFileSync, writeFileSync } from 'node:fs'
 import { gunzipSync, gzipSync } from 'node:zlib'
 
-export function encodeStops(pixels, width, height, tolerance) {
+export function encodeStops(pixels, width, height, tolerance, withOpacity = false) {
   const offsets = [],
     colors = []
   for (let y = height - 1; y >= 0; y--)
     encodeRow(offsets, colors, pixels.subarray(y * width * 4, (y + 1) * width * 4), tolerance(y))
-  return packStops(offsets, colors)
+  const stops = packStops(offsets, colors)
+  if (!withOpacity) return stops
+  return Buffer.concat([stops, Buffer.from(colors.map((color) => color & 255))])
 }
 
 function simplify(row, lo, hi, tolerance, out) {

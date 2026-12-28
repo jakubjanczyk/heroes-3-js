@@ -8,7 +8,7 @@ import { shadeCastle } from './colours.mjs'
 import { roost, roostPalette } from './griffin-roost.mjs'
 import landmarks from './landmarks.mjs'
 import { gallop, passingStep } from './movement.mjs'
-import { bounds, decode, frames } from './sheet.mjs'
+import { bounds, decode, frames, grid } from './sheet.mjs'
 
 export const labels = [
   'portrait',
@@ -63,15 +63,22 @@ function onMap(sheet, bodies, id) {
   const map = frames(sheet, bodies.slice(0, 2), 40, 48, 4)
   const stature = heightOf(map[0], 40)
   return map.map((buf, i) => ({
-    ...drawing(id, i ? 'watch' : 'map', shade(id, buf, 40, 'map'), 40, 48),
+    ...drawing(
+      id,
+      i ? 'watch' : 'map',
+      sheet.preserveColors ? buf : shade(id, buf, 40, 'map'),
+      40,
+      48
+    ),
     stature
   }))
 }
 
 export function unit(sheet, { id, motion }, core, moves) {
-  const [bust, ...bodies] = Array.from({ length: 9 }, (_, i) => bounds(sheet, i))
+  const lines = grid(sheet)
+  const [bust, ...bodies] = Array.from({ length: 9 }, (_, i) => bounds(sheet, i, lines))
   const poses = [...frames(sheet, [bust], size, size, 2), ...frames(sheet, bodies, size, size, 4)]
-  const art = poses.map((buf, i) => shade(id, buf, size, labels[i]))
+  const art = sheet.preserveColors ? poses : poses.map((buf, i) => shade(id, buf, size, labels[i]))
   const ready = (heightOf(art[1], size) * 64) / size
   core.push(...onMap(sheet, bodies, id), drawing(id, 'portrait', art[0]), {
     ...drawing(id, 0, art[1]),

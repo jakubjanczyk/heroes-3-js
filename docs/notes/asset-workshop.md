@@ -45,7 +45,9 @@ The older full rebuild commands read their own source directories and the origin
 
 ### Original game references
 
-Before drawing or revising an asset, find and visually inspect the same asset in the original Heroes of Might and Magic III. Start with any original game screenshots the user provided. For missing views, search by game title, faction, exact asset name, upgrade level and view. Open the screenshot or gameplay footage and check the variant. Exclude fan art, remakes and modded replacements. For example, distinguish the Stronghold Orc from the Orc Chieftain.
+Start by inspecting the user's supplied material and approved project art. Capture the current game at the intended size. For an existing design, look up missing references by title, faction, exact variant and view. Inspect what is actually visible. Exclude fan art, remakes and modded replacements when identifying the original variant.
+
+Ask the user for missing key views together if reliable sources are unavailable. For example, “Could you share the upgraded town panorama and the isolated building card? The ridge hides the foundation.” For a creature request a full figure, a close army portrait and, if motion matters, a short clip. Reuse material already supplied. Continue independent work and flag any assumptions.
 
 | Asset | Views to check | Details to record |
 | --- | --- | --- |
@@ -60,6 +62,15 @@ Use these observations to guide an independent design. Keep the references out o
 ### Shape and scale
 
 Draw original, sharply shaded 2D pixel art. Use the project gallery to check consistency with neighbouring assets. Start with a flat silhouette at its smallest display size. A viewer should identify the creature or building before seeing its trim.
+
+### Town composition
+
+Use a 1000 × 468 plan. Record centre X, ground Y, width, height, draw order and visible stages for each site. Identify landmarks by function, reserve open sky and leave routes between gates, water, paths and stalls. Give a new town its own architecture, terrain and skyline. Match the camera elevation and light direction of its landscape.
+
+1. Inspect bare terrain and the smallest settlement. Make sure a road or river still makes sense when an adjacent upgrade is absent.
+2. Fit the largest silhouettes first. Check each structure against its neighbours. A training enclosure should share the ground plane and access road of the stables. Fit a waterwheel beside the water. Land the lowest masonry on the ridge, then add a narrow contact shadow.
+3. Assemble the full town back to front. Inspect roof edges, doors, flags, bridges and foundations. Check base and upgrade alone, with neighbours, and in the smallest information card. Tap the visible part of each important structure at phone width. Test a mouse at desktop width.
+4. Save the editable layout with its gradient pack. Keep raw artwork offline. Record compressed size, time to first painted town and repeat opening on the same device and viewport. Check both the full town and the portrait crop in a mixed army.
 
 ### Drawing in text
 
@@ -91,6 +102,8 @@ For a creature, put each array of row strings under its named key inside `frames
 
 Start with ready and check it on the 40 × 48 map drawing. Keep the head, weapon and feet apart enough to read. Reuse its body proportions in the remaining poses. Keep the shoulder attached to the wing root, the hand closed around the weapon and the hips over a supporting foot. For a horse, follow the order of hoof contacts. Avoid shifting the whole rider to suggest a gallop.
 
+Make a separate portrait with a legible eye line, expression and signature equipment. Frame the head and shoulders for the army slot. Compare it with the ready pose before filling the rest of the sheet. Use identical lighting and materials across variants. In a flight cycle, compare the shoulder on raised, pass and down frames. Low wing tips can move the entire torso when frames are aligned by their bottom edge. Correct the pose or padding at source, keeping the flight path level and the wing beats distinct.
+
 Check the army portrait without scenery, the hero panel, town growth, Fort, recruitment, details and combat. Pause and inspect each pose, then watch a complete loop. Check both combat directions, the baseline against neighbouring stacks and reduced motion. Griffin and Royal Griffin have separately articulated map wings in `game/ui/griffin-map.css`. Updating their creature poses leaves those map layers intact.
 
 ### Buildings and map objects
@@ -99,4 +112,16 @@ Finish every wall, corner and foundation, including parts hidden by other plots.
 
 ### Optional offline sheets
 
-The same preview and build commands accept an original transparent PNG as an offline input for a creature or Castle layer. For a creature use a square 192–4096 pixels across with the nine poses in the table above, each centred in one equal cell with a clear transparent margin. The building input is one complete, unoccluded cutout. The compiler trims the cutout and fits the plot. Keep these sources outside the site. No source image is shipped.
+Use an original transparent PNG as an offline input for a creature or a Castle layer. A creature sheet has three rows and three columns, each dimension 192–4096 pixels. Keep each pose close to the centre of its cell and leave transparent margins. The compiler looks for two clear rows near each horizontal third, then two clear columns near each vertical third within each row. Overlapping silhouettes need to be separated before compiling. Inspect each wing tip, weapon and hoof after cropping.
+
+For a building use one complete cutout. Review the plot aspect ratio before fitting. The regular Castle compiler applies the existing treatment. For finished painted art compare the following in separate previews.
+
+```sh
+npm run art -- preview CAPITOL ../art/CAPITOL.png
+npm run art -- preview CAPITOL ../art/CAPITOL.png --detailed
+npm run art -- preview ARCHANGEL ../art/ARCHANGEL.png --detailed
+```
+
+With `--detailed`, building cutouts retain graduated opacity and 1.35 times the drawing resolution inside the original plot. Terrain and vista stay at native dimensions. Supply finished daylight colours. The renderer handles sunset and winter. For creatures the option preserves the source palette through resizing and skips Castle-specific recolouring. Creatures from other factions use their own palette by default. Check highlight clipping on white coats, depth in dark wings and the final quantized colours at actual size.
+
+Reuse the chosen flag with `build`. Check the size change printed for each pack. The workshop rejects identical raised, pass and down drawings and checks all three Castle lighting modes. Visual review still matters for anatomy, timing, clipping, obscured paths and palette. Keep the offline inputs outside the website.

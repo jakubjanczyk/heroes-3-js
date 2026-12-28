@@ -1,0 +1,97 @@
+import { execFileSync } from 'node:child_process'
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { expect, test } from 'vitest'
+import { creatures } from '../../app/heroes/presentation/creatures/index.js'
+import { checkArt } from './art-check.mjs'
+import { readDrawing } from './stops.mjs'
+import { bounds } from './units/sheet.mjs'
+
+function brief(id) {
+  const root = mkdtempSync(join(tmpdir(), 'workshop-'))
+  try {
+    execFileSync(process.execPath, ['scripts/art.mjs', 'init', id, root])
+    return readFileSync(join(root, `${id}.md`), 'utf8')
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+}
+
+test('the brief asks for missing full figure and portrait references for the chosen variant', () => {
+  const text = brief('GREEN_DRAGON')
+  expect(text).toContain('Green Dragon full figure')
+  expect(text).toContain('Green Dragon army portrait')
+  expect(text).toContain('Ask the user')
+})
+
+test('a building brief asks for a panorama and the isolated upgrade', () => {
+  const text = brief('UPG_MONASTERY')
+  expect(text).toContain('Castle town panorama')
+  expect(text).toContain('UPG_MONASTERY isolated')
+})
+
+function sheet() {
+  const size = 60
+  const pixels = Buffer.alloc(size * size * 4)
+  for (const x of [3, 24, 44])
+    for (const y of [2, 25, 45]) {
+      const width = x === 3 ? 19 : 12
+      const height = y === 2 ? 20 : 12
+      for (let row = y; row < y + height; row++)
+        pixels.fill(255, 4 * (row * size + x), 4 * (row * size + x + width))
+    }
+  return { size, pixels }
+}
+
+test('uneven gutters preserve an extended wing and exclude the adjacent pose', () => {
+  const source = sheet()
+  expect(bounds(source, 0)).toEqual({ left: 3, top: 2, width: 19, height: 20 })
+  expect(bounds(source, 1)).toEqual({ left: 24, top: 2, width: 12, height: 20 })
+  expect(bounds(source, 3)).toEqual({ left: 3, top: 25, width: 19, height: 12 })
+})
+
+test('two joined poses cannot be cut through a limb', () => {
+  const source = sheet()
+  source.pixels.fill(255, (60 * 10 + 22) * 4, (60 * 10 + 24) * 4)
+  expect(() => bounds(source, 0)).toThrow(/gutter/)
+})
+
+test('a repeated wing beat fails even if the labels and both packs agree', () => {
+  const moves = readDrawing('motion')
+  const id = 'ARCHANGEL'
+  const frames = moves.filter((p) => p.id === id)
+  frames[1].bytes = frames[0].bytes
+  const changed = new Map([
+    ['motion', moves],
+    [`motion/${id}`, frames]
+  ])
+  expect(() => checkArt(creatures, changed)).toThrow(/ARCHANGEL.*identical/)
+})
+
+test('the brief shows how to preserve fine edges and the authored palette', () => {
+  expect(brief('CAPITOL')).toContain('preview CAPITOL CAPITOL.png --detailed')
+  expect(brief('ARCHANGEL')).toContain('preview ARCHANGEL ARCHANGEL.png --detailed')
+})
+
+test('the brief includes each end of a flight stroke for flyers', () => {
+  expect(brief('GREEN_DRAGON')).toContain('wing root at raised, pass and down')
+  expect(brief('PIKEMAN')).not.toContain('wing root at raised, pass and down')
+})
+
+test('a taller sheet keeps the bottom row in the same column', () => {
+  const { size, pixels } = sheet()
+  const bottom = pixels.subarray(40 * size * 4)
+  const tall = {
+    size,
+    height: 70,
+    pixels: Buffer.concat([pixels.subarray(0, 40 * size * 4), Buffer.alloc(10 * size * 4), bottom])
+  }
+  expect(bounds(tall, 8)).toEqual({ left: 44, top: 55, width: 12, height: 12 })
+})
+
+test('a cropped tip at the outer edge needs more transparent margin', () => {
+  const source = sheet()
+  source.pixels.fill(255, 60 * 4 * 10, (60 * 10 + 3) * 4)
+  expect(() => bounds(source, 0)).toThrow(/edge of cell 1/)
+})

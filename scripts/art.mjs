@@ -3,7 +3,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 
 import { dirname, join, resolve } from 'node:path'
 import { creatures } from '../app/heroes/presentation/creatures/index.js'
 import { checkArt, plots, props } from './castle/art-check.mjs'
-import { castleDrawing, layer } from './castle/compile.mjs'
+import { castleDrawing, detailedLayer, layer } from './castle/compile.mjs'
 import { template, textSource } from './castle/source.mjs'
 import { packDrawing, readDrawing } from './castle/stops.mjs'
 import { drawing, unit } from './castle/units/compile.mjs'
@@ -11,8 +11,8 @@ import { decode } from './castle/units/sheet.mjs'
 
 const help = `npm run art -- check
 npm run art -- init ID DIRECTORY
-npm run art -- preview ID FILE
-npm run art -- build ID FILE
+npm run art -- preview ID FILE [--detailed]
+npm run art -- build ID FILE [--detailed]
 
 Use a monster ID, a Castle layer, or MINE, MILL, SAILS, FIRE, COURT.
 Try "npm run art -- init FIRE ../art" for a working text drawing.
@@ -48,6 +48,26 @@ function describe(id) {
   }
 }
 
+function referenceViews({ id, kind, unit, faction }) {
+  if (kind === 'creature')
+    return [
+      `${faction} · ${unit.name} full figure in combat`,
+      `${unit.name} army portrait in a town or hero army`,
+      `${unit.name} recruitment, details and map`,
+      `${unit.name} ${unit.motion} cycle, attack and recovery`,
+      ...(unit.motion === 'fly'
+        ? ['Compare the wing root at raised, pass and down against a fixed baseline']
+        : [])
+    ]
+  if (kind === 'castle')
+    return [
+      'Castle town panorama at early and full development',
+      `${id} isolated in construction or information view`,
+      `${id} with adjacent plots, entrances and paths visible`
+    ]
+  return [`${id} in context at play size`, `${id} anchor and moving parts`]
+}
+
 function init(spec, dir) {
   const { id, kind } = spec
   const files = ['md', 'json'].map((ext) => join(dir, `${id}.${ext}`))
@@ -64,6 +84,16 @@ ${JSON.stringify(spec, null, 2)}
 
 Edit ${id}.json, then run \`npm run art -- preview ${id} "${files[1]}"\` from the repository root.
 
+${kind === 'object' ? '' : `For a painted PNG, try \`npm run art -- preview ${id} ${id}.png --detailed\` beside the standard preview.`}
+
+## Reference log for ${id}
+
+${referenceViews(spec)
+  .map((view) => `- [ ] ${view} — unverified`)
+  .join('\n')}
+
+Check the supplied material and project first. Ask the user for any key view you cannot verify. For each view record the source, variant, scale and two identifying features. Keep the approved silhouette and palette beside the full set while drawing.
+
 ${guide.slice(guide.indexOf('## Style guide'))}`
   mkdirSync(dir, { recursive: true })
   writeFileSync(files[0], brief, { flag: 'wx' })
@@ -78,9 +108,10 @@ function compile(spec, path) {
     throw Error('Use .json for text drawings or .png for a creature sheet or Castle cutout.')
   const source = json ? textSource(path, spec) : null
   if (kind === 'castle') {
+    const paint = spec.detailed ? detailedLayer : layer
     const piece = json
       ? castleDrawing(id, width, height, source)
-      : layer(resolve(path), id, width, height)
+      : paint(resolve(path), id, width, height)
     return new Map([['castle', replace(readDrawing('castle'), id, [piece])]])
   }
   const core = readDrawing('units')
@@ -90,7 +121,9 @@ function compile(spec, path) {
   }
   const moves = []
   const frames = []
-  unit(json ? source : decode(readFileSync(path)), spec.unit, frames, moves)
+  const sheet = json ? source : decode(readFileSync(path))
+  sheet.preserveColors = spec.detailed || spec.faction !== 'CASTLE'
+  unit(sheet, spec.unit, frames, moves)
   const changes = new Map([['units', replace(core, id, frames)]])
   if (moves.length) {
     changes.set('motion', replace(readDrawing('motion'), id, moves))
@@ -146,11 +179,19 @@ function preview(spec) {
 function run([command, id, path, ...rest]) {
   if (!command || command === '--help') return console.log(help)
   if (command === 'check' && !id) return checkArt(creatures)
+  const detailed = rest.length === 1 && rest[0] === '--detailed'
+  if (detailed) rest.pop()
   if (!['init', 'build', 'preview'].includes(command) || !id || !path || rest.length)
     throw Error(help)
   const spec = describe(id.toUpperCase())
+  if (detailed && (command === 'init' || !path.endsWith('.png') || spec.kind === 'object'))
+    throw Error('--detailed requires a creature sheet or Castle cutout PNG for preview or build.')
   if (command === 'init') return init(spec, path)
-  const files = filesFor(spec, path)
+  spec.detailed = detailed
+  install(filesFor(spec, path), spec, command)
+}
+
+function install(files, spec, command) {
   const root = command === 'preview' ? preview(spec) : '.'
   for (const [name, bytes] of files) {
     const target = join(root, name)

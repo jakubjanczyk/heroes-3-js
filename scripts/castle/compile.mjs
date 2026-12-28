@@ -5,7 +5,7 @@ import { sites, sizes } from '../../app/heroes/presentation/castle-sites.js'
 import { encodeStops, writeDrawing } from './stops.mjs'
 
 // Follow the top and bottom silhouette. An open door or arch remains clickable.
-function outline({ pixels, width, height }) {
+function outline({ pixels, width, height }, threshold = 1) {
   const upper = [],
     lower = []
   for (let x = 0; x < width; x += 3) {
@@ -14,7 +14,7 @@ function outline({ pixels, width, height }) {
     const end = Math.min(x + 3, width)
     for (let y = 0; y < height; y++) {
       for (let u = x; u < end; u++) {
-        if (!pixels[4 * (y * width + u) + 3]) continue
+        if (pixels[4 * (y * width + u) + 3] < threshold) continue
         top = Math.min(top, y)
         bottom = y + 1
       }
@@ -434,6 +434,50 @@ export function layer(filename, id, width, height, shared = false) {
   )
   if (source.length !== 4 * w * h) throw Error('Expected one building layer.')
   return castleDrawing(id, width, height, shared ? fit(source, id, width, height, w, h) : source)
+}
+
+export function detailedLayer(filename, id, width, height) {
+  const scenery = id === 'LAND' || id === 'VISTA'
+  const scale = scenery ? 1 : 1.35
+  const w = Math.round(width * scale)
+  const h = Math.round(height * scale)
+  const trim = [
+    '-channel',
+    'A',
+    '-level',
+    '13%,99%',
+    '+channel',
+    '-bordercolor',
+    'none',
+    '-border',
+    '2',
+    '-fuzz',
+    '5%',
+    '-trim',
+    '+repage'
+  ]
+  const pixels = execFileSync(
+    'magick',
+    [
+      filename,
+      ...(scenery ? [] : trim),
+      '-filter',
+      'Lanczos',
+      '-resize',
+      `${w}x${h}!`,
+      '-unsharp',
+      scenery ? '0x0.5+0.36+0.015' : '0x0.65+0.58+0.015',
+      '-depth',
+      '8',
+      'rgba:-'
+    ],
+    { maxBuffer: 8000000 }
+  )
+  if (pixels.length !== w * h * 4) throw Error('Expected one building layer.')
+  const toleranceForRow = (y) => (y < 110 ? 4 : 14)
+  const bytes = encodeStops(pixels, w, h, scenery ? toleranceForRow : () => 12, true)
+  const hit = sites[id] ? outline({ pixels, width: w, height: h }, 100) : undefined
+  return { id, width, height, drawing: [w, h], hit, bytes }
 }
 
 export function castleDrawing(id, width, height, pixels) {
