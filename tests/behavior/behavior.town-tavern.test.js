@@ -2,8 +2,11 @@
 import { screen } from '@testing-library/dom'
 import { describe, expect, test } from 'vitest'
 
-import { holdRightButtonOn } from './adventure-map.utils.js'
+import { confirmTileClickByDispatch, holdRightButtonOn } from './adventure-map.utils.js'
 import {
+  closeInteractionModal,
+  closePuzzleMap,
+  dig,
   endTurns,
   expectResourceTotal,
   getTownInTownList,
@@ -14,11 +17,14 @@ import {
 } from './adventure-panels.utils.js'
 import {
   createMemoryEventLog,
+  flushMicrotasks,
   readGameData,
   readKnightsForHire,
   setupMovementBehaviorApp
 } from './app.utils.js'
 import {
+  aBonusObject,
+  aGrailDefinition,
   aHero,
   aMine,
   anArtifactDefinition,
@@ -819,6 +825,17 @@ describe('town tavern behavior', () => {
     const RED_EARNS_MOST = 'After a generous tip, the barkeep whispers: Red earns the most gold.'
     const RED_HAS_MOST_ARTIFACTS =
       'After a generous tip, the barkeep whispers: Red has found the most artifacts.'
+    const RED_HAS_MOST_OBELISKS =
+      'After a generous tip, the barkeep whispers: Red has found the most obelisks.'
+    const GRAIL_IS_UNDER_SNOW =
+      'After a generous tip, the barkeep whispers: The ultimate artifact may be found in the driven snow.'
+    const grailIsIn = (region) =>
+      `After a generous tip, the barkeep whispers: The Grail may be found in the ${region} regions of the world.`
+
+    const ROLLS_OF_THE_GRAILS_TERRAIN = [ROLL_OF_A_HINT_ABOUT_THE_PLAYERS, 0.99, 0]
+    const ROLLS_OF_THE_GRAILS_REGION = [ROLL_OF_A_HINT_ABOUT_THE_PLAYERS, 0.99, 0.99]
+    const SNOW = 4
+    const SNOW_EVERYWHERE = new Array(32 * 13).fill(SNOW)
 
     const SMALL_ARMY = [{ creature: 'PIKEMAN', count: 10 }]
     const BIGGER_ARMY = [{ creature: 'PIKEMAN', count: 11 }]
@@ -835,12 +852,21 @@ describe('town tavern behavior', () => {
       mines: readGameData('mines.json'),
       artifacts: {
         ...gameDefinitions.artifacts,
-        TRINKET: anArtifactDefinition().withName('Trinket').build()
+        TRINKET: anArtifactDefinition().withName('Trinket').build(),
+        GRAIL: aGrailDefinition().build()
+      },
+      bonusObjects: {
+        OBELISK: {
+          name: 'Obelisk',
+          visits: 'oncePerPlayerEach',
+          messages: { gives: 'A piece of a map.', visited: 'Nothing new.' }
+        }
       },
       tavern: { ...gameDefinitions.tavern, rumours: ['Blood is thick.', 'Swans swim.'] }
     }
 
-    const aRedHero = () => aHero().withName('Sir Christian').withArmy(SMALL_ARMY).at(0, 12)
+    const aRedHero = () =>
+      aHero().withName('Sir Christian').withArmy(SMALL_ARMY).at(RED_HERO_TILE.x, RED_HERO_TILE.y)
     const aBlueHero = () =>
       aHero().withId('hero-2').withName('Ada').ownedBy('blue').withArmy(SMALL_ARMY).at(8, 12)
     const aTanHero = () =>
@@ -849,6 +875,9 @@ describe('town tavern behavior', () => {
     const aTanTown = () => aTown().withId('town-4').named('Tanwater').ownedBy('tan').at(28, 3)
     const aRedMine = () => aMine().ownedByPlayer().at(4, 9)
     const aBlueMine = () => aMine().withId('mine-2').ownedBy('blue').at(20, 9)
+    const RED_HERO_TILE = { x: 0, y: 12 }
+    const OBELISK_TILE = { x: 1, y: 12 }
+    const anObelisk = () => aBonusObject().withType('OBELISK').at(OBELISK_TILE.x, OBELISK_TILE.y)
 
     const aRumourScenario = ({ red = aRedHero(), blue = aBlueHero(), others = [] } = {}) =>
       aTavernScenario()
@@ -858,9 +887,12 @@ describe('town tavern behavior', () => {
         .withRockAround(12, 12)
         .withDefinitions(rumourDefinitions)
 
+    const aGrailScenario = (grail) => aRumourScenario({ others: [anObelisk()] }).withGrail(grail)
+
     async function startWithRoll(scenario, roll, { eventLog } = {}) {
-      const rolls = { next: roll }
-      const { user } = await setupApp(scenario, { random: () => rolls.next, eventLog })
+      const rolls = { first: [], next: roll }
+      const random = () => rolls.first.shift() ?? rolls.next
+      const { user } = await setupApp(scenario, { random, eventLog })
       return { user, rolls }
     }
 
@@ -868,6 +900,26 @@ describe('town tavern behavior', () => {
       const app = await startWithRoll(scenario, roll)
       await openTavernIn(app.user)
       return app
+    }
+
+    async function hearOfTheGrail(scenario, rollsOfTheRumour, options) {
+      const app = await startWithRoll(scenario, ROLL_OF_THE_GAMES_LIST, options)
+      app.rolls.first = [...rollsOfTheRumour]
+      await openTavernIn(app.user)
+      return app
+    }
+
+    async function visitObelisk(user) {
+      confirmTileClickByDispatch(OBELISK_TILE.x, OBELISK_TILE.y)
+      await flushMicrotasks()
+      await closeInteractionModal(user)
+      await closePuzzleMap(user)
+    }
+
+    async function digUpGrail(user) {
+      await dig(user)
+      await closeInteractionModal(user)
+      await closeInteractionModal(user)
     }
 
     async function hearInTheSecondWeek(scenario, roll, options) {
@@ -923,6 +975,65 @@ describe('town tavern behavior', () => {
       )
 
       expect(readTavernRumour()).toBe(RED_HAS_MOST_ARTIFACTS)
+    })
+
+    test('tells which player has found the most obelisks', async () => {
+      const { user } = await startWithRoll(
+        aRumourScenario({ others: [anObelisk()] }),
+        ROLL_OF_A_HINT_ABOUT_THE_PLAYERS
+      )
+      await visitObelisk(user)
+      await endTurns(user, 7)
+
+      await openTavernIn(user)
+
+      expect(readTavernRumour()).toBe(RED_HAS_MOST_OBELISKS)
+    })
+
+    test('tells in the first week which terrain the Grail is buried in', async () => {
+      await hearOfTheGrail(
+        aGrailScenario({ x: 16, y: 6 }).withTiles(SNOW_EVERYWHERE),
+        ROLLS_OF_THE_GRAILS_TERRAIN
+      )
+
+      expect(readTavernRumour()).toBe(GRAIL_IS_UNDER_SNOW)
+    })
+
+    test.each([
+      ['northwestern', { x: 10, y: 4 }],
+      ['northern', { x: 11, y: 4 }],
+      ['northeastern', { x: 22, y: 4 }],
+      ['western', { x: 10, y: 5 }],
+      ['central', { x: 21, y: 8 }],
+      ['eastern', { x: 22, y: 8 }],
+      ['southwestern', { x: 10, y: 9 }],
+      ['southern', { x: 21, y: 9 }],
+      ['southeastern', { x: 22, y: 9 }]
+    ])('tells that the Grail is buried in the %s part of the map', async (region, grail) => {
+      await hearOfTheGrail(aGrailScenario(grail), ROLLS_OF_THE_GRAILS_REGION)
+
+      expect(readTavernRumour()).toBe(grailIsIn(region))
+    })
+
+    test("tells one from the game's list once the Grail is dug up", async () => {
+      const { user } = await startWithRoll(
+        aGrailScenario(RED_HERO_TILE),
+        ROLL_OF_A_HINT_ABOUT_THE_PLAYERS
+      )
+      await digUpGrail(user)
+
+      await openTavernIn(user)
+
+      expect(readTavernRumour()).toBe(LAST_OF_THE_GAMES_LIST)
+    })
+
+    test("tells one from the game's list, not the Grail's place, on a map with no obelisks", async () => {
+      await hearInTheFirstWeek(
+        aRumourScenario().withGrail({ x: 16, y: 6 }),
+        ROLL_OF_A_HINT_ABOUT_THE_PLAYERS
+      )
+
+      expect(readTavernRumour()).toBe(LAST_OF_THE_GAMES_LIST)
     })
 
     test('tells no hint for which players are tied', async () => {
@@ -1003,6 +1114,21 @@ describe('town tavern behavior', () => {
       await openTavern(reloaded.user)
 
       expect(readTavernRumour()).toBe(BLUE_IS_STRONGEST)
+    })
+
+    test("after a reload, still tells the week's rumour about the Grail, though it has been dug up since", async () => {
+      const scenario = aGrailScenario(RED_HERO_TILE)
+      const eventLog = createMemoryEventLog()
+      const { user } = await hearOfTheGrail(scenario, ROLLS_OF_THE_GRAILS_REGION, { eventLog })
+      await closeTavern(user)
+      await leaveTown(user)
+      await clickHeroInHeroList(user, 'Sir Christian')
+      await digUpGrail(user)
+
+      const reloaded = await startWithRoll(scenario, ROLL_OF_THE_GAMES_LIST, { eventLog })
+      await openTavernIn(reloaded.user)
+
+      expect(readTavernRumour()).toBe(grailIsIn('southwestern'))
     })
   })
 })
