@@ -115,6 +115,13 @@ function objectBonusModifiers(hero, kind, definitions) {
   }))
 }
 
+function kingdomModifiers(hero, kind) {
+  return (hero?.kingdomBonuses ?? []).map((bonus) => ({
+    text: bonus.name,
+    value: bonus[kind] ?? 0
+  }))
+}
+
 function stateOf(value) {
   if (value > 0) {
     return 'good'
@@ -152,6 +159,7 @@ export function getHeroMorale({ entity, definitions, townModifiers = [] }) {
       ...undeadModifier(creatures),
       ...angelsModifier(creatures),
       ...objectBonusModifiers(entity, 'morale', definitions),
+      ...kingdomModifiers(entity, 'morale'),
       ...townModifiers
     ],
     { min: MIN_MORALE, max: MAX_MORALE }
@@ -163,6 +171,7 @@ export function getHeroLuck({ entity, definitions, townModifiers = [] }) {
     ...skillModifier(entity, 'LUCK', definitions),
     ...artifactModifiers(entity, 'luck', definitions),
     ...objectBonusModifiers(entity, 'luck', definitions),
+    ...kingdomModifiers(entity, 'luck'),
     ...townModifiers
   ]
   return describe('luck', modifiers, {

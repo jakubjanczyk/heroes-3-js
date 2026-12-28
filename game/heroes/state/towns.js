@@ -186,9 +186,18 @@ function endTurn(towns, { turnNumber }, { definitions, previousState }) {
   return { ...towns, byId }
 }
 
+function heroBonusesByBuilding(town, definitions) {
+  return Object.fromEntries(
+    Object.entries(catalogueOf(town, definitions).buildings)
+      .filter(([, building]) => building.heroBonuses)
+      .map(([buildingId, { name, heroBonuses }]) => [buildingId, { name, ...heroBonuses }])
+  )
+}
+
 function initialTown(town, definitions, mapDwellings) {
   const initial = {
     type: town.type,
+    heroBonuses: heroBonusesByBuilding(town, definitions),
     tile: town.tile,
     owner: town.owner ?? null,
     built: startingBuildingsOf(town),
@@ -273,6 +282,13 @@ export function tavernCountOf(state, player) {
 export function marketplaceCountOf(state, player) {
   return townIdsOf(state, player).filter((townId) => builtIn(state, townId).has('MARKETPLACE'))
     .length
+}
+
+export function heroBonusesFromTownsOf(state, player) {
+  return townIdsOf(state, player).flatMap((townId) => {
+    const { built, heroBonuses } = state.towns.byId[townId]
+    return built.filter((id) => heroBonuses[id]).map((id) => heroBonuses[id])
+  })
 }
 
 export function hasBuiltToday(state, townId) {

@@ -239,7 +239,8 @@
       },
       "GRAIL": {
         "name": "Colossus",
-        "description": "The presence of the Colossus increases weekly creature generation by 50% and provides your kingdom with an additional 5000 gold each day."
+        "description": "The presence of the Colossus increases weekly creature generation by 50%, provides your kingdom with an additional 5000 gold each day, and increases the morale of all allied heroes by +2.",
+        "heroBonuses": { "morale": 2 }
       }
     },
     "hall": [
@@ -531,7 +532,8 @@
       },
       "GRAIL": {
         "name": "Spirit Guardian",
-        "description": "The presence of the Spirit Guardian increases weekly creature generation by 50% and provides your kingdom with an additional 5000 gold each day."
+        "description": "The presence of the Spirit Guardian increases weekly creature generation by 50%, provides your kingdom with an additional 5000 gold each day, and increases the luck of all allied heroes by +2.",
+        "heroBonuses": { "luck": 2 }
       }
     },
     "hall": [
