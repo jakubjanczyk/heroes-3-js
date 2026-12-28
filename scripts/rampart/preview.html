@@ -1,0 +1,82 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rampart · Highlands</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100svh;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 36%,#233a31,#071715 75%);color:#e8d7a3;font:15px Georgia,serif}
+main{width:min(96vw,1350px)}header,footer,nav{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+h1{font-size:clamp(22px,3vw,34px);font-weight:normal;letter-spacing:.07em;margin:0}header,footer{padding:16px 0}
+nav button{cursor:pointer;border:1px solid #83734d;color:inherit;background:#0b211d;padding:.53em .95em;font:inherit}
+nav button[aria-pressed=true]{color:#102a20;background:#e6c982}
+#view{position:relative;overflow:hidden;aspect-ratio:1000/468;outline:1px solid #d5b972;box-shadow:0 0 0 4px #31241a,0 0 0 5px #928054,0 20px 60px #03100d}
+#world{width:1000px;height:468px;transform-origin:0 0}
+.site{position:absolute;transform-origin:top left;border:0;padding:0;pointer-events:none}
+.shade{pointer-events:none;position:absolute;transform:translate(-50%,-50%);background:radial-gradient(ellipse,#1c130baf 0%,#18170c77 37%,transparent 71%)}
+button.site{filter:drop-shadow(2px 2px 1px #0e190b77)}
+button.site::before{content:'';position:absolute;inset:0;pointer-events:auto;clip-path:var(--hit);cursor:pointer}
+button.site:hover,button.site:focus-visible{filter:brightness(1.13) drop-shadow(0 0 3px #ffd984)}
+#name{color:#fff2c6}footer{min-height:60px;color:#b1bfac} @media(max-width:600px){body{font-size:13px}header{gap:12px}nav:last-child{width:100%}#hint{font-size:11px}nav button{padding:.5em .65em}main{width:94vw}}
+</style>
+<main><header><h1>Rampart Highlands</h1><nav aria-label="Town development"></nav></header><div id="view"><div id="world"></div></div><footer><span id="name">Preparing valley…</span><span id="hint">Select a building to inspect it</span></footer></main>
+<script type="module">
+const data=s=>Uint8Array.from(atob(s),x=>x.charCodeAt(0))
+const wasm=(await WebAssembly.instantiate(data('PROGRAM64'))).instance.exports
+let parts=[]
+async function render(){
+ const pack=await new Response(new Blob([data('PACK64')]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()
+ const dec=new TextDecoder(),len=new DataView(pack).getUint32(0,true)
+const parts=JSON.parse(dec.decode(new Uint8Array(pack,4,len)))
+let offset=len+4
+const world=document.createDocumentFragment()
+const names={CASTLE:'High citadel',MAGE_GUILD_5:'Mage guild · Starwatch',UPG_DENDROID_ARCHES:'Dendroid arches · The twin oaks',GRAIL:'Spirit guardian',CAPITOL:'Riverside capitol',UPG_ENCHANTED_SPRING:'Enchanted spring · Twin falls',UPG_CENTAUR_STABLES:'Centaur stables'}
+const name=id=>names[id]||id.toLowerCase().replace(/^upg_/,'upgraded_').replaceAll('_',' ').replace(/\b\w/g,c=>c.toUpperCase()).replace('Grail','Spirit Guardian')
+for(const part of parts){
+ const {id,x,y,drawing:[width,height],length,hit,family}=part
+ new Uint8Array(wasm.memory.buffer,wasm.input(),length).set(new Uint8Array(pack,offset,length))
+ const n=wasm.render(length,height,0,-1,width)
+ if(!n)throw Error(id)
+ const css=dec.decode(new Uint8Array(wasm.memory.buffer,wasm.output(),n))
+ const el=document.createElement(hit?'button':'div')
+ el.className='site';el.dataset.id=id
+ el.style.cssText='left:'+x+'px;top:'+y+'px;width:'+width+'px;height:'+height+'px;transform:scale('+(part.width/width)+','+(part.height/height)+');background:'+css+';background-size:100% 2px;background-repeat:no-repeat'
+ if(hit){
+ const shade=document.createElement('span')
+ shade.className='shade'
+ const sx=part.width*.55,sy=Math.max(6,Math.min(14,part.width*.078))
+ shade.style.cssText='left:'+(x+sx)+'px;top:'+(y+part.height-1)+'px;width:'+sx*2.35+'px;height:'+sy*2+'px;'
+ world.append(shade);part.shadow=shade
+ el.style.setProperty('--hit','polygon('+hit.map(([x,y])=>x+'px '+y+'px').join(',')+')')
+ el.setAttribute('aria-label',name(id))
+ el.onmouseenter=el.onfocus=()=>status.textContent=name(family)
+ el.onmouseleave=el.onblur=()=>status.textContent=selection
+ el.onclick=()=>{el.blur();show(current,chosen===family?null:family)}
+ }
+ world.append(el);part.el=el;offset+=length
+}
+return {parts,nodes:[...world.childNodes],name}
+}
+const world=document.querySelector('#world'),view=document.querySelector('#view'),status=document.querySelector('#name'),hint=document.querySelector('#hint')
+const resize=()=>world.style.transform='scale('+view.clientWidth/1000+')'
+new ResizeObserver(resize).observe(view);resize()
+let current=3,chosen=null,selection=''
+const stages=["Valley","Village","Town","Capital"]
+const buttons=stages.map((s,i)=>{const b=document.createElement('button');document.querySelector('nav:last-child').append(b);b.textContent=s;b.onclick=()=>show(i,null);return b})
+function visible(level,stage){return Array.isArray(level)?level.includes(stage):level<=stage}
+function nameFor(group){return parts.find(p=>p.family===group).el.getAttribute('aria-label')}
+function show(stage,only){
+ current=stage;chosen=only
+ buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===stage)))
+ for(const {family,level,el,x,y,width,height,drawing,shadow} of parts){
+ el.hidden=!visible(level,stage)||Boolean(only&&level!==0&&family!==only)
+ if(shadow)shadow.hidden=el.hidden||Boolean(only)
+ const inspect=only===family, k=inspect?Math.min(3,380/height,710/width):1
+ el.style.left=(inspect?500-width*k/2:x)+"px"
+ el.style.top=(inspect?234-height*k/2:y)+"px"
+ el.style.transform="scale("+width*k/drawing[0]+","+height*k/drawing[1]+")"
+ if(family==="LAND")el.style.filter=only?"brightness(.42) blur(4px)":"none"
+ }
+ status.textContent=selection=only?nameFor(only):['Highlands','First settlement','Forest town','Rampart at full growth'][stage]
+ hint.textContent=only?'Tap the scene or press Esc to return':stage?'Select a building to inspect it':'Choose a stage to build the town'
+}
+view.addEventListener('click',e=>{if(chosen&&!e.target.closest('button'))show(current,null)})
+window.onkeydown=e=>{if(e.key==='Escape')show(current,null)}
+const scene=await render(); parts=scene.parts; world.replaceChildren(...scene.nodes);show(current,null);document.body.dataset.ready='true'
+</script></html>
