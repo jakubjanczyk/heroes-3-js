@@ -37,8 +37,9 @@ The roadmap's earlier guesses (Space for the next hero, H for the hero list, T /
 
 - **10.6.1 The buttons' keys** (built): E, H, M, C, A and O.
 - **10.6.2 Heroes and towns by key**: Z and W, T, and Enter. Built, see below.
-- With their features: K (2.6.1), Space (with the monoliths, 7.9), U (7.21), V (4.8.8.5), P and D (7.11), S, L and restart (10.7).
-- Later: I and G for windows that are now a click or two away, zoom, picking a stack in battle.
+- **10.6.3 Adventure Options by key**: I, P and D straight from the map. Planned, see the end of this note.
+- With their features: K (2.6.1), Space (with the monoliths, 7.9), U (7.21), V (4.8.8.5), S, L and restart (10.7). P and D came with 7.11, but only inside the Adventure Options window.
+- Later: zoom, picking a stack in battle. G is the HD mod's key, see 10.6.3.
 
 ## Decisions (10.6.1)
 
@@ -100,3 +101,56 @@ The roadmap's earlier guesses (Space for the next hero, H for the hero list, T /
 
 - I and G, zoom, and picking a stack in battle by number (10.6); U (7.21), V (4.8.8.5), D (7.11.2), S, L and restart (10.7).
 - The arrow keys moving the hero, and the town screen's Up and Down for the previous and next town (manual).
+
+# 10.6.3 Adventure Options by key (planned 2026-12-28)
+
+Today P and D work only after A, inside the Adventure Options window, and View Scenario Info has no key.
+
+## The rules, as checked
+
+Checked against the wiki's copy of the game's manual (`Restoration_of_Erathia_Manual`, page 134, "Adventure Map"), the wiki's `Keybinds` and `Thieves'_Guild` pages (raw source) and an open-source engine's key bindings and adventure map code.
+
+- **I** opens the scenario information, **P** the puzzle map, **D** digs, each straight from the adventure map (all three).
+- **V** opens View World (all three); it comes with that screen (4.8.8.5).
+- **G** opens the Thieves' Guild from the map in the wiki's list and the engine. The manual's list doesn't have it, and the wiki's `Thieves'_Guild` page describes it under "HD Mod". So it is taken as the mod's, not the game's. It would also need a rule of its own for a player without a Tavern.
+- **Closing** a window opened by its key goes back to the map, not to Adventure Options (engine only).
+- **D asks nothing first** (engine only; the manual just says "Dig").
+- **D where the hero can't dig** does nothing in the engine, which greys its Dig button out too.
+
+Not confirmed in the original game: the three points marked as the engine's. A web search found lists of keys only, and they couldn't be opened from a cloud session.
+
+## Decided
+
+- Each key does what its Adventure Options button does. So D where the hero can't dig says why, as our button does (7.11.2a), and D with a town selected does nothing, as the button is greyed out then.
+- The keys work as T and Enter do: only with the map on top, not while a spell waits for its tile, once per press. A key pressed during a walk only stops the hero.
+- I also presses View Scenario Info inside Adventure Options, and its tooltip ends in "(I)", as the other two name their keys. Nothing else new on the screen.
+- G is left out, as an optional extra.
+
+## For the build (10.6.3)
+
+No new event, module, screen, data or saved fact.
+
+- **Keys**: `mapRequestsByKey` in `app/heroes/content.js:102` gets I (`APP_COMMAND_SCENARIO_INFO_OPEN_REQUESTED`) and P (`APP_COMMAND_PUZZLE_MAP_OPEN_REQUESTED`). D (`APP_COMMAND_HERO_DIG_REQUESTED`) needs a hero selected, as Space does: the digging module digs with the hero last selected even while a town is. So a second list beside it, `heroRequestsByKey: { D: ... }`, which `findMapRequestFor` (`app/modules/keyboard-shortcuts.module.js`) reads only when `isHeroDeselected` is false; Space moves into the same lookup. Add the new list to `produces`.
+- **Covering the map**: both windows now open without Adventure Options under them, which is what covered the map. On opening, `scenario-info-view.module.js` and `puzzle-map-view.module.js` emit `APP_UI_ADVENTURE_MAP_COVERED` if `screen.isMapCovered()` is false, and `UNCOVERED` on closing if they covered it, as `spell-book-view.module.js:213` does. A world-ready close forgets the flag without emitting.
+- **Refactor, in the same change**: the puzzle map covers the map itself in `openAfterMessage` for an obelisk's visit. With the check in `open` that special case goes. `behavior.obelisks.test.js` covers it.
+- **Markup**: `aria-keyshortcuts="I"` and the title on View Scenario Info (`index.html:918`).
+- **Test helpers**: `pressKey` (`app.utils.js`); `queryScenarioInfo`, `clickBackInScenarioInfo`, `queryPuzzleMap`, `closePuzzleMap`, `queryAdventureOptions`, `readMessage` (`adventure-panels.utils.js`); `panCamera`, `getMapViewCentreTile`, `clickTile` (`adventure-map.utils.js`).
+- **Other branches** (2026-12-28): PR #337 changes `content.js` a few lines below `mapRequestsByKey` (tried: merges cleanly) and other parts of `index.html`; PR #427 changes `index.html` in the saved games' window. PRs #430 and #432 share no code with this. The Grail note's line saying P waits for 10.6 is left alone, as both change that note.
+
+## Scenarios (10.6.3)
+
+`tests/behavior/behavior.adventure-keys.test.js`, a new group "Adventure Options by key"
+
+- given the map when the player presses I then Scenario Information opens
+- given Scenario Information opened with I when the player closes it then they are back on the map and can send their hero
+- given the map when the player presses P then the puzzle map opens
+- given the puzzle map opened with P when the player closes it then they are back on the map and can send their hero
+- given Scenario Information or the puzzle map opened by its key when the player presses an arrow key then the map behind it doesn't scroll
+- given a hero is selected when the player presses D then they dig
+- given a town is selected when the player presses D then nobody digs
+- given a spell waits for its tile when the player presses D then nobody digs
+- given another window is open when the player presses P then the puzzle map stays closed
+
+`tests/behavior/behavior.scenario-info.test.js`
+
+- I opens Scenario Information while Adventure Options is open
