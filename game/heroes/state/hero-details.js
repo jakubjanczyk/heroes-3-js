@@ -18,6 +18,7 @@ import {
   startingSecondarySkills
 } from '../secondary-skills.js'
 import { maxSpellPoints, spellPointsOnNewDay } from '../spell-points.js'
+import { heroBonusesFromTownsOf } from './towns.js'
 
 const DEFAULT_HERO_NAME = 'Hero'
 
@@ -274,7 +275,15 @@ export const heroDetailsSlice = {
   })
 }
 
+// A hero off the map, such as one waiting in a tavern, still has their old owner in the state.
+function kingdomBonusesOf(state, hero) {
+  return hero && !hero.removed ? heroBonusesFromTownsOf(state, hero.owner) : []
+}
+
 export function heroById(state, heroId) {
   const details = state.heroDetails[heroId]
-  return details ? { id: heroId, ...state.heroes[heroId], ...details } : null
+  const hero = state.heroes[heroId]
+  return details
+    ? { id: heroId, ...hero, ...details, kingdomBonuses: kingdomBonusesOf(state, hero) }
+    : null
 }
