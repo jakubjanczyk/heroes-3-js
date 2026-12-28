@@ -2,7 +2,6 @@
 // change pose together, with different starting poses for neighbouring stacks.
 export function griffinFlock(layer) {
   const document = layer.ownerDocument
-  const custom = document.documentElement.hasAttribute('data-custom-griffin')
   const nearby = new Map()
   let planes
   function mount(sprite) {
@@ -50,8 +49,6 @@ export function griffinFlock(layer) {
   }
   return {
     change(sprite, visible) {
-      const kind = sprite.dataset.sprite
-      if (kind !== 'royal_griffin' && (kind !== 'griffin' || custom)) return
       if (visible && sprite.parentNode === layer) {
         if (nearby.has(sprite)) return
         const { tileX, tileY } = sprite.dataset

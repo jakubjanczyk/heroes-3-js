@@ -1,38 +1,43 @@
 import { createEntityBehaviors } from '../../../game/domain/entity-behaviors.js'
-import { isTown } from '../../../game/domain/entity-queries.js'
 import { resolveMovementRules } from '../../../game/domain/movement/movement-rules.js'
 import {
+  ANTI_MAGIC_AURA_TEXT,
   aimsAtTile,
   canCastOnMap,
   decideDimensionDoor,
   decideTownPortal,
   decideTownPortalTo,
   dimensionDoorTargetAt,
-  flightOf
+  flightOf,
+  refusalAtSea
 } from '../../../game/heroes/adventure-spells.js'
 import { getTownName } from '../../../game/heroes/entity-behaviors/town.js'
+import { isTown } from '../../../game/heroes/entity-kinds.js'
 import { knownSpells, spellCost } from '../../../game/heroes/spell-book.js'
 import { heroById } from '../../../game/heroes/state/hero-details.js'
+import { isMagicBlockedAt } from '../../../game/heroes/state/map-objects.js'
 import { townIdsOf } from '../../../game/heroes/state/towns.js'
 import { visionsOf } from '../../../game/heroes/visions.js'
 import { heroMovementPoints, heroOwner, heroTile } from '../../../game/state/queries.js'
 import { createHeroRoutes } from '../../../game/systems/hero-routes.js'
 import {
-  APP_COMMAND_HERO_ADVENTURE_SPELL_CAST_REQUESTED,
   APP_COMMAND_HERO_TELEPORT_REQUESTED,
   APP_COMMAND_MAP_TILE_AIMED,
-  APP_FACT_HERO_ADVENTURE_SPELL_CAST,
   APP_FACT_HERO_MOVED,
   APP_FACT_MOVEMENT_POINTS_CHANGED,
   APP_FACT_PREVIEW_CLEARED,
-  APP_FACT_TOWN_VISITED,
   APP_FACT_WORLD_READY,
   APP_UI_MAP_AIMING_ENDED,
   APP_UI_MAP_AIMING_STARTED,
-  APP_UI_NOTICE_OPENED,
-  APP_UI_TOWN_PORTAL_TOWNS_OFFERED
+  APP_UI_NOTICE_OPENED
 } from '../../events.js'
 import { defineModule } from '../../modules/shared/module-runtime.js'
+import {
+  APP_COMMAND_HERO_ADVENTURE_SPELL_CAST_REQUESTED,
+  APP_FACT_HERO_ADVENTURE_SPELL_CAST,
+  APP_FACT_TOWN_VISITED,
+  APP_UI_TOWN_PORTAL_TOWNS_OFFERED
+} from '../events.js'
 
 export const registerAdventureSpellsModule = defineModule(
   ({ emit, emitAll, state, config }) => {
@@ -108,18 +113,14 @@ export const registerAdventureSpellsModule = defineModule(
       ])
     }
 
-    function startAiming(heroId, spellId) {
-      const { hero, spell } = castableSpell(heroId, spellId) ?? {}
-      if (!hero) {
-        return
-      }
+    function startAiming(hero, spellId, spell) {
       const { failure } = decideDimensionDoor({ state: state.get(), hero, spell, spellId })
       if (failure) {
         emit(APP_UI_NOTICE_OPENED, { title: null, message: failure })
         return
       }
-      aim = { heroId, spellId }
-      emit(APP_UI_MAP_AIMING_STARTED, { heroId, spellId })
+      aim = { heroId: hero.id, spellId }
+      emit(APP_UI_MAP_AIMING_STARTED, aim)
     }
 
     function castAt(tile) {
@@ -132,7 +133,7 @@ export const registerAdventureSpellsModule = defineModule(
         hero,
         spell,
         map,
-        isTaken: (target) => heroRoutes.occupancy.getAt(target) !== null,
+        isTaken: heroRoutes.isTaken,
         tile
       })
       if (!outcome) {
@@ -176,15 +177,20 @@ export const registerAdventureSpellsModule = defineModule(
     }
 
     function cast({ heroId, spellId, townId }) {
-      if (aimsAtTile(definitions.spells?.[spellId])) {
-        startAiming(heroId, spellId)
-        return
-      }
       const { hero, spell } = castableSpell(heroId, spellId) ?? {}
       if (!hero) {
         return
       }
-      if (spell.fly || spell.visions) {
+      const refusal = isMagicBlockedAt(state.get(), heroTile(state.get(), heroId))
+        ? ANTI_MAGIC_AURA_TEXT
+        : refusalAtSea(state.get(), heroId, spell)
+      if (refusal) {
+        emit(APP_UI_NOTICE_OPENED, { title: null, message: refusal })
+        return
+      }
+      if (aimsAtTile(spell)) {
+        startAiming(hero, spellId, spell)
+      } else if (spell.fly || spell.visions) {
         castLastingSpell(hero, spellId, spell)
       } else {
         castTownPortal(hero, spellId, spell, townId)

@@ -32,6 +32,21 @@ export function createEntityBehaviors(behaviors = []) {
     )
   }
 
+  // Whether what the entity stands on (`context.standsOn`) keeps the hero from interacting with it.
+  function isSheltered(entity, context) {
+    return getArrivalInteraction(entity)?.isSheltered?.({ entity, ...context }) === true
+  }
+
+  // Whether the hero in `context` walks through the entity's tile as if it were empty.
+  function isOpenTo(entity, context) {
+    return behaviorByKind.get(entity?.kind)?.isOpenTo?.({ entity, ...context }) === true
+  }
+
+  // Whether the hero in `context`, walking over the entity's tile, ends the walk there.
+  function stopsWalk(entity, context) {
+    return behaviorByKind.get(entity?.kind)?.stopsWalk?.({ entity, ...context }) === true
+  }
+
   function isArrivalInteractionEntity(entity) {
     return getArrivalInteraction(entity) !== null
   }
@@ -52,7 +67,10 @@ export function createEntityBehaviors(behaviors = []) {
     getFootprintOffsets,
     guardsSurroundings,
     isArrivalInteractionEntity,
+    isOpenTo,
+    isSheltered,
     occupiesOwnTile,
-    resolveArrivalOutcome
+    resolveArrivalOutcome,
+    stopsWalk
   })
 }

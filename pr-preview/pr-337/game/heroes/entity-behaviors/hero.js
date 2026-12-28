@@ -4,6 +4,7 @@ import {
   INTERACTION_OUTCOME_KIND_HEROES_MET,
   MOVEMENT_INTERACTION_KIND_HERO_MEET
 } from '../interaction-kinds.js'
+import { isSanctuary } from '../state/map-objects.js'
 import { townIdAt, townOwner } from '../state/towns.js'
 
 // Walking onto another of the player's heroes stops next to them and opens the exchange screen;
@@ -15,6 +16,11 @@ export const heroBehavior = Object.freeze({
     movementInteractionKind: MOVEMENT_INTERACTION_KIND_HERO_MEET,
     outcomeKind: INTERACTION_OUTCOME_KIND_HEROES_MET,
     requiresSteppingIntoTarget: false,
+    isSheltered({ entity, state, heroId, standsOn }) {
+      return (
+        isSanctuary(state, standsOn?.id) && heroOwner(state, entity.id) !== heroOwner(state, heroId)
+      )
+    },
     resolveArrivalOutcome({ entity, tile, state, heroId }) {
       const owner = heroOwner(state, entity.id)
       const isEnemy = owner !== heroOwner(state, heroId)

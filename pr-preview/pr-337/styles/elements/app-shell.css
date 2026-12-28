@@ -48,6 +48,7 @@
 
   &[data-restoring="true"] {
     & .entity--hero,
+    & .entity--boat,
     & .world {
       transition: none;
     }

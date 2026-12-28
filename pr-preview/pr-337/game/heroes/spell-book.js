@@ -5,6 +5,11 @@ import {
   artifactSpells
 } from './artifacts.js'
 import { castRuleOf, spellTargeting } from './battle-spells.js'
+import {
+  specialtySpellDamagePercent,
+  specialtySpellPercent,
+  withSkillSpecialty
+} from './hero-specialty.js'
 import { getHeroPrimarySkills } from './primary-skills.js'
 import { secondarySkillLevel } from './secondary-skills.js'
 import { getHeroSpellPoints } from './spell-points.js'
@@ -91,12 +96,18 @@ export function spellCost(hero, spell, costChange = 0) {
 const powerOf = (hero, definitions) =>
   getHeroPrimarySkills({ entity: hero, definitions }).find(({ key }) => key === 'power').value
 
-const sorceryPercentOf = (hero) => SORCERY_BONUS_PERCENT[secondarySkillLevel(hero, 'SORCERY')] ?? 0
+const sorceryPercentOf = (hero, definitions) =>
+  withSkillSpecialty(
+    hero,
+    'SORCERY',
+    definitions,
+    SORCERY_BONUS_PERCENT[secondarySkillLevel(hero, 'SORCERY')] ?? 0
+  )
 
 const orbPercentOf = (hero, spell, definitions) =>
   artifactSpellDamagePercent(hero.artifacts, spell.schools ?? [], definitions)
 
-const raiseByPercent = (value, percent) => Math.floor((value * (100 + percent)) / 100)
+export const raiseByPercent = (value, percent) => Math.floor((value * (100 + percent)) / 100)
 
 // No skill in the school casts as Basic: the data repeats Basic's base for it.
 export function spellDamage({ hero, spell, definitions }) {
@@ -107,9 +118,13 @@ export function spellDamage({ hero, spell, definitions }) {
   const { base, perPower } = spell.damage
   const raisedBySorcery = raiseByPercent(
     base[spellSkillLevel(hero, spell)] + perPower * power,
-    sorceryPercentOf(hero)
+    sorceryPercentOf(hero, definitions)
   )
-  return raiseByPercent(raisedBySorcery, orbPercentOf(hero, spell, definitions))
+  const raisedBySpecialty = raiseByPercent(
+    raisedBySorcery,
+    specialtySpellDamagePercent(hero, spellIdOf(spell, definitions), definitions)
+  )
+  return raiseByPercent(raisedBySpecialty, orbPercentOf(hero, spell, definitions))
 }
 
 export const healingAt = (spell, { skillLevel, power }) =>
@@ -150,7 +165,7 @@ export const spellLasting = ({ hero, spell, definitions }) =>
   lastingAt(spell, {
     skillLevel: spellSkillLevel(hero, spell),
     power: powerOf(hero, definitions),
-    sorceryPercent: sorceryPercentOf(hero),
+    sorceryPercent: sorceryPercentOf(hero, definitions),
     orbPercent: orbPercentOf(hero, spell, definitions)
   })
 
@@ -164,11 +179,24 @@ function healthLimit({ hero, spell, definitions }) {
 const spellIdOf = (spell, definitions) =>
   Object.keys(definitions?.spells ?? {}).find((id) => definitions.spells[id] === spell) ?? null
 
-export const battleSpellTargeting = ({ hero, spell, definitions }) =>
-  spellTargeting(spell, spellSkillLevel(hero, spell), {
-    healthBelow: healthLimit({ hero, spell, definitions }),
-    spellId: spellIdOf(spell, definitions)
+const HIGHEST_TIER = 7
+
+function healthLimitByTier({ hero, spell, definitions }, spellId) {
+  const limit = healthLimit({ hero, spell, definitions })
+  return limit
+    ? Array.from({ length: HIGHEST_TIER }, (_, index) =>
+        raiseByPercent(limit, specialtySpellPercent(hero, spellId, index + 1, definitions))
+      )
+    : null
+}
+
+export function battleSpellTargeting({ hero, spell, definitions }) {
+  const spellId = spellIdOf(spell, definitions)
+  return spellTargeting(spell, spellSkillLevel(hero, spell), {
+    healthBelowByTier: healthLimitByTier({ hero, spell, definitions }, spellId),
+    spellId
   })
+}
 
 function popupText(spell, description, damage) {
   return damage > 0 && !spell.damageInDescription

@@ -1,8 +1,9 @@
-import { isHero } from '../domain/entity-queries.js'
+import { isBoat, isHero } from '../domain/entity-queries.js'
 import {
   normalizeMovementPoints,
   toMovementPointsOrNull
 } from '../domain/value-objects/movement-points.js'
+import { boatIdOf } from './queries.js'
 
 // The only player so far. Facts saved before they named a hero's or a town's owner were all red's.
 export const DEFAULT_PLAYER = 'red'
@@ -56,7 +57,7 @@ export function playerColorsOf(scenario) {
 }
 
 // The first player after `index` in colour order who is still in the game.
-function nextPlayerInGame(players, index) {
+export function nextPlayerInGame(players, index) {
   return players.colors.slice(index).find((color) => !players.vanquished.includes(color)) ?? null
 }
 
@@ -104,6 +105,19 @@ function startingMovementPoints(hero, { config, definitions }, base) {
   )
 }
 
+function addHero(heroes, { heroId, player, tile, movementPoints }, { config }) {
+  const max = maxMovementPointsOf(config)
+  return {
+    ...heroes,
+    [heroId]: {
+      owner: player,
+      tile,
+      removed: false,
+      movementPoints: movementPoints ?? { value: max, max }
+    }
+  }
+}
+
 const heroesSlice = {
   key: 'heroes',
   initial: (world) => {
@@ -127,18 +141,8 @@ const heroesSlice = {
     'fact.hero.movementPoints.changed': updateHero(changeMovementPoints),
     'fact.hero.slept': updateHero(() => ({ isAsleep: true })),
     'fact.hero.woke': updateHero(() => ({ isAsleep: false })),
-    'fact.hero.hired': (heroes, { heroId, player, tile, movementPoints }, { config }) => {
-      const max = maxMovementPointsOf(config)
-      return {
-        ...heroes,
-        [heroId]: {
-          owner: player,
-          tile,
-          removed: false,
-          movementPoints: movementPoints ?? { value: max, max }
-        }
-      }
-    },
+    'fact.hero.hired': addHero,
+    'fact.hero.freed': addHero,
     'fact.entity.removed': (heroes, { entityId }) =>
       heroes[entityId] ? { ...heroes, [entityId]: { ...heroes[entityId], removed: true } } : heroes
   }
@@ -146,15 +150,49 @@ const heroesSlice = {
 
 const mapObjectsSlice = {
   key: 'mapObjects',
-  initial: () => ({ removedEntityIds: [] }),
+  initial: () => ({ removedEntityIds: [], addedEntities: [] }),
   on: {
     'fact.entity.removed': (mapObjects, { entityId }) =>
       mapObjects.removedEntityIds.includes(entityId)
         ? mapObjects
-        : { removedEntityIds: [...mapObjects.removedEntityIds, entityId] },
+        : {
+            ...mapObjects,
+            removedEntityIds: [...mapObjects.removedEntityIds, entityId]
+          },
+    'fact.entities.added': (mapObjects, { entities }) => ({
+      ...mapObjects,
+      addedEntities: [...mapObjects.addedEntities, ...entities]
+    }),
     'fact.hero.hired': (mapObjects, { heroId }) => ({
+      ...mapObjects,
       removedEntityIds: mapObjects.removedEntityIds.filter((entityId) => entityId !== heroId)
     })
+  }
+}
+
+function moveBoat(boats, { heroId, to, boards, lands }) {
+  const boatId = boards ?? boatIdOf({ boats }, heroId)
+  if (!boats[boatId]) {
+    return boats
+  }
+  const boat = lands ? { ...boats[boatId], heroId: null } : { tile: to, heroId }
+  return { ...boats, [boatId]: boat }
+}
+
+const boatsSlice = {
+  key: 'boats',
+  initial: ({ scenario }) =>
+    Object.fromEntries(
+      entitiesOf(scenario)
+        .filter(isBoat)
+        .map(({ id, tile }) => [id, { tile, heroId: null }])
+    ),
+  on: {
+    'fact.hero.moved': moveBoat,
+    'fact.entity.removed': (boats, { entityId }) => {
+      const { [boatIdOf({ boats }, entityId)]: taken, ...others } = boats
+      return taken ? others : boats
+    }
   }
 }
 
@@ -166,4 +204,10 @@ const dateSlice = {
   }
 }
 
-export const CORE_SLICES = Object.freeze([playersSlice, heroesSlice, mapObjectsSlice, dateSlice])
+export const CORE_SLICES = Object.freeze([
+  playersSlice,
+  heroesSlice,
+  mapObjectsSlice,
+  boatsSlice,
+  dateSlice
+])

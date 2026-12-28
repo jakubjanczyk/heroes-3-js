@@ -1,4 +1,5 @@
 import { artifactBonusTotal } from './artifacts.js'
+import { specialtySpellPointsBackADay, withSkillSpecialty } from './hero-specialty.js'
 import { getHeroPrimarySkills } from './primary-skills.js'
 import { secondarySkillLevel } from './secondary-skills.js'
 
@@ -12,13 +13,29 @@ export function maxSpellPoints({ entity, definitions }) {
   const knowledge = getHeroPrimarySkills({ entity, definitions }).find(
     ({ key }) => key === 'knowledge'
   ).value
-  const bonusPercent = INTELLIGENCE_BONUS_PERCENT[secondarySkillLevel(entity, 'INTELLIGENCE')] ?? 0
+  const bonusPercent = withSkillSpecialty(
+    entity,
+    'INTELLIGENCE',
+    definitions,
+    INTELLIGENCE_BONUS_PERCENT[secondarySkillLevel(entity, 'INTELLIGENCE')] ?? 0
+  )
   return Math.floor((knowledge * SPELL_POINTS_PER_KNOWLEDGE * (100 + bonusPercent)) / 100)
 }
 
 export function getHeroSpellPoints({ entity, definitions }) {
   const max = maxSpellPoints({ entity, definitions })
   return { value: entity?.spellPoints ?? max, max }
+}
+
+function spellPointsBackADay(hero, definitions) {
+  const mysticism = MYSTICISM_SPELL_POINTS_BACK_A_DAY[secondarySkillLevel(hero, 'MYSTICISM')]
+  if (!mysticism) {
+    return SPELL_POINTS_BACK_A_DAY
+  }
+  return (
+    Math.floor(withSkillSpecialty(hero, 'MYSTICISM', definitions, mysticism)) +
+    specialtySpellPointsBackADay(hero, definitions)
+  )
 }
 
 // A hero over the maximum keeps what they have and gets nothing back.
@@ -31,9 +48,7 @@ export function spellPointsOnNewDay({ entity, definitions, isInTownWithMageGuild
     return max
   }
 
-  const back =
-    MYSTICISM_SPELL_POINTS_BACK_A_DAY[secondarySkillLevel(entity, 'MYSTICISM')] ??
-    SPELL_POINTS_BACK_A_DAY
+  const back = spellPointsBackADay(entity, definitions)
   const fromArtifacts = artifactBonusTotal(entity.artifacts, 'spellPointsBackADay', definitions)
   return Math.min(max, value + back + fromArtifacts)
 }

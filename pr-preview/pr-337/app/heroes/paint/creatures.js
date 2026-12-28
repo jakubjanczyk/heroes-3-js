@@ -1,14 +1,17 @@
 import { cavalry } from './cavalry.js'
 import { griffin, infantry } from './figures.js'
 
-export const colors = ['coat', 'crest', 'wings', 'pattern']
-
-function draw(b, id, pose, recipe) {
+function draw(b, id, pose) {
   switch (id) {
     case 'GRIFFIN':
-      return griffin(b, pose, recipe)
+      return griffin(b, pose)
     case 'ROYAL_GRIFFIN':
-      return griffin(b, pose, { coat: '#b68b53', wings: '#a8acbb', crest: '#fff9e2', pattern: 1 })
+      return griffin(b, pose, {
+        coat: '#b68b53',
+        wings: '#a8acbb',
+        crest: '#fff9e2',
+        stripes: 3
+      })
     case 'CAVALIER':
     case 'CHAMPION':
       return cavalry(b, pose, id === 'CHAMPION')
@@ -17,20 +20,19 @@ function draw(b, id, pose, recipe) {
   }
 }
 
-export function creature(b, id, pose, portrait, recipe) {
+export function creature(b, id, pose, portrait) {
   const { ctx } = b
   if (portrait) {
-    if (id.includes('GRIFFIN')) b.at(-53, -29, 2.13, 2.13, () => draw(b, id, 0, recipe))
-    else if (id === 'CAVALIER' || id === 'CHAMPION')
-      b.at(-28, -5, 1.49, 1.49, () => draw(b, id, 0, recipe))
-    else b.at(-38, -13, 2.28, 2.28, () => draw(b, id, 0, recipe))
+    if (id.includes('GRIFFIN')) b.at(-53, -29, 2.13, 2.13, () => draw(b, id, 0))
+    else if (id === 'CAVALIER' || id === 'CHAMPION') b.at(-28, -5, 1.49, 1.49, () => draw(b, id, 0))
+    else b.at(-38, -13, 2.28, 2.28, () => draw(b, id, 0))
     return
   }
   if (pose === 6) {
     ctx.translate(61, 23)
     ctx.rotate(Math.PI / 2)
     ctx.scale(1, 0.93)
-    draw(b, id, 0, recipe)
+    draw(b, id, 0)
     return
   }
   if (pose === 7) ctx.translate(0, 1)
@@ -38,5 +40,5 @@ export function creature(b, id, pose, portrait, recipe) {
     ctx.translate(-6, 4)
     ctx.rotate(-0.08)
   }
-  draw(b, id, pose, recipe)
+  draw(b, id, pose)
 }

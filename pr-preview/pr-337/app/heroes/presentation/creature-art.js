@@ -1,6 +1,5 @@
-import { prepareCastle, prepareUnits } from '../creator/castle.js'
+import { prepareCastle, prepareUnits } from '../gradients/castle.js'
 import { creatures } from './creatures/index.js'
-import { applyPlumage, griffinVariants } from './griffin-variant.js'
 import { launchProjectile } from './projectile.js'
 
 const byName = new Map()
@@ -27,19 +26,10 @@ export function installCreatureStyles(document) {
     })
     .join('')
   document.head.append(style)
-  const custom = griffinVariants.get(document)
-  if (custom) {
-    document.documentElement.dataset.customGriffin = ''
-    applyPlumage(document.documentElement, custom.recipe)
-  }
 }
 
 export function addCreatureArt(document, frame, name, kind = 'portrait') {
-  const custom = griffinVariants.get(document)
-  const creature =
-    custom && [custom.name, `${custom.name}s`].includes(name)
-      ? byName.get('GRIFFIN')
-      : byName.get(name)
+  const creature = byName.get(name)
   if (!creature) return false
   if (kind === 'battle' || kind === 'recruit') prepareUnits(document, creature.id)
   const key = mapSprite(creature.id)

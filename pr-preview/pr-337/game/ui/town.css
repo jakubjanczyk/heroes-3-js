@@ -3,7 +3,7 @@
   position: relative;
   grid-row: 1 / span 2;
   grid-column: 1 / -1;
-  z-index: 20;
+  z-index: 25;
   min-block-size: 0;
   display: grid;
   grid-template-rows: minmax(0, 1fr) auto auto;
@@ -1541,6 +1541,78 @@
   }
 }
 
+.marketplace__creature {
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--trim-gold-dark);
+  color: var(--trim-gold);
+  font-size: var(--font-size-xs);
+
+  .marketplace & {
+    inline-size: auto;
+    min-inline-size: 2rem;
+    padding-inline: 2px;
+  }
+
+  &::before {
+    content: attr(data-creature-label);
+  }
+}
+
+.marketplace--artifacts {
+  & .marketplace__deal {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  & [data-showcase="receive"] {
+    align-content: center;
+    align-self: stretch;
+    text-align: center;
+
+    & > .resource-icon {
+      display: none;
+    }
+  }
+
+  & .marketplace__resource--empty {
+    align-self: stretch;
+  }
+
+  & [hidden] {
+    display: none;
+  }
+
+  & [data-marketplace-action="trade"] {
+    grid-column: 2 / span 2;
+    justify-self: center;
+  }
+}
+
+/* No pictures yet: an artifact shows its name. */
+.marketplace__artifact {
+  align-content: space-between;
+}
+
+.marketplace__artifact-name {
+  color: var(--trim-gold);
+  font-size: var(--font-size-xs);
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+}
+
+.marketplace__buttons > .marketplace__switch {
+  grid-column: 1;
+  grid-row: 1;
+  justify-self: start;
+  inline-size: auto;
+  aspect-ratio: auto;
+  padding-inline: var(--space-xs);
+  color: var(--trim-gold);
+  font: inherit;
+  font-size: var(--font-size-sm);
+  white-space: nowrap;
+}
+
 .marketplace__max,
 .marketplace__handshake {
   inline-size: 70%;
@@ -1608,6 +1680,19 @@
     padding: 1px var(--space-2xs);
   }
 
+  .marketplace--artifacts {
+    & .marketplace__halves {
+      grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    }
+
+    & .marketplace__artifact {
+      grid-auto-flow: row;
+      justify-content: stretch;
+      align-content: space-between;
+      gap: 0;
+    }
+  }
+
   .marketplace__icon {
     inline-size: 1rem;
     block-size: 1rem;
@@ -1636,6 +1721,10 @@
 
     & > .building-window__button {
       inline-size: 2.25rem;
+    }
+
+    & > .marketplace__switch {
+      inline-size: auto;
     }
   }
 }
@@ -1769,6 +1858,14 @@
   }
 }
 
+.castle-scene .town-building:not([data-castle-art]) {
+  position: absolute;
+  width: 50px;
+  height: 50px;
+  background: #e6e2d6;
+  border: 1px solid #2a221c;
+}
+
 .town-hall__picture:has(> *) {
   position: relative;
   container-type: size;
@@ -1899,7 +1996,15 @@
   background: none;
 }
 
-.town-panel__summary .town-hall__picture:has(> *) {
+.town-panel__summary .castle-scene .town-building:not([data-castle-art]) {
+  position: absolute;
+  width: 50px;
+  height: 50px;
+  background: #e6e2d6;
+  border: 1px solid #2a221c;
+}
+
+.town-hall__picture:has(> *) {
   position: absolute;
   inset: 0;
   aspect-ratio: auto;

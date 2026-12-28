@@ -28,7 +28,7 @@ const canSummon = (stack) =>
   Boolean(stack?.summonsDemons) && stack.summonsLeft > 0 && stack.count > 0 && !isBerserk(stack)
 
 export const getSummonCorpses = (battle, summoners) =>
-  canSummon(summoners)
+  !battle.magicBlocked && canSummon(summoners)
     ? battle.stacks.filter(
         (corpse) =>
           corpse.side === summoners.side &&

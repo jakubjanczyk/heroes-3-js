@@ -1,3 +1,4 @@
+import { withSkillSpecialty } from './hero-specialty.js'
 import { hasSpellBook, maxLearnableSpellLevel, skillLevelOf } from './spell-book.js'
 import { listOf } from './word-lists.js'
 
@@ -15,7 +16,8 @@ function canLearn({ spellId, hero, highestLevel, spells }) {
   )
 }
 
-export function spellsLearnedByEagleEye({ hero, castSpellIds, spells = {}, random }) {
+export function spellsLearnedByEagleEye({ hero, castSpellIds, definitions, random }) {
+  const spells = definitions?.spells ?? {}
   const level = skillLevelOf(hero, EAGLE_EYE)
   if (level === 0 || !hasSpellBook(hero)) {
     return []
@@ -23,7 +25,7 @@ export function spellsLearnedByEagleEye({ hero, castSpellIds, spells = {}, rando
   const highestLevel = Math.min(HIGHEST_SPELL_LEVELS[level], maxLearnableSpellLevel(hero))
   return [...new Set(castSpellIds)]
     .filter((spellId) => canLearn({ spellId, hero, highestLevel, spells }))
-    .filter(() => random() < CHANCES[level])
+    .filter(() => random() < withSkillSpecialty(hero, EAGLE_EYE, definitions, CHANCES[level]))
 }
 
 export const eagleEyeMessage = ({ heroName, spellNames }) =>

@@ -9,6 +9,11 @@ export function viewingPlayer(state) {
   return state.players.humanPlayer
 }
 
+export function isOtherPlayersTurn(state) {
+  const player = activePlayer(state)
+  return Boolean(player) && player !== viewingPlayer(state)
+}
+
 // Every player has ended their turn and the new day hasn't started yet.
 export function isDayOver(state) {
   return activePlayer(state) === null
@@ -71,6 +76,30 @@ export function heroIdAt(state, tile) {
     Object.keys(state.heroes).find((heroId) => {
       const hero = state.heroes[heroId]
       return !hero.removed && hero.tile?.x === tile?.x && hero.tile?.y === tile?.y
+    }) ?? null
+  )
+}
+
+export function boatTile(state, boatId) {
+  return state.boats[boatId]?.tile ?? null
+}
+
+export function boatIdOf(state, heroId) {
+  return (
+    Object.keys(state.boats).find((boatId) => heroId && state.boats[boatId].heroId === heroId) ??
+    null
+  )
+}
+
+export function isAboard(state, heroId) {
+  return boatIdOf(state, heroId) !== null
+}
+
+export function emptyBoatIdAt(state, tile) {
+  return (
+    Object.keys(state.boats).find((boatId) => {
+      const boat = state.boats[boatId]
+      return boat.heroId === null && boat.tile.x === tile.x && boat.tile.y === tile.y
     }) ?? null
   )
 }
@@ -162,24 +191,35 @@ export function unexploredTilesInSight(state, player, center, radius) {
   return count
 }
 
-// The tiles explored since `before`, an earlier state.
-export function tilesExploredSince(before, state, player) {
-  const fog = state.fog
-  const previous = before?.fog?.explored[player]
-  const explored = fog?.explored[player]
-  if (!fog?.enabled || !explored || explored === previous) {
-    return []
-  }
-
-  const added = revealedIndices(previous, explored)
-  if (added) {
-    return added.map((index) => ({ x: index % fog.width, y: Math.floor(index / fog.width) }))
-  }
+function tilesOnlyExploredIn(explored, other, width) {
   const tiles = []
   for (let index = 0; index < explored.length; index += 1) {
-    if (explored[index] === 1 && previous?.[index] !== 1) {
-      tiles.push({ x: index % fog.width, y: Math.floor(index / fog.width) })
+    if (explored[index] === 1 && other?.[index] !== 1) {
+      tiles.push({ x: index % width, y: Math.floor(index / width) })
     }
   }
   return tiles
+}
+
+// The tiles explored, and those covered again, since `before`, an earlier state.
+export function fogChangesSince(before, state, player) {
+  const fog = state.fog
+  const previous = before?.fog?.explored[player]
+  const current = fog?.explored[player]
+  if (!fog?.enabled || !current || current === previous) {
+    return { explored: [], covered: [] }
+  }
+
+  const added = revealedIndices(previous, current)
+  if (added) {
+    return {
+      explored: added.map((index) => ({ x: index % fog.width, y: Math.floor(index / fog.width) })),
+      covered: []
+    }
+  }
+
+  return {
+    explored: tilesOnlyExploredIn(current, previous, fog.width),
+    covered: previous ? tilesOnlyExploredIn(previous, current, fog.width) : []
+  }
 }

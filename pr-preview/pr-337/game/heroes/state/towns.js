@@ -1,8 +1,8 @@
-import { isDwelling, isTown } from '../../domain/entity-queries.js'
 import { DEFAULT_PLAYER } from '../../state/core-slices.js'
 import { viewingPlayer } from '../../state/queries.js'
 import { calendarDateOfTurn } from '../calendar.js'
 import { describeCreatureGrowth } from '../creature-growth.js'
+import { isDwelling, isTown } from '../entity-kinds.js'
 import { flaggedDwellingCountsByCreature } from '../map-dwellings.js'
 import { monthOfTurn, SPECIAL_WEEK_GROWTH, specialWeekCreature } from '../special-weeks.js'
 import { startingBuildingsOf, townBuildingsCatalogue } from '../town-buildings.js'
@@ -48,7 +48,11 @@ function growCreatures(town, definitions, mapDwellings, weekCreature = null) {
 }
 
 function isOfMonthCreature(creature, month, monsters) {
-  return creature === month.creature || creature === monsters?.[month.creature]?.upgradesTo
+  return (
+    creature === month.creature ||
+    creature === monsters?.[month.creature]?.upgradesTo ||
+    monsters?.[creature]?.upgradesTo === month.creature
+  )
 }
 
 // The Plague halves what was left and adds no growth; a creature's month doubles its dwellings
@@ -130,12 +134,23 @@ function stockNewDwelling(town, buildingId, definitions) {
   return available
 }
 
-function buildBuilding(towns, { entityId, buildingId }, { definitions, config }) {
+function buildBuilding(towns, { entityId, buildingId, byEvent = false }, { definitions }) {
   return updateTown(towns, entityId, (town) => ({
     built: town.built.includes(buildingId) ? town.built : [...town.built, buildingId],
-    builtToday: entityId !== config?.unlimitedConstructionTownId,
+    builtToday: byEvent ? town.builtToday : true,
     available: stockNewDwelling(town, buildingId, definitions)
   }))
+}
+
+function addCreaturesForHire(towns, { townId, creatures = [] }, { definitions }) {
+  return updateTown(towns, townId, (town) => {
+    const available = [...town.available]
+    for (const { creature, count } of creatures) {
+      const index = definitions.monsters[creature].tier - 1
+      available[index] = (available[index] ?? 0) + count
+    }
+    return { available }
+  })
 }
 
 function recruitCreatures(towns, { entityId, tier, count, source }) {
@@ -210,6 +225,7 @@ export const townsSlice = {
     'fact.town.captured': captureTown,
     'fact.player.turn.ended': countDayWithoutTown,
     'fact.town.building.built': buildBuilding,
+    'fact.timedEvent.happened': addCreaturesForHire,
     'fact.town.creatures.recruited': recruitCreatures,
     'fact.town.garrison.changed': (towns, { entityId, garrison }) =>
       updateTown(towns, entityId, () => ({ garrison })),
@@ -223,6 +239,10 @@ export const townsSlice = {
 
 export function townOwner(state, townId) {
   return state.towns.byId[townId]?.owner ?? null
+}
+
+export function townTile(state, townId) {
+  return state.towns.byId[townId]?.tile ?? null
 }
 
 export function townIdsOf(state, player) {

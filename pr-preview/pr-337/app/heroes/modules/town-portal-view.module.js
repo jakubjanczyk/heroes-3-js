@@ -1,17 +1,16 @@
 import { TOWN_PORTAL_PROMPT } from '../../../game/heroes/adventure-spells.js'
 import { TOWN_GATE_PROMPT } from '../../../game/heroes/town-gate.js'
+import { APP_UI_ADVENTURE_MAP_COVERED, APP_UI_ADVENTURE_MAP_UNCOVERED } from '../../events.js'
+import { defineModule } from '../../modules/shared/module-runtime.js'
 import {
   APP_COMMAND_HERO_ADVENTURE_SPELL_CAST_REQUESTED,
   APP_COMMAND_TOWN_GATE_OPEN_REQUESTED,
   APP_COMMAND_TOWN_GATE_REQUESTED,
   APP_FACT_TOWN_LEFT,
-  APP_UI_ADVENTURE_MAP_COVERED,
-  APP_UI_ADVENTURE_MAP_UNCOVERED,
   APP_UI_TOWN_GATE_TOWNS_OFFERED,
   APP_UI_TOWN_PORTAL_TOWNS_OFFERED,
   APP_UI_TOWN_UPDATED
-} from '../../events.js'
-import { defineModule } from '../../modules/shared/module-runtime.js'
+} from '../events.js'
 
 export const registerTownPortalViewModule = defineModule(
   ({ emit, env }) => {

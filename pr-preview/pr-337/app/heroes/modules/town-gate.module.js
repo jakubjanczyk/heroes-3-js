@@ -1,5 +1,5 @@
-import { isTown } from '../../../game/domain/entity-queries.js'
 import { getTownName } from '../../../game/heroes/entity-behaviors/town.js'
+import { isTown } from '../../../game/heroes/entity-kinds.js'
 import { townOwner } from '../../../game/heroes/state/towns.js'
 import {
   hasTownGate,
@@ -7,17 +7,16 @@ import {
   townGateDestinations
 } from '../../../game/heroes/town-gate.js'
 import { activePlayer, heroIdAt } from '../../../game/state/queries.js'
+import { APP_FACT_HERO_MOVED, APP_FACT_WORLD_READY } from '../../events.js'
+import { defineModule } from '../../modules/shared/module-runtime.js'
 import {
   APP_COMMAND_TOWN_GATE_OPEN_REQUESTED,
   APP_COMMAND_TOWN_GATE_REQUESTED,
-  APP_FACT_HERO_MOVED,
   APP_FACT_TOWN_LEFT,
   APP_FACT_TOWN_VISITED,
-  APP_FACT_WORLD_READY,
   APP_UI_TOWN_GATE_TOWNS_OFFERED,
   APP_UI_TOWN_MESSAGE_OPENED
-} from '../../events.js'
-import { defineModule } from '../../modules/shared/module-runtime.js'
+} from '../events.js'
 
 export const registerTownGateModule = defineModule(
   ({ emit, emitAll, state }) => {

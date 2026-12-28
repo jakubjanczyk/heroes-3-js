@@ -1,7 +1,6 @@
 {
   "CASTLE": {
     "name": "Castle",
-    "blacksmith": "BALLISTA",
     "moat": {
       "name": "Moat",
       "from": "CITADEL",
@@ -61,7 +60,10 @@
       }
     ],
     "buildings": {
-      "BLACKSMITH": { "description": "The Blacksmith provides your armies with Ballistas." },
+      "BLACKSMITH": {
+        "description": "The Blacksmith provides your armies with Ballistas.",
+        "warMachine": "BALLISTA"
+      },
       "RESOURCE_SILO": {
         "description": "The Resource Silo provides you with an additional +1 wood and +1 ore each day.",
         "income": { "WOOD_PILE": 1, "ORE_PILE": 1 }
@@ -234,6 +236,10 @@
         "requires": ["PORTAL_OF_GLORY"],
         "creature": "ARCHANGEL",
         "upgrades": "PORTAL_OF_GLORY"
+      },
+      "GRAIL": {
+        "name": "Colossus",
+        "description": "The presence of the Colossus increases weekly creature generation by 50% and provides your kingdom with an additional 5000 gold each day."
       }
     },
     "hall": [
@@ -296,12 +302,12 @@
       "TRAINING_GROUNDS": { "x": 196, "y": 196, "z": 0 },
       "UPG_TRAINING_GROUNDS": { "x": 196, "y": 196, "z": 0 },
       "PORTAL_OF_GLORY": { "x": 380, "y": 4, "z": -3 },
-      "UPG_PORTAL_OF_GLORY": { "x": 380, "y": 4, "z": -3 }
+      "UPG_PORTAL_OF_GLORY": { "x": 380, "y": 4, "z": -3 },
+      "GRAIL": { "x": 456, "y": 109, "z": -6 }
     }
   },
   "RAMPART": {
     "name": "Rampart",
-    "blacksmith": "FIRST_AID_TENT",
     "moat": {
       "name": "Moat",
       "from": "CITADEL",
@@ -361,7 +367,10 @@
       }
     ],
     "buildings": {
-      "BLACKSMITH": { "description": "The Blacksmith provides your armies with First Aid Tents." },
+      "BLACKSMITH": {
+        "description": "The Blacksmith provides your armies with First Aid Tents.",
+        "warMachine": "FIRST_AID_TENT"
+      },
       "RESOURCE_SILO": {
         "description": "The Resource Silo provides you with an additional +1 crystal each day.",
         "income": { "CRYSTAL_PILE": 1 }
@@ -519,6 +528,10 @@
         "requires": ["DRAGON_CLIFFS", "MAGE_GUILD_3"],
         "creature": "GOLD_DRAGON",
         "upgrades": "DRAGON_CLIFFS"
+      },
+      "GRAIL": {
+        "name": "Spirit Guardian",
+        "description": "The presence of the Spirit Guardian increases weekly creature generation by 50% and provides your kingdom with an additional 5000 gold each day."
       }
     },
     "hall": [
@@ -581,12 +594,12 @@
       "UNICORN_GLADE": { "x": 362, "y": 90, "z": -2 },
       "UPG_UNICORN_GLADE": { "x": 362, "y": 90, "z": -2 },
       "DRAGON_CLIFFS": { "x": 502, "y": 27, "z": -5 },
-      "UPG_DRAGON_CLIFFS": { "x": 502, "y": 5, "z": -5 }
+      "UPG_DRAGON_CLIFFS": { "x": 502, "y": 5, "z": -5 },
+      "GRAIL": { "x": 0, "y": 54, "z": -3 }
     }
   },
   "TOWER": {
     "name": "Tower",
-    "blacksmith": "AMMO_CART",
     "moat": {
       "name": "Land Mine",
       "from": "CITADEL",
@@ -680,7 +693,10 @@
       }
     ],
     "buildings": {
-      "BLACKSMITH": { "description": "The Blacksmith provides your armies with Ammo Carts." },
+      "BLACKSMITH": {
+        "description": "The Blacksmith provides your armies with Ammo Carts.",
+        "warMachine": "AMMO_CART"
+      },
       "RESOURCE_SILO": {
         "description": "The Resource Silo provides you with an additional +1 gems each day.",
         "income": { "GEMS_PILE": 1 }
@@ -913,6 +929,10 @@
         "requires": ["CLOUD_TEMPLE"],
         "creature": "TITAN",
         "upgrades": "CLOUD_TEMPLE"
+      },
+      "GRAIL": {
+        "name": "Skyship",
+        "description": "The presence of the Skyship increases weekly creature generation by 50% and provides your kingdom with an additional 5000 gold each day."
       }
     },
     "hall": [
@@ -1111,12 +1131,12 @@
         "x": 75,
         "y": 91,
         "z": -1
-      }
+      },
+      "GRAIL": { "x": 237, "y": 14, "z": -2 }
     }
   },
   "INFERNO": {
     "name": "Inferno",
-    "blacksmith": "AMMO_CART",
     "moat": {
       "name": "Moat",
       "from": "CITADEL",
@@ -1176,7 +1196,10 @@
       }
     ],
     "buildings": {
-      "BLACKSMITH": { "description": "The Blacksmith provides your armies with Ammo Carts." },
+      "BLACKSMITH": {
+        "description": "The Blacksmith provides your armies with Ammo Carts.",
+        "warMachine": "AMMO_CART"
+      },
       "RESOURCE_SILO": {
         "description": "The Resource Silo provides you with an additional +1 mercury each day.",
         "income": { "MERCURY_PILE": 1 }
@@ -1340,6 +1363,10 @@
         "requires": ["FORSAKEN_PALACE"],
         "creature": "ARCH_DEVIL",
         "upgrades": "FORSAKEN_PALACE"
+      },
+      "GRAIL": {
+        "name": "Deity of Fire",
+        "description": "The presence of the Deity of Fire increases weekly creature generation by 50% and provides your empire with an additional 5000 gold each day."
       }
     },
     "hall": [
@@ -1403,12 +1430,12 @@
       "FIRE_LAKE": { "x": 220, "y": 350, "z": 5 },
       "UPG_FIRE_LAKE": { "x": 220, "y": 282, "z": 5 },
       "FORSAKEN_PALACE": { "x": 420, "y": 153, "z": -3 },
-      "UPG_FORSAKEN_PALACE": { "x": 420, "y": 105, "z": -3 }
+      "UPG_FORSAKEN_PALACE": { "x": 420, "y": 105, "z": -3 },
+      "GRAIL": { "x": 24, "y": 10, "z": -1 }
     }
   },
   "NECROPOLIS": {
     "name": "Necropolis",
-    "blacksmith": "FIRST_AID_TENT",
     "moat": {
       "name": "Moat",
       "from": "CITADEL",
@@ -1468,7 +1495,10 @@
       }
     ],
     "buildings": {
-      "BLACKSMITH": { "description": "The Blacksmith provides your armies with First Aid Tents." },
+      "BLACKSMITH": {
+        "description": "The Blacksmith provides your armies with First Aid Tents.",
+        "warMachine": "FIRST_AID_TENT"
+      },
       "RESOURCE_SILO": {
         "description": "The Resource Silo provides you with an additional +1 wood and +1 ore each day.",
         "income": { "WOOD_PILE": 1, "ORE_PILE": 1 }
@@ -1490,7 +1520,8 @@
         "name": "Cover of Darkness",
         "cost": { "GOLD_PILE": 1000 },
         "requires": ["FORT"],
-        "description": "The Cover of Darkness covers your city with a permanent shroud to all other players."
+        "description": "The Cover of Darkness covers your city with a permanent shroud to all other players.",
+        "coversRadius": 20
       },
       "UNEARTHED_GRAVES": {
         "name": "Unearthed Graves",
@@ -1619,6 +1650,10 @@
         "requires": ["DRAGON_VAULT"],
         "creature": "GHOST_DRAGON",
         "upgrades": "DRAGON_VAULT"
+      },
+      "GRAIL": {
+        "name": "Soul Prison",
+        "description": "The presence of the Soul Prison increases weekly creature generation by 50% and provides your empire with an additional 5000 gold each day."
       }
     },
     "hall": [
@@ -1682,12 +1717,12 @@
       "UPG_ESTATE": { "x": 615, "y": 193, "z": 2 },
       "UPG_MAUSOLEUM": { "x": 222, "y": 171, "z": 3 },
       "UPG_HALL_OF_DARKNESS": { "x": 0, "y": 30, "z": -2 },
-      "UPG_DRAGON_VAULT": { "x": 662, "y": 23, "z": 0 }
+      "UPG_DRAGON_VAULT": { "x": 662, "y": 23, "z": 0 },
+      "GRAIL": { "x": 410, "y": 88, "z": 0 }
     }
   },
   "DUNGEON": {
     "name": "Dungeon",
-    "blacksmith": "BALLISTA",
     "moat": {
       "name": "Moat",
       "from": "CITADEL",
@@ -1805,7 +1840,8 @@
     ],
     "buildings": {
       "BLACKSMITH": {
-        "description": "The Blacksmith provides your armies with Ballistas."
+        "description": "The Blacksmith provides your armies with Ballistas.",
+        "warMachine": "BALLISTA"
       },
       "RESOURCE_SILO": {
         "description": "The Resource Silo provides you with an additional +1 sulfur each day.",
@@ -2051,6 +2087,10 @@
             "gives": "A visit to the Academy of Battle Scholars teaches you many new skills (+1000 Experience)."
           }
         }
+      },
+      "GRAIL": {
+        "name": "Guardian of Earth",
+        "description": "The presence of the Guardian of Earth increases weekly creature generation by 50% and provides your empire with an additional 5000 gold each day."
       }
     },
     "hall": [
@@ -2097,17 +2137,17 @@
       },
       "MAGE_GUILD_2": {
         "x": 164,
-        "y": 93,
+        "y": 97,
         "z": -1
       },
       "MAGE_GUILD_3": {
         "x": 164,
-        "y": 67,
+        "y": 77,
         "z": -1
       },
       "MAGE_GUILD_4": {
         "x": 164,
-        "y": 41,
+        "y": 61,
         "z": -1
       },
       "MAGE_GUILD_5": {
@@ -2242,14 +2282,1366 @@
       },
       "UPG_WARREN": {
         "x": 0,
-        "y": 326,
+        "y": 300,
         "z": 6
       },
       "MUSHROOM_RINGS": {
         "x": 0,
         "y": 326,
         "z": 7
+      },
+      "GRAIL": { "x": 562, "y": 24, "z": 1 }
+    }
+  },
+  "STRONGHOLD": {
+    "name": "Stronghold",
+    "moat": {
+      "name": "Moat",
+      "from": "CITADEL",
+      "damage": 70,
+      "defensePenalty": 3,
+      "stopsWalkers": true,
+      "hitsOnEntering": true,
+      "hitsAsTurnStarts": true,
+      "affects": ["attacker", "defender"],
+      "hexes": [
+        {
+          "row": 0,
+          "column": 10
+        },
+        {
+          "row": 1,
+          "column": 10
+        },
+        {
+          "row": 2,
+          "column": 9
+        },
+        {
+          "row": 3,
+          "column": 9
+        },
+        {
+          "row": 4,
+          "column": 8
+        },
+        {
+          "row": 6,
+          "column": 8
+        },
+        {
+          "row": 7,
+          "column": 9
+        },
+        {
+          "row": 8,
+          "column": 9
+        },
+        {
+          "row": 9,
+          "column": 10
+        },
+        {
+          "row": 10,
+          "column": 10
+        }
+      ]
+    },
+    "arrowTowers": [
+      {
+        "tower": "KEEP",
+        "name": "Main Building",
+        "aimedAs": "keep",
+        "from": "CITADEL",
+        "damage": {
+          "min": 10,
+          "max": 20
+        },
+        "perStructure": {
+          "min": 2,
+          "max": 4
+        },
+        "hitPoints": 2,
+        "hex": {
+          "row": 5,
+          "column": 15
+        }
+      },
+      {
+        "tower": "UPPER_TOWER",
+        "name": "Upper Tower",
+        "aimedAs": "tower",
+        "from": "CASTLE",
+        "damage": {
+          "min": 6,
+          "max": 12
+        },
+        "perStructure": {
+          "min": 2,
+          "max": 4
+        },
+        "hitPoints": 2,
+        "halfTheStructures": true,
+        "hex": {
+          "row": 0,
+          "column": 11
+        },
+        "stands": "above"
+      },
+      {
+        "tower": "LOWER_TOWER",
+        "name": "Lower Tower",
+        "aimedAs": "tower",
+        "from": "CASTLE",
+        "damage": {
+          "min": 6,
+          "max": 12
+        },
+        "perStructure": {
+          "min": 2,
+          "max": 4
+        },
+        "hitPoints": 2,
+        "halfTheStructures": true,
+        "hex": {
+          "row": 10,
+          "column": 11
+        },
+        "stands": "below"
       }
+    ],
+    "buildings": {
+      "BLACKSMITH": {
+        "description": "The Blacksmith provides your armies with Ammo Carts.",
+        "warMachine": "AMMO_CART"
+      },
+      "RESOURCE_SILO": {
+        "description": "The Resource Silo provides you with an additional +1 wood and +1 ore each day.",
+        "income": {
+          "WOOD_PILE": 1,
+          "ORE_PILE": 1
+        }
+      },
+      "GOBLIN_BARRACKS": {
+        "name": "Goblin Barracks",
+        "description": "The Goblin Barracks allows you to recruit Goblins.",
+        "cost": {
+          "WOOD_PILE": 5,
+          "ORE_PILE": 5,
+          "GOLD_PILE": 200
+        },
+        "requires": ["FORT"],
+        "creature": "GOBLIN"
+      },
+      "UPG_GOBLIN_BARRACKS": {
+        "name": "Upg. Goblin Barracks",
+        "description": "The Goblin Barracks allows you to recruit Hobgoblins.",
+        "cost": {
+          "WOOD_PILE": 5,
+          "ORE_PILE": 5,
+          "GOLD_PILE": 1000
+        },
+        "requires": ["GOBLIN_BARRACKS"],
+        "creature": "HOBGOBLIN",
+        "upgrades": "GOBLIN_BARRACKS"
+      },
+      "WOLF_PEN": {
+        "name": "Wolf Pen",
+        "description": "The Wolf Pen allows you to recruit Wolf Riders.",
+        "cost": {
+          "WOOD_PILE": 10,
+          "ORE_PILE": 5,
+          "GOLD_PILE": 1000
+        },
+        "requires": ["GOBLIN_BARRACKS"],
+        "creature": "WOLF_RIDER"
+      },
+      "UPG_WOLF_PEN": {
+        "name": "Upg. Wolf Pen",
+        "description": "The Wolf Pen allows you to recruit Wolf Raiders.",
+        "cost": {
+          "WOOD_PILE": 5,
+          "ORE_PILE": 5,
+          "GOLD_PILE": 1000
+        },
+        "requires": ["WOLF_PEN", "UPG_GOBLIN_BARRACKS"],
+        "creature": "WOLF_RAIDER",
+        "upgrades": "WOLF_PEN"
+      },
+      "ORC_TOWER": {
+        "name": "Orc Tower",
+        "description": "The Orc Tower allows you to recruit Orcs.",
+        "cost": {
+          "WOOD_PILE": 5,
+          "ORE_PILE": 5,
+          "GOLD_PILE": 1000
+        },
+        "requires": ["GOBLIN_BARRACKS"],
+        "creature": "ORC"
+      },
+      "UPG_ORC_TOWER": {
+        "name": "Upg. Orc Tower",
+        "description": "The Orc Tower allows you to recruit Orc Chieftains.",
+        "cost": {
+          "WOOD_PILE": 2,
+          "ORE_PILE": 2,
+          "GOLD_PILE": 1000
+        },
+        "requires": ["ORC_TOWER", "BLACKSMITH"],
+        "creature": "ORC_CHIEFTAIN",
+        "upgrades": "ORC_TOWER"
+      },
+      "OGRE_FORT": {
+        "name": "Ogre Fort",
+        "description": "The Ogre Fort allows you to recruit Ogres.",
+        "cost": {
+          "WOOD_PILE": 20,
+          "GOLD_PILE": 2000
+        },
+        "requires": ["ORC_TOWER"],
+        "creature": "OGRE"
+      },
+      "UPG_OGRE_FORT": {
+        "name": "Upg. Ogre Fort",
+        "description": "The Ogre Fort allows you to recruit Ogre Magi.",
+        "cost": {
+          "WOOD_PILE": 5,
+          "ORE_PILE": 5,
+          "GEMS_PILE": 5,
+          "GOLD_PILE": 2000
+        },
+        "requires": ["OGRE_FORT", "MAGE_GUILD_1"],
+        "creature": "OGRE_MAGE",
+        "upgrades": "OGRE_FORT"
+      },
+      "CLIFF_NEST": {
+        "name": "Cliff Nest",
+        "description": "The Cliff Nest allows you to recruit Rocs.",
+        "cost": {
+          "ORE_PILE": 10,
+          "GOLD_PILE": 2500
+        },
+        "requires": ["WOLF_PEN"],
+        "creature": "ROC"
+      },
+      "UPG_CLIFF_NEST": {
+        "name": "Upg. Cliff Nest",
+        "description": "The Cliff Nest allows you to recruit Thunderbirds.",
+        "cost": {
+          "WOOD_PILE": 5,
+          "ORE_PILE": 5,
+          "GOLD_PILE": 2000
+        },
+        "requires": ["CLIFF_NEST"],
+        "creature": "THUNDERBIRD",
+        "upgrades": "CLIFF_NEST"
+      },
+      "CYCLOPS_CAVE": {
+        "name": "Cyclops Cave",
+        "description": "The Cyclops Cave allows you to recruit Cyclopes.",
+        "cost": {
+          "ORE_PILE": 20,
+          "CRYSTAL_PILE": 20,
+          "GOLD_PILE": 3500
+        },
+        "requires": ["OGRE_FORT"],
+        "creature": "CYCLOPS"
+      },
+      "UPG_CYCLOPS_CAVE": {
+        "name": "Upg. Cyclops Cave",
+        "description": "The Cyclops Cave allows you to recruit Cyclops Kings.",
+        "cost": {
+          "WOOD_PILE": 5,
+          "ORE_PILE": 5,
+          "GOLD_PILE": 3000
+        },
+        "requires": ["CYCLOPS_CAVE"],
+        "creature": "CYCLOPS_KING",
+        "upgrades": "CYCLOPS_CAVE"
+      },
+      "BEHEMOTH_LAIR": {
+        "name": "Behemoth Lair",
+        "description": "The Behemoth Lair allows you to recruit Behemoths.",
+        "cost": {
+          "WOOD_PILE": 10,
+          "ORE_PILE": 10,
+          "CRYSTAL_PILE": 10,
+          "GOLD_PILE": 10000
+        },
+        "requires": ["CLIFF_NEST"],
+        "creature": "BEHEMOTH"
+      },
+      "UPG_BEHEMOTH_LAIR": {
+        "name": "Upg. Behemoth Lair",
+        "description": "The Behemoth Lair allows you to recruit Ancient Behemoths.",
+        "cost": {
+          "WOOD_PILE": 10,
+          "ORE_PILE": 10,
+          "CRYSTAL_PILE": 20,
+          "GOLD_PILE": 15000
+        },
+        "requires": ["BEHEMOTH_LAIR"],
+        "creature": "ANCIENT_BEHEMOTH",
+        "upgrades": "BEHEMOTH_LAIR"
+      },
+      "MESS_HALL": {
+        "name": "Mess Hall",
+        "description": "The Mess Hall increases Goblin production by 8 per week.",
+        "cost": {
+          "GOLD_PILE": 1000
+        },
+        "requires": ["GOBLIN_BARRACKS"],
+        "structure": false,
+        "horde": {
+          "tier": 1,
+          "amount": 8
+        }
+      },
+      "HALL_OF_VALHALLA": {
+        "name": "Hall of Valhalla",
+        "cost": {
+          "GOLD_PILE": 1000
+        },
+        "requires": ["FORT"],
+        "description": "The Hall of Valhalla increases the Attack skill of any visiting hero by +1.",
+        "visit": {
+          "visits": "oncePerHero",
+          "rewards": [
+            {
+              "type": "primarySkills",
+              "attack": 1
+            }
+          ],
+          "messages": {
+            "gives": "Some time spent at the Hall of Valhalla allows you to learn more effective combat skills (+1 Attack Skill)."
+          }
+        }
+      },
+      "ESCAPE_TUNNEL": {
+        "name": "Escape Tunnel",
+        "cost": {
+          "WOOD_PILE": 5,
+          "ORE_PILE": 5,
+          "GOLD_PILE": 2000
+        },
+        "requires": ["FORT"],
+        "description": "The Escape Tunnel allows a garrison hero to flee from defending against a siege.",
+        "defenderMayRetreat": true
+      },
+      "BALLISTA_YARD": {
+        "name": "Ballista Yard",
+        "cost": {
+          "WOOD_PILE": 5,
+          "GOLD_PILE": 1000
+        },
+        "requires": ["BLACKSMITH"],
+        "description": "This Blacksmith upgrade provides your armies with ballistas.",
+        "warMachine": "BALLISTA"
+      },
+      "FREELANCERS_GUILD": {
+        "name": "Freelancer's Guild",
+        "cost": {
+          "GOLD_PILE": 1000
+        },
+        "requires": ["MARKETPLACE"],
+        "description": "The Freelancer's Guild allows you to trade creatures for resources.",
+        "market": "creatures"
+      },
+      "GRAIL": {
+        "name": "Warlords' Monument",
+        "description": "The presence of the Warlords' Monument increases weekly creature generation by 50% and provides your kingdom with an additional 5000 gold each day."
+      }
+    },
+    "hall": [
+      [
+        ["VILLAGE_HALL", "TOWN_HALL", "CITY_HALL", "CAPITOL"],
+        ["FORT", "CITADEL", "CASTLE"],
+        ["TAVERN"],
+        ["BLACKSMITH"]
+      ],
+      [
+        ["MARKETPLACE", "RESOURCE_SILO"],
+        ["MAGE_GUILD_1", "MAGE_GUILD_2", "MAGE_GUILD_3"],
+        ["HALL_OF_VALHALLA"],
+        ["ESCAPE_TUNNEL"]
+      ],
+      [["FREELANCERS_GUILD"], ["BALLISTA_YARD"], ["MESS_HALL"]],
+      [
+        ["GOBLIN_BARRACKS", "UPG_GOBLIN_BARRACKS"],
+        ["WOLF_PEN", "UPG_WOLF_PEN"],
+        ["ORC_TOWER", "UPG_ORC_TOWER"],
+        ["OGRE_FORT", "UPG_OGRE_FORT"]
+      ],
+      [
+        ["CLIFF_NEST", "UPG_CLIFF_NEST"],
+        ["CYCLOPS_CAVE", "UPG_CYCLOPS_CAVE"],
+        ["BEHEMOTH_LAIR", "UPG_BEHEMOTH_LAIR"]
+      ]
+    ],
+    "picture": {
+      "BEHEMOTH_LAIR": {
+        "x": 604,
+        "y": 0,
+        "z": -2
+      },
+      "UPG_BEHEMOTH_LAIR": {
+        "x": 604,
+        "y": 0,
+        "z": -2
+      },
+      "CLIFF_NEST": {
+        "x": 137,
+        "y": 30,
+        "z": -1
+      },
+      "UPG_CLIFF_NEST": {
+        "x": 129,
+        "y": 15,
+        "z": -1
+      },
+      "HALL_OF_VALHALLA": {
+        "x": 313,
+        "y": 13,
+        "z": -1
+      },
+      "ESCAPE_TUNNEL": {
+        "x": 550,
+        "y": 229,
+        "z": 0
+      },
+      "MAGE_GUILD_1": {
+        "x": 473,
+        "y": 67,
+        "z": 0
+      },
+      "MAGE_GUILD_2": {
+        "x": 473,
+        "y": 37,
+        "z": 0
+      },
+      "MAGE_GUILD_3": {
+        "x": 473,
+        "y": 1,
+        "z": 0
+      },
+      "CYCLOPS_CAVE": {
+        "x": 622,
+        "y": 160,
+        "z": 0
+      },
+      "UPG_CYCLOPS_CAVE": {
+        "x": 616,
+        "y": 93,
+        "z": 0
+      },
+      "OGRE_FORT": {
+        "x": 197,
+        "y": 204,
+        "z": 1
+      },
+      "UPG_OGRE_FORT": {
+        "x": 197,
+        "y": 137,
+        "z": 1
+      },
+      "FORT": {
+        "x": 402,
+        "y": 148,
+        "z": 1
+      },
+      "CITADEL": {
+        "x": 402,
+        "y": 114,
+        "z": 1
+      },
+      "CASTLE": {
+        "x": 402,
+        "y": 114,
+        "z": 1
+      },
+      "VILLAGE_HALL": {
+        "x": 0,
+        "y": 259,
+        "z": 2
+      },
+      "TOWN_HALL": {
+        "x": 0,
+        "y": 225,
+        "z": 2
+      },
+      "CITY_HALL": {
+        "x": 0,
+        "y": 201,
+        "z": 2
+      },
+      "CAPITOL": {
+        "x": 0,
+        "y": 148,
+        "z": 2
+      },
+      "ORC_TOWER": {
+        "x": 566,
+        "y": 232,
+        "z": 2
+      },
+      "UPG_ORC_TOWER": {
+        "x": 566,
+        "y": 158,
+        "z": 2
+      },
+      "WOLF_PEN": {
+        "x": 266,
+        "y": 246,
+        "z": 3
+      },
+      "UPG_WOLF_PEN": {
+        "x": 266,
+        "y": 225,
+        "z": 3
+      },
+      "GOBLIN_BARRACKS": {
+        "x": 373,
+        "y": 239,
+        "z": 3
+      },
+      "UPG_GOBLIN_BARRACKS": {
+        "x": 373,
+        "y": 220,
+        "z": 3
+      },
+      "MESS_HALL": {
+        "x": 373,
+        "y": 239,
+        "z": 4
+      },
+      "RESOURCE_SILO": {
+        "x": 458,
+        "y": 248,
+        "z": 4
+      },
+      "TAVERN": {
+        "x": 170,
+        "y": 280,
+        "z": 5
+      },
+      "MARKETPLACE": {
+        "x": 397,
+        "y": 308,
+        "z": 5
+      },
+      "BLACKSMITH": {
+        "x": 660,
+        "y": 286,
+        "z": 5
+      },
+      "BALLISTA_YARD": {
+        "x": 617,
+        "y": 286,
+        "z": 6
+      },
+      "FREELANCERS_GUILD": {
+        "x": 473,
+        "y": 282,
+        "z": 5
+      },
+      "GRAIL": { "x": 321, "y": 105, "z": 3 }
+    }
+  },
+  "FORTRESS": {
+    "name": "Fortress",
+    "moat": {
+      "name": "Moat",
+      "from": "CITADEL",
+      "damage": 90,
+      "defensePenalty": 3,
+      "stopsWalkers": true,
+      "hitsOnEntering": true,
+      "hitsAsTurnStarts": true,
+      "affects": ["attacker", "defender"],
+      "hexes": [
+        { "row": 0, "column": 9 },
+        { "row": 0, "column": 10 },
+        { "row": 1, "column": 9 },
+        { "row": 1, "column": 10 },
+        { "row": 2, "column": 8 },
+        { "row": 2, "column": 9 },
+        { "row": 3, "column": 8 },
+        { "row": 3, "column": 9 },
+        { "row": 4, "column": 7 },
+        { "row": 4, "column": 8 },
+        { "row": 5, "column": 8 },
+        { "row": 6, "column": 7 },
+        { "row": 6, "column": 8 },
+        { "row": 7, "column": 8 },
+        { "row": 7, "column": 9 },
+        { "row": 8, "column": 8 },
+        { "row": 8, "column": 9 },
+        { "row": 9, "column": 9 },
+        { "row": 9, "column": 10 },
+        { "row": 10, "column": 9 },
+        { "row": 10, "column": 10 }
+      ]
+    },
+    "arrowTowers": [
+      {
+        "tower": "KEEP",
+        "name": "Main Building",
+        "aimedAs": "keep",
+        "from": "CITADEL",
+        "damage": { "min": 10, "max": 20 },
+        "perStructure": { "min": 2, "max": 4 },
+        "hitPoints": 2,
+        "hex": { "row": 5, "column": 15 }
+      },
+      {
+        "tower": "UPPER_TOWER",
+        "name": "Upper Tower",
+        "aimedAs": "tower",
+        "from": "CASTLE",
+        "damage": { "min": 6, "max": 12 },
+        "perStructure": { "min": 2, "max": 4 },
+        "hitPoints": 2,
+        "halfTheStructures": true,
+        "hex": { "row": 0, "column": 11 },
+        "stands": "above"
+      },
+      {
+        "tower": "LOWER_TOWER",
+        "name": "Lower Tower",
+        "aimedAs": "tower",
+        "from": "CASTLE",
+        "damage": { "min": 6, "max": 12 },
+        "perStructure": { "min": 2, "max": 4 },
+        "hitPoints": 2,
+        "halfTheStructures": true,
+        "hex": { "row": 10, "column": 11 },
+        "stands": "below"
+      }
+    ],
+    "buildings": {
+      "BLACKSMITH": {
+        "description": "The Blacksmith provides your armies with First Aid Tents.",
+        "warMachine": "FIRST_AID_TENT"
+      },
+      "RESOURCE_SILO": {
+        "description": "The Resource Silo provides you with an additional +1 wood and +1 ore each day.",
+        "income": { "WOOD_PILE": 1, "ORE_PILE": 1 }
+      },
+      "GNOLL_HUT": {
+        "name": "Gnoll Hut",
+        "description": "The Gnoll Hut allows you to recruit Gnolls.",
+        "cost": { "WOOD_PILE": 10, "GOLD_PILE": 400 },
+        "requires": ["FORT"],
+        "creature": "GNOLL"
+      },
+      "UPG_GNOLL_HUT": {
+        "name": "Upg. Gnoll Hut",
+        "description": "The Gnoll Hut allows you to recruit Gnoll Marauders.",
+        "cost": { "WOOD_PILE": 10, "GOLD_PILE": 1000 },
+        "requires": ["GNOLL_HUT", "TAVERN"],
+        "creature": "GNOLL_MARAUDER",
+        "upgrades": "GNOLL_HUT"
+      },
+      "LIZARD_DEN": {
+        "name": "Lizard Den",
+        "description": "The Lizard Den allows you to recruit Lizardmen.",
+        "cost": { "WOOD_PILE": 5, "GOLD_PILE": 1000 },
+        "requires": ["GNOLL_HUT"],
+        "creature": "LIZARDMAN"
+      },
+      "UPG_LIZARD_DEN": {
+        "name": "Upg. Lizard Den",
+        "description": "The Lizard Den allows you to recruit Lizard Warriors.",
+        "cost": { "WOOD_PILE": 5, "GOLD_PILE": 1000 },
+        "requires": ["LIZARD_DEN"],
+        "creature": "LIZARD_WARRIOR",
+        "upgrades": "LIZARD_DEN"
+      },
+      "SERPENT_FLY_HIVE": {
+        "name": "Serpent Fly Hive",
+        "description": "The Serpent Fly Hive allows you to recruit Serpent Flies.",
+        "cost": { "WOOD_PILE": 5, "MERCURY_PILE": 2, "SULFUR_PILE": 2, "GOLD_PILE": 1000 },
+        "requires": ["GNOLL_HUT"],
+        "creature": "SERPENT_FLY"
+      },
+      "UPG_SERPENT_FLY_HIVE": {
+        "name": "Upg. Serpent Fly Hive",
+        "description": "The Serpent Fly Hive allows you to recruit Dragon Flies.",
+        "cost": { "MERCURY_PILE": 2, "SULFUR_PILE": 2, "GOLD_PILE": 1000 },
+        "requires": ["SERPENT_FLY_HIVE"],
+        "creature": "DRAGON_FLY",
+        "upgrades": "SERPENT_FLY_HIVE"
+      },
+      "BASILISK_PIT": {
+        "name": "Basilisk Pit",
+        "description": "The Basilisk Pit allows you to recruit Basilisks.",
+        "cost": { "WOOD_PILE": 5, "ORE_PILE": 10, "GOLD_PILE": 2000 },
+        "requires": ["SERPENT_FLY_HIVE"],
+        "creature": "BASILISK"
+      },
+      "UPG_BASILISK_PIT": {
+        "name": "Upg. Basilisk Pit",
+        "description": "The Basilisk Pit allows you to recruit Greater Basilisks.",
+        "cost": { "WOOD_PILE": 5, "ORE_PILE": 5, "GOLD_PILE": 2000 },
+        "requires": ["BASILISK_PIT"],
+        "creature": "GREATER_BASILISK",
+        "upgrades": "BASILISK_PIT"
+      },
+      "GORGON_LAIR": {
+        "name": "Gorgon Lair",
+        "description": "The Gorgon Lair allows you to recruit Gorgons.",
+        "cost": {
+          "WOOD_PILE": 10,
+          "ORE_PILE": 10,
+          "MERCURY_PILE": 5,
+          "SULFUR_PILE": 5,
+          "GOLD_PILE": 2500
+        },
+        "requires": ["LIZARD_DEN", "SERPENT_FLY_HIVE"],
+        "creature": "GORGON"
+      },
+      "UPG_GORGON_LAIR": {
+        "name": "Upg. Gorgon Lair",
+        "description": "The Gorgon Lair allows you to recruit Mighty Gorgons.",
+        "cost": { "WOOD_PILE": 5, "ORE_PILE": 5, "GOLD_PILE": 2000 },
+        "requires": ["GORGON_LAIR", "RESOURCE_SILO"],
+        "creature": "MIGHTY_GORGON",
+        "upgrades": "GORGON_LAIR"
+      },
+      "WYVERN_NEST": {
+        "name": "Wyvern Nest",
+        "description": "The Wyvern Nest allows you to recruit Wyverns.",
+        "cost": { "WOOD_PILE": 15, "GOLD_PILE": 3500 },
+        "requires": ["LIZARD_DEN"],
+        "creature": "WYVERN"
+      },
+      "UPG_WYVERN_NEST": {
+        "name": "Upg. Wyvern Nest",
+        "description": "The Wyvern Nest allows you to recruit Wyvern Monarchs.",
+        "cost": { "WOOD_PILE": 10, "MERCURY_PILE": 10, "GOLD_PILE": 3000 },
+        "requires": ["WYVERN_NEST"],
+        "creature": "WYVERN_MONARCH",
+        "upgrades": "WYVERN_NEST"
+      },
+      "HYDRA_POND": {
+        "name": "Hydra Pond",
+        "description": "The Hydra Pond allows you to recruit Hydras.",
+        "cost": { "WOOD_PILE": 10, "ORE_PILE": 10, "SULFUR_PILE": 10, "GOLD_PILE": 10000 },
+        "requires": ["BASILISK_PIT", "WYVERN_NEST"],
+        "creature": "HYDRA"
+      },
+      "UPG_HYDRA_POND": {
+        "name": "Upg. Hydra Pond",
+        "description": "The Hydra Pond allows you to recruit Chaos Hydras.",
+        "cost": { "WOOD_PILE": 10, "ORE_PILE": 10, "SULFUR_PILE": 20, "GOLD_PILE": 15000 },
+        "requires": ["HYDRA_POND"],
+        "creature": "CHAOS_HYDRA",
+        "upgrades": "HYDRA_POND"
+      },
+      "CAPTAINS_QUARTERS": {
+        "name": "Captain's Quarters",
+        "description": "The Captain's Quarters increase Gnoll production by 6 per week.",
+        "cost": { "GOLD_PILE": 1000 },
+        "requires": ["GNOLL_HUT"],
+        "structure": false,
+        "horde": { "tier": 1, "amount": 6 }
+      },
+      "GLYPHS_OF_FEAR": {
+        "name": "Glyphs of Fear",
+        "cost": { "GOLD_PILE": 1000 },
+        "requires": ["FORT"],
+        "description": "The Glyphs of Fear add +2 to a garrison hero's defense skill when defending against a siege.",
+        "defenderBonuses": { "attack": 2 }
+      },
+      "BLOOD_OBELISK": {
+        "name": "Blood Obelisk",
+        "cost": { "GOLD_PILE": 1000 },
+        "requires": ["GLYPHS_OF_FEAR"],
+        "description": "The presence of a Blood Obelisk adds +2 to a garrison hero's attack skill when defending against a siege.",
+        "defenderBonuses": { "defense": 2 }
+      },
+      "CAGE_OF_WARLORDS": {
+        "name": "Cage of Warlords",
+        "cost": { "GOLD_PILE": 1000 },
+        "requires": ["TOWN_HALL", "GLYPHS_OF_FEAR"],
+        "description": "The Cage of Warlords increases the Defense strength of any visiting hero by +1.",
+        "visit": {
+          "visits": "oncePerHero",
+          "rewards": [{ "type": "primarySkills", "defense": 1 }],
+          "messages": {
+            "gives": "Spending time in the Cage of Warlords, the experienced warriors therein teach you additional defensive skills (+1 Defense)."
+          }
+        }
+      },
+      "GRAIL": {
+        "name": "Carnivorous Plant",
+        "description": "The presence of the Carnivorous Plant increases weekly creature generation by 50% and provides your kingdom with an additional 5000 gold each day."
+      }
+    },
+    "hall": [
+      [
+        ["VILLAGE_HALL", "TOWN_HALL", "CITY_HALL", "CAPITOL"],
+        ["FORT", "CITADEL", "CASTLE"],
+        ["TAVERN"],
+        ["BLACKSMITH"]
+      ],
+      [["MARKETPLACE", "RESOURCE_SILO"], ["MAGE_GUILD_1", "MAGE_GUILD_2", "MAGE_GUILD_3"]],
+      [["CAGE_OF_WARLORDS"], ["GLYPHS_OF_FEAR", "BLOOD_OBELISK"], ["CAPTAINS_QUARTERS"]],
+      [
+        ["GNOLL_HUT", "UPG_GNOLL_HUT"],
+        ["LIZARD_DEN", "UPG_LIZARD_DEN"],
+        ["SERPENT_FLY_HIVE", "UPG_SERPENT_FLY_HIVE"],
+        ["BASILISK_PIT", "UPG_BASILISK_PIT"]
+      ],
+      [
+        ["GORGON_LAIR", "UPG_GORGON_LAIR"],
+        ["WYVERN_NEST", "UPG_WYVERN_NEST"],
+        ["HYDRA_POND", "UPG_HYDRA_POND"]
+      ]
+    ],
+    "picture": {
+      "GNOLL_HUT": { "x": 641, "y": 168, "z": 1 },
+      "UPG_GNOLL_HUT": { "x": 641, "y": 107, "z": 1 },
+      "LIZARD_DEN": { "x": 141, "y": 178, "z": 0 },
+      "UPG_LIZARD_DEN": { "x": 125, "y": 163, "z": 0 },
+      "SERPENT_FLY_HIVE": { "x": 192, "y": 85, "z": 0 },
+      "UPG_SERPENT_FLY_HIVE": { "x": 159, "y": 19, "z": 0 },
+      "BASILISK_PIT": { "x": 0, "y": 292, "z": 1 },
+      "UPG_BASILISK_PIT": { "x": 0, "y": 257, "z": 1 },
+      "GORGON_LAIR": { "x": 15, "y": 127, "z": -2 },
+      "UPG_GORGON_LAIR": { "x": 15, "y": 69, "z": -2 },
+      "WYVERN_NEST": { "x": 0, "y": 4, "z": 0 },
+      "UPG_WYVERN_NEST": { "x": 0, "y": 4, "z": 0 },
+      "HYDRA_POND": { "x": 612, "y": 291, "z": 5 },
+      "UPG_HYDRA_POND": { "x": 587, "y": 263, "z": 5 },
+      "CAPTAINS_QUARTERS": { "x": 641, "y": 121, "z": 1 },
+      "CAGE_OF_WARLORDS": { "x": 703, "y": 36, "z": 0 },
+      "GLYPHS_OF_FEAR": { "x": 341, "y": 174, "z": 0 },
+      "BLOOD_OBELISK": { "x": 349, "y": 79, "z": -3 },
+      "MAGE_GUILD_1": { "x": 0, "y": 200, "z": -1 },
+      "MAGE_GUILD_2": { "x": 0, "y": 177, "z": -1 },
+      "MAGE_GUILD_3": { "x": 0, "y": 135, "z": -1 },
+      "TAVERN": { "x": 634, "y": 219, "z": 3 },
+      "FORT": { "x": 368, "y": 118, "z": -2 },
+      "CITADEL": { "x": 368, "y": 98, "z": -2 },
+      "CASTLE": { "x": 368, "y": 55, "z": -2 },
+      "VILLAGE_HALL": { "x": 166, "y": 128, "z": 3 },
+      "TOWN_HALL": { "x": 166, "y": 97, "z": 3 },
+      "CITY_HALL": { "x": 166, "y": 51, "z": 3 },
+      "CAPITOL": { "x": 166, "y": 2, "z": 3 },
+      "MARKETPLACE": { "x": 382, "y": 219, "z": 4 },
+      "RESOURCE_SILO": { "x": 448, "y": 210, "z": 2 },
+      "BLACKSMITH": { "x": 360, "y": 160, "z": 1 },
+      "GRAIL": { "x": 468, "y": 260, "z": 5 }
+    }
+  },
+  "CONFLUX": {
+    "name": "Conflux",
+    "moat": {
+      "name": "Moat",
+      "from": "CITADEL",
+      "damage": 70,
+      "defensePenalty": 3,
+      "stopsWalkers": true,
+      "hitsOnEntering": true,
+      "hitsAsTurnStarts": true,
+      "affects": ["attacker", "defender"],
+      "hexes": [
+        {
+          "row": 0,
+          "column": 10
+        },
+        {
+          "row": 1,
+          "column": 10
+        },
+        {
+          "row": 2,
+          "column": 9
+        },
+        {
+          "row": 3,
+          "column": 9
+        },
+        {
+          "row": 4,
+          "column": 8
+        },
+        {
+          "row": 6,
+          "column": 8
+        },
+        {
+          "row": 7,
+          "column": 9
+        },
+        {
+          "row": 8,
+          "column": 9
+        },
+        {
+          "row": 9,
+          "column": 10
+        },
+        {
+          "row": 10,
+          "column": 10
+        }
+      ]
+    },
+    "arrowTowers": [
+      {
+        "tower": "KEEP",
+        "name": "Keep",
+        "aimedAs": "keep",
+        "from": "CITADEL",
+        "damage": {
+          "min": 10,
+          "max": 20
+        },
+        "perStructure": {
+          "min": 2,
+          "max": 4
+        },
+        "hitPoints": 2,
+        "hex": {
+          "row": 5,
+          "column": 15
+        }
+      },
+      {
+        "tower": "UPPER_TOWER",
+        "name": "Upper Tower",
+        "aimedAs": "tower",
+        "from": "CASTLE",
+        "damage": {
+          "min": 6,
+          "max": 12
+        },
+        "perStructure": {
+          "min": 2,
+          "max": 4
+        },
+        "hitPoints": 2,
+        "halfTheStructures": true,
+        "hex": {
+          "row": 0,
+          "column": 11
+        },
+        "stands": "above"
+      },
+      {
+        "tower": "LOWER_TOWER",
+        "name": "Lower Tower",
+        "aimedAs": "tower",
+        "from": "CASTLE",
+        "damage": {
+          "min": 6,
+          "max": 12
+        },
+        "perStructure": {
+          "min": 2,
+          "max": 4
+        },
+        "hitPoints": 2,
+        "halfTheStructures": true,
+        "hex": {
+          "row": 10,
+          "column": 11
+        },
+        "stands": "below"
+      }
+    ],
+    "buildings": {
+      "BLACKSMITH": {
+        "description": "The Blacksmith provides your armies with Ballistas.",
+        "warMachine": "BALLISTA"
+      },
+      "RESOURCE_SILO": {
+        "description": "The Resource Silo provides you with an additional +1 mercury each day.",
+        "income": {
+          "MERCURY_PILE": 1
+        }
+      },
+      "MAGIC_LANTERN": {
+        "name": "Magic Lantern",
+        "description": "The Magic Lantern allows you to recruit Pixies.",
+        "cost": {
+          "WOOD_PILE": 5,
+          "ORE_PILE": 5,
+          "GOLD_PILE": 300
+        },
+        "requires": ["FORT"],
+        "creature": "PIXIE"
+      },
+      "UPG_MAGIC_LANTERN": {
+        "name": "Upg. Magic Lantern",
+        "description": "The Magic Lantern allows you to recruit Sprites.",
+        "cost": {
+          "GOLD_PILE": 1000
+        },
+        "requires": ["MAGIC_LANTERN"],
+        "creature": "SPRITE",
+        "upgrades": "MAGIC_LANTERN"
+      },
+      "ALTAR_OF_AIR": {
+        "name": "Altar of Air",
+        "description": "The Altar of Air allows you to recruit Air Elementals.",
+        "cost": {
+          "ORE_PILE": 5,
+          "GOLD_PILE": 1500
+        },
+        "requires": ["MAGIC_LANTERN", "MAGE_GUILD_1"],
+        "creature": "AIR_ELEMENTAL"
+      },
+      "UPG_ALTAR_OF_AIR": {
+        "name": "Upg. Altar of Air",
+        "description": "The Altar of Air allows you to recruit Storm Elementals.",
+        "cost": {
+          "WOOD_PILE": 2,
+          "MERCURY_PILE": 2,
+          "GEMS_PILE": 2,
+          "GOLD_PILE": 1500
+        },
+        "requires": ["ALTAR_OF_AIR"],
+        "creature": "STORM_ELEMENTAL",
+        "upgrades": "ALTAR_OF_AIR"
+      },
+      "ALTAR_OF_WATER": {
+        "name": "Altar of Water",
+        "description": "The Altar of Water allows you to recruit Water Elementals.",
+        "cost": {
+          "ORE_PILE": 5,
+          "GOLD_PILE": 1500
+        },
+        "requires": ["MAGIC_LANTERN", "MAGE_GUILD_1"],
+        "creature": "WATER_ELEMENTAL"
+      },
+      "UPG_ALTAR_OF_WATER": {
+        "name": "Upg. Altar of Water",
+        "description": "The Altar of Water allows you to recruit Ice Elementals.",
+        "cost": {
+          "ORE_PILE": 5,
+          "MERCURY_PILE": 5,
+          "GOLD_PILE": 2000
+        },
+        "requires": ["ALTAR_OF_WATER"],
+        "creature": "ICE_ELEMENTAL",
+        "upgrades": "ALTAR_OF_WATER"
+      },
+      "ALTAR_OF_FIRE": {
+        "name": "Altar of Fire",
+        "description": "The Altar of Fire allows you to recruit Fire Elementals.",
+        "cost": {
+          "WOOD_PILE": 5,
+          "ORE_PILE": 5,
+          "GOLD_PILE": 2000
+        },
+        "requires": ["ALTAR_OF_AIR"],
+        "creature": "FIRE_ELEMENTAL"
+      },
+      "UPG_ALTAR_OF_FIRE": {
+        "name": "Upg. Altar of Fire",
+        "description": "The Altar of Fire allows you to recruit Energy Elementals.",
+        "cost": {
+          "ORE_PILE": 5,
+          "MERCURY_PILE": 5,
+          "GOLD_PILE": 2000
+        },
+        "requires": ["ALTAR_OF_FIRE", "UPG_ALTAR_OF_AIR"],
+        "creature": "ENERGY_ELEMENTAL",
+        "upgrades": "ALTAR_OF_FIRE"
+      },
+      "ALTAR_OF_EARTH": {
+        "name": "Altar of Earth",
+        "description": "The Altar of Earth allows you to recruit Earth Elementals.",
+        "cost": {
+          "ORE_PILE": 10,
+          "GOLD_PILE": 2000
+        },
+        "requires": ["ALTAR_OF_WATER"],
+        "creature": "EARTH_ELEMENTAL"
+      },
+      "UPG_ALTAR_OF_EARTH": {
+        "name": "Upg. Altar of Earth",
+        "description": "The Altar of Earth allows you to recruit Magma Elementals.",
+        "cost": {
+          "SULFUR_PILE": 5,
+          "GOLD_PILE": 1000
+        },
+        "requires": ["ALTAR_OF_EARTH"],
+        "creature": "MAGMA_ELEMENTAL",
+        "upgrades": "ALTAR_OF_EARTH"
+      },
+      "ALTAR_OF_THOUGHT": {
+        "name": "Altar of Thought",
+        "description": "The Altar of Thought allows you to recruit Psychic Elementals.",
+        "cost": {
+          "WOOD_PILE": 5,
+          "ORE_PILE": 5,
+          "MERCURY_PILE": 2,
+          "SULFUR_PILE": 2,
+          "CRYSTAL_PILE": 2,
+          "GEMS_PILE": 2,
+          "GOLD_PILE": 3000
+        },
+        "requires": ["ALTAR_OF_FIRE", "ALTAR_OF_EARTH"],
+        "creature": "PSYCHIC_ELEMENTAL"
+      },
+      "UPG_ALTAR_OF_THOUGHT": {
+        "name": "Upg. Altar of Thought",
+        "description": "The Altar of Thought allows you to recruit Magic Elementals.",
+        "cost": {
+          "MERCURY_PILE": 3,
+          "SULFUR_PILE": 3,
+          "CRYSTAL_PILE": 3,
+          "GEMS_PILE": 3,
+          "GOLD_PILE": 3000
+        },
+        "requires": ["ALTAR_OF_THOUGHT", "MAGE_GUILD_2"],
+        "creature": "MAGIC_ELEMENTAL",
+        "upgrades": "ALTAR_OF_THOUGHT"
+      },
+      "PYRE": {
+        "name": "Pyre",
+        "description": "The Pyre allows you to recruit Firebirds.",
+        "cost": {
+          "WOOD_PILE": 10,
+          "ORE_PILE": 10,
+          "MERCURY_PILE": 10,
+          "GOLD_PILE": 10000
+        },
+        "requires": ["ALTAR_OF_THOUGHT"],
+        "creature": "FIREBIRD"
+      },
+      "UPG_PYRE": {
+        "name": "Upg. Pyre",
+        "description": "The Pyre allows you to recruit Phoenixes.",
+        "cost": {
+          "WOOD_PILE": 10,
+          "ORE_PILE": 10,
+          "MERCURY_PILE": 20,
+          "GOLD_PILE": 15000
+        },
+        "requires": ["PYRE"],
+        "creature": "PHOENIX",
+        "upgrades": "PYRE"
+      },
+      "MAGIC_UNIVERSITY": {
+        "name": "Magic University",
+        "description": "At the Magic University, you can pay to learn any, or all, of the four schools of magic.",
+        "cost": {
+          "WOOD_PILE": 10,
+          "ORE_PILE": 10,
+          "GOLD_PILE": 5000
+        },
+        "requires": ["MAGE_GUILD_1"],
+        "university": ["AIR_MAGIC", "FIRE_MAGIC", "EARTH_MAGIC", "WATER_MAGIC"]
+      },
+      "GARDEN_OF_LIFE": {
+        "name": "Garden of Life",
+        "description": "The Garden of Life increases Pixie production by 10 per week.",
+        "cost": {
+          "GOLD_PILE": 1000
+        },
+        "requires": ["MAGIC_LANTERN"],
+        "structure": false,
+        "horde": {
+          "tier": 1,
+          "amount": 10
+        }
+      },
+      "GRAIL": {
+        "name": "Aurora Borealis",
+        "description": "The presence of the Aurora Borealis increases weekly creature generation by 50% and provides your kingdom with an additional 5000 gold each day."
+      }
+    },
+    "hall": [
+      [
+        ["VILLAGE_HALL", "TOWN_HALL", "CITY_HALL", "CAPITOL"],
+        ["FORT", "CITADEL", "CASTLE"],
+        ["TAVERN"],
+        ["BLACKSMITH"]
+      ],
+      [
+        ["MARKETPLACE", "RESOURCE_SILO"],
+        ["MAGE_GUILD_1", "MAGE_GUILD_2", "MAGE_GUILD_3", "MAGE_GUILD_4", "MAGE_GUILD_5"]
+      ],
+      [["MAGIC_UNIVERSITY"], ["GARDEN_OF_LIFE"]],
+      [
+        ["MAGIC_LANTERN", "UPG_MAGIC_LANTERN"],
+        ["ALTAR_OF_AIR", "UPG_ALTAR_OF_AIR"],
+        ["ALTAR_OF_WATER", "UPG_ALTAR_OF_WATER"],
+        ["ALTAR_OF_FIRE", "UPG_ALTAR_OF_FIRE"]
+      ],
+      [
+        ["ALTAR_OF_EARTH", "UPG_ALTAR_OF_EARTH"],
+        ["ALTAR_OF_THOUGHT", "UPG_ALTAR_OF_THOUGHT"],
+        ["PYRE", "UPG_PYRE"]
+      ]
+    ],
+    "picture": {
+      "MAGIC_LANTERN": {
+        "x": 689,
+        "y": 250,
+        "z": 9
+      },
+      "UPG_MAGIC_LANTERN": {
+        "x": 689,
+        "y": 250,
+        "z": 9
+      },
+      "ALTAR_OF_AIR": {
+        "x": 630,
+        "y": 50,
+        "z": 0
+      },
+      "UPG_ALTAR_OF_AIR": {
+        "x": 630,
+        "y": 50,
+        "z": 0
+      },
+      "ALTAR_OF_WATER": {
+        "x": 709,
+        "y": 210,
+        "z": 5
+      },
+      "UPG_ALTAR_OF_WATER": {
+        "x": 709,
+        "y": 210,
+        "z": 5
+      },
+      "ALTAR_OF_FIRE": {
+        "x": 108,
+        "y": 131,
+        "z": 1
+      },
+      "UPG_ALTAR_OF_FIRE": {
+        "x": 108,
+        "y": 131,
+        "z": 1
+      },
+      "ALTAR_OF_EARTH": {
+        "x": 264,
+        "y": 168,
+        "z": 0
+      },
+      "UPG_ALTAR_OF_EARTH": {
+        "x": 264,
+        "y": 168,
+        "z": 0
+      },
+      "ALTAR_OF_THOUGHT": {
+        "x": 394,
+        "y": 283,
+        "z": 9
+      },
+      "UPG_ALTAR_OF_THOUGHT": {
+        "x": 394,
+        "y": 283,
+        "z": 9
+      },
+      "PYRE": {
+        "x": 34,
+        "y": 16,
+        "z": 0
+      },
+      "UPG_PYRE": {
+        "x": 34,
+        "y": 0,
+        "z": 0
+      },
+      "MAGIC_UNIVERSITY": {
+        "x": 104,
+        "y": 170,
+        "z": 6
+      },
+      "GARDEN_OF_LIFE": {
+        "x": 689,
+        "y": 250,
+        "z": 9
+      },
+      "MAGE_GUILD_1": {
+        "x": 206,
+        "y": 58,
+        "z": 7
+      },
+      "MAGE_GUILD_2": {
+        "x": 206,
+        "y": 58,
+        "z": 7
+      },
+      "MAGE_GUILD_3": {
+        "x": 206,
+        "y": 58,
+        "z": 7
+      },
+      "MAGE_GUILD_4": {
+        "x": 206,
+        "y": 58,
+        "z": 7
+      },
+      "MAGE_GUILD_5": {
+        "x": 206,
+        "y": 58,
+        "z": 7
+      },
+      "TAVERN": {
+        "x": 553,
+        "y": 203,
+        "z": 7
+      },
+      "FORT": {
+        "x": 349,
+        "y": 101,
+        "z": 1
+      },
+      "CITADEL": {
+        "x": 349,
+        "y": 101,
+        "z": 1
+      },
+      "CASTLE": {
+        "x": 349,
+        "y": 101,
+        "z": 1
+      },
+      "VILLAGE_HALL": {
+        "x": -1,
+        "y": 164,
+        "z": 8
+      },
+      "TOWN_HALL": {
+        "x": 0,
+        "y": 165,
+        "z": 8
+      },
+      "CITY_HALL": {
+        "x": 0,
+        "y": 165,
+        "z": 8
+      },
+      "CAPITOL": {
+        "x": 0,
+        "y": 164,
+        "z": 8
+      },
+      "MARKETPLACE": {
+        "x": 347,
+        "y": 216,
+        "z": 8
+      },
+      "RESOURCE_SILO": {
+        "x": 372,
+        "y": 171,
+        "z": 7
+      },
+      "BLACKSMITH": {
+        "x": 449,
+        "y": 151,
+        "z": 5
+      },
+      "GRAIL": { "x": 307, "y": 2, "z": 0 }
     }
   }
 }

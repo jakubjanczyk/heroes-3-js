@@ -1,18 +1,26 @@
 import { createBus } from '../engine/bus.js'
 import { createEventLog } from '../engine/eventlog.js'
-import { createDisposer, createWorld, setupResetListener } from './boot-lifecycle.js'
+import { createSavedGames } from '../engine/saved-games.js'
+import {
+  createDisposer,
+  createGameRestart,
+  createWorld,
+  setupResetListener
+} from './boot-lifecycle.js'
 import {
   APP_COMMAND_APP_START,
   APP_COMMAND_GAME_SETUP_REQUESTED,
-  APP_UI_DEV_FOG_OF_WAR_CHANGED,
-  shouldPersistFactEvent
+  APP_UI_DEV_FOG_OF_WAR_CHANGED
 } from './events.js'
-import { createGameStateStore } from './game-state.js'
+import { createGameStateStore, savedFactTypes } from './game-state.js'
 import { heroesAppContent } from './heroes/content.js'
 import { createBusDevPanel } from './modules/dev/bus-dev-panel.js'
 import { createDevViewState } from './modules/dev/dev-view-state.js'
 import { registerModules } from './modules/register-modules.js'
+import { createReplayState } from './replay-state.js'
 import { restoreSession } from './restore-session.js'
+import { setupSavedGamesListeners } from './saved-games.js'
+import { createScreenState } from './screen-state.js'
 
 const MAX_MOVEMENT_POINTS = 1500
 
@@ -34,7 +42,15 @@ function composeBusLoggers(...loggers) {
   }
 }
 
-function setupAppBus({ busDebug, document, busLogger, appEventLog, store, devViewState }) {
+function setupAppBus({
+  busDebug,
+  document,
+  busLogger,
+  appEventLog,
+  savedFacts,
+  beforeDispatch,
+  devViewState
+}) {
   const busPanel = busDebug ? createBusDevPanel({ document }) : null
   const activeBusLogger = composeBusLoggers(busLogger, busPanel?.log)
 
@@ -42,8 +58,8 @@ function setupAppBus({ busDebug, document, busLogger, appEventLog, store, devVie
     debug: busDebug,
     log: activeBusLogger,
     eventLog: appEventLog,
-    shouldLogEvent: shouldPersistFactEvent,
-    beforeDispatch: store.apply
+    shouldLogEvent: (type) => savedFacts.has(type),
+    beforeDispatch
   })
 
   busPanel?.addToggle({
@@ -64,6 +80,7 @@ export async function bootApp({
   window = globalThis.window,
   AudioCtor = globalThis.Audio,
   eventLog = null,
+  savedGames = createSavedGames(),
   busDebug = false,
   busLogger = defaultBusLogger,
   config: configOverride = {},
@@ -88,30 +105,48 @@ export async function bootApp({
   }
   const store = createGameStateStore({ content: config.content, config })
   const devViewState = createDevViewState(store.get)
+  const screen = createScreenState()
+  const replay = createReplayState()
   const appBus = setupAppBus({
     busDebug,
     document,
     busLogger,
     appEventLog,
-    store,
+    savedFacts: savedFactTypes(config.content),
+    beforeDispatch: (event) => {
+      store.apply(event)
+      screen.apply(event)
+      replay.apply(event)
+    },
     devViewState
   })
 
   const lifecycle = createDisposer()
+  const restartGame = createGameRestart({ window, stopApp: lifecycle.dispose })
 
   try {
-    lifecycle.add(() => {
-      appBus.removeAllEventListeners?.()
-    })
+    lifecycle.add(appBus.close)
     lifecycle.add(
       registerModules({
         bus: appBus,
         env,
         config,
-        state: { get: devViewState.get }
+        state: { get: devViewState.get },
+        screen,
+        replay
       })
     )
-    lifecycle.add(setupResetListener(appBus, appEventLog, window, lifecycle.dispose))
+    lifecycle.add(setupResetListener(appBus, appEventLog, restartGame))
+    lifecycle.add(
+      setupSavedGamesListeners({
+        appBus,
+        appEventLog,
+        savedGames,
+        getState: store.get,
+        restartGame,
+        storage: window?.localStorage
+      })
+    )
 
     const worldPromise = createWorld(appBus)
     appBus.emit(APP_COMMAND_APP_START, {})

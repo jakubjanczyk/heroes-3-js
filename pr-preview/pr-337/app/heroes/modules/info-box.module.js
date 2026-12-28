@@ -1,7 +1,8 @@
 import { canDismissStack } from '../../../game/heroes/army-exchange.js'
 import { calendarDateOfTurn } from '../../../game/heroes/calendar.js'
 import { describeCreatureWindow } from '../../../game/heroes/creature-window.js'
-import { getHeroArmy, getTownGarrison } from '../../../game/heroes/hero-army.js'
+import { getGarrison, getHeroArmy } from '../../../game/heroes/hero-army.js'
+import { incomeOfMine } from '../../../game/heroes/mine-income.js'
 import { getHeroLuck, getHeroMorale } from '../../../game/heroes/morale-and-luck.js'
 import { getHeroPrimarySkills } from '../../../game/heroes/primary-skills.js'
 import { getHeroSpellPoints } from '../../../game/heroes/spell-points.js'
@@ -21,41 +22,42 @@ import {
 import {
   activePlayer,
   enemiesOf,
+  isOtherPlayersTurn,
   selectedHeroIdOf,
   turnNumber,
   viewingPlayer
 } from '../../../game/state/queries.js'
+import {
+  APP_FACT_MOVE_STARTED,
+  APP_FACT_PLAYER_TURN_ENDED,
+  APP_FACT_TURN_ENDED,
+  APP_FACT_WORLD_READY,
+  APP_UI_HERO_SELECTED,
+  APP_UI_RESTORE_COMPLETED
+} from '../../events.js'
+import { defineModule } from '../../modules/shared/module-runtime.js'
 import {
   APP_COMMAND_HERO_STACK_MOVE_REQUESTED,
   APP_COMMAND_STACK_DISMISS_REQUESTED,
   APP_COMMAND_STACK_UPGRADE_REQUESTED,
   APP_COMMAND_TOWN_GARRISON_STACK_MOVE_REQUESTED,
   APP_FACT_ARTIFACT_PICKED_UP,
+  APP_FACT_BLACK_MARKET_ARTIFACT_BOUGHT,
   APP_FACT_HERO_ADVENTURE_SPELL_CAST,
   APP_FACT_HERO_ARMY_CHANGED,
   APP_FACT_HERO_ARTIFACTS_CHANGED,
   APP_FACT_HERO_BATTLE_BONUS_GAINED,
   APP_FACT_HERO_BONUS_OBJECT_VISITED,
   APP_FACT_HERO_LEVELED_UP,
+  APP_FACT_HERO_PRIMARY_SKILLS_GAINED,
   APP_FACT_HERO_SECONDARY_SKILL_LEARNED,
   APP_FACT_HERO_SPELL_POINTS_RESTORED,
   APP_FACT_MINE_CAPTURED,
-  APP_FACT_MOVE_STARTED,
-  APP_FACT_PLAYER_TURN_ENDED,
   APP_FACT_RESOURCE_COLLECTED,
   APP_FACT_TOWN_BUILDING_BUILT,
   APP_FACT_TOWN_GARRISON_CHANGED,
-  APP_FACT_TURN_ENDED,
-  APP_FACT_WORLD_READY,
-  APP_UI_HERO_SELECTED,
-  APP_UI_INTERACTION_MODAL_CLOSED,
-  APP_UI_INTERACTION_MODAL_OPENED,
-  APP_UI_NOTICE_OPENED,
-  APP_UI_RESTORE_COMPLETED,
-  APP_UI_RESTORE_STARTED,
   APP_UI_TOWN_SELECTED
-} from '../../events.js'
-import { defineModule } from '../../modules/shared/module-runtime.js'
+} from '../events.js'
 import { createArmyRearranging } from '../presentation/army-rearranging.js'
 import { renderCapturedMineBox } from '../presentation/captured-mine-box.js'
 import {
@@ -88,18 +90,16 @@ function armySlotAt(target) {
 
 // Registered after the hero panel: on a new day the hero is selected again before the date shows.
 export const registerInfoBoxModule = defineModule(
-  ({ env, config, emit, state }) => {
+  ({ env, config, emit, state, screen, isReplaying }) => {
     const infoBox = env.document?.getElementById('hero-info')
     const statusBar = env.document?.getElementById('status-bar')
     const longPressMs = config?.longPressMs ?? DEFAULT_LONG_PRESS_MS
     let definitions = {}
     let isHeroSelected = true
     let selectedTown = null
-    let isRestoring = false
     let view = 'selection'
     let content = {}
     let timer = null
-    let openModalCount = 0
     let helpPopup = null
     let stackDialog = null
     let rearranging = null
@@ -123,7 +123,7 @@ export const registerInfoBoxModule = defineModule(
 
     // A view whose time runs out while a window is open stays until something else replaces it.
     function onTimedOut() {
-      if (openModalCount === 0) {
+      if (!screen.isWindowOpen()) {
         send('timedOut')
       }
     }
@@ -367,7 +367,7 @@ export const registerInfoBoxModule = defineModule(
 
       const { entityId, name } = selectedTown
       const current = state.get()
-      const garrison = getTownGarrison({
+      const garrison = getGarrison({
         entity: { garrison: townGarrison(current, entityId) },
         definitions
       })
@@ -386,9 +386,8 @@ export const registerInfoBoxModule = defineModule(
 
     function showWhoseTurn() {
       const current = state.get()
-      const player = activePlayer(current)
-      if (player && player !== viewingPlayer(current)) {
-        send('computerTurnStarted', { player })
+      if (isOtherPlayersTurn(current)) {
+        send('computerTurnStarted', { player: activePlayer(current) })
       } else {
         send('playerTurnStarted')
       }
@@ -416,9 +415,11 @@ export const registerInfoBoxModule = defineModule(
           }
         },
         { type: APP_FACT_HERO_LEVELED_UP, handler: () => render() },
+        { type: APP_FACT_HERO_PRIMARY_SKILLS_GAINED, handler: () => render() },
         { type: APP_FACT_HERO_SECONDARY_SKILL_LEARNED, handler: () => render() },
         { type: APP_FACT_HERO_BONUS_OBJECT_VISITED, handler: () => render() },
         { type: APP_FACT_ARTIFACT_PICKED_UP, handler: () => render() },
+        { type: APP_FACT_BLACK_MARKET_ARTIFACT_BOUGHT, handler: () => render() },
         { type: APP_FACT_HERO_BATTLE_BONUS_GAINED, handler: () => render() },
         { type: APP_FACT_HERO_ARMY_CHANGED, handler: () => render() },
         { type: APP_FACT_HERO_ARTIFACTS_CHANGED, handler: () => render() },
@@ -445,7 +446,7 @@ export const registerInfoBoxModule = defineModule(
         {
           type: APP_FACT_TURN_ENDED,
           handler: (event) => {
-            if (!isRestoring) {
+            if (!isReplaying()) {
               send('dayStarted', { date: calendarDateOfTurn(event.detail.turnNumber) })
             }
           }
@@ -454,7 +455,7 @@ export const registerInfoBoxModule = defineModule(
           type: APP_FACT_RESOURCE_COLLECTED,
           handler: (event) => {
             const { entityType, amount } = event.detail
-            if (!isRestoring && entityType) {
+            if (!isReplaying() && entityType) {
               send('resourcesFound', {
                 resources: [{ type: entityType, name: resourceName(entityType), amount }]
               })
@@ -465,8 +466,9 @@ export const registerInfoBoxModule = defineModule(
           type: APP_FACT_MINE_CAPTURED,
           handler: (event) => {
             const mine = definitions?.mines?.[event.detail.entityType]
-            if (!isRestoring && mine) {
-              const { resource, amount } = mine.income
+            const income = incomeOfMine(state.get().mines[event.detail.entityId], definitions)
+            if (!isReplaying() && mine && income) {
+              const { resource, amount } = income
               send('mineCaptured', {
                 mine: {
                   name: mine.name,
@@ -479,43 +481,13 @@ export const registerInfoBoxModule = defineModule(
         {
           type: APP_FACT_PLAYER_TURN_ENDED,
           handler: () => {
-            if (!isRestoring) {
+            if (!isReplaying()) {
               showWhoseTurn()
             }
           }
         },
         { type: APP_FACT_MOVE_STARTED, handler: () => send('moveStarted') },
-        {
-          type: APP_UI_NOTICE_OPENED,
-          handler: () => {
-            openModalCount += 1
-          }
-        },
-        {
-          type: APP_UI_INTERACTION_MODAL_OPENED,
-          handler: () => {
-            openModalCount += 1
-          }
-        },
-        {
-          type: APP_UI_INTERACTION_MODAL_CLOSED,
-          handler: () => {
-            openModalCount = Math.max(0, openModalCount - 1)
-          }
-        },
-        {
-          type: APP_UI_RESTORE_STARTED,
-          handler: () => {
-            isRestoring = true
-          }
-        },
-        {
-          type: APP_UI_RESTORE_COMPLETED,
-          handler: () => {
-            isRestoring = false
-            showWhoseTurn()
-          }
-        }
+        { type: APP_UI_RESTORE_COMPLETED, handler: showWhoseTurn }
       ],
       dispose: () => {
         clearTimeout(timer)
@@ -532,9 +504,11 @@ export const registerInfoBoxModule = defineModule(
       APP_FACT_HERO_SPELL_POINTS_RESTORED,
       APP_FACT_WORLD_READY,
       APP_FACT_HERO_LEVELED_UP,
+      APP_FACT_HERO_PRIMARY_SKILLS_GAINED,
       APP_FACT_HERO_SECONDARY_SKILL_LEARNED,
       APP_FACT_HERO_BONUS_OBJECT_VISITED,
       APP_FACT_ARTIFACT_PICKED_UP,
+      APP_FACT_BLACK_MARKET_ARTIFACT_BOUGHT,
       APP_FACT_HERO_BATTLE_BONUS_GAINED,
       APP_FACT_HERO_ARMY_CHANGED,
       APP_FACT_HERO_ARTIFACTS_CHANGED,
@@ -547,10 +521,6 @@ export const registerInfoBoxModule = defineModule(
       APP_FACT_MINE_CAPTURED,
       APP_FACT_MOVE_STARTED,
       APP_FACT_PLAYER_TURN_ENDED,
-      APP_UI_NOTICE_OPENED,
-      APP_UI_INTERACTION_MODAL_OPENED,
-      APP_UI_INTERACTION_MODAL_CLOSED,
-      APP_UI_RESTORE_STARTED,
       APP_UI_RESTORE_COMPLETED
     ],
     produces: [

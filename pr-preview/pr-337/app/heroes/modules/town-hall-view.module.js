@@ -1,10 +1,12 @@
+import { defineModule } from '../../modules/shared/module-runtime.js'
 import {
   APP_COMMAND_TOWN_BUILD_REQUESTED,
+  APP_COMMAND_TOWN_HALL_OPEN_REQUESTED,
   APP_FACT_TOWN_BUILDING_BUILT,
   APP_FACT_TOWN_LEFT,
+  APP_UI_TOWN_HALL_OPENED,
   APP_UI_TOWN_UPDATED
-} from '../../events.js'
-import { defineModule } from '../../modules/shared/module-runtime.js'
+} from '../events.js'
 import { showBuildingArt } from '../presentation/building-picture.js'
 
 const STATUS_TEXT = {
@@ -30,7 +32,7 @@ function buildingNote(slot) {
   return slot.status === 'buildable' ? '' : statusText(slot)
 }
 
-// The Hall opens from the town screen's Hall icon. Picking a building opens its window, and
+// The Hall opens from the town screen's Hall icon or the hall on its picture. Picking a building opens its window, and
 // building closes the Hall, back to the town screen.
 export const registerTownHallViewModule = defineModule(
   ({ emit, env }) => {
@@ -202,7 +204,7 @@ export const registerTownHallViewModule = defineModule(
     function onClick(event) {
       const { target } = event
       if (target.closest('[data-town-action="hall"]')) {
-        openHall()
+        emit(APP_COMMAND_TOWN_HALL_OPEN_REQUESTED, { entityId: town.entityId })
       } else if (target.closest('[data-hall-action="close"]')) {
         closeHall()
       } else if (target.closest('[data-building-action="build"]')) {
@@ -221,6 +223,7 @@ export const registerTownHallViewModule = defineModule(
       subscriptions: [
         { type: APP_UI_TOWN_UPDATED, handler: (event) => onTownUpdated(event.detail) },
         { type: APP_FACT_TOWN_BUILDING_BUILT, handler: closeHall },
+        { type: APP_UI_TOWN_HALL_OPENED, handler: openHall },
         {
           type: APP_FACT_TOWN_LEFT,
           handler: () => {
@@ -242,7 +245,12 @@ export const registerTownHallViewModule = defineModule(
   {
     id: 'town-hall-view',
     phase: 'view',
-    consumes: [APP_UI_TOWN_UPDATED, APP_FACT_TOWN_BUILDING_BUILT, APP_FACT_TOWN_LEFT],
-    produces: [APP_COMMAND_TOWN_BUILD_REQUESTED]
+    consumes: [
+      APP_UI_TOWN_UPDATED,
+      APP_UI_TOWN_HALL_OPENED,
+      APP_FACT_TOWN_BUILDING_BUILT,
+      APP_FACT_TOWN_LEFT
+    ],
+    produces: [APP_COMMAND_TOWN_BUILD_REQUESTED, APP_COMMAND_TOWN_HALL_OPEN_REQUESTED]
   }
 )

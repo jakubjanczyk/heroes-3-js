@@ -1,5 +1,5 @@
-:root:not([data-custom-griffin]) .entity--monster[data-sprite="griffin"][data-nearby]::before,
-:root:not([data-custom-griffin]) .entity--monster[data-sprite="griffin"][data-nearby]::after,
+:root .entity--monster[data-sprite="griffin"][data-nearby]::before,
+:root .entity--monster[data-sprite="griffin"][data-nearby]::after,
 .griffin-wing[data-feathers="griffin"]::after {
   content: "";
   position: absolute;
@@ -12,7 +12,7 @@
   transform-origin: 50% 100%;
   scale: calc(35 / 80);
 }
-:root:not([data-custom-griffin]) .entity--monster[data-sprite="griffin"][data-nearby]::before {
+:root .entity--monster[data-sprite="griffin"][data-nearby]::before {
   animation: none;
   /* biome-ignore format: Each line is a separate horizontal gradient. */
   background:
@@ -76,7 +76,7 @@
   background-size: 100% 2px;
   background-repeat: no-repeat;
 }
-:root:not([data-custom-griffin]) .entity--monster[data-sprite="griffin"][data-nearby]::after,
+:root .entity--monster[data-sprite="griffin"][data-nearby]::after,
 .griffin-wing[data-feathers="griffin"]::after {
   transform-origin: 68.75% 54.6875%;
   translate: calc(-50% - 8.4375px) 20.390625px;
@@ -333,8 +333,7 @@
   }
 }
 @media (prefers-reduced-motion: no-preference) {
-  :root:not([data-custom-griffin])
-    .entity--monster[data-sprite="griffin"][data-nearby]:not([data-flock])::after,
+  :root .entity--monster[data-sprite="griffin"][data-nearby]:not([data-flock])::after,
   :root .entity--monster[data-sprite="royal_griffin"][data-nearby]:not([data-flock])::after {
     animation: griffin-ruffle 3.8s ease-in-out infinite;
     animation-delay: var(--flap-start, 0s);

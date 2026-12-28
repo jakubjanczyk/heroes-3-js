@@ -6,24 +6,8 @@ export function isHero(entity) {
   return isEntityKind(entity, 'HERO')
 }
 
-export function isTown(entity) {
-  return isEntityKind(entity, 'TOWN')
-}
-
-export function isMine(entity) {
-  return isEntityKind(entity, 'MINE')
-}
-
-export function isDwelling(entity) {
-  return isEntityKind(entity, 'DWELLING')
-}
-
-export function isBonusObject(entity) {
-  return isEntityKind(entity, 'BONUS_OBJECT')
-}
-
-export function isResourceGenerator(entity) {
-  return isEntityKind(entity, 'RESOURCE_GENERATOR')
+export function isBoat(entity) {
+  return isEntityKind(entity, 'BOAT')
 }
 
 export function findHero(entities) {

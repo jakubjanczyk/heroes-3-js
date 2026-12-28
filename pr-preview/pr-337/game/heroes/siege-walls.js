@@ -356,6 +356,11 @@ export const describeCatapultTargets = (walls) =>
       ...(target.stands ? { tower: target.part } : {})
     }))
 
+export const describeSegmentTargets = (walls) =>
+  describeCatapultTargets(walls).filter(({ part }) =>
+    SEGMENTS.some((segment) => segment.part === part)
+  )
+
 export function hitWall(walls, { part, damage }) {
   return {
     ...walls,
@@ -372,6 +377,21 @@ export function describeCatapultShot(walls, { part, damage }) {
     return { message: `The Catapult destroys the ${name}.`, result: 'destroyed' }
   }
   return { message: `The Catapult hits the ${name}.`, result: 'damaged' }
+}
+
+export function describeBoulderHit(walls, { part, damage }, { name: thrower, single = false }) {
+  const { name } = partOf(walls, part)
+  const verb = (plural) => (single ? `${plural}s` : plural)
+  if (damage === 0) {
+    return {
+      message: `The ${thrower} ${verb('hit')} the ${name}, but ${single ? 'does' : 'do'} no damage.`,
+      result: 'none'
+    }
+  }
+  if (!isStanding(hitWall(walls, { part, damage }), part)) {
+    return { message: `The ${thrower} ${verb('destroy')} the ${name}.`, result: 'destroyed' }
+  }
+  return { message: `The ${thrower} ${verb('hit')} the ${name}.`, result: 'damaged' }
 }
 
 const partsFromTheTop = (walls) => [...partsOf(walls)].sort((a, b) => a.place - b.place)

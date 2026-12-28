@@ -1,55 +1,63 @@
+import { sameTile } from '../../engine/tile-utils.js'
 import { indexGuardedTiles } from '../domain/movement/guards.js'
 import { countTravelDays } from '../domain/movement/travel-days.js'
-import { NO_REMOVED_ENTITIES } from '../domain/removed-entities.js'
-import { getOccupantAt } from '../domain/tile-occupant.js'
 import {
+  emptyBoatIdAt,
   heroIdAt,
   heroMovementPoints,
   heroOwner,
   heroTile,
+  isAboard,
   isTileExplored,
   selectedHeroIdOf,
   viewingPlayer
 } from '../state/queries.js'
+import { createMapEntities } from './map-entities.js'
 import { createMovementSystem } from './movement-system.js'
 
 // What a hero's routes depend on: where it stands, what is still on the map, where the other
 // heroes stand, which tiles monsters guard, and how far and how the hero moves today, read from
 // the game state. The hero is the player's selected one unless `getHeroId` names another.
+// `getStandingAt` puts it on another tile with other movement points today.
 export function createHeroRoutes({
   entityBehaviors,
   movementRules,
   getState,
   getHeroId,
-  getAbsentHeroId = () => null
+  getAbsentHeroId = () => null,
+  getStandingAt = () => null
 }) {
+  const mapEntities = createMapEntities(getState)
   let map = null
-  let staticOccupancy = null
-  let guards = []
+  let definitions = {}
+  let indexedEntities = null
   let indexedRemovedIds = null
-  let removedIds = NO_REMOVED_ENTITIES
   let guardedTiles = indexGuardedTiles([], map)
 
-  function currentRemovedIds() {
-    const ids = getState().mapObjects.removedEntityIds
-    if (ids !== indexedRemovedIds) {
-      indexedRemovedIds = ids
-      removedIds = new Set(ids)
+  function currentGuardedTiles() {
+    const entities = mapEntities.all()
+    const removedIds = mapEntities.removedIds()
+    if (entities !== indexedEntities || removedIds !== indexedRemovedIds) {
+      indexedEntities = entities
+      indexedRemovedIds = removedIds
       guardedTiles = indexGuardedTiles(
-        guards.filter((guard) => !removedIds.has(guard.id)),
+        entities.filter(
+          (entity) => entityBehaviors.guardsSurroundings(entity) && !removedIds.has(entity.id)
+        ),
         map
       )
     }
 
-    return removedIds
+    return guardedTiles
   }
 
   function routedHeroId() {
     return getHeroId ? getHeroId() : selectedHeroIdOf(getState(), viewingPlayer(getState()))
   }
 
-  function objectAt(tile) {
-    return getOccupantAt({ tile, staticOccupancy, removedIds: currentRemovedIds() })
+  function obstructingObjectAt(tile) {
+    const object = mapEntities.objectAt(tile)
+    return entityBehaviors.isOpenTo(object, arrivalContext()) ? null : object
   }
 
   const occupancy = {
@@ -57,32 +65,74 @@ export function createHeroRoutes({
       const heroId = heroIdAt(getState(), tile)
       return heroId && heroId !== getAbsentHeroId()
         ? { id: heroId, kind: 'HERO', tile }
-        : objectAt(tile)
+        : obstructingObjectAt(tile)
     },
     // What stands on `tile` whether or not a hero stands there too.
-    getObjectAt: objectAt
+    getObjectAt: mapEntities.objectAt
+  }
+
+  // Whether a hero or an object stands on `tile`, even one the hero can walk through.
+  function isTaken(tile) {
+    return occupancy.getAt(tile) !== null || mapEntities.objectAt(tile) !== null
   }
 
   // null once the hero is lost in battle.
   function getHero() {
     const heroId = routedHeroId()
-    return heroId && !currentRemovedIds().has(heroId)
-      ? { id: heroId, tile: heroTile(getState(), heroId) }
+    return heroId && !mapEntities.removedIds().has(heroId)
+      ? { id: heroId, tile: getStandingAt()?.tile ?? heroTile(getState(), heroId) }
       : null
+  }
+
+  const isHeroAboard = () => isAboard(getState(), routedHeroId())
+
+  const isWater = (tile) => map.getTerrainType(tile)?.isWater === true
+
+  function canStandOn(tile) {
+    return isHeroAboard() ? isWater(tile) : map.isPassable(tile)
+  }
+
+  function canEndOn(tile) {
+    if (!isHeroAboard()) {
+      return canStandOn(tile) || emptyBoatIdAt(getState(), tile) !== null
+    }
+    const isClearLand = map.isPassable(tile) && walkStopperAt(tile) === null
+    return !isTaken(tile) && (isWater(tile) || isClearLand)
+  }
+
+  // A boat sails around a corner of land, though its hero may board and land across one.
+  function canStep(from, to) {
+    if (!isHeroAboard() || !isWater(to)) {
+      return true
+    }
+    return isWater({ x: from.x, y: to.y }) && isWater({ x: to.x, y: from.y })
+  }
+
+  const boardsOrLandsOn = (tile) => !canStandOn(tile) && canEndOn(tile)
+
+  // What the last step of a route, onto `tile`, does besides moving the hero.
+  function boardingOrLanding(tile) {
+    if (!boardsOrLandsOn(tile)) {
+      return {}
+    }
+    return isHeroAboard() ? { lands: true } : { boards: emptyBoatIdAt(getState(), tile) }
   }
 
   function canLand(tile) {
     const occupant = occupancy.getAt(tile)
-    return map.isPassable(tile) && (occupant === null || occupant.id === routedHeroId())
+    return canStandOn(tile) && (occupant === null || occupant.id === routedHeroId())
   }
 
   function heroMovement() {
     const heroId = routedHeroId()
-    return heroId ? movementRules.movementOf(getState(), heroId) : { flight: null }
+    const movement = heroId ? movementRules.movementOf(getState(), heroId) : { flight: null }
+    return isHeroAboard() ? { ...movement, flight: null } : movement
   }
 
   function movementPoints() {
-    return heroMovementPoints(getState(), routedHeroId())
+    const points = heroMovementPoints(getState(), routedHeroId())
+    const standingAt = getStandingAt()
+    return points && standingAt ? { ...points, value: standingAt.movementPoints } : points
   }
 
   function getFlightPoints() {
@@ -109,6 +159,7 @@ export function createHeroRoutes({
       path,
       remainingMovementPoints,
       canLand,
+      lastStepEndsDay: boardsOrLandsOn(path.at(-1)),
       ...movement,
       flight: flies ? movement.flight : null
     })
@@ -142,12 +193,25 @@ export function createHeroRoutes({
     })
   }
 
+  function walkStopperAt(tile) {
+    const context = arrivalContext()
+    return (
+      mapEntities
+        .all()
+        .find(
+          (entity) => sameTile(entity.tile, tile) && entityBehaviors.stopsWalk(entity, context)
+        ) ?? null
+    )
+  }
+
   function arrivalContext() {
-    return { state: getState(), heroId: routedHeroId() }
+    return { state: getState(), heroId: routedHeroId(), definitions }
   }
 
   return {
     occupancy,
+    isTaken,
+    boardingOrLanding,
     getHero,
     arrivalContext,
     chargeStepsToday,
@@ -156,8 +220,8 @@ export function createHeroRoutes({
     travelDays,
     onWorldReady(world) {
       map = world.map
-      staticOccupancy = world.staticOccupancy
-      guards = world.scenario.entities.filter(entityBehaviors.guardsSurroundings)
+      mapEntities.onWorldReady(world)
+      definitions = world.definitions ?? {}
       indexedRemovedIds = null
     },
     // A movement system over the current world; `options` adds what moving the hero needs.
@@ -167,10 +231,11 @@ export function createHeroRoutes({
         map,
         occupancy,
         entityBehaviors,
-        getGuardsAt: (tile) => {
-          currentRemovedIds()
-          return guardedTiles.getGuardsAt(tile)
-        },
+        canStandOn,
+        canEndOn,
+        canStep,
+        getGuardsAt: (tile) => currentGuardedTiles().getGuardsAt(tile),
+        getWalkStopperAt: walkStopperAt,
         getStepCost,
         getStepCharges: chargeStepsToday,
         getFlightPoints,

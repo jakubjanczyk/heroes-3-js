@@ -1,4 +1,4 @@
-import { isTown } from '../../../game/domain/entity-queries.js'
+import { isTown } from '../../../game/heroes/entity-kinds.js'
 import {
   hasSkeletonTransformer,
   skeletonOf,
@@ -8,15 +8,15 @@ import { viewingPlayersArmy } from '../../../game/heroes/state/armies.js'
 import { builtIn, townType } from '../../../game/heroes/state/towns.js'
 import { townBuildingsCatalogue } from '../../../game/heroes/town-buildings.js'
 import { heroIdAt } from '../../../game/state/queries.js'
+import { APP_FACT_WORLD_READY } from '../../events.js'
+import { defineModule } from '../../modules/shared/module-runtime.js'
 import {
   APP_COMMAND_SKELETON_TRANSFORMER_OPEN_REQUESTED,
   APP_COMMAND_SKELETON_TRANSFORMER_REQUESTED,
   APP_FACT_HERO_ARMY_CHANGED,
   APP_FACT_TOWN_GARRISON_CHANGED,
-  APP_FACT_WORLD_READY,
   APP_UI_SKELETON_TRANSFORMER_OPENED
-} from '../../events.js'
-import { defineModule } from '../../modules/shared/module-runtime.js'
+} from '../events.js'
 
 export const registerSkeletonTransformerModule = defineModule(
   ({ emit, state }) => {

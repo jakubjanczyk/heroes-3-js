@@ -24,6 +24,34 @@ export function getStartHexes({ side, stackCount }) {
   return (START_ROWS_BY_STACK_COUNT[stackCount] ?? []).map((row) => ({ row, column }))
 }
 
+const hexesOf = (pairs) => pairs.map(([row, column]) => ({ row, column }))
+
+// In a creature bank the hero's army stands in the middle, each army slot on its own hex, and the
+// guards around it; a double-wide guard stands one column further left.
+const BANK_START_HEXES = {
+  attacker: hexesOf([
+    [3, 5],
+    [3, 9],
+    [5, 4],
+    [5, 7],
+    [5, 10],
+    [7, 5],
+    [7, 9]
+  ]),
+  defender: hexesOf([
+    [0, 14],
+    [10, 14],
+    [10, 1],
+    [0, 1],
+    [5, 14]
+  ])
+}
+
+export function getBankStartHex({ side, index, doubleWide }) {
+  const hex = BANK_START_HEXES[side][index]
+  return doubleWide && side === 'defender' ? { ...hex, column: hex.column - 1 } : hex
+}
+
 // The war machines stand in their side's first column, on rows the armies never start on.
 const WAR_MACHINE_ROWS = { AMMO_CART: 1, BALLISTA: 3, CATAPULT: 7, FIRST_AID_TENT: 9 }
 

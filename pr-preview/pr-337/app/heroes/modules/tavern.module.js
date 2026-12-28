@@ -1,12 +1,16 @@
-import { isHero, isTown } from '../../../game/domain/entity-queries.js'
+import { isHero } from '../../../game/domain/entity-queries.js'
 import { startingArtifacts } from '../../../game/heroes/artifacts.js'
+import { isTown } from '../../../game/heroes/entity-kinds.js'
 import { getHeroArmy } from '../../../game/heroes/hero-army.js'
 import { getHeroLuck, getHeroMorale } from '../../../game/heroes/morale-and-luck.js'
 import { fullMovementPoints } from '../../../game/heroes/movement-points.js'
 import { getHeroPrimarySkills } from '../../../game/heroes/primary-skills.js'
+import { prisonersOf, prisonersStillHeld } from '../../../game/heroes/prisoners.js'
+import { rollRumour, rumourText } from '../../../game/heroes/rumours.js'
 import { startingSecondarySkills } from '../../../game/heroes/secondary-skills.js'
 import { maxSpellPoints } from '../../../game/heroes/spell-points.js'
 import { heroById } from '../../../game/heroes/state/hero-details.js'
+import { kingdomReports } from '../../../game/heroes/state/kingdom-report.js'
 import { resourcesOf } from '../../../game/heroes/state/kingdoms.js'
 import { tavernOf } from '../../../game/heroes/state/tavern.js'
 import { builtIn, townOwner } from '../../../game/heroes/state/towns.js'
@@ -17,8 +21,6 @@ import {
   heroPool,
   isBackFromBattle,
   rollHeroesForHire,
-  rollRumour,
-  rumourText,
   startingTownTypes,
   withHeroesWhoLeft
 } from '../../../game/heroes/tavern.js'
@@ -30,18 +32,16 @@ import {
   heroMovementPoints,
   turnNumber
 } from '../../../game/state/queries.js'
+import { APP_FACT_HERO_HIRED, APP_FACT_HERO_SELECTED, APP_FACT_WORLD_READY } from '../../events.js'
+import { defineModule } from '../../modules/shared/module-runtime.js'
 import {
   APP_COMMAND_TAVERN_HIRE_REQUESTED,
   APP_COMMAND_TAVERN_OPEN_REQUESTED,
-  APP_FACT_HERO_HIRED,
-  APP_FACT_HERO_SELECTED,
   APP_FACT_RESOURCES_SPENT,
   APP_FACT_TAVERN_HEROES_OFFERED,
   APP_FACT_TOWN_LEFT,
-  APP_FACT_WORLD_READY,
   APP_UI_TAVERN_UPDATED
-} from '../../events.js'
-import { defineModule } from '../../modules/shared/module-runtime.js'
+} from '../events.js'
 
 const HIRED_HERO_ID_PREFIX = 'hired-hero-'
 
@@ -51,15 +51,18 @@ export const registerTavernModule = defineModule(
   ({ emit, emitAll, config, state }) => {
     const random = typeof config?.random === 'function' ? config.random : Math.random
     let definitions = {}
+    let entities = []
     let townsById = new Map()
     let pool = []
     let townTypesStartedAs = {}
+    let scenarioRumours = []
     let openTownId = null
 
     function heroNamesOnMap(current) {
-      return Object.keys(current.heroes)
+      const heroNames = Object.keys(current.heroes)
         .filter((heroId) => !current.heroes[heroId].removed)
         .map((heroId) => heroById(current, heroId)?.name)
+      return [...heroNames, ...prisonersStillHeld(entities, current).map(({ name }) => name)]
     }
 
     function heroesWhoLeft(current) {
@@ -145,7 +148,7 @@ export const registerTavernModule = defineModule(
       const offer = tavernOf(current, townOwner(current, openTownId))
       emit(APP_UI_TAVERN_UPDATED, {
         entityId: openTownId,
-        rumour: rumourText(definitions.tavern, offer?.rumour),
+        rumour: rumourText(offer?.rumour, { definitions, scenarioRumours }),
         heroes: (offer?.heroes ?? [])
           .map((hero, slot) => hero && describeHero(hero, slot))
           .filter(Boolean),
@@ -171,7 +174,18 @@ export const registerTavernModule = defineModule(
         { length: HEROES_FOR_HIRE },
         (_slot, index) => offer?.heroes[index] ?? null
       )
-      emitAll([offerHeroes({ player, kept, rumour: rollRumour(definitions.tavern, random) })])
+      emitAll([offerHeroes({ player, kept, rumour: rumourOfTheWeek() })])
+    }
+
+    function rumourOfTheWeek() {
+      const current = state.get()
+      return rollRumour({
+        definitions,
+        scenarioRumours,
+        kingdoms: kingdomReports(current, definitions),
+        turnNumber: turnNumber(current),
+        random
+      })
     }
 
     // Hired back on the day they left, a hero has the movement points they had left.
@@ -180,12 +194,18 @@ export const registerTavernModule = defineModule(
       if (hero.heroId && hero.turnNumber === turnNumber(current)) {
         return heroMovementPoints(current, hero.heroId)
       }
-      const skills = hero.heroId
-        ? heroById(current, hero.heroId).secondarySkills
+      const known = hero.heroId ? heroById(current, hero.heroId) : null
+      const skills = known
+        ? known.secondarySkills
         : startingSecondarySkills({ name: hero.name }, definitions)
       const max = fullMovementPoints(
-        { army: hero.army, secondarySkills: skills },
-        definitions.monsters
+        {
+          name: hero.name,
+          experience: known?.experience ?? hero.experience,
+          army: hero.army,
+          secondarySkills: skills
+        },
+        definitions
       )
       return { value: max, max }
     }
@@ -244,13 +264,16 @@ export const registerTavernModule = defineModule(
           type: APP_FACT_WORLD_READY,
           handler: (event) => {
             definitions = event.detail.definitions ?? {}
-            const { entities } = event.detail.scenario
+            entities = event.detail.scenario.entities
+            scenarioRumours = event.detail.scenario.rumours ?? []
             townsById = new Map(entities.filter(isTown).map((town) => [town.id, town]))
-            const startingHeroes = entities
+            const heroesOnMap = entities
               .filter(isHero)
               .map(({ id }) => heroById(state.get(), id))
               .filter(Boolean)
-              .map(({ name, heroClass }) => ({ name, heroClass }))
+            const startingHeroes = [...heroesOnMap, ...prisonersOf(entities)].map(
+              ({ name, heroClass }) => ({ name, heroClass })
+            )
             pool = heroPool(definitions.heroes, startingHeroes)
             townTypesStartedAs = startingTownTypes({
               towns: entities.filter((entity) => isTown(entity) && entity.owner),

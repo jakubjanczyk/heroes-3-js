@@ -30,12 +30,7 @@ export function renderHeroBox(
   }
   showSpellPoints(box.querySelector('.hero-box__spell-points'), spellPoints)
 
-  const slots = box.querySelectorAll('.army-slot')
-  army.forEach((stack, index) => {
-    if (stack) {
-      slots[index].append(renderArmyStack(document, stack))
-    }
-  })
+  fillArmySlots(document, box, army)
 
   showInfoBoxView(container, 'hero-box', box)
 }
@@ -46,6 +41,15 @@ function showSpellPoints(frame, spellPoints) {
     return
   }
   frame.textContent = String(spellPoints)
+}
+
+export function fillArmySlots(document, box, army) {
+  const slots = box.querySelectorAll('.army-slot')
+  army.forEach((stack, index) => {
+    if (stack) {
+      slots[index].append(renderArmyStack(document, stack))
+    }
+  })
 }
 
 export function renderArmyStack(document, { name, count }, art = 'portrait') {

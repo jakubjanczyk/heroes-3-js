@@ -78,24 +78,6 @@
     --pose: 7;
   }
 }
-@keyframes griffin-map-wings {
-  0%,
-  86%,
-  100% {
-    --pose: 0;
-  }
-  64%,
-  82% {
-    --pose: 1;
-  }
-  69%,
-  78% {
-    --pose: 2;
-  }
-  74% {
-    --pose: 3;
-  }
-}
 .has-creature-art {
   background: none;
   border: 0;
@@ -261,10 +243,6 @@
   }
   :root[data-unit-fallback] .entity--monster[data-sprite][data-nearby]::before {
     animation: creature-watch 5.3s steps(1) var(--watch-delay, 0s) infinite;
-  }
-  :root[data-custom-griffin][data-unit-fallback]
-    .entity[data-sprite="griffin"][data-nearby]::before {
-    animation: griffin-map-wings 5.3s steps(1) infinite;
   }
   :is(.battle-stack--double-wide, .battle-stack--forward):not([data-travelling]) .has-creature-art {
     transition: translate 150ms ease-out;

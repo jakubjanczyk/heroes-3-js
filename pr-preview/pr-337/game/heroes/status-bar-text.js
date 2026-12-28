@@ -5,14 +5,25 @@ const DEFINITIONS_KEY_BY_KIND = Object.freeze({
   ARTIFACT: 'artifacts',
   MONSTER: 'monsters',
   OBSTACLE: 'obstacles',
+  PRISON: 'prisons',
   RESOURCE: 'resources',
   MINE: 'mines',
+  DEN_OF_THIEVES: 'densOfThieves',
+  MONOLITH: 'monoliths',
   DWELLING: 'dwellings',
   RESOURCE_GENERATOR: 'resourceGenerators',
   BONUS_OBJECT: 'bonusObjects',
+  BORDER_GUARD: 'borderGuards',
+  GARRISON: 'garrisons',
   MARKET: 'markets',
+  HILL_FORT: 'hillForts',
+  UNIVERSITY: 'universities',
+  REFUGEE_CAMP: 'refugeeCamps',
+  WAR_MACHINE_FACTORY: 'warMachineFactories',
   TOWN: 'towns'
 })
+
+const BOAT_NAME = 'Boat'
 
 export function capitalize(text) {
   return text.charAt(0).toUpperCase() + text.slice(1)
@@ -34,6 +45,10 @@ export function getEntityName({ entity, definitions }) {
     return TREASURE_CHEST_NAME
   }
 
+  if (entity.kind === 'BOAT') {
+    return BOAT_NAME
+  }
+
   const definition = definitions[DEFINITIONS_KEY_BY_KIND[entity.kind]][entity.type]
   return definition.namePlural ?? definition.name
 }
@@ -43,18 +58,25 @@ function describeExactMonsterCount(entity, definitions) {
   return `${entity.count} ${entity.count === 1 ? creature.name : creature.namePlural}`
 }
 
+export function describeGround({ terrainName, isHole, isDiggable }) {
+  if (isHole) {
+    return ['Hole']
+  }
+  return [capitalize(terrainName), ...(isDiggable ? ['(digging ok)'] : [])]
+}
+
 // What the status bar says about a map tile: the name of what stands on it,
 // or the terrain name when nothing does. Monsters also get the size of the group ("Pack of Skeletons"),
 // and an object each hero uses once whether the selected hero has ("Star Axis (Visited)").
 export function describeTile({
   entity,
-  terrainName,
+  ground,
   definitions,
   visitedText = null,
   exactCount = false
 }) {
   if (!entity) {
-    return capitalize(terrainName)
+    return describeGround(ground).join(' ')
   }
   if (entity.kind === 'MONSTER' && exactCount) {
     return describeExactMonsterCount(entity, definitions)

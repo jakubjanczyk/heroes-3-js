@@ -10,6 +10,7 @@ import {
 import { isLossConditionMet, lossMessage } from '../../../game/heroes/loss-condition.js'
 import { scoreOf } from '../../../game/heroes/score.js'
 import { daysWithoutTownOf, townIdsOf } from '../../../game/heroes/state/towns.js'
+import { hasGrailBuilding } from '../../../game/heroes/town-grail.js'
 import { goalMessage, goalWinner } from '../../../game/heroes/victory-condition.js'
 import {
   activePlayer,
@@ -22,26 +23,29 @@ import {
   viewingPlayer
 } from '../../../game/state/queries.js'
 import {
-  APP_FACT_ARTIFACT_PICKED_UP,
   APP_FACT_ENTITY_REMOVED,
-  APP_FACT_HERO_ARTIFACTS_CAPTURED,
-  APP_FACT_HERO_ARTIFACTS_CHANGED,
   APP_FACT_PLAYER_TURN_ENDED,
   APP_FACT_PLAYER_VANQUISHED,
   APP_FACT_PLAYER_WON,
-  APP_FACT_RESOURCE_COLLECTED,
-  APP_FACT_RESOURCES_GAINED,
-  APP_FACT_TOWN_CAPTURED,
-  APP_FACT_TREASURE_CHEST_OPENED,
   APP_FACT_TURN_ENDED,
   APP_FACT_WORLD_READY,
-  APP_UI_GAME_ENDED,
   APP_UI_INTERACTION_MODAL_CONFIRMED,
   APP_UI_NOTICE_OPENED,
-  APP_UI_RESTORE_COMPLETED,
-  APP_UI_RESTORE_STARTED
+  APP_UI_RESTORE_COMPLETED
 } from '../../events.js'
 import { defineModule } from '../../modules/shared/module-runtime.js'
+import {
+  APP_FACT_ARTIFACT_PICKED_UP,
+  APP_FACT_BLACK_MARKET_ARTIFACT_BOUGHT,
+  APP_FACT_HERO_ARTIFACTS_CAPTURED,
+  APP_FACT_HERO_ARTIFACTS_CHANGED,
+  APP_FACT_RESOURCE_COLLECTED,
+  APP_FACT_RESOURCES_GAINED,
+  APP_FACT_TIMED_EVENT_HAPPENED,
+  APP_FACT_TOWN_CAPTURED,
+  APP_FACT_TREASURE_CHEST_OPENED,
+  APP_UI_GAME_ENDED
+} from '../events.js'
 
 const GAME_END_SUBJECT = 'game-end'
 
@@ -56,15 +60,16 @@ const CHECKED_AFTER = [
   APP_FACT_TOWN_CAPTURED,
   APP_FACT_RESOURCE_COLLECTED,
   APP_FACT_RESOURCES_GAINED,
+  APP_FACT_TIMED_EVENT_HAPPENED,
   APP_FACT_TREASURE_CHEST_OPENED,
   APP_FACT_ARTIFACT_PICKED_UP,
+  APP_FACT_BLACK_MARKET_ARTIFACT_BOUGHT,
   APP_FACT_HERO_ARTIFACTS_CAPTURED,
   APP_FACT_HERO_ARTIFACTS_CHANGED
 ]
 
 export const registerGameEndModule = defineModule(
   ({ emit, state }) => {
-    let isRestoring = false
     let definitions = {}
     let isCheckQueued = false
     let isWarningQueued = false
@@ -80,8 +85,7 @@ export const registerGameEndModule = defineModule(
       }
     }
 
-    const isGameOn = (current) =>
-      !isRestoring && isStandardVictoryAndLossOn(current) && !gameResult(current)
+    const isGameOn = (current) => isStandardVictoryAndLossOn(current) && !gameResult(current)
 
     function announceGameEnd(message) {
       const result = gameResult(state.get())
@@ -117,13 +121,7 @@ export const registerGameEndModule = defineModule(
     function checkPlayers() {
       isCheckQueued = false
       const current = state.get()
-      if (
-        isRestoring ||
-        gameResult(current) ||
-        checkGoal(current) ||
-        checkLoss(current) ||
-        !isGameOn(current)
-      ) {
+      if (gameResult(current) || checkGoal(current) || checkLoss(current) || !isGameOn(current)) {
         return
       }
 
@@ -169,7 +167,7 @@ export const registerGameEndModule = defineModule(
 
     // After the new day's own windows (a new week).
     function queueTurnStartWarning() {
-      if (!isRestoring && !isWarningQueued) {
+      if (!isWarningQueued) {
         isWarningQueued = true
         queueMicrotask(warnPlayerWithoutTown)
       }
@@ -178,7 +176,7 @@ export const registerGameEndModule = defineModule(
     // Checked once what caused it has settled, so its own windows (captured artifacts, a
     // level-up) come first.
     function queueCheck() {
-      if (!isRestoring && !isCheckQueued) {
+      if (!isCheckQueued) {
         isCheckQueued = true
         queueMicrotask(checkPlayers)
       }
@@ -201,6 +199,7 @@ export const registerGameEndModule = defineModule(
         day: turnNumber(current),
         towns: townIdsOf(current, player).length,
         allEnemiesOut: playerColors(current).every((color) => color === player),
+        isGrailBuilt: hasGrailBuilding(current, player),
         ranks: definitions.scoreRanks
       })
     }
@@ -250,14 +249,7 @@ export const registerGameEndModule = defineModule(
             }
           }
         },
-        { type: APP_UI_RESTORE_STARTED, handler: () => (isRestoring = true) },
-        {
-          type: APP_UI_RESTORE_COMPLETED,
-          handler: () => {
-            isRestoring = false
-            endGame()
-          }
-        }
+        { type: APP_UI_RESTORE_COMPLETED, handler: endGame }
       ]
     }
   },
@@ -270,7 +262,6 @@ export const registerGameEndModule = defineModule(
       APP_FACT_PLAYER_TURN_ENDED,
       APP_FACT_TURN_ENDED,
       APP_UI_INTERACTION_MODAL_CONFIRMED,
-      APP_UI_RESTORE_STARTED,
       APP_UI_RESTORE_COMPLETED
     ],
     produces: [

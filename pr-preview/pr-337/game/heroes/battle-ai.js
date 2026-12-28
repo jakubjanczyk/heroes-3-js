@@ -302,7 +302,8 @@ export function planComputerTurn(battle, stack, rolls) {
   if (summon) {
     return { summon }
   }
-  if (canShoot(battle, stack)) {
+  // A stack that could shoot has nobody to shoot once the last enemy stack is hypnotized.
+  if (getShotTargets(battle, stack).length > 0) {
     const { stackId: targetId } = findShotTarget(battle, stack)
     return { shot: { targetId, ...planStackShot(battle, stack, { targetId, ...rolls }) } }
   }

@@ -14,8 +14,8 @@ const ONE_POINT_PER_STEP = Object.freeze({
 // `movementOf(state, heroId)` is what about the hero changes their steps today: `flight`, null
 // when they walk, and whatever else the content's rules read. Its fields are passed on to:
 // `stepCost({ map, from, to, canLand, ...movement })`, what the route search minimises;
-// `chargeSteps({ map, path, remainingMovementPoints, canLand, ...movement })`, what each step of
-// `path` the hero can still take today costs; steps beyond it wait for another day.
+// `chargeSteps({ map, path, remainingMovementPoints, canLand, lastStepEndsDay, ...movement })`, what
+// each step of `path` the hero can still take today costs; steps beyond it wait for another day.
 // A flying hero crosses tiles they can't land on (`canLand(tile)` is false) as long as they land
 // again today.
 export function resolveMovementRules(rules) {

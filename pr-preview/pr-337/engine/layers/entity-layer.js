@@ -26,6 +26,9 @@ function createEntityElement(entityEl, entity, entityStyle, center) {
   }
   setStyleVar(entityEl, '--entity-width', `${entityStyle.width}px`)
   setStyleVar(entityEl, '--entity-height', `${entityStyle.height}px`)
+  for (const [name, value] of Object.entries(entityStyle.styleVars ?? {})) {
+    setStyleVar(entityEl, name, value)
+  }
   if (entityStyle.label) {
     entityEl.textContent = entityStyle.label
   }

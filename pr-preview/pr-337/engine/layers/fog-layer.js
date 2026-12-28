@@ -1,19 +1,17 @@
 import {
   clearLayerContainer,
-  compactMap,
   forEachTileRun,
   getLayerElementFactory,
   setTileSpan
 } from './dom-layer-utils.js'
 import { getMapCenteredOrigin, getTileTopLeft } from './layout.js'
 
-// Store fog as rows of covered intervals. Only rows crossing the newly revealed
+// Store fog as rows of covered intervals. Only rows crossing the changed
 // tiles need to change. Keep the mask local so updates never read stale game state.
 export function renderFogLayer({ container, map, isExplored, createElement }) {
   const makeElement = getLayerElementFactory(createElement)
   clearLayerContainer(container)
   const origin = getMapCenteredOrigin()
-  const compact = compactMap(map)
   const rows = new Array(map.height)
 
   function draw(y) {
@@ -31,8 +29,7 @@ export function renderFogLayer({ container, map, isExplored, createElement }) {
         cover.style.transform = `translate(${topLeft.x}px, ${topLeft.y}px)`
         setTileSpan(cover, map, start, y, width)
         container.appendChild(cover)
-        if (compact) elements.push(cover)
-        else elements[start] = cover
+        elements.push(cover)
       }
     )
   }
@@ -46,17 +43,15 @@ export function renderFogLayer({ container, map, isExplored, createElement }) {
     draw(y)
   }
 
-  return (tiles) => {
+  return ({ explored, covered }) => {
     const dirty = new Set()
-    for (const { x, y } of tiles) {
-      const row = rows[y]
-      if (!row?.covered[x]) continue
-      row.covered[x] = 0
-      if (compact) dirty.add(y)
-      else {
-        row.elements[x].remove()
-        row.elements[x] = null
-      }
+    for (const { x, y } of explored) {
+      rows[y].covered[x] = 0
+      dirty.add(y)
+    }
+    for (const { x, y } of covered) {
+      rows[y].covered[x] = 1
+      dirty.add(y)
     }
     for (const y of dirty) draw(y)
   }

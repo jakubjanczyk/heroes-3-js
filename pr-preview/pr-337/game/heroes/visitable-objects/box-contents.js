@@ -1,6 +1,32 @@
 import { hasFullBackpack } from '../artifacts.js'
+import { joinCreatures } from '../creature-recruitment.js'
 import { MAX_SECONDARY_SKILLS } from '../secondary-skills.js'
+import { hasSpellBook, maxLearnableSpellLevel } from '../spell-book.js'
 import { getHeroSpellPoints } from '../spell-points.js'
+import { listOf } from '../word-lists.js'
+import { fillText } from './definitions.js'
+
+export const ATTACKED_MESSAGE = 'You should have known better - you are attacked!'
+
+const CONTENTS_MESSAGES = Object.freeze({
+  learns: '{hero} learns something.',
+  'spellPoints.gained': '{hero} gains magical energy.',
+  'spellPoints.lost': '{hero} loses magical energy.',
+  'morale.rises': "{hero}'s spirits rise.",
+  'morale.drops': "{hero}'s spirits drop.",
+  'luck.rises': "{hero}'s luck increases.",
+  'luck.drops': "{hero}'s luck takes a turn for the worse.",
+  'resources.found': '{hero} has found treasure.',
+  'resources.lost': '{hero} has lost treasure.',
+  'artifacts.found': '{hero} has found treasure.',
+  'spells.one': '{hero} learns a spell.',
+  'spells.many': '{hero} learns spells.',
+  'spells.tooHigh':
+    ' Unfortunately, you do not have the wisdom to understand the spell, and you are unable to learn it.',
+  'spells.noBook': 'Unfortunately, you have no Spell Book to record the spell with.',
+  'creatures.one': "A {creatures} joins {hero}'s army.",
+  'creatures.many': "{creatures} join {hero}'s army."
+})
 
 const hasAny = (object) => Object.keys(object ?? {}).length > 0
 const total = (resources) => Object.values(resources).reduce((sum, amount) => sum + amount, 0)
@@ -71,17 +97,81 @@ function artifactGains({ artifacts = [] }, { hero }) {
     : artifacts.map((artifact) => ({ type: 'artifact', artifact }))
 }
 
-// What opening the box gives, one message for each group that gives something, in the order
-// they are shown; one 'empty' message when nothing is given.
-export function boxContentsGroups(contents = {}, context, treasury) {
+function spellsKey(count) {
+  if (count === 0) {
+    return null
+  }
+  return count === 1 ? 'spells.one' : 'spells.many'
+}
+
+// With no spell book or too little Wisdom the message says why; a known spell is not mentioned.
+function spellsGroup({ spells = [] }, { hero, definitions }) {
+  if (spells.length === 0) {
+    return null
+  }
+  if (!hasSpellBook(hero)) {
+    return { messageKeys: ['spells.noBook'], gains: [] }
+  }
+  const unknown = spells.filter((spell) => !(hero.spells ?? []).includes(spell))
+  const maxLevel = maxLearnableSpellLevel(hero)
+  const learnable = unknown.filter((spell) => (definitions.spells?.[spell]?.level ?? 0) <= maxLevel)
+  const messageKeys = [
+    spellsKey(learnable.length),
+    learnable.length < unknown.length && 'spells.tooHigh'
+  ].filter(Boolean)
+  return { messageKeys, gains: learnable.map((spell) => ({ type: 'spell', spell })) }
+}
+
+// Creatures with neither a stack of their kind nor a free slot are lost.
+function creaturesGroup({ creatures = [] }, { hero, definitions }) {
+  const { army, joined } = joinCreatures(hero.army, creatures)
+  if (joined.length === 0) {
+    return null
+  }
+  const single = joined.length === 1 && joined[0].count === 1
+  const nameOf = ({ creature }) =>
+    definitions.monsters?.[creature]?.[single ? 'name' : 'namePlural'] ?? creature
+  return {
+    messageKeys: [single ? 'creatures.one' : 'creatures.many'],
+    gains: [{ type: 'creatures', army, joined }],
+    values: { creatures: listOf(joined.map(nameOf)) }
+  }
+}
+
+export const BATTLE_DEFENDER_BOX_GUARDS = 'BOX_GUARDS'
+
+function contentsGroups(contents, context, treasury) {
   const resources = resourcesGains(contents, treasury)
   const groups = [
-    { messageKey: learningKey(contents), gains: learningGains(contents, context) },
+    { messageKeys: [learningKey(contents)], gains: learningGains(contents, context) },
     {
-      messageKey: total(resources[0]?.resources ?? {}) < 0 ? 'resources.lost' : 'resources.found',
+      messageKeys: [
+        total(resources[0]?.resources ?? {}) < 0 ? 'resources.lost' : 'resources.found'
+      ],
       gains: resources
     },
-    { messageKey: 'artifacts.found', gains: artifactGains(contents, context) }
+    { messageKeys: ['artifacts.found'], gains: artifactGains(contents, context) }
   ].filter(({ gains }) => gains.length > 0)
-  return groups.length > 0 ? groups : [{ messageKey: 'empty', gains: [] }]
+  const said = [spellsGroup(contents, context), creaturesGroup(contents, context)].filter(
+    (group) => group?.messageKeys.length > 0
+  )
+  return [...groups, ...said]
+}
+
+// One message for each group of contents that gives something, in the order they are shown.
+export function contentsNotices(contents = {}, context, treasury) {
+  return contentsGroups(contents, context, treasury).map(({ messageKeys, gains, values }) => ({
+    message: messageKeys
+      .map((key) =>
+        fillText(
+          CONTENTS_MESSAGES[key],
+          {},
+          { hero: context.hero.name, ...values },
+          context.definitions
+        )
+      )
+      .join('')
+      .trim(),
+    gains
+  }))
 }

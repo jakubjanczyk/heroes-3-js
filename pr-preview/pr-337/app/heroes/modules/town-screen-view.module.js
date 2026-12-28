@@ -1,5 +1,7 @@
 import { describeAvailableCreatures } from '../../../game/heroes/creature-recruitment.js'
 import { FORT_CHAIN, HALL_CHAIN } from '../../../game/heroes/town-buildings.js'
+import { APP_UI_ADVENTURE_MAP_COVERED, APP_UI_ADVENTURE_MAP_UNCOVERED } from '../../events.js'
+import { defineModule } from '../../modules/shared/module-runtime.js'
 import {
   APP_COMMAND_STACK_DISMISS_REQUESTED,
   APP_COMMAND_STACK_UPGRADE_REQUESTED,
@@ -8,22 +10,14 @@ import {
   APP_COMMAND_TOWN_STACK_MOVE_REQUESTED,
   APP_COMMAND_TOWN_STACK_SPLIT_REQUESTED,
   APP_FACT_TOWN_LEFT,
-  APP_UI_ADVENTURE_MAP_COVERED,
-  APP_UI_ADVENTURE_MAP_UNCOVERED,
   APP_UI_HERO_SCREEN_OPEN_REQUESTED,
   APP_UI_TOWN_UPDATED
-} from '../../events.js'
-import { defineModule } from '../../modules/shared/module-runtime.js'
-import { prepareCastle } from '../creator/castle.js'
+} from '../events.js'
+import { prepareCastle } from '../gradients/castle.js'
 import { createArmyRearranging } from '../presentation/army-rearranging.js'
 import { showBuildingArt } from '../presentation/building-picture.js'
 import { renderBuildingPopup } from '../presentation/building-popup.js'
-import {
-  castleBuilding,
-  castleGround,
-  castlePicture,
-  castleSite
-} from '../presentation/castle-landscape.js'
+import { castleBuilding, castleGround, castlePicture } from '../presentation/castle-landscape.js'
 import {
   openCreatureDialog,
   renderCreatureWindow,
@@ -64,12 +58,13 @@ function armySlotAt(target) {
 }
 
 export const registerTownScreenViewModule = defineModule(
-  ({ emit, env }) => {
+  ({ emit, env, screen }) => {
     const document = env.document
     const gameShell = document?.querySelector('.game-shell')
     let townScreen = null
     let pendingTown = null
     let landscape = gameShell && preloadLandscape()
+    let coversMap = false
     let rearranging = null
     let isVisitingHeroFramed = false
     let shownTownId = null
@@ -270,7 +265,7 @@ export const registerTownScreenViewModule = defineModule(
     // windows open from the picture as from the panel.
     function renderBuilding({ buildingId, name, x, y, action }, art, painted) {
       const building = painted
-        ? castleBuilding(document, buildingId)
+        ? castleBuilding(document, buildingId, x, y)
         : document.createElementNS(SVG_NS, 'g')
       building.setAttribute('class', 'town-building')
       building.setAttribute('role', 'button')
@@ -315,14 +310,11 @@ export const registerTownScreenViewModule = defineModule(
       }
     }
 
-    function showPicture(picture, townType) {
+    function showPicture(buildings, townType) {
       const view = townScreen.querySelector('.town-screen__view')
       const art = townArt(townType)
       const painted = townType === 'CASTLE'
-      mountPicture(view, townType, painted, art, picture)
-      const buildings = painted
-        ? picture.filter(({ buildingId }) => castleSite(buildingId))
-        : picture
+      mountPicture(view, townType, painted, art, buildings)
       const layer = view.querySelector('.town-screen__buildings')
       pictureBuildings = new Map(buildings.map((building) => [building.buildingId, building]))
       // Troop counts and popup details can change without altering a single button.
@@ -471,7 +463,10 @@ export const registerTownScreenViewModule = defineModule(
             emit(APP_COMMAND_TOWN_STACK_SPLIT_REQUESTED, { entityId: shownTownId, ...split }),
           onView: openStackDialog
         })
-        emit(APP_UI_ADVENTURE_MAP_COVERED, {})
+        if (!screen.isMapCovered()) {
+          coversMap = true
+          emit(APP_UI_ADVENTURE_MAP_COVERED, {})
+        }
       }
 
       townScreen.querySelector('.town-panel__name').textContent = name
@@ -508,7 +503,10 @@ export const registerTownScreenViewModule = defineModule(
       townScreen = null
       rearranging = null
       isVisitingHeroFramed = false
-      emit(APP_UI_ADVENTURE_MAP_UNCOVERED, {})
+      if (coversMap) {
+        coversMap = false
+        emit(APP_UI_ADVENTURE_MAP_UNCOVERED, {})
+      }
     }
 
     return {

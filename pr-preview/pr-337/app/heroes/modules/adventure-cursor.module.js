@@ -1,6 +1,5 @@
 import { sameTile } from '../../../engine/tile-utils.js'
 import { createEntityBehaviors } from '../../../game/domain/entity-behaviors.js'
-import { isTown } from '../../../game/domain/entity-queries.js'
 import { resolveMovementRules } from '../../../game/domain/movement/movement-rules.js'
 import {
   ADVENTURE_CURSOR,
@@ -8,24 +7,29 @@ import {
   getScrollCursor
 } from '../../../game/heroes/adventure-cursor.js'
 import { dimensionDoorTargetAt } from '../../../game/heroes/adventure-spells.js'
+import { isGarrison, isTown } from '../../../game/heroes/entity-kinds.js'
 import { heroById } from '../../../game/heroes/state/hero-details.js'
+import { isGarrisonDefendedAgainst } from '../../../game/heroes/state/map-objects.js'
 import { isDefendedAgainst, isViewingPlayersTown } from '../../../game/heroes/state/towns.js'
-import { heroOwner, isTileExplored, viewingPlayer } from '../../../game/state/queries.js'
+import { heroOwner, isAboard, isTileExplored, viewingPlayer } from '../../../game/state/queries.js'
 import { createHeroRoutes } from '../../../game/systems/hero-routes.js'
 import {
   APP_FACT_ENTITY_REMOVED,
   APP_FACT_HERO_MOVED,
   APP_FACT_MOVEMENT_POINTS_CHANGED,
-  APP_FACT_TOWN_CAPTURED,
   APP_FACT_WORLD_READY,
   APP_UI_HERO_SELECTED,
   APP_UI_MAP_AIMING_ENDED,
   APP_UI_MAP_AIMING_STARTED,
   APP_UI_MAP_EDGE_SCROLLED,
-  APP_UI_TILE_HOVERED,
-  APP_UI_TOWN_SELECTED
+  APP_UI_TILE_HOVERED
 } from '../../events.js'
 import { defineModule } from '../../modules/shared/module-runtime.js'
+import {
+  APP_FACT_GARRISON_CAPTURED,
+  APP_FACT_TOWN_CAPTURED,
+  APP_UI_TOWN_SELECTED
+} from '../events.js'
 import { createMapObjects } from '../map-objects.js'
 
 // The cursor over the adventure map: what clicking the tile under the mouse would do,
@@ -59,7 +63,7 @@ export const registerAdventureCursorModule = defineModule(
         hero,
         spell: spells[aim.spellId],
         map,
-        isTaken: (tile) => heroRoutes.occupancy.getAt(tile) !== null,
+        isTaken: heroRoutes.isTaken,
         tile: hoveredTile
       })
       return target ? ADVENTURE_CURSOR.DIMENSION_DOOR : ADVENTURE_CURSOR.ARROW
@@ -115,9 +119,22 @@ export const registerAdventureCursorModule = defineModule(
       showCursorForRoute()
     }
 
-    function isDefendedTown(entity) {
+    function hasGarrisonToFight(entity) {
       const current = state.get()
+      if (isGarrison(entity)) {
+        return isGarrisonDefendedAgainst(current, entity.id, viewingPlayer(current))
+      }
       return isTown(entity) && isDefendedAgainst(current, entity.id, viewingPlayer(current))
+    }
+
+    function boatActionOn(tile) {
+      const { boards, lands } = heroRoutes.boardingOrLanding(tile)
+      if (lands) {
+        return ADVENTURE_CURSOR.LAND
+      }
+      return boards || isAboard(state.get(), heroRoutes.getHero()?.id)
+        ? ADVENTURE_CURSOR.SAIL
+        : null
     }
 
     function showCursorForRoute() {
@@ -131,8 +148,9 @@ export const registerAdventureCursorModule = defineModule(
         getAdventureCursor({
           entity,
           travelDays,
-          attacks: Boolean(pathToBattle) || isDefendedTown(entity),
-          isOwnHero: isOwnHero(entity)
+          attacks: Boolean(pathToBattle) || hasGarrisonToFight(entity),
+          isOwnHero: isOwnHero(entity),
+          boatAction: boatActionOn(hoveredTile)
         })
       )
     }
@@ -195,6 +213,10 @@ export const registerAdventureCursorModule = defineModule(
           }
         },
         {
+          type: APP_FACT_GARRISON_CAPTURED,
+          handler: () => updateCursor()
+        },
+        {
           type: APP_FACT_TOWN_CAPTURED,
           handler: () => updateCursor()
         },
@@ -222,6 +244,7 @@ export const registerAdventureCursorModule = defineModule(
       APP_FACT_WORLD_READY,
       APP_FACT_HERO_MOVED,
       APP_FACT_ENTITY_REMOVED,
+      APP_FACT_GARRISON_CAPTURED,
       APP_FACT_MOVEMENT_POINTS_CHANGED,
       APP_UI_TILE_HOVERED,
       APP_UI_MAP_AIMING_STARTED,

@@ -6,7 +6,13 @@ import {
 } from './artifacts.js'
 import { bindStack, describeBinding, withoutBrokenBindings } from './battle-binding.js'
 import { breathTargetFinder } from './battle-breath.js'
-import { getDamageRange, shotSequence, strikeSequence, takeDamage } from './battle-damage.js'
+import {
+  getDamageRange,
+  killTopCreatures,
+  shotSequence,
+  strikeSequence,
+  takeDamage
+} from './battle-damage.js'
 import { isImmuneTo, isSpellTarget, spellTargeting } from './battle-spells.js'
 import {
   areEnemies,
@@ -22,12 +28,13 @@ import {
   isBerserk,
   isImmuneToSchools
 } from './battle-stats.js'
-import { findStacksBeside } from './battle-three-heads.js'
+import { findStacksAdjacent, findStacksBeside } from './battle-three-heads.js'
 import {
   BATTLEFIELD_COLUMNS,
   BATTLEFIELD_ROWS,
   findHexPath,
   getAreaHexes,
+  getBankStartHex,
   getFrontHexFor,
   getHexDistance,
   getHexNeighbours,
@@ -40,14 +47,22 @@ import {
   isSameHex
 } from './battlefield.js'
 import { describeStack } from './hero-army.js'
+import {
+  NO_SPECIALTY_BONUS,
+  raiseDamage,
+  specialtyCreatureBonus,
+  specialtySkillPercent
+} from './hero-specialty.js'
 import { getHeroLuck, getHeroMorale } from './morale-and-luck.js'
 import { getHeroPrimarySkills } from './primary-skills.js'
 import {
   blocksStanding,
   CATAPULT_HEX,
   canTeleportBetween,
+  describeBoulderHit,
   describeCatapultShot,
   describeEarthquakeHit,
+  describeSegmentTargets,
   hasCatapultTarget,
   hitWall,
   isAffectedByTheMoat,
@@ -60,7 +75,7 @@ import {
   withoutMoatHexes
 } from './siege-walls.js'
 import { skillLevelOf } from './spell-book.js'
-import { heroMagicResistance, rollResisted } from './spell-resistance.js'
+import { rollResisted } from './spell-resistance.js'
 import { addedSkills, NO_DEFENDER_BONUSES } from './town-visit-bonuses.js'
 
 const MORALE_CHANCE_IN = 24
@@ -100,6 +115,7 @@ const spellTraitsOf = (definition, { immunities, magicResistance, mindless }) =>
   spellDamageReduction: definition.spellDamageReduction ?? 0,
   spellSchoolImmunity: definition.spellSchoolImmunity ?? [],
   immuneToSpells: definition.immuneToSpells ?? [],
+  spellVulnerability: definition.spellVulnerability ?? [],
   fireShieldPercent: definition.fireShieldPercent ?? 0
 })
 
@@ -126,14 +142,16 @@ function shotsOf({ abilities, shots }, shooter) {
 
 // A hero with the skill at any level aims the war machine; the level sets its shots, chances and
 // healing.
-function heroControlOf({ controlledBy, abilities }, heroSkillLevelOf) {
+function heroControlOf({ controlledBy, abilities }, heroSkillLevelOf, specialtySkillPercentOf) {
   const level = controlledBy ? heroSkillLevelOf(controlledBy.skill) : 0
+  const healing = controlledBy?.healing?.[level] ?? 0
+  const healingPercent = level > 0 ? 100 + specialtySkillPercentOf(controlledBy.skill) : 100
   return {
     aimedByHero: level > 0,
     shotsPerTurn:
       controlledBy?.shotsPerTurn?.[level] ?? (abilities.includes('shootsTwice') ? 2 : 1),
     doubleDamageChance: controlledBy?.doubleDamageChance?.[level] ?? 0,
-    healing: abilities.includes('heals') ? (controlledBy?.healing?.[level] ?? 0) : 0
+    healing: abilities.includes('heals') ? Math.floor((healing * healingPercent) / 100) : 0
   }
 }
 
@@ -142,10 +160,15 @@ const ARCHERY_PERCENT = Object.freeze([0, 10, 25, 50])
 const ARMORER_PERCENT = Object.freeze([0, 5, 10, 15])
 const NO_COMBAT_SKILLS = Object.freeze({ offensePercent: 0, archeryPercent: 0, armorerPercent: 0 })
 
-const combatSkillsOf = (hero) => ({
-  offensePercent: OFFENSE_PERCENT[skillLevelOf(hero, 'OFFENSE')],
-  archeryPercent: ARCHERY_PERCENT[skillLevelOf(hero, 'ARCHERY')],
-  armorerPercent: ARMORER_PERCENT[skillLevelOf(hero, 'ARMORER')]
+const RESISTANCE_PERCENT = Object.freeze([0, 5, 10, 20])
+
+const skillPercentOf = (side, skill, percents) =>
+  (percents[skillLevelOf(side, skill)] * (100 + (side.specialtySkillPercentOf?.(skill) ?? 0))) / 100
+
+const combatSkillsOf = (side) => ({
+  offensePercent: skillPercentOf(side, 'OFFENSE', OFFENSE_PERCENT),
+  archeryPercent: skillPercentOf(side, 'ARCHERY', ARCHERY_PERCENT),
+  armorerPercent: skillPercentOf(side, 'ARMORER', ARMORER_PERCENT)
 })
 
 const ownCastsOf = ({ casts, summonsDemons }) => ({
@@ -153,6 +176,25 @@ const ownCastsOf = ({ casts, summonsDemons }) => ({
   castsLeft: casts?.times ?? 0,
   summonsDemons: summonsDemons ?? null,
   summonsLeft: summonsDemons?.times ?? 0
+})
+
+const strikeTraitsOf = (definition) => ({
+  binds: Boolean(definition.binds),
+  lifeDrain: definition.lifeDrain ?? 0,
+  breath: Boolean(definition.breath),
+  threeHeads: Boolean(definition.threeHeads),
+  attacksAllAdjacent: Boolean(definition.attacksAllAdjacent),
+  dispelsHelpfulAfterAttack: Boolean(definition.dispelsHelpfulAfterAttack),
+  areaShot: definition.areaShot,
+  hates: definition.hates ?? [],
+  opposes: definition.opposes ?? [],
+  halfDamageAgainst: definition.halfDamageAgainst ?? null,
+  ignoresDefensePercent: definition.ignoresDefensePercent ?? 0,
+  battersWalls: definition.battersWalls,
+  spellAfterAttack: definition.spellAfterAttack ?? null,
+  deathBlowChance: definition.deathBlowChance ?? 0,
+  deathStareChance: definition.deathStareChance ?? 0,
+  rebirthPercent: definition.rebirthPercent ?? 0
 })
 
 function createStack({
@@ -169,10 +211,14 @@ function createStack({
   immunities = { mindSpells: false, spellLevel: 0 },
   magicResistance = 0,
   heroSkillLevelOf = () => 0,
+  specialtySkillPercentOf = () => 0,
   combatSkills = NO_COMBAT_SKILLS,
+  specialtyBonusOf = () => NO_SPECIALTY_BONUS,
   definitions
 }) {
   const definition = { ...UNKNOWN_CREATURE, ...definitions?.monsters?.[creature] }
+  const specialty = specialtyBonusOf(creature)
+  const damage = raiseDamage(definition.damage, specialty.damage)
   const { abilities } = definition
   const warMachine = abilities.includes('warMachine')
   const shooter = abilities.includes('ranged')
@@ -183,7 +229,7 @@ function createStack({
     side,
     ...describeStack({ creature, count }, definitions),
     initialCount: count,
-    speed: definition.speed + (warMachine ? 0 : speedBonus),
+    speed: definition.speed + (warMachine ? 0 : speedBonus) + specialty.speed,
     tier: definition.tier ?? 1,
     flying: abilities.includes('flying'),
     doubleWide: abilities.includes('doubleWide'),
@@ -191,11 +237,9 @@ function createStack({
     immuneToJousting: abilities.includes('immuneToJousting'),
     warMachine,
     suppliesShots: abilities.includes('suppliesShots'),
-    attack: definition.attack + (skills?.attack ?? 0),
-    defense: definition.defense + (skills?.defense ?? 0),
-    damage: abilities.includes('damageTimesHeroAttack')
-      ? timesHeroAttack(definition.damage, skills)
-      : definition.damage,
+    attack: definition.attack + specialty.attack + (skills?.attack ?? 0),
+    defense: definition.defense + specialty.defense + (skills?.defense ?? 0),
+    damage: abilities.includes('damageTimesHeroAttack') ? timesHeroAttack(damage, skills) : damage,
     health: definition.health,
     topHealth: definition.health,
     strikes: abilities.includes('strikesTwice') ? 2 : 1,
@@ -205,7 +249,7 @@ function createStack({
     retaliationsUsed: 0,
     defenseBonus: 0,
     shots: shotsOf(definition, shooter),
-    ...heroControlOf(definition, heroSkillLevelOf),
+    ...heroControlOf(definition, heroSkillLevelOf, specialtySkillPercentOf),
     shooter,
     meleePenalty: shooter && !abilities.includes('noMeleePenalty'),
     noWallPenalty: abilities.includes('noWallPenalty'),
@@ -218,16 +262,8 @@ function createStack({
       mindless: undead || warMachine || abilities.includes('immuneToMindSpells')
     }),
     king: definition.king ?? null,
-    binds: Boolean(definition.binds),
-    lifeDrain: definition.lifeDrain ?? 0,
-    breath: Boolean(definition.breath),
-    threeHeads: Boolean(definition.threeHeads),
-    areaShot: definition.areaShot,
-    hates: definition.hates ?? [],
-    ignoresDefensePercent: definition.ignoresDefensePercent ?? 0,
+    ...strikeTraitsOf(definition),
     ...turnStartTraitsOf(definition),
-    spellAfterAttack: definition.spellAfterAttack ?? null,
-    deathBlowChance: definition.deathBlowChance,
     ...ownCastsOf(definition),
     luck,
     ...combatSkills,
@@ -237,18 +273,36 @@ function createStack({
   }
 }
 
-function createStacks({ side, army, formationAnchor, ...shared }) {
+const isDoubleWide = (creature, definitions) =>
+  definitions?.monsters?.[creature]?.abilities?.includes('doubleWide') ?? false
+
+function startHexesOf({ side, stacks, layout, definitions }) {
+  if (layout !== BATTLE_LAYOUT_BANK) {
+    return getStartHexes({ side, stackCount: stacks.length })
+  }
+  return stacks.map(({ creature, slot }, index) =>
+    getBankStartHex({
+      side,
+      index: side === 'attacker' ? slot : index,
+      doubleWide: isDoubleWide(creature, definitions)
+    })
+  )
+}
+
+function createStacks({ side, army, layout, formationAnchor, ...shared }) {
   const stacks = army.flatMap((stack, slot) => (stack ? [{ ...stack, slot }] : []))
-  const startHexes = getStartHexes({ side, stackCount: stacks.length })
+  const startHexes = startHexesOf({ side, stacks, layout, definitions: shared.definitions })
   return stacks.map(({ creature, count, slot }, index) => {
     const hex = startHexes[index]
     const stack = createStack({ id: `${side}-${slot}`, side, creature, count, hex, ...shared })
     // The formation column holds the rear half of a two-hex creature.
-    return stack.doubleWide && formationAnchor === 'rear'
+    return layout !== BATTLE_LAYOUT_BANK && stack.doubleWide && formationAnchor === 'rear'
       ? { ...stack, hex: getFrontHexFor({ hex, side }) }
       : stack
   })
 }
+
+export const BATTLE_LAYOUT_BANK = 'bank'
 
 const CATAPULT_STACK_ID = 'attacker-catapult'
 const FIELD_WAR_MACHINE_SLOTS = ['AMMO_CART', 'BALLISTA', 'FIRST_AID_TENT']
@@ -295,13 +349,15 @@ export function heroBattleSide(hero, definitions, { defendingTown = false } = {}
     skills: Object.fromEntries(skills.map(({ key, value }) => [key, value])),
     secondarySkills: hero?.secondarySkills,
     battleBonuses: hero?.battleBonuses,
-    artifacts: hero?.artifacts
+    artifacts: hero?.artifacts,
+    specialtyBonusOf: (creature) =>
+      hero ? specialtyCreatureBonus(hero, creature, definitions) : NO_SPECIALTY_BONUS,
+    specialtySkillPercentOf: (skill) => (hero ? specialtySkillPercent(hero, skill, definitions) : 0)
   }
 }
 
-function catapultShootingOf(attacker, definitions) {
-  const { skill, shots, hitChance, damageChance } = definitions.monsters.CATAPULT.siegeShots
-  const level = skillLevelOf(attacker, skill)
+function siegeShootingAt(siegeShots, level) {
+  const { shots, hitChance, damageChance } = siegeShots
   return {
     hasBallistics: level > 0,
     shots: shots[level],
@@ -310,6 +366,11 @@ function catapultShootingOf(attacker, definitions) {
     ),
     damageChance: damageChance[level]
   }
+}
+
+function catapultShootingOf(attacker, definitions) {
+  const { siegeShots } = definitions.monsters.CATAPULT
+  return siegeShootingAt(siegeShots, skillLevelOf(attacker, siegeShots.skill))
 }
 
 const OPPOSING_SIDE = { attacker: 'defender', defender: 'attacker' }
@@ -335,6 +396,8 @@ export function createBattle({
   formationAnchor = 'rear',
   obstacles = [],
   defenderBonuses = NO_DEFENDER_BONUSES,
+  layout = null,
+  magicBlocked = false,
   definitions
 }) {
   const sides = {
@@ -369,18 +432,22 @@ export function createBattle({
       cancelledInBattle,
       immunities: artifactBattleImmunities(entity.artifacts, definitions),
       speedBonus: artifactBonusTotal(entity.artifacts, 'creatureSpeed', definitions),
-      magicResistance: heroMagicResistance(entity)
+      magicResistance: skillPercentOf(entity, 'RESISTANCE', RESISTANCE_PERCENT),
+      specialtyBonusOf: entity.specialtyBonusOf
     }
   }
   const sideTraits = { attacker: traitsOf('attacker'), defender: traitsOf('defender') }
   const sharedOf = (side) => ({
     ...sideTraits[side],
     heroSkillLevelOf: (skill) => skillLevelOf(sides[side], skill),
+    specialtySkillPercentOf: (skill) => sides[side].specialtySkillPercentOf?.(skill) ?? 0,
     definitions
   })
+  // A creature bank's battle has no war machines on the field and no Tactics phase.
+  const warMachinesOf = (side) => (layout ? [] : sides[side].warMachines)
   const stacksOf = (side) => [
-    ...createStacks({ side, army: sides[side].army, formationAnchor, ...sharedOf(side) }),
-    ...createWarMachineStacks({ side, warMachines: sides[side].warMachines, ...sharedOf(side) })
+    ...createStacks({ side, army: sides[side].army, layout, formationAnchor, ...sharedOf(side) }),
+    ...createWarMachineStacks({ side, warMachines: warMachinesOf(side), ...sharedOf(side) })
   ]
   const catapult = walls
     ? [
@@ -420,9 +487,10 @@ export function createBattle({
     // The parts the catapult aimed at this round, shot by shot.
     catapultAims: [],
     sideTraits,
+    magicBlocked,
     definitions
   }
-  const tactics = tacticsOf(sides)
+  const tactics = layout ? null : tacticsOf(sides)
   return tactics ? startTactics(battle, tactics) : battle
 }
 
@@ -686,12 +754,36 @@ export const drainSpellPoints = (battle, { stackId }) => ({
 // A spell cast for N rounds is gone as the (N + 1)th round from its cast starts. One with no
 // rounds lasts until the battle ends.
 function countDownSpells(stack) {
-  const spells = (stack.spells ?? [])
-    .map((spell) =>
-      spell.roundsLeft === null ? spell : { ...spell, roundsLeft: spell.roundsLeft - 1 }
+  const spells = (stack.spells ?? []).map((spell) =>
+    spell.roundsLeft === null ? spell : { ...spell, roundsLeft: spell.roundsLeft - 1 }
+  )
+  const ended = spells.filter(({ roundsLeft }) => roundsLeft !== null && roundsLeft <= 0)
+  return settleHealth({
+    ...stack,
+    lingeringHealthPercent: lingeringAfter(stack, ended),
+    spells: spells.filter(({ roundsLeft }) => roundsLeft === null || roundsLeft > 0).map(grow)
+  })
+}
+
+// Poison's loss stays once it ends, and a later poisoning takes the health down to half at most.
+const LINGERING_HEALTH_LIMIT = -50
+
+const lingeringAfter = (stack, ended) =>
+  ended
+    .filter(({ growsEachRound }) => growsEachRound)
+    .reduce(
+      (lingering, { effects }) =>
+        Math.max(LINGERING_HEALTH_LIMIT, lingering + (effects.healthPercent ?? 0)),
+      stack.lingeringHealthPercent ?? 0
     )
-    .filter(({ roundsLeft }) => roundsLeft === null || roundsLeft > 0)
-  return settleHealth({ ...stack, spells })
+
+function grow(spell) {
+  if (!spell.growsEachRound) {
+    return spell
+  }
+  const { healthPercent, until } = spell.growsEachRound
+  const grown = Math.max(until, (spell.effects.healthPercent ?? 0) + healthPercent)
+  return { ...spell, effects: { ...spell.effects, healthPercent: grown } }
 }
 
 // A new round also gives every stack its retaliations back, and the hero a spell to cast.
@@ -1294,10 +1386,17 @@ function alsoHitTargetFinder(stacks, attack) {
     const found = striker.breath ? breathTargetOf(striker, struck) : null
     return found ? [{ stack: found, nextToStriker: false }] : []
   }
+  const findNextToStriker = (striker) => {
+    if (striker.attacksAllAdjacent) {
+      return findStacksAdjacent
+    }
+    return striker.threeHeads ? findStacksBeside : () => []
+  }
   const beside = (striker, struck) =>
-    striker.threeHeads
-      ? findStacksBeside(stacks, striker, struck).map((stack) => ({ stack, nextToStriker: true }))
-      : []
+    findNextToStriker(striker)(stacks, striker, struck).map((stack) => ({
+      stack,
+      nextToStriker: true
+    }))
   return (striker, struck) => [...beyond(striker, struck), ...beside(striker, struck)]
 }
 
@@ -1307,6 +1406,21 @@ const spellAfterAttackOf = (battle, striker) => {
   return spell?.lasting ? { ability, spell } : null
 }
 
+const castableAfterAttackOf = (battle, striker) => {
+  const ability = striker.spellAfterAttack
+  const spell = battle.definitions?.spells?.[ability?.spell]
+  return spell && (spell.lasting || ability.damagePerCreature) ? { ability, spell } : null
+}
+
+// The lightning's damage is a spell's: only the stack's own cut to spell damage lessens it.
+function strikeWithSpell(cast, striker, struck) {
+  if (!cast.ability.damagePerCreature) {
+    return { struck: putSpellOn(struck, castAfterAttack(cast)), castsSpell: true }
+  }
+  const lightning = getSpellDamageTaken(struck, cast.ability.damagePerCreature * striker.count, [])
+  return { struck: takeDamage(struck, lightning), lightning }
+}
+
 const castAfterAttack = ({ ability, spell }) => ({
   spellId: ability.spell,
   effects: Object.fromEntries(
@@ -1314,14 +1428,25 @@ const castAfterAttack = ({ ability, spell }) => ({
   ),
   rounds: ability.rounds,
   helpful: false,
-  removable: !spell.lasting.cannotBeRemoved
+  removable: !spell.lasting.cannotBeRemoved && !spell.lasting.curedOnly,
+  ...(spell.lasting.curedOnly ? { curedOnly: true } : {}),
+  ...(spell.lasting.growsEachRound ? { growsEachRound: spell.lasting.growsEachRound } : {})
 })
 
 // Nothing is rolled for a stack the spell can't go on; one that resists it is left as it was.
-const castAfterHit =
+const castAfterHit = (battle, randoms) => (striker, struck) => {
+  const cast = castSpellAfterHit(battle, randoms)(striker, struck)
+  if (!striker.dispelsHelpfulAfterAttack) {
+    return cast
+  }
+  const { struck: enchanted, ...rest } = cast ?? { struck }
+  return { ...rest, struck: removeHelpfulSpellsFrom(enchanted) }
+}
+
+const castSpellAfterHit =
   (battle, { abilityRandom, resistanceRandom }) =>
   (striker, struck) => {
-    const cast = spellAfterAttackOf(battle, striker)
+    const cast = castableAfterAttackOf(battle, striker)
     if (
       !cast ||
       isImmuneTo(
@@ -1341,10 +1466,11 @@ const castAfterHit =
     ) {
       return null
     }
-    return putSpellOn(struck, castAfterAttack(cast))
+    return strikeWithSpell(cast, striker, struck)
   }
 
 const CLONE_SPELL = 'CLONE'
+const DISPEL_FLASH = 'Dispel'
 
 // A clone is gone once it is hit, its original dies or its rounds are over.
 const isCloneGone = (clone, stacks) =>
@@ -1424,6 +1550,12 @@ function strikeEffects({ attackerId, defenderId, lucky, deathBlow, fireShield })
   ]
 }
 
+// "One Pikeman dies under the terrible gaze of the Mighty Gorgons."
+const describeDeathStare = (starer, killed, nameFor) =>
+  killed === 1
+    ? `One ${nameFor(1)} dies under the terrible gaze of the ${starer.name}.`
+    : `${killed} ${nameFor(killed)} die under the terrible gaze of the ${starer.name}.`
+
 const describeDeathBlow = (attacker) =>
   attacker.count === 1
     ? `The ${attacker.name} does double damage!`
@@ -1437,12 +1569,6 @@ const areaShotOf = ({ areaShot, fireball }) =>
 function areaShotEffects(strike) {
   const areaShot = areaShotOf(strike)
   return areaShot ? [{ hex: areaShot.hex, kind: 'areaBurst', spellName: areaShot.name }] : []
-}
-
-function hitStack(damaged, { binds, cast, attackerId }) {
-  const woken = wakeUp(damaged)
-  const enchanted = cast ? putSpellOn(woken, castAfterAttack(cast)) : woken
-  return binds ? bindStack(enchanted, attackerId) : enchanted
 }
 
 function describeCastAfterHit(cast, stack) {
@@ -1508,14 +1634,98 @@ function drainLife(battle, strike, struckBefore) {
 
 function applyStrike(battle, strike, retaliatorId) {
   const struckBefore = battle.stacks.find(({ id }) => id === strike.defenderId)
-  return drainLife(strikeStack(battle, strike, retaliatorId), strike, struckBefore)
+  const struck = strikeWithLightning(strikeStack(battle, strike, retaliatorId), strike)
+  return drainLife(struck, strike, struckBefore)
+}
+
+function strikeWithLightning(battle, { defenderId, lightning }) {
+  if (!lightning) {
+    return battle
+  }
+  const hit = damageStack(battle, defenderId, lightning)
+  const struckName = battle.stacks.find(({ id }) => id === defenderId).name
+  return {
+    ...battle,
+    stacks: battle.stacks.map((stack) => (stack.id === defenderId ? hit.damaged : stack)),
+    effects: [
+      ...battle.effects,
+      { stackId: defenderId, kind: 'spellHit', spellName: 'Lightning Bolt' }
+    ],
+    messages: [
+      ...battle.messages,
+      `A bolt of lightning strikes the ${struckName}!`,
+      ...describeDamage(`The lightning does ${lightning} damage.`, hit)
+    ]
+  }
+}
+
+// What a creature's hit does to the stack it struck once the damage is dealt, in this order: each
+// takes the stack as the ones before left it and gives back the stack after it, with its flashes
+// and log lines, or null when it does nothing on this strike.
+const deathStareAfterHit = ({ strike: { deathStare }, attacker, struck, nameFor }) =>
+  deathStare
+    ? {
+        change: (stack) => {
+          const stared = killTopCreatures(stack, deathStare)
+          return { ...stared, name: stared.count > 0 ? nameFor(stared.count) : stack.name }
+        },
+        effects: [{ stackId: struck.id, kind: 'deathStare' }],
+        messages: [describeDeathStare(attacker, deathStare, nameFor)]
+      }
+    : null
+
+const bindingAfterHit = ({ strike, attacker, struck }) =>
+  attacker.binds && !strike.fireShield && isAlive(struck)
+    ? {
+        change: (stack) => bindStack(stack, attacker.id),
+        effects: [],
+        messages: [describeBinding(struck)]
+      }
+    : null
+
+function spellAfterHit({ battle, strike, attacker, struck }) {
+  const cast = strike.castsSpell ? spellAfterAttackOf(battle, attacker) : null
+  if (!cast) {
+    return null
+  }
+  return {
+    change: (stack) => putSpellOn(stack, castAfterAttack(cast)),
+    effects: [{ stackId: struck.id, kind: 'spellHit', spellName: cast.spell.name }],
+    messages: describeCastAfterHit(cast, struck)
+  }
+}
+
+const dispelAfterHit = ({ strike, attacker, struck }) =>
+  attacker.dispelsHelpfulAfterAttack && !strike.fireShield && isAlive(struck)
+    ? {
+        change: removeHelpfulSpellsFrom,
+        effects: [{ stackId: struck.id, kind: 'spellHit', spellName: DISPEL_FLASH }],
+        messages: []
+      }
+    : null
+
+const AFTER_HIT = [deathStareAfterHit, bindingAfterHit, spellAfterHit, dispelAfterHit]
+
+function afterHit(battle, strike, attacker, { damaged, nameFor }) {
+  return AFTER_HIT.reduce(
+    (done, ability) => {
+      const result = ability({ battle, strike, attacker, struck: done.struck, nameFor })
+      return result
+        ? {
+            struck: result.change(done.struck),
+            effects: [...done.effects, ...result.effects],
+            messages: [...done.messages, ...result.messages]
+          }
+        : done
+    },
+    { struck: wakeUp(damaged), effects: [], messages: [] }
+  )
 }
 
 function strikeStack(battle, strike, retaliatorId) {
-  const { attackerId, defenderId, damage, lucky, deathBlow, fireShield, castsSpell } = strike
+  const { attackerId, defenderId, damage, lucky, deathBlow, fireShield } = strike
   const attacker = battle.stacks.find(({ id }) => id === attackerId)
   const hit = damageStack(battle, defenderId, damage)
-  const { damaged } = hit
   const others = alsoHitsOf(strike).map((other) =>
     damageStack(battle, other.defenderId, other.damage)
   )
@@ -1523,14 +1733,12 @@ function strikeStack(battle, strike, retaliatorId) {
   const dealt = describeDealt(attacker, damage + othersDamage, fireShield)
   const losses = describeLossesOfAll([hit, ...others])
   const otherById = new Map(others.map((other) => [other.damaged.id, other.damaged]))
-
-  const binds = attacker.binds && !fireShield && isAlive(damaged)
-  const cast = castsSpell ? spellAfterAttackOf(battle, attacker) : null
+  const after = afterHit(battle, strike, attacker, hit)
   return {
     ...battle,
     stacks: battle.stacks.map((stack) => {
       if (stack.id === defenderId) {
-        return hitStack(damaged, { binds, cast, attackerId })
+        return after.struck
       }
 
       if (otherById.has(stack.id)) {
@@ -1547,15 +1755,14 @@ function strikeStack(battle, strike, retaliatorId) {
       ...battle.effects,
       ...strikeEffects({ attackerId, defenderId, lucky, deathBlow, fireShield }),
       ...areaShotEffects(strike),
-      ...(cast ? [{ stackId: defenderId, kind: 'spellHit', spellName: cast.spell.name }] : [])
+      ...after.effects
     ],
     messages: [
       ...battle.messages,
       ...(lucky ? [`Good luck shines on the ${attacker.name}.`] : []),
       ...(deathBlow ? [describeDeathBlow(attacker)] : []),
       ...describeDamage(dealt, losses),
-      ...(binds ? [describeBinding(damaged)] : []),
-      ...describeCastAfterHit(cast, damaged)
+      ...after.messages
     ]
   }
 }
@@ -1628,33 +1835,62 @@ function putSpellOn(
     removable,
     endsOnOwnTurn,
     endsOnOwnAttack,
+    curedOnly,
+    growsEachRound,
     ...ending
   }
 ) {
   const earlier = (stack.spells ?? []).find((spell) => spell.spellId === spellId)
   const roundsLeft = longerOf(rounds, earlier?.roundsLeft)
-  const effects = addsUp ? addEffects(earlier?.effects, cast) : cast
+  const effects = effectsOnTopOf(earlier, { cast, addsUp, growsEachRound })
   const kept = (stack.spells ?? []).filter((spell) => !isEndedBy(spell, { spellId, ...ending }))
   return settleHealth({
     ...stack,
     spells: [
       ...kept,
-      { spellId, effects, roundsLeft, helpful, removable, endsOnOwnTurn, endsOnOwnAttack }
+      {
+        spellId,
+        effects,
+        roundsLeft,
+        helpful,
+        removable,
+        endsOnOwnTurn,
+        endsOnOwnAttack,
+        ...(curedOnly ? { curedOnly } : {}),
+        ...(growsEachRound ? { growsEachRound } : {})
+      }
     ]
   })
 }
 
+// Poisoned again while poisoned, a stack loses nothing more at once; only the rounds start over.
+function effectsOnTopOf(earlier, { cast, addsUp, growsEachRound }) {
+  if (growsEachRound && earlier) {
+    return earlier.effects
+  }
+  return addsUp ? addEffects(earlier?.effects, cast) : cast
+}
+
 const ownHealthOf = (stack) => stack.ownHealth ?? stack.health
 
+const sumHealthPercent = (spells) =>
+  spells.reduce((sum, { effects }) => sum + (effects.healthPercent ?? 0), 0)
+
 // Age halves every creature's health: the top creature loses as much as each one, keeping at
-// least 1, and gets it back when Age is gone.
+// least 1, and gets it back when Age is gone. Poison takes its part of what Age left.
 function settleHealth(stack) {
-  const percent = (stack.spells ?? []).reduce(
-    (sum, { effects }) => sum + (effects.healthPercent ?? 0),
-    0
+  const spells = stack.spells ?? []
+  const percent = sumHealthPercent(spells.filter(({ growsEachRound }) => !growsEachRound))
+  const poisonPercent = Math.max(
+    LINGERING_HEALTH_LIMIT,
+    (stack.lingeringHealthPercent ?? 0) +
+      sumHealthPercent(spells.filter(({ growsEachRound }) => growsEachRound))
   )
   const ownHealth = ownHealthOf(stack)
-  const health = Math.max(1, Math.ceil((ownHealth * (100 + percent)) / 100))
+  const health = Math.max(
+    1,
+    Math.ceil((ownHealth * (100 + percent) * (100 + poisonPercent)) / 10000)
+  )
   if (health === stack.health) {
     return stack
   }
@@ -1683,13 +1919,24 @@ const removeSpellsFrom = (stack) =>
     spells: (stack.spells ?? []).filter(({ removable }) => removable === false)
   })
 
-const removeHarmfulSpellsFrom = (stack) =>
+const removeHelpfulSpellsFrom = (stack) =>
   settleHealth({
     ...stack,
-    spells: (stack.spells ?? []).filter(
-      (spell) => spell.curable === false || !isEndedBy(spell, { removesHarmful: true })
+    spells: (stack.spells ?? []).filter(({ helpful, removable }) => !helpful || removable === false)
+  })
+
+const removeHarmfulSpellsFrom = (stack) => {
+  const spells = stack.spells ?? []
+  const cured = spells.some(({ curedOnly }) => curedOnly)
+  return settleHealth({
+    ...stack,
+    ...(cured ? { lingeringHealthPercent: 0 } : {}),
+    spells: spells.filter(
+      (spell) =>
+        !spell.curedOnly && (spell.curable === false || !isEndedBy(spell, { removesHarmful: true }))
     )
   })
+}
 
 // Only the top creature is healed: creatures already killed stay dead.
 const healTopCreature = (stack, healing) => ({
@@ -1822,10 +2069,10 @@ function castOnStacks(
 
 export const castLastingSpell = (
   battle,
-  { heroName, spellName, targetIds, castMessage, resistedIds, ...spell }
+  { heroName, spellName, targetIds, castMessage, resistedIds, effectsByTarget, ...spell }
 ) =>
   castOnStacks(battle, { heroName, spellName, targetIds, castMessage, resistedIds }, (stack) =>
-    putSpellOn(stack, spell)
+    putSpellOn(stack, { ...spell, effects: effectsByTarget?.[stack.id] ?? spell.effects })
   )
 
 // Taken into the moat, it isn't hit by it; a mine it lands on goes off.
@@ -1984,11 +2231,62 @@ export function summonDemons(battle, { stackId, corpseId, count, hex }) {
   return endTurn(summoned, stackId)
 }
 
+// Once a battle, a dead stack comes back: one in every hundred-over-the-percent of the creatures it
+// started with for sure, and each of those left over with the percent's chance.
+export const getRebirthStacks = (battle) =>
+  battle.stacks.filter(
+    (stack) =>
+      stack.rebirthPercent > 0 &&
+      !isAlive(stack) &&
+      !stack.rebirthSpent &&
+      !stack.cloneOf &&
+      !stack.sacrificed &&
+      !stack.raisedAs
+  )
+
+export function rollRebirth(stack, abilityRandom) {
+  const sure = Math.floor((stack.initialCount * stack.rebirthPercent) / 100)
+  const leftOver = stack.initialCount - Math.round((sure * 100) / stack.rebirthPercent)
+  const lucky = Array.from({ length: leftOver }, () => abilityRandom() * 100 < stack.rebirthPercent)
+  return sure + lucky.filter(Boolean).length
+}
+
+// The stack comes back at full health and free of spells, and doesn't strike back that round.
+export function rebirthStack(battle, { stackId, count }) {
+  const stacks = battle.stacks.map((stack) => {
+    if (stack.id !== stackId) {
+      return stack
+    }
+    const spent = { ...stack, rebirthSpent: true }
+    return count > 0
+      ? {
+          ...spent,
+          count,
+          topHealth: stack.health,
+          name: describeStack({ creature: stack.creature, count }, battle.definitions).name,
+          spells: [],
+          retaliationsUsed: stack.retaliationsPerRound
+        }
+      : spent
+  })
+  if (count === 0) {
+    return { ...battle, stacks }
+  }
+  const reborn = stacks.find(({ id }) => id === stackId)
+  return {
+    ...battle,
+    stacks,
+    effects: [...battle.effects, { stackId, kind: 'rebirth' }],
+    messages: [...battle.messages, describeRisen(count, reborn, battle.definitions)]
+  }
+}
+
 export const castRemovingSpell = (battle, cast) => castOnStacks(battle, cast, removeSpellsFrom)
 
-export const castHealingSpell = (battle, { healing, removesHarmful, ...cast }) =>
+// A cast saved before each stack had its own healing gives every stack the same.
+export const castHealingSpell = (battle, { healing, healings, removesHarmful, ...cast }) =>
   castOnStacks(battle, cast, (stack) => {
-    const healed = healTopCreature(stack, healing)
+    const healed = healTopCreature(stack, healings?.[stack.id] ?? healing)
     return removesHarmful ? removeHarmfulSpellsFrom(healed) : healed
   })
 
@@ -2128,6 +2426,50 @@ export function shootCatapult(battle, shot) {
     messages: [...battle.messages, describeCatapultShot(battle.walls, shot).message]
   }
   return done ? endShootersTurn(battle, CATAPULT, fired) : afterRoundStartShot(fired)
+}
+
+const WALL_BATTERING_LEVELS = { BASIC: 1, ADVANCED: 2, EXPERT: 3 }
+
+// Only the attackers batter the walls, and only their segments.
+export function getWallBatteringTargets(battle, stack) {
+  if (!battle.walls || !stack?.battersWalls || stack.side !== 'attacker') {
+    return []
+  }
+  return describeSegmentTargets(battle.walls)
+}
+
+export function planWallBattering(battle, stack, part, random) {
+  const { siegeShots } = battle.definitions.monsters.CATAPULT
+  const { shots, ...chances } = siegeShootingAt(
+    siegeShots,
+    WALL_BATTERING_LEVELS[stack.battersWalls]
+  )
+  const throws = []
+  let walls = battle.walls
+  let aimed = part
+  for (let shot = 0; shot < shots; shot += 1) {
+    const thrown = planCatapultShot(walls, random, { ...chances, aimed })
+    if (!thrown) {
+      break
+    }
+    throws.push(thrown)
+    walls = hitWall(walls, thrown)
+    aimed = thrown.aim
+  }
+  return throws
+}
+
+export function batterWalls(battle, { stackId, throws }) {
+  const stack = battle.stacks.find(({ id }) => id === stackId)
+  const thrower =
+    stack.count === 1 ? { name: stack.singularName, single: true } : { name: stack.pluralName }
+  let walls = battle.walls
+  const messages = throws.map((shot) => {
+    const { message } = describeBoulderHit(walls, shot, thrower)
+    walls = hitWall(walls, shot)
+    return message
+  })
+  return endTurn({ ...battle, walls, messages: [...battle.messages, ...messages] }, stackId)
 }
 
 export function shootTower(battle, { tower, targetId, damage }) {

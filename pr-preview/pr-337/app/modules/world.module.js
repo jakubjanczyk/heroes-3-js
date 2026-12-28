@@ -14,7 +14,7 @@ export const registerWorldModule = defineModule(
     const entityBehaviors = createEntityBehaviors(config?.content?.entityBehaviors)
     const terrainTypes = config?.content?.terrainTypes
     const roadTypes = config?.content?.roadTypes
-    const primarySkills = config?.content?.primarySkills
+    const { dataFiles, requiredData, checkScenario } = config?.content ?? {}
     let hasStarted = false
 
     return {
@@ -29,14 +29,14 @@ export const registerWorldModule = defineModule(
             hasStarted = true
             void (async () => {
               try {
-                const { scenario, definitions: original } = await loadGame({
+                const { scenario, definitions } = await loadGame({
                   fetch: env.fetch,
-                  customizeScenario: config.customizeScenario,
                   terrainTypes,
-                  primarySkills
+                  dataFiles,
+                  requiredData,
+                  checkScenario
                 })
 
-                const definitions = config.customizeDefinitions?.(original) ?? original
                 const { map, staticOccupancy } = buildWorld({
                   scenario,
                   definitions,

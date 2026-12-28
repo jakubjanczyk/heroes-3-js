@@ -1,6 +1,5 @@
 import { sameTile } from '../../../engine/tile-utils.js'
 import { createEntityBehaviors } from '../../../game/domain/entity-behaviors.js'
-import { isTown } from '../../../game/domain/entity-queries.js'
 import { resolveMovementRules } from '../../../game/domain/movement/movement-rules.js'
 import {
   COMPUTER_HERO_TARGET_KINDS,
@@ -13,6 +12,7 @@ import {
 } from '../../../game/heroes/computer-recruiting.js'
 import { threatenedTownIds } from '../../../game/heroes/computer-threats.js'
 import { decideTownBuilding } from '../../../game/heroes/computer-towns.js'
+import { isTown } from '../../../game/heroes/entity-kinds.js'
 import { MOVEMENT_INTERACTION_KIND_DWELLING_VISIT } from '../../../game/heroes/interaction-kinds.js'
 import {
   buildingContextOf,
@@ -36,49 +36,54 @@ import {
   heroIdsOf,
   heroOwner,
   heroTile,
+  isTileExplored,
   viewingPlayer
 } from '../../../game/state/queries.js'
 import { createHeroRoutes } from '../../../game/systems/hero-routes.js'
+import { createMapEntities } from '../../../game/systems/map-entities.js'
 import {
-  APP_COMMAND_DWELLING_RECRUIT_REQUESTED,
-  APP_COMMAND_END_TURN_REQUESTED,
-  APP_COMMAND_MAGE_GUILD_LEARN_REQUESTED,
   APP_COMMAND_MOVE_REQUESTED,
-  APP_COMMAND_TOWN_BUILD_REQUESTED,
-  APP_COMMAND_TOWN_RECRUIT_REQUESTED,
-  APP_COMMAND_TOWN_STACK_MOVE_REQUESTED,
-  APP_FACT_BATTLE_ENDED,
-  APP_FACT_BATTLE_STARTED,
+  APP_FACT_HERO_MOVED,
   APP_FACT_MOVE_FINISHED,
   APP_FACT_PLAYER_TURN_ENDED,
   APP_FACT_WORLD_READY,
   APP_UI_INTERACTION_MODAL_CLOSED,
-  APP_UI_INTERACTION_MODAL_OPENED,
-  APP_UI_NOTICE_OPENED,
-  APP_UI_RESTORE_COMPLETED,
-  APP_UI_RESTORE_STARTED
+  APP_UI_RESTORE_COMPLETED
 } from '../../events.js'
 import { defineModule } from '../../modules/shared/module-runtime.js'
+import {
+  APP_COMMAND_DWELLING_RECRUIT_REQUESTED,
+  APP_COMMAND_END_TURN_REQUESTED,
+  APP_COMMAND_MAGE_GUILD_LEARN_REQUESTED,
+  APP_COMMAND_TOWN_BUILD_REQUESTED,
+  APP_COMMAND_TOWN_RECRUIT_REQUESTED,
+  APP_COMMAND_TOWN_STACK_MOVE_REQUESTED,
+  APP_FACT_BATTLE_ENDED,
+  APP_FACT_BATTLE_STARTED
+} from '../events.js'
+
+const MONOLITH_EXIT_SHOWN_MS = 500
 
 export const registerComputerPlayersModule = defineModule(
-  ({ emit, config, state }) => {
+  ({ emit, config, state, screen }) => {
     const entityBehaviors = createEntityBehaviors(config?.content?.entityBehaviors)
     const movementRules = resolveMovementRules(config?.content?.movementRules)
     let planningHeroId = null
     let absentHeroId = null
+    let standingAt = null
     const heroRoutes = createHeroRoutes({
       entityBehaviors,
       movementRules,
       getState: state.get,
       getHeroId: () => planningHeroId,
-      getAbsentHeroId: () => absentHeroId
+      getAbsentHeroId: () => absentHeroId,
+      getStandingAt: () => standingAt
     })
+    const mapEntities = createMapEntities(state.get)
     let routePlanner = null
     let map = null
-    let targets = []
     let definitions = {}
     let townIdsNextToWater = new Set()
-    let isRestoring = false
     // The computer player whose turn is being played, and its heroes still to move.
     let turn = null
     // The player fights a battle a computer hero started, then reads what it led to, before the
@@ -86,16 +91,21 @@ export const registerComputerPlayersModule = defineModule(
     // so the ends can be counted before the starts.
     let battlesStarted = 0
     let battlesEnded = 0
-    let openWindowCount = 0
     let isWaitingForPlayer = false
+    // Steps under the fog take no time, so without a rest the map view would leave the monolith a
+    // hero came out of before the player sees it.
+    let isExitToBeShown = false
+    let exitShownTimer = null
 
-    // The routes of `heroId`, with `absentHeroId` taken off the map.
+    // The routes of `heroId`, with `absentHeroId` taken off the map, or from `standingAt`: a tile
+    // and the movement points it has left there.
     function routesOf(heroId, options = {}) {
       const forHero =
         (plan) =>
         (...args) => {
           planningHeroId = heroId
           absentHeroId = options.absentHeroId ?? null
+          standingAt = options.standingAt ?? null
           return plan(...args)
         }
       return {
@@ -109,6 +119,28 @@ export const registerComputerPlayersModule = defineModule(
       }
     }
 
+    function targets() {
+      return mapEntities.all().flatMap((entity) => {
+        const kind = entityBehaviors.getArrivalInteraction(entity)?.movementInteractionKind
+        return COMPUTER_HERO_TARGET_KINDS.includes(kind)
+          ? [
+              {
+                id: entity.id,
+                tile: entity.tile,
+                kind,
+                entityKind: entity.kind,
+                type: entity.type,
+                count: entity.count
+              }
+            ]
+          : []
+      })
+    }
+
+    function monoliths() {
+      return mapEntities.all().filter(({ kind }) => kind === 'MONOLITH')
+    }
+
     // What a computer player may spend on recruits and objects' prices: what it has beyond what
     // it keeps for a building.
     function spendableOf(player) {
@@ -120,7 +152,8 @@ export const registerComputerPlayersModule = defineModule(
         state: state.get(),
         map,
         heroId,
-        targets,
+        targets: targets(),
+        monoliths: monoliths(),
         routesOf,
         definitions,
         treasury: spendableOf(heroOwner(state.get(), heroId))
@@ -179,7 +212,7 @@ export const registerComputerPlayersModule = defineModule(
         return
       }
 
-      const dwelling = targets.find(
+      const dwelling = targets().find(
         (target) =>
           target.kind === MOVEMENT_INTERACTION_KIND_DWELLING_VISIT && sameTile(target.tile, tile)
       )
@@ -215,9 +248,29 @@ export const registerComputerPlayersModule = defineModule(
     }
 
     function playNextMoveWhenFree() {
-      isWaitingForPlayer = battlesStarted > battlesEnded || openWindowCount > 0
-      if (turn && !isWaitingForPlayer) {
-        playNextMove()
+      isWaitingForPlayer = battlesStarted > battlesEnded || screen.isWindowOpen()
+      if (!turn || isWaitingForPlayer) {
+        return
+      }
+      if (isExitToBeShown) {
+        isExitToBeShown = false
+        exitShownTimer = setTimeout(playNextMoveWhenFree, MONOLITH_EXIT_SHOWN_MS)
+        return
+      }
+      playNextMove()
+    }
+
+    function stopShowingExit() {
+      isExitToBeShown = false
+      clearTimeout(exitShownTimer)
+    }
+
+    function showExitIfSeen({ heroId, from, to, teleported }) {
+      const current = state.get()
+      const player = viewingPlayer(current)
+      if (teleported && turn?.heroIds[0] === heroId) {
+        isExitToBeShown =
+          isTileExplored(current, player, from) || isTileExplored(current, player, to)
       }
     }
 
@@ -233,9 +286,10 @@ export const registerComputerPlayersModule = defineModule(
       const threatened = threatenedTownIds({
         state: state.get(),
         player,
-        towns: targets.filter(({ id }) => townOwner(state.get(), id) === player),
+        towns: targets().filter(({ id }) => townOwner(state.get(), id) === player),
         routesOf,
-        definitions
+        definitions,
+        monoliths: monoliths()
       })
       let kept = null
       for (const townId of townIdsOf(state.get(), player)) {
@@ -266,7 +320,6 @@ export const registerComputerPlayersModule = defineModule(
       const current = state.get()
       const player = activePlayer(current)
       if (
-        isRestoring ||
         turn ||
         !routePlanner ||
         !player ||
@@ -296,53 +349,26 @@ export const registerComputerPlayersModule = defineModule(
                 .filter((entity) => isTown(entity) && isTownNextToWater(entity, map))
                 .map(({ id }) => id)
             )
-            targets = world.scenario.entities.flatMap((entity) => {
-              const kind = entityBehaviors.getArrivalInteraction(entity)?.movementInteractionKind
-              return COMPUTER_HERO_TARGET_KINDS.includes(kind)
-                ? [
-                    {
-                      id: entity.id,
-                      tile: entity.tile,
-                      kind,
-                      entityKind: entity.kind,
-                      type: entity.type,
-                      count: entity.count
-                    }
-                  ]
-                : []
-            })
+            mapEntities.onWorldReady(world)
             turn = null
             battlesStarted = 0
             battlesEnded = 0
-            openWindowCount = 0
             isWaitingForPlayer = false
+            stopShowingExit()
           }
         },
-        { type: APP_FACT_BATTLE_STARTED, handler: () => (battlesStarted += 1) },
+        { type: APP_FACT_HERO_MOVED, handler: (event) => showExitIfSeen(event.detail) },
+        { type: APP_FACT_BATTLE_STARTED, hearsReplay: true, handler: () => (battlesStarted += 1) },
         {
           type: APP_FACT_BATTLE_ENDED,
+          hearsReplay: true,
           handler: () => {
             battlesEnded += 1
             resumeOnceFree()
           }
         },
-        { type: APP_UI_INTERACTION_MODAL_OPENED, handler: () => (openWindowCount += 1) },
-        { type: APP_UI_NOTICE_OPENED, handler: () => (openWindowCount += 1) },
-        {
-          type: APP_UI_INTERACTION_MODAL_CLOSED,
-          handler: () => {
-            openWindowCount = Math.max(0, openWindowCount - 1)
-            resumeOnceFree()
-          }
-        },
-        { type: APP_UI_RESTORE_STARTED, handler: () => (isRestoring = true) },
-        {
-          type: APP_UI_RESTORE_COMPLETED,
-          handler: () => {
-            isRestoring = false
-            playIfComputersTurn()
-          }
-        },
+        { type: APP_UI_INTERACTION_MODAL_CLOSED, handler: resumeOnceFree },
+        { type: APP_UI_RESTORE_COMPLETED, handler: playIfComputersTurn },
         { type: APP_FACT_PLAYER_TURN_ENDED, handler: () => queueMicrotask(playIfComputersTurn) },
         {
           type: APP_FACT_MOVE_FINISHED,
@@ -353,7 +379,8 @@ export const registerComputerPlayersModule = defineModule(
             }
           }
         }
-      ]
+      ],
+      dispose: stopShowingExit
     }
   },
   {
@@ -361,14 +388,12 @@ export const registerComputerPlayersModule = defineModule(
     phase: 'domain',
     consumes: [
       APP_FACT_WORLD_READY,
-      APP_UI_RESTORE_STARTED,
       APP_UI_RESTORE_COMPLETED,
       APP_FACT_PLAYER_TURN_ENDED,
+      APP_FACT_HERO_MOVED,
       APP_FACT_MOVE_FINISHED,
       APP_FACT_BATTLE_STARTED,
       APP_FACT_BATTLE_ENDED,
-      APP_UI_INTERACTION_MODAL_OPENED,
-      APP_UI_NOTICE_OPENED,
       APP_UI_INTERACTION_MODAL_CLOSED
     ],
     produces: [
