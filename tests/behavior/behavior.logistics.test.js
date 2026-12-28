@@ -24,7 +24,14 @@ import {
   setupMovementBehaviorApp
 } from './app.utils.js'
 import { loadAppStyles } from './app-styles.js'
-import { aBonusObject, aHero, anArtifactDefinition, aScenario, aTown } from './builders.js'
+import {
+  aBonusObject,
+  aHero,
+  anArtifactDefinition,
+  aScenario,
+  aSkillSpecialist,
+  aTown
+} from './builders.js'
 import { hireHero, openTavern } from './town-screen.utils.js'
 
 const HERO = 'Wanderer'
@@ -34,17 +41,6 @@ const BOOTS = 'BOOTS'
 const STABLES = 'STABLES'
 
 const basic = (skill) => ({ skill, level: 'BASIC' })
-
-const aSkillSpecialist = (name, skill, extra = {}) => ({
-  name,
-  heroClass: 'KNIGHT',
-  specialty: {
-    name: skill,
-    description: 'Receives a 5% per level bonus.',
-    secondarySkill: skill,
-    ...extra
-  }
-})
 
 const PATHFINDER = 'Pathfinder'
 const LEVEL_10_EXPERIENCE = 14700

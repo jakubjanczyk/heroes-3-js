@@ -6,7 +6,7 @@ import {
   playerColors,
   turnNumber
 } from '../state/queries.js'
-import { artifactLandMovementPoints } from './artifacts.js'
+import { artifactLandMovementPoints, artifactSeaMovementPoints } from './artifacts.js'
 import { calendarDateOfTurn } from './calendar.js'
 import { heroFullMovementPoints } from './movement-points.js'
 
@@ -36,12 +36,13 @@ function weekMovementPointsOn(state, heroId, nextTurnNumber) {
 }
 
 function bonusMovementPointsOn(state, heroId, nextTurnNumber, definitions) {
+  const artifacts = state.heroDetails?.[heroId]?.artifacts
   if (isAboard(state, heroId)) {
-    return 0
+    return artifactSeaMovementPoints(artifacts, definitions)
   }
   return (
     weekMovementPointsOn(state, heroId, nextTurnNumber) +
-    artifactLandMovementPoints(state.heroDetails?.[heroId]?.artifacts, definitions)
+    artifactLandMovementPoints(artifacts, definitions)
   )
 }
 

@@ -21,7 +21,7 @@ import {
   OWN_HEX,
   stack
 } from './battle-lasting-spells.fixtures.js'
-import { aCreatureDefinition, aHero } from './builders.js'
+import { aCreatureDefinition, aHero, aSkillSpecialist } from './builders.js'
 
 const SPELLS = ['MAGIC_ARROW', 'FIREBALL', 'BLESS', 'HYPNOTIZE']
 
@@ -62,17 +62,6 @@ const aResistedCaster = ({ army, power = 2, secondarySkills = [] } = {}) =>
 
 const aMonsterFight = ({ hero = aResistedCaster(), monster, count = 10, creatures = CREATURES }) =>
   aFight({ hero, monster, count, creatures })
-
-const aSkillSpecialist = (name, skill, extra = {}) => ({
-  name,
-  heroClass: 'KNIGHT',
-  specialty: {
-    name: skill,
-    description: 'Receives a 5% per level bonus.',
-    secondarySkill: skill,
-    ...extra
-  }
-})
 
 const RESISTANCE_SPECIALIST = 'Warder'
 const LEVEL_20_EXPERIENCE = 81961

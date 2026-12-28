@@ -34,6 +34,7 @@ import {
   anEvent,
   aResource,
   aScenario,
+  aSkillSpecialist,
   aSpellDefinition,
   aTown
 } from './builders.js'
@@ -73,12 +74,20 @@ const FAST_ARMY_LAND_POINTS = 2000
 const POINTS_AT_SEA = 1500
 
 const BOOTS = 'BOOTS'
+const SEA_NECKLACE = 'SEA_NECKLACE'
+const NECKLACE_POINTS_AT_SEA = 1000
 const STABLES = 'STABLES'
+
+const NAVIGATOR = 'Navigator'
+const LEVEL_10_EXPERIENCE = 14700
 
 const gameDefinitions = {
   hero: readGameData('hero.json'),
   heroClasses: readGameData('hero-classes.json'),
-  heroes: readGameData('heroes.json'),
+  heroes: {
+    ...readGameData('heroes.json'),
+    NAVIGATOR: aSkillSpecialist(NAVIGATOR, 'NAVIGATION')
+  },
   secondarySkills: readGameData('secondary-skills.json'),
   monsters: readGameData('monsters.json'),
   resources: readGameData('resources.json'),
@@ -90,6 +99,11 @@ const gameDefinitions = {
       .withName('Boots')
       .withSlot('FEET')
       .withLandMovementPoints(600)
+      .build(),
+    [SEA_NECKLACE]: anArtifactDefinition()
+      .withName('Sea Necklace')
+      .withSlot('NECKLACE')
+      .withSeaMovementPoints(NECKLACE_POINTS_AT_SEA)
       .build()
   },
   bonusObjects: {
@@ -300,6 +314,81 @@ describe('boats behavior', () => {
       await confirmMove(user, 2, 0)
 
       expectMovementPoints(0, FAST_ARMY_LAND_POINTS)
+    })
+  })
+
+  describe('faster at sea', () => {
+    const POINTS_ON_LAND = 1500
+    const POINTS_WITH_BASIC_NAVIGATION = 2250
+
+    const withNavigation = (hero, level) =>
+      hero.withSecondarySkills([{ skill: 'NAVIGATION', level }])
+
+    const aLevel10Navigator = () => aHero().withName(NAVIGATOR).withExperience(LEVEL_10_EXPERIENCE)
+
+    test.each([
+      { level: 'BASIC', points: 2250 },
+      { level: 'ADVANCED', points: 3000 },
+      { level: 'EXPERT', points: 3750 }
+    ])('given $level Navigation when a day starts at sea then the hero has $points movement points', async ({
+      level,
+      points
+    }) => {
+      await setupHeroAtSea(aShoreScenario({ hero: withNavigation(aChristian(), level) }))
+
+      expectMovementPoints(points, points)
+    })
+
+    test('given Expert Navigation when a day starts on land then it adds no movement points', async () => {
+      const { user } = await setupApp(
+        aShoreScenario({ hero: withNavigation(aChristian(), 'EXPERT') })
+      )
+
+      await endTurns(user, 1)
+
+      expectMovementPoints(POINTS_ON_LAND, POINTS_ON_LAND)
+    })
+
+    test('given a Navigation specialist at level 10 with Basic Navigation when a day starts at sea then they have 75 more movement points for each level', async () => {
+      const TEN_LEVELS_OF_75 = 750
+      const points = POINTS_WITH_BASIC_NAVIGATION + TEN_LEVELS_OF_75
+
+      await setupHeroAtSea(aShoreScenario({ hero: withNavigation(aLevel10Navigator(), 'BASIC') }))
+
+      expectMovementPoints(points, points)
+    })
+
+    test('given a Navigation specialist without the skill when a day starts at sea then they have 1500 movement points', async () => {
+      await setupHeroAtSea(aShoreScenario({ hero: aLevel10Navigator().withSecondarySkills([]) }))
+
+      expectMovementPoints(POINTS_AT_SEA, POINTS_AT_SEA)
+    })
+
+    test('given an artifact that works at sea when a day starts at sea then it adds its movement points', async () => {
+      await setupHeroAtSea(aShoreScenario({ hero: aChristian().withArtifacts([SEA_NECKLACE]) }))
+
+      expectMovementPoints(POINTS_AT_SEA + NECKLACE_POINTS_AT_SEA, POINTS_AT_SEA)
+    })
+
+    test('given an artifact that works at sea when a day starts on land then it adds no movement points', async () => {
+      const { user } = await setupApp(
+        aShoreScenario({ hero: aChristian().withArtifacts([SEA_NECKLACE]) })
+      )
+
+      await endTurns(user, 1)
+
+      expectMovementPoints(POINTS_ON_LAND, POINTS_ON_LAND)
+    })
+
+    test('given Basic Navigation and an artifact that works at sea when a day starts at sea then the artifact adds its own points alone', async () => {
+      const hero = withNavigation(aChristian(), 'BASIC').withArtifacts([SEA_NECKLACE])
+
+      await setupHeroAtSea(aShoreScenario({ hero }))
+
+      expectMovementPoints(
+        POINTS_WITH_BASIC_NAVIGATION + NECKLACE_POINTS_AT_SEA,
+        POINTS_WITH_BASIC_NAVIGATION
+      )
     })
   })
 

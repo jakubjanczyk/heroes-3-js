@@ -13,7 +13,7 @@ import {
   shootAt,
   startBattle
 } from './battle.utils.js'
-import { aCreatureDefinition, aHero, aMonster, aScenario } from './builders.js'
+import { aCreatureDefinition, aHero, aMonster, aScenario, aSkillSpecialist } from './builders.js'
 
 const EVEN_ATTACK_AND_DEFENSE = 10
 const DAMAGE_PER_CREATURE = 10
@@ -54,17 +54,11 @@ const CREATURES = {
 const SPECIALIST = 'Specialist'
 const LEVEL_10_EXPERIENCE = 14700
 
-const aSkillSpecialist = (skill) => ({
-  name: SPECIALIST,
-  heroClass: 'KNIGHT',
-  specialty: { name: skill, description: 'Receives a 5% per level bonus.', secondarySkill: skill }
-})
-
 const definitions = {
   heroes: {
-    OFFENSE_SPECIALIST: aSkillSpecialist('OFFENSE'),
-    ARCHERY_SPECIALIST: { ...aSkillSpecialist('ARCHERY'), name: 'Archer' },
-    ARMORER_SPECIALIST: { ...aSkillSpecialist('ARMORER'), name: 'Armorer' }
+    OFFENSE_SPECIALIST: aSkillSpecialist(SPECIALIST, 'OFFENSE'),
+    ARCHERY_SPECIALIST: aSkillSpecialist('Archer', 'ARCHERY'),
+    ARMORER_SPECIALIST: aSkillSpecialist('Armorer', 'ARMORER')
   },
   monsters: { ...readGameData('monsters.json'), ...CREATURES },
   secondarySkills: readGameData('secondary-skills.json'),

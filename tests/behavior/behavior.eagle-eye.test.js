@@ -28,6 +28,7 @@ import {
   aHero,
   anArtifactDefinition,
   aScenario,
+  aSkillSpecialist,
   aSpellDefinition
 } from './builders.js'
 import {
@@ -93,12 +94,6 @@ const STRIKER = aCreatureDefinition()
   .withSpeed(20)
   .withAiValue(1)
   .build()
-
-const aSkillSpecialist = (name, skill) => ({
-  name,
-  heroClass: 'KNIGHT',
-  specialty: { name: skill, description: 'Receives a 5% per level bonus.', secondarySkill: skill }
-})
 
 const WATCHER = 'Watcher'
 const LEVEL_10_EXPERIENCE = 14700

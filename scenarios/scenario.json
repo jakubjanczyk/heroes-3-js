@@ -267,6 +267,8 @@
     {"id": "artifact-10", "kind": "ARTIFACT", "type": "TITANS_GLADIUS", "tile": {"x": 11, "y": 13}},
     {"id": "artifact-11", "kind": "ARTIFACT", "type": "CHARM_OF_MANA", "tile": {"x": 2, "y": 3}},
     {"id": "artifact-12", "kind": "ARTIFACT", "type": "TOME_OF_AIR_MAGIC", "tile": {"x": 5, "y": 3}},
+    {"id": "artifact-14", "kind": "ARTIFACT", "type": "NECKLACE_OF_OCEAN_GUIDANCE", "tile": {"x": 7, "y": 26}},
+    {"id": "artifact-15", "kind": "ARTIFACT", "type": "SEA_CAPTAINS_HAT", "tile": {"x": 7, "y": 31}},
     {"id": "resource-1", "kind": "RESOURCE", "type": "GOLD_PILE", "tile": {"x": 6, "y": 7}},
     {"id": "resource-2", "kind": "RESOURCE", "type": "WOOD_PILE", "tile": {"x": 18, "y": 6}},
     {"id": "resource-3", "kind": "RESOURCE", "type": "ORE_PILE", "tile": {"x": 26, "y": 8}},

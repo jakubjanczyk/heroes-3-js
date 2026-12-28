@@ -511,6 +511,22 @@
     "landMovementPoints": 300,
     "description": "Worn on the hands, these gloves increase your hero's movement rate over land."
   },
+  "NECKLACE_OF_OCEAN_GUIDANCE": {
+    "name": "Necklace of Ocean Guidance",
+    "slot": "NECKLACE",
+    "class": "MAJOR",
+    "cost": 10000,
+    "seaMovementPoints": 1000,
+    "description": "Worn about the neck, this necklace increases your hero's movement rate at sea."
+  },
+  "SEA_CAPTAINS_HAT": {
+    "name": "Sea Captain's Hat",
+    "slot": "HELMET",
+    "class": "RELIC",
+    "cost": 15000,
+    "seaMovementPoints": 500,
+    "description": "When worn, this hat increases your movement at sea, allows you to summon and destroy boats, and protects you from whirlpools."
+  },
   "ANGELIC_ALLIANCE": {
     "name": "Angelic Alliance",
     "slot": "WEAPON",

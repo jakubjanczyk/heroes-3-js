@@ -50,6 +50,17 @@ export const aHero = () =>
   )
 
 // With the game's creature data, ten Angels beat the monsters tests fight, often in one strike.
+export const aSkillSpecialist = (name, skill, extra = {}) => ({
+  name,
+  heroClass: 'KNIGHT',
+  specialty: {
+    name: skill,
+    description: 'Receives a 5% per level bonus.',
+    secondarySkill: skill,
+    ...extra
+  }
+})
+
 export const ARMY_THAT_WINS = [{ creature: 'ANGEL', count: 10 }]
 
 export const aMonster = () =>
