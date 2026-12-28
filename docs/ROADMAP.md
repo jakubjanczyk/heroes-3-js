@@ -1595,13 +1595,11 @@ Visual and audio excellence. Last mile.
 - [ ] Monster encounter: roar/growl before combat
 
 ### 10.5 Music System
-- [ ] Different tracks per terrain type (grassland theme, snow theme, etc.)
-- [ ] Town music per faction
-- [ ] Combat music (different from adventure map)
-- [ ] Victory/defeat fanfares
-- [ ] Smooth crossfade between tracks
-- [ ] Music volume control
-- [ ] Separate SFX volume control
+In three parts, see `docs/notes/2026-12-28-music.md`.
+- [x] 10.5.1 Music that follows the game: a theme per terrain on the map, per faction in towns, combat themes in battle and AI themes in computer players' turns, with a fade between them. Stand-ins for the themes without a file (Conflux, dirt, snow, swamp, lava, subterranean, water)
+- [ ] 10.5.2 Music volume control in the System Options, remembered between sessions
+- [ ] 10.5.3 Fanfares: the end of a battle (won, lost, retreated, surrendered) and of the game, a new week; waits for the files
+- [ ] Separate SFX volume control, with the sound effects (10.4)
 
 ### 10.6 Keyboard Shortcuts
 A button lists its keys in `aria-keyshortcuts`; the screen on top takes the keys (`app/modules/keyboard-shortcuts.module.js`, see `docs/notes/2026-10-20-wait-defend-auto-combat.md`). A new shortcut is that attribute on its button.
@@ -1749,7 +1747,7 @@ First: the game state store, steps 1 to 4 of `docs/notes/2026-10-25-game-state-s
 53. Keyboard shortcuts (10.6): the adventure map buttons' keys, then heroes and towns by key, then Adventure Options by key; the rest come with their features
 54. Save/Load system (10.7), in six parts: saving and loading, autosave, deleting, Restart Scenario, the keys, saves as files
 55. Sound effects (10.4)
-56. Music per context (10.5)
+56. Music per context (10.5), in three parts: music that follows the game, the volume control, fanfares
 57. Entity sprites (10.1); the Grail buildings' pictures (7.11.3c) wait for the towns' visuals
 58. Terrain sprites (10.2)
 59. Animations (10.3)
