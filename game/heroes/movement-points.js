@@ -49,7 +49,7 @@ export function fullMovementPoints(hero, definitions) {
   return base + Math.floor((base * percent) / 100)
 }
 
-function fullMovementPointsAtSea(hero, definitions) {
+export function fullMovementPointsAtSea(hero, definitions) {
   const skillPercent = NAVIGATION_PERCENT[secondarySkillLevel(hero, 'NAVIGATION')]
   if (!skillPercent) {
     return MOVEMENT_POINTS_AT_SEA
