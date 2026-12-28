@@ -3,8 +3,16 @@
 import { screen, within } from '@testing-library/dom'
 
 import { savedGameKey } from '../../engine/saved-games.js'
+import { confirmTileClickByDispatch } from './adventure-map.utils.js'
 import { answerMessage, openSystemOptions } from './adventure-panels.utils.js'
-import { flushMicrotasks, pressKey } from './app.utils.js'
+import {
+  createMemoryEventLog,
+  createWindowWithReloadSpy,
+  flushMicrotasks,
+  pressKey,
+  setupMovementBehaviorApp
+} from './app.utils.js'
+import { aScenario } from './builders.js'
 
 export function createMemorySavedGames() {
   const gamesByKey = new Map()
@@ -23,6 +31,26 @@ export function createMemorySavedGames() {
       gamesByKey.delete(savedGameKey(name))
     }
   }
+}
+
+export async function walkTo(x, y) {
+  confirmTileClickByDispatch(x, y)
+  await flushMicrotasks()
+}
+
+// `reload` starts the app again on the same browser storage, as reloading the page does.
+export async function startGame({ scenario = aScenario(), savedGames, ...options } = {}) {
+  const { envWindow, reloadCalls } = createWindowWithReloadSpy()
+  const appOptions = {
+    loadGameOptions: scenario.build(),
+    eventLog: createMemoryEventLog(),
+    savedGames: savedGames ?? createMemorySavedGames(),
+    envWindow,
+    ...options
+  }
+  const reload = async () => (await setupMovementBehaviorApp(appOptions)).user
+
+  return { user: await reload(), reload, reloadCalls }
 }
 
 export function querySaveScreen() {
@@ -167,4 +195,72 @@ export function queryGameEndLoadButton(name) {
 export async function openLoadScreenFromDefeated(user) {
   await user.click(queryGameEndLoadButton('Defeated'))
   await flushMicrotasks()
+}
+
+// Keeps the files the page downloads instead of saving them, until `stop` is called.
+export function catchDownloads() {
+  const originalCreate = URL.createObjectURL
+  const originalRevoke = URL.revokeObjectURL
+  const blobsByUrl = new Map()
+  const files = []
+
+  URL.createObjectURL = (blob) => {
+    const url = `blob:download-${blobsByUrl.size}`
+    blobsByUrl.set(url, blob)
+    return url
+  }
+  URL.revokeObjectURL = () => {}
+
+  function keepFile(event) {
+    const link = event.target.closest?.('a[download]')
+    if (link) {
+      event.preventDefault()
+      files.push(new File([blobsByUrl.get(link.href)], link.download, { type: 'application/json' }))
+    }
+  }
+  window.addEventListener('click', keepFile, true)
+
+  return {
+    files,
+    failFromNowOn() {
+      URL.createObjectURL = () => {
+        throw new Error('No room for the file')
+      }
+    },
+    stop() {
+      window.removeEventListener('click', keepFile, true)
+      URL.createObjectURL = originalCreate
+      URL.revokeObjectURL = originalRevoke
+    }
+  }
+}
+
+export function getPlaceOption(name) {
+  return within(savedGamesScreen()).getByRole('radio', { name })
+}
+
+export async function choosePlace(user, name) {
+  await user.click(getPlaceOption(name))
+}
+
+export async function saveToFile(user, name) {
+  await openSaveScreen(user)
+  await choosePlace(user, 'File')
+  await typeName(user, name)
+  await clickSave(user)
+}
+
+export async function chooseFile(user, file) {
+  await user.upload(within(queryLoadScreen()).getByLabelText('Saved game file'), file)
+  await flushMicrotasks()
+}
+
+export async function openLoadScreenWithFile(user, file) {
+  await openLoadScreen(user)
+  await choosePlace(user, 'File')
+  await chooseFile(user, file)
+}
+
+export function readChosenFile() {
+  return within(queryLoadScreen()).getByRole('status').textContent
 }

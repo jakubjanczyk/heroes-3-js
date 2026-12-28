@@ -17,6 +17,7 @@
   display: grid;
   grid-template:
     "title title title" auto
+    "places places places" auto
     "list list card" minmax(0, 1fr)
     "name buttons buttons" auto / minmax(0, 2fr) minmax(0, 1fr) minmax(0, 2fr);
   gap: var(--space-sm);
@@ -40,6 +41,7 @@
   @media (max-width: 40rem) {
     grid-template:
       "title title" auto
+      "places places" auto
       "list card" minmax(0, 1fr)
       "name name" auto
       "buttons buttons" auto / 3fr 2fr;
@@ -54,18 +56,90 @@
   text-align: center;
 }
 
+.saved-games__places {
+  grid-area: places;
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.saved-games__places-legend {
+  /* A floated legend is laid out with the choices instead of above them. */
+  float: inline-start;
+  padding: 0;
+  color: var(--saved-games-label);
+}
+
+.saved-games__place {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-xs);
+  padding: 0.35rem 0.6rem;
+  border: 1px solid rgb(201 162 74 / 0.75);
+  background: var(--saved-games-panel);
+  cursor: pointer;
+
+  &:has(:checked) {
+    background: rgb(241 215 126 / 0.22);
+    color: var(--saved-games-label);
+  }
+
+  &:has(:focus-visible) {
+    outline: 2px solid var(--trim-gold-light);
+  }
+
+  & input {
+    margin: 0;
+    accent-color: #d9a945;
+  }
+}
+
 .saved-games__list,
+.saved-games__file,
 .saved-games__card {
   margin: 0;
   border: 1px solid rgb(201 162 74 / 0.75);
   background: var(--saved-games-panel);
   overflow-y: auto;
+
+  &[hidden] {
+    display: none;
+  }
 }
 
 .saved-games__list {
   grid-area: list;
   padding: 0;
   list-style: none;
+}
+
+.saved-games__file {
+  grid-area: list;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-sm);
+  padding: var(--space-sm);
+  text-align: center;
+
+  & .saved-games__button {
+    flex: none;
+  }
+}
+
+.saved-games__file--alone {
+  grid-column: 1 / -1;
+}
+
+.saved-games__file-text {
+  overflow-wrap: anywhere;
 }
 
 .saved-games__game {
