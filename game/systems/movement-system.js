@@ -135,12 +135,12 @@ export function createMovementSystem({
       canPass: (tile, routeCost) =>
         isExplored(tile) && (canWalkOn(tile) || (canFlyOver(tile) && isAirborne(routeCost))),
       // The hero fights on the first guarded tile it lands on, so a route ends there, unless it
-      // only goes on to visit the target from it.
+      // only goes on to visit the target from it. A flying hero has to land first to visit it.
       canLeave: (from, to, routeCost) =>
         canStep(from, to) &&
         !crossesEntranceTop(from, to) &&
         (sameTile(from, hero.tile) ||
-          isAirborne(routeCost) ||
+          (isAirborne(routeCost) && !visitsFromNextTo(to)) ||
           (canWalkOn(from) && (guardsAt(from).length === 0 || visitsFromNextTo(to))))
     }
   }

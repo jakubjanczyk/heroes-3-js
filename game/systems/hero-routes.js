@@ -92,7 +92,12 @@ export function createHeroRoutes({
     return isHeroAboard() ? isWater(tile) : map.isPassable(tile)
   }
 
+  const holdsHeroAtSea = (tile) => isWater(tile) && occupancy.getAt(tile)?.kind === 'HERO'
+
   function canEndOn(tile) {
+    if (holdsHeroAtSea(tile)) {
+      return true
+    }
     if (!isHeroAboard()) {
       return canStandOn(tile) || emptyBoatIdAt(getState(), tile) !== null
     }
@@ -108,7 +113,7 @@ export function createHeroRoutes({
     return isWater({ x: from.x, y: to.y }) && isWater({ x: to.x, y: from.y })
   }
 
-  const boardsOrLandsOn = (tile) => !canStandOn(tile) && canEndOn(tile)
+  const boardsOrLandsOn = (tile) => !canStandOn(tile) && canEndOn(tile) && !holdsHeroAtSea(tile)
 
   // What the last step of a route, onto `tile`, does besides moving the hero.
   function boardingOrLanding(tile) {
