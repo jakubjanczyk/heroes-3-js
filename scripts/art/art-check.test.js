@@ -31,7 +31,7 @@ test('a building brief asks for a panorama and the isolated upgrade', () => {
   expect(text).toContain('UPG_MONASTERY isolated')
 })
 
-test('preview builds a gallery and a playable game copy for a campfire draft', () => {
+test('a campfire draft opens a gallery and game preview without ImageMagick', () => {
   const root = mkdtempSync(join(tmpdir(), 'workshop-'))
   let preview
   try {
@@ -39,7 +39,7 @@ test('preview builds a gallery and a playable game copy for a campfire draft', (
     const result = spawnSync(
       process.execPath,
       ['scripts/art.mjs', 'preview', 'FIRE', join(root, 'FIRE.json')],
-      { encoding: 'utf8' }
+      { encoding: 'utf8', env: { ...process.env, PATH: '' } }
     )
     preview = result.stdout.match(/dist\/art-[a-zA-Z0-9]+(?=\/)/)?.[0]
     expect(result.status, result.stderr).toBe(0)

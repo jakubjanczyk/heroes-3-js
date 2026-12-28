@@ -60,14 +60,17 @@ function encodeRow(bytes, colors, row, tolerance) {
   }
 }
 
-// Store positions and pigments separately. A short ramp of related stone
-// or cloth colours compresses better without the distances between stops.
-function packStops(offsets, colors) {
-  const count = colors.length
-  const rows = Math.ceil(count / 256)
+function palettePixels(colors) {
+  const rows = Math.ceil(colors.length / 256)
   const input = Buffer.alloc(rows * 256 * 4)
-  for (const [i, color] of colors.entries()) input.writeUInt32BE(color, 4 * i)
-  const reduced = execFileSync(
+  const pigments = new Set()
+  for (const [i, color] of colors.entries()) {
+    input.writeUInt32BE(color, 4 * i)
+    if (pigments.size <= 255 && color & 255) pigments.add(color >>> 8)
+  }
+  // Palette index zero is reserved for transparent pixels.
+  if (pigments.size <= 255) return input
+  return execFileSync(
     'magick',
     [
       '-size',
@@ -84,6 +87,13 @@ function packStops(offsets, colors) {
     ],
     { input, maxBuffer: input.length + 4096 }
   )
+}
+
+// Store positions and pigments separately. A short ramp of related stone
+// or cloth colours compresses better without the distances between stops.
+function packStops(offsets, colors) {
+  const count = colors.length
+  const reduced = palettePixels(colors)
   const palette = new Map()
   const header = Buffer.alloc(4 + 256 * 3)
   header.writeUInt32LE(header.length + offsets.length)

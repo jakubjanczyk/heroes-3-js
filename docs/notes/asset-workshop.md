@@ -1,6 +1,6 @@
 # Making art for the game
 
-Use `npm run art` from the repository root. Start with Node 22 and `npm ci`. Compiling a drawing also needs ImageMagick 7 (`magick -version`). The compiler runs offline. The browser receives the same compressed gradient instructions as the rest of the artwork. No model, source sheet, image server or new browser library is required.
+Use `npm run art` from the repository root. Start with Node 22 and `npm ci`. The five built-in object drafts work with Node alone. Install ImageMagick 7 (`magick -version`) for creature sheets, PNG imports and drawings that need colour reduction. The compiler runs offline. The browser receives the same compressed gradient instructions as the rest of the artwork. No model, source sheet, image server or new browser library is required.
 
 ## Try it in two minutes
 
