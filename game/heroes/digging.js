@@ -22,6 +22,11 @@ export function isGrailUnder(state, { x, y }) {
   return obeliskCount(state) > 0 && tile?.x === x && tile?.y === y
 }
 
+export function canGrailBeDugUp(state) {
+  const tile = buriedGrail(state)?.tile
+  return Boolean(tile) && isGrailUnder(state, tile) && !isHoleAt(state, tile)
+}
+
 export function reasonNotToDig({ state, map, objectAt, heroId }) {
   const { value, max } = heroMovementPoints(state, heroId)
   if (value < max) {
