@@ -10,6 +10,7 @@ import { getTownName } from '../../../game/heroes/entity-behaviors/town.js'
 import { isTown } from '../../../game/heroes/entity-kinds.js'
 import { describeFort } from '../../../game/heroes/fort-window.js'
 import { getGarrison, getHeroArmy } from '../../../game/heroes/hero-army.js'
+import { townBoatTile } from '../../../game/heroes/shipyard.js'
 import { upgradeOfStack } from '../../../game/heroes/state/armies.js'
 import { buildingContextOf } from '../../../game/heroes/state/building-context.js'
 import { heroById } from '../../../game/heroes/state/hero-details.js'
@@ -34,7 +35,6 @@ import {
   buildingStatus,
   describeHall,
   describeTownBox,
-  isTownNextToWater,
   townBuildingsCatalogue
 } from '../../../game/heroes/town-buildings.js'
 import { describeTownPicture } from '../../../game/heroes/town-picture.js'
@@ -78,7 +78,7 @@ export const registerTownModule = defineModule(
   ({ emit, emitAll, state, screen }) => {
     const mapObjects = createMapObjects(state)
     let townsById = new Map()
-    let townIdsNextToWater = new Set()
+    let townIdsWithWaterForBoats = new Set()
     let definitions = {}
     let openTownId = null
     let selectedTownId = null
@@ -98,7 +98,7 @@ export const registerTownModule = defineModule(
 
     function buildingContext(townId) {
       return buildingContextOf(state.get(), townId, {
-        isNextToWater: townIdsNextToWater.has(townId)
+        hasWaterForBoats: townIdsWithWaterForBoats.has(townId)
       })
     }
 
@@ -352,8 +352,8 @@ export const registerTownModule = defineModule(
             mapObjects.onWorldReady(event.detail)
             const towns = scenario.entities.filter(isTown)
             townsById = new Map(towns.map((town) => [town.id, town]))
-            townIdsNextToWater = new Set(
-              towns.filter((town) => isTownNextToWater(town, event.detail.map)).map(({ id }) => id)
+            townIdsWithWaterForBoats = new Set(
+              towns.filter((town) => townBoatTile(town, event.detail.map)).map(({ id }) => id)
             )
             definitions = event.detail.definitions ?? {}
             openTownId = null

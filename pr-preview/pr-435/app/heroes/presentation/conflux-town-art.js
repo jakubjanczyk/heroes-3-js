@@ -231,6 +231,17 @@ function blacksmith() {
   ].join('')
 }
 
+function shipyard() {
+  return [
+    ellipse(50, 50, 62, 12, WATER),
+    rect(0, 34, 84, 6, MARBLE, OUTLINE),
+    ...[6, 40, 74].map((x) => rect(x, 40, 5, 14, MARBLE_SHADE)),
+    `<path d="M22 32 Q46 44 72 32 L68 22 H26 Z" fill="${WOOD}" ${OUTLINE}/>`,
+    crystal(0, 34, 26),
+    crystal(78, 34, 20)
+  ].join('')
+}
+
 const BUILDING_ART = {
   VILLAGE_HALL: () => domedHall(100, 70),
   TOWN_HALL: () => domedHall(120, 100),
@@ -243,6 +254,7 @@ const BUILDING_ART = {
   MARKETPLACE: marketplace,
   RESOURCE_SILO: resourceSilo,
   BLACKSMITH: blacksmith,
+  SHIPYARD: shipyard,
   MAGE_GUILD_1: () => mageGuild(1),
   MAGE_GUILD_2: () => mageGuild(2),
   MAGE_GUILD_3: () => mageGuild(3),
