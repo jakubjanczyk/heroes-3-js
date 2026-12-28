@@ -7,7 +7,8 @@ import {
   expectResourceTotal,
   getTownInTownList,
   readMessage,
-  readMessageButtons
+  readMessageButtons,
+  readMoraleAndLuck
 } from './adventure-panels.utils.js'
 import {
   createMemoryEventLog,
@@ -16,7 +17,7 @@ import {
   waitMs
 } from './app.utils.js'
 import { aDwelling, aGrailDefinition, aHero, aScenario, aTown } from './builders.js'
-import { clickHeroInHeroList, readHeroScreenBackpack } from './hero-screen.utils.js'
+import { clickHeroInHeroList, getHeroScreen, readHeroScreenBackpack } from './hero-screen.utils.js'
 import { readAvailable } from './recruit-window.utils.js'
 import {
   clickBuildingOnPicture,
@@ -55,13 +56,18 @@ const definitions = {
 const aGriffinTower = (id, y) =>
   aDwelling().withId(id).withType('GRIFFIN_TOWER').ownedByPlayer().at(9, y)
 
+const ARMY_WITH_NO_MORALE = [
+  { creature: 'PIKEMAN', count: 10 },
+  { creature: 'IMP', count: 10 }
+]
+
 async function setupApp({ buildings = [], dwellings = [] } = {}) {
   const session = {
     eventLog: createMemoryEventLog(),
     loadGameOptions: aScenario()
       .withSize(12, 7)
       .withEntities(
-        aHero().withName(HERO).withArtifacts(['GRAIL']).at(4, 5),
+        aHero().withName(HERO).withArmy(ARMY_WITH_NO_MORALE).withArtifacts(['GRAIL']).at(4, 5),
         aTown().named('Whitemoon').ownedByPlayer().withBuildings(buildings).at(TOWN.x, TOWN.y),
         ...dwellings
       )
@@ -218,5 +224,15 @@ describe('what the Grail building gives', () => {
     await openFortWindow(user, 'Fort')
 
     expect(readFortCard('Archers').stats.Growth).toBe('13')
+  })
+
+  test("after a reload Castle's Grail building still gives its owner's hero 2 more morale", async () => {
+    const { reload } = await giveGrailToTown()
+
+    const { user } = await reload()
+    await leaveTown(user)
+    await clickHeroInHeroList(user, HERO)
+
+    expect(readMoraleAndLuck(getHeroScreen())).toEqual(['Morale +2', 'Luck 0'])
   })
 })
