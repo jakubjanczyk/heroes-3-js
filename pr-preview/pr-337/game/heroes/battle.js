@@ -349,6 +349,7 @@ export function heroBattleSide(hero, definitions, { defendingTown = false } = {}
     skills: Object.fromEntries(skills.map(({ key, value }) => [key, value])),
     secondarySkills: hero?.secondarySkills,
     battleBonuses: hero?.battleBonuses,
+    kingdomBonuses: hero?.kingdomBonuses,
     artifacts: hero?.artifacts,
     specialtyBonusOf: (creature) =>
       hero ? specialtyCreatureBonus(hero, creature, definitions) : NO_SPECIALTY_BONUS,

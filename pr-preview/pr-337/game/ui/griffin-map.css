@@ -10,7 +10,8 @@
   bottom: -5px;
   translate: -50% 0;
   transform-origin: 50% 100%;
-  scale: calc(35 / 80);
+  --wing-scale: calc(var(--stature, 1) * 40 / 80);
+  scale: var(--wing-scale);
 }
 :root .entity--monster[data-sprite="griffin"][data-nearby]::before {
   animation: none;
@@ -79,7 +80,7 @@
 :root .entity--monster[data-sprite="griffin"][data-nearby]::after,
 .griffin-wing[data-feathers="griffin"]::after {
   transform-origin: 68.75% 54.6875%;
-  translate: calc(-50% - 8.4375px) 20.390625px;
+  translate: calc(-50% - 15px * (1 - var(--wing-scale))) calc(36.25px * (1 - var(--wing-scale)));
   /* biome-ignore format: Each line is a separate horizontal gradient. */
   background:
     linear-gradient(90deg,#0000 2.5px,#32201a,#0000 4.5px) 0 51px,
@@ -138,7 +139,8 @@
   bottom: -5px;
   translate: -50% 0;
   transform-origin: 50% 100%;
-  scale: calc(35 / 80);
+  --wing-scale: calc(var(--stature, 1) * 40 / 80);
+  scale: var(--wing-scale);
 }
 :root .entity--monster[data-sprite="royal_griffin"][data-nearby]::before {
   animation: none;
@@ -206,7 +208,7 @@
 :root .entity--monster[data-sprite="royal_griffin"][data-nearby]::after,
 .griffin-wing[data-feathers="royal_griffin"]::after {
   transform-origin: 70.3125% 59.375%;
-  translate: calc(-50% - 9.140625px) 18.28125px;
+  translate: calc(-50% - 16.25px * (1 - var(--wing-scale))) calc(32.5px * (1 - var(--wing-scale)));
   /* biome-ignore format: Each line is a separate horizontal gradient. */
   background:
     linear-gradient(90deg,#0000 14.5px,#3f3e49,#3f3c47,#0000 17.5px,#0000 20.5px,#312e35,#0000 22.5px) 0 52px,

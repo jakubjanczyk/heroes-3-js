@@ -31,6 +31,9 @@ function cursorActionFor({ entity, attacks, isOwnHero, boatAction }) {
   if (attacks) {
     return ADVENTURE_CURSOR.ATTACK
   }
+  if (entity?.kind === 'HERO') {
+    return isOwnHero ? ADVENTURE_CURSOR.EXCHANGE : ADVENTURE_CURSOR.ATTACK
+  }
   if (boatAction) {
     return boatAction
   }
@@ -38,9 +41,6 @@ function cursorActionFor({ entity, attacks, isOwnHero, boatAction }) {
     return ADVENTURE_CURSOR.MOVE
   }
 
-  if (entity.kind === 'HERO') {
-    return isOwnHero ? ADVENTURE_CURSOR.EXCHANGE : ADVENTURE_CURSOR.ATTACK
-  }
   return entity.kind === 'MONSTER' ? ADVENTURE_CURSOR.ATTACK : ADVENTURE_CURSOR.VISIT
 }
 

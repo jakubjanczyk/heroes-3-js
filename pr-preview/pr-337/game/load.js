@@ -1,5 +1,6 @@
 import { createMap } from '../engine/map.js'
-import { isBoat } from './domain/entity-queries.js'
+import { sameTile } from '../engine/tile-utils.js'
+import { isBoat, isHero } from './domain/entity-queries.js'
 
 async function fetchJson(fetch, url) {
   const res = await fetch(url)
@@ -30,10 +31,13 @@ function assertKnownTerrainCodes(terrain, map) {
 
 function assertEntitiesOnPassableTiles(scenario, map) {
   const entities = scenario.entities ?? []
+  const boatTiles = entities.filter(isBoat).map(({ tile }) => tile)
+  const isInBoat = (entity) =>
+    isHero(entity) && boatTiles.some((boatTile) => sameTile(boatTile, entity.tile))
 
   for (const entity of entities) {
     const tile = entity.tile ?? {}
-    const floats = isBoat(entity) && map.getTerrainType(tile)?.isWater
+    const floats = (isBoat(entity) || isInBoat(entity)) && map.getTerrainType(tile)?.isWater
     if (map.isPassable(tile) || floats) {
       continue
     }

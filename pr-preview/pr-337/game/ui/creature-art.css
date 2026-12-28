@@ -4,48 +4,71 @@
   --object-fallback: paint(castle-object);
 }
 
-/* Relative standing height. Upgrades keep the stature of their base unit.
-   Map artwork has its own transparent padding, measured in the first pose. */
+/* Map heights use the 32px tile. Battle heights are in hex widths, including
+   equipment. The standing and recruitment views keep their own proportions. */
 [data-sprite="pikeman"],
-[data-sprite="halberdier"],
+[data-sprite="halberdier"] {
+  --stature: calc(47 / 40);
+}
 [data-creature-art="pikeman"],
 [data-creature-art="halberdier"] {
+  --battle-height: 1.73;
   --stature: 0.94;
 }
 [data-sprite="archer"],
-[data-sprite="marksman"],
+[data-sprite="marksman"] {
+  --stature: calc(41 / 40);
+}
 [data-creature-art="archer"],
 [data-creature-art="marksman"] {
+  --battle-height: 1.51;
   --stature: 0.8;
 }
+[data-feathers="griffin"],
+[data-feathers="royal_griffin"],
 [data-sprite="griffin"],
-[data-sprite="royal_griffin"],
+[data-sprite="royal_griffin"] {
+  --stature: calc(43 / 40);
+}
 [data-creature-art="griffin"],
 [data-creature-art="royal_griffin"] {
+  --battle-height: 1.61;
   --stature: 0.9;
 }
 [data-sprite="swordsman"],
-[data-sprite="crusader"],
+[data-sprite="crusader"] {
+  --stature: calc(41 / 40);
+}
 [data-creature-art="swordsman"],
 [data-creature-art="crusader"] {
+  --battle-height: 1.59;
   --stature: 0.85;
 }
 [data-sprite="monk"],
-[data-sprite="zealot"],
+[data-sprite="zealot"] {
+  --stature: calc(39 / 40);
+}
 [data-creature-art="monk"],
 [data-creature-art="zealot"] {
+  --battle-height: 1.49;
   --stature: 0.78;
 }
 [data-sprite="cavalier"],
-[data-sprite="champion"],
+[data-sprite="champion"] {
+  --stature: calc(50 / 40);
+}
 [data-creature-art="cavalier"],
 [data-creature-art="champion"] {
+  --battle-height: 1.93;
   --stature: 1.21;
 }
 [data-sprite="angel"],
-[data-sprite="archangel"],
+[data-sprite="archangel"] {
+  --stature: calc(52 / 40);
+}
 [data-creature-art="angel"],
 [data-creature-art="archangel"] {
+  --battle-height: 1.94;
   --stature: 1.15;
 }
 
@@ -163,6 +186,10 @@
   transform-origin: bottom;
   scale: tan(atan2(min(100cqw, 97cqh), 64px));
 }
+.creature-art--portrait:is([data-creature-art="griffin"], [data-creature-art="swordsman"])
+  .creature-art__sprite {
+  transform: scaleX(-1);
+}
 :is(.hero-box, .town-box) .creature-art--portrait .creature-art__sprite {
   scale: tan(atan2(88cqmin, 64px));
 }
@@ -184,8 +211,17 @@
   transform-origin: bottom;
   scale: tan(atan2(min(98cqw, 75cqh * var(--body-height)), 64px));
 }
+/* Resolve the field's hex width before entering the sprite's size container. */
+@property --battle-hex {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+.battle-stack .creature-art--battle {
+  --battle-hex: var(--hex-width);
+}
 .battle-stack:not(.battle-stack--dead) .creature-art--battle .creature-art__sprite {
-  --size: min(166cqh, 118cqh * var(--body-height));
+  --size: calc(var(--battle-hex) * var(--battle-height, 1.5) * 64 / var(--ready-height));
   scale: tan(atan2(var(--size), 64px));
   translate: -50% calc(-50% + (100cqh - var(--size)) / 2);
 }
@@ -214,6 +250,18 @@
 }
 .battlefield__row:nth-child(even) .battle-stack--packed .has-creature-art {
   translate: -16% 0;
+}
+/* Leave the next helmet clear when a wide stack's count sits at its rear foot. */
+.battlefield__row:nth-child(even)
+.battle-stack--packed.battle-stack--attacker:has(.has-creature-art),
+.battlefield__row:nth-child(odd)
+  .battle-stack--packed.battle-stack--defender:has(.has-creature-art) {
+  --count-bottom: 29%;
+  --count-offset: calc(var(--hex-width) * -0.75);
+}
+.battlefield__row:nth-child(odd)
+  .battle-stack--packed.battle-stack--defender:has(.has-creature-art) {
+  --count-offset: calc(var(--hex-width) * 0.75);
 }
 .battle-stack--forward {
   --badge-distance: 1.16;

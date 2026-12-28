@@ -309,6 +309,9 @@ export const artifactGrantsSpellBook = (artifacts, definitions) =>
 export const artifactLandMovementPoints = (artifacts, definitions) =>
   artifactBonusTotal(artifacts, 'landMovementPoints', definitions)
 
+export const artifactSeaMovementPoints = (artifacts, definitions) =>
+  artifactBonusTotal(artifacts, 'seaMovementPoints', definitions)
+
 export function artifactBattleImmunities(artifacts, definitions) {
   const immunities = countedDefinitions(artifacts, definitions).map(
     (artifact) => artifact.battleImmunities ?? {}
