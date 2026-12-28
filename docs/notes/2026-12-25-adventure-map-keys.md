@@ -37,7 +37,7 @@ The roadmap's earlier guesses (Space for the next hero, H for the hero list, T /
 
 - **10.6.1 The buttons' keys** (built): E, H, M, C, A and O.
 - **10.6.2 Heroes and towns by key**: Z and W, T, and Enter. Built, see below.
-- **10.6.3 Adventure Options by key**: I, P and D straight from the map. Planned, see the end of this note.
+- **10.6.3 Adventure Options by key**: I, P and D straight from the map. Built, see the end of this note.
 - With their features: K (2.6.1), Space (with the monoliths, 7.9), U (7.21), V (4.8.8.5), S, L and restart (10.7). P and D came with 7.11, but only inside the Adventure Options window.
 - Later: zoom, picking a stack in battle. G is the HD mod's key, see 10.6.3.
 
@@ -99,12 +99,12 @@ The roadmap's earlier guesses (Space for the next hero, H for the hero list, T /
 
 ## Left for later
 
-- I and G, zoom, and picking a stack in battle by number (10.6); U (7.21), V (4.8.8.5), D (7.11.2), S, L and restart (10.7).
+- G as an optional extra, zoom, and picking a stack in battle by number (10.6); U (7.21), V (4.8.8.5), S, L and restart (10.7).
 - The arrow keys moving the hero, and the town screen's Up and Down for the previous and next town (manual).
 
-# 10.6.3 Adventure Options by key (planned 2026-12-28)
+# 10.6.3 Adventure Options by key (built 2026-12-28)
 
-Today P and D work only after A, inside the Adventure Options window, and View Scenario Info has no key.
+Before this, P and D worked only after A, inside the Adventure Options window, and View Scenario Info had no key.
 
 ## The rules, as checked
 

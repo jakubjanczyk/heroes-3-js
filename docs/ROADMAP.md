@@ -1601,7 +1601,7 @@ A button lists its keys in `aria-keyshortcuts`; the screen on top takes the keys
 - [x] Shortcut mechanism: a key presses the enabled button that lists it, on the top screen only
 - [x] 10.6.1 The adventure map buttons' keys: `E` end turn, `H` next hero, `M` move hero, `C` cast spell, `A` Adventure options, `O` System options; a key that stops a walking hero does nothing else. See `docs/notes/2026-12-25-adventure-map-keys.md`
 - [x] 10.6.2 Heroes and towns by key: `Z` sleep and `W` wake, `T` next town, `Enter` centres the map on the selected hero or town. See `docs/notes/2026-12-25-adventure-map-keys.md`, 10.6.2
-- [ ] 10.6.3 Adventure Options by key, straight from the map: `I` Scenario Information, `P` puzzle map, `D` dig; `I` in the Adventure Options window too, as `P` and `D` already are. See `docs/notes/2026-12-25-adventure-map-keys.md`, 10.6.3
+- [x] 10.6.3 Adventure Options by key, straight from the map: `I` Scenario Information, `P` puzzle map, `D` dig; `I` in the Adventure Options window too, as `P` and `D` already are. See `docs/notes/2026-12-25-adventure-map-keys.md`, 10.6.3
 - [ ] Keys that come with their features: `U` underground (7.21), `V` View World (4.8.8.5), save, load and restart (10.7); `K` Kingdom Overview (2.6) is built
 - [ ] (Not in H3, optional extra) `G` Thieves' Guild from the map, as the HD mod has
 - [x] `Arrow keys`: scroll map (camera input, not a button)
