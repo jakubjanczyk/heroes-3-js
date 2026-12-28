@@ -1516,7 +1516,8 @@
         "name": "Necromancy Amplifier",
         "cost": { "GOLD_PILE": 1000 },
         "requires": ["MAGE_GUILD_1"],
-        "description": "The Necromancy Amplifier increases the Necromancy skill of all heroes you control (with the Necromancy skill) by 10%."
+        "description": "The Necromancy Amplifier increases the Necromancy skill of all heroes you control (with the Necromancy skill) by 10%.",
+        "heroBonuses": { "necromancy": 10 }
       },
       "COVER_OF_DARKNESS": {
         "name": "Cover of Darkness",
