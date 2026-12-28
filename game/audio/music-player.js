@@ -1,102 +1,137 @@
+const FULL_VOLUME = 1
+const FADE_STEP_MS = 50
+
+// One audio element plays every track: a browser that lets it play once, on the player's click,
+// keeps letting it, while a new element started later would be blocked.
 export function createMusicPlayer({
-  tracks = [],
-  createAudio = (src) => new Audio(src),
-  random = Math.random
+  createAudio = () => new Audio(),
+  random = Math.random,
+  fadeMs = 1000,
+  onBlocked = () => {}
 } = {}) {
   let enabled = false
-  let currentAudio = null
-  let currentTrackIndex = -1
+  let audio = null
+  let due = null
+  let current = null
+  let fade = null
+  const secondsInByTrack = new Map()
 
-  const normalizedTracks = tracks.filter((track) => typeof track === 'string' && track.length > 0)
+  function stopFade() {
+    clearInterval(fade?.timer)
+    fade = null
+  }
 
-  function stopCurrentAudio() {
-    if (!currentAudio) {
+  function fadeTo(volume, onDone = () => {}) {
+    stopFade()
+    const step = (volume > audio.volume ? 1 : -1) * (FADE_STEP_MS / fadeMs)
+    let stepsLeft = Math.ceil(Math.abs(volume - audio.volume) / Math.abs(step) - 1e-6)
+    const finish = () => {
+      stopFade()
+      audio.volume = volume
+      onDone()
+    }
+    if (stepsLeft <= 0) {
+      finish()
       return
     }
-    currentAudio.removeEventListener?.('ended', onEnded)
-    currentAudio.pause?.()
-    currentAudio = null
+
+    const timer = setInterval(() => {
+      stepsLeft -= 1
+      if (stepsLeft <= 0) {
+        finish()
+      } else {
+        audio.volume = Math.min(FULL_VOLUME, Math.max(0, audio.volume + step))
+      }
+    }, FADE_STEP_MS)
+    fade = { timer, isOut: volume === 0 }
   }
 
-  function chooseNextTrackIndex() {
-    const trackCount = normalizedTracks.length
-    if (trackCount === 0) {
-      return -1
+  function stopTrack() {
+    if (!current) {
+      return
     }
-    if (trackCount === 1) {
-      return 0
-    }
-
-    const candidate = Math.floor(random() * trackCount)
-    if (candidate === currentTrackIndex) {
-      return (candidate + 1) % trackCount
-    }
-    return candidate
+    stopFade()
+    secondsInByTrack.set(current.track, audio.currentTime)
+    current = null
+    audio.pause()
   }
 
-  async function playRandomTrack() {
-    if (!enabled) {
-      return false
+  function drawTrack({ tracks }, justEnded) {
+    const others = tracks.filter((track) => track !== justEnded)
+    const drawn = others.length > 0 ? others : tracks
+    return drawn[Math.floor(random() * drawn.length)]
+  }
+
+  async function startDue({ justEnded } = {}) {
+    audio ??= createAudio()
+    if (!audio || !due) {
+      return
     }
+    audio.onended = playNext
 
-    const nextTrackIndex = chooseNextTrackIndex()
-    if (nextTrackIndex < 0) {
-      return false
-    }
-
-    stopCurrentAudio()
-
-    currentTrackIndex = nextTrackIndex
-    const audio = createAudio(normalizedTracks[nextTrackIndex])
-    if (!audio) {
-      return false
-    }
-
-    currentAudio = audio
-    currentAudio.addEventListener?.('ended', onEnded)
+    const track = drawTrack(due, justEnded)
+    const secondsIn = due.fromStart ? 0 : (secondsInByTrack.get(track) ?? 0)
+    const started = { track }
+    current = started
+    audio.src = track
+    audio.currentTime = secondsIn
+    audio.volume = secondsIn > 0 ? 0 : FULL_VOLUME
+    fadeTo(FULL_VOLUME)
 
     try {
-      await currentAudio.play?.()
-      return true
+      await audio.play()
     } catch {
-      enabled = false
-      stopCurrentAudio()
-      return false
+      // Replacing or pausing a track that is still loading rejects its start too.
+      if (current === started) {
+        enabled = false
+        stopTrack()
+        onBlocked()
+      }
     }
   }
 
-  function onEnded() {
-    void playRandomTrack()
+  function playNext() {
+    const justEnded = current?.track
+    stopFade()
+    secondsInByTrack.delete(justEnded)
+    current = null
+    void startDue({ justEnded })
   }
 
-  async function start() {
-    return playRandomTrack()
+  function replaceTrack() {
+    stopTrack()
+    void startDue()
+  }
+
+  function play(tracks, { fromStart = false } = {}) {
+    due = { tracks, fromStart }
+    if (!enabled) {
+      return
+    }
+    if (!current) {
+      void startDue()
+    } else if (tracks.includes(current.track)) {
+      if (fade?.isOut) {
+        fadeTo(FULL_VOLUME)
+      }
+    } else if (!fade?.isOut) {
+      fadeTo(0, replaceTrack)
+    }
   }
 
   async function toggle() {
     enabled = !enabled
-
     if (enabled) {
-      await playRandomTrack()
-      return true
+      await startDue()
+    } else {
+      stopTrack()
     }
-
-    stopCurrentAudio()
-    return false
-  }
-
-  function isEnabled() {
-    return enabled
-  }
-
-  function destroy() {
-    stopCurrentAudio()
   }
 
   return {
-    start,
+    play,
     toggle,
-    isEnabled,
-    destroy
+    isEnabled: () => enabled,
+    destroy: stopTrack
   }
 }
