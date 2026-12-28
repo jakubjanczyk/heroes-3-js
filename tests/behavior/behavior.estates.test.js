@@ -3,13 +3,7 @@ import { describe, test } from 'vitest'
 
 import { endTurns, expectResourceTotal } from './adventure-panels.utils.js'
 import { createMemoryEventLog, readGameData, setupMovementBehaviorApp } from './app.utils.js'
-import { aHero, aScenario } from './builders.js'
-
-const aSkillSpecialist = (name, skill) => ({
-  name,
-  heroClass: 'KNIGHT',
-  specialty: { name: skill, description: 'Receives a 5% per level bonus.', secondarySkill: skill }
-})
+import { aHero, aScenario, aSkillSpecialist } from './builders.js'
 
 const STEWARD = 'Steward'
 const LEVEL_3_EXPERIENCE = 2000

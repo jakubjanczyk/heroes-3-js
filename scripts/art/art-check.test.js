@@ -1,5 +1,5 @@
-import { execFileSync } from 'node:child_process'
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
+import { execFileSync, spawnSync } from 'node:child_process'
+import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { expect, test } from 'vitest'
@@ -29,6 +29,28 @@ test('a building brief asks for a panorama and the isolated upgrade', () => {
   const text = brief('UPG_MONASTERY')
   expect(text).toContain('Castle town panorama')
   expect(text).toContain('UPG_MONASTERY isolated')
+})
+
+test('preview builds a gallery and a playable game copy for a campfire draft', () => {
+  const root = mkdtempSync(join(tmpdir(), 'workshop-'))
+  let preview
+  try {
+    execFileSync(process.execPath, ['scripts/art.mjs', 'init', 'FIRE', root])
+    const result = spawnSync(
+      process.execPath,
+      ['scripts/art.mjs', 'preview', 'FIRE', join(root, 'FIRE.json')],
+      { encoding: 'utf8' }
+    )
+    preview = result.stdout.match(/dist\/art-[a-zA-Z0-9]+(?=\/)/)?.[0]
+    expect(result.status, result.stderr).toBe(0)
+    expect(preview).toBeDefined()
+    expect(existsSync(join(preview, 'app/heroes/gradients/art.html'))).toBe(true)
+    expect(existsSync(join(preview, 'index.html'))).toBe(true)
+    expect(existsSync(join(preview, 'app/heroes/gradients/units.gradients.gz'))).toBe(true)
+  } finally {
+    if (preview) rmSync(preview, { recursive: true, force: true })
+    rmSync(root, { recursive: true, force: true })
+  }
 })
 
 function sheet() {

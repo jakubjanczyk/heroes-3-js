@@ -2,34 +2,41 @@ import { describe, expect, test } from 'vitest'
 
 import { loadMusicTracks } from './load-music-tracks.js'
 
+const NO_MUSIC = { terrain: {}, town: {}, battle: [], computerTurn: [] }
+
+const aFetchOf = (manifest) => async (url) => ({
+  ok: url === './assets/music/tracks.json',
+  json: async () => manifest
+})
+
 describe('loadMusicTracks behavior', () => {
-  test('loads track paths from manifest', async () => {
-    const fetch = async (url) => {
-      expect(url).toBe('./assets/music/tracks.json')
-      return {
-        ok: true,
-        json: async () => ['/assets/music/a.mp3', '/assets/music/b.mp3', 123, '']
-      }
-    }
+  test('loads the tracks by terrain, town, battle and computer turn', async () => {
+    const fetch = aFetchOf({
+      terrain: { grass: ['/assets/music/grass.mp3'] },
+      town: { CASTLE: ['/assets/music/castle.mp3'] },
+      battle: ['/assets/music/combat-1.mp3', '/assets/music/combat-2.mp3'],
+      computerTurn: ['/assets/music/ai.mp3']
+    })
 
     const tracks = await loadMusicTracks({ fetch })
-    expect(tracks).toEqual(['./assets/music/a.mp3', './assets/music/b.mp3'])
+
+    expect(tracks).toEqual({
+      terrain: { grass: ['./assets/music/grass.mp3'] },
+      town: { CASTLE: ['./assets/music/castle.mp3'] },
+      battle: ['./assets/music/combat-1.mp3', './assets/music/combat-2.mp3'],
+      computerTurn: ['./assets/music/ai.mp3']
+    })
   })
 
-  test('returns empty list when fetch fails', async () => {
+  test('given a build without music then there is nothing to play', async () => {
+    await expect(loadMusicTracks({ fetch: aFetchOf([]) })).resolves.toEqual(NO_MUSIC)
+  })
+
+  test('returns nothing to play when fetch fails', async () => {
     const fetch = async () => {
       throw new Error('network error')
     }
 
-    await expect(loadMusicTracks({ fetch })).resolves.toEqual([])
-  })
-
-  test('returns empty list when manifest shape is invalid', async () => {
-    const fetch = async () => ({
-      ok: true,
-      json: async () => ({ tracks: ['/assets/music/a.mp3'] })
-    })
-
-    await expect(loadMusicTracks({ fetch })).resolves.toEqual([])
+    await expect(loadMusicTracks({ fetch })).resolves.toEqual(NO_MUSIC)
   })
 })

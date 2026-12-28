@@ -190,7 +190,7 @@ function createJsonResponse(value) {
   }
 }
 
-function createGameFetch({ scenario, definitions, musicTracks = [] }) {
+function createGameFetch({ scenario, definitions, musicTracks = {} }) {
   const dataFiles = {
     'hero.json': definitions.hero,
     'hero-classes.json': definitions.heroClasses,
@@ -290,7 +290,7 @@ const NO_MONTH_GROUPS = () => 0.99
 export async function setupMovementBehaviorApp({
   loadGameOptions,
   viewportSize,
-  musicTracks = [],
+  musicTracks = {},
   AudioCtor,
   movementStepDelayMs = 0,
   appConfig = {},

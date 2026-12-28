@@ -48,6 +48,14 @@ function safeResolve(root, urlPathname) {
   return resolved
 }
 
+// A browser can start a music file from the middle only from a server that sends parts of files.
+function requestedRange(rangeHeader, size) {
+  const [, from, to] = rangeHeader?.match(/^bytes=(\d+)-(\d*)$/) ?? []
+  const start = Number(from)
+  const end = to ? Math.min(Number(to), size - 1) : size - 1
+  return from && start <= end ? { start, end } : null
+}
+
 const server = http.createServer((req, res) => {
   if (!req.url) return send(res, 400, 'Bad Request')
   if (req.method !== 'GET' && req.method !== 'HEAD') return send(res, 405, 'Method Not Allowed')
@@ -75,14 +83,19 @@ const server = http.createServer((req, res) => {
   const ext = path.extname(filePath).toLowerCase()
   const contentType = contentTypeByExt.get(ext) ?? 'application/octet-stream'
 
-  res.writeHead(200, {
-    'Content-Type': contentType,
-    'Content-Length': stat.size,
-    'Cache-Control': 'no-store'
-  })
-  if (req.method === 'HEAD') return res.end()
+  const range = requestedRange(req.headers.range, stat.size)
+  const { start, end } = range ?? { start: 0, end: stat.size - 1 }
 
-  createReadStream(filePath).pipe(res)
+  res.writeHead(range ? 206 : 200, {
+    'Content-Type': contentType,
+    'Content-Length': end - start + 1,
+    'Accept-Ranges': 'bytes',
+    'Cache-Control': 'no-store',
+    ...(range ? { 'Content-Range': `bytes ${start}-${end}/${stat.size}` } : {})
+  })
+  if (req.method === 'HEAD' || stat.size === 0) return res.end()
+
+  createReadStream(filePath, { start, end }).pipe(res)
 })
 
 server.listen(port, () => {

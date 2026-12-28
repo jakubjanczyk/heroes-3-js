@@ -1,4 +1,5 @@
 import { tileKey } from '../../engine/tile-utils.js'
+import { isBoat } from '../domain/entity-queries.js'
 import { NO_REMOVED_ENTITIES } from '../domain/removed-entities.js'
 import { getOccupantAt } from '../domain/tile-occupant.js'
 import { emptyBoatIdAt } from '../state/queries.js'
@@ -30,7 +31,10 @@ export function createMapEntities(getState) {
     indexedAdded = added
     entities = [...scenarioEntities, ...added]
     entitiesById = new Map(entities.map((entity) => [entity.id, entity]))
-    addedByTile = new Map(added.map((entity) => [tileKey(entity.tile), entity]))
+    // A boat sails away from the tile it was added on, so emptyBoatAt finds it instead.
+    addedByTile = new Map(
+      added.filter((entity) => !isBoat(entity)).map((entity) => [tileKey(entity.tile), entity])
+    )
   }
 
   function addedAt(tile) {

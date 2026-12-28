@@ -162,7 +162,7 @@ function filesFor(spec, source) {
 function preview(spec) {
   mkdirSync('dist', { recursive: true })
   const root = mkdtempSync('dist/art-')
-  execFileSync(process.execPath, ['scripts/build-site.mjs', root, '--without-music'])
+  execFileSync(process.execPath, ['scripts/build-site.mjs', root, '--music-from', '../..'])
   const base = `http://localhost:8080/${root}/`
   const page = spec.kind === 'castle' ? 'buildings.html' : 'art.html'
   writeFileSync(join(root, 'app/heroes/gradients', page), readFileSync(join('scripts/art', page)))

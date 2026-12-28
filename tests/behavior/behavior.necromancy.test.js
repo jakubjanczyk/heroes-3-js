@@ -15,7 +15,15 @@ import {
   waitMs
 } from './app.utils.js'
 import { LOWEST_ROLLS, reloadBattle, retreat, startBattle, winBattle } from './battle.utils.js'
-import { aCreatureDefinition, aHero, aMonster, aScenario, aTown } from './builders.js'
+import {
+  aCreatureDefinition,
+  aHero,
+  aMonster,
+  aScenario,
+  aSkillSpecialist,
+  aTown,
+  aTownDefinition
+} from './builders.js'
 
 const HERO = 'Sandro'
 const COMPUTER_TURN_MS = 2000
@@ -63,12 +71,6 @@ const BRUTE = aCreatureDefinition()
   .withSpeed(30)
   .withAiValue(1000000)
   .build()
-
-const aSkillSpecialist = (name, skill) => ({
-  name,
-  heroClass: 'KNIGHT',
-  specialty: { name: skill, description: 'Receives a 5% per level bonus.', secondarySkill: skill }
-})
 
 const NECROMANCER = 'Gravecaller'
 const LEVEL_10_EXPERIENCE = 14700
@@ -247,6 +249,51 @@ describe('Necromancy behavior', () => {
       )
 
       expect(readMessage()).toBeNull()
+    })
+  })
+
+  describe('a town building that adds to Necromancy', () => {
+    const aNecromancyBuilding = (name, necromancy) => ({
+      name,
+      description: name,
+      heroBonuses: { necromancy }
+    })
+
+    const withNecromancyBuildings = {
+      ...definitions,
+      towns: {
+        CASTLE: {
+          ...definitions.towns.CASTLE,
+          ...aTownDefinition().build(),
+          buildings: {
+            SHRINE: aNecromancyBuilding('Shrine', 10),
+            CRYPT: aNecromancyBuilding('Crypt', 20)
+          }
+        }
+      }
+    }
+
+    const aTownWith = (building) => aTown().ownedByPlayer().withBuildings([building]).at(3, 1)
+
+    const fightWithTowns = (...others) =>
+      fight(aFight({ others }).withDefinitions(withNecromancyBuildings))
+
+    test('given Basic Necromancy and a building that adds 20% in one of the player towns then 30 of 100 are raised', async () => {
+      await fightWithTowns(aTownWith('CRYPT'))
+
+      expect(readMessage()).toBe(raisedMessage(30, 'Skeletons'))
+    })
+
+    test('given two towns whose buildings add 10% and 20% then 40 of 100 are raised', async () => {
+      await fightWithTowns(aTownWith('SHRINE'), aTownWith('CRYPT').withId('town-2').at(0, 1))
+
+      expect(readMessage()).toBe(raisedMessage(40, 'Skeletons'))
+    })
+
+    test("given the building in another player's town then only the hero's own 10 of 100 are raised", async () => {
+      await fightWithTowns(aTownWith('CRYPT').ownedBy('blue'))
+
+      expect(readMessage()).toBe(raisedMessage(10, 'Skeletons'))
     })
   })
 

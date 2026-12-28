@@ -239,7 +239,8 @@
       },
       "GRAIL": {
         "name": "Colossus",
-        "description": "The presence of the Colossus increases weekly creature generation by 50% and provides your kingdom with an additional 5000 gold each day."
+        "description": "The presence of the Colossus increases weekly creature generation by 50%, provides your kingdom with an additional 5000 gold each day, and increases the morale of all allied heroes by +2.",
+        "heroBonuses": { "morale": 2 }
       }
     },
     "hall": [
@@ -531,7 +532,8 @@
       },
       "GRAIL": {
         "name": "Spirit Guardian",
-        "description": "The presence of the Spirit Guardian increases weekly creature generation by 50% and provides your kingdom with an additional 5000 gold each day."
+        "description": "The presence of the Spirit Guardian increases weekly creature generation by 50%, provides your kingdom with an additional 5000 gold each day, and increases the luck of all allied heroes by +2.",
+        "heroBonuses": { "luck": 2 }
       }
     },
     "hall": [
@@ -1514,7 +1516,8 @@
         "name": "Necromancy Amplifier",
         "cost": { "GOLD_PILE": 1000 },
         "requires": ["MAGE_GUILD_1"],
-        "description": "The Necromancy Amplifier increases the Necromancy skill of all heroes you control (with the Necromancy skill) by 10%."
+        "description": "The Necromancy Amplifier increases the Necromancy skill of all heroes you control (with the Necromancy skill) by 10%.",
+        "heroBonuses": { "necromancy": 10 }
       },
       "COVER_OF_DARKNESS": {
         "name": "Cover of Darkness",
@@ -1653,7 +1656,8 @@
       },
       "GRAIL": {
         "name": "Soul Prison",
-        "description": "The presence of the Soul Prison increases weekly creature generation by 50% and provides your empire with an additional 5000 gold each day."
+        "description": "The presence of the Soul Prison increases weekly creature generation by 50%, provides your empire with an additional 5000 gold each day, and boosts the Necromancy skill of all allied heroes (who possess the skill) by 20%.",
+        "heroBonuses": { "necromancy": 20 }
       }
     },
     "hall": [
@@ -2090,7 +2094,8 @@
       },
       "GRAIL": {
         "name": "Guardian of Earth",
-        "description": "The presence of the Guardian of Earth increases weekly creature generation by 50% and provides your empire with an additional 5000 gold each day."
+        "description": "The presence of the Guardian of Earth increases weekly creature generation by 50%, provides your empire with an additional 5000 gold each day, and increases the Power of a garrison hero by +12 when defending against a siege.",
+        "defenderBonuses": { "power": 12 }
       }
     },
     "hall": [
@@ -2649,7 +2654,8 @@
       },
       "GRAIL": {
         "name": "Warlords' Monument",
-        "description": "The presence of the Warlords' Monument increases weekly creature generation by 50% and provides your kingdom with an additional 5000 gold each day."
+        "description": "The presence of the Warlords' Monument increases weekly creature generation by 50%, provides your kingdom with an additional 5000 gold each day, and increases the Attack strength of a garrison hero by +20 when defending against a siege.",
+        "defenderBonuses": { "attack": 20 }
       }
     },
     "hall": [
@@ -3075,7 +3081,8 @@
       },
       "GRAIL": {
         "name": "Carnivorous Plant",
-        "description": "The presence of the Carnivorous Plant increases weekly creature generation by 50% and provides your kingdom with an additional 5000 gold each day."
+        "description": "The presence of the Carnivorous Plant increases weekly creature generation by 50%, provides your kingdom with an additional 5000 gold each day, and increases the Attack and Defense strength of a garrison hero by +10 each when defending against a siege.",
+        "defenderBonuses": { "attack": 10, "defense": 10 }
       }
     },
     "hall": [
@@ -3085,7 +3092,11 @@
         ["TAVERN"],
         ["BLACKSMITH"]
       ],
-      [["MARKETPLACE", "RESOURCE_SILO"], ["MAGE_GUILD_1", "MAGE_GUILD_2", "MAGE_GUILD_3"]],
+      [
+        ["MARKETPLACE", "RESOURCE_SILO"],
+        ["MAGE_GUILD_1", "MAGE_GUILD_2", "MAGE_GUILD_3"],
+        ["SHIPYARD"]
+      ],
       [["CAGE_OF_WARLORDS"], ["GLYPHS_OF_FEAR", "BLOOD_OBELISK"], ["CAPTAINS_QUARTERS"]],
       [
         ["GNOLL_HUT", "UPG_GNOLL_HUT"],
@@ -3132,6 +3143,7 @@
       "MARKETPLACE": { "x": 382, "y": 219, "z": 4 },
       "RESOURCE_SILO": { "x": 448, "y": 210, "z": 2 },
       "BLACKSMITH": { "x": 360, "y": 160, "z": 1 },
+      "SHIPYARD": { "x": 197, "y": 294, "z": 1 },
       "GRAIL": { "x": 468, "y": 260, "z": 5 }
     }
   },
@@ -3465,7 +3477,8 @@
       ],
       [
         ["MARKETPLACE", "RESOURCE_SILO"],
-        ["MAGE_GUILD_1", "MAGE_GUILD_2", "MAGE_GUILD_3", "MAGE_GUILD_4", "MAGE_GUILD_5"]
+        ["MAGE_GUILD_1", "MAGE_GUILD_2", "MAGE_GUILD_3", "MAGE_GUILD_4", "MAGE_GUILD_5"],
+        ["SHIPYARD"]
       ],
       [["MAGIC_UNIVERSITY"], ["GARDEN_OF_LIFE"]],
       [
@@ -3641,6 +3654,7 @@
         "y": 151,
         "z": 5
       },
+      "SHIPYARD": { "x": 239, "y": 215, "z": 0 },
       "GRAIL": { "x": 307, "y": 2, "z": 0 }
     }
   }

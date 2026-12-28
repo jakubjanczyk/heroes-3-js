@@ -14,29 +14,31 @@ function normalizeStaticUrl(url) {
   return url
 }
 
+const isTrack = (track) => typeof track === 'string' && track.length > 0
+
+const toTracks = (tracks) =>
+  Array.isArray(tracks) ? tracks.filter(isTrack).map(normalizeStaticUrl) : []
+
+const toTracksByKey = (tracksByKey) =>
+  Object.fromEntries(
+    Object.entries(tracksByKey ?? {}).map(([key, tracks]) => [key, toTracks(tracks)])
+  )
+
+const toMusic = ({ terrain, town, battle, computerTurn } = {}) => ({
+  terrain: toTracksByKey(terrain),
+  town: toTracksByKey(town),
+  battle: toTracks(battle),
+  computerTurn: toTracks(computerTurn)
+})
+
 export async function loadMusicTracks({
   fetch = globalThis.fetch,
   manifestUrl = '/assets/music/tracks.json'
 } = {}) {
-  if (typeof fetch !== 'function') {
-    return []
-  }
-
   try {
     const response = await fetch(normalizeStaticUrl(manifestUrl))
-    if (!response?.ok) {
-      return []
-    }
-
-    const tracks = await response.json()
-    if (!Array.isArray(tracks)) {
-      return []
-    }
-
-    return tracks
-      .filter((track) => typeof track === 'string' && track.length > 0)
-      .map((track) => normalizeStaticUrl(track))
+    return response?.ok ? toMusic(await response.json()) : toMusic()
   } catch {
-    return []
+    return toMusic()
   }
 }

@@ -1,7 +1,8 @@
 // Copies the runtime files into a static site folder for GitHub Pages.
-// Usage: node scripts/build-site.mjs <outDir> [--without-music]
+// Usage: node scripts/build-site.mjs <outDir> [--music-from <path to another build of the site>]
 import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, join, relative } from 'node:path'
+import { parseArgs } from 'node:util'
 
 const RUNTIME_PATHS = [
   'index.html',
@@ -15,8 +16,12 @@ const RUNTIME_PATHS = [
   'assets'
 ]
 
-const [outDir = '_site', ...flags] = process.argv.slice(2)
-const withoutMusic = flags.includes('--without-music')
+const { values: options, positionals } = parseArgs({
+  allowPositionals: true,
+  options: { 'music-from': { type: 'string' } }
+})
+const [outDir = '_site'] = positionals
+const musicSite = options['music-from']
 
 rmSync(outDir, { recursive: true, force: true })
 mkdirSync(outDir, { recursive: true })
@@ -24,14 +29,14 @@ mkdirSync(outDir, { recursive: true })
 for (const path of RUNTIME_PATHS) {
   cpSync(path, join(outDir, path), {
     recursive: true,
-    filter: (source) =>
-      !source.endsWith('.test.js') && !(withoutMusic && source.startsWith(join('assets', 'music')))
+    filter: (source) => !source.endsWith('.test.js') && !(musicSite && source.endsWith('.mp3'))
   })
 }
 
-if (withoutMusic) {
-  mkdirSync(join(outDir, 'assets', 'music'), { recursive: true })
-  writeFileSync(join(outDir, 'assets', 'music', 'tracks.json'), '[]\n')
+if (musicSite) {
+  const manifestPath = join(outDir, 'assets', 'music', 'tracks.json')
+  const manifest = readFileSync(manifestPath, 'utf8')
+  writeFileSync(manifestPath, manifest.replaceAll('"/assets/', `"${musicSite}/assets/`))
 }
 
 // The browser only finds a file's imports once it has downloaded that file, so a phone waits

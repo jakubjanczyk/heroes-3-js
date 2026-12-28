@@ -10,7 +10,7 @@ npm run art -- preview FIRE ../art/FIRE.json
 npm run dev:static
 ```
 
-Open the printed gallery link in Chrome. The first command gives you a working campfire in editable text and a drawing brief. Change the colour for `o` from `f75a0a` to `ff9238`, run preview again in another terminal and compare the two links. Each preview has a fresh directory under ignored `dist/art-*`. It contains a playable copy without music. Only the copy gets the draft. If the server is already running, reuse it.
+Open the printed gallery link in Chrome. The first command gives you a working campfire in editable text and a drawing brief. Change the colour for `o` from `f75a0a` to `ff9238`, run preview again in another terminal and compare the two links. Each preview has a fresh directory under ignored `dist/art-*`. The playable copy uses the music files served from the project root. Only the copy gets the draft. If the server is already running, reuse it.
 
 ## Make another creature
 

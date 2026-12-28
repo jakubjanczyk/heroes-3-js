@@ -336,7 +336,7 @@ The H3 hero screen, laid out as the game's; see `docs/notes/2026-10-23-hero-scre
   - In parts; see `docs/notes/2026-12-13-hero-specialties.md`:
     - [x] 4.4.1 The specialty shown in the hero screen (name, "View Special Ability Info", its description on right-click and in a message on click), and the heroes with +350 gold or +1 of a rare resource a day
     - [x] 4.4.2 Creature specialties: Attack and Defense growing with the hero's level, +1 Speed; the Ballista ones
-    - [x] 4.4.3 Secondary skill specialties: +5% of the skill per level for Offense, Archery, Armorer, Resistance, Logistics, Intelligence, Sorcery, Eagle Eye, Necromancy, Estates and Mysticism, with the Mysticism heroes' extra spell point; First Aid with the First Aid Tent's skill (5.11), Navigation with boats (7.10); see `docs/notes/2026-12-13-hero-specialties.md`, 4.4.3
+    - [x] 4.4.3 Secondary skill specialties: +5% of the skill per level for Offense, Archery, Armorer, Resistance, Logistics, Intelligence, Sorcery, Eagle Eye, Necromancy, Estates and Mysticism, with the Mysticism heroes' extra spell point; First Aid with the First Aid Tent's skill (5.11), Navigation with boats (7.10.2); see `docs/notes/2026-12-13-hero-specialties.md`, 4.4.3
     - [x] 4.4.4 Spell specialties; Adela's Bless, Melodia's and Daremyth's Fortune
       - [x] 4.4.4a Spells that do more by level: damage spells, Cure and Hypnotize, by the hero's level over the target's
       - [x] 4.4.4b Spells with extra points: Haste, Prayer, Weakness, Precision, Stone Skin, Bloodlust, Slayer by the target's level; Adela's Bless; the Fortune heroes' +3 luck
@@ -381,7 +381,7 @@ See `docs/notes/2026-10-25-tavern.md`.
 - [x] Only the two heroes offered at the start of a week bring a starting army; a hero who takes a hired one's place brings a single first-level creature
 - [ ] Heroes of the other classes and factions; at the start of each week the left-most hero is of the faction the player started as, whichever tavern it is
 - [x] The Thieves' Guild button opens the Thieves' Guild (8.1.17)
-- [x] Rumours about the other players (6.2); those about the Grail come with 7.11
+- [x] Rumours about the other players (6.2) and about the Grail (7.11.5)
 
 #### 4.5.5 A defeated hero
 See `docs/notes/2026-10-26-defeated-hero.md`.
@@ -450,7 +450,7 @@ Built in three parts; see `docs/notes/2026-10-26-secondary-skills.md`.
 #### 4.7.3 What the skills do
 Each comes with the feature it changes; the note has every skill's numbers.
 - [x] Logistics, Pathfinding (4.6.1, 4.6.2)
-- [ ] Navigation (7.10)
+- [x] Navigation (7.10.2)
 - [x] Scouting (7.1): sight radius +1 / 2 / 3, see `docs/notes/2026-10-26-secondary-skills.md`
 - [x] Estates (3.2)
 - [x] Learning (4.2)
@@ -830,7 +830,7 @@ See `docs/notes/2026-10-21-town-buildings.md`.
 - [x] Buildings have prerequisites; the window lists the missing ones
 - [x] Build button: select building, construction completes instantly; the Hall closes back to the town screen
 - [x] A scenario can start a town with buildings (`"buildings": [...]`); every town has its Village Hall
-- [x] Shipyard only in a town with water next to it; one Capitol per player
+- [x] Shipyard only in a town with water where its boats go (7.10.4a); one Capitol per player
 - [x] Built buildings visually appear on town view background (6.3.5); see `docs/notes/2026-10-23-town-picture.md`
 - [x] 6.1.1 Building descriptions and right-click info: every building's description in the building window; right-click on a Hall slot shows the building window without buttons, on a building of the town picture its name and description, on a dwelling its creature, how many are available and their cost. See `docs/notes/2026-12-03-building-descriptions.md`.
 - [x] Building name on hover in the town screen's status bar (6.3.5)
@@ -850,7 +850,7 @@ See `docs/notes/2026-10-21-town-buildings.md`.
   - Citadel: moat + tower, +50% creature growth
   - Castle: 2 towers, +100% creature growth (replaces the Citadel's +50%, doesn't add to it)
 - [ ] **Tavern**: recruit heroes, +1 morale to visiting hero
-  - [x] Rumours, in one part: the rumour of the week is one from the game's list, one of the scenario's own, or a hint about the player with the strongest army, the highest income or the most artifacts; see `docs/notes/2026-10-25-tavern.md`, "Rumours". The hint about the most obelisks and those about the Grail come with 7.11
+  - [x] Rumours, in one part: the rumour of the week is one from the game's list, one of the scenario's own, or a hint about the player with the strongest army, the highest income or the most artifacts; see `docs/notes/2026-10-25-tavern.md`, "Rumours". The hints about the most obelisks and the Grail are 7.11.5
 - [x] **Marketplace**: trade resources (exchange ratios depend on marketplace count), 7.16.1
   - [ ] Giving resources to another player, with hot-seat (8.2)
 - [x] **Resource Silo**: provides +1 of a specific resource per day (faction-dependent)
@@ -909,7 +909,8 @@ Stages, one PR each, done in this order:
 - [x] Clicking the Tavern opens the tavern window (4.5.4)
 - [x] Clicking the Mage Guild opens its screen (4.8.2.1)
 - [x] Clicking the Blacksmith opens its war machine's recruit window (5.11.6)
-- [ ] Clicking the other buildings opens their screens as they come: Marketplace and Resource Silo, Shipyard (6.2); the Brotherhood, Lighthouse and Stables show their description (moved to the work order, 69c)
+- [x] Clicking the Shipyard opens its window (7.10.4a)
+- [ ] Clicking the other buildings opens their screens as they come: Marketplace and Resource Silo; the Brotherhood, Lighthouse and Stables show their description (moved to the work order, 69c)
 - [x] Right-click info on a building (6.1.1)
 - [ ] A building just built fades in, as in H3
 
@@ -1257,9 +1258,13 @@ In eleven parts. See `docs/notes/2026-12-26-boats.md`.
   - [x] 7.10.1a Boarding, sailing and landing: a hero boards a boat from the shore, sails and lands; boarding and landing each take the rest of the day
   - [x] 7.10.1b Sailing rules and cursors: 1500 movement points at sea, no cutting corners of land, the battle on landing next to a monster, the ship and anchor cursors
   - [x] 7.10.1c Dimension Door, Fly and Town Portal at sea
-- [ ] 7.10.2 Faster at sea: Navigation and its specialists, the Necklace of Ocean Guidance, the Sea Captain's Hat
-- [ ] 7.10.3 Heroes at sea: meeting and fighting them; a hero beaten in a boat loses it; the beach and ship to ship battlefields (5.3)
-- [ ] 7.10.4 Shipyards, in towns (6.2) and on the map (7.16)
+- [x] 7.10.2 Faster at sea: Navigation and its specialists, the Necklace of Ocean Guidance, the Sea Captain's Hat (its movement; its boat spells come with 7.10.10, its whirlpool protection with 7.10.9)
+- [ ] 7.10.3 Heroes at sea, in two parts:
+  - [x] 7.10.3a Meeting and fighting a hero in a boat, from the shore and from another boat; a hero beaten in a boat loses it; heroes who start the game in a boat
+  - [ ] 7.10.3b The beach, ship's deck and ship to ship battlefields (5.3)
+- [ ] 7.10.4 Shipyards: a boat for 1000 gold and 10 wood, in two parts:
+  - [x] 7.10.4a The town's Shipyard (6.2): its window, the boat on the water below the town, and the Shipyard of Fortress and Conflux
+  - [ ] 7.10.4b The Shipyard on the map (7.16): flagged by a visiting hero, then used by its owner without a visit
 - [ ] 7.10.5 Lighthouses: Castle's and the map's
 - [ ] 7.10.6 Pickups at sea (7.12), the Ocean Bottle (7.20), and piles and monsters on water
 - [ ] 7.10.7 Visits at sea: Buoy and Mermaids (7.6), Sirens; the sea **Cartographer**: sells a map of all the water for 1000 gold (as the land one, 7.18.3)
@@ -1275,12 +1280,15 @@ See `docs/notes/2026-12-26-grail.md`.
 - [x] 7.11.1 **Obelisks and the puzzle map**: each obelisk visited uncovers more of the puzzle map, which shows where the Grail is buried; View Puzzle in Adventure Options; the Thieves' Guild's Obelisks Found row
 - [x] 7.11.2a **Digging**: Dig in Adventure Options takes a whole day's movement points (none spent that day) and leaves a hole; needs clear ground and a free backpack slot; the terrain's name says "(digging ok)" where a hero can dig. Nothing is found yet
 - [x] 7.11.2b **Finding the Grail**: digging on the buried spot gives it. It is carried in the backpack like an artifact, and lost if its hero retreats, surrenders or is beaten
-- [ ] 7.11.3 **The Grail building**, in three parts:
+- [x] 7.11.3 **The Grail building**, in two parts; its pictures (7.11.3c) moved to 10.1, as they wait for the towns' visuals:
   - [x] 7.11.3a Building it: with the Grail's hero in a town, the Hall asks whether the town should be its home; the building pays +5000 gold a day, adds 50% to creature growth and gives 25 points in the score (8.5.5). It counts as a structure for the arrow towers (5.10.9b)
-  - [ ] 7.11.3b Castle's Colossus: +2 morale for all the owner's heroes
-  - [ ] 7.11.3c Each town's Grail building drawn on its picture, in place of a plain block; Castle's waits for the new Castle art (10.1)
-- [ ] 7.11.4 The other factions' Grail bonuses (6.5)
-- [ ] 7.11.5 The barkeep's rumours about who has found the most obelisks and where the Grail is; see `docs/notes/2026-10-25-tavern.md`, "Rumours"
+  - [x] 7.11.3b The Colossus and the Spirit Guardian: Castle's gives +2 morale to all the owner's heroes, Rampart's +2 luck
+- [ ] 7.11.4 **The other factions' Grail bonuses**, all but Castle's and Rampart's, in four parts:
+  - [x] 7.11.4a The defenders' buildings and the Soul Prison: Dungeon's gives +12 Power, Stronghold's +20 Attack and Fortress's +10 Attack and Defense in a battle for the town; Necropolis's adds 20% to the Necromancy of all the owner's heroes
+  - [ ] 7.11.4b The Skyship (Tower): the owner sees the whole map, and a hero defending the town has 150 more spell points
+  - [ ] 7.11.4c The Deity of Fire (Inferno): every week is a Week of the Imp
+  - [ ] 7.11.4d The Aurora Borealis (Conflux): every spell in the town's Mage Guild
+- [x] 7.11.5 The barkeep's rumours about who has found the most obelisks and where the Grail is; see `docs/notes/2026-10-25-tavern.md`, "Rumours"
 - [ ] 7.11.6 Computer players visit obelisks and dig for the Grail (8.4)
 
 Sections 7.12 to 7.23 are objects and world rules the game has that were not yet planned. Each one's rules, numbers and texts are checked with the `game-sources` skill, and its size with the `new-map-object` skill, when it is planned. Where an object only needs reward types and visit limits that exist, it is data only (`game/data/bonus-objects.json`).
@@ -1557,6 +1565,7 @@ Visual and audio excellence. Last mile.
 - [ ] Sprite sheets for animated entities
 - [ ] Direction-aware hero sprite (facing direction of movement)
 - [ ] Town sprites per faction
+- [ ] 7.11.3c Each town's Grail building drawn on its picture, in place of a plain block. **Waiting for the towns' visuals**, which are worked on separately: don't start it before they are in; see `docs/notes/2026-12-28-grail-building-pictures.md`
 - [ ] (Not in H3, optional extra) Draw the map with WebGL if the DOM gets too slow
 - [ ] Mine sprites per type
 - [ ] Resource pile sprites per type
@@ -1589,21 +1598,20 @@ Visual and audio excellence. Last mile.
 - [ ] Monster encounter: roar/growl before combat
 
 ### 10.5 Music System
-- [ ] Different tracks per terrain type (grassland theme, snow theme, etc.)
-- [ ] Town music per faction
-- [ ] Combat music (different from adventure map)
-- [ ] Victory/defeat fanfares
-- [ ] Smooth crossfade between tracks
-- [ ] Music volume control
-- [ ] Separate SFX volume control
+In three parts, see `docs/notes/2026-12-28-music.md`.
+- [x] 10.5.1 Music that follows the game: a theme per terrain on the map, per faction in towns, combat themes in battle and AI themes in computer players' turns, with a fade between them. Stand-ins for the themes without a file (Conflux, dirt, snow, swamp, lava, subterranean, water)
+- [ ] 10.5.2 Music volume control in the System Options, remembered between sessions
+- [ ] 10.5.3 Fanfares: the end of a battle (won, lost, retreated, surrendered) and of the game, a new week; waits for the files
+- [ ] Separate SFX volume control, with the sound effects (10.4)
 
 ### 10.6 Keyboard Shortcuts
 A button lists its keys in `aria-keyshortcuts`; the screen on top takes the keys (`app/modules/keyboard-shortcuts.module.js`, see `docs/notes/2026-10-20-wait-defend-auto-combat.md`). A new shortcut is that attribute on its button.
 - [x] Shortcut mechanism: a key presses the enabled button that lists it, on the top screen only
 - [x] 10.6.1 The adventure map buttons' keys: `E` end turn, `H` next hero, `M` move hero, `C` cast spell, `A` Adventure options, `O` System options; a key that stops a walking hero does nothing else. See `docs/notes/2026-12-25-adventure-map-keys.md`
 - [x] 10.6.2 Heroes and towns by key: `Z` sleep and `W` wake, `T` next town, `Enter` centres the map on the selected hero or town. See `docs/notes/2026-12-25-adventure-map-keys.md`, 10.6.2
-- [ ] Keys that come with their features: `K` Kingdom Overview (2.6), `U` underground (7.21), `V` View World (4.8.8.5), `P` puzzle map and `D` dig (7.11), save, load and restart (10.7)
-- [ ] `I` Scenario information, `G` Thieves' Guild
+- [x] 10.6.3 Adventure Options by key, straight from the map: `I` Scenario Information, `P` puzzle map, `D` dig; `I` in the Adventure Options window too, as `P` and `D` already are. See `docs/notes/2026-12-25-adventure-map-keys.md`, 10.6.3
+- [ ] Keys that come with their features: `U` underground (7.21), `V` View World (4.8.8.5), save, load and restart (10.7); `K` Kingdom Overview (2.6) is built
+- [ ] (Not in H3, optional extra) `G` Thieves' Guild from the map, as the HD mod has
 - [x] `Arrow keys`: scroll map (camera input, not a button)
 - [ ] `+`/`-`: zoom in/out
 - [ ] `Escape`: close current modal/panel/view
@@ -1623,7 +1631,7 @@ The browser keeps the current game after every step. This adds games saved under
 - [x] 10.7.3a Deleting a save: a Delete button and Ctrl+Delete on the save and load screens, with a question first
 - [ ] 10.7.3b Reset turned into Restart Scenario, with a question first
 - [ ] 10.7.3c The keys `S`, `L` and `R`, from the map and in System Options
-- [ ] 10.7.4 A save downloaded as a file and opened again, to move a game to another device
+- [x] 10.7.4 Saves as files: the save and load screens let the player choose this browser or a file, to move a game to another device
 
 ---
 
@@ -1739,16 +1747,16 @@ First: the game state store, steps 1 to 4 of `docs/notes/2026-10-25-game-state-s
 50. Engine public API (9.3)
 51. Scenario format v2 (9.1)
 52. Multiple scenarios + selector (9.2)
-53. Keyboard shortcuts (10.6): the adventure map buttons' keys, then heroes and towns by key; the rest come with their features
+53. Keyboard shortcuts (10.6): the adventure map buttons' keys, then heroes and towns by key, then Adventure Options by key; the rest come with their features
 54. Save/Load system (10.7), in six parts: saving and loading, autosave, deleting, Restart Scenario, the keys, saves as files
 55. Sound effects (10.4)
-56. Music per context (10.5)
-57. Entity sprites (10.1)
+56. Music per context (10.5), in three parts: music that follows the game, the volume control, fanfares
+57. Entity sprites (10.1); the Grail buildings' pictures (7.11.3c) wait for the towns' visuals
 58. Terrain sprites (10.2)
 59. Animations (10.3)
 60. Map portals (7.9), in four parts: monoliths, computer heroes through them, Space to visit again, monoliths in the computer's danger and defence; the Subterranean Gate comes with the underground level (82) and the Whirlpool with boats (61)
 61. Water & boats (7.10)
-61b. The Grail (7.11), in nine parts: obelisks and the puzzle map, digging, finding the Grail, the Grail building, Castle's Colossus, the buildings' pictures, the other factions' bonuses, rumours, the computer
+61b. The Grail (7.11), in eleven parts: obelisks and the puzzle map, digging, finding the Grail, the Grail building, the Colossus and the Spirit Guardian, the other factions' bonuses (four parts), rumours, the computer
 62. Hot-seat multiplayer (8.2)
 63. Map editor (9.6)
 64. Quieter event bus (9.4): no route events on hover

@@ -19,13 +19,26 @@ import {
   endTurns,
   expectMovementPoints,
   readHeroListSpellPoints,
-  readMessage
+  readMessage,
+  readMovementPointsOf
 } from './adventure-panels.utils.js'
 import { castSpellFromMap, queryTownPortalWindow } from './adventure-spells.utils.js'
-import { createMemoryEventLog, readGameData, setupMovementBehaviorApp } from './app.utils.js'
-import { loadAppStyles } from './app-styles.js'
-import { getBattleScreen, queryBattleScreen } from './battle.utils.js'
 import {
+  createMemoryEventLog,
+  readGameData,
+  setupMovementBehaviorApp,
+  waitMs
+} from './app.utils.js'
+import { loadAppStyles } from './app-styles.js'
+import {
+  closeResultsAndWait,
+  getBattleScreen,
+  queryBattleScreen,
+  retreat,
+  winBattle
+} from './battle.utils.js'
+import {
+  ARMY_THAT_WINS,
   aBoat,
   aBonusObject,
   aHero,
@@ -34,9 +47,11 @@ import {
   anEvent,
   aResource,
   aScenario,
+  aSkillSpecialist,
   aSpellDefinition,
   aTown
 } from './builders.js'
+import { getHeroExchange } from './hero-exchange.utils.js'
 import { clickHeroInHeroList, clickHeroScreenDismissButton } from './hero-screen.utils.js'
 import { GRASS, WATER } from './terrain-codes.js'
 
@@ -73,12 +88,20 @@ const FAST_ARMY_LAND_POINTS = 2000
 const POINTS_AT_SEA = 1500
 
 const BOOTS = 'BOOTS'
+const SEA_NECKLACE = 'SEA_NECKLACE'
+const NECKLACE_POINTS_AT_SEA = 1000
 const STABLES = 'STABLES'
+
+const NAVIGATOR = 'Navigator'
+const LEVEL_10_EXPERIENCE = 14700
 
 const gameDefinitions = {
   hero: readGameData('hero.json'),
   heroClasses: readGameData('hero-classes.json'),
-  heroes: readGameData('heroes.json'),
+  heroes: {
+    ...readGameData('heroes.json'),
+    NAVIGATOR: aSkillSpecialist(NAVIGATOR, 'NAVIGATION')
+  },
   secondarySkills: readGameData('secondary-skills.json'),
   monsters: readGameData('monsters.json'),
   resources: readGameData('resources.json'),
@@ -90,6 +113,11 @@ const gameDefinitions = {
       .withName('Boots')
       .withSlot('FEET')
       .withLandMovementPoints(600)
+      .build(),
+    [SEA_NECKLACE]: anArtifactDefinition()
+      .withName('Sea Necklace')
+      .withSlot('NECKLACE')
+      .withSeaMovementPoints(NECKLACE_POINTS_AT_SEA)
       .build()
   },
   bonusObjects: {
@@ -303,6 +331,81 @@ describe('boats behavior', () => {
     })
   })
 
+  describe('faster at sea', () => {
+    const POINTS_ON_LAND = 1500
+    const POINTS_WITH_BASIC_NAVIGATION = 2250
+
+    const withNavigation = (hero, level) =>
+      hero.withSecondarySkills([{ skill: 'NAVIGATION', level }])
+
+    const aLevel10Navigator = () => aHero().withName(NAVIGATOR).withExperience(LEVEL_10_EXPERIENCE)
+
+    test.each([
+      { level: 'BASIC', points: 2250 },
+      { level: 'ADVANCED', points: 3000 },
+      { level: 'EXPERT', points: 3750 }
+    ])('given $level Navigation when a day starts at sea then the hero has $points movement points', async ({
+      level,
+      points
+    }) => {
+      await setupHeroAtSea(aShoreScenario({ hero: withNavigation(aChristian(), level) }))
+
+      expectMovementPoints(points, points)
+    })
+
+    test('given Expert Navigation when a day starts on land then it adds no movement points', async () => {
+      const { user } = await setupApp(
+        aShoreScenario({ hero: withNavigation(aChristian(), 'EXPERT') })
+      )
+
+      await endTurns(user, 1)
+
+      expectMovementPoints(POINTS_ON_LAND, POINTS_ON_LAND)
+    })
+
+    test('given a Navigation specialist at level 10 with Basic Navigation when a day starts at sea then they have 75 more movement points for each level', async () => {
+      const TEN_LEVELS_OF_75 = 750
+      const points = POINTS_WITH_BASIC_NAVIGATION + TEN_LEVELS_OF_75
+
+      await setupHeroAtSea(aShoreScenario({ hero: withNavigation(aLevel10Navigator(), 'BASIC') }))
+
+      expectMovementPoints(points, points)
+    })
+
+    test('given a Navigation specialist without the skill when a day starts at sea then they have 1500 movement points', async () => {
+      await setupHeroAtSea(aShoreScenario({ hero: aLevel10Navigator().withSecondarySkills([]) }))
+
+      expectMovementPoints(POINTS_AT_SEA, POINTS_AT_SEA)
+    })
+
+    test('given an artifact that works at sea when a day starts at sea then it adds its movement points', async () => {
+      await setupHeroAtSea(aShoreScenario({ hero: aChristian().withArtifacts([SEA_NECKLACE]) }))
+
+      expectMovementPoints(POINTS_AT_SEA + NECKLACE_POINTS_AT_SEA, POINTS_AT_SEA)
+    })
+
+    test('given an artifact that works at sea when a day starts on land then it adds no movement points', async () => {
+      const { user } = await setupApp(
+        aShoreScenario({ hero: aChristian().withArtifacts([SEA_NECKLACE]) })
+      )
+
+      await endTurns(user, 1)
+
+      expectMovementPoints(POINTS_ON_LAND, POINTS_ON_LAND)
+    })
+
+    test('given Basic Navigation and an artifact that works at sea when a day starts at sea then the artifact adds its own points alone', async () => {
+      const hero = withNavigation(aChristian(), 'BASIC').withArtifacts([SEA_NECKLACE])
+
+      await setupHeroAtSea(aShoreScenario({ hero }))
+
+      expectMovementPoints(
+        POINTS_WITH_BASIC_NAVIGATION + NECKLACE_POINTS_AT_SEA,
+        POINTS_WITH_BASIC_NAVIGATION
+      )
+    })
+  })
+
   describe('corners of land', () => {
     test('given a corner of land between two water tiles when the hero sails then the boat goes around it', async () => {
       const STRAIGHT_STEP = 100
@@ -344,6 +447,175 @@ describe('boats behavior', () => {
 
       expectHeroAt(4, 0)
       expect(queryBattleScreen()).toBeNull()
+    })
+  })
+
+  describe('heroes at sea', () => {
+    const STEP = 100
+    const WEAK_ARMY = [{ creature: 'PIKEMAN', count: 1 }]
+    const OTHER_BOAT = 'boat-2'
+
+    const anEnemy = () => aHero().withId('enemy').withName('Valeska').ownedBy('blue')
+
+    const inABoat = (hero, x, y) => [hero.at(x, y), aBoat().withId(OTHER_BOAT).at(x, y)]
+
+    const aScenarioOf = (rows, ...entities) =>
+      aScenario()
+        .withSize(rows[0].length, rows.length)
+        .withTiles(rows.flatMap((row) => [...row].map((letter) => TERRAIN_BY_LETTER[letter])))
+        .withEntities(...entities)
+        .withDefinitions(gameDefinitions)
+
+    const aHeroOnTheShoreNextTo = (hero) =>
+      aScenarioOf(['gw'], aChristian(), ...inABoat(hero, 1, 0))
+
+    const aHeroInABoatNextTo = (hero) =>
+      aScenarioOf(['www'], aChristian(), aBoat().at(0, 0), ...inABoat(hero, 2, 0))
+
+    const aSeaBattle = ({ army, enemyArmy }) =>
+      aScenarioOf(
+        ['ww'],
+        aChristian().withArmy(army),
+        aBoat().at(0, 0),
+        ...inABoat(anEnemy().withArmy(enemyArmy), 1, 0)
+      )
+
+    test("given a hero on the shore when they go to another of the player's heroes in a boat next to it then the exchange screen opens and they stay ashore", async () => {
+      const { user } = await setupApp(aHeroOnTheShoreNextTo(anEdric()))
+
+      await confirmMove(user, 1, 0)
+
+      expect(getHeroExchange()).toBeTruthy()
+      expectHeroAt(0, 0)
+    })
+
+    test('given a hero on the shore who meets a hero in a boat then they pay for that step only', async () => {
+      const { user } = await setupApp(aHeroOnTheShoreNextTo(anEdric()))
+
+      await confirmMove(user, 1, 0)
+
+      expect(readMovementPointsOf(HERO).value).toBe(String(1500 - STEP))
+    })
+
+    test("given a hero in a boat when they sail to another of the player's heroes in a boat then the exchange screen opens", async () => {
+      const { user } = await setupApp(aHeroInABoatNextTo(anEdric()))
+
+      await confirmMove(user, 2, 0)
+
+      expect(getHeroExchange()).toBeTruthy()
+      expectBoatAt(1, 0)
+    })
+
+    test('given a hero on the shore when they go to an enemy hero in a boat next to it then the battle starts', async () => {
+      const { user } = await setupApp(aHeroOnTheShoreNextTo(anEnemy()))
+
+      await confirmMove(user, 1, 0)
+
+      expect(getBattleScreen()).toBeTruthy()
+    })
+
+    test('given a hero in a boat when they sail to an enemy hero in a boat then the battle starts', async () => {
+      const { user } = await setupApp(aHeroInABoatNextTo(anEnemy()))
+
+      await confirmMove(user, 2, 0)
+
+      expect(getBattleScreen()).toBeTruthy()
+    })
+
+    test.each([
+      { whose: "another of the player's heroes", other: anEdric },
+      { whose: 'an enemy hero', other: anEnemy }
+    ])('given a hero in a boat when they are sent to $whose on the shore then there is no route', async ({
+      other
+    }) => {
+      const { user } = await setupApp(
+        aScenarioOf(['wg'], aChristian(), aBoat().at(0, 0), other().at(1, 0))
+      )
+
+      await clickTile(user, 1, 0)
+
+      expectNoPreview()
+    })
+
+    test('given a hero in a boat away from the shore when a hero ashore is sent to them then there is no route', async () => {
+      const { user } = await setupApp(
+        aScenarioOf(['gww'], aChristian(), ...inABoat(anEdric(), 2, 0))
+      )
+
+      await clickTile(user, 2, 0)
+
+      expectNoPreview()
+    })
+
+    test('given an enemy hero beaten in a boat then the boat is gone, also after a reload', async () => {
+      const eventLog = createMemoryEventLog()
+      const scenario = () => aSeaBattle({ army: ARMY_THAT_WINS, enemyArmy: WEAK_ARMY })
+      const { user } = await setupApp(scenario(), { eventLog })
+      await confirmMove(user, 1, 0)
+      await winBattle(user)
+      await waitMs()
+      expect(getBoatEntity(OTHER_BOAT)).toBeNull()
+
+      await setupApp(scenario(), { eventLog })
+
+      expect(getBoatEntity(OTHER_BOAT)).toBeNull()
+    })
+
+    test("given the player's hero attacks from a boat when they are beaten then their boat is gone", async () => {
+      const { user } = await setupApp(aSeaBattle({ army: WEAK_ARMY, enemyArmy: ARMY_THAT_WINS }))
+      await confirmMove(user, 1, 0)
+
+      await winBattle(user)
+      await waitMs()
+
+      expect(getBoatEntity()).toBeNull()
+      expectBoatAt(1, 0, OTHER_BOAT)
+    })
+
+    test("given the player's hero attacks from a boat when they retreat then their boat is gone", async () => {
+      const { user } = await setupApp(aSeaBattle({ army: ARMY_THAT_WINS, enemyArmy: WEAK_ARMY }))
+      await confirmMove(user, 1, 0)
+
+      await retreat(user)
+      await closeResultsAndWait(user)
+
+      expect(getBoatEntity()).toBeNull()
+      expectBoatAt(1, 0, OTHER_BOAT)
+    })
+
+    test('given a hero who wins a battle at sea then they are still in their boat', async () => {
+      const { user } = await setupApp(aSeaBattle({ army: ARMY_THAT_WINS, enemyArmy: WEAK_ARMY }))
+      await confirmMove(user, 1, 0)
+      await winBattle(user)
+      await waitMs()
+
+      await confirmMove(user, 1, 0)
+
+      expectHeroAt(1, 0)
+      expectBoatAt(1, 0)
+    })
+
+    test("given a hero the map places on a boat's tile when the game starts then they are in the boat", async () => {
+      const { user } = await setupApp(aScenarioOf(['ww'], aChristian(), aBoat().at(0, 0)))
+
+      expect(readOwnerFlags(getBoatEntity())).toEqual(['Red player flag'])
+      await confirmMove(user, 1, 0)
+
+      expectBoatAt(1, 0)
+    })
+
+    test('given a hero who starts at sea with Navigation and an artifact that works at sea then they have their movement points at sea on day 1', async () => {
+      const POINTS_WITH_BASIC_NAVIGATION = 2250
+      const hero = aChristian()
+        .withSecondarySkills([{ skill: 'NAVIGATION', level: 'BASIC' }])
+        .withArtifacts([SEA_NECKLACE, BOOTS])
+
+      await setupApp(aScenarioOf(['ww'], hero, aBoat().at(0, 0)))
+
+      expectMovementPoints(
+        POINTS_WITH_BASIC_NAVIGATION + NECKLACE_POINTS_AT_SEA,
+        POINTS_WITH_BASIC_NAVIGATION
+      )
     })
   })
 

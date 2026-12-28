@@ -21,7 +21,14 @@ import {
   readGameData,
   setupMovementBehaviorApp
 } from './app.utils.js'
-import { aHero, anArtifact, anArtifactDefinition, aScenario, aTown } from './builders.js'
+import {
+  aHero,
+  anArtifact,
+  anArtifactDefinition,
+  aScenario,
+  aSkillSpecialist,
+  aTown
+} from './builders.js'
 import { meetHeroAt, readHeroExchangeSpellPoints } from './hero-exchange.utils.js'
 import {
   clickHeroInHeroList,
@@ -34,17 +41,6 @@ import {
   readHeroScreenStatusBar
 } from './hero-screen.utils.js'
 import { hireHero, leaveTown, openTavern } from './town-screen.utils.js'
-
-const aSkillSpecialist = (name, skill, extra = {}) => ({
-  name,
-  heroClass: 'KNIGHT',
-  specialty: {
-    name: skill,
-    description: 'Receives a 5% per level bonus.',
-    secondarySkill: skill,
-    ...extra
-  }
-})
 
 const SAGE = 'Sage'
 const MYSTIC = 'Mystic'

@@ -1,3 +1,4 @@
+import { sameTile } from '../../engine/tile-utils.js'
 import { isBoat, isHero } from '../domain/entity-queries.js'
 import {
   normalizeMovementPoints,
@@ -96,9 +97,12 @@ const playersSlice = {
 }
 
 // What a hero starts the game with, as the content decides (skills, worn artifacts).
-function startingMovementPoints(hero, { config, definitions }, base) {
+function startingMovementPoints(hero, { config, definitions, scenario }, base) {
+  const isAboard = entitiesOf(scenario).some(
+    (entity) => isBoat(entity) && sameTile(entity.tile, hero.tile)
+  )
   return (
-    config?.content?.startingMovementPoints?.({ hero, definitions, base }) ?? {
+    config?.content?.startingMovementPoints?.({ hero, definitions, base, isAboard }) ?? {
       value: base,
       max: base
     }
@@ -181,14 +185,22 @@ function moveBoat(boats, { heroId, to, boards, lands }) {
 
 const boatsSlice = {
   key: 'boats',
-  initial: ({ scenario }) =>
-    Object.fromEntries(
-      entitiesOf(scenario)
-        .filter(isBoat)
-        .map(({ id, tile }) => [id, { tile, heroId: null }])
-    ),
+  initial: ({ scenario }) => {
+    const entities = entitiesOf(scenario)
+    const heroIdOn = (tile) =>
+      entities.find((entity) => isHero(entity) && sameTile(entity.tile, tile))?.id ?? null
+    return Object.fromEntries(
+      entities.filter(isBoat).map(({ id, tile }) => [id, { tile, heroId: heroIdOn(tile) }])
+    )
+  },
   on: {
     'fact.hero.moved': moveBoat,
+    'fact.entities.added': (boats, { entities }) => ({
+      ...boats,
+      ...Object.fromEntries(
+        entities.filter(isBoat).map(({ id, tile }) => [id, { tile, heroId: null }])
+      )
+    }),
     'fact.entity.removed': (boats, { entityId }) => {
       const { [boatIdOf({ boats }, entityId)]: taken, ...others } = boats
       return taken ? others : boats

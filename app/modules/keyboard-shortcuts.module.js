@@ -20,6 +20,11 @@ const mapRequestsByKey = (config) => ({
   Enter: APP_UI_CENTER_ON_SELECTION_REQUESTED
 })
 
+const heroRequestsByKey = (config) => ({
+  ...config?.content?.heroRequestsByKey,
+  Space: APP_COMMAND_OBJECT_REVISIT_REQUESTED
+})
+
 function keyName(key) {
   if (key === ' ') {
     return 'Space'
@@ -36,13 +41,15 @@ const pressesFocusedButton = (event) =>
 // A key presses the enabled button listing it in `aria-keyshortcuts` on the top screen: an open
 // message, else the last open dialog, else the adventure panel. So a shortcut works exactly when a
 // click would. The map's own keys, which no button lists: Space visits again
-// what the selected hero stands on, Enter centres on the selection, and the content adds its own.
+// what the selected hero stands on, Enter centres on the selection, and the content adds its own,
+// some only for a selected hero.
 export const registerKeyboardShortcutsModule = defineModule(
   ({ emit, env, config }) => {
     const document = env.document
     const gameShell = document?.querySelector('.game-shell')
     const adventurePanel = gameShell?.querySelector(ADVENTURE_PANEL)
-    const requestsByKey = mapRequestsByKey(config)
+    const mapRequests = mapRequestsByKey(config)
+    const heroRequests = heroRequestsByKey(config)
     let isHeroDeselected = false
     let isAiming = false
 
@@ -63,10 +70,8 @@ export const registerKeyboardShortcutsModule = defineModule(
       if (findTopScreen() !== adventurePanel || isAiming) {
         return null
       }
-      if (key === 'Space') {
-        return isHeroDeselected ? null : APP_COMMAND_OBJECT_REVISIT_REQUESTED
-      }
-      return requestsByKey[key] ?? null
+      const heroRequest = isHeroDeselected ? null : heroRequests[key]
+      return heroRequest ?? mapRequests[key] ?? null
     }
 
     function pressButtonFor(event) {
@@ -151,7 +156,7 @@ export const registerKeyboardShortcutsModule = defineModule(
       APP_UI_MAP_AIMING_ENDED
     ],
     produces: (config) => [
-      APP_COMMAND_OBJECT_REVISIT_REQUESTED,
+      ...Object.values(heroRequestsByKey(config)),
       ...Object.values(mapRequestsByKey(config))
     ]
   }

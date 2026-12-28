@@ -129,6 +129,40 @@ For 10.7.3b and 10.7.3c (deleting is built, see below). No new saved facts, no n
 - `saved-games-view.module.js` puts the focus back on the screen when the list is redrawn, unless the name field has it: a deleted row takes the focus with it, and Ctrl+Delete and Escape work only inside the screen.
 - The screen's bottom row gives the buttons three fifths of the width, for the third button; on a narrow (portrait) screen the name gets a row of its own above them.
 
+## 10.7.4 Saves as files (built 2026-12-27)
+
+The player chooses where to save, this browser or a file, and where to load from. A file moves a game to another device, or between the live site and a preview, which keep their saves apart.
+
+### The rules, as checked
+
+- The original's saves are already files, in the `Games` folder of its installation (`NEWGAME.GM1`, `AUTOSAVE.GM1`), so moving a game means copying one. Only players' forum posts say so; the wiki's manual and texts don't. No source has a choice of place, so the choice is our addition.
+- "File Corrupted" (`core.genrltxt.503`, on the wiki only). No source says where the game shows it; we use it for a file that isn't a saved game.
+- The load question (`68`) and "Could not save game as "%s"." (`9`) were checked for 10.7.1.
+
+### Decided
+
+- Both screens get a choice of two under the title: **Save to: This browser / File** and **Load from: This browser / File**. Each opening starts on This browser, where everything works as before.
+- **Save, File**: the list, the card and Delete are hidden, and a line says what the file will be called. The name field stays, with the name it had. Save downloads the current game under that name and closes the screen. Nothing is written to the browser's saves.
+  - No overwrite question: the browser renames or asks itself when the file exists. The folder is the browser's choice too (its download settings).
+  - No "saved successfully": the page can't know whether the download was finished or cancelled. The browser shows the download.
+- The file is named after the save, `Castle.json`; characters a file name can't hold (`/ \ : * ? " < > |`) become `_`. The name inside the file stays as typed.
+- **Load, File**: a Choose File button stands in the list's place; Delete is hidden. A chosen file's name, scenario, in-game date and saving time are shown, and Load, greyed out until then, asks the usual question. Yes starts that game.
+- A game loaded from a file doesn't join the browser's list: loading changes only the game being played, and there is no name clash to ask about. To keep it there, the player saves it to this browser.
+- A game already saved in the browser is exported by loading it and saving it to a file. Loading replaces the current game, so that one has to be saved first.
+- Changing the choice back and forth keeps the typed name, the picked save and the chosen file while the screen is open. Ctrl+Delete does nothing under File.
+- Saving to a file works also when the browser's saves can't be read or its storage is full.
+- A file that isn't a saved game says "File Corrupted", and Load stays greyed out. That covers a file of another kind, one cut short, one of a newer version, and one holding anything besides facts: a replay emits whatever type an entry has, so a command in a file would run.
+- A file is not protected against editing. A changed file can still give a game that makes no sense, as changed browser storage can.
+- As with the other saves, the scenario itself is not in the file. Checking that it is the same scenario waits for the scenario selector (9.2), as there is only one now.
+
+### As built
+
+- `app/saved-game-file.js` turns a saved game into the file's text and back: JSON with a format name, a version (1), the save's name, scenario, turn, saving time and facts. Anything else in a file is refused. A change to the format needs a new version, and the old one still read.
+- `engine/download-file.js` downloads a text as a file. It frees the file a minute after the click, as Safari still reads it then.
+- `app/saved-games.js` answers `command.game.file.save`, `.open` and `.load.requested`. Loading from a file and from the browser differ only in where the facts come from.
+- `saved-games-view.module.js` empties the file field after each choice, or choosing the same file again would do nothing, and ignores a file read only after another was chosen or the screen closed.
+- Tests: `tests/behavior/behavior.save-files.test.js` and `tests/browser/saved-games.spec.js`. `catchDownloads()` in `saved-games.utils.js` keeps the downloaded files.
+
 ## Left
 
-10.7.3b, 10.7.3c and 10.7.4, as listed in "The parts". Deleting several saves at once isn't planned.
+10.7.3b and 10.7.3c, as listed in "The parts". Deleting several saves at once isn't planned.

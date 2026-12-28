@@ -2,12 +2,18 @@ import { savedGameKey } from '../../../engine/saved-games.js'
 import { calendarDateOfTurn, formatCalendarDate } from '../../../game/heroes/calendar.js'
 import {
   APP_COMMAND_GAME_DELETE_REQUESTED,
+  APP_COMMAND_GAME_FILE_LOAD_REQUESTED,
+  APP_COMMAND_GAME_FILE_OPEN_REQUESTED,
+  APP_COMMAND_GAME_FILE_SAVE_REQUESTED,
   APP_COMMAND_GAME_LOAD_REQUESTED,
   APP_COMMAND_GAME_SAVE_REQUESTED,
   APP_COMMAND_SAVED_GAMES_LIST_REQUESTED,
   APP_UI_ADVENTURE_MAP_COVERED,
   APP_UI_ADVENTURE_MAP_UNCOVERED,
   APP_UI_GAME_DELETE_FAILED,
+  APP_UI_GAME_FILE_OPEN_FAILED,
+  APP_UI_GAME_FILE_OPENED,
+  APP_UI_GAME_FILE_SAVED,
   APP_UI_GAME_LOAD_FAILED,
   APP_UI_GAME_SAVE_FAILED,
   APP_UI_GAME_SAVED,
@@ -17,18 +23,20 @@ import {
   APP_UI_SAVED_GAMES_LISTED
 } from '../../events.js'
 import { defineModule } from '../../modules/shared/module-runtime.js'
+import { savedGameFileName } from '../../saved-game-file.js'
 import { APP_UI_SAVED_GAMES_OPENED } from '../events.js'
 
 const NAME_WITHOUT_SAVES = 'NEWGAME'
 const AUTOSAVE_NAME = 'AUTOSAVE'
 const OVERWRITE_SUBJECT = 'overwrite-saved-game'
 const LOAD_SUBJECT = 'load-saved-game'
+const LOAD_FILE_SUBJECT = 'load-saved-game-file'
 const DELETE_SUBJECT = 'delete-saved-game'
 const LOAD_QUESTION = 'Are you sure you want to load a new game? (Your current game will be lost)'
 
 const MODES = {
-  save: { title: 'Save the Current Game', submit: 'Save' },
-  load: { title: 'Load a Saved Game', submit: 'Load' }
+  save: { title: 'Save the Current Game', submit: 'Save', places: 'Save to:' },
+  load: { title: 'Load a Saved Game', submit: 'Load', places: 'Load from:' }
 }
 
 const inGameDate = ({ turnNumber }) => formatCalendarDate(calendarDateOfTurn(turnNumber))
@@ -50,6 +58,9 @@ export const registerSavedGamesViewModule = defineModule(
     let isListed = false
     let hasTypedName = false
     let name = ''
+    let isInFile = false
+    let chosenFile = null
+    let fileGame = null
 
     const part = (selector) => backdrop.querySelector(selector)
     const detail = (id) => part(`[data-saved-games="${id}"]`)
@@ -78,12 +89,52 @@ export const registerSavedGamesViewModule = defineModule(
       for (const button of backdrop.querySelectorAll('.saved-games__game')) {
         button.setAttribute('aria-pressed', String(button.dataset.name === picked?.name))
       }
-      detail('scenario').textContent = picked?.scenarioName ?? ''
-      detail('date').textContent = picked ? inGameDate(picked) : ''
-      detail('saved-at').textContent = picked ? savingTime(picked) : ''
-      const canSubmit = mode === 'save' ? name.trim() !== '' : Boolean(picked)
-      part('[type="submit"]').disabled = !isListed || !canSubmit
+      const shown = isInFile ? fileGame : picked
+      detail('scenario').textContent = shown?.scenarioName ?? ''
+      detail('date').textContent = shown ? inGameDate(shown) : ''
+      detail('saved-at').textContent = shown ? savingTime(shown) : ''
+      detail('file').textContent = fileText()
+      const canSubmit = mode === 'save' ? name.trim() !== '' : Boolean(shown)
+      part('[type="submit"]').disabled = !canSubmit || !(isInFile || isListed)
       detail('delete').disabled = !picked
+    }
+
+    function fileText() {
+      if (mode === 'load') {
+        return fileGame?.name ?? ''
+      }
+      return name.trim() ? `The file will be called ${savedGameFileName(name.trim())}` : ''
+    }
+
+    function renderPlace() {
+      const isSavingToFile = isInFile && mode === 'save'
+      part('.saved-games__list').hidden = isInFile
+      part('.saved-games__file').hidden = !isInFile
+      part('.saved-games__file').classList.toggle('saved-games__file--alone', isSavingToFile)
+      part('.saved-games__card').hidden = isSavingToFile
+      detail('choose-file').hidden = mode === 'save'
+      detail('delete').hidden = isInFile
+      renderPicked()
+    }
+
+    function chooseFile(file) {
+      chosenFile = file
+      fileGame = null
+      renderPicked()
+      emit(APP_COMMAND_GAME_FILE_OPEN_REQUESTED, { file })
+    }
+
+    function showFileGame({ file, game }) {
+      if (backdrop && file === chosenFile) {
+        fileGame = game
+        renderPicked()
+      }
+    }
+
+    function refuseFile({ file }) {
+      if (backdrop && file === chosenFile) {
+        tell('File Corrupted')
+      }
     }
 
     function pick(pickedName) {
@@ -111,7 +162,7 @@ export const registerSavedGamesViewModule = defineModule(
       part('.saved-games__list').replaceChildren(...games.map(renderGame))
       pick(hasTypedName ? name : initialPickedName())
       // Redrawing the list drops the focus from a row, and the keys work only inside the screen.
-      if (document.activeElement !== part('.saved-games__name-field')) {
+      if (!document.activeElement?.matches('.saved-games input')) {
         part('.saved-games').focus()
       }
     }
@@ -138,14 +189,18 @@ export const registerSavedGamesViewModule = defineModule(
       games = []
       isListed = false
       hasTypedName = false
+      name = ''
+      isInFile = false
+      chosenFile = null
+      fileGame = null
       backdrop = document
         .getElementById('saved-games-template')
         .content.firstElementChild.cloneNode(true)
       part('.saved-games__title').textContent = MODES[mode].title
       part('[type="submit"]').textContent = MODES[mode].submit
-      part('[type="submit"]').disabled = true
-      detail('delete').disabled = true
+      detail('places').textContent = MODES[mode].places
       part('.saved-games__name').hidden = mode === 'load'
+      renderPlace()
       gameShell.append(backdrop)
       part('.saved-games').focus()
       emit(APP_COMMAND_SAVED_GAMES_LIST_REQUESTED, {})
@@ -162,7 +217,9 @@ export const registerSavedGamesViewModule = defineModule(
 
     function submit() {
       if (mode === 'load') {
-        ask(LOAD_QUESTION, LOAD_SUBJECT)
+        ask(LOAD_QUESTION, isInFile ? LOAD_FILE_SUBJECT : LOAD_SUBJECT)
+      } else if (isInFile) {
+        emit(APP_COMMAND_GAME_FILE_SAVE_REQUESTED, { name: name.trim() })
       } else if (pickedGame()) {
         ask(`${name.trim()} exists.  Overwrite?`, OVERWRITE_SUBJECT)
       } else {
@@ -183,6 +240,8 @@ export const registerSavedGamesViewModule = defineModule(
         emit(APP_COMMAND_GAME_SAVE_REQUESTED, { name: subject.name })
       } else if (subject?.kind === LOAD_SUBJECT) {
         emit(APP_COMMAND_GAME_LOAD_REQUESTED, { name: subject.name })
+      } else if (subject?.kind === LOAD_FILE_SUBJECT) {
+        emit(APP_COMMAND_GAME_FILE_LOAD_REQUESTED, { game: fileGame })
       } else if (subject?.kind === DELETE_SUBJECT) {
         hasTypedName = false
         emit(APP_COMMAND_GAME_DELETE_REQUESTED, { name: subject.name })
@@ -201,10 +260,25 @@ export const registerSavedGamesViewModule = defineModule(
     }
 
     function onInput(event) {
-      if (backdrop?.contains(event.target)) {
+      if (backdrop && event.target === part('.saved-games__name-field')) {
         name = event.target.value
         hasTypedName = true
         renderPicked()
+      }
+    }
+
+    function onChange(event) {
+      if (!backdrop?.contains(event.target)) {
+        return
+      }
+      if (event.target.name === 'saved-games-place') {
+        isInFile = event.target.value === 'file'
+        renderPlace()
+      } else if (event.target.type === 'file' && event.target.files.length > 0) {
+        const [file] = event.target.files
+        // Left in the field, the same file chosen again would send no change.
+        event.target.value = ''
+        chooseFile(file)
       }
     }
 
@@ -219,6 +293,10 @@ export const registerSavedGamesViewModule = defineModule(
       }
       if (event.target.closest('[data-saved-games="delete"]')) {
         askToDelete()
+        return
+      }
+      if (event.target.closest('[data-saved-games="choose-file"]')) {
+        part('[type="file"]').click()
         return
       }
       const game = event.target.closest('.saved-games__game')
@@ -236,7 +314,7 @@ export const registerSavedGamesViewModule = defineModule(
         event.preventDefault()
         event.stopPropagation()
         close()
-      } else if (event.key === 'Delete' && event.ctrlKey && pickedGame()) {
+      } else if (event.key === 'Delete' && event.ctrlKey && !isInFile && pickedGame()) {
         event.preventDefault()
         askToDelete()
       }
@@ -258,6 +336,9 @@ export const registerSavedGamesViewModule = defineModule(
             tell(`${event.detail.name} saved successfully.`)
           }
         },
+        { type: APP_UI_GAME_FILE_SAVED, handler: close },
+        { type: APP_UI_GAME_FILE_OPENED, handler: (event) => showFileGame(event.detail) },
+        { type: APP_UI_GAME_FILE_OPEN_FAILED, handler: (event) => refuseFile(event.detail) },
         {
           type: APP_UI_GAME_SAVE_FAILED,
           handler: (event) => tell(`Could not save game as "${event.detail.name}".`)
@@ -275,6 +356,7 @@ export const registerSavedGamesViewModule = defineModule(
       domSubscriptions: [
         { target: gameShell, type: 'submit', handler: onSubmit },
         { target: gameShell, type: 'input', handler: onInput },
+        { target: gameShell, type: 'change', handler: onChange },
         { target: gameShell, type: 'click', handler: onClick },
         { target: gameShell, type: 'keydown', handler: onKeyDown }
       ],
@@ -291,6 +373,9 @@ export const registerSavedGamesViewModule = defineModule(
       APP_UI_INTERACTION_MODAL_CONFIRMED,
       APP_UI_GAME_SAVED,
       APP_UI_GAME_SAVE_FAILED,
+      APP_UI_GAME_FILE_OPEN_FAILED,
+      APP_UI_GAME_FILE_OPENED,
+      APP_UI_GAME_FILE_SAVED,
       APP_UI_GAME_LOAD_FAILED,
       APP_UI_GAME_DELETE_FAILED,
       APP_UI_ADVENTURE_MAP_COVERED
@@ -298,6 +383,9 @@ export const registerSavedGamesViewModule = defineModule(
     produces: [
       APP_COMMAND_SAVED_GAMES_LIST_REQUESTED,
       APP_COMMAND_GAME_SAVE_REQUESTED,
+      APP_COMMAND_GAME_FILE_LOAD_REQUESTED,
+      APP_COMMAND_GAME_FILE_OPEN_REQUESTED,
+      APP_COMMAND_GAME_FILE_SAVE_REQUESTED,
       APP_COMMAND_GAME_LOAD_REQUESTED,
       APP_COMMAND_GAME_DELETE_REQUESTED,
       APP_UI_ADVENTURE_MAP_COVERED,

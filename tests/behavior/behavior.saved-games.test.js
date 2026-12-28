@@ -19,11 +19,9 @@ import {
 } from './adventure-panels.utils.js'
 import {
   createMemoryEventLog,
-  createWindowWithReloadSpy,
   flushMicrotasks,
   pressKey,
   readGameData,
-  setupMovementBehaviorApp,
   waitMs
 } from './app.utils.js'
 import { aHero, aResource, aScenario } from './builders.js'
@@ -53,8 +51,10 @@ import {
   readSavedGameDetail,
   readSavedGamesList,
   saveGameAs,
+  startGame,
   toggleAutosave,
-  typeName
+  typeName,
+  walkTo
 } from './saved-games.utils.js'
 
 afterEach(() => {
@@ -65,26 +65,6 @@ const LOAD_QUESTION = 'Are you sure you want to load a new game? (Your current g
 const STEP_MS = 100
 const SLOW_READ_MS = 5000
 const LONGER_THAN_THE_WALK_MS = 2000
-
-async function walkTo(x, y) {
-  confirmTileClickByDispatch(x, y)
-  await flushMicrotasks()
-}
-
-// `reload` starts the app again on the same browser storage, as reloading the page does.
-async function startGame({ scenario = aScenario(), savedGames, ...options } = {}) {
-  const { envWindow, reloadCalls } = createWindowWithReloadSpy()
-  const appOptions = {
-    loadGameOptions: scenario.build(),
-    eventLog: createMemoryEventLog(),
-    savedGames: savedGames ?? createMemorySavedGames(),
-    envWindow,
-    ...options
-  }
-  const reload = async () => (await setupMovementBehaviorApp(appOptions)).user
-
-  return { user: await reload(), reload, reloadCalls }
-}
 
 describe('saving a game', () => {
   test('given the adventure map when the player picks Save Game in System options then the save screen opens', async () => {

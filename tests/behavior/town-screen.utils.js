@@ -209,6 +209,41 @@ export async function closeTownMessage(user) {
   await user.click(within(getTownMessage()).getByRole('button', { name: 'OK' }))
 }
 
+export function queryShipyardWindow() {
+  return within(getTownScreen()).queryByRole('dialog', { name: 'Build A New Ship' })
+}
+
+function getShipyardWindow() {
+  const shipyardWindow = queryShipyardWindow()
+  expect(shipyardWindow).toBeTruthy()
+  return shipyardWindow
+}
+
+export async function openShipyard(user) {
+  await clickBuildingOnPicture(user, 'Shipyard')
+  getShipyardWindow()
+}
+
+// Each "<amount> <resource>".
+export function readShipyardCost() {
+  return within(within(getShipyardWindow()).getByRole('list', { name: 'Resource cost:' }))
+    .getAllByRole('listitem')
+    .map((item) => item.textContent)
+}
+
+export function getBuildShipButton() {
+  return within(getShipyardWindow()).getByRole('button', { name: 'Build ship' })
+}
+
+export async function buildShip(user) {
+  await openShipyard(user)
+  await user.click(getBuildShipButton())
+}
+
+export async function declineShip(user) {
+  await user.click(within(getShipyardWindow()).getByRole('button', { name: "Don't build ship" }))
+}
+
 const FORT_NAMES = /^(Fort|Citadel|Castle)$/
 
 // The town panel's Fort icon, named after the town's fort; null when the town has none. The fort

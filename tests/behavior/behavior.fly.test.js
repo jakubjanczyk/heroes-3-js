@@ -374,6 +374,27 @@ describe('Fly behavior', () => {
       expectPreviewOverLimitDashAt(15, 0)
     })
 
+    test('given a monster across a lake when the hero flies to it then they land on the shore next to it to fight', async () => {
+      const { user } = await setupFlyingApp(
+        aFlyScenario({ rows: ['gwww', 'wwwg', 'wwgw'], others: [aMonster().at(3, 1)] })
+      )
+
+      await confirmMove(user, 3, 1)
+
+      expectHeroAt(2, 2)
+      expect(queryBattleScreen()).toBeTruthy()
+    })
+
+    test('given a monster with only water next to it when a flying hero is sent there then there is no route', async () => {
+      const { user } = await setupFlyingApp(
+        aFlyScenario({ rows: ['gwwg'], others: [aMonster().at(3, 0)] })
+      )
+
+      await clickTile(user, 3, 0)
+
+      expectNoPreview()
+    })
+
     test('given a hero who flew yesterday when the new day starts then water has no route again', async () => {
       const { user } = await setupFlyingApp()
       await clickEndTurn(user)
