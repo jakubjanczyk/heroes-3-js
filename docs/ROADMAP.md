@@ -1279,7 +1279,7 @@ See `docs/notes/2026-12-26-grail.md`.
   - [x] 7.11.3b The Colossus and the Spirit Guardian: Castle's gives +2 morale to all the owner's heroes, Rampart's +2 luck
   - [ ] 7.11.3c Each town's Grail building drawn on its picture, in place of a plain block; Castle's waits for the new Castle art (10.1)
 - [ ] 7.11.4 **The other factions' Grail bonuses**, all but Castle's and Rampart's, in four parts:
-  - [ ] 7.11.4a The defenders' buildings and the Soul Prison: Dungeon's gives +12 Power, Stronghold's +20 Attack and Fortress's +10 Attack and Defense in a battle for the town; Necropolis's adds 20% to the Necromancy of all the owner's heroes
+  - [x] 7.11.4a The defenders' buildings and the Soul Prison: Dungeon's gives +12 Power, Stronghold's +20 Attack and Fortress's +10 Attack and Defense in a battle for the town; Necropolis's adds 20% to the Necromancy of all the owner's heroes
   - [ ] 7.11.4b The Skyship (Tower): the owner sees the whole map, and a hero defending the town has 150 more spell points
   - [ ] 7.11.4c The Deity of Fire (Inferno): every week is a Week of the Imp
   - [ ] 7.11.4d The Aurora Borealis (Conflux): every spell in the town's Mage Guild

@@ -1656,7 +1656,8 @@
       },
       "GRAIL": {
         "name": "Soul Prison",
-        "description": "The presence of the Soul Prison increases weekly creature generation by 50% and provides your empire with an additional 5000 gold each day."
+        "description": "The presence of the Soul Prison increases weekly creature generation by 50%, provides your empire with an additional 5000 gold each day, and boosts the Necromancy skill of all allied heroes (who possess the skill) by 20%.",
+        "heroBonuses": { "necromancy": 20 }
       }
     },
     "hall": [
@@ -2093,7 +2094,8 @@
       },
       "GRAIL": {
         "name": "Guardian of Earth",
-        "description": "The presence of the Guardian of Earth increases weekly creature generation by 50% and provides your empire with an additional 5000 gold each day."
+        "description": "The presence of the Guardian of Earth increases weekly creature generation by 50%, provides your empire with an additional 5000 gold each day, and increases the Power of a garrison hero by +12 when defending against a siege.",
+        "defenderBonuses": { "power": 12 }
       }
     },
     "hall": [
@@ -2652,7 +2654,8 @@
       },
       "GRAIL": {
         "name": "Warlords' Monument",
-        "description": "The presence of the Warlords' Monument increases weekly creature generation by 50% and provides your kingdom with an additional 5000 gold each day."
+        "description": "The presence of the Warlords' Monument increases weekly creature generation by 50%, provides your kingdom with an additional 5000 gold each day, and increases the Attack strength of a garrison hero by +20 when defending against a siege.",
+        "defenderBonuses": { "attack": 20 }
       }
     },
     "hall": [
@@ -3078,7 +3081,8 @@
       },
       "GRAIL": {
         "name": "Carnivorous Plant",
-        "description": "The presence of the Carnivorous Plant increases weekly creature generation by 50% and provides your kingdom with an additional 5000 gold each day."
+        "description": "The presence of the Carnivorous Plant increases weekly creature generation by 50%, provides your kingdom with an additional 5000 gold each day, and increases the Attack and Defense strength of a garrison hero by +10 each when defending against a siege.",
+        "defenderBonuses": { "attack": 10, "defense": 10 }
       }
     },
     "hall": [
