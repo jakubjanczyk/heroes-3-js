@@ -94,10 +94,19 @@ const STRIKER = aCreatureDefinition()
   .withAiValue(1)
   .build()
 
+const aSkillSpecialist = (name, skill) => ({
+  name,
+  heroClass: 'KNIGHT',
+  specialty: { name: skill, description: 'Receives a 5% per level bonus.', secondarySkill: skill }
+})
+
+const WATCHER = 'Watcher'
+const LEVEL_10_EXPERIENCE = 14700
+
 const definitions = {
   hero: readGameData('hero.json'),
   heroClasses: readGameData('hero-classes.json'),
-  heroes: readGameData('heroes.json'),
+  heroes: { ...readGameData('heroes.json'), WATCHER: aSkillSpecialist(WATCHER, 'EAGLE_EYE') },
   secondarySkills: readGameData('secondary-skills.json'),
   monsters: { ...readGameData('monsters.json'), GIANT, SLOW_GIANT, STRIKER },
   artifacts: {
@@ -356,6 +365,18 @@ describe('Eagle Eye behavior', () => {
       const reloaded = await reloadBattle(aFight(), { eventLog })
 
       expect(await readBookAfterClosingMessage(reloaded.user)).toContain('Bolt')
+    })
+  })
+
+  describe('a hero who specialises in Eagle Eye', () => {
+    test('given an Eagle Eye specialist at level 10 with Basic Eagle Eye when the roll is 55% then they learn the spell', async () => {
+      const hero = aPlayersHero().withName(WATCHER).withExperience(LEVEL_10_EXPERIENCE)
+
+      await fight(aFight({ hero }), () => 0.55)
+
+      expect(readMessage()).toBe(
+        `Through eagle-eyed observation, ${WATCHER} is able to learn Bolt.`
+      )
     })
   })
 })

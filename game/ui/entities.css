@@ -73,6 +73,20 @@
   inset-inline-start: 14px;
 }
 
+/* A boat flies the flag of the hero aboard from its mast. */
+.entity--boat .owner-flag {
+  inset-block-start: -3px;
+  inset-inline-start: 24px;
+}
+
+/* A hero boarding walks to the boat before they go out of sight. */
+.entity--in-boat {
+  visibility: hidden;
+  transition:
+    transform var(--hero-step-duration, var(--duration-fast)) linear,
+    visibility 0s var(--hero-step-duration, var(--duration-fast));
+}
+
 .entity--mine-type-gold-mine {
   --mine-tint: hue-rotate(16deg) saturate(1.1);
 }
@@ -99,6 +113,10 @@
 
 .entity--mine-type-gem-pond {
   --mine-tint: hue-rotate(176deg) saturate(1.35);
+}
+
+.entity--mine-type-abandoned-mine {
+  --mine-tint: grayscale(0.8) brightness(0.65);
 }
 
 .entity--dwelling {
@@ -138,7 +156,16 @@
 }
 
 .entity--bonus-object,
-.entity--market {
+.entity--market,
+.entity--den-of-thieves,
+.entity--monolith,
+.entity--prison,
+.entity--hill-fort,
+.entity--university,
+.entity--border-guard,
+.entity--garrison,
+.entity--refugee-camp,
+.entity--war-machine-factory {
   z-index: var(--z-entity-bonus-object);
   pointer-events: none;
   display: grid;
@@ -153,6 +180,61 @@
   line-height: 1.1;
   text-align: center;
   text-shadow: 0 1px 1px black;
+}
+
+.entity--monolith {
+  background: oklch(0.48 0.14 var(--monolith-hue));
+  padding: 0;
+  font-size: 6.5px;
+}
+
+.entity--monolith[data-monolith-type$="_1"] {
+  --monolith-hue: 25;
+}
+
+.entity--monolith[data-monolith-type$="_2"] {
+  --monolith-hue: 250;
+}
+
+.entity--monolith[data-monolith-type$="_3"] {
+  --monolith-hue: 145;
+}
+
+.entity--monolith[data-monolith-type$="_4"] {
+  --monolith-hue: 85;
+}
+
+.entity--monolith[data-monolith-type$="_5"] {
+  --monolith-hue: 310;
+}
+
+.entity--monolith[data-monolith-type$="_6"] {
+  --monolith-hue: 200;
+}
+
+.entity--monolith[data-monolith-type$="_7"] {
+  --monolith-hue: 350;
+}
+
+.entity--monolith[data-monolith-type$="_8"] {
+  --monolith-hue: 55;
+}
+
+.entity--bonus-object {
+  --walkable-tile: linear-gradient(
+    color-mix(in oklab, oklch(0.7 0.08 85) 45%, transparent),
+    color-mix(in oklab, oklch(0.7 0.08 85) 45%, transparent)
+  );
+  background: var(--walkable-tiles, none), color-mix(in oklab, oklch(0.52 0.07 60) 86%, black 10%);
+  background-origin: border-box;
+}
+
+.entity--border-guard,
+.entity--garrison,
+.entity--bonus-object[class*="keymasters-tent"] {
+  padding: 0;
+  font-size: 8px;
+  line-height: 1;
 }
 
 .entity--artifact {
@@ -246,4 +328,13 @@
 
 .entity--obstacle-crater {
   --obstacle-colour: oklch(0.33 0.04 45);
+}
+
+.entity--boat {
+  z-index: var(--z-entity-boat);
+  pointer-events: none;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cpath d='M23 3h2v32h-2z' fill='%235a3a1c'/%3E%3Cpath d='M26 5q14 6 15 20H26z' fill='%23f2e8cf' stroke='%238c7a55'/%3E%3Cpath d='M22 9q-10 5-12 16h12z' fill='%23dccfae' stroke='%238c7a55'/%3E%3Cpath d='M2 30h44q-3 15-12 16H14Q5 45 2 30z' fill='%238a5a2b' stroke='%233d2510' stroke-width='2'/%3E%3Cpath d='M5 36h38' stroke='%23c08a4a' stroke-width='2'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+  transition: transform var(--hero-step-duration, var(--duration-fast)) linear;
 }

@@ -1,4 +1,5 @@
 import { setStyleVar } from '../../engine/layers/dom-layer-utils.js'
+import { renderCaption, renderPicture } from './captioned-picture.js'
 
 export const INTERACTION_MODAL_CLOSED_EVENT = 'interaction-modal-closed'
 
@@ -185,36 +186,6 @@ function renderQuestionButtons(host, { isQuestion, canCancel }) {
   }
 }
 
-function renderChoicePicture(document, { picture, initials, isSpellScroll, isArtifact, player }) {
-  const icon = document.createElement('span')
-  icon.className = 'interaction-modal__choice-picture'
-  icon.classList.toggle('interaction-modal__choice-picture--spell-scroll', Boolean(isSpellScroll))
-  icon.classList.toggle('interaction-modal__choice-picture--artifact', Boolean(isArtifact))
-  icon.setAttribute('aria-hidden', 'true')
-  // A player's flag, in their colour.
-  if (player) {
-    icon.classList.add('interaction-modal__choice-picture--flag')
-    icon.dataset.player = player
-  }
-  if (picture) {
-    icon.style.backgroundImage = `url('${picture}')`
-  }
-  if (initials) {
-    icon.dataset.initials = initials
-  }
-  return icon
-}
-
-function renderChoiceCaption(document, { amount, caption }) {
-  const lines = caption ?? [String(amount)]
-  return lines.map((text) => {
-    const line = document.createElement('span')
-    line.className = 'interaction-modal__choice-amount'
-    line.textContent = text
-    return line
-  })
-}
-
 function pickChoice(host, buttons, button) {
   host._choice = button.dataset.choice
   host._okButtonEl.disabled = false
@@ -236,7 +207,7 @@ function renderChoices(host, choices) {
     button.dataset.choice = choice.id
     button.setAttribute('aria-label', choice.label)
     button.setAttribute('aria-pressed', 'false')
-    button.append(renderChoicePicture(document, choice), ...renderChoiceCaption(document, choice))
+    button.append(renderPicture(document, choice), ...renderCaption(document, choice))
     button.addEventListener('click', (event) => {
       event.stopPropagation()
       pickChoice(host, buttons, button)
@@ -272,7 +243,7 @@ function renderRewards(host, rewards) {
       item.className = 'interaction-modal__choice'
       item.setAttribute('role', 'img')
       item.setAttribute('aria-label', reward.label)
-      item.append(renderChoicePicture(document, reward), ...renderChoiceCaption(document, reward))
+      item.append(renderPicture(document, reward), ...renderCaption(document, reward))
       return item
     })
   )

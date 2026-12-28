@@ -69,6 +69,12 @@ export function readTownList() {
     .map((town) => town.getAttribute('aria-label'))
 }
 
+export function readSelectedTownInTownList() {
+  return within(getTownList())
+    .queryAllByRole('button', { pressed: true })
+    .map((town) => town.getAttribute('aria-label'))
+}
+
 export function getTownInfoBox() {
   return screen.getByRole('region', { name: 'Town info' })
 }
@@ -112,6 +118,63 @@ export function getKingdomOverviewButton() {
 
 export function getQuestLogButton() {
   return screen.getByRole('button', { name: 'Quest log' })
+}
+
+export function queryQuestLog() {
+  return screen.queryByRole('dialog', { name: 'Quest Log' })
+}
+
+export async function openQuestLog(user) {
+  await user.click(getQuestLogButton())
+  expect(queryQuestLog()).toBeTruthy()
+}
+
+export async function closeQuestLog(user) {
+  await user.click(within(queryQuestLog()).getByRole('button', { name: 'Close' }))
+}
+
+function questLogRows() {
+  return within(queryQuestLog()).getAllByRole('row')
+}
+
+export function readQuestLogNames() {
+  return questLogRows().map((row) => within(row).getByRole('rowheader').textContent)
+}
+
+const questLogPictures = (row) => within(within(row).getByRole('cell')).getAllByRole('img')
+
+// Per quest, what it wants, e.g. [['10 Pikemen'], ['Axe', 'Helm']].
+export function readQuestLogWanted() {
+  return questLogRows().map((row) =>
+    questLogPictures(row).map((picture) => picture.getAttribute('aria-label'))
+  )
+}
+
+export function readQuestLogCrossedOut() {
+  return questLogRows()
+    .flatMap(questLogPictures)
+    .filter((picture) => picture.getAttribute('aria-description') === 'To be beaten')
+    .map((picture) => picture.getAttribute('aria-label'))
+}
+
+export async function hoverInQuestLog(user, name) {
+  await user.hover(within(queryQuestLog()).getByRole('img', { name }))
+}
+
+export async function hoverQuestGiverInQuestLog(user, name) {
+  await user.hover(within(queryQuestLog()).getByText(name))
+}
+
+export async function clickQuestGiverInQuestLog(user, name) {
+  await user.click(within(queryQuestLog()).getByText(name))
+}
+
+export async function clickWantedInQuestLog(user, name) {
+  await user.click(within(queryQuestLog()).getByRole('img', { name }))
+}
+
+export function readQuestLogStatusBar() {
+  return within(queryQuestLog()).getByRole('status', { name: 'Quest Log status' }).textContent
 }
 
 export function getSystemOptionsButton() {
@@ -300,6 +363,12 @@ export async function answerQuestion(user, title, answer) {
   const question = queryQuestion(title)
   expect(question).toBeTruthy()
   await user.click(within(question).getByRole('button', { name: answer }))
+}
+
+// The browser moves the focus to an opened message's OK; jsdom doesn't.
+export async function pressEnterOnMessage(user) {
+  within(getInteractionModal()).getByRole('button', { name: 'OK' }).focus()
+  await user.keyboard('{Enter}')
 }
 
 export async function closeInteractionModal(user) {
@@ -646,6 +715,40 @@ export async function openScenarioInfo(user) {
   return scenarioInfo
 }
 
+export async function dig(user) {
+  const adventureOptions = await openAdventureOptions(user)
+  await user.click(within(adventureOptions).getByRole('button', { name: 'Dig' }))
+}
+
+export function queryPuzzleMap() {
+  return screen.queryByRole('dialog', { name: 'Puzzle Map' })
+}
+
+export async function openPuzzleMap(user) {
+  const adventureOptions = await openAdventureOptions(user)
+  await user.click(within(adventureOptions).getByRole('button', { name: 'View Puzzle' }))
+  expect(queryPuzzleMap()).toBeTruthy()
+}
+
+export async function closePuzzleMap(user) {
+  await user.click(within(queryPuzzleMap()).getByRole('button', { name: 'Okay' }))
+}
+
+const PUZZLE_PIECES = 48
+
+export function readUncoveredPieces() {
+  return PUZZLE_PIECES - queryPuzzleMap().querySelectorAll('.puzzle-map__piece').length
+}
+
+// The terrain of the tile the cross stands on, or null while no cross shows.
+export function readGrailTerrain() {
+  const cross = within(queryPuzzleMap()).queryByRole('img', { name: 'The Grail is buried here' })
+  const terrainClass = [...(cross?.parentElement.classList ?? [])].find((name) =>
+    name.startsWith('terrain-tile--')
+  )
+  return terrainClass?.replace('terrain-tile--', '') ?? null
+}
+
 export async function clickBackInScenarioInfo(user) {
   await user.click(within(queryScenarioInfo()).getByRole('button', { name: 'Back' }))
 }
@@ -696,4 +799,226 @@ export function readScenarioInfoPlayers() {
     town: text(row, '.scenario-info__town-name'),
     hero: text(row, '.scenario-info__hero-name')
   }))
+}
+
+export function queryHillFort() {
+  return screen.queryByRole('dialog', { name: 'Hill Fort' })
+}
+
+function getHillFort() {
+  return screen.getByRole('dialog', { name: 'Hill Fort' })
+}
+
+export function readHillFortTitle() {
+  return within(getHillFort()).getByRole('heading').textContent
+}
+
+export function readHillFortHero() {
+  return within(getHillFort())
+    .getByRole('img', { name: /portrait$/ })
+    .getAttribute('aria-label')
+    .replace(/ portrait$/, '')
+}
+
+export function readHillFortArmy() {
+  return readArmySlots(getHillFort(), 'Army')
+}
+
+function readCostBoxes(list) {
+  return within(list)
+    .getAllByRole('listitem')
+    .map((box) => box.getAttribute('aria-label'))
+    .filter(Boolean)
+}
+
+// Per army slot, what its upgrade costs as "<resource> <amount>" boxes, e.g. ['Gold 1000', 'Crystal 1'].
+export function readHillFortCosts() {
+  const costs = within(getHillFort()).getByRole('list', { name: 'Upgrade costs' })
+  return [...costs.children].map((slot) => readCostBoxes(slot.querySelector('ul')))
+}
+
+export function readHillFortTotal() {
+  return readCostBoxes(within(getHillFort()).getByRole('list', { name: 'Total cost' }))
+}
+
+export function readHillFortStatus() {
+  return within(getHillFort()).getByRole('status').textContent
+}
+
+function getUpgradeButtons() {
+  const buttons = within(getHillFort()).getByRole('list', { name: 'Upgrade buttons' })
+  return within(buttons).getAllByRole('button')
+}
+
+// Per army slot, its button's name, e.g. ['Upgrade', 'Upgraded (disabled)', '(disabled)'].
+export function readHillFortButtons() {
+  return getUpgradeButtons().map((button) =>
+    [button.getAttribute('aria-label'), button.disabled ? '(disabled)' : '']
+      .filter(Boolean)
+      .join(' ')
+  )
+}
+
+export async function hoverUpgradeButton(user, slot) {
+  await user.hover(getUpgradeButtons()[slot - 1])
+}
+
+export async function upgradeSlot(user, slot) {
+  await user.click(getUpgradeButtons()[slot - 1])
+}
+
+export async function upgradeAll(user) {
+  await user.click(within(getHillFort()).getByRole('button', { name: 'Upgrade All Creatures' }))
+}
+
+export async function closeHillFort(user) {
+  await user.click(within(getHillFort()).getByRole('button', { name: 'OK' }))
+}
+
+function getUniversity() {
+  return screen.getByRole('dialog', { name: /University$/ })
+}
+
+export function queryUniversity() {
+  return screen.queryByRole('dialog', { name: /University$/ })
+}
+
+export function readUniversityTitle() {
+  return within(getUniversity()).getByRole('heading').textContent
+}
+
+export function readUniversitySpeech() {
+  return getUniversity().querySelector('.university__speech').textContent
+}
+
+// Each skill as "<skill>, <can learn | known | cannot learn>", in the window's order.
+export function readUniversitySkills() {
+  const skills = within(getUniversity()).getByRole('list', { name: 'Skills' })
+  return within(skills)
+    .getAllByRole('button')
+    .map((button) => button.getAttribute('aria-label'))
+}
+
+function getUniversitySkill(skillName) {
+  const skills = within(getUniversity()).getByRole('list', { name: 'Skills' })
+  return within(skills).getByRole('button', { name: new RegExp(`^${skillName},`) })
+}
+
+export async function clickUniversitySkill(user, skillName) {
+  await user.click(getUniversitySkill(skillName))
+}
+
+export async function hoverOnUniversitySkill(user, skillName) {
+  await user.hover(getUniversitySkill(skillName))
+}
+
+export async function holdRightButtonOnUniversitySkill(user, skillName) {
+  await user.pointer({ keys: '[MouseRight>]', target: getUniversitySkill(skillName) })
+}
+
+export function readUniversityStatus() {
+  return within(getUniversity()).getByRole('status', { name: 'University status' }).textContent
+}
+
+export async function closeUniversity(user) {
+  await user.click(within(getUniversity()).getByRole('button', { name: 'OK' }))
+}
+
+function getUniversityConfirm() {
+  return screen.getByRole('dialog', { name: /^Basic / })
+}
+
+export function queryUniversityConfirm() {
+  return screen.queryByRole('dialog', { name: /^Basic / })
+}
+
+// The skill, its level, the gold it costs and the clerk's line.
+export function readUniversityConfirm() {
+  const confirm = getUniversityConfirm()
+  return {
+    title: confirm.getAttribute('aria-label'),
+    cost: within(confirm).getByLabelText('Gold').textContent,
+    speech: confirm.querySelector('.university-confirm__speech').textContent
+  }
+}
+
+export function getUniversityPurchaseButton() {
+  return within(getUniversityConfirm()).getByRole('button', { name: 'Purchase' })
+}
+
+export async function purchaseInUniversity(user) {
+  await user.click(getUniversityPurchaseButton())
+}
+
+export async function cancelUniversityConfirm(user) {
+  await user.click(within(getUniversityConfirm()).getByRole('button', { name: 'Cancel' }))
+}
+
+export function queryAltar() {
+  return screen.queryByRole('dialog', { name: 'Altar of Sacrifice' })
+}
+
+function getAltar() {
+  return screen.getByRole('dialog', { name: 'Altar of Sacrifice' })
+}
+
+const HERO_SIDE = /'s Artifacts$/
+const ALTAR_SIDE = 'Altar'
+
+function getAltarArtifacts(side) {
+  return within(within(getAltar()).getByRole('list', { name: side })).queryAllByRole('button')
+}
+
+const readAltarArtifacts = (side) =>
+  getAltarArtifacts(side).map((button) => button.getAttribute('aria-label'))
+
+// The hero's artifacts as "<artifact>, <experience> exp", the worn ones first.
+export function readArtifactsBesideAltar() {
+  return readAltarArtifacts(HERO_SIDE)
+}
+
+export function readArtifactsOnAltar() {
+  return readAltarArtifacts(ALTAR_SIDE)
+}
+
+function getAltarArtifact(side, name) {
+  return getAltarArtifacts(side).find((button) =>
+    button.getAttribute('aria-label').startsWith(name)
+  )
+}
+
+export async function putOnAltar(user, name) {
+  await user.click(getAltarArtifact(HERO_SIDE, name))
+}
+
+export async function takeOffAltar(user, name) {
+  await user.click(getAltarArtifact(ALTAR_SIDE, name))
+}
+
+export async function holdRightButtonOnArtifactBesideAltar(user, name) {
+  await user.pointer({ keys: '[MouseRight>]', target: getAltarArtifact(HERO_SIDE, name) })
+}
+
+export async function pressArtifactBesideAltar(user, name) {
+  await user.pointer({ keys: '[TouchA>]', target: getAltarArtifact(HERO_SIDE, name) })
+}
+
+export async function liftFinger(user) {
+  await user.pointer({ keys: '[/TouchA]' })
+}
+
+export function readAltarTotal() {
+  return within(getAltar()).getByLabelText('Total experience on the Altar').textContent
+}
+
+export function readExperienceToNextLevelAtAltar() {
+  return within(getAltar()).getByLabelText('Experience needed to reach next level').textContent
+}
+
+export function getAltarButton(name) {
+  return within(getAltar()).getByRole('button', { name })
+}
+
+export async function clickAltarButton(user, name) {
+  await user.click(getAltarButton(name))
 }

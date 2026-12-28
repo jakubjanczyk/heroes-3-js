@@ -14,8 +14,7 @@ Each part's rules are checked when it's planned; all five are checked now.
 
 ## Left for later parts
 
-- Dimension Door from a boat, and onto land from one (7.10).
-- Town Portal underground, from a boat ("must be on land", `core.genrltxt.135`) and to allies' towns, with their features (7.10, 8.1).
+- Town Portal underground and to allies' towns, with their features (8.1).
 
 ## Casting on the map — 4.8.8.1
 
@@ -51,7 +50,7 @@ Checked against the wiki (Dimension Door, raw source, and its copy of `GENRLTXT.
 - **Movement**: each cast takes 300 movement points (200 at Expert), down to 0 if the hero has fewer. With none left: "Your hero is too tired to cast this spell today.  Try again tomorrow." (`core.genrltxt.125`).
 - **Where it can land**: an empty, passable tile: not one an object, monster or hero stands on or blocks. On such a tile the cursor stays the plain arrow and clicking does nothing (the wiki, the engine).
 - **Fog**: the tile may be under the fog (the wiki's note: the manual's "visible" is wrong; the engine ignores the fog for it). Landing reveals the hero's sight around the new tile, as walking does.
-- **Water**: landing on water fails with "Dimension Door failed!" (`core.genrltxt.70`), and the spell points, movement and the day's cast are still spent (the wiki, the engine's "waterLandFailureTakesPoints"). From a boat waits for 7.10.
+- **Water**: landing on water fails with "Dimension Door failed!" (`core.genrltxt.70`), and the spell points, movement and the day's cast are still spent (the wiki, the engine's "waterLandFailureTakesPoints"). From a boat it is the other way round, and Fly and Town Portal are refused (7.10.1c, `2026-12-26-boats.md`).
 - **Arriving**: the hero stands on the tile at once, without a walk, and the planned route is dropped. Landing on a tile a monster guards (next to it) starts the battle, as stepping there does (decided with the user; the wiki says landing there starts none, and the engine has that off by default).
 
 - **Too tired**: cast with any movement left (more than 0), ending at 0, as the engine does (decided with the user); the wiki says more than 300 (200) is needed.

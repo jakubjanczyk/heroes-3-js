@@ -10,11 +10,14 @@ import {
   expectResourceNotPresent,
   getDwellingEntity,
   getHeroEntity,
+  getMineEntity,
   holdRightButtonOn,
+  readMonsterTiles,
   readOwnerFlags
 } from './adventure-map.utils.js'
 import {
   clickEndTurn,
+  endTurns,
   expectCalendarDate,
   readArmySlots,
   readTurnBox
@@ -32,12 +35,14 @@ import {
   aCreatureDefinition,
   aDwelling,
   aHero,
+  aMine,
   aMonster,
   aResource,
   aScenario,
   aSpellDefinition,
   aTown
 } from './builders.js'
+import { groupOnFreeTile, monthOfOnlyMonthCreature } from './special-months.utils.js'
 import { GRASS, ROCK } from './terrain-codes.js'
 
 const VISIONS = aSpellDefinition()
@@ -109,6 +114,13 @@ const definitions = {
   secondarySkills: readGameData('secondary-skills.json'),
   resources: readGameData('resources.json'),
   dwellings: readGameData('dwellings.json'),
+  mines: {
+    ABANDONED_MINE: {
+      name: 'Abandoned Mine',
+      guards: { creature: 'TROGLODYTE', min: 1, max: 1 },
+      incomes: [{ resource: 'GOLD_PILE', amount: 1000 }]
+    }
+  },
   monsters: {
     ...readGameData('monsters.json'),
     WEAKLING,
@@ -183,6 +195,35 @@ describe('computer heroes fighting monsters behavior', () => {
       await endTurn(user)
 
       expectMonsterNotPresent()
+    })
+
+    test("blue's hero fights a group that appeared with the month", async () => {
+      const { user } = await setupApp(
+        aScenario()
+          .withSize(6, 1)
+          .withTiles([GRASS, ROCK, GRASS, GRASS, GRASS, GRASS])
+          .withEntities(aSeer().at(0, 0), aBlueHero([{ creature: 'ANGEL', count: 1 }]).at(2, 0))
+          .withDefinitions({
+            ...definitions,
+            monsters: {
+              ANGEL: definitions.monsters.ANGEL,
+              WEAKLING: { ...WEAKLING, monthOfCreature: { min: 10, max: 10 } }
+            }
+          }),
+        {
+          appConfig: {
+            random: LOWEST_ROLLS,
+            weekRandom: monthOfOnlyMonthCreature(),
+            monthGroupsRandom: groupOnFreeTile(3)
+          }
+        }
+      )
+      await endTurns(user, 28)
+      expect(readMonsterTiles()).toEqual([{ x: 5, y: 0 }])
+
+      await endTurn(user)
+
+      expect(readMonsterTiles()).toEqual([])
     })
 
     // 11 Skeletons are worth 660, no more than the 10 Weaklings' 600 and a tenth.
@@ -504,6 +545,34 @@ describe('computer heroes fighting monsters behavior', () => {
 
       expectHeroAt(15, 2, 'hero-2')
       expect(readOwnerFlags(getDwellingEntity())).toEqual([])
+    })
+  })
+
+  describe('abandoned mines', () => {
+    const FIFTY_TROGLODYTES = [{ creature: 'TROGLODYTE', count: 50 }]
+    const anAbandonedMine = () =>
+      aMine().withType('ABANDONED_MINE').withGuards(FIFTY_TROGLODYTES).at(18, 1)
+
+    test("blue's hero beats an Abandoned Mine's guards weaker than it and flags the mine, with no question asked", async () => {
+      const { user } = await setupApp(
+        aBattleScenario(aBlueHero([{ creature: 'ANGEL', count: 2 }]), anAbandonedMine())
+      )
+
+      await endTurn(user)
+
+      expect(readOwnerFlags(getMineEntity())).toEqual(['Blue player flag'])
+      expect(screen.queryAllByRole('dialog')).toEqual([])
+    })
+
+    test("blue's hero leaves alone an Abandoned Mine whose guards are stronger", async () => {
+      const { user } = await setupApp(
+        aBattleScenario(aBlueHero([{ creature: 'SKELETON', count: 10 }]), anAbandonedMine())
+      )
+
+      await endTurn(user)
+
+      expectHeroAt(15, 2, 'hero-2')
+      expect(readOwnerFlags(getMineEntity())).toEqual([])
     })
   })
 })

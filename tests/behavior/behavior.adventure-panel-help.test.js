@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { within } from '@testing-library/dom'
+import { screen, within } from '@testing-library/dom'
 import { describe, expect, test } from 'vitest'
 
 import { queryInfoPopup } from './adventure-map.utils.js'
@@ -8,7 +8,6 @@ import {
   getDateInResourceBar,
   getEndTurnButton,
   getHeroInHeroList,
-  getKingdomOverviewButton,
   getNextHeroButton,
   getQuestLogButton,
   getResourceInResourceBar,
@@ -128,7 +127,7 @@ describe('adventure panel help behavior', () => {
     test('shows nothing while the mouse is over a greyed-out button', async () => {
       const { user } = await setupApp()
 
-      await user.hover(getKingdomOverviewButton())
+      await user.hover(screen.getByRole('button', { name: 'Underground' }))
 
       expectStatusBarText('')
     })

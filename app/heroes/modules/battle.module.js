@@ -1,7 +1,8 @@
 import { getTowerTargets, planTowerShot } from '../../../game/heroes/arrow-towers.js'
-import { withoutWornIn } from '../../../game/heroes/artifacts.js'
+import { GRAIL, withoutGrail, withoutWornIn } from '../../../game/heroes/artifacts.js'
 import {
   attackStack,
+  batterWalls,
   CATAPULT,
   canHeroAimCatapult,
   canHeroAimTowers,
@@ -30,6 +31,7 @@ import {
   getGoodMoraleChance,
   getHealTargets,
   getManaDrain,
+  getRebirthStacks,
   getRoundStartShooter,
   getShotTargets,
   getStackHexes,
@@ -38,6 +40,7 @@ import {
   getTacticsSide,
   getTacticsStack,
   getTurnSide,
+  getWallBatteringTargets,
   hasCastThisRound,
   hasLivingStacks,
   hasWaited,
@@ -52,8 +55,11 @@ import {
   planStackMove,
   planStackShot,
   planTacticsMove,
+  planWallBattering,
+  rebirthStack,
   resolveAttack,
   resolveShot,
+  rollRebirth,
   sacrificeStack,
   selectNextTacticsStack,
   selectTacticsStack,
@@ -99,6 +105,7 @@ import {
   heroCastDetail
 } from '../../../game/heroes/hero-casts.js'
 import {
+  describeBoulderHit,
   describeCatapultShot,
   describeCatapultTargets,
   describeEarthquakeHit,
@@ -107,6 +114,7 @@ import {
   describeWallPartHex,
   describeWalls,
   hasWallToShake,
+  hitWall,
   planEarthquake,
   towerOf
 } from '../../../game/heroes/siege-walls.js'
@@ -119,7 +127,7 @@ import { isResistible, rollResisted } from '../../../game/heroes/spell-resistanc
 import { heroById } from '../../../game/heroes/state/hero-details.js'
 import { resourcesOf } from '../../../game/heroes/state/kingdoms.js'
 import { victoryConditionOf } from '../../../game/heroes/state/scenario-goal.js'
-import { tavernCountOf } from '../../../game/heroes/state/towns.js'
+import { builtIn, tavernCountOf } from '../../../game/heroes/state/towns.js'
 import { surrenderPrice } from '../../../game/heroes/surrender.js'
 import {
   armyAfterRetreat,
@@ -134,6 +142,22 @@ import {
   turnNumber,
   viewingPlayer
 } from '../../../game/state/queries.js'
+import {
+  APP_FACT_ENTITY_REMOVED,
+  APP_FACT_WORLD_READY,
+  APP_UI_RESTORE_COMPLETED
+} from '../../events.js'
+import { defineModule } from '../../modules/shared/module-runtime.js'
+import {
+  battleDefenderEvents,
+  battleDefenderName,
+  battleDefenderOf,
+  captureDefendedTown,
+  defendedTownExperience,
+  siegeWallsOf,
+  townDefenderBonusesOf,
+  townLetsDefenderRetreat
+} from '../battle-defenders.js'
 import {
   APP_COMMAND_BATTLE_AUTO_COMBAT_REQUESTED,
   APP_COMMAND_BATTLE_CATAPULT_AIM_REQUESTED,
@@ -152,6 +176,7 @@ import {
   APP_COMMAND_BATTLE_TACTICS_END_REQUESTED,
   APP_COMMAND_BATTLE_TACTICS_NEXT_REQUESTED,
   APP_COMMAND_BATTLE_TACTICS_STACK_SELECT_REQUESTED,
+  APP_COMMAND_BATTLE_WALL_BATTERING_REQUESTED,
   APP_COMMAND_HERO_EXPERIENCE_GAIN_REQUESTED,
   APP_FACT_BATTLE_AUTO_COMBAT_CHANGED,
   APP_FACT_BATTLE_CATAPULT_SHOT,
@@ -167,37 +192,28 @@ import {
   APP_FACT_BATTLE_STACK_HEALED,
   APP_FACT_BATTLE_STACK_MOVED,
   APP_FACT_BATTLE_STACK_PLACED,
+  APP_FACT_BATTLE_STACK_REBORN,
   APP_FACT_BATTLE_STACK_SHOT,
   APP_FACT_BATTLE_STACK_WAITED,
   APP_FACT_BATTLE_STARTED,
   APP_FACT_BATTLE_TACTICS_ENDED,
   APP_FACT_BATTLE_TOWER_SHOT,
   APP_FACT_BATTLE_TURN_ENDED,
-  APP_FACT_ENTITY_REMOVED,
+  APP_FACT_BATTLE_WALL_BATTERED,
   APP_FACT_HERO_ARMY_CHANGED,
   APP_FACT_HERO_ARTIFACTS_CHANGED,
   APP_FACT_HERO_WENT_TO_TAVERN,
   APP_FACT_RESOURCES_GAINED,
   APP_FACT_RESOURCES_SPENT,
-  APP_FACT_WORLD_READY,
   APP_UI_BATTLE_SPELL_AFFECTS_NO_ONE,
-  APP_UI_BATTLE_UPDATED,
-  APP_UI_RESTORE_COMPLETED,
-  APP_UI_RESTORE_STARTED
-} from '../../events.js'
-import { defineModule } from '../../modules/shared/module-runtime.js'
-import {
-  battleDefenderEvents,
-  battleDefenderName,
-  battleDefenderOf,
-  siegeWallsOf,
-  townDefenderBonusesOf
-} from '../battle-defenders.js'
+  APP_UI_BATTLE_UPDATED
+} from '../events.js'
 import { armyWithRaisedDead } from '../necromancy-raising.js'
 
 const DEFAULT_STEP_DELAY_MS = 180
 const DEFAULT_HERO_NAME = 'Hero'
 const FLIGHT_STEPS = 4
+const MAGIC_SUPPRESSED = 'This garrison has a powerful enchantment that suppresses all other magic.'
 
 // A sacrificed stack is gone from the battlefield, with no corpse, and so is one raised as Demons.
 const withHexes = (stacks, definitions) =>
@@ -228,7 +244,7 @@ const sleep = (ms) =>
 // The battle the hero is fighting. The monster's stacks play by `battle-ai.js`, and so do the
 // hero's while Auto combat is on.
 export const registerBattleModule = defineModule(
-  ({ emit, emitAll, config, state }) => {
+  ({ emit, emitAll, config, state, isReplaying }) => {
     const stepDelayMs = config?.battleStepDelayMs ?? DEFAULT_STEP_DELAY_MS
     const random = typeof config?.random === 'function' ? config.random : Math.random
     const moraleRandom =
@@ -249,7 +265,6 @@ export const registerBattleModule = defineModule(
     let definitions = {}
     let started = null
     let battle = null
-    let isRestoring = false
     // A move or attack is saved as one fact; until the walk ends the battle is shown as before.
     let moving = null
     // The catapult's stone or a tower's arrow in flight: the battle is shown as before until it
@@ -300,7 +315,12 @@ export const registerBattleModule = defineModule(
       return battleDefenderOf(started).surrenderRefusal ? null : defenderHeroOf()
     }
 
-    // Only a hero on the open map may leave the battle: one defending a town can't.
+    const townLetsRetreat = () => townLetsDefenderRetreat({ started, state, definitions })
+
+    // A hero defending a town may leave only through a building that lets it.
+    const canRetreat = () =>
+      playerSide === 'attacker' || !defenderHeroOf()?.townId || townLetsRetreat()
+
     const canLeave = () => playerSide === 'attacker' || !defenderHeroOf()?.townId
 
     // Only an enemy hero takes a surrender, for gold the player may not have.
@@ -321,12 +341,15 @@ export const registerBattleModule = defineModule(
       return getExperienceForKills(battle, 'attacker') + bonus
     }
 
+    const experienceForLeftDefender = () =>
+      getExperienceForKills(battle, 'attacker') + defendedTownExperience({ started, state })
+
     function playerExperience() {
       if (playerSide === 'defender') {
         return outcome === BATTLE_OUTCOME_WON ? 0 : defendingHeroExperience(battle, outcome)
       }
       if (leavingSide === 'defender') {
-        return getExperienceForKills(battle, 'attacker')
+        return experienceForLeftDefender()
       }
       return outcome === BATTLE_OUTCOME_WON ? experienceForWin() : 0
     }
@@ -346,7 +369,7 @@ export const registerBattleModule = defineModule(
 
     // A reload shows the battle as it is, without the effects that led there.
     function takeNewEffects() {
-      const effects = isRestoring ? [] : battle.effects.slice(effectsShown)
+      const effects = isReplaying() ? [] : battle.effects.slice(effectsShown)
       effectsShown = battle.effects.length
       return effects
     }
@@ -366,13 +389,17 @@ export const registerBattleModule = defineModule(
 
     let map = null
 
+    const battleTerrainOf = (started) =>
+      battleDefenderOf(started).terrain?.({ started, definitions }) ??
+      map?.getTerrainType(started.tile)?.name
+
     const battlefieldObstaclesOf = (started) => {
       const placed =
         started.battlefieldObstacles ??
         (started.tile
           ? rollBattlefieldObstacles({
               tile: started.tile,
-              terrain: map?.getTerrainType(started.tile)?.name,
+              terrain: battleTerrainOf(started),
               definitions
             })
           : [])
@@ -399,7 +426,8 @@ export const registerBattleModule = defineModule(
     function flightOf({ battle: shown, shot, arrow }) {
       const flightMs = stepDelayMs * FLIGHT_STEPS
       if (shot) {
-        return { catapultStone: { to: describeWallPartHex(shown.walls, shot.part), flightMs } }
+        const to = describeWallPartHex(shown.walls, shot.part)
+        return { catapultStone: { from: shot.from ?? null, to, flightMs } }
       }
       const { name, hex } = towerOf(shown.walls, arrow.tower)
       const target = shown.stacks.find(({ id }) => id === arrow.targetId)
@@ -424,7 +452,7 @@ export const registerBattleModule = defineModule(
     function showBusyBattle(strikes, projectileMs = 0) {
       const { shown, stacks, activeStackId, catapultStone = null, towerArrow = null } = busyView()
       emit(APP_UI_BATTLE_UPDATED, {
-        tile: started.tile,
+        terrain: battleTerrainOf(started),
         heroId,
         heroName: heroNameOf(),
         heroOwner: heroOwner(state.get(), heroId),
@@ -445,6 +473,7 @@ export const registerBattleModule = defineModule(
         healTargetIds: [],
         castTargetIds: [],
         catapultTargets: [],
+        wallTargets: [],
         messages: shown.messages,
         effects: [],
         canWait: false,
@@ -464,7 +493,8 @@ export const registerBattleModule = defineModule(
       shotTargets: [],
       healTargetIds: [],
       castTargetIds: [],
-      catapultTargets: []
+      catapultTargets: [],
+      wallTargets: []
     }
 
     function tacticsStackView() {
@@ -505,7 +535,8 @@ export const registerBattleModule = defineModule(
         healTargetIds: getHealTargets(battle, activeStack).map(({ id }) => id),
         castTargetIds: getCastTargets(battle, activeStack).map(({ id }) => id),
         summonCorpseIds: getSummonCorpses(battle, activeStack).map(({ id }) => id),
-        catapultTargets: []
+        catapultTargets: [],
+        wallTargets: getWallBatteringTargets(battle, activeStack)
       }
     }
 
@@ -521,7 +552,7 @@ export const registerBattleModule = defineModule(
 
       const activeStack = outcome ? null : turnStack()
       emit(APP_UI_BATTLE_UPDATED, {
-        tile: started.tile,
+        terrain: battleTerrainOf(started),
         heroId,
         heroName: heroNameOf(),
         heroOwner: heroOwner(state.get(), heroId),
@@ -556,33 +587,37 @@ export const registerBattleModule = defineModule(
     function playerActions() {
       const canAct = isPlayersTurn()
       const canLeadHero = isLeadingHerosTurn()
+      const canOpenSpellBook =
+        canLeadHero &&
+        !isTacticsPhase(battle) &&
+        !hasCastThisRound(battle, playerSide) &&
+        hasSpellBook(heroById(state.get(), playerHeroId()))
       return {
         canWait: (canAct || isShootersTurn()) && !hasWaited(battle, turnStackId()),
         canDefend: canAct || isShootersTurn(),
-        canRetreat: canLeadHero && canLeave(),
+        canRetreat: canLeadHero && canRetreat(),
         surrenderRefusal:
           playerSide === 'attacker' ? battleDefenderOf(started).surrenderRefusal : null,
         surrender: canLeadHero ? surrenderOffer() : null,
         casterHeroId: playerHeroId() ?? null,
         extraSpellCost: battleSpellCostChange(battle.stacks, playerSide),
         tactics: isShownTactics(),
-        canCastSpell:
-          canLeadHero &&
-          !isTacticsPhase(battle) &&
-          !hasCastThisRound(battle, playerSide) &&
-          hasSpellBook(heroById(state.get(), playerHeroId()))
+        canCastSpell: canOpenSpellBook && !battle.magicBlocked,
+        castSpellRefusal: canOpenSpellBook && battle.magicBlocked ? MAGIC_SUPPRESSED : null
       }
     }
 
-    function loseDestroyedWarMachines() {
+    function removeArtifactsLostInBattle({ beatenSide }) {
       const heroIds = { attacker: heroId, defender: defenderHeroOf()?.id }
       for (const [side, sideHeroId] of Object.entries(heroIds)) {
         const artifacts = heroById(state.get(), sideHeroId)?.artifacts
         const destroyed = getDestroyedWarMachines(battle, side)
-        if (artifacts && destroyed.length > 0) {
+        const losesGrail = side === beatenSide && artifacts?.backpack.includes(GRAIL)
+        if (artifacts && (destroyed.length > 0 || losesGrail)) {
+          const kept = withoutWornIn(artifacts, destroyed)
           emit(APP_FACT_HERO_ARTIFACTS_CHANGED, {
             heroId: sideHeroId,
-            artifacts: withoutWornIn(artifacts, destroyed)
+            artifacts: losesGrail ? withoutGrail(kept) : kept
           })
         }
       }
@@ -593,14 +628,15 @@ export const registerBattleModule = defineModule(
       const defender = battleDefenderOf(started)
       const experience = experienceForWin()
       const { army, tell } = attackerArmyWithRaisedDead()
-      loseDestroyedWarMachines()
+      removeArtifactsLostInBattle({ beatenSide: 'defender' })
       emit(APP_FACT_BATTLE_ENDED, { entityId: started.entityId, heroId, winner: 'attacker' })
       emit(APP_FACT_HERO_ARMY_CHANGED, { heroId, army })
       tell(emit)
       defender.win(fought)
       emit(APP_COMMAND_HERO_EXPERIENCE_GAIN_REQUESTED, { heroId, amount: experience })
+      defender.afterWin?.(fought)
       if (!isUnseen()) {
-        defender.afterWin?.(fought)
+        defender.showAfterWin?.(fought)
       }
     }
 
@@ -611,7 +647,7 @@ export const registerBattleModule = defineModule(
       const survivors = battle.stacks.filter(
         (stack) => stack.side === 'defender' && stack.count > 0
       )
-      loseDestroyedWarMachines()
+      removeArtifactsLostInBattle({ beatenSide: 'attacker' })
       emit(APP_FACT_BATTLE_ENDED, { entityId: started.entityId, heroId, winner: 'defender' })
       defender.lose({ ...fought, survivors })
       emit(APP_FACT_ENTITY_REMOVED, { entityId: heroId })
@@ -624,9 +660,10 @@ export const registerBattleModule = defineModule(
     // creatures it killed only, and the defender leaves with its artifacts.
     function defenderLeft() {
       const leftId = defenderHeroOf().id
-      const experience = getExperienceForKills(battle, 'attacker')
+      const experience = experienceForLeftDefender()
+      const fought = { emit, state, heroId, started }
       const { army, tell } = attackerArmyWithRaisedDead()
-      loseDestroyedWarMachines()
+      removeArtifactsLostInBattle({ beatenSide: 'defender' })
       emitAll([
         {
           type: APP_FACT_BATTLE_ENDED,
@@ -640,6 +677,7 @@ export const registerBattleModule = defineModule(
         }
       ])
       tell(emit)
+      captureDefendedTown(fought)
       emit(APP_COMMAND_HERO_EXPERIENCE_GAIN_REQUESTED, { heroId, amount: experience })
     }
 
@@ -797,14 +835,16 @@ export const registerBattleModule = defineModule(
     // or beating it wins the scenario.
     function mayRetreat(side, hero) {
       const current = state.get()
-      if (!hero || side === playerSide || (side === 'defender' && defenderHeroOf()?.townId)) {
+      const townId = side === 'defender' ? defenderHeroOf()?.townId : null
+      if (!hero || side === playerSide || (townId && !townLetsRetreat())) {
         return false
       }
       const goal = victoryConditionOf(current)
       if (goal?.type === 'defeatHero' && goal.hero === hero.id) {
         return false
       }
-      return tavernCountOf(current, heroOwner(current, hero.id)) > 0
+      const besiegedTavern = townId && builtIn(current, townId).has('TAVERN') ? 1 : 0
+      return tavernCountOf(current, heroOwner(current, hero.id)) > besiegedTavern
     }
 
     function retreatsComputer() {
@@ -873,6 +913,7 @@ export const registerBattleModule = defineModule(
     }
 
     function continueBattle() {
+      rebirthDeadStacks()
       if (isOver()) {
         return
       }
@@ -920,6 +961,15 @@ export const registerBattleModule = defineModule(
 
       emit(APP_FACT_BATTLE_TACTICS_ENDED, {})
       continueBattle()
+    }
+
+    function rebirthDeadStacks() {
+      for (const stack of getRebirthStacks(battle)) {
+        emit(APP_FACT_BATTLE_STACK_REBORN, {
+          stackId: stack.id,
+          count: rollRebirth(stack, abilityRandom)
+        })
+      }
     }
 
     function drainEnemyHero(stack) {
@@ -1047,6 +1097,41 @@ export const registerBattleModule = defineModule(
       }
 
       wallHits = [{ ...describeWallPartHex(battle.walls, shot.part), result }]
+      showBattle()
+      continueBattle()
+    }
+
+    function batterWallAt(part) {
+      const stack = getActiveStack(battle)
+      const canAim = getWallBatteringTargets(battle, stack).some((target) => target.part === part)
+      if (canAim) {
+        void throwBoulders(stack, planWallBattering(battle, stack, part, catapultRandom))
+      }
+    }
+
+    // Each boulder is shown in flight over the walls as they were before it landed.
+    async function throwBoulders(stack, throws) {
+      const throwingBattle = started
+      passedTurns = 0
+      const before = battle
+      let walls = before.walls
+      const hits = []
+      throwing = { battle: before, shot: { ...throws[0], from: stack.hex } }
+      emit(APP_FACT_BATTLE_WALL_BATTERED, { stackId: stack.id, throws })
+      for (const shot of throws) {
+        throwing = { battle: { ...before, walls }, shot: { ...shot, from: stack.hex } }
+        showBattle()
+        await sleep(stepDelayMs * FLIGHT_STEPS)
+        if (started !== throwingBattle) {
+          throwing = null
+          return
+        }
+        const { result } = describeBoulderHit(walls, shot, { name: stack.name })
+        hits.push({ ...describeWallPartHex(walls, shot.part), result })
+        walls = hitWall(walls, shot)
+      }
+      throwing = null
+      wallHits = hits
       showBattle()
       continueBattle()
     }
@@ -1334,7 +1419,7 @@ export const registerBattleModule = defineModule(
       { hero, side } = { hero: castingHero(), side: playerSide }
     ) {
       const spell = definitions.spells?.[spellId]
-      const cast = { hero, spell, definitions, random }
+      const cast = { hero, spell, spellId, definitions, random }
       const targets = canCastNow(hero, spell, spellId, side)
         ? chooseHeroSpellTargets(battle, cast, { targetId, hex, sacrificedId })
         : null
@@ -1386,8 +1471,10 @@ export const registerBattleModule = defineModule(
         damage,
         hits,
         effects,
+        effectsByTarget,
         rounds,
         healing,
+        healings,
         destination,
         sacrificedId,
         resistedIds = []
@@ -1405,6 +1492,7 @@ export const registerBattleModule = defineModule(
           ...onStacks,
           spellId,
           effects,
+          effectsByTarget,
           rounds,
           ...lastingRule(spell)
         })
@@ -1425,6 +1513,7 @@ export const registerBattleModule = defineModule(
         return castHealingSpell(current, {
           ...onStacks,
           healing,
+          healings,
           removesHarmful: Boolean(spell.heals.removesHarmfulSpells)
         })
       }
@@ -1450,11 +1539,9 @@ export const registerBattleModule = defineModule(
             leavingSide = 'attacker'
           }
         },
-        { type: APP_UI_RESTORE_STARTED, handler: () => (isRestoring = true) },
         {
           type: APP_UI_RESTORE_COMPLETED,
           handler: () => {
-            isRestoring = false
             if (battle) {
               continueBattle()
             }
@@ -1462,6 +1549,7 @@ export const registerBattleModule = defineModule(
         },
         {
           type: APP_FACT_BATTLE_STARTED,
+          hearsReplay: true,
           handler: (event) => {
             started = event.detail
             effectsShown = 0
@@ -1471,6 +1559,7 @@ export const registerBattleModule = defineModule(
             const hero = heroById(state.get(), heroId)
             defenderBonuses = townDefenderBonusesOf({ started, state, definitions })
             const walls = siegeWallsOf({ started, state, definitions })
+            const { layout = null } = battleDefenderOf(started)
             battle = createBattle({
               // Saved paths depend on which half started in the formation column.
               formationAnchor: started.formationAnchor ?? 'front',
@@ -1482,18 +1571,25 @@ export const registerBattleModule = defineModule(
                 definitions
               }),
               walls,
-              obstacles: walls ? [] : battlefieldObstaclesOf(started),
+              obstacles: walls || layout ? [] : battlefieldObstaclesOf(started),
               defenderBonuses,
+              layout,
+              magicBlocked: battleDefenderOf(started).blocksMagic?.({
+                started,
+                state,
+                definitions
+              }),
               definitions
             })
             showBattle()
-            if (!isRestoring) {
+            if (!isReplaying()) {
               continueBattle()
             }
           }
         },
         {
           type: APP_FACT_BATTLE_STACK_MOVED,
+          hearsReplay: true,
           handler: (event) => {
             if (!battle) {
               return
@@ -1506,6 +1602,7 @@ export const registerBattleModule = defineModule(
         },
         {
           type: APP_FACT_BATTLE_STACK_PLACED,
+          hearsReplay: true,
           handler: (event) => {
             if (!battle) {
               return
@@ -1518,6 +1615,7 @@ export const registerBattleModule = defineModule(
         },
         {
           type: APP_FACT_BATTLE_TACTICS_ENDED,
+          hearsReplay: true,
           handler: () => {
             if (!battle) {
               return
@@ -1529,6 +1627,7 @@ export const registerBattleModule = defineModule(
         },
         {
           type: APP_FACT_BATTLE_STACK_ATTACKED,
+          hearsReplay: true,
           handler: (event) => {
             if (!battle) {
               return
@@ -1540,6 +1639,7 @@ export const registerBattleModule = defineModule(
         },
         {
           type: APP_FACT_BATTLE_STACK_SHOT,
+          hearsReplay: true,
           handler: (event) => {
             if (!battle) {
               return
@@ -1551,6 +1651,7 @@ export const registerBattleModule = defineModule(
         },
         {
           type: APP_FACT_BATTLE_STACK_HEALED,
+          hearsReplay: true,
           handler: (event) => {
             if (!battle) {
               return
@@ -1562,6 +1663,7 @@ export const registerBattleModule = defineModule(
         },
         {
           type: APP_FACT_BATTLE_STACK_CAST,
+          hearsReplay: true,
           handler: (event) => {
             if (!battle) {
               return
@@ -1573,6 +1675,7 @@ export const registerBattleModule = defineModule(
         },
         {
           type: APP_FACT_BATTLE_DEMONS_SUMMONED,
+          hearsReplay: true,
           handler: (event) => {
             if (!battle) {
               return
@@ -1584,6 +1687,7 @@ export const registerBattleModule = defineModule(
         },
         {
           type: APP_FACT_BATTLE_SPELL_CAST,
+          hearsReplay: true,
           handler: (event) => {
             if (!battle) {
               return
@@ -1606,6 +1710,7 @@ export const registerBattleModule = defineModule(
         },
         {
           type: APP_FACT_BATTLE_CATAPULT_SHOT,
+          hearsReplay: true,
           handler: (event) => {
             if (!battle) {
               return
@@ -1616,7 +1721,20 @@ export const registerBattleModule = defineModule(
           }
         },
         {
+          type: APP_FACT_BATTLE_WALL_BATTERED,
+          hearsReplay: true,
+          handler: (event) => {
+            if (!battle) {
+              return
+            }
+
+            battle = batterWalls(battle, event.detail)
+            showBattle()
+          }
+        },
+        {
           type: APP_FACT_BATTLE_TOWER_SHOT,
+          hearsReplay: true,
           handler: (event) => {
             if (!battle) {
               return
@@ -1628,6 +1746,7 @@ export const registerBattleModule = defineModule(
         },
         {
           type: APP_FACT_BATTLE_TURN_ENDED,
+          hearsReplay: true,
           handler: (event) => {
             if (!battle) {
               return
@@ -1638,7 +1757,20 @@ export const registerBattleModule = defineModule(
           }
         },
         {
+          type: APP_FACT_BATTLE_STACK_REBORN,
+          hearsReplay: true,
+          handler: (event) => {
+            if (!battle) {
+              return
+            }
+
+            battle = rebirthStack(battle, event.detail)
+            showBattle()
+          }
+        },
+        {
           type: APP_FACT_BATTLE_SPELL_POINTS_DRAINED,
+          hearsReplay: true,
           handler: (event) => {
             if (!battle) {
               return
@@ -1650,6 +1782,7 @@ export const registerBattleModule = defineModule(
         },
         {
           type: APP_FACT_BATTLE_STACK_FROZE,
+          hearsReplay: true,
           handler: (event) => {
             if (!battle) {
               return
@@ -1661,6 +1794,7 @@ export const registerBattleModule = defineModule(
         },
         {
           type: APP_FACT_BATTLE_STACK_WAITED,
+          hearsReplay: true,
           handler: (event) => {
             if (!battle) {
               return
@@ -1672,6 +1806,7 @@ export const registerBattleModule = defineModule(
         },
         {
           type: APP_FACT_BATTLE_STACK_DEFENDED,
+          hearsReplay: true,
           handler: (event) => {
             if (!battle) {
               return
@@ -1683,6 +1818,7 @@ export const registerBattleModule = defineModule(
         },
         {
           type: APP_FACT_BATTLE_AUTO_COMBAT_CHANGED,
+          hearsReplay: true,
           handler: (event) => {
             if (!battle) {
               return
@@ -1695,6 +1831,7 @@ export const registerBattleModule = defineModule(
         },
         {
           type: APP_FACT_BATTLE_FINISHED,
+          hearsReplay: true,
           handler: (event) => {
             if (!battle) {
               return
@@ -1708,6 +1845,7 @@ export const registerBattleModule = defineModule(
         },
         {
           type: APP_FACT_BATTLE_ENDED,
+          hearsReplay: true,
           handler: () => {
             started = null
             battle = null
@@ -1846,9 +1984,17 @@ export const registerBattleModule = defineModule(
           }
         },
         {
+          type: APP_COMMAND_BATTLE_WALL_BATTERING_REQUESTED,
+          handler: (event) => {
+            if (isPlayersTurn()) {
+              batterWallAt(event.detail.part)
+            }
+          }
+        },
+        {
           type: APP_COMMAND_BATTLE_RETREAT_REQUESTED,
           handler: () => {
-            if (!isLeadingHerosTurn() || !canLeave()) {
+            if (!isLeadingHerosTurn() || !canRetreat()) {
               return
             }
 
@@ -1901,7 +2047,6 @@ export const registerBattleModule = defineModule(
     phase: 'domain',
     consumes: [
       APP_FACT_WORLD_READY,
-      APP_UI_RESTORE_STARTED,
       APP_UI_RESTORE_COMPLETED,
       APP_FACT_BATTLE_STARTED,
       APP_FACT_BATTLE_STACK_MOVED,
@@ -1912,6 +2057,7 @@ export const registerBattleModule = defineModule(
       APP_FACT_BATTLE_STACK_HEALED,
       APP_FACT_BATTLE_STACK_CAST,
       APP_FACT_BATTLE_DEMONS_SUMMONED,
+      APP_FACT_BATTLE_STACK_REBORN,
       APP_FACT_BATTLE_TURN_ENDED,
       APP_FACT_BATTLE_STACK_WAITED,
       APP_FACT_BATTLE_STACK_DEFENDED,
@@ -1920,6 +2066,7 @@ export const registerBattleModule = defineModule(
       APP_FACT_BATTLE_SPELL_CAST,
       APP_FACT_BATTLE_SPELL_POINTS_DRAINED,
       APP_FACT_BATTLE_CATAPULT_SHOT,
+      APP_FACT_BATTLE_WALL_BATTERED,
       APP_FACT_BATTLE_TOWER_SHOT,
       APP_FACT_BATTLE_FINISHED,
       APP_FACT_BATTLE_ENDED,
@@ -1937,6 +2084,7 @@ export const registerBattleModule = defineModule(
       APP_COMMAND_BATTLE_STACK_DEFEND_REQUESTED,
       APP_COMMAND_BATTLE_AUTO_COMBAT_REQUESTED,
       APP_COMMAND_BATTLE_CATAPULT_AIM_REQUESTED,
+      APP_COMMAND_BATTLE_WALL_BATTERING_REQUESTED,
       APP_COMMAND_BATTLE_RETREAT_REQUESTED,
       APP_COMMAND_BATTLE_SURRENDER_REQUESTED,
       APP_COMMAND_BATTLE_RESULTS_CLOSE_REQUESTED
@@ -1951,6 +2099,7 @@ export const registerBattleModule = defineModule(
       APP_FACT_BATTLE_STACK_HEALED,
       APP_FACT_BATTLE_STACK_CAST,
       APP_FACT_BATTLE_DEMONS_SUMMONED,
+      APP_FACT_BATTLE_STACK_REBORN,
       APP_FACT_BATTLE_TURN_ENDED,
       APP_FACT_BATTLE_STACK_WAITED,
       APP_FACT_BATTLE_STACK_DEFENDED,
@@ -1959,6 +2108,7 @@ export const registerBattleModule = defineModule(
       APP_FACT_BATTLE_SPELL_CAST,
       APP_FACT_BATTLE_SPELL_POINTS_DRAINED,
       APP_FACT_BATTLE_CATAPULT_SHOT,
+      APP_FACT_BATTLE_WALL_BATTERED,
       APP_FACT_BATTLE_TOWER_SHOT,
       APP_FACT_BATTLE_FINISHED,
       APP_FACT_BATTLE_ENDED,

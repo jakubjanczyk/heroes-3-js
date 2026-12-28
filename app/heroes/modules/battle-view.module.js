@@ -14,6 +14,8 @@ import {
   isOnBattlefield,
   isSameHex
 } from '../../../game/heroes/battlefield.js'
+import { APP_UI_ADVENTURE_MAP_COVERED, APP_UI_ADVENTURE_MAP_UNCOVERED } from '../../events.js'
+import { defineModule } from '../../modules/shared/module-runtime.js'
 import {
   APP_COMMAND_BATTLE_AUTO_COMBAT_REQUESTED,
   APP_COMMAND_BATTLE_CATAPULT_AIM_REQUESTED,
@@ -32,17 +34,12 @@ import {
   APP_COMMAND_BATTLE_TACTICS_END_REQUESTED,
   APP_COMMAND_BATTLE_TACTICS_NEXT_REQUESTED,
   APP_COMMAND_BATTLE_TACTICS_STACK_SELECT_REQUESTED,
+  APP_COMMAND_BATTLE_WALL_BATTERING_REQUESTED,
   APP_FACT_BATTLE_ENDED,
-  APP_FACT_WORLD_READY,
-  APP_UI_ADVENTURE_MAP_COVERED,
-  APP_UI_ADVENTURE_MAP_UNCOVERED,
   APP_UI_BATTLE_SPELL_PICKED,
   APP_UI_BATTLE_UPDATED,
-  APP_UI_RESTORE_COMPLETED,
-  APP_UI_RESTORE_STARTED,
   APP_UI_SPELL_BOOK_OPEN_REQUESTED
-} from '../../events.js'
-import { defineModule } from '../../modules/shared/module-runtime.js'
+} from '../events.js'
 import { renderBattleHeroWindow } from '../presentation/battle-hero-window.js'
 import {
   addCreatureArt,
@@ -91,7 +88,9 @@ const PLAIN_EFFECTS = Object.freeze({
   regeneration: { className: 'regeneration', label: 'Regeneration' },
   manaDrain: { className: 'mana-drain', label: 'Mana drain' },
   lifeDrain: { className: 'life-drain', label: 'Life drain' },
-  deathBlow: { className: 'death-blow', label: 'Death blow' }
+  deathBlow: { className: 'death-blow', label: 'Death blow' },
+  deathStare: { className: 'death-stare', label: 'Death stare' },
+  rebirth: { className: 'rebirth', label: 'Rebirth' }
 })
 
 const EFFECTS = Object.freeze({
@@ -165,11 +164,10 @@ function renderSpellBolt(document, { spellName, from, to }) {
 const DEFAULT_LONG_PRESS_MS = 500
 
 export const registerBattleViewModule = defineModule(
-  ({ emit, env, config }) => {
+  ({ emit, env, config, isReplaying }) => {
     const longPressMs = config?.longPressMs ?? DEFAULT_LONG_PRESS_MS
     const document = env.document
     const gameShell = document?.querySelector('.game-shell')
-    let map = null
     let battleScreen = null
     let hexes = []
     let statusBar = null
@@ -184,7 +182,6 @@ export const registerBattleViewModule = defineModule(
     let pointer = null
     let pointerType = 'mouse'
     let messageLog = null
-    let isRestoring = false
     let question = null
     let resultsWindow = null
     // A spell the player picked from the book, cast on the next stack clicked that it can target:
@@ -420,6 +417,9 @@ export const registerBattleViewModule = defineModule(
       return target ? `Shoot the Catapult at the ${target.name}` : ''
     }
 
+    const findWallTarget = (hex) =>
+      shown.wallTargets?.find((target) => target.hexes.some((own) => isSameHex(own, hex))) ?? null
+
     function pickCatapultCursor(hex) {
       if (findCatapultTarget(hex, hoveredTower)) {
         return 'catapult'
@@ -619,6 +619,10 @@ export const registerBattleViewModule = defineModule(
 
     function describeActiveStackHex(hex) {
       const activeStack = findIdleActiveStack()
+      const wall = findWallTarget(hex)
+      if (wall) {
+        return `Throw a boulder at the ${wall.name}`
+      }
       if (findLivingStackOn(hex)) {
         return describeStackHex(hex, activeStack)
       }
@@ -671,6 +675,9 @@ export const registerBattleViewModule = defineModule(
 
     function pickActiveStackCursor(hex) {
       const activeStack = findIdleActiveStack()
+      if (findWallTarget(hex)) {
+        return 'catapult'
+      }
       const stack = findLivingStackOn(hex)
       if (stack) {
         return pickStackCursor(hex, stack, activeStack)
@@ -706,6 +713,10 @@ export const registerBattleViewModule = defineModule(
     }
 
     function findOrderHexes(hex) {
+      const wall = findWallTarget(hex)
+      if (wall) {
+        return wall.hexes
+      }
       const target = findLivingStackOn(hex)
       if (target) {
         const canHit =
@@ -820,11 +831,10 @@ export const registerBattleViewModule = defineModule(
     function openBattle(battle) {
       battleScreen = cloneTemplate('battle-screen-template')
 
-      const terrainName = map?.getTerrainType(battle.tile)?.name
-      if (terrainName) {
+      if (battle.terrain) {
         battleScreen
           .querySelector('.battle-screen__ground')
-          .classList.add(`terrain-tile--${terrainName}`)
+          .classList.add(`terrain-tile--${battle.terrain}`)
       }
 
       showHero('attacker', { name: battle.heroName, owner: battle.heroOwner })
@@ -853,7 +863,7 @@ export const registerBattleViewModule = defineModule(
 
     function placeStack(element, from, to) {
       const hexElement = hexElementAt(to)
-      if (!from || isRestoring || typeof element.animate !== 'function') {
+      if (!from || isReplaying() || typeof element.animate !== 'function') {
         hexElement.append(element)
         return
       }
@@ -1020,7 +1030,9 @@ export const registerBattleViewModule = defineModule(
     }
 
     function showCatapultStone(stone) {
-      const catapult = battlefield.querySelector('.battle-catapult')
+      const catapult = stone?.from
+        ? hexElementAt(stone.from)
+        : battlefield.querySelector('.battle-catapult')
       if (!stone || !catapult || battlefield.querySelector('.battle-catapult-stone')) {
         return
       }
@@ -1045,7 +1057,7 @@ export const registerBattleViewModule = defineModule(
 
     // A reload comes back to the phase without its message.
     function showTacticsPhaseStart(battle, previous) {
-      if (battle.tactics && !previous?.tactics && !isRestoring) {
+      if (battle.tactics && !previous?.tactics && !isReplaying()) {
         askQuestion({ name: TACTICS_PHASE, text: TACTICS_PHASE_TEXT, canCancel: false })
       }
     }
@@ -1053,7 +1065,7 @@ export const registerBattleViewModule = defineModule(
     function showStackMotion({ moving, strikes, stepDelayMs, projectileMs }) {
       if (moving && !strikes) return
       for (const { stack } of stackElements.values()) stopCreatureMove(stack, !moving)
-      if (!strikes || isRestoring) return
+      if (!strikes || isReplaying()) return
       animateCreatureStrikes(stackElements, strikes, {
         battlefield,
         stepDelayMs,
@@ -1212,6 +1224,7 @@ export const registerBattleViewModule = defineModule(
       canDefend,
       canRetreat,
       canCastSpell,
+      castSpellRefusal,
       autoCombat,
       surrenderRefusal,
       surrender,
@@ -1224,7 +1237,7 @@ export const registerBattleViewModule = defineModule(
       battleScreen.querySelector('.battle-bar__tactics').hidden = !tactics
       button('surrender').title = surrenderRefusal ?? 'Surrender (S)'
       button('surrender').disabled = !surrender
-      button('cast-spell').disabled = !canCastSpell
+      button('cast-spell').disabled = !canCastSpell && !castSpellRefusal
       button('wait').disabled = !canWait
       button('defend').disabled = !canDefend
       button('retreat').disabled = !canRetreat
@@ -1382,12 +1395,20 @@ export const registerBattleViewModule = defineModule(
       emit(APP_UI_ADVENTURE_MAP_UNCOVERED, {})
     }
 
+    function openSpellBook() {
+      if (shown.castSpellRefusal) {
+        askQuestion({ name: 'Cast spell', text: shown.castSpellRefusal, canCancel: false })
+        return
+      }
+      emit(APP_UI_SPELL_BOOK_OPEN_REQUESTED, { heroId: shown.casterHeroId, kind: 'combat' })
+    }
+
     function pressBattleButton(action) {
       pickedSpell = null
       if (COMMAND_BY_ACTION[action]) {
         emit(COMMAND_BY_ACTION[action], {})
       } else if (action === 'cast-spell') {
-        emit(APP_UI_SPELL_BOOK_OPEN_REQUESTED, { heroId: shown.casterHeroId, kind: 'combat' })
+        openSpellBook()
       } else if (action === 'retreat') {
         askToRetreat()
       } else if (action === 'surrender') {
@@ -1510,6 +1531,11 @@ export const registerBattleViewModule = defineModule(
     }
 
     function orderStackTo(hex) {
+      const wall = findWallTarget(hex)
+      if (wall) {
+        emit(APP_COMMAND_BATTLE_WALL_BATTERING_REQUESTED, { part: wall.part })
+        return
+      }
       const stack = findLivingStackOn(hex)
       const placing = shown.tactics && findIdleActiveStack()
       if (placing && stack && !areEnemies(stack, placing)) {
@@ -1562,14 +1588,6 @@ export const registerBattleViewModule = defineModule(
 
     return {
       subscriptions: [
-        {
-          type: APP_FACT_WORLD_READY,
-          handler: (event) => {
-            map = event.detail.map
-          }
-        },
-        { type: APP_UI_RESTORE_STARTED, handler: () => (isRestoring = true) },
-        { type: APP_UI_RESTORE_COMPLETED, handler: () => (isRestoring = false) },
         {
           type: APP_UI_BATTLE_UPDATED,
           handler: (event) => {
@@ -1702,17 +1720,11 @@ export const registerBattleViewModule = defineModule(
   {
     id: 'battle-view',
     phase: 'view',
-    consumes: [
-      APP_FACT_WORLD_READY,
-      APP_UI_RESTORE_STARTED,
-      APP_UI_RESTORE_COMPLETED,
-      APP_UI_BATTLE_UPDATED,
-      APP_UI_BATTLE_SPELL_PICKED,
-      APP_FACT_BATTLE_ENDED
-    ],
+    consumes: [APP_UI_BATTLE_UPDATED, APP_UI_BATTLE_SPELL_PICKED, APP_FACT_BATTLE_ENDED],
     produces: [
       APP_COMMAND_BATTLE_AUTO_COMBAT_REQUESTED,
       APP_COMMAND_BATTLE_CATAPULT_AIM_REQUESTED,
+      APP_COMMAND_BATTLE_WALL_BATTERING_REQUESTED,
       APP_COMMAND_BATTLE_RESULTS_CLOSE_REQUESTED,
       APP_COMMAND_BATTLE_RETREAT_REQUESTED,
       APP_COMMAND_BATTLE_SURRENDER_REQUESTED,

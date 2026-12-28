@@ -79,7 +79,7 @@ function stepCost(step) {
 
 function chargeSteps(steps) {
   const { map, path, remainingMovementPoints, flight = null, canLand } = steps
-  const { terrainDiscount = 0, nativeTerrain = null } = steps
+  const { terrainDiscount = 0, nativeTerrain = null, lastStepEndsDay = false } = steps
   const move = { map, flight, canLand: canLand ?? map.isPassable, terrainDiscount, nativeTerrain }
   const charges = []
   let remaining = remainingMovementPoints
@@ -96,7 +96,11 @@ function chargeSteps(steps) {
       break
     }
 
-    const charge = takesAllLeft || remaining - cost < cheapestStepFrom(move, to) ? remaining : cost
+    const endsDay =
+      takesAllLeft ||
+      (lastStepEndsDay && index === path.length - 1) ||
+      remaining - cost < cheapestStepFrom(move, to)
+    const charge = endsDay ? remaining : cost
     charges.push(charge)
     remaining -= charge
   }

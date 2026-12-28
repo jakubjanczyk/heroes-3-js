@@ -23,9 +23,11 @@ function battleAppConfig({ random, battleStepDelayMs, appConfig }) {
 }
 
 const isEnemy = ({ kind, owner }) =>
-  kind === 'MONSTER' || (kind === 'HERO' && owner !== undefined && owner !== 'red')
+  kind === 'MONSTER' ||
+  kind === 'GARRISON' ||
+  (kind === 'HERO' && owner !== undefined && owner !== 'red')
 
-// Starts the app on `scenario` and attacks its monster or enemy hero, so the battle screen is open. Damage
+// Starts the app on `scenario` and attacks its monster, garrison or enemy hero, so the battle screen is open. Damage
 // rolls are the lowest unless `random` says otherwise, and a beaten monster leaves the map at once.
 // `beforeAttack` plays the map first, with the app.
 export async function startBattle(
@@ -450,6 +452,13 @@ export async function closeBattleResults(user) {
   await user.click(within(getBattleResults()).getByRole('button', { name: 'OK' }))
 }
 
+const COMPUTER_TURN_MS = 2000
+
+export async function closeResultsAndWait(user) {
+  await closeBattleResults(user)
+  await waitMs(COMPUTER_TURN_MS)
+}
+
 // Waits for the battle to be over and closes the results window, back to the adventure map.
 export async function waitForBattleToEnd() {
   await waitForBattleResults()
@@ -595,3 +604,14 @@ export function readBattleHeroSpellPoints(name) {
   const box = within(getBattleHeroWindow(name)).getByRole('group', { name: 'Spell Points' })
   return [...box.children].map(({ textContent }) => textContent).join(' ')
 }
+
+export const readBattleStackNames = () =>
+  readBattleStacks()
+    .map(({ stack }) => stack)
+    .sort()
+
+// Which of the named heroes stand on the battle screen, the attacker first.
+export const readBattleHeroes = (...names) =>
+  within(getBattleScreen())
+    .queryAllByRole('img', { name: new RegExp(`^(${names.join('|')})$`) })
+    .map((figure) => figure.getAttribute('aria-label'))

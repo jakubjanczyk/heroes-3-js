@@ -1,9 +1,13 @@
 import { setStyleVar } from '../../engine/layers/dom-layer-utils.js'
 import { renderEntityLayer } from '../../engine/layers/entity-layer.js'
 import { getMapCenteredOrigin, getTileCenter } from '../../engine/layers/layout.js'
-import { heroEntity, isRemoved } from '../../game/state/queries.js'
+import { isBoat } from '../../game/domain/entity-queries.js'
+import { boatIdOf, boatTile, heroEntity, isAboard } from '../../game/state/queries.js'
+import { createMapEntities } from '../../game/systems/map-entities.js'
 import {
+  APP_FACT_ENTITIES_ADDED,
   APP_FACT_ENTITY_REMOVED,
+  APP_FACT_HERO_FREED,
   APP_FACT_HERO_HIRED,
   APP_FACT_HERO_MOVED,
   APP_FACT_WORLD_READY,
@@ -15,8 +19,10 @@ import { windowEntities } from './entity-window.js'
 import { defineModule } from './shared/module-runtime.js'
 import { observeVisibleSprites } from './visible-sprites.js'
 
+const MOVING_ENTITIES = '.entity--hero, .entity--boat'
+
 export const registerEntityViewModule = defineModule(
-  ({ env, config, state }) => {
+  ({ env, config, state, isReplaying }) => {
     const presentation = config?.content?.entityPresentation
     const getEntityStyle = presentation?.getEntityStyle ?? (() => null)
     const entityLayer = env.document?.querySelector('.entity-layer')
@@ -26,32 +32,31 @@ export const registerEntityViewModule = defineModule(
       ? Math.max(0, configuredStepDurationMs)
       : 220
     const fadeOutTimers = new Set()
+    const mapEntities = createMapEntities(state.get)
 
     let camera
     let sprites
     let map = null
     let definitions = {}
-    let scenarioEntities = null
-    let isRestoring = false
 
     function applyHeroRestoreMotionOverride() {
-      if (!entityLayer || !isRestoring) {
+      if (!entityLayer || !isReplaying()) {
         return
       }
 
-      const heroEntities = entityLayer.querySelectorAll?.('.entity--hero') ?? []
+      const heroEntities = entityLayer.querySelectorAll?.(MOVING_ENTITIES) ?? []
       heroEntities.forEach((heroEntity) => {
         heroEntity.style.transition = 'none'
       })
     }
 
-    function updateHeroPosition({ heroId, tile, teleported = false }) {
+    function moveEntityElement({ entity, tile, teleported = false }) {
       if (!entityLayer || !map || !tile) {
         return false
       }
 
-      const heroElement = entityLayer.querySelector?.(`.entity--hero[data-entity-id="${heroId}"]`)
-      if (!heroElement) {
+      const element = entityLayer.querySelector?.(`.entity[data-entity-id="${entity.id}"]`)
+      if (!element) {
         return false
       }
 
@@ -62,36 +67,61 @@ export const registerEntityViewModule = defineModule(
         origin
       })
 
-      heroElement.dataset.tileX = String(tile.x)
-      heroElement.dataset.tileY = String(tile.y)
-      heroElement.style.transition = isRestoring || teleported ? 'none' : ''
-      const hero = heroEntity(state.get(), heroId)
-      const heroStyle = hero ? getEntityStyle({ entity: hero, map }) : null
-      const offsetX = Number(heroStyle?.offsetX)
-      const offsetY = Number(heroStyle?.offsetY)
+      element.dataset.tileX = String(tile.x)
+      element.dataset.tileY = String(tile.y)
+      element.style.transition = isReplaying() || teleported ? 'none' : ''
+      const style = getEntityStyle({ entity, map })
+      const offsetX = Number(style?.offsetX)
+      const offsetY = Number(style?.offsetY)
       const resolvedOffsetX = Number.isFinite(offsetX) ? offsetX : -12
       const resolvedOffsetY = Number.isFinite(offsetY) ? offsetY : -12
 
-      heroElement.style.transform = `translate(${center.x + resolvedOffsetX}px, ${center.y + resolvedOffsetY}px)`
+      element.style.transform = `translate(${center.x + resolvedOffsetX}px, ${center.y + resolvedOffsetY}px)`
       return true
+    }
+
+    function hideHeroesAboard() {
+      for (const element of entityLayer?.querySelectorAll?.('.entity--hero') ?? []) {
+        const isInBoat = isAboard(state.get(), element.dataset.entityId)
+        element.classList.toggle('entity--in-boat', isInBoat)
+      }
+    }
+
+    function updateHeroPosition({ heroId, tile, teleported }) {
+      const boatId = boatIdOf(state.get(), heroId)
+      if (boatId) {
+        moveEntityElement({ entity: mapEntities.byId(boatId), tile, teleported })
+      }
+      const hero = heroEntity(state.get(), heroId)
+      return hero !== null && moveEntityElement({ entity: hero, tile, teleported })
+    }
+
+    function removeLostBoats() {
+      for (const boat of mapEntities.all().filter(isBoat)) {
+        if (!boatTile(state.get(), boat.id)) {
+          removeEntityElement(boat.id)
+        }
+      }
     }
 
     // Heroes stand where the state has them, and those who came onto the map during play too.
     function entitiesOnMap() {
       const current = state.get()
-      const scenarioIds = new Set(scenarioEntities.map((entity) => entity.id))
+      const removedIds = mapEntities.removedIds()
       const heroesAdded = Object.keys(current.heroes)
-        .filter((heroId) => !scenarioIds.has(heroId))
+        .filter((heroId) => !mapEntities.byId(heroId))
         .map((heroId) => heroEntity(current, heroId))
-      return [...scenarioEntities, ...heroesAdded]
-        .filter((entity) => !isRemoved(current, entity.id))
-        .map((entity) =>
-          current.heroes[entity.id] ? { ...entity, tile: current.heroes[entity.id].tile } : entity
-        )
+      return [...mapEntities.all(), ...heroesAdded]
+        .filter((entity) => !removedIds.has(entity.id))
+        .map((entity) => {
+          const { tile } = current.heroes[entity.id] ?? current.boats[entity.id] ?? entity
+          return { ...entity, tile }
+        })
+        .filter((entity) => !isBoat(entity) || boatTile(current, entity.id))
     }
 
     function render() {
-      if (!entityLayer || !map || !scenarioEntities) {
+      if (!entityLayer || !map) {
         return
       }
 
@@ -117,6 +147,7 @@ export const registerEntityViewModule = defineModule(
         renderEntityLayer(options)
         sprites = observeVisibleSprites(entityLayer, presentation?.batchSprites)
       }
+      hideHeroesAboard()
       applyHeroRestoreMotionOverride()
     }
 
@@ -132,12 +163,12 @@ export const registerEntityViewModule = defineModule(
       }
 
       sprites?.remove(el)
-      const entityKind = scenarioEntities?.find((entity) => entity.id === entityId)?.kind
+      const entityKind = mapEntities.byId(entityId)?.kind
       const fadeOutSpec = presentation?.getFadeOutSpec?.({ entityKind }) ?? null
       const durationMs = Number(
         config?.fadeOutMsByKind?.[entityKind] ?? fadeOutSpec?.durationMs ?? 0
       )
-      if (isRestoring || !fadeOutSpec || durationMs <= 0) {
+      if (isReplaying() || !fadeOutSpec || durationMs <= 0) {
         el.remove()
         return
       }
@@ -164,7 +195,7 @@ export const registerEntityViewModule = defineModule(
           handler: (event) => {
             map = event.detail.map
             definitions = event.detail.definitions ?? {}
-            scenarioEntities = event.detail.scenario.entities
+            mapEntities.onWorldReady(event.detail)
             setStyleVar(entityLayer, '--hero-step-duration', `${heroStepDurationMs}ms`)
             render()
           }
@@ -176,6 +207,7 @@ export const registerEntityViewModule = defineModule(
             const toTile = event.detail?.to
             const teleported = Boolean(event.detail?.teleported)
             if (updateHeroPosition({ heroId, tile: toTile, teleported })) {
+              hideHeroesAboard()
               return
             }
 
@@ -184,28 +216,27 @@ export const registerEntityViewModule = defineModule(
           }
         },
         { type: APP_FACT_HERO_HIRED, handler: render },
+        { type: APP_FACT_HERO_FREED, handler: render },
+        { type: APP_FACT_ENTITIES_ADDED, handler: render },
         {
           type: APP_FACT_ENTITY_REMOVED,
           handler: (event) => {
             removeEntityElement(event.detail?.entityId)
+            removeLostBoats()
           }
         },
         {
           type: APP_UI_RESTORE_STARTED,
-          handler: () => {
-            isRestoring = true
-            applyHeroRestoreMotionOverride()
-          }
+          handler: applyHeroRestoreMotionOverride
         },
         {
           type: APP_UI_RESTORE_COMPLETED,
           handler: () => {
-            isRestoring = false
             if (!entityLayer) {
               return
             }
 
-            const heroEntities = entityLayer.querySelectorAll?.('.entity--hero') ?? []
+            const heroEntities = entityLayer.querySelectorAll?.(MOVING_ENTITIES) ?? []
             heroEntities.forEach((heroEntity) => {
               heroEntity.style.transition = ''
             })
@@ -229,6 +260,8 @@ export const registerEntityViewModule = defineModule(
       APP_FACT_WORLD_READY,
       APP_FACT_HERO_MOVED,
       APP_FACT_HERO_HIRED,
+      APP_FACT_HERO_FREED,
+      APP_FACT_ENTITIES_ADDED,
       APP_FACT_ENTITY_REMOVED,
       APP_UI_RESTORE_STARTED,
       APP_UI_RESTORE_COMPLETED

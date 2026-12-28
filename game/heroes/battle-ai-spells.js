@@ -118,13 +118,17 @@ function totalThreat(battle, side) {
 }
 
 // Its own side's threat gained and the enemy's lost. No stack is taken to resist.
-function worthOfLastingCast(battle, { side, spellId, targetIds, effects, rounds }) {
+function worthOfLastingCast(
+  battle,
+  { side, spellId, targetIds, effects, effectsByTarget, rounds }
+) {
   const after = castLastingSpell(battle, {
     heroName: '',
     spellName: '',
     targetIds,
     spellId,
     effects,
+    effectsByTarget,
     rounds
   })
   return leavesNoEnemy(after, side) ? 0 : totalThreat(after, side) - totalThreat(battle, side)
@@ -179,6 +183,7 @@ function castOnCopy(battle, { cast, targets, detail }) {
     return castHealingSpell(battle, {
       ...onStacks,
       healing: detail.healing,
+      healings: detail.healings,
       removesHarmful: Boolean(spell.heals.removesHarmfulSpells)
     })
   }
@@ -215,12 +220,13 @@ function weighCast(battle, { cast, side, aim, spellId }) {
     return worthOfRaisingCast(battle, { side, cast, targets, detail })
   }
   if (cast.spell.lasting) {
-    const { effects, rounds } = detail
+    const { effects, effectsByTarget, rounds } = detail
     return worthOfLastingCast(battle, {
       side,
       spellId,
       targetIds: targets.targetIds,
       effects,
+      effectsByTarget,
       rounds
     })
   }
@@ -239,7 +245,7 @@ function castsOfSpell(battle, { hero, side, definitions }, spellId) {
   if (!weighed || !canHeroCast(battle, { hero, spell, spellId, side, definitions })) {
     return []
   }
-  const cast = { hero, spell, definitions, random: FIRST_OF_TIES }
+  const cast = { hero, spell, spellId, definitions, random: FIRST_OF_TIES }
   const cost = heroCastCost(battle, { hero, spell, side })
   return aimsOf(battle, cast).flatMap((aim) => {
     const worth = weighCast(battle, { cast, side, aim, spellId })

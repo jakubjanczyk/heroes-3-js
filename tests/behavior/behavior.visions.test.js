@@ -191,6 +191,7 @@ describe('Visions behavior', () => {
       await expectStatusBarOver(user, 4, 0, 'Pack of Skeletons')
 
       await confirmMove(user, 2, 0)
+      await hoverTile(user, 3, 0)
 
       await expectStatusBarOver(user, 4, 0, '12 Skeletons')
     })

@@ -34,7 +34,7 @@ import {
   queryBattleScreen,
   readBattleResultsMessage,
   readBattleResultsSide,
-  readBattleStacks,
+  readBattleStackNames,
   retreat,
   waitForBattleResults
 } from './battle.utils.js'
@@ -110,11 +110,6 @@ async function captureTown(user) {
   await closeBattleResults(user)
   await waitMs()
 }
-
-const readBattleStackNames = () =>
-  readBattleStacks()
-    .map(({ stack }) => stack)
-    .sort()
 
 const SEVEN_STACKS = [
   stack('PIKEMAN', 1),

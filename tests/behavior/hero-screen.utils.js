@@ -169,6 +169,13 @@ export async function clickHeroScreenArtifactSlot(user, slot) {
   await user.click(getHeroScreenArtifactSlot(slot))
 }
 
+export async function clickEveryHeroScreenArtifactSlot(user) {
+  const list = within(getHeroScreen()).getByRole('list', { name: 'Artifacts' })
+  for (const slot of within(list).getAllByRole('listitem')) {
+    await user.click(slot)
+  }
+}
+
 // Frames count from 1, as the player sees them from the left.
 export async function clickHeroScreenBackpackFrame(user, frame) {
   await user.click(getHeroScreenBackpackFrame(frame))
@@ -325,6 +332,10 @@ export async function hoverHeroScreenSplitButton(user) {
   await user.hover(getHeroScreenSplitButton())
 }
 
+export function getHeroScreenQuestLogButton() {
+  return within(getHeroScreen()).getByRole('button', { name: 'Quest Log' })
+}
+
 export function getHeroScreenDismissButton() {
   return within(getHeroScreen()).getByRole('button', { name: 'Dismiss Hero' })
 }
@@ -339,4 +350,12 @@ export async function hoverHeroScreenDismissButton(user) {
 
 export async function holdRightButtonOnHeroScreenDismissButton(user) {
   await user.pointer({ keys: '[MouseRight>]', target: getHeroScreenDismissButton() })
+}
+
+export async function clickHeroScreenBox(user, label) {
+  await user.click(getHeroScreenBox(label))
+}
+
+export function readHeroScreenBoxPicture(label) {
+  return within(getHeroScreenBox(label)).queryByRole('img')?.getAttribute('aria-label') ?? null
 }

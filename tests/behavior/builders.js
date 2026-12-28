@@ -190,6 +190,9 @@ export const aMoat = () =>
 export const aMine = () =>
   builder({ id: 'mine-1', kind: 'MINE', type: 'GOLD_MINE', tile: { x: 1, y: 0 } }, (mine) => ({
     ...placeable(mine),
+    withCreatures(stacks) {
+      mine.garrison = stacks
+    },
     ownedByPlayer() {
       mine.owner = 'red'
     },
@@ -227,9 +230,123 @@ export const aBonusObject = () =>
     placeable
   )
 
+// An invisible event tile: it happens once, for every player, unless told otherwise.
+export const anEvent = () =>
+  builder({ id: 'event-1', kind: 'EVENT', type: 'EVENT', tile: { x: 1, y: 0 } }, (event) => ({
+    ...placeable(event),
+    forPlayers(...players) {
+      event.players = players
+    },
+    onEveryVisit() {
+      event.everyVisit = true
+    }
+  }))
+
+// Its type is a key of the scenario's own `borderGuards` definitions.
+export const aBorderGuard = () =>
+  builder(
+    { id: 'guard-1', kind: 'BORDER_GUARD', type: 'BORDER_GUARD_RED', tile: { x: 1, y: 0 } },
+    placeable
+  )
+
+// Its type is a key of the scenario's own `garrisons` definitions; the tile is its entrance.
+export const aGarrison = () =>
+  builder(
+    { id: 'garrison-1', kind: 'GARRISON', type: 'GARRISON', tile: { x: 1, y: 0 } },
+    (garrison) => ({
+      ...placeable(garrison),
+      withCreatures(stacks) {
+        garrison.garrison = stacks
+      },
+      ownedBy(player) {
+        garrison.owner = player
+      },
+      whoseCreaturesStay() {
+        garrison.creaturesStay = true
+      }
+    })
+  )
+
+// The tile is its entrance, the right of its two tiles. The prisoner is a built hero.
+export const aPrison = () =>
+  builder({ id: 'prison-1', kind: 'PRISON', type: 'PRISON', tile: { x: 1, y: 0 } }, (prison) => ({
+    ...placeable(prison),
+    holding({ tile: _tile, kind: _kind, type: _type, ...prisoner }) {
+      prison.prisoner = prisoner
+    }
+  }))
+
+// The tile is its entrance, the right of its two tiles.
+export const aDenOfThieves = () =>
+  builder(
+    { id: 'den-1', kind: 'DEN_OF_THIEVES', type: 'DEN_OF_THIEVES', tile: { x: 1, y: 0 } },
+    placeable
+  )
+
+export const aBoat = () =>
+  builder({ id: 'boat-1', kind: 'BOAT', type: 'BOAT', tile: { x: 1, y: 0 } }, placeable)
+
+// Its type is a key of the scenario's own `monoliths` definitions; the tile is its entrance.
+export const aMonolith = () =>
+  builder(
+    { id: 'monolith-1', kind: 'MONOLITH', type: 'MONOLITH_TWO_WAY_1', tile: { x: 1, y: 0 } },
+    placeable
+  )
+
 // TRADING_POST; the tile is its entrance, the right of its two tiles.
 export const aMarket = () =>
   builder({ id: 'market-1', kind: 'MARKET', type: 'TRADING_POST', tile: { x: 1, y: 0 } }, placeable)
+
+// The tile is its entrance, the right of its two tiles. With no artifacts set, it rolls its seven on
+// the first visit.
+export const aBlackMarket = () =>
+  builder(
+    { id: 'black-market-1', kind: 'MARKET', type: 'BLACK_MARKET', tile: { x: 1, y: 0 } },
+    (entity) => ({
+      ...placeable(entity),
+      offering(...artifacts) {
+        entity.artifacts = artifacts
+      }
+    })
+  )
+
+// HILL_FORT; the tile is its entrance, the right of its two tiles.
+export const aHillFort = () =>
+  builder(
+    { id: 'hill-fort-1', kind: 'HILL_FORT', type: 'HILL_FORT', tile: { x: 1, y: 0 } },
+    placeable
+  )
+
+// UNIVERSITY; the tile is its entrance, third from the left on the bottom row of its 4 x 3 block.
+// With no skills set, it rolls its four on the first visit.
+export const aUniversity = () =>
+  builder(
+    { id: 'university-1', kind: 'UNIVERSITY', type: 'UNIVERSITY', tile: { x: 2, y: 2 } },
+    (entity) => ({
+      ...placeable(entity),
+      offering(...skills) {
+        entity.skills = skills
+      }
+    })
+  )
+
+export const aWarMachineFactory = () =>
+  builder(
+    {
+      id: 'war-machine-factory-1',
+      kind: 'WAR_MACHINE_FACTORY',
+      type: 'WAR_MACHINE_FACTORY',
+      tile: { x: 2, y: 2 }
+    },
+    placeable
+  )
+
+// The tile is its entrance, the right of its two tiles.
+export const aRefugeeCamp = () =>
+  builder(
+    { id: 'refugee-camp-1', kind: 'REFUGEE_CAMP', type: 'REFUGEE_CAMP', tile: { x: 1, y: 0 } },
+    placeable
+  )
 
 // The tile is the bottom-right corner of the obstacle's picture; its type is a key of the
 // scenario's own `obstacles` definitions.
@@ -271,6 +388,9 @@ export const anArtifactDefinition = () =>
       }
     })
   )
+
+export const aGrailDefinition = () =>
+  builder({ name: 'The Grail', description: 'Carry the Grail to a city.' })
 
 // slot: BALLISTA, AMMO_CART, FIRST_AID_TENT or CATAPULT, each war machine's own.
 export const aWarMachineDefinition = () =>
@@ -325,6 +445,13 @@ export const aSpellDefinition = () =>
       }
     })
   )
+
+// On day 2, once, for every player, unless told otherwise; an event of the scenario or of a town.
+export const aTimedEvent = (event = {}) => ({
+  day: 2,
+  message: 'A stranger was seen on the road.',
+  ...event
+})
 
 export const aScenario = () =>
   builder(

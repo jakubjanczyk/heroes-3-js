@@ -10,16 +10,18 @@ import {
 import { heroById } from '../../../game/heroes/state/hero-details.js'
 import { heroOwner, viewingPlayer } from '../../../game/state/queries.js'
 import {
-  APP_COMMAND_HERO_EXPERIENCE_GAIN_REQUESTED,
-  APP_FACT_HERO_EXPERIENCE_GAINED,
-  APP_FACT_HERO_LEVELED_UP,
-  APP_FACT_HERO_SECONDARY_SKILL_LEARNED,
   APP_FACT_WORLD_READY,
   APP_UI_INTERACTION_MODAL_CONFIRMED,
   APP_UI_NOTICE_OPENED,
   APP_UI_RESTORE_COMPLETED
 } from '../../events.js'
 import { defineModule } from '../../modules/shared/module-runtime.js'
+import {
+  APP_COMMAND_HERO_EXPERIENCE_GAIN_REQUESTED,
+  APP_FACT_HERO_EXPERIENCE_GAINED,
+  APP_FACT_HERO_LEVELED_UP,
+  APP_FACT_HERO_SECONDARY_SKILL_LEARNED
+} from '../events.js'
 import { primarySkillPicture } from '../presentation/primary-skill-icons.js'
 import { initialsOf } from '../presentation/secondary-skill-icon.js'
 

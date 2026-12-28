@@ -52,10 +52,27 @@ const artifactDefinitions = {
   THUNDER: anArtifactDefinition().withName("Titan's Thunder").withSpells(['TITAN_BOLT']).build()
 }
 
+const aSkillSpecialist = (name, skill, extra = {}) => ({
+  name,
+  heroClass: 'KNIGHT',
+  specialty: {
+    name: skill,
+    description: 'Receives a 5% per level bonus.',
+    secondarySkill: skill,
+    ...extra
+  }
+})
+
+const SORCERER = 'Sorcerer'
+const LEVEL_10_EXPERIENCE = 14700
+
 const gameDefinitions = {
   hero: readGameData('hero.json'),
   heroClasses: readGameData('hero-classes.json'),
-  heroes: readGameData('heroes.json'),
+  heroes: {
+    ...readGameData('heroes.json'),
+    SORCERER: aSkillSpecialist(SORCERER, 'SORCERY')
+  },
   secondarySkills: readGameData('secondary-skills.json'),
   monsters: readGameData('monsters.json'),
   spells: spellDefinitions,
@@ -380,5 +397,16 @@ describe('battle spells behavior', () => {
     await reloadBattle(scenario, { eventLog })
 
     expect(getBattleButton('Cast spell').disabled).toBe(true)
+  })
+
+  test('given a Sorcery specialist at level 10 with Basic Sorcery when the hero casts Magic Arrow then Sorcery adds 7.5%', async () => {
+    const hero = aCaster({ secondarySkills: [{ skill: 'SORCERY', level: 'BASIC' }] })
+      .withName(SORCERER)
+      .withExperience(LEVEL_10_EXPERIENCE)
+    const { user } = await startBattle(aFight({ hero }))
+
+    await castSpellAt(user, 'Magic Arrow', PIKEMEN_HEX)
+
+    expect(readCombatMessages().at(-1)).toMatch('The Magic Arrow does 32 damage.')
   })
 })

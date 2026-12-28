@@ -1,28 +1,43 @@
 import { heroOwner, selectedHeroIdOf, viewingPlayer } from '../../state/queries.js'
+import { borderGuardKey, playerHasKey } from '../border-guard.js'
+import { joinCreatures } from '../creature-recruitment.js'
 import { MAX_SECONDARY_SKILLS } from '../secondary-skills.js'
 import { hasSpellBook, maxLearnableSpellLevel } from '../spell-book.js'
 import { getHeroSpellPoints } from '../spell-points.js'
 import { heroById } from '../state/hero-details.js'
 import { resourcesOf } from '../state/kingdoms.js'
 import {
+  foughtObjectGuards,
   hasAnyoneBeenInside,
   hasBeenInside,
+  hasBoughtMapFromKind,
+  objectGuards,
   visitableValues,
   wasVisitedThisWeek
 } from '../state/map-objects.js'
 import { canAfford } from '../treasury.js'
-import { boxContentsGroups } from './box-contents.js'
+import {
+  bankTreasure,
+  describeLoot,
+  isBank,
+  rollBankArtifacts,
+  startingBankGuards,
+  strongestGuardsName
+} from './banks.js'
+import { ATTACKED_MESSAGE, contentsNotices } from './box-contents.js'
 import {
   choicesOf,
   describePrice,
   fillText,
   fillValues,
   isVisitableObject,
+  mapSoldBy,
   rollMissingValues,
   rollsPer,
   rollWeighted,
   visitableDefinition
 } from './definitions.js'
+import { completeQuest, questStatusText, visitQuestGiver } from './quests.js'
 import { describeRewards, gainsOf, spellPointsAtPercentOfMax } from './rewards.js'
 
 function hasLastingBonusFrom(state, heroId, entityType) {
@@ -41,6 +56,17 @@ const VISIT_LIMITS = Object.freeze({
   // A hero can't take a bonus while one from an object of the same kind lasts.
   whileBonusLasts: ({ state, heroId, entity }) => hasLastingBonusFrom(state, heroId, entity.type),
   oncePerGame: ({ state, entity }) => hasAnyoneBeenInside(state, entity.id),
+  oncePerPlayer: ({ state, heroId, entity, definitions }) =>
+    playerHasKey(
+      state,
+      heroOwner(state, heroId),
+      visitableDefinition(definitions, entity).key,
+      definitions
+    ),
+  oncePerPlayerOfKind: ({ state, heroId, entity }) =>
+    hasBoughtMapFromKind(state, entity.type, heroOwner(state, heroId)),
+  oncePerPlayerEach: ({ state, heroId, entity }) =>
+    hasBeenInside(state, entity.id, heroOwner(state, heroId)),
   oncePerWeek: ({ state, entity, entrance }) => wasVisitedThisWeek(state, entity.id, entrance),
   oncePerDayOfKind: ({ state, heroId, entity }) =>
     state.heroDetails[heroId]?.drankToday?.includes(entity.type) ?? false,
@@ -154,6 +180,12 @@ function foundValues(gains, definitions) {
 }
 
 function decide(definition, visitContext) {
+  if (isBank(definition) && hasUsed(definition, visitContext)) {
+    return refusal(
+      'visited',
+      withoutLastingBonus(everyVisitGains(definition, visitContext), visitContext)
+    )
+  }
   if (asksEveryVisit(definition)) {
     return { outcome: 'question', messageKey: 'offer', gains: [], cost: {}, rolledValues: {} }
   }
@@ -192,7 +224,13 @@ export function resolveVisit({ state, definitions, entity, heroId, random, entra
     return null
   }
 
+  if (entity.kind === 'EVENT') {
+    return eventAttacked(context) ?? setOff(context)
+  }
   const definition = visitableDefinition(definitions, entity)
+  if (definition.holdsQuest) {
+    return { rolledValues: {}, visits: definition.visits, ...visitQuestGiver(context) }
+  }
   const decision = decide(definition, context)
   const values = {
     ...context.values,
@@ -221,6 +259,9 @@ function valuesSeenBy(context, definition, player) {
   return { ...context, values: { ...context.values, ...Object.fromEntries(hidden) } }
 }
 
+const givesSomething = ({ rewards, choices, rewardChances, holdsContents, bank }) =>
+  Boolean(rewards || choices || rewardChances || holdsContents || bank)
+
 // What a visit would offer the hero, without rolling anything: the choices of rewards, each
 // as its gains, or none for an object with no choice; the rewards as the object's data has them,
 // with the values known so far (to `seenBy`, when given), and the price; null when the hero would
@@ -229,7 +270,7 @@ export function visitOffer({ state, definitions, entity, heroId, treasury, seenB
   const definition = visitableDefinition(definitions, entity)
   const known = contextOf({ state, definitions, entity, heroId, treasury })
   const context = known && valuesSeenBy(known, definition, seenBy)
-  if (!context || refusalOf(definition, context)) {
+  if (!context || !givesSomething(definition) || refusalOf(definition, context)) {
     return null
   }
   const filled = (rewards) => (rewards ?? []).map((reward) => fillValues(reward, context.values))
@@ -241,26 +282,44 @@ export function visitOffer({ state, definitions, entity, heroId, treasury, seenB
   }
 }
 
+const rewardsBought = (definition) => definition.rewards ?? (mapSoldBy(definition) ? [] : null)
+
 // The rewards for the choice the player picked, or for saying yes; null when the hero can't
 // take them any more.
 export function resolveAcceptedOffer({ state, definitions, entity, heroId, choice, random }) {
   const context = contextOf({ state, definitions, entity, heroId, random })
-  const definition = visitableDefinition(definitions, entity)
-  if (context && definition.holdsContents) {
-    return opened(definition, context)
+  if (!context) {
+    return null
   }
-  if (context && asksEveryVisit(definition)) {
+  if (entity.kind === 'EVENT') {
+    return { ...setOff(context, { saysMessage: false }), usesUp: true }
+  }
+  return acceptedFrom(visitableDefinition(definitions, entity), context, choice)
+}
+
+function acceptedFrom(definition, context, choice) {
+  if (definition.holdsQuest) {
+    return completeQuest(context)
+  }
+  if (isBank(definition)) {
+    return bankAttacked(definition, context) ?? looted(definition, context)
+  }
+  if (definition.holdsContents) {
+    return attacked(context) ?? opened(definition, context)
+  }
+  if (asksEveryVisit(definition)) {
     return searched(definition, context)
   }
-  if (!context || hasUsed(definition, context)) {
+  if (hasUsed(definition, context)) {
     return null
   }
   const cost = costOf(definition, context.values)
-  const rewards = choice === null ? definition.rewards : definition.choices?.[Number(choice)]
+  const soldMap = mapSoldBy(definition)
+  const rewards = choice === null ? rewardsBought(definition) : definition.choices?.[Number(choice)]
   if (!rewards || !canPay(context, cost)) {
     return null
   }
-  return { cost, gains: gainsOf(rewards, context), visits: definition.visits }
+  return { cost, gains: gainsOf(rewards, context), visits: definition.visits, soldMap }
 }
 
 function withoutLastingBonus(gains, { state, heroId, entity }) {
@@ -292,23 +351,96 @@ function searched(definition, context) {
   }
 }
 
+// A box with guards left is fought for first; it opens once they are beaten.
+function attacked({ state, entity }) {
+  const guards = objectGuards(state, entity.id)
+  if (guards.length === 0) {
+    return null
+  }
+  return { outcome: 'attacked', guards, message: ATTACKED_MESSAGE }
+}
+
+function eventAttacked(context) {
+  const attack = attacked(context)
+  return attack && { ...attack, message: context.entity.message ?? attack.message }
+}
+
+export function bankGuardsLeft({ state, definitions, entity }) {
+  const definition = visitableDefinition(definitions, entity)
+  return (
+    foughtObjectGuards(state, entity.id) ??
+    startingBankGuards(definition, visitableValues(state, entity.id), definitions)
+  )
+}
+
+// A bank's guards fight as soon as the hero says yes.
+function bankAttacked(_definition, context) {
+  const guards = bankGuardsLeft(context)
+  return guards.length > 0 ? { outcome: 'attacked', guards, fightsAtOnce: true } : null
+}
+
+function joiningCreatures(heroArmy, creatures) {
+  const { army, joined } = joinCreatures(heroArmy, creatures)
+  return joined.length > 0 ? [{ type: 'creatures', army, joined }] : []
+}
+
+// The beaten bank gives its treasure once; the message names the guards by their strongest stack.
+function looted(definition, context) {
+  if (hasUsed(definition, context)) {
+    return null
+  }
+  const { values, definitions, hero } = context
+  const rolled = bankTreasure(definition, values)
+  const treasure = { ...rolled, artifacts: rollBankArtifacts(rolled.artifacts, context) }
+  const gains = [
+    { type: 'resources', resources: treasure.resources },
+    ...joiningCreatures(hero.army, treasure.creatures),
+    ...treasure.artifacts.map((artifact) => ({ type: 'artifact', artifact }))
+  ]
+  const found = {
+    ...values,
+    guards: strongestGuardsName(startingBankGuards(definition, values, definitions), definitions),
+    loot: describeLoot(treasure, definitions)
+  }
+  return {
+    cost: {},
+    gains,
+    visits: definition.visits,
+    usesUp: true,
+    message: fillText(definition.messages?.gives, definition, found, definitions)
+  }
+}
+
+function contentsNoticesOf(context) {
+  const { state, heroId, entity } = context
+  return contentsNotices(entity.contents, context, resourcesOf(state, heroOwner(state, heroId)))
+}
+
 // What opening an object that holds what the map put in it gives: each group of what it holds
 // comes with its own message, and the object is gone.
 function opened(definition, context) {
-  const { state, heroId, entity, hero } = context
-  const treasury = resourcesOf(state, heroOwner(state, heroId))
-  const groups = boxContentsGroups(entity.contents, context, treasury)
-  const values = { ...context.values, hero: hero.name }
+  const found = contentsNoticesOf(context)
+  const notices = found.length > 0 ? found : [{ message: definition.messages?.empty, gains: [] }]
   return {
     cost: {},
-    gains: groups.flatMap(({ gains }) => gains),
+    gains: notices.flatMap(({ gains }) => gains),
     visits: definition.visits,
     usesUp: true,
     removesEntity: true,
-    notices: groups.map(({ messageKey, gains }) => ({
-      message: fillText(definition.messages?.[messageKey], definition, values, context.definitions),
-      gains
-    }))
+    notices
+  }
+}
+
+// An event tile says its own message first, unless its guards came after it, then what it gives.
+function setOff(context, { saysMessage = true } = {}) {
+  const message = saysMessage && context.entity.message
+  const found = contentsNoticesOf(context)
+  return {
+    outcome: 'given',
+    rolledValues: {},
+    cost: {},
+    gains: found.flatMap(({ gains }) => gains),
+    notices: [...(message ? [{ message, gains: [] }] : []), ...found]
   }
 }
 
@@ -344,23 +476,43 @@ function statusTextOf(state, entity, definition, definitions) {
   return fillText(definition.statusText, definition, values, definitions)
 }
 
+const VISITED_BY_PLAYER = Object.freeze({
+  oncePerGame: ({ state, player, entity }) => hasBeenInside(state, entity.id, player),
+  oncePerPlayer: ({ state, player, definition, definitions }) =>
+    playerHasKey(state, player, definition.key, definitions),
+  oncePerPlayerOfKind: ({ state, player, entity }) =>
+    hasBoughtMapFromKind(state, entity.type, player),
+  oncePerPlayerEach: ({ state, player, entity }) => hasBeenInside(state, entity.id, player)
+})
+
+const visitedLabel = (visited) => (visited ? '(Visited)' : '(Not visited)')
+
 // What the status bar and popup add to the object's name: whether the player's selected hero
 // has used it, or the object's own text once a hero of the player has been inside.
 export function visitedText(state, entity, definitions) {
+  if (entity?.kind === 'BORDER_GUARD') {
+    const key = borderGuardKey(entity, definitions)
+    return visitedLabel(playerHasKey(state, viewingPlayer(state), key, definitions))
+  }
   if (!isVisitableObject(entity)) {
     return null
   }
 
   const definition = visitableDefinition(definitions, entity)
+  if (definition.holdsQuest) {
+    return questStatusText(state, entity, definitions)
+  }
   if (definition.statusText) {
     return statusTextOf(state, entity, definition, definitions)
   }
-  if (definition.visits === 'oncePerGame') {
-    return hasBeenInside(state, entity.id, viewingPlayer(state)) ? '(Visited)' : '(Not visited)'
+  const player = viewingPlayer(state)
+  const visitedByPlayer = VISITED_BY_PLAYER[definition.visits]
+  if (visitedByPlayer) {
+    return visitedLabel(visitedByPlayer({ state, player, entity, definition, definitions }))
   }
-  const heroId = selectedHeroIdOf(state, viewingPlayer(state))
+  const heroId = selectedHeroIdOf(state, player)
   if (!heroId || !LIMITS_OF_EACH_HERO.includes(definition.visits)) {
     return null
   }
-  return hasUsed(definition, { state, heroId, entity }) ? '(Visited)' : '(Not visited)'
+  return visitedLabel(hasUsed(definition, { state, heroId, entity }))
 }

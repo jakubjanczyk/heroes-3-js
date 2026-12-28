@@ -9,7 +9,7 @@ function property(props, key) {
   return props.get(`--${key}`)?.toString().trim() || ''
 }
 
-registerPaint(
+globalThis.registerPaint(
   'castle-site',
   class {
     static get inputProperties() {
@@ -24,7 +24,7 @@ registerPaint(
     }
   }
 )
-registerPaint(
+globalThis.registerPaint(
   'castle-valley',
   class {
     static get inputProperties() {
@@ -36,7 +36,7 @@ registerPaint(
     }
   }
 )
-registerPaint(
+globalThis.registerPaint(
   'castle-court',
   class {
     paint(ctx, size) {
@@ -46,7 +46,7 @@ registerPaint(
   }
 )
 
-registerPaint(
+globalThis.registerPaint(
   'castle-creature',
   class {
     static get inputProperties() {
@@ -60,7 +60,7 @@ registerPaint(
   }
 )
 const objects = { MILL: [40, 48], SAILS: [40, 40], FIRE: [28, 28], MINE: [96, 56] }
-registerPaint(
+globalThis.registerPaint(
   'castle-object',
   class {
     static get inputProperties() {

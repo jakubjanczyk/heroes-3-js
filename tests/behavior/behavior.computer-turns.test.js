@@ -8,6 +8,7 @@ import {
   expectResourceNotPresent,
   expectResourcePresent,
   getDwellingEntity,
+  getGarrisonEntity,
   getHeroEntity,
   getMapViewCentreTile,
   getMineEntity,
@@ -37,7 +38,20 @@ import {
   waitMs
 } from './app.utils.js'
 import { loadAppStyles } from './app-styles.js'
-import { aDwelling, aHero, aMine, aMonster, aResource, aScenario, aTown } from './builders.js'
+import {
+  aBonusObject,
+  aDwelling,
+  aGarrison,
+  aHero,
+  aMine,
+  aMonster,
+  aResource,
+  aScenario,
+  aTown,
+  aTownDefinition,
+  WALKER
+} from './builders.js'
+import { queryGarrisonWindow } from './garrison-window.utils.js'
 import { clickHeroInHeroList } from './hero-screen.utils.js'
 import { openTavern, openThievesGuild, readThievesGuildRanking } from './town-screen.utils.js'
 
@@ -135,6 +149,50 @@ describe('computer turns behavior', () => {
 
     expectHeroAt(15, 0, 'hero-2')
     expectResourcePresent('pile')
+  })
+
+  test("a blue hero walks through blue's own garrison", async () => {
+    const { user } = await setupApp(
+      aRowScenario(
+        aBlueHero(15),
+        aGarrison()
+          .ownedBy('blue')
+          .withCreatures([{ creature: WALKER, count: 1 }])
+          .at(17, 0),
+        aPile('pile', 19)
+      )
+    )
+
+    await endTurn(user)
+
+    expectHeroAt(18, 0, 'hero-2')
+    expectResourceNotPresent('pile')
+  })
+
+  test("a blue hero who stops on blue's own garrison opens no window", async () => {
+    const lastTileOfTheDay = 13
+    const { user } = await setupApp(
+      aRowScenario(
+        aBlueHero(28),
+        aGarrison().ownedBy('blue').at(lastTileOfTheDay, 0),
+        aPile('pile', 3)
+      )
+    )
+
+    await endTurn(user)
+
+    expectHeroAt(lastTileOfTheDay, 0, 'hero-2')
+    expect(queryGarrisonWindow()).toBeNull()
+  })
+
+  test("a blue hero walking through the player's empty garrison takes it", async () => {
+    const { user } = await setupApp(
+      aRowScenario(aBlueHero(15), aGarrison().ownedBy('red').at(17, 0), aPile('pile', 19))
+    )
+
+    await endTurn(user)
+
+    expect(readOwnerFlags(getGarrisonEntity())).toEqual(['Blue player flag'])
   })
 
   // Both heroes are five tiles from the pile; blue plays before tan.
@@ -699,6 +757,24 @@ describe('computer heroes exploring behavior', () => {
     expectHeroAt(10, 0, 'hero-2')
   })
 
+  test('a blue hero explores rather than going to an object that gives nothing', async () => {
+    const { user } = await setupApp(
+      anExploringRowScenario(
+        aBlueHero(25),
+        aBonusObject().withType('EMPTY_HUT').at(28, 0)
+      ).withDefinitions({
+        ...goldDefinitions,
+        bonusObjects: {
+          EMPTY_HUT: { name: 'Empty Hut', visits: 'always', messages: { gives: 'Nobody is in.' } }
+        }
+      })
+    )
+
+    await endTurn(user)
+
+    expectHeroAt(10, 0, 'hero-2')
+  })
+
   // Blue sees the pile at 17 once at 20, and picks it up from 18.
   test('a blue hero finds a pile hidden from blue while exploring and picks it up', async () => {
     const { user } = await setupApp(anExploringRowScenario(aBlueHero(25), aPile('pile', 17)))
@@ -824,5 +900,42 @@ describe('computer heroes exploring behavior', () => {
     await endTurn(user)
 
     expect(isTileExplored(12, 0)).toBe(false)
+  })
+
+  test("a blue hero no longer goes for a pile within the radius of the player's town that covers the land", async () => {
+    const outOfSightOfTheKnownPile = 20
+    const exploredAwayFromTheCover = 35
+    const { user } = await setupApp(
+      aScenario()
+        .withSize(60)
+        .withFogOfWar(true)
+        .withEntities(
+          aHero().at(59, 0),
+          aTown().ownedByPlayer().withBuildings(['SHROUD']).withGarrison(TOO_STRONG).at(0, 0),
+          aBlueHero(9),
+          aPile('known-pile', 4),
+          aPile('pile-1', 13),
+          aPile('pile-2', 16),
+          aPile('pile-3', 19),
+          aPile('pile-4', 21)
+        )
+        .withDefinitions({
+          ...goldDefinitions,
+          towns: {
+            CASTLE: aTownDefinition()
+              .withBuildings({
+                SHROUD: { name: 'Shroud', cost: { GOLD_PILE: 1000 }, coversRadius: 5 }
+              })
+              .build()
+          }
+        })
+    )
+    await endTurn(user)
+    expectHeroAt(outOfSightOfTheKnownPile, 0, 'hero-2')
+
+    await endTurn(user)
+
+    expectHeroAt(exploredAwayFromTheCover, 0, 'hero-2')
+    expectResourcePresent('known-pile')
   })
 })

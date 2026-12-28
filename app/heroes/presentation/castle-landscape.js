@@ -90,7 +90,7 @@ function hillsideClip(edge, left, top, width, height) {
 }
 
 export function castleGround(buildings, visible) {
-  const active = visible.map(({ buildingId }) => castleSite(buildingId))
+  const active = visible.map(({ buildingId }) => buildingId)
   connectTowers(buildings.parentElement.querySelector('.castle-landscape'), active)
   for (const [kind, [left, top, width, height, depth]] of Object.entries(foreground)) {
     const layer = terrainLayer(buildings.ownerDocument, kind, left, top, width, height)
@@ -103,14 +103,20 @@ export function castleSite(buildingId) {
   return Object.hasOwn(sites, buildingId) && buildingId
 }
 
-export function castleBuilding(document, buildingId) {
+export function castleBuilding(document, buildingId, x, y) {
+  const button = document.createElement('button')
+  button.type = 'button'
   const art = castleSite(buildingId)
+  if (!art) {
+    // Match the other towns' 40-unit placeholder on the 1000-wide Castle landscape.
+    button.style.left = `${x * 1.25}px`
+    button.style.top = `${y * 1.25}px`
+    return button
+  }
   const [center, ground, width, height] = sites[art]
   const left = Math.round(center - width / 2)
   const top = ground - height
   const edge = hillside[art === 'CITADEL' ? 'FORT' : baseSite(art)]
-  const button = document.createElement('button')
-  button.type = 'button'
   button.dataset.castleArt = art
   button.style.clipPath = hillsideClip(edge, left, top, width, height)
   button.style.zIndex = String(art === 'BROTHERHOOD_OF_THE_SWORD' ? sites.TAVERN[1] - 1 : ground)

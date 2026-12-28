@@ -38,3 +38,35 @@ export function dbClear(db, storeName) {
   const request = transaction.objectStore(storeName).clear()
   return requestToPromise(request)
 }
+
+// Runs every write `work` makes in one transaction: all of them are kept, or none.
+export function dbWriteTogether(db, storeNames, work) {
+  return new Promise((resolve, reject) => {
+    const transaction = db.transaction(storeNames, 'readwrite')
+    transaction.oncomplete = () => resolve()
+    transaction.onabort = () => {
+      reject(transaction.error ?? new Error('IndexedDB transaction aborted'))
+    }
+    try {
+      work(transaction)
+    } catch (error) {
+      transaction.abort()
+      reject(error)
+    }
+  })
+}
+
+export function dbReplaceAll(db, storeName, values) {
+  return dbWriteTogether(db, storeName, (transaction) => {
+    const store = transaction.objectStore(storeName)
+    store.clear()
+    for (const value of values) {
+      store.add(value)
+    }
+  })
+}
+
+export function dbGet(db, storeName, key) {
+  const transaction = db.transaction(storeName, 'readonly')
+  return requestToPromise(transaction.objectStore(storeName).get(key))
+}

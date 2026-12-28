@@ -197,11 +197,17 @@ As in H3: a one-line status bar between the map and the resource bar. Text only,
 - [x] Hovering a hero or town in the lists, a resource in the resource bar or the date names it; a right click shows the hero's or town's box, or the resource's or date's help popup. See `docs/notes/2026-12-03-adventure-panel-help.md`. The resource bar's income popup waits for 3.2's income items
 
 ### 2.6 Kingdom Overview Screen
-The full screen behind the Kingdom overview button (shown disabled since 1.3); the info box's small overview is 2.4b.
-- [ ] Every hero of the player in a row: portrait, primary skills, morale, luck, spell points, secondary skills, army and artifacts
-- [ ] Every town in a row: picture, name, income, its garrison and visiting hero, the creatures it can recruit
-- [ ] The player's mines by resource, the daily income of each resource and the gold total
-- [ ] Clicking a hero or town opens its screen
+The full screen behind the Kingdom overview button (shown disabled since 1.3); the info box's small overview is 2.4b. In seven parts. See `docs/notes/2026-12-25-kingdom-overview.md`.
+- [x] 2.6.1 The heroes: the button or K opens the screen, a row for each hero with portrait, primary skills, morale, luck, experience, spell points, specialty, secondary skills and army; clicking a hero opens the hero screen
+- [x] 2.6.2 What a hero's row explains: status bar texts, a message on a click and a popup on a right click or a held finger for skills, specialty, experience, spell points, morale and luck, and the creatures' popups
+- [x] 2.6.3 The heroes' artifacts: a line in each row with the equipped ones, the miscellaneous ones (war machines and spell book too) or the backpack, by three buttons; their descriptions, the backpack's arrows, and the spell book opening on a click
+- [ ] 2.6.4 The towns, in place of the heroes, in three parts:
+  - [x] 2.6.4a The list: two buttons switch between heroes and towns; a row for each town with picture, name, hall, fort, gold a day, its garrison and visiting hero; clicking the picture opens the town
+  - [ ] 2.6.4b The creatures: each dwelling's growth and the creatures it has for hire; clicking either recruits them
+  - [ ] 2.6.4c What a town's row explains: status bar texts and right-click popups; the visiting hero's screen on a click
+- [ ] 2.6.5 The player's mines by kind and the gold a day
+- [ ] 2.6.6 Controlled locations: the player's dwellings and garrisons, by kind
+- [ ] 2.6.7 Moving creatures and artifacts from the overview, also between heroes; combining artifacts and taking them apart there; the hero screen while the right button is held on a portrait
 
 ---
 
@@ -327,6 +333,14 @@ The H3 hero screen, laid out as the game's; see `docs/notes/2026-10-23-hero-scre
 - [ ] Hero specialty: unique bonus (e.g. "+1 Attack per level", "Archery specialist")
   - [ ] Every hero's specialty in the data, by kind: a creature (bonus growing with level), a secondary skill, a spell, a resource a day, a primary skill per level, a war machine (5.11), speed; each kind built once, so a hero is only data
   - [ ] Shown in the hero screen's specialty frame and its right-click popup
+  - In parts; see `docs/notes/2026-12-13-hero-specialties.md`:
+    - [x] 4.4.1 The specialty shown in the hero screen (name, "View Special Ability Info", its description on right-click and in a message on click), and the heroes with +350 gold or +1 of a rare resource a day
+    - [x] 4.4.2 Creature specialties: Attack and Defense growing with the hero's level, +1 Speed; the Ballista ones
+    - [x] 4.4.3 Secondary skill specialties: +5% of the skill per level for Offense, Archery, Armorer, Resistance, Logistics, Intelligence, Sorcery, Eagle Eye, Necromancy, Estates and Mysticism, with the Mysticism heroes' extra spell point; First Aid with the First Aid Tent's skill (5.11), Navigation with boats (7.10); see `docs/notes/2026-12-13-hero-specialties.md`, 4.4.3
+    - [x] 4.4.4 Spell specialties; Adela's Bless, Melodia's and Daremyth's Fortune
+      - [x] 4.4.4a Spells that do more by level: damage spells, Cure and Hypnotize, by the hero's level over the target's
+      - [x] 4.4.4b Spells with extra points: Haste, Prayer, Weakness, Precision, Stone Skin, Bloodlust, Slayer by the target's level; Adela's Bless; the Fortune heroes' +3 luck
+    - [x] 4.4.5 First Aid specialty (Rion, Gem, Verdish): the First Aid Tent heals up to 5% more per hero level when the hero has First Aid; see `docs/notes/2026-12-13-hero-specialties.md`, 4.4.5
 - [ ] Hero biography text (flavor)
 - [ ] Multiple hero types defined in hero data files
 
@@ -355,6 +369,7 @@ See `docs/notes/2026-10-25-heroes-meeting.md`.
 - [x] The arrow under each slot sends that stack to the other hero; move all left, move all right and swap armies buttons
 - [ ] Status bar texts and right-click popups over the rest of the screen
 - [ ] Dragging stacks between heroes, later
+- [ ] The View Quest Log button beside each hero (7.14.7 builds the log)
 
 #### 4.5.4 Tavern: hiring heroes
 See `docs/notes/2026-10-25-tavern.md`.
@@ -366,7 +381,7 @@ See `docs/notes/2026-10-25-tavern.md`.
 - [x] Only the two heroes offered at the start of a week bring a starting army; a hero who takes a hired one's place brings a single first-level creature
 - [ ] Heroes of the other classes and factions; at the start of each week the left-most hero is of the faction the player started as, whichever tavern it is
 - [x] The Thieves' Guild button opens the Thieves' Guild (8.1.17)
-- [ ] Rumours about the other players and the Grail (8.1, 7.x)
+- [x] Rumours about the other players (6.2); those about the Grail come with 7.11
 
 #### 4.5.5 A defeated hero
 See `docs/notes/2026-10-26-defeated-hero.md`.
@@ -744,7 +759,7 @@ In three parts.
 #### 5.8 later
 - [x] The Resistance skill's chance a hostile spell fails on a stack: the player's spells on an enemy hero's army, and on the player's own stacks in the player's own area spells (8.1.7b). Against enemies that cast, it comes with them (8.3, 6.5)
 - [ ] Destroy Undead (planned in `docs/notes/2026-11-01-casting-in-battle.md`): not aimed, it hits every undead stack on both sides; "That spell will affect no one!" with no undead; its own combat log line
-- [ ] Fire Wall, Force Field, Quicksand, Land Mine and Remove Obstacle, with obstacles on the battlefield (5.3), and Expert Dispel clearing them; Earthquake with sieges (5.10)
+- [ ] Fire Wall, Force Field, Quicksand, Land Mine and Remove Obstacle, with obstacles on the battlefield (5.3), and Expert Dispel clearing them; Earthquake with sieges (5.10); Luna's specialty doubles Fire Wall's damage (6.5.27)
 - [ ] The four Summon Elemental spells, Resurrection and Animate Dead, with the elementals and the dead counted; a computer hero weighs them as 5.7b.5c weighs Cure, Clone and Sacrifice (`docs/notes/2026-11-27-smarter-combat-ai.md`)
   - First split the Pit Lords' `summonDemons` (`game/heroes/battle.js`, 6.5.8e): a general `addSummonedStack(battle, { side, creature, count, hex, permanent })` that puts a new stack on the battlefield with its side's traits, which the elementals use with `permanent: false`, and the corpse part (which corpses, the Demons taking the corpse's slot) calling it
 - [ ] Enemy heroes casting, and the combat AI and Auto combat casting (8.1, 5.7b)
@@ -797,7 +812,7 @@ The Ballista, the Ammo Cart, the First Aid Tent and the Catapult, and placing th
 - [x] 5.11.4 **First Aid Tent**: heals a stack's top creature on its turn after the Ballista's, by 1–25; First Aid aims it and heals up to 50, 75 or 100 (4.7)
 - [x] 5.11.5 **Ammo Cart**: the hero's shooters never run out of shots while it stands
 - [x] 5.11.6 Bought at the town's Blacksmith (6.2), in its recruit window: one of the town's war machine, none when the hero has it; a standing war machine adds half its price to the surrender price
-- [ ] The War Machine Factory on the map (7.16), and the war machine specialties (4.4)
+- [x] The War Machine Factory on the map (7.16.5); the war machine specialties are built (4.4.2 the Ballista, 4.4.5 the First Aid Tent)
 - [x] 5.11.7 **Tactics**: a hero with Tactics places their stacks before the first round, in their side's first 3, 5 or 7 columns, each level of the enemy hero's Tactics cancelling one of theirs; Next and End Tactics Phase in the bar; Retreat and Surrender allowed, no spells; in sieges too (4.7)
 
 ---
@@ -835,7 +850,7 @@ See `docs/notes/2026-10-21-town-buildings.md`.
   - Citadel: moat + tower, +50% creature growth
   - Castle: 2 towers, +100% creature growth (replaces the Citadel's +50%, doesn't add to it)
 - [ ] **Tavern**: recruit heroes, +1 morale to visiting hero
-  - [ ] Rumours: the tavern window shows a rumour of the week, from the game's list or the scenario's own
+  - [x] Rumours, in one part: the rumour of the week is one from the game's list, one of the scenario's own, or a hint about the player with the strongest army, the highest income or the most artifacts; see `docs/notes/2026-10-25-tavern.md`, "Rumours". The hint about the most obelisks and those about the Grail come with 7.11
 - [x] **Marketplace**: trade resources (exchange ratios depend on marketplace count), 7.16.1
   - [ ] Giving resources to another player, with hot-seat (8.2)
 - [x] **Resource Silo**: provides +1 of a specific resource per day (faction-dependent)
@@ -905,11 +920,11 @@ Stages, one PR each, done in this order:
 - [x] Split a stack (Shift+click, or the Split button, onto an empty slot or a stack of the same creature, then pick the counts); see `docs/notes/2026-10-23-stack-splitting.md`
 
 #### 6.3 later
-- [ ] Upgrading creatures already in an army (Upg. dwelling + Hill Fort)
+- [x] Upgrading creatures already in an army (Upg. dwelling + Hill Fort)
 - [ ] "Week of the X" (+5 growth) and plague weeks, in two parts; see `docs/notes/2026-12-03-special-weeks-and-months.md`
   - [x] 6.3.5 Special weeks: every week named in a window, a creature's week giving its town dwellings +5
   - [x] 6.3.6 Special months: a creature's month doubling its town dwellings, the Plague halving them all
-- [ ] Growth from the Grail (+1 per flagged map dwelling is 7.4.4)
+- [x] Growth from the Grail (+1 per flagged map dwelling is 7.4.4)
 
 ### 6.4 Town Garrison
 - [x] Town has its own garrison (7 creature stacks, independent of visiting hero) (6.3.1)
@@ -973,13 +988,38 @@ In parts. See `docs/notes/2026-11-24-town-factions.md`.
   - [x] 6.5.16b The Harpies' strike and return
   - [x] 6.5.16c The Medusas' Stone Gaze, and the Troglodytes' immunity to it
   - [x] 6.5.16d The Scorpicores' Paralyzing Venom
-- [ ] 6.5.17 Dungeon's town, in two parts; see `docs/notes/2026-11-24-town-factions.md`, 6.5.17:
+- [x] 6.5.17 Dungeon's town, in two parts; see `docs/notes/2026-11-24-town-factions.md`, 6.5.17:
   - [x] 6.5.17a Dungeon's town and its buildings: its dwellings, Hall, Mage Guild to level 5 with its spell odds, the boiling oil moat and arrow towers, the Mushroom Rings, Mana Vortex and Academy of Battle Scholars, and the Portal of Summoning offering a creature from one of the owner's flagged dwellings each week
-  - [ ] 6.5.17b Dungeon's town picture: its backdrop, its buildings' art and its Mage Guild window
-- [ ] 6.5.19 Stronghold's creatures, in three parts; see `docs/notes/2026-12-08-stronghold-creatures.md`:
+  - [x] 6.5.17b Dungeon's town picture: its backdrop, its buildings' art and its Mage Guild window; see `docs/notes/2026-11-24-town-factions.md`, 6.5.17b
+- [x] 6.5.18 Dungeon's heroes and hero classes (Overlords and Warlocks), its seven map dwellings and the tavern's Dungeon odds; see `docs/notes/2026-11-24-town-factions.md`, 6.5.18
+- [x] 6.5.19 Stronghold's creatures, in three parts; see `docs/notes/2026-12-08-stronghold-creatures.md`:
   - [x] 6.5.19a The fourteen creatures with the abilities the battle already reads, the Ogre Magi's Bloodlust, and the Behemoths ignoring 40% / 80% of their target's Defense
-  - [ ] 6.5.19b The Thunderbirds' lightning strike
-  - [ ] 6.5.19c The Cyclopes battering the walls in a siege
+  - [x] 6.5.19b The Thunderbirds' lightning strike: a 20% chance after their attack of 10 damage per Thunderbird; see `docs/notes/2026-12-08-stronghold-creatures.md`, 6.5.19b
+  - [x] 6.5.19c The Cyclopes battering the walls in a siege
+- [x] 6.5.20 Stronghold's town, in four parts; see `docs/notes/2026-11-24-town-factions.md`, 6.5.20:
+  - [x] 6.5.20a Stronghold's town and its buildings: its dwellings, Hall, Mage Guild to level 3 with its spell odds, the wooden spikes moat and arrow towers, the Mess Hall, Hall of Valhalla, the Blacksmith's Ammo Cart and the Ballista Yard selling the Ballista
+  - [x] 6.5.20b The Escape Tunnel: a hero defending the town may retreat (not surrender); the attacker then takes the town; the computer's hero may flee its town too; see `docs/notes/2026-11-24-town-factions.md`, 6.5.20b
+  - [x] 6.5.20c The Freelancer's Guild: a visiting hero sells creatures for resources, at a share of their gold cost set by the Marketplaces owned; see `docs/notes/2026-11-24-town-factions.md`, 6.5.20c
+  - [x] 6.5.20d Stronghold's town picture: its backdrop, its buildings' art and its Mage Guild window
+- [x] 6.5.21 Stronghold's heroes and hero classes (Barbarians and Battle Mages), its seven map dwellings and the tavern's Stronghold odds; see `docs/notes/2026-11-24-town-factions.md`, 6.5.21
+- [x] 6.5.22 Fortress's creatures, in four parts; see `docs/notes/2026-12-13-fortress-creatures.md`:
+  - [x] 6.5.22a The fourteen creatures with the abilities the battle already reads (the Basilisks' Stone Gaze among them), and the Hydras attacking all adjacent enemies
+  - [x] 6.5.22b The Serpent Flies dispelling their target's beneficial spells, and the Dragon Flies' Weakness; see `docs/notes/2026-12-13-fortress-creatures.md`, 6.5.22b
+  - [x] 6.5.22c The Mighty Gorgons' Death Stare: after their hit or strike back, each Gorgon a 10% chance to kill one creature, at most a tenth of the stack rounded up; see `docs/notes/2026-12-13-fortress-creatures.md`, 6.5.22c
+  - [x] 6.5.22d The Wyvern Monarchs' poison: a 30% chance after their hit or strike back to lower the target's health by 10% a round for three rounds, removed only by Cure; see `docs/notes/2026-12-13-fortress-creatures.md`, 6.5.22d
+- [x] 6.5.23 Fortress's town, in two parts; see `docs/notes/2026-11-24-town-factions.md`, 6.5.23:
+  - [x] 6.5.23a Fortress's town and its buildings: its dwellings, Hall, Mage Guild to level 3 with its spell odds, the two-hex tar moat (90 damage) and arrow towers, the Captain's Quarters, Cage of Warlords, Glyphs of Fear and Blood Obelisk, and the Blacksmith's First Aid Tent
+  - [x] 6.5.23b Fortress's town picture: its backdrop, its buildings' art and its Mage Guild window
+- [x] 6.5.24 Fortress's heroes and hero classes (Beastmasters and Witches) with their specialties, its seven map dwellings and the tavern's Fortress odds; see `docs/notes/2026-11-24-town-factions.md`, 6.5.24
+- [x] 6.5.25 Conflux's creatures, in three parts; see `docs/notes/2026-12-17-conflux-creatures.md`:
+  - [x] 6.5.25a The fourteen creatures with the abilities the battle already reads (flying, shooting, attacking all adjacent, breath, fire and spell immunities, the elementals' Protection spells)
+  - [x] 6.5.25b The elementals' damage rules: double damage from the spells they are vulnerable to and against their opposite elementals, the Psychic and Magic Elementals' half damage against immune creatures
+  - [x] 6.5.25c The Phoenixes' Rebirth: a killed stack comes back once a battle with a fifth of the count it started with, and each one left over a 20% chance; see `docs/notes/2026-12-17-conflux-creatures.md`, 6.5.25c
+- [x] 6.5.26 Conflux's town, in three parts; see `docs/notes/2026-11-24-town-factions.md`, 6.5.26:
+  - [x] 6.5.26a Conflux's town and its buildings: its dwellings, Hall, Mage Guild to level 5 with its spell odds, the Castle's moat (70 damage) and arrow towers, the Garden of Life, and the Blacksmith's Ballista
+  - [x] 6.5.26b The Magic University: a hero in the town buys Air, Fire, Earth or Water Magic for 2000 gold, with the University window (7.16); see `docs/notes/2026-12-20-magic-university.md`
+  - [x] 6.5.26c Conflux's town picture: its backdrop, its buildings' art and its Mage Guild window; see `docs/notes/2026-11-24-town-factions.md`, 6.5.26c
+- [x] 6.5.27 Conflux's heroes and hero classes (Planeswalkers and Elementalists), with the fixed creature, Magic Arrow and Disrupting Ray specialties, its seven map dwellings and the tavern's Conflux odds; see `docs/notes/2026-11-24-town-factions.md`, 6.5.27
 - [ ] Then each faction in three parts (its creatures; its town, special buildings, Mage Guild and walls; its heroes and map dwellings), in the order Rampart, Tower, Inferno, Necropolis, Dungeon, Stronghold, Fortress, Conflux
 - [ ] Each faction has unique buildings, creatures, and town view
 - [ ] Minimum viable: **Castle** faction fully implemented
@@ -1202,32 +1242,46 @@ See `docs/notes/2026-10-30-combination-artifacts.md`.
 - [ ] A beaten hero's artifacts going to the winner (4.5.5, needs enemy heroes)
 
 ### 7.9 Map Portals & Teleporters
-- [ ] **Monolith One-Way Entrance/Exit**: teleport between paired locations
-- [ ] **Monolith Two-Way**: bidirectional teleport
-- [ ] **Subterranean Gate**: travel between surface and underground layers
-- [ ] **Whirlpool**: random teleport on water (sea)
-- [ ] Portal pairing defined in scenario JSON
-- [ ] Stepping on entrance teleports hero to exit (costs movement points)
+See `docs/notes/2026-12-25-monoliths.md`.
+- [x] 7.9.1 **Monoliths**: a One Way Entrance takes a hero to an Exit of its set, a Two Way one to another of its set, at random when there are several; the trip costs no movement points; an enemy hero on the exit is fought
+- [x] 7.9.2 Computer heroes travel through monoliths: for what lies beyond, weighed with their other targets, or to explore where one leads; the player's map view shows where they came out
+- [x] 7.9.3 Space uses again what the hero stands on (a monolith, or any other object that can be used repeatedly), without stepping off and for no movement points. See `docs/notes/2026-12-26-visit-again-key.md`
+- [x] 7.9.4 The computer counts monoliths when a hero flees or goes back to defend a town, and in what an enemy hero can reach
+- [ ] **Subterranean Gate**: travel between surface and underground layers, with the underground level (7.21)
+- [ ] **Whirlpool**: random teleport on water, with boats (7.10)
 
 ### 7.10 Water & Boats
+In eleven parts. See `docs/notes/2026-12-26-boats.md`.
 - [x] Water tiles are impassable on foot
-- [ ] Boats: hero boards a boat at shore to travel on water
-- [ ] Boat locations on map (entity type)
-- [ ] Hero movement changes to water movement when on boat
-- [ ] Disembark at any shore tile
-- [ ] Summon Boat spell (creates boat)
-- [ ] Sea monsters and floating resources on water
+- [x] 7.10.1 **Boats**, in three parts:
+  - [x] 7.10.1a Boarding, sailing and landing: a hero boards a boat from the shore, sails and lands; boarding and landing each take the rest of the day
+  - [x] 7.10.1b Sailing rules and cursors: 1500 movement points at sea, no cutting corners of land, the battle on landing next to a monster, the ship and anchor cursors
+  - [x] 7.10.1c Dimension Door, Fly and Town Portal at sea
+- [ ] 7.10.2 Faster at sea: Navigation and its specialists, the Necklace of Ocean Guidance, the Sea Captain's Hat
+- [ ] 7.10.3 Heroes at sea: meeting and fighting them; a hero beaten in a boat loses it; the beach and ship to ship battlefields (5.3)
+- [ ] 7.10.4 Shipyards, in towns (6.2) and on the map (7.16)
+- [ ] 7.10.5 Lighthouses: Castle's and the map's
+- [ ] 7.10.6 Pickups at sea (7.12), the Ocean Bottle (7.20), and piles and monsters on water
+- [ ] 7.10.7 Visits at sea: Buoy and Mermaids (7.6), Sirens; the sea **Cartographer**: sells a map of all the water for 1000 gold (as the land one, 7.18.3)
+- [ ] 7.10.8 Shipwreck and Derelict Ship (7.13)
+- [ ] 7.10.9 The Whirlpool (7.9)
+- [ ] 7.10.10 Summon Boat, Scuttle Boat and Water Walk (4.8.8); no landing on a hole and no digging at sea (7.11.2)
+- [ ] 7.10.11 Computer players sail (8.4)
 
 ---
 
 ### 7.11 The Grail
-Checked against the Heroes 3 wiki (Grail). Split into parts when it comes up.
-- [ ] Obelisks on the map: each one visited reveals a part of the puzzle map, which shows where the Grail is buried
-- [ ] Digging: takes all of a hero's movement points (none spent that day) and a free backpack slot; only the buried spot gives the Grail
-- [ ] The Grail carried like an artifact, lost if its hero retreats, surrenders or is beaten
-- [ ] Taken into a town, it builds the town's Grail building: +5000 gold a day and +50% creature growth, plus the faction's own bonus (Castle's Colossus: +2 morale for all the owner's heroes; the others with their factions, 6.5)
-- [ ] The Grail building counts as a structure for the arrow towers (5.10.9b)
-- [ ] The computer digging for the Grail (8.4)
+See `docs/notes/2026-12-26-grail.md`.
+- [x] 7.11.1 **Obelisks and the puzzle map**: each obelisk visited uncovers more of the puzzle map, which shows where the Grail is buried; View Puzzle in Adventure Options; the Thieves' Guild's Obelisks Found row
+- [x] 7.11.2a **Digging**: Dig in Adventure Options takes a whole day's movement points (none spent that day) and leaves a hole; needs clear ground and a free backpack slot; the terrain's name says "(digging ok)" where a hero can dig. Nothing is found yet
+- [x] 7.11.2b **Finding the Grail**: digging on the buried spot gives it. It is carried in the backpack like an artifact, and lost if its hero retreats, surrenders or is beaten
+- [ ] 7.11.3 **The Grail building**, in three parts:
+  - [x] 7.11.3a Building it: with the Grail's hero in a town, the Hall asks whether the town should be its home; the building pays +5000 gold a day, adds 50% to creature growth and gives 25 points in the score (8.5.5). It counts as a structure for the arrow towers (5.10.9b)
+  - [ ] 7.11.3b Castle's Colossus: +2 morale for all the owner's heroes
+  - [ ] 7.11.3c Each town's Grail building drawn on its picture, in place of a plain block; Castle's waits for the new Castle art (10.1)
+- [ ] 7.11.4 The other factions' Grail bonuses (6.5)
+- [ ] 7.11.5 The barkeep's rumours about who has found the most obelisks and where the Grail is; see `docs/notes/2026-10-25-tavern.md`, "Rumours"
+- [ ] 7.11.6 Computer players visit obelisks and dig for the Grail (8.4)
 
 Sections 7.12 to 7.23 are objects and world rules the game has that were not yet planned. Each one's rules, numbers and texts are checked with the `game-sources` skill, and its size with the `new-map-object` skill, when it is planned. Where an object only needs reward types and visit limits that exist, it is data only (`game/data/bonus-objects.json`).
 
@@ -1239,60 +1293,89 @@ In parts. See `docs/notes/2026-12-06-pickups.md`.
 - [x] **Lean-To**: a few of one resource
 - [x] 7.12.2 **Wagon** and **Corpse** (its messages say "Skeleton"; one object): an artifact or resources, or nothing; the object stays, emptied
 - [x] 7.12.3 **Warrior's Tomb**: asks first, on every visit; an artifact for the first hero to search it, and -3 morale until the next battle for every hero who does
-- [ ] **Pandora's Box**: whatever the scenario puts in it (experience, resources, creatures, spells, artifacts, primary or secondary skills), sometimes guarded; asks first
+- [x] **Pandora's Box**: whatever the scenario puts in it (experience, resources, creatures, spells, artifacts, primary or secondary skills), sometimes guarded; asks first
   - [x] 7.12.4a The box, asked first, and what it holds of the kinds the bonus objects already give: experience, spell points, morale and luck until the next battle, resources gained or lost, primary and secondary skills, artifacts; then gone. See `docs/notes/2026-12-06-pickups.md`, 7.12.4
-  - [ ] 7.12.4b Spells (with the Wisdom and spell book messages) and creatures joining the army
-  - [ ] 7.12.4c Guarded boxes: the battle first, the contents after winning it
+  - [x] 7.12.4b Spells (with the Wisdom and spell book messages) and creatures joining the army
+  - [x] 7.12.4c Guarded boxes: the battle first, the contents after winning it; see `docs/notes/2026-12-06-pickups.md`, 7.12.4c
 - [ ] On water (with boats, 7.10): **Sea Chest**, **Flotsam**, **Shipwreck Survivor**
 
 ### 7.13 Creature Banks
 A guarded object: beating its guards gives its treasure once, rolled from a few levels per bank.
-- [ ] The visit asks first, naming the bank; the battle is fought against its guards set out around the hero's army
-- [ ] The treasure (resources, artifacts, creatures joining the army) given after a won battle; the bank then stays empty
-- [ ] The banks: Crypt, Cyclops Stockpile, Dwarven Treasury, Griffin Conservatory, Imp Cache, Medusa Stores, Naga Bank, Dragon Fly Hive, Dragon Utopia
+In three parts; see `docs/notes/2026-12-18-creature-banks.md`:
+- [x] 7.13.1 The bank's battle and its resources: the visit asks first, naming the bank; the battle against its guards set out around the hero's army (no obstacles, war machines or Tactics); the resources after a win, and the bank deserted afterwards; Cyclops Stockpile, Dwarven Treasury, Imp Cache, Medusa Stores, Naga Bank
+- [x] 7.13.2 Creatures as the treasure: Griffin Conservatory, Dragon Fly Hive
+- [x] 7.13.3 Artifacts as the treasure: Crypt, Dragon Utopia; the right-click popup says whether the bank has been visited
 - [ ] Graveyard, Shipwreck and Derelict Ship (on water, 7.10), which take morale from the hero who robs them
-- [ ] The right-click popup says whether it has been visited
 - [ ] The computer weighing a bank against its guards (8.4)
 
 ### 7.14 Quests
-- [ ] **Seer's Hut**: asks for something (a hero level, primary skills, beating a hero or monster, artifacts, creatures, resources, being a given hero or class) and gives its reward when it is brought; the scenario sets both
-- [ ] **Quest Guard**: the same, but it blocks the way and goes away once the quest is done
-- [ ] **Keymaster's Tent** (eight colours) and **Border Guard** / **Border Gate** of the same colour: a hero who has visited the tent can pass
-- [ ] Border Gates guarded by an army: the hero fights it before passing; and a test map with a gate of every colour
-- [ ] Quest Log: the button (shown disabled since 1.3) opens the list of the player's quests and what each still needs
+- [x] **Keymaster's Tent** (eight colours) and **Border Guard** / **Border Gate** of the same colour: a hero who has visited the tent can pass
+  - [x] 7.14.1 Keymaster's Tent and Border Guard: the tent gives the player the key of its colour; the guard asks the player's heroes to pass and is gone for everyone once one has; see `docs/notes/2026-12-20-quests.md`
+  - [x] 7.14.2 Border Gate: the same key, the gate stays and the player's heroes walk through it; see `docs/notes/2026-12-20-quests.md`, 7.14.2
+- [x] **Seer's Hut** and **Quest Guard**, in four parts, then the Quest Log; see `docs/notes/2026-12-22-seers-hut.md`
+  - [x] 7.14.3 Seer's Hut: asks for a hero level, primary skills or resources and gives its reward once a hero comes back with the quest done; the scenario sets both
+  - [x] 7.14.4 Artifact and creature quests: the hero hands them over, also a part of an assembled combination artifact; see `docs/notes/2026-12-22-seers-hut.md`, 7.14.4
+  - [x] 7.14.5 The other quests, in three parts; see `docs/notes/2026-12-22-seers-hut.md`, 7.14.5
+    - [x] 7.14.5a Being a given hero, or flying a given colour's flag
+    - [x] 7.14.5b The time limit on any quest: the seer says how many days are left, and the hut is abandoned once the last one has passed
+    - [x] 7.14.5c Beating a given hero or a given group of monsters; it counts for the player who beat them, whichever of their heroes comes back
+  - [x] 7.14.6 Quest Guard: the same quests, but it blocks the way and goes away once passed; see `docs/notes/2026-12-22-seers-hut.md`, 7.14.6
+- [x] 7.14.7 Quest Log, in two parts; see `docs/notes/2026-12-25-quest-log.md`
+  - [x] 7.14.7a The table: the button (shown disabled since 1.3) opens the player's quests, each with who asked and what it wants
+  - [x] 7.14.7b A click in the table shows the hut, the guard or what is to be beaten on the map; the log opens from the hero screen too; see `docs/notes/2026-12-25-quest-log.md`, 7.14.7b
 - [ ] The computer taking quests it can finish (8.4)
 
 ### 7.15 Prison
-- [ ] A hero from the scenario sits in the Prison; the first of the player's heroes to visit frees them, if the player has fewer than the heroes allowed (4.5)
-- [ ] The freed hero joins with the level, skills, spells and artifacts the scenario gives them
+In one part. See `docs/notes/2026-12-22-prison.md`.
+- [x] A hero from the scenario sits in the Prison; the first of the player's heroes to visit frees them, if the player has fewer than the heroes allowed (4.5)
+- [x] The freed hero joins with the level, skills, spells, artifacts and army the scenario gives them, or their usual starting army when it gives none
+- [x] A hero in a Prison is never for hire in a tavern
+- [ ] The computer freeing prisoners (8.4)
 
 ### 7.16 Trading and Services
 The Marketplace and the Trading Post first, then the services one part each. See `docs/notes/2026-11-26-trading.md`.
 - [x] 7.16.1 **Marketplace** (6.2): clicking it on the town picture opens the trading window; one resource traded for another in whole lots, at a rate set by how many Marketplaces the player owns
 - [x] 7.16.2 **Trading Post**: a hero visiting it opens the same window, at the rate of five Marketplaces
-- [ ] **Black Market**: sells a few artifacts, rolled at the start and again each month
-- [ ] **University**: teaches a few secondary skills for gold
-- [ ] **Hill Fort**: upgrades creatures in the hero's army, cheaper the lower their level
-- [ ] **Refugee Camp**: creatures for hire, a new kind each week
-- [ ] **Sanctuary**: a hero standing in it can't be attacked
-- [ ] **Den of Thieves**: opens the Thieves' Guild screen (8.1)
-- [ ] **Altar of Sacrifice**: trades artifacts or creatures for experience
-- [ ] **War Machine Factory**: sells the war machines (5.11)
+- [x] 7.16.3 **Hill Fort**: a visiting hero upgrades their army's creatures in its window, free at level 1, 25%, 50% and 75% of the town's price at levels 2-4, the full price above; see `docs/notes/2026-11-26-trading.md`, 7.16.3
+- [x] 7.16.6 **Black Market**: sells seven artifacts (three treasure, three minor, one major) for 2.5 times their cost, rolled on the first visit and never restocked; see `docs/notes/2026-12-20-black-market.md`
+- [x] 7.16.4 **University**: teaches four secondary skills, rolled on the first visit (never Necromancy), for 2000 gold each, in the window 6.5.26b built; its popup names them once visited; see `docs/notes/2026-11-26-trading.md`, 7.16.4
+- [x] 7.16.7 **Refugee Camp**: any visiting hero can hire one kind of creature, picked at random each week, as many as its weekly growth, at a town's price; see `docs/notes/2026-12-21-refugee-camp.md`
+- [x] 7.16.9 **Den of Thieves**: tells the hero of its secret entrance, then opens the Thieves' Guild screen (8.1) with every row filled in, as with five Taverns; see `docs/notes/2026-12-21-den-of-thieves.md`
+- [x] 7.16.8 **Sanctuary**: a hero standing in it can't be attacked by enemy heroes; see `docs/notes/2026-12-21-sanctuary.md`
+- [ ] 7.16.10 **Altar of Sacrifice**: trades artifacts or creatures for experience, by the hero's alignment, in two parts; see `docs/notes/2026-12-21-altar-of-sacrifice.md`
+  - [x] 7.16.10a Artifacts: the altar on the map, and its window where good and neutral heroes give up artifacts for 1000 to 6000 experience each
+  - [ ] 7.16.10b Creatures: evil and neutral heroes give up creatures for experience by their AI value; neutral heroes switch between the two windows
+- [x] 7.16.5 **War Machine Factory**: a visiting hero is asked whether to buy war machines, then the recruit window offers the Ballista, the First Aid Tent and the Ammo Cart, one of each the hero lacks, at the Blacksmith's prices; see `docs/notes/2026-11-26-trading.md`, 7.16.5
 - [ ] **Shipyard** on the map, with boats (7.10)
 
 ### 7.17 Map Garrisons
-- [ ] A garrison standing in a pass: a battle against its creatures, no hero needed; the winner flags it and can leave creatures in it
-- [ ] Only its owner's heroes walk through it; its creatures defend it like a town's garrison
-- [ ] The **Anti-Magic Garrison**: no spells in its battles
+In thirteen small parts. See `docs/notes/2026-12-24-map-garrisons.md`, and `docs/notes/2026-12-25-garrison-window.md` for 7.17.6 to 7.17.8.
+- [x] 7.17.1 Fighting a neutral garrison: a battle against its creatures, no hero needed; the winner flags it, and the way is open once it is empty
+- [x] 7.17.2 Garrisons with an owner: that player's heroes walk through, the others' have to fight
+- [x] 7.17.3 Taking an empty garrison by walking onto it, also on the way through; a flying hero only by landing on it
+- [x] 7.17.4 The popup shows its creatures: exact numbers to its owner, to others what their Taverns show, as for a town
+- [x] 7.17.5 Its tiles on the minimap in its owner's colour, grey when neutral
+- [x] 7.17.6 Leaving creatures in it: the window between the garrison and the visiting hero
+- [x] 7.17.7 Splitting stacks and dismissing creatures in that window
+- [x] 7.17.8 Creatures the scenario says can't be taken out
+- [x] 7.17.9 The **Anti-Magic Garrison**: heroes can't cast in its battles, nor can creatures on their turn; what a creature's hit does (Blind, Disease) still works
+- [x] 7.17.10 No adventure spells from the Anti-Magic Garrison's tile, and no magic in a battle against a hero attacked on it; see `docs/notes/2026-12-24-map-garrisons.md`, 7.17.10
+- [x] 7.17.11 Computer heroes attack neutral garrisons and other computers' that they are stronger than, for the experience, which opens the way; see `docs/notes/2026-12-25-computer-garrisons.md`
+- [x] 7.17.12 Computer heroes attack the player's garrison, and the player plays its side of the battle; see `docs/notes/2026-12-25-computer-garrisons.md`, 7.17.12
+- [x] ~~7.17.13 Computer heroes leave creatures in their garrisons~~ Dropped: no source has them do it, see the end of `docs/notes/2026-12-24-map-garrisons.md`
 
 ### 7.18 Scouting Objects
-- [ ] **Redwood Observatory** and **Pillar of Fire**: reveal the map around them
-- [ ] **Cartographers** (land, sea, underground): reveal the whole of that part of the map for gold
-- [ ] **Hut of the Magi**: shows the places of every **Eye of the Magi** on the map
-- [ ] **Cover of Darkness** on the map: hides the land around it from the other players (fog of war, 7.1)
+In four parts. See `docs/notes/2026-12-23-scouting-objects.md`.
+- [x] 7.18.1 **Redwood Observatory** and **Pillar of Fire**: a visit reveals the map within 20 tiles of them
+- [x] 7.18.2 **Hut of the Magi**: reveals 10 tiles around every **Eye of the Magi** on the map and shows each one in turn
+- [x] 7.18.3 **Cartographer** on land: sells a map that reveals all the land for 1000 gold, once per player; the sea's comes with boats (7.10) and the underground's with the underground level (7.21)
+- [x] 7.18.4 **Cover of Darkness** on the map, and Necropolis's building (6.5.14a): hide the land around them from the other players (fog of war, 7.1)
+- [ ] The computer going to a scouting object to explore (8.4)
 
 ### 7.19 Abandoned Mine
-- [ ] A gold mine taken by creatures: the hero fights them, then the mine is flagged like the others (3.3)
+See `docs/notes/2026-12-22-abandoned-mine.md`.
+- [x] 7.19.1 A mine infested with 100 to 249 Troglodytes: the hero fights them, then the mine is flagged like the others (3.3) and gives one resource drawn when the game starts, never wood
+- [x] 7.19.2 Leaving creatures in any mine, with the garrison window of 7.17.6: an enemy hero has to beat them to take it, a computer hero included; see `docs/notes/2026-12-22-abandoned-mine.md`, 7.19.2
 
 ### 7.20 Signs and Ocean Bottles
 See `docs/notes/2026-12-06-signs.md`.
@@ -1303,15 +1386,21 @@ See `docs/notes/2026-12-06-signs.md`.
 - [ ] A scenario with two levels, surface and underground, each with its own terrain, objects and fog of war
 - [ ] The Underground button (shown disabled since 1.3) switches the map and the minimap between them
 - [ ] The Subterranean Gate (7.9) takes a hero between them; the rest of the game (pathfinding, the computer, View Earth) across both
+- [ ] The underground **Cartographer**: sells a map of all the subterranean ground for 1000 gold (as the land one, 7.18.3)
 
 ### 7.22 Map Events
-- [ ] Timed events: on a day the scenario sets, the players it names get a message and resources
-- [ ] Event tiles: an invisible spot that gives a message, experience, skills, resources, artifacts, creatures or a battle to the first hero (or each, as the scenario says) stepping on it, for the players it names
-- [ ] Town events: a building or creatures added to a town on a set day
+In six parts. See `docs/notes/2026-12-25-map-events.md`.
+- [x] 7.22.1a One-time events: on a day the scenario sets, the player gets a message and gains or loses resources
+- [x] 7.22.1b Repeating events and events for some players: again every so many days; only for the players it names, or for everyone, computer players included, when it names none
+- [x] 7.22.2 Event tiles, in three parts; see `docs/notes/2026-12-25-map-events.md`, 7.22.2
+  - [x] 7.22.2a An invisible spot that stops a hero walking onto it, shows the scenario's message and gives what a Pandora's Box can, to the first hero (or each, as the scenario says) of the players it names
+  - [x] 7.22.2b Guarded event tiles: its message, a battle against its guards, then what the tile gives; for the player's heroes
+  - [x] 7.22.2c Computer heroes set off guarded event tiles too: they fight the guards unseen and get what the tile gives; see `docs/notes/2026-12-25-computer-event-tiles.md`
+- [x] 7.22.3 Town events: on a day the scenario sets, a town's owner gets a message, resources, buildings in the town and creatures for hire there; see `docs/notes/2026-12-25-map-events.md`, 7.22.3
 
 ### 7.23 Weekly Events
 - [x] The weeks and months named, with their growth in towns: 6.3.5 and 6.3.6
-- [ ] A creature's month brings new wandering groups of it onto the map (each free land tile 0.5%)
+- [x] A creature's month brings new wandering groups of it onto the map (each free land tile 0.5%), and the eight creatures of the later factions that can have a month get theirs; see `docs/notes/2026-12-03-special-weeks-and-months.md`, 7.23
 
 ## Milestone 8: AI & Opponents
 
@@ -1511,11 +1600,10 @@ Visual and audio excellence. Last mile.
 ### 10.6 Keyboard Shortcuts
 A button lists its keys in `aria-keyshortcuts`; the screen on top takes the keys (`app/modules/keyboard-shortcuts.module.js`, see `docs/notes/2026-10-20-wait-defend-auto-combat.md`). A new shortcut is that attribute on its button.
 - [x] Shortcut mechanism: a key presses the enabled button that lists it, on the top screen only
-- [ ] `M` or click: move selected hero
-- [ ] `E` or button: end turn
-- [ ] `Space`: next hero with remaining movement
-- [ ] `H`: hero list
-- [ ] `T` / `K`: town list
+- [x] 10.6.1 The adventure map buttons' keys: `E` end turn, `H` next hero, `M` move hero, `C` cast spell, `A` Adventure options, `O` System options; a key that stops a walking hero does nothing else. See `docs/notes/2026-12-25-adventure-map-keys.md`
+- [x] 10.6.2 Heroes and towns by key: `Z` sleep and `W` wake, `T` next town, `Enter` centres the map on the selected hero or town. See `docs/notes/2026-12-25-adventure-map-keys.md`, 10.6.2
+- [ ] Keys that come with their features: `K` Kingdom Overview (2.6), `U` underground (7.21), `V` View World (4.8.8.5), `P` puzzle map and `D` dig (7.11), save, load and restart (10.7)
+- [ ] `I` Scenario information, `G` Thieves' Guild
 - [x] `Arrow keys`: scroll map (camera input, not a button)
 - [ ] `+`/`-`: zoom in/out
 - [ ] `Escape`: close current modal/panel/view
@@ -1525,19 +1613,17 @@ A button lists its keys in `aria-keyshortcuts`; the screen on top takes the keys
 - [x] `D` or `Space`: defend (in combat)
 - [x] `A`: Auto combat
 - [ ] `R`: retreat, `S`: surrender (in combat, with those actions)
-- [ ] Adventure map buttons (end turn, next hero, move...) get their H3 keys
 - [ ] Number keys `1-7`: select creature stack in combat
 - [ ] Shortcuts shown in tooltip on hover over buttons
 
 ### 10.7 Save/Load System
-- [ ] Save game to named slot (extends current event log persistence)
-- [ ] Multiple save slots
-- [ ] Auto-save at start of each turn
-- [ ] Load game from save list
-- [ ] Save metadata: scenario name, date, turn number, screenshot
-- [ ] Delete old saves
-- [ ] Confirm before overwriting existing save
-- [ ] Save to IndexedDB (local) or exportable file
+The browser keeps the current game after every step. This adds games saved under a name, in four parts. See `docs/notes/2026-12-25-save-and-load.md`.
+- [x] 10.7.1 Saving and loading: Save Game and Load Game in System Options, each with a list of the saved games; a name, a question before overwriting one and before losing the current game; each save with its scenario, in-game date and when it was saved
+- [x] 10.7.2 Autosave on each End Turn (with an Autosave On/Off toggle in System Options), and Load Game in the window a lost game ends with
+- [x] 10.7.3a Deleting a save: a Delete button and Ctrl+Delete on the save and load screens, with a question first
+- [ ] 10.7.3b Reset turned into Restart Scenario, with a question first
+- [ ] 10.7.3c The keys `S`, `L` and `R`, from the map and in System Options
+- [ ] 10.7.4 A save downloaded as a file and opened again, to move a game to another device
 
 ---
 
@@ -1653,16 +1739,16 @@ First: the game state store, steps 1 to 4 of `docs/notes/2026-10-25-game-state-s
 50. Engine public API (9.3)
 51. Scenario format v2 (9.1)
 52. Multiple scenarios + selector (9.2)
-53. Keyboard shortcuts (10.6)
-54. Save/Load system (10.7)
+53. Keyboard shortcuts (10.6): the adventure map buttons' keys, then heroes and towns by key; the rest come with their features
+54. Save/Load system (10.7), in six parts: saving and loading, autosave, deleting, Restart Scenario, the keys, saves as files
 55. Sound effects (10.4)
 56. Music per context (10.5)
 57. Entity sprites (10.1)
 58. Terrain sprites (10.2)
 59. Animations (10.3)
-60. Map portals (7.9)
+60. Map portals (7.9), in four parts: monoliths, computer heroes through them, Space to visit again, monoliths in the computer's danger and defence; the Subterranean Gate comes with the underground level (82) and the Whirlpool with boats (61)
 61. Water & boats (7.10)
-61b. The Grail (7.11): obelisks and the puzzle map, digging, the Grail buildings
+61b. The Grail (7.11), in nine parts: obelisks and the puzzle map, digging, finding the Grail, the Grail building, Castle's Colossus, the buildings' pictures, the other factions' bonuses, rumours, the computer
 62. Hot-seat multiplayer (8.2)
 63. Map editor (9.6)
 64. Quieter event bus (9.4): no route events on hover
@@ -1684,11 +1770,11 @@ What most real maps use and the roadmap had not planned. The data-only objects c
 74. Trading and services (7.16): the Marketplace (6.2), then the Trading Post, then Hill Fort, University, Refugee Camp, Black Market, Sanctuary, Altar of Sacrifice
 75. Quests (7.14): Keymaster's Tent and Border Guard, then Seer's Hut and Quest Guard, then the Quest Log
 76. Prison (7.15)
-77. Map garrisons (7.17) and the Abandoned Mine (7.19)
+77. Map garrisons (7.17), in thirteen small parts: fighting a neutral one, owners, taking an empty one, the popup, the minimap, leaving creatures, splitting stacks, creatures that stay, the Anti-Magic Garrison (two parts), the computer (three parts); and the Abandoned Mine (7.19), whose guards (7.19.2) need 7.17.6
 78. Scouting objects (7.18)
 79. Weekly events (7.23) and tavern rumours (6.2)
-80. Map events (7.22)
-81. Kingdom Overview screen (2.6)
+80. Map events (7.22), in six parts: one-time events, repeating events and events for some players, event tiles, guarded event tiles, computer heroes on guarded event tiles, town events
+81. Kingdom Overview screen (2.6), in seven parts: the heroes, what their rows explain, their artifacts, the towns, mines and income, controlled locations, rearranging
 82. Underground level (7.21), with the Subterranean Gate (7.9)
 
 ---

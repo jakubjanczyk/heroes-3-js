@@ -1,4 +1,5 @@
 import {
+  blessedPercent,
   getCreatureDamage,
   getDamageTakenPercent,
   getFireShield,
@@ -25,11 +26,23 @@ const LUCKY_BONUS = 1000
 // So do the Ballista's double damage, a hit on a creature the attacker hates, and Offense or Archery.
 const DOUBLED_BONUS = 1000
 const HATE_BONUS = 500
+const OPPOSED_BONUS = DOUBLED_BONUS
 const JOUSTING_BONUS_PER_HEX = 50
 const LUCK_CHANCE_IN = 24
 const NO_LUCK = () => 1
 // A shot at a target more than 10 hexes away, and a shooter's melee attack, do half damage.
 const HALVED = 500
+
+const isProofAgainstHalfOf = (attacker, defender) =>
+  (attacker.halfDamageAgainst === 'mindImmune' && defender.mindSpellImmune) ||
+  (attacker.halfDamageAgainst === 'spellImmune' && (defender.spellLevelImmunity ?? 0) >= 5)
+
+const bonusAgainstCreature = (attacker, defender) =>
+  (attacker.hates?.includes(defender.creature) ? HATE_BONUS : 0) +
+  (attacker.opposes?.includes(defender.creature) ? OPPOSED_BONUS : 0)
+
+const halvings = (attacker, defender, halved) =>
+  (halved ? HALVED : 1000) / (isProofAgainstHalfOf(attacker, defender) ? 2 : 1)
 
 const defenseLeftAgainst = (attacker, defense) =>
   Math.floor((defense * (100 - (attacker.ignoresDefensePercent ?? 0))) / 100)
@@ -55,13 +68,14 @@ function applyAttackAndDefense(
     Math.min(Math.max(advantage, 0) * ATTACK_BONUS_PER_POINT, ATTACK_BONUS_CAP) +
     (lucky ? LUCKY_BONUS : 0) +
     (doubled ? DOUBLED_BONUS : 0) +
-    (attacker.hates?.includes(defender.creature) ? HATE_BONUS : 0) +
+    bonusAgainstCreature(attacker, defender) +
     (attacker.jousting && !defender.immuneToJousting ? hexesWalked * JOUSTING_BONUS_PER_HEX : 0) +
-    (melee ? (attacker.offensePercent ?? 0) : (attacker.archeryPercent ?? 0)) * 10
+    (melee ? (attacker.offensePercent ?? 0) : (attacker.archeryPercent ?? 0)) * 10 +
+    blessedPercent(attacker) * 10
   const reduction = withoutDefences
     ? 0
     : Math.min(Math.max(-advantage, 0) * DEFENSE_REDUCTION_PER_POINT, DEFENSE_REDUCTION_CAP)
-  const penalty = halved ? HALVED : 1000
+  const penalty = halvings(attacker, defender, halved)
   const armorer = withoutDefences ? 1000 : 1000 - (defender.armorerPercent ?? 0) * 10
   const taken = withoutDefences ? 1000 : getDamageTakenPercent(defender, { melee }) * 10
   const dealt = (dealtPercent * (melee ? 100 : getShotDamagePercent(attacker))) / 10
@@ -105,6 +119,48 @@ const rollsLucky = (stack, luckRandom) => {
 }
 
 const rollsChance = (chance, abilityRandom) => chance > 0 && abilityRandom() * 100 < chance
+
+const isLiving = (stack) => !stack.undead && !stack.nonLiving && !stack.warMachine
+
+// Each creature in the stack rolls; at most a tenth of the stack, rounded up, kill.
+function rollDeathStare(starer, stared, abilityRandom) {
+  if (!starer.deathStareChance || stared.count === 0 || !isLiving(stared)) {
+    return 0
+  }
+  let successes = 0
+  for (let roll = 0; roll < starer.count; roll += 1) {
+    successes += rollsChance(starer.deathStareChance, abilityRandom) ? 1 : 0
+  }
+  const cap = Math.ceil((starer.count * starer.deathStareChance) / 100)
+  return Math.min(successes, cap, stared.count)
+}
+
+const deathStareRoll = (starer, struck, abilityRandom) => {
+  const deathStare = rollDeathStare(starer, struck, abilityRandom)
+  return deathStare > 0
+    ? { struck: killTopCreatures(struck, deathStare), saved: { deathStare } }
+    : null
+}
+
+// Rolled on the struck stack right after the damage, in this order. What each one saves on the
+// strike is replayed when the strike is applied, without rolling again.
+const AFTER_HIT_ROLLS = [deathStareRoll]
+
+function rollAfterHit(striker, hit, abilityRandom) {
+  return AFTER_HIT_ROLLS.reduce(
+    (done, roll) => {
+      const result = roll(striker, done.struck, abilityRandom)
+      return result ? { struck: result.struck, saved: { ...done.saved, ...result.saved } } : done
+    },
+    { struck: hit, saved: {} }
+  )
+}
+
+// The stare kills the wounded top creature first, so the next one is at full health.
+export function killTopCreatures(stack, killed) {
+  const count = stack.count - killed
+  return { ...stack, count, topHealth: count > 0 ? stack.health : 0 }
+}
 
 function rollStrike({
   attacker,
@@ -237,12 +293,15 @@ export function strikeSequence({
       dealtPercent,
       hexesWalked: walked
     })
-    const struck = withoutPetrification(takeDamage(to, rolled.damage))
+    const hit = withoutPetrification(takeDamage(to, rolled.damage))
+    const { struck, saved } = rollAfterHit(from, hit, abilityRandom)
     const others = hitAlso(from, to, dealtPercent)
-    const enchanted = struck.count > 0 ? castAfterHit(from, struck) : null
+    const cast = (struck.count > 0 ? castAfterHit(from, struck) : null) ?? { struck }
     strikes.push({
       ...rolled,
-      ...(enchanted ? { castsSpell: true } : {}),
+      ...saved,
+      ...(cast.castsSpell ? { castsSpell: true } : {}),
+      ...(cast.lightning ? { lightning: cast.lightning } : {}),
       ...describeAlsoHits(others)
     })
     const burnt = others
@@ -251,7 +310,7 @@ export function strikeSequence({
         (striker, { victim, burns }) => burnFrom(victim, striker, burns),
         burnFrom(to, from, damageWithoutDefences)
       )
-    return { striker: burnt, struck: enchanted ?? struck, castsSpell: Boolean(enchanted) }
+    return { striker: burnt, struck: cast.struck, castsSpell: Boolean(cast.castsSpell) }
   }
 
   const first = strike(attacker, defender, { walked: hexesWalked })

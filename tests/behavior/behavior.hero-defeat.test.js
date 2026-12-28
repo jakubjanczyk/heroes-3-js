@@ -33,6 +33,7 @@ import {
 } from './battle.utils.js'
 import {
   aBonusObject,
+  aGrailDefinition,
   aHero,
   aMonster,
   anArtifactDefinition,
@@ -77,7 +78,8 @@ const gameDefinitions = {
   spells: readGameData('spells.json'),
   artifacts: {
     AXE: anArtifactDefinition().withName("Centaur's Axe").withSlot('WEAPON').build(),
-    SWORD: anArtifactDefinition().withName('Sword of Judgement').withSlot('WEAPON').build()
+    SWORD: anArtifactDefinition().withName('Sword of Judgement').withSlot('WEAPON').build(),
+    GRAIL: aGrailDefinition().build()
   }
 }
 
@@ -223,6 +225,14 @@ describe('hero defeat behavior', () => {
 
     expect(readHeroScreenArtifacts()).toEqual({ Weapon: "Centaur's Axe" })
     expect(readHeroScreenBackpack()).toEqual(['Sword of Judgement'])
+  })
+
+  test('a hero beaten by monsters is hired again without the Grail', async () => {
+    const { user } = await loseBattle(aDefeatScenario({ artifacts: ['AXE', 'GRAIL'] }))
+
+    await hireBeatenHeroAgain(user)
+
+    expect(readHeroScreenBackpack()).toEqual([])
   })
 
   test("given a beaten hero offered at the start of a week is hired then they come with their class's starting army", async () => {

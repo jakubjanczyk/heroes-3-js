@@ -27,7 +27,7 @@ import { loadAppStyles } from './app-styles.js'
 import { aBonusObject, aHero, anArtifactDefinition, aScenario, aTown } from './builders.js'
 import { hireHero, openTavern } from './town-screen.utils.js'
 
-const HERO = 'Kyrre'
+const HERO = 'Wanderer'
 const HIRED_HERO = 'Orrin'
 
 const BOOTS = 'BOOTS'
@@ -35,10 +35,27 @@ const STABLES = 'STABLES'
 
 const basic = (skill) => ({ skill, level: 'BASIC' })
 
+const aSkillSpecialist = (name, skill, extra = {}) => ({
+  name,
+  heroClass: 'KNIGHT',
+  specialty: {
+    name: skill,
+    description: 'Receives a 5% per level bonus.',
+    secondarySkill: skill,
+    ...extra
+  }
+})
+
+const PATHFINDER = 'Pathfinder'
+const LEVEL_10_EXPERIENCE = 14700
+
 const definitions = {
   hero: readGameData('hero.json'),
   heroClasses: readGameData('hero-classes.json'),
-  heroes: readGameData('heroes.json'),
+  heroes: {
+    ...readGameData('heroes.json'),
+    PATHFINDER: aSkillSpecialist(PATHFINDER, 'LOGISTICS')
+  },
   secondarySkills: readGameData('secondary-skills.json'),
   monsters: readGameData('monsters.json'),
   resources: readGameData('resources.json'),
@@ -211,5 +228,12 @@ describe('Logistics behavior', () => {
     await setupApp(scenario, { eventLog })
 
     expectMovementPointsOf(HERO, 1650, 1650)
+  })
+
+  test('given a Logistics specialist at level 10 with Basic Logistics when the game starts then the hero has 15% more movement points', async () => {
+    const hero = aLogistician().withName(PATHFINDER).withExperience(LEVEL_10_EXPERIENCE)
+    await setupApp(aRow(hero))
+
+    expectMovementPointsOf(PATHFINDER, 1725, 1725)
   })
 })

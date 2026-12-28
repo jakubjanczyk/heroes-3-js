@@ -4,6 +4,7 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 
+import { fireEvent } from '@testing-library/dom'
 import userEvent from '@testing-library/user-event'
 import { expect, vi } from 'vitest'
 
@@ -68,6 +69,15 @@ export function createMemoryEventLog() {
     getAll() {
       return [...entries]
     },
+    isStored() {
+      return true
+    },
+    async getAllWritten() {
+      return structuredClone(entries)
+    },
+    async replaceAll(newEntries) {
+      entries.splice(0, entries.length, ...newEntries)
+    },
     async reset() {
       entries.length = 0
     },
@@ -105,6 +115,9 @@ export function createLoadGame({
   standardVictoryAndLoss = false,
   victoryCondition,
   lossCondition,
+  rumours,
+  timedEvents,
+  grail,
   name,
   description,
   entities = [{ id: 'hero-1', kind: 'HERO', type: 'HERO', tile: { x: 0, y: 0 } }],
@@ -131,7 +144,10 @@ export function createLoadGame({
       standardVictoryAndLoss,
       ...(startingResources ? { startingResources: { ...startingResources } } : {}),
       ...(victoryCondition ? { victoryCondition: { ...victoryCondition } } : {}),
-      ...(lossCondition ? { lossCondition: { ...lossCondition } } : {})
+      ...(lossCondition ? { lossCondition: { ...lossCondition } } : {}),
+      ...(rumours ? { rumours: [...rumours] } : {}),
+      ...(timedEvents ? { timedEvents: [...timedEvents] } : {}),
+      ...(grail ? { grail: { ...grail } } : {})
     },
     definitions: {
       hero: {},
@@ -191,10 +207,19 @@ function createGameFetch({ scenario, definitions, musicTracks = [] }) {
     'secondary-skills.json': definitions.secondarySkills,
     'artifacts.json': definitions.artifacts,
     'obstacles.json': definitions.obstacles,
+    'prisons.json': definitions.prisons,
     'spells.json': definitions.spells,
     'score-ranks.json': definitions.scoreRanks,
     'marketplace.json': definitions.marketplace,
     'markets.json': definitions.markets,
+    'hill-forts.json': definitions.hillForts,
+    'universities.json': definitions.universities,
+    'dens-of-thieves.json': definitions.densOfThieves,
+    'monoliths.json': definitions.monoliths,
+    'border-guards.json': definitions.borderGuards,
+    'garrisons.json': definitions.garrisons,
+    'war-machine-factories.json': definitions.warMachineFactories,
+    'refugee-camps.json': definitions.refugeeCamps,
     'factions.json': definitions.factions,
     'battle-obstacles.json': definitions.battleObstacles
   }
@@ -260,6 +285,7 @@ export function stopRunningApp() {
 const NO_MORALE_OR_LUCK = () => 0.99
 const ORDINARY_WEEKS = () => 0.99
 const NO_RESISTANCE = () => 0.99
+const NO_MONTH_GROUPS = () => 0.99
 
 export async function setupMovementBehaviorApp({
   loadGameOptions,
@@ -269,6 +295,7 @@ export async function setupMovementBehaviorApp({
   movementStepDelayMs = 0,
   appConfig = {},
   eventLog,
+  savedGames,
   envWindow
 } = {}) {
   stopRunningApp()
@@ -302,6 +329,7 @@ export async function setupMovementBehaviorApp({
     window: envWindow ?? window,
     ...(AudioCtor ? { AudioCtor } : {}),
     ...(eventLog ? { eventLog } : {}),
+    ...(savedGames ? { savedGames } : {}),
     config: {
       musicTracks,
       movementStepDelayMs,
@@ -312,6 +340,7 @@ export async function setupMovementBehaviorApp({
       luckRandom: NO_MORALE_OR_LUCK,
       resistanceRandom: NO_RESISTANCE,
       weekRandom: ORDINARY_WEEKS,
+      monthGroupsRandom: NO_MONTH_GROUPS,
       ...appConfig
     }
   })
@@ -348,5 +377,14 @@ export function getCursorOver(element) {
 
 export async function pressKey(user, key) {
   await user.keyboard(key)
+  await waitMs()
+}
+
+export async function holdKey(key) {
+  fireEvent.keyDown(document.body, { key })
+  for (let press = 0; press < 5; press += 1) {
+    fireEvent.keyDown(document.body, { key, repeat: true })
+  }
+  fireEvent.keyUp(document.body, { key })
   await waitMs()
 }

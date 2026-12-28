@@ -22,6 +22,8 @@ export const ARTIFACT_SLOTS = Object.freeze([
 
 export const BATTLE_DEFENDER_ARTIFACT_GUARDS = 'ARTIFACT_GUARDS'
 
+export const GRAIL = 'GRAIL'
+
 export const BACKPACK_CAPACITY = 64
 
 export const hasFullBackpack = (artifacts) =>
@@ -96,6 +98,13 @@ export function withoutWornIn(artifacts, slotIds) {
   return { ...artifacts, worn }
 }
 
+export const carriesGrail = (artifacts) => artifacts?.backpack?.includes(GRAIL) ?? false
+
+export const withoutGrail = (artifacts) => ({
+  ...artifacts,
+  backpack: artifacts.backpack.filter((artifactId) => artifactId !== GRAIL)
+})
+
 export function withoutWarMachines(artifacts, definitions) {
   const slotIds = Object.keys(artifacts.worn).filter((slotId) =>
     isWarMachine(artifacts.worn[slotId], definitions)
@@ -160,7 +169,7 @@ function wearAt(artifacts, artifactId, slotId, definitions) {
   return layout && { ...artifacts, worn, combined: { ...layoutsOf(artifacts), [slotId]: layout } }
 }
 
-function takeOff(artifacts, slotId) {
+export function takeOff(artifacts, slotId) {
   const { [slotId]: _taken, ...worn } = artifacts.worn
   const { [slotId]: _layout, ...combined } = layoutsOf(artifacts)
   return { ...artifacts, worn, combined }

@@ -1,4 +1,5 @@
 import { ARMY_SLOT_COUNT } from './hero-army.js'
+import { withSkillSpecialty } from './hero-specialty.js'
 import { skillLevelOf } from './spell-book.js'
 
 export const NECROMANCY = 'NECROMANCY'
@@ -10,12 +11,13 @@ const PERCENT_PER_LEVEL = 10
 const PERCENT_PER_AMPLIFIER = 10
 const MAX_PERCENT = 100
 
-export function necromancyPercent(hero, amplifiers) {
+export function necromancyPercent(hero, amplifiers, definitions) {
   const level = skillLevelOf(hero, NECROMANCY)
   if (level === 0) {
     return 0
   }
-  return Math.min(level * PERCENT_PER_LEVEL + amplifiers * PERCENT_PER_AMPLIFIER, MAX_PERCENT)
+  const ownPercent = withSkillSpecialty(hero, NECROMANCY, definitions, level * PERCENT_PER_LEVEL)
+  return Math.min(ownPercent + amplifiers * PERCENT_PER_AMPLIFIER, MAX_PERCENT)
 }
 
 const healthOf = (stack) => stack.ownHealth ?? stack.health

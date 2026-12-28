@@ -1,5 +1,11 @@
 import { toMovementPointsOrNull } from '../domain/value-objects/movement-points.js'
-import { heroIdsOf, heroMovementPoints, playerColors, turnNumber } from '../state/queries.js'
+import {
+  heroIdsOf,
+  heroMovementPoints,
+  isAboard,
+  playerColors,
+  turnNumber
+} from '../state/queries.js'
 import { artifactLandMovementPoints } from './artifacts.js'
 import { calendarDateOfTurn } from './calendar.js'
 import { heroFullMovementPoints } from './movement-points.js'
@@ -14,7 +20,8 @@ export function decideSpendMovementPoints(state, { heroId, amount }) {
   return { heroId, value: movementPoints.value - stepCount, max: movementPoints.max }
 }
 
-// A skill learned during the day changes the hero's maximum at once, not the points left today.
+// A skill learned, or a boat boarded or left, during the day changes the hero's maximum at once,
+// not the points left today.
 export function decideMaxMovementPoints(state, { heroId, definitions }) {
   const movementPoints = heroMovementPoints(state, heroId)
   const max = heroFullMovementPoints(state, heroId, definitions)
@@ -29,6 +36,9 @@ function weekMovementPointsOn(state, heroId, nextTurnNumber) {
 }
 
 function bonusMovementPointsOn(state, heroId, nextTurnNumber, definitions) {
+  if (isAboard(state, heroId)) {
+    return 0
+  }
   return (
     weekMovementPointsOn(state, heroId, nextTurnNumber) +
     artifactLandMovementPoints(state.heroDetails?.[heroId]?.artifacts, definitions)

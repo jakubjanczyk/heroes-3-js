@@ -1,10 +1,10 @@
+import { defineModule } from '../../modules/shared/module-runtime.js'
 import {
   APP_COMMAND_MAGE_GUILD_OPEN_REQUESTED,
   APP_FACT_TOWN_LEFT,
   APP_UI_MAGE_GUILD_UPDATED,
   APP_UI_TOWN_UPDATED
-} from '../../events.js'
-import { defineModule } from '../../modules/shared/module-runtime.js'
+} from '../events.js'
 import { renderDescriptionPopup } from '../presentation/artifacts.js'
 import { SCROLL_PLACES, SCROLL_SIZE } from '../presentation/mage-guild-room.js'
 import { townArt } from '../presentation/town-art.js'

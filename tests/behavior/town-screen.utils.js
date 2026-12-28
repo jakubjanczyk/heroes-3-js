@@ -2,7 +2,7 @@ import { fireEvent, screen, within } from '@testing-library/dom'
 import { expect } from 'vitest'
 
 import { confirmTileClickByDispatch } from './adventure-map.utils.js'
-import { readArmySlots } from './adventure-panels.utils.js'
+import { getTownInTownList, readArmySlots } from './adventure-panels.utils.js'
 import { flushMicrotasks, shiftClick } from './app.utils.js'
 import {
   clickRecruitMax,
@@ -605,6 +605,12 @@ export async function openThievesGuild(user) {
   getThievesGuild()
 }
 
+export async function openThievesGuildOf(user, townName) {
+  await user.dblClick(getTownInTownList(townName))
+  await openTavern(user)
+  await openThievesGuild(user)
+}
+
 export function getThievesGuildExit() {
   return within(getThievesGuild()).getByRole('button', { name: 'Exit' })
 }
@@ -710,8 +716,14 @@ export function queryMarketplace() {
   return screen.queryByRole('dialog', { name: 'Marketplace' })
 }
 
+export function queryBlackMarket() {
+  return screen.queryByRole('dialog', { name: 'Black Market' })
+}
+
+const TRADING_WINDOWS = /^(Marketplace|Freelancer's Guild|Black Market)$/
+
 function getMarketplace() {
-  const marketplace = queryMarketplace()
+  const marketplace = screen.queryByRole('dialog', { name: TRADING_WINDOWS })
   expect(marketplace).toBeTruthy()
   return marketplace
 }
@@ -754,6 +766,24 @@ export async function pickResourceToGive(user, resourceName) {
 
 export async function pickResourceToReceive(user, resourceName) {
   await user.click(getMarketplaceResource('Available for Trade', resourceName))
+}
+
+export async function pickArtifactToBuy(user, artifactName) {
+  await user.click(getMarketplaceResource('Available for Trade', artifactName))
+}
+
+// Each "<artifact>", with its price once a resource is picked; a bought one's empty place is null.
+export function readArtifactPlaces() {
+  return Array.from(getMarketplacePanel('Available for Trade').children, (place) => {
+    const price = place.querySelector('[aria-label="Price"]')?.textContent ?? ''
+    return place.getAttribute('aria-label')
+      ? `${place.getAttribute('aria-label')} ${price}`.trim()
+      : null
+  })
+}
+
+export function readArtifactsForSale() {
+  return readArtifactPlaces().filter(Boolean)
 }
 
 function readPickedResource(panelName) {
@@ -805,6 +835,50 @@ export async function trade(user) {
 
 export async function closeMarketplace(user) {
   await user.click(within(getMarketplace()).getByRole('button', { name: 'Done' }))
+}
+
+export function queryFreelancersGuild() {
+  return screen.queryByRole('dialog', { name: "Freelancer's Guild" })
+}
+
+export async function openFreelancersGuild(user) {
+  await clickBuildingOnPicture(user, "Freelancer's Guild")
+}
+
+function getCreaturesToSell() {
+  return within(getMarketplace()).getByRole('group', { name: /'s Creatures$/ })
+}
+
+export function readCreaturesToSellTitle() {
+  return getCreaturesToSell().getAttribute('aria-label')
+}
+
+// Each "<creature> <count>" in the hero's slots, empty slots left out.
+export function readCreaturesToSell() {
+  return within(getCreaturesToSell())
+    .queryAllByRole('button')
+    .map((stack) => `${stack.getAttribute('aria-label')} ${stack.textContent}`.trim())
+}
+
+// Each of the hero's seven slots: "<creature> <count>", or null when the slot is empty.
+export function readCreatureSlotsToSell() {
+  return Array.from(getCreaturesToSell().children, (slot) =>
+    slot.getAttribute('aria-label')
+      ? `${slot.getAttribute('aria-label')} ${slot.textContent}`.trim()
+      : null
+  )
+}
+
+export async function pickCreaturesToSell(user, creatureName) {
+  await user.click(within(getCreaturesToSell()).getByRole('button', { name: creatureName }))
+}
+
+export function queryTradingWindowButton(buttonName) {
+  return within(getMarketplace()).queryByRole('button', { name: buttonName })
+}
+
+export async function switchTradingWindow(user, buttonName) {
+  await user.click(within(getMarketplace()).getByRole('button', { name: buttonName }))
 }
 
 export function queryTownGate() {

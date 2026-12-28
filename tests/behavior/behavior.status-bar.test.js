@@ -13,6 +13,7 @@ import { flushMicrotasks, readGameData, setupMovementBehaviorApp, waitMs } from 
 import { winBattle } from './battle.utils.js'
 import {
   ARMY_THAT_WINS,
+  aBoat,
   aDwelling,
   aHero,
   aMine,
@@ -62,19 +63,25 @@ describe('status bar behavior', () => {
 
   test.each([
     { terrain: GRASS, name: 'Grass' },
-    { terrain: ROCK, name: 'Rock' },
     { terrain: DIRT, name: 'Dirt' },
     { terrain: SAND, name: 'Sand' },
     { terrain: SNOW, name: 'Snow' },
     { terrain: SWAMP, name: 'Swamp' },
     { terrain: ROUGH, name: 'Rough' },
     { terrain: SUBTERRANEAN, name: 'Subterranean' },
-    { terrain: LAVA, name: 'Lava' },
+    { terrain: LAVA, name: 'Lava' }
+  ])('clear ground shows "(digging ok)" after its name: $name', async ({ terrain, name }) => {
+    const { user } = await setupApp(aScenario().withSize(2).withTiles([GRASS, terrain]))
+
+    await hoverTile(user, 1, 0)
+
+    expectStatusBarText(`${name} (digging ok)`)
+  })
+
+  test.each([
+    { terrain: ROCK, name: 'Rock' },
     { terrain: WATER, name: 'Water' }
-  ])('given an empty $name tile when the mouse is over it then the status bar shows the terrain name', async ({
-    terrain,
-    name
-  }) => {
+  ])('$name shows only its name', async ({ terrain, name }) => {
     const { user } = await setupApp(aScenario().withSize(2).withTiles([GRASS, terrain]))
 
     await hoverTile(user, 1, 0)
@@ -114,6 +121,16 @@ describe('status bar behavior', () => {
     await hoverTile(user, 2, 0)
 
     expectStatusBarText(text)
+  })
+
+  test('given a boat when the mouse is over it then the status bar shows Boat', async () => {
+    const { user } = await setupApp(
+      aScenario().withSize(2).withTiles([GRASS, WATER]).withEntities(aHero(), aBoat().at(1, 0))
+    )
+
+    await hoverTile(user, 1, 0)
+
+    expectStatusBarText('Boat')
   })
 
   test('given a pack of Griffins when the mouse is over them then the status bar shows Pack of Griffins', async () => {
@@ -259,7 +276,7 @@ describe('status bar behavior', () => {
 
     await hoverTile(user, 1, 0)
 
-    expectStatusBarText('Grass')
+    expectStatusBarText('Grass (digging ok)')
   })
 
   test('given the mouse is over the map when it leaves the map then the status bar empties', async () => {

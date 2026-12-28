@@ -1,3 +1,4 @@
+import { defineModule } from '../../modules/shared/module-runtime.js'
 import {
   APP_COMMAND_BLACKSMITH_BUY_REQUESTED,
   APP_COMMAND_BLACKSMITH_OPEN_REQUESTED,
@@ -5,8 +6,7 @@ import {
   APP_FACT_TOWN_LEFT,
   APP_UI_BLACKSMITH_UPDATED,
   APP_UI_TOWN_UPDATED
-} from '../../events.js'
-import { defineModule } from '../../modules/shared/module-runtime.js'
+} from '../events.js'
 import { openRecruitWindow } from '../presentation/recruit-window.js'
 
 export const registerBlacksmithViewModule = defineModule(
@@ -16,7 +16,7 @@ export const registerBlacksmithViewModule = defineModule(
     let recruitWindow = null
     let townId = null
 
-    function open({ entityId, offer }) {
+    function open({ entityId, buildingId, offer }) {
       const townScreen = gameShell?.querySelector('.town-screen')
       if (recruitWindow || !townScreen) {
         return
@@ -25,7 +25,7 @@ export const registerBlacksmithViewModule = defineModule(
         document,
         container: townScreen,
         offer,
-        onRecruit: () => emit(APP_COMMAND_BLACKSMITH_BUY_REQUESTED, { entityId }),
+        onRecruit: () => emit(APP_COMMAND_BLACKSMITH_BUY_REQUESTED, { entityId, buildingId }),
         onCancel: close
       })
     }
@@ -36,8 +36,12 @@ export const registerBlacksmithViewModule = defineModule(
     }
 
     function onClick(event) {
-      if (townId && event.target.closest('[data-town-action="blacksmith"]')) {
-        emit(APP_COMMAND_BLACKSMITH_OPEN_REQUESTED, { entityId: townId })
+      const building = townId && event.target.closest('[data-town-action="blacksmith"]')
+      if (building) {
+        emit(APP_COMMAND_BLACKSMITH_OPEN_REQUESTED, {
+          entityId: townId,
+          buildingId: building.dataset.buildingId
+        })
       }
     }
 

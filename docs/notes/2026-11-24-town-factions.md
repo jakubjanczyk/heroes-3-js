@@ -1729,7 +1729,7 @@ The wiki's dwelling template gives the HotA cost first and the original's second
 | Skeleton Transformer | 1000 gold | Cursed Temple | turns a stack into Skeletons (below) |
 | Unearthed Graves | 1000 gold | Skeleton Transformer | +6 Skeletons a week (horde) |
 | Necromancy Amplifier | 1000 gold | Mage Guild 1 | +10% Necromancy for every hero of the owner (with Necromancy, 6.5.15) |
-| Cover of Darkness | 1000 gold | Fort | shrouds 20 tiles around the town from the other players (later, below) |
+| Cover of Darkness | 1000 gold | Fort | shrouds 20 tiles around the town from the other players (7.18.4) |
 
 - Costs: the wiki (dwelling template and building pages). Requirements: the engine's town data and the wiki's building pages, which agree for the special buildings (the dwelling template has none). The Upg. Estate needing the Necromancy Amplifier is the engine's; the wiki's Estate page doesn't say (to check while building: the wiki's Vampire Lord / Estate page).
 - Hall, five rows (the engine): halls, forts, Tavern, Blacksmith; Marketplace and Resource Silo, Mage Guild 1–5, Necromancy Amplifier, Shipyard; Cover of Darkness, Skeleton Transformer, Unearthed Graves; dwellings 1–4; dwellings 5–7. Necropolis has a Shipyard (shared `buildings.json` entry).
@@ -1761,7 +1761,7 @@ Checked in the engine's transformer window and transform code; the wiki gives wh
 ### What we decided
 
 - The Transformer comes with the town (6.5.14a) rather than in a part of its own, as the Castle Gate came with Inferno's.
-- The Necromancy Amplifier is built and listed with its description, but does nothing until Necromancy exists (6.5.15). The Cover of Darkness likewise does nothing until another player's fog of war can be covered again (with the Cover of Darkness map object, 7.18): our computer players don't read fog yet beyond exploring.
+- The Necromancy Amplifier is built and listed with its description, but does nothing until Necromancy exists (6.5.15). The Cover of Darkness covers the land since 7.18.4 (`2026-12-23-scouting-objects.md`).
 - The demo map: one neutral Necropolis town near the first hero with a Fort and Cursed Temple, so the Transformer can be built; place it with `node scripts/demo-map.mjs`.
 
 ### How it is built (6.5.14a)
@@ -1805,7 +1805,7 @@ Checked against the Heroes 3 wiki's raw page source (Necropolis, its gallery's t
 - **The Unearthed Graves**: the engine puts the horde at the Cursed Temple's own place (80,222), drawn over it: open graves around the temple. Our data has it there already. As for the other towns' hordes, its place over the upgraded temple (64,222) waits for buildings that upgrade themselves (6.1).
 - **The Shipyard** (617,265) is drawn as a stone pier, as the other towns' with a Shipyard.
 
-### What we decided (to agree)
+### What we decided
 
 - The backdrop is named "Necropolis's graveyard at night" for the player who can't see it, and the Mage Guild window "View of Necropolis's graveyard" (our wording, as the other towns').
 - The Mage Guild window's view is a small copy of the backdrop (night sky, the crag, tombstones), as agreed for the other towns.
@@ -1829,7 +1829,6 @@ Checked against the Heroes 3 wiki's raw page source (Necropolis, its gallery's t
 
 - Necropolis's town picture: 6.5.14b.
 - The Necromancy Amplifier's effect, with Necromancy: 6.5.15 (Necropolis's heroes and map dwellings).
-- The Cover of Darkness's shroud: with the Cover of Darkness map object (7.18).
 - The Grail's Soul Prison (7.11); the computer using the Transformer and weighing Necropolis's buildings (8.4).
 
 ## 6.5.15 Necropolis's heroes, map dwellings and Necromancy
@@ -2070,3 +2069,941 @@ Checked in the engine's new-week, building, capture and town screen code; the wi
 - The Portal of Summoning in the Fort window's list (the engine adds it as an eighth row): later, with the Fort window's rows for special buildings.
 - The Grail's Guardian of Earth (7.11); the computer never builds or uses the Portal (wiki: "AI can not build or buy creatures from Portal of Summoning").
 - Dungeon's heroes, classes and map dwellings: 6.5.18.
+
+## 6.5.17b Dungeon's town picture
+
+The last of Dungeon's town parts. Stand-ins drawn in SVG, as the other five towns' are: its backdrop, each of its buildings' art at the places 6.5.17a gave them (`towns.json`, `DUNGEON.picture`) and the view from its Mage Guild's window. Art only: no rule changes.
+
+Checked against the reference engine's Dungeon town data (structures and their places, no village houses, the Grail at 562,24) and the Heroes 3 wiki's raw page source (Dungeon and its gallery's town background). The look follows an in-game screenshot from the user: a brown-grey cave of rough rock under a dark vault, lit by torches and lava-orange glows; a pale-gold castle in the middle, the Mage Guild's gold spires at the top left with the Mana Vortex's ring of light above them, the Chapel as a glowing orange shell of mushrooms in an arch at the top, the Dragon Cave a red dragon's head among gold hoards in the top right, the Portal a small red arch with pink lightning at the right, mud-dome huts (the Warren) across the floor, a green twisted tower and big mushrooms at the bottom left, and bones and skeletons by a dark cave mouth in the lower middle.
+
+### What the game shows
+
+- **The backdrop**: an underground cavern. A dark rock vault overhead with stalactites, purple-blue gloom, glowing violet and green crystals in the cave walls, a pale light falling through an opening at the top, rocky ledges and a dark cave floor with pools of lava-red light at the bottom. No sea: Dungeon has no Shipyard.
+- **No village houses**: the engine's Dungeon data has no hall extras (only Rampart's and Necropolis's do), so every hall shows none, as Castle's, Tower's and Inferno's.
+- **The buildings** (places from `DUNGEON.picture`; looks after the wiki's renders, to match against the screenshot):
+  - Warren (0,326): burrows dug into the rock at the bottom left; upgraded, more of them. The Mushroom Rings (0,326): a ring of big pale mushrooms over it.
+  - Harpy Loft (0,26): nests on a rock spire at the top left.
+  - Pillar of Eyes (118,308; upgraded 118,256): a stone pillar with glowing eyes, taller upgraded.
+  - Chapel of Stilled Voices (300,29): a dark chapel with a pointed roof high on a ledge.
+  - Labyrinth (551,186; upgraded 519,172): a squat stone maze-house with a dark doorway.
+  - Manticore Lair (270,253): a cave mouth with bones.
+  - Dragon Cave (550,0): a big cave mouth at the top right with red glow.
+  - Mana Vortex (131,26): a swirling blue-violet funnel of light.
+  - Portal of Summoning (687,177): a stone arch around a glowing green portal at the right.
+  - Academy of Battle Scholars (313,298): a pale stone hall with columns.
+  - Mage Guild (164,119 to 164,15): a crooked dark tower, each level a storey higher.
+  - Fort, Citadel, Castle (363,87): a dark fortress of spiky towers in the cavern's middle.
+  - Halls (0,234 to 0,203): a domed hall of purple stone at the left, bigger with each hall.
+  - Tavern (211,297), Marketplace (590,318), Resource Silo (624,335, a pile of yellow sulfur), Blacksmith (544,248, a forge with red glow).
+  - Upgrades draw the same building bigger, as the other towns' do.
+  - Not drawn: the Artifact Merchants (left out of the town, 6.5.17a) and the Grail's Guardian of Earth (7.11).
+
+### What we decided (to agree)
+
+- The backdrop is named "Dungeon's underground cavern" for the player who can't see it, and the Mage Guild window "View of Dungeon's cavern" (our wording, as the other towns').
+- The Mage Guild window's view is a small copy of the backdrop (rock vault, crystals), as agreed for the other towns.
+- Fixed the places in `DUNGEON.picture` that differ from the engine's town data: Mage Guild 2 to 4 at 164,97 / 164,77 / 164,61 (were 93, 67, 41), and the upgraded Warren at 0,300 (was 0,326). The guild's spires all stand on one ground line (y 195), so each level reaches higher. The Mushroom Rings over the upgraded Warren (engine 0,300) waits for buildings that upgrade themselves (6.1), as the other hordes.
+
+### How it is built
+
+- `app/heroes/presentation/dungeon-town-art.js` next to `necropolis-town-art.js` (its shape: `app/heroes/presentation/necropolis-town-art.js:412`): `DUNGEON_TOWN_ART` with `backdropName`, `backdrop`, `buildings` keyed by the ids `DUNGEON.picture` places, and `guildWindow`; no `houses`. Shared shapes from `town-art-shapes.js`.
+- Add `DUNGEON: DUNGEON_TOWN_ART` to `TOWN_ART` in `app/heroes/presentation/town-art.js:7`. No module changes.
+- Tests: `tests/behavior/behavior.town-picture.test.js` (a "Dungeon town" describe after "a Necropolis town", `:544`, with `aShadowdeep` and `startInShadowdeep` built as `aGravemoor`/`startInGravemoor`, `:172`, `:180`; the no-houses `test.each` as Inferno's, `:516`) and `tests/behavior/behavior.mage-guild.test.js` (after the Necropolis window test, `:269`, with `dungeon` read as `necropolis`, `:87`). Helpers already there: `readTownBackdrop`, `readTownHouses`, `readMageGuildWindowView` (`tests/behavior/town-screen.utils.js`).
+- The demo map's Shadowdeep (`town-6`, `scenarios/scenario.json:149`, Fort and Portal) is neutral; for the screenshots a hero walks in to take it, or the run gives it more buildings.
+
+### Left for later (6.5.17b)
+
+- The Mushroom Rings over the upgraded Warren (6.1); the Artifact Merchants (7.16); the Guardian of Earth (7.11).
+- Animation (10.3) and real sprites (10.1).
+
+## 6.5.18 Dungeon's heroes and map dwellings
+
+Dungeon's two hero classes, its sixteen heroes and its seven creature dwellings on the adventure map, and Dungeon's column in every class's tavern odds. All data, as Necropolis's (6.5.15a) were.
+
+Checked against the game's hero class and hero tables (`HCTRAITS.TXT` and `HOTRAITS.TXT`, an English copy of the original files on GitHub), the reference engine's hero class and Dungeon hero config, the Heroes 3 wiki's raw page source (Overlord, Warlock, and the heroes' pages, `{{swh|…|…}}` giving Shadow of Death's second), and the game's object table (homm3tools' copy) for the dwellings' footprints.
+
+### The hero classes
+
+| | Overlord | Warlock |
+|---|---|---|
+| Kind | Might | Magic |
+| Attack / Defense / Power / Knowledge at the start | 2 / 2 / 1 / 1 | 0 / 0 / 3 / 2 |
+| A level up to 9 (Attack / Defense / Power / Knowledge, %) | 35 / 35 / 15 / 15 | 10 / 10 / 50 / 30 |
+| From level 10 | 30 / 30 / 20 / 20 | 20 / 20 / 30 / 30 |
+
+- Secondary skill weights (Overlord / Warlock): Pathfinding 5 / 2, Archery 6 / 2, Logistics 8 / 2, Scouting 5 / 2, Diplomacy 3 / 4, Navigation 4 / 4, Leadership 8 / 3, Wisdom 3 / 10, Mysticism 3 / 8, Luck 1 / 2, Ballistics 7 / 6, Eagle Eye 2 / 8, Necromancy 0 / 0, Estates 4 / 5, Fire Magic 2 / 5, Air Magic 1 / 2, Water Magic 0 / 2, Earth Magic 3 / 5, Scholar 1 / 8, Tactics 10 / 1, Artillery 8 / 1, Learning 4 / 4, Offense 8 / 1, Armorer 6 / 1, Intelligence 1 / 8, Sorcery 2 / 10, Resistance 6 / 0, First Aid 1 / 6 (the game's class table).
+- Overlords start with no spell book (might class); every Warlock has one with their spell.
+- The class's army (both classes): Troglodytes 30–40, Harpies 4–6, Beholders 3–4.
+
+### The tavern's odds
+
+The game's class table, Dungeon's column (and the Necropolis column the new classes need):
+
+| Class | Castle | Rampart | Tower | Inferno | Necropolis | Dungeon |
+|---|---|---|---|---|---|---|
+| Knight, Cleric, Ranger, Druid, Alchemist, Wizard | 6 | 6 | 6 | 5 | 5 | 5 |
+| Demoniac, Heretic, Death Knight, Necromancer | 5 | 5 | 5 | 6 | 6 | 6 |
+| Overlord, Warlock | 5 | 5 | 5 | 6 | 6 | 6 |
+
+The rule is 6.5.12's; only the data grows.
+
+### The heroes
+
+| Hero | Class | Skills | Spell | Starting army |
+|---|---|---|---|---|
+| Lorelei | Overlord | Basic Scouting, Basic Leadership | – | Harpies 4–6 three times |
+| Arlach | Overlord | Basic Artillery, Basic Offense | – | Troglodytes 30–40, Ballista, Beholders 3–4 |
+| Dace | Overlord | Basic Tactics, Basic Offense | – | the class's |
+| Ajit | Overlord | Basic Leadership, Basic Resistance | – | Troglodytes 30–40, Beholders 3–4, Beholders 3–4 |
+| Damacon | Overlord | Advanced Offense | – | the class's |
+| Gunnar | Overlord | Basic Logistics, Basic Tactics | – | the class's |
+| Synca | Overlord | Basic Leadership, Basic Scholar | – | the class's |
+| Shakti | Overlord | Basic Tactics, Basic Offense | – | Troglodytes 30–40 three times |
+| Alamar | Warlock | Basic Wisdom, Basic Scholar | Resurrection | the class's |
+| Jaegar | Warlock | Basic Wisdom, Basic Mysticism | Shield | the class's |
+| Malekith | Warlock | Basic Wisdom, Basic Sorcery | Bloodlust | the class's |
+| Jeddite | Warlock | Advanced Wisdom | Resurrection | the class's |
+| Geon | Warlock | Basic Wisdom, Basic Eagle Eye | Slow | the class's |
+| Deemer | Warlock | Basic Wisdom, Advanced Scouting | Meteor Shower | the class's |
+| Sephinroth | Warlock | Basic Wisdom, Basic Intelligence | Protection from Air | the class's |
+| Darkstorn | Warlock | Basic Wisdom, Basic Learning | Stone Skin | the class's |
+
+- Skills and spells: the engine's config and the wiki agree on every hero. The skill order is the engine's; the wiki lists some the other way round (Arlach's Offense first, Deemer's Scouting first, Shakti's Offense first). Armies: the game's hero table and the wiki agree.
+- Deemer's Advanced Scouting is Shadow of Death's (Horn of the Abyss lowers it to Basic). Ajit's Resistance is Shadow of Death's (Horn of the Abyss gives Interference).
+- Arlach's Ballista is a war machine in the starting army, as Christian's and Torosar's (`{ "warMachine": "BALLISTA" }`), already working (5.11.1).
+- Specialties (Lorelei's Harpies, Arlach's Ballista, Shakti's Troglodytes, ...) wait for 4.4.
+
+### The map dwellings
+
+| Dwelling | Creature | Guards | Footprint (bottom row last) |
+|---|---|---|---|
+| Warren | Troglodyte | – | `#E` |
+| Harpy Loft | Harpy | – | `#E` |
+| Pillar of Eyes | Beholder | – | `E#` |
+| Chapel of Stilled Voices | Medusa | – | `#E` |
+| Labyrinth | Minotaur | 9 | `E#` |
+| Manticore Lair | Manticore | 6 | `#E` |
+| Dragon Cave | Red Dragon | 3 | `E#` |
+
+- Footprints from the game's object table (homm3tools' copy: `Warren0` 181, `Pillar of Eyes0` 182, `Harpy Loft0` 183, `Chapel of Stilled Voices0` 184, `Manticore Lair0` 185, `Labyrinth0` 186, `Dragon Cave0` 187), decoded as before (the decoder gives Marletto Tower `#E` and the Water Wheel `###` over `##E`).
+- Guards: three weeks of the creature for levels 5–7 (Minotaurs 3, Manticores 2, Red Dragons 1 a week, `game/data/monsters.json`), the rule of 7.4.
+
+### What we decided
+
+- The demo map gets the Warren, the Harpy Loft, the Pillar of Eyes and the Chapel of Stilled Voices on row 27, south-west of Shadowdeep (entrances about 11,27, 13,27, 14,27 and 17,27; row 27 from x 9 to 21 is free and row 26 above it mostly free; to be checked with `node scripts/demo-map.mjs 14,27` while building, keeping clear of the Necropolis dwellings on row 28). No Dungeon hero on the map, as the tavern offers them.
+
+### How it is built
+
+- `game/data/hero-classes.json`: `OVERLORD` and `WARLOCK` after `NECROMANCER` (`:299`), `town: "DUNGEON"`, their start, chances, weights and `startingArmy` (`TROGLODYTE` 30–40, `HARPY` 4–6, `BEHOLDER` 3–4), `tavernChances` with the six columns above; every other class gets `"DUNGEON"` in its `tavernChances` (5 for the Castle, Rampart and Tower classes, 6 for the Inferno and Necropolis ones).
+- `game/data/heroes.json`: the sixteen heroes after Nagash (`:636`); the Warlocks with `spellBook: true` and `spells` (`RESURRECTION`, `SHIELD`, `BLOODLUST`, `SLOW`, `METEOR_SHOWER`, `PROTECTION_FROM_AIR`, `STONE_SKIN`, all in `spells.json`); `startingArmy` only for Lorelei, Arlach, Ajit and Shakti.
+- `game/data/dwellings.json` (after `DRAGON_VAULT`): the seven dwellings, `footprint` `[{ "x": 1, "y": 0 }]` for the Pillar of Eyes, Labyrinth and Dragon Cave, `guards` for the top three.
+- `scenarios/scenario.json`: four `DWELLING` entities (`dwelling-19` to `dwelling-22`) on row 27.
+- No code: the tavern's odds (`classOdds` in `game/heroes/tavern.js`) already read `tavernChances[startingTownType]`.
+- Tests: none ("Adding a town", step 8: a part that is all data needs no new tests). Hiring a hero with a spell book, a hero's own starting army and war machine (`tests/behavior/behavior.town-tavern.test.js`), and dwellings with footprints and guards (`tests/behavior/behavior.map-dwellings.test.js`) are already tested. The full suite proves the data loads; the screenshots show a Dungeon hero in a tavern and a Dungeon dwelling visited.
+
+### Left for later (6.5.18)
+
+- Specialties and portraits (4.4).
+- The Labyrinth, Manticore Lair and Dragon Cave aren't on the demo map.
+- Stronghold's and the later classes' odds: with their heroes.
+
+## 6.5.20 Stronghold's town
+
+The second of Stronghold's three parts, in four:
+
+- **6.5.20a Stronghold's town, its buildings and the Ballista Yard**: the town type in `towns.json` (its buildings, Hall, picture places, Mage Guild to level 3 with Stronghold's spell odds, the wooden spikes moat, arrow towers), so a Stronghold town can be built up and its creatures recruited; the Mess Hall and Hall of Valhalla as data; the Blacksmith selling the Ammo Cart; and the Ballista Yard, a second war machine shop in one town. Drawn with the plain backdrop and blocks.
+- **6.5.20b The Escape Tunnel**: a hero defending a town with it may retreat (not surrender). It changes who may leave a siege battle (`app/heroes/modules/battle.module.js:304`), so it waits for the Thunderbirds' lightning (6.5.19b, in progress in the same module).
+- **6.5.20c The Freelancer's Guild**: a visiting hero sells creatures for resources, in the Marketplace's trading window.
+- **6.5.20d Stronghold's town picture**: its backdrop, its buildings' art, its Mage Guild window.
+
+It needs only Stronghold's creatures from 6.5.19a, merged.
+
+Checked against the Heroes 3 wiki's raw page source (Stronghold, the `StrongholdBuildingsDwellings` template, Mess Hall, Hall of Valhalla, Ballista Yard, Escape Tunnel, Freelancer's Guild, Blacksmith, Moat, Mage Guild and the Spell probability table, `BldgSpec.txt`, `GENRLTXT.TXT`), the reference engine's Stronghold town data and moat data, and a web search (fan wikis quoting the manual's building tree).
+
+### The buildings (6.5.20a)
+
+The dwelling template gives the HotA cost first and the original's second (`swh`) where they differ; we take the original's, as before.
+
+| Building | Cost | Requires | Gives |
+|---|---|---|---|
+| Goblin Barracks | 5 wood, 5 ore, 200 gold | Fort | Goblins |
+| Upg. Goblin Barracks | 5 wood, 5 ore, 1000 gold | Goblin Barracks | Hobgoblins |
+| Wolf Pen | 10 wood, 5 ore, 1000 gold | Goblin Barracks | Wolf Riders |
+| Upg. Wolf Pen | 5 wood, 5 ore, 1000 gold | Wolf Pen, Upg. Goblin Barracks | Wolf Raiders |
+| Orc Tower | 5 wood, 5 ore, 1000 gold | Goblin Barracks | Orcs |
+| Upg. Orc Tower | 2 wood, 2 ore, 1000 gold | Orc Tower, Blacksmith | Orc Chieftains |
+| Ogre Fort | 20 wood, 2000 gold | Orc Tower | Ogres |
+| Upg. Ogre Fort | 5 wood, 5 ore, 5 gems, 2000 gold | Ogre Fort, Mage Guild 1 | Ogre Magi |
+| Cliff Nest | 10 ore, 2500 gold | Wolf Pen | Rocs |
+| Upg. Cliff Nest | 5 wood, 5 ore, 2000 gold | Cliff Nest | Thunderbirds |
+| Cyclops Cave | 20 ore, 20 crystal, 3500 gold | Ogre Fort | Cyclopes |
+| Upg. Cyclops Cave | 5 wood, 5 ore, 3000 gold | Cyclops Cave | Cyclops Kings |
+| Behemoth Lair | 10 wood, 10 ore, 10 crystal, 10000 gold | Cliff Nest | Behemoths |
+| Upg. Behemoth Lair | 10 wood, 10 ore, 20 crystal, 15000 gold | Behemoth Lair | Ancient Behemoths |
+| Mess Hall | 1000 gold | Goblin Barracks | +8 Goblins a week (horde) |
+| Hall of Valhalla | 1000 gold | Fort | +1 Attack once per visiting hero |
+| Ballista Yard | 5 wood, 1000 gold | Blacksmith | sells the Ballista |
+| Escape Tunnel | 5 wood, 5 ore, 2000 gold | Fort | 6.5.20b |
+| Freelancer's Guild | 1000 gold | Marketplace | 6.5.20c |
+
+- Costs: the wiki (dwelling template, building pages). Requirements: the engine's town data; the fan wikis found by the web search agree for Cliff Nest (Wolf Pen), Cyclops Cave (Ogre Fort) and Behemoth Lair (Cliff Nest), the wiki's building pages for the special buildings.
+- The Cyclops Cave: the original costs 20 crystal and its upgrade none; HotA moved the crystal to the upgrade. We take the original's.
+- Hall, five rows (the engine): halls, forts, Tavern, Blacksmith; Marketplace and Resource Silo, Mage Guild 1–3, Hall of Valhalla, Escape Tunnel; Freelancer's Guild, Ballista Yard, Mess Hall; dwellings 1–4; dwellings 5–7. No Shipyard. The Escape Tunnel and Freelancer's Guild join the Hall with their parts.
+- The Blacksmith sells the Ammo Cart (wiki Blacksmith; engine). The Resource Silo makes 1 wood and 1 ore a day (`BldgSpec.txt`: "The Resource Silo provides you with an additional +1 wood and +1 ore each day."; engine).
+- Mess Hall: horde `{ tier: 1, amount: 8 }`, `structure: false` as the other hordes.
+- Descriptions (`BldgSpec.txt`): "The Mess Hall increases Goblin production by 8 per week.", "The Hall of Valhalla increases the Attack skill of any visiting hero by +1.", "This Blacksmith upgrade provides your armies with ballistas." (Ballista Yard), "The Escape Tunnel allows a garrison hero to flee from defending against a siege.", "The Freelancer's Guild allows you to trade creatures for resources." Dwellings: "The <dwelling> allows you to recruit <creatures>." as the other towns'.
+- Hall of Valhalla's message (`core.genrltxt.584`): "Some time spent at the Hall of Valhalla allows you to learn more effective combat skills (+1 Attack Skill)." Data only, as the Wall of Knowledge (`game/data/towns.json:703`): `visit: { visits: 'oncePerHero', rewards: [{ type: 'primarySkills', attack: 1 }] }`.
+
+### Mage Guild
+
+- Up to level 3 (wiki Mage Guild; engine `mageGuild: 3`): `MAGE_GUILD_1` to `3` only.
+- Weights per slot: the wiki's Spell Slot Probabilities table, Stronghold's column (levels 1–3 each add to 100, checked). Never: Curse, Death Ripple, Animate Dead (the table's zeros; the wiki's Stronghold page bans the same three). `mageGuildChances.STRONGHOLD` on every spell of levels 1–3 in `game/data/spells.json`.
+
+### Walls
+
+- Moat (wooden spikes): 70 damage, Defense -3, the Castle's hexes and rules (wiki Moat: "Stronghold has wooden spikes as a moat that cause 70 points of damage"; engine moat data 70, the same hexes). The wiki notes Stronghold had no moat before Shadow of Death; we follow the complete game, as the engine does. Named "Moat", the keep "Main Building", as the other towns.
+- Arrow towers as the other towns'.
+
+### The Ballista Yard
+
+- A second war machine shop in the town: clicking it with a hero in the town opens the recruit window for the Ballista, as the Blacksmith's does (one at most, none if the hero has one, its price), and with no hero says "Only visiting heroes may use the Blacksmith." (the Blacksmith's text; the engine opens the same war machine window for both).
+- Built as data: the building has `warMachine: "BALLISTA"`. `openedBy` (`game/heroes/town-picture.js:51`) opens `blacksmith` for any building with a `warMachine`, passing the building; the blacksmith module (`app/heroes/modules/blacksmith.module.js:37`) reads the war machine from the clicked building (the Blacksmith's from `towns.<type>.blacksmith` as now), and the open and buy commands carry `buildingId`. A refactor first: the Blacksmith gets `warMachine` in its data too, so one path serves both (the town type's `blacksmith` field goes).
+
+### What we decided
+
+- The Escape Tunnel and the Freelancer's Guild get their own parts (6.5.20b, c): each is a rule no town has, and the Escape Tunnel touches the battle module 6.5.19b is changing.
+- The demo map: one neutral Stronghold town near the first hero with a Fort, Blacksmith and Ballista Yard; placed with `node scripts/demo-map.mjs`.
+- The rest of the town is data and needs no tests (AGENTS.md); only the Ballista Yard gets tests.
+
+### How it is built (6.5.20a)
+
+- `STRONGHOLD` in `game/data/towns.json` after `DUNGEON` (same shape). Picture places from the engine's town data: Goblin Barracks 373,239 (upgraded 373,220); Wolf Pen 266,246 (266,225); Orc Tower 566,232 (566,158); Ogre Fort 197,204 (197,137); Cliff Nest 137,30 (129,15); Cyclops Cave 622,160 (616,93); Behemoth Lair 604,0 (604,0); Mess Hall over the Barracks 373,239; Hall of Valhalla 313,13; Ballista Yard 617,286; Escape Tunnel 550,229; Freelancer's Guild 473,282; Mage Guild 473,67 / 473,37 / 473,1; Fort 402,148, Citadel and Castle 402,114; halls 0,259 / 0,225 / 0,201 / 0,148; Tavern 170,280; Marketplace 397,308; Silo 458,248; Blacksmith 660,286. Moat `damage: 70`.
+- Tests: `tests/behavior/behavior.town-blacksmith.test.js` (its test town type `aTownTypeSelling`, `:51`, gets a second building with a `warMachine`; helpers `startAtTheBlacksmith` / `buyAtTheBlacksmith`, `:126`, `:132`, take the building to click; `clickBuildingOnPicture` in `tests/behavior/town-screen.utils.js`).
+
+### Built (6.5.20a)
+
+- The Blacksmith's war machine moved from the town type's `blacksmith` field into its building's `warMachine`; every building with one opens the war machine window, and the open and buy commands carry its `buildingId`.
+- Stronghold's Mage Guild odds: the wiki's Spell Slot Probabilities, Stronghold column (Protection from Water and Earth aren't in our spells yet, so levels 1 and 3 add to 97 and 96, as for the other towns).
+- Demo map: Rockfang, a neutral Stronghold town at 5,22 with a Fort, Blacksmith and Ballista Yard.
+
+### Left for later (6.5.20)
+
+- The Escape Tunnel (6.5.20b), the Freelancer's Guild (6.5.20c), the town picture (6.5.20d).
+- The Grail's Warlords' Monument (+20 Attack while in the town; 7.11).
+- The Mess Hall over the upgraded Barracks (6.1), as the other hordes.
+- Stronghold's heroes, classes and map dwellings: 6.5.21.
+
+### The Escape Tunnel (6.5.20b)
+
+Checked against the Heroes 3 wiki's raw page source (Escape Tunnel, Combat: Retreat, Surrender and AI Retreat; `BldgSpec.txt` for the description, above) and the reference engine (Stronghold's town data, its retreat permission and its battle results).
+
+- A hero defending a town with the Escape Tunnel may retreat, but not surrender (wiki Escape Tunnel: "Allows a garrison hero to retreat (but not surrender) while defending against a siege"; wiki Combat; the engine: the building lifts the town's ban on fleeing and leaves the ban on surrender). It needs the Fort, so the battle is always a siege.
+- What a retreat from the town means (the engine's battle results; the wiki's Retreat rules): the hero leaves with its artifacts and loses its army, the garrison that fought beside it included; the attacker wins and takes the town; the attacker gets the experience for the creatures it killed and 500 for the town with a Fort or better, but not the 500 for a beaten hero ("unless he escaped"). The hero waits in its owner's taverns as after any retreat (8.1.10b).
+- The computer's hero (wiki AI Retreat): it may retreat from its own town with the tunnel by the same rule as on the open map (`shouldRetreat`), but never when the besieged town is its owner's last town with a Tavern, nor when it is the hero the scenario's goal names.
+- Unchecked, our own reading: a hero in the town is the town's defender whether it came in as a visitor or was garrisoned, as everywhere else in the repo (`defender.townId`).
+
+#### What we decided
+
+- Data, so another town's building could do it too: the building gets `"defenderMayRetreat": true`. `ESCAPE_TUNNEL` goes into `STRONGHOLD.buildings` right after `HALL_OF_VALHALLA` (5 wood, 5 ore, 2000 gold, requires `FORT`, the description above), into the Hall row after `["HALL_OF_VALHALLA"]`, and its picture place (550,229) after Hall of Valhalla's. Not at the end of each list: 6.5.20c (PR #332) appends the Freelancer's Guild there, so the two PRs don't touch the same lines.
+- Tests build their own town type with a building carrying the field (AGENTS.md), not Stronghold's entry.
+
+#### How it is built (6.5.20b)
+
+- `app/heroes/modules/battle.module.js:311` `canLeave`: a defender in a town may leave when the town has a building with `defenderMayRetreat` built. `surrenderOffer` (`:314`) keeps its own town check, so Surrender stays disabled. A helper beside `townDefenderBonusesOf` in `app/heroes/battle-defenders.js:327` (`townLetsDefenderRetreat({ started, state, definitions })`) reads it.
+- `mayRetreat` (`:807`): the same check for the computer's town defender, and the tavern count leaves out the besieged town (`tavernCountOf`, `game/heroes/state/towns.js:249`).
+- `defenderLeft` (`:632`): after the defender left a town, empty its garrison and take the town (`captureDefendedTown`, `app/heroes/battle-defenders.js:218`, exported or moved into a defender hook such as `defender.left?.(fought)`), and add the town's capture experience (`townCaptureExperience`) to the kills' experience.
+- The player defending (the computer attacks): the retreat path is `finishAs` with `side: 'defender'` (`:798`), which reaches `loseBattle`/`defender.lose` for the player's side; check that a retreating town defender ends in the town captured for the attacker, as `win` does for `enemyHero` (`app/heroes/battle-defenders.js:246`).
+- Tests: a new `tests/behavior/behavior.battle-escape-tunnel.test.js`, built from the scenarios of `behavior.computer-town-attacks.test.js` ("a red hero defends the town", `:506`; helpers `startBlueTurn`, `closeResultsAndWait`, `:187`–`:203`, local to that file, to move into `adventure-panels.utils.js` or `battle.utils.js` if shared) and of `behavior.town-hero-defence.test.js` / `behavior.computer-attacks.test.js:767` (a blue hero crushed below a tenth retreats).
+
+#### Built (6.5.20b)
+
+- `townLetsDefenderRetreat` and `defendedTownExperience` in `app/heroes/battle-defenders.js`; `canRetreat`, `mayRetreat` and `defenderLeft` in `app/heroes/modules/battle.module.js` use them. The besieged town's own Tavern doesn't count towards the computer hero's taverns to flee to.
+- Tests: `tests/behavior/behavior.battle-escape-tunnel.test.js`. The experience test has the player's hero defend rather than kill, so it checks the 500 for the Fort alone.
+
+#### Left for later
+
+- The Diplomat's Cloak letting a defender retreat (an SoD artifact, with the artifacts that change who may leave; Shackles of War neither).
+- Showing the defender's retreat in the town picture: 6.5.20d.
+
+## 6.5.20d Stronghold's town picture
+
+The last of Stronghold's town parts. Stand-ins drawn in SVG, as the other six towns' are: its backdrop, each of its buildings' art at the places 6.5.20a gave them (`towns.json`, `STRONGHOLD.picture`) and the view from its Mage Guild's window. Art only: no rule changes.
+
+Checked against the Heroes 3 wiki's raw page source (Stronghold: rough terrain, its gallery's town background) and the reference engine's Stronghold town data (structures and their places, no hall extras, the Grail's Warlords' Monument). The look is to be matched against an in-game screenshot from the user, as Dungeon's was.
+
+### What the game shows
+
+- **The backdrop**: a red-brown rocky canyon on rough ground under a hazy orange-yellow sky; mesas and cliffs at the back, the Cliff Nest's crag at the top left and the Behemoth Lair's rock at the top right, dusty ochre ground with boulders at the front. No sea: Stronghold has no Shipyard.
+- **No village houses**: the engine's Stronghold data has no hall extras (only Rampart's and Necropolis's do), so every hall shows none.
+- **The buildings** (places from `STRONGHOLD.picture`):
+  - Goblin Barracks (373,239; upgraded 373,220): crude wooden huts with hide roofs, more of them upgraded. The Mess Hall (373,239) over them: a long hut with a smoking cook-fire.
+  - Wolf Pen (266,246; 266,225): a stake palisade around a pen with wolves.
+  - Orc Tower (566,232; 566,158): a squat wooden watchtower, taller upgraded.
+  - Ogre Fort (197,204; 197,137): a rough stone-and-log fort.
+  - Cliff Nest (137,30; 129,15): a huge nest of branches on a crag at the top left.
+  - Cyclops Cave (622,160; 616,93): a cave mouth in the cliff at the right.
+  - Behemoth Lair (604,0): a big cave with bones at the top right.
+  - Hall of Valhalla (313,13): a hall with a horned roof high on a rock at the top.
+  - Mage Guild (473,67 / 473,37 / 473,1): a rough stone tower, each level a storey higher on one ground line.
+  - Fort (402,148), Citadel and Castle (402,114): a wooden-and-stone fortress behind spiked palisades in the middle.
+  - Halls (0,259 to 0,148): a big hide tent / long hall at the left, bigger with each hall.
+  - Tavern (170,280), Marketplace (397,308), Resource Silo (458,248, a pile of logs and ore), Blacksmith (660,286, a forge with red glow), Ballista Yard (617,286, a ballista on a platform), Freelancer's Guild (473,282, a tent with banners).
+  - Escape Tunnel (550,229): a dark tunnel mouth with timber props; drawn once 6.5.20b gives it its place.
+  - Upgrades draw the same building bigger, as the other towns' do.
+  - Not drawn: the Grail's Warlords' Monument (7.11).
+
+### What we decided (to agree)
+
+- The backdrop is named "Stronghold's rocky canyon" for the player who can't see it, and the Mage Guild window "View of Stronghold's canyon" (our wording, as the other towns').
+- The Mage Guild window's view is a small copy of the backdrop, as agreed for the other towns.
+- The places in `STRONGHOLD.picture` are rechecked against the engine's town data while drawing, and fixed where they differ, as Dungeon's were.
+
+### How it is built
+
+- `app/heroes/presentation/stronghold-town-art.js` next to `dungeon-town-art.js` (its shape: `app/heroes/presentation/dungeon-town-art.js:350`): `STRONGHOLD_TOWN_ART` with `backdropName`, `backdrop`, `buildings` keyed by the ids `STRONGHOLD.picture` places (plus `ESCAPE_TUNNEL`), and `guildWindow`; no `houses`. Shared shapes from `town-art-shapes.js`.
+- Add `STRONGHOLD: STRONGHOLD_TOWN_ART` to `TOWN_ART` in `app/heroes/presentation/town-art.js:8`. No module changes.
+- Tests: `tests/behavior/behavior.town-picture.test.js` (a "Stronghold town" describe after "a Dungeon town", `:601`, with `aRockfang` and `startInRockfang` built as `aShadowdeep`/`startInShadowdeep`, `:181`, `:189`) and `tests/behavior/behavior.mage-guild.test.js` (after the Dungeon window test, `:278`, with `stronghold` read as `dungeon`, `:88`). Helpers already there: `readTownBackdrop`, `readTownHouses`, `readMageGuildWindowView` (`tests/behavior/town-screen.utils.js`).
+- The demo map's Rockfang (`town-8`, `scenarios/scenario.json:151`, Fort, Blacksmith, Ballista Yard, Marketplace, Freelancer's Guild) is neutral; for the screenshots a hero walks in to take it, or the run gives it more buildings.
+- 6.5.20b (in progress) adds the Escape Tunnel to `STRONGHOLD` in `towns.json`; this part touches only its `picture` places if a fix is needed, so the two merge apart.
+
+### Left for later (6.5.20d)
+
+- The Mess Hall over the upgraded Barracks (6.1); the Warlords' Monument (7.11).
+- Animation (10.3) and real sprites (10.1).
+
+## 6.5.20c The Freelancer's Guild
+
+Checked against the Heroes 3 wiki's raw page source (Freelancer's Guild, `Translation_Data/GENRLTXT.TXT`) and the reference engine's market rules, its Freelancer's Guild window and its town screen's building clicks. The Marketplace's window and rules are in `docs/notes/2026-11-26-trading.md`.
+
+### Rules
+
+- **The building**: Freelancer's Guild, 1000 gold, requires the Marketplace (wiki; engine building data). Description (`BldgSpec.txt`, in the 6.5.20a table): "The Freelancer's Guild allows you to trade creatures for resources." In the Hall's third row before the Ballista Yard (engine, 6.5.20a above). Picture place 473,282.
+- **Who sells**: the hero visiting the town (standing on its tile). With no hero there, clicking it says "Only visiting heroes may use the Freelancer's Guild." (`core.genrltxt.273`, "Only visiting heroes may use the %s."; engine: every market building but the Marketplace asks for a hero). The town's garrison isn't for sale (engine: the window lists the hero's army).
+- **The price is a share of the creature's gold cost**, by the Marketplaces the player owns (wiki; engine, the same table): 1 → 30%, 2 → 45%, 3 → 50%, 4 → 65%, 5 → 70%, 6 → 85%, 7 → 90%, 8 or more → 100%. Only the gold part of the cost counts (wiki: a Titan sells for at most 5000 gold, not its gems).
+- **Other resources** at the Marketplace's worths, 250 for Wood and Ore and 500 for the rare ones (wiki: "a Titan sells for maximally 5000 gold or 10 magic resources or 20 wood/ore"). The engine's lots, as for resources: the creature's share is `price × share`; when it is worth more than one of the resource, one creature gives `ceil(share / worth)`; otherwise `round(worth / share)` creatures give one. A 100-gold creature at one Marketplace: 30 gold each; 8 for one Wood or Ore (833 / 100 = 8.3); 17 for one rare resource (1667 / 100 = 16.7). Worked out in whole numbers (`price × percent` against `worth × 100`) so no rounding slips in.
+- **A hero keeps at least one creature**: the slider of the hero's only stack stops one short (engine window and its check on the trade).
+- **A sale** is a whole number of lots, as a Marketplace trade: the creatures leave the hero's slot (an emptied slot is cleared) and the resources join the kingdom at once.
+
+### The window
+
+The engine's window for it, in the Marketplace's frame and layout:
+
+- Title **"Freelancer's Guild"**.
+- Left, **"<hero>'s Creatures"** (`core.genrltxt.272`, "%s's Creatures"): the hero's seven slots, each with its creature and count; empty slots are empty. Right, **"Available for Trade"** (`core.genrltxt.168`) with the seven resources, as in the Marketplace. Picking a stack shows each resource's rate in the Marketplace's way (`30` for Gold, `1/8` for Wood).
+- Merchant's line: "Please inspect our fine wares. …" (`core.genrltxt.163`) at first; with both picked, "I can offer you %d %s of %s for %d %s." (`core.genrltxt.269`): "I can offer you 30 units of Gold for 1 Pikeman.", "I can offer you 1 unit of Wood for 8 Pikemen." (the creature's name or plural); after a sale, "You have received quite a bargain. …" (`core.genrltxt.162`) and both picks cleared.
+- The strip under the panels, the slider (lots), Max, Trade and Done as in the Marketplace; the strip shows the creatures given and the resource received.
+- **Switching**: in a town with both buildings and a visiting hero, the Marketplace window has a Freelancer's Guild button and the Guild window a Marketplace button (engine's mode buttons, bottom right). With no hero the Marketplace shows no Guild button.
+
+### What we decided
+
+- One domain module serves both windows: the Marketplace's (`app/heroes/modules/marketplace.module.js`) gets a creature mode, with its own open and sell commands carrying `entityId` (the town); `game/heroes/marketplace.js` gets `creatureSaleRate(percentByMarketplaces, price, worth, count)`; the shares and worths go into `game/data/marketplace.json` (`creatureShares: [30, 45, 50, 65, 70, 85, 90, 100]`, `worths: { basic: 250, rare: 500, gold: 1 }`).
+- A sale is one saved fact, `fact.hero.creaturesSold` `{ player, heroId, slot, count, received: { [resource]: amount } }`, applied by the hero slice (`game/heroes/state/hero-details.js:237` beside `fact.hero.army.changed`) and the kingdom slice (`game/heroes/state/kingdoms.js:101` beside `fact.resources.traded`), so a reload keeps it.
+- The view: `app/heroes/modules/marketplace-view.module.js` draws the left half from the hero's stacks when the update says `mode: 'creatures'`; the rest of the window is shared.
+- Built as data: the building has `market: 'creatures'`; `openedBy` (`game/heroes/town-picture.js:49`) opens `freelancers-guild` for it.
+- Demo map: Rockfang (5,22) gets the Marketplace and the Freelancer's Guild.
+- The computer doesn't sell creatures (8.4).
+
+### How it is built (6.5.20c)
+
+- Events (`app/events.js`): beside `APP_COMMAND_MARKETPLACE_OPEN_REQUESTED` and `_TRADE_REQUESTED` (`:92`, `:93`) add the guild's open and sell commands; the new fact beside `APP_FACT_RESOURCES_TRADED` (`:187`) and in the saved facts list (`:336`); the existing `APP_UI_MARKETPLACE_UPDATED` (`:275`) carries the mode, hero name and stacks. The resource bar (`app/heroes/modules/hud.module.js`) refreshes on the new fact as on `fact.resources.traded`.
+- Visiting hero: `heroIdAt(state, town.tile)` as the Blacksmith does (`app/heroes/modules/blacksmith.module.js:46`); the message through `APP_UI_TOWN_MESSAGE_OPENED`.
+- Tests: `tests/behavior/behavior.town-freelancers-guild.test.js`, new, set up like `tests/behavior/behavior.town-marketplace.test.js` (`aMarketTown`, `openMarketplaceIn`, `pickTrade`, `:57`–`:91`), with a test town type holding the Marketplace and a building with `market: 'creatures'`, and test creatures built with round gold costs. Town helpers in `tests/behavior/town-screen.utils.js` (`clickBuildingOnPicture`, `readTownMessage`, `readVisitingHeroArmy`).
+
+### Left for later (6.5.20c)
+
+- The Freelancer's Guild as an adventure map object (Armageddon's Blade and Shadow of Death; always 70%): with 7.16's services.
+- Selling from the town's garrison hero once heroes can defend a town from the garrison (8.1, heroes defending towns): only the visiting hero now.
+- The Artifact Merchants' modes (Tower, Conflux; 7.16).
+
+### Not checked
+
+- The window's title: the engine shows the object's name, "Freelancer's Guild"; no screenshot of the game's window was found.
+- The rounding of a share: the engine uses floating point and the formula above; the wiki gives only the percentages.
+
+## 6.5.21 Stronghold's heroes and map dwellings
+
+Stronghold's two hero classes, its sixteen heroes and its seven creature dwellings on the adventure map, and Stronghold's column in every class's tavern odds. All data, as Dungeon's (6.5.18) were. It needs only Stronghold's creatures (6.5.19a, merged); the town (6.5.20a) is merged too, so a Stronghold start can be tried.
+
+Checked against the game's hero class and hero tables (`HCTRAITS.TXT` and `HOTRAITS.TXT`, an English copy of the original files on GitHub: `szemcse/Heroes_3`, `Data/H3ab_bmp_lod/TXT/`), the reference engine's Stronghold hero config, the Heroes 3 wiki's raw page source (Barbarian, Battle Mage, Hero class, and the sixteen heroes' pages, `{{swh|…|…}}` giving Shadow of Death's second), and the game's object table (homm3tools' copy) for the dwellings' footprints.
+
+### The hero classes
+
+| | Barbarian | Battle Mage |
+|---|---|---|
+| Kind | Might | Magic |
+| Attack / Defense / Power / Knowledge at the start | 4 / 0 / 1 / 1 | 2 / 1 / 1 / 1 |
+| A level up to 9 (Attack / Defense / Power / Knowledge, %) | 55 / 35 / 5 / 5 | 30 / 20 / 25 / 25 |
+| From level 10 | 30 / 30 / 20 / 20 | 25 / 25 / 25 / 25 |
+
+- Secondary skill weights (Barbarian / Battle Mage): Pathfinding 8 / 4, Archery 7 / 4, Logistics 7 / 9, Scouting 8 / 4, Diplomacy 1 / 3, Navigation 2 / 0, Leadership 5 / 4, Wisdom 2 / 6, Mysticism 3 / 4, Luck 3 / 2, Ballistics 8 / 6, Eagle Eye 2 / 5, Necromancy 0 / 0, Estates 2 / 1, Fire Magic 2 / 3, Air Magic 3 / 3, Water Magic 0 / 3, Earth Magic 3 / 3, Scholar 1 / 4, Tactics 8 / 5, Artillery 8 / 4, Learning 4 / 4, Offense 10 / 8, Armorer 6 / 4, Intelligence 1 / 5, Sorcery 1 / 6, Resistance 6 / 4, First Aid 1 / 4 (the game's class table; the wiki's class pages agree on every value, its Interference being Horn of the Abyss's).
+- Barbarians start with no spell book (might class); every Battle Mage has one with their spell.
+- The class's army (both classes): Goblins 15–25, Wolf Riders 5–7, Orcs 4–6 (the game's hero table; the wiki's `nmb_` give Shadow of Death's the same, Horn of the Abyss's 20–30 and 5–6 first).
+
+### The tavern's odds
+
+The game's class table, Stronghold's column (and the Stronghold classes' row):
+
+| Class | Castle | Rampart | Tower | Inferno | Necropolis | Dungeon | Stronghold |
+|---|---|---|---|---|---|---|---|
+| Knight, Cleric, Ranger, Alchemist | 6 | 6 | 6 | 5 | 5 | 5 | 6 |
+| Druid, Wizard | 6 | 6 | 6 | 5 | 5 | 5 | 5 |
+| Demoniac, Death Knight, Overlord | 5 | 5 | 5 | 6 | 6 | 6 | 6 |
+| Heretic, Necromancer, Warlock | 5 | 5 | 5 | 6 | 6 | 6 | 5 |
+| Barbarian, Battle Mage | 6 | 6 | 6 | 6 | 6 | 6 | 6 |
+
+- Only the game's class table has these; the reference engine reads them from it and the wiki has no table of them (as for 6.5.18's odds).
+- The rule is 6.5.12's (`classOdds`, `game/heroes/tavern.js:67`); only the data grows. Until every class has a `STRONGHOLD` column a Stronghold start falls back to even odds (`:71`).
+
+### The heroes
+
+| Hero | Class | Skills | Spell | Starting army |
+|---|---|---|---|---|
+| Yog | Barbarian | Basic Offense, Basic Ballistics | – | the class's |
+| Gurnisson | Barbarian | Basic Offense, Basic Artillery | – | Goblins 15–25, Ballista, Orcs 4–6 |
+| Jabarkas | Barbarian | Basic Offense, Basic Archery | – | Goblins 15–25, Orcs 4–6, Orcs 4–6 |
+| Shiva | Barbarian | Basic Offense, Basic Scouting | – | the class's |
+| Gretchin | Barbarian | Basic Offense, Basic Pathfinding | – | Goblins 15–25 three times |
+| Krellion | Barbarian | Basic Offense, Basic Resistance | – | the class's |
+| Crag Hack | Barbarian | Advanced Offense | – | the class's |
+| Tyraxor | Barbarian | Basic Offense, Basic Tactics | – | Wolf Riders 5–7 three times |
+| Gird | Battle Mage | Basic Wisdom, Basic Sorcery | Bloodlust | the class's |
+| Vey | Battle Mage | Basic Wisdom, Basic Leadership | Magic Arrow | the class's |
+| Dessa | Battle Mage | Basic Wisdom, Basic Logistics | Stone Skin | the class's |
+| Terek | Battle Mage | Basic Wisdom, Basic Tactics | Haste | the class's |
+| Zubin | Battle Mage | Basic Wisdom, Basic Artillery | Precision | the class's |
+| Gundula | Battle Mage | Basic Wisdom, Basic Offense | Slow | the class's |
+| Oris | Battle Mage | Basic Wisdom, Basic Eagle Eye | Protection from Air | the class's |
+| Saurug | Battle Mage | Basic Wisdom, Basic Resistance | Bloodlust | the class's |
+
+- Skills and spells: the engine's config and the wiki agree on every hero. The skill order is the engine's; the wiki lists Yog's Ballistics first. Krellion's and Saurug's Resistance is Shadow of Death's (Horn of the Abyss gives Interference). Armies: the game's hero table and the wiki agree.
+- Gurnisson's Ballista is a war machine in the starting army, as Arlach's (`{ "warMachine": "BALLISTA" }`).
+- All seven spells are already in `game/data/spells.json`.
+- Specialties (Yog's Cyclopes, Gurnisson's Ballista, Crag Hack's Offense, ...) wait for 4.4.
+
+### The map dwellings
+
+| Dwelling | Creature | Guards | Footprint (bottom row last) |
+|---|---|---|---|
+| Goblin Barracks | Goblin | – | `#E` |
+| Wolf Pen | Wolf Rider | – | `#.` over `#E` |
+| Orc Tower | Orc | – | `#E` |
+| Ogre Fort | Ogre | – | `##` over `#E` |
+| Cliff Nest | Roc | 9 | `#E` |
+| Cyclops Cave | Cyclops | 6 | `#E` |
+| Behemoth Crag | Behemoth | 3 | `#E` |
+
+- Footprints from the game's object table (homm3tools' copy: `Wolf Pen0` 188, `Goblin Barracks0` 189, `Orc Tower0` 190, `Ogre Fort0` 191, `Cliff Nest0` 192, `Cyclops Cave0` 193, `Behemoth Crag0` 194), decoded as before (the decoder gives Marletto Tower `#E` and the Water Wheel `###` over `##E`). Names: the object table and the engine's dwelling config agree (the map's is the Behemoth Crag, the town's the Behemoth Lair).
+- Guards: three weeks of the creature for levels 5–7 (Rocs 3, Cyclopes 2, Behemoths 1 a week, `game/data/monsters.json`), the rule of 7.4.
+
+### What we decided
+
+- The demo map gets the Goblin Barracks, Wolf Pen, Orc Tower and Ogre Fort on row 31 (entrances about 10,31, 13,31, 15,31 and 20,31; row 31 from x 9 to 20 is free, and row 30 above the Wolf Pen's and Ogre Fort's top tiles; the resource at 18,30 keeps the Ogre Fort off x 17–18). To be checked with `node scripts/demo-map.mjs 14,31` while building. No Stronghold hero on the map, as the tavern offers them.
+
+### How it is built
+
+- `game/data/hero-classes.json`: `BARBARIAN` and `BATTLE_MAGE` after `WARLOCK` (`:301`), `town: "STRONGHOLD"`, their start, chances, weights and `startingArmy` (`GOBLIN` 15–25, `WOLF_RIDER` 5–7, `ORC` 4–6), `tavernChances` with the seven columns above; every other class gets `"STRONGHOLD"` in its `tavernChances` as the table says.
+- `game/data/heroes.json`: the sixteen heroes after Darkstorn (`:652`); the Battle Mages with `spellBook: true` and `spells` (`BLOODLUST`, `MAGIC_ARROW`, `STONE_SKIN`, `HASTE`, `PRECISION`, `SLOW`, `PROTECTION_FROM_AIR`); `startingArmy` only for Gurnisson, Jabarkas, Gretchin and Tyraxor.
+- `game/data/dwellings.json` (after `DRAGON_CAVE`, `:58`): the seven dwellings; `footprint` `[{ "x": -1, "y": -1 }, { "x": -1, "y": 0 }]` for the Wolf Pen (as the Guardhouse), `[{ "x": -1, "y": -1 }, { "x": 0, "y": -1 }, { "x": -1, "y": 0 }]` for the Ogre Fort, `guards` for the top three.
+- `scenarios/scenario.json`: four `DWELLING` entities (`dwelling-23` to `dwelling-26`) on row 31.
+- No code. Tests: none ("Adding a town", step 8: a part that is all data needs no new tests). Hiring a hero with a spell book, a hero's own starting army and war machine (`tests/behavior/behavior.town-tavern.test.js`), and dwellings with footprints and guards (`tests/behavior/behavior.map-dwellings.test.js`) are already tested. The full suite proves the data loads; the screenshots show a Stronghold hero in a tavern and a Stronghold dwelling visited.
+
+### Left for later (6.5.21)
+
+- Specialties and portraits (4.4).
+- The Cliff Nest, Cyclops Cave and Behemoth Crag aren't on the demo map.
+- Fortress's and Conflux's columns in the tavern odds: with their heroes.
+
+## 6.5.23 Fortress's town
+
+The second of Fortress's three parts, in two:
+
+- **6.5.23a Fortress's town and its buildings**: the town type in `towns.json` (buildings, Hall, picture places, Mage Guild to level 3 with Fortress's spell odds, the two-hex tar moat, arrow towers), so a Fortress town can be built up and its creatures (6.5.22a, merged) recruited; the Captain's Quarters, Cage of Warlords, Glyphs of Fear and Blood Obelisk as data; the Blacksmith selling the First Aid Tent. Drawn with the plain backdrop and blocks.
+- **6.5.23b Fortress's town picture**: its backdrop, its buildings' art, its Mage Guild window. Art only.
+
+Every rule it needs is already built (hordes, once-per-hero visits, `defenderBonuses` skills, a moat wider than one column, the war machine shop), so 6.5.23a is data. It touches `towns.json`, `spells.json` (`mageGuildChances.FORTRESS`) and `scenarios/scenario.json`; 6.5.22b (in progress) touches `monsters.json` and the battle, 4.4.1 (PR #339) heroes, so they merge apart.
+
+Checked against the wiki's raw page source (Fortress, `Template:FortressBuildingsDwellings`, Captain's Quarters, Cage of Warlords, Glyphs of Fear, Blood Obelisk, Blacksmith, Moat, Mage Guild, `Template:Spell_probability_table`, `Translation_Data/BldgSpec.txt`), the reference engine's `config/factions/fortress.json` and `config/spells/moats.json`, and a web search (heroes.shoutwiki.com, strategywiki.org Fortress pages).
+
+### The buildings (6.5.23a)
+
+Costs from the wiki's dwelling template (the original's) and building pages; requirements from the engine's town data.
+
+| Building | Cost | Requires | Gives |
+|---|---|---|---|
+| Gnoll Hut | 10 wood, 400 gold | Fort | Gnolls |
+| Upg. Gnoll Hut | 10 wood, 1000 gold | Gnoll Hut, Tavern | Gnoll Marauders |
+| Lizard Den | 5 wood, 1000 gold | Gnoll Hut | Lizardmen |
+| Upg. Lizard Den | 5 wood, 1000 gold | Lizard Den | Lizard Warriors |
+| Serpent Fly Hive | 5 wood, 2 mercury, 2 sulfur, 1000 gold | Gnoll Hut | Serpent Flies |
+| Upg. Serpent Fly Hive | 2 mercury, 2 sulfur, 1000 gold | Serpent Fly Hive | Dragon Flies |
+| Basilisk Pit | 5 wood, 10 ore, 2000 gold | Serpent Fly Hive | Basilisks |
+| Upg. Basilisk Pit | 5 wood, 5 ore, 2000 gold | Basilisk Pit | Greater Basilisks |
+| Gorgon Lair | 10 wood, 10 ore, 5 mercury, 5 sulfur, 2500 gold | Lizard Den, Serpent Fly Hive | Gorgons |
+| Upg. Gorgon Lair | 5 wood, 5 ore, 2000 gold | Gorgon Lair, Resource Silo | Mighty Gorgons |
+| Wyvern Nest | 15 wood, 3500 gold | Lizard Den | Wyverns |
+| Upg. Wyvern Nest | 10 wood, 10 mercury, 3000 gold | Wyvern Nest | Wyvern Monarchs |
+| Hydra Pond | 10 wood, 10 ore, 10 sulfur, 10000 gold | Basilisk Pit, Wyvern Nest | Hydras |
+| Upg. Hydra Pond | 10 wood, 10 ore, 20 sulfur, 15000 gold | Hydra Pond | Chaos Hydras |
+| Captain's Quarters | 1000 gold | Gnoll Hut | +6 Gnolls a week (horde) |
+| Glyphs of Fear | 1000 gold | Fort | +2 to the defending hero (see below) |
+| Blood Obelisk | 1000 gold | Glyphs of Fear | +2 to the defending hero (see below) |
+| Cage of Warlords | 1000 gold | Town Hall, Glyphs of Fear | +1 Defense once per visiting hero |
+
+- Hall, five rows (engine `hallSlots`): halls, forts, Tavern, Blacksmith; Marketplace and Resource Silo, Mage Guild 1–3, Shipyard; Cage of Warlords, Glyphs of Fear then Blood Obelisk (one chain), Captain's Quarters; dwellings 1–4; dwellings 5–7. The Shipyard waits for water (7.10) and is left out, as in the other towns.
+- The Blacksmith sells the First Aid Tent (wiki Blacksmith: "First Aid Tent: Fortress, Rampart …"; engine `warMachine: firstAidTent`). Description as Rampart's: "The Blacksmith provides your armies with First Aid Tents."
+- Resource Silo: +1 wood and +1 ore a day (engine `produce`; as Stronghold's).
+- Captain's Quarters: `horde { tier: 1, amount: 6 }`, `structure: false` (wiki: "Increases weekly production of Gnolls and Gnoll Marauders by 6"; `BldgSpec.txt`: "The Captain's Quarters increase Gnoll production by 6 per week.").
+- Cage of Warlords: `visit` once per hero, `primarySkills defense: 1`; message `core.genrltxt.585` (6.5.3 lists it), description "The Cage of Warlords increases the Defense strength of any visiting hero by +1." (`BldgSpec.txt`; wiki and engine agree).
+- Descriptions (`BldgSpec.txt`): Glyphs of Fear "The Glyphs of Fear add +2 to a garrison hero's defense skill when defending against a siege.", Blood Obelisk "The presence of a Blood Obelisk adds +2 to a garrison hero's attack skill when defending against a siege." Dwellings "The <dwelling> allows you to recruit <creatures>." as the other towns'.
+- Picture places (engine): Gnoll Hut 641,168 (upg. 641,107), z 1; Lizard Den 141,178 (125,163); Serpent Fly Hive 192,85 (159,19); Basilisk Pit 0,292 (0,257), z 1; Gorgon Lair 15,127 (15,69), z -2; Wyvern Nest 0,4 (0,4); Hydra Pond 612,291 (587,263), z 5; Captain's Quarters 641,121 (over the upgraded hut 641,68), z 1; Cage of Warlords 703,36; Glyphs of Fear 341,174, z 0; Blood Obelisk 349,79, z -3; Mage Guild 0,200 / 0,177 / 0,135, z -1; Tavern 634,219, z 3; Fort 368,118, Citadel 368,98, Castle 368,55, z -2; halls 166,128 / 166,97 / 166,51 / 166,2, z 3; Marketplace 382,219, z 4; Silo 448,210, z 2; Blacksmith 360,160, z 1.
+
+### The Glyphs of Fear and the Blood Obelisk
+
+The sources disagree on which gives which:
+
+- The game's descriptions (`BldgSpec.txt`) and the manual-based wikis found by the web search (heroes.shoutwiki.com's Fortress page from the RoE manual): Glyphs of Fear +2 **Defense**, Blood Obelisk +2 **Attack**.
+- The wiki's building pages and the engine's town data: Glyphs of Fear +2 **Attack**, Blood Obelisk +2 **Defense**. 6.5.3 above already noted the swap.
+
+Decided with the user: follow what the game does (the wiki pages and the engine, both describing play): Glyphs of Fear +2 Attack, Blood Obelisk +2 Defense; the game's descriptions stay as they are. Either way both are data (`defenderBonuses: { attack: 2 }` / `{ defense: 2 }`).
+
+### Mage Guild
+
+- Up to level 3 (wiki Mage Guild; engine `mageGuild: 3`).
+- Weights: the wiki's Spell Slot Probabilities, Fortress column (eighth town column; checked against the repo's Stronghold weights, which the seventh column matches). Level 1: Magic Arrow 30, Cure, Dispel, Haste 10, Bless, Bloodlust, Shield, Slow, Stone Skin 5, Summon Boat, Protection from Fire, View Air, View Earth 3 (Protection from Water 3 is not in our spells). Level 2: Ice Bolt 50, Blind, Disrupting Ray, Quicksand 6, Fire Wall, Fortune, Lightning Bolt, Precision, Remove Obstacle, Scuttle Boat, Weakness 4, Protection from Air, Visions 2. Level 3: Earthquake 50, Anti-Magic, Teleport 10, Force Field, Forgetfulness, Frost Ring, Hypnotize, Air Shield 4, Destroy Undead, Fireball, Land Mine, Mirth, Misfortune 2. Each level adds to 100 on the wiki.
+- Never: Curse, Disguise, Death Ripple, Animate Dead, Protection from Earth (the table's zeros; the wiki's Fortress page bans the same five). `mageGuildChances.FORTRESS` of 0 or left out on these.
+
+### Walls
+
+- Moat (boiling tar): 90 damage, Defense -3, two hexes wide (wiki Moat: "Fortress has boiling tar as a moat that is 2 hexes wide and causes 90 points of damage"; engine `fortressMoat`: `moatDamage 90`, the same -3). From the Citadel, hits on entering and as turns start, both sides, as the other moats. Named "Moat".
+- Hexes (engine `moatHexes`, converted as the Castle's: engine hex n is row n div 17, column n mod 17 − 1): the Castle's ten plus the column in front of them: row 0 col 9, 10; row 1 col 9, 10; row 2 col 8, 9; row 3 col 8, 9; row 4 col 7, 8; row 5 col 8 (in front of the drawbridge); row 6 col 7, 8; row 7 col 8, 9; row 8 col 8, 9; row 9 col 9, 10; row 10 col 9, 10. Twenty-one hexes.
+- A wider moat is already built and tested (`tests/behavior/behavior.battle-siege-moat.test.js:450`; `game/heroes/battle.js:841`: stepping from one moat hex to the next is entering again). New is a moat hex in front of the drawbridge (`IN_FRONT_OF_THE_DRAWBRIDGE`, `game/heroes/siege-walls.js:22`): a stack standing there keeps the drawbridge open (`:150`), and the defender's walker going out through the gate lands in it.
+- Arrow towers as the other towns'.
+
+### What we decided
+
+- All data; tests only for the one new case, the moat in front of the drawbridge (a test town type with its own moat hexes, as `behavior.battle-siege-moat.test.js:440` builds).
+- Demo map: a neutral Fortress town near the Fortress monsters (east of the Tower town, `node scripts/demo-map.mjs 46,36`) with a Fort, Gnoll Hut, Captain's Quarters and Glyphs of Fear, placed on free tiles found with `scripts/demo-map.mjs`.
+
+### How it is built (6.5.23a)
+
+- `FORTRESS` in `game/data/towns.json` after `STRONGHOLD` (same shape: `name`, `moat`, `arrowTowers`, `buildings`, `hall`, `picture`). Blood Obelisk `upgrades` nothing: it is its own building in the Glyphs' Hall chain, as the engine's.
+- `mageGuildChances.FORTRESS` on the level 1–3 spells in `game/data/spells.json`.
+- Tests: `tests/behavior/behavior.battle-siege-moat.test.js`, beside "the moat is drawn on the hexes its town lists" (`:440`) and the wider-moat test (`:450`), with its `moveAndWait` / `defendAndWait` helpers (`:194`, `:199`).
+
+### Left for later (6.5.23)
+
+6.5.23a is built: `FORTRESS` in `towns.json`, `mageGuildChances.FORTRESS`, the neutral town Mirefen on the demo map (entrance 54,35), and three moat tests for the hex in front of the drawbridge, which the existing rules already handled.
+
+
+- The town picture (6.5.23b).
+- The Captain's Quarters over the upgraded hut (6.1), as the other hordes.
+- The Shipyard (7.10); the Grail's Carnivorous Plant (+10 Attack and Defense to defenders; 7.11).
+- Fortress's heroes, classes and map dwellings: 6.5.24.
+
+## 6.5.23b Fortress's town picture
+
+The last of Fortress's town parts. Stand-ins drawn in SVG, as the other seven towns' are: its backdrop, each of its buildings' art at the places 6.5.23a gave them (`towns.json`, `FORTRESS.picture`) and the view from its Mage Guild's window. Art only: no rule changes.
+
+Checked against the wiki's raw page source (Fortress: built at the edge of swamps, native terrain Swamp, its gallery's town background) and the reference engine's `config/factions/fortress.json` (structures and their places, background `TBFRBACK`, guild window `TPMAGEFR`, no hall extras, native terrain swamp, the Grail at 468,260). Every place in `FORTRESS.picture` matches the engine's. The look is to be matched against an in-game screenshot from the user, as Dungeon's was.
+
+### What the game shows
+
+- **The backdrop**: a murky swamp under a hazy green-grey sky; dark twisted trees and reeds, still green-brown water and mud banks, a rise of mossy rock behind the fortress. No sea drawn: the Shipyard (197,294) waits for water (7.10).
+- **No village houses**: the engine's Fortress data has no hall extras, so every hall shows none.
+- **The buildings** (places from `FORTRESS.picture`):
+  - Gnoll Hut (641,168; upgraded 641,107): reed-and-mud huts on stilts, more of them upgraded. Captain's Quarters (641,121): a bigger hut with a banner.
+  - Lizard Den (141,178; 125,163): a mound den in the mud with a dark mouth.
+  - Serpent Fly Hive (192,85; 159,19): a tall papery hive hung in a dead tree, bigger upgraded.
+  - Basilisk Pit (0,292; 0,257): a rocky pit at the front left.
+  - Gorgon Lair (15,127; 15,69): a stone pen of the swamp at the left, taller upgraded.
+  - Wyvern Nest (0,4): a nest on a high crag at the top left; the same place upgraded, drawn bigger.
+  - Hydra Pond (612,291; 587,263): a dark pool with ruined stone at the front right.
+  - Cage of Warlords (703,36): an iron cage on a pole at the top right.
+  - Glyphs of Fear (341,174): carved standing stones in front of the fortress. Blood Obelisk (349,79): a red-stained obelisk rising behind it.
+  - Mage Guild (0,200 / 0,177 / 0,135): a mud-and-reed tower at the left, a storey higher each level.
+  - Fort (368,118), Citadel (368,98), Castle (368,55): a squat stone fortress with wooden palisades, more towers with each.
+  - Halls (166,128 to 166,2): a long stilt hall, bigger and taller with each.
+  - Tavern (634,219), Marketplace (382,219), Resource Silo (448,210, timber and ore), Blacksmith (360,160, a forge with red glow).
+  - Upgrades draw the same building bigger, as the other towns' do.
+  - Not drawn: the Shipyard (7.10), the Grail's Carnivorous Plant (7.11), the Captain's Quarters over the upgraded hut (6.1: the engine's 641,68).
+
+### What we decided
+
+- The backdrop is named "Fortress's swamp" for the player who can't see it, and the Mage Guild window "View of Fortress's swamp" (our wording, as the other towns').
+- The Mage Guild window's view is a small copy of the backdrop, as agreed for the other towns.
+
+### How it is built
+
+- `app/heroes/presentation/fortress-town-art.js` next to `stronghold-town-art.js` (its shape: `app/heroes/presentation/stronghold-town-art.js:348`): `FORTRESS_TOWN_ART` with `backdropName`, `backdrop`, `buildings` keyed by the ids `FORTRESS.picture` places, and `guildWindow`; no `houses`. Shared shapes from `town-art-shapes.js`.
+- Add `FORTRESS: FORTRESS_TOWN_ART` to `TOWN_ART` in `app/heroes/presentation/town-art.js:9`. No module changes.
+- Tests: `tests/behavior/behavior.town-picture.test.js` (a "Fortress town" describe after "a Stronghold town", `:657`–`:690`, with `aMirefen` and `startInMirefen` built as `aRockfang`/`startInRockfang`, `:189`, `:197`) and `tests/behavior/behavior.mage-guild.test.js` (after the Stronghold window test, `:287`, with `fortress` read as `stronghold`, `:89`). Helpers already there: `readTownBackdrop`, `readTownHouses`, `readMageGuildWindowView` (`tests/behavior/town-screen.utils.js`).
+- The demo map's Mirefen (`town-9`, `scenarios/scenario.json:152`, Fort, Gnoll Hut, Captain's Quarters, Glyphs of Fear) is neutral; for the screenshots a hero walks in to take it, or the run gives it more buildings.
+- 6.5.22d (in progress) touches the Wyvern Monarchs and the battle; this part touches only the town art, so the two merge apart.
+
+### Left for later (6.5.23b)
+
+- The Captain's Quarters over the upgraded hut (6.1); the Shipyard (7.10); the Carnivorous Plant (7.11).
+- Animation (10.3) and real sprites (10.1).
+
+## 6.5.24 Fortress's heroes and map dwellings
+
+Fortress's two hero classes, its sixteen heroes with their specialties, its seven creature dwellings on the adventure map, and Fortress's column in every class's tavern odds. All data, as Stronghold's (6.5.21) were. It needs only Fortress's creatures (6.5.22a, merged) and town (6.5.23a, merged). It touches `hero-classes.json`, `heroes.json`, `dwellings.json` and `scenarios/scenario.json`; 6.5.22d (in progress) touches `monsters.json` and the battle, 6.5.23b (in progress) the town picture, so they merge apart.
+
+Checked against the game's hero class and hero tables (`HcTraits.txt` and `HoTraits.txt`, an English copy on GitHub: `szemcse/Heroes_3`, `Data/H3ab_bmp_lod/TXT/`), the wiki's copy of `HeroSpec.txt` (one row per hero, in the game's hero order), the reference engine's Fortress hero config and map dwelling config, the Heroes 3 wiki's raw page source (Beastmaster, Witch, and the sixteen heroes' pages, `{{swh|…|…}}` giving Shadow of Death's second), and the game's object table (homm3tools' copy) for the dwellings' footprints.
+
+### The hero classes
+
+| | Beastmaster | Witch |
+|---|---|---|
+| Kind | Might | Magic |
+| Attack / Defense / Power / Knowledge at the start | 0 / 4 / 1 / 1 | 0 / 1 / 2 / 2 |
+| A level up to 9 (Attack / Defense / Power / Knowledge, %) | 30 / 50 / 10 / 10 | 5 / 15 / 40 / 40 |
+| From level 10 | 30 / 30 / 20 / 20 | 20 / 20 / 30 / 30 |
+
+- Secondary skill weights (Beastmaster / Witch): Pathfinding 8 / 2, Archery 7 / 3, Logistics 8 / 3, Scouting 7 / 2, Diplomacy 1 / 2, Navigation 8 / 6, Leadership 5 / 1, Wisdom 2 / 8, Mysticism 2 / 8, Luck 2 / 4, Ballistics 7 / 8, Eagle Eye 1 / 10, Necromancy 0 / 0, Estates 1 / 1, Fire Magic 0 / 3, Air Magic 1 / 3, Water Magic 2 / 3, Earth Magic 3 / 3, Scholar 1 / 7, Tactics 6 / 1, Artillery 8 / 1, Learning 4 / 4, Offense 5 / 2, Armorer 10 / 4, Intelligence 1 / 7, Sorcery 1 / 8, Resistance 5 / 0, First Aid 6 / 8 (the game's class table; the wiki's class pages agree on every skill they list, their Interference being Horn of the Abyss's).
+- Beastmasters start with no spell book (might class); every Witch has one with her spell.
+- The class's army (both classes): Gnolls 10–20, Lizardmen 4–7, Serpent Flies 2–4 (the game's hero table and the wiki's `nmb_`, Shadow of Death's numbers; Horn of the Abyss's 15–25 and 3–4 left out).
+
+### The tavern's odds
+
+The game's class table, Fortress's column (and the Fortress classes' row):
+
+| Class | Castle | Rampart | Tower | Inferno | Necropolis | Dungeon | Stronghold | Fortress |
+|---|---|---|---|---|---|---|---|---|
+| Knight, Cleric, Druid, Wizard, Heretic, Necromancer, Warlock, Battle Mage | | | | | | | | 6 |
+| Ranger, Alchemist, Demoniac, Death Knight, Overlord, Barbarian | | | | | | | | 5 |
+| Beastmaster | 6 | 6 | 6 | 6 | 6 | 6 | 6 | 6 |
+| Witch | 6 | 6 | 6 | 6 | 6 | 6 | 5 | 6 |
+
+- The other classes' existing columns don't change. Only the game's class table has these (as for 6.5.18's and 6.5.21's odds). The rule is 6.5.12's (`classOdds`, `game/heroes/tavern.js:67`); only the data grows.
+
+### The heroes
+
+| Hero | Class | Skills | Spell | Starting army | Specialty (short name / its data) |
+|---|---|---|---|---|---|
+| Bron | Beastmaster | Basic Armorer, Basic Resistance | – | Gnolls 10–20, Basilisks 4–7, Serpent Flies 2–4 | Basilisks / `creature: BASILISK` |
+| Drakon | Beastmaster | Basic Armorer, Basic Leadership | – | Gnolls 10–20 three times | Gnolls / `creature: GNOLL` |
+| Wystan | Beastmaster | Basic Armorer, Basic Archery | – | Lizardmen 4–7 three times | Lizardmen / `creature: LIZARDMAN` |
+| Tazar | Beastmaster | Advanced Armorer | – | the class's | Armorer / text only (4.4.3) |
+| Alkin | Beastmaster | Basic Armorer, Basic Offense | – | the class's | Gorgons / `creature: GORGON` |
+| Korbac | Beastmaster | Basic Armorer, Basic Pathfinding | – | Gnolls 10–20, Serpent Flies 2–4 twice (open question) | Serpent Flies / `creature: SERPENT_FLY` |
+| Gerwulf | Beastmaster | Basic Armorer, Basic Artillery | – | Gnolls 10–20, Ballista, Serpent Flies 2–4 | Ballista / `creature: BALLISTA` |
+| Broghild | Beastmaster | Basic Armorer, Basic Scouting | – | the class's | Wyverns / `creature: WYVERN` |
+| Mirlanda | Witch | Advanced Wisdom | Weakness | the class's | Weakness / text only (4.4.4) |
+| Rosic | Witch | Basic Wisdom, Basic Mysticism | Magic Arrow | the class's | Mysticism / text only (4.4.3) |
+| Voy | Witch | Basic Wisdom, Basic Navigation | Slow | the class's | Navigation / text only (7.10) |
+| Verdish | Witch | Basic Wisdom, Basic First Aid | Protection from Fire | Gnolls 10–20, First Aid Tent, Serpent Flies 2–4 | First Aid / text only (4.4.3) |
+| Merist | Witch | Basic Wisdom, Basic Learning | Stone Skin | the class's | Stone Skin / text only (4.4.4) |
+| Styg | Witch | Basic Wisdom, Basic Sorcery | Shield | the class's | Sorcery / text only (4.4.3) |
+| Andra | Witch | Basic Wisdom, Basic Intelligence | Dispel | the class's | Intelligence / text only (4.4.3) |
+| Tiva | Witch | Basic Wisdom, Basic Eagle Eye | Stone Skin | the class's | Eagle Eye / text only (4.4.3) |
+
+- Skills and spells: the engine's config and the wiki agree on every hero. Bron's Resistance is Shadow of Death's (Horn of the Abyss gives Interference).
+- Armies: the wiki and the game's hero table agree on the counts; the table's creature column is marked "reference only". They differ on two creatures:
+  - Bron's second stack: Basilisks on the wiki and in the engine's config, Lizardmen in the table's reference column. Taken as Basilisks (two sources).
+  - Korbac's third stack: Serpent Flies on the wiki, Dragon Flies in the table's reference column; the engine's config gives him the class's army. Open question; Serpent Flies twice proposed.
+- Gerwulf's Ballista and Verdish's First Aid Tent are war machines in the starting army, as Gurnisson's and Rion's (`{ "warMachine": "BALLISTA" }`, `{ "warMachine": "FIRST_AID_TENT" }`).
+- Specialties: the short name and right-click text word for word from `HeroSpec.txt` (rows 112–127, Bron first, as the engine's hero indices); the engine's config agrees on each kind. The creature ones (Bron, Drakon, Wystan, Alkin, Korbac, Broghild, and Gerwulf's Ballista) work at once through 4.4.2's rule (`specialtyCreatureBonus`, `game/heroes/hero-specialty.js:27`): the creature and its upgrade, 5% of Attack and Defense per creature-level steps of the hero's level, +1 Speed. The texts:
+  - Bron: "Increases the Attack and Defense skills of any Basilisks or Greater Basilisks for each level attained after 4th level."
+  - Drakon: "Increases the Attack and Defense skills of any Gnolls or Gnoll Marauders for each level attained after 1st level."
+  - Wystan: "Increases the Attack and Defense skills of any Lizardmen or Lizard Warriors for each level attained after 2nd level."
+  - Tazar: "Tazar receives a 5% per level bonus to his Armorer skill percentage."
+  - Alkin: "Increases the Attack and Defense skills of any Gorgons or Mighty Gorgons for each level attained after 5th level."
+  - Korbac: "Increases the Attack and Defense skills of any Serpent or Dragon Flies for each level attained after 3rd level."
+  - Gerwulf: "Increases the Attack and Defense skill of any Ballista for each level attained after 4th level."
+  - Broghild: "Increases the Attack and Defense skills of any Wyverns or Wyvern Monarchs for each level attained after 6th level."
+  - Mirlanda: "Casts Weakness with increased effect, based on hero level compared to the level of the target unit (the bonus is greater when used on weaker units)."
+  - Rosic: "Receives a 5% per level bonus to Mysticism skill."
+  - Voy: "Receives a 5% per level bonus to Navigation skill percentage."
+  - Verdish: "Receives a 5% per level bonus to First Aid skill."
+  - Merist: "Casts Stone Skin with increased effect, based on her level compared to the level of the target unit (the bonus is greater when used on weaker units)."
+  - Styg: "Receives a 5% per level bonus to Sorcery skill percentage."
+  - Andra: "Receives a 5% per level bonus to Intelligence skill percentage."
+  - Tiva: "Receives a 5% per level bonus to Eagle Eye skill percentage."
+- All seven spells and both war machines are already in the data.
+
+### The map dwellings
+
+| Dwelling | Creature | Guards | Footprint (bottom row last) |
+|---|---|---|---|
+| Gnoll Hut | Gnoll | – | `#E` |
+| Lizard Den | Lizardman | – | `#E` |
+| Serpent Fly Hive | Serpent Fly | – | `#E` |
+| Basilisk Pit | Basilisk | – | `#E` |
+| Gorgon Lair | Gorgon | 9 | `#E` |
+| Wyvern Nest | Wyvern | 6 | `E#` |
+| Hydra Pond | Hydra | 3 | `E#` |
+
+- Footprints from the game's object table (homm3tools' copy: `Lizard Den0` 195, `Basilisk Pit0` 196, `Gorgon Lair0` 197, `Wyvern Nest0` 198, `Hydra Pond0` 199, `Gnoll Hut0` 205, `Serpent Fly Hive0` 206), decoded as before (the decoder gives Marletto Tower `#E`, the Wolf Pen `#.` over `#E` and the Ogre Fort `##` over `#E`, as in the repo). The Wyvern Nest and Hydra Pond block the tile right of the entrance, as the Labyrinth (`{ "x": 1, "y": 0 }`). Names: the object table and the engine's dwelling config agree.
+- Guards: three weeks of the creature for levels 5–7 (Gorgons 3, Wyverns 2, Hydras 1 a week, `game/data/monsters.json`), the rule of 7.4.
+
+### What we decided
+
+- The demo map gets the Gnoll Hut, Lizard Den, Serpent Fly Hive and Basilisk Pit on row 38 below Mirefen, entrances about 54,38, 56,38, 58,38 and 60,38 (row 38 from x 48 to 60 is free). To be checked with `node scripts/demo-map.mjs 56,38` while building. No Fortress hero on the map, as the tavern offers them.
+- The skill and spell specialties get their text only, as Crag Hack's and Gird's did; their effects come with 4.4.3 and 4.4.4.
+
+### How it is built
+
+- `game/data/hero-classes.json`: `BEASTMASTER` and `WITCH` after `BATTLE_MAGE` (`:303`), `town: "FORTRESS"`, their start, chances, weights and `startingArmy` (`GNOLL` 10–20, `LIZARDMAN` 4–7, `SERPENT_FLY` 2–4), `tavernChances` with the eight columns above; every other class gets `"FORTRESS"` in its `tavernChances` as the table says.
+- `game/data/heroes.json`: the sixteen heroes after Saurug (`:813`) in the table's order; the Witches with `spellBook: true` and `spells` (`WEAKNESS`, `MAGIC_ARROW`, `SLOW`, `PROTECTION_FROM_FIRE`, `STONE_SKIN`, `SHIELD`, `DISPEL`); `startingArmy` only for Bron, Drakon, Wystan, Korbac, Gerwulf and Verdish; `specialty` `{ name, description }` with `creature` for the creature ones.
+- `game/data/dwellings.json` (after `BEHEMOTH_CRAG`, `:65`): the seven dwellings; `footprint` `[{ "x": 1, "y": 0 }]` for the Wyvern Nest and Hydra Pond, `guards` for the top three.
+- `scenarios/scenario.json`: four `DWELLING` entities (`dwelling-27` to `dwelling-30`) on row 38 (after `dwelling-26`, `:326`).
+- No code. Tests: none ("Adding a town", step 8: a part that is all data needs no new tests). Hiring a hero with a spell book, a hero's own starting army and war machine (`tests/behavior/behavior.town-tavern.test.js`), dwellings with footprints and guards (`tests/behavior/behavior.map-dwellings.test.js`), and the specialty box and creature specialties (`tests/behavior/behavior.hero-specialties.test.js`, `behavior.creature-specialties.test.js`) are already tested. The full suite proves the data loads; the screenshots show a Fortress hero in a tavern with the specialty in the hero screen, and a Fortress dwelling visited.
+
+### Left for later (6.5.24)
+
+- The skill and spell specialties' effects (4.4.3, 4.4.4); Voy's Navigation with boats (7.10); portraits (4.4).
+- The Gorgon Lair, Wyvern Nest and Hydra Pond aren't on the demo map.
+- Conflux's column in the tavern odds: with its heroes.
+
+## 6.5.26 Conflux's town
+
+The second of Conflux's three parts, in three:
+
+- **6.5.26a Conflux's town and its buildings**: the town type in `towns.json` (buildings, Hall, picture places, Mage Guild to level 5 with Conflux's spell odds, the Castle's water moat, arrow towers), so a Conflux town can be built up and its creatures (6.5.25a, merged) recruited; the Garden of Life as data; the Blacksmith selling the Ballista; the Resource Silo's mercury. Drawn with the plain backdrop and blocks.
+- **6.5.26b The Magic University**: the one building no town has yet. A hero in the town buys Basic Air, Fire, Earth or Water Magic for 2000 gold each, not a school their class bans, in the same window as the map's University (7.16). Planned in `docs/notes/2026-12-20-magic-university.md`, which builds the University's window too.
+- **6.5.26c Conflux's town picture**: its backdrop, its buildings' art, its Mage Guild window. Art only.
+
+Every rule 6.5.26a needs is already built (hordes, a Mage Guild to level 5, a dwelling needing two buildings, the Castle's moat and towers, the war machine shop), so it is data. It touches `towns.json`, `spells.json` (`mageGuildChances.CONFLUX`) and `scenarios/scenario.json`; 6.5.25c (in progress) touches the battle and `monsters.json`, 7.13.2 (in progress) the creature banks, so they merge apart.
+
+Checked against the wiki's raw page source (Conflux, `Template:ConfluxBuildingsDwellings`, Garden of Life, Magic University, Blacksmith, Resource Silo, Moat, `Template:Spell_probability_table`, `Translation_Data/BldgSpec.txt`) and the reference engine's `config/factions/conflux.json`. Where the wiki gives two numbers (`{{swh|…|…}}`), the first is the fan expansion's and the second the game's (the Magic University's 2000 gold "and 5 resources" vs 2000 gold shows which is which); we take the second.
+
+### The buildings (6.5.26a)
+
+Costs from the wiki's dwelling template and building pages; requirements from the engine's town data only (the wiki's dwelling pages give none, strategywiki is not reachable from the session).
+
+| Building | Cost | Requires | Gives |
+|---|---|---|---|
+| Magic Lantern | 5 wood, 5 ore, 300 gold | Fort | Pixies |
+| Upg. Magic Lantern | 1000 gold | Magic Lantern | Sprites |
+| Altar of Air | 5 ore, 1500 gold | Magic Lantern, Mage Guild 1 | Air Elementals |
+| Upg. Altar of Air | 2 wood, 2 mercury, 2 gems, 1500 gold | Altar of Air | Storm Elementals |
+| Altar of Water | 5 ore, 1500 gold | Magic Lantern, Mage Guild 1 | Water Elementals |
+| Upg. Altar of Water | 5 ore, 5 mercury, 2000 gold | Altar of Water | Ice Elementals |
+| Altar of Fire | 5 wood, 5 ore, 2000 gold | Altar of Air | Fire Elementals |
+| Upg. Altar of Fire | 5 ore, 5 mercury, 2000 gold | Altar of Fire, Upg. Altar of Air | Energy Elementals |
+| Altar of Earth | 10 ore, 2000 gold | Altar of Water | Earth Elementals |
+| Upg. Altar of Earth | 5 sulfur, 1000 gold | Altar of Earth | Magma Elementals |
+| Altar of Thought | 5 wood, 5 ore, 2 each of mercury, sulfur, crystal, gems, 3000 gold | Altar of Fire, Altar of Earth | Psychic Elementals |
+| Upg. Altar of Thought | 3 each of mercury, sulfur, crystal, gems, 3000 gold | Altar of Thought, Mage Guild 2 | Magic Elementals |
+| Pyre | 10 wood, 10 ore, 10 mercury, 10000 gold | Altar of Thought | Firebirds |
+| Upg. Pyre | 10 wood, 10 ore, 20 mercury, 15000 gold | Pyre | Phoenixes |
+| Garden of Life | 1000 gold | Magic Lantern | +10 Pixies a week (horde) |
+| Magic University | 10 wood, 10 ore, 5000 gold | Mage Guild 1 | 6.5.26b |
+
+- Hall, five rows (engine `hallSlots`): halls, forts, Tavern, Blacksmith; Marketplace and Resource Silo, Mage Guild 1–5, Shipyard; Magic University, Artifact Merchants, Garden of Life; dwellings 1–4; dwellings 5–7. The Shipyard waits for water (7.10) and the Artifact Merchants for artifact trading (7.16), left out as in the other towns. The Magic University is left out of 6.5.26a's Hall too and comes with 6.5.26b.
+- Blacksmith sells the Ballista (wiki Blacksmith: "Ballista: Castle, Dungeon and Conflux"; engine `warMachine: ballista`). Description as Castle's.
+- Resource Silo: +1 mercury a day (wiki Resource Silo; engine `produce mercury 1`). Description "The Resource Silo provides you with an additional +1 mercury each day." (our wording, as the other towns').
+- Garden of Life: `horde { tier: 1, amount: 10 }`, `structure: false` (wiki Garden of Life: "Increases weekly Pixie/Sprite production by 10"; `BldgSpec.txt`: "This structure increases weekly production of Pixies by 10 per week."). The engine's separate upgraded Garden is one building here, as the other hordes.
+- Dwelling descriptions "The <dwelling> allows you to recruit <creatures>." as the other towns'.
+- Picture places (engine): Magic Lantern 689,250 (upg. same), z 9; Altar of Air 630,50, z 0; Altar of Water 709,210, z 5; Altar of Fire 108,131, z 1; Altar of Earth 264,168, z 0; Altar of Thought 394,283, z 9; Pyre 34,16 (upg. 34,0), z 0; Garden of Life 689,250, z 9 (over the lantern); Magic University 104,170, z 6; Mage Guild 1–5 206,58, z 7; Tavern 553,203, z 7; Fort/Citadel/Castle 349,101, z 1; Village Hall -1,164, Town Hall 0,165, City Hall 0,165, Capitol 0,164, z 8; Marketplace 347,216, z 8; Silo 372,171, z 7; Blacksmith 449,151, z 5.
+
+### Mage Guild
+
+- Up to level 5 (engine `mageGuild: 5`; wiki Mage Guild).
+- Weights: the wiki's Spell Slot Probabilities, Conflux column (ninth; the eighth is Fortress, matching the repo's `mageGuildChances.FORTRESS`). Each level adds to 100.
+  - Level 1: Magic Arrow 30, Dispel, Haste, Slow 10, Bless, Bloodlust, Cure, Shield, Stone Skin 5, Protection from Fire, Protection from Water, Summon Boat, View Air, View Earth 3.
+  - Level 2: Ice Bolt, Lightning Bolt 25, Blind, Disrupting Ray, Fire Wall 8, Quicksand, Remove Obstacle, Scuttle Boat, Weakness 4, Disguise, Fortune, Precision, Protection from Air, Visions 2.
+  - Level 3: Anti-Magic, Fireball, Frost Ring, Hypnotize 12, Teleport, Force Field, Forgetfulness 8, Air Shield, Destroy Undead, Earthquake, Land Mine, Mirth, Misfortune, Protection from Earth 4.
+  - Level 4: Chain Lightning, Clone, Inferno, Meteor Shower, Town Portal, Water Walk 10, Berserk, Counterstrike, Fire Shield, Frenzy, Prayer, Resurrection, Slayer, Sorrow 5.
+  - Level 5: Dimension Door, Fly, Implosion, Magic Mirror 13, Summon Air, Earth, Fire, Water Elemental 12.
+- Never: Curse, Death Ripple, Animate Dead, Armageddon, Sacrifice (the table's zeros; the wiki's Conflux page bans the same five). Paralyze, Age and Titan's Lightning Bolt are not guild spells (no weight anywhere).
+- Not checked against a second source: the engine's spell weights were not found in its spell configs.
+
+### Walls
+
+- Moat: water, 70 damage, Defense -3, the Castle's ten hexes (wiki Moat: "Castle, Conflux … have water as a moat that causes 70 points of damage"; engine `moatAbility: castleMoat`). Copy of `CASTLE.moat`.
+- Arrow towers as the Castle's.
+
+### What we decided (to agree)
+
+- 6.5.26a is all data; no new tests ("Adding a town", step 8). The full suite proves the data loads; screenshots show the town built up and its Hall.
+- Demo map: a neutral Conflux town near the Conflux monsters (x 53–60, y 30–41) on free tiles found with `node scripts/demo-map.mjs 62,33`, with a Fort, Magic Lantern, Garden of Life and Mage Guild 1.
+
+### How it is built (6.5.26a)
+
+- `CONFLUX` in `game/data/towns.json` after `FORTRESS` (same shape: `name`, `moat`, `arrowTowers`, `buildings`, `hall`, `picture`; `MAGE_GUILD_1`…`_5` places as Tower's at `towns.json:537`/`:569`).
+- `mageGuildChances.CONFLUX` on the spells above in `game/data/spells.json`.
+- The town in `scenarios/scenario.json` after `town-9` (`:152`).
+
+### Left for later (6.5.26)
+
+- The Magic University (6.5.26b), the town picture (6.5.26c).
+- The Artifact Merchants (7.16); the Shipyard (7.10); the Aurora Borealis (+50% growth, +5000 gold a day, every spell in the Mage Guild; 7.11).
+- Conflux's heroes, classes, map dwellings and tavern odds: 6.5.27.
+
+## 6.5.26c Conflux's town picture
+
+The last of Conflux's town parts. Stand-ins drawn in SVG, as the other eight towns' are: its backdrop, its village houses, each of its buildings' art at the places 6.5.26a gave them (`towns.json`, `CONFLUX.picture`) and the view from its Mage Guild's window. Art only: no rule changes. Independent of the one part in progress (7.16.4, the map's University: a map object and its window), which touches no town art.
+
+Checked against the wiki's raw page source (Conflux: a town of the elemental planes, native terrain Grass) and the reference engine's `config/factions/conflux.json` (structures and their places, background `TBELBACK`, guild window `TPMAGEEL`, native terrain grass, hall extras). Every place in `CONFLUX.picture` matches the engine's. The look is to be matched against an in-game screenshot from the user, as Dungeon's and Fortress's were.
+
+### What the game shows
+
+- **The backdrop**: a grassy plain under a magical twilight sky, purple to blue with a glow at the horizon; floating rocks in the sky and crystal outcrops on the ground, the four elements hinted around the town (a waterfall, a flame, wind clouds, earth). The engine's two backdrop animations (23,218 and 682,183) are drawn still. No sea drawn: the Shipyard (239,215) waits for water (7.10).
+- **Village houses**: Conflux has hall extras, as Rampart and Necropolis do: a group with the Town Hall (232,205), another with the City Hall (516,223) and a third with the Capitol (0,252). Small crystal-roofed houses.
+- **The buildings** (places from `CONFLUX.picture`):
+  - Magic Lantern (689,250; upgraded the same place, drawn bigger): a glowing lantern on a post at the front right. Garden of Life (689,250, over the lantern): flowering bushes around it.
+  - Altar of Air (630,50): a cloud-wreathed altar high at the top right. Altar of Water (709,210): a basin altar with a fountain at the right. Altar of Fire (108,131): a burning altar at the left. Altar of Earth (264,168): a stone altar with crystals in the middle. Upgrades drawn bigger, with more of their element.
+  - Altar of Thought (394,283): a violet crystal altar at the front middle; upgraded bigger.
+  - Pyre (34,16; upgraded 34,0): a fiery nest on a tall rock at the top left, taller upgraded.
+  - Magic University (104,170): a domed hall with four coloured towers, one per element.
+  - Mage Guild (206,58, every level at the same place): a crystal spire, a storey higher each level.
+  - Fort, Citadel, Castle (349,101): a palace of white stone and crystal spires, more spires with each.
+  - Halls (-1,164 to 0,164): a domed hall at the left, bigger with each.
+  - Tavern (553,203), Marketplace (347,216), Resource Silo (372,171, mercury flasks), Blacksmith (449,151, a forge).
+  - Not drawn: the Shipyard (7.10), the Artifact Merchants (284,246; 7.16), the Grail's Aurora Borealis (307,2; 7.11).
+
+### What we decided (to agree)
+
+- The backdrop is named "Conflux's elemental plain" for the player who can't see it, and the Mage Guild window "View of Conflux's elemental plain" (our wording, as the other towns').
+- The Mage Guild window's view is a small copy of the backdrop, as agreed for the other towns.
+- The houses follow the engine's three hall extras, so 0, 1, 2 or 3 groups by hall, as Necropolis's.
+
+### How it is built
+
+- `app/heroes/presentation/conflux-town-art.js` shaped as `fortress-town-art.js` (`:349`, `FORTRESS_TOWN_ART`), with `houses` as `necropolis-town-art.js:339` (`HOUSES`: `hallsShowingThem`, `x`, `y`, `art`); buildings keyed by the ids `CONFLUX.picture` places. Shared shapes from `town-art-shapes.js`.
+- Add `CONFLUX: CONFLUX_TOWN_ART` to `TOWN_ART` in `app/heroes/presentation/town-art.js:10`. No module changes.
+- Tests: `tests/behavior/behavior.town-picture.test.js` (a "Conflux town" describe after "a Fortress town", `:713`–`:746`, with `aStarcrest` and `startInStarcrest` built as `aMirefen`/`startInMirefen`, `:196`, `:204`; the houses as the Necropolis test's `test.each`, `:614`–`:623`) and `tests/behavior/behavior.mage-guild.test.js` (after the Fortress window test, `:296`, with `conflux` read as `fortress`, `:90`). Helpers already there: `readTownBackdrop`, `readTownHouses`, `readMageGuildWindowView` (`tests/behavior/town-screen.utils.js`).
+- The demo map's Starcrest (`town-10`, `scenarios/scenario.json:153`: Fort, Mage Guild 1, Magic Lantern, Garden of Life, Magic University) is neutral; for the screenshots a hero walks in to take it, or the run gives it more buildings.
+
+### Left for later (6.5.26c)
+
+- The Shipyard (7.10); the Artifact Merchants (7.16); the Aurora Borealis (7.11).
+- Animation (10.3), the backdrop's two animations among it, and real sprites (10.1).
+
+## 6.5.27 Conflux's heroes and map dwellings
+
+The last faction part: Conflux's two hero classes, its sixteen heroes with their specialties, its seven creature dwellings on the adventure map, and Conflux's column in every class's tavern odds. Mostly data, as Fortress's (6.5.24) were. Code only for three kinds of specialty no hero has had yet: a creature's fixed bonus (the Planeswalkers), Magic Arrow's fixed percent (Ciele), and Disrupting Ray's fixed points (Aenain, data only).
+
+It needs only Conflux's creatures (6.5.25a) and town (6.5.26a), both merged. In progress when planned (2026-12-21): 7.14.1 (Keymaster's Tent and Border Guard, PR #364). The two share only `scenarios/scenario.json` and the roadmap, on different lines. The Castle art PRs (#326, #337) are open too; #337 changes `createStacks` in `battle.js`, next to the `createStack` lines this part changes.
+
+Checked against the game's hero class and hero tables (`HcTraits.txt` and `HoTraits.txt`, an English copy on GitHub: `szemcse/Heroes_3`), the wiki's copy of `HeroSpec.txt`, the reference engine's Conflux hero config and map dwelling config, the Heroes 3 wiki's raw page source (Planeswalker, Elementalist, the sixteen heroes' pages, `Hero specialty`, `Creature dwelling`; `{{swh|…|…}}` gives Shadow of Death's second), and the game's object table (homm3tools' copy) for the footprints.
+
+### The hero classes
+
+| | Planeswalker | Elementalist |
+|---|---|---|
+| Kind | Might | Magic |
+| Attack / Defense / Power / Knowledge at the start | 3 / 1 / 1 / 1 | 0 / 0 / 3 / 3 |
+| A level up to 9 (Attack / Defense / Power / Knowledge, %) | 45 / 25 / 15 / 15 | 15 / 15 / 35 / 35 |
+| From level 10 | 30 / 30 / 20 / 20 | 25 / 25 / 25 / 25 |
+
+- Secondary skill weights (Planeswalker / Elementalist): Pathfinding 6 / 2, Archery 8 / 2, Logistics 8 / 2, Scouting 6 / 2, Diplomacy 2 / 4, Navigation 5 / 4, Leadership 3 / 3, Wisdom 2 / 8, Mysticism 3 / 8, Luck 2 / 2, Ballistics 8 / 4, Eagle Eye 2 / 8, Necromancy 0 / 0, Estates 3 / 3, Fire Magic 3 / 6, Air Magic 2 / 6, Water Magic 2 / 6, Earth Magic 3 / 6, Scholar 1 / 8, Tactics 8 / 1, Artillery 8 / 1, Learning 8 / 4, Offense 9 / 1, Armorer 5 / 1, Intelligence 1 / 8, Sorcery 1 / 8, Resistance 2 / 0, First Aid 1 / 4 (the game's class table; the wiki's class pages agree).
+- Planeswalkers start with no spell book; every Elementalist has one with their spell.
+- The class's army (both classes): Pixies 15–25, Air Elementals 3–5, Water Elementals 2–3 (the game's hero table and the wiki's Shadow of Death numbers).
+
+### The tavern's odds
+
+The game's class table (its only source, as for the other factions' odds):
+
+- Conflux's column: 6 for Knight, Druid, Wizard, Necromancer, Warlock, Barbarian, Beastmaster, Witch, Planeswalker and Elementalist; 5 for Cleric, Ranger, Alchemist, Demoniac, Heretic, Death Knight, Overlord and Battle Mage.
+- Planeswalker and Elementalist: 5 for each of the eight other town types, 6 for Conflux.
+
+### The heroes
+
+| Hero | Class | Skills | Spell | Starting army | Specialty (short name / its data) |
+|---|---|---|---|---|---|
+| Pasis | Planeswalker | Basic Offense, Basic Artillery | – | Pixies 15–25, Air Elementals 3–5, Air Elementals 2–3 | Psychic Ele. / `PSYCHIC_ELEMENTAL` +3 Attack, +3 Defense |
+| Thunar | Planeswalker | Basic Tactics, Basic Estates | – | the class's | Earth Ele. / `EARTH_ELEMENTAL` +2 Attack, +1 Defense, +5 damage |
+| Ignissa | Planeswalker | Basic Artillery, Basic Offense | – | the class's | Fire Elementals / `FIRE_ELEMENTAL` +1 Attack, +2 Defense, +2 damage |
+| Lacus | Planeswalker | Advanced Tactics | – | Pixies 15–25, Water Elementals 3–5, Water Elementals 1–2 | Water Ele. / `WATER_ELEMENTAL` +2 Attack |
+| Monere | Planeswalker | Basic Offense, Basic Logistics | – | as Pasis | Psychic Ele. / as Pasis |
+| Erdamon | Planeswalker | Basic Tactics, Basic Estates | – | the class's | Earth Ele. / as Thunar |
+| Fiur | Planeswalker | Advanced Offense | – | the class's | Fire Ele. / as Ignissa |
+| Kalt | Planeswalker | Basic Tactics, Basic Learning | – | as Lacus | Water Ele. / as Lacus |
+| Luna | Elementalist | Basic Wisdom, Basic Fire Magic | Fire Wall | the class's | Fire Wall / `spell: FIRE_WALL`, no effect yet |
+| Brissa | Elementalist | Basic Wisdom, Basic Air Magic | Haste | the class's | Haste / `spell: HASTE` (4.4.4b) |
+| Ciele | Elementalist | Basic Wisdom, Basic Water Magic | Magic Arrow | the class's | Magic Arrow / `spell: MAGIC_ARROW`, +50% damage |
+| Labetha | Elementalist | Basic Wisdom, Basic Earth Magic | Stone Skin | the class's | Stone Skin / `spell: STONE_SKIN` (4.4.4b) |
+| Inteus | Elementalist | Basic Wisdom, Basic Fire Magic | Bloodlust | the class's | Bloodlust / `spell: BLOODLUST` (4.4.4b) |
+| Aenain | Elementalist | Basic Wisdom, Basic Air Magic | Disrupting Ray | the class's | Disrupting Ray / `spell: DISRUPTING_RAY`, 2 more Defense taken |
+| Gelare | Elementalist | Basic Wisdom, Basic Water Magic | Dispel | the class's | +350 Gold / `dailyIncome` |
+| Grindan | Elementalist | Basic Wisdom, Basic Earth Magic | Slow | the class's | +350 Gold / `dailyIncome` |
+
+- The engine's config and the wiki agree on every skill and spell; where only the order of two skills differs the wiki's is used, as in the data so far. The armies agree between the wiki and the game's hero table.
+- The specialties' short names and texts, word for word from `HeroSpec.txt`:
+  - Pasis, Monere: "Psychic/Magic elementals receive +3 Att and +3 Def."
+  - Thunar, Erdamon: "Earth/Magma elementals receive +2 Att, +1 Def, and +5 Dmg."
+  - Ignissa, Fiur: "Fire/Energy elementals receive +1 Att, +2 Def, and +2 Dmg."
+  - Lacus, Kalt: "Water/Ice elementals receive +2 Att."
+  - Luna: "Damage from Fire Walls is doubled."
+  - Brissa: "Casts Haste with increased effect, based on hero level compared to the level of the target unit (the bonus is greater when used on weaker units)."
+  - Ciele: "When cast, Magic Arrow damage is increased 50%."
+  - Labetha: "When cast, Stone Skin is increased +3." (see what we decided)
+  - Inteus: "Casts Bloodlust with increased effect, based on hero level compared to the level of the target unit (the bonus is greater when used on weaker units)."
+  - Aenain: "When cast, Disrupting Ray is increased +2."
+  - Gelare, Grindan: "Increases kingdom's income by 350 gold per day."
+
+### The new kinds of specialty
+
+- **A creature's fixed bonus**: the same at any hero level, for the creature and its upgrade, with no extra Speed (`HeroSpec.txt`, the wiki's "Fixed stat creature specialties" and the engine agree on every number). The damage goes on both the least and the most each creature does.
+- **Ciele's Magic Arrow**: 50% more damage whatever the hero's or the target's level (all three sources agree). As it needs no target, the spell book's popup shows the raised damage, unlike the scaling specialties (4.4.4); only the reference engine says so. It comes after Sorcery and before the orbs, each rounded down (the engine's order).
+- **Aenain's Disrupting Ray**: each cast takes 2 more Defense, whatever the levels (all three agree): 5 with no skill or Basic, 6 at Advanced, 7 at Expert.
+
+### The map dwellings
+
+| Dwelling | Creature | Guards | Footprint |
+|---|---|---|---|
+| Magic Lantern | Pixie | – | `#E` |
+| Altar of Air | Air Elemental | – | `#E` |
+| Altar of Water | Water Elemental | – | `#E` |
+| Altar of Fire | Fire Elemental | – | `#E` |
+| Altar of Earth | Earth Elemental | 12 | `#E` |
+| Altar of Thought | Psychic Elemental | 6 | `#E` |
+| Pyre | Firebird | 6 | `#E` |
+
+- Footprints from the game's object table (homm3tools' copy: `Magic Lantern0` 209, `Altar of Thought0` 210, `Pyre1` 211, `Altar of Air0` 214, `Altar of Earth0` 215, `Altar of Fire0` 216, `Altar of Water0` 217). `Pyre0` (1061) is the hero Pyre, not the dwelling. The decoder gives Marletto Tower `#E`, the Wolf Pen `#.` over `#E` and the Hydra Pond `E#`, as in the repo.
+- Guards: three weeks of the creature for levels 5–7, as the other dwellings; the wiki's `Creature dwelling` page has the same numbers.
+
+### What we decided
+
+- The demo map gets the Magic Lantern and the Altars of Air, Water and Fire south of Starcrest, entrances at 59,50, 62,50, 59,53 and 62,53 (a column further east, the Altars' pictures hang past the map's edge; a row further north, they cover the gold at 61,51). No Conflux hero on the map, as the tavern offers them.
+- Precision's `lasting` data held two stray Mage Guild weights that nothing read; they are removed.
+- Four Mage Guild weights missing from `spells.json` are put right, from the wiki's Spell Slot Probabilities: Bloodlust 5 for Conflux and 5 for Fortress, Protection from Water 3 and Protection from Earth 4 for Stronghold. Today those guilds never offer them, and the levels add up to 95, 95, 97 and 96 instead of 100. 6.5.23a's and 6.5.26a's notes already list Bloodlust 5. A guild already rolled in a saved game keeps its spells (the roll is a saved fact).
+- Labetha's text says Stone Skin is always +3, but the wiki's page and the engine give +3 / +2 / +1 by the target's level, as the other Stone Skin heroes (4.4.4b). We use that rule and keep the game's own text.
+
+### How it is built
+
+- `game/data/hero-classes.json`: `PLANESWALKER` and `ELEMENTALIST` after `WITCH` (`:305`), `town: "CONFLUX"`; every other class gets `"CONFLUX"` in its `tavernChances`.
+- `game/data/heroes.json`: the sixteen heroes after Tiva, in the table's order; `startingArmy` only for Pasis, Lacus, Monere and Kalt. The Planeswalkers' `specialty` has `creature` and `creatureBonus` (`{ "attack": 2, "defense": 1, "damage": 5 }`).
+- `game/data/dwellings.json`: the seven after `HYDRA_POND`, with no `footprint` (the default blocks the tile left of the entrance).
+- `game/data/spells.json`: `MAGIC_ARROW` `"specialty": { "damagePercent": 50 }`; `DISRUPTING_RAY` `"specialty": { "points": [2, 2, 2, 2, 2, 2, 2], "effects": ["defense"] }`, which `specialtyEffects` already reads; the four weights.
+- `scenarios/scenario.json`: `dwelling-31` to `dwelling-34` after `dwelling-30` (`:339`).
+- `game/heroes/hero-specialty.js`: `specialtyCreatureBonus` (`:27`) returns `creatureBonus` when the specialty has one, and a `damage` in every result; a new percent for Magic Arrow, 0 unless the hero specialises in that spell.
+- `game/heroes/battle.js`: `createStack` (`:198`) adds `specialty.damage` to `definition.damage`'s min and max. `game/heroes/creature-window.js` `statsOf` (`:43`) does the same; the Damage row shows only the raised numbers, as the battle's window does.
+- `game/heroes/spell-book.js` `spellDamage` (`:109`): the percent between Sorcery and the orbs, the spell's id from `spellIdOf` (`:171`). Its callers are the cast (`hero-casts.js:144`), the popup (`:223`) and the Tower moat's figure (`app/heroes/battle-defenders.js:323`, not a spell of the book, so no bonus).
+- The hero screen's box needs no change: it shows a `creature` specialty's picture already (`hero-screen-view.module.js:544`).
+- Tests: `tests/behavior/behavior.creature-specialties.test.js` (a made-up hero with `creatureBonus`; `openBattleWindowOf`, `statOf`, `canReachInRow`) and `tests/behavior/behavior.spell-specialties.test.js` (`aCaster`, `aFight`, `aBuffedFight`, `statsAt`, `readSpellPopup`). The heroes, classes, odds and dwellings are data with no tests of their own ("Adding a town", step 8); the screenshots show a Conflux hero hired, their specialty, the raised creature window and a dwelling visited.
+- Refactor first, as its own commit: one exported `NO_SPECIALTY_BONUS` in `hero-specialty.js` instead of its three copies (`hero-specialty.js:20`, `battle.js:177`, `creature-window.js:47`), so `damage` is added once.
+
+### Planned scenarios
+
+`tests/behavior/behavior.creature-specialties.test.js`, in battle:
+
+- given a fixed-bonus specialist at level 1 then their creature's window shows the raised Attack, Defense and Damage
+- given a fixed-bonus specialist then the upgrade of their creature gets the same bonus
+- given a fixed-bonus specialist at a high level then the bonus is the same as at level 1
+- given a fixed-bonus specialist then their creatures reach no further than their own speed
+- given a fixed-bonus specialist then their other creatures' Damage is unchanged
+- given a fixed-bonus specialist when the player points at an enemy then the damage shown uses the raised damage
+
+The same file, on the adventure map:
+
+- given a fixed-bonus specialist then the hero screen's creature window shows the raised Damage
+
+`tests/behavior/behavior.spell-specialties.test.js`:
+
+- given a Magic Arrow specialist when they cast it then it does 50% more damage (at hero level 1 and 10, on a level 1 and a level 5 stack)
+- given another spell's specialist when they cast Magic Arrow then it does its normal damage
+- given a Magic Arrow specialist when the player holds the right button on it in the spell book then the popup shows the damage with the bonus
+- given a Disrupting Ray specialist when they cast it on an enemy then its Defense drops by 5 (a level 1 and a level 7 stack)
+- given a Disrupting Ray specialist when they cast it on the same stack in two rounds then its Defense drops by 10
+- given another spell's specialist when they cast Disrupting Ray then the Defense drops by 3
+
+### Left for later (6.5.27)
+
+- Luna's doubled Fire Wall, with the spell itself (5.8).
+- The Elemental Conflux, which sells all four elementals, with the Golem Factory: both wait for a dwelling with several creatures (6.5.10). The four single Elemental Confluxes (Air, Water, Fire, Earth), older versions of the Altars.
+- The Altar of Earth, Altar of Thought and Pyre aren't on the demo map.
+- Portraits (4.4).

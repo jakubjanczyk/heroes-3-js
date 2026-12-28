@@ -6,8 +6,10 @@ import {
   confirmTileClickByDispatch,
   expectHeroAt,
   getDwellingEntity,
+  getGarrisonEntity,
   getHeroEntity,
   getMineEntity,
+  readMinimapTileColour,
   readOwnerFlags
 } from './adventure-map.utils.js'
 import {
@@ -30,15 +32,27 @@ import {
   setupMovementBehaviorApp,
   waitMs
 } from './app.utils.js'
+import { loadAppStyles } from './app-styles.js'
 import {
   clickBattleButton,
   closeBattleResults,
   LOWEST_ROLLS,
+  queryBattleScreen,
   reloadBattle,
   startBattle,
   waitForBattleResults
 } from './battle.utils.js'
-import { ARMY_THAT_WINS, aDwelling, aHero, aMine, aMonster, aScenario, aTown } from './builders.js'
+import {
+  ARMY_THAT_WINS,
+  aDwelling,
+  aGarrison,
+  aGrailDefinition,
+  aHero,
+  aMine,
+  aMonster,
+  aScenario,
+  aTown
+} from './builders.js'
 import {
   enterTownAt,
   openTavern,
@@ -55,14 +69,18 @@ const definitions = {
   resources: readGameData('resources.json'),
   mines: readGameData('mines.json'),
   dwellings: readGameData('dwellings.json'),
+  garrisons: readGameData('garrisons.json'),
   towns: readGameData('towns.json'),
   buildings: readGameData('buildings.json'),
   tavern: readGameData('tavern.json'),
-  scoreRanks: readGameData('score-ranks.json')
+  scoreRanks: readGameData('score-ranks.json'),
+  artifacts: { GRAIL: aGrailDefinition().build() }
 }
 
 const VANQUISHED_BLUE = 'Blue has been vanquished!'
 const VICTORY = 'Congratulations! All your enemies have been defeated! Victory is yours!'
+
+const NEUTRAL_GREY = 'rgb(132, 132, 132)'
 
 const stack = (creature, count) => ({ creature, count })
 
@@ -96,6 +114,12 @@ const aGame = (...entities) =>
 
 // Blue has only the hero next to the red hero.
 const aLastBlueHero = (...others) => aGame(aRedHero(), aBlueHero().at(1, 5), ...others)
+
+const aBlueGarrison = () =>
+  aGarrison()
+    .ownedBy('blue')
+    .withCreatures([stack('PIKEMAN', 10)])
+    .at(4, 4)
 
 async function beatBlueHero(scenario, options) {
   const app = await startBattle(scenario, options)
@@ -174,6 +198,34 @@ describe('victory behavior', () => {
         mine: readOwnerFlags(getMineEntity()),
         dwelling: readOwnerFlags(getDwellingEntity())
       }).toEqual({ mine: [], dwelling: [] })
+    })
+
+    test("a vanquished player's garrison loses its flag", async () => {
+      const { user } = await beatBlueHero(aLastBlueHero(aBlueGarrison(), aTanHero().at(19, 5)))
+
+      await answerMessage(user, 'OK')
+
+      expect(readOwnerFlags(getGarrisonEntity())).toEqual([])
+    })
+
+    test("a vanquished player's garrison turns grey on the minimap", async () => {
+      await loadAppStyles()
+      const { user } = await beatBlueHero(aLastBlueHero(aBlueGarrison(), aTanHero().at(19, 5)))
+
+      await answerMessage(user, 'OK')
+
+      const colours = [3, 4, 5].map((x) => readMinimapTileColour(x, 4))
+      expect(colours).toEqual(new Array(3).fill(NEUTRAL_GREY))
+    })
+
+    test("a vanquished player's garrison still has to be fought", async () => {
+      const { user } = await beatBlueHero(aLastBlueHero(aBlueGarrison(), aTanHero().at(19, 5)))
+      await answerMessage(user, 'OK')
+
+      confirmTileClickByDispatch(4, 4)
+      await waitMs()
+
+      expect(queryBattleScreen()).toBeTruthy()
     })
 
     test('a vanquished player is not shown under Enemies in the kingdom overview', async () => {
@@ -285,10 +337,11 @@ describe('victory behavior', () => {
   describe('the score', () => {
     const aRedTown = (id, x) => aTown().withId(id).ownedByPlayer().at(x, 2)
     // Red owns Whitemoon and the towns given; blue has only Kirkwall, next to the red hero.
-    const aLastBlueTown = (...redTowns) =>
+    const aLastBlueTown = (...redTowns) => aLastBlueTownFacing(aRedHero(), ...redTowns)
+    const aLastBlueTownFacing = (redHero, ...redTowns) =>
       aScenario()
         .withSize(36, 6)
-        .withEntities(aRedHero().at(14, 3), aWhitemoon(), aBlueTown(), ...redTowns)
+        .withEntities(redHero.at(14, 3), aWhitemoon(), aBlueTown(), ...redTowns)
         .withDefinitions(definitions)
         .withStandardVictoryAndLoss()
 
@@ -332,6 +385,18 @@ describe('victory behavior', () => {
         'Final Score': score,
         'Your Rank': rank
       })
+    })
+
+    test('winning with the Grail built in a town scores 25 more', async () => {
+      await captureTheLastTown(aLastBlueTown(aRedTown('red-3', 22).withBuildings(['GRAIL'])))
+
+      expect(readGameEndScore('Victorious')['Final Score']).toBe(String(224 + 25))
+    })
+
+    test('winning with the Grail only carried scores nothing more', async () => {
+      await captureTheLastTown(aLastBlueTownFacing(aRedHero().withArtifacts(['GRAIL'])))
+
+      expect(readGameEndScore('Victorious')['Final Score']).toBe('224')
     })
 
     test('after a reload the Victorious window shows the same score', async () => {

@@ -43,7 +43,7 @@ const gameDefinitions = {
 }
 
 const LEFT_HERO = 'Sir Christian'
-const RIGHT_HERO = 'Valeska'
+const RIGHT_HERO = 'Orrin'
 const EMPTY = ''
 
 const stackOf = (creature) => (count) => ({ creature, count })
@@ -107,7 +107,7 @@ describe('hero exchange behavior', () => {
       expectHeroAt(5, 0, 'hero-2')
     })
 
-    // Four steps of 100 to the tile next to Valeska, and the step onto her tile, as for any visit.
+    // Four steps of 100 to the tile next to Orrin, and the step onto his tile, as for any visit.
     test('given the selected hero walks to another of the player’s heroes when they meet then the walk and the step onto the other hero are paid for', async () => {
       await startOnHeroExchange()
 
@@ -343,7 +343,7 @@ describe('hero exchange behavior', () => {
   })
 
   describe('move all and swap', () => {
-    // The Pikemen go to the first empty slot and the Archers join Valeska's Archers.
+    // The Pikemen go to the first empty slot and the Archers join Orrin's Archers.
     test('given two armies when the player moves all to the right hero then every stack goes across and one creature stays in the left hero’s first stack', async () => {
       const { user } = await startOnHeroExchange()
 

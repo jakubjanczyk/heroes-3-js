@@ -30,7 +30,7 @@ Checked against the Heroes 3 wiki's raw page source (Combination artifact, each 
 - The status bar over a locked slot says "Locked by Power of the Dragon Father": our own wording, the game's text isn't online.
 - The morale and luck popups list a part's morale or luck under the part's name (Still Eye of the Dragon), not checked in the game.
 - Move all and Swap on the exchange screen don't ask; right-clicking a part does.
-- The demo map gives Valeska three parts of Titan's Thunder, with Titan's Gladius two tiles south of her.
+- The demo map gives Valeska three parts of Titan's Thunder, with Titan's Gladius on the tile east of her.
 
 ## Not yet
 

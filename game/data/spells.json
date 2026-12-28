@@ -11,7 +11,10 @@
       "TOWER": 5,
       "INFERNO": 5,
       "NECROPOLIS": 3,
-      "DUNGEON": 5
+      "DUNGEON": 5,
+      "STRONGHOLD": 5,
+      "FORTRESS": 3,
+      "CONFLUX": 3
     },
     "descriptions": [
       {
@@ -44,7 +47,10 @@
       "TOWER": 4,
       "INFERNO": 4,
       "NECROPOLIS": 4,
-      "DUNGEON": 4
+      "DUNGEON": 4,
+      "STRONGHOLD": 4,
+      "FORTRESS": 4,
+      "CONFLUX": 4
     },
     "descriptions": [
       {
@@ -82,7 +88,10 @@
       "TOWER": 2,
       "INFERNO": 4,
       "NECROPOLIS": 2,
-      "DUNGEON": 2
+      "DUNGEON": 2,
+      "STRONGHOLD": 2,
+      "FORTRESS": 2,
+      "CONFLUX": 2
     },
     "descriptions": [
       {
@@ -115,7 +124,10 @@
       "TOWER": 3,
       "INFERNO": 3,
       "NECROPOLIS": 3,
-      "DUNGEON": 3
+      "DUNGEON": 3,
+      "STRONGHOLD": 3,
+      "FORTRESS": 3,
+      "CONFLUX": 3
     },
     "descriptions": [
       {
@@ -148,7 +160,10 @@
       "TOWER": 2,
       "INFERNO": 4,
       "NECROPOLIS": 2,
-      "DUNGEON": 2
+      "DUNGEON": 2,
+      "STRONGHOLD": 2,
+      "FORTRESS": 0,
+      "CONFLUX": 2
     },
     "descriptions": [
       {
@@ -181,7 +196,10 @@
       "TOWER": 3,
       "INFERNO": 3,
       "NECROPOLIS": 3,
-      "DUNGEON": 3
+      "DUNGEON": 3,
+      "STRONGHOLD": 3,
+      "FORTRESS": 3,
+      "CONFLUX": 3
     },
     "descriptions": [
       {
@@ -354,7 +372,10 @@
       "TOWER": 6,
       "INFERNO": 4,
       "NECROPOLIS": 4,
-      "DUNGEON": 4
+      "DUNGEON": 4,
+      "STRONGHOLD": 6,
+      "FORTRESS": 6,
+      "CONFLUX": 4
     },
     "descriptions": [
       {
@@ -387,7 +408,10 @@
       "TOWER": 8,
       "INFERNO": 6,
       "NECROPOLIS": 8,
-      "DUNGEON": 12
+      "DUNGEON": 12,
+      "STRONGHOLD": 8,
+      "FORTRESS": 2,
+      "CONFLUX": 4
     },
     "descriptions": [
       {
@@ -420,7 +444,10 @@
       "TOWER": 8,
       "INFERNO": 2,
       "NECROPOLIS": 8,
-      "DUNGEON": 8
+      "DUNGEON": 8,
+      "STRONGHOLD": 4,
+      "FORTRESS": 4,
+      "CONFLUX": 8
     },
     "descriptions": [
       {
@@ -453,7 +480,10 @@
       "TOWER": 4,
       "INFERNO": 12,
       "NECROPOLIS": 4,
-      "DUNGEON": 4
+      "DUNGEON": 4,
+      "STRONGHOLD": 4,
+      "FORTRESS": 4,
+      "CONFLUX": 8
     },
     "descriptions": [
       {
@@ -487,7 +517,10 @@
       "TOWER": 4,
       "INFERNO": 6,
       "NECROPOLIS": 4,
-      "DUNGEON": 4
+      "DUNGEON": 4,
+      "STRONGHOLD": 4,
+      "FORTRESS": 50,
+      "CONFLUX": 4
     },
     "descriptions": [
       {
@@ -510,6 +543,7 @@
   },
   "MAGIC_ARROW": {
     "name": "Magic Arrow",
+    "specialty": { "damagePercent": 50 },
     "level": 1,
     "schools": ["AIR", "EARTH", "FIRE", "WATER"],
     "kind": "combat",
@@ -521,7 +555,10 @@
       "TOWER": 30,
       "INFERNO": 30,
       "NECROPOLIS": 30,
-      "DUNGEON": 30
+      "DUNGEON": 30,
+      "STRONGHOLD": 30,
+      "FORTRESS": 30,
+      "CONFLUX": 30
     },
     "descriptions": [
       {
@@ -543,13 +580,23 @@
     ]
   },
   "ICE_BOLT": {
+    "specialty": "scaling",
     "name": "Ice Bolt",
     "level": 2,
     "schools": ["WATER"],
     "kind": "combat",
     "costs": [8, 6, 6, 6],
     "damage": { "base": [10, 10, 20, 50], "perPower": 20 },
-    "mageGuildChances": { "CASTLE": 50, "RAMPART": 50, "TOWER": 6, "NECROPOLIS": 6, "DUNGEON": 6 },
+    "mageGuildChances": {
+      "CASTLE": 50,
+      "RAMPART": 50,
+      "TOWER": 6,
+      "NECROPOLIS": 6,
+      "DUNGEON": 6,
+      "STRONGHOLD": 4,
+      "FORTRESS": 50,
+      "CONFLUX": 25
+    },
     "descriptions": [
       {
         "title": "Ice Bolt",
@@ -582,7 +629,10 @@
       "TOWER": 50,
       "INFERNO": 20,
       "NECROPOLIS": 6,
-      "DUNGEON": 50
+      "DUNGEON": 50,
+      "STRONGHOLD": 50,
+      "FORTRESS": 4,
+      "CONFLUX": 25
     },
     "descriptions": [
       {
@@ -638,6 +688,7 @@
     ]
   },
   "CHAIN_LIGHTNING": {
+    "specialty": "scaling",
     "name": "Chain Lightning",
     "level": 4,
     "schools": ["AIR"],
@@ -673,6 +724,7 @@
     ]
   },
   "FROST_RING": {
+    "specialty": "scaling",
     "name": "Frost Ring",
     "level": 3,
     "schools": ["WATER"],
@@ -685,7 +737,10 @@
       "RAMPART": 16,
       "TOWER": 16,
       "NECROPOLIS": 12,
-      "DUNGEON": 12
+      "DUNGEON": 12,
+      "STRONGHOLD": 12,
+      "FORTRESS": 4,
+      "CONFLUX": 12
     },
     "descriptions": [
       {
@@ -707,6 +762,7 @@
     ]
   },
   "FIREBALL": {
+    "specialty": "scaling",
     "name": "Fireball",
     "level": 3,
     "schools": ["FIRE"],
@@ -720,7 +776,10 @@
       "TOWER": 8,
       "INFERNO": 50,
       "NECROPOLIS": 12,
-      "DUNGEON": 16
+      "DUNGEON": 16,
+      "STRONGHOLD": 12,
+      "FORTRESS": 2,
+      "CONFLUX": 12
     },
     "descriptions": [
       {
@@ -742,6 +801,7 @@
     ]
   },
   "INFERNO": {
+    "specialty": "scaling",
     "name": "Inferno",
     "level": 4,
     "schools": ["FIRE"],
@@ -777,6 +837,7 @@
     ]
   },
   "METEOR_SHOWER": {
+    "specialty": "scaling",
     "name": "Meteor Shower",
     "level": 4,
     "schools": ["EARTH"],
@@ -812,13 +873,17 @@
     ]
   },
   "DEATH_RIPPLE": {
+    "specialty": "scaling",
     "mageGuildChances": {
       "CASTLE": 0,
       "RAMPART": 0,
       "TOWER": 0,
       "INFERNO": 0,
       "NECROPOLIS": 50,
-      "DUNGEON": 0
+      "DUNGEON": 0,
+      "STRONGHOLD": 0,
+      "FORTRESS": 0,
+      "CONFLUX": 0
     },
     "name": "Death Ripple",
     "notOnWarMachines": true,
@@ -861,7 +926,10 @@
       "TOWER": 8,
       "INFERNO": 2,
       "NECROPOLIS": 0,
-      "DUNGEON": 4
+      "DUNGEON": 4,
+      "STRONGHOLD": 4,
+      "FORTRESS": 2,
+      "CONFLUX": 4
     },
     "descriptions": [
       {
@@ -928,7 +996,10 @@
       "TOWER": 5,
       "INFERNO": 3,
       "NECROPOLIS": 10,
-      "DUNGEON": 5
+      "DUNGEON": 5,
+      "STRONGHOLD": 5,
+      "FORTRESS": 5,
+      "CONFLUX": 5
     },
     "descriptions": [
       {
@@ -967,7 +1038,10 @@
       "TOWER": 8,
       "INFERNO": 2,
       "NECROPOLIS": 4,
-      "DUNGEON": 4
+      "DUNGEON": 4,
+      "STRONGHOLD": 8,
+      "FORTRESS": 4,
+      "CONFLUX": 4
     },
     "descriptions": [
       {
@@ -1045,7 +1119,10 @@
       "TOWER": 2,
       "INFERNO": 4,
       "NECROPOLIS": 2,
-      "DUNGEON": 2
+      "DUNGEON": 2,
+      "STRONGHOLD": 2,
+      "FORTRESS": 2,
+      "CONFLUX": 2
     },
     "descriptions": [
       {
@@ -1084,7 +1161,10 @@
       "TOWER": 3,
       "INFERNO": 3,
       "NECROPOLIS": 3,
-      "DUNGEON": 3
+      "DUNGEON": 3,
+      "STRONGHOLD": 3,
+      "FORTRESS": 3,
+      "CONFLUX": 3
     },
     "descriptions": [
       {
@@ -1123,7 +1203,10 @@
       "TOWER": 3,
       "INFERNO": 3,
       "NECROPOLIS": 3,
-      "DUNGEON": 3
+      "DUNGEON": 3,
+      "STRONGHOLD": 3,
+      "FORTRESS": 3,
+      "CONFLUX": 3
     },
     "descriptions": [
       {
@@ -1162,7 +1245,10 @@
       "TOWER": 4,
       "INFERNO": 2,
       "NECROPOLIS": 4,
-      "DUNGEON": 4
+      "DUNGEON": 4,
+      "STRONGHOLD": 4,
+      "FORTRESS": 0,
+      "CONFLUX": 4
     },
     "descriptions": [
       {
@@ -1202,7 +1288,10 @@
       "TOWER": 8,
       "INFERNO": 4,
       "NECROPOLIS": 8,
-      "DUNGEON": 8
+      "DUNGEON": 8,
+      "STRONGHOLD": 12,
+      "FORTRESS": 10,
+      "CONFLUX": 12
     },
     "descriptions": [
       {
@@ -1240,7 +1329,10 @@
       "TOWER": 10,
       "INFERNO": 10,
       "NECROPOLIS": 10,
-      "DUNGEON": 10
+      "DUNGEON": 10,
+      "STRONGHOLD": 10,
+      "FORTRESS": 10,
+      "CONFLUX": 10
     },
     "descriptions": [
       {
@@ -1289,6 +1381,7 @@
     ]
   },
   "CURE": {
+    "specialty": "scaling",
     "name": "Cure",
     "level": 1,
     "schools": ["WATER"],
@@ -1307,7 +1400,10 @@
       "TOWER": 5,
       "INFERNO": 5,
       "NECROPOLIS": 0,
-      "DUNGEON": 5
+      "DUNGEON": 5,
+      "STRONGHOLD": 5,
+      "FORTRESS": 10,
+      "CONFLUX": 5
     },
     "descriptions": [
       {
@@ -1369,7 +1465,10 @@
       "TOWER": 0,
       "INFERNO": 0,
       "NECROPOLIS": 16,
-      "DUNGEON": 0
+      "DUNGEON": 0,
+      "STRONGHOLD": 0,
+      "FORTRESS": 0,
+      "CONFLUX": 0
     },
     "name": "Animate Dead",
     "level": 3,
@@ -1425,6 +1524,7 @@
     ]
   },
   "BLESS": {
+    "specialty": "damagePercent",
     "name": "Bless",
     "level": 1,
     "schools": ["WATER"],
@@ -1436,7 +1536,16 @@
       "target": "own",
       "effects": { "maximumDamage": [0, 0, 1, 1] }
     },
-    "mageGuildChances": { "CASTLE": 10, "RAMPART": 5, "TOWER": 5, "NECROPOLIS": 0, "DUNGEON": 3 },
+    "mageGuildChances": {
+      "CASTLE": 10,
+      "RAMPART": 5,
+      "TOWER": 5,
+      "NECROPOLIS": 0,
+      "DUNGEON": 3,
+      "STRONGHOLD": 3,
+      "FORTRESS": 5,
+      "CONFLUX": 5
+    },
     "descriptions": [
       {
         "title": "Bless",
@@ -1486,11 +1595,27 @@
         "text": "Causes all enemy units to inflict less than their normal minimum damage in combat."
       }
     ],
-    "mageGuildChances": { "TOWER": 3, "INFERNO": 5, "NECROPOLIS": 10, "DUNGEON": 5 }
+    "mageGuildChances": {
+      "TOWER": 3,
+      "INFERNO": 5,
+      "NECROPOLIS": 10,
+      "DUNGEON": 5,
+      "STRONGHOLD": 0,
+      "FORTRESS": 0,
+      "CONFLUX": 0
+    }
   },
   "BLOODLUST": {
+    "specialty": "points",
     "name": "Bloodlust",
-    "mageGuildChances": { "INFERNO": 10, "NECROPOLIS": 5, "DUNGEON": 5 },
+    "mageGuildChances": {
+      "INFERNO": 10,
+      "NECROPOLIS": 5,
+      "DUNGEON": 5,
+      "STRONGHOLD": 10,
+      "FORTRESS": 5,
+      "CONFLUX": 5
+    },
     "usefulWhen": "targetWalks",
     "notOnWarMachines": true,
     "level": 1,
@@ -1518,6 +1643,7 @@
     ]
   },
   "PRECISION": {
+    "specialty": "points",
     "name": "Precision",
     "level": 2,
     "schools": ["AIR"],
@@ -1535,7 +1661,10 @@
       "TOWER": 4,
       "INFERNO": 8,
       "NECROPOLIS": 2,
-      "DUNGEON": 6
+      "DUNGEON": 6,
+      "STRONGHOLD": 4,
+      "FORTRESS": 4,
+      "CONFLUX": 2
     },
     "descriptions": [
       {
@@ -1557,6 +1686,7 @@
     ]
   },
   "WEAKNESS": {
+    "specialty": "points",
     "name": "Weakness",
     "level": 2,
     "schools": ["WATER"],
@@ -1573,7 +1703,10 @@
       "TOWER": 2,
       "INFERNO": 8,
       "NECROPOLIS": 4,
-      "DUNGEON": 4
+      "DUNGEON": 4,
+      "STRONGHOLD": 4,
+      "FORTRESS": 4,
+      "CONFLUX": 4
     },
     "descriptions": [
       {
@@ -1595,6 +1728,7 @@
     ]
   },
   "STONE_SKIN": {
+    "specialty": "points",
     "name": "Stone Skin",
     "level": 1,
     "schools": ["EARTH"],
@@ -1607,7 +1741,10 @@
       "TOWER": 10,
       "INFERNO": 5,
       "NECROPOLIS": 10,
-      "DUNGEON": 5
+      "DUNGEON": 5,
+      "STRONGHOLD": 10,
+      "FORTRESS": 5,
+      "CONFLUX": 5
     },
     "descriptions": [
       {
@@ -1630,6 +1767,7 @@
   },
   "DISRUPTING_RAY": {
     "name": "Disrupting Ray",
+    "specialty": { "points": [2, 2, 2, 2, 2, 2, 2], "effects": ["defense"] },
     "level": 2,
     "schools": ["AIR"],
     "kind": "combat",
@@ -1647,7 +1785,10 @@
       "TOWER": 6,
       "INFERNO": 12,
       "NECROPOLIS": 4,
-      "DUNGEON": 6
+      "DUNGEON": 6,
+      "STRONGHOLD": 6,
+      "FORTRESS": 6,
+      "CONFLUX": 8
     },
     "descriptions": [
       {
@@ -1669,6 +1810,7 @@
     ]
   },
   "PRAYER": {
+    "specialty": "points",
     "name": "Prayer",
     "level": 4,
     "schools": ["WATER"],
@@ -1713,7 +1855,10 @@
       "TOWER": 4,
       "INFERNO": 2,
       "NECROPOLIS": 4,
-      "DUNGEON": 4
+      "DUNGEON": 4,
+      "STRONGHOLD": 12,
+      "FORTRESS": 2,
+      "CONFLUX": 4
     },
     "descriptions": [
       {
@@ -1774,6 +1919,7 @@
     ]
   },
   "FORTUNE": {
+    "specialty": { "fixed": { "luck": 3 } },
     "name": "Fortune",
     "level": 2,
     "schools": ["AIR"],
@@ -1786,7 +1932,10 @@
       "TOWER": 4,
       "INFERNO": 4,
       "NECROPOLIS": 2,
-      "DUNGEON": 2
+      "DUNGEON": 2,
+      "STRONGHOLD": 4,
+      "FORTRESS": 4,
+      "CONFLUX": 2
     },
     "descriptions": [
       {
@@ -1820,7 +1969,10 @@
       "TOWER": 4,
       "INFERNO": 6,
       "NECROPOLIS": 8,
-      "DUNGEON": 4
+      "DUNGEON": 4,
+      "STRONGHOLD": 4,
+      "FORTRESS": 2,
+      "CONFLUX": 4
     },
     "descriptions": [
       {
@@ -1842,6 +1994,7 @@
     ]
   },
   "HASTE": {
+    "specialty": "points",
     "name": "Haste",
     "notOnWarMachines": true,
     "level": 1,
@@ -1855,7 +2008,10 @@
       "TOWER": 5,
       "INFERNO": 5,
       "NECROPOLIS": 5,
-      "DUNGEON": 10
+      "DUNGEON": 10,
+      "STRONGHOLD": 5,
+      "FORTRESS": 10,
+      "CONFLUX": 10
     },
     "descriptions": [
       {
@@ -1894,7 +2050,10 @@
       "TOWER": 10,
       "INFERNO": 10,
       "NECROPOLIS": 5,
-      "DUNGEON": 5
+      "DUNGEON": 5,
+      "STRONGHOLD": 5,
+      "FORTRESS": 5,
+      "CONFLUX": 10
     },
     "descriptions": [
       {
@@ -1916,6 +2075,7 @@
     ]
   },
   "SLAYER": {
+    "specialty": { "points": [4, 3, 2, 1, 0, 0, 0], "effects": ["attackAgainstKings"] },
     "name": "Slayer",
     "usefulWhen": "enemyKingReached",
     "level": 4,
@@ -2064,6 +2224,30 @@
     ],
     "special": true
   },
+  "POISON": {
+    "name": "Poison",
+    "level": 1,
+    "schools": [],
+    "kind": "combat",
+    "livingOnly": true,
+    "notOnWarMachines": true,
+    "costs": [0, 0, 0, 0],
+    "lasting": {
+      "target": "enemy",
+      "castMessage": "The %s writhe in pain as the poison courses through their veins.",
+      "castMessageOne": "The %s writhes in pain as the poison courses through its veins.",
+      "curedOnly": true,
+      "growsEachRound": { "healthPercent": -10, "until": -30 },
+      "effects": { "healthPercent": [-10, -10, -10, -10] }
+    },
+    "descriptions": [
+      { "title": "Poison", "text": "Lowers the health of every creature by 10% each round." },
+      { "title": "Poison", "text": "Lowers the health of every creature by 10% each round." },
+      { "title": "Poison", "text": "Lowers the health of every creature by 10% each round." },
+      { "title": "Poison", "text": "Lowers the health of every creature by 10% each round." }
+    ],
+    "special": true
+  },
   "STONE_GAZE": {
     "name": "Stone Gaze",
     "level": 3,
@@ -2098,6 +2282,32 @@
       {
         "title": "Stone Gaze",
         "text": "Turns the creatures to stone: they can't move or strike back, and take half damage until attacked."
+      }
+    ],
+    "special": true
+  },
+  "THUNDERBOLT": {
+    "name": "Thunderbolt",
+    "level": 2,
+    "schools": [],
+    "kind": "combat",
+    "costs": [0, 0, 0, 0],
+    "descriptions": [
+      {
+        "title": "Thunderbolt",
+        "text": "A bolt of lightning strikes the creatures for 10 damage per Thunderbird."
+      },
+      {
+        "title": "Thunderbolt",
+        "text": "A bolt of lightning strikes the creatures for 10 damage per Thunderbird."
+      },
+      {
+        "title": "Thunderbolt",
+        "text": "A bolt of lightning strikes the creatures for 10 damage per Thunderbird."
+      },
+      {
+        "title": "Thunderbolt",
+        "text": "A bolt of lightning strikes the creatures for 10 damage per Thunderbird."
       }
     ],
     "special": true
@@ -2224,6 +2434,7 @@
     ]
   },
   "HYPNOTIZE": {
+    "specialty": "scaling",
     "name": "Hypnotize",
     "level": 3,
     "schools": ["AIR"],
@@ -2242,7 +2453,10 @@
       "TOWER": 8,
       "INFERNO": 6,
       "NECROPOLIS": 0,
-      "DUNGEON": 8
+      "DUNGEON": 8,
+      "STRONGHOLD": 4,
+      "FORTRESS": 4,
+      "CONFLUX": 12
     },
     "descriptions": [
       {
@@ -2282,7 +2496,10 @@
       "TOWER": 4,
       "INFERNO": 4,
       "NECROPOLIS": 4,
-      "DUNGEON": 4
+      "DUNGEON": 4,
+      "STRONGHOLD": 4,
+      "FORTRESS": 4,
+      "CONFLUX": 8
     },
     "descriptions": [
       {
@@ -2321,7 +2538,10 @@
       "TOWER": 2,
       "INFERNO": 12,
       "NECROPOLIS": 4,
-      "DUNGEON": 4
+      "DUNGEON": 4,
+      "STRONGHOLD": 4,
+      "FORTRESS": 6,
+      "CONFLUX": 8
     },
     "descriptions": [
       {
@@ -2359,7 +2579,10 @@
       "TOWER": 8,
       "INFERNO": 8,
       "NECROPOLIS": 8,
-      "DUNGEON": 8
+      "DUNGEON": 8,
+      "STRONGHOLD": 8,
+      "FORTRESS": 10,
+      "CONFLUX": 8
     },
     "descriptions": [
       {
@@ -2392,7 +2615,10 @@
       "TOWER": 6,
       "INFERNO": 4,
       "NECROPOLIS": 4,
-      "DUNGEON": 4
+      "DUNGEON": 4,
+      "STRONGHOLD": 4,
+      "FORTRESS": 4,
+      "CONFLUX": 4
     },
     "descriptions": [
       {

@@ -80,22 +80,101 @@ Checked against the Heroes 3 wiki's raw page source (`Template:Creature/<name>` 
 
 ## The Thunderbirds' lightning strike (6.5.19b)
 
-Checked against the wiki ("Roc and Thunderbird", "Special Ability: Lightning Strike", the RoE manual) and the engine (`SPELL_AFTER_ATTACK` thunderbolt, chance 20; `SPECIFIC_SPELL_POWER` 10; thunderbolt a level 2 damage spell).
+Checked against the wiki ("Roc and Thunderbird", its "Special Ability: Lightning Strike" section, the RoE manual quoted there) and the engine (`config/creatures/stronghold.json`: `SPELL_AFTER_ATTACK` thunderbolt, val 20; `SPECIFIC_SPELL_POWER` thunderbolt 10; `config/spells/ability.json`: thunderbolt, level 2, no school, flags damage and negative).
 
-- When the Thunderbirds attack, a 20% chance that lightning strikes the target, before it strikes back, for 10 damage per attacking Thunderbird.
-- Neither Sorcery nor the Orb of the Firmament raises it.
+- When the Thunderbirds attack, a 20% chance that lightning strikes the target "before the enemy has a chance to retaliate", for 10 damage per attacking Thunderbird.
+- Neither Sorcery nor the Orb of the Firmament raises it (wiki); it has no school, so Protection from Air doesn't lessen it.
+- "Unaffected by most combat modifiers" (wiki): no Attack/Defense, luck or Stone Skin; it is a spell's damage, not a strike's.
 - The log: "A bolt of lightning strikes the %s!" (`core.genrltxt.367`).
-- To plan with this part: whether it also comes on their strike back (the manual says "when thunderbirds attack"), whether spell immunity (the Dragons' level immunity, as a level 2 spell), Magic Resistance and the Protections and Golems' reduction apply, and the log line for the damage and the dead.
+
+## What we decided (6.5.19b)
+
+- Data: a new ability spell `THUNDERBOLT` in `game/data/spells.json` (level 2, no school, `special: true` as the other creature spells, so no Mage Guild, book or scroll offers it), and on `THUNDERBIRD` `spellAfterAttack: { spell: "THUNDERBOLT", chance: 20, damagePerCreature: 10 }`.
+- The roll and its order are the other after-attack spells' (`castAfterHit`, `game/heroes/battle.js:1316`): rolled only when the hit leaves the target alive, after the strike's damage line and before the strike back; also on the Thunderbirds' own strike back, as the Medusas' and Scorpicores' (the engine casts after every attack of theirs).
+- Damage: 10 times the Thunderbirds' count when they strike (the count before any strike back). Lessened only by the target's `spellDamageReduction` (the Golems'), not by Protections (no school) or Sorcery.
+- Immunity and Magic Resistance as for the other after-attack spells: a target immune to level 2 spells (the Black Dragons, the Red and Gold Dragons' 1-3) gets no roll; a resisted bolt does nothing (open question 2).
+- Log: "A bolt of lightning strikes the Pikemen!" then "The lightning does 50 damage." and the losses (`describeDamage`, `:1594`), and the Lightning Bolt's hit effect (`spellHit`) on the target.
+- The status bar's damage on hover leaves the bolt out (a chance, not a sure thing). The computer doesn't weigh it (5.7b).
+
+## How it is built (6.5.19b)
+
+- `game/heroes/battle.js:1300` `spellAfterAttackOf` returns only `lasting` spells: add a damage branch (`ability.damagePerCreature`), so `castAfterHit` (`:1316`) yields either a spell put on the struck stack or a lightning damage; `game/heroes/battle-damage.js:242` (`strike`) takes the damage off the struck stack before the strike back (`:262`), and records it on the strike (beside `castsSpell`), so the saved strike replays the same on load.
+- `strikeStack` (`game/heroes/battle.js:1510`): the bolt's messages and `spellHit` effect after the strike's damage line, its losses through `damageStack`/`describeLossesOfAll`.
+- `game/heroes/battle-stats.js:126`: the Golems' reduction applied to the bolt's damage.
+- `game/data/monsters.json:2072` and `game/data/spells.json` (beside `LIGHTNING_BOLT`, `:572`).
+- Tests: a new `tests/behavior/behavior.battle-lightning-strike.test.js`, built as `tests/behavior/behavior.battle-paralyzing-venom.test.js` (builder creatures with `withSpellAfterAttack`, `aFight` from `tests/behavior/battle-lasting-spells.fixtures.js`, `appConfig: { abilityRandom, resistanceRandom }` with `startBattle`, `attackBattleHexFrom`, `reloadBattle`, `readCombatMessages`). Builders already have `withSpellLevelImmunity`, `withMagicResistance`; a `withSpellDamageReduction` if missing.
+
+## Planned scenarios (6.5.19b)
+
+`tests/behavior/behavior.battle-lightning-strike.test.js`:
+
+- given 5 Strikers hit the Pikemen when the roll is under 20%, then after the damage line the log says "A bolt of lightning strikes the Pikemen!" and that the lightning does 50 damage
+- given the bolt kills Pikemen, then the log says how many perish and the Pikemen's count drops by them
+- given the roll is 20%, then the log has no lightning line
+- given the bolt kills the rest of the stack, then there is no strike back
+- given the bolt leaves the Pikemen alive, then they strike back after it
+- given the Strikers' hit kills the whole stack, then the log has no lightning line
+- given the Swordsmen attack the Strikers and are struck back when the roll is under 20%, then lightning strikes the Swordsmen
+- given the target has high Defense and Stone Skin, then the lightning still does 10 per Striker
+- given the target takes 50% less from spells, then the lightning does half
+- given the target is immune to level 2 spells, then no lightning strikes it
+- given the target resists it, then no lightning strikes it
+- given the bolt struck, when the page reloads, then the Pikemen's count is the same as before
 
 ## The Cyclopes battering the walls (6.5.19c)
 
-Checked against the wiki ("Cyclops and Cyclops King", the RoE manual: "Both can target siege walls and damage them like a catapult ... applied with Basic Ballistics skill. Cyclops kings do the same at the Advanced Ballistics skill level") and the engine (`CATAPULT` cyclopsShot; the King's `CATAPULT_EXTRA_SHOTS` 1).
+### The rules, as checked
 
-- In a siege the attacking Cyclopes may shoot at a wall, the gate or a tower instead of a stack, with the catapult's chances at Basic (the Cyclopes) or Advanced (the Kings) Ballistics (`siegeShots` on `CATAPULT`, `game/data/monsters.json:1980`, read at `game/heroes/battle.js:298`).
-- To plan with this part: how many wall shots each takes (the catapult's table gives Advanced 2), whether it uses up one of their shots, and the cursor and status bar over a wall.
+Checked against the wiki ("Cyclops and Cyclops King", quoting the RoE manual: "Both can target siege walls and damage them like a catapult ... Cyclops catapult attacks are applied with Basic Ballistics skill. Cyclops kings do the same at the Advanced Ballistics skill level"; "Fortifications": the Cyclopes are among the four things that damage the walls, its Targeting section) and the engine (the Cyclopes' `CATAPULT` ability, the King's one extra level, the ability's catapult effect and the wall-shot action).
+
+- Who: a stack of Cyclopes or Cyclops Kings of the attacking side, on its own turn, in a siege while a wall part stands. Its turn is spent on it as on a shot.
+- Chances, from the catapult's table at that level (`siegeShots` on `CATAPULT`, `game/data/monsters.json:2290`): the Cyclopes at Basic (one throw: segment 60%, drawbridge 30%, Keep 7%, tower 15%; damage 1 or 2 points, 50/50), the Kings at Advanced (two throws at the same chances; the second goes at the same part, or the nearest standing one if the first brought it down). The engine's ability holds the same numbers (60/30/7/15, half 1 and half 2 points; 1 throw, 2 at the next level).
+- A miss lands on the nearest standing segment, as any catapult shot (`landingOf`, `game/heroes/siege-walls.js:295`; the engine uses the catapult's own effect).
+- What it aims at: the engine lets the player click any standing part (segment, drawbridge, Keep, tower) with the catapult cursor. The wiki's Fortifications page says the Cyclopes "use the same 'fewest hitpoints remaining' rule, and always attack a wall segment, never the drawbridge or a tower". The sources disagree; decided with the user: wall segments only, the throw going at the one clicked.
+- Shots: the engine's wall throw doesn't use up one of the stack's shots; the wiki says nothing. Decided: no shot used.
+- A Cyclops stack with an enemy next to it: the engine still offers the wall throw (its check is only "a siege, not the tactics phase"); the wiki says nothing. Decided: it can.
+- Not found in either source: a combat log line for the throw (the game logs no catapult hits, 5.10.5) and a status bar text over the wall.
+
+### Our decisions
+
+- Data: `"battersWalls": "BASIC"` on `CYCLOPS` and `"ADVANCED"` on `CYCLOPS_KING` in `game/data/monsters.json` (`:2113` and the King below), read as an index into the catapult's `siegeShots` tables, so the Cyclopes take the catapult's chances, damage and throws.
+- The player's Cyclopes: on their turn, a standing wall part shows the catapult cursor and the status bar "Throw a boulder at the <part>" (our own wording, as "Shoot the Catapult at the …", `app/heroes/modules/battle-view.module.js:414`); a click throws, a boulder flies from the stack to the part as the catapult's stone does, the part shows its hit as now, the log uses the catapult's lines with the stack's name ("The Cyclopes hit the Upper Wall." etc., our own wording beside the catapult's). Over a stack the usual shot stays.
+- Saved: a new fact `fact.battle.wall.battered` (stack id and its throws: aim, part, damage), replayed on load through `hitWall` (`game/heroes/siege-walls.js:359`) and ending the stack's turn.
+- The computer's Cyclopes and Auto combat: they keep shooting stacks; weighing a wall throw goes to Smarter combat AI (5.7b). The engine's own AI does the same (only its catapult throws).
+
+### For the build
+
+- `game/heroes/siege-walls.js:325` `planCatapultShot`: reuse with the level's `hitChance`/`damageChance` and `aimed` set to the clicked part; `describeCatapultTargets` (`:349`) gives the clickable parts.
+- `game/heroes/battle.js:298` `catapultShootingOf` shows how the level's numbers are read; a `wallBatteringOf(stack, definitions)` beside it; the throw ends the turn as `shootCatapult` (`:2154`) records the catapult's.
+- `app/heroes/modules/battle.module.js:1019` `aimCatapultAt` and `:1811` (`command.battle.catapult_aim_requested`) are the model for a new `command.battle.wall_battering_requested`; the view's `isAimingCatapult`/`findCatapultTarget`/`pickCatapultCursor` (`battle-view.module.js:400`) for the cursor and status bar on the stack's turn; `app/events.js` for the new command and saved fact.
+- Tests: a new `tests/behavior/behavior.battle-siege-cyclopes.test.js`, built as `behavior.battle-siege-catapult-aim.test.js` (`aTown` with walls, `aCreatureDefinition().withAbilities(...)`, `appConfig: { catapultRandom }`, `hoverBattleHex`, `getCursorOver`, `getBattleStatusBarText`, `clickBattleHex`, `readBattleWalls`, `readWallHits`, `countCatapultStones`, `readCombatMessages`); a builder method `withWallBattering(level)` in `tests/behavior/builders.js:287`.
+
+## Planned scenarios (6.5.19c)
+
+`tests/behavior/behavior.battle-siege-cyclopes.test.js`:
+
+- given a stack that batters walls at Basic on its turn in a siege, when hovering a standing wall segment, then the cursor is the catapult's and the status bar says "Throw a boulder at the <segment>"
+- given the same, when hovering an enemy stack, then the cursor and status bar are the usual shot's
+- given it clicks a segment and the roll hits, then a boulder flies from the stack to it, the segment shows its damage and the log says "The Cyclopes hit the <segment>."
+- given the roll misses at Basic (61%), then the boulder lands on the nearest standing segment
+- given a hit with the damage roll under 50%, then the segment takes 1 point (damaged); at 50% or more, 2 points
+- given a stack that batters at Advanced, when it clicks a segment, then two boulders fly, both at that segment
+- given the Advanced stack's first boulder brings the segment down, then the second goes at the nearest standing part
+- given the throw, then the stack's turn ends and the next stack acts
+- given the throw, then the stack's shots left are the same
+- given a defending stack that batters walls, then over a wall it shows no catapult cursor
+- given all parts are down, then over the walls the usual cursor shows
+- given a non-siege battle, then the stack has no wall cursor
+- given a segment was battered, when the page reloads, then the wall shows the same damage and the stack's turn has passed
 
 ## Left for later
 
 - The Goblins' Mess Hall growth, the dwellings and recruiting: Stronghold's town (6.5.20) and map dwellings (6.5.21).
 - The computer weighing the Behemoths' reduction beyond the damage estimate it already reads (5.7b).
 
+- The computer weighing the Thunderbirds' lightning when it picks an attack, and the hover damage leaving it out as a chance (5.7b).
+
+### Left for later (6.5.19c)
+
+- The computer's Cyclopes, and Auto combat, never throw at the walls: Smarter combat AI (5.7b).
+- A wall throw doesn't roll for good morale (an extra turn), unlike a shot.

@@ -178,6 +178,90 @@ const aGravemoor = (buildings = []) =>
     .ownedByPlayer()
     .withBuildings(buildings)
 
+const aShadowdeep = (buildings = []) =>
+  aTown()
+    .withId('town-6')
+    .withType('DUNGEON')
+    .named('Shadowdeep')
+    .ownedByPlayer()
+    .withBuildings(buildings)
+
+const aRockfang = (buildings = []) =>
+  aTown()
+    .withId('town-8')
+    .withType('STRONGHOLD')
+    .named('Rockfang')
+    .ownedByPlayer()
+    .withBuildings(buildings)
+
+const aMirefen = (buildings = []) =>
+  aTown()
+    .withId('town-9')
+    .withType('FORTRESS')
+    .named('Mirefen')
+    .ownedByPlayer()
+    .withBuildings(buildings)
+
+const aStarcrest = (buildings = []) =>
+  aTown()
+    .withId('town-10')
+    .withType('CONFLUX')
+    .named('Starcrest')
+    .ownedByPlayer()
+    .withBuildings(buildings)
+
+async function startInStarcrest(buildings) {
+  const app = await setupMovementBehaviorApp({
+    loadGameOptions: aScenario()
+      .withSize(8, 7)
+      .withEntities(aHero().at(4, 5), aStarcrest(buildings).at(4, 3))
+      .withDefinitions(gameDefinitions)
+      .build(),
+    appConfig: { interactionModalTransitionMs: 0 }
+  })
+  await app.user.dblClick(getTownInTownList('Starcrest'))
+  return app
+}
+
+async function startInMirefen(buildings) {
+  const app = await setupMovementBehaviorApp({
+    loadGameOptions: aScenario()
+      .withSize(8, 7)
+      .withEntities(aHero().at(4, 5), aMirefen(buildings).at(4, 3))
+      .withDefinitions(gameDefinitions)
+      .build(),
+    appConfig: { interactionModalTransitionMs: 0 }
+  })
+  await app.user.dblClick(getTownInTownList('Mirefen'))
+  return app
+}
+
+async function startInRockfang(buildings) {
+  const app = await setupMovementBehaviorApp({
+    loadGameOptions: aScenario()
+      .withSize(8, 7)
+      .withEntities(aHero().at(4, 5), aRockfang(buildings).at(4, 3))
+      .withDefinitions(gameDefinitions)
+      .build(),
+    appConfig: { interactionModalTransitionMs: 0 }
+  })
+  await app.user.dblClick(getTownInTownList('Rockfang'))
+  return app
+}
+
+async function startInShadowdeep(buildings) {
+  const app = await setupMovementBehaviorApp({
+    loadGameOptions: aScenario()
+      .withSize(8, 7)
+      .withEntities(aHero().at(4, 5), aShadowdeep(buildings).at(4, 3))
+      .withDefinitions(gameDefinitions)
+      .build(),
+    appConfig: { interactionModalTransitionMs: 0 }
+  })
+  await app.user.dblClick(getTownInTownList('Shadowdeep'))
+  return app
+}
+
 async function startInGravemoor(buildings) {
   const app = await setupMovementBehaviorApp({
     loadGameOptions: aScenario()
@@ -579,6 +663,147 @@ describe('town picture behavior', () => {
         appConfig: { interactionModalTransitionMs: 0 }
       })
       await user.dblClick(getTownInTownList('Gravemoor'))
+      await leaveTown(user)
+
+      await user.dblClick(getTownInTownList('Whitemoon'))
+
+      expect(readTownBackdrop()).toBe('The Castle by the sea')
+    })
+  })
+
+  describe('a Dungeon town', () => {
+    test("shows Dungeon's underground cavern", async () => {
+      await startInShadowdeep([])
+
+      expect(readTownBackdrop()).toBe("Dungeon's underground cavern")
+    })
+
+    test.each([
+      { hall: 'Town Hall', built: ['TOWN_HALL'] },
+      { hall: 'City Hall', built: ['TOWN_HALL', 'CITY_HALL'] },
+      { hall: 'Capitol', built: ['TOWN_HALL', 'CITY_HALL', 'CAPITOL'] }
+    ])('with a $hall shows no village houses', async ({ built }) => {
+      await startInShadowdeep(built)
+
+      expect(readTownHouses()).toBe(0)
+    })
+
+    test('a Castle town opened after it shows the Castle by the sea', async () => {
+      const { user } = await setupMovementBehaviorApp({
+        loadGameOptions: aScenario()
+          .withSize(16, 7)
+          .withEntities(aHero().at(0, 6), aWhitemoon().at(4, 3), aShadowdeep().at(12, 3))
+          .withDefinitions(gameDefinitions)
+          .build(),
+        appConfig: { interactionModalTransitionMs: 0 }
+      })
+      await user.dblClick(getTownInTownList('Shadowdeep'))
+      await leaveTown(user)
+
+      await user.dblClick(getTownInTownList('Whitemoon'))
+
+      expect(readTownBackdrop()).toBe('The Castle by the sea')
+    })
+  })
+
+  describe('a Stronghold town', () => {
+    test("shows Stronghold's rocky canyon", async () => {
+      await startInRockfang([])
+
+      expect(readTownBackdrop()).toBe("Stronghold's rocky canyon")
+    })
+
+    test.each([
+      { hall: 'Town Hall', built: ['TOWN_HALL'] },
+      { hall: 'City Hall', built: ['TOWN_HALL', 'CITY_HALL'] },
+      { hall: 'Capitol', built: ['TOWN_HALL', 'CITY_HALL', 'CAPITOL'] }
+    ])('with a $hall shows no village houses', async ({ built }) => {
+      await startInRockfang(built)
+
+      expect(readTownHouses()).toBe(0)
+    })
+
+    test('a Castle town opened after it shows the Castle by the sea', async () => {
+      const { user } = await setupMovementBehaviorApp({
+        loadGameOptions: aScenario()
+          .withSize(16, 7)
+          .withEntities(aHero().at(0, 6), aWhitemoon().at(4, 3), aRockfang().at(12, 3))
+          .withDefinitions(gameDefinitions)
+          .build(),
+        appConfig: { interactionModalTransitionMs: 0 }
+      })
+      await user.dblClick(getTownInTownList('Rockfang'))
+      await leaveTown(user)
+
+      await user.dblClick(getTownInTownList('Whitemoon'))
+
+      expect(readTownBackdrop()).toBe('The Castle by the sea')
+    })
+  })
+
+  describe('a Fortress town', () => {
+    test("shows Fortress's swamp", async () => {
+      await startInMirefen([])
+
+      expect(readTownBackdrop()).toBe("Fortress's swamp")
+    })
+
+    test.each([
+      { hall: 'Town Hall', built: ['TOWN_HALL'] },
+      { hall: 'City Hall', built: ['TOWN_HALL', 'CITY_HALL'] },
+      { hall: 'Capitol', built: ['TOWN_HALL', 'CITY_HALL', 'CAPITOL'] }
+    ])('with a $hall shows no village houses', async ({ built }) => {
+      await startInMirefen(built)
+
+      expect(readTownHouses()).toBe(0)
+    })
+
+    test('a Castle town opened after it shows the Castle by the sea', async () => {
+      const { user } = await setupMovementBehaviorApp({
+        loadGameOptions: aScenario()
+          .withSize(16, 7)
+          .withEntities(aHero().at(0, 6), aWhitemoon().at(4, 3), aMirefen().at(12, 3))
+          .withDefinitions(gameDefinitions)
+          .build(),
+        appConfig: { interactionModalTransitionMs: 0 }
+      })
+      await user.dblClick(getTownInTownList('Mirefen'))
+      await leaveTown(user)
+
+      await user.dblClick(getTownInTownList('Whitemoon'))
+
+      expect(readTownBackdrop()).toBe('The Castle by the sea')
+    })
+  })
+
+  describe('a Conflux town', () => {
+    test("shows Conflux's elemental plain", async () => {
+      await startInStarcrest([])
+
+      expect(readTownBackdrop()).toBe("Conflux's elemental plain")
+    })
+
+    test.each([
+      { hall: 'Village Hall', built: [], houses: 0 },
+      { hall: 'Town Hall', built: ['TOWN_HALL'], houses: 1 },
+      { hall: 'City Hall', built: ['TOWN_HALL', 'CITY_HALL'], houses: 2 },
+      { hall: 'Capitol', built: ['TOWN_HALL', 'CITY_HALL', 'CAPITOL'], houses: 3 }
+    ])('with a $hall shows $houses groups of village houses', async ({ built, houses }) => {
+      await startInStarcrest(built)
+
+      expect(readTownHouses()).toBe(houses)
+    })
+
+    test('a Castle town opened after it shows the Castle by the sea', async () => {
+      const { user } = await setupMovementBehaviorApp({
+        loadGameOptions: aScenario()
+          .withSize(16, 7)
+          .withEntities(aHero().at(0, 6), aWhitemoon().at(4, 3), aStarcrest().at(12, 3))
+          .withDefinitions(gameDefinitions)
+          .build(),
+        appConfig: { interactionModalTransitionMs: 0 }
+      })
+      await user.dblClick(getTownInTownList('Starcrest'))
       await leaveTown(user)
 
       await user.dblClick(getTownInTownList('Whitemoon'))

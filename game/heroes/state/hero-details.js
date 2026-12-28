@@ -1,5 +1,5 @@
 import { sameTile } from '../../../engine/tile-utils.js'
-import { isHero, isTown } from '../../domain/entity-queries.js'
+import { isHero } from '../../domain/entity-queries.js'
 import { updateHero } from '../../state/core-slices.js'
 import {
   artifactGrantsSpellBook,
@@ -8,7 +8,9 @@ import {
   startingArtifacts
 } from '../artifacts.js'
 import { calendarDateOfTurn } from '../calendar.js'
+import { isTown } from '../entity-kinds.js'
 import { levelForExperience } from '../hero-experience.js'
+import { prisonerInFact } from '../prisoners.js'
 import {
   heroOfTheGame,
   lastOfferedLevelsAfter,
@@ -28,6 +30,11 @@ const wearCaptured = (heroes, detail, definitions) =>
   }))(heroes, detail)
 
 const loseArtifacts = updateHero(() => ({ artifacts: NO_ARTIFACTS }))
+
+const wearGained = (heroes, detail, { definitions }) =>
+  updateHero((hero, { artifact }) => ({
+    artifacts: putOnArtifact(hero.artifacts, artifact, definitions)
+  }))(heroes, detail)
 
 function captureArtifacts(heroes, detail, { definitions }) {
   const captured = wearCaptured(heroes, detail, definitions)
@@ -235,18 +242,20 @@ export const heroDetailsSlice = {
       spells: [...new Set([...hero.spells, ...spells])]
     })),
     'fact.hero.army.changed': updateHero((_hero, { army }) => ({ army })),
+    'fact.hero.creaturesSold': updateHero((hero, { slot, count }) => ({
+      army: hero.army.map((stack, index) => {
+        if (index !== slot || !stack) {
+          return stack
+        }
+        return stack.count > count ? { ...stack, count: stack.count - count } : null
+      })
+    })),
     'fact.hero.artifacts.changed': updateHero((_hero, { artifacts }) => ({ artifacts })),
     'fact.hero.artifacts.captured': captureArtifacts,
-    'fact.artifact.pickedUp': (heroes, detail, { definitions }) =>
-      updateHero((hero, { artifact }) => ({
-        artifacts: putOnArtifact(hero.artifacts, artifact, definitions)
-      }))(heroes, detail),
-    'fact.treasureChest.opened': (heroes, detail, { definitions }) =>
-      detail.artifact
-        ? updateHero((hero, { artifact }) => ({
-            artifacts: putOnArtifact(hero.artifacts, artifact, definitions)
-          }))(heroes, detail)
-        : heroes,
+    'fact.artifact.pickedUp': wearGained,
+    'fact.blackMarket.artifactBought': wearGained,
+    'fact.treasureChest.opened': (heroes, detail, context) =>
+      detail.artifact ? wearGained(heroes, detail, context) : heroes,
     // A hero hired back from the tavern is who they were, with the army they came back with.
     'fact.hero.hired': (
       heroes,
@@ -257,6 +266,10 @@ export const heroDetailsSlice = {
       [heroId]: heroes[heroId]
         ? { ...heroes[heroId], army, ...(spellPoints === undefined ? {} : { spellPoints }) }
         : detailsOf({ name, heroClass, army, artifacts: warMachines }, definitions)
+    }),
+    'fact.hero.freed': (heroes, detail, { scenario, definitions }) => ({
+      ...heroes,
+      [detail.heroId]: detailsOf(prisonerInFact(scenario, detail), definitions)
     })
   })
 }

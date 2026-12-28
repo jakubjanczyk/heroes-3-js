@@ -7,7 +7,7 @@ description: Use when a feature or fix is implemented and its tests pass, to fin
 
 ## 1. Check
 
-- Run the full `npm test` and `npm run lint` once. Fix what fails; don't skip or loosen a test.
+- Run `npm run lint` and the tests the change touches, as `AGENTS.md` says; CI runs the full suite on the PR. Fix what fails; don't skip or loosen a test.
 - Tick the roadmap boxes the change finished in `docs/ROADMAP.md`, also in later parts it finished on the way (data added for spells the part didn't cast, say), and update the note's "left" section.
 
 ## 2. Commit and push
@@ -67,6 +67,8 @@ Also record the run (`--video`) when the change _moves_: something happens in an
      ```
 
      `castSpell` turns the book's pages until the spell shows. `clickHex(row, column)` counts like the behavior tests (row 1 at the top, column 1 on the attacker's side) and clicks hexes that are out of reach too; `hex`, `stackHex(name)` and `battle()` give the locators.
+   - `clickTile` scrolls the map and clicks or taps the tile's place on the screen, as a player does. An error about a click hitting something else means a player can't click there either.
+   - The script exits with 1 when the page reports an error, even when the steps passed and the shots look right. Fix the error before sending them.
    - When the steps fail, the script saves `<viewport>-failed.png` showing the page at that moment.
 2. Read every shot before sending it, and check it shows what the caption says. For a recording, check a few frames the same way: `ffmpeg -v error -i desktop.mp4 -vf "fps=1,scale=640:-1,tile=4x2" -frames:v 1 frames.png`, then read `frames.png`.
 3. Send them with a caption each. Always include the phone shots of a new dialog or screen: the user tries previews on a phone. Send the recordings in the same message as the shots, captioned with what happens in them (the hero walks onto the chest, the dialog offers gold or experience, the gold goes up).

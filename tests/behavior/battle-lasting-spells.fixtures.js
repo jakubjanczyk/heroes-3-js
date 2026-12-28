@@ -422,7 +422,7 @@ export const aCaster = ({
     .withArmy(army)
     .withArtifacts(artifacts)
 
-// `creatures`, `artifacts` and `spells` add definitions to the game's.
+// `heroes`, `creatures`, `artifacts` and `spells` add definitions to the game's.
 export const aFight = ({
   hero = aCaster(),
   monster = 'PIKEMAN',
@@ -446,6 +446,7 @@ export const aFight = ({
 export const aFightWithAHero = ({
   hero = aCaster(),
   enemy,
+  heroes = {},
   creatures = {},
   artifacts = {},
   spells = {}
@@ -455,6 +456,7 @@ export const aFightWithAHero = ({
     .withEntities(hero, enemy.at(1, 0))
     .withDefinitions({
       ...gameDefinitions,
+      heroes: { ...gameDefinitions.heroes, ...heroes },
       monsters: { ...gameDefinitions.monsters, ...creatures },
       spells: { ...gameDefinitions.spells, ...spells },
       artifacts: { ...gameDefinitions.artifacts, ...artifacts }

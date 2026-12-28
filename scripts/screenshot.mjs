@@ -6,6 +6,13 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 import { parseArgs, promisify } from 'node:util'
 
 import { freeTilesNextTo, loadWorld, readDemoScenario } from './demo-map.mjs'
+import {
+  createPlayer,
+  openGame,
+  SHOT_MONSTER_ID,
+  VIEWPORTS,
+  watchForPageErrors
+} from './play-app.mjs'
 
 // Playwright isn't a dependency of the repo: cloud sessions have it installed globally, which only
 // require() finds (through NODE_PATH).
@@ -13,17 +20,10 @@ const { chromium } = createRequire(import.meta.url)('playwright')
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 
-const VIEWPORTS = {
-  desktop: { viewport: { width: 1280, height: 800 } },
-  phone: {
-    viewport: { width: 844, height: 390 },
-    isMobile: true,
-    hasTouch: true,
-    deviceScaleFactor: 2
-  }
-}
-
 const usage = `Usage: node scripts/screenshot.mjs <steps.mjs> [--out dir] [--viewports desktop,phone] [--port 8181] [--video]
+
+Exits with 1 when a step fails or the page reports an error (an uncaught exception, a console error
+or a file that failed to load).
 
 --video also records each viewport's run to <out>/<viewport>.mp4, from the moment the map shows,
 and holds the page still for a second after each shot so the outcome stays on screen.
@@ -57,19 +57,6 @@ if (unknownViewport) {
   process.exit(1)
 }
 
-async function waitForServer(url, attempts = 50) {
-  for (let attempt = 0; attempt < attempts; attempt += 1) {
-    try {
-      const response = await fetch(url)
-      if (response.ok) return
-    } catch {}
-    await new Promise((resolve) => setTimeout(resolve, 100))
-  }
-  throw new Error(`The static server did not answer at ${url}`)
-}
-
-const SHOT_MONSTER_ID = 'monster-shot'
-
 function createScenarioHelpers(world) {
   const freeTileNextTo = (tile) => {
     const [free] = freeTilesNextTo(world, tile)
@@ -86,6 +73,8 @@ function createScenarioHelpers(world) {
       kind: 'MONSTER',
       type,
       count,
+      // Any other would sometimes offer to join instead of fighting.
+      disposition: 'SAVAGE',
       tile: freeTileNextTo(demoHero.tile)
     }
     return {
@@ -101,6 +90,17 @@ function createScenarioHelpers(world) {
   return { freeTileNextTo, withMonsterNextToHero }
 }
 
+async function waitForServer(url, attempts = 50) {
+  for (let attempt = 0; attempt < attempts; attempt += 1) {
+    try {
+      const response = await fetch(url)
+      if (response.ok) return
+    } catch {}
+    await new Promise((resolve) => setTimeout(resolve, 100))
+  }
+  throw new Error(`The static server did not answer at ${url}`)
+}
+
 async function loadScenario() {
   if (!stepsModule.scenario) return null
   if (typeof stepsModule.scenario !== 'function') return stepsModule.scenario
@@ -108,88 +108,8 @@ async function loadScenario() {
   return stepsModule.scenario(demo, createScenarioHelpers(await loadWorld(demo)))
 }
 
-function createBattleHelpers(page, viewportName, scenario, walkTo) {
-  const battle = () => page.getByRole('dialog', { name: 'Battle' })
-  const battlefield = () => battle().getByRole('grid', { name: 'Battlefield' })
-  const book = () => page.getByRole('dialog', { name: 'Spell book' })
-
-  // Rows and columns are counted as in the behavior tests: row 1 at the top, column 1 on the
-  // attacker's side.
-  const hex = (row, column) =>
-    battlefield()
-      .locator(`[role="row"][aria-rowindex="${row}"]`)
-      .locator(`[role="gridcell"][aria-colindex="${column + 1}"]`)
-  const stackHex = (name) =>
-    battlefield()
-      .getByRole('gridcell')
-      .filter({ has: page.getByRole('img', { name, exact: true }) })
-      .first()
-
-  // The hex takes the pointer, not the stack drawn on it, and a hex out of reach is
-  // aria-disabled though the game still takes the click (to cast or shoot), hence force.
-  const press = (locator) =>
-    viewportName === 'phone' ? locator.tap({ force: true }) : locator.click({ force: true })
-  const clickHex = (row, column) => press(hex(row, column))
-  const clickStack = (name) => press(stackHex(name))
-
-  async function startBattle(monsterId = SHOT_MONSTER_ID) {
-    const monster = scenario?.entities.find(({ id }) => id === monsterId)
-    if (!monster) throw new Error(`No ${monsterId} on the map: use withMonsterNextToHero`)
-    await walkTo(monster.tile.x, monster.tile.y)
-    await battlefield().waitFor()
-    await page.waitForTimeout(500)
-  }
-
-  // Opens the battle's spell book, turns pages until the spell shows and casts it on a stack
-  // (by its name, "Skeletons") or a hex ({ row, column }). The hero needs the spell points.
-  async function castSpell(name, { on } = {}) {
-    await press(battle().getByRole('button', { name: 'Cast spell' }))
-    await book().waitFor()
-    const spell = book().getByRole('button', { name, exact: true })
-    for (let turned = 0; (await spell.count()) === 0; turned += 1) {
-      if (turned > 10) throw new Error(`"${name}" isn't in the hero's spell book`)
-      await press(book().getByRole('button', { name: 'Next page', exact: true }))
-    }
-    await press(spell)
-    if (typeof on === 'string') await clickStack(on)
-    else if (on) await clickHex(on.row, on.column)
-    await page.waitForTimeout(500)
-  }
-
-  return { battle, hex, stackHex, clickHex, clickStack, startBattle, castSpell }
-}
-
 function createHelpers(page, viewportName, scenario) {
   let shotCount = 0
-  const tile = (x, y) => page.locator(`.terrain-tile[data-x="${x}"][data-y="${y}"]`)
-
-  // Tiles off screen can't take a real click, so the click is dispatched, as the behavior tests do.
-  const clickTile = (x, y) => tile(x, y).dispatchEvent('click')
-
-  const dialog = () => page.getByRole('dialog').last()
-
-  const heroTile = (heroId) =>
-    page.evaluate((heroId) => {
-      const hero = document.querySelector(`.entity--hero[data-entity-id="${heroId}"]`)
-      return hero ? `${hero.dataset.tileX},${hero.dataset.tileY}` : null
-    }, heroId)
-
-  // Done once a dialog opens or the hero has stood still for a second: a pickup, a monster or a
-  // blocked step stops the hero before the clicked tile.
-  async function walkTo(x, y, heroId = 'hero-1') {
-    await clickTile(x, y)
-    await clickTile(x, y)
-    let lastTile = await heroTile(heroId)
-    let stillFor = 0
-    for (let waited = 0; waited < 60_000 && stillFor < 1000; waited += 250) {
-      await page.waitForTimeout(250)
-      if ((await page.getByRole('dialog').count()) > 0) break
-      const tileNow = await heroTile(heroId)
-      stillFor = tileNow === lastTile ? stillFor + 250 : 0
-      lastTile = tileNow
-    }
-    return lastTile
-  }
 
   async function shot(name) {
     shotCount += 1
@@ -203,14 +123,7 @@ function createHelpers(page, viewportName, scenario) {
     return file
   }
 
-  return {
-    tile,
-    clickTile,
-    dialog,
-    walkTo,
-    shot,
-    ...createBattleHelpers(page, viewportName, scenario, walkTo)
-  }
+  return { ...createPlayer(page, { isTouch: viewportName === 'phone', scenario }), shot }
 }
 
 // Playwright records VP8 WebM, which Safari on a phone doesn't play, so the run is re-encoded to
@@ -242,6 +155,8 @@ async function saveVideo(page, viewportName, mapShownAfterMs) {
   console.log(mp4)
 }
 
+const pageProblems = []
+
 async function run(browser, baseUrl, scenario, viewportName) {
   const { viewport } = VIEWPORTS[viewportName]
   const context = await browser.newContext({
@@ -250,12 +165,11 @@ async function run(browser, baseUrl, scenario, viewportName) {
   })
   const page = await context.newPage()
   const recordingStartedAt = Date.now()
-  page.on('pageerror', (error) => console.error(`[${viewportName}] page error: ${error.message}`))
-  if (scenario) {
-    await page.route('**/scenarios/scenario.json', (route) => route.fulfill({ json: scenario }))
-  }
-  await page.goto(baseUrl)
-  await page.locator('.terrain-tile').first().waitFor()
+  watchForPageErrors(page, (problem) => {
+    pageProblems.push(problem)
+    console.error(`[${viewportName}] ${problem}`)
+  })
+  await openGame(page, baseUrl, scenario)
   await page.addStyleTag({ content: '.bus-dev-panel { display: none !important; }' })
   const mapShownAfterMs = Date.now() - recordingStartedAt
   try {
@@ -301,5 +215,9 @@ try {
   console.error(error)
 } finally {
   server.kill()
+}
+if (pageProblems.length > 0) {
+  failed = true
+  console.error(`The page reported ${pageProblems.length} error(s), listed above: fix them.`)
 }
 process.exit(failed ? 1 : 0)

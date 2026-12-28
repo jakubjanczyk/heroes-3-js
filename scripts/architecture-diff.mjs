@@ -1,4 +1,5 @@
 import { execFileSync } from 'node:child_process'
+import { existsSync } from 'node:fs'
 import { mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
@@ -41,6 +42,11 @@ function importFrom(directory, file) {
   return import(pathToFileURL(path.join(directory, file)).href)
 }
 
+// The Heroes events had no file of their own before December 2026.
+function importIfThere(directory, file) {
+  return existsSync(path.join(directory, file)) ? importFrom(directory, file) : {}
+}
+
 function eventTypesOf(value, config) {
   const types = typeof value === 'function' ? value(config) : value
   return [...new Set(types ?? [])].sort()
@@ -51,10 +57,13 @@ function isEventType(value) {
 }
 
 async function readArchitecture(directory) {
-  const events = await importFrom(directory, 'app/events.js')
+  const events = {
+    ...(await importFrom(directory, 'app/events.js')),
+    ...(await importIfThere(directory, 'app/heroes/events.js'))
+  }
   const { CORE_MODULES } = await importFrom(directory, 'app/modules/register-modules.js')
   const { heroesAppContent } = await importFrom(directory, 'app/heroes/content.js')
-  const { gameStateSlices } = await importFrom(directory, 'app/game-state.js')
+  const { gameStateSlices, savedFactTypes } = await importFrom(directory, 'app/game-state.js')
   const config = { content: heroesAppContent }
 
   const modules = [...CORE_MODULES, ...heroesAppContent.modules].map(({ meta }) => ({
@@ -63,13 +72,15 @@ async function readArchitecture(directory) {
     consumes: eventTypesOf(meta.consumes, config),
     produces: eventTypesOf(meta.produces, config)
   }))
+  const isSaved =
+    events.shouldPersistFactEvent ?? ((type) => savedFactTypes(heroesAppContent).has(type))
   const declared = modules.flatMap((module) => [...module.consumes, ...module.produces])
   const eventTypes = [...new Set([...Object.values(events).filter(isEventType), ...declared])]
 
   return {
     modules: new Map(modules.map((module) => [module.id, module])),
     eventTypes: new Set(eventTypes),
-    savedFacts: new Set(eventTypes.filter((type) => events.shouldPersistFactEvent(type))),
+    savedFacts: new Set(eventTypes.filter(isSaved)),
     slices: new Map(
       gameStateSlices(heroesAppContent).map((slice) => [slice.key, Object.keys(slice.on).sort()])
     )

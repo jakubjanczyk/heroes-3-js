@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { screen, within } from '@testing-library/dom'
+import { screen } from '@testing-library/dom'
 import { describe, expect, test } from 'vitest'
 
 import {
@@ -33,14 +33,15 @@ import {
   castSpellAt,
   clickBattleButton,
   closeBattleResults,
+  closeResultsAndWait,
   getBattleButton,
-  getBattleScreen,
   LOWEST_ROLLS,
   moveActiveStackTo,
   playOnToNextRound,
   queryBattleScreen,
   querySurrenderDialog,
   readActiveStack,
+  readBattleHeroes,
   readBattleQuestion,
   readBattleResultsMessage,
   readBattleResultsSide,
@@ -55,6 +56,7 @@ import {
 import {
   ARMY_THAT_WINS,
   aCreatureDefinition,
+  aGrailDefinition,
   aHero,
   anArtifactDefinition,
   aResource,
@@ -62,9 +64,12 @@ import {
   aSpellDefinition,
   aTown
 } from './builders.js'
+import { clickHeroInHeroList, readHeroScreenBackpack } from './hero-screen.utils.js'
 import { GRASS, ROCK } from './terrain-codes.js'
 import {
+  hireHero,
   holdRightButtonOnHeroForHire,
+  leaveTown,
   openTavern,
   readHeroesForHire,
   readHeroForHireDescription,
@@ -158,7 +163,8 @@ const definitions = {
     CRUSHER
   },
   artifacts: {
-    CAPE: anArtifactDefinition().withName('Cape of Conjuring').withSlot('CAPE').build()
+    CAPE: anArtifactDefinition().withName('Cape of Conjuring').withSlot('CAPE').build(),
+    GRAIL: aGrailDefinition().build()
   },
   spells: {
     MAGIC_ARROW: aSpellDefinition()
@@ -258,16 +264,6 @@ async function winWithAutoCombat(user) {
   await waitForBattleResults()
 }
 
-async function closeResultsAndWait(user) {
-  await closeBattleResults(user)
-  await waitMs(COMPUTER_TURN_MS)
-}
-
-const readBattleHeroes = () =>
-  within(getBattleScreen())
-    .getAllByRole('img', { name: new RegExp(`^(${HERO}|${BLUE_HERO})$`) })
-    .map((figure) => figure.getAttribute('aria-label'))
-
 describe('computer heroes attacking the player behavior', () => {
   describe('choosing a fight', () => {
     // Ten Skeletons are worth 600, and a tenth more is 660. Twelve Weaklings are worth 720.
@@ -308,7 +304,7 @@ describe('computer heroes attacking the player behavior', () => {
     test("the battle screen opens during blue's turn, blue's hero on the left and the red hero on the right", async () => {
       await startBlueAttack(aFightTheRedHeroWins())
 
-      expect({ heroes: readBattleHeroes(), turn: readTurnBox().name }).toEqual({
+      expect({ heroes: readBattleHeroes(HERO, BLUE_HERO), turn: readTurnBox().name }).toEqual({
         heroes: [BLUE_HERO, HERO],
         turn: "Blue player's turn"
       })
@@ -660,6 +656,23 @@ describe('computer heroes attacking the player behavior', () => {
         expect(readHeroForHireDescription()).toMatch(
           new RegExp(`^${HERO} is a level 1 .* with 1 artifacts\\.$`)
         )
+      })
+
+      test('a hero who retreated from an attacking enemy hero is hired again without the Grail', async () => {
+        const { user } = await startBlueAttack(
+          aFightNearWhitemoon(
+            aRedHero([stack('PAPER_TIGER', 1)]).withArtifacts(['CAPE', 'GRAIL']),
+            aBlueHero([stack('WEAKLING', 10)])
+          ).withStartingResources({ GOLD_PILE: 10000 })
+        )
+        await retreatAndWait(user)
+
+        await openTavernInWhitemoon(user)
+        await hireHero(user, HERO)
+        await leaveTown(user)
+        await clickHeroInHeroList(user, HERO)
+
+        expect(readHeroScreenBackpack()).toEqual([])
       })
 
       // The wiki: a hero who retreats on the 7th day after their turn is in the new week's tavern.

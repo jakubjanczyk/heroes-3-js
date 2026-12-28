@@ -1,12 +1,18 @@
 import { computerChoiceAt } from '../../../game/heroes/computer-choices.js'
 import { heroById } from '../../../game/heroes/state/hero-details.js'
-import { visitableValues } from '../../../game/heroes/state/map-objects.js'
+import { objectGuards, visitableValues } from '../../../game/heroes/state/map-objects.js'
 import { builtIn, townType } from '../../../game/heroes/state/towns.js'
 import { townBuildingVisitEntity } from '../../../game/heroes/town-visit-bonuses.js'
 import {
+  BATTLE_DEFENDER_BANK_GUARDS,
+  isBank
+} from '../../../game/heroes/visitable-objects/banks.js'
+import { BATTLE_DEFENDER_BOX_GUARDS } from '../../../game/heroes/visitable-objects/box-contents.js'
+import {
   entranceAt,
   isVisitableObject,
-  rollMissingValues
+  rollMissingValues,
+  visitableDefinition
 } from '../../../game/heroes/visitable-objects/definitions.js'
 import {
   resolveAcceptedOffer,
@@ -20,12 +26,22 @@ import {
 } from '../../../game/state/queries.js'
 import {
   APP_COMMAND_GAME_SETUP_REQUESTED,
+  APP_FACT_ENTITY_REMOVED,
+  APP_FACT_MOVEMENT_POINTS_CHANGED,
+  APP_FACT_WORLD_READY,
+  APP_UI_INTERACTION_MODAL_CONFIRMED,
+  APP_UI_NOTICE_OPENED
+} from '../../events.js'
+import { defineModule } from '../../modules/shared/module-runtime.js'
+import {
+  APP_COMMAND_BOX_OPEN_REQUESTED,
   APP_COMMAND_HERO_EXPERIENCE_GAIN_REQUESTED,
   APP_COMMAND_MAP_OBJECT_VISIT_REQUESTED,
   APP_COMMAND_TOWN_BUILDING_VISIT_REQUESTED,
   APP_FACT_ARTIFACT_PICKED_UP,
-  APP_FACT_ENTITY_REMOVED,
+  APP_FACT_BATTLE_STARTED,
   APP_FACT_HERO_ARMY_CHANGED,
+  APP_FACT_HERO_ARTIFACTS_CHANGED,
   APP_FACT_HERO_BATTLE_BONUS_GAINED,
   APP_FACT_HERO_BONUS_OBJECT_VISITED,
   APP_FACT_HERO_PRIMARY_SKILLS_GAINED,
@@ -35,17 +51,15 @@ import {
   APP_FACT_HERO_WEEK_BONUS_GAINED,
   APP_FACT_MAP_OBJECT_VALUES_ROLLED,
   APP_FACT_MAP_OBJECT_VISITED,
-  APP_FACT_MOVEMENT_POINTS_CHANGED,
+  APP_FACT_MAP_REVEALED,
+  APP_FACT_QUEST_COMPLETED,
   APP_FACT_RESOURCES_GAINED,
-  APP_FACT_RESOURCES_SPENT,
-  APP_FACT_WORLD_READY,
-  APP_UI_INTERACTION_MODAL_CONFIRMED,
-  APP_UI_NOTICE_OPENED
-} from '../../events.js'
-import { defineModule } from '../../modules/shared/module-runtime.js'
+  APP_FACT_RESOURCES_SPENT
+} from '../events.js'
 import { describeGains } from '../presentation/visit-rewards.js'
 
 const OFFER_SUBJECT = 'mapObject.offer'
+const ATTACKED_SUBJECT = 'mapObject.attacked'
 
 const hasAny = (object) => Object.keys(object ?? {}).length > 0
 
@@ -81,6 +95,9 @@ const EVENTS_BY_GAIN = Object.freeze({
     movementPoints(heroId, (value) => value + amount)
   ],
   upgradeCreatures: ({ army }, { heroId }) => [
+    { type: APP_FACT_HERO_ARMY_CHANGED, detail: { heroId, army } }
+  ],
+  creatures: ({ army }, { heroId }) => [
     { type: APP_FACT_HERO_ARMY_CHANGED, detail: { heroId, army } }
   ],
   spellPoints: ({ spellPoints }, { heroId, entity }) => [
@@ -162,7 +179,10 @@ export const registerVisitableObjectsModule = defineModule(
     }
 
     // Gives the gains and returns what has to wait until the message is shown.
-    function give({ heroId, entity }, { cost, gains, visits, outcome }) {
+    function give(
+      { heroId, entity },
+      { cost, left, gains, visits, outcome, completesQuest, soldMap }
+    ) {
       const player = heroOwner(state.get(), heroId)
       if (hasAny(cost)) {
         emit(APP_FACT_RESOURCES_SPENT, {
@@ -171,6 +191,18 @@ export const registerVisitableObjectsModule = defineModule(
           reason: 'mapObject.visit',
           entityId: entity.id
         })
+      }
+      if (left?.artifacts) {
+        emit(APP_FACT_HERO_ARTIFACTS_CHANGED, { heroId, artifacts: left.artifacts })
+      }
+      if (left?.army) {
+        emit(APP_FACT_HERO_ARMY_CHANGED, { heroId, army: left.army })
+      }
+      if (completesQuest) {
+        emit(APP_FACT_QUEST_COMPLETED, { entityId: entity.id, heroId, player })
+      }
+      if (soldMap) {
+        emit(APP_FACT_MAP_REVEALED, { entityId: entity.id, heroId, player, terrain: soldMap })
       }
 
       const context = { heroId, player, entity, movementPoints: movementPointsChanged }
@@ -203,15 +235,19 @@ export const registerVisitableObjectsModule = defineModule(
       )
     }
 
+    function openNotices(notices) {
+      for (const { message, gains } of notices) {
+        openMessage(message, rewardsOf(gains))
+      }
+    }
+
     function giveAndTell(visit, result) {
       const afterMessage = give(visit, result)
       if (result.removesEntity) {
         emit(APP_FACT_ENTITY_REMOVED, { entityId: visit.entity.id })
       }
       if (isViewingPlayers(visit.heroId)) {
-        for (const { message, gains } of noticesOf(result)) {
-          openMessage(message, rewardsOf(gains))
-        }
+        openNotices(noticesOf(result))
       }
       emitAll(afterMessage)
     }
@@ -220,8 +256,15 @@ export const registerVisitableObjectsModule = defineModule(
       return heroOwner(state.get(), heroId) === viewingPlayer(state.get())
     }
 
-    // Another player's hero says yes to a price, and picks a choice by the computer's rule.
+    // Another player's hero says yes to a price, and picks a choice by the computer's rule. It
+    // leaves a guarded box and a creature bank alone.
     function answerForOtherPlayer({ heroId, entity }, result) {
+      if (
+        objectGuards(state.get(), entity.id).length > 0 ||
+        isBank(visitableDefinition(definitions, entity))
+      ) {
+        return
+      }
       const choice =
         result.outcome === 'choice'
           ? computerChoiceAt({
@@ -243,6 +286,7 @@ export const registerVisitableObjectsModule = defineModule(
         openMessage(result.message, { choices, canCancel: hasAny(result.cost), subject })
         return
       }
+      openNotices(result.notices ?? [])
       openMessage(result.message, {
         ...rewardsOf(result.gains),
         isQuestion: true,
@@ -283,6 +327,10 @@ export const registerVisitableObjectsModule = defineModule(
         return
       }
 
+      if (result.outcome === 'attacked') {
+        attackedBy({ heroId, entityId: entity.id }, result)
+        return
+      }
       saveVisit({ heroId, entity, player, result, entrance })
       if (result.outcome === 'choice' || result.outcome === 'question') {
         if (isViewingPlayers(heroId)) {
@@ -311,6 +359,10 @@ export const registerVisitableObjectsModule = defineModule(
       if (!accepted) {
         return
       }
+      if (accepted.outcome === 'attacked') {
+        attackedBy({ heroId, entityId }, accepted)
+        return
+      }
       if (accepted.message === undefined && !accepted.notices) {
         emitAll(give({ heroId, entity }, accepted))
         return
@@ -320,6 +372,34 @@ export const registerVisitableObjectsModule = defineModule(
         emit(APP_FACT_MAP_OBJECT_VISITED, visitedFact({ heroId, entity, player, result: accepted }))
       }
       giveAndTell({ heroId, entity }, accepted)
+    }
+
+    function attackedBy({ heroId, entityId }, accepted) {
+      if (accepted.fightsAtOnce) {
+        fightGuards({ heroId, entityId }, accepted.guards, BATTLE_DEFENDER_BANK_GUARDS)
+        return
+      }
+      if (!isViewingPlayers(heroId)) {
+        fightGuards({ heroId, entityId })
+        return
+      }
+      openMessage(accepted.message, { subject: { kind: ATTACKED_SUBJECT, heroId, entityId } })
+    }
+
+    function fightGuards(
+      { heroId, entityId },
+      stacks = objectGuards(state.get(), entityId),
+      kind = BATTLE_DEFENDER_BOX_GUARDS
+    ) {
+      const entity = entities.get(entityId)
+      emit(APP_FACT_BATTLE_STARTED, {
+        formationAnchor: 'rear',
+        heroId,
+        entityId,
+        entityType: entity.type,
+        tile: entity.tile,
+        defender: { kind, stacks }
+      })
     }
 
     return {
@@ -354,7 +434,14 @@ export const registerVisitableObjectsModule = defineModule(
             if (subject?.kind === OFFER_SUBJECT) {
               accept(subject, choice)
             }
+            if (subject?.kind === ATTACKED_SUBJECT) {
+              fightGuards(subject)
+            }
           }
+        },
+        {
+          type: APP_COMMAND_BOX_OPEN_REQUESTED,
+          handler: ({ detail }) => accept({ ...detail, isQuestion: true }, 'yes')
         }
       ]
     }
@@ -367,11 +454,14 @@ export const registerVisitableObjectsModule = defineModule(
       APP_COMMAND_GAME_SETUP_REQUESTED,
       APP_COMMAND_MAP_OBJECT_VISIT_REQUESTED,
       APP_COMMAND_TOWN_BUILDING_VISIT_REQUESTED,
-      APP_UI_INTERACTION_MODAL_CONFIRMED
+      APP_UI_INTERACTION_MODAL_CONFIRMED,
+      APP_COMMAND_BOX_OPEN_REQUESTED
     ],
     produces: [
       APP_FACT_ARTIFACT_PICKED_UP,
+      APP_FACT_BATTLE_STARTED,
       APP_FACT_ENTITY_REMOVED,
+      APP_FACT_MAP_REVEALED,
       APP_FACT_MAP_OBJECT_VISITED,
       APP_FACT_MAP_OBJECT_VALUES_ROLLED,
       APP_FACT_HERO_BONUS_OBJECT_VISITED,
@@ -382,7 +472,9 @@ export const registerVisitableObjectsModule = defineModule(
       APP_FACT_HERO_BATTLE_BONUS_GAINED,
       APP_FACT_HERO_WEEK_BONUS_GAINED,
       APP_FACT_HERO_ARMY_CHANGED,
+      APP_FACT_HERO_ARTIFACTS_CHANGED,
       APP_FACT_MOVEMENT_POINTS_CHANGED,
+      APP_FACT_QUEST_COMPLETED,
       APP_FACT_RESOURCES_GAINED,
       APP_FACT_RESOURCES_SPENT,
       APP_UI_NOTICE_OPENED,

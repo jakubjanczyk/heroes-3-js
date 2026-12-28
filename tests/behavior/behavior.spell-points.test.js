@@ -35,10 +35,30 @@ import {
 } from './hero-screen.utils.js'
 import { hireHero, leaveTown, openTavern } from './town-screen.utils.js'
 
+const aSkillSpecialist = (name, skill, extra = {}) => ({
+  name,
+  heroClass: 'KNIGHT',
+  specialty: {
+    name: skill,
+    description: 'Receives a 5% per level bonus.',
+    secondarySkill: skill,
+    ...extra
+  }
+})
+
+const SAGE = 'Sage'
+const MYSTIC = 'Mystic'
+const LEVEL_4_EXPERIENCE = 3200
+const LEVEL_10_EXPERIENCE = 14700
+
 const gameDefinitions = {
   hero: readGameData('hero.json'),
   heroClasses: readGameData('hero-classes.json'),
-  heroes: readGameData('heroes.json'),
+  heroes: {
+    ...readGameData('heroes.json'),
+    SAGE: aSkillSpecialist(SAGE, 'INTELLIGENCE'),
+    MYSTIC: aSkillSpecialist(MYSTIC, 'MYSTICISM', { spellPointsBackADay: 1 })
+  },
   secondarySkills: readGameData('secondary-skills.json'),
   monsters: readGameData('monsters.json'),
   resources: readGameData('resources.json'),
@@ -94,9 +114,9 @@ async function walkTo(x, y) {
 // Knowledge 1 + 2 makes the maximum 30, the hero still having the 10 they started with.
 const pickUpTheTome = () => walkTo(4, 3)
 
-async function startOnHeroScreen(hero) {
+async function startOnHeroScreen(hero, heroName = HERO) {
   const app = await setupApp(aSpellScenario({ hero }))
-  await clickHeroInHeroList(app.user, HERO)
+  await clickHeroInHeroList(app.user, heroName)
   return app
 }
 
@@ -332,6 +352,33 @@ describe('spell points behavior', () => {
       const reloaded = await setupApp(scenario, { eventLog })
 
       expect(await readHeroScreenSpellPoints(reloaded.user)).toBe('Spell Points 11/30')
+    })
+  })
+
+  describe('a hero who specialises in a spell point skill', () => {
+    test('given an Intelligence specialist at level 4 with Basic Intelligence when the hero screen opens then the maximum is 30% over Knowledge × 10', async () => {
+      await startOnHeroScreen(
+        aSpellHero()
+          .withName(SAGE)
+          .withExperience(LEVEL_4_EXPERIENCE)
+          .withSecondarySkills([basic('INTELLIGENCE')]),
+        SAGE
+      )
+
+      expect(readHeroScreenBox('Spell Points')).toBe('Spell Points 13/13')
+    })
+
+    test('given a Mysticism specialist at level 10 with Basic Mysticism when the next day starts then they get 3 + 1 spell points back', async () => {
+      const hero = aSpellHero()
+        .withName(MYSTIC)
+        .withExperience(LEVEL_10_EXPERIENCE)
+        .withSecondarySkills([basic('MYSTICISM')])
+      const { user } = await setupApp(aSpellScenario({ hero, others: [aTome()] }))
+      await pickUpTheTome()
+
+      await endTurns(user, 1)
+
+      expect(await readHeroScreenSpellPoints(user, MYSTIC)).toBe('Spell Points 14/30')
     })
   })
 })

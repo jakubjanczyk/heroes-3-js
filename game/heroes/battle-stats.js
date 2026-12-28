@@ -3,6 +3,8 @@ import { isBound } from './battle-binding.js'
 const spellEffect = (stack, key) =>
   (stack.spells ?? []).reduce((sum, { effects }) => sum + (effects[key] ?? 0), 0)
 
+export const blessedPercent = (stack) => spellEffect(stack, 'damagePercent')
+
 export const getStackSpeed = (stack) =>
   Math.floor(
     ((stack.speed + spellEffect(stack, 'speed')) * (100 + spellEffect(stack, 'speedPercent'))) / 100
@@ -117,12 +119,17 @@ function getSpellDamageTakenPercent(stack, schools) {
 export const isImmuneToSchools = (stack, schools = []) =>
   schools.some((school) => stack.spellSchoolImmunity?.includes(school))
 
-// The stack's own reduction comes after a school's protection, each rounded down.
-export function getSpellDamageTaken(stack, damage, schools) {
+// A vulnerable stack's double damage comes first, then a school's protection, then the stack's
+// own reduction, each rounded down.
+export function getSpellDamageTaken(stack, damage, schools, spellId) {
   if (isImmuneToSchools(stack, schools)) {
     return 0
   }
-  const protectedDamage = Math.floor((damage * getSpellDamageTakenPercent(stack, schools)) / 100)
+  const vulnerable = stack.spellVulnerability?.includes(spellId)
+  const exposedDamage = vulnerable ? damage * 2 : damage
+  const protectedDamage = Math.floor(
+    (exposedDamage * getSpellDamageTakenPercent(stack, schools)) / 100
+  )
   return Math.floor((protectedDamage * (100 - (stack.spellDamageReduction ?? 0))) / 100)
 }
 
