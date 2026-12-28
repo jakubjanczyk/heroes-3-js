@@ -1,13 +1,16 @@
 // @vitest-environment jsdom
-import { describe, expect, test } from 'vitest'
+import { afterEach, describe, expect, test } from 'vitest'
 
 import { attackMonsterAt, confirmMove, expectMonsterNotPresent } from './adventure-map.utils.js'
 import {
   clickEndTurn,
   expectCalendarDate,
   getHeroInHeroList,
-  getMusicToggleButton,
-  getTownInTownList
+  getTownInTownList,
+  openSystemOptions,
+  queryMusicButton,
+  queryMusicVolume,
+  readMusicVolume
 } from './adventure-panels.utils.js'
 import {
   createMemoryEventLog,
@@ -18,7 +21,16 @@ import {
 import { LOWEST_ROLLS, queryBattleScreen, winBattle } from './battle.utils.js'
 import { ARMY_THAT_WINS, aBoat, aHero, aMonster, aResource, aScenario, aTown } from './builders.js'
 import { RIGGED_CREATURES } from './computer-attack.utils.js'
-import { createSpeakers, FADE_MS, MUSIC, toggleMusic, waitForFade } from './music.utils.js'
+import {
+  clickMusicButton,
+  createSpeakers,
+  FADE_MS,
+  MUSIC,
+  moveVolumeTo,
+  setMusicVolume,
+  switchMusicOn,
+  waitForFade
+} from './music.utils.js'
 import { GRASS, SAND, WATER } from './terrain-codes.js'
 import { getTownInTownScreenList, leaveTown } from './town-screen.utils.js'
 
@@ -90,7 +102,7 @@ async function setupApp(scenario, { speakers = createSpeakers(), ...options } = 
 
 async function setupAppWithMusicOn(scenario, options) {
   const app = await setupApp(scenario, options)
-  await toggleMusic(app.user)
+  await switchMusicOn(app.user)
   return app
 }
 
@@ -104,41 +116,153 @@ async function attackMonster({ x, y }) {
   await waitForFade()
 }
 
+afterEach(() => {
+  window.localStorage.clear()
+})
+
 describe('music behavior', () => {
-  describe('the button', () => {
-    test('given tracks exist at boot then music toggle shows off state before any user action', async () => {
+  describe('the volume', () => {
+    test('given a first visit when the player opens System options then Music Volume is Off', async () => {
       const { user } = await setupApp(aMapWith(aRedHero()))
 
-      const musicToggleButton = await getMusicToggleButton(user)
+      await openSystemOptions(user)
 
-      expect(musicToggleButton.textContent).toBe('Music: Off')
-      expect(musicToggleButton.getAttribute('aria-pressed')).toBe('false')
+      expect(readMusicVolume()).toBe('Off')
     })
 
-    test('given playback is blocked on toggle then music stays off', async () => {
+    test('given music is off when the player sets the volume to 5 then the grass theme plays at five ninths', async () => {
+      const { user, speakers } = await setupApp(aMapWith(aRedHero()))
+
+      await setMusicVolume(user, 5)
+
+      expect(speakers.readTheme()).toBe('grass')
+      expect(speakers.readVolume()).toBeCloseTo(5 / 9)
+    })
+
+    test('given the grass theme plays when the player sets the volume to Off then it stops', async () => {
+      const { user, speakers } = await setupAppWithMusicOn(aMapWith(aRedHero()))
+
+      await setMusicVolume(user, 0)
+
+      expect(speakers.readTheme()).toBeNull()
+    })
+
+    test('given the volume is 3 when the hero walks onto sand then the sand theme plays at the same volume', async () => {
+      const { user, speakers } = await setupApp(aMapWith(aRedHero()))
+      await setMusicVolume(user, 3)
+
+      await confirmMove(user, 8, 0)
+      await waitForFade()
+
+      expect(speakers.readTheme()).toBe('sand')
+      expect(speakers.readVolume()).toBeCloseTo(3 / 9)
+    })
+
+    test('given a theme is fading out when the player changes the volume then the next theme plays at the new volume', async () => {
+      const { user, speakers } = await setupAppWithMusicOn(aMapWith(aRedHero()))
+      await confirmMove(user, 8, 0)
+      await waitMs(FADE_MS / 2)
+
+      await setMusicVolume(user, 3)
+      await waitForFade()
+
+      expect(speakers.readTheme()).toBe('sand')
+      expect(speakers.readVolume()).toBeCloseTo(3 / 9)
+    })
+
+    test('given the browser blocks playing when the player sets the volume to 5 then Music Volume goes back to Off', async () => {
       const speakers = createSpeakers({ playback: () => Promise.reject(new Error('blocked')) })
       const { user } = await setupApp(aMapWith(aRedHero()), { speakers })
-      const musicToggleButton = await getMusicToggleButton(user)
+      await openSystemOptions(user)
 
-      await user.click(musicToggleButton)
+      moveVolumeTo(5)
+      await waitMs()
 
-      expect(musicToggleButton.textContent).toBe('Music: Off')
-      expect(musicToggleButton.getAttribute('aria-pressed')).toBe('false')
+      expect(readMusicVolume()).toBe('Off')
+    })
+  })
+
+  describe('remembering the volume', () => {
+    async function reloadAfterSettingVolumeTo(volume) {
+      const beforeReload = await setupApp(aMapWith(aRedHero()))
+      await setMusicVolume(beforeReload.user, volume)
+      return setupApp(aMapWith(aRedHero()))
+    }
+
+    test('given the volume was set to 3 when the page is reloaded then System options shows 3', async () => {
+      const { user } = await reloadAfterSettingVolumeTo(3)
+
+      await openSystemOptions(user)
+
+      expect(readMusicVolume()).toBe('3')
     })
 
-    test('given music toggle is clicked when playback works then button text and pressed state update', async () => {
-      const { user } = await setupApp(aMapWith(aRedHero()))
-      const musicToggleButton = await getMusicToggleButton(user)
+    test('given the volume was set to 3 and the page was reloaded when the player first clicks then the music plays at that volume', async () => {
+      const { user, speakers } = await reloadAfterSettingVolumeTo(3)
 
-      await user.click(musicToggleButton)
+      await user.click(getHeroInHeroList(HERO))
 
-      expect(musicToggleButton.textContent).toBe('Music: On')
-      expect(musicToggleButton.getAttribute('aria-pressed')).toBe('true')
+      expect(speakers.readTheme()).toBe('grass')
+      expect(speakers.readVolume()).toBeCloseTo(3 / 9)
+    })
 
-      await user.click(musicToggleButton)
+    test("given the volume was set to 3 and the page was reloaded when the player hasn't clicked yet then nothing plays", async () => {
+      const { speakers } = await reloadAfterSettingVolumeTo(3)
 
-      expect(musicToggleButton.textContent).toBe('Music: Off')
-      expect(musicToggleButton.getAttribute('aria-pressed')).toBe('false')
+      await waitForFade()
+
+      expect(speakers.readPlayedThemes()).toEqual([])
+    })
+
+    test("given the browser doesn't let the first key press start the remembered music when the player then clicks then the music plays", async () => {
+      const beforeReload = await setupApp(aMapWith(aRedHero()))
+      await setMusicVolume(beforeReload.user, 3)
+      let isBlocked = true
+      const speakers = createSpeakers({
+        playback: () => (isBlocked ? Promise.reject(new Error('blocked')) : Promise.resolve())
+      })
+      const { user } = await setupApp(aMapWith(aRedHero()), { speakers })
+      await user.keyboard('{Escape}')
+      isBlocked = false
+
+      await user.click(getHeroInHeroList(HERO))
+
+      expect(speakers.readTheme()).toBe('grass')
+      expect(speakers.readVolume()).toBeCloseTo(3 / 9)
+    })
+
+    test('given music was turned off when the page is reloaded and the player clicks then nothing plays', async () => {
+      const beforeReload = await setupAppWithMusicOn(aMapWith(aRedHero()))
+      await setMusicVolume(beforeReload.user, 0)
+      const { user, speakers } = await setupApp(aMapWith(aRedHero()))
+
+      await user.click(getHeroInHeroList(HERO))
+
+      expect(speakers.readPlayedThemes()).toEqual([])
+    })
+  })
+
+  describe("where the volume can't be changed", () => {
+    const setupAppOnAnIphone = () =>
+      setupApp(aMapWith(aRedHero()), { speakers: createSpeakers({ isVolumeFixed: true }) })
+
+    test('given such a device when the player opens System options then it has a Music On/Off button and no volume bar', async () => {
+      const { user } = await setupAppOnAnIphone()
+
+      await openSystemOptions(user)
+
+      expect(queryMusicButton().textContent).toBe('Music: Off')
+      expect(queryMusicVolume()).toBeNull()
+    })
+
+    test('given such a device and music was switched on when the page is reloaded and the player taps then the music plays', async () => {
+      const beforeReload = await setupAppOnAnIphone()
+      await clickMusicButton(beforeReload.user)
+      const { user, speakers } = await setupAppOnAnIphone()
+
+      await user.click(getHeroInHeroList(HERO))
+
+      expect(speakers.readTheme()).toBe('grass')
     })
   })
 
@@ -146,7 +270,7 @@ describe('music behavior', () => {
     test('given the selected hero stands on grass when music is switched on then the grass theme plays', async () => {
       const { user, speakers } = await setupApp(aMapWith(aRedHero()))
 
-      await toggleMusic(user)
+      await switchMusicOn(user)
 
       expect(speakers.readTheme()).toBe('grass')
     })
@@ -423,7 +547,7 @@ describe('music behavior', () => {
       const { user, speakers } = await setupApp(aMapWith(aRedHero()))
       await confirmMove(user, 8, 0)
 
-      await toggleMusic(user)
+      await switchMusicOn(user)
 
       expect(speakers.readTheme()).toBe('sand')
     })
@@ -435,7 +559,7 @@ describe('music behavior', () => {
       await confirmMove(beforeReload.user, 8, 0)
       const { user, speakers } = await setupApp(scenario, { eventLog })
 
-      await toggleMusic(user)
+      await switchMusicOn(user)
 
       expect(speakers.readTheme()).toBe('sand')
     })

@@ -1597,7 +1597,7 @@ Visual and audio excellence. Last mile.
 ### 10.5 Music System
 In three parts, see `docs/notes/2026-12-28-music.md`.
 - [x] 10.5.1 Music that follows the game: a theme per terrain on the map, per faction in towns, combat themes in battle and AI themes in computer players' turns, with a fade between them. Stand-ins for the themes without a file (Conflux, dirt, snow, swamp, lava, subterranean, water)
-- [ ] 10.5.2 Music volume in the System Options: Off and 1 to 9, remembered in this browser together with whether music is on; On/Off only on iPhones and iPads
+- [x] 10.5.2 Music volume in the System Options: Off and 1 to 9, remembered in this browser together with whether music is on; On/Off only on iPhones and iPads
 - [ ] 10.5.3 Fanfares: the end of a battle (won, lost, retreated, surrendered) and of the game, a new week; waits for the files
 - [ ] Separate SFX volume control, with the sound effects (10.4)
 

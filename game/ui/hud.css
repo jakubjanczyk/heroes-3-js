@@ -1144,6 +1144,64 @@
   }
 }
 
+/* Ten steps, Off and 1 to 9, rising to the right. */
+.volume-bar {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: var(--space-xs);
+  padding-block-end: var(--space-xs);
+  color: var(--hud-text-gold);
+
+  & .volume-bar__steps {
+    position: relative;
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: repeat(10, 1fr);
+    align-items: end;
+    block-size: 2.25rem;
+    border-radius: 2px;
+
+    &:has(:focus-visible) {
+      outline: 2px solid var(--trim-gold-light);
+      outline-offset: 2px;
+    }
+  }
+
+  & .volume-bar__step {
+    block-size: calc(10% + 10% * var(--volume));
+    margin-inline: 2px;
+    border: 1px solid var(--trim-gold-dark);
+    background: #0d1220;
+
+    &.is-lit {
+      background: linear-gradient(180deg, var(--trim-gold-light), var(--trim-gold));
+    }
+  }
+
+  & .volume-bar__slider {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    margin: 0;
+    opacity: 0;
+    appearance: none;
+    cursor: pointer;
+
+    &::-webkit-slider-thumb {
+      appearance: none;
+      inline-size: 10%;
+      block-size: 2.25rem;
+    }
+
+    &::-moz-range-thumb {
+      inline-size: 10%;
+      block-size: 2.25rem;
+      border: 0;
+    }
+  }
+}
+
 /* Short screens (a landscape phone, a small laptop window): army slots in one row. */
 @media (height < 48rem) {
   .minimap {

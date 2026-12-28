@@ -29,13 +29,12 @@ describe('music player behavior', () => {
     const { audio, rejectStartOf } = createAudioWithPendingStarts()
     const player = createMusicPlayer({ createAudio: () => audio, fadeMs: NO_FADE })
     player.play([GRASS])
-    const toggled = player.toggle()
+    const started = player.setVolume(1)
     player.play([SAND])
 
     rejectStartOf[GRASS](new Error('interrupted'))
-    await toggled
 
-    expect(player.isEnabled()).toBe(true)
+    expect(await started).toBe(true)
     expect(audio.src).toBe(SAND)
   })
 
@@ -43,7 +42,7 @@ describe('music player behavior', () => {
     const { audio } = createAudioWithPendingStarts()
     const player = createMusicPlayer({ createAudio: () => audio, fadeMs: NO_FADE })
     player.play([GRASS])
-    void player.toggle()
+    void player.setVolume(1)
 
     audio.onended()
 
