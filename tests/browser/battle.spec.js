@@ -23,12 +23,7 @@ const aFightWithATactician = () =>
         .at(5, 5)
         .withSecondarySkills([{ skill: 'TACTICS', level: 'BASIC' }])
         .withArmy(FAST_ENOUGH_TO_ATTACK_AT_ONCE),
-      aMonster()
-        .withType('SKELETON')
-        .withCount(40)
-        .withStacks(1)
-        .at(7, 5)
-        .withDisposition('SAVAGE')
+      aMonster().withType('SKELETON').withCount(40).withStacks(1).at(7, 5).withDisposition('SAVAGE')
     )
 
 test.describe('battle', () => {
@@ -87,7 +82,9 @@ test.describe('battle', () => {
       await press(dialog().getByRole('button', { name: 'OK' }))
       const endTacticsPhase = battle().getByRole('button', { name: 'End Tactics Phase' })
 
-      expect((await endTacticsPhase.boundingBox()).width).toBeGreaterThan(SMALLEST_WIDTH_FOR_A_FINGER)
+      expect((await endTacticsPhase.boundingBox()).width).toBeGreaterThan(
+        SMALLEST_WIDTH_FOR_A_FINGER
+      )
       await press(endTacticsPhase)
 
       await expect(endTacticsPhase).toBeHidden()
