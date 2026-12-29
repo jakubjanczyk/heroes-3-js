@@ -43,4 +43,19 @@ test.describe('battle', () => {
 
     await expect(battle()).toBeHidden()
   })
+
+  test('the results window opens at who won', async ({ page, startGame }) => {
+    const { startBattle, battle, press } = await startGame(
+      aFightWith(aMonster().withType('SKELETON').withCount(20).withStacks(1))
+    )
+    await startBattle('monster-1')
+
+    await press(battle().getByRole('button', { name: 'Auto combat' }))
+
+    const attacker = page
+      .getByRole('dialog', { name: 'Battle results' })
+      .getByRole('group', { name: 'Attacker', exact: true })
+    await expect(attacker).toBeVisible({ timeout: 20_000 })
+    await expect(attacker).toBeInViewport({ ratio: 0.9 })
+  })
 })
