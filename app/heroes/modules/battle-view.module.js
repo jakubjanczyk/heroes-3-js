@@ -1302,7 +1302,9 @@ export const registerBattleViewModule = defineModule(
         results.casualties.defender
       )
       battleScreen.append(resultsWindow)
-      resultsWindow.querySelector('[data-battle-action="close-results"]').focus()
+      resultsWindow
+        .querySelector('[data-battle-action="close-results"]')
+        .focus({ preventScroll: true })
     }
 
     function closeBattle() {

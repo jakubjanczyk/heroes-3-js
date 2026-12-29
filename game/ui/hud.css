@@ -250,7 +250,9 @@
   padding: 2px;
   list-style: none;
   background: var(--panel-inset);
-  overflow: hidden;
+  overflow: hidden auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--trim-gold-dark) #120b05;
 }
 
 .hero-list__item {

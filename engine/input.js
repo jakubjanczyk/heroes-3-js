@@ -109,8 +109,20 @@ export function attachCameraInput({
     return map.inBounds(tile) ? tile : null
   }
 
+  // After a tap the browser sends a mouse move where the finger was, and nothing says it has gone.
+  let isPointerAFinger = false
+
+  function notePointerType(event) {
+    isPointerAFinger = event.pointerType === 'touch'
+    if (isPointerAFinger) {
+      edgePanController.stop()
+    }
+  }
+
   function onMouseMove(event) {
-    edgePanController.onMouseMove(event)
+    if (!isPointerAFinger) {
+      edgePanController.onMouseMove(event)
+    }
   }
 
   let hoveredTile = null
@@ -193,6 +205,7 @@ export function attachCameraInput({
   }
 
   function onWindowPointerMove(event) {
+    notePointerType(event)
     if (!longPress || event.pointerId !== longPress.pointerId) {
       return
     }
@@ -238,6 +251,7 @@ export function attachCameraInput({
 
   window.addEventListener('keydown', onKeyDown)
   window.addEventListener('mousemove', onMouseMove)
+  window.addEventListener('pointerdown', notePointerType, { capture: true })
   viewport.addEventListener('mousemove', onViewportMouseMove)
   viewport.addEventListener('mouseenter', onMouseEnter)
   viewport.addEventListener('mouseleave', onMouseLeave)
@@ -250,9 +264,10 @@ export function attachCameraInput({
 
   return () => {
     cancelLongPress()
-    edgePanController.destroy()
+    edgePanController.stop()
     window.removeEventListener('keydown', onKeyDown)
     window.removeEventListener('mousemove', onMouseMove)
+    window.removeEventListener('pointerdown', notePointerType, { capture: true })
     viewport.removeEventListener('mousemove', onViewportMouseMove)
     viewport.removeEventListener('mouseenter', onMouseEnter)
     viewport.removeEventListener('mouseleave', onMouseLeave)
