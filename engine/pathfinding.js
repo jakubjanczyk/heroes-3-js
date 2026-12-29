@@ -250,15 +250,12 @@ function expandFrom(current, search) {
   for (const next of getNeighbors(current.tile)) {
     const nextState = stepTo(current, next, { order: search.nextStateOrder, getStepCost })
     search.nextStateOrder += 1
+    const bestKnown = search.bestByState.get(nextState.key) ?? null
     if (
+      !isBetterCost(nextState, bestKnown) ||
       !canEnter(next, nextState.cost, { map, isTarget, canPass }) ||
       !canLeave(current.tile, next, nextState.cost)
     ) {
-      continue
-    }
-
-    const bestKnown = search.bestByState.get(nextState.key) ?? null
-    if (!isBetterCost({ cost: nextState.cost, turns: nextState.turns }, bestKnown)) {
       continue
     }
     search.bestByState.set(nextState.key, { cost: nextState.cost, turns: nextState.turns })

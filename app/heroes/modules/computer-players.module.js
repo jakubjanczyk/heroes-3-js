@@ -116,6 +116,7 @@ export const registerComputerPlayersModule = defineModule(
         routeCost: forHero(heroRoutes.routeCost),
         chargeStepsToday: forHero(heroRoutes.chargeStepsToday),
         reachesOnNewDay: forHero(heroRoutes.reachesOnNewDay),
+        maxCostOnNewDay: forHero(heroRoutes.maxCostOnNewDay),
         isEmpty: forHero((tile) => heroRoutes.occupancy.getAt(tile) === null)
       }
     }
