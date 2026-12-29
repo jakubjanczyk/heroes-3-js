@@ -6,6 +6,7 @@ import { activePlayer, heroIdAt } from '../../../game/state/queries.js'
 import { APP_UI_INTERACTION_MODAL_CONFIRMED, APP_UI_NOTICE_OPENED } from '../../events.js'
 import { defineModule } from '../../modules/shared/module-runtime.js'
 import {
+  APP_COMMAND_TOWN_GRAIL_HOME_REQUESTED,
   APP_COMMAND_TOWN_HALL_OPEN_REQUESTED,
   APP_FACT_HERO_ARTIFACTS_CHANGED,
   APP_FACT_TOWN_BUILDING_BUILT,
@@ -50,6 +51,13 @@ export const registerTownGrailModule = defineModule(
       settleGrail(hero, townId)
     }
 
+    function settleWithoutAsking({ heroId, townId }) {
+      const hero = heroBringingGrail(townId)
+      if (hero?.id === heroId) {
+        settleGrail(hero, townId)
+      }
+    }
+
     function settleGrail(hero, townId) {
       emitAll([
         {
@@ -65,6 +73,10 @@ export const registerTownGrailModule = defineModule(
 
     return {
       subscriptions: [
+        {
+          type: APP_COMMAND_TOWN_GRAIL_HOME_REQUESTED,
+          handler: ({ detail }) => settleWithoutAsking(detail)
+        },
         {
           type: APP_COMMAND_TOWN_HALL_OPEN_REQUESTED,
           handler: ({ detail }) => requestHall(detail.entityId)
@@ -83,7 +95,11 @@ export const registerTownGrailModule = defineModule(
   {
     id: 'town-grail',
     phase: 'domain',
-    consumes: [APP_COMMAND_TOWN_HALL_OPEN_REQUESTED, APP_UI_INTERACTION_MODAL_CONFIRMED],
+    consumes: [
+      APP_COMMAND_TOWN_GRAIL_HOME_REQUESTED,
+      APP_COMMAND_TOWN_HALL_OPEN_REQUESTED,
+      APP_UI_INTERACTION_MODAL_CONFIRMED
+    ],
     produces: [
       APP_FACT_HERO_ARTIFACTS_CHANGED,
       APP_FACT_TOWN_BUILDING_BUILT,

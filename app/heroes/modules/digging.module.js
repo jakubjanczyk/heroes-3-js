@@ -9,6 +9,7 @@ import { heroById } from '../../../game/heroes/state/hero-details.js'
 import {
   activePlayer,
   heroMovementPoints,
+  heroOwner,
   heroTile,
   selectedHeroIdOf,
   viewingPlayer
@@ -34,14 +35,18 @@ export const registerDiggingModule = defineModule(
 
     const tell = (message) => emit(APP_UI_NOTICE_OPENED, { title: null, message })
 
-    function requestDig() {
+    function requestDig({ detail }) {
       const current = state.get()
       const player = viewingPlayer(current)
-      const heroId = selectedHeroIdOf(current, player)
-      if (!heroId || activePlayer(current) !== player) {
+      const heroId = detail?.heroId ?? selectedHeroIdOf(current, player)
+      const owner = heroId ? heroOwner(current, heroId) : null
+      if (!owner || activePlayer(current) !== owner) {
         return
       }
       const { refusal, isFound } = dig(heroId)
+      if (owner !== player) {
+        return
+      }
       if (isFound) {
         tellGrailFound()
       } else {
