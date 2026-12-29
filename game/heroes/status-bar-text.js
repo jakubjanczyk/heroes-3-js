@@ -20,6 +20,7 @@ const DEFINITIONS_KEY_BY_KIND = Object.freeze({
   UNIVERSITY: 'universities',
   REFUGEE_CAMP: 'refugeeCamps',
   SHIPYARD: 'shipyards',
+  LIGHTHOUSE: 'lighthouses',
   WAR_MACHINE_FACTORY: 'warMachineFactories',
   TOWN: 'towns'
 })

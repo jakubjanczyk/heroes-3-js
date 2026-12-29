@@ -7,6 +7,7 @@ import * as dwelling from './dwelling.js'
 import * as garrison from './garrison.js'
 import * as hero from './hero.js'
 import * as hillFort from './hill-fort.js'
+import * as lighthouse from './lighthouse.js'
 import * as market from './market.js'
 import * as mine from './mine.js'
 import * as monolith from './monolith.js'
@@ -33,6 +34,7 @@ const presentationByKind = Object.freeze({
   GARRISON: garrison,
   HERO: hero,
   HILL_FORT: hillFort,
+  LIGHTHOUSE: lighthouse,
   MARKET: market,
   MINE: mine,
   MONSTER: monster,

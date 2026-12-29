@@ -2,7 +2,14 @@ import { sameTile } from '../../../engine/tile-utils.js'
 import { isEntityKind } from '../../domain/entity-queries.js'
 import { DEFAULT_PLAYER } from '../../state/core-slices.js'
 import { calendarDateOfTurn } from '../calendar.js'
-import { isDwelling, isGarrison, isMine, isShipyard, isTown } from '../entity-kinds.js'
+import {
+  isDwelling,
+  isGarrison,
+  isLighthouse,
+  isMine,
+  isShipyard,
+  isTown
+} from '../entity-kinds.js'
 import {
   flaggedDwellingCountsByCreature,
   guardsOfDwelling,
@@ -20,9 +27,15 @@ import {
 } from '../visitable-objects/definitions.js'
 
 // The state slices of the objects that fly their owner's flag; towns and heroes have their own.
-const FLAGGED_OBJECTS_KEYS = Object.freeze(['mines', 'dwellings', 'garrisons', 'shipyards'])
+const FLAGGED_OBJECTS_KEYS = Object.freeze([
+  'mines',
+  'dwellings',
+  'garrisons',
+  'shipyards',
+  'lighthouses'
+])
 
-// A player out of the game leaves their mines, dwellings, garrisons and shipyards without a flag.
+// A player out of the game leaves their mines, dwellings, garrisons, shipyards and lighthouses without a flag.
 function unflagObjectsOf(objects, { player }) {
   return Object.fromEntries(
     Object.entries(objects).map(([objectId, object]) => [
@@ -89,14 +102,17 @@ export const garrisonsSlice = {
   }
 }
 
-function ownedObjectsSlice({ key, isOfKind, flaggedFact }) {
+function ownedObjectsSlice({ key, isOfKind, flaggedFact, detailsOf = () => ({}) }) {
   return {
     key,
-    initial: ({ scenario }) =>
+    initial: ({ scenario, definitions }) =>
       Object.fromEntries(
         (scenario?.entities ?? [])
           .filter(isOfKind)
-          .map(({ id, owner }) => [id, { owner: owner ?? null }])
+          .map((entity) => [
+            entity.id,
+            { owner: entity.owner ?? null, ...detailsOf(entity, definitions) }
+          ])
       ),
     on: {
       [flaggedFact]: (objects, { entityId, owner }) =>
@@ -111,6 +127,16 @@ export const shipyardsSlice = ownedObjectsSlice({
   key: 'shipyards',
   isOfKind: isShipyard,
   flaggedFact: 'fact.shipyard.flagged'
+})
+
+export const lighthousesSlice = ownedObjectsSlice({
+  key: 'lighthouses',
+  isOfKind: isLighthouse,
+  flaggedFact: 'fact.lighthouse.flagged',
+  detailsOf: ({ type }, definitions) => {
+    const { name, heroBonuses } = definitions.lighthouses[type]
+    return { heroBonuses: { name, ...heroBonuses } }
+  }
 })
 
 function updateDwelling(dwellings, dwellingId, update) {
@@ -452,6 +478,16 @@ export function isGarrisonDefendedAgainst(state, garrisonId, player) {
 
 export function shipyardOwner(state, shipyardId) {
   return state.shipyards[shipyardId]?.owner ?? null
+}
+
+export function lighthouseOwner(state, lighthouseId) {
+  return state.lighthouses[lighthouseId]?.owner ?? null
+}
+
+export function heroBonusesFromLighthousesOf(state, player) {
+  return Object.values(state.lighthouses)
+    .filter(({ owner }) => owner === player)
+    .map(({ heroBonuses }) => heroBonuses)
 }
 
 export function visitableValues(state, entityId) {

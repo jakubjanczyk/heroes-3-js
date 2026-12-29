@@ -306,6 +306,17 @@ export const aShipyard = () =>
     })
   )
 
+export const aLighthouse = () =>
+  builder(
+    { id: 'lighthouse-1', kind: 'LIGHTHOUSE', type: 'LIGHTHOUSE', tile: { x: 1, y: 0 } },
+    (lighthouse) => ({
+      ...placeable(lighthouse),
+      ownedBy(player) {
+        lighthouse.owner = player
+      }
+    })
+  )
+
 export const aBoat = () =>
   builder({ id: 'boat-1', kind: 'BOAT', type: 'BOAT', tile: { x: 1, y: 0 } }, placeable)
 

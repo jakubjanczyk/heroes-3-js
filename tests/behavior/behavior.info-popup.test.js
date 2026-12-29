@@ -21,6 +21,7 @@ import {
   ARMY_THAT_WINS,
   aDwelling,
   aHero,
+  aLighthouse,
   aMine,
   aMonster,
   aResource,
@@ -39,6 +40,7 @@ const gameDefinitions = {
   towns: readGameData('towns.json'),
   mines: readGameData('mines.json'),
   dwellings: readGameData('dwellings.json'),
+  lighthouses: readGameData('lighthouses.json'),
   resourceGenerators: readGameData('resource-generators.json')
 }
 
@@ -184,6 +186,18 @@ describe('info popup behavior', () => {
       await holdRightButtonOn(user, 1, 1)
 
       expectInfoPopupLines(['Griffin Tower', '(Red)'])
+    })
+
+    test('given a Lighthouse the player owns when they hold the right button on it then the popup shows its name and the player colour', async () => {
+      const { user } = await setupApp(
+        aScenario()
+          .withSize(5, 3)
+          .withEntities(aHero().at(0, 2), aLighthouse().ownedBy('red').at(2, 1))
+      )
+
+      await holdRightButtonOn(user, 2, 1)
+
+      expectInfoPopupLines(['Lighthouse', '(Red)'])
     })
 
     test.each([

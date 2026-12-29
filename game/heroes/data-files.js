@@ -26,6 +26,7 @@ export const HEROES_DATA_FILES = Object.freeze({
   borderGuards: 'border-guards.json',
   garrisons: 'garrisons.json',
   shipyards: 'shipyards.json',
+  lighthouses: 'lighthouses.json',
   warMachineFactories: 'war-machine-factories.json',
   refugeeCamps: 'refugee-camps.json',
   factions: 'factions.json',
