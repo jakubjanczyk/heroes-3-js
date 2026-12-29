@@ -47,6 +47,10 @@ export const registerTownGrailModule = defineModule(
         emit(APP_UI_TOWN_HALL_OPENED, { entityId: townId })
         return
       }
+      settleGrail(hero, townId)
+    }
+
+    function settleGrail(hero, townId) {
       emitAll([
         {
           type: APP_FACT_HERO_ARTIFACTS_CHANGED,
