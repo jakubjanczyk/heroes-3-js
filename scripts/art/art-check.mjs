@@ -61,7 +61,7 @@ function checkCastle(parts) {
 function render(parts, season) {
   const module = new WebAssembly.Module(readFileSync('app/heroes/gradients/gradient.wasm'))
   const wasm = new WebAssembly.Instance(module).exports
-  for (const { id, pose, height, drawing, bytes } of parts) {
+  for (const { id, pose, width, height, drawing, bytes } of parts) {
     assert(bytes.length <= wasm.output() - wasm.input(), `${id} exceeds the renderer input buffer.`)
     new Uint8Array(wasm.memory.buffer, wasm.input(), bytes.length).set(bytes)
     const length = wasm.render(
@@ -69,7 +69,8 @@ function render(parts, season) {
       drawing?.[1] ?? height,
       id === 'LAND',
       season,
-      drawing?.[0] ?? 0
+      drawing?.[0] ?? 0,
+      ['LAND', 'VISTA', 'COURT'].includes(id) ? (drawing?.[0] ?? width) : 0
     )
     assert(length > 0, `Failed to draw ${id} ${pose ?? ''} under lighting ${season}.`)
   }

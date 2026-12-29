@@ -112,6 +112,42 @@ test.describe('town', () => {
     await expect(town).toBeHidden()
   })
 
+  test('the Fort shows all seven dwellings in full colour when only the Guardhouse stands', async ({
+    page,
+    startGame
+  }) => {
+    const { fort } = await openFort(page, startGame, ['GUARDHOUSE'])
+
+    const pictures = fort.locator('.fort-card__dwelling-picture > [data-castle-art]')
+    const drawings = await pictures.evaluateAll((elements) =>
+      elements
+        .filter((element) => {
+          const { width, height } = element.getBoundingClientRect()
+          return (
+            width > 0 &&
+            height > 0 &&
+            getComputedStyle(element).backgroundImage.startsWith('linear-gradient(')
+          )
+        })
+        .map((element) => element.dataset.castleArt)
+    )
+    expect(drawings).toEqual([
+      'GUARDHOUSE',
+      'ARCHERS_TOWER',
+      'GRIFFIN_TOWER',
+      'BARRACKS',
+      'MONASTERY',
+      'TRAINING_GROUNDS',
+      'PORTAL_OF_GLORY'
+    ])
+    const filtered = await pictures.evaluateAll((elements) =>
+      elements
+        .filter((element) => getComputedStyle(element.parentElement).filter !== 'none')
+        .map((element) => element.dataset.castleArt)
+    )
+    expect(filtered).toEqual([])
+  })
+
   test('the Fort keeps creatures on the meadow and dwelling names below the artwork', async ({
     page,
     startGame

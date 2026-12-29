@@ -948,12 +948,6 @@
   min-block-size: 2.5rem;
 }
 
-/* An unbuilt dwelling's picture is darkened: there is nothing to recruit there. */
-.fort-card--unbuilt .fort-card__dwelling-picture {
-  background: linear-gradient(#647388, #cdcece 55%, #505948 75%);
-  filter: grayscale(1) brightness(0.5);
-}
-
 /* A stand-in for the creature's picture: its name on the green in front of the castle. */
 .fort-card__creature {
   display: grid;

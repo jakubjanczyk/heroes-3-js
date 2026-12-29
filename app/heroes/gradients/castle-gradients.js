@@ -68,7 +68,8 @@ async function draw({ name, season = -1, ids }) {
       piece.drawing?.[1] ?? piece.height,
       piece.id === 'LAND',
       season,
-      piece.drawing?.[0] ?? 0
+      piece.drawing?.[0] ?? 0,
+      ['LAND', 'VISTA', 'COURT'].includes(piece.id) ? (piece.drawing?.[0] ?? piece.width) : 0
     )
     if (!length) throw Error(`Missing Castle gradients for ${piece.id}`)
     const background = decoder.decode(new Uint8Array(wasm.memory.buffer, wasm.output(), length))

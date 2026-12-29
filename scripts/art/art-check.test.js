@@ -5,7 +5,7 @@ import { join } from 'node:path'
 import { expect, test } from 'vitest'
 import { creatures } from '../../app/heroes/presentation/creatures/index.js'
 import { checkArt } from './art-check.mjs'
-import { readDrawing } from './stops.mjs'
+import { encodeStops, readDrawing } from './stops.mjs'
 import { bounds } from './units/sheet.mjs'
 
 function brief(id) {
@@ -116,4 +116,23 @@ test('a cropped tip at the outer edge needs more transparent margin', () => {
   const source = sheet()
   source.pixels.fill(255, 60 * 4 * 10, (60 * 10 + 3) * 4)
   expect(() => bounds(source, 0)).toThrow(/edge of cell 1/)
+})
+
+test('the renderer softens an isolated sky stripe while keeping the skyline sharp', () => {
+  const wasm = new WebAssembly.Instance(
+    new WebAssembly.Module(readFileSync('app/heroes/gradients/gradient.wasm'))
+  ).exports
+  const rows = [160, 160, 160, 184, 160, 160, 160, 30, 30, 30]
+  const pixels = Buffer.from(rows.flatMap((red) => [red, 170, 220, 255, red, 170, 220, 255]))
+  const bytes = encodeStops(pixels, 2, rows.length, () => 0)
+  new Uint8Array(wasm.memory.buffer, wasm.input(), bytes.length).set(bytes)
+  const size = wasm.render(bytes.length, rows.length, false, -1, 0, 2)
+  const css = new TextDecoder().decode(new Uint8Array(wasm.memory.buffer, wasm.output(), size))
+  const reds = Array.from(css.matchAll(/90deg,#(..)/g), (match) =>
+    Number.parseInt(match[1], 16)
+  ).reverse()
+
+  expect(reds[3]).toBeLessThan(172)
+  expect(reds[6]).toBeGreaterThan(150)
+  expect(reds[7]).toBeLessThan(40)
 })
