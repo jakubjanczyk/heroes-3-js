@@ -16,7 +16,6 @@ import {
   APP_COMMAND_OBJECT_REVISIT_REQUESTED,
   APP_COMMAND_ROUTE_REQUESTED,
   APP_COMMAND_TURN_SPEND_MOVEMENT_POINTS_REQUESTED,
-  APP_FACT_ENTITY_REMOVED,
   APP_FACT_HERO_MOVED,
   APP_FACT_MOVE_FINISHED,
   APP_FACT_MOVE_STARTED,
@@ -50,7 +49,7 @@ export const registerMovementModule = defineModule(
     function teleport({ heroId, tile }) {
       const from = heroTile(state.get(), heroId)
       emit(APP_FACT_HERO_MOVED, { heroId, from, to: tile, teleported: true })
-      const [interaction, ...queuedInteractions] = movement?.battlesOnArrivalAt(tile) ?? []
+      const [interaction, ...queuedInteractions] = movement.battlesOnArrivalAt(tile)
       if (interaction) {
         emit(APP_FACT_MOVE_FINISHED, {
           moved: true,
@@ -69,7 +68,7 @@ export const registerMovementModule = defineModule(
         return
       }
 
-      const visit = movement?.visitHere()
+      const visit = movement.visitHere()
       if (visit) {
         emit(APP_FACT_MOVE_FINISHED, {
           moved: false,
@@ -156,7 +155,7 @@ export const registerMovementModule = defineModule(
     function move({ heroId, targetTile, path }) {
       const { movement: heroMovement, routes } = movementOf(heroId)
       const movingHeroId = routes.getHero()?.id
-      if (!heroMovement || !movingHeroId || isMoveCommandInProgress) {
+      if (!movingHeroId || isMoveCommandInProgress) {
         return
       }
       if (!isHeroOwnersTurn(movingHeroId)) {
@@ -196,11 +195,6 @@ export const registerMovementModule = defineModule(
               getStepDelayMs: otherHeroStepDelayMs
             })
 
-            if (!heroRoutes.getHero()) {
-              movement = null
-              return
-            }
-
             movement = createMovement(heroRoutes, {
               ...(movementSleep ? { sleep: movementSleep } : {}),
               stepDelayMs
@@ -208,20 +202,10 @@ export const registerMovementModule = defineModule(
           }
         },
         {
-          type: APP_FACT_ENTITY_REMOVED,
-          hearsReplay: true,
-          handler: () => {
-            // A hero lost in battle moves no more.
-            if (!heroRoutes.getHero()) {
-              movement = null
-            }
-          }
-        },
-        {
           type: APP_COMMAND_ROUTE_REQUESTED,
           handler: (event) => {
             const tile = event.detail?.tile
-            const path = tile ? (movement?.planRoute(tile) ?? null) : null
+            const path = tile ? movement.planRoute(tile) : null
             emit(APP_FACT_ROUTE_PLANNED, { tile, path })
           }
         },
@@ -236,7 +220,7 @@ export const registerMovementModule = defineModule(
         },
         {
           type: APP_COMMAND_MOVE_STOP_REQUESTED,
-          handler: () => movement?.stop()
+          handler: () => movement.stop()
         }
       ]
     }
@@ -246,7 +230,6 @@ export const registerMovementModule = defineModule(
     phase: 'domain',
     consumes: [
       APP_FACT_WORLD_READY,
-      APP_FACT_ENTITY_REMOVED,
       APP_COMMAND_ROUTE_REQUESTED,
       APP_COMMAND_MOVE_REQUESTED,
       APP_COMMAND_MOVE_STOP_REQUESTED,
