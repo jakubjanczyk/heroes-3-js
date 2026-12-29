@@ -10,7 +10,7 @@ import { getTownName } from '../../../game/heroes/entity-behaviors/town.js'
 import { isTown } from '../../../game/heroes/entity-kinds.js'
 import { describeFort } from '../../../game/heroes/fort-window.js'
 import { getGarrison, getHeroArmy } from '../../../game/heroes/hero-army.js'
-import { townBoatTile } from '../../../game/heroes/shipyard.js'
+import { boatTileOf } from '../../../game/heroes/shipyard.js'
 import { upgradeOfStack } from '../../../game/heroes/state/armies.js'
 import { buildingContextOf } from '../../../game/heroes/state/building-context.js'
 import { heroById } from '../../../game/heroes/state/hero-details.js'
@@ -353,7 +353,7 @@ export const registerTownModule = defineModule(
             const towns = scenario.entities.filter(isTown)
             townsById = new Map(towns.map((town) => [town.id, town]))
             townIdsWithWaterForBoats = new Set(
-              towns.filter((town) => townBoatTile(town, event.detail.map)).map(({ id }) => id)
+              towns.filter((town) => boatTileOf(town, event.detail.map)).map(({ id }) => id)
             )
             definitions = event.detail.definitions ?? {}
             openTownId = null

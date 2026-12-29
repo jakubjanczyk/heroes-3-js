@@ -9,6 +9,9 @@ import {
   getGarrisonEntity,
   getHeroEntity,
   getMineEntity,
+  getShipyardEntity,
+  holdRightButtonOn,
+  readInfoPopupLines,
   readMinimapTileColour,
   readOwnerFlags
 } from './adventure-map.utils.js'
@@ -51,6 +54,7 @@ import {
   aMine,
   aMonster,
   aScenario,
+  aShipyard,
   aTown
 } from './builders.js'
 import {
@@ -70,6 +74,7 @@ const definitions = {
   mines: readGameData('mines.json'),
   dwellings: readGameData('dwellings.json'),
   garrisons: readGameData('garrisons.json'),
+  shipyards: readGameData('shipyards.json'),
   towns: readGameData('towns.json'),
   buildings: readGameData('buildings.json'),
   tavern: readGameData('tavern.json'),
@@ -206,6 +211,18 @@ describe('victory behavior', () => {
       await answerMessage(user, 'OK')
 
       expect(readOwnerFlags(getGarrisonEntity())).toEqual([])
+    })
+
+    test("a vanquished player's Shipyard loses its flag", async () => {
+      const { user } = await beatBlueHero(
+        aLastBlueHero(aShipyard().ownedBy('blue').at(8, 2), aTanHero().at(19, 5))
+      )
+
+      await answerMessage(user, 'OK')
+
+      expect(readOwnerFlags(getShipyardEntity())).toEqual([])
+      await holdRightButtonOn(user, 8, 2)
+      expect(readInfoPopupLines()).toEqual(['Shipyard'])
     })
 
     test("a vanquished player's garrison turns grey on the minimap", async () => {

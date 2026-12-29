@@ -16,6 +16,7 @@ import * as prison from './prison.js'
 import * as refugeeCamp from './refugee-camp.js'
 import * as resource from './resource.js'
 import * as resourceGenerator from './resource-generator.js'
+import * as shipyard from './shipyard.js'
 import * as town from './town.js'
 import * as treasureChest from './treasure-chest.js'
 import * as university from './university.js'
@@ -40,6 +41,7 @@ const presentationByKind = Object.freeze({
   REFUGEE_CAMP: refugeeCamp,
   RESOURCE: resource,
   RESOURCE_GENERATOR: resourceGenerator,
+  SHIPYARD: shipyard,
   TOWN: town,
   TREASURE_CHEST: treasureChest,
   UNIVERSITY: university,

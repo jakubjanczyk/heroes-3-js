@@ -294,6 +294,18 @@ export const aDenOfThieves = () =>
     placeable
   )
 
+// The tile is its entrance, the middle of its three tiles.
+export const aShipyard = () =>
+  builder(
+    { id: 'shipyard-1', kind: 'SHIPYARD', type: 'SHIPYARD', tile: { x: 1, y: 0 } },
+    (shipyard) => ({
+      ...placeable(shipyard),
+      ownedBy(player) {
+        shipyard.owner = player
+      }
+    })
+  )
+
 export const aBoat = () =>
   builder({ id: 'boat-1', kind: 'BOAT', type: 'BOAT', tile: { x: 1, y: 0 } }, placeable)
 

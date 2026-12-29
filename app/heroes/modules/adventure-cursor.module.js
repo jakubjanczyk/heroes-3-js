@@ -7,9 +7,9 @@ import {
   getScrollCursor
 } from '../../../game/heroes/adventure-cursor.js'
 import { dimensionDoorTargetAt } from '../../../game/heroes/adventure-spells.js'
-import { isGarrison, isTown } from '../../../game/heroes/entity-kinds.js'
+import { isGarrison, isShipyard, isTown } from '../../../game/heroes/entity-kinds.js'
 import { heroById } from '../../../game/heroes/state/hero-details.js'
-import { isGarrisonDefendedAgainst } from '../../../game/heroes/state/map-objects.js'
+import { isGarrisonDefendedAgainst, shipyardOwner } from '../../../game/heroes/state/map-objects.js'
 import { isDefendedAgainst, isViewingPlayersTown } from '../../../game/heroes/state/towns.js'
 import { heroOwner, isAboard, isTileExplored, viewingPlayer } from '../../../game/state/queries.js'
 import { createHeroRoutes } from '../../../game/systems/hero-routes.js'
@@ -27,6 +27,7 @@ import {
 import { defineModule } from '../../modules/shared/module-runtime.js'
 import {
   APP_FACT_GARRISON_CAPTURED,
+  APP_FACT_SHIPYARD_FLAGGED,
   APP_FACT_TOWN_CAPTURED,
   APP_UI_TOWN_SELECTED
 } from '../events.js'
@@ -127,6 +128,11 @@ export const registerAdventureCursorModule = defineModule(
       return isTown(entity) && isDefendedAgainst(current, entity.id, viewingPlayer(current))
     }
 
+    function isOwnShipyard(entity) {
+      const current = state.get()
+      return isShipyard(entity) && shipyardOwner(current, entity.id) === viewingPlayer(current)
+    }
+
     function boatActionOn(tile) {
       const { boards, lands } = heroRoutes.boardingOrLanding(tile)
       if (lands) {
@@ -150,6 +156,7 @@ export const registerAdventureCursorModule = defineModule(
           travelDays,
           attacks: Boolean(pathToBattle) || hasGarrisonToFight(entity),
           isOwnHero: isOwnHero(entity),
+          isOwnShipyard: isOwnShipyard(entity),
           boatAction: boatActionOn(hoveredTile)
         })
       )
@@ -217,6 +224,10 @@ export const registerAdventureCursorModule = defineModule(
           handler: () => updateCursor()
         },
         {
+          type: APP_FACT_SHIPYARD_FLAGGED,
+          handler: () => updateCursor()
+        },
+        {
           type: APP_FACT_TOWN_CAPTURED,
           handler: () => updateCursor()
         },
@@ -245,6 +256,7 @@ export const registerAdventureCursorModule = defineModule(
       APP_FACT_HERO_MOVED,
       APP_FACT_ENTITY_REMOVED,
       APP_FACT_GARRISON_CAPTURED,
+      APP_FACT_SHIPYARD_FLAGGED,
       APP_FACT_MOVEMENT_POINTS_CHANGED,
       APP_UI_TILE_HOVERED,
       APP_UI_MAP_AIMING_STARTED,
