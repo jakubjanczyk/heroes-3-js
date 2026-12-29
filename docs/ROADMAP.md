@@ -1731,7 +1731,7 @@ The browser keeps the current game after every step. This adds games saved under
 - [x] 10.7.1 Saving and loading: Save Game and Load Game in System Options, each with a list of the saved games; a name, a question before overwriting one and before losing the current game; each save with its scenario, in-game date and when it was saved
 - [x] 10.7.2 Autosave on each End Turn (with an Autosave On/Off toggle in System Options), and Load Game in the window a lost game ends with
 - [x] 10.7.3a Deleting a save: a Delete button and Ctrl+Delete on the save and load screens, with a question first
-- [ ] 10.7.3b Reset turned into Restart Scenario, with a question first
+- [x] 10.7.3b Reset turned into Restart Scenario, with a question first
 - [ ] 10.7.3c The keys `S`, `L` and `R`, from the map and in System Options
 - [x] 10.7.4 Saves as files: the save and load screens let the player choose this browser or a file, to move a game to another device
 

@@ -3,7 +3,7 @@ import { screen, within } from '@testing-library/dom'
 import { describe, expect, test } from 'vitest'
 
 import { expectMonsterNotPresent } from './adventure-map.utils.js'
-import { clickResetSession } from './adventure-panels.utils.js'
+import { restartScenario } from './adventure-panels.utils.js'
 import { createMemoryEventLog, readGameData, setupMovementBehaviorApp } from './app.utils.js'
 import {
   attackBattleHexFrom,
@@ -117,7 +117,7 @@ describe('battle monster stacks behavior', () => {
       ])
     })
 
-    test('given the session is reset when the hero attacks the same monster again then it splits the same way', async () => {
+    test('given the scenario is restarted when the hero attacks the same monster again then it splits the same way', async () => {
       const eventLog = createMemoryEventLog()
       const scenario = aFight({ army: [stack('SKELETON', 15)] })
       const { envWindow } = windowThatReloadsNowhere()
@@ -125,7 +125,7 @@ describe('battle monster stacks behavior', () => {
       const firstStacks = readMonsterStacks()
       await clickBattleButton(first.user, 'Auto combat')
       await waitForBattleToEnd()
-      await clickResetSession(first.user)
+      await restartScenario(first.user)
 
       await startBattle(scenario, { eventLog })
 

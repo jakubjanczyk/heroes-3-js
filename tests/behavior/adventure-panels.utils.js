@@ -416,9 +416,14 @@ export async function openSystemOptions(user) {
   return systemOptions
 }
 
-export async function clickResetSession(user) {
+export async function clickRestartScenario(user) {
   const systemOptions = await openSystemOptions(user)
-  await user.click(within(systemOptions).getByRole('button', { name: 'Reset' }))
+  await user.click(within(systemOptions).getByRole('button', { name: 'Restart Scenario' }))
+}
+
+export async function restartScenario(user) {
+  await clickRestartScenario(user)
+  await answerMessage(user, 'Yes')
 }
 
 export function queryMusicVolume() {
