@@ -8,9 +8,9 @@ A longer-term clean-up of event names and fact payloads, to discuss. Not needed 
 
 - **Domain events, saved and changing the game:** `fact.hero.moved`, `fact.town.building.built`, `fact.resources.spent`, …
 - **Screen state, saved so a reload shows the same screen, but not part of the game:** `fact.preview.target.selected`, `fact.preview.cleared`, `fact.town.opened`, `fact.town.left`, `fact.battle.autoCombat.changed`, `fact.interactions.queued`.
-- **Notices, not saved:** `fact.move.started`, `fact.move.finished`, `fact.route.planned`, `fact.interaction.reached`, `fact.world.ready`, `fact.income.collected`.
+- **Notices, not saved:** `fact.move.started`, `fact.move.finished`, `fact.interaction.reached`, `fact.world.ready`, `fact.income.collected`.
 
-Which one an event is shows only in the saved fact lists that end `app/events.js` and `app/heroes/events.js`. Roadmap 9.4 already notes it for `fact.route.planned`.
+Which one an event is shows only in the saved fact lists that end `app/events.js` and `app/heroes/events.js`.
 
 Fact payloads aren't consistent either:
 
@@ -26,7 +26,7 @@ Fact payloads aren't consistent either:
 | `command.*` | no | no | `command.town.build.requested` |
 | `fact.*` | yes | yes | `fact.hero.moved`, `fact.town.building.built` |
 | `session.*` | yes | no | `session.town.opened`, `session.preview.target.selected` |
-| `notice.*` (or `ui.*`) | no | no | `notice.move.started`, `notice.route.planned` |
+| `notice.*` (or `ui.*`) | no | no | `notice.move.started`, `notice.interaction.reached` |
 
 - The prefix alone says whether an event is saved, so the saved fact lists can be checked against it (or replaced by it).
 - `fact.world.ready` stays the one exception: not saved, but it sets the store's starting state. It could become `notice.world.ready` with the store reset done by boot instead.
