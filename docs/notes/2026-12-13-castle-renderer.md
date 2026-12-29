@@ -6,6 +6,8 @@ Run `npm run dev:static` and double-click Whitemoon in [the local game](http://l
 
 ## What Chrome draws
 
+See [Profiling CSS gradients in Chromium](chromium-gradients.md) for measured stylesheet costs and proposed browser experiments.
+
 The map preloads the Castle once per document. A worker downloads the compressed gradient instructions and the WebAssembly module in parallel. Each building has its own palette, outline and list of colour stops per row. The positions are stored as distances between stops. The C++ code applies the season and lighting to those colours and emits CSS linear gradients. Each row overlaps the next by a pixel to avoid seams at fractional scales.
 
 The valley, its miniature and the creature meadow use a five-row filter during gradient generation. Each row has different colour stops. The renderer interpolates between stops to sample adjacent rows at the same horizontal position. Similar colours blend vertically to soften streaks, while sharp colour changes keep their edges. The filter only runs for opaque backgrounds. Buildings, creatures and animation frames keep their original colours. The packed drawings stay unchanged.
