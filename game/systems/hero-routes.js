@@ -180,6 +180,13 @@ export function createHeroRoutes({
     return chargeSteps(path, max).length === path.length - 1
   }
 
+  // The most a route `reachesOnNewDay` accepts can cost before its last step. The route search
+  // prices a flight by today's points, not a new day's, so its costs don't limit a flying hero.
+  function maxCostOnNewDay() {
+    const max = movementPoints()?.max ?? Number.POSITIVE_INFINITY
+    return heroMovement().flight ? Number.POSITIVE_INFINITY : max
+  }
+
   // What the whole of `path` costs the hero, over as many days as it takes.
   function routeCost(path) {
     return chargeSteps(path, Number.POSITIVE_INFINITY).reduce((sum, charge) => sum + charge, 0)
@@ -221,6 +228,7 @@ export function createHeroRoutes({
     arrivalContext,
     chargeStepsToday,
     reachesOnNewDay,
+    maxCostOnNewDay,
     routeCost,
     travelDays,
     onWorldReady(world) {
