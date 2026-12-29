@@ -24,6 +24,8 @@ function showDialog(dialog) {
   if (typeof dialog?.showModal === 'function') {
     try {
       dialog.showModal()
+      // The browser focuses the first button, scrolling a tall message past its start.
+      dialog.scrollTop = 0
       return
     } catch {}
   }
