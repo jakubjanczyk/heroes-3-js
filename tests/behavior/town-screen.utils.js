@@ -210,7 +210,7 @@ export async function closeTownMessage(user) {
 }
 
 export function queryShipyardWindow() {
-  return within(getTownScreen()).queryByRole('dialog', { name: 'Build A New Ship' })
+  return screen.queryByRole('dialog', { name: 'Build A New Ship' })
 }
 
 function getShipyardWindow() {
@@ -237,6 +237,10 @@ export function getBuildShipButton() {
 
 export async function buildShip(user) {
   await openShipyard(user)
+  await confirmShip(user)
+}
+
+export async function confirmShip(user) {
   await user.click(getBuildShipButton())
 }
 

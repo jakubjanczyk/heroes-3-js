@@ -14,7 +14,7 @@ import { threatenedTownIds } from '../../../game/heroes/computer-threats.js'
 import { decideTownBuilding } from '../../../game/heroes/computer-towns.js'
 import { isTown } from '../../../game/heroes/entity-kinds.js'
 import { MOVEMENT_INTERACTION_KIND_DWELLING_VISIT } from '../../../game/heroes/interaction-kinds.js'
-import { townBoatTile } from '../../../game/heroes/shipyard.js'
+import { boatTileOf } from '../../../game/heroes/shipyard.js'
 import {
   buildingContextOf,
   guildWorthContextOf
@@ -347,7 +347,7 @@ export const registerComputerPlayersModule = defineModule(
             definitions = world.definitions ?? {}
             townIdsWithWaterForBoats = new Set(
               world.scenario.entities
-                .filter((entity) => isTown(entity) && townBoatTile(entity, map))
+                .filter((entity) => isTown(entity) && boatTileOf(entity, map))
                 .map(({ id }) => id)
             )
             mapEntities.onWorldReady(world)

@@ -383,6 +383,10 @@ export function getTreasureChestEntity(entityId = 'chest-1') {
   return document.querySelector(`.entity--treasure-chest[data-entity-id="${entityId}"]`)
 }
 
+export function getShipyardEntity(entityId = 'shipyard-1') {
+  return document.querySelector(`.entity--shipyard[data-entity-id="${entityId}"]`)
+}
+
 // Holds the right mouse button down over a map tile, which opens the info popup.
 export async function holdRightButtonOn(user, x, y) {
   await user.pointer({ keys: '[MouseRight>]', ...pointerOverTile(x, y) })

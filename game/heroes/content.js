@@ -19,6 +19,7 @@ import { prisonBehavior } from './entity-behaviors/prison.js'
 import { refugeeCampBehavior } from './entity-behaviors/refugee-camp.js'
 import { resourceBehavior } from './entity-behaviors/resource.js'
 import { resourceGeneratorBehavior } from './entity-behaviors/resource-generator.js'
+import { shipyardBehavior } from './entity-behaviors/shipyard.js'
 import { townBehavior } from './entity-behaviors/town.js'
 import { treasureChestBehavior } from './entity-behaviors/treasure-chest.js'
 import { universityBehavior } from './entity-behaviors/university.js'
@@ -40,6 +41,7 @@ import {
   monsterCountsSlice,
   monsterMoodsSlice,
   objectGuardsSlice,
+  shipyardsSlice,
   treasureChestsSlice,
   visitableObjectsSlice
 } from './state/map-objects.js'
@@ -75,6 +77,7 @@ export const heroesContent = Object.freeze({
     refugeeCampBehavior,
     resourceBehavior,
     resourceGeneratorBehavior,
+    shipyardBehavior,
     townBehavior,
     treasureChestBehavior,
     universityBehavior,
@@ -94,6 +97,7 @@ export const heroesContent = Object.freeze({
     minesSlice,
     dwellingsSlice,
     garrisonsSlice,
+    shipyardsSlice,
     visitableObjectsSlice,
     grailSlice,
     holesSlice,

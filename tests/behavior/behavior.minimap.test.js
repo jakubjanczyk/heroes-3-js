@@ -35,6 +35,7 @@ import {
   anObstacle,
   aResource,
   aScenario,
+  aShipyard,
   aTown,
   aTownDefinition,
   WALKER
@@ -454,6 +455,22 @@ describe('minimap behavior', () => {
       expectHeroAt(2, 0)
       const colours = GARRISON_TILES.map(([x, y]) => backgroundOf(getMinimapTile(x, y)))
 
+      expect(colours).toEqual(new Array(3).fill(PLAYER_RED))
+    })
+
+    test("given a Shipyard nobody owns when the player's hero visits it then its three tiles turn the player colour", async () => {
+      await loadAppStyles()
+      const { user } = await setupApp(
+        aScenario()
+          .withSize(5, 3)
+          .withEntities(aHero().at(2, 2), aShipyard().at(2, 1))
+          .withDefinitions({ shipyards: readGameData('shipyards.json') })
+          .build()
+      )
+
+      await confirmMove(user, 2, 1)
+
+      const colours = [1, 2, 3].map((x) => backgroundOf(getMinimapTile(x, 1)))
       expect(colours).toEqual(new Array(3).fill(PLAYER_RED))
     })
 

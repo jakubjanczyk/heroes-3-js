@@ -2,7 +2,7 @@ import { sameTile } from '../../../engine/tile-utils.js'
 import { isEntityKind } from '../../domain/entity-queries.js'
 import { DEFAULT_PLAYER } from '../../state/core-slices.js'
 import { calendarDateOfTurn } from '../calendar.js'
-import { isDwelling, isGarrison, isMine, isTown } from '../entity-kinds.js'
+import { isDwelling, isGarrison, isMine, isShipyard, isTown } from '../entity-kinds.js'
 import {
   flaggedDwellingCountsByCreature,
   guardsOfDwelling,
@@ -20,9 +20,9 @@ import {
 } from '../visitable-objects/definitions.js'
 
 // The state slices of the objects that fly their owner's flag; towns and heroes have their own.
-const FLAGGED_OBJECTS_KEYS = Object.freeze(['mines', 'dwellings', 'garrisons'])
+const FLAGGED_OBJECTS_KEYS = Object.freeze(['mines', 'dwellings', 'garrisons', 'shipyards'])
 
-// A player out of the game leaves their mines, dwellings and garrisons without a flag.
+// A player out of the game leaves their mines, dwellings, garrisons and shipyards without a flag.
 function unflagObjectsOf(objects, { player }) {
   return Object.fromEntries(
     Object.entries(objects).map(([objectId, object]) => [
@@ -85,6 +85,22 @@ export const garrisonsSlice = {
       updateObject(garrisons, entityId, () => ({ owner })),
     'fact.garrison.creatures.changed': (garrisons, { entityId, garrison }) =>
       updateObject(garrisons, entityId, () => ({ garrison })),
+    'fact.player.vanquished': unflagObjectsOf
+  }
+}
+
+// The Shipyards standing on the map; a town's is one of its buildings.
+export const shipyardsSlice = {
+  key: 'shipyards',
+  initial: ({ scenario }) =>
+    Object.fromEntries(
+      (scenario?.entities ?? [])
+        .filter(isShipyard)
+        .map(({ id, owner }) => [id, { owner: owner ?? null }])
+    ),
+  on: {
+    'fact.shipyard.flagged': (shipyards, { entityId, owner }) =>
+      updateObject(shipyards, entityId, () => ({ owner })),
     'fact.player.vanquished': unflagObjectsOf
   }
 }
@@ -375,12 +391,6 @@ export function flaggedDwellingsOf(state, player, definitions) {
   return flaggedDwellingCountsByCreature(Object.values(state.dwellings), player, definitions)
 }
 
-export function dwellingIdsOf(state, player) {
-  return Object.keys(state.dwellings).filter(
-    (dwellingId) => state.dwellings[dwellingId].owner === player
-  )
-}
-
 export function flaggedObjectOwner(state, entityId) {
   return FLAGGED_OBJECTS_KEYS.map((key) => state[key][entityId]?.owner).find(Boolean) ?? null
 }
@@ -432,10 +442,8 @@ export function isGarrisonDefendedAgainst(state, garrisonId, player) {
   )
 }
 
-export function garrisonIdsOf(state, player) {
-  return Object.keys(state.garrisons).filter(
-    (garrisonId) => state.garrisons[garrisonId].owner === player
-  )
+export function shipyardOwner(state, shipyardId) {
+  return state.shipyards[shipyardId]?.owner ?? null
 }
 
 export function visitableValues(state, entityId) {

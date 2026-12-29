@@ -36,6 +36,7 @@ import {
   aMine,
   aMonster,
   aScenario,
+  aShipyard,
   aTown,
   aTownDefinition,
   aTreasureChest,
@@ -49,7 +50,8 @@ const gameDefinitions = {
   monsters: readGameData('monsters.json'),
   towns: readGameData('towns.json'),
   buildings: readGameData('buildings.json'),
-  mines: readGameData('mines.json')
+  mines: readGameData('mines.json'),
+  shipyards: readGameData('shipyards.json')
 }
 
 async function setupApp(scenario, options = {}) {
@@ -272,6 +274,16 @@ describe('fog of war behavior', () => {
       aFoggyScenario()
         .withSize(30)
         .withEntities(aHero().at(0, 0), aMine().ownedByPlayer().at(20, 0))
+    )
+
+    expect([16, 17, 23, 24].map((x) => isTileExplored(x, 0))).toEqual([false, true, true, false])
+  })
+
+  test('given the player owns a Shipyard when the map renders then the tiles within 3 of its entrance are explored', async () => {
+    await setupApp(
+      aFoggyScenario()
+        .withSize(30)
+        .withEntities(aHero().at(0, 0), aShipyard().ownedBy('red').at(20, 0))
     )
 
     expect([16, 17, 23, 24].map((x) => isTileExplored(x, 0))).toEqual([false, true, true, false])
