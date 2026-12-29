@@ -1,4 +1,8 @@
-import { APP_FACT_ENTITIES_ADDED } from '../../events.js'
+import {
+  APP_FACT_ENTITIES_ADDED,
+  APP_UI_ADVENTURE_MAP_COVERED,
+  APP_UI_ADVENTURE_MAP_UNCOVERED
+} from '../../events.js'
 import { defineModule } from '../../modules/shared/module-runtime.js'
 import {
   APP_COMMAND_SHIPYARD_BUILD_REQUESTED,
@@ -13,6 +17,8 @@ export const registerShipyardViewModule = defineModule(
     const document = env.document
     const gameShell = document?.querySelector('.game-shell')
     let shipyardWindow = null
+    let shipyardId = null
+    let coversMap = false
     let townId = null
 
     function renderCost({ resource, amount, isShort }) {
@@ -22,28 +28,40 @@ export const registerShipyardViewModule = defineModule(
       return item
     }
 
-    function open({ cost, canBuild }) {
-      const townScreen = gameShell?.querySelector('.town-screen')
-      if (shipyardWindow || !townScreen) {
+    function open({ entityId, cost, canBuild }) {
+      if (shipyardWindow || !gameShell) {
         return
       }
+      shipyardId = entityId
       const template = document.getElementById('shipyard-template')
       shipyardWindow = template.content.firstElementChild.cloneNode(true)
       shipyardWindow.querySelector('.shipyard__cost').replaceChildren(...cost.map(renderCost))
       shipyardWindow.querySelector('[data-shipyard-action="build"]').disabled = !canBuild
-      townScreen.append(shipyardWindow)
+      const townScreen = gameShell.querySelector('.town-screen')
+      const container = townScreen ?? gameShell
+      container.append(shipyardWindow)
       shipyardWindow.querySelector('.shipyard').focus()
+      coversMap = !townScreen
+      if (coversMap) {
+        emit(APP_UI_ADVENTURE_MAP_COVERED, {})
+      }
     }
 
     function close() {
-      shipyardWindow?.remove()
+      if (!shipyardWindow) {
+        return
+      }
+      shipyardWindow.remove()
       shipyardWindow = null
+      if (coversMap) {
+        emit(APP_UI_ADVENTURE_MAP_UNCOVERED, {})
+      }
     }
 
     function onClick({ target }) {
       const action = target.closest('[data-shipyard-action]')?.dataset.shipyardAction
       if (action === 'build') {
-        emit(APP_COMMAND_SHIPYARD_BUILD_REQUESTED, { entityId: townId })
+        emit(APP_COMMAND_SHIPYARD_BUILD_REQUESTED, { entityId: shipyardId })
       } else if (action === 'cancel') {
         close()
       } else if (townId && target.closest('[data-town-action="shipyard"]')) {
@@ -82,6 +100,11 @@ export const registerShipyardViewModule = defineModule(
       APP_FACT_ENTITIES_ADDED,
       APP_FACT_TOWN_LEFT
     ],
-    produces: [APP_COMMAND_SHIPYARD_OPEN_REQUESTED, APP_COMMAND_SHIPYARD_BUILD_REQUESTED]
+    produces: [
+      APP_COMMAND_SHIPYARD_OPEN_REQUESTED,
+      APP_COMMAND_SHIPYARD_BUILD_REQUESTED,
+      APP_UI_ADVENTURE_MAP_COVERED,
+      APP_UI_ADVENTURE_MAP_UNCOVERED
+    ]
   }
 )

@@ -1,8 +1,8 @@
 import { setStyleVar } from '../../../engine/layers/dom-layer-utils.js'
 import { clamp } from '../../../engine/math-utils.js'
 import { FOOTPRINT_BLOCKER_KIND } from '../../../game/footprint-utils.js'
-import { isDwelling, isGarrison, isMine, isTown } from '../../../game/heroes/entity-kinds.js'
-import { flaggedObjectOwner, garrisonOwner } from '../../../game/heroes/state/map-objects.js'
+import { fliesFlag, isTown } from '../../../game/heroes/entity-kinds.js'
+import { flaggedObjectOwner } from '../../../game/heroes/state/map-objects.js'
 import { townOwner } from '../../../game/heroes/state/towns.js'
 import {
   fogChangesSince,
@@ -34,6 +34,7 @@ import {
   APP_FACT_MAP_OBJECT_VISITED,
   APP_FACT_MAP_REVEALED,
   APP_FACT_MINE_CAPTURED,
+  APP_FACT_SHIPYARD_FLAGGED,
   APP_FACT_TOWN_CAPTURED
 } from '../events.js'
 
@@ -75,14 +76,11 @@ export const registerMinimapViewModule = defineModule(
 
     function getFlaggedObjectCovering(tile) {
       const entity = getObjectCovering(tile)
-      return isMine(entity) || isDwelling(entity) || isGarrison(entity) ? entity : null
+      return fliesFlag(entity) ? entity : null
     }
 
     function ownerOnMinimap(entity) {
-      const current = state.get()
-      return isGarrison(entity)
-        ? garrisonOwner(current, entity.id)
-        : flaggedObjectOwner(current, entity.id)
+      return flaggedObjectOwner(state.get(), entity.id)
     }
 
     function isExplored(tile) {
@@ -110,7 +108,7 @@ export const registerMinimapViewModule = defineModule(
       return classNames.join(' ')
     }
 
-    // A tile covered by a mine, dwelling or garrison takes its owner's colour instead of the terrain's.
+    // A tile covered by an object that flies a flag takes its owner's colour instead of the terrain's.
     function paintTile(element, tile) {
       element.className = getTileClassName(tile)
       const flaggedObject = isExplored(tile) ? getFlaggedObjectCovering(tile) : null
@@ -451,6 +449,10 @@ export const registerMinimapViewModule = defineModule(
           handler: (event) => renderFlaggedObjectTiles(event.detail.entityId)
         },
         {
+          type: APP_FACT_SHIPYARD_FLAGGED,
+          handler: (event) => renderFlaggedObjectTiles(event.detail.entityId)
+        },
+        {
           type: APP_FACT_DWELLING_FLAGGED,
           handler: (event) => renderFlaggedObjectTiles(event.detail.entityId)
         },
@@ -494,6 +496,7 @@ export const registerMinimapViewModule = defineModule(
       APP_FACT_ENTITY_REMOVED,
       APP_FACT_DWELLING_FLAGGED,
       APP_FACT_GARRISON_CAPTURED,
+      APP_FACT_SHIPYARD_FLAGGED,
       APP_FACT_MAP_REVEALED,
       APP_FACT_MAP_OBJECT_VISITED,
       APP_FACT_MINE_CAPTURED,
