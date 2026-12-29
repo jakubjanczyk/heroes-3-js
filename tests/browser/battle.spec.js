@@ -103,7 +103,9 @@ test.describe('battle', () => {
         .getByRole('log')
         .getByText(/The Archangels do \d+ damage/)
       await expect(message).toBeInViewport({ ratio: 0.9 })
-      expect((await message.boundingBox()).width).toBeGreaterThan(WIDTH_OF_A_SHORT_SENTENCE)
+      await expect
+        .poll(async () => (await message.boundingBox())?.width)
+        .toBeGreaterThan(WIDTH_OF_A_SHORT_SENTENCE)
     })
   })
 })
