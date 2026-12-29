@@ -135,6 +135,12 @@ A new group "Saving, loading and restarting by key":
 - The options have to close first: their dialog comes after the question in the page, so the shortcuts would take it for the top screen and Escape would close it instead of the question.
 - Tests: `tests/behavior/behavior.reset.test.js`, with `clickRestartScenario` and `restartScenario` in `adventure-panels.utils.js`.
 
+### As built (10.7.3c, built 2026-12-29)
+
+- R restarts from the map, not the wiki's N: it is the key System Options uses too.
+- A key's entry in the content's `mapRequestsByKey` and `heroRequestsByKey` is `{ type, detail }`, as S and L open the same screen in different modes.
+- R on the map emits `ui.restart.requested`, which System Options answers with the question.
+
 ## 10.7.4 Saves as files (built 2026-12-27)
 
 The player chooses where to save, this browser or a file, and where to load from. A file moves a game to another device, or between the live site and a preview, which keep their saves apart.
@@ -171,4 +177,4 @@ The player chooses where to save, this browser or a file, and where to load from
 
 ## Left
 
-10.7.3c, as listed in "The parts". Deleting several saves at once isn't planned.
+Nothing in 10.7.3. Deleting several saves at once isn't planned.

@@ -30,9 +30,11 @@ import {
 import { castSpellFromMap } from './adventure-spells.utils.js'
 import { holdKey, pressKey, readGameData, setupMovementBehaviorApp, waitMs } from './app.utils.js'
 import { aHero, aResource, aScenario, aSpellDefinition, aTown } from './builders.js'
+import { createMemorySavedGames, queryLoadScreen, querySaveScreen } from './saved-games.utils.js'
 import { querySpellBook } from './spell-book.utils.js'
 import { getTownScreen, queryTownScreen } from './town-screen.utils.js'
 
+const RESTART_QUESTION = 'Are you sure you want to restart? (Your current game will be lost)'
 const STEP_MS = 100
 const DURING_A_WALK = STEP_MS + STEP_MS / 2
 const LONG_ENOUGH_TO_FINISH_ANY_WALK = 20 * STEP_MS
@@ -97,7 +99,8 @@ async function setupApp(scenario = aMapWith(CHRISTIAN())) {
   return setupMovementBehaviorApp({
     viewportSize: { width: 1000, height: 700 },
     loadGameOptions: scenario.build(),
-    movementStepDelayMs: STEP_MS
+    movementStepDelayMs: STEP_MS,
+    savedGames: createMemorySavedGames()
   })
 }
 
@@ -409,6 +412,62 @@ describe('adventure map keys behavior', () => {
       await pressKey(user, 'p')
 
       expect(queryPuzzleMap()).toBeNull()
+    })
+  })
+
+  describe('Saving, loading and restarting by key', () => {
+    test('given the map when the player presses S then the save screen opens', async () => {
+      const { user } = await setupApp()
+
+      await pressKey(user, 's')
+
+      expect(querySaveScreen()).toBeTruthy()
+    })
+
+    test('given the map when the player presses L then the load screen opens', async () => {
+      const { user } = await setupApp()
+
+      await pressKey(user, 'l')
+
+      expect(queryLoadScreen()).toBeTruthy()
+    })
+
+    test('given the map when the player presses R then it asks whether to restart', async () => {
+      const { user } = await setupApp()
+
+      await pressKey(user, 'r')
+
+      expect(readMessage()).toBe(RESTART_QUESTION)
+    })
+
+    test('given System options are open when the player presses S then they close and the save screen opens', async () => {
+      const { user } = await setupApp()
+      await openSystemOptions(user)
+
+      await pressKey(user, 's')
+
+      expect(querySystemOptions()).toBeNull()
+      expect(querySaveScreen()).toBeTruthy()
+    })
+
+    test('given System options are open when the player presses L then they close and the load screen opens', async () => {
+      const { user } = await setupApp()
+      await openSystemOptions(user)
+
+      await pressKey(user, 'l')
+
+      expect(querySystemOptions()).toBeNull()
+      expect(queryLoadScreen()).toBeTruthy()
+    })
+
+    test('given System options are open when the player presses R then they close and it asks whether to restart', async () => {
+      const { user } = await setupApp()
+      await openSystemOptions(user)
+
+      await pressKey(user, 'r')
+
+      expect(querySystemOptions()).toBeNull()
+      expect(readMessage()).toBe(RESTART_QUESTION)
     })
   })
 })

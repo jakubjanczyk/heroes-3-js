@@ -17,13 +17,17 @@ const deselectingEvents = (config) => config?.content?.heroDeselectedOn ?? []
 
 const mapRequestsByKey = (config) => ({
   ...config?.content?.mapRequestsByKey,
-  Enter: APP_UI_CENTER_ON_SELECTION_REQUESTED
+  Enter: { type: APP_UI_CENTER_ON_SELECTION_REQUESTED }
 })
 
 const heroRequestsByKey = (config) => ({
   ...config?.content?.heroRequestsByKey,
-  Space: APP_COMMAND_OBJECT_REVISIT_REQUESTED
+  Space: { type: APP_COMMAND_OBJECT_REVISIT_REQUESTED }
 })
+
+const requestTypes = (requestsByKey) => [
+  ...new Set(Object.values(requestsByKey).map(({ type }) => type))
+]
 
 function keyName(key) {
   if (key === ' ') {
@@ -134,7 +138,7 @@ export const registerKeyboardShortcutsModule = defineModule(
             const mapRequest = findMapRequestFor(keyName(event.key))
             if (mapRequest) {
               event.preventDefault()
-              emit(mapRequest, {})
+              emit(mapRequest.type, mapRequest.detail ?? {})
               return
             }
 
@@ -156,8 +160,8 @@ export const registerKeyboardShortcutsModule = defineModule(
       APP_UI_MAP_AIMING_ENDED
     ],
     produces: (config) => [
-      ...Object.values(heroRequestsByKey(config)),
-      ...Object.values(mapRequestsByKey(config))
+      ...requestTypes(heroRequestsByKey(config)),
+      ...requestTypes(mapRequestsByKey(config))
     ]
   }
 )

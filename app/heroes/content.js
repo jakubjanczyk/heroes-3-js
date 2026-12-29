@@ -5,6 +5,8 @@ import {
   APP_COMMAND_SCENARIO_INFO_OPEN_REQUESTED,
   APP_FACT_MONSTER_DEFEATED,
   APP_UI_NEXT_TOWN_REQUESTED,
+  APP_UI_RESTART_REQUESTED,
+  APP_UI_SAVED_GAMES_OPENED,
   APP_UI_TOWN_SELECTED,
   HEROES_SAVED_FACT_TYPES
 } from './events.js'
@@ -112,11 +114,14 @@ export const heroesAppContent = Object.freeze({
   queuedInteractionsResumeOn: APP_FACT_MONSTER_DEFEATED,
   heroDeselectedOn: [APP_UI_TOWN_SELECTED],
   mapRequestsByKey: {
-    T: APP_UI_NEXT_TOWN_REQUESTED,
-    I: APP_COMMAND_SCENARIO_INFO_OPEN_REQUESTED,
-    P: APP_COMMAND_PUZZLE_MAP_OPEN_REQUESTED
+    T: { type: APP_UI_NEXT_TOWN_REQUESTED },
+    I: { type: APP_COMMAND_SCENARIO_INFO_OPEN_REQUESTED },
+    P: { type: APP_COMMAND_PUZZLE_MAP_OPEN_REQUESTED },
+    S: { type: APP_UI_SAVED_GAMES_OPENED, detail: { mode: 'save' } },
+    L: { type: APP_UI_SAVED_GAMES_OPENED, detail: { mode: 'load' } },
+    R: { type: APP_UI_RESTART_REQUESTED }
   },
-  heroRequestsByKey: { D: APP_COMMAND_HERO_DIG_REQUESTED },
+  heroRequestsByKey: { D: { type: APP_COMMAND_HERO_DIG_REQUESTED } },
   savedFactTypes: HEROES_SAVED_FACT_TYPES,
   entityPresentation: Object.freeze({
     installSpriteStyles: installCreatureStyles,

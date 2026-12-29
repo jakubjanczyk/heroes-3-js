@@ -239,6 +239,7 @@ export const APP_UI_OBJECT_INFO_REQUESTED = 'ui.object.info.requested'
 export const APP_UI_OBJECT_INFO_DISMISSED = 'ui.object.info.dismissed'
 export const APP_UI_MUSIC_STATE_CHANGED = 'ui.music.state.changed'
 export const APP_UI_SAVED_GAMES_OPENED = 'ui.savedGames.opened'
+export const APP_UI_RESTART_REQUESTED = 'ui.restart.requested'
 // The battle as the player sees it: where the stacks stand, whose turn it is and where it can go.
 export const APP_UI_BATTLE_UPDATED = 'ui.battle.updated'
 export const APP_UI_TOWN_UPDATED = 'ui.town.updated'
