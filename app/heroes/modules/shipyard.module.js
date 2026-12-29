@@ -18,9 +18,9 @@ import { activePlayer, heroOwner, viewingPlayer } from '../../../game/state/quer
 import {
   APP_FACT_ENTITIES_ADDED,
   APP_FACT_INTERACTION_REACHED,
-  APP_FACT_ROUTE_PLANNED,
   APP_FACT_WORLD_READY,
-  APP_UI_NOTICE_OPENED
+  APP_UI_NOTICE_OPENED,
+  APP_UI_UNREACHABLE_TILE_CLICKED
 } from '../../events.js'
 import { defineModule } from '../../modules/shared/module-runtime.js'
 import {
@@ -103,8 +103,8 @@ export const registerShipyardModule = defineModule(
     }
 
     // The player opens their own Shipyard by clicking any of its tiles the selected hero can't walk to.
-    function openWithoutVisit({ tile, path }) {
-      const entity = tile && !path ? mapObjects.getEntityAt(tile) : null
+    function openWithoutVisit({ tile }) {
+      const entity = mapObjects.getEntityAt(tile)
       if (
         isShipyard(entity) &&
         shipyardOwner(state.get(), entity.id) === viewingPlayer(state.get())
@@ -152,7 +152,10 @@ export const registerShipyardModule = defineModule(
           }
         },
         { type: APP_FACT_INTERACTION_REACHED, handler: (event) => visit(event.detail) },
-        { type: APP_FACT_ROUTE_PLANNED, handler: (event) => openWithoutVisit(event.detail) },
+        {
+          type: APP_UI_UNREACHABLE_TILE_CLICKED,
+          handler: (event) => openWithoutVisit(event.detail)
+        },
         {
           type: APP_COMMAND_SHIPYARD_OPEN_REQUESTED,
           handler: (event) => openInTown(event.detail)
@@ -170,7 +173,7 @@ export const registerShipyardModule = defineModule(
     consumes: [
       APP_FACT_WORLD_READY,
       APP_FACT_INTERACTION_REACHED,
-      APP_FACT_ROUTE_PLANNED,
+      APP_UI_UNREACHABLE_TILE_CLICKED,
       APP_COMMAND_SHIPYARD_OPEN_REQUESTED,
       APP_COMMAND_SHIPYARD_BUILD_REQUESTED
     ],
