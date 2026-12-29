@@ -21,6 +21,13 @@ Roadmap 2.3b: the player owns towns, sees them in the town list and opens them w
 - The flag is drawn by `owner-flag-view.module.js` (before this, `mine-flag-view`) for both mines and towns. The castle cursor is drawn in `scripts/build-cursors.mjs`.
 - A town the scenario names shows that name in the status bar and the popup, not only on the town screen.
 
+## With no hero left (2026-12-29)
+
+- **The rule.** When the player's last hero leaves the map (dismissed, beaten, retreated or surrendered), their first town is selected: the town list marks it, the info box shows it and the map centres on it. The same happens on a new day with no hero, once the date has shown, and in a game that starts with a town and no hero.
+- **Checked against** one source only, the open-source engine, which selects the first town in both cases. The manual says just that the box shows the "currently selected hero, town, or resource", and neither the wiki nor a web search says more.
+- **How.** The hero panel sends `ui.firstTown.requested` where it would have selected a hero, and the town list selects the town. The selection is still not saved: after a reload the hero is selected, or the first town when there is none.
+- Tests: `tests/behavior/behavior.info-box.test.js` ("info box without a hero").
+
 ## Not yet
 
 - Town combat: entering a town with defenders should start a battle, with walls once there are Fort buildings (5.10).

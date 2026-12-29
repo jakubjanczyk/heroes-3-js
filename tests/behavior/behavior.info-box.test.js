@@ -2,8 +2,9 @@
 import { within } from '@testing-library/dom'
 import { describe, expect, test } from 'vitest'
 
-import { confirmMove } from './adventure-map.utils.js'
+import { confirmMove, getMapViewCentreTile } from './adventure-map.utils.js'
 import {
+  answerMessage,
   clickEndTurn,
   closeInteractionModal,
   endTurns,
@@ -25,7 +26,8 @@ import {
   readInfoBoxHelpPopup,
   readInfoBoxHelpPopupPosition,
   readKingdomOverviewFlags,
-  readKingdomOverviewHalls
+  readKingdomOverviewHalls,
+  readSelectedTownInTownList
 } from './adventure-panels.utils.js'
 import {
   createMemoryEventLog,
@@ -33,7 +35,9 @@ import {
   setupMovementBehaviorApp,
   waitMs
 } from './app.utils.js'
-import { aHero, aMine, aResource, aScenario, aTown } from './builders.js'
+import { clickBattleButton, startBattle, waitForBattleToEnd } from './battle.utils.js'
+import { aHero, aMine, aMonster, aResource, aScenario, aTown } from './builders.js'
+import { clickHeroInHeroList, clickHeroScreenDismissButton } from './hero-screen.utils.js'
 import { buildInTown, enterTownAt, leaveTown } from './town-screen.utils.js'
 
 const gameDefinitions = {
@@ -812,5 +816,104 @@ describe('info box help behavior', () => {
     )
 
     expect(contextMenuAllowed).toBe(false)
+  })
+})
+
+describe('info box without a hero', () => {
+  const HERO = 'Christian'
+  const WHITEMOON_TILE = { x: 30, y: 20 }
+  const heroDefinitions = {
+    ...gameDefinitions,
+    hero: readGameData('hero.json'),
+    heroClasses: readGameData('hero-classes.json')
+  }
+
+  const aWhitemoon = () =>
+    aTown()
+      .withId('town-1')
+      .named('Whitemoon')
+      .ownedByPlayer()
+      .at(WHITEMOON_TILE.x, WHITEMOON_TILE.y)
+  const aKirkwall = () => aTown().withId('town-2').named('Kirkwall').ownedByPlayer().at(36, 24)
+  const aChristian = () => aHero().withName(HERO)
+
+  const aTwoTownScenario = (...entities) =>
+    aScenario()
+      .withSize(60, 40)
+      .withEntities(...entities, aWhitemoon(), aKirkwall())
+      .withDefinitions(heroDefinitions)
+
+  const startApp = (scenario, eventLog) =>
+    setupMovementBehaviorApp({ loadGameOptions: scenario.build(), eventLog })
+
+  async function dismissOnlyHero(eventLog) {
+    const app = await startApp(aTwoTownScenario(aChristian()), eventLog)
+    await clickHeroInHeroList(app.user, HERO)
+    await clickHeroScreenDismissButton(app.user)
+    await answerMessage(app.user, 'Yes')
+    return app
+  }
+
+  const readTownBoxName = () => within(getTownInfoBox()).getByText('Whitemoon').textContent
+
+  test('given the player has two towns when they dismiss their only hero then the first town is selected and the info box shows it', async () => {
+    await dismissOnlyHero()
+
+    expect(readSelectedTownInTownList()).toEqual(['Whitemoon'])
+    expect(readTownBoxName()).toBe('Whitemoon')
+  })
+
+  test('when the player dismisses their only hero then the map centres on their first town', async () => {
+    await dismissOnlyHero()
+
+    expect(getMapViewCentreTile()).toEqual(WHITEMOON_TILE)
+  })
+
+  test("given the player's only hero is beaten in battle when the results close then the info box shows their first town", async () => {
+    const { user } = await startBattle(
+      aTwoTownScenario(
+        aChristian().withArmy([{ creature: 'PIKEMAN', count: 1 }]),
+        aMonster().withType('SWORDSMAN').withCount(20).withStacks(1).at(1, 0)
+      )
+    )
+    await clickBattleButton(user, 'Auto combat')
+
+    await waitForBattleToEnd()
+
+    expect(readTownBoxName()).toBe('Whitemoon')
+  })
+
+  test('given the only hero was dismissed when the page reloads then the info box shows the first town', async () => {
+    const eventLog = createMemoryEventLog()
+    await dismissOnlyHero(eventLog)
+
+    await startApp(aTwoTownScenario(aChristian()), eventLog)
+
+    expect(readTownBoxName()).toBe('Whitemoon')
+  })
+
+  test('given the only hero was dismissed when the page reloads then the map centres on the first town', async () => {
+    const eventLog = createMemoryEventLog()
+    await dismissOnlyHero(eventLog)
+
+    await startApp(aTwoTownScenario(aChristian()), eventLog)
+
+    expect(getMapViewCentreTile()).toEqual(WHITEMOON_TILE)
+  })
+
+  test('given the player has no hero when a new day starts then the info box shows their first town after the date', async () => {
+    const { user } = await dismissOnlyHero()
+
+    await clickEndTurn(user)
+
+    expect(readDateBox().text).toBe('Day 2')
+    await waitMs(MESSAGE_MS)
+    expect(readTownBoxName()).toBe('Whitemoon')
+  })
+
+  test('given the player has a town and no hero when the game starts then the info box shows the town', async () => {
+    await startApp(aTwoTownScenario())
+
+    expect(readTownBoxName()).toBe('Whitemoon')
   })
 })

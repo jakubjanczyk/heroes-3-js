@@ -247,6 +247,7 @@ export const APP_UI_TOWN_UPDATED = 'ui.town.updated'
 export const APP_UI_TOWN_HALL_OPENED = 'ui.town.hall.opened'
 // With a town selected instead of the hero, clicking the map does not move the hero.
 export const APP_UI_TOWN_SELECTED = 'ui.town.selected'
+export const APP_UI_FIRST_TOWN_REQUESTED = 'ui.firstTown.requested'
 export const APP_UI_NEXT_TOWN_REQUESTED = 'ui.nextTown.requested'
 export const APP_UI_HERO_SCREEN_OPEN_REQUESTED = 'ui.heroScreen.openRequested'
 export const APP_UI_SPELL_BOOK_OPEN_REQUESTED = 'ui.spellBook.openRequested'

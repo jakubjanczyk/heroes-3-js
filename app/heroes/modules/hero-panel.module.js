@@ -26,7 +26,8 @@ import {
   APP_FACT_TURN_ENDED,
   APP_FACT_WORLD_READY,
   APP_UI_CENTER_ON_SELECTION_REQUESTED,
-  APP_UI_HERO_SELECTED
+  APP_UI_HERO_SELECTED,
+  APP_UI_RESTORE_COMPLETED
 } from '../../events.js'
 import { defineModule } from '../../modules/shared/module-runtime.js'
 import {
@@ -41,6 +42,7 @@ import {
   APP_FACT_HERO_SPELL_POINTS_RESTORED,
   APP_FACT_TOWN_LEFT,
   APP_FACT_TREASURE_CHEST_OPENED,
+  APP_UI_FIRST_TOWN_REQUESTED,
   APP_UI_HERO_SCREEN_OPEN_REQUESTED,
   APP_UI_TOWN_SELECTED
 } from '../events.js'
@@ -66,6 +68,10 @@ export const registerHeroPanelModule = defineModule(
     }
 
     function selectHero() {
+      if (!selectedHeroId()) {
+        emit(APP_UI_FIRST_TOWN_REQUESTED, {})
+        return
+      }
       isHeroSelected = true
       renderSelection()
       emit(APP_UI_HERO_SELECTED, { heroId: selectedHeroId() })
@@ -151,7 +157,7 @@ export const registerHeroPanelModule = defineModule(
     function removeHero() {
       heroIds = heroIdsOf(state.get(), viewingPlayer(state.get()))
       renderHeroes()
-      if (isHeroSelected && selectedHeroId()) {
+      if (isHeroSelected) {
         selectAndCenterOnHero()
       }
     }
@@ -303,6 +309,7 @@ export const registerHeroPanelModule = defineModule(
           type: APP_FACT_HERO_SELECTED,
           handler: selectHero
         },
+        { type: APP_UI_RESTORE_COMPLETED, handler: selectHero },
         {
           type: APP_UI_HERO_SCREEN_OPEN_REQUESTED,
           handler: () => {
@@ -392,6 +399,7 @@ export const registerHeroPanelModule = defineModule(
       APP_FACT_MOVEMENT_POINTS_CHANGED,
       APP_UI_HERO_SCREEN_OPEN_REQUESTED,
       APP_UI_CENTER_ON_SELECTION_REQUESTED,
+      APP_UI_RESTORE_COMPLETED,
       APP_UI_TOWN_SELECTED,
       APP_FACT_TURN_ENDED,
       APP_FACT_TOWN_LEFT,
@@ -403,6 +411,7 @@ export const registerHeroPanelModule = defineModule(
       APP_COMMAND_HERO_SELECT_REQUESTED,
       APP_COMMAND_HERO_SLEEP_REQUESTED,
       APP_COMMAND_HERO_WAKE_REQUESTED,
+      APP_UI_FIRST_TOWN_REQUESTED,
       APP_UI_HERO_SELECTED,
       APP_UI_HERO_SCREEN_OPEN_REQUESTED
     ]
