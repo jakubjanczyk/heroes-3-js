@@ -30,13 +30,13 @@ const MAP_SHIPYARD_BOAT_OFFSETS = [
   { x: 0, y: -1 }
 ]
 
-// The first water tile, in the game's order, by a town or a Shipyard on the map.
-export function boatTileOf(builder, map) {
+// The first water tile not taken, in the game's order, by a town or a Shipyard on the map.
+export function boatTileOf(builder, map, isTaken = () => false) {
   const offsets = isShipyard(builder) ? MAP_SHIPYARD_BOAT_OFFSETS : TOWN_BOAT_OFFSETS
   return (
     offsets
       .map((offset) => ({ x: builder.tile.x + offset.x, y: builder.tile.y + offset.y }))
-      .find((tile) => map?.getTerrainType(tile)?.isWater) ?? null
+      .find((tile) => map?.getTerrainType(tile)?.isWater && !isTaken(tile)) ?? null
   )
 }
 

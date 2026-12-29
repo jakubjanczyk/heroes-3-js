@@ -519,6 +519,14 @@ describe('adventure map cursor behavior', () => {
       expect(getMapCursor()).toBe('arrow')
     })
 
+    test('given a hero at sea when the mouse is over a pile on the water they can sail to then the cursor is the ship', async () => {
+      const { user } = await setupHeroAtSea(aLakeScenario({ others: [aResource().at(2, 0)] }))
+
+      await hoverTile(user, 2, 0)
+
+      expect(getMapCursor()).toBe('sail')
+    })
+
     const ON_THE_SHORE = { where: 'on the shore', boats: [] }
     const IN_A_BOAT = { where: 'in a boat', boats: [aBoat().at(1, 0)] }
 

@@ -37,7 +37,7 @@ function assertEntitiesOnPassableTiles(scenario, map) {
 
   for (const entity of entities) {
     const tile = entity.tile ?? {}
-    const floats = (isBoat(entity) || isInBoat(entity)) && map.getTerrainType(tile)?.isWater
+    const floats = (!isHero(entity) || isInBoat(entity)) && map.getTerrainType(tile)?.isWater
     if (map.isPassable(tile) || floats) {
       continue
     }

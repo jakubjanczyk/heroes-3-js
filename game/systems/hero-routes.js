@@ -94,6 +94,14 @@ export function createHeroRoutes({
 
   const holdsHeroAtSea = (tile) => isWater(tile) && occupancy.getAt(tile)?.kind === 'HERO'
 
+  function isVisitedFromNextToIt(tile) {
+    const object = occupancy.getAt(tile)
+    return (
+      entityBehaviors.isArrivalInteractionEntity(object) &&
+      !entityBehaviors.entersTarget(object, arrivalContext())
+    )
+  }
+
   function canEndOn(tile) {
     if (holdsHeroAtSea(tile)) {
       return true
@@ -101,8 +109,10 @@ export function createHeroRoutes({
     if (!isHeroAboard()) {
       return canStandOn(tile) || emptyBoatIdAt(getState(), tile) !== null
     }
-    const isClearLand = map.isPassable(tile) && walkStopperAt(tile) === null
-    return !isTaken(tile) && (isWater(tile) || isClearLand)
+    if (isWater(tile)) {
+      return !isTaken(tile) || isVisitedFromNextToIt(tile)
+    }
+    return !isTaken(tile) && map.isPassable(tile) && walkStopperAt(tile) === null
   }
 
   // A boat sails around a corner of land, though its hero may board and land across one.
