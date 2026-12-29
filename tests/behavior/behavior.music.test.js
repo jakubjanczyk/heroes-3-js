@@ -139,6 +139,17 @@ describe('music behavior', () => {
       expect(speakers.readVolume()).toBeCloseTo(5 / 9)
     })
 
+    test('given the grass theme plays at volume 5 when the player sets the volume to 3 then it goes on, quieter at once', async () => {
+      const { user, speakers } = await setupApp(aMapWith(aRedHero()))
+      await setMusicVolume(user, 5)
+      speakers.playFor(30)
+
+      await setMusicVolume(user, 3)
+
+      expect(speakers.readVolume()).toBeCloseTo(3 / 9)
+      expect(speakers.readSecondsIn()).toBe(30)
+    })
+
     test('given the grass theme plays when the player sets the volume to Off then it stops', async () => {
       const { user, speakers } = await setupAppWithMusicOn(aMapWith(aRedHero()))
 
@@ -201,6 +212,15 @@ describe('music behavior', () => {
       const { user, speakers } = await reloadAfterSettingVolumeTo(3)
 
       await user.click(getHeroInHeroList(HERO))
+
+      expect(speakers.readTheme()).toBe('grass')
+      expect(speakers.readVolume()).toBeCloseTo(3 / 9)
+    })
+
+    test('given the volume was set to 3 and the page was reloaded when the player first presses a key then the music plays at that volume', async () => {
+      const { user, speakers } = await reloadAfterSettingVolumeTo(3)
+
+      await user.keyboard('{ArrowRight}')
 
       expect(speakers.readTheme()).toBe('grass')
       expect(speakers.readVolume()).toBeCloseTo(3 / 9)
