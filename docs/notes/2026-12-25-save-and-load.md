@@ -99,19 +99,20 @@ Checked against the wiki's raw page source (`GENRLTXT.TXT`, `Help.txt`, `Keybind
 
 For 10.7.3b and 10.7.3c (deleting is built, see below). No new saved facts, no new data.
 
-- **Restart**: `app/heroes/modules/system-options.module.js:97`. The module closes its dialog, opens the question with `ui.notice.opened`, and on Yes (`ui.interaction.modal.confirmed`, its own subject) emits `APP_COMMAND_RESET_SESSION_REQUESTED`. Asking over the open dialog wouldn't work as it is: the dialog comes after the question in the page, so the shortcuts would take it for the top screen, and its Escape would close it.
-- **Keys in System Options**: `createButton` (`:33`) sets `aria-keyshortcuts` on Load Game (L), Save Game (S) and Restart Scenario (R).
-- **Keys from the map**: `mapRequestsByKey` in `app/heroes/content.js:100`. `keyboard-shortcuts.module.js:132` emits each request with an empty detail, but `ui.savedGames.opened` needs a `mode`. Let an entry be `{ type, detail }` (T and Enter included, and `produces` at `:153`). R emits a new `ui.restart.requested` in `app/heroes/events.js`, which System Options answers.
+- **Restart**: the Reset button, `app/heroes/modules/system-options.module.js:146`. The module closes its dialog, opens the question with `ui.notice.opened`, and on Yes (`ui.interaction.modal.confirmed`, its own subject) emits `APP_COMMAND_RESET_SESSION_REQUESTED`. Asking over the open dialog wouldn't work as it is: the dialog comes after the question in the page, so the shortcuts would take it for the top screen, and its Escape would close it. `openSavedGames` (`:112`) closes the options before emitting in the same way; the end-turn reminder (`turn.module.js:133` and `:200`) is a question with its own `subject` to copy. `produces` gains `APP_UI_NOTICE_OPENED`, `consumes` gains `APP_UI_INTERACTION_MODAL_CONFIRMED`.
+- **Keys in System Options**: `createButton` (`:38`) sets `aria-keyshortcuts` on Load Game (L), Save Game (S) and Restart Scenario (R).
+- **Keys from the map**: `mapRequestsByKey` in `app/heroes/content.js:113`. `keyboard-shortcuts.module.js` emits each request with an empty detail, but `ui.savedGames.opened` needs a `mode`. Let an entry be `{ type, detail }` (the other keys' entries included, and the module's `produces`). R emits a new `ui.restart.requested` in `app/heroes/events.js`, which System Options answers.
 - `setupResetListener` and `createGameRestart` (`app/boot-lifecycle.js`) stay as they are.
-- **Existing tests that change**: `clickResetSession` (`tests/behavior/adventure-panels.utils.js:419`) clicks "Reset"; it becomes a helper that clicks Restart Scenario and answers Yes, used by `behavior.reset.test.js` and `behavior.battle-monster-stacks.test.js:128`. `behavior.hud.test.js:123` names the Reset button.
+- **Existing tests that change**: `clickResetSession` (`tests/behavior/adventure-panels.utils.js:419`) clicks "Reset"; it becomes a helper that clicks Restart Scenario and answers Yes, used by `behavior.reset.test.js` and `behavior.battle-monster-stacks.test.js:128`. `behavior.hud.test.js:123` and `:129` name the Reset button. Restart in the end windows, which doesn't ask, is already tested (`behavior.victory.test.js:306`, `behavior.defeat.test.js:234`).
 - **Helpers to use**: `pickSavedGame`, `openLoadScreen`, `openSaveScreen`, `readSavedGamesList`, `answerSavedGamesQuestion`, `getNameField` (`saved-games.utils.js`), `readMessage` (`adventure-panels.utils.js`), `pressKey` and `createWindowWithReloadSpy` (`app.utils.js`).
-- **Other branches** (2026-12-27): PRs #337 and #326 change `app/heroes/content.js`, and #326 also `index.html`, each in other lines.
+- **Other branches** (2026-12-29): PR #326 and the branch `codex/griffin-creator` change `app/heroes/content.js` and `index.html`, which only 10.7.3c touches.
+- The question's text (`67`), the button's name and the engine's use of the question in System Options were checked again on 2026-12-29.
 
 ### Scenarios
 
 `tests/behavior/behavior.reset.test.js`
 
-- given System options when the player clicks Restart Scenario then it asks whether to restart
+- given System options when the player clicks Restart Scenario then they close and it asks whether to restart
 - given the restart question when the player answers Yes then the next boot starts from the initial scenario (now the Reset test)
 - given the restart question when the player answers No then the current game goes on
 - the other two Reset tests (the calendar, the saved games) go through Restart Scenario and Yes
