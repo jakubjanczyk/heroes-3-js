@@ -421,9 +421,16 @@ export async function clickResetSession(user) {
   await user.click(within(systemOptions).getByRole('button', { name: 'Reset' }))
 }
 
-export async function getMusicToggleButton(user) {
-  const systemOptions = await openSystemOptions(user)
-  return within(systemOptions).getByRole('button', { name: /^Music:/ })
+export function queryMusicVolume() {
+  return within(querySystemOptions()).queryByRole('slider', { name: 'Music Volume' })
+}
+
+export function queryMusicButton() {
+  return within(querySystemOptions()).queryByRole('button', { name: /^Music:/ })
+}
+
+export function readMusicVolume() {
+  return queryMusicVolume().getAttribute('aria-valuetext')
 }
 
 export function expectCalendarDate({ month, week, day }) {

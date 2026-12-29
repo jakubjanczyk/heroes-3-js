@@ -1,5 +1,6 @@
 import { loadMusicTracks } from '../../../game/audio/load-music-tracks.js'
 import { createMusicPlayer } from '../../../game/audio/music-player.js'
+import { MAX_MUSIC_VOLUME } from '../../../game/audio/music-volume.js'
 import { townTile } from '../../../game/heroes/state/towns.js'
 import {
   heroTile,
@@ -17,8 +18,9 @@ import {
   APP_UI_RESTORE_COMPLETED
 } from '../../events.js'
 import { defineModule } from '../../modules/shared/module-runtime.js'
+import { readPreference, writePreference } from '../../preferences.js'
 import {
-  APP_COMMAND_MUSIC_TOGGLE_REQUESTED,
+  APP_COMMAND_MUSIC_VOLUME_REQUESTED,
   APP_FACT_BATTLE_ENDED,
   APP_FACT_TOWN_LEFT,
   APP_UI_BATTLE_UPDATED,
@@ -26,6 +28,8 @@ import {
   APP_UI_TOWN_SELECTED,
   APP_UI_TOWN_UPDATED
 } from '../events.js'
+
+const VOLUME_STORAGE_KEY = 'heroes-3-js.music-volume'
 
 const CHANGES_THE_THEME = [
   APP_FACT_HERO_MOVED,
@@ -37,6 +41,10 @@ const CHANGES_THE_THEME = [
 
 export const registerMusicModule = defineModule(
   ({ emit, env, config, state, isReplaying }) => {
+    const storage = env.window?.localStorage
+    let volume = Number(readPreference(storage, VOLUME_STORAGE_KEY)) || 0
+    // A page may only play sound once the player has clicked, tapped or pressed a key on it.
+    let isWaitingForPlayer = volume > 0
     let music = null
     let map = null
     let isBattleShown = false
@@ -46,11 +54,39 @@ export const registerMusicModule = defineModule(
     const musicPlayer = createMusicPlayer({
       createAudio: () => (typeof env.AudioCtor === 'function' ? new env.AudioCtor() : null),
       random: config.musicRandom,
-      onBlocked: showMusicState
+      onBlocked: () => {
+        isWaitingForPlayer = true
+      }
     })
 
     function showMusicState() {
-      emit(APP_UI_MUSIC_STATE_CHANGED, { enabled: musicPlayer.isEnabled() })
+      emit(APP_UI_MUSIC_STATE_CHANGED, {
+        volume,
+        canChangeVolume: musicPlayer.canChangeVolume
+      })
+    }
+
+    function changeVolume(newVolume) {
+      volume = newVolume
+      writePreference(storage, VOLUME_STORAGE_KEY, volume)
+      showMusicState()
+    }
+
+    async function chooseVolume(newVolume) {
+      changeVolume(newVolume)
+      isWaitingForPlayer = false
+      const isAllowed = await musicPlayer.setVolume(volume / MAX_MUSIC_VOLUME)
+      if (!isAllowed) {
+        isWaitingForPlayer = false
+        changeVolume(0)
+      }
+    }
+
+    function resumeMusic() {
+      if (isWaitingForPlayer) {
+        isWaitingForPlayer = false
+        void musicPlayer.setVolume(volume / MAX_MUSIC_VOLUME)
+      }
     }
 
     function selectedTile() {
@@ -99,6 +135,12 @@ export const registerMusicModule = defineModule(
     }
 
     return {
+      domSubscriptions: ['pointerup', 'keydown'].map((type) => ({
+        target: env.window,
+        type,
+        handler: resumeMusic,
+        options: { capture: true }
+      })),
       subscriptions: [
         {
           type: APP_FACT_WORLD_READY,
@@ -107,6 +149,7 @@ export const registerMusicModule = defineModule(
             isBattleShown = false
             openTownType = null
             selectedTownId = null
+            showMusicState()
             if (!music) {
               void loadMusic()
             }
@@ -126,8 +169,8 @@ export const registerMusicModule = defineModule(
         },
         { type: APP_UI_HERO_SELECTED, handler: playAfter(() => (selectedTownId = null)) },
         {
-          type: APP_COMMAND_MUSIC_TOGGLE_REQUESTED,
-          handler: () => void musicPlayer.toggle().then(showMusicState)
+          type: APP_COMMAND_MUSIC_VOLUME_REQUESTED,
+          handler: (event) => void chooseVolume(event.detail.volume)
         }
       ],
       dispose: musicPlayer.destroy
@@ -145,7 +188,7 @@ export const registerMusicModule = defineModule(
       APP_FACT_TOWN_LEFT,
       APP_UI_TOWN_SELECTED,
       APP_UI_HERO_SELECTED,
-      APP_COMMAND_MUSIC_TOGGLE_REQUESTED
+      APP_COMMAND_MUSIC_VOLUME_REQUESTED
     ],
     produces: [APP_UI_MUSIC_STATE_CHANGED]
   }

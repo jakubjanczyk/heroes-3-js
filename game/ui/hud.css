@@ -1144,6 +1144,75 @@
   }
 }
 
+/* Ten steps, Off and 1 to 9, rising to the right. */
+.volume-bar {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: var(--space-xs);
+  padding-block-end: var(--space-xs);
+  color: var(--hud-text-gold);
+
+  & .volume-bar__steps {
+    --line-height: 0.25rem;
+
+    position: relative;
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: repeat(10, 1fr);
+    align-items: end;
+    block-size: calc(10 * var(--line-height));
+    border: 1px solid var(--trim-gold-dark);
+    background: #0d1220;
+
+    &:has(:focus-visible) {
+      outline: 2px solid var(--trim-gold-light);
+      outline-offset: 2px;
+    }
+  }
+
+  /* As many lines as the step's volume: none for Off, nine for the loudest. */
+  & .volume-bar__step {
+    block-size: calc(var(--line-height) * var(--volume));
+    margin-inline: 1px;
+    background: repeating-linear-gradient(
+      180deg,
+      var(--trim-gold-light) 0 1px,
+      transparent 1px var(--line-height)
+    );
+  }
+
+  & .volume-bar__slider {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    margin: 0;
+    appearance: none;
+    background: transparent;
+    outline: none;
+    cursor: pointer;
+
+    &::-webkit-slider-thumb {
+      box-sizing: border-box;
+      appearance: none;
+      inline-size: 10%;
+      block-size: calc(10 * var(--line-height));
+      border: 3px solid var(--trim-gold-light);
+      border-radius: 0;
+      background: transparent;
+    }
+
+    &::-moz-range-thumb {
+      box-sizing: border-box;
+      inline-size: 10%;
+      block-size: 100%;
+      border: 3px solid var(--trim-gold-light);
+      border-radius: 0;
+      background: transparent;
+    }
+  }
+}
+
 /* Short screens (a landscape phone, a small laptop window): army slots in one row. */
 @media (height < 48rem) {
   .minimap {
