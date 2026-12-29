@@ -1,5 +1,5 @@
 import { ARMY_THAT_WINS, aHero, aScenario, aTown, aTreasureChest } from '../behavior/builders.js'
-import { expect, test } from './game.fixture.js'
+import { expect, scrollToTheEnd, test } from './game.fixture.js'
 
 const aMapWiderThanTheScreen = (...entities) =>
   aScenario()
@@ -78,5 +78,34 @@ test.describe('adventure map', () => {
     await startGame(aKingdomWithTwoHeroesAndATown())
 
     expect(await adventureButtonsNotFullyVisible(page)).toEqual([])
+  })
+
+  test('the player scrolls a long hero list to its last hero', async ({ page, startGame }) => {
+    const sevenMoreHeroes = [2, 3, 4, 5, 6, 7, 8].map((n) =>
+      aHero()
+        .withId(`hero-${n}`)
+        .at(n * 3, 9)
+    )
+    await startGame(aMapWiderThanTheScreen(...sevenMoreHeroes))
+    const heroes = page.getByRole('list', { name: 'Heroes' })
+
+    await scrollToTheEnd(page, heroes)
+
+    await expect(heroes.getByRole('button').last()).toBeInViewport({ ratio: 0.9 })
+  })
+
+  test('the player scrolls a long town list to its last town', async ({ page, startGame }) => {
+    const sevenTowns = [1, 2, 3, 4, 5, 6, 7].map((n) =>
+      aTown()
+        .withId(`town-${n}`)
+        .ownedByPlayer()
+        .at(n * 7, 20)
+    )
+    await startGame(aMapWiderThanTheScreen(...sevenTowns))
+    const towns = page.getByRole('list', { name: 'Towns' })
+
+    await scrollToTheEnd(page, towns)
+
+    await expect(towns.getByRole('button').last()).toBeInViewport({ ratio: 0.9 })
   })
 })

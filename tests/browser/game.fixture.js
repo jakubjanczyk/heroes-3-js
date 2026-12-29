@@ -38,4 +38,9 @@ export const test = base.extend({
   }
 })
 
+export async function scrollToTheEnd(page, list) {
+  await list.hover()
+  await page.mouse.wheel(0, 2000)
+}
+
 export { expect }

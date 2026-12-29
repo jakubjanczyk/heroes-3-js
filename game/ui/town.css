@@ -449,7 +449,12 @@
   margin: 0;
   padding: 0;
   list-style: none;
-  overflow: hidden;
+  /* As tall as the armies leave it: a long list scrolls instead of making the panel taller. */
+  block-size: 0;
+  min-block-size: 100%;
+  overflow: hidden auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--trim-gold-dark) #120b05;
 }
 
 .town-panel__leave {
