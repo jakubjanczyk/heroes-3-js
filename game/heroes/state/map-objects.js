@@ -89,21 +89,29 @@ export const garrisonsSlice = {
   }
 }
 
-// The Shipyards standing on the map; a town's is one of its buildings.
-export const shipyardsSlice = {
-  key: 'shipyards',
-  initial: ({ scenario }) =>
-    Object.fromEntries(
-      (scenario?.entities ?? [])
-        .filter(isShipyard)
-        .map(({ id, owner }) => [id, { owner: owner ?? null }])
-    ),
-  on: {
-    'fact.shipyard.flagged': (shipyards, { entityId, owner }) =>
-      updateObject(shipyards, entityId, () => ({ owner })),
-    'fact.player.vanquished': unflagObjectsOf
+function ownedObjectsSlice({ key, isOfKind, flaggedFact }) {
+  return {
+    key,
+    initial: ({ scenario }) =>
+      Object.fromEntries(
+        (scenario?.entities ?? [])
+          .filter(isOfKind)
+          .map(({ id, owner }) => [id, { owner: owner ?? null }])
+      ),
+    on: {
+      [flaggedFact]: (objects, { entityId, owner }) =>
+        updateObject(objects, entityId, () => ({ owner })),
+      'fact.player.vanquished': unflagObjectsOf
+    }
   }
 }
+
+// The Shipyards standing on the map; a town's is one of its buildings.
+export const shipyardsSlice = ownedObjectsSlice({
+  key: 'shipyards',
+  isOfKind: isShipyard,
+  flaggedFact: 'fact.shipyard.flagged'
+})
 
 function updateDwelling(dwellings, dwellingId, update) {
   const dwelling = dwellings[dwellingId]
