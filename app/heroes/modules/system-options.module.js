@@ -3,6 +3,8 @@ import {
   APP_COMMAND_AUTOSAVE_TOGGLE_REQUESTED,
   APP_COMMAND_RESET_SESSION_REQUESTED,
   APP_UI_AUTOSAVE_STATE_CHANGED,
+  APP_UI_INTERACTION_MODAL_CONFIRMED,
+  APP_UI_NOTICE_OPENED,
   APP_UI_SYSTEM_OPTIONS_CLOSED,
   APP_UI_SYSTEM_OPTIONS_OPENED
 } from '../../events.js'
@@ -12,6 +14,9 @@ import {
   APP_UI_MUSIC_STATE_CHANGED,
   APP_UI_SAVED_GAMES_OPENED
 } from '../events.js'
+
+const RESTART_QUESTION = 'Are you sure you want to restart? (Your current game will be lost)'
+const RESTART_SUBJECT = 'restart-scenario'
 
 function musicLabel(enabled) {
   return enabled ? 'Music: On' : 'Music: Off'
@@ -114,6 +119,16 @@ export const registerSystemOptionsModule = defineModule(
       emit(APP_UI_SAVED_GAMES_OPENED, { mode })
     }
 
+    function askToRestart() {
+      closeSystemOptions()
+      emit(APP_UI_NOTICE_OPENED, {
+        title: null,
+        message: RESTART_QUESTION,
+        isQuestion: true,
+        subject: { kind: RESTART_SUBJECT }
+      })
+    }
+
     function openSystemOptions() {
       if (dialog || !env.document || !gameShell) {
         return
@@ -143,9 +158,7 @@ export const registerSystemOptionsModule = defineModule(
         autosaveButton,
         createButton('Load Game', () => openSavedGames('load')),
         createButton('Save Game', () => openSavedGames('save')),
-        createButton('Reset', () => {
-          emit(APP_COMMAND_RESET_SESSION_REQUESTED, {})
-        }),
+        createButton('Restart Scenario', askToRestart),
         createButton('Return to game', closeSystemOptions)
       )
 
@@ -208,6 +221,14 @@ export const registerSystemOptionsModule = defineModule(
             isAutosaveEnabled = Boolean(event.detail.enabled)
             renderToggleButton(autosaveButton, autosaveLabel(isAutosaveEnabled), isAutosaveEnabled)
           }
+        },
+        {
+          type: APP_UI_INTERACTION_MODAL_CONFIRMED,
+          handler: ({ detail: { choice, subject } }) => {
+            if (subject?.kind === RESTART_SUBJECT && choice === 'yes') {
+              emit(APP_COMMAND_RESET_SESSION_REQUESTED, {})
+            }
+          }
         }
       ],
       dispose: closeSystemOptions
@@ -216,11 +237,16 @@ export const registerSystemOptionsModule = defineModule(
   {
     id: 'system-options',
     phase: 'view',
-    consumes: [APP_UI_MUSIC_STATE_CHANGED, APP_UI_AUTOSAVE_STATE_CHANGED],
+    consumes: [
+      APP_UI_MUSIC_STATE_CHANGED,
+      APP_UI_AUTOSAVE_STATE_CHANGED,
+      APP_UI_INTERACTION_MODAL_CONFIRMED
+    ],
     produces: [
       APP_COMMAND_AUTOSAVE_TOGGLE_REQUESTED,
       APP_COMMAND_MUSIC_VOLUME_REQUESTED,
       APP_COMMAND_RESET_SESSION_REQUESTED,
+      APP_UI_NOTICE_OPENED,
       APP_UI_SAVED_GAMES_OPENED,
       APP_UI_SYSTEM_OPTIONS_OPENED,
       APP_UI_SYSTEM_OPTIONS_CLOSED
