@@ -43,6 +43,7 @@ import { registerHudModule } from './modules/hud.module.js'
 import { registerInfoBoxModule } from './modules/info-box.module.js'
 import { registerInfoPopupModule } from './modules/info-popup.module.js'
 import { registerKingdomOverviewViewModule } from './modules/kingdom-overview-view.module.js'
+import { registerLighthousesModule } from './modules/lighthouses.module.js'
 import { registerMageGuildModule } from './modules/mage-guild.module.js'
 import { registerMageGuildViewModule } from './modules/mage-guild-view.module.js'
 import { registerMarketplaceModule } from './modules/marketplace.module.js'
@@ -154,6 +155,7 @@ export const heroesAppContent = Object.freeze({
     registerUniversityModule,
     registerBlacksmithModule,
     registerShipyardModule,
+    registerLighthousesModule,
     registerWarMachineFactoryModule,
     registerRefugeeCampModule,
     registerTownGateModule,

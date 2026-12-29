@@ -2,13 +2,15 @@ import { toMovementPointsOrNull } from '../domain/value-objects/movement-points.
 import {
   heroIdsOf,
   heroMovementPoints,
+  heroOwner,
   isAboard,
   playerColors,
   turnNumber
 } from '../state/queries.js'
 import { artifactLandMovementPoints, artifactSeaMovementPoints } from './artifacts.js'
 import { calendarDateOfTurn } from './calendar.js'
-import { heroFullMovementPoints } from './movement-points.js'
+import { heroFullMovementPoints, kingdomSeaMovementPoints } from './movement-points.js'
+import { kingdomBonusesOfPlayer } from './state/hero-details.js'
 
 export function decideSpendMovementPoints(state, { heroId, amount }) {
   const movementPoints = heroMovementPoints(state, heroId)
@@ -38,7 +40,10 @@ function weekMovementPointsOn(state, heroId, nextTurnNumber) {
 function bonusMovementPointsOn(state, heroId, nextTurnNumber, definitions) {
   const artifacts = state.heroDetails?.[heroId]?.artifacts
   if (isAboard(state, heroId)) {
-    return artifactSeaMovementPoints(artifacts, definitions)
+    return (
+      artifactSeaMovementPoints(artifacts, definitions) +
+      kingdomSeaMovementPoints(kingdomBonusesOfPlayer(state, heroOwner(state, heroId)))
+    )
   }
   return (
     weekMovementPointsOn(state, heroId, nextTurnNumber) +
