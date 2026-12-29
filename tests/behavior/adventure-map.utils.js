@@ -422,6 +422,33 @@ export async function holdMouseOverMap(x, y) {
   await waitMs(360)
 }
 
+function pointerEventAt(type, pointerType, x, y) {
+  const event = new window.MouseEvent(type, { bubbles: true, clientX: x, clientY: y })
+  Object.defineProperty(event, 'pointerType', { value: pointerType })
+  return event
+}
+
+export async function tapMap(x, y) {
+  const viewport = document.querySelector('.viewport')
+  const effectsLayer = document.querySelector('.effects-layer')
+  effectsLayer.dispatchEvent(pointerEventAt('pointerdown', 'touch', x, y))
+  effectsLayer.dispatchEvent(pointerEventAt('pointerup', 'touch', x, y))
+  viewport.dispatchEvent(new window.MouseEvent('mouseenter'))
+  effectsLayer.dispatchEvent(
+    new window.MouseEvent('mousemove', { bubbles: true, clientX: x, clientY: y })
+  )
+  await waitMs(360)
+}
+
+export async function moveMouseBackOverMap(x, y) {
+  const effectsLayer = document.querySelector('.effects-layer')
+  effectsLayer.dispatchEvent(pointerEventAt('pointermove', 'mouse', x, y))
+  effectsLayer.dispatchEvent(
+    new window.MouseEvent('mousemove', { bubbles: true, clientX: x, clientY: y })
+  )
+  await waitMs(360)
+}
+
 export async function attackMonsterAt(x, y) {
   confirmTileClickByDispatch(x, y)
   await waitMs()
