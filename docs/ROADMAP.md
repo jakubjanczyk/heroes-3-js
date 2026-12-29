@@ -557,6 +557,11 @@ See `docs/notes/2026-10-19-creature-database.md`.
 - [x] Creature abilities/flags: ranged (with shots), flying, double-wide (2-hex), undead, etc. (names only; they do nothing until combat)
 - [x] Upgraded creature variants (e.g. Skeleton -> Skeleton Warrior)
 - [x] Creature value (AI value) for army strength estimation
+- [ ] The neutral creatures, which belong to no town. Only the Peasant is built; the other fourteen in four parts:
+  - [ ] 5.1.1 Those whose abilities exist or are small: Boar, Halfling (shoots, always lucky), Troll (regenerates), Gold and Diamond Golem (less damage from spells), Sharpshooter (no range or wall penalty), Nomad (no sand penalty for the hero), Rogue (casts Visions, 4.8.8)
+  - [ ] 5.1.2 The Mummy's curse, the Rust Dragon's acid breath, the Azure Dragon's fear and its immunity to spells of level 1-3
+  - [ ] 5.1.3 The ones who cast: the Enchanter's spells on whole sides, the Faerie Dragon's spells and its own Magic Mirror (5.8.9)
+  - [ ] 5.1.4 The Crystal Dragon, whose owner gets crystal each week, and its magic resistance
 - [ ] Creature portraits (58x64 and 32x32) for the army slots, hero screen and town
 - [x] At minimum implement Castle faction creatures:
   - T1: Pikeman / Halberdier
@@ -594,7 +599,7 @@ See `docs/notes/2026-10-20-battle-screen.md` and `docs/notes/2026-10-20-monster-
 - [x] Obstacles on combat grid (random placement or scenario-defined), in two parts; see `docs/notes/2026-12-03-battlefield-obstacles.md`.
   - [x] 5.3.1 Obstacles that block: each terrain's obstacles, placed from the battle's tile, walked around
   - [x] 5.3.2 The large fixed obstacles (cliffs, ravines): one of the terrain's, 40% of battles, at its fixed hexes
-- [ ] Special battlefields (Magic Plains, Cursed Ground, Clover Field, ..., the beach, ship to ship) and their own obstacles, with the map objects that make them (7.x) and boats (7.10)
+- [ ] Special battlefields (Magic Plains, Cursed Ground, Clover Field, ..., the beach, ship to ship) and their own obstacles, with the magical terrains that make them (7.24) and boats (7.10.3b)
 - [ ] Grid cells: passable, obstacle, wall (siege)
 - [ ] Hex coordinate system with neighbor calculation
 - [x] Mouse hover highlights the hex under it, as H3's cursor shadow: a hex the stack can move to, or every hex of an enemy it can attack or shoot (`docs/notes/2026-10-20-battle-hover-highlight.md`)
@@ -757,13 +762,21 @@ In three parts.
   - [x] 4.8.7.3c Sacrifice: a dead or hurt own stack is brought back by destroying another own stack, with (Power + its health + 3 / 6 / 10) × its count in health
 
 #### 5.8 later
+Thirteen battle spells have their name, cost and description but do nothing yet: 5.8.1 to 5.8.7 and 5.8.9.
 - [x] The Resistance skill's chance a hostile spell fails on a stack: the player's spells on an enemy hero's army, and on the player's own stacks in the player's own area spells (8.1.7b). Against enemies that cast, it comes with them (8.3, 6.5)
-- [ ] Destroy Undead (planned in `docs/notes/2026-11-01-casting-in-battle.md`): not aimed, it hits every undead stack on both sides; "That spell will affect no one!" with no undead; its own combat log line
-- [ ] Fire Wall, Force Field, Quicksand, Land Mine and Remove Obstacle, with obstacles on the battlefield (5.3), and Expert Dispel clearing them; Earthquake with sieges (5.10); Luna's specialty doubles Fire Wall's damage (6.5.27)
-- [ ] The four Summon Elemental spells, Resurrection and Animate Dead, with the elementals and the dead counted; a computer hero weighs them as 5.7b.5c weighs Cure, Clone and Sacrifice (`docs/notes/2026-11-27-smarter-combat-ai.md`)
+- [ ] 5.8.1 Destroy Undead (planned in `docs/notes/2026-11-01-casting-in-battle.md`): not aimed, it hits every undead stack on both sides; "That spell will affect no one!" with no undead; its own combat log line
+- [ ] Spells that put something on the battlefield or take it away, on the obstacles of 5.3, in four parts:
+  - [ ] 5.8.2 Fire Wall: burns a stack that crosses it or starts its turn in it; Luna's specialty doubles its damage (6.5.27)
+  - [ ] 5.8.3 Force Field: blocks its hexes for a few rounds
+  - [ ] 5.8.4 Quicksand and Land Mine: hidden from the other side until a stack steps on one; the mines work as the Tower's do in a siege (6.5.9b)
+  - [ ] 5.8.5 Remove Obstacle, and Expert Dispel clearing what the spells above made
+- [ ] Spells that bring creatures to the battlefield, in three parts:
+  - [ ] 5.8.6 The four Summon Elemental spells: a stack that fights for the hero and is gone after the battle; a hero who has summoned one kind can't summon another in the same battle
+  - [ ] 5.8.7 Resurrection and Animate Dead, with the dead counted: which come back for good and which only until the battle ends
+  - [ ] 5.8.8 A computer hero weighs all of them as 5.7b.5c weighs Cure, Clone and Sacrifice (`docs/notes/2026-11-27-smarter-combat-ai.md`)
   - First split the Pit Lords' `summonDemons` (`game/heroes/battle.js`, 6.5.8e): a general `addSummonedStack(battle, { side, creature, count, hex, permanent })` that puts a new stack on the battlefield with its side's traits, which the elementals use with `permanent: false`, and the corpse part (which corpses, the Demons taking the corpse's slot) calling it
 - [ ] Enemy heroes casting, and the combat AI and Auto combat casting (8.1, 5.7b)
-- [ ] Magic Mirror, with enemy heroes casting (8.1): it only turns back an enemy's spells
+- [ ] 5.8.9 Magic Mirror, with enemy heroes casting (8.1): it only turns back an enemy's spells
 - [ ] The Armor of the Damned's curses (7.8.7)
 
 ### 5.9 Combat Resolution
@@ -933,6 +946,13 @@ Stages, one PR each, done in this order:
 - [ ] A scenario can give a neutral town a garrison that defends it; capturing the town means winning that battle (5.10). Until sieges exist, only the player's own towns may start with a garrison (6.3.1)
 - [x] Visiting hero can exchange creatures with garrison (click a stack, then where it goes) (6.3.6)
 - [x] Garrison shown in town view as a row of 7 slots (6.3.1)
+
+#### 6.4.1 to 6.4.4 Garrison heroes
+A town can hold two heroes: one visiting and one in the garrison, who leads the garrison's creatures. In four parts:
+- [ ] 6.4.1 A hero moves into the garrison and out again on the town screen, or swaps places with the visiting hero; the hero's army takes the garrison's row, joined with the creatures standing there
+- [ ] 6.4.2 A garrison hero is off the map, doesn't count towards the eight heroes a player may have on it, and still shows in the town screen, the town box and the Kingdom Overview's "Garrison Hero" (2.6.4)
+- [ ] 6.4.3 An attacked town: the visiting hero fights first, outside the walls, then the garrison hero with the garrison behind them
+- [ ] 6.4.4 What else reads the hero in a town: the Mage Guild and Scholar (4.8.2), the buildings' bonuses, meeting between the two; computer players leaving a hero to hold a threatened town
 
 ### 6.5 Town Factions
 In parts. See `docs/notes/2026-11-24-town-factions.md`.
@@ -1108,6 +1128,14 @@ Castle's seven dwellings only; other factions' come with them (6.5). Built in fo
 - [x] The growth shown changes as soon as the dwelling is flagged; the creatures come with the next week. A dwelling the player owns at the start counts in the town's first week too
 - [x] Neutral towns get nothing from the player's flags
 
+#### 7.4.5 Dwellings that sell several creatures
+- [ ] The recruit window with a row for each creature, each with its own number for hire; guards as in 7.4.3
+- [ ] **Golem Factory**: Stone, Iron, Gold and Diamond Golems (needs 5.1.1); flagged, it adds to the Stone and Iron Golems' growth in towns
+- [ ] **Elemental Conflux**: Air, Water, Fire and Earth Elementals
+
+#### 7.4.6 The neutral creatures' dwellings
+- [ ] With their creatures (5.1): Hovel (Peasants), Thatched Hut (Halflings), Boar Glen, Rogue Cavern, Nomad Tent, Tomb of Curses (Mummies), Treetop Tower (Sharpshooters), Troll Bridge, Enchanter's Hollow, Magic Forest (Faerie Dragons), Sulfurous Lair (Rust Dragons), Crystal Cavern (Crystal Dragons) and Frozen Cliffs (Azure Dragons); the last six guarded
+
 ### 7.5 Resource-Generating Objects (Weekly)
 The game's only three; see `docs/notes/2026-10-27-resource-generators.md`.
 - [x] **Windmill**: 3-6 of one of Ore, Mercury, Sulfur, Crystal or Gems a week (never Wood or Gold)
@@ -1235,10 +1263,19 @@ See `docs/notes/2026-10-30-combination-artifacts.md`.
 - [x] The Dragon Father's immunity to spells of level 1-4 (4.8.6.3)
 - [x] Titan's Thunder's spell book and bolt
 - [ ] Their other spell effects (5.8): the Alliance's Prayer, the Armor of the Damned's curses
-- [ ] The other eight combinations, with the artifacts they are made of: Admiral's Hat, Bow of the Sharpshooter, Cloak of the Undead King, Cornucopia, Elixir of Life, Ring of the Magi, Statue of Legion, Wizard's Well
+- [ ] The other eight combinations, each with the artifacts it is made of: 7.8.8 to 7.8.15
 
 #### 7.8 later
-- [ ] Resource artifacts (3.2), battle artifacts such as Ring of Vitality and Ring of the Wayfarer (5.6), spell artifacts and immunities (4.8, 5.8), the Necromancy and boat artifacts
+64 of the 134 artifacts are not built. In nine parts, grouped by what they change, so each part adds one kind of effect and then only data; the eight combinations left are in bold.
+- [ ] 7.8.8 Resources each day (3.2): the Endless Sack, Bag and Purse of Gold, the Inexhaustible Carts of Ore and Lumber, the Everpouring Vial of Mercury, Eversmoking Ring of Sulfur, Everflowing Crystal Cloak and Ring of Infinite Gems; **Cornucopia**
+- [ ] 7.8.9 Creature growth (6.3): the Legs, Loins, Torso, Arms and Head of Legion; **Statue of Legion**
+- [ ] 7.8.10 Creatures in battle: Ring of Vitality, Ring of Life and Vial of Lifeblood (health), **Elixir of Life**; Vial of Dragon Blood (Dragons' Attack and Defense)
+- [ ] 7.8.11 Shooting (5.6): Bow of Elven Cherrywood, Bowstring of the Unicorn's Mane and Angel Feather Arrows, **Bow of the Sharpshooter**; Golden Bow
+- [ ] 7.8.12 Skills: Amulet of the Undertaker, Vampire's Cowl and Dead Man's Boots (Necromancy), **Cloak of the Undead King**; Bird of Perception, Stoic Watchman and Emblem of Cognizance (Eagle Eye)
+- [ ] 7.8.13 Protection from magic: Garniture of Interference, Surcoat of Counterpoise and Boots of Polarity (magic resistance); the Pendants of Dispassion, Free Will, Holiness, Life, Death, Total Recall, Second Sight and Negativity, and the Sphere of Permanence (immunity to given spells)
+- [ ] 7.8.14 Spells: Collar, Ring and Cape of Conjuring (longer spells), **Ring of the Magi**; **Wizard's Well**, whose parts are built; Spellbinder's Hat (every level 5 spell); Armageddon's Blade; Recanter's Cloak, Orb of Inhibition and Orb of Vulnerability, which change what both sides can cast or resist
+- [ ] 7.8.15 On the map: Speculum and Spyglass (7.1), Angel Wings (Fly), Boots of Levitation (Water Walk, 7.10.10), **Admiral's Hat** (7.10)
+- [ ] 7.8.16 Leaving a battle (5.7): Ambassador's Sash, Diplomat's Ring and Statesman's Medal (a cheaper surrender), Shackles of War (nobody retreats or surrenders)
 - [ ] War machines, the spell book and the Grail
 - [ ] A beaten hero's artifacts going to the winner (4.5.5, needs enemy heroes)
 
@@ -1354,6 +1391,8 @@ The Marketplace and the Trading Post first, then the services one part each. See
   - [x] 7.16.10a Artifacts: the altar on the map, and its window where good and neutral heroes give up artifacts for 1000 to 6000 experience each
   - [ ] 7.16.10b Creatures: evil and neutral heroes give up creatures for experience by their AI value; neutral heroes switch between the two windows
 - [x] 7.16.5 **War Machine Factory**: a visiting hero is asked whether to buy war machines, then the recruit window offers the Ballista, the First Aid Tent and the Ammo Cart, one of each the hero lacks, at the Blacksmith's prices; see `docs/notes/2026-11-26-trading.md`, 7.16.5
+- [ ] 7.16.11 **Freelancer's Guild** on the map: a visiting hero sells creatures for resources, in the window of Stronghold's (6.5.20c), at the rate of five Marketplaces
+- [ ] 7.16.12 **Tavern** on the map: hires heroes as a town's Tavern does, and opens the Thieves' Guild (8.1.17)
 - [x] **Shipyard** on the map: 7.10.4b; see `docs/notes/2026-12-26-boats.md`
 
 ### 7.17 Map Garrisons
@@ -1391,10 +1430,13 @@ See `docs/notes/2026-12-06-signs.md`.
 - [ ] An Ocean Bottle (on water, 7.10) shows it and is gone
 
 ### 7.21 Underground Level
-- [ ] A scenario with two levels, surface and underground, each with its own terrain, objects and fog of war
-- [ ] The Underground button (shown disabled since 1.3) switches the map and the minimap between them
-- [ ] The Subterranean Gate (7.9) takes a hero between them; the rest of the game (pathfinding, the computer, View Earth) across both
-- [ ] The underground **Cartographer**: sells a map of all the subterranean ground for 1000 gold (as the land one, 7.18.3)
+In six parts:
+- [ ] 7.21.1 A scenario with two levels, surface and underground, each with its own terrain, roads and objects; everything that has a place on the map (heroes, objects, routes, saved facts) names its level, and older saved games read as the surface
+- [ ] 7.21.2 The Underground button (shown disabled since 1.3) and `U` (10.6) switch the map and the minimap between the levels; selecting a hero or town on the other one switches too
+- [ ] 7.21.3 Fog of war for each level (7.1)
+- [ ] 7.21.4 The Subterranean Gate (7.9) takes a hero to its pair on the other level; routes go through it, and Two-Way Monoliths may join the levels
+- [ ] 7.21.5 Computer players see, explore and attack across both levels
+- [ ] 7.21.6 The underground **Cartographer**: sells a map of all the subterranean ground for 1000 gold (as the land one, 7.18.3); View Air, View Earth and View World (4.8.8.5) on the level shown; the obelisks' puzzle and digging (7.11) on the Grail's level
 
 ### 7.22 Map Events
 In six parts. See `docs/notes/2026-12-25-map-events.md`.
@@ -1409,6 +1451,27 @@ In six parts. See `docs/notes/2026-12-25-map-events.md`.
 ### 7.23 Weekly Events
 - [x] The weeks and months named, with their growth in towns: 6.3.5 and 6.3.6
 - [x] A creature's month brings new wandering groups of it onto the map (each free land tile 0.5%), and the eight creatures of the later factions that can have a month get theirs; see `docs/notes/2026-12-03-special-weeks-and-months.md`, 7.23
+
+### 7.24 Magical Terrains
+Ground laid over the map's ordinary terrain that changes the battles fought on it, and most of them the spells cast there. Where two overlap, the top one counts. In five parts:
+- [ ] 7.24.1 A layer for them in the scenario, drawn on the map and named in the status bar and popup; the battle on such a tile has its battlefield and obstacles (5.3)
+- [ ] 7.24.2 **Magic Plains** (every spell at Expert level), and **Fiery Fields**, **Lucid Pools**, **Magic Clouds** and **Rocklands** (the Fire, Water, Air or Earth spells), in battle and on the map
+- [ ] 7.24.3 **Cursed Ground**: no spells above level 1, none cast by creatures, no good morale or luck and no native terrain bonus
+- [ ] 7.24.4 **Holy Ground** and **Evil Fog** (morale by alignment, +1 and -1), **Clover Field** (+2 luck for the neutral towns' creatures)
+- [ ] 7.24.5 **Favorable Winds** on water: a boat's step costs a third less (7.10)
+
+### 7.25 Scholar and Pyramid
+- [ ] 7.25.1 **Scholar**: teaches the first hero to visit a primary skill point, a level of a secondary skill or a spell, set by the scenario or rolled, then is gone; a primary skill when the hero can't learn the other
+- [ ] 7.25.2 **Pyramid**: guarded by Gold and Diamond Golems (5.1.1); beating them teaches a level 5 spell to a hero with the Wisdom and a spell book; an empty one takes 2 luck until the next battle
+
+### 7.26 Random Objects
+Objects a map maker places without saying which, rolled once as the game starts and saved, so one map plays differently each time. Random maps (9.11) need them too.
+- [ ] 7.26.1 Random resource, and random artifact: any, or a treasure, minor, major or relic; none that the scenario bans or has already placed
+- [ ] 7.26.2 Random monster: any, or of a given level 1-7
+- [ ] 7.26.3 Random town, with its garrison and dwellings to match, and random hero of its player's town type
+- [ ] 7.26.4 Random dwelling: any, or limited to a level or a town type, or of the same type as a given town
+
+---
 
 ## Milestone 8: AI & Opponents
 
@@ -1437,11 +1500,13 @@ In nineteen parts. See `docs/notes/2026-11-10-player-system.md`. The players are
 - [x] 8.1.18 Taverns and other players' town boxes: with no Tavern another player's town shows no garrison, with one its creatures without their sizes, with two or more the size words
 
 ### 8.2 Hot-Seat Multiplayer
-- [ ] Turn transition screen: "Player X's Turn - Press to continue"
-- [ ] Screen hidden during transition (prevent seeing opponent's map)
-- [ ] Each player sees own fog of war
-- [ ] Timer per turn (optional setting)
-- [ ] Victory condition check after each turn
+Several people taking turns at one computer. First "Messages Decided at the Screen" (Future Refactorings), so a message opens only for the player it is for. In six parts:
+- [ ] 8.2.1 More than one human player in a scenario, where red is the only one today: the viewing player changes with the turn, and the resources, lists, fog of war, minimap, Quest Log and frame colour (1.3) with it
+- [ ] 8.2.2 Between turns the map is hidden and a window names the next player, who starts their turn when ready
+- [ ] 8.2.3 A battle between two people: each plays their own side, spells, Retreat and Surrender included
+- [ ] 8.2.4 Losing and winning (8.5) for each person: one who is out drops out and the others play on
+- [ ] 8.2.5 A time limit for each turn, set before the game (9.2.5), which doesn't run in battle
+- [ ] 8.2.6 Giving resources to another player at the Marketplace (6.2), and seeing what the others did through Replay Opponent Turn (10.8.4), as the moves can't be watched while someone else sits at the screen
 
 ### 8.3 AI System - Basics
 In three parts. See `docs/notes/2026-11-13-ai-basics.md`. The roadmap's "AI is thinking..." indicator is dropped: the hourglass is the game's own sign.
@@ -1450,7 +1515,7 @@ In three parts. See `docs/notes/2026-11-13-ai-basics.md`. The roadmap's "AI is t
 - [x] 8.3.3 The hourglass with the player's crest in the info box (moved from 8.1) and the shield over the minimap during a computer player's turn
 
 ### 8.4 AI Decision Making
-In fourteen parts. See `docs/notes/2026-11-15-ai-decision-making.md`. Difficulty levels wait for a scenario setup screen (9.2).
+In nineteen parts, the last five not built yet. See `docs/notes/2026-11-15-ai-decision-making.md`. What the computer does with an object not built yet comes with that object.
 - [x] 8.4.1 Capturing mines and dwellings: a computer hero's targets are resource piles and the mines and dwellings its owner hasn't flagged that it can reach without a fight, the nearest first; flagging a dwelling recruits nothing
 - [x] 8.4.2 Exploration: with nothing to go to, a computer hero walks towards the nearest tile its owner hasn't explored
 - [x] 8.4.3 Town building: each day a computer player builds one building in each town that can, income first, then dwellings, then the rest
@@ -1466,14 +1531,29 @@ In fourteen parts. See `docs/notes/2026-11-15-ai-decision-making.md`. Difficulty
 - [x] 8.4.8c Saving up: a town's building chosen by what it is worth, and its owner saving for it instead of recruiting or paying for an object
 - [x] 8.4.8d Weighing danger and skills: a target in a stronger enemy's reach weighed down rather than left out, a Witch Hut's skill weighed, a hero going back to a town to recruit
 
+- [ ] 8.4.9 Hiring heroes: a computer player hires in its Taverns, at least one when it has none left and more while there is enough to gather, up to a limit; today one that loses its heroes never gets another
+- [ ] 8.4.10 Its heroes together: a computer hero puts on the better of two artifacts, and passes creatures and artifacts to its owner's stronger hero when they meet
+- [ ] 8.4.11 Spending on more than buildings and creatures: trading at the Marketplace for what a building lacks (7.16.1), a spell book and war machines for its main hero (5.11.6), upgrading creatures
+- [ ] 8.4.12 Going after the scenario's own goal (8.5.3), and guarding what would lose it the game
+- [ ] 8.4.13 Difficulty (9.2.4): how carefully it moves near enemies, how often it builds, how many heroes it hires and what it starts with; and its behaviour, Builder, Warrior or Explorer, rolled or set by the scenario. Only the wiki describes these, so check them again when planned
+
 ### 8.5 Victory Conditions
-In six parts. See `docs/notes/2026-11-18-victory-conditions.md`.
+In eight parts, the last two not built yet. See `docs/notes/2026-11-18-victory-conditions.md`.
 - [x] 8.5.1 Defeat all enemies: a player with no town and no hero is out; a computer player's mines and dwellings go neutral and it takes no more turns; the last one out is the player's victory, the player out is their defeat; the game ends with a window to start again
 - [x] 8.5.2 Seven days without a town: the days left told at the start of each turn, then the player is banished
 - [x] 8.5.3 The scenario's victory condition in its JSON: capture a town, defeat a hero, gather resources, find an artifact
 - [x] 8.5.4 The scenario's loss condition: lose a town, lose a hero, time runs out
 - [x] 8.5.5 The end of the game in numbers: on a victory the days taken, the score and the rank
 - [x] 8.5.6 Scenario Info: the Adventure Options button opens the Adventure Options window, and View Scenario Info the Scenario Information screen: the players, the scenario's name, map size and description, its victory and loss conditions, allies and enemies, and the difficulty
+- [ ] 8.5.7 The scenario's other goals: gather creatures of a kind, upgrade a town to a given hall and fort, build a Grail building (7.11), defeat a given monster
+- [ ] 8.5.8 The rest of them: flag every mine (Lighthouses count, 7.10.5), flag every dwelling, bring an artifact to a given town
+
+### 8.6 Teams
+Players on the same side. The scenario sets the teams; the info box's and Scenario Information's Allies rows are there but empty. In four parts, each rule checked when planned:
+- [ ] 8.6.1 Teams in the scenario, shown under Allies; allied heroes and towns can't be attacked, and an ally's town, mines and dwellings aren't captured by walking in
+- [ ] 8.6.2 Shared sight: what one ally explores the others see, and an ally's town box shows all it shows its owner
+- [ ] 8.6.3 The last team in the game wins together (8.5.1), and the scenario's goal counts for the whole team
+- [ ] 8.6.4 Computer players on a team: they don't attack allies or weigh them as a danger
 
 ---
 
@@ -1492,14 +1572,17 @@ Making the engine reusable. Enables portfolio and custom scenarios.
 - [ ] Scenario difficulty rating
 - [ ] Scenario metadata: name, description, author, version
 
-### 9.2 Multiple Scenarios
-- [ ] Start screen / scenario selector
-- [ ] List of available scenarios with preview (name, map size, description)
-- [ ] Load selected scenario
-- [ ] Scenario files in `/scenarios/` directory auto-discovered or listed in manifest
-- [ ] Different scenarios for different purposes (tutorial, game, portfolio)
-- [ ] Difficulty chosen before the game, counted in the score (8.5.5 scores every game as Normal)
-- [ ] Hall of Fame: the best scores, a won game's score entered with the player's name
+### 9.2 Starting a Game
+The way from the page opening to the first turn, in place of going straight into the demo map. In eight parts:
+- [ ] 9.2.1 Main menu: New Game, Load Game, High Scores, Credits and the tutorial; Main Menu in System Options leads back to it, with a question first
+- [ ] 9.2.2 Several scenarios: files in `/scenarios/` listed in a manifest, the chosen one loaded, and saved games loading their own
+- [ ] 9.2.3 Scenario selector: the list with name, size, players and victory and loss conditions, filtered by size (S 36, M 72, L 108, XL 144 tiles a side), and the scenario's card beside it (8.5.6)
+- [ ] 9.2.4 Difficulty: Easy, Normal, Hard, Expert and Impossible, which set the starting resources (3.5), how the computer plays (8.4.13) and the score (8.5.5, today always Normal); on Easy wandering monsters join more readily
+- [ ] 9.2.5 Advanced options: which colours people play, and each player's town, starting hero, starting bonus (a random artifact, 500-1000 gold, or 5-10 wood and ore) and handicap (15% or 30% less at the start and in income), and the turn's time limit (8.2.5); only what the scenario leaves open
+- [ ] 9.2.6 High Scores: the best scores, a won game's score entered with the player's name; campaigns in a list of their own (9.10)
+- [ ] 9.2.7 Maps to play: at least one small and one medium scenario made for playing, beside the demo map, which stays the place where every object can be tried
+- [ ] 9.2.8 Tutorial: a small first scenario that points out the hero, the town and the end turn button the first time each matters
+- [ ] Different scenarios for different purposes (game, portfolio)
 
 ### 9.3 Engine Public API
 - [ ] Clean import surface: `import { createGame } from 'heroes-3-js'`
@@ -1526,19 +1609,19 @@ A decision is saved today as several facts emitted together: recruiting is `fact
 - [ ] `emitAll` stays only for a decision that really is several facts, or goes
 
 ### 9.6 Map Editor (stretch)
-- [ ] Visual in-browser tile editor
-- [ ] Paint terrain types
-- [ ] Place entities with properties
-- [ ] Define terrain passability
-- [ ] Place roads
-- [ ] Set starting conditions
-- [ ] Export to scenario JSON
-- [ ] Import existing scenario for editing
+After the scenario format is settled (9.1). In six parts:
+- [ ] 9.6.1 A new map of a chosen size, with one or two levels; terrain, roads and rivers painted with brushes; saved to and opened from a scenario file
+- [ ] 9.6.2 Placing, moving and deleting objects, showing the tiles each blocks and its entrance; random obstacles filling a brushed area
+- [ ] 9.6.3 Each object's settings: a town's name, buildings and garrison, a hero's skills, artifacts and army, a monster's number and mood, guards and messages
+- [ ] 9.6.4 The players: who may be human or computer, their towns, teams (8.6) and how the computer behaves; the victory and loss conditions (8.5)
+- [ ] 9.6.5 Quests, events, rumours and Pandora's Boxes; heroes, artifacts, spells and skills the scenario bans
+- [ ] 9.6.6 Checking the map (a player with no town or hero, an object that can't be reached), and playing it straight from the editor
 
 ### 9.7 Faster Map Drawing
 The map is about 10,000 elements: a terrain tile per tile (4096 on the demo map), a fog tile per unexplored tile and the roads, each placed with its own CSS `transform`. Whenever something on the map changes (a hero's step, a pile taken), Chrome rebuilds its compositing layers over every one of them; a trace of 8.3.2 put that at about 34 ms a step at 4x CPU slowdown, for the player's walks and the computer's alike.
 - [ ] Terrain, fog and road tiles placed with `left` / `top` instead of `transform`: cut that work to about 11 ms a step in the same trace, with nothing looking different
 - [ ] Measure again on a phone afterwards; if steps still stutter, draw terrain and fog on a canvas instead of one element per tile
+- [ ] Measure with the game's largest map, 144 by 144 on two levels: 41,472 tiles, ten times the demo map. Only what is in view should cost anything to draw; routes, fog and the computer's turn measured as well
 
 ### 9.8 Battle Spells as Data
 Each battle spell with its own way of working is a special case in the code: `canCastInBattle` and `spellTargetSide` list the effects one by one, the battle module branches on them to pick targets, plan the cast and build its fact (`castEarthquake` beside `castSpell`, Teleport's destination, Sacrifice's raised stack), and the cast fact is replayed through another branch per effect (`castSpellOn`, the Earthquake's `wallHits`).
@@ -1551,6 +1634,23 @@ After every step of a battle the battle screen redraws more than changed. A test
 - [ ] Profile one Auto combat battle in the browser first, and fix what takes the most
 - [ ] Likely candidates, from reading the code: the combat log rebuilds every line on each step instead of adding the new ones; all 187 hexes are touched to mark which can be reached, even when the active stack hasn't changed; every stack is redrawn, each looked up in the previous state by a search through the list
 - [ ] The test suite's battle tests and a full Auto combat battle measured before and after
+
+### 9.10 Campaigns
+Scenarios played in order, telling a story. Needs 9.2 and the objects the scenarios use. In five parts:
+- [ ] 9.10.1 The campaign's file: its scenarios, which must be won before which, and the texts before and after each; its progress kept in saved games
+- [ ] 9.10.2 The campaign screen: the regions with the next scenarios lit, the chosen one's card, and a lost scenario played again
+- [ ] 9.10.3 The starting bonus picked before each scenario: a spell, creatures, a building, an artifact, primary skills, a secondary skill or resources
+- [ ] 9.10.4 Heroes carried over: which come along, what they keep (experience, skills, spells, artifacts, creatures) and the highest level they may reach
+- [ ] 9.10.5 The campaign's score, and the first campaign
+
+### 9.11 Random Maps
+A map made by the computer, new each time. After random objects (7.26), and teams (8.6) and the underground (7.21) for the options that need them. In six parts:
+- [ ] 9.11.1 The settings: size, one or two levels, human and computer players, teams, water (none, some, islands) and monster strength (weak, medium, strong); the seed is saved, so the same settings and seed give the same map
+- [ ] 9.11.2 Templates: the zones, how big each is, what it holds and which are joined, and the choice of a template that suits the settings
+- [ ] 9.11.3 The ground: zones laid out and given terrain, mostly the native one of their towns, with obstacles between them and roads between towns and ways through
+- [ ] 9.11.4 What stands on it: towns, a Sawmill and an Ore Pit near each starting town, the other mines, dwellings, treasures by value and Seer's Huts with their artifact on the map
+- [ ] 9.11.5 Guards on the treasures and the ways between zones, by monster strength; water with Shipyards, and the underground with its gates
+- [ ] 9.11.6 Every map checked: every player can reach the others and nothing blocks a starting town; property tests over many seeds
 
 ---
 
@@ -1578,6 +1678,7 @@ Visual and audio excellence. Last mile.
 - [ ] Road sprites overlaid on terrain
 
 ### 10.3 Animations
+First what a battle needs to read well: a stack walking, attacking, shooting, being hit and dying, then the spells. The original's battle animation speeds and switches are 10.8.3.
 - [ ] Hero walking: multi-frame stepping animation
 - [ ] Combat: attack, hit reaction, death per creature type
 - [ ] Spell effects: visual particles/overlays per spell
@@ -1590,6 +1691,7 @@ Visual and audio excellence. Last mile.
 - [ ] The spell book's pages turning when the player turns a page or a bookmark (4.8.1)
 
 ### 10.4 Sound Effects
+In four parts: the player that plays them, with the Effects Volume in System Options, and the buttons and windows; the map (steps, pickups, visits, a new day, week and month); battle (each creature's attack, shot, hit and death, then the spells); towns and the sounds around objects.
 - [ ] Movement: footstep sounds per terrain type
 - [ ] Combat: sword clash, arrow fire, spell cast, creature death
 - [ ] UI: button click, menu open/close, resource pickup ding
@@ -1633,24 +1735,21 @@ The browser keeps the current game after every step. This adds games saved under
 - [ ] 10.7.3c The keys `S`, `L` and `R`, from the map and in System Options
 - [x] 10.7.4 Saves as files: the save and load screens let the player choose this browser or a file, to move a game to another device
 
+### 10.8 Options
+System Options has only music, autosave, saving and loading. Kept in this browser, as the music volume is. In four parts:
+- [ ] 10.8.1 On the map: hero speed (four, the last without animation), enemy speed (three, and not shown), map scroll speed, showing a hero's path before walking it (off walks at once), and the end-turn reminder (4.5.7) on or off
+- [ ] 10.8.2 Quick Combat: a battle played by the computer for both sides, showing only its results
+- [ ] 10.8.3 Combat Options, in battle: animation speed; what Auto combat plays for the player (creatures, spells, Catapult, Ballista, First Aid Tent); the hex grid, the range of the stack's movement and the cursor's shadow shown or not; what hovering a creature tells; the spell book's page turning (10.3)
+- [ ] 10.8.4 Replay Opponent Turn, in Adventure Options: shows again what the player could see of the others' moves since their own last turn
+
 ---
 
 ## Future
 
 Bigger features with no priority yet, kept here so they aren't forgotten. None is in the work order; each gets planned into a milestone when its time comes.
 
-- **Main menu**: New Game, Load Game, High Scores, Credits and Quit before the adventure map, instead of starting straight into the demo map
-- **Scenario selection**: picking a map from a list with its size, description, players and victory conditions (9.2)
-- **New game setup**: choosing difficulty, which colours are human or computer, each player's town, starting hero and starting bonus (gold, an artifact or a resource) before the game starts
-- **Saving and loading games**: named save slots, an autosave each day, loading from a list (10.7)
-- **Campaigns**: a series of scenarios played in order, with a story text before each and the hero, their skills, spells, artifacts or creatures carried over to the next one
-- **Map generation**: random maps from a template (size, players, water, monster strength), with zones, towns, mines, treasures and guards placed by the generator
-- **Map editor**: drawing terrain and roads and placing objects in the browser, saved as a scenario (9.6)
 - **Internationalization**: every text the player sees (messages, names, descriptions) from a translation file, a language picked in the options; the game's data files keep ids, not texts
-- **Options**: walk speed, computer players' speed, battle speed, music and sound volume, whether to show the computer players' moves, remembered between sessions
-- **High scores**: a score for each won scenario from the days taken and difficulty, kept in a list
 - **Replays**: watching a finished game again from its saved facts, since the game is already rebuilt from them
-- **Tutorial**: a small first scenario that points out the hero, the town and the end turn button the first time each matters
 - **Offline and installable**: the site as a Progressive Web App, playable without a network once loaded
 - **Pickups in the side panel**: bonus objects that show what they give in the side panel's "Resources found" box instead of a message, chosen in the object's data (`game/data/bonus-objects.json`), so moving an object there needs no code (the Campfire, if the game does it that way)
 - **Online multiplayer**: other players' turns from another browser, after hot-seat (8.2), by sending the facts each turn makes
@@ -1769,7 +1868,7 @@ First: the game state store, steps 1 to 4 of `docs/notes/2026-10-25-game-state-s
 69c. Clicking the other buildings on the town picture (6.3.5): a building with no screen of its own shows its description; see `docs/notes/2026-12-03-town-picture-building-clicks.md`
 
 ### Phase 8 - "Full Maps"
-What most real maps use and the roadmap had not planned. The data-only objects come first, as they need little code.
+What most real maps use. The data-only objects come first, as they need little code.
 
 70. Pickups (7.12) and signs (7.20)
 71. Creature banks (7.13): the guards' battle and the treasure, then each bank as data
@@ -1783,7 +1882,26 @@ What most real maps use and the roadmap had not planned. The data-only objects c
 79. Weekly events (7.23) and tavern rumours (6.2)
 80. Map events (7.22), in six parts: one-time events, repeating events and events for some players, event tiles, guarded event tiles, computer heroes on guarded event tiles, town events
 81. Kingdom Overview screen (2.6), in seven parts: the heroes, what their rows explain, their artifacts, the towns, mines and income, controlled locations, rearranging
-82. Underground level (7.21), with the Subterranean Gate (7.9)
+82. Underground level (7.21), in six parts, with the Subterranean Gate (7.9)
+
+### Phase 9 - "The Whole Original"
+What the original game has and no phase above plans. Computer players and starting a game come first, as every game played needs them; then the content, by how often maps use it; then what is built on top of all of it.
+
+83. Computer players' hiring and spending (8.4.9 to 8.4.11)
+84. Starting a game (9.2, first named in 52), in eight parts, with difficulty (8.4.13)
+85. Options (10.8), in four parts
+86. Garrison heroes (6.4.1 to 6.4.4)
+87. Neutral creatures (5.1.1 to 5.1.4) and their dwellings (7.4.5, 7.4.6)
+88. The missing artifacts (7.8.8 to 7.8.16), in nine parts
+89. The missing battle spells (5.8.1 to 5.8.9)
+90. Scholar and Pyramid (7.25), the map's Freelancer's Guild and Tavern (7.16.11, 7.16.12)
+91. Magical terrains (7.24), in five parts
+92. The other victory conditions (8.5.7, 8.5.8), and the computer going after the goal (8.4.12)
+93. Random objects (7.26), in four parts
+94. Teams (8.6), in four parts
+95. Hot-seat (8.2, first named in 62), in six parts
+96. Random maps (9.11), in six parts, after faster map drawing for the largest maps (67)
+97. Campaigns (9.10), in five parts
 
 ---
 
