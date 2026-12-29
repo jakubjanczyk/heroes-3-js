@@ -1594,10 +1594,11 @@ The way from the page opening to the first turn, in place of going straight into
 - [ ] Lifecycle: start, pause, resume, destroy
 
 ### 9.4 Quieter Event Bus
-Moving the mouse across a few tiles sends dozens of events. For each new tile there are three: `ui.tile.hovered`, then `command.route.requested` and `fact.route.planned` (with the whole path), sent so the cursor can count the days to the tile. The cursor asks again after every hero step and every change to movement points. None of these describe something that happened in the game, and they swamp the bus events panel.
-- [ ] The cursor plans the route to the hovered tile itself: the route planning in `game/systems/movement-system.js` becomes a shared helper used by both the movement module and the cursor, which already tracks the hero's tile, the map and what is still on it
-- [ ] A hover sends only `ui.tile.hovered`, once per tile; `command.route.requested` / `fact.route.planned` stay for clicks
-- [ ] `fact.route.planned` is not saved, so it is not a fact: rename it (e.g. `ui.route.planned`) or drop it once only clicks use it
+See `docs/notes/2026-12-29-quieter-event-bus.md`.
+- [x] The cursor plans the route to the hovered tile itself, with the helper the movement module uses (`game/systems/hero-routes.js`)
+- [x] A hover sends only `ui.tile.hovered`, once per tile
+- [ ] A click plans its route in the selection module too: `command.route.requested` and `fact.route.planned` go, and a click on a tile with no route sends `ui.unreachableTile.clicked`, which opens the player's own Shipyard
+- [ ] A hero hired when the player has no other hero can walk (found while planning this: today they are stuck, also after a reload)
 
 ### 9.5 One Fact per Decision
 A decision is saved today as several facts emitted together: recruiting is `fact.resources.spent`, `fact.town.creatures.recruited` and `fact.town.garrison.changed`. The log then follows how the game state is split up instead of what the player did. Instead, each decision is saved as one fact naming everything that happened, and each slice of the game state works out its own part, as `fact.turn.ended` already pays income and grows creatures. Facts never cause other facts: a fact a listener emits on hearing another would be paid twice on replay, or have to be re-emitted on every reload. See `docs/notes/2026-10-25-game-state-store.md`.
