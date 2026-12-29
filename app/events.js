@@ -10,7 +10,6 @@ export const APP_COMMAND_HERO_TELEPORT_REQUESTED = 'command.hero.teleport.reques
 export const APP_COMMAND_OBJECT_REVISIT_REQUESTED = 'command.object.revisit.requested'
 export const APP_COMMAND_MOVE_CONTINUE_REQUESTED = 'command.move.continue.requested'
 export const APP_COMMAND_MOVE_STOP_REQUESTED = 'command.move.stop.requested'
-export const APP_COMMAND_ROUTE_REQUESTED = 'command.route.requested'
 export const APP_COMMAND_TURN_SPEND_MOVEMENT_POINTS_REQUESTED =
   'command.turn.spendMovementPoints.requested'
 export const APP_COMMAND_RESET_SESSION_REQUESTED = 'command.session.reset.requested'
@@ -41,7 +40,6 @@ export const APP_FACT_HERO_MOVED = 'fact.hero.moved'
 export const APP_FACT_HERO_SELECTED = 'fact.hero.selected'
 export const APP_FACT_HERO_SLEPT = 'fact.hero.slept'
 export const APP_FACT_HERO_WOKE = 'fact.hero.woke'
-export const APP_FACT_ROUTE_PLANNED = 'fact.route.planned'
 export const APP_FACT_MOVEMENT_POINTS_CHANGED = 'fact.hero.movementPoints.changed'
 // `player` is whose hero made a monster leave the map, beaten, fled or joined.
 export const APP_FACT_ENTITY_REMOVED = 'fact.entity.removed'
@@ -94,6 +92,8 @@ export const APP_UI_HERO_SELECTED = 'ui.hero.selected'
 export const APP_UI_CENTER_ON_SELECTION_REQUESTED = 'ui.centerOnSelection.requested'
 // The player clicked the selected hero on the map, when the map takes clicks.
 export const APP_UI_SELECTED_HERO_CLICKED = 'ui.selectedHero.clicked'
+// The player clicked a tile the selected hero has no route to, and no other hero of theirs is there.
+export const APP_UI_UNREACHABLE_TILE_CLICKED = 'ui.unreachableTile.clicked'
 // The map waits for the player to pick a tile for `spellId`, until the aim ends.
 export const APP_UI_MAP_AIMING_STARTED = 'ui.mapAiming.started'
 export const APP_UI_MAP_AIMING_ENDED = 'ui.mapAiming.ended'

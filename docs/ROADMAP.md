@@ -1597,8 +1597,8 @@ The way from the page opening to the first turn, in place of going straight into
 See `docs/notes/2026-12-29-quieter-event-bus.md`.
 - [x] The cursor plans the route to the hovered tile itself, with the helper the movement module uses (`game/systems/hero-routes.js`)
 - [x] A hover sends only `ui.tile.hovered`, once per tile
-- [ ] A click plans its route in the selection module too: `command.route.requested` and `fact.route.planned` go, and a click on a tile with no route sends `ui.unreachableTile.clicked`, which opens the player's own Shipyard
-- [ ] A hero hired when the player has no other hero can walk (found while planning this: today they are stuck, also after a reload)
+- [x] A click plans its route in the selection module too: `command.route.requested` and `fact.route.planned` go, and a click on a tile with no route sends `ui.unreachableTile.clicked`, which opens the player's own Shipyard
+- [x] A hero hired when the player has no other hero can walk
 
 ### 9.5 One Fact per Decision
 A decision is saved today as several facts emitted together: recruiting is `fact.resources.spent`, `fact.town.creatures.recruited` and `fact.town.garrison.changed`. The log then follows how the game state is split up instead of what the player did. Instead, each decision is saved as one fact naming everything that happened, and each slice of the game state works out its own part, as `fact.turn.ended` already pays income and grows creatures. Facts never cause other facts: a fact a listener emits on hearing another would be paid twice on replay, or have to be re-emitted on every reload. See `docs/notes/2026-10-25-game-state-store.md`.

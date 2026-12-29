@@ -14,12 +14,10 @@ import {
   APP_COMMAND_MOVE_REQUESTED,
   APP_COMMAND_MOVE_STOP_REQUESTED,
   APP_COMMAND_OBJECT_REVISIT_REQUESTED,
-  APP_COMMAND_ROUTE_REQUESTED,
   APP_COMMAND_TURN_SPEND_MOVEMENT_POINTS_REQUESTED,
   APP_FACT_HERO_MOVED,
   APP_FACT_MOVE_FINISHED,
   APP_FACT_MOVE_STARTED,
-  APP_FACT_ROUTE_PLANNED,
   APP_FACT_WORLD_READY
 } from '../events.js'
 import { defineModule } from './shared/module-runtime.js'
@@ -202,14 +200,6 @@ export const registerMovementModule = defineModule(
           }
         },
         {
-          type: APP_COMMAND_ROUTE_REQUESTED,
-          handler: (event) => {
-            const tile = event.detail?.tile
-            const path = tile ? movement.planRoute(tile) : null
-            emit(APP_FACT_ROUTE_PLANNED, { tile, path })
-          }
-        },
-        {
           type: APP_COMMAND_HERO_TELEPORT_REQUESTED,
           handler: (event) => teleport(event.detail)
         },
@@ -230,7 +220,6 @@ export const registerMovementModule = defineModule(
     phase: 'domain',
     consumes: [
       APP_FACT_WORLD_READY,
-      APP_COMMAND_ROUTE_REQUESTED,
       APP_COMMAND_MOVE_REQUESTED,
       APP_COMMAND_MOVE_STOP_REQUESTED,
       APP_COMMAND_HERO_TELEPORT_REQUESTED,
@@ -238,7 +227,6 @@ export const registerMovementModule = defineModule(
     ],
     produces: [
       APP_COMMAND_TURN_SPEND_MOVEMENT_POINTS_REQUESTED,
-      APP_FACT_ROUTE_PLANNED,
       APP_FACT_MOVE_STARTED,
       APP_FACT_HERO_MOVED,
       APP_FACT_MOVE_FINISHED

@@ -2,7 +2,7 @@
 
 Roadmap 9.4, work order 64. A click on the map plans its route where it is needed instead of through two events, and a hero hired when the player has no other can walk.
 
-Planned, waiting for approval.
+Built 2026-12-29.
 
 ## What was already done
 

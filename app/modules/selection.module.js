@@ -18,7 +18,6 @@ import {
   APP_COMMAND_HERO_WAKE_REQUESTED,
   APP_COMMAND_MOVE_CONTINUE_REQUESTED,
   APP_COMMAND_MOVE_REQUESTED,
-  APP_COMMAND_ROUTE_REQUESTED,
   APP_COMMAND_TILE_CLICKED,
   APP_FACT_HERO_MOVED,
   APP_FACT_HERO_SELECTED,
@@ -29,7 +28,6 @@ import {
   APP_FACT_MOVEMENT_POINTS_CHANGED,
   APP_FACT_PREVIEW_CLEARED,
   APP_FACT_PREVIEW_TARGET_SELECTED,
-  APP_FACT_ROUTE_PLANNED,
   APP_FACT_TURN_ENDED,
   APP_FACT_WORLD_READY,
   APP_UI_ADVENTURE_MAP_UNCOVERED,
@@ -38,7 +36,8 @@ import {
   APP_UI_INTERACTION_MODAL_OPENED,
   APP_UI_PREVIEW_UPDATED,
   APP_UI_SELECTED_HERO_CLICKED,
-  APP_UI_SYSTEM_OPTIONS_CLOSED
+  APP_UI_SYSTEM_OPTIONS_CLOSED,
+  APP_UI_UNREACHABLE_TILE_CLICKED
 } from '../events.js'
 import { defineModule } from './shared/module-runtime.js'
 
@@ -58,7 +57,7 @@ export const registerSelectionModule = defineModule(
       getState: state.get
     })
     let isWorldReady = false
-    let requestedTile = null
+    let routePlanner = null
     // Each hero keeps the route planned for them while another hero is selected.
     const routesByHeroId = new Map()
     let isHeroDeselected = false
@@ -204,8 +203,23 @@ export const registerSelectionModule = defineModule(
         return
       }
 
-      requestedTile = tile
-      emit(APP_COMMAND_ROUTE_REQUESTED, { tile })
+      const path = routePlanner.planRoute(tile)
+      if (path) {
+        emit(APP_FACT_PREVIEW_TARGET_SELECTED, { heroId: selectedHeroId(), tile, path })
+        return
+      }
+      clickUnreachableTile(tile)
+    }
+
+    // Another of the player's heroes the selected one can't get to is selected instead.
+    function clickUnreachableTile(tile) {
+      const otherHeroId = otherOwnHeroAt(tile)
+      if (otherHeroId) {
+        requestSelectHero(otherHeroId)
+        return
+      }
+      requestClearRoute()
+      emit(APP_UI_UNREACHABLE_TILE_CLICKED, { tile })
     }
 
     function followStep(heroId, to) {
@@ -245,6 +259,7 @@ export const registerSelectionModule = defineModule(
           type: APP_FACT_WORLD_READY,
           handler: (event) => {
             heroRoutes.onWorldReady(event.detail)
+            routePlanner = heroRoutes.createMovementSystem()
             isWorldReady = true
             isHeroDeselected = false
             routesByHeroId.clear()
@@ -279,29 +294,6 @@ export const registerSelectionModule = defineModule(
           type: APP_COMMAND_MOVE_CONTINUE_REQUESTED,
           handler: () => {
             requestMove()
-          }
-        },
-        {
-          type: APP_FACT_ROUTE_PLANNED,
-          handler: (event) => {
-            const { tile, path } = event.detail ?? {}
-            if (!requestedTile || !sameTile(requestedTile, tile)) {
-              return
-            }
-
-            requestedTile = null
-            // Another of the player's heroes the selected one can't get to is selected instead.
-            const otherHeroId = path ? null : otherOwnHeroAt(tile)
-            if (otherHeroId) {
-              requestSelectHero(otherHeroId)
-              return
-            }
-            if (!path) {
-              requestClearRoute()
-              return
-            }
-
-            emit(APP_FACT_PREVIEW_TARGET_SELECTED, { heroId: selectedHeroId(), tile, path })
           }
         },
         {
@@ -390,7 +382,6 @@ export const registerSelectionModule = defineModule(
       APP_COMMAND_HERO_SLEEP_REQUESTED,
       APP_COMMAND_HERO_WAKE_REQUESTED,
       APP_COMMAND_MOVE_CONTINUE_REQUESTED,
-      APP_FACT_ROUTE_PLANNED,
       APP_FACT_TURN_ENDED,
       APP_FACT_MOVE_STARTED,
       APP_FACT_HERO_MOVED,
@@ -408,9 +399,9 @@ export const registerSelectionModule = defineModule(
       APP_FACT_HERO_SLEPT,
       APP_FACT_HERO_WOKE,
       APP_COMMAND_MOVE_REQUESTED,
-      APP_COMMAND_ROUTE_REQUESTED,
       APP_UI_PREVIEW_UPDATED,
       APP_UI_SELECTED_HERO_CLICKED,
+      APP_UI_UNREACHABLE_TILE_CLICKED,
       APP_FACT_PREVIEW_TARGET_SELECTED,
       APP_FACT_PREVIEW_CLEARED
     ]
