@@ -21,24 +21,11 @@ import {
   APP_UI_SAVED_GAMES_LIST_FAILED,
   APP_UI_SAVED_GAMES_LISTED
 } from './events.js'
+import { readPreference, writePreference } from './preferences.js'
 import { savedGameFileName, savedGameFromText, savedGameToText } from './saved-game-file.js'
 
 const AUTOSAVE_NAME = 'AUTOSAVE'
 const AUTOSAVE_STORAGE_KEY = 'heroes-3-js.autosave'
-
-function readAutosavePreference(storage) {
-  try {
-    return storage?.getItem(AUTOSAVE_STORAGE_KEY) !== 'false'
-  } catch {
-    return true
-  }
-}
-
-function writeAutosavePreference(storage, enabled) {
-  try {
-    storage?.setItem(AUTOSAVE_STORAGE_KEY, String(enabled))
-  } catch {}
-}
 
 export function setupSavedGamesListeners({
   appBus,
@@ -50,7 +37,7 @@ export function setupSavedGamesListeners({
   storage = null
 }) {
   let scenarioName = ''
-  let isAutosaveEnabled = readAutosavePreference(storage)
+  let isAutosaveEnabled = readPreference(storage, AUTOSAVE_STORAGE_KEY) !== 'false'
 
   async function list() {
     let games = []
@@ -119,7 +106,7 @@ export function setupSavedGamesListeners({
 
   function toggleAutosave() {
     isAutosaveEnabled = !isAutosaveEnabled
-    writeAutosavePreference(storage, isAutosaveEnabled)
+    writePreference(storage, AUTOSAVE_STORAGE_KEY, isAutosaveEnabled)
     appBus.emit(APP_UI_AUTOSAVE_STATE_CHANGED, { enabled: isAutosaveEnabled })
   }
 

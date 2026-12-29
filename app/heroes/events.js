@@ -1,7 +1,7 @@
 // The selected hero digs for the Grail where they stand.
 export const APP_COMMAND_HERO_DIG_REQUESTED = 'command.hero.dig.requested'
 export const APP_COMMAND_END_TURN_REQUESTED = 'command.turn.end.requested'
-export const APP_COMMAND_MUSIC_TOGGLE_REQUESTED = 'command.music.toggle.requested'
+export const APP_COMMAND_MUSIC_VOLUME_REQUESTED = 'command.music.volume.requested'
 export const APP_COMMAND_HERO_EXPERIENCE_GAIN_REQUESTED = 'command.hero.experience.gain.requested'
 export const APP_COMMAND_HERO_DISMISS_REQUESTED = 'command.hero.dismiss.requested'
 export const APP_COMMAND_HERO_STACK_MOVE_REQUESTED = 'command.hero.stackMove.requested'
@@ -183,6 +183,7 @@ export const APP_FACT_MINE_GUARDS_CHANGED = 'fact.mine.guards.changed'
 export const APP_FACT_MINE_GARRISON_CHANGED = 'fact.mine.garrison.changed'
 export const APP_FACT_GARRISON_CAPTURED = 'fact.garrison.captured'
 export const APP_FACT_GARRISON_CREATURES_CHANGED = 'fact.garrison.creatures.changed'
+export const APP_FACT_SHIPYARD_FLAGGED = 'fact.shipyard.flagged'
 export const APP_FACT_DWELLING_FLAGGED = 'fact.dwelling.flagged'
 export const APP_FACT_DWELLING_CREATURES_RECRUITED = 'fact.dwelling.creatures.recruited'
 export const APP_FACT_DWELLING_GUARDS_CHANGED = 'fact.dwelling.guards.changed'
@@ -329,6 +330,7 @@ export const HEROES_SAVED_FACT_TYPES = Object.freeze([
   APP_FACT_MINE_GARRISON_CHANGED,
   APP_FACT_GARRISON_CAPTURED,
   APP_FACT_GARRISON_CREATURES_CHANGED,
+  APP_FACT_SHIPYARD_FLAGGED,
   APP_FACT_DWELLING_FLAGGED,
   APP_FACT_DWELLING_CREATURES_RECRUITED,
   APP_FACT_DWELLING_GUARDS_CHANGED,

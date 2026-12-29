@@ -120,12 +120,12 @@ describe('adventure HUD behavior', () => {
   })
 
   describe('system options', () => {
-    test('given the adventure map when the player clicks System options then a popup with Music and Reset opens', async () => {
+    test('given the adventure map when the player clicks System options then a popup with Music Volume and Reset opens', async () => {
       const { user } = await setupMovementBehaviorApp()
 
       const systemOptions = await openSystemOptions(user)
 
-      expect(within(systemOptions).getByRole('button', { name: 'Music: Off' })).toBeTruthy()
+      expect(within(systemOptions).getByRole('slider', { name: 'Music Volume' })).toBeTruthy()
       expect(within(systemOptions).getByRole('button', { name: 'Reset' })).toBeTruthy()
     })
 

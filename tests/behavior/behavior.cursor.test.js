@@ -30,6 +30,7 @@ import {
   aResource,
   aResourceGenerator,
   aScenario,
+  aShipyard,
   aTown,
   aTreasureChest
 } from './builders.js'
@@ -42,7 +43,8 @@ const gameDefinitions = {
   towns: readGameData('towns.json'),
   mines: readGameData('mines.json'),
   dwellings: readGameData('dwellings.json'),
-  resourceGenerators: readGameData('resource-generators.json')
+  resourceGenerators: readGameData('resource-generators.json'),
+  shipyards: readGameData('shipyards.json')
 }
 
 async function setupApp(scenario) {
@@ -392,6 +394,67 @@ describe('adventure map cursor behavior', () => {
     await hoverTile(user, 1, 0)
 
     expect(getMapCursor()).toBe('move')
+  })
+
+  describe('a Shipyard', () => {
+    const SIDE = { x: 1, y: 1 }
+    const ENTRANCE = { x: 2, y: 1 }
+
+    const aShipyardScenario = (shipyard, { rockRow = 9 } = {}) =>
+      aScenario()
+        .withSize(5, 8)
+        .withTiles(new Array(5 * 8).fill(GRASS).fill(ROCK, rockRow * 5, rockRow * 5 + 5))
+        .withEntities(
+          aHero().at(4, 3),
+          shipyard.at(ENTRANCE.x, ENTRANCE.y),
+          aTown().named('Whitemoon').ownedByPlayer().at(2, 7)
+        )
+
+    test("given the player's own Shipyard when the mouse is over its side then the cursor is the ship", async () => {
+      const { user } = await setupApp(aShipyardScenario(aShipyard().ownedBy('red')))
+
+      await hoverTile(user, SIDE.x, SIDE.y)
+
+      expect(getMapCursor()).toBe('sail')
+    })
+
+    test("given the player's own Shipyard the hero can't get to when the mouse is over its entrance then the cursor is the ship", async () => {
+      const { user } = await setupApp(aShipyardScenario(aShipyard().ownedBy('red'), { rockRow: 2 }))
+
+      await hoverTile(user, ENTRANCE.x, ENTRANCE.y)
+
+      expect(getMapCursor()).toBe('sail')
+    })
+
+    test("given the player's own Shipyard the hero can get to when the mouse is over its entrance then the cursor is the rearing horse", async () => {
+      const { user } = await setupApp(aShipyardScenario(aShipyard().ownedBy('red')))
+
+      await hoverTile(user, ENTRANCE.x, ENTRANCE.y)
+
+      expect(getMapCursor()).toBe('visit')
+    })
+
+    test.each([
+      { owner: 'an enemy', shipyard: aShipyard().ownedBy('blue') },
+      { owner: 'nobody', shipyard: aShipyard() }
+    ])('given a Shipyard of $owner when the mouse is over its side then the cursor is the arrow', async ({
+      shipyard
+    }) => {
+      const { user } = await setupApp(aShipyardScenario(shipyard))
+
+      await hoverTile(user, SIDE.x, SIDE.y)
+
+      expect(getMapCursor()).toBe('arrow')
+    })
+
+    test("given a town is selected when the mouse is over the player's own Shipyard then the cursor is the arrow", async () => {
+      const { user } = await setupApp(aShipyardScenario(aShipyard().ownedBy('red')))
+      await user.click(getTownInTownList('Whitemoon'))
+
+      await hoverTile(user, SIDE.x, SIDE.y)
+
+      expect(getMapCursor()).toBe('arrow')
+    })
   })
 
   describe('boats', () => {

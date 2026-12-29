@@ -383,6 +383,10 @@ export function getTreasureChestEntity(entityId = 'chest-1') {
   return document.querySelector(`.entity--treasure-chest[data-entity-id="${entityId}"]`)
 }
 
+export function getShipyardEntity(entityId = 'shipyard-1') {
+  return document.querySelector(`.entity--shipyard[data-entity-id="${entityId}"]`)
+}
+
 // Holds the right mouse button down over a map tile, which opens the info popup.
 export async function holdRightButtonOn(user, x, y) {
   await user.pointer({ keys: '[MouseRight>]', ...pointerOverTile(x, y) })
@@ -412,6 +416,33 @@ export async function holdMouseOverMap(x, y) {
   const viewport = document.querySelector('.viewport')
   const effectsLayer = document.querySelector('.effects-layer')
   viewport.dispatchEvent(new window.MouseEvent('mouseenter'))
+  effectsLayer.dispatchEvent(
+    new window.MouseEvent('mousemove', { bubbles: true, clientX: x, clientY: y })
+  )
+  await waitMs(360)
+}
+
+function pointerEventAt(type, pointerType, x, y) {
+  const event = new window.MouseEvent(type, { bubbles: true, clientX: x, clientY: y })
+  Object.defineProperty(event, 'pointerType', { value: pointerType })
+  return event
+}
+
+export async function tapMap(x, y) {
+  const viewport = document.querySelector('.viewport')
+  const effectsLayer = document.querySelector('.effects-layer')
+  effectsLayer.dispatchEvent(pointerEventAt('pointerdown', 'touch', x, y))
+  effectsLayer.dispatchEvent(pointerEventAt('pointerup', 'touch', x, y))
+  viewport.dispatchEvent(new window.MouseEvent('mouseenter'))
+  effectsLayer.dispatchEvent(
+    new window.MouseEvent('mousemove', { bubbles: true, clientX: x, clientY: y })
+  )
+  await waitMs(360)
+}
+
+export async function moveMouseBackOverMap(x, y) {
+  const effectsLayer = document.querySelector('.effects-layer')
+  effectsLayer.dispatchEvent(pointerEventAt('pointermove', 'mouse', x, y))
   effectsLayer.dispatchEvent(
     new window.MouseEvent('mousemove', { bubbles: true, clientX: x, clientY: y })
   )

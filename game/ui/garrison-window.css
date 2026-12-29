@@ -1,5 +1,6 @@
 .garrison-window {
-  --garrison-cell: min(4.25rem, 10.5vw, 21vh);
+  /* Eight cells and what is around them fit across the screen. */
+  --garrison-cell: min(4.25rem, calc((100vw - 6.5rem) / 8), 21vh);
 
   display: grid;
   justify-items: center;
