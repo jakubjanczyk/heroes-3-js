@@ -1,4 +1,4 @@
-// The selected hero digs for the Grail where they stand.
+// The selected hero, or the active player's `heroId`, digs for the Grail where they stand.
 export const APP_COMMAND_HERO_DIG_REQUESTED = 'command.hero.dig.requested'
 export const APP_COMMAND_END_TURN_REQUESTED = 'command.turn.end.requested'
 export const APP_COMMAND_MUSIC_VOLUME_REQUESTED = 'command.music.volume.requested'
@@ -64,6 +64,8 @@ export const APP_COMMAND_TOWN_LEAVE_REQUESTED = 'command.town.leave.requested'
 export const APP_COMMAND_TOWN_OPEN_REQUESTED = 'command.town.open.requested'
 export const APP_COMMAND_TOWN_BUILD_REQUESTED = 'command.town.build.requested'
 export const APP_COMMAND_TOWN_HALL_OPEN_REQUESTED = 'command.town.hall.open.requested'
+// The hero standing in the town makes it the Grail's home.
+export const APP_COMMAND_TOWN_GRAIL_HOME_REQUESTED = 'command.town.grailHome.requested'
 export const APP_COMMAND_TOWN_RECRUIT_REQUESTED = 'command.town.recruit.requested'
 export const APP_COMMAND_DWELLING_RECRUIT_REQUESTED = 'command.dwelling.recruit.requested'
 // A hero entered a bonus object or a resource generator.

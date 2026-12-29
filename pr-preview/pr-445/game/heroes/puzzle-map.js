@@ -76,18 +76,29 @@ function terrainsAround({ tile, cross, map }) {
   })
 }
 
+const uncoveredPiecesOf = ({ visited, obelisks }) =>
+  PIECES_IN_ORDER.slice(0, uncoveredPieceCount(visited, obelisks))
+
+const crossOf = ({ crossOffset }) => ({
+  column: MIDDLE.column + crossOffset.x,
+  row: MIDDLE.row + crossOffset.y
+})
+
+export function isCrossUncovered({ grail, visited, obelisks }) {
+  return (
+    grail !== null && uncoveredPiecesOf({ visited, obelisks }).includes(pieceOver(crossOf(grail)))
+  )
+}
+
 export function puzzleMap({ grail, map, visited, obelisks }) {
-  const uncoveredPieces = PIECES_IN_ORDER.slice(0, uncoveredPieceCount(visited, obelisks))
+  const uncoveredPieces = uncoveredPiecesOf({ visited, obelisks })
   if (!grail) {
     return { terrains: [], uncoveredPieces, cross: null }
   }
-  const cross = {
-    column: MIDDLE.column + grail.crossOffset.x,
-    row: MIDDLE.row + grail.crossOffset.y
-  }
+  const cross = crossOf(grail)
   return {
     terrains: terrainsAround({ tile: grail.tile, cross, map }),
     uncoveredPieces,
-    cross: uncoveredPieces.includes(pieceOver(cross)) ? cross : null
+    cross: isCrossUncovered({ grail, visited, obelisks }) ? cross : null
   }
 }
