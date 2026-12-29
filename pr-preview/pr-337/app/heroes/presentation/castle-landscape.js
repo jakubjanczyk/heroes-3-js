@@ -1,4 +1,4 @@
-import { foreground, sites } from './castle-sites.js'
+import { cardTiles, foreground, sites } from './castle-sites.js'
 
 // The ends of each span lie inside both versions of the towers.
 // Left, top, width and height in town coordinates.
@@ -34,7 +34,6 @@ function baseSite(id) {
 }
 
 // Follow the exposed rock and treetops in the valley's 1000 × 468 coordinates.
-// Only the town buttons sit behind the hillside. The portraits stay whole.
 const ridge = [
   194.0, 135.0, 210.0, 136.0, 214.5, 139.5, 219.5, 147.0, 225.0, 159.0, 228.5, 160.0, 231.5, 162.5,
   234.5, 160.5, 238.5, 162.0, 242.5, 165.5, 246.0, 168.5, 250.0, 168.0, 253.0, 166.5, 255.0, 165.5,
@@ -92,6 +91,10 @@ function hillsideClip(edge, left, top, width, height) {
 export function castleGround(buildings, visible) {
   const active = visible.map(({ buildingId }) => buildingId)
   connectTowers(buildings.parentElement.querySelector('.castle-landscape'), active)
+  addForeground(buildings)
+}
+
+function addForeground(buildings) {
   for (const [kind, [left, top, width, height, depth]] of Object.entries(foreground)) {
     const layer = terrainLayer(buildings.ownerDocument, kind, left, top, width, height)
     layer.style.zIndex = String(depth)
@@ -113,17 +116,59 @@ export function castleBuilding(document, buildingId, x, y) {
     button.style.top = `${y * 1.25}px`
     return button
   }
+  return placeBuilding(button, art)
+}
+
+function placeBuilding(element, art) {
   const [center, ground, width, height] = sites[art]
   const left = Math.round(center - width / 2)
   const top = ground - height
   const edge = hillside[art === 'CITADEL' ? 'FORT' : baseSite(art)]
-  button.dataset.castleArt = art
-  button.style.clipPath = hillsideClip(edge, left, top, width, height)
-  button.style.zIndex = String(art === 'BROTHERHOOD_OF_THE_SWORD' ? sites.TAVERN[1] - 1 : ground)
-  button.style.left = `${left}px`
-  button.style.top = `${top}px`
-  button.style.setProperty('--site-width', `${width}px`)
-  return button
+  element.dataset.castleArt = art
+  element.style.clipPath = hillsideClip(edge, left, top, width, height)
+  element.style.zIndex = String(art === 'BROTHERHOOD_OF_THE_SWORD' ? sites.TAVERN[1] - 1 : ground)
+  element.style.left = `${left}px`
+  element.style.top = `${top}px`
+  element.style.setProperty('--site-width', `${width}px`)
+  return element
+}
+
+export function castlePortrait(document, site) {
+  const view = document.createElement('span')
+  view.className = 'castle-backdrop'
+  const layer = (id) => placeBuilding(document.createElement('span'), id)
+  view.append(layer(site))
+  const [center, ground, width, height] = sites[site]
+  const [streetLeft, streetTop] = foreground.STREET
+  if (center + width / 2 > streetLeft && ground >= streetTop) addForeground(view)
+  // The Brotherhood banner shares the Tavern's roof in the town.
+  const inn = site === 'BROTHERHOOD_OF_THE_SWORD'
+  if (inn) view.append(layer('VILLAGE_HALL'), layer('TAVERN'))
+  const [focus, base, span] = inn ? sites.TAVERN : sites[site]
+  framePlot(view, focus, base, span, base - ground + height)
+  return view
+}
+
+function framePlot(view, center, ground, width, height) {
+  view.style.setProperty('--plot-center', `${center}px`)
+  view.style.setProperty('--plot-ground', `${ground}px`)
+  view.style.setProperty('--plot-width', `${width}px`)
+  view.style.setProperty('--plot-height', `${height}px`)
+
+  // Allow for a wide Fort strip and a nearly square information panel.
+  // Both share the same 50% horizontal and 90% vertical anchor.
+  const cropWidth = Math.min(1000, Math.max(width * 1.2, height * 6.25))
+  const cropHeight = Math.min(468, Math.max(width * 1.5, height * 1.3))
+  const left = Math.max(0, Math.min(center - cropWidth / 2, 1000 - cropWidth))
+  const top = Math.max(0, Math.min(ground - cropHeight * 0.9, 468 - cropHeight))
+  view.style.setProperty('--crop-width', `${cropWidth}px`)
+  view.style.setProperty('--crop-height', `${cropHeight}px`)
+  for (const { id, x, y, w, h } of cardTiles) {
+    if (x + w <= left || x >= left + cropWidth || y + h <= top || y >= top + cropHeight) continue
+    const tile = view.ownerDocument.createElement('span')
+    tile.dataset.castleTile = id
+    view.append(tile)
+  }
 }
 
 export function castlePicture(document, name) {

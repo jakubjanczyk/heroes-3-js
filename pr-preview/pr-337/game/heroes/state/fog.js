@@ -8,7 +8,7 @@ import { secondarySkillLevel, startingSecondarySkills } from '../secondary-skill
 import { townBuildingsCatalogue } from '../town-buildings.js'
 import { revealCentres, visitableDefinition } from '../visitable-objects/definitions.js'
 import { heroById, heroStartingSecondarySkills } from './hero-details.js'
-import { dwellingIdsOf, garrisonIdsOf, mineIdsOf } from './map-objects.js'
+import { flaggedObjectIdsOf } from './map-objects.js'
 import { builtIn, townIdsOf, townOwner } from './towns.js'
 
 const HERO_SIGHT_RADIUS = 5
@@ -60,11 +60,7 @@ function townSight(townId, owner, { scenario, definitions, previousState }, also
 
 // What a player's heroes, towns and other objects see, without a Lookout Tower's wider sight.
 function sightsOf(state, player, scenario) {
-  const objectIds = new Set([
-    ...mineIdsOf(state, player),
-    ...dwellingIdsOf(state, player),
-    ...garrisonIdsOf(state, player)
-  ])
+  const objectIds = new Set(flaggedObjectIdsOf(state, player))
   const townIds = new Set(townIdsOf(state, player))
   const tilesOf = (ids) => scenario.entities.filter(({ id }) => ids.has(id)).map(({ tile }) => tile)
   return [

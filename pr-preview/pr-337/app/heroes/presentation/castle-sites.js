@@ -49,3 +49,16 @@ export const sizes = {
   ...foreground,
   WALL: [0, 0, ...wallSize]
 }
+
+// Share small sections of the full valley across every building preview.
+const columns = 5
+const rows = 6
+const w = 1000 / columns
+const h = 468 / rows
+export const cardTiles = Array.from({ length: columns * rows }, (_, id) => ({
+  id,
+  x: (id % columns) * w,
+  y: Math.floor(id / columns) * h,
+  w,
+  h
+}))

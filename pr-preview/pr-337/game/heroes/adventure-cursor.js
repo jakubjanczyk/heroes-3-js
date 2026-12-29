@@ -49,20 +49,22 @@ function cursorActionFor({ entity, attacks, isOwnHero, boatAction }) {
 // it, the ship or the anchor when it boards, sails or lands (`boatAction`), the two heroes trading
 // for another of the player's heroes, the rearing horse for anything else it can visit and the
 // horse for an empty tile, numbered with the day it gets there, or to the battle, when that is not
-// today; else the helmet over another of the player's heroes and the arrow elsewhere.
+// today; else the helmet over another of the player's heroes, the ship over their own
+// Shipyard and the arrow elsewhere.
 export function getAdventureCursor({
   entity,
   travelDays,
   attacks = false,
   isSelectedHero = false,
   isOwnHero = isSelectedHero,
+  isOwnShipyard = false,
   boatAction = null
 }) {
   if (isOwnHero && (isSelectedHero || !travelDays)) {
     return ADVENTURE_CURSOR.HERO
   }
   if (!travelDays) {
-    return ADVENTURE_CURSOR.ARROW
+    return isOwnShipyard ? ADVENTURE_CURSOR.SAIL : ADVENTURE_CURSOR.ARROW
   }
 
   const action = cursorActionFor({ entity, attacks, isOwnHero, boatAction })

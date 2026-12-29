@@ -226,22 +226,14 @@ export const registerTownScreenViewModule = defineModule(
     }
 
     function showPanelArt(townType, hall, fort) {
-      const wall = FORT_CHAIN[fort?.level - 1]
-      const house = HALL_CHAIN[hall.level - 1]
-      for (const [part, site] of [
-        ['picture', wall ?? house],
-        ['hall', house],
-        ['fort', wall]
-      ]) {
-        const icon = townScreen.querySelector(`.town-panel__${part}`)
-        icon.replaceChildren()
-        if (townType !== 'CASTLE' || !site) continue
-        const frame = document.createElement('span')
-        frame.className = 'town-hall__picture'
-        frame.setAttribute('aria-hidden', 'true')
-        showBuildingArt(frame, townType, site)
-        icon.append(frame)
-      }
+      const picture = townScreen.querySelector('.town-panel__picture')
+      picture.replaceChildren()
+      if (townType !== 'CASTLE') return
+      const site = FORT_CHAIN[fort?.level - 1] ?? HALL_CHAIN[hall.level - 1]
+      const frame = document.createElement('span')
+      frame.className = 'town-hall__picture'
+      showBuildingArt(frame, townType, site)
+      picture.append(frame)
     }
 
     function showHallIcon(hall) {
