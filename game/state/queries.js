@@ -1,4 +1,4 @@
-import { isInSight } from './fog.js'
+import { isInSight, revealedIndices } from './fog.js'
 
 export function activePlayer(state) {
   return state.players.activePlayer
@@ -208,6 +208,14 @@ export function fogChangesSince(before, state, player) {
   const current = fog?.explored[player]
   if (!fog?.enabled || !current || current === previous) {
     return { explored: [], covered: [] }
+  }
+
+  const added = revealedIndices(previous, current)
+  if (added) {
+    return {
+      explored: added.map((index) => ({ x: index % fog.width, y: Math.floor(index / fog.width) })),
+      covered: []
+    }
   }
 
   return {

@@ -1,3 +1,5 @@
+import { addCreatureArt } from './creature-art.js'
+
 export function openRecruitWindow({
   document,
   container,
@@ -42,7 +44,7 @@ export function openRecruitWindow({
     choice.setAttribute('aria-label', recruit.name)
     choice.title = recruit.name
     choice.setAttribute('aria-pressed', String(recruit.creature === chosenCreature))
-    // Until creatures have pictures, the name tells the plain and upgraded creature apart.
+    addCreatureArt(document, choice, recruit.creature, 'recruit')
     const caption = document.createElement('span')
     caption.className = 'creature-picture__name'
     caption.textContent = recruit.name

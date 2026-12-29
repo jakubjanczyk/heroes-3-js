@@ -393,6 +393,7 @@ export const registerVisitableObjectsModule = defineModule(
     ) {
       const entity = entities.get(entityId)
       emit(APP_FACT_BATTLE_STARTED, {
+        formationAnchor: 'rear',
         heroId,
         entityId,
         entityType: entity.type,

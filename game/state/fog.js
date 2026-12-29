@@ -6,6 +6,14 @@ export function isInSight(center, tile, radius) {
   return Math.round(Math.hypot(tile.x - center.x, tile.y - center.y)) <= radius
 }
 
+// The fog and minimap both ask for this diff after a step. Remember only
+// the exact pair of masks, without retaining a chain of previous game states.
+const changes = new WeakMap()
+
+export function revealedIndices(previous, explored) {
+  return changes.get(explored)?.get(previous)
+}
+
 function tilesAround({ width, height }, { center, radius }) {
   return {
     left: Math.max(0, center.x - radius),
@@ -24,6 +32,10 @@ const tilesOfWholeMap = ({ width, height }, { includes }) => ({
   includes
 })
 
+function rememberRevealed(previous, explored, added) {
+  if (added.length) changes.set(explored, new WeakMap([[previous, added]]))
+}
+
 function reveal(fog, sight) {
   const { player } = sight
   const { width, height } = fog
@@ -32,6 +44,7 @@ function reveal(fog, sight) {
     ? tilesOfWholeMap(fog, sight)
     : tilesAround(fog, sight)
   let explored = previous
+  const added = []
 
   for (let y = top; y <= bottom; y += 1) {
     for (let x = left; x <= right; x += 1) {
@@ -41,10 +54,12 @@ function reveal(fog, sight) {
           explored = new Uint8Array(previous)
         }
         explored[index] = 1
+        added.push(index)
       }
     }
   }
 
+  rememberRevealed(previous, explored, added)
   return explored === previous && fog.explored[player]
     ? fog
     : { ...fog, explored: { ...fog.explored, [player]: explored } }

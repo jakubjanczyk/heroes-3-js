@@ -6,6 +6,8 @@
     <title>Heroes 3 JS</title>
     <link rel="icon" href="data:," />
     <link rel="stylesheet" href="./styles.css" />
+    <link rel="stylesheet" href="./game/ui/griffin-map.css" />
+    <script type="module" src="./app/heroes/gradients/preload-castle.js"></script>
     <!-- Starts the game data downloads with the page instead of after all the JS has run. -->
     <link rel="preload" href="./scenarios/scenario.json" as="fetch" crossorigin="anonymous" />
     <link rel="preload" href="./game/data/hero.json" as="fetch" crossorigin="anonymous" />
@@ -57,6 +59,7 @@
     <link rel="preload" href="./game/ui/saved-games.css" as="style" />
     <link rel="preload" href="./game/ui/puzzle-map.css" as="style" />
     <link rel="preload" href="./app/modules/dev/bus-dev-panel.css" as="style" />
+    <link rel="preload" href="./game/ui/creature-art.css" as="style" />
     <link rel="modulepreload" href="./app/boot-app.js" />
     <link rel="modulepreload" href="./engine/bus.js" />
     <link rel="modulepreload" href="./engine/eventlog.js" />
@@ -214,6 +217,10 @@
     <link rel="modulepreload" href="./app/heroes/presentation/artifacts.js" />
     <link rel="modulepreload" href="./app/heroes/presentation/creature-window.js" />
     <link rel="modulepreload" href="./app/heroes/presentation/hero-box.js" />
+    <link rel="modulepreload" href="./app/heroes/presentation/creature-art.js" />
+    <link rel="modulepreload" href="./app/heroes/gradients/castle.js" />
+    <link rel="modulepreload" href="./app/heroes/presentation/creatures/index.js" />
+    <link rel="modulepreload" href="./app/heroes/presentation/projectile.js" />
     <link rel="modulepreload" href="./app/heroes/presentation/info-box-view.js" />
     <link rel="modulepreload" href="./app/heroes/presentation/morale-and-luck.js" />
     <link rel="modulepreload" href="./app/heroes/presentation/short-creature-name.js" />
@@ -330,8 +337,8 @@
     <link rel="modulepreload" href="./app/heroes/presentation/mage-guild-room.js" />
     <link rel="modulepreload" href="./app/heroes/presentation/town-art.js" />
     <link rel="modulepreload" href="./app/heroes/presentation/castle-town-art.js" />
-    <link rel="modulepreload" href="./app/heroes/presentation/town-art-shapes.js" />
     <link rel="modulepreload" href="./app/heroes/presentation/conflux-town-art.js" />
+    <link rel="modulepreload" href="./app/heroes/presentation/town-art-shapes.js" />
     <link rel="modulepreload" href="./app/heroes/presentation/dungeon-town-art.js" />
     <link rel="modulepreload" href="./app/heroes/presentation/fortress-town-art.js" />
     <link rel="modulepreload" href="./app/heroes/presentation/inferno-town-art.js" />
@@ -397,6 +404,9 @@
     <link rel="modulepreload" href="./game/heroes/fort-window.js" />
     <link rel="modulepreload" href="./game/heroes/town-picture.js" />
     <link rel="modulepreload" href="./app/heroes/modules/town-fort-view.module.js" />
+    <link rel="modulepreload" href="./app/heroes/presentation/building-picture.js" />
+    <link rel="modulepreload" href="./app/heroes/presentation/castle-landscape.js" />
+    <link rel="modulepreload" href="./app/heroes/presentation/castle-sites.js" />
     <link rel="modulepreload" href="./app/heroes/modules/town-gate.module.js" />
     <link rel="modulepreload" href="./game/heroes/town-gate.js" />
     <link rel="modulepreload" href="./app/heroes/modules/town-grail.module.js" />
@@ -443,6 +453,8 @@
     <link rel="modulepreload" href="./app/heroes/presentation/entities/treasure-chest.js" />
     <link rel="modulepreload" href="./app/heroes/presentation/entities/university.js" />
     <link rel="modulepreload" href="./app/heroes/presentation/entities/war-machine-factory.js" />
+    <link rel="modulepreload" href="./app/heroes/presentation/map-watch.js" />
+    <link rel="modulepreload" href="./app/heroes/presentation/griffin-flock.js" />
     <link rel="modulepreload" href="./app/modules/dev/bus-dev-panel.js" />
     <link rel="modulepreload" href="./app/modules/dev/dev-view-state.js" />
     <link rel="modulepreload" href="./app/modules/register-modules.js" />
@@ -452,6 +464,8 @@
     <link rel="modulepreload" href="./engine/edge-pan-controller.js" />
     <link rel="modulepreload" href="./app/modules/entity-view.module.js" />
     <link rel="modulepreload" href="./engine/layers/entity-layer.js" />
+    <link rel="modulepreload" href="./app/modules/entity-window.js" />
+    <link rel="modulepreload" href="./app/modules/visible-sprites.js" />
     <link rel="modulepreload" href="./app/modules/fog-view.module.js" />
     <link rel="modulepreload" href="./engine/layers/fog-layer.js" />
     <link rel="modulepreload" href="./app/modules/interaction.module.js" />
@@ -771,19 +785,19 @@
             <div class="town-panel__buildings">
               <button class="town-panel__frame town-panel__hall hall-icon" type="button" data-town-action="hall"></button>
               <span class="town-panel__frame town-panel__fort-frame">
-                <button class="town-panel__fort" type="button" data-town-action="fort" hidden></button>
+                <button class="town-panel__fort fort-icon" type="button" data-town-action="fort" hidden></button>
               </span>
               <span class="town-panel__frame town-panel__income" aria-label="Daily income" title="Daily income"></span>
             </div>
             <ul class="town-panel__growth" aria-label="Creature growth">
-              <li class="town-panel__frame creature-growth"></li>
-              <li class="town-panel__frame creature-growth"></li>
-              <li class="town-panel__frame creature-growth"></li>
-              <li class="town-panel__frame creature-growth"></li>
-              <li class="town-panel__frame creature-growth"></li>
-              <li class="town-panel__frame creature-growth"></li>
-              <li class="town-panel__frame creature-growth"></li>
-              <li class="town-panel__frame creature-growth creature-growth--spare" aria-hidden="true"></li>
+              <li class="creature-growth"></li>
+              <li class="creature-growth"></li>
+              <li class="creature-growth"></li>
+              <li class="creature-growth"></li>
+              <li class="creature-growth"></li>
+              <li class="creature-growth"></li>
+              <li class="creature-growth"></li>
+              <li class="creature-growth creature-growth--spare" aria-hidden="true"></li>
             </ul>
           </div>
           <div class="town-panel__armies">
@@ -828,7 +842,7 @@
 
     <!--
       The Hall, where a town builds: a window over the darkened town screen, with rows of building
-      slots, each a picture (a stand-in for now) over a bar whose colour says whether the building
+      slots, each a picture over a bar whose colour says whether the building
       stands, can be built, or why not.
     -->
     <template id="town-hall-template">

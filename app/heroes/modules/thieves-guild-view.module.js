@@ -5,6 +5,7 @@ import {
 } from '../../events.js'
 import { defineModule } from '../../modules/shared/module-runtime.js'
 import { APP_FACT_TOWN_LEFT, APP_UI_THIEVES_GUILD_UPDATED } from '../events.js'
+import { addCreatureArt } from '../presentation/creature-art.js'
 import { createPlayerFlag } from '../presentation/player-flag.js'
 
 const CLOSING_KEYS = new Set(['Escape', 'Enter'])
@@ -88,7 +89,10 @@ export const registerThievesGuildViewModule = defineModule(
     }
 
     function monsterContent({ monster }) {
-      return monster ? [picture('thieves-guild__monster entity--monster', monster)] : []
+      if (!monster) return []
+      const portrait = picture('thieves-guild__monster entity--monster', monster)
+      addCreatureArt(document, portrait, monster)
+      return [portrait]
     }
 
     function playerBoxRow(name, boxes, placeCount, describe) {

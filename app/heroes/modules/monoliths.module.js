@@ -23,6 +23,7 @@ export const registerMonolithsModule = defineModule(
       const enemyHeroId = heroIdAt(current, tile)
       if (enemyHeroId) {
         emit(APP_FACT_BATTLE_STARTED, {
+          formationAnchor: 'rear',
           heroId,
           entityId: enemyHeroId,
           entityType: 'HERO',

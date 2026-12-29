@@ -11,10 +11,13 @@ import {
   APP_FACT_HERO_HIRED,
   APP_FACT_HERO_MOVED,
   APP_FACT_WORLD_READY,
+  APP_UI_CAMERA_UPDATED,
   APP_UI_RESTORE_COMPLETED,
   APP_UI_RESTORE_STARTED
 } from '../events.js'
+import { windowEntities } from './entity-window.js'
 import { defineModule } from './shared/module-runtime.js'
+import { observeVisibleSprites } from './visible-sprites.js'
 
 const MOVING_ENTITIES = '.entity--hero, .entity--boat'
 
@@ -31,6 +34,8 @@ export const registerEntityViewModule = defineModule(
     const fadeOutTimers = new Set()
     const mapEntities = createMapEntities(state.get)
 
+    let camera
+    let sprites
     let map = null
     let definitions = {}
 
@@ -120,13 +125,28 @@ export const registerEntityViewModule = defineModule(
         return
       }
 
-      renderEntityLayer({
+      sprites?.disconnect()
+      const options = {
         container: entityLayer,
         map,
         entities: entitiesOnMap(),
         createElement,
         getEntityStyle: (args) => getEntityStyle({ ...args, definitions })
-      })
+      }
+      presentation?.installSpriteStyles?.(env.document)
+      if (
+        presentation?.windowOffsets &&
+        options.entities.length >= 1024 &&
+        env.window?.ResizeObserver &&
+        env.window.IntersectionObserver &&
+        camera?.viewportSize?.width &&
+        camera.viewportSize.height
+      ) {
+        sprites = windowEntities(options, presentation, definitions, camera)
+      } else {
+        renderEntityLayer(options)
+        sprites = observeVisibleSprites(entityLayer, presentation?.batchSprites)
+      }
       hideHeroesAboard()
       applyHeroRestoreMotionOverride()
     }
@@ -136,11 +156,13 @@ export const registerEntityViewModule = defineModule(
         return
       }
 
+      sprites?.forget?.(entityId)
       const el = entityLayer.querySelector?.(`[data-entity-id="${entityId}"]`)
       if (!el) {
         return
       }
 
+      sprites?.remove(el)
       const entityKind = mapEntities.byId(entityId)?.kind
       const fadeOutSpec = presentation?.getFadeOutSpec?.({ entityKind }) ?? null
       const durationMs = Number(
@@ -161,6 +183,13 @@ export const registerEntityViewModule = defineModule(
 
     return {
       subscriptions: [
+        {
+          type: APP_UI_CAMERA_UPDATED,
+          handler: (event) => {
+            camera = event.detail
+            sprites?.pan?.(camera)
+          }
+        },
         {
           type: APP_FACT_WORLD_READY,
           handler: (event) => {
@@ -215,6 +244,7 @@ export const registerEntityViewModule = defineModule(
         }
       ],
       dispose: () => {
+        sprites?.disconnect()
         for (const timer of fadeOutTimers) {
           clearTimeout(timer)
         }
@@ -226,6 +256,7 @@ export const registerEntityViewModule = defineModule(
     id: 'entity-view',
     phase: 'view',
     consumes: [
+      APP_UI_CAMERA_UPDATED,
       APP_FACT_WORLD_READY,
       APP_FACT_HERO_MOVED,
       APP_FACT_HERO_HIRED,

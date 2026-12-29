@@ -44,7 +44,6 @@ import {
   getWarMachineHex,
   hexKey,
   isOnBattlefield,
-  isOnBattlefieldOrEdge,
   isSameHex
 } from './battlefield.js'
 import { describeStack } from './hero-army.js'
@@ -290,12 +289,17 @@ function startHexesOf({ side, stacks, layout, definitions }) {
   )
 }
 
-function createStacks({ side, army, layout, ...shared }) {
+function createStacks({ side, army, layout, formationAnchor, ...shared }) {
   const stacks = army.flatMap((stack, slot) => (stack ? [{ ...stack, slot }] : []))
   const startHexes = startHexesOf({ side, stacks, layout, definitions: shared.definitions })
-  return stacks.map(({ creature, count, slot }, index) =>
-    createStack({ id: `${side}-${slot}`, side, creature, count, hex: startHexes[index], ...shared })
-  )
+  return stacks.map(({ creature, count, slot }, index) => {
+    const hex = startHexes[index]
+    const stack = createStack({ id: `${side}-${slot}`, side, creature, count, hex, ...shared })
+    // The formation column holds the rear half of a two-hex creature.
+    return layout !== BATTLE_LAYOUT_BANK && stack.doubleWide && formationAnchor === 'rear'
+      ? { ...stack, hex: getFrontHexFor({ hex, side }) }
+      : stack
+  })
 }
 
 export const BATTLE_LAYOUT_BANK = 'bank'
@@ -390,6 +394,7 @@ export function createBattle({
   attacker,
   defender,
   walls = null,
+  formationAnchor = 'rear',
   obstacles = [],
   defenderBonuses = NO_DEFENDER_BONUSES,
   layout = null,
@@ -442,7 +447,7 @@ export function createBattle({
   // A creature bank's battle has no war machines on the field and no Tactics phase.
   const warMachinesOf = (side) => (layout ? [] : sides[side].warMachines)
   const stacksOf = (side) => [
-    ...createStacks({ side, army: sides[side].army, layout, ...sharedOf(side) }),
+    ...createStacks({ side, army: sides[side].army, layout, formationAnchor, ...sharedOf(side) }),
     ...createWarMachineStacks({ side, warMachines: warMachinesOf(side), ...sharedOf(side) })
   ]
   const catapult = walls
@@ -1018,10 +1023,9 @@ function canStandFor(battle, stack) {
   const blockedByObstacles = (hex) =>
     (battle.obstacles ?? []).some(({ hexes }) => hexes.some((blocked) => isSameHex(blocked, hex)))
   return (hex) =>
-    isOnBattlefield(hex) &&
     getStackHexes(stack, hex).every(
       (part) =>
-        isOnBattlefieldOrEdge(part) &&
+        isOnBattlefield(part) &&
         !blockedByWalls(part) &&
         !blockedByObstacles(part) &&
         !others.some((other) => coversHex(other, part))

@@ -7,6 +7,7 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') {
   const dbName = getSessionDbName(window.location.pathname)
   await bootApp({
     busDebug: true,
+    busLogger: new URLSearchParams(window.location.search).has('bus-log') ? undefined : null,
     eventLog: createEventLog({ dbName }),
     savedGames: createSavedGames({ dbName: `${dbName}-saves` })
   })

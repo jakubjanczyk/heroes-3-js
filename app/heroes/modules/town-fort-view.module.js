@@ -1,5 +1,7 @@
 import { defineModule } from '../../modules/shared/module-runtime.js'
 import { APP_FACT_TOWN_LEFT, APP_UI_TOWN_UPDATED } from '../events.js'
+import { showBuildingArt } from '../presentation/building-picture.js'
+import { addCreatureArt } from '../presentation/creature-art.js'
 
 function formatDamage({ min, max }) {
   return min === max ? String(min) : `${min}-${max}`
@@ -27,7 +29,7 @@ export const registerTownFortViewModule = defineModule(
     let fortWindow = null
 
     function cloneTemplate(id) {
-      return document.getElementById(id).content.firstElementChild.cloneNode(true)
+      return document.importNode(document.getElementById(id).content.firstElementChild, true)
     }
 
     function renderStats(list, stats) {
@@ -45,7 +47,6 @@ export const registerTownFortViewModule = defineModule(
     function renderCard(card) {
       const article = cloneTemplate('fort-card-template')
       article.setAttribute('aria-label', card.name)
-      article.classList.toggle('fort-card--unbuilt', !card.canRecruit)
       if (card.canRecruit) {
         article.dataset.recruitTier = String(card.tier)
         article.title = `Recruit ${card.name}`
@@ -53,8 +54,13 @@ export const registerTownFortViewModule = defineModule(
       article.querySelector('.fort-card__name').textContent = card.name
       article.querySelector('.fort-card__dwelling-name').textContent = card.dwelling
       article.querySelector('.fort-card__available').textContent = `Available: ${card.available}`
-      // Until creatures have pictures, the name stands in for the creature.
-      article.querySelector('.fort-card__creature').textContent = card.name
+      showBuildingArt(
+        article.querySelector('.fort-card__dwelling-picture'),
+        town.townType,
+        card.buildingId
+      )
+      const picture = article.querySelector('.fort-card__creature')
+      if (!addCreatureArt(document, picture, card.name, 'folded')) picture.textContent = card.name
       renderStats(article.querySelector('.fort-card__stats'), card.stats)
       return article
     }
