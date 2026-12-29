@@ -68,8 +68,8 @@ export const registerSystemOptionsModule = defineModule(
       }
     }
 
-    // The slider lies unseen over the steps, and its thumb is as wide as a step, so a click on a
-    // step picks that step.
+    // The slider lies over the steps with a frame for its thumb. The frame is as wide as a step, so
+    // it surrounds the chosen step, and a click on a step picks that step.
     function createVolumeBar() {
       const element = env.document.createElement('label')
       element.className = 'volume-bar'
@@ -97,9 +97,6 @@ export const registerSystemOptionsModule = defineModule(
         value.textContent = volumeLabel(music.volume)
         slider.value = music.volume
         slider.setAttribute('aria-valuetext', volumeLabel(music.volume))
-        for (const [volume, step] of steps.entries()) {
-          step.classList.toggle('is-lit', volume > 0 && volume <= music.volume)
-        }
       }
 
       return { element, render }
