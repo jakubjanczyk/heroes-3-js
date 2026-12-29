@@ -1,3 +1,4 @@
+import { sites } from '../../app/heroes/presentation/castle-sites.js'
 import { aHero, aScenario, aTown } from '../behavior/builders.js'
 import { expect, test } from './game.fixture.js'
 
@@ -9,6 +10,45 @@ async function expectPictureAbove(card, name) {
   const { y, height } = await picture.boundingBox()
   const label = await card.getByText(name, { exact: true }).boundingBox()
   expect(y + height).toBeLessThanOrEqual(label.y)
+}
+
+async function expectBuildingsAtTownSites(dialog) {
+  const cards = dialog.locator('.town-hall__picture:has([data-castle-art])')
+  await expect(cards.first()).toBeVisible()
+  const misplaced = await cards.evaluateAll(
+    (frames, sites) =>
+      frames.flatMap((frame) => {
+        const building = frame.querySelector('[data-castle-art]')
+        const id = building.dataset.castleArt
+        const backdrop = frame.querySelector('.castle-backdrop')
+        if (!backdrop) return [id]
+        const tiles = Array.from(backdrop.querySelectorAll('[data-castle-tile]'), (tile) =>
+          tile.getBoundingClientRect()
+        )
+        const valley = backdrop.getBoundingClientRect()
+        const [center, ground, width, height] = sites[id]
+        const picture = frame.getBoundingClientRect()
+        const art = building.getBoundingClientRect()
+        const zoom = valley.width / 1000
+        const x = valley.left + Math.round(center - width / 2) * zoom
+        const y = valley.top + (ground - height) * zoom
+        const coversFrame = [picture.left + 1, picture.right - 1].every((x) =>
+          [picture.top + 1, picture.bottom - 1].every((y) =>
+            tiles.some((t) => t.left <= x && x <= t.right && t.top <= y && y <= t.bottom)
+          )
+        )
+        const aligned =
+          Math.abs(art.left - x) < 1 &&
+          Math.abs(art.top - y) < 1 &&
+          Math.abs(art.width - width * zoom) < 1
+        const town = document.querySelector(`.castle-scene [data-castle-art="${id}"]`)
+        const matchesRidge =
+          !town || getComputedStyle(town).clipPath === getComputedStyle(building).clipPath
+        return coversFrame && aligned && matchesRidge ? [] : [id]
+      }),
+    sites
+  )
+  expect(misplaced).toEqual([])
 }
 
 async function expectCreaturesOnMeadow(fort) {
@@ -35,19 +75,25 @@ async function expectCreaturesOnMeadow(fort) {
   await expect.poll(misplaced).toEqual([])
 }
 
-async function openFort(page, startGame, dwellings) {
+async function visitFortifiedTown(startGame, type, dwellings = []) {
   const { walkTo, press } = await startGame(
     aScenario()
       .withSize(30, 30)
       .withEntities(
         aHero().at(8, 12),
         aTown()
+          .withType(type)
           .ownedByPlayer()
           .withBuildings(['FORT', ...dwellings])
           .at(8, 10)
       )
   )
   await walkTo(8, 10)
+  return press
+}
+
+async function openFort(page, startGame, dwellings) {
+  const press = await visitFortifiedTown(startGame, 'CASTLE', dwellings)
   await press(page.getByRole('button', { name: 'Fort', exact: true }).last())
   return { fort: page.getByRole('dialog', { name: 'Fort' }), press }
 }
@@ -60,13 +106,58 @@ async function expectFortArtwork(fort) {
         getComputedStyle(element, part).backgroundImage.startsWith('linear-gradient('),
       pseudo
     )
-  await expect.poll(() => hasGradients(pikemen.locator('[data-castle-art]'))).toBe(true)
+  await expect.poll(() => hasGradients(pikemen.locator('[data-castle-art=GUARDHOUSE]'))).toBe(true)
+  await expect
+    .poll(() => hasGradients(pikemen.locator('[data-castle-tile]').first(), '::before'))
+    .toBe(true)
   await expect
     .poll(() => hasGradients(pikemen.locator('.creature-art__sprite'), '::before'))
     .toBe(true)
 }
 
 test.describe('town', () => {
+  for (const type of ['CASTLE', 'RAMPART']) {
+    test(`${type} uses the shared Hall and Fort shortcuts`, async ({ page, startGame }) => {
+      await visitFortifiedTown(startGame, type)
+
+      for (const action of ['hall', 'fort']) {
+        const shortcut = page.locator(`.town-panel__${action}`)
+        await expect(shortcut).toBeVisible()
+        await expect(shortcut.locator('[data-castle-art]')).toHaveCount(0)
+        await expect
+          .poll(() =>
+            shortcut.evaluate((button) =>
+              getComputedStyle(button, '::before').backgroundImage.startsWith('linear-gradient(')
+            )
+          )
+          .toBe(true)
+      }
+    })
+  }
+
+  test('the Rampart Hall shows the Centaur Stables drawing above its name', async ({
+    page,
+    startGame
+  }) => {
+    const press = await visitFortifiedTown(startGame, 'RAMPART')
+    await press(page.locator('.town-panel__hall'))
+
+    const hall = page.getByRole('dialog', { name: 'Hall' })
+    const stables = hall.getByRole('button', { name: 'Centaur Stables' })
+    await expectPictureAbove(stables, 'Centaur Stables')
+    await expect(stables.locator('svg[viewBox]')).toBeVisible()
+  })
+
+  test('the Rampart Fort shows all seven dwelling drawings', async ({ page, startGame }) => {
+    const press = await visitFortifiedTown(startGame, 'RAMPART')
+    await press(page.locator('.town-panel__fort'))
+
+    const fort = page.getByRole('dialog', { name: 'Fort' })
+    await expect(
+      fort.getByRole('article').locator('.town-hall__picture svg[viewBox]:visible')
+    ).toHaveCount(7)
+  })
+
   test('the Fort shows the Guardhouse and Pikemen without CSS Paint support', async ({
     page,
     startGame
@@ -104,6 +195,7 @@ test.describe('town', () => {
     await press(town.getByRole('button', { name: 'Village Hall' }).first())
     const tavern = hall.getByRole('button', { name: 'Tavern' })
     await expectPictureAbove(tavern, 'Tavern')
+    await expectBuildingsAtTownSites(hall)
     await press(tavern)
     await press(page.getByRole('dialog', { name: 'Tavern' }).getByRole('button', { name: 'Build' }))
 
@@ -118,7 +210,7 @@ test.describe('town', () => {
   }) => {
     const { fort } = await openFort(page, startGame, ['GUARDHOUSE'])
 
-    const pictures = fort.locator('.fort-card__dwelling-picture > [data-castle-art]')
+    const pictures = fort.locator('.fort-card__dwelling-picture [data-castle-art]:first-child')
     const drawings = await pictures.evaluateAll((elements) =>
       elements
         .filter((element) => {
@@ -142,10 +234,14 @@ test.describe('town', () => {
     ])
     const filtered = await pictures.evaluateAll((elements) =>
       elements
-        .filter((element) => getComputedStyle(element.parentElement).filter !== 'none')
+        .filter(
+          (element) =>
+            getComputedStyle(element.closest('.fort-card__dwelling-picture')).filter !== 'none'
+        )
         .map((element) => element.dataset.castleArt)
     )
     expect(filtered).toEqual([])
+    await expectBuildingsAtTownSites(fort)
   })
 
   test('the Fort keeps creatures on the meadow and dwelling names below the artwork', async ({
@@ -178,6 +274,7 @@ test.describe('town', () => {
     )
 
     await expect(fort.getByRole('article', { name: 'Archangels' })).toBeVisible()
+    await expectBuildingsAtTownSites(fort)
     await expectCreaturesOnMeadow(fort)
   })
 })

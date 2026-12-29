@@ -29,7 +29,7 @@ export const registerTownFortViewModule = defineModule(
     let fortWindow = null
 
     function cloneTemplate(id) {
-      return document.getElementById(id).content.firstElementChild.cloneNode(true)
+      return document.importNode(document.getElementById(id).content.firstElementChild, true)
     }
 
     function renderStats(list, stats) {

@@ -547,21 +547,12 @@
   filter: drop-shadow(1px 1px 0 black);
 }
 
-/* The Hall icon: the town box's picture of the town's highest hall, over the sky and grass. */
-.town-panel__hall.hall-icon {
+.town-panel__hall,
+.town-panel__fort {
   appearance: none;
   padding: 0;
   cursor: inherit;
-  background-color: oklch(0.5 0.11 135);
-  background-image:
-    var(--hall-picture), linear-gradient(180deg, oklch(0.6 0.1 245), oklch(0.5 0.11 135) 80%);
-  background-size:
-    auto 70%,
-    auto;
-  background-position:
-    50% 55%,
-    0 0;
-  background-repeat: no-repeat;
+  background: radial-gradient(ellipse at 40% 40%, #583b29, #21150f 72%, #100906);
 
   &:hover,
   &:focus-visible {
@@ -569,36 +560,10 @@
   }
 }
 
-/* The Fort icon, filling its frame once the town has a Fort: its towers tell the level and the
-   water under the walls the moat, as the town box's do. */
 .town-panel__fort {
-  appearance: none;
   position: absolute;
   inset: 0;
-  padding: 0;
   border: 1px solid transparent;
-  cursor: inherit;
-  background:
-    var(--fort-picture) 50% 55% / auto 70% no-repeat,
-    linear-gradient(180deg, oklch(0.6 0.1 245), oklch(0.5 0.11 135) 80%);
-  --fort-picture: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 16'%3E%3Cpath d='M3 15V6h2v2h2V6h2v2h2V6h2v2h2V6h2v9z' fill='rgb(170,165,155)'/%3E%3C/svg%3E");
-
-  &[data-level="2"] {
-    --fort-picture: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 19'%3E%3Cpath d='M1 15V6h2v2h2V6h2v2h1V2h4v6h1V6h2v2h2V6h2v9z' fill='rgb(185,180,170)'/%3E%3Cpath d='M0 15.5h20V19H0z' fill='rgb(60,115,185)'/%3E%3C/svg%3E");
-  }
-
-  &[data-level="3"] {
-    --fort-picture: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 19'%3E%3Cpath d='M1 15V3h3v3h3V5h2V1h2v4h2v1h3V3h3v12z' fill='rgb(205,200,190)'/%3E%3Cpath d='M0 15.5h20V19H0z' fill='rgb(60,115,185)'/%3E%3C/svg%3E");
-  }
-
-  &[hidden] {
-    display: none;
-  }
-
-  &:hover,
-  &:focus-visible {
-    border-color: var(--trim-gold);
-  }
 }
 
 .town-panel__income {
@@ -1808,7 +1773,19 @@
   block-size: var(--piece-height);
 }
 
-.castle-landscape::before {
+[data-castle-tile] {
+  position: absolute;
+  left: var(--tile-left);
+  top: var(--tile-top);
+  overflow: hidden;
+
+  &::before {
+    translate: calc(-1 * var(--tile-left)) calc(-1 * var(--tile-top));
+  }
+}
+
+.castle-landscape::before,
+[data-castle-tile]::before {
   content: "";
   position: absolute;
   inset: 0;
@@ -1826,10 +1803,16 @@
     tan(atan2(var(--site-height), var(--piece-height)));
 }
 
-.castle-scene [data-castle-art="UPG_PORTAL_OF_GLORY"] {
+:is(.castle-scene, .castle-backdrop) [data-castle-art="UPG_PORTAL_OF_GLORY"] {
   mask-image:
     radial-gradient(ellipse 66% 53% at 50% 50%, #000 65%, transparent 98%),
     linear-gradient(black 58%, transparent 94%);
+}
+
+.castle-scene .town-building,
+.castle-backdrop > [data-castle-art]:not([data-castle-art="STREET"]) {
+  transform-origin: top left;
+  scale: tan(atan2(var(--site-width), var(--piece-width)));
 }
 
 .castle-scene .town-building {
@@ -1838,9 +1821,6 @@
   border: none;
   border-radius: 0;
   cursor: inherit;
-  transform-origin: top left;
-  scale: tan(atan2(var(--site-width), var(--piece-width)));
-
   pointer-events: none;
 
   &::after {
@@ -1868,99 +1848,23 @@
     radial-gradient(ellipse at 50% 91%, #544523 0%, transparent 42%),
     linear-gradient(#386bb0, #cddff4 62%, #93a067 65%, #707636 80%, #97734a);
 
-  &:has([data-castle-art$="PORTAL_OF_GLORY"]) {
-    background: linear-gradient(#386bb0, #9fbfe4 74%, #eef6ff);
-  }
-
-  &:has([data-castle-art="SHIPYARD"]) {
-    background: linear-gradient(#558cca, #cddff4 63%, #4582ac 64%, #92c3d6);
-  }
-
-  /* Frame a different part of the same valley for the sky, shore and hillside. */
-  &:has([data-castle-art])::before {
-    content: "";
+  /* Zoom the whole scene around the plot, keeping the view inside the valley. */
+  & > .castle-backdrop {
+    --zoom: max(
+      tan(atan2(100cqw, var(--crop-width))),
+      tan(atan2(100cqh, var(--crop-height))),
+      min(tan(atan2(91cqw, var(--plot-width))), tan(atan2(80cqh, var(--plot-height))))
+    );
+    --left: calc(50cqw - var(--plot-center) * var(--zoom));
+    --top: calc(90cqh - var(--plot-ground) * var(--zoom));
     position: absolute;
-    top: 50%;
-    left: 50%;
-    width: var(--piece-width);
-    height: var(--piece-height);
-    translate: -50% -50%;
-    scale: max(tan(atan2(100cqw, 132px)), tan(atan2(100cqh, 83px)));
-    transform: translate(14%, 4%);
-    filter: saturate(0.84) brightness(0.86) blur(0.52px);
-  }
-
-  &:has(
-      > :is(
-          [data-castle-art$="TOWER"],
-          [data-castle-art$="BARRACKS"],
-          [data-castle-art$="GUARDHOUSE"],
-          [data-castle-art^="MAGE_GUILD"]
-        )
-    )::before {
-    transform: translate(-2%, 9%);
-  }
-
-  &:has(> [data-castle-art$="PORTAL_OF_GLORY"])::before {
-    scale: max(tan(atan2(100cqw, 72px)), tan(atan2(100cqh, 31px)));
-    transform: translate(2%, 35%);
-  }
-
-  &:has(> :is([data-castle-art="LIGHTHOUSE"], [data-castle-art="SHIPYARD"]))::before {
-    scale: max(tan(atan2(100cqw, 76px)), tan(atan2(100cqh, 35px)));
-    transform: translate(-14%, 4%);
-  }
-
-  & > :is([data-castle-art], .castle-inn) {
-    position: absolute;
-    width: var(--piece-width);
-    height: var(--piece-height);
-    left: 50%;
-    bottom: 5%;
-    translate: -50% 0;
-    transform-origin: center bottom;
-    scale: min(tan(atan2(94cqw, var(--piece-width))), tan(atan2(90cqh, var(--piece-height))));
-    filter: drop-shadow(1px 2px 1px #24190988);
-  }
-
-  /* Fit the entire composition once. Keep the town's hit areas and terrain separate. */
-  & > .castle-inn {
-    --piece-width: 174px;
-    --piece-height: 162px;
-
-    & > [data-castle-art="VILLAGE_HALL"] {
-      left: -5px;
-      bottom: 1px;
-      clip-path: inset(58% 47% 0 0);
-      transform-origin: bottom left;
-      scale: 0.9 1;
-    }
-
-    & > [data-castle-art="BROTHERHOOD_OF_THE_SWORD"] {
-      left: 0;
-      top: 0;
-      transform-origin: top left;
-      scale: 1.29 1.04;
-      z-index: 1;
-      clip-path: polygon(0 0, 100% 0, 100% 4%, 85% 32%, 81% 32%, 81% 100%, 0 100%);
-    }
-
-    & > [data-castle-art="TAVERN"] {
-      right: 0;
-      bottom: 0;
-    }
-  }
-
-  & > :is([data-castle-art="MARKETPLACE"], [data-castle-art$="TRAINING_GROUNDS"]) {
-    bottom: 10%;
-  }
-
-  & > [data-castle-art$="PORTAL_OF_GLORY"] {
-    bottom: 50%;
-    transform-origin: center;
-    translate: -50% 50%;
-    filter: none;
-    mask-image: linear-gradient(black 63%, transparent 92%);
+    width: 1000px;
+    height: 468px;
+    left: clamp(100cqw - 1000px * var(--zoom), var(--left), 0px);
+    top: clamp(100cqh - 468px * var(--zoom), var(--top), 0px);
+    transform-origin: top left;
+    scale: var(--zoom);
+    pointer-events: none;
   }
 
   & > svg {
@@ -1982,12 +1886,11 @@
   gap: var(--space-sm);
 }
 
-.town-panel__summary
-  :is(.town-panel__picture, .town-panel__hall, .town-panel__fort):has(> .town-hall__picture) {
+.town-panel__picture:has(> .town-hall__picture) {
   background: none;
 }
 
-.town-panel__summary .town-hall__picture:has(> *) {
+.town-panel__picture > .town-hall__picture {
   position: absolute;
   inset: 0;
   aspect-ratio: auto;

@@ -5,6 +5,7 @@ import { creatures } from '../../../app/heroes/presentation/creatures/index.js'
 import { courtyard, courtyardPalette } from '../../../art-source/castle/courtyard.mjs'
 import { campfire, campfirePalette } from '../../../art-source/objects/campfire.mjs'
 import landmarks from '../../../art-source/objects/landmarks.mjs'
+import { palette as iconPalette, townIcons } from '../../../art-source/objects/town-icons.mjs'
 import { encodeStops, readDrawing, writeDrawing } from '../stops.mjs'
 import { shadeCastle } from './colours.mjs'
 import { gallop, passingStep } from './movement.mjs'
@@ -39,6 +40,10 @@ function prop(id, art, width, height, palette) {
     }
   }
   return drawing(id, 'prop', pixels, width, height)
+}
+
+function shortcutDrawings() {
+  return Object.entries(townIcons).map(([id, art]) => prop(id, art, 48, 48, iconPalette))
 }
 
 function shade(id, buf, width, pose) {
@@ -106,7 +111,8 @@ function compile(directory, selected) {
         prop('MILL', landmarks.tower, 40, 48, landmarks.palette),
         prop('SAILS', landmarks.sails, 40, 40, landmarks.palette),
         prop('FIRE', campfire, 28, 28, campfirePalette),
-        prop('COURT', courtyard, 132, 96, courtyardPalette)
+        prop('COURT', courtyard, 132, 96, courtyardPalette),
+        ...shortcutDrawings()
       ]
   const moves = []
   for (const creature of creatures) {

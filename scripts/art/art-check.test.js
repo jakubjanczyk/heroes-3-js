@@ -136,3 +136,9 @@ test('the renderer softens an isolated sky stripe while keeping the skyline shar
   expect(reds[6]).toBeGreaterThan(150)
   expect(reds[7]).toBeLessThan(40)
 })
+
+test('each Hall and Fort level has a distinct shortcut', () => {
+  const icons = readDrawing('units').filter(({ id }) => /^(HALL|FORT)_/.test(id))
+  expect(icons).toHaveLength(7)
+  expect(new Set(icons.map(({ bytes }) => bytes.toString('base64'))).size).toBe(7)
+})

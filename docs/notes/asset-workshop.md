@@ -1,6 +1,6 @@
 # Making art for the game
 
-Use `npm run art` from the repository root. Start with Node 22 and `npm ci`. The five built-in object drafts work with Node alone. Install ImageMagick 7 (`magick -version`) for creature sheets, PNG imports and drawings that need colour reduction. The compiler runs offline. The browser receives the same compressed gradient instructions as the rest of the artwork. No model, source sheet, image server or new browser library is required.
+Use `npm run art` from the repository root. Start with Node 22 and `npm ci`. The built-in object drafts work with Node alone. Install ImageMagick 7 (`magick -version`) for creature sheets, PNG imports and drawings that need colour reduction. The compiler runs offline. The browser receives the same compressed gradient instructions as the rest of the artwork. No model, source sheet, image server or new browser library is required.
 
 ## Try it in two minutes
 
@@ -37,7 +37,7 @@ npm run art -- preview TAVERN ../art/TAVERN.json
 
 The preview shows the individual drawing, two thumbnail sizes and the assembled Castle. Click buildings, change the selection and switch off neighbours to inspect the footprint. The building command edits just one registered layer. A base dwelling and its upgrade can have independent sources. Use the same command with `build` after review.
 
-For objects, choose `MINE`, `MILL`, `SAILS`, `FIRE` or `COURT`. The tools in `scripts/art/` read the courtyard from `art-source/castle/courtyard.mjs` and the map objects from `art-source/objects/` when creating a draft. Keep your edited JSON for later revisions. The courtyard appears behind the recruitment and detail figures. New types of map objects need a selector, a placement rule and registration in the game. New town plots need coordinates and gameplay definitions. The workshop covers existing slots.
+For objects, choose `MINE`, `MILL`, `SAILS`, `FIRE` or `COURT`. The shared HUD shortcuts use `HALL_1` through `HALL_4` and `FORT_1` through `FORT_3`. Each is a 48 × 48 drawing in `art-source/objects/town-icons.mjs`. The tools in `scripts/art/` read the courtyard from `art-source/castle/courtyard.mjs` and the map objects from `art-source/objects/` when creating a draft. Keep your edited JSON for later revisions. The courtyard appears behind the recruitment and detail figures. New types of map objects need a selector, a placement rule and registration in the game. New town plots need coordinates and gameplay definitions. The workshop covers existing slots.
 
 The older full rebuild commands read their own source directories and the original prop patterns. Reapply individual overrides after a full rebuild. For the underlying formats see [creature art](creature-art.md) and [Castle lighting](2026-12-13-castle-renderer.md).
 

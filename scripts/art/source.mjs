@@ -2,9 +2,11 @@ import { readFileSync } from 'node:fs'
 import { courtyard, courtyardPalette } from '../../art-source/castle/courtyard.mjs'
 import { campfire, campfirePalette } from '../../art-source/objects/campfire.mjs'
 import landmarks from '../../art-source/objects/landmarks.mjs'
+import { palette as iconPalette, townIcons } from '../../art-source/objects/town-icons.mjs'
 import { labels } from './units/compile.mjs'
 
 const patterns = {
+  ...Object.fromEntries(Object.entries(townIcons).map(([id, art]) => [id, [art, iconPalette]])),
   MINE: [landmarks.mine, landmarks.palette],
   MILL: [landmarks.tower, landmarks.palette],
   SAILS: [landmarks.sails, landmarks.palette],

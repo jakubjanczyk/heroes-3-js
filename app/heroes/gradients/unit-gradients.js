@@ -3,6 +3,13 @@ const props = {
   MILL: '.entity[data-sprite="windmill"]::before',
   SAILS: '.entity[data-sprite="windmill"]::after',
   FIRE: '.entity[data-bonus-object-type="CAMPFIRE"]::before',
+  HALL_1: '.hall-icon[data-level="1"]::before',
+  HALL_2: '.hall-icon[data-level="2"]::before',
+  HALL_3: '.hall-icon[data-level="3"]::before',
+  HALL_4: '.hall-icon[data-level="4"]::before',
+  FORT_1: '.fort-icon:is([data-level="0"],[data-level="1"])::before',
+  FORT_2: '.fort-icon[data-level="2"]::before',
+  FORT_3: '.fort-icon[data-level="3"]::before',
   COURT:
     ':is(.creature-art--recruit,.creature-art--standing)::before,.fort-card__creature.has-creature-art::before'
 }
