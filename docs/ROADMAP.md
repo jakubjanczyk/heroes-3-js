@@ -1326,7 +1326,7 @@ See `docs/notes/2026-12-26-grail.md`.
   - [ ] 7.11.4c The Deity of Fire (Inferno): every week is a Week of the Imp
   - [ ] 7.11.4d The Aurora Borealis (Conflux): every spell in the town's Mage Guild
 - [x] 7.11.5 The barkeep's rumours about who has found the most obelisks and where the Grail is; see `docs/notes/2026-10-25-tavern.md`, "Rumours"
-- [ ] 7.11.6 Computer players visit obelisks and dig for the Grail (8.4)
+- [ ] 7.11.6 **Computer players look for the Grail** (8.4): their heroes visit obelisks, dig where their own puzzle map shows the cross, and take the Grail to one of their towns
 
 Sections 7.12 to 7.23 are objects and world rules the game has that were not yet planned. Each one's rules, numbers and texts are checked with the `game-sources` skill, and its size with the `new-map-object` skill, when it is planned. Where an object only needs reward types and visit limits that exist, it is data only (`game/data/bonus-objects.json`).
 
