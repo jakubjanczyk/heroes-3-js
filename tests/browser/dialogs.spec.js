@@ -39,6 +39,26 @@ test.describe('message dialogs', () => {
     expect(await partsWithAScrollbar(message)).toEqual([])
   })
 
+  test('Enter closes a message after a click beside it', async ({ page, startGame }) => {
+    const { walkTo, dialog } = await startGame(aSignSaying(SHORT_MESSAGE))
+    await walkTo(7, 5)
+    await expect(dialog()).toBeVisible()
+    await page.mouse.click(5, 5)
+
+    await page.keyboard.press('Enter')
+
+    await expect(dialog()).toBeHidden()
+  })
+
+  test('a message taller than the screen opens at its first line', async ({ page, startGame }) => {
+    const { walkTo, dialog } = await startGame(aSignSaying(MESSAGE_TALLER_THAN_THE_SCREEN))
+
+    await walkTo(7, 5)
+
+    await expect(dialog()).toBeVisible()
+    expect(await dialog().evaluate((element) => element.scrollTop)).toBe(0)
+  })
+
   test('a message taller than the screen scrolls to its OK button', async ({ page, startGame }) => {
     const { walkTo, dialog, press } = await startGame(aSignSaying(MESSAGE_TALLER_THAN_THE_SCREEN))
     await walkTo(7, 5)

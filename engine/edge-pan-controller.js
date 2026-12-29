@@ -188,14 +188,10 @@ export function createEdgePanController({
     clearEdgeDirection()
   }
 
-  function destroy() {
-    clearEdgeDirection()
-  }
-
   return {
     onMouseMove,
     onMouseEnter,
     onMouseLeave,
-    destroy
+    stop: clearEdgeDirection
   }
 }

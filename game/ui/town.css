@@ -123,6 +123,7 @@
 
 .count-slider__range {
   flex: 1;
+  min-inline-size: 0;
   accent-color: var(--trim-gold);
 }
 
@@ -436,7 +437,7 @@
 
 .town-panel__side {
   display: grid;
-  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-rows: auto minmax(2rem, 1fr) auto;
   gap: 3px;
   inline-size: clamp(2.5rem, 5vw, 4rem);
 }
@@ -449,7 +450,12 @@
   margin: 0;
   padding: 0;
   list-style: none;
-  overflow: hidden;
+  /* As tall as the armies leave it: a long list scrolls instead of making the panel taller. */
+  block-size: 0;
+  min-block-size: 100%;
+  overflow: hidden auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--trim-gold-dark) #120b05;
 }
 
 .town-panel__leave {
@@ -1486,6 +1492,7 @@
 
 .marketplace__quantity {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   justify-items: center;
   gap: var(--space-2xs);
 

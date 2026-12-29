@@ -5,7 +5,9 @@ import {
   expectHeroAt,
   getMapViewCentreTile,
   holdMouseOverMap,
-  panCamera
+  moveMouseBackOverMap,
+  panCamera,
+  tapMap
 } from './adventure-map.utils.js'
 import { takeFromTreasureChestDialog } from './adventure-panels.utils.js'
 import {
@@ -117,6 +119,33 @@ describe('camera behavior', () => {
     )
 
     expect(worldElement?.style?.transform).toBe(before)
+  })
+
+  describe('on a touch screen', () => {
+    const startOnTheMap = () =>
+      setupMovementBehaviorApp({
+        loadGameOptions: aPanScenario().build(),
+        viewportSize: { width: 1000, height: 700 }
+      })
+
+    test('given a finger taps the map near its edge when the finger is gone then the map does not scroll', async () => {
+      await startOnTheMap()
+      const before = getMapViewCentreTile()
+
+      await tapMap(5, 350)
+
+      expect(getMapViewCentreTile()).toEqual(before)
+    })
+
+    test('given a finger tapped the map when a mouse then stays at the map edge then the map scrolls', async () => {
+      await startOnTheMap()
+      const before = getMapViewCentreTile()
+      await tapMap(5, 350)
+
+      await moveMouseBackOverMap(5, 350)
+
+      expect(getMapViewCentreTile().x).toBeLessThan(before.x)
+    })
   })
 
   describe('with a dialog open over the map', () => {

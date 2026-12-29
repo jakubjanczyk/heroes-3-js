@@ -802,6 +802,34 @@
   }
 }
 
+/* Upright phones: the messages, or the buttons of the Tactics Phase, on a row of their own. */
+@media (width < 36rem) {
+  .battle-bar {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    grid-template-rows: repeat(2, 2.5rem);
+    block-size: auto;
+  }
+
+  .battle-bar__log,
+  .battle-bar__scroll,
+  .battle-bar__tactics {
+    grid-row: 1;
+  }
+
+  .battle-bar__log {
+    grid-column: 1 / 7;
+  }
+
+  .battle-bar__scroll {
+    grid-column: 7;
+    justify-self: end;
+  }
+
+  .battle-bar__tactics {
+    grid-column: 1 / -1;
+  }
+}
+
 .battle-bar__arrow {
   border: 1px solid var(--trim-gold-dark);
   background: linear-gradient(180deg, #29324a, #0d1220);
