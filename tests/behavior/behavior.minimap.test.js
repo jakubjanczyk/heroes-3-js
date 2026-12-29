@@ -30,6 +30,7 @@ import {
   aDwelling,
   aGarrison,
   aHero,
+  aLighthouse,
   aMine,
   aMonster,
   anObstacle,
@@ -472,6 +473,21 @@ describe('minimap behavior', () => {
 
       const colours = [1, 2, 3].map((x) => backgroundOf(getMinimapTile(x, 1)))
       expect(colours).toEqual(new Array(3).fill(PLAYER_RED))
+    })
+
+    test("given a Lighthouse nobody owns when the player's hero visits it then its tile turns the player colour", async () => {
+      await loadAppStyles()
+      const { user } = await setupApp(
+        aScenario()
+          .withSize(5, 3)
+          .withEntities(aHero().at(2, 2), aLighthouse().at(2, 1))
+          .withDefinitions({ lighthouses: readGameData('lighthouses.json') })
+          .build()
+      )
+
+      await confirmMove(user, 2, 1)
+
+      expect(backgroundOf(getMinimapTile(2, 1))).toBe(PLAYER_RED)
     })
 
     test('given a town when the minimap renders then its marker is neutral grey', async () => {

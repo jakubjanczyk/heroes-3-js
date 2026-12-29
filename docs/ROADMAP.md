@@ -206,7 +206,7 @@ The full screen behind the Kingdom overview button (shown disabled since 1.3); t
   - [ ] 2.6.4b The creatures: each dwelling's growth and the creatures it has for hire; clicking either recruits them
   - [ ] 2.6.4c What a town's row explains: status bar texts and right-click popups; the visiting hero's screen on a click
 - [ ] 2.6.5 The player's mines by kind and the gold a day
-- [ ] 2.6.6 Controlled locations: the player's dwellings, garrisons and map Shipyards (7.10.4b), by kind
+- [ ] 2.6.6 Controlled locations: the player's dwellings, garrisons, map Shipyards (7.10.4b) and Lighthouses (7.10.5), by kind
 - [ ] 2.6.7 Moving creatures and artifacts from the overview, also between heroes; combining artifacts and taking them apart there; the hero screen while the right button is held on a portrait
 
 ---
@@ -1302,9 +1302,9 @@ In eleven parts. See `docs/notes/2026-12-26-boats.md`.
 - [x] 7.10.4 Shipyards: a boat for 1000 gold and 10 wood, in two parts:
   - [x] 7.10.4a The town's Shipyard (6.2): its window, the boat on the water below the town, and the Shipyard of Fortress and Conflux
   - [x] 7.10.4b The Shipyard on the map (7.16): flagged by a visiting hero, then used by its owner without a visit
-- [ ] 7.10.5 Lighthouses: Castle's and the map's
+- [x] 7.10.5 Lighthouses: Castle's and the map's, which a visiting hero flags; each gives all the owner's heroes 500 more movement points a day at sea. One standing on water comes with 7.10.7
 - [ ] 7.10.6 Pickups at sea (7.12), the Ocean Bottle (7.20), and piles and monsters on water
-- [ ] 7.10.7 Visits at sea: Buoy and Mermaids (7.6), Sirens; the sea **Cartographer**: sells a map of all the water for 1000 gold (as the land one, 7.18.3)
+- [ ] 7.10.7 Visits at sea: Buoy and Mermaids (7.6), Sirens, a Lighthouse on water (7.10.5); the sea **Cartographer**: sells a map of all the water for 1000 gold (as the land one, 7.18.3)
 - [ ] 7.10.8 Shipwreck and Derelict Ship (7.13)
 - [ ] 7.10.9 The Whirlpool (7.9)
 - [ ] 7.10.10 Summon Boat, Scuttle Boat and Water Walk (4.8.8); no landing on a hole and no digging at sea (7.11.2)

@@ -10,6 +10,7 @@ import { eventBehavior } from './entity-behaviors/event.js'
 import { garrisonBehavior } from './entity-behaviors/garrison.js'
 import { heroBehavior } from './entity-behaviors/hero.js'
 import { hillFortBehavior } from './entity-behaviors/hill-fort.js'
+import { lighthouseBehavior } from './entity-behaviors/lighthouse.js'
 import { marketBehavior } from './entity-behaviors/market.js'
 import { mineBehavior } from './entity-behaviors/mine.js'
 import { monolithBehavior } from './entity-behaviors/monolith.js'
@@ -37,6 +38,7 @@ import { mageGuildsSlice } from './state/mage-guilds.js'
 import {
   dwellingsSlice,
   garrisonsSlice,
+  lighthousesSlice,
   minesSlice,
   monsterCountsSlice,
   monsterMoodsSlice,
@@ -69,6 +71,7 @@ export const heroesContent = Object.freeze({
     garrisonBehavior,
     heroBehavior,
     hillFortBehavior,
+    lighthouseBehavior,
     marketBehavior,
     mineBehavior,
     monsterBehavior,
@@ -84,8 +87,8 @@ export const heroesContent = Object.freeze({
     warMachineFactoryBehavior
   ]),
   movementRules: heroesMovementRules,
-  startingMovementPoints: ({ hero, definitions, isAboard }) =>
-    startingMovementPoints(hero, definitions, { isAboard }),
+  startingMovementPoints: ({ hero, definitions, scenario, isAboard }) =>
+    startingMovementPoints(hero, definitions, { isAboard, scenario }),
   dataFiles: HEROES_DATA_FILES,
   requiredData: HEROES_REQUIRED_DATA,
   checkScenario,
@@ -98,6 +101,7 @@ export const heroesContent = Object.freeze({
     dwellingsSlice,
     garrisonsSlice,
     shipyardsSlice,
+    lighthousesSlice,
     visitableObjectsSlice,
     grailSlice,
     holesSlice,

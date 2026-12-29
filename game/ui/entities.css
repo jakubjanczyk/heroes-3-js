@@ -166,6 +166,7 @@
 .entity--garrison,
 .entity--refugee-camp,
 .entity--shipyard,
+.entity--lighthouse,
 .entity--war-machine-factory {
   z-index: var(--z-entity-bonus-object);
   pointer-events: none;

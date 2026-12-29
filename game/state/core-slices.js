@@ -102,7 +102,7 @@ function startingMovementPoints(hero, { config, definitions, scenario }, base) {
     (entity) => isBoat(entity) && sameTile(entity.tile, hero.tile)
   )
   return (
-    config?.content?.startingMovementPoints?.({ hero, definitions, base, isAboard }) ?? {
+    config?.content?.startingMovementPoints?.({ hero, definitions, scenario, base, isAboard }) ?? {
       value: base,
       max: base
     }

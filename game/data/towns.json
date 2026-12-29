@@ -80,7 +80,8 @@
         "name": "Lighthouse",
         "description": "The lighthouse grants additional mobility to any ships you control.",
         "cost": { "ORE_PILE": 10, "GOLD_PILE": 2000 },
-        "requires": ["SHIPYARD"]
+        "requires": ["SHIPYARD"],
+        "heroBonuses": { "seaMovementPoints": 500 }
       },
       "STABLES": {
         "name": "Stables",

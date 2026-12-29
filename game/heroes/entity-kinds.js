@@ -20,8 +20,12 @@ export function isShipyard(entity) {
   return isEntityKind(entity, 'SHIPYARD')
 }
 
+export function isLighthouse(entity) {
+  return isEntityKind(entity, 'LIGHTHOUSE')
+}
+
 export function fliesFlag(entity) {
-  return isMine(entity) || isDwelling(entity) || isGarrison(entity) || isShipyard(entity)
+  return [isMine, isDwelling, isGarrison, isShipyard, isLighthouse].some((isKind) => isKind(entity))
 }
 
 export function isBonusObject(entity) {

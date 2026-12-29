@@ -184,6 +184,7 @@ export const APP_FACT_MINE_GARRISON_CHANGED = 'fact.mine.garrison.changed'
 export const APP_FACT_GARRISON_CAPTURED = 'fact.garrison.captured'
 export const APP_FACT_GARRISON_CREATURES_CHANGED = 'fact.garrison.creatures.changed'
 export const APP_FACT_SHIPYARD_FLAGGED = 'fact.shipyard.flagged'
+export const APP_FACT_LIGHTHOUSE_FLAGGED = 'fact.lighthouse.flagged'
 export const APP_FACT_DWELLING_FLAGGED = 'fact.dwelling.flagged'
 export const APP_FACT_DWELLING_CREATURES_RECRUITED = 'fact.dwelling.creatures.recruited'
 export const APP_FACT_DWELLING_GUARDS_CHANGED = 'fact.dwelling.guards.changed'
@@ -331,6 +332,7 @@ export const HEROES_SAVED_FACT_TYPES = Object.freeze([
   APP_FACT_GARRISON_CAPTURED,
   APP_FACT_GARRISON_CREATURES_CHANGED,
   APP_FACT_SHIPYARD_FLAGGED,
+  APP_FACT_LIGHTHOUSE_FLAGGED,
   APP_FACT_DWELLING_FLAGGED,
   APP_FACT_DWELLING_CREATURES_RECRUITED,
   APP_FACT_DWELLING_GUARDS_CHANGED,

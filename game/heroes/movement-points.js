@@ -65,3 +65,6 @@ export function heroFullMovementPoints(state, heroId, definitions) {
     ? fullMovementPointsAtSea(hero, definitions)
     : fullMovementPoints(hero, definitions)
 }
+
+export const kingdomSeaMovementPoints = (kingdomBonuses) =>
+  kingdomBonuses.reduce((sum, { seaMovementPoints = 0 }) => sum + seaMovementPoints, 0)

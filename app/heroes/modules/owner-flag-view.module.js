@@ -13,6 +13,7 @@ import { defineModule } from '../../modules/shared/module-runtime.js'
 import {
   APP_FACT_DWELLING_FLAGGED,
   APP_FACT_GARRISON_CAPTURED,
+  APP_FACT_LIGHTHOUSE_FLAGGED,
   APP_FACT_MINE_CAPTURED,
   APP_FACT_SHIPYARD_FLAGGED,
   APP_FACT_TOWN_CAPTURED
@@ -76,6 +77,7 @@ export const registerOwnerFlagViewModule = defineModule(
         { type: APP_FACT_HERO_MOVED, handler: showAllFlags },
         { type: APP_FACT_DWELLING_FLAGGED, handler: showAllFlags },
         { type: APP_FACT_GARRISON_CAPTURED, handler: showAllFlags },
+        { type: APP_FACT_LIGHTHOUSE_FLAGGED, handler: showAllFlags },
         { type: APP_FACT_SHIPYARD_FLAGGED, handler: showAllFlags },
         { type: APP_FACT_MINE_CAPTURED, handler: showAllFlags },
         { type: APP_FACT_TOWN_CAPTURED, handler: showAllFlags },
@@ -95,6 +97,7 @@ export const registerOwnerFlagViewModule = defineModule(
       APP_FACT_MINE_CAPTURED,
       APP_FACT_DWELLING_FLAGGED,
       APP_FACT_GARRISON_CAPTURED,
+      APP_FACT_LIGHTHOUSE_FLAGGED,
       APP_FACT_SHIPYARD_FLAGGED,
       APP_FACT_TOWN_CAPTURED,
       APP_FACT_PLAYER_VANQUISHED

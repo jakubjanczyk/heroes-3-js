@@ -8,6 +8,7 @@ import {
   getDwellingEntity,
   getGarrisonEntity,
   getHeroEntity,
+  getLighthouseEntity,
   getMineEntity,
   getShipyardEntity,
   holdRightButtonOn,
@@ -51,6 +52,7 @@ import {
   aGarrison,
   aGrailDefinition,
   aHero,
+  aLighthouse,
   aMine,
   aMonster,
   aScenario,
@@ -75,6 +77,7 @@ const definitions = {
   dwellings: readGameData('dwellings.json'),
   garrisons: readGameData('garrisons.json'),
   shipyards: readGameData('shipyards.json'),
+  lighthouses: readGameData('lighthouses.json'),
   towns: readGameData('towns.json'),
   buildings: readGameData('buildings.json'),
   tavern: readGameData('tavern.json'),
@@ -223,6 +226,18 @@ describe('victory behavior', () => {
       expect(readOwnerFlags(getShipyardEntity())).toEqual([])
       await holdRightButtonOn(user, 8, 2)
       expect(readInfoPopupLines()).toEqual(['Shipyard'])
+    })
+
+    test("a vanquished player's Lighthouse loses its flag", async () => {
+      const { user } = await beatBlueHero(
+        aLastBlueHero(aLighthouse().ownedBy('blue').at(8, 2), aTanHero().at(19, 5))
+      )
+
+      await answerMessage(user, 'OK')
+
+      expect(readOwnerFlags(getLighthouseEntity())).toEqual([])
+      await holdRightButtonOn(user, 8, 2)
+      expect(readInfoPopupLines()).toEqual(['Lighthouse'])
     })
 
     test("a vanquished player's garrison turns grey on the minimap", async () => {

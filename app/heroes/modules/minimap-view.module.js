@@ -35,6 +35,7 @@ import {
   APP_FACT_DWELLING_FLAGGED,
   APP_FACT_GARRISON_CAPTURED,
   APP_FACT_HERO_SECONDARY_SKILL_LEARNED,
+  APP_FACT_LIGHTHOUSE_FLAGGED,
   APP_FACT_MAP_OBJECT_VISITED,
   APP_FACT_MAP_REVEALED,
   APP_FACT_MINE_CAPTURED,
@@ -476,6 +477,10 @@ export const registerMinimapViewModule = defineModule(
           handler: (event) => renderFlaggedObjectTiles(event.detail.entityId)
         },
         {
+          type: APP_FACT_LIGHTHOUSE_FLAGGED,
+          handler: (event) => renderFlaggedObjectTiles(event.detail.entityId)
+        },
+        {
           type: APP_FACT_SHIPYARD_FLAGGED,
           handler: (event) => renderFlaggedObjectTiles(event.detail.entityId)
         },
@@ -522,6 +527,7 @@ export const registerMinimapViewModule = defineModule(
       APP_FACT_ENTITY_REMOVED,
       APP_FACT_DWELLING_FLAGGED,
       APP_FACT_GARRISON_CAPTURED,
+      APP_FACT_LIGHTHOUSE_FLAGGED,
       APP_FACT_SHIPYARD_FLAGGED,
       APP_FACT_MAP_REVEALED,
       APP_FACT_MAP_OBJECT_VISITED,
