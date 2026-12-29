@@ -51,7 +51,7 @@ export function createDangerMap({
   }
 
   function tilesReachedOnFoot(tiles, routes) {
-    const paths = routes.planRoutes(tiles)
+    const paths = routes.planRoutes(tiles, { maxCost: routes.maxCostOnNewDay() })
     return tiles.filter((_, index) =>
       reachesWithoutBattle(routes, paths[index], routes.reachesOnNewDay)
     )
