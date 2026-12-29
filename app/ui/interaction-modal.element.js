@@ -70,7 +70,7 @@ function ensureModalContent(host) {
         <div class="interaction-modal__choices"></div>
         <div class="interaction-modal__choices interaction-modal__rewards"></div>
         <div class="interaction-modal__actions">
-          <button class="interaction-modal__ok-button" type="button" aria-label="OK">
+          <button class="interaction-modal__ok-button" type="button" aria-label="OK" aria-keyshortcuts="Enter">
             <svg class="interaction-modal__ok-check" viewBox="0 0 24 16" aria-hidden="true">
               <path d="M5 8.5 L9.5 13 L19 3" />
             </svg>
@@ -181,11 +181,6 @@ function renderQuestionButtons(host, { isQuestion, canCancel }) {
   host._noButtonEl.hidden = !isQuestion && !canCancel
   host._noButtonEl.setAttribute('aria-label', isQuestion ? 'No' : 'Cancel')
   host._okButtonEl.setAttribute('aria-label', isQuestion ? 'Yes' : 'OK')
-  if (isQuestion) {
-    host._okButtonEl.setAttribute('aria-keyshortcuts', 'Enter')
-  } else {
-    host._okButtonEl.removeAttribute('aria-keyshortcuts')
-  }
 }
 
 function pickChoice(host, buttons, button) {
