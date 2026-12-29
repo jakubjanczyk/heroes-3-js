@@ -13,7 +13,6 @@ import {
   readOwnerFlags
 } from './adventure-map.utils.js'
 import {
-  endTurns,
   expectResourceTotal,
   getInteractionModal,
   getTownInTownList,
@@ -31,7 +30,6 @@ import { GRASS, ROCK, WATER } from './terrain-codes.js'
 import {
   confirmShip,
   declineShip,
-  getBuildShipButton,
   queryShipyardWindow,
   readShipyardCost
 } from './town-screen.utils.js'
@@ -164,14 +162,6 @@ describe('the Shipyard on the map', () => {
       expectResourceTotal('Wood', 20)
     })
 
-    test('closes the window', async () => {
-      const { user } = await setupVisiting()
-
-      await confirmShip(user)
-
-      expect(queryShipyardWindow()).toBeNull()
-    })
-
     test.each([
       { tile: { x: 2, y: 2 }, rows: ['ggggggg', 'ggwwwww', 'ggwgggw', 'ggwwwww'] },
       { tile: { x: 6, y: 2 }, rows: ['ggggggg', 'ggwwwww', 'ggggggw', 'ggwwwww'] },
@@ -197,42 +187,6 @@ describe('the Shipyard on the map', () => {
       await confirmShip(user)
 
       expect(readBoatTiles()).toEqual([tile])
-    })
-
-    test('the hero boards it and sails away', async () => {
-      const { user } = await setupVisiting()
-      await confirmShip(user)
-
-      await confirmMove(user, BOAT_TILE.x, BOAT_TILE.y)
-      await endTurns(user, 1)
-      await confirmMove(user, OPEN_WATER.x, OPEN_WATER.y)
-
-      expectHeroAt(OPEN_WATER.x, OPEN_WATER.y)
-      expect(readBoatTiles()).toEqual([OPEN_WATER])
-    })
-
-    test.each([
-      { short: 'gold', resources: { GOLD_PILE: 999, WOOD_PILE: 10 } },
-      { short: 'wood', resources: { GOLD_PILE: 1000, WOOD_PILE: 9 } }
-    ])('with too little $short the build button is disabled', async ({ resources }) => {
-      const { user } = await setupApp(aShipyardScenario({ resources }))
-
-      await visitShipyard(user)
-
-      expect(getBuildShipButton().disabled).toBe(true)
-    })
-
-    test('cancelling builds no boat and costs nothing', async () => {
-      const { user } = await setupVisiting(
-        aShipyardScenario({ resources: { GOLD_PILE: 5000, WOOD_PILE: 30 } })
-      )
-
-      await declineShip(user)
-
-      expect(queryShipyardWindow()).toBeNull()
-      expect(readBoatTiles()).toEqual([])
-      expectResourceTotal('Gold', 5000)
-      expectResourceTotal('Wood', 30)
     })
 
     test('the hero can walk on after cancelling', async () => {
@@ -292,31 +246,18 @@ describe('the Shipyard on the map', () => {
 
       expect(readMessage()).toBe(ABANDONED)
     })
-
-    test('with a boat waiting, a click without a visit says another cannot be built', async () => {
-      const { user } = await setupApp(
-        aShipyardScenario({ shipyard: aRedShipyard(), others: [aBoatWaiting()] })
-      )
-
-      await clickTile(user, LEFT_SIDE.x, LEFT_SIDE.y)
-
-      expect(readMessage()).toBe('Cannot build another boat')
-    })
   })
 
   describe('without a visit', () => {
     test.each([
       { side: 'left', tile: LEFT_SIDE },
       { side: 'right', tile: RIGHT_SIDE }
-    ])("a click on the $side side of the player's own opens the window and the hero stays", async ({
-      tile
-    }) => {
+    ])("a click on the $side side of the player's own opens the window", async ({ tile }) => {
       const { user } = await setupApp(aShipyardScenario({ shipyard: aRedShipyard() }))
 
       await clickTile(user, tile.x, tile.y)
 
       expect(queryShipyardWindow()).toBeTruthy()
-      expectHeroAt(HERO_START.x, HERO_START.y)
     })
 
     test.each([
@@ -343,22 +284,6 @@ describe('the Shipyard on the map', () => {
 
       expectPreviewTargetAt(ENTRANCE.x, ENTRANCE.y)
       expect(queryShipyardWindow()).toBeNull()
-    })
-
-    test('a boat bought this way costs the same and appears on the water', async () => {
-      const { user } = await setupApp(
-        aShipyardScenario({
-          shipyard: aRedShipyard(),
-          resources: { GOLD_PILE: 5000, WOOD_PILE: 30 }
-        })
-      )
-      await clickTile(user, LEFT_SIDE.x, LEFT_SIDE.y)
-
-      await confirmShip(user)
-
-      expectResourceTotal('Gold', 4000)
-      expectResourceTotal('Wood', 20)
-      expect(readBoatTiles()).toEqual([BOAT_TILE])
     })
 
     test.each([

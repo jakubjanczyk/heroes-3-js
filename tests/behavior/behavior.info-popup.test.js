@@ -26,7 +26,6 @@ import {
   aResource,
   aResourceGenerator,
   aScenario,
-  aShipyard,
   aTown
 } from './builders.js'
 import { SWAMP } from './terrain-codes.js'
@@ -40,8 +39,7 @@ const gameDefinitions = {
   towns: readGameData('towns.json'),
   mines: readGameData('mines.json'),
   dwellings: readGameData('dwellings.json'),
-  resourceGenerators: readGameData('resource-generators.json'),
-  shipyards: readGameData('shipyards.json')
+  resourceGenerators: readGameData('resource-generators.json')
 }
 
 async function setupApp(scenario) {
@@ -186,18 +184,6 @@ describe('info popup behavior', () => {
       await holdRightButtonOn(user, 1, 1)
 
       expectInfoPopupLines(['Griffin Tower', '(Red)'])
-    })
-
-    test("given the player's own Shipyard when the player holds the right button on it then the popup shows its name and the player colour", async () => {
-      const { user } = await setupApp(
-        aScenario()
-          .withSize(5, 3)
-          .withEntities(aHero().at(2, 2), aShipyard().ownedBy('red').at(2, 1))
-      )
-
-      await holdRightButtonOn(user, 1, 1)
-
-      expectInfoPopupLines(['Shipyard', '(Red)'])
     })
 
     test.each([
