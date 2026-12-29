@@ -7,6 +7,7 @@ import {
   APP_UI_TOWN_HALL_OPENED,
   APP_UI_TOWN_UPDATED
 } from '../events.js'
+import { showBuildingArt } from '../presentation/building-picture.js'
 
 const STATUS_TEXT = {
   built: () => 'Built',
@@ -44,7 +45,7 @@ export const registerTownHallViewModule = defineModule(
     let buildingPopup = null
 
     function cloneTemplate(id) {
-      return document.getElementById(id).content.firstElementChild.cloneNode(true)
+      return document.importNode(document.getElementById(id).content.firstElementChild, true)
     }
 
     function renderSlot(slot) {
@@ -52,6 +53,7 @@ export const registerTownHallViewModule = defineModule(
       item.classList.add(`town-hall__slot--${slot.status}`)
       const building = item.querySelector('.town-hall__building')
       building.dataset.buildingId = slot.buildingId
+      showBuildingArt(item.querySelector('.town-hall__picture'), town.townType, slot.buildingId)
       building.title = statusText(slot)
       item.querySelector('.town-hall__name').textContent = slot.name
       const status = item.querySelector('.town-hall__status')
@@ -88,6 +90,11 @@ export const registerTownHallViewModule = defineModule(
 
     function fillBuildingWindow(window, slot) {
       window.setAttribute('aria-label', slot.name)
+      showBuildingArt(
+        window.querySelector('.building-window__picture'),
+        town.townType,
+        slot.buildingId
+      )
       window.querySelector('.building-window__name').textContent = slot.name
       window.querySelector('.building-window__description').textContent = slot.description
       window.querySelector('.building-window__note').textContent = buildingNote(slot)

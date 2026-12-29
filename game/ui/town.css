@@ -319,11 +319,19 @@
 
 .town-panel__growth {
   grid-area: growth;
+  container-type: size;
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 3px;
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  column-gap: 5px;
   margin: 0;
-  padding: 0;
+  padding-inline: 3px;
+  background: linear-gradient(
+    90deg,
+    var(--frame-mid),
+    color-mix(in oklab, var(--interface-color) 72%, var(--frame-dark)),
+    var(--frame-mid)
+  );
   list-style: none;
 }
 
@@ -409,18 +417,21 @@
     -1px 1px 0 black;
 }
 
-/* The weekly growth sits under the creature, centred. */
-.creature-growth .army-slot__creature {
-  inset: 6% 20% 32%;
+.creature-growth {
+  position: relative;
+  --growth-strip: clamp(11px, 12cqh, 1rem);
 }
 
-.creature-growth .army-slot__count {
-  inset-inline: 0;
-  inset-block-end: 4%;
-  text-align: center;
+.creature-growth::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 var(--growth-strip);
+  background: linear-gradient(135deg, #211710, #493325 60%, #281912);
+  border: 1px solid var(--trim-gold-dark);
+  box-shadow: inset 0 0 3px black;
 }
 
-/* The whole slot is the button that opens the creature's recruit window. */
+/* The portrait and its growth number share one click target. */
 .creature-growth__recruit {
   appearance: none;
   position: absolute;
@@ -431,8 +442,24 @@
   cursor: inherit;
 }
 
-.creature-growth {
-  position: relative;
+.town-panel .creature-growth .army-slot__creature {
+  inset: 1px 1px calc(var(--growth-strip) + 1px);
+  background: none;
+  border: 0;
+  border-radius: 0;
+  overflow: hidden;
+}
+
+.creature-growth [data-short-name]::after {
+  inset-block-start: 50%;
+  translate: 0 -50%;
+}
+
+.creature-growth .army-slot__count {
+  inset-inline: 0;
+  font-size: min(var(--font-size-xs), calc(var(--growth-strip) - 1px));
+  line-height: var(--growth-strip);
+  text-align: center;
 }
 
 .town-panel__side {
@@ -526,21 +553,12 @@
   filter: drop-shadow(1px 1px 0 black);
 }
 
-/* The Hall icon: the town box's picture of the town's highest hall, over the sky and grass. */
-.town-panel__hall.hall-icon {
+.town-panel__hall,
+.town-panel__fort {
   appearance: none;
   padding: 0;
   cursor: inherit;
-  background-color: oklch(0.5 0.11 135);
-  background-image:
-    var(--hall-picture), linear-gradient(180deg, oklch(0.6 0.1 245), oklch(0.5 0.11 135) 80%);
-  background-size:
-    auto 70%,
-    auto;
-  background-position:
-    50% 55%,
-    0 0;
-  background-repeat: no-repeat;
+  background: radial-gradient(ellipse at 40% 40%, #583b29, #21150f 72%, #100906);
 
   &:hover,
   &:focus-visible {
@@ -548,36 +566,10 @@
   }
 }
 
-/* The Fort icon, filling its frame once the town has a Fort: its towers tell the level and the
-   water under the walls the moat, as the town box's do. */
 .town-panel__fort {
-  appearance: none;
   position: absolute;
   inset: 0;
-  padding: 0;
   border: 1px solid transparent;
-  cursor: inherit;
-  background:
-    var(--fort-picture) 50% 55% / auto 70% no-repeat,
-    linear-gradient(180deg, oklch(0.6 0.1 245), oklch(0.5 0.11 135) 80%);
-  --fort-picture: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 16'%3E%3Cpath d='M3 15V6h2v2h2V6h2v2h2V6h2v2h2V6h2v9z' fill='rgb(170,165,155)'/%3E%3C/svg%3E");
-
-  &[data-level="2"] {
-    --fort-picture: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 19'%3E%3Cpath d='M1 15V6h2v2h2V6h2v2h1V2h4v6h1V6h2v2h2V6h2v9z' fill='rgb(185,180,170)'/%3E%3Cpath d='M0 15.5h20V19H0z' fill='rgb(60,115,185)'/%3E%3C/svg%3E");
-  }
-
-  &[data-level="3"] {
-    --fort-picture: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 19'%3E%3Cpath d='M1 15V3h3v3h3V5h2V1h2v4h2v1h3V3h3v12z' fill='rgb(205,200,190)'/%3E%3Cpath d='M0 15.5h20V19H0z' fill='rgb(60,115,185)'/%3E%3C/svg%3E");
-  }
-
-  &[hidden] {
-    display: none;
-  }
-
-  &:hover,
-  &:focus-visible {
-    border-color: var(--trim-gold);
-  }
 }
 
 .town-panel__income {
@@ -692,7 +684,7 @@
   }
 }
 
-/* A stand-in for the building's picture: a landscape with a tower on it. */
+/* Fallback for towns without building artwork. */
 .town-hall__picture {
   display: block;
   aspect-ratio: 150 / 70;
@@ -873,7 +865,7 @@
 }
 
 /* A row as tall as the screen, so the window's max-block-size holds and its cards scroll. */
-.town-hall-backdrop:has(> .fort-window) {
+.town-hall-backdrop:has(> .town-hall) {
   grid-template-rows: minmax(0, 1fr);
 }
 
@@ -925,11 +917,6 @@
 .fort-card__dwelling-picture {
   aspect-ratio: auto;
   min-block-size: 2.5rem;
-}
-
-/* An unbuilt dwelling's picture is darkened: there is nothing to recruit there. */
-.fort-card--unbuilt .fort-card__dwelling-picture {
-  filter: grayscale(1) brightness(0.5);
 }
 
 /* A stand-in for the creature's picture: its name on the green in front of the castle. */
@@ -1708,6 +1695,40 @@
   }
 }
 
+/* Keep all Castle sites visible together in a short landscape window. */
+@media (min-width: 700px) and (max-height: 610px) {
+  .town-hall:has(.town-hall__slot [data-castle-art]) {
+    inline-size: min(100%, 53rem);
+
+    .town-hall__rows {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: var(--space-2xs);
+      padding: var(--space-2xs);
+    }
+
+    .town-hall__row {
+      display: contents;
+    }
+
+    .town-hall__slot {
+      inline-size: calc(100% / 6 - var(--space-2xs));
+    }
+
+    .town-hall__building > .town-hall__picture {
+      inline-size: 100%;
+      aspect-ratio: auto;
+      block-size: clamp(2rem, 12vh, 4rem);
+    }
+
+    .town-hall__name {
+      padding: 0 0.8rem 0 0.2rem;
+      font-size: 0.7rem;
+    }
+  }
+}
+
 /* On a landscape phone the window's picture would push its buttons off the screen. */
 @media (max-height: 500px) {
   .building-window {
@@ -1718,4 +1739,194 @@
   .building-window__picture {
     inline-size: 30%;
   }
+}
+
+.game-shell[aria-busy="true"],
+.game-shell[aria-busy="true"] * {
+  cursor: progress;
+}
+
+.town-screen__view.has-landscape {
+  container-type: size;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(ellipse, #67482d, #241913 75%);
+}
+
+.castle-scene {
+  contain: layout paint style;
+  position: relative;
+  inline-size: min(100cqw, calc(100cqh * 1000 / 468));
+  aspect-ratio: 1000 / 468;
+  container-type: inline-size;
+  overflow: hidden;
+  box-shadow:
+    0 0 0 1px #a1814b,
+    0 0 12px black;
+}
+
+.castle-scene .town-screen__buildings,
+.castle-landscape {
+  position: absolute;
+  inline-size: 1000px;
+  block-size: 468px;
+  transform-origin: top left;
+  transform: scale(tan(atan2(100cqw, 1000px)));
+}
+
+[data-castle-art] {
+  position: absolute;
+  inline-size: var(--piece-width);
+  block-size: var(--piece-height);
+}
+
+[data-castle-tile] {
+  position: absolute;
+  left: var(--tile-left);
+  top: var(--tile-top);
+  overflow: hidden;
+
+  &::before {
+    translate: calc(-1 * var(--tile-left)) calc(-1 * var(--tile-top));
+  }
+}
+
+.castle-landscape::before,
+[data-castle-tile]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: var(--piece-width);
+  height: var(--piece-height);
+  transform-origin: top left;
+  scale: tan(atan2(1000px, var(--piece-width))) tan(atan2(468px, var(--piece-height)));
+}
+
+[data-castle-art="WALL"],
+[data-castle-art="STREET"] {
+  pointer-events: none;
+  transform-origin: top left;
+  scale: tan(atan2(var(--site-width), var(--piece-width)))
+    tan(atan2(var(--site-height), var(--piece-height)));
+}
+
+:is(.castle-scene, .castle-backdrop) [data-castle-art="UPG_PORTAL_OF_GLORY"] {
+  mask-image:
+    radial-gradient(ellipse 66% 53% at 50% 50%, #000 65%, transparent 98%),
+    linear-gradient(black 58%, transparent 94%);
+}
+
+.castle-scene .town-building,
+.castle-backdrop > [data-castle-art]:not([data-castle-art="STREET"]) {
+  transform-origin: top left;
+  scale: tan(atan2(var(--site-width), var(--piece-width)));
+}
+
+.castle-scene .town-building {
+  appearance: none;
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  cursor: inherit;
+  pointer-events: none;
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: auto;
+    clip-path: var(--site-outline, inset(4%));
+  }
+}
+
+.castle-scene .town-building:not([data-castle-art]) {
+  position: absolute;
+  width: 50px;
+  height: 50px;
+  background: #e6e2d6;
+  border: 1px solid #2a221c;
+}
+
+.town-hall__picture:has(> *) {
+  position: relative;
+  container-type: size;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 50% 91%, #544523 0%, transparent 42%),
+    linear-gradient(#386bb0, #cddff4 62%, #93a067 65%, #707636 80%, #97734a);
+
+  /* Zoom the whole scene around the plot, keeping the view inside the valley. */
+  & > .castle-backdrop {
+    --zoom: max(
+      tan(atan2(100cqw, var(--crop-width))),
+      tan(atan2(100cqh, var(--crop-height))),
+      min(tan(atan2(91cqw, var(--plot-width))), tan(atan2(80cqh, var(--plot-height))))
+    );
+    --left: calc(50cqw - var(--plot-center) * var(--zoom));
+    --top: calc(90cqh - var(--plot-ground) * var(--zoom));
+    position: absolute;
+    width: 1000px;
+    height: 468px;
+    left: clamp(100cqw - 1000px * var(--zoom), var(--left), 0px);
+    top: clamp(100cqh - 468px * var(--zoom), var(--top), 0px);
+    transform-origin: top left;
+    scale: var(--zoom);
+    pointer-events: none;
+  }
+
+  & > svg {
+    position: absolute;
+    inset: 3%;
+    inline-size: 94%;
+    block-size: 94%;
+  }
+}
+
+.building-thumbnail {
+  inline-size: 9rem;
+  border: 1px solid var(--trim-gold-dark);
+}
+
+.dwelling-box__pictures {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.town-panel__picture:has(> .town-hall__picture) {
+  background: none;
+}
+
+.town-panel__picture > .town-hall__picture {
+  position: absolute;
+  inset: 0;
+  aspect-ratio: auto;
+  pointer-events: none;
+}
+
+.castle-scene .town-building[data-castle-art$="HALL"],
+.castle-scene .town-building[data-castle-art="CAPITOL"] {
+  --site-outline: polygon(0 36%, 18% 18%, 42% 16%, 51% 0, 84% 0, 100% 40%, 100% 100%, 0 100%);
+}
+.castle-scene .town-building[data-castle-art="CASTLE"] {
+  --site-outline: polygon(
+    0 98%,
+    0 58%,
+    8% 58%,
+    8% 23%,
+    25% 22%,
+    31% 26%,
+    31% 40%,
+    36% 40%,
+    36% 2%,
+    61% 0,
+    68% 4%,
+    68% 19%,
+    85% 17%,
+    92% 20%,
+    92% 55%,
+    100% 59%,
+    100% 93%,
+    81% 99%
+  );
 }

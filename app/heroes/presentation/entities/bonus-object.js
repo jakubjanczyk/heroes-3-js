@@ -4,8 +4,7 @@ import {
 } from '../../../../game/heroes/visitable-objects/definitions.js'
 import { typeToClass } from './shared.js'
 
-// No pictures yet: the object shows its name over the rectangle around its entrance and the
-// tiles it blocks, the tiles inside it a hero can walk on shaded.
+// Keep the name for objects without artwork.
 export function getEntityLayerStyle({ entity, map, definitions = {} }) {
   const offsets = [
     ...visitableFootprint(definitions, entity),

@@ -1,3 +1,5 @@
+import { createMap } from '../engine/map.js'
+
 export const VIEWPORTS = {
   desktop: { viewport: { width: 1280, height: 800 } },
   phone: {
@@ -82,24 +84,30 @@ function createBattleHelpers(page, { isTouch, scenario, walkTo }) {
 }
 
 // Where the tile's centre is on the screen, and what a click there would hit when not the map.
-const placeOfTile = (tile) =>
-  tile.evaluate((element) => {
-    const box = element.getBoundingClientRect()
-    const map = element.closest('.viewport')
-    const view = map.getBoundingClientRect()
-    const x = box.x + box.width / 2
-    const y = box.y + box.height / 2
-    const hit = document.elementFromPoint(x, y)
-    return {
-      x,
-      y,
-      left: x < view.left + box.width,
-      right: x > view.right - box.width,
-      up: y < view.top + box.height,
-      down: y > view.bottom - box.height,
-      coveredBy: map.contains(hit) ? null : (hit?.outerHTML.slice(0, 120) ?? 'nothing')
-    }
-  })
+// Large maps group terrain into rectangles, so a tile may have no element of its own.
+const placeOfTile = ({ layer, left, top, tileWidth, tileHeight }) =>
+  layer.evaluate(
+    (element, tile) => {
+      const box = element.getBoundingClientRect()
+      const map = element.closest('.viewport')
+      const view = map.getBoundingClientRect()
+      const width = (tile.tileWidth * box.width) / element.offsetWidth
+      const height = (tile.tileHeight * box.height) / element.offsetHeight
+      const x = box.x + (tile.left + 0.5) * width
+      const y = box.y + (tile.top + 0.5) * height
+      const hit = document.elementFromPoint(x, y)
+      return {
+        x,
+        y,
+        left: x < view.left + width,
+        right: x > view.right - width,
+        up: y < view.top + height,
+        down: y > view.bottom - height,
+        coveredBy: map.contains(hit) ? null : (hit?.outerHTML.slice(0, 120) ?? 'nothing')
+      }
+    },
+    { left, top, tileWidth, tileHeight }
+  )
 
 const arrowKeysToward = ({ left, right, up, down }) =>
   Object.entries({ ArrowLeft: left, ArrowRight: right, ArrowUp: up, ArrowDown: down })
@@ -122,12 +130,14 @@ async function scrollToTile(page, tile) {
 }
 
 export function createPlayer(page, { isTouch, scenario = null }) {
+  const { tileWidth, tileHeight } = createMap(scenario?.terrain ?? {})
+  const layer = page.locator('.terrain-layer')
   const tile = (x, y) => page.locator(`.terrain-tile[data-x="${x}"][data-y="${y}"]`)
 
   // The mouse or finger lands on the layer drawn above the tiles, so the click goes to the place on
   // the screen, not to the tile's element: a map that ignores real clicks must not pass here.
   async function clickTile(x, y) {
-    const place = await scrollToTile(page, tile(x, y))
+    const place = await scrollToTile(page, { layer, left: x, top: y, tileWidth, tileHeight })
     if (isTouch) await page.touchscreen.tap(place.x, place.y)
     else await page.mouse.click(place.x, place.y)
   }

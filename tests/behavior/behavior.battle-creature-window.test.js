@@ -92,7 +92,7 @@ describe('battle creature window behavior', () => {
     test('the back half of a double-wide stack opens its window', async () => {
       const { user } = await startBattle(aFight({ hero: aCaster({ army: [stack('GRIFFIN', 2)] }) }))
 
-      await holdRightButtonOnBattleHex(user, OWN_HEX.row, OWN_HEX.column - 1)
+      await holdRightButtonOnBattleHex(user, OWN_HEX.row, OWN_HEX.column)
 
       expect(readCreatureWindowTitle()).toBe('Griffin')
     })

@@ -197,11 +197,9 @@ describe('battle attack behavior', () => {
         hero
       })
 
-    // The hero's Royal Griffins stay out of reach; the monster's, with nowhere out of theirs, fly up
-    // to row 6, column 6.
     async function royalGriffinsAttack(user) {
-      await moveActiveStackTo(user, 6, 4)
-      await attackBattleHexFrom(user, 6, 6, 'left')
+      await moveActiveStackTo(user, 6, 3)
+      await attackBattleHexFrom(user, 6, 5, 'left')
     }
 
     test('given equal attack and defense then the damage is one roll per creature added up', async () => {

@@ -101,7 +101,7 @@ function askToFightGuards(outcome) {
         {
           type: APP_FACT_BATTLE_STARTED,
           detail: {
-            ...toEntityFactDetail(outcome),
+            ...battleStartDetail(outcome),
             defender: { kind: BATTLE_DEFENDER_DWELLING_GUARDS, creature, count }
           }
         }
@@ -131,7 +131,7 @@ function askToFightArtifactGuards(outcome) {
         {
           type: APP_FACT_BATTLE_STARTED,
           detail: {
-            ...toEntityFactDetail(outcome),
+            ...battleStartDetail(outcome),
             defender: { kind: BATTLE_DEFENDER_ARTIFACT_GUARDS, stacks: outcome.guards },
             artifact: outcome.artifact
           }
@@ -165,7 +165,7 @@ function askToFightInMine(outcome, { message, defender }) {
         {
           type: APP_FACT_BATTLE_STARTED,
           detail: {
-            ...toEntityFactDetail(outcome),
+            ...battleStartDetail(outcome),
             defender
           }
         }
@@ -231,6 +231,10 @@ function toEntityFactDetail(outcome) {
   }
 }
 
+function battleStartDetail(outcome) {
+  return { ...toEntityFactDetail(outcome), formationAnchor: 'rear' }
+}
+
 function monsterMoodRolled(outcome) {
   if (outcome.rolledMood === undefined) {
     return []
@@ -262,7 +266,7 @@ function battleWithMonsters(outcome) {
   return {
     type: APP_FACT_BATTLE_STARTED,
     detail: {
-      ...toEntityFactDetail(outcome),
+      ...battleStartDetail(outcome),
       count: outcome.count,
       stacks: outcome.stacks,
       battlefieldObstacles: outcome.battlefieldObstacles
@@ -499,7 +503,7 @@ export const heroesOutcomeEffects = Object.freeze({
       {
         type: APP_FACT_BATTLE_STARTED,
         detail: {
-          ...toEntityFactDetail(outcome),
+          ...battleStartDetail(outcome),
           defender: {
             kind: BATTLE_DEFENDER_ENEMY_HERO,
             heroId: outcome.entityId,
@@ -590,7 +594,7 @@ export const heroesOutcomeEffects = Object.freeze({
       {
         type: APP_FACT_BATTLE_STARTED,
         detail: {
-          ...toEntityFactDetail(outcome),
+          ...battleStartDetail(outcome),
           defender: { kind: BATTLE_DEFENDER_MAP_GARRISON, stacks: outcome.garrison }
         }
       }
@@ -602,7 +606,7 @@ export const heroesOutcomeEffects = Object.freeze({
         ? {
             type: APP_FACT_BATTLE_STARTED,
             detail: {
-              ...toEntityFactDetail(outcome),
+              ...battleStartDetail(outcome),
               defender: { kind: BATTLE_DEFENDER_TOWN_GARRISON, stacks: outcome.garrison }
             }
           }

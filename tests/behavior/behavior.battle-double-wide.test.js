@@ -32,18 +32,27 @@ const aFight = ({ army, monsterType = 'PIKEMAN', monsterCount = 10 }) =>
 const stackAt = (name, row, column) => ({ stack: name, row, column })
 
 describe('battle double-wide creatures behavior', () => {
-  test('given double-wide creatures on both sides when battle opens then each stands on two hexes with its back half behind it', async () => {
+  test('given double-wide creatures on both sides when battle opens then both halves of each stack start inside the playable grid', async () => {
     // Griffins are slower than Cavaliers, so they have not moved yet.
     await startBattle(aFight({ army: [stack('CAVALIER', 5)], monsterType: 'GRIFFIN' }))
 
     expect(readBattleStacks()).toEqual(
       expect.arrayContaining([
-        stackAt('Cavaliers (back half)', 6, 0),
-        stackAt('Cavaliers 5', 6, 1),
-        stackAt('Griffins 10', 6, 15),
-        stackAt('Griffins (back half)', 6, 16)
+        stackAt('Cavaliers (back half)', 6, 1),
+        stackAt('Cavaliers 5', 6, 2),
+        stackAt('Griffins 10', 6, 14),
+        stackAt('Griffins (back half)', 6, 15)
       ])
     )
+  })
+
+  test('clicking the first column places the back half there and keeps the front in the second column', async () => {
+    const { user } = await startBattle(aFight({ army: [stack('CAVALIER', 5)] }))
+
+    await moveActiveStackTo(user, 4, 1)
+
+    expect(readBattleStacks()).toContainEqual(stackAt('Cavaliers (back half)', 4, 1))
+    expect(readBattleStacks()).toContainEqual(stackAt('Cavaliers 5', 4, 2))
   })
 
   test('given a double-wide stack when the player moves it then its front half goes to the hex and its back half follows', async () => {
@@ -94,10 +103,10 @@ describe('battle double-wide creatures behavior', () => {
     const { user } = await startBattle(
       aFight({ army: [stack('ANGEL', 2)], monsterType: 'CHAMPION', monsterCount: 5 })
     )
-    // The Angels stay out of reach; the Champions walk 9 hexes, their back half to row 6, column 7.
+    // The Angels stay out of reach; the Champions walk 9 hexes, their back half to row 6, column 6.
     await moveActiveStackTo(user, 6, 2)
 
-    await attackBattleHexFrom(user, 6, 7, 'top-left')
+    await attackBattleHexFrom(user, 6, 6, 'top-left')
 
     // 100 damage, +20% for 20 Attack against 16 Defense, against 100 health each.
     expect(readCombatMessages()[0]).toBe('The Angels do 120 damage. One Champion perishes.')

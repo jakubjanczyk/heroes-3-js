@@ -1,0 +1,4 @@
+interface:
+  display_name: "Creature and Town Art"
+  short_description: "Design and compare original town layers and creature poses"
+  default_prompt: "Use $creature-art to check references, ask for missing views and preview the artwork in the game."

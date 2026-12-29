@@ -1,4 +1,5 @@
 import { describeAvailableCreatures } from '../../../game/heroes/creature-recruitment.js'
+import { FORT_CHAIN, HALL_CHAIN } from '../../../game/heroes/town-buildings.js'
 import { APP_UI_ADVENTURE_MAP_COVERED, APP_UI_ADVENTURE_MAP_UNCOVERED } from '../../events.js'
 import { defineModule } from '../../modules/shared/module-runtime.js'
 import {
@@ -12,8 +13,11 @@ import {
   APP_UI_HERO_SCREEN_OPEN_REQUESTED,
   APP_UI_TOWN_UPDATED
 } from '../events.js'
+import { prepareCastle } from '../gradients/castle.js'
 import { createArmyRearranging } from '../presentation/army-rearranging.js'
+import { showBuildingArt } from '../presentation/building-picture.js'
 import { renderBuildingPopup } from '../presentation/building-popup.js'
+import { castleBuilding, castleGround, castlePicture } from '../presentation/castle-landscape.js'
 import {
   openCreatureDialog,
   renderCreatureWindow,
@@ -58,12 +62,16 @@ export const registerTownScreenViewModule = defineModule(
     const document = env.document
     const gameShell = document?.querySelector('.game-shell')
     let townScreen = null
+    let pendingTown = null
+    let landscape = gameShell && preloadLandscape()
     let coversMap = false
     let rearranging = null
     let isVisitingHeroFramed = false
     let shownTownId = null
     let creatureWindows = { garrison: [], hero: [] }
     let pictureBuildings = new Map()
+    let castleScene
+    let castleLayout
     let buildingPopup = null
     let upgrades = { garrison: [], hero: [] }
     let creatureWindow = null
@@ -217,6 +225,17 @@ export const registerTownScreenViewModule = defineModule(
       icon.dataset.level = String(fort?.level ?? 0)
     }
 
+    function showPanelArt(townType, hall, fort) {
+      const picture = townScreen.querySelector('.town-panel__picture')
+      picture.replaceChildren()
+      if (townType !== 'CASTLE') return
+      const site = FORT_CHAIN[fort?.level - 1] ?? HALL_CHAIN[hall.level - 1]
+      const frame = document.createElement('span')
+      frame.className = 'town-hall__picture'
+      showBuildingArt(frame, townType, site)
+      picture.append(frame)
+    }
+
     function showHallIcon(hall) {
       const icon = townScreen.querySelector('.town-panel__hall')
       icon.setAttribute('aria-label', hall.name)
@@ -236,14 +255,19 @@ export const registerTownScreenViewModule = defineModule(
 
     // What a building opens is marked as on the panel's buttons, so the Hall, Fort and recruit
     // windows open from the picture as from the panel.
-    function renderBuilding({ buildingId, name, x, y, action }, art) {
-      const building = document.createElementNS(SVG_NS, 'g')
+    function renderBuilding({ buildingId, name, x, y, action }, art, painted) {
+      const building = painted
+        ? castleBuilding(document, buildingId, x, y)
+        : document.createElementNS(SVG_NS, 'g')
       building.setAttribute('class', 'town-building')
       building.setAttribute('role', 'button')
       building.setAttribute('tabindex', '0')
       building.setAttribute('aria-label', name)
       building.dataset.buildingId = buildingId
-      building.setAttribute('transform', `translate(${x} ${y})`)
+      if (!painted) {
+        building.setAttribute('transform', `translate(${x} ${y})`)
+        building.innerHTML = (art.buildings[buildingId] ?? placeholderArt)()
+      }
       if (action?.opens === 'recruit') {
         building.setAttribute('data-recruit-tier', String(action.tier))
       } else if (action) {
@@ -252,7 +276,6 @@ export const registerTownScreenViewModule = defineModule(
       if (action?.opens === 'message') {
         building.setAttribute('data-town-message', action.message)
       }
-      building.innerHTML = (art.buildings[buildingId] ?? placeholderArt)()
       return building
     }
 
@@ -265,27 +288,43 @@ export const registerTownScreenViewModule = defineModule(
       return houses
     }
 
-    function showPicture(picture, townType) {
-      const view = townScreen.querySelector('.town-screen__view')
-      const art = townArt(townType)
+    function mountPicture(view, townType, painted, art, picture) {
       if (view.dataset.townType !== townType) {
         view.dataset.townType = townType
-        view.replaceChildren(createPicture(art))
+        view.classList.toggle('has-landscape', painted)
+        if (painted) castleScene ??= castlePicture(document, art.backdropName)
+        view.replaceChildren(painted ? castleScene : createPicture(art))
       }
-      view
-        .querySelector('.town-screen__houses')
-        .replaceChildren(...housesShownWith(picture, art).map(renderHouses))
-      view
-        .querySelector('.town-screen__buildings')
-        .replaceChildren(...picture.map((building) => renderBuilding(building, art)))
-      pictureBuildings = new Map(picture.map((building) => [building.buildingId, building]))
+      if (!painted) {
+        view
+          .querySelector('.town-screen__houses')
+          .replaceChildren(...housesShownWith(picture, art).map(renderHouses))
+      }
+    }
+
+    function showPicture(buildings, townType) {
+      const view = townScreen.querySelector('.town-screen__view')
+      const art = townArt(townType)
+      const painted = townType === 'CASTLE'
+      mountPicture(view, townType, painted, art, buildings)
+      const layer = view.querySelector('.town-screen__buildings')
+      pictureBuildings = new Map(buildings.map((building) => [building.buildingId, building]))
+      // Troop counts and popup details can change without altering a single button.
+      const layout =
+        painted &&
+        JSON.stringify(buildings.map(({ buildingId, name, action }) => [buildingId, name, action]))
+      if (layout && castleLayout === layout && layer.childElementCount) return
+      if (painted) castleLayout = layout
+      layer.replaceChildren(...buildings.map((building) => renderBuilding(building, art, painted)))
+      if (painted) castleGround(layer, buildings)
     }
 
     function openBuildingPopup(buildingElement) {
       closeBuildingPopup()
       const building = pictureBuildings.get(buildingElement.dataset.buildingId)
       if (building) {
-        buildingPopup = renderBuildingPopup(document, building)
+        const { townType } = buildingElement.closest('[data-town-type]').dataset
+        buildingPopup = renderBuildingPopup(document, building, townType)
         showCreatureWindowUnder(gameShell, buildingElement, buildingPopup)
       }
     }
@@ -339,6 +378,45 @@ export const registerTownScreenViewModule = defineModule(
       )
     }
 
+    function preloadLandscape() {
+      const art = prepareCastle(document)
+      if (!art) return null
+      art.onLoad = () => {
+        if (pendingTown) presentTown(pendingTown)
+      }
+      art.onError = cancelPendingTown
+      return art
+    }
+
+    function clearPendingTown() {
+      pendingTown = null
+      gameShell?.removeAttribute('aria-busy')
+    }
+
+    function cancelPendingTown() {
+      if (!pendingTown) return
+      clearPendingTown()
+      if (townScreen) {
+        emit(APP_COMMAND_TOWN_OPEN_REQUESTED, { entityId: shownTownId })
+      } else {
+        emit(APP_COMMAND_TOWN_LEAVE_REQUESTED, {})
+      }
+    }
+
+    function presentTown(town) {
+      if (!gameShell) return
+      if (town.townType === 'CASTLE' && landscape) {
+        if (landscape.state === 'failed') landscape = preloadLandscape()
+        if (landscape.state !== 'ready') {
+          pendingTown = town
+          gameShell.setAttribute('aria-busy', 'true')
+          return
+        }
+      }
+      clearPendingTown()
+      showTown(town)
+    }
+
     function showTown({
       entityId,
       name,
@@ -355,10 +433,6 @@ export const registerTownScreenViewModule = defineModule(
       creatureWindows: windows,
       upgrades: stackUpgrades
     }) {
-      if (!gameShell) {
-        return
-      }
-
       shownTownId = entityId
       creatureWindows = windows ?? { garrison: [], hero: [] }
       upgrades = stackUpgrades ?? { garrison: [], hero: [] }
@@ -394,6 +468,7 @@ export const registerTownScreenViewModule = defineModule(
       showPicture(picture, townType)
       showCreatures(creatures, summoningPortal)
       showFortIcon(fort)
+      showPanelArt(townType, hallIcon, fort)
       showVisitingHero(visitingHero)
       rearranging.showArmies(visitingHero ? { garrison, hero: visitingHero.army } : { garrison })
       frameVisitingHero(false)
@@ -407,6 +482,7 @@ export const registerTownScreenViewModule = defineModule(
     }
 
     function closeTown() {
+      clearPendingTown()
       if (!townScreen) {
         return
       }
@@ -414,6 +490,7 @@ export const registerTownScreenViewModule = defineModule(
       closeCreatureWindow()
       closeBuildingPopup()
       closeStackDialog()
+      castleScene?.remove()
       townScreen.remove()
       townScreen = null
       rearranging = null
@@ -426,10 +503,25 @@ export const registerTownScreenViewModule = defineModule(
 
     return {
       subscriptions: [
-        { type: APP_UI_TOWN_UPDATED, handler: (event) => showTown(event.detail) },
+        { type: APP_UI_TOWN_UPDATED, handler: (event) => presentTown(event.detail) },
         { type: APP_FACT_TOWN_LEFT, handler: closeTown }
       ],
       domSubscriptions: [
+        {
+          target: gameShell,
+          type: 'pointerdown',
+          options: { capture: true },
+          handler: (event) => {
+            if (pendingTown && !event.target.closest('.town-screen .town-list__town'))
+              cancelPendingTown()
+          }
+        },
+        {
+          target: env.window,
+          type: 'keydown',
+          options: { capture: true },
+          handler: cancelPendingTown
+        },
         {
           target: gameShell,
           type: 'pointerdown',
@@ -510,12 +602,12 @@ export const registerTownScreenViewModule = defineModule(
           }
         },
         {
-          // The buildings are SVG, which Enter and Space don't press as they do a button.
+          // SVG buildings need keyboard activation. Castle buildings use native buttons.
           target: gameShell,
           type: 'keydown',
           handler: (event) => {
             const building = buildingAt(event.target)
-            if (building && (event.key === 'Enter' || event.key === ' ')) {
+            if (building?.namespaceURI === SVG_NS && (event.key === 'Enter' || event.key === ' ')) {
               event.preventDefault()
               building.dispatchEvent(new env.window.MouseEvent('click', { bubbles: true }))
             }
@@ -560,6 +652,9 @@ export const registerTownScreenViewModule = defineModule(
         }
       ],
       dispose: () => {
+        clearPendingTown()
+        landscape?.dispose()
+        castleScene = null
         closeStackDialog()
         townScreen?.remove()
         townScreen = null

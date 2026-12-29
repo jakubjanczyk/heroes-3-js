@@ -1,6 +1,6 @@
 // The battlefield: 15 columns by 11 rows of hexes, the attacker on the left and the
 // defender on the right. Rows and columns count from 0 here. Past each side there is an edge
-// column, -1 and 15, where only the back half of a double-wide creature can stand.
+// column, -1 and 15, reserved for the back halves of war machines.
 export const BATTLEFIELD_COLUMNS = 15
 export const BATTLEFIELD_ROWS = 11
 export const EDGE_COLUMNS = [-1, BATTLEFIELD_COLUMNS]

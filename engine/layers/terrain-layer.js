@@ -1,4 +1,10 @@
-import { clearLayerContainer, getLayerElementFactory, setStyleVar } from './dom-layer-utils.js'
+import {
+  clearLayerContainer,
+  forEachTileRegion,
+  getLayerElementFactory,
+  setStyleVar,
+  setTileSpan
+} from './dom-layer-utils.js'
 import { getMapCenteredOrigin, getTileTopLeft } from './layout.js'
 
 // Each way a road can leave its tile, with the angle its arm is drawn at.
@@ -56,31 +62,26 @@ function createRoadElement({ map, tile, topLeft, makeElement }) {
 export function renderTerrainLayer({ container, map, createElement }) {
   const makeElement = getLayerElementFactory(createElement)
   clearLayerContainer(container)
-  const origin = getMapCenteredOrigin({
-    width: container.clientWidth ?? 0,
-    height: container.clientHeight ?? 0,
-    map
-  })
+  const origin = getMapCenteredOrigin()
   const roadElements = []
 
-  for (let y = 0; y < map.height; y += 1) {
-    for (let x = 0; x < map.width; x += 1) {
-      const tile = { x, y }
-      const tileEl = makeElement('div')
+  function terrainAt(x, y) {
+    const tile = { x, y }
+    if (map.getRoadType(tile)) {
       const topLeft = getTileTopLeft({ map, tile, origin })
-      const terrainName = map.getTerrainType(tile)?.name
-
-      tileEl.className = terrainName ? `terrain-tile terrain-tile--${terrainName}` : 'terrain-tile'
-      tileEl.style.transform = `translate(${topLeft.x}px, ${topLeft.y}px)`
-      tileEl.dataset.x = String(x)
-      tileEl.dataset.y = String(y)
-      if (map.getRoadType(tile)) {
-        roadElements.push(createRoadElement({ map, tile, topLeft, makeElement }))
-      }
-
-      container.appendChild(tileEl)
+      roadElements.push(createRoadElement({ map, tile, topLeft, makeElement }))
     }
+    return map.getTerrainType(tile)?.name
   }
+  forEachTileRegion(map, terrainAt, ({ x, y, width, height, value: terrainName }) => {
+    const topLeft = getTileTopLeft({ map, tile: { x, y }, origin })
+    const tileEl = makeElement('div')
+    tileEl.className = terrainName ? `terrain-tile terrain-tile--${terrainName}` : 'terrain-tile'
+    tileEl.style.transform = `translate(${topLeft.x}px, ${topLeft.y}px)`
+    setTileSpan(tileEl, map, x, y, width, height)
+    if (width > 1 || height > 1) tileEl.classList.add('terrain-run')
+    container.appendChild(tileEl)
+  })
 
   for (const roadEl of roadElements) {
     container.appendChild(roadEl)

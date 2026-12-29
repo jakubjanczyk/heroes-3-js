@@ -173,18 +173,18 @@ describe('battle three heads behavior', () => {
       aBitingFight({ army: BITERS_AND_A_WAITER, monster: 'BULK', count: 10, stacks: 1 })
     )
 
-    await biteTheTargetFrom(user, 'top-right')
+    await biteTheTargetFrom(user, 'top-right', STEPPED_TARGET)
 
-    expect(stackOn(TARGET)).toBe(`Bulks ${THREE_DIE_OF_TEN}`)
+    expect(stackOn(STEPPED_TARGET)).toBe(`Bulks ${THREE_DIE_OF_TEN}`)
     expect(readCombatMessages()).toContain('The Biters do 30 damage. 3 Bulks perish.')
   })
 
   test('given a two-hex stack stands beside the target then it loses creatures', async () => {
     const { user } = await startBattle(aBitingFight({ army: BITERS_AND_A_WAITER, monster: 'BULK' }))
 
-    await biteTheTargetFrom(user, 'top-left')
+    await biteTheTargetFrom(user, 'left', ABOVE_THE_STEPPED_TARGET)
 
-    expect(stackOn(BESIDE_THE_TARGET_FROM_TOP_LEFT)).toBe(`Bulks ${THREE_DIE_OF_TEN}`)
+    expect(stackOn(STEPPED_TARGET)).toBe(`Bulks ${THREE_DIE_OF_TEN}`)
   })
 
   test("given the Biters' hit kills the whole target then the stacks beside still lose creatures", async () => {
@@ -238,11 +238,12 @@ describe('battle three heads behavior', () => {
         stacks: 1
       })
     )
-    await moveTheRunnerTo(user, ABOVE_THE_STEPPED_TARGET)
+    const besideHitters = { row: 5, column: 13 }
+    await moveTheRunnerTo(user, besideHitters)
 
-    await biteTheTargetFrom(user, 'left')
+    await biteTheTargetFrom(user, 'left', STEPPED_TARGET)
 
-    expect(stackOn(ABOVE_THE_STEPPED_TARGET)).toBe(`Runners ${THREE_DIE_OF_TEN}`)
+    expect(stackOn(besideHitters)).toBe(`Runners ${THREE_DIE_OF_TEN}`)
   })
 
   test('given the stacks beside have a Fire Shield then each burns the Biters', async () => {

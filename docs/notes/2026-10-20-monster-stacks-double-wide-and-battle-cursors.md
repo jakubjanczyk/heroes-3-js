@@ -7,10 +7,16 @@ Roadmap 5.3 and 5.5: a neutral monster splits into several stacks, double-wide c
 - **How many stacks.** The hero's army strength against the monster's, each the creatures' AI value times their count: under half as strong, 7 stacks; under 0.67, 6; under as strong, 5; under 1.5 times, 4; under twice, 3; else 2. A number made from the monster's tile then takes one away on about a fifth of tiles and adds one on another fifth: the same monster always splits the same way. Never more stacks than creatures, nor more than 7. A HotA map can set the number for a monster instead.
 - **Sharing out.** The creatures are shared out evenly; when they don't divide, the first stacks get one more.
 - **Upgraded stack.** Sometimes the middle stack is the upgraded creature (Pikemen with Halberdiers in the middle).
-- **Double-wide.** Griffins, Royal Griffins, Cavaliers, Champions and Archangels stand on their hex and the one behind it: the attacker's back half on its left, the defender's on its right. They never turn round. Past each side of the battlefield is an edge column where only a back half can stand, so an attacker's Cavalier starts in the first column with its back half in the edge.
+- **Double-wide.** Griffins, Royal Griffins, Cavaliers, Champions and Archangels stand on their hex and the one behind it: the attacker's back half on its left, the defender's on its right. They never turn round. Both halves stay in the 15 playable columns. An attacker starts with its back in column 1 and its front in column 2. A defender starts with its back in column 15 and its front in column 14. The unmarked columns still hold the backs of war machines.
 - **Moving a double-wide creature.** The front half moves; the hexes it can reach are where both halves fit. The shaded hexes are those and the hexes their back halves would take. Clicking a hex only the back half fits on moves it so its back half is there.
 - **Attacking with or against one.** Either half of a double-wide enemy can be attacked. A double-wide attacker stays where it is when a half of it is already on the hex next to the enemy, else puts its front half there, else its back half.
 - **Cursors.** Over a hex the active stack can reach: walk, or fly for flyers. Over an enemy it can attack: a sword pointing in from the side it will attack from. Over anything else on the battlefield: blocked. Over your own stacks a question mark and over the hero the helmet, both opening an info window on a click. The arrow while a stack moves.
+
+## Formation correction
+
+The earlier note allowed creatures in the unmarked side columns. The open-source engine checks both occupied hexes and excludes both side columns. We chose that behavior for new battles. The wiki page was unavailable, so the original release was not independently verified.
+
+New battle starts save `formationAnchor: 'rear'`. Battles saved before this correction still open with their old front positions so recorded moves replay from the same cells. New destinations must fit on the playable grid.
 
 ## What we do
 

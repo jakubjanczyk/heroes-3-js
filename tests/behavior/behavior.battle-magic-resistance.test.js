@@ -205,7 +205,7 @@ describe('battle magic resistance behavior', () => {
 
       await castSpellAt(user, 'Magic Arrow', ENEMY_HEX)
 
-      expect(readBattleStacks()).toContainEqual(stackAt('Wardens 7', 6, 15))
+      expect(readBattleStacks()).toContainEqual(stackAt('Wardens 7', 6, 14))
     })
 
     test("given two Wardens side by side when Magic Arrow is cast at one then it resists through the other's aura", async () => {
@@ -214,7 +214,7 @@ describe('battle magic resistance behavior', () => {
 
       await castSpellAt(user, 'Magic Arrow', ENEMY_HEX)
 
-      expect(readBattleStacks()).toContainEqual(stackAt('Wardens 10', 6, 15))
+      expect(readBattleStacks()).toContainEqual(stackAt('Wardens 10', 6, 14))
     })
 
     test('given enemy Pikemen between two Wardens when the first roll fails then Magic Arrow hits them, as the auras give one roll', async () => {
@@ -289,7 +289,7 @@ describe('battle magic resistance behavior', () => {
       expect(readBattleStacks()).toContainEqual(stackAt('Swordsmen 9', 9, 1))
     })
 
-    const NEXT_TO_THE_WARDENS = { row: 6, column: 14 }
+    const NEXT_TO_THE_WARDENS = { row: 6, column: 13 }
 
     test("given the player's Hawks next to the enemy's Wardens when the player's Fireball reaches the Hawks then they never resist", async () => {
       const hero = aResistedCaster({ army: [stack('HAWK', 10)] })

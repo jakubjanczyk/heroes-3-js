@@ -412,6 +412,16 @@ describe('town picture behavior', () => {
       expect(readChosenRecruitCreature()).toBe('Halberdiers')
     })
 
+    test('reopening town keeps the upgraded Griffin Tower available for recruitment', async () => {
+      const { user } = await startInWhitemoon(['GRIFFIN_TOWER', 'UPG_GRIFFIN_TOWER'])
+      await leaveTown(user)
+
+      await user.dblClick(getTownInTownList('Whitemoon'))
+      await clickBuildingOnPicture(user, 'Upg. Griffin Tower')
+
+      expect(readChosenRecruitCreature()).toBe('Royal Griffins')
+    })
+
     test("clicking the Griffin Bastion opens the Griffins' recruit window", async () => {
       const { user } = await startInWhitemoon(['GRIFFIN_TOWER', 'GRIFFIN_BASTION'])
 

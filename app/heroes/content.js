@@ -95,7 +95,13 @@ import { registerUniversityViewModule } from './modules/university-view.module.j
 import { registerVisitableObjectsModule } from './modules/visitable-objects.module.js'
 import { registerWarMachineFactoryModule } from './modules/war-machine-factory.module.js'
 import { registerWarMachineFactoryViewModule } from './modules/war-machine-factory-view.module.js'
-import { getEntityFadeOutSpec, getEntityLayerStyle } from './presentation/entities/registry.js'
+import { installCreatureStyles } from './presentation/creature-art.js'
+import {
+  getEntityFadeOutSpec,
+  getEntityLayerStyle,
+  windowOffsets
+} from './presentation/entities/registry.js'
+import { mapAnimations } from './presentation/map-watch.js'
 
 export const heroesAppContent = Object.freeze({
   ...heroesContent,
@@ -112,6 +118,9 @@ export const heroesAppContent = Object.freeze({
   heroRequestsByKey: { D: APP_COMMAND_HERO_DIG_REQUESTED },
   savedFactTypes: HEROES_SAVED_FACT_TYPES,
   entityPresentation: Object.freeze({
+    installSpriteStyles: installCreatureStyles,
+    batchSprites: mapAnimations,
+    windowOffsets,
     getEntityStyle: getEntityLayerStyle,
     getFadeOutSpec: getEntityFadeOutSpec
   }),

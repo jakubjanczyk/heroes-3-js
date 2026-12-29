@@ -12,11 +12,11 @@ Roadmap 6.3.4: the town panel's Fort icon opens the Fort window, every creature 
 ## What we do
 
 - `game/heroes/fort-window.js` (`describeFort`) works out the window: the fort's name and level, and a card per tier. The town module sends it with the rest of the town (`fort` on `ui.town.updated`), null without a Fort.
-- A tier without a dwelling still has its card: the plain dwelling and creature, "Available: 0", and the growth it would have once built, the Citadel's or Castle's bonus included. Clicking it does nothing. Its dwelling picture is darkened.
+- A tier without a dwelling still has its card: the plain dwelling and creature, "Available: 0", and the growth it would have once built, the Citadel's or Castle's bonus included. Clicking it does nothing. The dwelling appears in full colour.
 - Damage is "min-max", or one number when they are the same (Angels: 50).
 - `town-fort-view.module.js` draws the window. A built tier's card carries the same `data-recruit-tier` as the creature panel's buttons, so the recruit window (`town-recruit-view.module.js`) opens from it unchanged, on top of the Fort window. Escape closes the top window first, as with every dialog (`keyboard-shortcuts.module.js`).
 - The Fort icon stays on narrow screens, next to the Hall icon, so the player can recruit there although the creature panel is hidden. The cards then stack in one column and scroll.
-- Pictures are stand-ins: the Hall's tower landscape for dwellings, the creature's name on a landscape for creatures, text labels for the stat icons.
+- Castle cards show each dwelling against the valley and its creature on the meadow.
 
 ## Not yet
 

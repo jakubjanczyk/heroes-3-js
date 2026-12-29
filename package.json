@@ -6,6 +6,7 @@
     "node": ">=18"
   },
   "scripts": {
+    "art": "node scripts/art.mjs",
     "dev": "vite --host 127.0.0.1 --port 8080 --strictPort",
     "dev:static": "node scripts/static-server.mjs 8080",
     "test": "vitest run",

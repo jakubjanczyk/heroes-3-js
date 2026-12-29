@@ -449,7 +449,7 @@ export const registerBattleModule = defineModule(
       return { shown: moving.battle, stacks, activeStackId: moving.stackId }
     }
 
-    function showBusyBattle() {
+    function showBusyBattle(strikes, projectileMs = 0) {
       const { shown, stacks, activeStackId, catapultStone = null, towerArrow = null } = busyView()
       emit(APP_UI_BATTLE_UPDATED, {
         terrain: battleTerrainOf(started),
@@ -465,6 +465,8 @@ export const registerBattleModule = defineModule(
         activeStackId,
         activeTower: null,
         moving: true,
+        strikes,
+        projectileMs,
         reachableHexes: [],
         attackTargets: [],
         shotTargets: [],
@@ -1167,10 +1169,37 @@ export const registerBattleModule = defineModule(
       return stop === -1 ? path : path.slice(0, stop + 1)
     }
 
-    function withFlightBack(stack, path) {
+    // A returning flyer makes contact at the far end of its path.
+    function* movementFrames(stack, path, strikes) {
+      const steps = walkedUntilStopped(stack.id, path)
+      for (const to of steps) yield { to }
+      if (strikes?.length && stepDelayMs > 0) yield { strikes }
       const end = battle?.stacks.find(({ id }) => id === stack.id)?.hex
-      const returned = path.length > 0 && end && isSameHex(end, stack.hex)
-      return returned ? [...path, ...path.slice(0, -1).reverse(), stack.hex] : path
+      if (steps.length && end && isSameHex(end, stack.hex)) {
+        for (const to of steps.slice(0, -1).reverse()) yield { to }
+        yield { to: stack.hex }
+      }
+    }
+
+    function showMovementFrame({ to, strikes }) {
+      if (strikes) {
+        // Publish the combat log on contact, including during a return flight.
+        moving.battle = { ...moving.battle, messages: battle.messages }
+        const { projectileMs } = moving
+        showBusyBattle(strikes, projectileMs)
+        // Each projectile lands before the next release. Leave half a beat for recoil.
+        return (stepDelayMs + projectileMs) * strikes.length + stepDelayMs / 2
+      }
+      const from = moving.hex
+      moving.hex = to
+      showBattle()
+      return stepDelayMs * getHexDistance(from, to)
+    }
+
+    function flightTime(stack, { targetId }) {
+      const target = battle.stacks.find(({ id }) => id === targetId)
+      const distance = getHexDistance(stack.hex, target.hex)
+      return stepDelayMs * (0.65 + distance / 9)
     }
 
     async function walkThenShow({ stack, path, fact, detail }) {
@@ -1182,13 +1211,12 @@ export const registerBattleModule = defineModule(
         return
       }
 
-      moving = { stackId: stack.id, hex: stack.hex, battle }
+      // A shooter may also fight hand to hand. Only a shot has time in flight.
+      const projectileMs = fact === APP_FACT_BATTLE_STACK_SHOT ? flightTime(stack, detail) : 0
+      moving = { stackId: stack.id, hex: stack.hex, battle, projectileMs }
       emit(fact, detail)
-      for (const to of withFlightBack(stack, walkedUntilStopped(stack.id, path))) {
-        const from = moving.hex
-        moving.hex = to
-        showBattle()
-        await sleep(stepDelayMs * getHexDistance(from, to))
+      for (const frame of movementFrames(stack, path, detail.strikes)) {
+        await sleep(showMovementFrame(frame))
         if (started !== walkingBattle) {
           moving = null
           return
@@ -1533,6 +1561,8 @@ export const registerBattleModule = defineModule(
             const walls = siegeWallsOf({ started, state, definitions })
             const { layout = null } = battleDefenderOf(started)
             battle = createBattle({
+              // Saved paths depend on which half started in the formation column.
+              formationAnchor: started.formationAnchor ?? 'front',
               attacker: heroBattleSide(hero, definitions),
               defender: battleDefenderOf(started).side({
                 started,

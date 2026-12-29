@@ -42,6 +42,12 @@ import {
 } from '../events.js'
 import { renderBattleHeroWindow } from '../presentation/battle-hero-window.js'
 import {
+  addCreatureArt,
+  animateCreatureMove,
+  animateCreatureStrikes,
+  stopCreatureMove
+} from '../presentation/creature-art.js'
+import {
   openCreatureDialog,
   renderCreatureWindow,
   showCreatureWindowUnder
@@ -197,9 +203,7 @@ export const registerBattleViewModule = defineModule(
       return hexes[row]?.[column + 1] ?? null
     }
 
-    // No creature pictures yet: a stack is drawn as monsters are on the map, with its count, and a
-    // war machine as itself. The back half of a double-wide creature only marks its hex for screen
-    // readers.
+    // The back half of a double-wide creature only marks its hex for screen readers.
     function createStack({ side, creature, doubleWide, cloneOf, warMachine }) {
       const stack = cloneTemplate('battle-stack-template')
       stack.classList.add(`battle-stack--${side}`)
@@ -210,10 +214,11 @@ export const registerBattleViewModule = defineModule(
         stack.classList.add('battle-stack--war-machine')
         stack.querySelector('.battle-stack__creature').append(picture)
       }
+      addCreatureArt(document, stack.querySelector('.battle-stack__creature'), creature, 'battle')
       const backHalf = document.createElement('div')
       backHalf.className = 'battle-stack__back-half'
       backHalf.setAttribute('role', 'img')
-      return { stack, backHalf }
+      return { stack, backHalf, creature }
     }
 
     function drawStack(
@@ -864,14 +869,58 @@ export const registerBattleViewModule = defineModule(
       }
 
       const before = element.getBoundingClientRect()
-      hexElement.append(element)
-      const after = element.getBoundingClientRect()
-      element.animate(
-        [
-          { translate: `${before.left - after.left}px ${before.top - after.top}px` },
-          { translate: '0 0' }
-        ],
-        { duration: shown.stepDelayMs * getHexDistance(from, to), easing: 'linear' }
+      // Preserve the stride across hex boundaries in browsers with atomic moves.
+      if (hexElement.moveBefore && element.isConnected) hexElement.moveBefore(element, null)
+      else hexElement.append(element)
+      const duration = shown.stepDelayMs * getHexDistance(from, to)
+      animateCreatureMove(element, duration, before)
+    }
+
+    // In staggered rows a one-hex guard can line up with the centre of a wide
+    // figure above. Shift the drawings apart without changing their hexes.
+    function overlapsSingleAndWide(stack, direction) {
+      const { row, column } = stack.hex
+      const offset = row % 2 === 0 ? 1 : -1
+      if (stack.doubleWide) {
+        if (offset === direction) return false
+        const below = findLivingStackOn({ row: row + 1, column: column + offset })
+        return below?.side === stack.side && !below.doubleWide
+      }
+      if (offset !== direction) return false
+      const above = findLivingStackOn({ row: row - 1, column: column + offset })
+      return above?.side === stack.side && above.doubleWide && above.hex.column === column + offset
+    }
+
+    function arrangeStackArt(element, stack) {
+      // A neighbouring stack or its count can use the space beside the feet.
+      const direction = stack.side === 'attacker' ? 1 : -1
+      const { row, column } = stack.hex
+      const next = column + direction
+      const beyond = findLivingStackOn({ row, column: next + direction })
+      // When the following row steps forward, its helmet can sit under this count.
+      const below =
+        !stack.doubleWide &&
+        row % 2 === (direction === 1 ? 1 : 0) &&
+        findLivingStackOn({ row: row + 1, column })
+      const crowded =
+        below ||
+        next < 0 ||
+        next >= BATTLEFIELD_COLUMNS ||
+        findLivingStackOn({ row, column: next }) ||
+        (beyond && beyond.side !== stack.side)
+      element.classList.toggle('battle-stack--count-below', Boolean(crowded))
+
+      const mixed = stack.count > 0 && overlapsSingleAndWide(stack, direction)
+      element.classList.toggle('battle-stack--forward', mixed && !stack.doubleWide && !crowded)
+      const packed =
+        stack.doubleWide &&
+        [-1, 1].some((offset) => {
+          const neighbour = findLivingStackOn({ row: row + offset, column })
+          return neighbour?.doubleWide && neighbour.hex.column === column
+        })
+      element.classList.toggle(
+        'battle-stack--packed',
+        Boolean(packed || (mixed && stack.doubleWide))
       )
     }
 
@@ -895,6 +944,7 @@ export const registerBattleViewModule = defineModule(
         elements.backHalf.remove()
       }
 
+      arrangeStackArt(element, stack)
       element.classList.toggle('battle-stack--active', isActive)
       const creature = element.querySelector('.battle-stack__creature')
       if (isActive) {
@@ -1012,6 +1062,18 @@ export const registerBattleViewModule = defineModule(
       }
     }
 
+    function showStackMotion({ moving, strikes, stepDelayMs, projectileMs }) {
+      if (moving && !strikes) return
+      for (const { stack } of stackElements.values()) stopCreatureMove(stack, !moving)
+      if (!strikes || isReplaying()) return
+      animateCreatureStrikes(stackElements, strikes, {
+        battlefield,
+        stepDelayMs,
+        projectileMs,
+        burstAt: (hex) => centreWithin(battlefield, hexElementAt(hex))
+      })
+    }
+
     function showBattle(battle) {
       if (!gameShell) {
         return
@@ -1026,6 +1088,7 @@ export const registerBattleViewModule = defineModule(
       reachableKeys = new Set(battle.reachableHexes.map(hexKey))
 
       showStacks(battle, previous)
+      showStackMotion(battle)
       showWalls(battle.walls)
       showMoat(battle.moat)
       showObstacles(battle.obstacles)
@@ -1258,7 +1321,7 @@ export const registerBattleViewModule = defineModule(
           creature.setAttribute('role', 'img')
           creature.setAttribute('aria-label', name)
           creature.title = name
-          // No creature pictures yet, so the name says which creature the stand-in is.
+          addCreatureArt(document, creature, name)
           const caption = document.createElement('span')
           caption.className = 'battle-results__name-caption'
           caption.setAttribute('aria-hidden', 'true')
