@@ -1,8 +1,8 @@
 # Battle spells as data (2026-12-30)
 
-Roadmap 9.8, work order 69. Each way a battle spell works (damage, Teleport, Clone, ...) gets one place that says how it is cast, saved and replayed, so the missing spells (5.8.1 to 5.8.9) can be added without touching the battle module. Nothing the player sees changes.
+Roadmap 9.8, work order 69. Each way a battle spell works (damage, Teleport, Clone, ...) gets one place that says how it is cast, saved and replayed, so the missing spells (5.8.1 to 5.8.9) can be added without touching the battle module. Nothing the player sees changes, but for the computer casting Disrupting Ray on a stack again.
 
-In two parts: 9.8.1 is built, 9.8.2 is planned below.
+In two parts, 9.8.1 and 9.8.2, both built.
 
 ## No game rules involved
 
@@ -40,9 +40,9 @@ Each a PR of its own:
 - **Two tables, because of the imports.** `battle.js` imports `battle-spells.js` (for the spells creatures cast by hitting), and the functions that change the battle are in `battle.js`, so one file holding both would import in a circle.
   - `EFFECTS` in `game/heroes/battle-spells.js`, **who a spell goes on**: `side`, `reachesAll` (all stacks at once), `resistible`, and `targetMust`, what the effect adds to the spell's targeting.
   - `CASTS` in `game/heroes/battle-spell-effects.js`, **what a cast does**: `plan(battle, cast, aim)` gives the fact's part for the effect (`detail`) and the stacks it reaches (`reachedIds`), `affectsNoOne` when the book says it does no good, or null when it can't be aimed there. `apply(battle, detail, cast)` gives the battle after the saved cast.
-- **Adding a new effect** is an entry in each table. Until 9.8.2, one the player aims in a new way, or the computer casts, also needs the battle screen or the battle AI.
+- **Adding a new effect** is an entry in each table. One the player aims in a new way also needs its steps, and one the computer casts its weight (9.8.2).
 - **The battle module** calls `planSpellCast` and `applySpellCast`, and keeps what every cast shares: can the hero cast now, the cost, rolling who resists, emitting the fact, going on with the battle, and showing the hits on the walls when the planned detail has some.
-- The battle AI plans its casts with `planSpellCast` too; how it aims and weighs them is as it was.
+- The battle AI plans its casts with `planSpellCast` too.
 - **The dice stay in order**: the chain's ties use `random`, resistance `resistanceRandom` and Earthquake `catapultRandom`. Tests with a fixed roll and the replay property test depend on it.
 
 ### The saved fact
@@ -56,45 +56,27 @@ Two older shapes must still replay:
 
 A behavior test can't write a saved fact, so each has a unit test in `game/heroes/battle-spell-effects.test.js`.
 
-## 9.8.2 Aiming and the computer (planned 2026-12-30)
+## 9.8.2 Aiming and the computer, as built
 
-The last three rows of the table: the battle screen, the spell book and the battle AI stop asking which spell it is. Nothing changes in how the player aims.
+- **`game/heroes/battle-spell-aiming.js`** says how a spell is aimed. `spellAimSteps({ effect, targeting })` gives its steps: Teleport a stack, then where it lands; Sacrifice a stack to raise, then one to destroy; any other effect one step, an area when its targeting has one, else a stack. A spell that reaches all stacks is never aimed: the book and the computer cast it at once (`castsOnAllStacks`).
+- **A step** has `aimAt(aiming, hex)`: null when the spell can't be aimed there, else what it adds to the cast (`aim`), the `hexes` to light, the stacks that glow (`stackIds`) and the status bar's `text`. It also has its `cursor`, its `missText`, and `aimsToTry`, every aim the computer weighs.
+- **Battle screen**: `pickedSpell` holds the steps, how many are done and the aim so far, and asks the current step. A wrong click at the first step cancels the spell; at a second one it waits for another click.
+- **Spell book**: a first step with `bookNeedsTarget` and nothing to aim at says "That spell will affect no one!". Only Sacrifice has it; Teleport and Clone still open the battlefield.
+- **Event**: `ui.battle.spellPicked` also has `effect`. It isn't saved.
+- **Battle AI**: `WEIGHTS` in `game/heroes/battle-ai-spells.js` says by effect what a cast is worth, given the battle before and after it. The cast is made with `applySpellCast`. Teleport and Earthquake have no entry, so the computer doesn't cast them. A tie goes to the first aim, so the order of `aimsToTry` matters.
+- **Adding an effect**: an entry in `EFFECTS` and `CASTS` (9.8.1), steps in `STEPS` if it isn't aimed once at a stack or an area, and a weight in `WEIGHTS` if the computer casts it.
 
-### How it is now
+### One change to the computer's choices
 
-- **Battle screen** (`app/heroes/modules/battle-view.module.js`): `pickedSpell` holds the spell and, once the first of two aims is picked, `teleportingId` or `raisingId`. `describeSpellAim` (`:562`), `pickSpellCursor` (`:583`), `findSpellHexes` (`:599`), `findStacksSpellWouldHit` (`:747`) and `castPickedSpellOn` (`:1538`) each branch in the same order: sacrificing, teleporting, area, stack.
-- **Spell book** (`app/heroes/modules/spell-book-view.module.js:269`): `clickSpell` casts a spell on all stacks at once, and asks `hasStackToRaise` (`:259`) for Sacrifice.
-- **Battle AI** (`game/heroes/battle-ai-spells.js`): `aimsOf` (`:37`) lists the aims, `castOnCopy` (`:179`) casts again what `applySpellCast` already can, `weighCast` (`:210`) and `castsOfSpell` (`:241`) branch on the effect.
+The computer used to weigh a lasting spell without its rules, so a second Disrupting Ray on a stack was worth nothing to it, though the casts add up. Weighed with `applySpellCast` it casts it again. Berserk and Hypnotize ending each other is weighed too, which only matters for a stack under one of them.
 
-### What to build
+### A bug fixed on the way
 
-- **`game/heroes/battle-spell-aiming.js`** (new, pure). A table by effect gives the steps the spell is aimed in: none for a spell that reaches all stacks (Earthquake too); a stack; an area, when its targeting has one; Teleport a stack, then where it lands; Sacrifice a stack to raise, then one to destroy. An effect with no entry of its own takes one step. The file imports `battle.js` and `battle-sacrifice.js`, so it can't be in `battle-spells.js` (the circle described under 9.8.1).
-- **Each step answers** for a hex, given the battle, the targeting, the caster's side and what was picked so far: null when it can't be aimed there, else what it adds to the aim (`targetId`, `hex`, `destination`, `sacrificedId`), the hexes to light and the stacks that glow. It also has its status bar texts, its cursor, and what a wrong click does: the first step cancels the spell, a second one waits for another click.
-- **Each step also lists its aims** (every hex, or every stack it can go on), for the computer. The spell book uses the same list: a two-step spell whose first step has none says "That spell will affect no one!". Only Sacrifice does so today; Teleport and Clone still open the battlefield with nothing to aim at, so the step says whether the book checks.
-- **Battle screen**: `pickedSpell` becomes `{ id, name, effect, targeting, aim, step }`, and the five functions ask the current step. The command keeps its fields: `spellId`, `targetId`, `hex`, `destination`, `sacrificedId`. The screen passes `{ ...shown, walls: shown.siege }`, as `canTeleportPickedStackTo` does.
-- **Event**: `ui.battle.spellPicked` gains `effect` (`spellEffectOf`); it isn't saved. No new event, module, screen or saved fact.
-- **Battle AI**: a table by effect of how a cast is weighed: damage by losses, lasting and removing by threat, healing, Clone and Sacrifice by threat and health. Teleport and Earthquake have no entry, so the computer doesn't cast them, as now. The lasting entry keeps `WEIGHED_EFFECTS`. Every cast is made on the copy with `applySpellCast`, so `castOnCopy` and the hand-made `castLastingSpell`, `castDamageSpell` and `castRemovingSpell` calls go.
-- **Order of the aims stays** (stacks in the battle's order, hexes row by row, Sacrifice by raised then sacrificed), as a tie goes to the first.
-
-### One change to the computer's choices (to confirm)
-
-The AI's own copy of a lasting cast leaves out the spell's rules (`lastingRule`), so a second Disrupting Ray on the same stack replaces the first instead of adding to it, and is worth nothing. Tried on 10 Champions against 50 Swordsmen: the computer casts it once and never again, though the first, second and third cast are each worth about 180. Weighed with `applySpellCast` it casts it again. The rule itself, that the casts add up, is built (`addsUp` in `game/data/spells.json`) and in the wiki's page on the spell.
-
-Berserk and Hypnotize ending each other is weighed too, which only matters for a stack under one of them. To keep today's choices exactly, the lasting entry would leave the rules out as now.
-
-### Refactor first
-
-None apart: moving the aiming out of the battle screen is the part.
-
-### Work in progress (2026-12-30)
-
-- PR #472 (Water Walk): adventure spells and movement. It edits `game/data/spells.json`, which this part doesn't.
-- PR #473 (9.5.1): town purchases, no shared file but the roadmap.
-- PR #326 (Griffin artwork) also edits `battle-view.module.js`. It was last touched on 2026-12-12 and already conflicts with `main`.
+Teleport couldn't be aimed on a battlefield with obstacles. The screen is shown them as one list of hexes, while the rules expect each obstacle with its `hexes`, so pointing at a landing hex was an error. The battle screen now hands them over as the rules expect. Two scenarios in `behavior.battle-teleport.test.js`, under "on a battlefield with a rock", cover it.
 
 ### Scenarios (9.8.2)
 
-New behavior is only the first one; the rest cover what no test checks today, so they pass before the change and must go red when the code they cover is broken.
+New behavior is only the first one; the rest cover what no test checked before. They passed before the change, and each went red when the code it covers was broken.
 
 `tests/behavior/behavior.battle-ai-spells.test.js`
 

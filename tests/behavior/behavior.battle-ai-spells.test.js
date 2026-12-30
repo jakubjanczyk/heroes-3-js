@@ -71,6 +71,26 @@ const spells = {
   }),
   FORTUNE: aLastingSpell({ name: 'Fortune', cost: 5, target: 'own', luck: 2 }),
   MIRTH: aLastingSpell({ name: 'Mirth', cost: 5, target: 'own', morale: 2 }),
+  DISRUPTING_RAY: aSpellDefinition()
+    .withName('Disrupting Ray')
+    .withSchools(['AIR'])
+    .withCosts([5, 5, 5, 5])
+    .withLasting({
+      target: 'enemy',
+      untilBattleEnds: true,
+      addsUp: true,
+      cannotBeRemoved: true,
+      effects: { defense: [-3, -3, -4, -5] }
+    })
+    .describedAs('Disrupting Ray description.')
+    .build(),
+  TELEPORT: aSpellDefinition()
+    .withName('Teleport')
+    .withSchools(['WATER'])
+    .withCosts([5, 5, 5, 5])
+    .withTeleports({ acrossWalls: [false, false, false, true] })
+    .describedAs('Teleport description.')
+    .build(),
   BLIND: aSpellDefinition()
     .withName('Blind')
     .withSchools(['FIRE'])
@@ -471,6 +491,29 @@ describe('a computer hero casting lasting spells behavior', () => {
       await playOnToNextRound(user)
 
       expect(castsBy(ENEMY_HERO)).toHaveLength(1)
+    })
+  })
+
+  describe('a spell that adds up', () => {
+    test("given the hero's Pikemen are already under Disrupting Ray when the next round comes then Valeska casts it on them again", async () => {
+      const enemy = aBlueCaster({ knownSpells: ['DISRUPTING_RAY'] })
+      const { user } = await startBattle(aFight({ hero: aPlayersHero([pikemen(50)]), enemy }))
+      await waitMs(1000)
+
+      await playOnToNextRound(user)
+
+      expect(castsBy(ENEMY_HERO)).toEqual([
+        `${ENEMY_HERO} casts 'Disrupting Ray' on the Pikemen.`,
+        `${ENEMY_HERO} casts 'Disrupting Ray' on the Pikemen.`
+      ])
+    })
+  })
+
+  describe('a spell the computer never casts', () => {
+    test('given Valeska knows only Teleport when the Swordsmen take their turn then she casts nothing', async () => {
+      const enemy = aBlueCaster({ knownSpells: ['TELEPORT'] })
+
+      expect(await castFirstRound(aFight({ enemy }))).toEqual([])
     })
   })
 
