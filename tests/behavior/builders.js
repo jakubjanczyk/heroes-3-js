@@ -1,6 +1,8 @@
 import { builder } from '@jjanczyk/object-builder'
 
-import { ROCK } from './terrain-codes.js'
+import { GRASS, ROCK, WATER } from './terrain-codes.js'
+
+const TERRAIN_BY_LETTER = { g: GRASS, w: WATER, x: ROCK }
 
 const placeable = (entity) => ({
   at(x, y) {
@@ -514,6 +516,12 @@ export const aScenario = () =>
         scenario.width = width
         scenario.height = height
         scenario.tiles = new Array(width * height).fill(0)
+      },
+      // One string per row, one letter per tile: g for grass, w for water, x for rock.
+      withTerrain(...rows) {
+        scenario.width = rows[0].length
+        scenario.height = rows.length
+        scenario.tiles = rows.flatMap((row) => [...row].map((letter) => TERRAIN_BY_LETTER[letter]))
       },
       withRoads(roads) {
         scenario.roads = roads

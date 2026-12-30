@@ -514,7 +514,7 @@ In five parts. See `docs/notes/2026-11-06-adventure-map-spells.md`.
 - [x] 4.8.8.4 Visions: the exact count of monsters within range, for the day
 - [ ] Visions: whether the monsters would join, pay, flee or fight with 5.2; Rogues acting as Expert Visions with the other factions (5.1)
 - [ ] 4.8.8.5 View World, with View Air and View Earth: moved to the end of the work order (66); the note says what the game's screen looks like
-- [ ] Summon Boat, Scuttle Boat and Water Walk with boats (7.10); Disguise with enemy heroes (8.1)
+- [ ] Scuttle Boat and Water Walk with boats (7.10; Summon Boat is done); Disguise with enemy heroes (8.1)
 
 #### 4.8 later
 - [x] 4.8.9 Shrines of Magic Incantation, Gesture and Thought: a hero with a spell book learns the shrine's spell; see `docs/notes/2026-12-03-shrines-of-magic.md`
@@ -1314,6 +1314,11 @@ In eleven parts. See `docs/notes/2026-12-26-boats.md`.
 - [ ] 7.10.8 Shipwreck and Derelict Ship (7.13)
 - [x] 7.10.9 The **Whirlpool** (7.9): takes a hero in a boat to another whirlpool at random, and half of the weakest stack falls overboard; the Sea Captain's Hat prevents the loss (see `docs/notes/2026-12-30-whirlpools.md`)
 - [ ] 7.10.10 Summon Boat, Scuttle Boat and Water Walk (4.8.8); no landing on a hole and no digging at sea (7.11.2)
+  - In four parts, see `docs/notes/2026-12-30-boat-spells.md`:
+  - [x] 7.10.10a Summon Boat: an empty boat comes to the water beside the hero, or a new one at Advanced Water Magic
+  - [ ] 7.10.10b Scuttle Boat, and both spells from the Sea Captain's Hat
+  - [ ] 7.10.10c Water Walk
+  - [ ] 7.10.10d No landing on a hole, no digging at sea
 - [ ] 7.10.11 Computer players sail (8.4), and flag the map's Shipyards
 
 ---
