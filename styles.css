@@ -39,4 +39,5 @@
 @import url("./game/ui/saved-games.css") layer(ui);
 @import url("./game/ui/puzzle-map.css") layer(ui);
 @import url("./app/modules/dev/bus-dev-panel.css") layer(ui);
+@import url("./app/modules/dev/fps-overlay.css") layer(ui);
 @import url("./game/ui/creature-art.css") layer(ui);

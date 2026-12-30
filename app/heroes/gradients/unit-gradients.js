@@ -23,15 +23,20 @@ function mapRule({ pose, stature, id }, style) {
 }
 
 export function unitRule(piece, background) {
-  const { id, pose, width, ready } = piece
-  const style = `background:${background};background-size:100% 2px;background-repeat:no-repeat`
+  const { id, pose, width, ready, vertical } = piece
+  const box = vertical
+    ? 'background-position-y:-0.5px;background-size:2px calc(100% + 1px);background-repeat:no-repeat'
+    : 'background-position-x:-0.5px;background-size:calc(100% + 1px) 2px;background-repeat:no-repeat'
+  const style = `background:${background};${box}`
   if (pose === 'prop') return `${props[id]}{${style}}`
   if (pose === 'map' || pose === 'watch') return mapRule(piece, style)
   const unit = `:root [data-creature-art="${id.toLowerCase()}"]`
   const sprite = ' > .creature-art__sprite'
-  const poseSelector = `${unit}${sprite}::before`
-  if (pose === 'portrait') return `${unit}.creature-art--portrait${sprite}::before{${style}}`
-  if (pose !== 0) return `@container style(--pose: ${pose}){${poseSelector}{${style}}}`
-  return `${unit}{--ready-height:${ready}}
- ${poseSelector}{content:"";position:absolute;inset:0 auto auto 0;width:${width}px;height:${width}px;transform-origin:0 0;scale:calc(64 / ${width});${style}}`
+  if (pose === 'portrait')
+    return `${unit}.creature-art--portrait${sprite}:not([data-pose])::before{${style}}`
+  if (pose === 6)
+    return `:root .battle-stack--dead [data-creature-art="${id.toLowerCase()}"]${sprite}:not([data-pose])::before,${unit} [data-pose="6"]::before{${style}}`
+  if (pose !== 0) return `${unit} [data-pose="${pose}"]::before{${style}}`
+  return `${unit}{--ready-height:${ready};--art-width:${width}}
+ ${unit}${sprite}:not([data-pose])::before,${unit} [data-pose="0"]::before{${style}}`
 }

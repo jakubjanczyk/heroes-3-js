@@ -16,6 +16,7 @@ import { createGameStateStore, savedFactTypes } from './game-state.js'
 import { heroesAppContent } from './heroes/content.js'
 import { createBusDevPanel } from './modules/dev/bus-dev-panel.js'
 import { createDevViewState } from './modules/dev/dev-view-state.js'
+import { createFpsOverlay } from './modules/dev/fps-overlay.js'
 import { registerModules } from './modules/register-modules.js'
 import { createReplayState } from './replay-state.js'
 import { restoreSession } from './restore-session.js'
@@ -45,6 +46,7 @@ function composeBusLoggers(...loggers) {
 function setupAppBus({
   busDebug,
   document,
+  window,
   busLogger,
   appEventLog,
   savedFacts,
@@ -52,6 +54,14 @@ function setupAppBus({
   devViewState
 }) {
   const busPanel = busDebug ? createBusDevPanel({ document }) : null
+  let fpsToggle = null
+  const fpsOverlay = busDebug
+    ? createFpsOverlay({
+        document,
+        window,
+        onHide: () => fpsToggle?.setChecked(false)
+      })
+    : null
   const activeBusLogger = composeBusLoggers(busLogger, busPanel?.log)
 
   const bus = createBus({
@@ -71,7 +81,21 @@ function setupAppBus({
     }
   })
 
-  return bus
+  if (fpsOverlay) {
+    fpsToggle = busPanel?.addToggle({
+      label: 'FPS tracker',
+      checked: fpsOverlay.isVisible(),
+      onChange: (enabled) => fpsOverlay.setVisible(enabled)
+    })
+  }
+
+  return {
+    bus,
+    dispose() {
+      fpsOverlay?.destroy()
+      busPanel?.destroy()
+    }
+  }
 }
 
 export async function bootApp({
@@ -107,9 +131,10 @@ export async function bootApp({
   const devViewState = createDevViewState(store.get)
   const screen = createScreenState()
   const replay = createReplayState()
-  const appBus = setupAppBus({
+  const { bus: appBus, dispose: disposeDevTools } = setupAppBus({
     busDebug,
     document,
+    window,
     busLogger,
     appEventLog,
     savedFacts: savedFactTypes(config.content),
@@ -125,6 +150,7 @@ export async function bootApp({
   const restartGame = createGameRestart({ window, stopApp: lifecycle.dispose })
 
   try {
+    lifecycle.add(disposeDevTools)
     lifecycle.add(appBus.close)
     lifecycle.add(
       registerModules({

@@ -176,6 +176,9 @@ export const registerBattleViewModule = defineModule(
     const stackEffectsEndAt = new Map()
     let shown = null
     let reachableKeys = new Set()
+    let wallsKey = ''
+    let moatKey = ''
+    let obstaclesKey = ''
     let hoveredHex = null
     // A tower's picture under the mouse: it stands over a hex that may be a wall's.
     let hoveredTower = null
@@ -868,12 +871,10 @@ export const registerBattleViewModule = defineModule(
         return
       }
 
-      const before = element.getBoundingClientRect()
-      // Preserve the stride across hex boundaries in browsers with atomic moves.
-      if (hexElement.moveBefore && element.isConnected) hexElement.moveBefore(element, null)
-      else hexElement.append(element)
       const duration = shown.stepDelayMs * getHexDistance(from, to)
-      animateCreatureMove(element, duration, before)
+      if (!animateCreatureMove(element, duration, hexElement)) {
+        hexElement.append(element)
+      }
     }
 
     // In staggered rows a one-hex guard can line up with the centre of a wide
@@ -979,6 +980,9 @@ export const registerBattleViewModule = defineModule(
     }
 
     function showWalls(walls = []) {
+      const key = JSON.stringify(walls)
+      if (key === wallsKey) return
+      wallsKey = key
       for (const element of battlefield.querySelectorAll('.battlefield__wall')) {
         element.remove()
       }
@@ -988,6 +992,9 @@ export const registerBattleViewModule = defineModule(
     }
 
     function showMoat({ name, hexes } = NO_MOAT) {
+      const key = `${name}:${JSON.stringify(hexes)}`
+      if (key === moatKey) return
+      moatKey = key
       for (const element of battlefield.querySelectorAll('.battlefield__moat')) {
         element.remove()
       }
@@ -997,6 +1004,9 @@ export const registerBattleViewModule = defineModule(
     }
 
     function showObstacles(hexes = []) {
+      const key = JSON.stringify(hexes)
+      if (key === obstaclesKey) return
+      obstaclesKey = key
       for (const element of battlefield.querySelectorAll('.battlefield__obstacle')) {
         element.remove()
       }
@@ -1390,6 +1400,9 @@ export const registerBattleViewModule = defineModule(
       stackEffectsEndAt.clear()
       shown = null
       reachableKeys = new Set()
+      wallsKey = ''
+      moatKey = ''
+      obstaclesKey = ''
       hoveredHex = null
       hoveredTower = null
       pointer = null

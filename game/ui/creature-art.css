@@ -143,6 +143,39 @@
   translate: -50% -50%;
   scale: tan(atan2(100cqmin, 64px));
 }
+.creature-art__sprite::before,
+.creature-art__frame::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto auto 0;
+  width: calc(var(--art-width, 112) * 1px);
+  height: calc(var(--art-width, 112) * 1px);
+  transform-origin: 0 0;
+  scale: calc(64 / var(--art-width, 112));
+}
+.creature-art__sprite[data-strip] {
+  overflow: hidden;
+  &::before {
+    display: none;
+  }
+}
+.creature-art__strip {
+  display: none;
+  position: absolute;
+  inset: 0 auto auto 0;
+  height: 64px;
+  will-change: transform;
+  pointer-events: none;
+}
+.creature-art__sprite[data-strip] > .creature-art__strip {
+  display: flex;
+}
+.creature-art__frame {
+  position: relative;
+  flex: none;
+  width: 64px;
+  height: 64px;
+}
 :is(.hero-screen__army, .town-panel__slots) .creature-art--portrait {
   isolation: isolate;
   overflow: hidden;
@@ -271,9 +304,6 @@
   filter: grayscale(0.45) brightness(0.7);
   inset-block-end: 12%;
 }
-.battle-stack--dead .creature-art--battle .creature-art__sprite {
-  --pose: 6;
-}
 @media (prefers-reduced-motion: no-preference) {
   /* When the wings share layers, isolate the changing poses underneath so
      one creature turning does not repaint its neighbours. */
@@ -308,11 +338,15 @@
   }
 }
 
+.battle-stack[data-travelling] {
+  z-index: 3;
+  will-change: translate;
+}
 .battle-stack--active .has-creature-art {
   outline: none;
   animation: none;
 }
-.battle-stack--active .creature-art {
+.battle-stack--active:not([data-travelling]) .creature-art {
   filter: drop-shadow(0 0 2px gold) drop-shadow(0 0 1px #fff4ad);
 }
 
@@ -374,14 +408,16 @@
     --practice-cycle: 3.6s;
   }
   .creature-art--recruit .creature-art__sprite {
-    animation:
-      griffin-practice var(--practice-cycle) steps(1) infinite,
-      griffin-lunge var(--practice-cycle) linear infinite;
+    animation: griffin-lunge var(--practice-cycle) linear infinite;
+  }
+  .creature-art--recruit .creature-art__strip {
+    animation: griffin-practice var(--practice-cycle) steps(1) infinite;
   }
   .creature-art--recruit:not([data-motion="fly"]) .creature-art__sprite {
-    animation:
-      creature-drill var(--practice-cycle) steps(1) infinite,
-      creature-step var(--practice-cycle) ease-in-out infinite;
+    animation: creature-step var(--practice-cycle) ease-in-out infinite;
+  }
+  .creature-art--recruit:not([data-motion="fly"]) .creature-art__strip {
+    animation: creature-drill var(--practice-cycle) steps(1) infinite;
   }
   .creature-art--recruit[data-motion="fly"]::after {
     animation: griffin-shadow var(--practice-cycle) linear infinite;
@@ -392,23 +428,23 @@
   46%,
   72%,
   100% {
-    --pose: 0;
+    transform: translateX(0);
   }
   17%,
   61% {
-    --pose: 7;
+    transform: translateX(-64px);
   }
   28% {
-    --pose: 1;
+    transform: translateX(-128px);
   }
   34% {
-    --pose: 2;
+    transform: translateX(-192px);
   }
   40% {
-    --pose: 3;
+    transform: translateX(-256px);
   }
   50% {
-    --pose: 4;
+    transform: translateX(-320px);
   }
 }
 @keyframes creature-step {
@@ -431,27 +467,27 @@
   0%,
   63%,
   100% {
-    --pose: 0;
+    transform: translateX(0);
   }
   21%,
   57% {
-    --pose: 5;
+    transform: translateX(-64px);
   }
   26%,
   39%,
   53% {
-    --pose: 1;
+    transform: translateX(-128px);
   }
   29%,
   36%,
   50% {
-    --pose: 2;
+    transform: translateX(-192px);
   }
   32% {
-    --pose: 3;
+    transform: translateX(-256px);
   }
   42% {
-    --pose: 4;
+    transform: translateX(-320px);
   }
 }
 @keyframes griffin-lunge {
@@ -636,9 +672,10 @@
     animation: pikeman-idle 2.8s ease-in-out infinite;
   }
   .creature-art--recruit[data-creature-art="pikeman"] .creature-art__sprite {
-    animation:
-      pikeman-drill 3.2s steps(1) infinite,
-      pikeman-shift 3.2s ease-in-out infinite;
+    animation: pikeman-shift 3.2s ease-in-out infinite;
+  }
+  .creature-art--recruit[data-creature-art="pikeman"] .creature-art__strip {
+    animation: pikeman-drill 3.2s steps(1) infinite;
   }
 }
 @keyframes pikeman-idle {
@@ -651,20 +688,20 @@
   35%,
   58%,
   100% {
-    --pose: 0;
+    transform: translateX(0);
   }
   38% {
-    --pose: 1;
+    transform: translateX(-64px);
   }
   42% {
-    --pose: 2;
+    transform: translateX(-128px);
   }
   46%,
   54% {
-    --pose: 3;
+    transform: translateX(-192px);
   }
   49% {
-    --pose: 4;
+    transform: translateX(-256px);
   }
 }
 @keyframes pikeman-shift {
@@ -704,11 +741,15 @@
 }
 @media (prefers-reduced-motion: no-preference) {
   .creature-art--recruit[data-motion="ride"] .creature-art__sprite {
-    animation:
-      riding 3.6s steps(1) infinite,
-      creature-step 3.6s ease-in-out infinite;
+    animation: creature-step 3.6s ease-in-out infinite;
+  }
+  .creature-art--recruit[data-motion="ride"] .creature-art__strip {
+    animation: riding 3.6s steps(1) infinite;
   }
   .creature-art--recruit[data-motion="shoot"] .creature-art__sprite {
+    animation: none;
+  }
+  .creature-art--recruit[data-motion="shoot"] .creature-art__strip {
     animation: casting 3.6s steps(1) infinite;
   }
 }
@@ -716,59 +757,59 @@
   0%,
   65%,
   100% {
-    --pose: 0;
+    transform: translateX(0);
   }
   25%,
   57% {
-    --pose: 7;
+    transform: translateX(-64px);
   }
   44% {
-    --pose: 4;
+    transform: translateX(-128px);
   }
 }
 @keyframes riding {
   0%,
   64%,
   100% {
-    --pose: 0;
+    transform: translateX(0);
   }
   18%,
   60% {
-    --pose: 7;
+    transform: translateX(-64px);
   }
   25%,
   37% {
-    --pose: 8;
+    transform: translateX(-128px);
   }
   26.5%,
   38.5% {
-    --pose: 9;
+    transform: translateX(-192px);
   }
   28%,
   40% {
-    --pose: 10;
+    transform: translateX(-256px);
   }
   29.5%,
   41.5% {
-    --pose: 11;
+    transform: translateX(-320px);
   }
   31%,
   43% {
-    --pose: 12;
+    transform: translateX(-384px);
   }
   32.5%,
   44.5% {
-    --pose: 13;
+    transform: translateX(-448px);
   }
   34%,
   46% {
-    --pose: 14;
+    transform: translateX(-512px);
   }
   35.5%,
   47.5% {
-    --pose: 15;
+    transform: translateX(-576px);
   }
   49% {
-    --pose: 4;
+    transform: translateX(-640px);
   }
 }
