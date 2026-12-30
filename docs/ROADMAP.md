@@ -1619,9 +1619,9 @@ After the scenario format is settled (9.1). In six parts:
 - [ ] 9.6.6 Checking the map (a player with no town or hero, an object that can't be reached), and playing it straight from the editor
 
 ### 9.7 Faster Map Drawing
-The map is about 10,000 elements: a terrain tile per tile (4096 on the demo map), a fog tile per unexplored tile and the roads, each placed with its own CSS `transform`. Whenever something on the map changes (a hero's step, a pile taken), Chrome rebuilds its compositing layers over every one of them; a trace of 8.3.2 put that at about 34 ms a step at 4x CPU slowdown, for the player's walks and the computer's alike.
-- [ ] Terrain, fog and road tiles placed with `left` / `top` instead of `transform`: cut that work to about 11 ms a step in the same trace, with nothing looking different
-- [ ] Measure again on a phone afterwards; if steps still stutter, draw terrain and fog on a canvas instead of one element per tile
+The map was about 10,000 elements: a terrain tile per tile (4096 on the demo map), a fog tile per unexplored tile and the roads, each placed with its own CSS `transform`. Whenever something on the map changed (a hero's step, a pile taken), Chrome rebuilt its compositing layers over every one of them, for about 34 ms a step at 4x CPU slowdown.
+- [x] Fewer elements: since #337 neighbouring tiles of one terrain, and rows of fog, share an element on maps from 64 by 64 up, so the demo map has about 2000. Measured on 2026-12-30 over a five-tile walk at 4x slowdown: about 7 ms each time the layers are rebuilt, from about 40 ms before it. Placing tiles with `left` / `top` instead of `transform`, planned here first, gained nothing more on the demo map (about 7 ms), so it was dropped; on a made-up 144 by 144 map of one level it was 17 ms against 20 ms, in one run
+- [ ] Measure on a real phone; if steps still stutter, draw terrain and fog on a canvas instead of one element per tile
 - [ ] Measure with the game's largest map, 144 by 144 on two levels: 41,472 tiles, ten times the demo map. Only what is in view should cost anything to draw; routes, fog and the computer's turn measured as well
 
 ### 9.8 Battle Spells as Data
