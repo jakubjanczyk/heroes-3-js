@@ -3,6 +3,7 @@ import { courtyard, courtyardPalette } from '../../art-source/castle/courtyard.m
 import { campfire, campfirePalette } from '../../art-source/objects/campfire.mjs'
 import landmarks from '../../art-source/objects/landmarks.mjs'
 import { palette as iconPalette, townIcons } from '../../art-source/objects/town-icons.mjs'
+import { leanTo, swanPond, palette as waysidePalette } from '../../art-source/objects/wayside.mjs'
 import { labels } from './units/compile.mjs'
 
 const patterns = {
@@ -10,6 +11,8 @@ const patterns = {
   MINE: [landmarks.mine, landmarks.palette],
   MILL: [landmarks.tower, landmarks.palette],
   SAILS: [landmarks.sails, landmarks.palette],
+  LEAN_TO: [leanTo, waysidePalette],
+  SWAN_POND: [swanPond, waysidePalette],
   FIRE: [campfire, campfirePalette],
   COURT: [courtyard, courtyardPalette]
 }

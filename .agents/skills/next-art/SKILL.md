@@ -1,0 +1,12 @@
+---
+name: next-art
+description: Work on any requested game artwork or choose the next improvement when the user leaves it open.
+---
+
+1. Follow the user's target, scope and requested deliverable. If the choice is open, inspect recent changes and the game, pick a useful improvement and explain why.
+2. Check supplied material, drafts, `art-source/` and game data. Consult [creature-art](../creature-art/SKILL.md) for shared art techniques, the [asset workshop](../../../docs/notes/asset-workshop.md), `npm run art` and other relevant skills. Existing examples do not limit the choice of asset. Before drawing, inspect comparable finished project assets in game at play size. Use them as style references for palette, lighting, perspective, pixel detail and shadows.
+3. When an original-game counterpart exists, check the exact variant and show the verified reference with its source before drawing. Look for gameplay footage to identify moving parts. **If you cannot find or verify an original asset, ask the user to share it.** Bundle missing references into one request naming the exact variants, screenshots or gameplay clips needed. Pause only the work that depends on them. A still cannot establish that an object is static.
+4. Reduce copyright risk by designing original silhouettes, details, colours and animation frames in the project's style. Never trace, recolour or import retail assets. Compare at play size and redesign any distinctive features that look too close. Use the existing CSS gradient and WebAssembly workflow.
+5. Match the requested dimensions or the original game’s visible size at the same scale when applicable. Measure against tiles or nearby landmarks and verify side by side. Flag estimates. Preserve the gameplay footprint, entrance, flag and ground alignment. Resolve overlaps through layering instead of shrinking the artwork.
+6. Preserve existing animation, including on the world map. If the original object moves and our placeholder is static, animate the corresponding parts with original artwork. Check pivots, timing, nearby activation and reduced motion. Watch a full loop in the game and check for clipping or jumps.
+7. For implemented artwork, run `npm run art -- check` and relevant tests. Compare new work beside those project assets at play size, correct style mismatches and show desktop and phone results. Include a clip of a full cycle for animated objects and mention any unverified views.
