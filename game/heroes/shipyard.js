@@ -44,10 +44,3 @@ export function boatTileOf(builder, map, isTaken = () => false) {
 export function isBoatAt(state, tile) {
   return Object.values(state.boats).some((boat) => sameTile(boat.tile, tile))
 }
-
-// Boats once built stay among the added entities, so the id of a lost one isn't used again.
-export function nextBoatId(state, shipyardId) {
-  const prefix = `${shipyardId}-boat-`
-  const builtBefore = state.mapObjects.addedEntities.filter(({ id }) => id.startsWith(prefix))
-  return `${prefix}${builtBefore.length + 1}`
-}
