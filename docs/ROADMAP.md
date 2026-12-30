@@ -1313,7 +1313,7 @@ In eleven parts. See `docs/notes/2026-12-26-boats.md`.
   - [x] 7.10.7b Sirens: 30% of each stack drowns, and the hero gains their health as experience; once until the next battle
 - [ ] 7.10.8 Shipwreck and Derelict Ship (7.13), in two parts (see `docs/notes/2026-12-30-wrecks.md`):
   - [x] 7.10.8a Both creature banks, fought from a boat on the ship's deck; searching a beaten one lowers morale. Computer heroes no longer walk to banks
-  - [ ] 7.10.8b The Shipwreck searched from the shore by a hero without a boat; after 7.10.10's Summon Boat, which changes the same routes
+  - [ ] 7.10.8b The Shipwreck searched from the shore by a hero without a boat
 - [x] 7.10.9 The **Whirlpool** (7.9): takes a hero in a boat to another whirlpool at random, and half of the weakest stack falls overboard; the Sea Captain's Hat prevents the loss (see `docs/notes/2026-12-30-whirlpools.md`)
 - [ ] 7.10.10 Summon Boat, Scuttle Boat and Water Walk (4.8.8); no landing on a hole and no digging at sea (7.11.2)
   - In four parts, see `docs/notes/2026-12-30-boat-spells.md`:
