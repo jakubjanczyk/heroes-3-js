@@ -118,7 +118,7 @@ export function createHeroRoutes({
     if (isWater(tile)) {
       return !isTaken(tile) || isVisitable(tile)
     }
-    return map.isPassable(tile) && isClear(tile)
+    return map.isPassable(tile) && isClear(tile) && movementRules.canLandFromBoat(getState(), tile)
   }
 
   // A boat sails around a corner of land, though its hero may board and land across one.

@@ -8,7 +8,8 @@ const ONE_POINT_PER_STEP = Object.freeze({
     const affordableSteps = Math.min(stepCount, Math.max(0, Math.floor(remainingMovementPoints)))
     return new Array(affordableSteps).fill(1)
   },
-  movementOf: () => NO_MOVEMENT_TRAITS
+  movementOf: () => NO_MOVEMENT_TRAITS,
+  canLandFromBoat: () => true
 })
 
 // `movementOf(state, heroId)` is what about the hero changes their steps today: `flight` and
@@ -19,10 +20,12 @@ const ONE_POINT_PER_STEP = Object.freeze({
 // each step of `path` the hero can still take today costs; steps beyond it wait for another day.
 // Either lets a hero cross tiles they can't land on (`canLand(tile)` is false) as long as they
 // land again today.
+// `canLandFromBoat(state, tile)` can refuse a landing on a shore tile that is otherwise clear.
 export function resolveMovementRules(rules) {
   return {
     stepCost: rules?.stepCost ?? ONE_POINT_PER_STEP.stepCost,
     chargeSteps: rules?.chargeSteps ?? ONE_POINT_PER_STEP.chargeSteps,
-    movementOf: rules?.movementOf ?? ONE_POINT_PER_STEP.movementOf
+    movementOf: rules?.movementOf ?? ONE_POINT_PER_STEP.movementOf,
+    canLandFromBoat: rules?.canLandFromBoat ?? ONE_POINT_PER_STEP.canLandFromBoat
   }
 }
