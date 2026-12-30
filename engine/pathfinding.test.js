@@ -318,4 +318,22 @@ describe('pathfinding to several tiles at once', () => {
 
     expect(paths).toEqual([[fromTile]])
   })
+
+  test('given several starts with different costs so far when routes are searched then each goes from the start that makes it cheapest', () => {
+    const openMap = createMap({ width: 9, height: 1, tiles: new Array(9).fill(0) })
+    const COSTLY_START = { tile: { x: 0, y: 0 }, cost: 4 }
+    const CHEAP_START = { tile: { x: 8, y: 0 }, cost: 0 }
+
+    const [nearCostlyStart, nearCheapStart] = findPaths({
+      starts: [COSTLY_START, CHEAP_START],
+      toTiles: [
+        { x: 1, y: 0 },
+        { x: 3, y: 0 }
+      ],
+      map: openMap
+    })
+
+    expect(nearCostlyStart[0]).toEqual(COSTLY_START.tile)
+    expect(nearCheapStart[0]).toEqual(CHEAP_START.tile)
+  })
 })

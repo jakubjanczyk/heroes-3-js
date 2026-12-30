@@ -1,4 +1,4 @@
-// What a test of computer heroes and monoliths needs: a map cut up by walls of rock, monoliths of
+// What a test of computer heroes and monoliths or boats needs: a map cut up by walls of rock or drawn by hand, monoliths of
 // every kind to get past them, and the red and blue heroes on it.
 
 import { expectHeroAt, getHeroEntity } from './adventure-map.utils.js'
@@ -66,6 +66,13 @@ export const aMapWithWalls = ({ width, height, walls, redHeroTile }) =>
         walls.includes(index % width) ? ROCK : GRASS
       )
     )
+    .withRockAround(redHeroTile.x, redHeroTile.y)
+    .withDefinitions(definitions)
+
+// `rows` as `withTerrain` takes them.
+export const aMapDrawnAs = (rows, redHeroTile) =>
+  aScenario()
+    .withTerrain(...rows)
     .withRockAround(redHeroTile.x, redHeroTile.y)
     .withDefinitions(definitions)
 

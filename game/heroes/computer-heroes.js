@@ -11,6 +11,7 @@ import {
   unexploredTilesInSight
 } from '../state/queries.js'
 import { hasFullBackpack } from './artifacts.js'
+import { weighCrossings } from './computer-boats.js'
 import { computerChoiceAt } from './computer-choices.js'
 import { GRAIL_SPOT, grailSpotFor, isObelisk, isObeliskWorthVisiting } from './computer-grail.js'
 import { monolithsToExplore, tripsToday, weighMonoliths } from './computer-monoliths.js'
@@ -398,7 +399,9 @@ function bestTarget(decision, targets) {
   }
   const open = openTargets({ ...decision, targets })
   const tripsBeating = (scoreToBeat) =>
-    weighMonoliths(decision, { ...weighing, openTargets: open, scoreToBeat })
+    [weighMonoliths, weighCrossings].flatMap((weigh) =>
+      weigh(decision, { ...weighing, openTargets: open, scoreToBeat })
+    )
   const exploration = () => [
     ...explorationTiles({
       state,
