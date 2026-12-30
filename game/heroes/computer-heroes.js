@@ -62,6 +62,8 @@ import {
 import { townGarrison, townIdAt, townOwner, townType } from './state/towns.js'
 import { townBuildingsCatalogue } from './town-buildings.js'
 import { joinGarrison } from './town-garrison.js'
+import { isBank } from './visitable-objects/banks.js'
+import { visitableDefinition } from './visitable-objects/definitions.js'
 import { visitOffer } from './visitable-objects/visits.js'
 
 export const COMPUTER_HERO_TARGET_KINDS = Object.freeze([
@@ -188,8 +190,11 @@ function gainsFromVisit(state, target, { player, heroId, definitions, treasury }
   if (isObelisk(target)) {
     return isObeliskWorthVisiting(state, target, player)
   }
-  const hero = heroById(state, heroId)
   const entity = { id: target.id, kind: target.entityKind, type: target.type }
+  if (isBank(visitableDefinition(definitions, entity))) {
+    return false
+  }
+  const hero = heroById(state, heroId)
   const offer = visitOffer({ state, definitions, entity, heroId, treasury, seenBy: player })
   return (
     offer !== null &&
