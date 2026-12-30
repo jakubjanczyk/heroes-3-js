@@ -1549,6 +1549,7 @@
       }
     ],
     "standsBeside": true,
+    "visitedFromShore": true,
     "visits": "oncePerGame",
     "asksFirst": "always",
     "rolls": {

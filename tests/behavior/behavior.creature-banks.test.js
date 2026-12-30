@@ -3,8 +3,10 @@ import { screen, within } from '@testing-library/dom'
 import { describe, expect, test } from 'vitest'
 import {
   attackMonsterAt,
+  clickTile,
   confirmTileClickByDispatch,
   expectHeroAt,
+  expectNoPreview,
   getBonusObjectEntity,
   holdRightButtonOn,
   readInfoPopupLines
@@ -12,6 +14,7 @@ import {
 import {
   answerMessage,
   closeInteractionModal,
+  expectMovementPoints,
   expectResourceTotal,
   readInfoBoxArmy,
   readMessage,
@@ -613,7 +616,7 @@ const artifactBankDefinitions = {
     ]),
     CRYPT: cryptDefinition(),
     TOMB: { ...cryptDefinition(), name: 'Tomb' },
-    WRECK: { ...cryptDefinition(), name: 'Wreck', standsBeside: true }
+    WRECK: { ...cryptDefinition(), name: 'Wreck', standsBeside: true, visitedFromShore: true }
   }
 }
 
@@ -874,6 +877,22 @@ const setupBankAtSea = ({ others = [], ...options } = {}) =>
     ...options
   })
 
+const BANK_HERO_MOVEMENT_POINTS = 2000
+const GRASS_STEP = 100
+const STEPS_ONTO_THE_BANK = 3
+
+const setupBankOffTheShore = (type) =>
+  setupMovementBehaviorApp({
+    loadGameOptions: aScenario()
+      .withTerrain('gggw')
+      .withEntities(aBankHero().at(0, 0), aBankOf(type).at(3, 0))
+      .withDefinitions(artifactBankDefinitions)
+      .build(),
+    appConfig: { random: LOWEST_ROLLS }
+  })
+
+const visitBankOffTheShore = () => walkTo(3, 0)
+
 const battlefieldColour = () =>
   window.getComputedStyle(within(getBattleScreen()).getByLabelText('Battlefield ground'))
     .backgroundColor
@@ -913,5 +932,45 @@ describe('creature banks on the water', () => {
     await closeInteractionModal(user)
 
     expect(await readMorale(user)).toBe(moraleText(ANGELS_MORALE + 2 * CRYPT_MORALE))
+  })
+
+  test('a hero ashore walks to the shore next to a bank that can be visited from there and is asked, without leaving the land', async () => {
+    await setupBankOffTheShore('WRECK')
+
+    await visitBankOffTheShore()
+
+    expect(readMessage()).toBe(CRYPT_OFFER)
+    expectHeroAt(2, 0)
+  })
+
+  test("visiting it from the shore costs the step onto it and leaves the rest of the day's movement points", async () => {
+    const { user } = await setupBankOffTheShore('WRECK')
+
+    await visitBankOffTheShore()
+    await answerMessage(user, 'No')
+
+    expectMovementPoints(
+      BANK_HERO_MOVEMENT_POINTS - STEPS_ONTO_THE_BANK * GRASS_STEP,
+      BANK_HERO_MOVEMENT_POINTS
+    )
+  })
+
+  test("a hero ashore who says yes fights on the ship's deck", async () => {
+    await loadAppStyles()
+    const { user } = await setupBankOffTheShore('WRECK')
+
+    await visitBankOffTheShore()
+    await answerMessage(user, 'Yes')
+    await flushMicrotasks()
+
+    expect(battlefieldColour()).toBe(DECK_COLOUR)
+  })
+
+  test('a hero ashore has no route to a bank that is only visited from a boat', async () => {
+    const { user } = await setupBankOffTheShore('CRYPT')
+
+    await clickTile(user, 3, 0)
+
+    expectNoPreview()
   })
 })

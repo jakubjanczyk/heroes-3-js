@@ -2,7 +2,7 @@ import {
   INTERACTION_OUTCOME_KIND_BONUS_OBJECT_VISITED,
   MOVEMENT_INTERACTION_KIND_BONUS_OBJECT_VISIT
 } from '../interaction-kinds.js'
-import { isPickedUp, isStoodBeside } from '../state/map-objects.js'
+import { isOpenToShore, isPickedUp, isStoodBeside } from '../state/map-objects.js'
 import { visitableEntrances, visitableFootprint } from '../visitable-objects/definitions.js'
 
 export const bonusObjectBehavior = Object.freeze({
@@ -14,6 +14,7 @@ export const bonusObjectBehavior = Object.freeze({
     outcomeKind: INTERACTION_OUTCOME_KIND_BONUS_OBJECT_VISITED,
     requiresSteppingIntoTarget: true,
     stopsBeforeTarget: ({ entity, state }) => Boolean(state && isStoodBeside(state, entity.id)),
+    isVisitedFromShore: ({ entity, state }) => Boolean(state && isOpenToShore(state, entity.id)),
     resolveArrivalOutcome({ entity, tile, state }) {
       return {
         ...(state && isPickedUp(state, entity.id) ? { removesEntity: true } : {}),
