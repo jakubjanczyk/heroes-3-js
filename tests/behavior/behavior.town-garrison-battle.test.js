@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { within } from '@testing-library/dom'
 import { describe, expect, test } from 'vitest'
 
 import {
@@ -6,6 +7,7 @@ import {
   expectHeroAt,
   getHeroEntity,
   getMapCursor,
+  getTerrainTile,
   getTownEntity,
   holdRightButtonOn,
   hoverTile,
@@ -28,9 +30,11 @@ import { loadAppStyles } from './app-styles.js'
 import {
   closeBattleResults,
   getBattleButton,
+  getBattleScreen,
   LOWEST_ROLLS,
   moveActiveStackTo,
   queryBattleScreen,
+  readBattleObstacles,
   readBattleResultsMessage,
   readBattleResultsSide,
   readBattleStackNames,
@@ -39,6 +43,7 @@ import {
   winBattle
 } from './battle.utils.js'
 import { ARMY_THAT_WINS, aHero, aScenario, aTown } from './builders.js'
+import { GRASS, WATER } from './terrain-codes.js'
 import {
   queryTownScreen,
   readGarrison,
@@ -176,6 +181,41 @@ describe('attacking a town garrison behavior', () => {
 
       // Archers are worth more than Pikemen, though the Pikemen stand in the first slot.
       expect(readBattleResultsSide('Defender')).toEqual(['Archers', 'Defeated'])
+    })
+  })
+
+  describe('next to water', () => {
+    const SIZE = { width: 9, height: 7 }
+    const WATER_TILE = { x: 5, y: 4 }
+    const BEACH_ROCK = { width: 1, height: 1, blocked: [0], terrains: ['beach'] }
+
+    const aTownByTheWater = (buildings) =>
+      aGarrisonScenario({ town: aKirkwall().withBuildings(buildings) })
+        .withTiles(
+          new Array(SIZE.width * SIZE.height)
+            .fill(GRASS)
+            .with(WATER_TILE.y * SIZE.width + WATER_TILE.x, WATER)
+        )
+        .withDefinitions({ ...gameDefinitions, battleObstacles: { BEACH_ROCK } })
+
+    const backgroundOf = (element) => window.getComputedStyle(element).backgroundColor
+
+    test("given a town without a Fort next to water then the battle for it has the beach's obstacles", async () => {
+      await setupApp(aTownByTheWater([]))
+
+      await attackTown()
+
+      expect(readBattleObstacles().length).toBeGreaterThan(0)
+    })
+
+    test("given a walled town next to water then its siege is on the terrain's ground, not on the beach", async () => {
+      await loadAppStyles()
+      await setupApp(aTownByTheWater(['FORT']))
+
+      await attackTown()
+
+      const ground = within(getBattleScreen()).getByLabelText('Battlefield ground')
+      expect(backgroundOf(ground)).toBe(backgroundOf(getTerrainTile(0, 0)))
     })
   })
 

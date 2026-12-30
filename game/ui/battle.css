@@ -44,6 +44,19 @@
   inset: 0;
 }
 
+/* The beach's sand; the ships' planks, with the seams between the boards. */
+.battle-screen__ground.terrain-tile--beach {
+  background-color: oklch(0.8 0.08 88);
+}
+
+.battle-screen__ground:is(.terrain-tile--deck, .terrain-tile--ships) {
+  background-color: oklch(0.55 0.08 62);
+  background-image:
+    radial-gradient(ellipse at 42% 34%, #ffe7a32b, transparent 70%),
+    repeating-linear-gradient(180deg, transparent 0 1.6rem, #2a160888 1.6rem calc(1.6rem + 2px)),
+    repeating-linear-gradient(90deg, transparent 0 9rem, #2a160844 9rem calc(9rem + 2px));
+}
+
 /* Sky and a far treeline over the ground, as on the game's battlefield backdrops. */
 .battle-screen__sky {
   position: absolute;
@@ -53,6 +66,18 @@
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 30'%3E%3Cpath d='M4 30L10 6L16 30ZM19 30L27 0L35 30ZM38 30L43 12L48 30ZM49 30L55 4L61 30Z' fill='rgb(38,78,58)'/%3E%3C/svg%3E")
     0 100% / auto 36% repeat-x,
     linear-gradient(180deg, oklch(0.82 0.05 230), oklch(0.9 0.03 200) 70%, transparent);
+}
+
+/* By the sea there is open water up to the horizon in place of the treeline. */
+:is(.terrain-tile--beach, .terrain-tile--deck, .terrain-tile--ships) + .battle-screen__sky {
+  background: linear-gradient(
+    180deg,
+    oklch(0.82 0.05 230),
+    oklch(0.9 0.03 200) 55%,
+    oklch(0.45 0.11 245) 56%,
+    oklch(0.55 0.1 235) 94%,
+    oklch(0.93 0.02 220)
+  );
 }
 
 .battle-hero {
@@ -234,6 +259,17 @@
     repeating-linear-gradient(170deg, transparent 0 18%, rgba(190, 220, 255, 0.25) 18% 22%),
     linear-gradient(180deg, #3d78b8, #23507f);
   opacity: 0.85;
+}
+
+/* The sea between two ships: the hexes overlap, so the water has no seams. */
+.battlefield__gap {
+  position: absolute;
+  inset: -1px;
+  pointer-events: none;
+  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+  background:
+    repeating-linear-gradient(172deg, transparent 0 20%, rgb(190 220 255 / 0.18) 20% 24%),
+    oklch(0.45 0.11 245);
 }
 
 /* A war machine is drawn as itself rather than as a creature's box. */

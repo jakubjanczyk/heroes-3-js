@@ -32,16 +32,26 @@ import {
 } from './app.utils.js'
 import { loadAppStyles } from './app-styles.js'
 import {
+  clickBattleButton,
+  clickBattleHex,
   closeResultsAndWait,
   getBattleScreen,
+  isBattleHexReachable,
   queryBattleScreen,
+  readBattleGap,
+  readBattleObstacles,
+  recordStackHexes,
+  reloadBattle,
   retreat,
+  startBattle,
+  waitForBattleToEnd,
   winBattle
 } from './battle.utils.js'
 import {
   ARMY_THAT_WINS,
   aBoat,
   aBonusObject,
+  aCreatureDefinition,
   aHero,
   aMonster,
   anArtifactDefinition,
@@ -145,6 +155,33 @@ const TERRAIN_BY_LETTER = { g: GRASS, w: WATER }
 
 const aChristian = () => aHero().withName(HERO)
 const anEdric = () => aHero().withId('hero-2').withName(OTHER_HERO)
+
+const WEAK_ARMY = [{ creature: 'PIKEMAN', count: 1 }]
+const OTHER_BOAT = 'boat-2'
+
+const anEnemy = () => aHero().withId('enemy').withName('Valeska').ownedBy('blue')
+
+const inABoat = (hero, x, y) => [hero.at(x, y), aBoat().withId(OTHER_BOAT).at(x, y)]
+
+const aScenarioOf = (rows, ...entities) =>
+  aScenario()
+    .withSize(rows[0].length, rows.length)
+    .withTiles(rows.flatMap((row) => [...row].map((letter) => TERRAIN_BY_LETTER[letter])))
+    .withEntities(...entities)
+    .withDefinitions(gameDefinitions)
+
+const aHeroOnTheShoreNextTo = (hero) => aScenarioOf(['gw'], aChristian(), ...inABoat(hero, 1, 0))
+
+const aHeroInABoatNextTo = (hero) =>
+  aScenarioOf(['www'], aChristian(), aBoat().at(0, 0), ...inABoat(hero, 2, 0))
+
+const aSeaBattle = ({ army, enemyArmy }) =>
+  aScenarioOf(
+    ['ww'],
+    aChristian().withArmy(army),
+    aBoat().at(0, 0),
+    ...inABoat(anEnemy().withArmy(enemyArmy), 1, 0)
+  )
 
 const aShoreScenario = ({ rows = ['gwwg'], hero = aChristian(), others = [] } = {}) =>
   aScenario()
@@ -497,33 +534,6 @@ describe('boats behavior', () => {
 
   describe('heroes at sea', () => {
     const STEP = 100
-    const WEAK_ARMY = [{ creature: 'PIKEMAN', count: 1 }]
-    const OTHER_BOAT = 'boat-2'
-
-    const anEnemy = () => aHero().withId('enemy').withName('Valeska').ownedBy('blue')
-
-    const inABoat = (hero, x, y) => [hero.at(x, y), aBoat().withId(OTHER_BOAT).at(x, y)]
-
-    const aScenarioOf = (rows, ...entities) =>
-      aScenario()
-        .withSize(rows[0].length, rows.length)
-        .withTiles(rows.flatMap((row) => [...row].map((letter) => TERRAIN_BY_LETTER[letter])))
-        .withEntities(...entities)
-        .withDefinitions(gameDefinitions)
-
-    const aHeroOnTheShoreNextTo = (hero) =>
-      aScenarioOf(['gw'], aChristian(), ...inABoat(hero, 1, 0))
-
-    const aHeroInABoatNextTo = (hero) =>
-      aScenarioOf(['www'], aChristian(), aBoat().at(0, 0), ...inABoat(hero, 2, 0))
-
-    const aSeaBattle = ({ army, enemyArmy }) =>
-      aScenarioOf(
-        ['ww'],
-        aChristian().withArmy(army),
-        aBoat().at(0, 0),
-        ...inABoat(anEnemy().withArmy(enemyArmy), 1, 0)
-      )
 
     test("given a hero on the shore when they go to another of the player's heroes in a boat next to it then the exchange screen opens and they stay ashore", async () => {
       const { user } = await setupApp(aHeroOnTheShoreNextTo(anEdric()))
@@ -661,6 +671,114 @@ describe('boats behavior', () => {
         POINTS_WITH_BASIC_NAVIGATION + NECKLACE_POINTS_AT_SEA,
         POINTS_WITH_BASIC_NAVIGATION
       )
+    })
+  })
+
+  describe('battlefields at sea', () => {
+    const RUNNERS = 'Runners'
+    const HALF_THE_FIELD = 9
+    const MOST_OF_THE_FIELD = 13
+
+    const ONE_HEX = { width: 1, height: 1, blocked: [0] }
+    const LAND_ROCK = { ...ONE_HEX, terrains: ['grass', 'beach', 'water'] }
+    const DECK_BARREL = { ...ONE_HEX, terrains: ['deck'] }
+
+    const aRunner = (speed) =>
+      aCreatureDefinition().withName('Runner').withNamePlural(RUNNERS).withSpeed(speed).build()
+
+    const withBattle = (scenario, { battleObstacles = {}, runnerSpeed = HALF_THE_FIELD } = {}) =>
+      scenario.withDefinitions({
+        ...gameDefinitions,
+        monsters: { ...gameDefinitions.monsters, RUNNER: aRunner(runnerSpeed) },
+        battleObstacles
+      })
+
+    const aShipToShip = ({
+      army = [{ creature: 'RUNNER', count: 10 }],
+      enemyArmy = WEAK_ARMY,
+      ...battle
+    } = {}) => withBattle(aSeaBattle({ army, enemyArmy }), battle)
+
+    const inRow = (row, columns) => columns.map((column) => ({ row, column }))
+
+    const GAP = [
+      ...inRow(1, [6, 7, 8, 9]),
+      ...inRow(2, [7, 8, 9]),
+      ...inRow(4, [7, 8, 9]),
+      ...inRow(5, [7, 8, 9]),
+      ...inRow(6, [7, 8, 9]),
+      ...inRow(7, [7, 8, 9]),
+      ...inRow(8, [7, 8, 9]),
+      ...inRow(10, [6, 7, 8, 9, 10]),
+      ...inRow(11, [6, 7, 8, 9, 10])
+    ]
+
+    test('given a hero ashore who attacks a hero in a boat then they fight on the deck, with its obstacles', async () => {
+      await startBattle(
+        withBattle(aHeroOnTheShoreNextTo(anEnemy()), { battleObstacles: { DECK_BARREL } })
+      )
+
+      expect(readBattleObstacles().length).toBeGreaterThan(0)
+      expect(readBattleGap()).toEqual([])
+    })
+
+    test('given two heroes in boats then they fight ship to ship, with the gap between the ships and no obstacles', async () => {
+      await startBattle(aShipToShip({ battleObstacles: { DECK_BARREL, LAND_ROCK } }))
+
+      expect(readBattleGap()).toEqual(GAP)
+      expect(readBattleObstacles()).toEqual([])
+    })
+
+    test('given ship to ship then a walking stack cannot enter the gap', async () => {
+      await startBattle(aShipToShip())
+
+      expect(isBattleHexReachable(6, 6)).toBe(true)
+      expect(isBattleHexReachable(6, 7)).toBe(false)
+    })
+
+    test('given ship to ship when a walking stack is sent to the other ship then it crosses by a gangplank', async () => {
+      const { user } = await startBattle(aShipToShip({ runnerSpeed: MOST_OF_THE_FIELD }), {
+        battleStepDelayMs: 5
+      })
+      const stopRecording = recordStackHexes(RUNNERS)
+
+      await clickBattleHex(user, 3, 10)
+      await waitMs(100)
+
+      const path = stopRecording()
+      expect(path.at(-1)).toEqual({ row: 3, column: 10 })
+      expect(path).toContainEqual({ row: 3, column: 8 })
+    })
+
+    test('given ship to ship then a flying stack crosses the gap but cannot land on it', async () => {
+      await startBattle(aShipToShip({ army: FAST_ARMY }))
+
+      expect(isBattleHexReachable(6, 8)).toBe(false)
+      expect(isBattleHexReachable(6, 13)).toBe(true)
+    })
+
+    test('given ship to ship when Auto combat plays the battle then it ends', async () => {
+      const { user } = await startBattle(
+        aShipToShip({
+          army: [{ creature: 'SWORDSMAN', count: 20 }],
+          enemyArmy: [{ creature: 'PIKEMAN', count: 20 }]
+        })
+      )
+
+      await clickBattleButton(user, 'Auto combat')
+      await waitForBattleToEnd()
+
+      expect(queryBattleScreen()).toBeNull()
+    })
+
+    test('given ship to ship when the page reloads then the gap is still there', async () => {
+      const eventLog = createMemoryEventLog()
+      const scenario = aShipToShip()
+      await startBattle(scenario, { eventLog })
+
+      await reloadBattle(scenario, { eventLog })
+
+      expect(readBattleGap()).toEqual(GAP)
     })
   })
 

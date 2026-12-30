@@ -4,6 +4,7 @@ import path from 'node:path'
 import {
   assert,
   asyncProperty,
+  boolean,
   constantFrom,
   integer,
   option,
@@ -34,10 +35,12 @@ import { PROPERTY_RUNS_CONFIG } from './property-runs.js'
 const REPO_ROOT = path.resolve(import.meta.dirname, '../..')
 const MAP_SIZE = 24
 const HERO_TILE = { x: 1, y: 1 }
+const BYSTANDER_TILE = { x: 1, y: 22 }
 const PLAYER = 'red'
 const ENEMY = 'blue'
 const OTHER_ENEMY = 'green'
 const HALF_THE_TIME = { freq: 1 }
+const WATER = 9
 const WALKABLE_TERRAINS = [0, 2, 3, 4, 5, 6, 7, 8]
 const FORTS = [['FORT'], ['FORT', 'CITADEL'], ['FORT', 'CITADEL', 'CASTLE']]
 const WAR_MACHINES = ['BALLISTA', 'AMMO_CART', 'FIRST_AID_TENT']
@@ -79,6 +82,7 @@ const aBattle = record({
     record({ type: constantFrom(...Object.keys(towns)), buildings: constantFrom(...FORTS) }),
     HALF_THE_TIME
   ),
+  shipToShip: boolean(),
   rolls: integer({ min: 1, max: 2 ** 31 - 1 })
 })
 
@@ -113,21 +117,35 @@ const aHeroEntity = (id, owner, tile, fighter) => ({
   artifacts: fighter.artifacts
 })
 
-const scenarioOf = ({ attacker, defender, terrain, tile, siege }, attackerOwner) => ({
-  meta: { id: 'property-test' },
-  terrain: {
-    width: MAP_SIZE,
-    height: MAP_SIZE,
-    tiles: Array(MAP_SIZE * MAP_SIZE).fill(terrain)
-  },
-  fogOfWar: false,
-  entities: [
-    aHeroEntity('attacker', attackerOwner, HERO_TILE, attacker),
-    aHeroEntity('defender', ENEMY, tile, defender),
-    aHeroEntity('bystander', PLAYER, { x: 1, y: 22 }, attacker),
-    ...(siege ? [{ id: 'town', kind: 'TOWN', owner: ENEMY, tile, garrison: [], ...siege }] : [])
-  ]
-})
+const isShipToShip = ({ siege, shipToShip }) => shipToShip && !siege
+
+const aBoatEntity = (id, tile) => ({ id, kind: 'BOAT', type: 'BOAT', tile })
+
+const scenarioOf = (battle, attackerOwner) => {
+  const { attacker, defender, terrain, tile, siege } = battle
+  return {
+    meta: { id: 'property-test' },
+    terrain: {
+      width: MAP_SIZE,
+      height: MAP_SIZE,
+      tiles: Array(MAP_SIZE * MAP_SIZE).fill(isShipToShip(battle) ? WATER : terrain)
+    },
+    fogOfWar: false,
+    entities: [
+      aHeroEntity('attacker', attackerOwner, HERO_TILE, attacker),
+      aHeroEntity('defender', ENEMY, tile, defender),
+      aHeroEntity('bystander', PLAYER, BYSTANDER_TILE, attacker),
+      ...(siege ? [{ id: 'town', kind: 'TOWN', owner: ENEMY, tile, garrison: [], ...siege }] : []),
+      ...(isShipToShip(battle)
+        ? [
+            aBoatEntity('attacker-boat', HERO_TILE),
+            aBoatEntity('defender-boat', tile),
+            aBoatEntity('bystander-boat', BYSTANDER_TILE)
+          ]
+        : [])
+    ]
+  }
+}
 
 async function loadWorld(scenario) {
   const fetch = async (url) =>
@@ -239,6 +257,13 @@ const sharedHexes = (view) => {
 const stacksOffTheBattlefield = (view) =>
   livingStacks(view).filter(({ hexes }) => !hexes.every(isOnBattlefieldOrEdge))
 
+const stacksInTheGap = (view) => {
+  const gap = view.gap.map(hexName)
+  return livingStacks(view).filter(({ hexes }) =>
+    hexes.map(hexName).some((hex) => gap.includes(hex))
+  )
+}
+
 const stacksWithAnImpossibleCount = ({ stacks }) =>
   stacks.filter(({ count }) => !Number.isInteger(count) || count < 0)
 
@@ -261,6 +286,14 @@ describe('random battles', () => {
 
       expect(settledViews.flatMap(sharedHexes)).toEqual([])
       expect(settledViews.flatMap(stacksOffTheBattlefield)).toEqual([])
+    })
+  })
+
+  test('living stacks never stand in the gap between two ships', async () => {
+    await checkRandomBattles(async (battle) => {
+      const { settledViews } = await playSeenBattle(battle)
+
+      expect(settledViews.flatMap(stacksInTheGap)).toEqual([])
     })
   })
 

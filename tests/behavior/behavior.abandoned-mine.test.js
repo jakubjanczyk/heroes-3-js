@@ -40,7 +40,7 @@ import {
   winBattle
 } from './battle.utils.js'
 import { ARMY_THAT_WINS, aHero, aMine, aScenario } from './builders.js'
-import { GRASS, SUBTERRANEAN } from './terrain-codes.js'
+import { GRASS, SUBTERRANEAN, WATER } from './terrain-codes.js'
 
 const ENTER_QUESTION =
   'You come upon an abandoned mine.  The mine appears to be infested with Troglodytes.  Do you wish to enter?'
@@ -82,18 +82,20 @@ const aSecondHero = () => aHero().withId('hero-2').at(3, 2)
 const SUBTERRANEAN_TILE = { x: 4, y: 0 }
 const TILES = new Array(15).fill(GRASS)
 TILES[SUBTERRANEAN_TILE.x] = SUBTERRANEAN
+const WATER_NEXT_TO_THE_MINE = TILES.with(13, WATER)
 
 async function setupMine({
   hero = aHeroWhoWins(),
   otherHeroes = [],
   mine = anAbandonedMine(),
+  tiles = TILES,
   random = LOWEST_ROLLS,
   eventLog
 } = {}) {
   return setupMovementBehaviorApp({
     loadGameOptions: aScenario()
       .withSize(5, 3)
-      .withTiles(TILES)
+      .withTiles(tiles)
       .withEntities(hero, ...otherHeroes, mine)
       .withDefinitions(gameDefinitions)
       .build(),
@@ -186,6 +188,14 @@ describe('abandoned mine', () => {
 
     test('the battlefield has subterranean obstacles, though the mine stands on grass', async () => {
       const { user } = await setupMine()
+
+      await fightGuards(user)
+
+      expect(readBattleObstacles().length).toBeGreaterThan(0)
+    })
+
+    test('the battle in a mine next to water has subterranean obstacles', async () => {
+      const { user } = await setupMine({ tiles: WATER_NEXT_TO_THE_MINE })
 
       await fightGuards(user)
 

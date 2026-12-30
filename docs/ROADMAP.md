@@ -599,7 +599,8 @@ See `docs/notes/2026-10-20-battle-screen.md` and `docs/notes/2026-10-20-monster-
 - [x] Obstacles on combat grid (random placement or scenario-defined), in two parts; see `docs/notes/2026-12-03-battlefield-obstacles.md`.
   - [x] 5.3.1 Obstacles that block: each terrain's obstacles, placed from the battle's tile, walked around
   - [x] 5.3.2 The large fixed obstacles (cliffs, ravines): one of the terrain's, 40% of battles, at its fixed hexes
-- [ ] Special battlefields (Magic Plains, Cursed Ground, Clover Field, ..., the beach, ship to ship) and their own obstacles, with the magical terrains that make them (7.24) and boats (7.10.3b)
+- [ ] Special battlefields (Magic Plains, Cursed Ground, Clover Field, ...) and their own obstacles, with the magical terrains that make them (7.24)
+- [x] The beach, the ship's deck and ship to ship (7.10.3b)
 - [ ] Grid cells: passable, obstacle, wall (siege)
 - [ ] Hex coordinate system with neighbor calculation
 - [x] Mouse hover highlights the hex under it, as H3's cursor shadow: a hex the stack can move to, or every hex of an enemy it can attack or shoot (`docs/notes/2026-10-20-battle-hover-highlight.md`)
@@ -1298,7 +1299,7 @@ In eleven parts. See `docs/notes/2026-12-26-boats.md`.
 - [x] 7.10.2 Faster at sea: Navigation and its specialists, the Necklace of Ocean Guidance, the Sea Captain's Hat (its movement; its boat spells come with 7.10.10, its whirlpool protection with 7.10.9)
 - [ ] 7.10.3 Heroes at sea, in two parts:
   - [x] 7.10.3a Meeting and fighting a hero in a boat, from the shore and from another boat; a hero beaten in a boat loses it; heroes who start the game in a boat
-  - [ ] 7.10.3b The beach, ship's deck and ship to ship battlefields (5.3)
+  - [x] 7.10.3b The beach, ship's deck and ship to ship battlefields (5.3)
 - [x] 7.10.4 Shipyards: a boat for 1000 gold and 10 wood, in two parts:
   - [x] 7.10.4a The town's Shipyard (6.2): its window, the boat on the water below the town, and the Shipyard of Fortress and Conflux
   - [x] 7.10.4b The Shipyard on the map (7.16): flagged by a visiting hero, then used by its owner without a visit
