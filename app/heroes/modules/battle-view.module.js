@@ -56,6 +56,7 @@ import { renderMoraleOrLuckIcon } from '../presentation/morale-and-luck.js'
 import { shortCreatureName } from '../presentation/short-creature-name.js'
 import {
   renderCatapultStone,
+  renderGap,
   renderMoat,
   renderObstacle,
   renderTower,
@@ -996,6 +997,15 @@ export const registerBattleViewModule = defineModule(
       }
     }
 
+    function showGap(hexes = []) {
+      for (const element of battlefield.querySelectorAll('.battlefield__gap')) {
+        element.remove()
+      }
+      for (const hex of hexes) {
+        hexElementAt(hex).prepend(renderGap(document))
+      }
+    }
+
     function showObstacles(hexes = []) {
       for (const element of battlefield.querySelectorAll('.battlefield__obstacle')) {
         element.remove()
@@ -1091,6 +1101,7 @@ export const registerBattleViewModule = defineModule(
       showStackMotion(battle)
       showWalls(battle.walls)
       showMoat(battle.moat)
+      showGap(battle.gap)
       showObstacles(battle.obstacles)
       showTowers(battle.towers, battle.activeTower)
       battlefield.classList.toggle(

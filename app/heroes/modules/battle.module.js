@@ -74,6 +74,7 @@ import {
 import { planComputerTurn } from '../../../game/heroes/battle-ai.js'
 import { planHeroCast } from '../../../game/heroes/battle-ai-spells.js'
 import { getSummonCorpses, planSummon } from '../../../game/heroes/battle-demons.js'
+import { battleGroundOf, gapOnGround } from '../../../game/heroes/battle-ground.js'
 import { describeBattleHeroWindow } from '../../../game/heroes/battle-hero-window.js'
 import {
   getObstacleHexes,
@@ -139,6 +140,7 @@ import {
   activePlayer,
   firstHeroIdOf,
   heroOwner,
+  isAboard,
   turnNumber,
   viewingPlayer
 } from '../../../game/state/queries.js'
@@ -388,10 +390,19 @@ export const registerBattleModule = defineModule(
     const isUnseen = () => playerSide === null
 
     let map = null
+    // Kept from the start of the battle: the boats change as it ends.
+    let ground = null
 
-    const battleTerrainOf = (started) =>
-      battleDefenderOf(started).terrain?.({ started, definitions }) ??
-      map?.getTerrainType(started.tile)?.name
+    const groundOf = (started, { walls }) =>
+      map && started.tile
+        ? battleGroundOf({
+            map,
+            tile: started.tile,
+            ownTerrain: battleDefenderOf(started).terrain?.({ started, definitions }),
+            hasWalls: Boolean(walls),
+            bothAboard: [heroId, started.defender?.heroId].every((id) => isAboard(state.get(), id))
+          })
+        : null
 
     const battlefieldObstaclesOf = (started) => {
       const placed =
@@ -399,7 +410,7 @@ export const registerBattleModule = defineModule(
         (started.tile
           ? rollBattlefieldObstacles({
               tile: started.tile,
-              terrain: battleTerrainOf(started),
+              terrain: ground,
               definitions
             })
           : [])
@@ -411,6 +422,7 @@ export const registerBattleModule = defineModule(
 
     const siegeOf = (shown, stacks = shown.stacks) => ({
       obstacles: (shown.obstacles ?? []).flatMap(({ hexes }) => hexes),
+      gap: shown.gap,
       walls: shown.walls ? describeWalls({ walls: shown.walls, stacks }) : [],
       moat: describeMoat(shown.walls, playerSide),
       towers: describeTowers(shown.walls),
@@ -452,7 +464,7 @@ export const registerBattleModule = defineModule(
     function showBusyBattle(strikes, projectileMs = 0) {
       const { shown, stacks, activeStackId, catapultStone = null, towerArrow = null } = busyView()
       emit(APP_UI_BATTLE_UPDATED, {
-        terrain: battleTerrainOf(started),
+        terrain: ground,
         heroId,
         heroName: heroNameOf(),
         heroOwner: heroOwner(state.get(), heroId),
@@ -552,7 +564,7 @@ export const registerBattleModule = defineModule(
 
       const activeStack = outcome ? null : turnStack()
       emit(APP_UI_BATTLE_UPDATED, {
-        terrain: battleTerrainOf(started),
+        terrain: ground,
         heroId,
         heroName: heroNameOf(),
         heroOwner: heroOwner(state.get(), heroId),
@@ -1560,6 +1572,7 @@ export const registerBattleModule = defineModule(
             defenderBonuses = townDefenderBonusesOf({ started, state, definitions })
             const walls = siegeWallsOf({ started, state, definitions })
             const { layout = null } = battleDefenderOf(started)
+            ground = groundOf(started, { walls })
             battle = createBattle({
               // Saved paths depend on which half started in the formation column.
               formationAnchor: started.formationAnchor ?? 'front',
@@ -1572,6 +1585,7 @@ export const registerBattleModule = defineModule(
               }),
               walls,
               obstacles: walls || layout ? [] : battlefieldObstaclesOf(started),
+              gap: gapOnGround(ground),
               defenderBonuses,
               layout,
               magicBlocked: battleDefenderOf(started).blocksMagic?.({

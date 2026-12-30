@@ -36,6 +36,14 @@ export function renderMoat(document, name) {
   return element
 }
 
+export function renderGap(document) {
+  const element = document.createElement('div')
+  element.className = 'battlefield__gap'
+  element.setAttribute('role', 'img')
+  element.setAttribute('aria-label', 'Gap')
+  return element
+}
+
 // The stone goes across at an even speed while it rises and falls, so it flies in an arc.
 export function renderCatapultStone(document, { from, to, flightMs }) {
   const across = document.createElement('div')
