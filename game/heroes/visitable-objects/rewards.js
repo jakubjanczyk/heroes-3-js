@@ -34,6 +34,21 @@ function upgradedArmy({ upgrades }, army = []) {
   )
 }
 
+function drownedArmy(army, percent, definitions) {
+  const drownedIn = (stack) =>
+    stack && stack.count > 1 ? Math.ceil((stack.count * percent) / 100) : 0
+  return {
+    army: army.map((stack) =>
+      drownedIn(stack) > 0 ? { ...stack, count: stack.count - drownedIn(stack) } : stack
+    ),
+    health: army.reduce(
+      (sum, stack) =>
+        sum + drownedIn(stack) * (definitions?.monsters?.[stack?.creature]?.health ?? 0),
+      0
+    )
+  }
+}
+
 function isFirstWeekOfGame(state) {
   const { month, week } = calendarDateOfTurn(turnNumber(state))
   return month === 1 && week === 1
@@ -99,6 +114,12 @@ const REWARD_TYPES = Object.freeze({
     gain: (reward, { hero }) => {
       const army = upgradedArmy(reward, hero.army)
       return army && { type: 'upgradeCreatures', army }
+    }
+  },
+  drownsCreatures: {
+    gain: ({ percent }, { hero, definitions }) => {
+      const { army, health } = drownedArmy(hero.army ?? [], percent, definitions)
+      return health > 0 ? { type: 'drownsCreatures', army, experience: health } : null
     }
   },
   spellPoints: {

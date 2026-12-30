@@ -1308,9 +1308,9 @@ In eleven parts. See `docs/notes/2026-12-26-boats.md`.
   - [x] 7.10.6a Flotsam and Sea Chest (7.12), which a hero in a boat takes from the tile next to them; Shipyards pass over a water tile with something on it
   - [ ] 7.10.6b Monsters on the water, fought from a boat
   - [x] 7.10.6c Shipwreck Survivor (7.12) and the Ocean Bottle (7.20)
-- [ ] 7.10.7 Visits at sea, in two parts (planned, see the note):
+- [x] 7.10.7 Visits at sea, in two parts:
   - [x] 7.10.7a Buoy and Mermaids (7.6), a Lighthouse on water (7.10.5), and the sea **Cartographer**: sells a map of all the water for 1000 gold (as the land one, 7.18.3)
-  - [ ] 7.10.7b Sirens: 30% of each stack drowns, and the hero gains their health as experience; once until the next battle
+  - [x] 7.10.7b Sirens: 30% of each stack drowns, and the hero gains their health as experience; once until the next battle
 - [ ] 7.10.8 Shipwreck and Derelict Ship (7.13)
 - [ ] 7.10.9 The Whirlpool (7.9)
 - [ ] 7.10.10 Summon Boat, Scuttle Boat and Water Walk (4.8.8); no landing on a hole and no digging at sea (7.11.2)
