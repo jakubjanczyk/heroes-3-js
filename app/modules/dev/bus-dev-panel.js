@@ -161,6 +161,11 @@ export function createBusDevPanel({ document, maxEntries = 120 } = {}) {
 
     toggleLabel.append(checkbox, label)
     tools.append(toggleLabel)
+    return {
+      setChecked(value) {
+        checkbox.checked = Boolean(value)
+      }
+    }
   }
 
   return {

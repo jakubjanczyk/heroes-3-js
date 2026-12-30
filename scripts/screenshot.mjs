@@ -170,7 +170,7 @@ async function run(browser, baseUrl, scenario, viewportName) {
     console.error(`[${viewportName}] ${problem}`)
   })
   await openGame(page, baseUrl, scenario)
-  await page.addStyleTag({ content: '.bus-dev-panel { display: none !important; }' })
+  await page.addStyleTag({ content: '.bus-dev-panel, .fps-overlay { display: none !important; }' })
   const mapShownAfterMs = Date.now() - recordingStartedAt
   try {
     await stepsModule.default({

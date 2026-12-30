@@ -19,6 +19,26 @@ export function installCreatureStyles(document) {
   prepareUnits(document)
 }
 
+const RECRUIT_STRIPS = {
+  fly: [0, 5, 1, 2, 3, 4],
+  pikeman: [0, 1, 2, 3, 4],
+  walk: [0, 7, 1, 2, 3, 4],
+  shoot: [0, 7, 4],
+  ride: [0, 7, 8, 9, 10, 11, 12, 13, 14, 15, 4]
+}
+
+function buildStrip(document, poses) {
+  const strip = document.createElement('span')
+  strip.className = 'creature-art__strip'
+  for (const pose of poses) {
+    const frame = document.createElement('span')
+    frame.className = 'creature-art__frame'
+    frame.dataset.pose = String(pose)
+    strip.append(frame)
+  }
+  return strip
+}
+
 export function addCreatureArt(document, frame, name, kind = 'portrait') {
   const creature = byName.get(name)
   if (!creature) return false
@@ -31,6 +51,11 @@ export function addCreatureArt(document, frame, name, kind = 'portrait') {
   art.setAttribute('aria-hidden', 'true')
   const sprite = document.createElement('span')
   sprite.className = 'creature-art__sprite'
+  if (kind === 'recruit') {
+    const poses = RECRUIT_STRIPS[key === 'pikeman' ? 'pikeman' : creature.motion]
+    sprite.dataset.strip = ''
+    sprite.append(buildStrip(document, poses))
+  }
   art.append(sprite)
   frame.classList.add('has-creature-art')
   frame.append(art)
@@ -44,12 +69,51 @@ function canAnimate(element) {
   )
 }
 
+const activeStripAnims = new WeakMap()
+
+function ensureStripPoses(sprite, poses) {
+  let strip = sprite.querySelector('.creature-art__strip')
+  const indexByPose = new Map()
+  if (strip) {
+    let idx = 0
+    for (const child of strip.children) {
+      indexByPose.set(Number(child.dataset.pose), idx)
+      idx += 1
+    }
+  } else {
+    strip = sprite.ownerDocument.createElement('span')
+    strip.className = 'creature-art__strip'
+    sprite.append(strip)
+  }
+  for (const pose of [0, ...poses]) {
+    if (indexByPose.has(pose)) continue
+    const frame = sprite.ownerDocument.createElement('span')
+    frame.className = 'creature-art__frame'
+    frame.dataset.pose = String(pose)
+    strip.append(frame)
+    indexByPose.set(pose, indexByPose.size)
+  }
+  return { strip, indexByPose }
+}
+
 function playPoses(sprite, poses, timing) {
+  const { strip, indexByPose } = ensureStripPoses(sprite, poses)
+  sprite.dataset.strip = ''
   const frames = poses.map((pose) => ({
-    '--pose': String(pose),
+    transform: `translateX(${-indexByPose.get(pose) * 64}px)`,
     easing: 'steps(1)'
   }))
-  return sprite.animate(frames, timing)
+  const animation = strip.animate(frames, timing)
+  activeStripAnims.set(sprite, animation)
+  const release = () => {
+    if (activeStripAnims.get(sprite) === animation) {
+      activeStripAnims.delete(sprite)
+      delete sprite.dataset.strip
+    }
+  }
+  animation.addEventListener?.('finish', release)
+  animation.addEventListener?.('cancel', release)
+  return animation
 }
 
 const journeys = new WeakMap()
@@ -57,7 +121,10 @@ const journeys = new WeakMap()
 export function stopCreatureMove(stack, resetFacing) {
   const journey = journeys.get(stack)
   if (journey) {
-    for (const animation of Object.values(journey)) animation.cancel()
+    if (journey.targetHex && stack.parentElement !== journey.targetHex) {
+      journey.targetHex.append(stack)
+    }
+    for (const animation of [journey.travel, journey.stride, journey.bounce]) animation?.cancel()
     journeys.delete(stack)
     delete stack.dataset.travelling
   }
@@ -78,21 +145,29 @@ function stride(sprite, motion, duration) {
   return playPoses(sprite, poses, { duration: duration * 2, iterations: Infinity })
 }
 
-export function animateCreatureMove(stack, duration, before) {
-  if (!duration || !canAnimate(stack)) return
-  const journey = journeys.get(stack) ?? {}
+export function animateCreatureMove(stack, duration, targetHex) {
+  if (!duration || !canAnimate(stack)) return false
+  const homeHex = stack.parentElement
+  if (!homeHex || !targetHex) return false
+  const homeRect = homeHex.getBoundingClientRect()
+  const targetRect = targetHex.getBoundingClientRect()
+  const journey = journeys.get(stack) ?? { x: 0, y: 0 }
+  const toX = targetRect.left - homeRect.left
+  const toY = targetRect.top - homeRect.top
+  const dx = toX - journey.x
   journey.travel?.cancel()
-  const after = stack.getBoundingClientRect()
-  const dx = after.left - before.left
   face(stack, dx)
   stack.dataset.travelling = ''
   const art = stack.querySelector('.creature-art')
   const motion = art?.dataset.motion
   const flying = motion === 'fly'
   journey.travel = stack.animate(
-    [{ translate: `${-dx}px ${before.top - after.top}px` }, { translate: '0 0' }],
-    { duration, easing: flying ? 'cubic-bezier(.27,.12,.73,.88)' : 'linear' }
+    [{ translate: `${journey.x}px ${journey.y}px` }, { translate: `${toX}px ${toY}px` }],
+    { duration, easing: flying ? 'cubic-bezier(.27,.12,.73,.88)' : 'linear', fill: 'forwards' }
   )
+  journey.x = toX
+  journey.y = toY
+  journey.targetHex = targetHex
   if (art && !journey.stride) {
     const sprite = art.querySelector('.creature-art__sprite')
     journey.stride = stride(sprite, motion, duration)
@@ -103,6 +178,7 @@ export function animateCreatureMove(stack, duration, before) {
       )
   }
   journeys.set(stack, journey)
+  return true
 }
 
 function strikePose(stack, direction, striking, timing, ranged) {

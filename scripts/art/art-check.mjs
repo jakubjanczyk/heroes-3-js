@@ -60,22 +60,29 @@ function checkCastle(parts) {
   }
 }
 
+function renderPiece(wasm, { id, pose, width, height, drawing, vertical, bytes }, season) {
+  assert(bytes.length <= wasm.output() - wasm.input(), `${id} exceeds the renderer input buffer.`)
+  new Uint8Array(wasm.memory.buffer, wasm.input(), bytes.length).set(bytes)
+  const renderFn = vertical ? wasm.renderVertical : wasm.render
+  const w = drawing?.[0] ?? width
+  const h = drawing?.[1] ?? height
+  const axisLen = vertical ? w : h
+  const crossLen = vertical ? h : w
+  const length = renderFn(
+    bytes.length,
+    axisLen,
+    id === 'LAND',
+    season,
+    drawing ? crossLen : 0,
+    ['LAND', 'VISTA', 'COURT'].includes(id) ? crossLen : 0
+  )
+  assert(length > 0, `Failed to draw ${id} ${pose ?? ''} under lighting ${season}.`)
+}
+
 function render(parts, season) {
   const module = new WebAssembly.Module(readFileSync('app/heroes/gradients/gradient.wasm'))
   const wasm = new WebAssembly.Instance(module).exports
-  for (const { id, pose, width, height, drawing, bytes } of parts) {
-    assert(bytes.length <= wasm.output() - wasm.input(), `${id} exceeds the renderer input buffer.`)
-    new Uint8Array(wasm.memory.buffer, wasm.input(), bytes.length).set(bytes)
-    const length = wasm.render(
-      bytes.length,
-      drawing?.[1] ?? height,
-      id === 'LAND',
-      season,
-      drawing?.[0] ?? 0,
-      ['LAND', 'VISTA', 'COURT'].includes(id) ? (drawing?.[0] ?? width) : 0
-    )
-    assert(length > 0, `Failed to draw ${id} ${pose ?? ''} under lighting ${season}.`)
-  }
+  for (const piece of parts) renderPiece(wasm, piece, season)
 }
 
 export function checkArt(roster, changes = new Map()) {

@@ -150,7 +150,7 @@
       caption.textContent = text
       figure.append(frame, caption)
       addCreatureArt(document, frame, select.value, 'battle')
-      frame.querySelector('.creature-art__sprite').style.setProperty('--pose', index)
+      frame.querySelector('.creature-art__sprite').dataset.pose = String(index)
       document.querySelector('#poses').append(figure)
     })
   </script>
