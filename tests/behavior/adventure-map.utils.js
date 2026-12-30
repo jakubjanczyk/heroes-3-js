@@ -426,6 +426,14 @@ export async function holdMouseOverMap(x, y) {
   await waitMs(360)
 }
 
+export async function holdMouseOverDialog(dialog, x, y) {
+  document.querySelector('.viewport').dispatchEvent(new window.MouseEvent('mouseenter'))
+  dialog.dispatchEvent(
+    new window.MouseEvent('mousemove', { bubbles: true, clientX: x, clientY: y })
+  )
+  await waitMs(360)
+}
+
 function pointerEventAt(type, pointerType, x, y) {
   const event = new window.MouseEvent(type, { bubbles: true, clientX: x, clientY: y })
   Object.defineProperty(event, 'pointerType', { value: pointerType })

@@ -4,12 +4,13 @@ import {
   confirmTileClickByDispatch,
   expectHeroAt,
   getMapViewCentreTile,
+  holdMouseOverDialog,
   holdMouseOverMap,
   moveMouseBackOverMap,
   panCamera,
   tapMap
 } from './adventure-map.utils.js'
-import { takeFromTreasureChestDialog } from './adventure-panels.utils.js'
+import { getTreasureChestDialog, takeFromTreasureChestDialog } from './adventure-panels.utils.js'
 import {
   createMemoryEventLog,
   flushMicrotasks,
@@ -187,6 +188,17 @@ describe('camera behavior', () => {
       await holdMouseOverMap(5, 350)
 
       expect(getMapViewCentreTile().x).toBeLessThan(before.x)
+    })
+
+    test('given the mouse was over the chest dialog near the map edge when the dialog closes then the map does not scroll', async () => {
+      const { user } = await openChestDialog()
+      const before = getMapViewCentreTile()
+      await holdMouseOverDialog(getTreasureChestDialog(), 5, 350)
+
+      await takeFromTreasureChestDialog(user, 'gold')
+      await waitMs(360)
+
+      expect(getMapViewCentreTile()).toEqual(before)
     })
   })
 
