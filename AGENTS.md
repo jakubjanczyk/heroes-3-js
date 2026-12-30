@@ -48,6 +48,7 @@ Deployment (GitHub Pages, served from the `gh-pages` branch):
 
 - Pushes to `main` publish the site to the `gh-pages` root (`.github/workflows/deploy-pages.yml`).
 - Each PR from this repo gets a preview at `/pr-preview/pr-<number>/`, linked in a PR comment and removed when the PR closes (`.github/workflows/pr-preview.yml`). Previews play the main site's music files, so a music file a PR adds is silent until the merge, and keep their own saved session.
+- Both workflows share the concurrency group `gh-pages-push` with `queue: max`, so their pushes to `gh-pages` run one at a time and a waiting run is never cancelled by a newer one. A new workflow that pushes there needs the same `concurrency` block.
 - `node scripts/build-site.mjs <outDir> [--music-from <path>]` builds the same site locally. It ships the source files as they are (native ES modules, no bundling) and adds preload links for every module and imported stylesheet to `index.html`, so a phone downloads them all at once instead of one import level at a time.
 
 ## Coding Style & Naming Conventions
