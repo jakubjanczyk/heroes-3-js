@@ -437,6 +437,18 @@
       "visited": "The mermaids silently entice you to return later and be blessed again."
     }
   },
+  "SIRENS": {
+    "name": "Sirens",
+    "footprint": [{ "x": -1, "y": 0 }, { "x": 1, "y": 0 }],
+    "visits": "whileBonusLasts",
+    "standsBeside": true,
+    "rewards": [{ "type": "drownsCreatures", "percent": 30 }, { "type": "battleBonus" }],
+    "messages": {
+      "gives.drownsCreatures": "An eerie wailing song emanates from the sirens perched upon the rocks.  Many of your crew fall under its spell, and dive into the water where they drown.  You are now wiser for the visit, and gain {experience} experience.",
+      "gives": "As the sirens sing their eerie song, your small, determined army manages to overcome the urge to dive headlong into the sea.",
+      "visited": "You have your crew stop up their ears with wax before the sirens' eerie song has any chance of luring them to a watery grave."
+    }
+  },
   "IDOL_OF_FORTUNE": {
     "name": "Idol of Fortune",
     "description": "+1 Luck or Morale, depending on the day",
