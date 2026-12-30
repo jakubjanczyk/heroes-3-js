@@ -1,4 +1,12 @@
-import { heroIdAt, heroMovementPoints, heroTile, isAboard } from '../state/queries.js'
+import {
+  emptyBoatIdAt,
+  heroIdAt,
+  heroMovementPoints,
+  heroOwner,
+  heroTile,
+  isAboard,
+  isTileExplored
+} from '../state/queries.js'
 import { ADVENTURE_CURSOR } from './adventure-cursor.js'
 import { boatIdToSummon, waterBesideHero } from './boats.js'
 import { spellSkillLevel } from './spell-book.js'
@@ -19,6 +27,7 @@ const NO_PLACE_FOR_BOAT_TEXT = 'There is no place to put the boat.'
 const NO_BOATS_TEXT = 'There are no boats to summon.'
 const alreadyInBoatText = (heroName) => `${heroName} is already in a boat.`
 const summonBoatFailedText = (heroName) => `${heroName} tried to summon a boat, but failed.`
+const scuttleBoatFailedText = (heroName) => `${heroName} tried to scuttle the boat, but failed.`
 
 export const ANTI_MAGIC_AURA_TEXT = 'An aura of anti-magic prevents spellcasting in this garrison.'
 
@@ -27,7 +36,7 @@ export const notSkilledEnoughText = (heroName) =>
 
 export function canCastOnMap(spell) {
   return Boolean(
-    spell?.townPortal || spell?.dimensionDoor || spell?.fly || spell?.visions || spell?.summonBoat
+    aimsAtTile(spell) || spell?.townPortal || spell?.fly || spell?.visions || spell?.summonBoat
   )
 }
 
@@ -48,7 +57,7 @@ export function flightOf(hero, spell, definitions) {
     : null
 }
 
-export const aimsAtTile = (spell) => Boolean(spell?.dimensionDoor)
+export const aimsAtTile = (spell) => Boolean(spell?.dimensionDoor || spell?.scuttleBoat)
 
 function townPortalAt(hero, spell, definitions) {
   const level = spellSkillLevel(hero, spell, definitions)
@@ -114,6 +123,9 @@ function dimensionDoorAt(hero, spell, definitions) {
 
 // Whether the hero can start aiming: a failure message, or nothing.
 export function decideAiming({ state, hero, spell, spellId, definitions }) {
+  if (!spell.dimensionDoor) {
+    return {}
+  }
   if ((heroMovementPoints(state, hero.id)?.value ?? 0) <= 0) {
     return { failure: TOO_TIRED_TEXT }
   }
@@ -144,9 +156,25 @@ function dimensionDoorTargetAt({ state, hero, spell, definitions, map, isTaken, 
     : { failure: DIMENSION_DOOR_FAILED_TEXT, movementPoints }
 }
 
+function boatIdToScuttleAt({ state, hero, spell, tile }) {
+  const canBeAimedAt =
+    isInRange(heroTile(state, hero.id), tile, spell.scuttleBoat.range) &&
+    isTileExplored(state, heroOwner(state, hero.id), tile)
+  return canBeAimedAt ? emptyBoatIdAt(state, tile) : null
+}
+
+export function decideScuttleBoat({ hero, spell, definitions, random }) {
+  const chance = spell.scuttleBoat.chance[spellSkillLevel(hero, spell, definitions)]
+  return random() * 100 < chance ? {} : { failure: scuttleBoatFailedText(hero.name) }
+}
+
 // What the aimed spell does to `tile`, with the cursor that shows it: nothing when it can't be
 // aimed there.
 export function aimedSpellAt(aim) {
+  if (aim.spell.scuttleBoat) {
+    const boatId = boatIdToScuttleAt(aim)
+    return boatId && { boatId, movementPoints: 0, cursor: ADVENTURE_CURSOR.SCUTTLE }
+  }
   const target = dimensionDoorTargetAt(aim)
   return target && { ...target, cursor: ADVENTURE_CURSOR.DIMENSION_DOOR }
 }

@@ -1,4 +1,5 @@
 import {
+  artifactExpertSpells,
   artifactScrollSpells,
   artifactSpellDamagePercent,
   artifactSpellSchools,
@@ -80,6 +81,12 @@ function schoolSkillLevel(hero, school) {
 
 // A spell of several schools is cast with the best of the hero's skills in them.
 export function spellSkillLevel(hero, spell, definitions) {
+  const isExpertByArtifact = artifactExpertSpells(hero?.artifacts, definitions).some(
+    (id) => definitions.spells?.[id] === spell
+  )
+  if (isExpertByArtifact) {
+    return SKILL_LEVELS.EXPERT
+  }
   return Math.max(0, ...(spell.schools ?? []).map((school) => schoolSkillLevel(hero, school)))
 }
 

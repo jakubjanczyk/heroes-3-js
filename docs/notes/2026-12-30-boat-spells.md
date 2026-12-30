@@ -7,7 +7,7 @@ What is left of the hero's side of boats: the spells that bring a boat, sink one
 Each one is a PR of its own (split approved):
 
 - **7.10.10a Summon Boat**. Built 2026-12-30, below.
-- **7.10.10b Scuttle Boat**, aimed at a boat on the map, with its own cursor; and the two spells the Sea Captain's Hat gives while worn. Planned 2026-12-30, below.
+- **7.10.10b Scuttle Boat**, aimed at a boat on the map, with its own cursor; and the two spells the Sea Captain's Hat gives while worn. Built 2026-12-30, below.
 - **7.10.10c Water Walk**.
 - **7.10.10d Holes and digging**: no landing on a hole, "Try looking on land!" when digging at sea.
 
@@ -105,8 +105,6 @@ Afterwards
 
 # 7.10.10b Scuttle Boat, and the Sea Captain's Hat's spells
 
-Planned; the scenarios wait for approval.
-
 ## The rules, as checked
 
 Checked against the Heroes 3 wiki's raw page source (`Scuttle_Boat`, `List_of_spells`, `Spell`, `Tricks`, `Cursors`, `Sea_Captain's_Hat`, `Combination_artifact`, `Spell_scroll`, `Translation_Data/GENRLTXT.TXT`, `Translation_Data/SPTRAITS.TXT`) and an open-source engine's spell and artifact config and its code for the spell. In both, unless the line says otherwise:
@@ -131,7 +129,7 @@ Not settled:
 
 Left out: the computer never casts it (wiki); the sound (10.4); the Admiral's Hat (7.8.15).
 
-## Decided (to confirm with the scenarios)
+## Decided
 
 - Any player's empty boat can be sunk.
 - The boat must stand on a tile the player has explored; over any other tile the cursor is the arrow, so it gives nothing away.
@@ -140,51 +138,14 @@ Left out: the computer never casts it (wiki); the sound (10.4); the Admiral's Ha
 - The caster's planned route is dropped when a boat sinks, as for Summon Boat. Another hero's route to it can't be followed: a stored path is checked again before the walk (`game/systems/movement-system.js:12`).
 - The cursor is our own pixel art.
 
-## For the build
+## How it is built
 
-First, two refactors, each its own commit:
-
-1. **One function for what an aimed spell does to a tile.** `startAiming` and `castAt` (`app/heroes/modules/adventure-spells.module.js:122`, `:132`) and `aimCursor` (`app/heroes/modules/adventure-cursor.module.js:60`) call Dimension Door's functions directly. Add `aimedSpellAt` to `game/heroes/adventure-spells.js`, which picks by the spell's data and returns the outcome with its cursor. `behavior.dimension-door.test.js` covers it.
-2. **`spellSkillLevel(hero, spell)` takes `definitions`** (`game/heroes/spell-book.js:82`; also `spellCost`, `:91`), so an artifact can set the level. Callers: `spell-book.js`, `hero-casts.js`, `visions.js`, `adventure-spells.js`, `adventure-spells.module.js`, `battle.module.js`.
-
-Then:
-
-- **Data**: `"scuttleBoat": { "chance": [50, 50, 75, 100], "range": { "x": 9, "y": 8 } }` on `SCUTTLE_BOAT` (`game/data/spells.json`); `"expertSpells": ["SUMMON_BOAT", "SCUTTLE_BOAT"]` on `SEA_CAPTAINS_HAT` (`game/data/artifacts.json`), which both gives the spells (`artifactSpells`, `game/heroes/artifacts.js:279`) and sets their level.
-- **Rules** (`game/heroes/adventure-spells.js`): `canCastOnMap` and `aimsAtTile` learn `scuttleBoat`; the target is `emptyBoatIdAt` (`game/state/queries.js:98`) in range (`isInRange`) and explored (`isTileExplored`).
-- **Module**: the roll is `scuttleBoatRandom` in the app's config, beside `summonBoatRandom`. A sunk boat is `fact.entity.removed` with the boat's id, after the cast's fact; no new event.
-- **State**: `boatsSlice` (`game/state/core-slices.js:212`) drops only the boat of a removed hero; it must drop a removed boat too. New boats' ids count `addedEntities`, so a sunk boat's id isn't used again.
-- **View**: `entity-view.module.js` already removes the element, and `adventure-cursor` already updates on the fact.
-- **Cursor**: `scuttle` in `scripts/build-cursors.mjs` (beside `DIMENSION_DOOR_ROWS`, `:338`), `ADVENTURE_CURSOR` and `game/ui/cursors.css`.
-- **Tests**: copy the set-up of `behavior.summon-boat.test.js` and the aiming tests of `behavior.dimension-door.test.js`; helpers `castSpellFromMap`, `clickTile`, `hoverTile`, `getMapCursor`, `expectBoatAt`, `readBoatTiles`, `readSpellBookSpells`.
-- **Demo map**: nothing to add. The hat lies at (7, 31), three tiles from the small lake's boat at (8, 28).
-
-## Scenarios (proposed)
-
-`tests/behavior/behavior.scuttle-boat.test.js` (new)
-
-Aiming
-
-- over an empty boat in range the cursor is the Scuttle Boat one
-- a boat 9 tiles across and 8 down can be sunk; one 10 across or 9 down shows the arrow, and a click keeps it and the spell points
-- a boat with a hero aboard, open water and land show the arrow, and a click there casts nothing
-- a boat on an unexplored tile shows the arrow, and a click keeps it and the spell points
-- after Escape, a click on the boat sends the hero there instead of casting
-
-Casting
-
-- a click on an empty boat sinks it, for its spell points and no movement points
-- a boat a computer player's hero landed from can be sunk
-- a hero in a boat sinks another, empty one
-- it works 50% of the time without Water Magic and at Basic, 75% at Advanced and always at Expert
-- when it fails, the message says the hero tried, the boat stays and the spell points are spent
-- a planned route to the boat is dropped when it sinks
-- after a reload the boat is still gone
-
-`tests/behavior/behavior.artifacts-spells.test.js`
-
-- a hero without Water Magic wearing an artifact that gives a spell at Expert finds it in the book at Expert, at the lower price
-- that spell works on a roll that fails without the artifact
-- a hero who has learned the spell casts it at Expert only while wearing the artifact
+- **What an aimed spell does to a tile** is one function, `aimedSpellAt` (`game/heroes/adventure-spells.js`): it returns the outcome and its cursor, or nothing. The casting and the cursor modules both ask it, so a new aimed spell is added there.
+- **An artifact's spells at Expert** are its `expertSpells` (`game/data/artifacts.json`): they are in the book while it is worn, and `spellSkillLevel` (`game/heroes/spell-book.js`) gives Expert for them. A spell given at the hero's own level stays in `spells`.
+- **The roll** is `scuttleBoatRandom` in the app's config.
+- **A sunk boat** is saved as `fact.entity.removed` with the boat's id, with no new event; `boatsSlice` drops it. A new boat never takes its id.
+- **Tests**: `behavior.scuttle-boat.test.js`, and "spells at Expert" in `behavior.artifacts-spells.test.js`.
+- **On the demo map** the hat lies at (7, 31), three tiles from the small lake's boat at (8, 28).
 
 # The later parts, as read so far
 
