@@ -128,6 +128,20 @@ export function gainsOf(rewards, context) {
     .filter(Boolean)
 }
 
+export function withResourcesAsOneGain(gains) {
+  const [first, ...others] = gains.filter(({ type }) => type === 'resources')
+  if (others.length === 0) {
+    return gains
+  }
+  const resources = { ...first.resources }
+  for (const [resource, amount] of others.flatMap((gain) => Object.entries(gain.resources))) {
+    resources[resource] = (resources[resource] ?? 0) + amount
+  }
+  return gains
+    .filter((gain) => !others.includes(gain))
+    .map((gain) => (gain === first ? { ...first, resources } : gain))
+}
+
 export function describeRewards(rewards) {
   return (rewards ?? []).flatMap((reward) => REWARD_TYPES[reward.type]?.describe?.(reward) ?? [])
 }
