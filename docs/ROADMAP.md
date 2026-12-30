@@ -1306,7 +1306,7 @@ In eleven parts. See `docs/notes/2026-12-26-boats.md`.
 - [ ] 7.10.6 Pickups at sea, in three parts (planned, see the note):
   - [x] 7.10.6a Flotsam and Sea Chest (7.12), which a hero in a boat takes from the tile next to them; Shipyards pass over a water tile with something on it
   - [ ] 7.10.6b Monsters on the water, fought from a boat
-  - [ ] 7.10.6c Shipwreck Survivor (7.12) and the Ocean Bottle (7.20)
+  - [x] 7.10.6c Shipwreck Survivor (7.12) and the Ocean Bottle (7.20)
 - [ ] 7.10.7 Visits at sea: Buoy and Mermaids (7.6), Sirens, a Lighthouse on water (7.10.5); the sea **Cartographer**: sells a map of all the water for 1000 gold (as the land one, 7.18.3)
 - [ ] 7.10.8 Shipwreck and Derelict Ship (7.13)
 - [ ] 7.10.9 The Whirlpool (7.9)
@@ -1345,7 +1345,7 @@ In parts. See `docs/notes/2026-12-06-pickups.md`.
   - [x] 7.12.4a The box, asked first, and what it holds of the kinds the bonus objects already give: experience, spell points, morale and luck until the next battle, resources gained or lost, primary and secondary skills, artifacts; then gone. See `docs/notes/2026-12-06-pickups.md`, 7.12.4
   - [x] 7.12.4b Spells (with the Wisdom and spell book messages) and creatures joining the army
   - [x] 7.12.4c Guarded boxes: the battle first, the contents after winning it; see `docs/notes/2026-12-06-pickups.md`, 7.12.4c
-- [ ] On water (with boats, 7.10): **Sea Chest**, **Flotsam**, **Shipwreck Survivor**
+- [x] On water (with boats, 7.10): **Sea Chest**, **Flotsam**, **Shipwreck Survivor**
 
 ### 7.13 Creature Banks
 A guarded object: beating its guards gives its treasure once, rolled from a few levels per bank.
@@ -1430,7 +1430,7 @@ See `docs/notes/2026-12-22-abandoned-mine.md`.
 ### 7.20 Signs and Ocean Bottles
 See `docs/notes/2026-12-06-signs.md`.
 - [x] A sign shows the scenario's message on every visit, or one of the game's 25 random texts drawn once when the game starts; it gives nothing and stays
-- [ ] An Ocean Bottle (on water, 7.10) shows it and is gone
+- [x] An Ocean Bottle (on water, 7.10) shows it and is gone
 
 ### 7.21 Underground Level
 In six parts:

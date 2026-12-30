@@ -592,6 +592,16 @@ chanceDefinitions.bonusObjects.STRONGBOX = {
   messages: { gives: 'You open the box.' }
 }
 
+const CASTAWAY_REWARDS = 'The castaway gives you the {artifact}.'
+const CASTAWAY_NO_ROOM = 'You have no room for the reward.'
+chanceDefinitions.bonusObjects.CASTAWAY = {
+  name: 'Castaway',
+  visits: 'always',
+  pickedUp: true,
+  rewardChances: [{ chance: 100, rewards: [{ type: 'artifact', class: 'TREASURE' }] }],
+  messages: { 'gives.artifact': CASTAWAY_REWARDS, gives: CASTAWAY_NO_ROOM }
+}
+
 const foundMessage = (artifact) => WAGON_ARTIFACT.replace('{artifact}', artifact)
 
 // The object stands at (2, 1); the first hero is right below it, the second at (0, 2).
@@ -708,6 +718,28 @@ describe('An object with a chance of what it holds', () => {
 
     expect(readMessageRewards()).toEqual(['1500 Gold'])
     expectResourceTotal('Gold', 1500)
+  })
+
+  test("a hero with a full backpack gets the object's own message in place of an artifact that comes with no gold", async () => {
+    await setupChanceMap('CASTAWAY', {
+      hero: aHero().withName('Sir Christian').withArtifacts(new Array(65).fill('AXE'))
+    })
+
+    await enterEntrance()
+
+    expect(readMessage()).toBe(CASTAWAY_NO_ROOM)
+    expect(readMessageRewards()).toEqual([])
+  })
+
+  test("a picked-up object is gone even when its artifact didn't fit the backpack", async () => {
+    const { user } = await setupChanceMap('CASTAWAY', {
+      hero: aHero().withName('Sir Christian').withArtifacts(new Array(65).fill('AXE'))
+    })
+    await enterEntrance()
+
+    await closeInteractionModal(user)
+
+    expect(getBonusObjectEntity()).toBeNull()
   })
 
   test('one the hero stands beside: the hero stops next to it and it stays', async () => {

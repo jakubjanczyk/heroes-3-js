@@ -561,6 +561,59 @@
       "gives.artifact": "After spending hours trying to fish the chest out of the sea, you open it and find 1000 gold and the {artifact}"
     }
   },
+  "SHIPWRECK_SURVIVOR": {
+    "name": "Shipwreck Survivor",
+    "visits": "always",
+    "pickedUp": true,
+    "rewardChances": [
+      { "chance": 55, "rewards": [{ "type": "artifact", "class": "TREASURE" }] },
+      { "chance": 20, "rewards": [{ "type": "artifact", "class": "MINOR" }] },
+      { "chance": 20, "rewards": [{ "type": "artifact", "class": "MAJOR" }] },
+      { "chance": 5, "rewards": [{ "type": "artifact", "class": "RELIC" }] }
+    ],
+    "messages": {
+      "gives.artifact": "You've pulled a shipwreck survivor from certain death in an unforgiving ocean.  Grateful, he rewards you for your act of kindness by giving you the {artifact}.",
+      "gives": "You've pulled a shipwreck survivor from certain death in an unforgiving ocean.  Grateful, he says, \"I would give you an artifact as a reward, but you have no room in your backpack.\""
+    }
+  },
+  "OCEAN_BOTTLE": {
+    "name": "Ocean Bottle",
+    "visits": "always",
+    "pickedUp": true,
+    "rolls": {
+      "message": {
+        "per": "game",
+        "anyOf": [
+          "Do Not Enter",
+          "No Trespassing",
+          "No Admittance",
+          "Members Only",
+          "Keep Out",
+          "Proceed at Your Own Risk",
+          "Danger",
+          "The end is near!",
+          "Beyond here be Dragons",
+          "Slippery When Wet",
+          "No Loitering",
+          "No Smoking",
+          "Fire Danger - No Campfires",
+          "Please don't feed the animals",
+          "Campsite - 10 miles",
+          "No Littering",
+          "No Undead",
+          "No Living",
+          "Admission - 2 Gold",
+          "Rest Stop",
+          "Scenic Overlook",
+          "Nighttime Travel Prohibited",
+          "Deer Xing",
+          "Slow",
+          "Wait from this point - 90 minutes"
+        ]
+      }
+    },
+    "messages": { "gives": "{message}" }
+  },
   "LEAN_TO": {
     "name": "Lean-To",
     "footprint": [{ "x": -1, "y": 0 }],
