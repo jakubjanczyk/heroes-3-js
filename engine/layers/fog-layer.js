@@ -1,9 +1,4 @@
-import {
-  clearLayerContainer,
-  forEachTileRun,
-  getLayerElementFactory,
-  setTileSpan
-} from './dom-layer-utils.js'
+import { clearLayerContainer, forEachTileRun, getLayerElementFactory } from './dom-layer-utils.js'
 import { getMapCenteredOrigin, getTileTopLeft } from './layout.js'
 
 // Store fog as rows of covered intervals. Only rows crossing the changed
@@ -14,24 +9,58 @@ export function renderFogLayer({ container, map, isExplored, createElement }) {
   const origin = getMapCenteredOrigin()
   const rows = new Array(map.height)
 
+  function updateCoverElement(cover, start, width, y) {
+    const prevStart = cover._fogStart
+    const prevWidth = cover._fogWidth
+    if (prevStart === start && prevWidth === width) {
+      return
+    }
+    cover._fogStart = start
+    cover._fogWidth = width
+    if (prevStart !== start) {
+      const topLeft = getTileTopLeft({ map, tile: { x: start, y }, origin })
+      cover.style.transform = `translate(${topLeft.x}px, ${topLeft.y}px)`
+    }
+    if (width > 1) {
+      if (prevWidth !== width) cover.style.inlineSize = `${map.tileWidth * width}px`
+      if (!(prevWidth > 1)) {
+        cover.style.blockSize = `${map.tileHeight}px`
+        delete cover.dataset.x
+        delete cover.dataset.y
+      }
+      return
+    }
+    if (prevWidth > 1) {
+      cover.style.inlineSize = ''
+      cover.style.blockSize = ''
+    }
+    cover.dataset.x = String(start)
+    cover.dataset.y = String(y)
+  }
+
   function draw(y) {
     const { covered, elements } = rows[y]
-    for (const element of elements) element.remove()
-    elements.length = 0
+    const runs = []
     forEachTileRun(
       map,
       (x) => covered[x],
       (start, width, hidden) => {
-        if (!hidden) return
-        const cover = makeElement('div')
-        const topLeft = getTileTopLeft({ map, tile: { x: start, y }, origin })
+        if (hidden) runs.push({ start, width })
+      }
+    )
+    for (let i = 0; i < runs.length; i += 1) {
+      let cover = elements[i]
+      if (!cover) {
+        cover = makeElement('div')
         cover.className = 'fog-tile'
-        cover.style.transform = `translate(${topLeft.x}px, ${topLeft.y}px)`
-        setTileSpan(cover, map, start, y, width)
         container.appendChild(cover)
         elements.push(cover)
       }
-    )
+      updateCoverElement(cover, runs[i].start, runs[i].width, y)
+    }
+    while (elements.length > runs.length) {
+      elements.pop().remove()
+    }
   }
 
   for (let y = 0; y < map.height; y += 1) {

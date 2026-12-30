@@ -82,10 +82,29 @@ export function getEntityFadeOutSpec({ entityKind }) {
 // Heroes move and owner flags are updated in place. Only stationary objects
 // with known footprints can safely leave the DOM between camera visits.
 const singleTile = new Set(['MONSTER', 'RESOURCE', 'TREASURE_CHEST', 'ARTIFACT'])
+const stationaryObjects = new Set([
+  'BONUS_OBJECT',
+  'BORDER_GUARD',
+  'DEN_OF_THIEVES',
+  'HILL_FORT',
+  'MARKET',
+  'MONOLITH',
+  'PRISON',
+  'REFUGEE_CAMP',
+  'UNIVERSITY',
+  'WAR_MACHINE_FACTORY',
+  'WHIRLPOOL'
+])
 const center = [{ x: 0, y: 0 }]
+const stationarySpan = [
+  { x: -1, y: -1 },
+  { x: 0, y: 0 },
+  { x: 1, y: 0 }
+]
 
 export function windowOffsets(entity, definitions) {
   if (singleTile.has(entity.kind)) return center
+  if (stationaryObjects.has(entity.kind)) return stationarySpan
   if (entity.kind === 'RESOURCE_GENERATOR') {
     const { left, right, rows } = resourceGenerator.pictureBox(definitions, entity)
     const tiles = []
