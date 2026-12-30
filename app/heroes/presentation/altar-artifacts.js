@@ -62,6 +62,7 @@ export function createAltarArtifacts({ document, onRefused }) {
       const heroTitle = `${view.heroName}'s Artifacts`
       part('hero-title').textContent = heroTitle
       part('hero').setAttribute('aria-label', heroTitle)
+      part('altar-title').textContent = 'Sacrifice artifacts for experience'
       part('hero').replaceChildren(
         ...view.artifacts.filter((artifact) => !placed.includes(artifact)).map(artifactItem)
       )
@@ -94,7 +95,7 @@ export function createAltarArtifacts({ document, onRefused }) {
       detail: { entityId: view.entityId, places: placed.map((artifact) => artifact.place) }
     }),
     actions: {
-      all: () => place(view.artifacts),
+      'all-artifacts': () => place(view.artifacts),
       backpack: () => place(view.artifacts.filter((artifact) => !artifact.place.slot))
     }
   }

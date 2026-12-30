@@ -5,7 +5,7 @@
 .altar {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  grid-template-rows: auto minmax(0, 1fr) auto auto;
+  grid-template-rows: auto minmax(0, 1fr) auto auto auto;
   gap: var(--space-xs) var(--space-sm);
   inline-size: min(44rem, calc(100% - 1rem));
   max-block-size: min(36rem, 100%);
@@ -14,9 +14,14 @@
   &:focus {
     outline: none;
   }
+
+  & [hidden] {
+    display: none;
+  }
 }
 
 .altar__title,
+.altar__slider,
 .altar__experience,
 .altar__buttons {
   grid-column: 1 / -1;
@@ -84,6 +89,54 @@
   color: var(--trim-gold);
   line-height: 1.1;
   overflow-wrap: anywhere;
+}
+
+.altar__artifacts:has(> .altar__slot) {
+  grid-template-columns: repeat(auto-fill, minmax(4rem, 1fr));
+}
+
+.altar__artifacts > .altar__slot {
+  min-block-size: 4.75rem;
+}
+
+.altar__stack[aria-pressed="true"] {
+  border-color: #f2d23c;
+}
+
+.altar__stack-picture {
+  position: relative;
+  inline-size: 3rem;
+  block-size: 3rem;
+
+  & .army-slot__creature {
+    position: absolute;
+    inset: 0;
+  }
+
+  & .army-slot__count {
+    position: absolute;
+    inset-inline-end: 2px;
+    inset-block-end: 0;
+    color: white;
+    font-family: var(--font-ui);
+    text-shadow: 0 1px 1px black;
+  }
+}
+
+.altar__slider {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) auto;
+  align-items: center;
+  gap: var(--space-sm);
+  font-size: var(--font-size-sm);
+
+  & .count-slider {
+    inline-size: 100%;
+  }
+
+  & .altar__button {
+    min-block-size: 1.75rem;
+  }
 }
 
 .altar__experience {

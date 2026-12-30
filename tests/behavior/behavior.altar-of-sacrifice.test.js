@@ -6,14 +6,21 @@ import {
   closeLevelUpPopup,
   getAltarButton,
   holdRightButtonOnArtifactBesideAltar,
+  holdRightButtonOnStackAtAltar,
   liftFinger,
+  pickStackAtAltar,
   pressArtifactBesideAltar,
+  pressStackAtAltar,
+  putCreaturesOnAltar,
   putOnAltar,
   queryAltar,
+  queryAltarButton,
   queryLevelUpPopup,
   readAltarTotal,
   readArtifactsBesideAltar,
   readArtifactsOnAltar,
+  readCreaturesBesideAltar,
+  readCreaturesOnAltar,
   readExperienceToNextLevelAtAltar,
   readMessage,
   takeOffAltar
@@ -27,15 +34,20 @@ import {
   waitMs
 } from './app.utils.js'
 import {
+  aCreatureDefinition,
   aHero,
   aMarket,
   anArtifactDefinition,
   aScenario,
-  aWarMachineDefinition
+  aWarMachineDefinition,
+  WALKER,
+  WALKER_DEFINITION
 } from './builders.js'
+import { readCreatureWindowCount, readCreatureWindowTitle } from './creature-window.utils.js'
 import {
   clickHeroInHeroList,
   closeHeroScreen,
+  readHeroScreenArmy,
   readHeroScreenArtifacts,
   readHeroScreenBackpack,
   readHeroScreenPopup
@@ -56,6 +68,20 @@ const ARTIFACTS = {
   SPELL_SCROLL: anArtifactOf('SCROLL', 'Spell Scroll', 'MISC').build(),
   BALLISTA: aWarMachineDefinition().withName('Ballista').build()
 }
+
+const aCreatureWorth = (aiValue, name) =>
+  aCreatureDefinition().withName(name).withNamePlural(`${name}s`).withAiValue(aiValue).build()
+
+const CREATURES = {
+  [WALKER]: WALKER_DEFINITION,
+  PEASANT: aCreatureWorth(15, 'Peasant'),
+  SCOUT: aCreatureWorth(115, 'Scout'),
+  GUARD: aCreatureWorth(400, 'Guard')
+}
+
+const TEN_SCOUTS = { creature: 'SCOUT', count: 10 }
+const FIVE_GUARDS = { creature: 'GUARD', count: 5 }
+const TWENTY_PEASANTS = { creature: 'PEASANT', count: 20 }
 
 const SCROLL = 'SPELL_SCROLL:BLESS'
 
@@ -78,6 +104,7 @@ const gameDefinitions = {
     NEUTRAL_TOWN: { alignment: 'neutral' }
   },
   artifacts: ARTIFACTS,
+  monsters: CREATURES,
   markets: {
     ALTAR: { name: 'Altar of Sacrifice', footprint: [{ x: -1, y: 0 }], sacrifices: true }
   }
@@ -101,6 +128,11 @@ function aVisitor(artifacts) {
     .at(BELOW_THE_ENTRANCE.x, BELOW_THE_ENTRANCE.y)
 }
 
+const anEvilVisitor = (...army) => aVisitor([]).withHeroClass('EVIL_CLASS').withArmy(army)
+
+const aNeutralVisitor = (artifacts, ...army) =>
+  aVisitor(artifacts).withHeroClass('NEUTRAL_CLASS').withArmy(army)
+
 async function visitAltar(hero, { eventLog } = {}) {
   const app = await setupMovementBehaviorApp({
     loadGameOptions: aScenario()
@@ -123,6 +155,20 @@ async function readHeroArtifacts(user) {
   return artifacts
 }
 
+async function readHeroArmy(user) {
+  await clickHeroInHeroList(user, HERO)
+  const army = readHeroScreenArmy().filter(Boolean)
+  await closeHeroScreen(user)
+  return army
+}
+
+async function leaveAltarAndComeBack() {
+  confirmTileClickByDispatch(BELOW_THE_ENTRANCE.x, BELOW_THE_ENTRANCE.y)
+  await flushMicrotasks()
+  confirmTileClickByDispatch(ENTRANCE.x, ENTRANCE.y)
+  await flushMicrotasks()
+}
+
 describe('altar of sacrifice behavior', () => {
   describe('visiting', () => {
     test('a good hero gets the window with their worn and backpack artifacts', async () => {
@@ -142,11 +188,52 @@ describe('altar of sacrifice behavior', () => {
       expect(readArtifactsBesideAltar()).toEqual(['Dagger, 1000 exp'])
     })
 
-    test('an evil hero gets no artifacts window', async () => {
-      await visitAltar(aVisitor(['DAGGER']).withHeroClass('EVIL_CLASS'))
+    test('an evil hero gets the creatures window with their army', async () => {
+      await visitAltar(anEvilVisitor(TEN_SCOUTS, null, FIVE_GUARDS))
 
-      expectHeroAt(ENTRANCE.x, ENTRANCE.y)
-      expect(queryAltar()).toBeNull()
+      expect(readCreaturesBesideAltar()).toEqual(['Scouts 10', 'Guards 5'])
+      expect(readCreaturesOnAltar()).toEqual([])
+    })
+
+    test("an evil hero can't switch to the artifacts", async () => {
+      await visitAltar(anEvilVisitor(TEN_SCOUTS))
+
+      expect(queryAltarButton('Artifacts')).toBeNull()
+    })
+
+    test('a neutral hero can switch from the artifacts to the creatures', async () => {
+      const { user } = await visitAltar(aNeutralVisitor(['DAGGER'], TEN_SCOUTS))
+
+      await clickAltarButton(user, 'Creatures')
+
+      expect(readCreaturesBesideAltar()).toEqual(['Scouts 10'])
+    })
+
+    test('a neutral hero can switch back to the artifacts', async () => {
+      const { user } = await visitAltar(aNeutralVisitor(['DAGGER'], TEN_SCOUTS))
+      await clickAltarButton(user, 'Creatures')
+
+      await clickAltarButton(user, 'Artifacts')
+
+      expect(readArtifactsBesideAltar()).toEqual(['Dagger, 1000 exp'])
+    })
+
+    test("a good hero can't switch to the creatures", async () => {
+      await visitAltar(aVisitor(['DAGGER']))
+
+      expect(queryAltarButton('Creatures')).toBeNull()
+    })
+
+    test('switching gives back what was on the altar', async () => {
+      const { user } = await visitAltar(aNeutralVisitor(['DAGGER'], TEN_SCOUTS, FIVE_GUARDS))
+      await clickAltarButton(user, 'Creatures')
+      await putCreaturesOnAltar(user, 'Scouts', 10)
+
+      await clickAltarButton(user, 'Artifacts')
+      await clickAltarButton(user, 'Creatures')
+
+      expect(readCreaturesBesideAltar()).toEqual(['Scouts 10', 'Guards 5'])
+      expect(readCreaturesOnAltar()).toEqual([])
     })
 
     test("war machines aren't listed", async () => {
@@ -410,11 +497,210 @@ describe('altar of sacrifice behavior', () => {
 
       expect(queryAltar()).toBeNull()
       expect((await readHeroArtifacts(reloaded.user)).worn).toEqual({ Helmet: 'Helm' })
-      confirmTileClickByDispatch(BELOW_THE_ENTRANCE.x, BELOW_THE_ENTRANCE.y)
-      await flushMicrotasks()
-      confirmTileClickByDispatch(ENTRANCE.x, ENTRANCE.y)
-      await flushMicrotasks()
+      await leaveAltarAndComeBack()
       expect(readExperienceToNextLevelAtAltar()).toBe(toNextLevel)
+    })
+  })
+
+  describe('placing creatures', () => {
+    test('choosing a number puts that many of the stack on the altar, with their experience', async () => {
+      const { user } = await visitAltar(anEvilVisitor(TEN_SCOUTS, FIVE_GUARDS))
+
+      await putCreaturesOnAltar(user, 'Scouts', 4)
+
+      expect(readCreaturesBesideAltar()).toEqual(['Scouts 6', 'Guards 5'])
+      expect(readCreaturesOnAltar()).toEqual(['Scouts 4, 40 exp'])
+    })
+
+    test('lowering the number takes creatures back off the altar', async () => {
+      const { user } = await visitAltar(anEvilVisitor(TEN_SCOUTS, FIVE_GUARDS))
+      await putCreaturesOnAltar(user, 'Scouts', 4)
+
+      await putCreaturesOnAltar(user, 'Scouts', 1)
+
+      expect(readCreaturesBesideAltar()).toEqual(['Scouts 9', 'Guards 5'])
+      expect(readCreaturesOnAltar()).toEqual(['Scouts 1, 10 exp'])
+    })
+
+    test('Max puts the whole stack on the altar', async () => {
+      const { user } = await visitAltar(anEvilVisitor(TEN_SCOUTS, FIVE_GUARDS))
+      await pickStackAtAltar(user, 'Scouts')
+
+      await clickAltarButton(user, 'Max')
+
+      expect(readCreaturesBesideAltar()).toEqual(['Guards 5'])
+      expect(readCreaturesOnAltar()).toEqual(['Scouts 10, 100 exp'])
+    })
+
+    test('several stacks add up in the total', async () => {
+      const { user } = await visitAltar(anEvilVisitor(TEN_SCOUTS, FIVE_GUARDS))
+
+      await putCreaturesOnAltar(user, 'Scouts', 4)
+      await putCreaturesOnAltar(user, 'Guards', 2)
+
+      expect(readAltarTotal()).toBe('140')
+    })
+
+    test('Learning raises the total', async () => {
+      const { user } = await visitAltar(
+        anEvilVisitor(TEN_SCOUTS, FIVE_GUARDS).withSecondarySkills([
+          { skill: 'LEARNING', level: 'BASIC' }
+        ])
+      )
+
+      await putCreaturesOnAltar(user, 'Scouts', 3)
+      await putCreaturesOnAltar(user, 'Guards', 1)
+
+      expect(readAltarTotal()).toBe('84')
+    })
+
+    test("the last stack left with the hero can't go whole", async () => {
+      const { user } = await visitAltar(anEvilVisitor(TEN_SCOUTS, FIVE_GUARDS))
+      await putCreaturesOnAltar(user, 'Scouts', 10)
+      await pickStackAtAltar(user, 'Guards')
+
+      await clickAltarButton(user, 'Max')
+
+      expect(readCreaturesBesideAltar()).toEqual(['Guards 1'])
+    })
+
+    test('the button for all creatures leaves one creature with the hero', async () => {
+      const { user } = await visitAltar(anEvilVisitor(TEN_SCOUTS, FIVE_GUARDS))
+      await putCreaturesOnAltar(user, 'Scouts', 10)
+
+      await clickAltarButton(user, 'All creatures')
+
+      expect(readCreaturesBesideAltar()).toEqual(['Guards 1'])
+      expect(readCreaturesOnAltar()).toEqual(['Scouts 10, 100 exp', 'Guards 4, 200 exp'])
+    })
+
+    test('Sacrifice is off while the altar is empty', async () => {
+      await visitAltar(anEvilVisitor(TEN_SCOUTS))
+
+      expect(getAltarButton('Sacrifice').disabled).toBe(true)
+    })
+
+    test('Sacrifice is off with only Peasants on the altar', async () => {
+      const { user } = await visitAltar(anEvilVisitor(TWENTY_PEASANTS, TEN_SCOUTS))
+
+      await putCreaturesOnAltar(user, 'Peasants', 20)
+
+      expect(readCreaturesOnAltar()).toEqual(['Peasants 20, 0 exp'])
+      expect(getAltarButton('Sacrifice').disabled).toBe(true)
+    })
+
+    test('Peasants can go along with other creatures', async () => {
+      const { user } = await visitAltar(anEvilVisitor(TWENTY_PEASANTS, TEN_SCOUTS))
+      await putCreaturesOnAltar(user, 'Peasants', 20)
+      await putCreaturesOnAltar(user, 'Scouts', 1)
+
+      await clickAltarButton(user, 'Sacrifice')
+
+      expect(readCreaturesBesideAltar()).toEqual(['Scouts 9'])
+    })
+
+    test('right-clicking a stack shows its creature window', async () => {
+      const { user } = await visitAltar(anEvilVisitor(TEN_SCOUTS))
+
+      await holdRightButtonOnStackAtAltar(user, 'Scouts')
+
+      expect(readCreatureWindowTitle()).toBe('Scout')
+      expect(readCreatureWindowCount()).toBe('10')
+    })
+
+    test('holding a finger on a stack shows its creature window', async () => {
+      const { user } = await visitAltar(anEvilVisitor(TEN_SCOUTS))
+
+      await pressStackAtAltar(user, 'Scouts')
+      await waitMs(LONG_PRESS_MS)
+
+      expect(readCreatureWindowTitle()).toBe('Scout')
+      await liftFinger(user)
+    })
+  })
+
+  describe('sacrificing creatures', () => {
+    test('the hero loses the creatures on the altar and keeps the rest', async () => {
+      const { user } = await visitAltar(anEvilVisitor(TEN_SCOUTS, FIVE_GUARDS, TWENTY_PEASANTS))
+      await putCreaturesOnAltar(user, 'Scouts', 10)
+      await putCreaturesOnAltar(user, 'Guards', 2)
+
+      await clickAltarButton(user, 'Sacrifice')
+
+      expect(readCreaturesOnAltar()).toEqual([])
+      await clickAltarButton(user, 'Done')
+      expect(await readHeroArmy(user)).toEqual(['Guards 3', 'Peasants 20'])
+    })
+
+    test('the hero gains the total shown', async () => {
+      const { user } = await visitAltar(
+        anEvilVisitor(TEN_SCOUTS)
+          .withExperience(0)
+          .withSecondarySkills([{ skill: 'LEARNING', level: 'BASIC' }])
+      )
+      await putCreaturesOnAltar(user, 'Scouts', 4)
+      expect(readAltarTotal()).toBe('42')
+
+      await clickAltarButton(user, 'Sacrifice')
+
+      expect(readExperienceToNextLevelAtAltar()).toBe('958')
+    })
+
+    test('enough experience for a level opens the level-up window', async () => {
+      const { user } = await visitAltar(
+        anEvilVisitor(TEN_SCOUTS).withExperience(EXPERIENCE_FOR_LEVEL_2 - 10)
+      )
+      await putCreaturesOnAltar(user, 'Scouts', 1)
+
+      await clickAltarButton(user, 'Sacrifice')
+
+      expect(queryLevelUpPopup(HERO)).toBeTruthy()
+    })
+
+    test('a neutral hero stays on the creatures after a sacrifice', async () => {
+      const { user } = await visitAltar(aNeutralVisitor(['DAGGER'], TEN_SCOUTS))
+      await clickAltarButton(user, 'Creatures')
+      await putCreaturesOnAltar(user, 'Scouts', 4)
+
+      await clickAltarButton(user, 'Sacrifice')
+
+      expect(readCreaturesBesideAltar()).toEqual(['Scouts 6'])
+    })
+
+    test('closing without sacrificing leaves the army as it was', async () => {
+      const { user } = await visitAltar(anEvilVisitor(TEN_SCOUTS, FIVE_GUARDS))
+      await putCreaturesOnAltar(user, 'Scouts', 10)
+
+      await clickAltarButton(user, 'Done')
+
+      expect(await readHeroArmy(user)).toEqual(['Scouts 10', 'Guards 5'])
+    })
+
+    test('after a reload the creatures are still gone', async () => {
+      const eventLog = createMemoryEventLog()
+      const hero = () => anEvilVisitor(TEN_SCOUTS, FIVE_GUARDS)
+      const { user } = await visitAltar(hero(), { eventLog })
+      await putCreaturesOnAltar(user, 'Scouts', 10)
+      await clickAltarButton(user, 'Sacrifice')
+
+      const reloaded = await visitAltar(hero(), { eventLog })
+
+      expect(await readHeroArmy(reloaded.user)).toEqual(['Guards 5'])
+    })
+
+    test('after a reload the experience is kept', async () => {
+      const eventLog = createMemoryEventLog()
+      const hero = () => anEvilVisitor(TEN_SCOUTS).withExperience(0)
+      const { user } = await visitAltar(hero(), { eventLog })
+      await putCreaturesOnAltar(user, 'Scouts', 4)
+      await clickAltarButton(user, 'Sacrifice')
+
+      const reloaded = await visitAltar(hero(), { eventLog })
+      await clickHeroInHeroList(reloaded.user, HERO)
+      await closeHeroScreen(reloaded.user)
+      await leaveAltarAndComeBack()
+
+      expect(readExperienceToNextLevelAtAltar()).toBe('960')
     })
   })
 })

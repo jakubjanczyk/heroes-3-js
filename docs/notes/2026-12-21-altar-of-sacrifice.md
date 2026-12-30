@@ -51,7 +51,6 @@ Checked against the Heroes 3 wiki's raw page source (Altar of Sacrifice, Alignme
 - **One click moves an artifact** to the altar, and a click there brings it back. The game picks it up and puts it down; one click works better on a phone.
 - A click on a spell scroll shows "You cannot sacrifice that". Both buttons leave scrolls behind.
 - With the altar full, further artifacts stay with the hero.
-- **An evil hero's visit opens nothing until 7.16.10b.** Neutral heroes get the artifacts window with no switch until then.
 - What is on the altar isn't saved: a reload closes the window with every artifact still the hero's.
 - **Sacrificing** saves the existing `fact.hero.artifacts.changed` with what is left, then asks for the experience with `command.hero.experience.gain.requested`, which adds Learning and opens the level-up windows. No new saved fact, and every screen that shows artifacts already follows that one.
 - A hero who learns Learning on the level-up a sacrifice gives sees the other artifacts' experience go up at once.
@@ -65,11 +64,11 @@ Checked against the Heroes 3 wiki's raw page source (Altar of Sacrifice, Alignme
 
 ## How it is built
 
-- Rules: `game/heroes/altar-of-sacrifice.js`. Domain: `app/heroes/modules/altar-of-sacrifice.module.js`, which answers `command.marketplace.open.requested` for a market with `sacrifices`. View: `app/heroes/modules/altar-of-sacrifice-view.module.js`, which alone knows what is on the altar.
+- Rules: `game/heroes/altar-of-sacrifice.js`. Domain: `app/heroes/modules/altar-of-sacrifice.module.js`, which answers `command.marketplace.open.requested` for a market with `sacrifices`. View: `app/heroes/modules/altar-of-sacrifice-view.module.js`.
 - Tests: `tests/behavior/behavior.altar-of-sacrifice.test.js`.
 - Demo map: entrance (9, 13), beside Valeska, who wears three relics.
 
-## 7.16.10b Creatures (planned 2026-12-30)
+## 7.16.10b Creatures (2026-12-30)
 
 ### The rules, as checked
 
@@ -92,17 +91,14 @@ Texts (`GENRLTXT.TXT`, row numbers checked again): 272 "%s's Creatures"; 479 "Al
 - `fact.hero.army.changed` saves what is left, then `command.hero.experience.gain.requested` gives the experience without Learning, which it adds itself. No new saved fact.
 - The demo map stays as it is (PR 447 changes `scenarios/scenario.json`): its heroes are Knights. For the screenshots, a steps file gives a hero another class.
 
-### Open
+- With no stack picked, the slider and Max are off and the slider reads "Sacrifice creatures" (ours).
+- **The Cyclops King** stays at 175 experience. The wiki's altar table gives 180, but its creature page gives the AI value we use, 1433, which makes 175; 1440 to 1479 would make 180. No other source with the number could be read, and the value also weighs battles for the computer.
 
-- **The Cyclops King**: the wiki's altar table gives 180. Our AI value, 1433, is the wiki's creature page's and gives 175; a value from 1440 to 1479 would give 180. No other source with the number could be read (theamazonbasin.com, mightandmagic.fandom.com and heroes.shoutwiki.com weren't reachable; the engine reads it from the game's own files). Recommended: keep 1433.
+### How it is built
 
-### For the build
-
-- **Refactor first**: `app/heroes/modules/altar-of-sacrifice-view.module.js` (213 lines) mixes the window with its artifacts. Move the artifacts' half (`artifactItem`, `emptyPlace`, `place`, `move`, the "all" and "backpack" actions) to `app/heroes/presentation/altar-artifacts.js`, leaving the module the dialog, the experience box, Sacrifice, Done and the popup; then `altar-creatures.js` is a second content beside it. The existing tests stay as they are. A commit of its own.
-- **Rules** `game/heroes/altar-of-sacrifice.js`: `maySacrificeCreatures` beside `maySacrificeArtifacts`; `creaturesForAltar(hero, definitions)`; `sacrificeCreatures(hero, counts, definitions)`, which refuses a count over the stack's, the whole army and a total of 0. Learning: `experienceWithLearning(hero, amount)` in `game/heroes/secondary-skills.js:153`. The view totals before Learning, so the event has to carry each creature's experience without it, and the hero's Learning percent.
-- **Domain** `app/heroes/modules/altar-of-sacrifice.module.js`: `visitorOf` turns evil heroes away today; add `command.altar.creaturesSacrifice.requested` `{ entityId, counts }` next to `app/heroes/events.js:92`, and `fact.hero.army.changed` to `produces`.
-- **View**: template at `index.html:756`, slider to copy at `index.html:614`, styles `game/ui/altar-of-sacrifice.css` and `.count-slider` in `game/ui/town.css:117`. Stacks: `renderArmyStack` (`app/heroes/presentation/hero-box.js:55`). Popup: `describeCreatureWindow` (`game/heroes/creature-window.js`) and `renderCreatureWindow` (`app/heroes/presentation/creature-window.js:101`).
-- **Tests** `tests/behavior/behavior.altar-of-sacrifice.test.js` ("an evil hero gets no artifacts window" is replaced); helpers beside the altar's in `tests/behavior/adventure-panels.utils.js:969`, the slider as `dragRecruitSlider` in `tests/behavior/recruit-window.utils.js`; creatures from `aCreatureDefinition()` (`tests/behavior/builders.js:441`) with a round `aiValue`.
+- Rules in `game/heroes/altar-of-sacrifice.js`: `creaturesForAltar`, `mostOnAltar` (how far the slider goes), `allButOneOnAltar` and `sacrificeCreatures`, which refuses a count over the stack's, the whole army and a total of 0.
+- `command.altar.creaturesSacrifice.requested` `{ entityId, counts }`, a count for each army slot.
+- The view module keeps the window, the switch, Sacrifice and Done. Its two contents are `altar-artifacts.js` and `altar-creatures.js` in `app/heroes/presentation/`, which know what is on the altar.
 
 ## Not checked
 

@@ -90,6 +90,9 @@ export const APP_COMMAND_MARKETPLACE_TRADE_REQUESTED = 'command.marketplace.trad
 export const APP_COMMAND_BLACK_MARKET_PURCHASE_REQUESTED = 'command.blackMarket.purchase.requested'
 // `places` name the hero's artifacts as worn slots, `{ slot }`, or backpack frames, `{ backpack }`.
 export const APP_COMMAND_ALTAR_SACRIFICE_REQUESTED = 'command.altar.sacrifice.requested'
+// `counts` holds how many creatures of each army slot go on the altar.
+export const APP_COMMAND_ALTAR_CREATURES_SACRIFICE_REQUESTED =
+  'command.altar.creaturesSacrifice.requested'
 export const APP_COMMAND_FREELANCERS_GUILD_OPEN_REQUESTED =
   'command.freelancersGuild.open.requested'
 export const APP_COMMAND_FREELANCERS_GUILD_SALE_REQUESTED =
