@@ -82,6 +82,9 @@ export const registerTownRecruitViewModule = defineModule(
     }
 
     function openMessage(text, buildingId) {
+      if (!town) {
+        return
+      }
       closeMessage()
       message = cloneTemplate('town-message-template')
       message.querySelector('.town-message__text').textContent = text

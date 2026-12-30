@@ -1,15 +1,25 @@
 // @vitest-environment jsdom
 import { describe, expect, test } from 'vitest'
 
-import { readTownList } from './adventure-panels.utils.js'
-import { readGameData, setupMovementBehaviorApp } from './app.utils.js'
-import { aHero, aScenario, aTown } from './builders.js'
 import {
+  closeInteractionModal,
+  expectResourceTotal,
+  readMessage,
+  readTownList
+} from './adventure-panels.utils.js'
+import { pressKey, readGameData, setupMovementBehaviorApp } from './app.utils.js'
+import { aDwelling, aHero, aScenario, aTown } from './builders.js'
+import {
+  clickCreatureForHireInTownRow,
+  clickCreatureGrowthInTownRow,
   clickTownInKingdomOverview,
   closeKingdomOverview,
   openKingdomOverview,
   pickKingdomOverviewList,
+  queryKingdomOverviewScreen,
   readBuildingsAndIncomeInTownRow,
+  readCreatureGrowthInTownRow,
+  readCreaturesForHireInTownRow,
   readGarrisonInTownRow,
   readHeroesInKingdomOverview,
   readNameInTownRow,
@@ -17,6 +27,8 @@ import {
   readVisitingHeroArmyInTownRow,
   readVisitingHeroInTownRow
 } from './kingdom-overview.utils.js'
+import { dragRecruitSlider, queryRecruitWindow, recruit } from './recruit-window.utils.js'
+import { portalTownType, TIER_CREATURES } from './summoning-portal.fixtures.js'
 import {
   clickGarrisonSlot,
   clickVisitingHeroSlot,
@@ -28,7 +40,22 @@ import {
 const CHRISTIAN = 'Christian'
 const WHITEMOON = 'Whitemoon'
 const TERRANEUS = 'Terraneus'
+const CAVERN = 'Cavern'
 const NO_CREATURES = ['', '', '', '', '', '', '']
+const STARTING_GOLD = 10000
+const PIKEMAN_COST = 60
+const PIKEMEN_GROWTH = 14
+const GRIFFINS_GROWTH = 7
+const ARCHERS_GROWTH = 9
+const FULL_GARRISON_WITHOUT_PIKEMEN = [
+  'ARCHER',
+  'GRIFFIN',
+  'SWORDSMAN',
+  'MONK',
+  'CAVALIER',
+  'ANGEL',
+  'MARKSMAN'
+].map((creature) => ({ creature, count: 1 }))
 
 const gameDefinitions = {
   hero: readGameData('hero.json'),
@@ -37,12 +64,22 @@ const gameDefinitions = {
   monsters: readGameData('monsters.json'),
   resources: readGameData('resources.json'),
   buildings: readGameData('buildings.json'),
-  towns: { CASTLE: readGameData('towns.json').CASTLE }
+  dwellings: { ARCHER_POST: { name: 'Archer Post', creature: 'ARCHER' } },
+  towns: { CASTLE: readGameData('towns.json').CASTLE, DEN: portalTownType }
 }
 
 const christian = () => aHero().withName(CHRISTIAN).withSecondarySkills([]).at(5, 5)
 const whitemoon = () => aTown().named(WHITEMOON).ownedByPlayer().at(15, 5)
 const terraneus = () => aTown().withId('town-2').named(TERRANEUS).ownedByPlayer().at(25, 5)
+const cavernWithPortal = (otherBuildings = []) =>
+  aTown()
+    .withType('DEN')
+    .named(CAVERN)
+    .ownedByPlayer()
+    .withBuildings(['PORTAL', ...otherBuildings])
+    .at(15, 5)
+const flaggedArcherPost = () =>
+  aDwelling().withId('archer-post').withType('ARCHER_POST').ownedByPlayer().at(25, 15)
 const enemyTown = () => aTown().withId('town-3').named('Dunwall').ownedBy('blue').at(35, 5)
 
 async function startOnKingdomOverview(...entities) {
@@ -51,6 +88,7 @@ async function startOnKingdomOverview(...entities) {
       .withSize(60, 40)
       .withEntities(...entities)
       .withDefinitions(gameDefinitions)
+      .withStartingResources({ GOLD_PILE: STARTING_GOLD })
       .build(),
     appConfig: { interactionModalTransitionMs: 0 }
   })
@@ -163,6 +201,148 @@ describe('kingdom overview towns behavior', () => {
       ])
       expect(readVisitingHeroInTownRow(WHITEMOON)).toBeNull()
       expect(readVisitingHeroArmyInTownRow(WHITEMOON)).toEqual(NO_CREATURES)
+    })
+  })
+
+  describe("a town's creatures", () => {
+    test("a town's row shows each dwelling's weekly growth, with an empty place for a level without a dwelling", async () => {
+      await startOnTownsOfOverview(
+        christian(),
+        whitemoon().withBuildings(['GUARDHOUSE', 'GRIFFIN_TOWER'])
+      )
+
+      expect(readCreatureGrowthInTownRow(WHITEMOON)).toEqual([
+        `Pikemen +${PIKEMEN_GROWTH}`,
+        '',
+        `Griffins +${GRIFFINS_GROWTH}`,
+        '',
+        '',
+        '',
+        ''
+      ])
+    })
+
+    test("a town's row shows how many creatures each dwelling has for hire", async () => {
+      await startOnTownsOfOverview(
+        christian(),
+        whitemoon().withBuildings(['GUARDHOUSE', 'GRIFFIN_TOWER'])
+      )
+
+      expect(readCreaturesForHireInTownRow(WHITEMOON)).toEqual([
+        `Pikemen ${PIKEMEN_GROWTH}`,
+        '',
+        `Griffins ${GRIFFINS_GROWTH}`,
+        '',
+        '',
+        '',
+        ''
+      ])
+    })
+
+    test('an upgraded dwelling shows the upgraded creature in both lists', async () => {
+      await startOnTownsOfOverview(
+        christian(),
+        whitemoon().withBuildings(['GUARDHOUSE', 'UPG_GUARDHOUSE'])
+      )
+
+      expect(readCreatureGrowthInTownRow(WHITEMOON)[0]).toBe(`Halberdiers +${PIKEMEN_GROWTH}`)
+      expect(readCreaturesForHireInTownRow(WHITEMOON)[0]).toBe(`Halberdiers ${PIKEMEN_GROWTH}`)
+    })
+
+    test("the Portal of Summoning's creature shows after the seven levels among the creatures for hire", async () => {
+      await startOnTownsOfOverview(
+        christian(),
+        cavernWithPortal(TIER_CREATURES.map((creature) => `${creature}_HOME`)),
+        flaggedArcherPost()
+      )
+
+      expect(readCreaturesForHireInTownRow(CAVERN)[7]).toBe(`Archers ${ARCHERS_GROWTH}`)
+      expect(readCreatureGrowthInTownRow(CAVERN)).toHaveLength(7)
+    })
+  })
+
+  describe('recruiting', () => {
+    const withGuardhouse = (town) => town.withBuildings(['GUARDHOUSE'])
+
+    test('clicking a creature for hire opens its recruit window', async () => {
+      const { user } = await startOnTownsOfOverview(christian(), withGuardhouse(whitemoon()))
+
+      await clickCreatureForHireInTownRow(user, WHITEMOON, 'Pikemen')
+
+      expect(queryRecruitWindow('Recruit Pikemen')).toBeTruthy()
+    })
+
+    test("clicking a creature's growth opens the same window", async () => {
+      const { user } = await startOnTownsOfOverview(christian(), withGuardhouse(whitemoon()))
+
+      await clickCreatureGrowthInTownRow(user, WHITEMOON, 'Pikemen')
+
+      expect(queryRecruitWindow('Recruit Pikemen')).toBeTruthy()
+    })
+
+    test('with two towns, the recruits join the garrison of the town whose row was clicked', async () => {
+      const { user } = await startOnTownsOfOverview(
+        christian(),
+        withGuardhouse(whitemoon()),
+        withGuardhouse(terraneus())
+      )
+      await clickCreatureForHireInTownRow(user, TERRANEUS, 'Pikemen')
+      dragRecruitSlider(3)
+
+      await recruit(user)
+
+      expect(readGarrisonInTownRow(TERRANEUS)[0]).toBe('Pikemen 3')
+      expect(readGarrisonInTownRow(WHITEMOON)).toEqual(NO_CREATURES)
+    })
+
+    test('recruiting takes the cost off the resources and leaves fewer for hire in the row', async () => {
+      const { user } = await startOnTownsOfOverview(christian(), withGuardhouse(whitemoon()))
+      await clickCreatureForHireInTownRow(user, WHITEMOON, 'Pikemen')
+      dragRecruitSlider(3)
+
+      await recruit(user)
+
+      expectResourceTotal('Gold', STARTING_GOLD - 3 * PIKEMAN_COST)
+      expect(readCreaturesForHireInTownRow(WHITEMOON)[0]).toBe(`Pikemen ${PIKEMEN_GROWTH - 3}`)
+    })
+
+    test("recruiting the Portal of Summoning's creature puts it in the garrison and leaves fewer in the row", async () => {
+      const { user } = await startOnTownsOfOverview(
+        christian(),
+        cavernWithPortal(),
+        flaggedArcherPost()
+      )
+      await clickCreatureForHireInTownRow(user, CAVERN, 'Archers')
+      dragRecruitSlider(3)
+
+      await recruit(user)
+
+      expect(readGarrisonInTownRow(CAVERN)[0]).toBe('Archers 3')
+      expect(readCreaturesForHireInTownRow(CAVERN)[7]).toBe(`Archers ${ARCHERS_GROWTH - 3}`)
+    })
+
+    test('Escape closes the recruit window and leaves the overview open', async () => {
+      const { user } = await startOnTownsOfOverview(christian(), withGuardhouse(whitemoon()))
+      await clickCreatureForHireInTownRow(user, WHITEMOON, 'Pikemen')
+
+      await pressKey(user, '{Escape}')
+
+      expect(queryRecruitWindow()).toBeNull()
+      expect(queryKingdomOverviewScreen()).toBeTruthy()
+    })
+
+    test('with the garrison full, says there is no room, and the recruit window is still open after the message', async () => {
+      const { user } = await startOnTownsOfOverview(
+        christian(),
+        withGuardhouse(whitemoon()).withGarrison(FULL_GARRISON_WITHOUT_PIKEMEN)
+      )
+      await clickCreatureForHireInTownRow(user, WHITEMOON, 'Pikemen')
+
+      await recruit(user)
+
+      expect(readMessage()).toBe('There is no room in the garrison for this army.')
+      await closeInteractionModal(user)
+      expect(queryRecruitWindow('Recruit Pikemen')).toBeTruthy()
     })
   })
 

@@ -71,6 +71,25 @@ export const readGarrisonInTownRow = (townName) => readArmySlots(getTownRow(town
 export const readVisitingHeroArmyInTownRow = (townName) =>
   readArmySlots(getTownRow(townName), 'Visiting hero army')
 
+// Each place as "<creature> +<weekly growth>", '' for a level without a dwelling.
+export const readCreatureGrowthInTownRow = (townName) =>
+  readArmySlots(getTownRow(townName), 'Creature Bonuses')
+
+// Each place as "<creature> <number for hire>", '' for a level without a dwelling.
+export const readCreaturesForHireInTownRow = (townName) =>
+  readArmySlots(getTownRow(townName), 'Creatures Available')
+
+async function clickCreatureInTownRow(user, townName, listName, creaturePlural) {
+  const list = within(getTownRow(townName)).getByRole('list', { name: listName })
+  await user.click(within(list).getByRole('button', { name: `Recruit ${creaturePlural}` }))
+}
+
+export const clickCreatureForHireInTownRow = (user, townName, creaturePlural) =>
+  clickCreatureInTownRow(user, townName, 'Creatures Available', creaturePlural)
+
+export const clickCreatureGrowthInTownRow = (user, townName, creaturePlural) =>
+  clickCreatureInTownRow(user, townName, 'Creature Bonuses', creaturePlural)
+
 // The hero's name, or null when nobody visits the town.
 export function readVisitingHeroInTownRow(townName) {
   const visiting = within(getTownRow(townName)).getByRole('group', { name: 'Visiting Hero' })

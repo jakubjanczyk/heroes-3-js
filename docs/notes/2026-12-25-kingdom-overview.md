@@ -55,7 +55,7 @@ The user sent two screenshots of the original screen (2026-12-25), one of the he
 
 ## The parts
 
-2.6.1 to 2.6.4a are built; 2.6.4b to 2.6.7 are left.
+2.6.1 to 2.6.4b are built; 2.6.4c to 2.6.7 are left.
 
 Seven parts, each its own PR. The later ones build on 2.6.1 but not on each other, except 2.6.7.
 
@@ -356,3 +356,53 @@ The engine also has shortcuts of its own (the hall opens the Hall, the fort a wi
 - opening the overview again shows the list last shown
 - clicking a town's picture opens that town's screen
 - leaving the town comes back to the overview, which shows the creatures moved there
+
+## 2.6.4b The towns' creatures (built 2026-12-30)
+
+### The rules, as checked
+
+Checked again against the user's screenshot of the towns (above), the wiki's copies of the game's text files (`GENRLTXT.TXT` 17, 265, 266) and an open-source engine's overview window and town code. "Engine only" marks what nothing else says.
+
+- **The line** runs along the bottom of the row: "Creature Bonuses" and the growths on the left, "Creatures Available" and the counts on the right (screenshot, texts and engine). The English heading says "Bonuses", but the number is the whole weekly growth, as on the town screen (engine; the Polish text is simply "Growth").
+- **A place for each of the seven levels** on both sides. A level without a dwelling leaves its place empty rather than closing the gap (engine only).
+- **The creature** is the upgraded one once its dwelling is upgraded (engine only).
+- **A click** on either side opens that dwelling's recruit window, also with none left to hire (engine only).
+- **The recruits** join the town's garrison, never the visiting hero (engine only). With no room: "There is no room in the garrison for this army." (`GENRLTXT.TXT` 17), as on the town screen.
+- **Dungeon's Portal of Summoning** is an eighth place, after the seven levels: on the right with how many it offers, and on the left with "+0", as nothing grows there (engine only).
+
+Not confirmed in the original game: everything marked "engine only", the Portal's place above all.
+
+### Decided
+
+- The Portal's creature shows on the right only, in an eighth place that is there only while the Portal offers something. A "+0" on the left would say nothing (agreed with the user, 2026-12-30).
+- With an empty Portal nothing shows; its message stays on the town screen's picture.
+- The recruit window closes after recruiting, as on the town screen, and the overview takes the focus back.
+- The no-room message is the usual message window over the recruit window, which stays open.
+- Status bar texts and right-click popups over these creatures are 2.6.4c. Until then a creature's button only has its name for screen readers ("Recruit Pikemen") and no browser tooltip.
+- Recruiting everything at once is the engine's own addition: left out, as said under 2.6.4.
+
+### How it is built
+
+- What a town has for hire, the Portal's offer included, comes from `game/heroes/state/town-creatures.js`, for the town screen and the overview alike.
+- `kingdom-overview-view.module.js` opens the shared recruit window over the overview and asks for the recruits with `APP_COMMAND_TOWN_RECRUIT_REQUESTED`, which needs no open town. No new events, nothing new saved.
+- The town module's messages (`APP_UI_TOWN_MESSAGE_OPENED`) show on the town screen while a town is open, and as a notice while the overview's own recruit window is.
+- The creatures' buttons are marked `data-recruits-from`, not the town screen's `data-recruit-tier`, which `town-recruit-view.module.js` listens for on the whole page.
+
+### Scenarios (2.6.4b)
+
+`tests/behavior/behavior.kingdom-overview-towns.test.js` (added to)
+
+A town's creatures
+- a town's row shows each dwelling's weekly growth, with an empty place for a level without a dwelling
+- a town's row shows how many creatures each dwelling has for hire
+- an upgraded dwelling shows the upgraded creature in both lists
+- the Portal of Summoning's creature shows after the seven levels among the creatures for hire
+
+Recruiting
+- clicking a creature for hire opens its recruit window
+- clicking a creature's growth opens the same window
+- with two towns, the recruits join the garrison of the town whose row was clicked
+- recruiting takes the cost off the resources and leaves fewer for hire in the row
+- recruiting the Portal of Summoning's creature puts it in the garrison and leaves fewer in the row
+- Escape closes the recruit window and leaves the overview open
+- with the garrison full, says there is no room, and the recruit window is still open after the message
