@@ -85,7 +85,7 @@ function ensureStripPoses(sprite, poses) {
     strip.className = 'creature-art__strip'
     sprite.append(strip)
   }
-  for (const pose of poses) {
+  for (const pose of [0, ...poses]) {
     if (indexByPose.has(pose)) continue
     const frame = sprite.ownerDocument.createElement('span')
     frame.className = 'creature-art__frame'
