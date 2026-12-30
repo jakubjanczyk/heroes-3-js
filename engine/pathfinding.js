@@ -172,7 +172,7 @@ export function findPath({
 
   let path = null
   searchRoute({
-    fromTile,
+    starts: [{ tile: fromTile, cost: 0 }],
     toTile,
     map,
     canPass,
@@ -189,9 +189,11 @@ export function findPath({
 
 // The cheapest route to each of `toTiles`, as `findPath` would find it, or null for one it can't
 // reach, from one search instead of one per tile. No route goes on once it has cost more than
-// `maxCost`, though its last step may take it over.
+// `maxCost`, though its last step may take it over. A route goes from whichever of `starts` makes it
+// cheapest, each with the `cost` of having got there.
 export function findPaths({
   fromTile,
+  starts = [{ tile: fromTile, cost: 0 }],
   toTiles,
   map,
   canEndOn = map.isPassable,
@@ -201,17 +203,19 @@ export function findPaths({
   canLeave = () => true,
   maxCost = Number.POSITIVE_INFINITY
 }) {
-  const paths = toTiles.map((toTile) => (sameTile(fromTile, toTile) ? [fromTile] : null))
-  if (!map.inBounds(fromTile)) {
-    return toTiles.map(() => null)
+  const paths = toTiles.map(() => null)
+  const startsOnMap = starts.filter(({ tile }) => map.inBounds(tile))
+  const startKeys = new Set(startsOnMap.map(({ tile }) => tileKey(tile)))
+  if (startsOnMap.length === 0) {
+    return paths
   }
 
   const indexesByTile = new Map()
   toTiles.forEach((toTile, index) => {
-    if (paths[index] || !map.inBounds(toTile) || !canEndOn(toTile)) {
+    const key = tileKey(toTile)
+    if (!startKeys.has(key) && (!map.inBounds(toTile) || !canEndOn(toTile))) {
       return
     }
-    const key = tileKey(toTile)
     indexesByTile.set(key, [...(indexesByTile.get(key) ?? []), index])
   })
 
@@ -221,7 +225,7 @@ export function findPaths({
   }
 
   searchRoute({
-    fromTile,
+    starts: startsOnMap,
     map,
     canPass,
     getStepCost,
@@ -264,41 +268,45 @@ function expandFrom(current, search) {
   }
 }
 
-// Searches outwards from `fromTile`, calling `onTargetReached(path)` with the cheapest route to each
+// Searches outwards from `starts`, calling `onTargetReached(path)` with the cheapest route to each
 // tile `isTarget` names, until it returns true or nothing is left to search. A target is only
 // gone through when `canPass` lets a route through it.
 function searchRoute({
-  fromTile,
+  starts,
   toTile = null,
   onTargetReached,
   maxCost = Number.POSITIVE_INFINITY,
   ...rules
 }) {
-  const startState = {
-    key: stateKey(fromTile, 0, 0),
-    tile: fromTile,
+  const startStates = starts.map(({ tile, cost }, order) => ({
+    key: stateKey(tile, 0, 0),
+    tile,
     dirX: 0,
     dirY: 0,
-    cost: 0,
+    cost,
     turns: 0,
-    order: 0
-  }
+    order
+  }))
   const search = {
     ...rules,
     toTile,
-    frontier: [startState],
-    nextStateOrder: 1,
-    bestByState: new Map([[startState.key, { cost: 0, turns: 0 }]]),
+    frontier: [],
+    nextStateOrder: startStates.length,
+    bestByState: new Map(startStates.map(({ key, cost }) => [key, { cost, turns: 0 }])),
     cameFrom: new Map()
+  }
+  for (const startState of startStates) {
+    heapPush(search.frontier, startState, toTile)
   }
 
   while (search.frontier.length > 0) {
     const current = heapPop(search.frontier, toTile)
-    const isReachedTarget = current !== startState && rules.isTarget(current.tile)
+    const isReachedTarget = rules.isTarget(current.tile)
     if (isReachedTarget && onTargetReached(reconstructPath(search.cameFrom, current))) {
       return
     }
-    const mayGoOn = !isReachedTarget || rules.canPass(current.tile, current.cost)
+    const isStart = current.dirX === 0 && current.dirY === 0
+    const mayGoOn = isStart || !isReachedTarget || rules.canPass(current.tile, current.cost)
     if (mayGoOn && current.cost <= maxCost) {
       expandFrom(current, search)
     }

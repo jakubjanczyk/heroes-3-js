@@ -122,7 +122,8 @@ export function createMovementSystem({
   }
 
   // `visitsFromNextTo(tile)` says whether a route to `tile` ends next to it, to visit it.
-  function routeRules(hero, visitsFromNextTo) {
+  function routeRules(hero, visitsFromNextTo, startTiles = [hero.tile]) {
+    const startKeys = new Set(startTiles.map(tileKey))
     const crossing = getCrossing()
     const crossesOver = (tile, routeCost) =>
       crossing !== null && routeCost <= crossing.points && crossing.isOver(tile)
@@ -141,7 +142,7 @@ export function createMovementSystem({
       canLeave: (from, to, routeCost) =>
         canStep(from, to) &&
         !crossesEntranceTop(from, to) &&
-        (sameTile(from, hero.tile) ||
+        (startKeys.has(tileKey(from)) ||
           (crossesOver(from, routeCost) && crossing.canGoOnTo(to) && !visitsFromNextTo(to)) ||
           (canWalkOn(from) && (guardsAt(from).length === 0 || visitsFromNextTo(to))))
     }
@@ -228,8 +229,9 @@ export function createMovementSystem({
     return path && path.length >= 2 ? path : null
   }
 
-  // `planRoute` for each of `toTiles`, from one search, which gives up past `maxCost`.
-  function planRoutes(toTiles, { maxCost } = {}) {
+  // `planRoute` for each of `toTiles`, from one search, which gives up past `maxCost`. With `starts`
+  // (see `findPaths`) the hero may set off from any of them, or already be on the tile.
+  function planRoutes(toTiles, { maxCost, starts } = {}) {
     const hero = getHero()
     if (!hero?.tile) {
       return toTiles.map(() => null)
@@ -240,13 +242,18 @@ export function createMovementSystem({
       targets.filter((toTile) => isVisitedFromNextTo(toTile, hero)).map(tileKey)
     )
     const paths = findPaths({
-      ...routeRules(hero, (tile) => visitedFromNextTo.has(tileKey(tile))),
+      ...routeRules(
+        hero,
+        (tile) => visitedFromNextTo.has(tileKey(tile)),
+        starts?.map(({ tile }) => tile)
+      ),
+      starts,
       toTiles: targets,
       maxCost
     })
     return toTiles.map((toTile) => {
       const path = paths[targets.indexOf(toTile)] ?? null
-      return path && path.length >= 2 ? path : null
+      return path && (starts || path.length >= 2) ? path : null
     })
   }
 

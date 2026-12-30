@@ -18,7 +18,8 @@ import { createMovementSystem } from './movement-system.js'
 // What a hero's routes depend on: where it stands, what is still on the map, where the other
 // heroes stand, which tiles monsters guard, and how far and how the hero moves today, read from
 // the game state. The hero is the player's selected one unless `getHeroId` names another.
-// `getStandingAt` puts it on another tile with other movement points today.
+// `getStandingAt` puts it on another tile with other movement points today, and may put it in a
+// boat or ashore (`aboard`) with the most points it has a day there.
 export function createHeroRoutes({
   entityBehaviors,
   movementRules,
@@ -89,7 +90,7 @@ export function createHeroRoutes({
       : null
   }
 
-  const isHeroAboard = () => isAboard(getState(), routedHeroId())
+  const isHeroAboard = () => getStandingAt()?.aboard ?? isAboard(getState(), routedHeroId())
 
   const isWater = (tile) => map.getTerrainType(tile)?.isWater === true
 
@@ -161,7 +162,10 @@ export function createHeroRoutes({
   function movementPoints() {
     const points = heroMovementPoints(getState(), routedHeroId())
     const standingAt = getStandingAt()
-    return points && standingAt ? { ...points, value: standingAt.movementPoints } : points
+    if (!points || !standingAt) {
+      return points
+    }
+    return { value: standingAt.movementPoints, max: standingAt.maxMovementPoints ?? points.max }
   }
 
   const FLYING = {
@@ -232,8 +236,18 @@ export function createHeroRoutes({
     return getCrossing() ? Number.POSITIVE_INFINITY : max
   }
 
+  // Boarding and landing cost the rest of the day they happen on.
+  function costOfBoardingOrLanding(path) {
+    const { value, max } = movementPoints() ?? {}
+    const days = travelDays(path, max)
+    return days === null || max === undefined ? Number.POSITIVE_INFINITY : value + (days - 1) * max
+  }
+
   // What the whole of `path` costs the hero, over as many days as it takes.
   function routeCost(path) {
+    if (path.length > 1 && boardsOrLandsOn(path.at(-1))) {
+      return costOfBoardingOrLanding(path)
+    }
     return chargeSteps(path, Number.POSITIVE_INFINITY).reduce((sum, charge) => sum + charge, 0)
   }
 
@@ -262,7 +276,7 @@ export function createHeroRoutes({
   }
 
   function arrivalContext() {
-    return { state: getState(), heroId: routedHeroId(), definitions }
+    return { state: getState(), heroId: routedHeroId(), aboard: isHeroAboard(), definitions }
   }
 
   return {

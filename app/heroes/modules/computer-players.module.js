@@ -101,8 +101,8 @@ export const registerComputerPlayersModule = defineModule(
     let isExitToBeShown = false
     let exitShownTimer = null
 
-    // The routes of `heroId`, with `absentHeroId` taken off the map, or from `standingAt`: a tile
-    // and the movement points it has left there.
+    // The routes of `heroId`, with `absentHeroId` taken off the map, or from `standingAt`: a tile,
+    // the movement points it has left there and, for a crossing, whether it is in a boat.
     function routesOf(heroId, options = {}) {
       const forHero =
         (plan) =>
