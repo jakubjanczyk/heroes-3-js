@@ -237,11 +237,14 @@ function visitedTownBuildings(scenario, definitions) {
 // (a Tree of Knowledge's price, a Witch Hut's skill, this week's luck of a Fountain of Fortune),
 // the players whose heroes have been inside and whether any hero has this week.
 // A hero takes an object picked up, or one that stays on the map, from the tile next to it.
-function standingBeside({ pickedUp, standsBeside }) {
+function standingBeside({ pickedUp, standsBeside, visitedFromShore }) {
   if (pickedUp) {
     return { pickedUp: true, standsBeside: true }
   }
-  return standsBeside ? { standsBeside: true } : {}
+  if (!standsBeside) {
+    return {}
+  }
+  return visitedFromShore ? { standsBeside: true, visitedFromShore: true } : { standsBeside: true }
 }
 
 function sheltering({ sanctuary }) {
@@ -509,6 +512,10 @@ export function hasAnyoneBeenInside(state, entityId) {
 
 export function isStoodBeside(state, entityId) {
   return state.visitableObjects?.[entityId]?.standsBeside === true
+}
+
+export function isOpenToShore(state, entityId) {
+  return state.visitableObjects?.[entityId]?.visitedFromShore === true
 }
 
 export function isSanctuary(state, entityId) {

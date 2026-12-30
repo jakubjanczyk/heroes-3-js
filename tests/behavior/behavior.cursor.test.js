@@ -54,6 +54,15 @@ const gameDefinitions = {
       pickedUp: true,
       rewards: [{ type: 'resources', anyOf: ['WOOD_PILE'], amount: { min: 5, max: 5 } }],
       messages: { gives: 'You fish a crate out of the sea.' }
+    },
+    WRECK: {
+      name: 'Wreck',
+      footprint: [],
+      visits: 'always',
+      standsBeside: true,
+      visitedFromShore: true,
+      rewards: [{ type: 'resources', anyOf: ['WOOD_PILE'], amount: { min: 5, max: 5 } }],
+      messages: { gives: 'You search the wreck.' }
     }
   }
 }
@@ -538,6 +547,18 @@ describe('adventure map cursor behavior', () => {
       await hoverTile(user, 2, 0)
 
       expect(getMapCursor()).toBe('sail')
+    })
+
+    test('given a hero ashore when the mouse is over a bank on the water they can visit from there then the cursor is the rearing horse', async () => {
+      const { user } = await setupApp(
+        aScenario()
+          .withTerrain('ggw')
+          .withEntities(aHero(), aBonusObject().withType('WRECK').at(2, 0))
+      )
+
+      await hoverTile(user, 2, 0)
+
+      expect(getMapCursor()).toBe('visit')
     })
 
     test('given a hero in a boat when the mouse is over a monster on the water then the cursor is the crossed swords', async () => {
