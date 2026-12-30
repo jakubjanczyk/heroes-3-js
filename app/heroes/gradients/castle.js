@@ -43,16 +43,35 @@ function gradients(view, name, { season, ids } = {}) {
   return workerFor(view).request({ name, season, ids })
 }
 
-async function install(document) {
-  const view = document.defaultView
+const cardPreparations = new WeakMap()
+
+function castleSeason(view) {
   const params = new URLSearchParams(view.location.search)
-  const season = Math.max(0, ['day', 'sunset', 'winter'].indexOf(params.get('castle')))
-  const css = await gradients(view, 'castle', { season })
+  return Math.max(0, ['day', 'sunset', 'winter'].indexOf(params.get('castle')))
+}
+
+async function install(document, name = 'castle') {
+  const view = document.defaultView
+  const css = await gradients(view, name, { season: castleSeason(view) })
   await adopt(document, css)
 }
 
+export function prepareCastleCards(document) {
+  const view = document?.defaultView
+  if (!view?.Worker) return null
+  const previous = cardPreparations.get(document)
+  if (previous) return previous
+  const loading = install(document, 'castle-cards').catch((error) => {
+    cardPreparations.delete(document)
+    console.error(error)
+  })
+  cardPreparations.set(document, loading)
+  return loading
+}
+
 export function prepareCastle(document) {
-  if (!document.defaultView?.Worker) return null
+  const view = document?.defaultView
+  if (!view?.Worker) return null
   const previous = preparations.get(document)
   if (previous) return previous
   const painting = {
@@ -62,10 +81,12 @@ export function prepareCastle(document) {
     }
   }
   preparations.set(document, painting)
-  install(document).then(
+  install(document, 'castle').then(
     () => {
       painting.state = 'ready'
       painting.onLoad?.()
+      const defer = view.requestIdleCallback ?? ((fn) => view.setTimeout(fn, 50))
+      defer(() => prepareCastleCards(document))
     },
     (error) => {
       console.error(error)

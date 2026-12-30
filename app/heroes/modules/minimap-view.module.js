@@ -299,6 +299,20 @@ export const registerMinimapViewModule = defineModule(
       emit(APP_COMMAND_CAMERA_CENTER_ON_TILE, { tile })
     }
 
+    let lastViewportWidthPct = ''
+    let lastViewportHeightPct = ''
+
+    function setViewportSize(widthPct, heightPct) {
+      if (widthPct !== lastViewportWidthPct) {
+        lastViewportWidthPct = widthPct
+        setStyleVar(minimapViewport, '--minimap-viewport-width', widthPct)
+      }
+      if (heightPct !== lastViewportHeightPct) {
+        lastViewportHeightPct = heightPct
+        setStyleVar(minimapViewport, '--minimap-viewport-height', heightPct)
+      }
+    }
+
     function updateViewportBox(cameraUpdate) {
       if (!map || !minimapViewport || !cameraUpdate) {
         return
@@ -312,8 +326,7 @@ export const registerMinimapViewModule = defineModule(
       const mapPixelHeight = map.height * map.tileHeight
 
       if (mapPixelWidth <= 0 || mapPixelHeight <= 0 || viewportWidth <= 0 || viewportHeight <= 0) {
-        setStyleVar(minimapViewport, '--minimap-viewport-width', '0%')
-        setStyleVar(minimapViewport, '--minimap-viewport-height', '0%')
+        setViewportSize('0%', '0%')
         return
       }
 
@@ -322,6 +335,19 @@ export const registerMinimapViewModule = defineModule(
       const visibleStartX = clamp(-offsetX, 0, maxVisibleX)
       const visibleStartY = clamp(-offsetY, 0, maxVisibleY)
 
+      setViewportSize(
+        `${clamp((viewportWidth / mapPixelWidth) * 100, 0, 100)}%`,
+        `${clamp((viewportHeight / mapPixelHeight) * 100, 0, 100)}%`
+      )
+
+      const boxWidthPx = Math.min(viewportWidth, mapPixelWidth)
+      const boxHeightPx = Math.min(viewportHeight, mapPixelHeight)
+      setStyleVar(minimapViewport, '--minimap-viewport-x', `${(visibleStartX / boxWidthPx) * 100}%`)
+      setStyleVar(
+        minimapViewport,
+        '--minimap-viewport-y',
+        `${(visibleStartY / boxHeightPx) * 100}%`
+      )
       setStyleVar(
         minimapViewport,
         '--minimap-viewport-left',
@@ -331,16 +357,6 @@ export const registerMinimapViewModule = defineModule(
         minimapViewport,
         '--minimap-viewport-top',
         `${(visibleStartY / mapPixelHeight) * 100}%`
-      )
-      setStyleVar(
-        minimapViewport,
-        '--minimap-viewport-width',
-        `${clamp((viewportWidth / mapPixelWidth) * 100, 0, 100)}%`
-      )
-      setStyleVar(
-        minimapViewport,
-        '--minimap-viewport-height',
-        `${clamp((viewportHeight / mapPixelHeight) * 100, 0, 100)}%`
       )
     }
 

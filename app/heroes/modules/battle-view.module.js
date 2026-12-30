@@ -177,9 +177,14 @@ export const registerBattleViewModule = defineModule(
     const stackEffectsEndAt = new Map()
     let shown = null
     let reachableKeys = new Set()
+    let reachableKey = null
+    let highlightedHexes = []
+    let messagesKey = ''
     let wallsKey = ''
     let moatKey = ''
     let obstaclesKey = ''
+    let towersKey = ''
+    let breathTimer = null
     let hoveredHex = null
     // A tower's picture under the mouse: it stands over a hex that may be a wall's.
     let hoveredTower = null
@@ -764,13 +769,15 @@ export const registerBattleViewModule = defineModule(
     }
 
     function highlightHexes(highlighted) {
-      for (const row of hexes) {
-        for (const hexElement of row) {
-          const hex = readHex(hexElement)
-          hexElement.classList.toggle(
-            'battlefield__hex--highlighted',
-            highlighted.some((option) => isSameHex(option, hex))
-          )
+      for (const hexElement of highlightedHexes) {
+        hexElement.classList.remove('battlefield__hex--highlighted')
+      }
+      highlightedHexes = []
+      for (const hex of highlighted) {
+        const hexElement = hexElementAt(hex)
+        if (hexElement) {
+          hexElement.classList.add('battlefield__hex--highlighted')
+          highlightedHexes.push(hexElement)
         }
       }
     }
@@ -788,6 +795,11 @@ export const registerBattleViewModule = defineModule(
     }
 
     function showMessages(messages) {
+      const key = `${messages.length}:${messages.at(-1) ?? ''}`
+      if (key === messagesKey) {
+        return
+      }
+      messagesKey = key
       messageLog.replaceChildren(
         ...messages.map((message) => {
           const line = document.createElement('p')
@@ -852,6 +864,13 @@ export const registerBattleViewModule = defineModule(
       fillBattlefield(battlefield)
 
       gameShell.append(battleScreen)
+      if (typeof env.window?.Element?.prototype?.animate === 'function') {
+        breathTimer = env.window.setInterval(() => {
+          if (battlefield && !shown?.moving) {
+            battlefield.classList.toggle('battlefield--exhale')
+          }
+        }, 1600)
+      }
       emit(APP_UI_ADVENTURE_MAP_COVERED, {})
     }
 
@@ -966,17 +985,46 @@ export const registerBattleViewModule = defineModule(
       }
     }
 
+    function stackLooksSame(stack, before, battle, previous) {
+      return (
+        Boolean(before) &&
+        stack.count === before.count &&
+        stack.name === before.name &&
+        stack.spellBalance === before.spellBalance &&
+        Boolean(stack.petrified) === Boolean(before.petrified) &&
+        (stack.id === battle.activeStackId) === (stack.id === previous.activeStackId)
+      )
+    }
+
+    function stepMovingStack(stack, before) {
+      const elements = stackElements.get(stack.id)
+      if (!elements) return false
+      if (!isSameHex(before.hex, stack.hex)) {
+        placeStack(elements.stack, before.hex, stack.hex)
+      }
+      return true
+    }
+
+    function updateStack(stack, before, battle, previous, { midMove, reachedLater, teleported }) {
+      if (midMove && stackLooksSame(stack, before, battle, previous)) {
+        if (stepMovingStack(stack, before)) return
+      }
+      const shownStack = reachedLater.has(stack.id) && before ? before : stack
+      const from = teleported.has(stack.id) ? null : before?.hex
+      showStack(shownStack, { from, isActive: stack.id === battle.activeStackId })
+    }
+
     function showStacks(battle, previous) {
       removeGoneStacks(battle)
-      const reachedLater = stacksAChainReachesLater(battle.effects ?? [])
-      // A teleported stack is there at once, without walking.
-      const teleported = teleportedStacks(battle.effects ?? [])
+      const effects = battle.effects ?? []
+      const context = {
+        midMove: Boolean(battle.moving && previous && effects.length === 0),
+        reachedLater: stacksAChainReachesLater(effects),
+        teleported: teleportedStacks(effects)
+      }
       for (const stack of battle.stacks) {
         const before = previous?.stacks.find(({ id }) => id === stack.id)
-        showStack(reachedLater.has(stack.id) && before ? before : stack, {
-          from: teleported.has(stack.id) ? null : before?.hex,
-          isActive: stack.id === battle.activeStackId
-        })
+        updateStack(stack, before, battle, previous, context)
       }
     }
 
@@ -1026,6 +1074,9 @@ export const registerBattleViewModule = defineModule(
     }
 
     function showTowers(towers = [], activeTower = null) {
+      const key = `${activeTower?.tower ?? ''}:${JSON.stringify(towers)}`
+      if (key === towersKey) return
+      towersKey = key
       for (const element of battlefield.querySelectorAll('.battlefield__tower')) {
         element.remove()
       }
@@ -1094,6 +1145,19 @@ export const registerBattleViewModule = defineModule(
       })
     }
 
+    function showReachableHexes() {
+      const key = [...reachableKeys].join(',')
+      if (key === reachableKey) return
+      reachableKey = key
+      for (const row of hexes) {
+        for (const hexElement of row) {
+          const reachable = isReachable(readHex(hexElement))
+          hexElement.classList.toggle('battlefield__hex--reachable', reachable)
+          hexElement.setAttribute('aria-disabled', String(!reachable))
+        }
+      }
+    }
+
     function showBattle(battle) {
       if (!gameShell) {
         return
@@ -1121,14 +1185,7 @@ export const registerBattleViewModule = defineModule(
       showCatapultStone(battle.catapultStone)
       showTowerArrow(battle.towerArrow)
       showWallHits(battle.wallHits)
-
-      for (const row of hexes) {
-        for (const hexElement of row) {
-          const reachable = isReachable(readHex(hexElement))
-          hexElement.classList.toggle('battlefield__hex--reachable', reachable)
-          hexElement.setAttribute('aria-disabled', String(!reachable))
-        }
-      }
+      showReachableHexes()
 
       showMessages(battle.messages)
       for (const effect of battle.effects ?? []) {
@@ -1396,6 +1453,8 @@ export const registerBattleViewModule = defineModule(
         return
       }
 
+      clearInterval(breathTimer)
+      breathTimer = null
       closeCreatureWindow()
       creatureDialog?.close()
       creatureDialog = null
@@ -1411,9 +1470,13 @@ export const registerBattleViewModule = defineModule(
       stackEffectsEndAt.clear()
       shown = null
       reachableKeys = new Set()
+      reachableKey = null
+      highlightedHexes = []
+      messagesKey = ''
       wallsKey = ''
       moatKey = ''
       obstaclesKey = ''
+      towersKey = ''
       hoveredHex = null
       hoveredTower = null
       pointer = null
@@ -1738,6 +1801,8 @@ export const registerBattleViewModule = defineModule(
         }))
       ],
       dispose: () => {
+        clearInterval(breathTimer)
+        breathTimer = null
         battleScreen?.remove()
         battleScreen = null
       }

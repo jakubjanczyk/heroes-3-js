@@ -84,14 +84,24 @@
   height: 43px;
   transform-origin: bottom;
 }
-@keyframes creature-watch {
+@keyframes creature-watch-hide {
   0%,
   86%,
   100% {
-    --pose: 0;
+    opacity: 1;
   }
   70% {
-    --pose: 7;
+    opacity: 0;
+  }
+}
+@keyframes creature-watch-show {
+  0%,
+  86%,
+  100% {
+    opacity: 0;
+  }
+  70% {
+    opacity: 1;
   }
 }
 .has-creature-art {
@@ -303,6 +313,12 @@
   filter: grayscale(0.45) brightness(0.7);
   inset-block-end: 12%;
 }
+.battle-stack--dead .creature-art__sprite[data-strip]::before {
+  display: block;
+}
+.battle-stack--dead .creature-art__sprite[data-strip] > .creature-art__strip {
+  display: none;
+}
 @media (prefers-reduced-motion: no-preference) {
   /* When the wings share layers, isolate the changing poses underneath so
      one creature turning does not repaint its neighbours. */
@@ -315,7 +331,11 @@
   .battle-stack:not(.battle-stack--dead, .battle-stack--petrified, [data-travelling])
     .creature-art--battle {
     transform-origin: 50% 100%;
-    animation: creature-breathe 3.2s steps(2) infinite;
+  }
+  .battlefield--exhale
+    .battle-stack:not(.battle-stack--dead, .battle-stack--petrified, [data-travelling])
+    .creature-art--battle {
+    transform: scaleY(0.965);
   }
   .battle-stack--dead .creature-art {
     animation: creature-fall 260ms ease-in;
@@ -327,26 +347,20 @@
     rotate: -10deg;
   }
 }
-@keyframes creature-breathe {
-  0%,
-  100% {
-    transform: none;
-  }
-  50% {
-    transform: scaleY(0.965);
-  }
-}
 
 .battle-stack[data-travelling] {
   z-index: 3;
-  will-change: translate;
+  will-change: transform;
+}
+.battle-stack[data-travelling] .creature-art {
+  will-change: transform;
 }
 .battle-stack--active .has-creature-art {
   outline: none;
   animation: none;
 }
 .battle-stack--active:not([data-travelling]) .creature-art {
-  filter: drop-shadow(0 0 2px gold) drop-shadow(0 0 1px #fff4ad);
+  filter: drop-shadow(0 0 2px gold);
 }
 
 /* Recruitment has room for a three-times scale sprite above the nameplate. */
@@ -657,29 +671,21 @@
 @media (prefers-reduced-motion: no-preference) {
   .entity[data-sprite="windmill"][data-nearby]::after {
     animation: turn-sails 9s linear infinite;
+    will-change: transform;
   }
 }
 @keyframes turn-sails {
   to {
-    rotate: 1turn;
+    transform: rotate(1turn);
   }
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .battle-stack:not(.battle-stack--dead, .battle-stack--petrified, [data-travelling])
-    [data-creature-art="pikeman"] {
-    animation: pikeman-idle 2.8s ease-in-out infinite;
-  }
   .creature-art--recruit[data-creature-art="pikeman"] .creature-art__sprite {
     animation: pikeman-shift 3.2s ease-in-out infinite;
   }
   .creature-art--recruit[data-creature-art="pikeman"] .creature-art__strip {
     animation: pikeman-drill 3.2s steps(1) infinite;
-  }
-}
-@keyframes pikeman-idle {
-  50% {
-    transform: translateY(-1%);
   }
 }
 @keyframes pikeman-drill {

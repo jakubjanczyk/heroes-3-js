@@ -81,6 +81,8 @@ export function createBusDevPanel({ document, maxEntries = 120 } = {}) {
   list.className = 'bus-dev-panel__list'
 
   let totalEvents = 0
+  const buffered = []
+  let toggleTimer = null
 
   function updateCounter() {
     counter.textContent = `Events: ${totalEvents}`
@@ -91,33 +93,15 @@ export function createBusDevPanel({ document, maxEntries = 120 } = {}) {
     toggle.textContent = `${label} (${totalEvents})`
   }
 
-  root.addEventListener('toggle', () => {
-    updateToggleText()
-  })
+  function scheduleToggleText() {
+    if (toggleTimer) return
+    toggleTimer = setTimeout(() => {
+      toggleTimer = null
+      updateToggleText()
+    }, 250)
+  }
 
-  clearButton.addEventListener('click', () => {
-    totalEvents = 0
-    list.replaceChildren()
-    updateCounter()
-    updateToggleText()
-  })
-
-  updateCounter()
-  updateToggleText()
-  header.append(title, counter, clearButton)
-  body.append(tools, header, list)
-  root.append(toggle, body)
-  document.body.append(root)
-
-  function log(entry) {
-    if (entry?.action !== 'emit') {
-      return
-    }
-
-    totalEvents += 1
-    updateCounter()
-    updateToggleText()
-
+  function renderEntry(entry) {
     const row = document.createElement('li')
     const kind = getEventKind(entry.type)
     row.className = `bus-dev-panel__event bus-dev-panel__event--${kind}`
@@ -143,8 +127,69 @@ export function createBusDevPanel({ document, maxEntries = 120 } = {}) {
 
     meta.append(kindBadge, typeLabel, subscribers)
     row.append(meta, detail)
-    list.prepend(row)
+    return row
+  }
 
+  function flushBuffered() {
+    if (buffered.length === 0) return
+    const fragment = document.createDocumentFragment()
+    for (let i = buffered.length - 1; i >= 0; i -= 1) {
+      fragment.append(renderEntry(buffered[i]))
+    }
+    buffered.length = 0
+    list.prepend(fragment)
+    while (list.children.length > maxEntries) {
+      list.removeChild(list.lastChild)
+    }
+  }
+
+  root.addEventListener('toggle', () => {
+    clearTimeout(toggleTimer)
+    toggleTimer = null
+    if (root.open) {
+      flushBuffered()
+      updateCounter()
+    }
+    updateToggleText()
+  })
+
+  clearButton.addEventListener('click', () => {
+    clearTimeout(toggleTimer)
+    toggleTimer = null
+    totalEvents = 0
+    buffered.length = 0
+    list.replaceChildren()
+    updateCounter()
+    updateToggleText()
+  })
+
+  updateCounter()
+  updateToggleText()
+  header.append(title, counter, clearButton)
+  body.append(tools, header, list)
+  root.append(toggle, body)
+  document.body.append(root)
+
+  function log(entry) {
+    if (entry?.action !== 'emit') {
+      return
+    }
+
+    totalEvents += 1
+    if (!root.open) {
+      buffered.push({
+        type: entry.type,
+        subscribers: entry.subscribers,
+        detail: entry.detail
+      })
+      if (buffered.length > maxEntries) buffered.shift()
+      scheduleToggleText()
+      return
+    }
+
+    updateCounter()
+    updateToggleText()
+    list.prepend(renderEntry(entry))
     while (list.children.length > maxEntries) {
       list.removeChild(list.lastChild)
     }
@@ -172,6 +217,8 @@ export function createBusDevPanel({ document, maxEntries = 120 } = {}) {
     log,
     addToggle,
     destroy() {
+      clearTimeout(toggleTimer)
+      toggleTimer = null
       root.remove()
     }
   }

@@ -1,3 +1,4 @@
+import { prepareCastleCards } from '../gradients/castle.js'
 import { cardTiles, foreground, sites } from './castle-sites.js'
 
 // The ends of each span lie inside both versions of the towers.
@@ -134,6 +135,7 @@ function placeBuilding(element, art) {
 }
 
 export function castlePortrait(document, site) {
+  prepareCastleCards(document)
   const view = document.createElement('span')
   view.className = 'castle-backdrop'
   const layer = (id) => placeBuilding(document.createElement('span'), id)

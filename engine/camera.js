@@ -1,13 +1,21 @@
 import { getMapCenteredOrigin, getTileCenter, getViewportCenter } from './layers/layout.js'
 import { clamp } from './math-utils.js'
 
-export function createCamera({ viewport, map }) {
+export function createCamera({ viewport, map, getViewportSize = null }) {
   let x = 0
   let y = 0
   let panX = 0
   let panY = 0
   let followTileGetter = null
   let followLocked = false
+
+  function readViewportSize() {
+    const provided = getViewportSize?.()
+    if (provided && provided.width > 0 && provided.height > 0) {
+      return provided
+    }
+    return { width: viewport.clientWidth ?? 0, height: viewport.clientHeight ?? 0 }
+  }
 
   function getAxisBounds(viewportSize, mapSize, originOffset) {
     const anchor = -originOffset
@@ -22,8 +30,7 @@ export function createCamera({ viewport, map }) {
   }
 
   function getClampedTranslation(nextX, nextY) {
-    const viewportWidth = viewport.clientWidth ?? 0
-    const viewportHeight = viewport.clientHeight ?? 0
+    const { width: viewportWidth, height: viewportHeight } = readViewportSize()
     const origin = getMapCenteredOrigin({
       width: viewportWidth,
       height: viewportHeight,
@@ -64,8 +71,7 @@ export function createCamera({ viewport, map }) {
   }
 
   function getCenteredTranslationForTile(tile) {
-    const viewportWidth = viewport.clientWidth
-    const viewportHeight = viewport.clientHeight
+    const { width: viewportWidth, height: viewportHeight } = readViewportSize()
     const origin = getMapCenteredOrigin({
       width: viewportWidth,
       height: viewportHeight,
