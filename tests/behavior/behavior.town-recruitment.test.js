@@ -56,6 +56,14 @@ const gameDefinitions = {
   buildings: readGameData('buildings.json')
 }
 
+const definitionsWithDearerPikemen = {
+  ...gameDefinitions,
+  monsters: {
+    ...gameDefinitions.monsters,
+    PIKEMAN: { ...gameDefinitions.monsters.PIKEMAN, cost: { GOLD_PILE: 100 } }
+  }
+}
+
 const GUARDHOUSE = ['FORT', 'GUARDHOUSE']
 const FULL_GARRISON = [
   'ARCHER',
@@ -562,6 +570,18 @@ describe('town recruitment behavior', () => {
       expectResourceTotal('Gold', 9700)
       await openRecruitWindow(userAfterReload, 'Pikemen')
       expect(readAvailable()).toBe(9)
+    })
+
+    test("given recruits bought before their creature's price changed when the page reloads then the resources are what was left after paying the old price", async () => {
+      const eventLog = createMemoryEventLog()
+      const { user } = await startInWhitemoon(aRecruitingScenario(), { eventLog })
+      await recruitInTown(user, 'Pikemen', { count: 5 })
+
+      await setupApp(aRecruitingScenario().withDefinitions(definitionsWithDearerPikemen), {
+        eventLog
+      })
+
+      expectResourceTotal('Gold', 9700)
     })
 
     test("after a new week, the creatures available still include that week's", async () => {

@@ -4,6 +4,9 @@ import { describe, expect, test } from 'vitest'
 import {
   closeInteractionModal,
   expectResourceTotal,
+  getTownInfoBox,
+  getTownInTownList,
+  readArmySlots,
   readMessage,
   readTownList
 } from './adventure-panels.utils.js'
@@ -319,6 +322,20 @@ describe('kingdom overview towns behavior', () => {
 
       expect(readGarrisonInTownRow(CAVERN)[0]).toBe('Archers 3')
       expect(readCreaturesForHireInTownRow(CAVERN)[7]).toBe(`Archers ${ARCHERS_GROWTH - 3}`)
+    })
+
+    test('given a selected town when the player recruits for it in the overview and closes it then the info box shows the recruits in the garrison', async () => {
+      const { user } = await startOnTownsOfOverview(christian(), withGuardhouse(whitemoon()))
+      await closeKingdomOverview(user)
+      await user.click(getTownInTownList(WHITEMOON))
+      await openKingdomOverview(user)
+      await clickCreatureForHireInTownRow(user, WHITEMOON, 'Pikemen')
+      dragRecruitSlider(3)
+      await recruit(user)
+
+      await closeKingdomOverview(user)
+
+      expect(readArmySlots(getTownInfoBox(), 'Garrison')[0]).toBe('Pikemen 3')
     })
 
     test('Escape closes the recruit window and leaves the overview open', async () => {

@@ -101,6 +101,14 @@ const describedDefinitions = {
   }
 }
 
+const definitionsWithDearerTavern = {
+  ...gameDefinitions,
+  buildings: {
+    ...gameDefinitions.buildings,
+    TAVERN: { ...gameDefinitions.buildings.TAVERN, cost: { WOOD_PILE: 7, GOLD_PILE: 900 } }
+  }
+}
+
 const aDescribedTownScenario = ({ whitemoon = aWhitemoon() } = {}) =>
   aTownScenario({ whitemoon }).withDefinitions(describedDefinitions)
 
@@ -526,6 +534,18 @@ describe('town buildings behavior', () => {
       await buildInTown(user, 'Tavern')
 
       await setupApp(scenario, { eventLog })
+
+      expectResourceTotal('Wood', 15)
+      expectResourceTotal('Gold', 1500)
+    })
+
+    test('given a building built before its price changed when the page reloads then the resources are what was left after paying the old price', async () => {
+      const eventLog = createMemoryEventLog()
+      const scenario = aTownScenario().withStartingResources({ WOOD_PILE: 20, GOLD_PILE: 2000 })
+      const { user } = await setupAppInWhitemoon(scenario, { eventLog })
+      await buildInTown(user, 'Tavern')
+
+      await setupApp(scenario.withDefinitions(definitionsWithDearerTavern), { eventLog })
 
       expectResourceTotal('Wood', 15)
       expectResourceTotal('Gold', 1500)
