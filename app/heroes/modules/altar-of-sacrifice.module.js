@@ -1,17 +1,24 @@
 import {
   artifactsForAltar,
+  creaturesForAltar,
   maySacrificeArtifacts,
-  sacrificeArtifacts
+  maySacrificeCreatures,
+  sacrificeArtifacts,
+  sacrificeCreatures
 } from '../../../game/heroes/altar-of-sacrifice.js'
+import { describeCreatureWindows } from '../../../game/heroes/creature-window.js'
 import { experienceToNextLevel } from '../../../game/heroes/hero-experience.js'
+import { learningPercentOf } from '../../../game/heroes/secondary-skills.js'
 import { heroById } from '../../../game/heroes/state/hero-details.js'
 import { heroIdAt, heroOwner, viewingPlayer } from '../../../game/state/queries.js'
 import { APP_FACT_WORLD_READY } from '../../events.js'
 import { defineModule } from '../../modules/shared/module-runtime.js'
 import {
+  APP_COMMAND_ALTAR_CREATURES_SACRIFICE_REQUESTED,
   APP_COMMAND_ALTAR_SACRIFICE_REQUESTED,
   APP_COMMAND_HERO_EXPERIENCE_GAIN_REQUESTED,
   APP_COMMAND_MARKETPLACE_OPEN_REQUESTED,
+  APP_FACT_HERO_ARMY_CHANGED,
   APP_FACT_HERO_ARTIFACTS_CHANGED,
   APP_UI_ALTAR_UPDATED
 } from '../events.js'
@@ -27,8 +34,17 @@ export const registerAltarOfSacrificeModule = defineModule(
       if (!heroId || heroOwner(current, heroId) !== viewingPlayer(current)) {
         return null
       }
-      const hero = heroById(current, heroId)
-      return hero && maySacrificeArtifacts(hero, definitions) ? hero : null
+      return heroById(current, heroId)
+    }
+
+    function creaturesOffer(hero) {
+      const windows = describeCreatureWindows({ stacks: hero.army, hero, definitions })
+      return {
+        learningPercent: learningPercentOf(hero),
+        stacks: creaturesForAltar(hero, definitions).map(
+          (stack, slot) => stack && { ...stack, creatureWindow: windows[slot] }
+        )
+      }
     }
 
     function show(entityId) {
@@ -40,22 +56,40 @@ export const registerAltarOfSacrificeModule = defineModule(
         entityId,
         heroName: hero.name,
         experienceToNextLevel: experienceToNextLevel(hero.experience),
-        artifacts: artifactsForAltar(hero, definitions)
+        artifacts: maySacrificeArtifacts(hero, definitions)
+          ? artifactsForAltar(hero, definitions)
+          : null,
+        creatures: maySacrificeCreatures(hero, definitions) ? creaturesOffer(hero) : null
       })
     }
 
-    function sacrifice({ entityId, places }) {
-      const hero = visitorOf(entityId)
-      const sacrificed = hero && sacrificeArtifacts(hero, places, definitions)
-      if (!sacrificed) {
-        return
-      }
-      emit(APP_FACT_HERO_ARTIFACTS_CHANGED, { heroId: hero.id, artifacts: sacrificed.artifacts })
-      emit(APP_COMMAND_HERO_EXPERIENCE_GAIN_REQUESTED, {
-        heroId: hero.id,
-        amount: sacrificed.experience
-      })
+    function gainExperience(entityId, heroId, amount) {
+      emit(APP_COMMAND_HERO_EXPERIENCE_GAIN_REQUESTED, { heroId, amount })
       show(entityId)
+    }
+
+    function giveUpArtifacts({ entityId, places }) {
+      const hero = visitorOf(entityId)
+      const sacrificed =
+        hero &&
+        maySacrificeArtifacts(hero, definitions) &&
+        sacrificeArtifacts(hero, places, definitions)
+      if (sacrificed) {
+        emit(APP_FACT_HERO_ARTIFACTS_CHANGED, { heroId: hero.id, artifacts: sacrificed.artifacts })
+        gainExperience(entityId, hero.id, sacrificed.experience)
+      }
+    }
+
+    function giveUpCreatures({ entityId, counts }) {
+      const hero = visitorOf(entityId)
+      const sacrificed =
+        hero &&
+        maySacrificeCreatures(hero, definitions) &&
+        sacrificeCreatures(hero, counts, definitions)
+      if (sacrificed) {
+        emit(APP_FACT_HERO_ARMY_CHANGED, { heroId: hero.id, army: sacrificed.army })
+        gainExperience(entityId, hero.id, sacrificed.experience)
+      }
     }
 
     return {
@@ -79,7 +113,11 @@ export const registerAltarOfSacrificeModule = defineModule(
         },
         {
           type: APP_COMMAND_ALTAR_SACRIFICE_REQUESTED,
-          handler: (event) => sacrifice(event.detail)
+          handler: (event) => giveUpArtifacts(event.detail)
+        },
+        {
+          type: APP_COMMAND_ALTAR_CREATURES_SACRIFICE_REQUESTED,
+          handler: (event) => giveUpCreatures(event.detail)
         }
       ]
     }
@@ -90,11 +128,13 @@ export const registerAltarOfSacrificeModule = defineModule(
     consumes: [
       APP_FACT_WORLD_READY,
       APP_COMMAND_MARKETPLACE_OPEN_REQUESTED,
-      APP_COMMAND_ALTAR_SACRIFICE_REQUESTED
+      APP_COMMAND_ALTAR_SACRIFICE_REQUESTED,
+      APP_COMMAND_ALTAR_CREATURES_SACRIFICE_REQUESTED
     ],
     produces: [
       APP_UI_ALTAR_UPDATED,
       APP_FACT_HERO_ARTIFACTS_CHANGED,
+      APP_FACT_HERO_ARMY_CHANGED,
       APP_COMMAND_HERO_EXPERIENCE_GAIN_REQUESTED
     ]
   }

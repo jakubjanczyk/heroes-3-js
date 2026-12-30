@@ -1,4 +1,3 @@
-import { ALTAR_CAPACITY } from '../../../game/heroes/altar-of-sacrifice.js'
 import {
   APP_UI_ADVENTURE_MAP_COVERED,
   APP_UI_ADVENTURE_MAP_UNCOVERED,
@@ -6,12 +5,14 @@ import {
 } from '../../events.js'
 import { defineModule } from '../../modules/shared/module-runtime.js'
 import {
+  APP_COMMAND_ALTAR_CREATURES_SACRIFICE_REQUESTED,
   APP_COMMAND_ALTAR_SACRIFICE_REQUESTED,
   APP_COMMAND_MARKETPLACE_OPEN_REQUESTED,
   APP_FACT_HERO_SECONDARY_SKILL_LEARNED,
   APP_UI_ALTAR_UPDATED
 } from '../events.js'
-import { renderDescriptionPopup } from '../presentation/artifacts.js'
+import { createAltarArtifacts } from '../presentation/altar-artifacts.js'
+import { createAltarCreatures } from '../presentation/altar-creatures.js'
 import { showCreatureWindowUnder } from '../presentation/creature-window.js'
 import { createHoldPopup } from '../presentation/hold-popup.js'
 
@@ -24,7 +25,15 @@ export const registerAltarOfSacrificeViewModule = defineModule(
     let backdrop = null
     let popup = null
     let view = null
-    let placed = []
+    const contents = {
+      artifacts: createAltarArtifacts({
+        document,
+        onRefused: () => emit(APP_UI_NOTICE_OPENED, { title: null, message: CANNOT_SACRIFICE })
+      }),
+      creatures: createAltarCreatures({ document })
+    }
+    let shown = null
+    let content = null
     const holdPopup = createHoldPopup({
       window: env.window,
       longPressMs: config?.longPressMs ?? 500,
@@ -34,56 +43,34 @@ export const registerAltarOfSacrificeViewModule = defineModule(
 
     const part = (name) => backdrop.querySelector(`[data-altar="${name}"]`)
 
-    function artifactItem(artifact) {
-      const item = document.createElement('li')
-      const button = document.createElement('button')
-      button.type = 'button'
-      button.className = 'altar__artifact'
-      button.dataset.artifactIndex = String(view.artifacts.indexOf(artifact))
-      const name = document.createElement('span')
-      name.className = 'altar__artifact-name'
-      name.textContent = artifact.name
-      const experience = document.createElement('span')
-      experience.textContent = artifact.experience ? `${artifact.experience} exp` : ''
-      button.setAttribute(
-        'aria-label',
-        [artifact.name, experience.textContent].filter(Boolean).join(', ')
-      )
-      button.append(name, experience)
-      item.append(button)
-      return item
-    }
-
-    function emptyPlace() {
-      const item = document.createElement('li')
-      item.className = 'altar__artifact altar__artifact--empty'
-      item.setAttribute('aria-hidden', 'true')
-      return item
+    function show(name) {
+      shown = name
+      content = contents[name]
+      content.open(view)
+      for (const element of backdrop.querySelectorAll('[data-altar-content]')) {
+        element.hidden = element.dataset.altarContent !== name
+      }
+      const isEither = Boolean(view.artifacts && view.creatures)
+      part('to-artifacts').hidden = !isEither || name === 'artifacts'
+      part('to-creatures').hidden = !isEither || name === 'creatures'
+      render()
     }
 
     function render() {
-      const total = placed.reduce((sum, { experience }) => sum + experience, 0)
-      const heroTitle = `${view.heroName}'s Artifacts`
-      part('hero-title').textContent = heroTitle
-      part('hero').setAttribute('aria-label', heroTitle)
-      part('hero').replaceChildren(
-        ...view.artifacts.filter((artifact) => !placed.includes(artifact)).map(artifactItem)
-      )
-      part('altar').replaceChildren(
-        ...placed.map(artifactItem),
-        ...Array.from({ length: ALTAR_CAPACITY - placed.length }, emptyPlace)
-      )
+      const total = content.total()
+      content.render(part)
       part('next-level').textContent = String(view.experienceToNextLevel)
       part('total').textContent = String(total)
-      backdrop.querySelector('[data-altar-action="sacrifice"]').disabled = placed.length === 0
+      backdrop.querySelector('[data-altar-action="sacrifice"]').disabled = total === 0
     }
+
+    const firstContent = () => (view.artifacts ? 'artifacts' : 'creatures')
 
     function open(detail) {
       if (!gameShell) {
         return
       }
       view = detail
-      placed = []
       if (!backdrop) {
         backdrop = document
           .getElementById('altar-of-sacrifice-template')
@@ -95,7 +82,7 @@ export const registerAltarOfSacrificeViewModule = defineModule(
         backdrop.querySelector('.altar').focus()
         emit(APP_UI_ADVENTURE_MAP_COVERED, {})
       }
-      render()
+      show(view[shown] ? shown : firstContent())
     }
 
     function close() {
@@ -103,42 +90,20 @@ export const registerAltarOfSacrificeViewModule = defineModule(
       backdrop.remove()
       backdrop = null
       view = null
+      shown = null
       emit(APP_UI_ADVENTURE_MAP_UNCOVERED, {})
     }
 
-    function place(artifacts) {
-      const added = artifacts.filter(
-        (artifact) => artifact.experience && !placed.includes(artifact)
-      )
-      placed = [...placed, ...added].slice(0, ALTAR_CAPACITY)
-      render()
+    function sacrifice() {
+      const { type, detail } = content.sacrificeRequest()
+      emit(type, detail)
     }
 
-    function move(artifact) {
-      if (placed.includes(artifact)) {
-        placed = placed.filter((candidate) => candidate !== artifact)
-        render()
-      } else if (artifact.experience) {
-        place([artifact])
-      } else {
-        emit(APP_UI_NOTICE_OPENED, { title: null, message: CANNOT_SACRIFICE })
-      }
-    }
-
-    const actions = {
-      all: () => place(view.artifacts),
-      backpack: () => place(view.artifacts.filter((artifact) => !artifact.place.slot)),
-      sacrifice: () =>
-        emit(APP_COMMAND_ALTAR_SACRIFICE_REQUESTED, {
-          entityId: view.entityId,
-          places: placed.map((artifact) => artifact.place)
-        }),
-      done: close
-    }
-
-    function artifactAt(target) {
-      const button = backdrop?.contains(target) && target.closest('[data-artifact-index]')
-      return button ? view.artifacts[Number(button.dataset.artifactIndex)] : null
+    const windowActions = {
+      sacrifice,
+      done: close,
+      'to-artifacts': () => show('artifacts'),
+      'to-creatures': () => show('creatures')
     }
 
     function onClick(event) {
@@ -146,26 +111,34 @@ export const registerAltarOfSacrificeViewModule = defineModule(
         return
       }
       event.stopPropagation()
-      const artifact = artifactAt(event.target)
       const action = event.target.closest('[data-altar-action]')?.dataset.altarAction
-      if (artifact) {
-        move(artifact)
-      } else if (action) {
-        actions[action]()
+      if (windowActions[action]) {
+        windowActions[action]()
+        return
+      }
+      if (action) {
+        content.actions[action]()
+      } else {
+        content.click(event.target)
+      }
+      render()
+    }
+
+    function onInput(event) {
+      if (backdrop?.contains(event.target)) {
+        content.slide(Number(event.target.value))
+        render()
       }
     }
 
     function openPopup(target) {
-      const artifact = artifactAt(target)
-      if (!artifact) {
+      const found = content.popupAt(target)
+      if (!found) {
         return false
       }
       closePopup()
-      popup = renderDescriptionPopup(document, {
-        title: artifact.name,
-        description: artifact.description
-      })
-      showCreatureWindowUnder(gameShell, target.closest('[data-artifact-index]'), popup)
+      popup = found.popup
+      showCreatureWindowUnder(gameShell, found.source, popup)
       return true
     }
 
@@ -178,7 +151,7 @@ export const registerAltarOfSacrificeViewModule = defineModule(
       subscriptions: [
         { type: APP_UI_ALTAR_UPDATED, handler: (event) => open(event.detail) },
         {
-          // Learning raises what every artifact gives.
+          // Learning raises what every sacrifice gives.
           type: APP_FACT_HERO_SECONDARY_SKILL_LEARNED,
           handler: () => {
             if (view) {
@@ -189,6 +162,7 @@ export const registerAltarOfSacrificeViewModule = defineModule(
       ],
       domSubscriptions: [
         { target: gameShell, type: 'click', handler: onClick },
+        { target: gameShell, type: 'input', handler: onInput },
         ...holdPopup.windowSubscriptions
       ],
       dispose: () => {
@@ -203,6 +177,7 @@ export const registerAltarOfSacrificeViewModule = defineModule(
     phase: 'view',
     consumes: [APP_UI_ALTAR_UPDATED, APP_FACT_HERO_SECONDARY_SKILL_LEARNED],
     produces: [
+      APP_COMMAND_ALTAR_CREATURES_SACRIFICE_REQUESTED,
       APP_COMMAND_ALTAR_SACRIFICE_REQUESTED,
       APP_COMMAND_MARKETPLACE_OPEN_REQUESTED,
       APP_UI_ADVENTURE_MAP_COVERED,

@@ -1019,6 +1019,54 @@ export async function liftFinger(user) {
   await user.pointer({ keys: '[/TouchA]' })
 }
 
+const CREATURES_BESIDE_ALTAR = /'s Creatures$/
+
+function getAltarStacks(side) {
+  return within(within(getAltar()).getByRole('list', { name: side })).queryAllByRole('button')
+}
+
+const readAltarStacks = (side) =>
+  getAltarStacks(side).map((button) => button.getAttribute('aria-label'))
+
+// The hero's stacks as "<creatures> <count>".
+export function readCreaturesBesideAltar() {
+  return readAltarStacks(CREATURES_BESIDE_ALTAR)
+}
+
+// The stacks on the altar as "<creatures> <count>, <experience> exp".
+export function readCreaturesOnAltar() {
+  return readAltarStacks(ALTAR_SIDE)
+}
+
+function getStackAtAltar(name) {
+  return [...getAltarStacks(CREATURES_BESIDE_ALTAR), ...getAltarStacks(ALTAR_SIDE)].find((button) =>
+    button.getAttribute('aria-label').startsWith(name)
+  )
+}
+
+export async function pickStackAtAltar(user, name) {
+  await user.click(getStackAtAltar(name))
+}
+
+export async function putCreaturesOnAltar(user, name, count) {
+  await pickStackAtAltar(user, name)
+  fireEvent.input(within(getAltar()).getByRole('slider', { name: `Sacrifice ${name}` }), {
+    target: { value: String(count) }
+  })
+}
+
+export async function holdRightButtonOnStackAtAltar(user, name) {
+  await user.pointer({ keys: '[MouseRight>]', target: getStackAtAltar(name) })
+}
+
+export async function pressStackAtAltar(user, name) {
+  await user.pointer({ keys: '[TouchA>]', target: getStackAtAltar(name) })
+}
+
+export function queryAltarButton(name) {
+  return within(getAltar()).queryByRole('button', { name })
+}
+
 export function readAltarTotal() {
   return within(getAltar()).getByLabelText('Total experience on the Altar').textContent
 }

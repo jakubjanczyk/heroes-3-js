@@ -762,16 +762,28 @@
             <ul class="altar__artifacts" data-altar="hero"></ul>
           </div>
           <div class="altar__half">
-            <h3 class="altar__subtitle">Sacrifice artifacts for experience</h3>
+            <h3 class="altar__subtitle" data-altar="altar-title"></h3>
             <ul class="altar__artifacts" data-altar="altar" aria-label="Altar"></ul>
+          </div>
+          <div class="altar__slider" data-altar="slider-row" data-altar-content="creatures">
+            <span id="altar-slider-label" data-altar="slider-label"></span>
+            <div class="count-slider">
+              <button class="count-slider__arrow" type="button" data-altar-action="fewer" aria-label="Fewer" title="Fewer">&#9664;</button>
+              <input class="count-slider__range" type="range" min="0" max="0" step="1" value="0" data-altar="slider" aria-labelledby="altar-slider-label" />
+              <button class="count-slider__arrow" type="button" data-altar-action="more" aria-label="More" title="More">&#9654;</button>
+            </div>
+            <button class="building-window__button altar__button" type="button" data-altar-action="max">Max</button>
           </div>
           <dl class="altar__experience">
             <div><dt id="altar-next-level">Experience needed to reach next level</dt><dd data-altar="next-level" aria-labelledby="altar-next-level"></dd></div>
             <div><dt id="altar-total">Total experience on the Altar</dt><dd data-altar="total" aria-labelledby="altar-total"></dd></div>
           </dl>
           <div class="altar__buttons">
-            <button class="building-window__button altar__button" type="button" data-altar-action="all">All artifacts</button>
-            <button class="building-window__button altar__button" type="button" data-altar-action="backpack">Backpack</button>
+            <button class="building-window__button altar__button" type="button" data-altar-content="artifacts" data-altar-action="all-artifacts">All artifacts</button>
+            <button class="building-window__button altar__button" type="button" data-altar-content="artifacts" data-altar-action="backpack">Backpack</button>
+            <button class="building-window__button altar__button" type="button" data-altar-content="creatures" data-altar-action="all-creatures">All creatures</button>
+            <button class="building-window__button altar__button" type="button" data-altar="to-creatures" data-altar-action="to-creatures">Creatures</button>
+            <button class="building-window__button altar__button" type="button" data-altar="to-artifacts" data-altar-action="to-artifacts">Artifacts</button>
             <button class="building-window__button altar__button" type="button" data-altar-action="sacrifice">Sacrifice</button>
             <button class="building-window__button" type="button" data-altar-action="done" aria-label="Done" aria-keyshortcuts="Enter Escape" title="Done (Enter)">
               <svg class="town-hall__check" viewBox="0 0 24 16" aria-hidden="true"><path d="M5 8.5 L9.5 13 L19 3" /></svg>

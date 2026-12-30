@@ -1390,9 +1390,9 @@ The Marketplace and the Trading Post first, then the services one part each. See
 - [x] 7.16.7 **Refugee Camp**: any visiting hero can hire one kind of creature, picked at random each week, as many as its weekly growth, at a town's price; see `docs/notes/2026-12-21-refugee-camp.md`
 - [x] 7.16.9 **Den of Thieves**: tells the hero of its secret entrance, then opens the Thieves' Guild screen (8.1) with every row filled in, as with five Taverns; see `docs/notes/2026-12-21-den-of-thieves.md`
 - [x] 7.16.8 **Sanctuary**: a hero standing in it can't be attacked by enemy heroes; see `docs/notes/2026-12-21-sanctuary.md`
-- [ ] 7.16.10 **Altar of Sacrifice**: trades artifacts or creatures for experience, by the hero's alignment, in two parts; see `docs/notes/2026-12-21-altar-of-sacrifice.md`
+- [x] 7.16.10 **Altar of Sacrifice**: trades artifacts or creatures for experience, by the hero's alignment, in two parts; see `docs/notes/2026-12-21-altar-of-sacrifice.md`
   - [x] 7.16.10a Artifacts: the altar on the map, and its window where good and neutral heroes give up artifacts for 1000 to 6000 experience each
-  - [ ] 7.16.10b Creatures: evil and neutral heroes give up creatures for experience by their AI value; neutral heroes switch between the two windows
+  - [x] 7.16.10b Creatures: evil and neutral heroes give up creatures for experience by their AI value; neutral heroes switch between the two windows
 - [x] 7.16.5 **War Machine Factory**: a visiting hero is asked whether to buy war machines, then the recruit window offers the Ballista, the First Aid Tent and the Ammo Cart, one of each the hero lacks, at the Blacksmith's prices; see `docs/notes/2026-11-26-trading.md`, 7.16.5
 - [ ] 7.16.11 **Freelancer's Guild** on the map: a visiting hero sells creatures for resources, in the window of Stronghold's (6.5.20c), at the rate of five Marketplaces
 - [ ] 7.16.12 **Tavern** on the map: hires heroes as a town's Tavern does, and opens the Thieves' Guild (8.1.17)
@@ -1622,9 +1622,9 @@ After the scenario format is settled (9.1). In six parts:
 - [ ] 9.6.6 Checking the map (a player with no town or hero, an object that can't be reached), and playing it straight from the editor
 
 ### 9.7 Faster Map Drawing
-The map is about 10,000 elements: a terrain tile per tile (4096 on the demo map), a fog tile per unexplored tile and the roads, each placed with its own CSS `transform`. Whenever something on the map changes (a hero's step, a pile taken), Chrome rebuilds its compositing layers over every one of them; a trace of 8.3.2 put that at about 34 ms a step at 4x CPU slowdown, for the player's walks and the computer's alike.
-- [ ] Terrain, fog and road tiles placed with `left` / `top` instead of `transform`: cut that work to about 11 ms a step in the same trace, with nothing looking different
-- [ ] Measure again on a phone afterwards; if steps still stutter, draw terrain and fog on a canvas instead of one element per tile
+The map was about 10,000 elements: a terrain tile per tile (4096 on the demo map), a fog tile per unexplored tile and the roads, each placed with its own CSS `transform`. Whenever something on the map changed (a hero's step, a pile taken), Chrome rebuilt its compositing layers over every one of them, for about 34 ms a step at 4x CPU slowdown.
+- [x] Fewer elements: since #337 neighbouring tiles of one terrain, and rows of fog, share an element on maps from 64 by 64 up, so the demo map has about 2000. Measured on 2026-12-30 over a five-tile walk at 4x slowdown: about 7 ms each time the layers are rebuilt, from about 40 ms before it. Placing tiles with `left` / `top` instead of `transform`, planned here first, gained nothing more on the demo map (about 7 ms), so it was dropped; on a made-up 144 by 144 map of one level it was 17 ms against 20 ms, in one run
+- [ ] Measure on a real phone; if steps still stutter, draw terrain and fog on a canvas instead of one element per tile
 - [ ] Measure with the game's largest map, 144 by 144 on two levels: 41,472 tiles, ten times the demo map. Only what is in view should cost anything to draw; routes, fog and the computer's turn measured as well
 
 ### 9.8 Battle Spells as Data

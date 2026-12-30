@@ -150,10 +150,13 @@ export function offerSecondarySkills({ secondarySkills, weights, random, guarant
 
 const LEARNING_BONUS_PERCENT = Object.freeze({ BASIC: 5, ADVANCED: 10, EXPERT: 15 })
 
-export function experienceWithLearning(hero, amount) {
-  const percent = LEARNING_BONUS_PERCENT[secondarySkillLevel(hero, 'LEARNING')] ?? 0
-  return amount + Math.floor((amount * percent) / 100)
-}
+export const learningPercentOf = (hero) =>
+  LEARNING_BONUS_PERCENT[secondarySkillLevel(hero, 'LEARNING')] ?? 0
+
+export const raiseByPercent = (amount, percent) => amount + Math.floor((amount * percent) / 100)
+
+export const experienceWithLearning = (hero, amount) =>
+  raiseByPercent(amount, learningPercentOf(hero))
 
 const ESTATES_GOLD = Object.freeze({ BASIC: 125, ADVANCED: 250, EXPERT: 500 })
 
