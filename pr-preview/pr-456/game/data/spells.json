@@ -232,7 +232,8 @@
       "TOWER": 16,
       "INFERNO": 16,
       "NECROPOLIS": 16,
-      "DUNGEON": 12
+      "DUNGEON": 12,
+      "CONFLUX": 13
     },
     "descriptions": [
       {
@@ -265,7 +266,8 @@
       "TOWER": 10,
       "INFERNO": 10,
       "NECROPOLIS": 10,
-      "DUNGEON": 10
+      "DUNGEON": 10,
+      "CONFLUX": 10
     },
     "descriptions": [
       {
@@ -302,7 +304,8 @@
       "TOWER": 14,
       "INFERNO": 16,
       "NECROPOLIS": 16,
-      "DUNGEON": 16
+      "DUNGEON": 16,
+      "CONFLUX": 13
     },
     "descriptions": [
       {
@@ -339,7 +342,8 @@
       "TOWER": 10,
       "INFERNO": 10,
       "NECROPOLIS": 10,
-      "DUNGEON": 10
+      "DUNGEON": 10,
+      "CONFLUX": 10
     },
     "descriptions": [
       {
@@ -666,7 +670,8 @@
       "TOWER": 14,
       "INFERNO": 16,
       "NECROPOLIS": 20,
-      "DUNGEON": 12
+      "DUNGEON": 12,
+      "CONFLUX": 13
     },
     "descriptions": [
       {
@@ -702,7 +707,8 @@
       "TOWER": 10,
       "INFERNO": 10,
       "NECROPOLIS": 10,
-      "DUNGEON": 10
+      "DUNGEON": 10,
+      "CONFLUX": 10
     },
     "descriptions": [
       {
@@ -815,7 +821,8 @@
       "TOWER": 5,
       "INFERNO": 10,
       "NECROPOLIS": 5,
-      "DUNGEON": 5
+      "DUNGEON": 5,
+      "CONFLUX": 10
     },
     "descriptions": [
       {
@@ -851,7 +858,8 @@
       "TOWER": 10,
       "INFERNO": 10,
       "NECROPOLIS": 10,
-      "DUNGEON": 10
+      "DUNGEON": 10,
+      "CONFLUX": 10
     },
     "descriptions": [
       {
@@ -1080,7 +1088,8 @@
       "TOWER": 5,
       "INFERNO": 5,
       "NECROPOLIS": 5,
-      "DUNGEON": 5
+      "DUNGEON": 5,
+      "CONFLUX": 5
     },
     "descriptions": [
       {
@@ -1360,7 +1369,13 @@
     "schools": ["AIR"],
     "kind": "combat",
     "costs": [25, 20, 20, 20],
-    "mageGuildChances": { "RAMPART": 16, "TOWER": 14, "NECROPOLIS": 0, "DUNGEON": 12 },
+    "mageGuildChances": {
+      "RAMPART": 16,
+      "TOWER": 14,
+      "NECROPOLIS": 0,
+      "DUNGEON": 12,
+      "CONFLUX": 13
+    },
     "descriptions": [
       {
         "title": "Magic Mirror",
@@ -1437,7 +1452,8 @@
       "TOWER": 10,
       "INFERNO": 10,
       "NECROPOLIS": 10,
-      "DUNGEON": 10
+      "DUNGEON": 10,
+      "CONFLUX": 5
     },
     "descriptions": [
       {
@@ -1821,7 +1837,14 @@
       "target": "own",
       "effects": { "attack": [2, 2, 4, 4], "defense": [2, 2, 4, 4], "speed": [2, 2, 4, 4] }
     },
-    "mageGuildChances": { "CASTLE": 10, "RAMPART": 5, "TOWER": 5, "NECROPOLIS": 0, "DUNGEON": 0 },
+    "mageGuildChances": {
+      "CASTLE": 10,
+      "RAMPART": 5,
+      "TOWER": 5,
+      "NECROPOLIS": 0,
+      "DUNGEON": 0,
+      "CONFLUX": 5
+    },
     "descriptions": [
       {
         "title": "Prayer",
@@ -1897,7 +1920,8 @@
       "TOWER": 5,
       "INFERNO": 5,
       "NECROPOLIS": 5,
-      "DUNGEON": 5
+      "DUNGEON": 5,
+      "CONFLUX": 5
     },
     "descriptions": [
       {
@@ -2092,7 +2116,8 @@
       "TOWER": 5,
       "INFERNO": 5,
       "NECROPOLIS": 5,
-      "DUNGEON": 5
+      "DUNGEON": 5,
+      "CONFLUX": 5
     },
     "descriptions": [
       {
@@ -2131,7 +2156,8 @@
       "TOWER": 5,
       "INFERNO": 5,
       "NECROPOLIS": 5,
-      "DUNGEON": 5
+      "DUNGEON": 5,
+      "CONFLUX": 5
     },
     "descriptions": [
       {
@@ -2366,7 +2392,8 @@
       "TOWER": 5,
       "INFERNO": 5,
       "NECROPOLIS": 5,
-      "DUNGEON": 5
+      "DUNGEON": 5,
+      "CONFLUX": 5
     },
     "descriptions": [
       {
@@ -2412,7 +2439,8 @@
       "TOWER": 5,
       "INFERNO": 5,
       "NECROPOLIS": 10,
-      "DUNGEON": 5
+      "DUNGEON": 5,
+      "CONFLUX": 5
     },
     "descriptions": [
       {
@@ -2653,7 +2681,8 @@
       "TOWER": 10,
       "INFERNO": 5,
       "NECROPOLIS": 5,
-      "DUNGEON": 5
+      "DUNGEON": 5,
+      "CONFLUX": 10
     },
     "descriptions": [
       {
@@ -2676,7 +2705,7 @@
   },
   "SUMMON_FIRE_ELEMENTAL": {
     "name": "Fire Elemental",
-    "mageGuildChances": { "INFERNO": 16, "NECROPOLIS": 0, "DUNGEON": 12 },
+    "mageGuildChances": { "INFERNO": 16, "NECROPOLIS": 0, "DUNGEON": 12, "CONFLUX": 12 },
     "level": 5,
     "schools": ["FIRE"],
     "kind": "combat",
@@ -2711,7 +2740,8 @@
       "TOWER": 14,
       "INFERNO": 16,
       "NECROPOLIS": 16,
-      "DUNGEON": 12
+      "DUNGEON": 12,
+      "CONFLUX": 12
     },
     "descriptions": [
       {
@@ -2738,7 +2768,13 @@
     "schools": ["WATER"],
     "kind": "combat",
     "costs": [25, 20, 20, 20],
-    "mageGuildChances": { "RAMPART": 16, "TOWER": 14, "NECROPOLIS": 0, "DUNGEON": 12 },
+    "mageGuildChances": {
+      "RAMPART": 16,
+      "TOWER": 14,
+      "NECROPOLIS": 0,
+      "DUNGEON": 12,
+      "CONFLUX": 12
+    },
     "descriptions": [
       {
         "title": "Summon Water Elemental",
@@ -2782,6 +2818,6 @@
         "text": "Allows you to summon air elementals.  Once cast, no other elemental types may be summoned.  Summons approximately twice the number of units as Basic Summon Air Elemental."
       }
     ],
-    "mageGuildChances": { "TOWER": 14, "NECROPOLIS": 16, "DUNGEON": 0 }
+    "mageGuildChances": { "TOWER": 14, "NECROPOLIS": 16, "DUNGEON": 0, "CONFLUX": 12 }
   }
 }

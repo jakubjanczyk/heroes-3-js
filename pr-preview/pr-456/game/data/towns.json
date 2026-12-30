@@ -3469,7 +3469,8 @@
       },
       "GRAIL": {
         "name": "Aurora Borealis",
-        "description": "The presence of the Aurora Borealis increases weekly creature generation by 50% and provides your kingdom with an additional 5000 gold each day."
+        "description": "The presence of the Aurora Borealis increases weekly creature generation by 50%, provides your kingdom with an additional 5000 gold each day, and places all spells in your mage guild.",
+        "teachesEverySpell": true
       }
     },
     "hall": [

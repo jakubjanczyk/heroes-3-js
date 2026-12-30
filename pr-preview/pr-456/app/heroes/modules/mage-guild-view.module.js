@@ -38,7 +38,7 @@ export const registerMageGuildViewModule = defineModule(
       scroll.type = 'button'
       scroll.className = 'mage-guild__scroll'
       scroll.dataset.spell = spell.spellId
-      scroll.dataset.status = spell.name
+      scroll.dataset.status = spell.status
       scroll.setAttribute('aria-label', spell.name)
       const name = document.createElement('span')
       name.className = 'mage-guild__spell-name'
@@ -126,7 +126,7 @@ export const registerMageGuildViewModule = defineModule(
       part('.mage-guild').focus()
     }
 
-    function showMessage({ name, description }) {
+    function showMessage({ title, description }) {
       part('.mage-guild__message-cover')?.remove()
       const cover = document.createElement('div')
       cover.className = 'mage-guild__message-cover'
@@ -134,9 +134,9 @@ export const registerMageGuildViewModule = defineModule(
       message.className = 'mage-guild__message message-box'
       message.setAttribute('role', 'alertdialog')
       message.setAttribute('aria-modal', 'true')
-      message.setAttribute('aria-label', name)
+      message.setAttribute('aria-label', title)
       const heading = document.createElement('h2')
-      heading.textContent = name
+      heading.textContent = title
       const text = document.createElement('p')
       text.textContent = description
       const ok = document.createElement('button')
@@ -154,7 +154,7 @@ export const registerMageGuildViewModule = defineModule(
     function openPopup(source, spell) {
       closePopup()
       popup = renderDescriptionPopup(document, {
-        title: spell.name,
+        title: spell.title,
         description: spell.description
       })
       gameShell.append(popup)

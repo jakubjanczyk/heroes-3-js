@@ -23,7 +23,8 @@ function mapRule({ pose, stature, id }, style) {
 }
 
 export function unitRule(piece, background) {
-  const { id, pose, width, ready, vertical } = piece
+  const { id, pose, width, ready, vertical, drawing } = piece
+  const artWidth = drawing?.[0] ?? width
   const box = vertical
     ? 'background-position-y:-0.5px;background-size:2px calc(100% + 1px);background-repeat:no-repeat'
     : 'background-position-x:-0.5px;background-size:calc(100% + 1px) 2px;background-repeat:no-repeat'
@@ -33,10 +34,10 @@ export function unitRule(piece, background) {
   const unit = `:root [data-creature-art="${id.toLowerCase()}"]`
   const sprite = ' > .creature-art__sprite'
   if (pose === 'portrait')
-    return `${unit}.creature-art--portrait${sprite}:not([data-pose])::before{${style}}`
+    return `${unit}.creature-art--portrait${sprite}:not([data-pose])::before{--art-width:${artWidth};${style}}`
   if (pose === 6)
     return `:root .battle-stack--dead [data-creature-art="${id.toLowerCase()}"]${sprite}:not([data-pose])::before,${unit} [data-pose="6"]::before{${style}}`
   if (pose !== 0) return `${unit} [data-pose="${pose}"]::before{${style}}`
-  return `${unit}{--ready-height:${ready};--art-width:${width}}
+  return `${unit}{--ready-height:${ready};--art-width:${artWidth}}
  ${unit}${sprite}:not([data-pose])::before,${unit} [data-pose="0"]::before{${style}}`
 }

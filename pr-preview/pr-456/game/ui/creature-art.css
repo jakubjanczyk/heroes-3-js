@@ -128,7 +128,6 @@
   /* Keep the feet aligned with the ready pose as the creature moves. */
   --ready-height: 54;
   --body-height: calc(var(--stature, 1) * 64 / var(--ready-height));
-  image-rendering: pixelated;
   container-type: size;
   position: absolute;
   inset: 0;
