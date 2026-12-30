@@ -1,0 +1,7 @@
+{
+  "WAR_MACHINE_FACTORY": {
+    "name": "War Machine Factory",
+    "footprint": [{ "x": 1, "y": 0 }],
+    "sells": ["BALLISTA", "FIRST_AID_TENT", "AMMO_CART"]
+  }
+}
