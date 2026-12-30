@@ -9,6 +9,7 @@ export const HEROES_DATA_FILES = Object.freeze({
   dwellings: 'dwellings.json',
   densOfThieves: 'dens-of-thieves.json',
   monoliths: 'monoliths.json',
+  whirlpools: 'whirlpools.json',
   resourceGenerators: 'resource-generators.json',
   bonusObjects: 'bonus-objects.json',
   tavern: 'tavern.json',

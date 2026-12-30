@@ -8,7 +8,7 @@ import {
 } from '../state/queries.js'
 import { reachesToday } from './computer-weighing.js'
 import { MOVEMENT_INTERACTION_KIND_MONOLITH_ENTER } from './interaction-kinds.js'
-import { monolithExits } from './monoliths.js'
+import { gateExits } from './map-gates.js'
 
 export function waysThrough({
   state,
@@ -28,7 +28,7 @@ export function waysThrough({
     .map((monolith) => ({
       ...monolith,
       kind: MOVEMENT_INTERACTION_KIND_MONOLITH_ENTER,
-      exits: monolithExits({ state, definitions, monoliths, monolith, heroId })
+      exits: gateExits({ state, definitions, gates: monoliths, gate: monolith, heroId })
     }))
     .filter(({ exits }) => exits.length > 0)
 }

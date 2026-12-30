@@ -1287,7 +1287,7 @@ See `docs/notes/2026-12-25-monoliths.md`.
 - [x] 7.9.3 Space uses again what the hero stands on (a monolith, or any other object that can be used repeatedly), without stepping off and for no movement points. See `docs/notes/2026-12-26-visit-again-key.md`
 - [x] 7.9.4 The computer counts monoliths when a hero flees or goes back to defend a town, and in what an enemy hero can reach
 - [ ] **Subterranean Gate**: travel between surface and underground layers, with the underground level (7.21)
-- [ ] **Whirlpool**: random teleport on water, with boats (7.10)
+- [x] **Whirlpool**: random teleport on water, with boats (7.10.9)
 
 ### 7.10 Water & Boats
 In eleven parts. See `docs/notes/2026-12-26-boats.md`.
@@ -1308,11 +1308,11 @@ In eleven parts. See `docs/notes/2026-12-26-boats.md`.
   - [x] 7.10.6a Flotsam and Sea Chest (7.12), which a hero in a boat takes from the tile next to them; Shipyards pass over a water tile with something on it
   - [ ] 7.10.6b Monsters on the water, fought from a boat
   - [x] 7.10.6c Shipwreck Survivor (7.12) and the Ocean Bottle (7.20)
-- [ ] 7.10.7 Visits at sea, in two parts (planned, see the note):
+- [x] 7.10.7 Visits at sea, in two parts:
   - [x] 7.10.7a Buoy and Mermaids (7.6), a Lighthouse on water (7.10.5), and the sea **Cartographer**: sells a map of all the water for 1000 gold (as the land one, 7.18.3)
-  - [ ] 7.10.7b Sirens
+  - [x] 7.10.7b Sirens: 30% of each stack drowns, and the hero gains their health as experience; once until the next battle
 - [ ] 7.10.8 Shipwreck and Derelict Ship (7.13)
-- [ ] 7.10.9 The Whirlpool (7.9)
+- [x] 7.10.9 The **Whirlpool** (7.9): takes a hero in a boat to another whirlpool at random, and half of the weakest stack falls overboard; the Sea Captain's Hat prevents the loss (see `docs/notes/2026-12-30-whirlpools.md`)
 - [ ] 7.10.10 Summon Boat, Scuttle Boat and Water Walk (4.8.8); no landing on a hole and no digging at sea (7.11.2)
   - In four parts, see `docs/notes/2026-12-30-boat-spells.md`:
   - [x] 7.10.10a Summon Boat: an empty boat comes to the water beside the hero, or a new one at Advanced Water Magic

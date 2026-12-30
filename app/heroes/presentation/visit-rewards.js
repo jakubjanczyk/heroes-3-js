@@ -1,4 +1,5 @@
 import { playerName } from '../../../game/heroes/game-end.js'
+import { describeStack } from '../../../game/heroes/hero-army.js'
 import { PRIMARY_SKILLS } from '../../../game/heroes/primary-skills.js'
 import { describeSecondarySkill } from '../../../game/heroes/secondary-skills.js'
 import { getChestExperiencePicture } from './adventure-sprites.js'
@@ -95,6 +96,10 @@ const PICTURES_BY_GAIN = Object.freeze({
       const name = (count === 1 ? monster?.name : monster?.namePlural) ?? creature
       return { label: `${count} ${name}`, amount: count, initials: initialsOf(name) }
     }),
+  lostCreatures: ({ creature, count }, definitions) => {
+    const { name } = describeStack({ creature, count }, definitions)
+    return [{ label: `-${count} ${name}`, amount: -count, initials: initialsOf(name) }]
+  },
   resources: ({ resources }, definitions) =>
     Object.entries(resources).map(([resourceType, amount]) => ({
       label: `${amount} ${definitions.resources?.[resourceType]?.name ?? resourceType}`,

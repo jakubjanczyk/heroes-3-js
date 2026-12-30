@@ -101,9 +101,12 @@ export function createMovementSystem({
     return entityBehaviors.entersTarget(occupancy.getObjectAt(tile), getArrivalContext())
   }
 
-  // An entrance is entered and left from below or the sides, never through the row above it.
+  const isClosedFromAbove = (tile) =>
+    isEntrance(tile) && !entityBehaviors.isEnteredFromAbove(occupancy.getObjectAt(tile))
+
+  // Most entrances are entered and left from below or the sides, never through the row above.
   function crossesEntranceTop(from, to) {
-    return (to.y < from.y && isEntrance(from)) || (to.y > from.y && isEntrance(to))
+    return (to.y < from.y && isClosedFromAbove(from)) || (to.y > from.y && isClosedFromAbove(to))
   }
 
   function isTakenByOther(tile, hero) {

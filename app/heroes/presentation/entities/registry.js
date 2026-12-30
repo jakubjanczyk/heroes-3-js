@@ -22,6 +22,7 @@ import * as town from './town.js'
 import * as treasureChest from './treasure-chest.js'
 import * as university from './university.js'
 import * as warMachineFactory from './war-machine-factory.js'
+import * as whirlpool from './whirlpool.js'
 
 const presentationByKind = Object.freeze({
   ARTIFACT: artifact,
@@ -47,7 +48,8 @@ const presentationByKind = Object.freeze({
   TOWN: town,
   TREASURE_CHEST: treasureChest,
   UNIVERSITY: university,
-  WAR_MACHINE_FACTORY: warMachineFactory
+  WAR_MACHINE_FACTORY: warMachineFactory,
+  WHIRLPOOL: whirlpool
 })
 
 export function getEntityPresentation(entity) {

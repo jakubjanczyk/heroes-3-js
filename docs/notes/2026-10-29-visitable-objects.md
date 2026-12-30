@@ -60,6 +60,7 @@ Anywhere in `cost`, `rewards` or `requires`, a value written as `"{name}"` is th
 | `endsMovement` | | Ends the hero's day. |
 | `weekMovementPoints` | `amount` | Movement points now and on each new day until the week ends. |
 | `upgradeCreatures` | `upgrades: { CAVALIER: "CHAMPION" }` | Upgrades those creatures in the army; nothing when there are none. |
+| `drownsCreatures` | `percent` | Takes that share of each stack, rounded up, and gives the lost creatures' health as experience. A stack of one loses nobody; nothing when no stack loses any. `{experience}` in the message is the experience with Learning, and `gives.drownsCreatures` the message (the Sirens). Computer heroes leave such an object alone. |
 | `resources` | `resources` (with `firstWeek`), `oneOf: [resources, …]`, or `anyOf: [type, …]` with `amount: { min, max }` and an optional `goldPerUnit` (gold for each unit rolled, the Campfire) | Resources to the hero's player. |
 | `artifact` | `class` (`TREASURE`, `MINOR`, …) and `fullBackpack` (resources given instead to a hero with a full backpack) | A random artifact of that class, put on or into the backpack; `{artifact}` in the message is its name, and `gives.artifact` the message. |
 
