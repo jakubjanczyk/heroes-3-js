@@ -51,7 +51,8 @@ function clampDelayMs(delayMs) {
 // on from there. `getWalkStopperAt(tile)` is the entity that ends a walk over `tile`, unknown to
 // the player beforehand, or null. `getCrossing()` is what the hero can cross today without standing
 // on it, or null: `canCross(tile)` says which tiles, `isOver(tile)` where they pass over whatever
-// is there, and the route must land before `points` movement points run out.
+// is there, `canGoOnTo(tile)` where they can step from such a tile, and the route must land before
+// `points` movement points run out.
 // `getStepDelayMs(from, to)` is how long one step takes, `stepDelayMs` for every step unless given.
 export function createMovementSystem({
   getHero,
@@ -141,7 +142,7 @@ export function createMovementSystem({
         canStep(from, to) &&
         !crossesEntranceTop(from, to) &&
         (sameTile(from, hero.tile) ||
-          (crossesOver(from, routeCost) && !visitsFromNextTo(to)) ||
+          (crossesOver(from, routeCost) && crossing.canGoOnTo(to) && !visitsFromNextTo(to)) ||
           (canWalkOn(from) && (guardsAt(from).length === 0 || visitsFromNextTo(to))))
     }
   }
@@ -363,6 +364,18 @@ export function createMovementSystem({
     }
   }
 
+  // Whether a stop asked for can take effect on `tile`: a hero passing over it goes on to the
+  // first tile where nothing would have happened had they landed.
+  function canStopOn(tile) {
+    return (
+      !getCrossing()?.isOver(tile) ||
+      (canStandOn(tile) &&
+        occupancy.getObjectAt(tile) === null &&
+        !isGuarded(tile) &&
+        getWalkStopperAt(tile) === null)
+    )
+  }
+
   // Walks the planned steps and returns the tile the hero ends on.
   async function walk({ hero, path, stepCharges, executedStepCount }, onTileReached) {
     let currentTile = { x: hero.tile.x, y: hero.tile.y }
@@ -373,7 +386,7 @@ export function createMovementSystem({
       lastStepDelayMs = clampDelayMs(getStepDelayMs(stepFromTile, stepTile))
       await sleep(lastStepDelayMs)
       // The step drawn while the hero waited is the one under way: a stop asked for then ends there.
-      if (isStopRequested) {
+      if (isStopRequested && (stepIndex === 0 || canStopOn(currentTile))) {
         break
       }
       currentTile = { x: stepTile.x, y: stepTile.y }

@@ -1,4 +1,4 @@
-const NO_MOVEMENT_TRAITS = Object.freeze({ flight: null })
+const NO_MOVEMENT_TRAITS = Object.freeze({ flight: null, waterWalk: null })
 
 // Content can pass its own movement rules. Without them every step costs 1 movement point.
 const ONE_POINT_PER_STEP = Object.freeze({
@@ -11,13 +11,14 @@ const ONE_POINT_PER_STEP = Object.freeze({
   movementOf: () => NO_MOVEMENT_TRAITS
 })
 
-// `movementOf(state, heroId)` is what about the hero changes their steps today: `flight`, null
-// when they walk, and whatever else the content's rules read. Its fields are passed on to:
+// `movementOf(state, heroId)` is what about the hero changes their steps today: `flight` and
+// `waterWalk`, null unless they can, and whatever else the content's rules read. Its fields are
+// passed on to:
 // `stepCost({ map, from, to, canLand, ...movement })`, what the route search minimises;
 // `chargeSteps({ map, path, remainingMovementPoints, canLand, lastStepEndsDay, ...movement })`, what
 // each step of `path` the hero can still take today costs; steps beyond it wait for another day.
-// A flying hero crosses tiles they can't land on (`canLand(tile)` is false) as long as they land
-// again today.
+// Either lets a hero cross tiles they can't land on (`canLand(tile)` is false) as long as they
+// land again today.
 export function resolveMovementRules(rules) {
   return {
     stepCost: rules?.stepCost ?? ONE_POINT_PER_STEP.stepCost,

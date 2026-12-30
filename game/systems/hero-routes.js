@@ -150,7 +150,7 @@ export function createHeroRoutes({
     return canStandOn(tile) && (occupant === null || occupant.id === routedHeroId())
   }
 
-  const withoutCrossing = (movement) => ({ ...movement, flight: null })
+  const withoutCrossing = (movement) => ({ ...movement, flight: null, waterWalk: null })
 
   function heroMovement() {
     const heroId = routedHeroId()
@@ -164,17 +164,29 @@ export function createHeroRoutes({
     return points && standingAt ? { ...points, value: standingAt.movementPoints } : points
   }
 
+  const FLYING = {
+    canCross: (tile) => canStandOn(tile) || map.getTerrainType(tile)?.flyable === true,
+    isOver: () => true,
+    canGoOnTo: () => true
+  }
+
+  const isOpenWater = (tile) =>
+    isWater(tile) && !isTaken(tile) && currentGuardedTiles().getGuardsAt(tile).length === 0
+
+  // Nothing is visited, fought or boarded from the water.
+  const WALKING_ON_WATER = {
+    canCross: isOpenWater,
+    isOver: isWater,
+    canGoOnTo: (tile) => isOpenWater(tile) || (map.isPassable(tile) && !isTaken(tile))
+  }
+
   // What the hero can cross today without standing on it, for as long as `points` last, or null.
   function getCrossing() {
-    const { flight } = heroMovement()
-    if (!flight) {
+    const { flight, waterWalk } = heroMovement()
+    if (!flight && !waterWalk) {
       return null
     }
-    return {
-      points: movementPoints()?.value ?? 0,
-      canCross: (tile) => canStandOn(tile) || map.getTerrainType(tile)?.flyable === true,
-      isOver: () => true
-    }
+    return { points: movementPoints()?.value ?? 0, ...(flight ? FLYING : WALKING_ON_WATER) }
   }
 
   // A crossing lasts the day: steps the hero can't pay today are walked.

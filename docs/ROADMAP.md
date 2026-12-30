@@ -514,7 +514,8 @@ In five parts. See `docs/notes/2026-11-06-adventure-map-spells.md`.
 - [x] 4.8.8.4 Visions: the exact count of monsters within range, for the day
 - [ ] Visions: whether the monsters would join, pay, flee or fight with 5.2; Rogues acting as Expert Visions with the other factions (5.1)
 - [ ] 4.8.8.5 View World, with View Air and View Earth: moved to the end of the work order (66); the note says what the game's screen looks like
-- [ ] Water Walk with boats (7.10; Summon Boat and Scuttle Boat are done); Disguise with enemy heroes (8.1)
+- [x] Summon Boat, Scuttle Boat and Water Walk with boats (7.10.10)
+- [ ] Disguise with enemy heroes (8.1)
 
 #### 4.8 later
 - [x] 4.8.9 Shrines of Magic Incantation, Gesture and Thought: a hero with a spell book learns the shrine's spell; see `docs/notes/2026-12-03-shrines-of-magic.md`
@@ -1319,7 +1320,7 @@ In eleven parts. See `docs/notes/2026-12-26-boats.md`.
   - In four parts, see `docs/notes/2026-12-30-boat-spells.md`:
   - [x] 7.10.10a Summon Boat: an empty boat comes to the water beside the hero, or a new one at Advanced Water Magic
   - [x] 7.10.10b Scuttle Boat, aimed at an empty boat to sink it, and both boat spells at Expert from the Sea Captain's Hat
-  - [ ] 7.10.10c Water Walk
+  - [x] 7.10.10c Water Walk: a hero walks over water until their next day, as long as they land the same day
   - [ ] 7.10.10d No landing on a hole, no digging at sea
 - [ ] 7.10.11 Computer players sail (8.4), and flag the map's Shipyards
 

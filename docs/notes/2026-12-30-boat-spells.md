@@ -147,7 +147,7 @@ Left out: the computer never casts it (wiki); the sound (10.4); the Admiral's Ha
 - **Tests**: `behavior.scuttle-boat.test.js`, and "spells at Expert" in `behavior.artifacts-spells.test.js`.
 - **On the demo map** the hat lies at (7, 31), three tiles from the small lake's boat at (8, 28).
 
-# 7.10.10c Water Walk (planned)
+# 7.10.10c Water Walk
 
 ## The rules, as checked
 
@@ -184,75 +184,32 @@ The sources disagree, or only one says:
 - **The planned route is dropped** on casting, as for Fly.
 - **Computer heroes** don't cast it (7.10.11).
 
-To confirm with the user (what the plan assumes):
+Agreed with the user:
 
-- Unexplored water can't be crossed.
-- A guarded shore tile can be landed on, and the battle starts, as walking or flying there does.
-- It can be cast in a boat, for its spell points, with no effect at sea. It is no use after landing either, as landing takes the rest of the day.
+- **Unexplored water** can't be crossed.
+- **A guarded shore tile** can be landed on, and the battle starts, as walking or flying there does.
+- **In a boat** it can be cast, for its spell points, with no effect at sea. It is no use after landing either, as landing takes the rest of the day.
 
-## A bug found on the way
+Decided while building:
 
-A click or key that stops a walk also stops a **flying** hero over a lake: they stay on the water (`walk` in `game/systems/movement-system.js:375` stops after any step). Seen in a throwaway test: a stop in the first step of a flight over two water tiles leaves the hero on the first. Water Walk would do the same, so this part fixes both: the hero goes on to the first tile they can stand on. In the copy, `canStandOn(currentTile) && !isTakenByOther(currentTile, hero)` beside `isStopRequested` was enough.
+- **An occupied shore tile** (a garrison, a mine's entrance) can't be landed on from the water, as the wiki's "unoccupied location" and the engine say. The hero lands next to it and walks on.
+- **A stop asked for** over water, or in flight, takes effect on the first tile where nothing waits: not over water, an object, a guarded tile or an event. Before this a flying hero could be left standing on a lake.
 
-## Building it
+## How it is built
 
-- **Data**: `"waterWalk": { "penalty": [40, 40, 20, 0] }` on `WATER_WALK` (`game/data/spells.json:259`), as `fly` has.
-- **Casting**: `canCastOnMap` and a function beside `flightOf` (`game/heroes/adventure-spells.js:37`, `:54`); `castLastingSpell` and `cast` (`app/heroes/modules/adventure-spells.module.js:183`, `:265`). No new event: the cast fact carries `waterWalk`, as it does `flight`.
-- **State**: `waterWalk` on the hero in `game/heroes/state/hero-details.js`, set by `castAdventureSpell` and cleared by `forgetAdventureCasts`, beside `flight`.
-- **Costs**: `straightStepCost` (`game/heroes/movement-rules.js:44`) and `movementOf` (`:115`), passed through `stepCost` and `chargeSteps`.
-- **Routes**: `heroMovement`, `getStepCost`, `chargeSteps`, `maxCostOnNewDay` (`game/systems/hero-routes.js:153-207`): only today's steps, and nothing in a boat. In `game/systems/movement-system.js`: `canCross` (`:122`), `routeRules` (`:128`), and `firstStopStep`, which must pass over water tiles but not land ones: on land the hero meets guards and events as usual, unlike a flying one. `garrisons.module.js:135` needs nothing, as the hero isn't flying.
-- **Refactor first** (small, its own commit): the route search knows only flying, through `getFlightPoints` and `canFlyOver`. Have `hero-routes.js` hand the movement system one description of today's crossing instead (the points it has, which tiles it crosses, whether it passes over guards and objects), null for a hero on foot. Water Walk is then a second description rather than a second set of checks beside each of Fly's. `behavior.fly.test.js` covers it.
-- **Tests**: `behavior.water-walk.test.js` (new), with `castSpellFromMap` (`adventure-spells.utils.js`), `withTerrain`, `aBoat`, `anEvent`; `behavior.fly.test.js` for the bug, with `movementStepDelayMs` and `waitMs` as `behavior.stop-walk.test.js` does.
-- **Demo map**: teach Valeska the spell. The small lake's row y = 29 is free water from x 4 to 8, between free land at (3, 29) and (9, 29).
-- **Screenshots**: the route over the lake, before and after the cast, and a recording of the walk.
+- **Data**: `"waterWalk": { "penalty": [40, 40, 20, 0] }` on `WATER_WALK` in `game/data/spells.json`, as `fly` has.
+- **Saved** on the cast fact as `waterWalk: { penalty }`, like `flight`; the hero keeps it until their next day (`game/heroes/state/hero-details.js`).
+- **Costs**: `straightStepCost` in `game/heroes/movement-rules.js`.
+- **Routes**: `getCrossing()` in `game/systems/hero-routes.js` is the one description of what the hero can cross today, `FLYING` or `WALKING_ON_WATER`; the movement system knows neither by name.
+- **Tests**: `behavior.water-walk.test.js`; the stop also in `behavior.fly.test.js`.
+- **On the demo map** Valeska knows the spell. The small lake's row y = 29 is free water from x 4 to 8, between free land at (3, 29) and (9, 29).
 
-Tried in a throwaway copy, without the refactor: the crossing, its costs, the lake too wide for today, the guarded strait and shore, boats, an event on water, both spells, the fog, the reload and the stop worked as described, and the tests of Fly, boats, Summon Boat, the cursor, stopping a walk and computer turns passed.
+## Left for later
 
-Left for later: the Boots of Levitation, Water Walk at Expert while worn (7.8.15); computer heroes (7.10.11); the sound (10.4).
-
-## Scenarios (waiting for approval)
-
-`tests/behavior/behavior.water-walk.test.js` (new)
-
-Casting
-
-- the spell costs 12 spell points, 8 with Basic Water Magic, and no movement points
-- a route planned before the cast is dropped
-- a hero in a boat can cast it too, and sails on as before
-
-Walking over water
-
-- a hero crosses a lake and stops on the far shore
-- a route can't end on water
-- rock and objects on land still block the way
-- the route goes around a boat or an object on the water
-- the route doesn't go through water guarded by a monster at sea
-- the route doesn't cross unexplored water
-- an event on water under the route doesn't happen
-- an event on land on the way still happens
-
-Costs
-
-- a step off water costs 140 with no Water Magic or Basic, 120 at Advanced and 100 at Expert
-- with Fly cast too, a step off water costs the lower of the two penalties
-
-Landing
-
-- a lake too wide for today's movement points has no route across
-- when the route goes on for more days, only the steps on land after today are left for them
-- landing next to a monster starts the battle
-- a monster with only water around it can't be attacked from the water
-- a boat can't be boarded from the water, only from the shore
-- a stop asked for over the water takes effect on the first tile of land
-
-Afterwards
-
-- the next day water has no route again
-- after a reload the hero still crosses the lake
-
-`tests/behavior/behavior.fly.test.js`
-
-- a stop asked for over a lake takes effect where the hero can land
+- **Boots of Levitation and Angel Wings (7.8.15)**. `movementOf` in `game/heroes/movement-rules.js` is the only place that says a hero walks on water or flies: have it also return `waterWalk: { penalty: 0 }` for a hero wearing the Boots (`flight` for the Wings), and routes, costs, landing and stopping follow. Tried in a throwaway copy: the hero crossed without casting, that day and the next. Two things to settle then:
+  - a lake reached only on a later day gets no route, because a crossing counts for today alone (`crosses: day === 1` in `travelDays`, and `getStepCost`, both in `hero-routes.js`). A spell ends with the day; a worn artifact doesn't;
+  - `garrisons.module.js` reads the hero's `flight` from the state, which the Wings don't set.
+- Computer heroes casting it (7.10.11); its sound (10.4).
 
 # The later parts, as read so far
 
