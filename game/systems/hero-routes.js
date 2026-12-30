@@ -76,6 +76,11 @@ export function createHeroRoutes({
     return occupancy.getAt(tile) !== null || mapEntities.objectAt(tile) !== null
   }
 
+  // Neither taken nor holding an event the hero would set off.
+  function isClear(tile) {
+    return !isTaken(tile) && walkStopperAt(tile) === null
+  }
+
   // null once the hero is lost in battle.
   function getHero() {
     const heroId = routedHeroId()
@@ -106,7 +111,7 @@ export function createHeroRoutes({
     if (isWater(tile)) {
       return !isTaken(tile) || isVisitable(tile)
     }
-    return !isTaken(tile) && map.isPassable(tile) && walkStopperAt(tile) === null
+    return map.isPassable(tile) && isClear(tile)
   }
 
   // A boat sails around a corner of land, though its hero may board and land across one.
@@ -227,6 +232,7 @@ export function createHeroRoutes({
   return {
     occupancy,
     isTaken,
+    isClear,
     boardingOrLanding,
     getHero,
     arrivalContext,

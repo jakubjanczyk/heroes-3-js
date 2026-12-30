@@ -1,4 +1,5 @@
 import { isBoat, isHero } from '../../../game/domain/entity-queries.js'
+import { nextBoatId } from '../../../game/heroes/boats.js'
 import { isShipyard } from '../../../game/heroes/entity-kinds.js'
 import {
   ABANDONED_SHIPYARD,
@@ -6,8 +7,7 @@ import {
   BOAT_COST,
   boatTileOf,
   CANNOT_BUILD_ANOTHER_BOAT,
-  isBoatAt,
-  nextBoatId
+  isBoatAt
 } from '../../../game/heroes/shipyard.js'
 import { heroById } from '../../../game/heroes/state/hero-details.js'
 import { resourcesOf } from '../../../game/heroes/state/kingdoms.js'
