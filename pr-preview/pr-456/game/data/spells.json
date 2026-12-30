@@ -5,6 +5,7 @@
     "schools": ["WATER"],
     "kind": "adventure",
     "costs": [8, 7, 7, 7],
+    "summonBoat": { "chance": [50, 50, 75, 100], "createsBoat": [false, false, true, true] },
     "mageGuildChances": {
       "CASTLE": 3,
       "RAMPART": 5,

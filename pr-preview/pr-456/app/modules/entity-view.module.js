@@ -5,6 +5,7 @@ import { isBoat } from '../../game/domain/entity-queries.js'
 import { boatIdOf, boatTile, heroEntity, isAboard } from '../../game/state/queries.js'
 import { createMapEntities } from '../../game/systems/map-entities.js'
 import {
+  APP_FACT_BOAT_SUMMONED,
   APP_FACT_ENTITIES_ADDED,
   APP_FACT_ENTITY_REMOVED,
   APP_FACT_HERO_FREED,
@@ -219,6 +220,12 @@ export const registerEntityViewModule = defineModule(
         { type: APP_FACT_HERO_FREED, handler: render },
         { type: APP_FACT_ENTITIES_ADDED, handler: render },
         {
+          type: APP_FACT_BOAT_SUMMONED,
+          handler: ({ detail: { boatId, tile } }) => {
+            moveEntityElement({ entity: mapEntities.byId(boatId), tile, teleported: true })
+          }
+        },
+        {
           type: APP_FACT_ENTITY_REMOVED,
           handler: (event) => {
             removeEntityElement(event.detail?.entityId)
@@ -262,6 +269,7 @@ export const registerEntityViewModule = defineModule(
       APP_FACT_HERO_HIRED,
       APP_FACT_HERO_FREED,
       APP_FACT_ENTITIES_ADDED,
+      APP_FACT_BOAT_SUMMONED,
       APP_FACT_ENTITY_REMOVED,
       APP_UI_RESTORE_STARTED,
       APP_UI_RESTORE_COMPLETED

@@ -79,10 +79,13 @@ export function attachCameraInput({
     camera.moveBy(delta[0], delta[1])
   }
 
-  // The map tile under the pointer, or null when it is off the map. A dialog shown over the map
-  // (and its backdrop, whose events go to the dialog) hides the map, so the pointer is off it there.
+  // A dialog's backdrop sends its events to the dialog too, so all of the map counts as covered.
+  function isOverDialog(event) {
+    return Boolean(event?.target?.closest?.('dialog'))
+  }
+
   function getTileAtPointer(event) {
-    if (event?.target?.closest?.('dialog')) {
+    if (isOverDialog(event)) {
       return null
     }
 
@@ -120,9 +123,15 @@ export function attachCameraInput({
   }
 
   function onMouseMove(event) {
-    if (!isPointerAFinger) {
-      edgePanController.onMouseMove(event)
+    if (isPointerAFinger) {
+      return
     }
+    // Otherwise the map scrolls away as soon as the dialog closes under a mouse near the map's edge.
+    if (isOverDialog(event)) {
+      edgePanController.stop()
+      return
+    }
+    edgePanController.onMouseMove(event)
   }
 
   let hoveredTile = null
