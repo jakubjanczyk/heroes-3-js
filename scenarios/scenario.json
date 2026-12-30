@@ -414,6 +414,8 @@
     {"id": "bank-3", "kind": "BONUS_OBJECT", "type": "DRAGON_FLY_HIVE", "tile": {"x": 8, "y": 2}},
     {"id": "bank-4", "kind": "BONUS_OBJECT", "type": "CRYPT", "tile": {"x": 12, "y": 11}},
     {"id": "bank-5", "kind": "BONUS_OBJECT", "type": "DRAGON_UTOPIA", "tile": {"x": 33, "y": 2}},
+    {"id": "bank-6", "kind": "BONUS_OBJECT", "type": "DERELICT_SHIP", "tile": {"x": 61, "y": 26}},
+    {"id": "bank-7", "kind": "BONUS_OBJECT", "type": "SHIPWRECK", "tile": {"x": 53, "y": 37}},
     {"id": "bonus-3", "kind": "BONUS_OBJECT", "type": "MARLETTO_TOWER", "tile": {"x": 16, "y": 5}},
     {"id": "bonus-4", "kind": "BONUS_OBJECT", "type": "STAR_AXIS", "tile": {"x": 3, "y": 16}},
     {"id": "bonus-5", "kind": "BONUS_OBJECT", "type": "GARDEN_OF_REVELATION", "tile": {"x": 18, "y": 3}},

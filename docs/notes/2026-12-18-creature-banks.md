@@ -9,7 +9,8 @@ Checked against the Heroes 3 wiki's raw page source (`Creature_Bank`, `Cyclops_S
 - **7.13.1 The bank's battle and its resources**: the question, the battle with the guards around the army, the resources after a win, the deserted bank afterwards; Cyclops Stockpile, Dwarven Treasury, Imp Cache, Medusa Stores and Naga Bank, which give resources only.
 - **7.13.2 Creatures as the treasure**: Griffin Conservatory (Angels) and Dragon Fly Hive (Wyverns), and what happens when the army has no room.
 - **7.13.3 Artifacts as the treasure**: Crypt (and its morale loss when searched again) and Dragon Utopia; the right-click popup saying whether the bank has been visited.
-- **Later**: Shipwreck and Derelict Ship (water, 7.10); the computer's heroes weighing a bank (8.4); the guards' preview on right-click is not in the game (the popup shows the name only).
+- Shipwreck and Derelict Ship: 7.10.8, see `2026-12-30-wrecks.md`.
+- **Later**: the computer's heroes weighing a bank (8.4); the guards' preview on right-click is not in the game (the popup shows the name only).
 
 ## The rules (7.13.1)
 
@@ -55,7 +56,7 @@ Footprints are one row, `E` the entrance (the game's object table, homm3tools' c
 ## Left for later
 
 - A full army loses a bank's creatures; the exchange window that lets the player make room comes later in 5.2.
-- A computer hero never walks to a bank yet (nothing weighs one), and says No if it ends a move on one; 8.4 makes it weigh a bank.
+- A computer hero never walks to a bank yet (since 7.10.8a; before, one with nothing better in sight walked there and stayed), and says No if it ends a move on one; 8.4 makes it weigh a bank.
 
 ## For the build
 

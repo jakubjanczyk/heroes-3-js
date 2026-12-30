@@ -1540,6 +1540,162 @@
       "visited": "You have found what was once a Dragon Utopia, but it has been deserted for some time."
     }
   },
+  "SHIPWRECK": {
+    "name": "Shipwreck",
+    "footprint": [
+      {
+        "x": 1,
+        "y": 0
+      }
+    ],
+    "standsBeside": true,
+    "visits": "oncePerGame",
+    "asksFirst": "always",
+    "rolls": {
+      "level": {
+        "per": "game",
+        "weighted": [
+          {
+            "chance": 30,
+            "value": 1
+          },
+          {
+            "chance": 30,
+            "value": 2
+          },
+          {
+            "chance": 30,
+            "value": 3
+          },
+          {
+            "chance": 10,
+            "value": 4
+          }
+        ]
+      }
+    },
+    "rewards": [
+      {
+        "type": "battleBonus",
+        "morale": -1,
+        "everyVisit": true
+      }
+    ],
+    "bank": {
+      "creature": "WIGHT",
+      "levels": [
+        {
+          "count": 2,
+          "resources": {
+            "GOLD_PILE": 2000
+          }
+        },
+        {
+          "count": 3,
+          "resources": {
+            "GOLD_PILE": 3000
+          }
+        },
+        {
+          "count": 5,
+          "resources": {
+            "GOLD_PILE": 4000
+          },
+          "artifacts": ["TREASURE"]
+        },
+        {
+          "count": 10,
+          "resources": {
+            "GOLD_PILE": 5000
+          },
+          "artifacts": ["MINOR"]
+        }
+      ]
+    },
+    "messages": {
+      "offer": "The rotting hulk of a great pirate ship creaks eerily as it is pushed against the rocks.  Do you wish to search the shipwreck?",
+      "gives": "Upon defeating the Harpies you sift through the debris and find something!",
+      "visited": "Upon defeating the Harpies you spend several hours sifting through the debris and find nothing.  Such a despicable act reduces your army's morale."
+    }
+  },
+  "DERELICT_SHIP": {
+    "name": "Derelict Ship",
+    "footprint": [
+      {
+        "x": 1,
+        "y": 0
+      }
+    ],
+    "visits": "oncePerGame",
+    "asksFirst": "always",
+    "rolls": {
+      "level": {
+        "per": "game",
+        "weighted": [
+          {
+            "chance": 30,
+            "value": 1
+          },
+          {
+            "chance": 30,
+            "value": 2
+          },
+          {
+            "chance": 30,
+            "value": 3
+          },
+          {
+            "chance": 10,
+            "value": 4
+          }
+        ]
+      }
+    },
+    "rewards": [
+      {
+        "type": "battleBonus",
+        "morale": -1,
+        "everyVisit": true
+      }
+    ],
+    "bank": {
+      "creature": "WATER_ELEMENTAL",
+      "levels": [
+        {
+          "count": 4,
+          "resources": {
+            "GOLD_PILE": 3000
+          }
+        },
+        {
+          "count": 6,
+          "resources": {
+            "GOLD_PILE": 3000
+          },
+          "artifacts": ["TREASURE"]
+        },
+        {
+          "count": 8,
+          "resources": {
+            "GOLD_PILE": 4000
+          },
+          "artifacts": ["TREASURE"]
+        },
+        {
+          "count": 12,
+          "resources": {
+            "GOLD_PILE": 6000
+          },
+          "artifacts": ["MINOR"]
+        }
+      ]
+    },
+    "messages": {
+      "offer": "The rotting hulk of a great pirate ship creaks eerily as it is pushed against the rocks.  Do you wish to search the ship?",
+      "gives": "Upon defeating the Water Elementals you sift through the debris and find something!",
+      "visited": "Upon defeating the Water Elementals you spend several hours sifting through the debris and find nothing.  Such a despicable act reduces your army's morale."
+    }
+  },
   "KEYMASTERS_TENT_LIGHT_BLUE": {
     "name": "Light blue Keymaster's Tent",
     "footprint": [{ "x": -1, "y": 0 }],
