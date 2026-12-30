@@ -1,6 +1,7 @@
 import { sameTile } from '../../../engine/tile-utils.js'
 import { createEntityBehaviors } from '../../../game/domain/entity-behaviors.js'
 import { resolveMovementRules } from '../../../game/domain/movement/movement-rules.js'
+import { carriesGrail } from '../../../game/heroes/artifacts.js'
 import {
   COMPUTER_HERO_TARGET_KINDS,
   decideComputerHeroMove
@@ -55,8 +56,10 @@ import { defineModule } from '../../modules/shared/module-runtime.js'
 import {
   APP_COMMAND_DWELLING_RECRUIT_REQUESTED,
   APP_COMMAND_END_TURN_REQUESTED,
+  APP_COMMAND_HERO_DIG_REQUESTED,
   APP_COMMAND_MAGE_GUILD_LEARN_REQUESTED,
   APP_COMMAND_TOWN_BUILD_REQUESTED,
+  APP_COMMAND_TOWN_GRAIL_HOME_REQUESTED,
   APP_COMMAND_TOWN_RECRUIT_REQUESTED,
   APP_COMMAND_TOWN_STACK_MOVE_REQUESTED,
   APP_FACT_BATTLE_ENDED,
@@ -156,6 +159,7 @@ export const registerComputerPlayersModule = defineModule(
         heroId,
         targets: targets(),
         monoliths: monoliths(),
+        objectAt: mapEntities.objectAt,
         routesOf,
         definitions,
         treasury: spendableOf(heroOwner(state.get(), heroId))
@@ -210,6 +214,9 @@ export const registerComputerPlayersModule = defineModule(
       const tile = heroTile(current, heroId)
       const townId = townIdAt(current, tile)
       if (townId !== null && townOwner(current, townId) === player) {
+        if (carriesGrail(heroById(current, heroId).artifacts)) {
+          emit(APP_COMMAND_TOWN_GRAIL_HOME_REQUESTED, { heroId, townId })
+        }
         recruitInTown(heroId, townId)
         return
       }
@@ -237,9 +244,12 @@ export const registerComputerPlayersModule = defineModule(
         }
         recruitWhereHeroStands(heroId)
         const move = nextMove(heroId)
-        if (move) {
+        if (move && !move.digs) {
           emit(APP_COMMAND_MOVE_REQUESTED, { heroId, ...move })
           return
+        }
+        if (move) {
+          emit(APP_COMMAND_HERO_DIG_REQUESTED, { heroId })
         }
         turn.heroIds.shift()
       }
@@ -399,6 +409,8 @@ export const registerComputerPlayersModule = defineModule(
       APP_UI_INTERACTION_MODAL_CLOSED
     ],
     produces: [
+      APP_COMMAND_HERO_DIG_REQUESTED,
+      APP_COMMAND_TOWN_GRAIL_HOME_REQUESTED,
       APP_COMMAND_MOVE_REQUESTED,
       APP_COMMAND_MAGE_GUILD_LEARN_REQUESTED,
       APP_COMMAND_TOWN_BUILD_REQUESTED,

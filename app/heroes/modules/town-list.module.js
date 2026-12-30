@@ -1,6 +1,7 @@
 import { getTownName } from '../../../game/heroes/entity-behaviors/town.js'
 import { isTown } from '../../../game/heroes/entity-kinds.js'
 import { hasBuiltToday, viewingPlayersTownIds } from '../../../game/heroes/state/towns.js'
+import { heroIdsOf, viewingPlayer } from '../../../game/state/queries.js'
 import {
   APP_COMMAND_CAMERA_CENTER_ON_TILE,
   APP_FACT_TURN_ENDED,
@@ -13,11 +14,13 @@ import {
   APP_COMMAND_TOWN_OPEN_REQUESTED,
   APP_FACT_TOWN_BUILDING_BUILT,
   APP_FACT_TOWN_CAPTURED,
+  APP_UI_FIRST_TOWN_REQUESTED,
   APP_UI_NEXT_TOWN_REQUESTED,
   APP_UI_TOWN_SELECTED
 } from '../events.js'
 import { markSelectedTown, renderTownList } from '../presentation/town-list.js'
 
+// Registered after the info box, which shows the hero when the game starts.
 // The town list on the adventure panel. Clicking a town selects it and centres
 // the map on it; clicking the selected town again, or double-clicking one, opens its town screen.
 export const registerTownListModule = defineModule(
@@ -55,6 +58,13 @@ export const registerTownListModule = defineModule(
 
     function centerOnTown(townId) {
       emit(APP_COMMAND_CAMERA_CENTER_ON_TILE, { tile: townsById.get(townId).tile })
+    }
+
+    function selectFirstTown() {
+      const [firstTownId] = viewingPlayersTownIds(state.get())
+      if (firstTownId) {
+        selectTown(firstTownId)
+      }
     }
 
     function selectNextTown() {
@@ -108,11 +118,15 @@ export const registerTownListModule = defineModule(
             definitions = event.detail.definitions ?? {}
             selectedTownId = null
             render()
+            if (heroIdsOf(state.get(), viewingPlayer(state.get())).length === 0) {
+              selectFirstTown()
+            }
           }
         },
         ...[APP_FACT_TOWN_CAPTURED, APP_FACT_TOWN_BUILDING_BUILT, APP_FACT_TURN_ENDED].map(
           (type) => ({ type, handler: () => render() })
         ),
+        { type: APP_UI_FIRST_TOWN_REQUESTED, handler: selectFirstTown },
         { type: APP_UI_NEXT_TOWN_REQUESTED, handler: selectNextTown },
         {
           type: APP_UI_CENTER_ON_SELECTION_REQUESTED,
@@ -143,6 +157,7 @@ export const registerTownListModule = defineModule(
       APP_FACT_TOWN_BUILDING_BUILT,
       APP_FACT_TURN_ENDED,
       APP_UI_HERO_SELECTED,
+      APP_UI_FIRST_TOWN_REQUESTED,
       APP_UI_NEXT_TOWN_REQUESTED,
       APP_UI_CENTER_ON_SELECTION_REQUESTED
     ],

@@ -1,6 +1,7 @@
 import { heroMovementPoints, heroOwner } from '../state/queries.js'
-import { artifactDefinition } from './artifacts.js'
+import { artifactDefinition, carriesGrail } from './artifacts.js'
 import { computerChoiceAt } from './computer-choices.js'
+import { GRAIL_SPOT, isObelisk } from './computer-grail.js'
 import { dwellingRecruitCount, stacksLedOutOfTown } from './computer-recruiting.js'
 import { fightingStrength, magicStrength } from './computer-strength.js'
 import { recruitableCreaturesByTier, weeklyGrowthByTier } from './creature-recruitment.js'
@@ -32,6 +33,7 @@ import {
 } from './state/map-objects.js'
 import { builtIn, townOwner, townType } from './state/towns.js'
 import { townBuildingsCatalogue } from './town-buildings.js'
+import { GRAIL_BUILDING } from './town-grail.js'
 import { dailyIncomeOfTown } from './town-income.js'
 import { openChest } from './treasure-chest.js'
 import { bonusOnTheDay, spellPointsAtPercentOfMax } from './visitable-objects/rewards.js'
@@ -47,6 +49,8 @@ const MORALE_OR_LUCK_POINT_WORTH = 250
 const DAY_OF_MOVEMENT_WORTH = 1000
 // What an unopened chest is worth: the middle tier's experience.
 const UNKNOWN_CHEST_WORTH = 1000
+const OBELISK_WORTH = 5000
+const GRAIL_WORTH = 25000
 
 const average = (values) =>
   values.length === 0 ? 0 : values.reduce((sum, value) => sum + value, 0) / values.length
@@ -140,6 +144,9 @@ function rewardsWorth(rewards, context) {
 }
 
 function visitWorth(target, context) {
+  if (isObelisk(target)) {
+    return OBELISK_WORTH
+  }
   const { state, heroId, player, hero, definitions, treasury } = context
   const entity = { id: target.id, kind: target.entityKind, type: target.type }
   const offer = visitOffer({ state, definitions, entity, heroId, treasury, seenBy: player })
@@ -170,9 +177,14 @@ function armyCost(army, definitions) {
     )
 }
 
-// What a hero loses where an enemy beats it: its army, and itself as the enemy counts it.
+// What a hero loses where an enemy beats it: its army, itself as the enemy counts it, and the
+// Grail it carries.
 export function heroRisk(hero, definitions) {
-  return getArmyStrength(hero.army, definitions) + HERO_ELIMINATION_WORTH
+  return (
+    getArmyStrength(hero.army, definitions) +
+    HERO_ELIMINATION_WORTH +
+    (carriesGrail(hero.artifacts) ? GRAIL_WORTH : 0)
+  )
 }
 
 const aiValueOf = (creature, definitions) => definitions?.monsters?.[creature]?.aiValue ?? 0
@@ -209,8 +221,20 @@ export function townDevelopmentWorth({ buildings, built, definitions }) {
   )
 }
 
-// Its owner's town is worth what the hero would lead out of it.
-function townWorth(target, { state, heroId, player, definitions, treasury }) {
+export const canSettleGrailIn = (state, townId, hero) =>
+  carriesGrail(hero.artifacts) && !builtIn(state, townId).has(GRAIL_BUILDING)
+
+function grailBuildingWorth({ buildings, built, definitions }) {
+  const withGrail = new Set([...built, GRAIL_BUILDING])
+  return (
+    townDevelopmentWorth({ buildings, built: withGrail, definitions }) -
+    townDevelopmentWorth({ buildings, built, definitions })
+  )
+}
+
+// Its owner's town is worth what the hero would lead out of it, and what the Grail it carries
+// would add there.
+function townWorth(target, { state, heroId, player, hero, definitions, treasury }) {
   const { buildings } = townBuildingsCatalogue(definitions, townType(state, target.id))
   if (townOwner(state, target.id) === player) {
     const stacks = stacksLedOutOfTown({
@@ -221,7 +245,13 @@ function townWorth(target, { state, heroId, player, definitions, treasury }) {
       monsters: definitions?.monsters,
       treasury
     })
-    return getArmyStrength(stacks, definitions)
+    const built = builtIn(state, target.id)
+    return (
+      getArmyStrength(stacks, definitions) +
+      (canSettleGrailIn(state, target.id, hero)
+        ? grailBuildingWorth({ buildings, built, definitions })
+        : 0)
+    )
   }
   return townDevelopmentWorth({ buildings, built: builtIn(state, target.id), definitions })
 }
@@ -278,7 +308,8 @@ const WORTH_OF_KIND = Object.freeze({
     artifactDefinition(target.type, definitions)?.cost ?? 0,
   [MOVEMENT_INTERACTION_KIND_TREASURE_CHEST_OPEN]: chestWorth,
   [MOVEMENT_INTERACTION_KIND_RESOURCE_GENERATOR_VISIT]: visitWorth,
-  [MOVEMENT_INTERACTION_KIND_BONUS_OBJECT_VISIT]: visitWorth
+  [MOVEMENT_INTERACTION_KIND_BONUS_OBJECT_VISIT]: visitWorth,
+  [GRAIL_SPOT]: () => GRAIL_WORTH
 })
 
 // What each of the hero's targets is worth to it, in gold; a creature's AI value counts as its

@@ -1,4 +1,4 @@
-// The selected hero digs for the Grail where they stand.
+// The selected hero, or the active player's `heroId`, digs for the Grail where they stand.
 export const APP_COMMAND_HERO_DIG_REQUESTED = 'command.hero.dig.requested'
 export const APP_COMMAND_END_TURN_REQUESTED = 'command.turn.end.requested'
 export const APP_COMMAND_MUSIC_VOLUME_REQUESTED = 'command.music.volume.requested'
@@ -64,6 +64,8 @@ export const APP_COMMAND_TOWN_LEAVE_REQUESTED = 'command.town.leave.requested'
 export const APP_COMMAND_TOWN_OPEN_REQUESTED = 'command.town.open.requested'
 export const APP_COMMAND_TOWN_BUILD_REQUESTED = 'command.town.build.requested'
 export const APP_COMMAND_TOWN_HALL_OPEN_REQUESTED = 'command.town.hall.open.requested'
+// The hero standing in the town makes it the Grail's home.
+export const APP_COMMAND_TOWN_GRAIL_HOME_REQUESTED = 'command.town.grailHome.requested'
 export const APP_COMMAND_TOWN_RECRUIT_REQUESTED = 'command.town.recruit.requested'
 export const APP_COMMAND_DWELLING_RECRUIT_REQUESTED = 'command.dwelling.recruit.requested'
 // A hero entered a bonus object or a resource generator.
@@ -239,12 +241,14 @@ export const APP_UI_OBJECT_INFO_REQUESTED = 'ui.object.info.requested'
 export const APP_UI_OBJECT_INFO_DISMISSED = 'ui.object.info.dismissed'
 export const APP_UI_MUSIC_STATE_CHANGED = 'ui.music.state.changed'
 export const APP_UI_SAVED_GAMES_OPENED = 'ui.savedGames.opened'
+export const APP_UI_RESTART_REQUESTED = 'ui.restart.requested'
 // The battle as the player sees it: where the stacks stand, whose turn it is and where it can go.
 export const APP_UI_BATTLE_UPDATED = 'ui.battle.updated'
 export const APP_UI_TOWN_UPDATED = 'ui.town.updated'
 export const APP_UI_TOWN_HALL_OPENED = 'ui.town.hall.opened'
 // With a town selected instead of the hero, clicking the map does not move the hero.
 export const APP_UI_TOWN_SELECTED = 'ui.town.selected'
+export const APP_UI_FIRST_TOWN_REQUESTED = 'ui.firstTown.requested'
 export const APP_UI_NEXT_TOWN_REQUESTED = 'ui.nextTown.requested'
 export const APP_UI_HERO_SCREEN_OPEN_REQUESTED = 'ui.heroScreen.openRequested'
 export const APP_UI_SPELL_BOOK_OPEN_REQUESTED = 'ui.spellBook.openRequested'

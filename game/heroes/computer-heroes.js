@@ -12,6 +12,7 @@ import {
 } from '../state/queries.js'
 import { hasFullBackpack } from './artifacts.js'
 import { computerChoiceAt } from './computer-choices.js'
+import { GRAIL_SPOT, grailSpotFor, isObelisk, isObeliskWorthVisiting } from './computer-grail.js'
 import { monolithsToExplore, tripsToday, weighMonoliths } from './computer-monoliths.js'
 import { dwellingRecruitCount, stacksLedOutOfTown } from './computer-recruiting.js'
 import { canBeat, heroStrength, outmatches, withWalls } from './computer-strength.js'
@@ -25,7 +26,12 @@ import {
   strengthInTown,
   weighTargets
 } from './computer-weighing.js'
-import { createTargetWorth, heroRisk, teachesWorthlessSkill } from './computer-worth.js'
+import {
+  canSettleGrailIn,
+  createTargetWorth,
+  heroRisk,
+  teachesWorthlessSkill
+} from './computer-worth.js'
 import {
   MOVEMENT_INTERACTION_KIND_ARTIFACT_PICK_UP,
   MOVEMENT_INTERACTION_KIND_BONUS_OBJECT_VISIT,
@@ -104,11 +110,9 @@ function canTakeTown(state, target, { heroId, definitions }) {
   )
 }
 
-// Its owner's town, with no hero in it, the hero goes back to for what it would lead out.
 function leadsOutOf(state, target, { heroId, definitions, treasury }) {
   const { buildings } = townBuildingsCatalogue(definitions, townType(state, target.id))
   return (
-    heroIdAt(state, target.tile) === null &&
     stacksLedOutOfTown({
       state,
       townId: target.id,
@@ -120,9 +124,19 @@ function leadsOutOf(state, target, { heroId, definitions, treasury }) {
   )
 }
 
+// Its owner's town, with no hero in it, the hero goes back to for what it would lead out, or to
+// make it the Grail's home.
+function isOwnTownWorthGoingTo(state, target, context) {
+  return (
+    heroIdAt(state, target.tile) === null &&
+    (canSettleGrailIn(state, target.id, heroById(state, context.heroId)) ||
+      leadsOutOf(state, target, context))
+  )
+}
+
 function isTownWorthGoingTo(state, target, context) {
   return townOwner(state, target.id) === context.player
-    ? leadsOutOf(state, target, context)
+    ? isOwnTownWorthGoingTo(state, target, context)
     : canTakeTown(state, target, context)
 }
 
@@ -171,6 +185,9 @@ function canTakeArtifact(state, target, context) {
 // An object is worth a visit when it would give the hero something it would take, as far as its
 // owner knows what the object gives.
 function gainsFromVisit(state, target, { player, heroId, definitions, treasury }) {
+  if (isObelisk(target)) {
+    return isObeliskWorthVisiting(state, target, player)
+  }
   const hero = heroById(state, heroId)
   const entity = { id: target.id, kind: target.entityKind, type: target.type }
   const offer = visitOffer({ state, definitions, entity, heroId, treasury, seenBy: player })
@@ -354,7 +371,7 @@ function goTo(decision, candidates, { worthOf, risk, tripsBeating = () => [] }) 
 
 // A hero standing on another target is attacked as a hero, not as what it stands on, unless it
 // defends a town.
-function openTargets({ state, heroId, player, targets, definitions, treasury }) {
+function openTargets({ state, heroId, player, targets, definitions, treasury, routes, grailSpot }) {
   return [
     ...targets.filter(
       (target) =>
@@ -362,7 +379,8 @@ function openTargets({ state, heroId, player, targets, definitions, treasury }) 
           [null, heroId].includes(heroIdAt(state, target.tile))) &&
         isWorthGoingTo[target.kind](state, target, { player, heroId, definitions, treasury })
     ),
-    ...enemyHeroTargets({ state, player, heroId, definitions })
+    ...enemyHeroTargets({ state, player, heroId, definitions }),
+    ...(grailSpot && routes.isEmpty(grailSpot) ? [{ kind: GRAIL_SPOT, tile: grailSpot }] : [])
   ]
 }
 
@@ -391,6 +409,12 @@ function bestTarget(decision, targets) {
   )
 }
 
+// Digging takes a whole day's movement points, so a hero who got there today waits.
+function digOrWait({ state, heroId }) {
+  const { value, max } = heroMovementPoints(state, heroId)
+  return value < max ? null : { digs: true }
+}
+
 // `treasury` is what the hero's owner may spend on recruits and objects' prices.
 export function decideComputerHeroMove({
   state,
@@ -398,11 +422,13 @@ export function decideComputerHeroMove({
   heroId,
   targets,
   monoliths,
+  objectAt,
   routesOf,
   definitions,
   treasury
 }) {
   const player = heroOwner(state, heroId)
+  const hero = heroById(state, heroId)
   const tile = heroTile(state, heroId)
   const decision = {
     state,
@@ -410,10 +436,11 @@ export function decideComputerHeroMove({
     heroId,
     player,
     tile,
-    hero: heroById(state, heroId),
+    hero,
     definitions,
     treasury,
     monoliths,
+    grailSpot: grailSpotFor({ state, player, hero, map, objectAt }),
     routesOf,
     routes: routesOf(heroId),
     maxMovementPoints: heroMovementPoints(state, heroId)?.max || 1,
@@ -427,8 +454,11 @@ export function decideComputerHeroMove({
   }
 
   decision.isThreatened = !isSafeAt(decision, tile, decision.dangerAt([tile])[0])
-  const nearest =
-    (decision.isThreatened ? nearestSafety(decision) : undefined) ?? bestTarget(decision, targets)
+  const safety = decision.isThreatened ? nearestSafety(decision) : undefined
+  if (!safety && decision.grailSpot && sameTile(tile, decision.grailSpot)) {
+    return digOrWait(decision)
+  }
+  const nearest = safety ?? bestTarget(decision, targets)
   if (!nearest || decision.routes.chargeStepsToday(nearest.path).length === 0) {
     return null
   }

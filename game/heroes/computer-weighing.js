@@ -1,4 +1,5 @@
 import { sameTile } from '../../engine/tile-utils.js'
+import { GRAIL_SPOT } from './computer-grail.js'
 import { heroStrength, outmatches, withWalls } from './computer-strength.js'
 import {
   MOVEMENT_INTERACTION_KIND_GARRISON_ATTACK,
@@ -80,7 +81,8 @@ export function isSafeAt(decision, tile, danger) {
 
 // Where a stronger enemy hero can reach it next turn, a target the hero gets to today is worth
 // less what the hero risks there; one further off isn't a target, as the hero would flee its
-// danger the next day before getting there. An exploration tile there isn't one either.
+// danger the next day before getting there. An exploration tile there isn't one either, nor is the
+// Grail's spot, where the hero has to spend the night before it digs.
 export function weighTargets(decision, reachable, { worthOf, risk = null }) {
   const { routes, isThreatened, maxMovementPoints } = decision
   const danger = decision.dangerAt(reachable.map(standingTile))
@@ -93,7 +95,8 @@ export function weighTargets(decision, reachable, { worthOf, risk = null }) {
     if (isSafeAt(decision, standingTile(candidate), danger[index])) {
       return [scored(worth)]
     }
-    const isWorthTheRisk = risk !== null && !isThreatened && worth > risk
+    const isWorthTheRisk =
+      risk !== null && !isThreatened && worth > risk && candidate.target.kind !== GRAIL_SPOT
     return isWorthTheRisk && reachesToday(routes, candidate.path) ? [scored(worth - risk)] : []
   })
 }
