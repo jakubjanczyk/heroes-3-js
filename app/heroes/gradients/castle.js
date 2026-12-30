@@ -2,22 +2,45 @@ import { creatures } from '../presentation/creatures/index.js'
 
 const preparations = new WeakMap()
 
-function gradients(view, name, { season, ids } = {}) {
-  return new Promise((resolve, reject) => {
-    const worker = new view.Worker(new URL('./castle-gradients.js', import.meta.url), {
-      type: 'module'
-    })
-    worker.onmessage = ({ data }) => {
-      worker.terminate()
-      if (data) resolve(data)
-      else reject(Error('Castle drawing failed'))
-    }
-    worker.onerror = (error) => {
-      worker.terminate()
-      reject(error)
-    }
-    worker.postMessage({ name, season, ids })
+const workers = new WeakMap()
+
+function workerFor(view) {
+  let entry = workers.get(view)
+  if (entry) return entry
+  const worker = new view.Worker(new URL('./castle-gradients.js', import.meta.url), {
+    type: 'module'
   })
+  const pending = new Map()
+  let nextId = 1
+  worker.onmessage = ({ data }) => {
+    const { requestId, blob } = data ?? {}
+    const task = pending.get(requestId)
+    if (!task) return
+    pending.delete(requestId)
+    if (blob) task.resolve(blob)
+    else task.reject(Error('Castle drawing failed'))
+  }
+  worker.onerror = (error) => {
+    workers.delete(view)
+    worker.terminate()
+    for (const task of pending.values()) task.reject(error)
+    pending.clear()
+  }
+  entry = {
+    request(payload) {
+      const requestId = nextId++
+      return new Promise((resolve, reject) => {
+        pending.set(requestId, { resolve, reject })
+        worker.postMessage({ ...payload, requestId })
+      })
+    }
+  }
+  workers.set(view, entry)
+  return entry
+}
+
+function gradients(view, name, { season, ids } = {}) {
+  return workerFor(view).request({ name, season, ids })
 }
 
 async function install(document) {
