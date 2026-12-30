@@ -162,7 +162,10 @@ export function animateCreatureMove(stack, duration, targetHex) {
   const motion = art?.dataset.motion
   const flying = motion === 'fly'
   journey.travel = stack.animate(
-    [{ translate: `${journey.x}px ${journey.y}px` }, { translate: `${toX}px ${toY}px` }],
+    [
+      { transform: `translate3d(${journey.x}px, ${journey.y}px, 0)` },
+      { transform: `translate3d(${toX}px, ${toY}px, 0)` }
+    ],
     { duration, easing: flying ? 'cubic-bezier(.27,.12,.73,.88)' : 'linear', fill: 'forwards' }
   )
   journey.x = toX
@@ -172,8 +175,12 @@ export function animateCreatureMove(stack, duration, targetHex) {
     const sprite = art.querySelector('.creature-art__sprite')
     journey.stride = stride(sprite, motion, duration)
     if (!flying)
-      journey.bounce = sprite.animate(
-        [{ transform: 'none' }, { transform: 'translateY(-2px)' }, { transform: 'none' }],
+      journey.bounce = art.animate(
+        [
+          { transform: 'translateY(0)' },
+          { transform: 'translateY(-2px)' },
+          { transform: 'translateY(0)' }
+        ],
         { duration, easing: 'ease-in-out', iterations: Infinity }
       )
   }

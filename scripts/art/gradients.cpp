@@ -86,12 +86,63 @@ static void finishRow(int y, bool vertical) {
   }
 }
 
+static void halfPos(int xStart) {
+  put(' ');
+  if (xStart == 0) {
+    text("-0.5px");
+  } else {
+    number(unsigned(xStart - 1));
+    text(".5px");
+  }
+}
+
+static void finishCroppedRow(int y, int xStart, int spanW, bool vertical) {
+  put(')');
+  if (vertical) {
+    put(' ');
+    number(unsigned(y));
+    text("px");
+    halfPos(xStart);
+    text("/2px ");
+    number(unsigned(spanW));
+    text("px");
+  } else {
+    halfPos(xStart);
+    put(' ');
+    number(unsigned(y));
+    text("px/");
+    number(unsigned(spanW));
+    text("px 2px");
+  }
+}
+
 static void emitColor(const RowStop &s) {
   if (s.transparent) text("#0000");
   else hex(s.color, s.alpha);
 }
 
-static void emitBufferedRow(int count, int y, bool vertical) {
+static void emitStops(const RowStop *stops, int out, int spanW) {
+  for (int k = 0; k < out; k++) {
+    const RowStop &s = stops[k];
+    if (k) put(',');
+    emitColor(s);
+    if (s.x1 != s.x2) {
+      position(s.x1);
+      position(s.x2);
+    } else if (spanW > 0 && k == 0 && s.x1 == 0) {
+      continue;
+    } else if (spanW > 0 && k + 1 == out && s.x1 == spanW) {
+      continue;
+    } else if (!k || k + 1 == out ||
+               (s.x1 - stops[k - 1].x2) != (stops[k + 1].x1 - s.x1)) {
+      position(s.x1);
+    }
+  }
+}
+
+static RowStop cropBuf[1004];
+
+static void emitBufferedRow(int count, int y, bool vertical, bool crop = false) {
   if (!count) return;
   int out = 0;
   for (int k = 0; k < count; k++) {
@@ -104,6 +155,57 @@ static void emitBufferedRow(int count, int y, bool vertical) {
       rowBuf[out++] = cur;
     }
   }
+  if (crop) {
+    int first = 0;
+    while (first < out && rowBuf[first].transparent) first++;
+    int last = out - 1;
+    while (last >= first && rowBuf[last].transparent) last--;
+    if (first > last) return;
+    int xStart = rowBuf[first].x1;
+    int xEnd = rowBuf[last].x2;
+    int spanW = xEnd - xStart + 2;
+    int cOut = 0;
+    if (first > 0) {
+      cropBuf[cOut++] = {0, 0, 0, 0, true};
+    }
+    for (int k = first; k <= last; k++) {
+      RowStop s = rowBuf[k];
+      s.x1 = static_cast<unsigned short>(s.x1 - xStart + 1);
+      s.x2 = static_cast<unsigned short>(s.x2 - xStart + 1);
+      cropBuf[cOut++] = s;
+    }
+    if (last + 1 < out) {
+      cropBuf[cOut++] = {static_cast<unsigned short>(spanW), static_cast<unsigned short>(spanW), 0, 0, true};
+    }
+    beginRow(vertical);
+    if (cOut == 1) {
+      emitColor(cropBuf[0]);
+      put(',');
+      emitColor(cropBuf[0]);
+    } else {
+      for (int k = 0; k < cOut; k++) {
+        const RowStop &s = cropBuf[k];
+        if (k) put(',');
+        emitColor(s);
+        if (s.x1 != s.x2) {
+          put(' ');
+          number(s.x1);
+          text("px ");
+          number(s.x2);
+          text("px");
+        } else if ((k == 0 && s.x1 == 0) || (k + 1 == cOut && s.x1 == spanW)) {
+          continue;
+        } else if (!k || k + 1 == cOut ||
+                   (s.x1 - cropBuf[k - 1].x2) != (cropBuf[k + 1].x1 - s.x1)) {
+          put(' ');
+          number(s.x1);
+          text("px");
+        }
+      }
+    }
+    finishCroppedRow(y, xStart, spanW, vertical);
+    return;
+  }
   beginRow(vertical);
   if (out == 1) {
     emitColor(rowBuf[0]);
@@ -112,18 +214,7 @@ static void emitBufferedRow(int count, int y, bool vertical) {
     finishRow(y, vertical);
     return;
   }
-  for (int k = 0; k < out; k++) {
-    const RowStop &s = rowBuf[k];
-    if (k) put(',');
-    emitColor(s);
-    if (s.x1 != s.x2) {
-      position(s.x1);
-      position(s.x2);
-    } else if (!k || k + 1 == out ||
-               (s.x1 - rowBuf[k - 1].x2) != (rowBuf[k + 1].x1 - s.x1)) {
-      position(s.x1);
-    }
-  }
+  emitStops(rowBuf, out, 0);
   finishRow(y, vertical);
 }
 
@@ -201,15 +292,7 @@ static void scenery(int y, int height, bool saveLand) {
   }
   n = pruneCollinearFast(n, 9 * 5 * 5);
   if (saveLand) {
-    landRowStart[y] = landUsed;
-    landRowCount[y] = 0;
     int rSum = 0, gSum = 0, bSum = 0;
-    for (int k = 0; k < n && landUsed < 140000; k++) {
-      landX[landUsed] = rowBuf[k].x1;
-      landC[landUsed] = rowBuf[k].color;
-      landUsed++;
-      landRowCount[y]++;
-    }
     int step = n > 16 ? n / 16 : 1;
     int samples = 0;
     for (int k = 0; k < n; k += step) {
@@ -219,9 +302,28 @@ static void scenery(int y, int height, bool saveLand) {
       bSum += sc & 255;
       samples++;
     }
-    landBase[y] = samples
+    Color avg = samples
       ? (unsigned(rSum / samples) << 16) | (unsigned(gSum / samples) << 8) | unsigned(bSum / samples)
       : 0;
+    landBase[y] = avg;
+    bool uniformSky = y > 0 && y < height / 3;
+    if (uniformSky) {
+      for (int k = 0; k < n; k++) {
+        if (colorDiffSq(rowBuf[k].color, avg) > 9 * 3 * 3) {
+          uniformSky = false;
+          break;
+        }
+      }
+    }
+    landRowStart[y] = landUsed;
+    landRowCount[y] = 0;
+    if (uniformSky) return;
+    for (int k = 0; k < n && landUsed < 140000; k++) {
+      landX[landUsed] = rowBuf[k].x1;
+      landC[landUsed] = rowBuf[k].color;
+      landUsed++;
+      landRowCount[y]++;
+    }
   }
   emitBufferedRow(n, y, false);
 }
@@ -305,7 +407,7 @@ static unsigned renderCore(unsigned length, int height, int land, int season,
       if (y + 2 < height) scenery(y + 2, height, saveLand);
       continue;
     }
-    emitBufferedRow(n, y, vertical);
+    emitBufferedRow(n, y, vertical, true);
   }
   if (backgroundWidth) {
     if (height > 1) scenery(1, height, saveLand);
@@ -328,7 +430,7 @@ extern "C" unsigned renderLandBase() {
   if (landHeight <= 1) return 0;
   used = 0;
   text("linear-gradient(180deg");
-  const int steps = 20;
+  const int steps = 36;
   for (int s = 0; s <= steps; s++) {
     int y = s * (landHeight - 1) / steps;
     put(',');

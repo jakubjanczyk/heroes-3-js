@@ -7,6 +7,7 @@
   inline-size: min(460px, calc(100vw - 24px));
   display: grid;
   gap: 6px;
+  contain: layout style paint;
   pointer-events: auto;
 }
 

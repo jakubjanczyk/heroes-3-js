@@ -23,7 +23,9 @@ function getWasm() {
   return wasmPromise
 }
 
-async function unpack(name) {
+const packCache = new Map()
+
+async function loadPack(name) {
   const response = await resource(`${name}.gradients.gz`)
   const bytes = await new Response(
     response.body.pipeThrough(new DecompressionStream('gzip'))
@@ -38,11 +40,25 @@ async function unpack(name) {
   })
 }
 
+function unpack(name) {
+  let cached = packCache.get(name)
+  if (!cached) {
+    cached = loadPack(name).catch((error) => {
+      packCache.delete(name)
+      throw error
+    })
+    packCache.set(name, cached)
+  }
+  return cached
+}
+
 const castleSelectors = {
   LAND: '.castle-landscape::before,.mage-guild__window.castle-view::before',
   BASTION_CARD: '.castle-backdrop > [data-castle-art="GRIFFIN_BASTION"]',
   VISTA: ':is(.hero-screen__army,.town-panel__slots) .creature-art--portrait::before'
 }
+
+const BACKDROPS = new Set(['LAND', 'VISTA', 'COURT'])
 
 function paintBox(vertical, rowHeight = 2) {
   return vertical
@@ -57,39 +73,44 @@ function rule(piece, background, target, rowHeight = 2) {
   const outline = hit
     ? `--site-outline:polygon(${hit.map(([x, y]) => `${x}px ${y}px`).join(',')});`
     : ''
-  return `${selector}{${outline}--piece-width:${width}px;--piece-height:${height}px;background:${background};${paintBox(vertical, rowHeight)}}`
+  const box =
+    target || BACKDROPS.has(id) ? paintBox(vertical, rowHeight) : 'background-repeat:no-repeat'
+  return `${selector}{${outline}--piece-width:${width}px;--piece-height:${height}px;background:${background};${box}}`
 }
 
-function cardRules(piece, wasm, decoder) {
+function landBaseRule(wasm, decoder) {
+  const baseLength = wasm.renderLandBase()
+  if (!baseLength) return ''
+  const base = decoder.decode(new Uint8Array(wasm.memory.buffer, wasm.output(), baseLength))
+  return `.castle-landscape,.mage-guild__window.castle-view{background:${base}}[data-castle-tile]{background:${base} 0 calc(-1 * var(--tile-top)) / 100% 468px no-repeat}`
+}
+
+function cardTileRules(piece, wasm, decoder) {
   const [width, height] = piece.drawing ?? [piece.width, piece.height]
   const scaleX = width / piece.width
   const scaleY = height / piece.height
   const rules = []
-  const baseLength = wasm.renderLandBase()
-  if (baseLength) {
-    const base = decoder.decode(new Uint8Array(wasm.memory.buffer, wasm.output(), baseLength))
-    rules.push(
-      `.castle-landscape,.mage-guild__window.castle-view{background:${base}}[data-castle-tile]{background:${base} 0 calc(-1 * var(--tile-top)) / 100% 468px no-repeat}`
-    )
-  }
   for (const { id, x, y, w, h } of cardTiles) {
     // Overlap by one town pixel so fractional zoom cannot expose a seam.
     const first = Math.max(0, Math.floor(y * scaleY) - 2)
     const last = Math.ceil((y + h) * scaleY) + 2
     const left = Math.floor(x * scaleX - 2)
     const right = Math.ceil((x + w) * scaleX + 2)
-    const length = wasm.renderLandTile(first, last, left, right)
-    if (!length) throw Error(`Missing Castle tile gradients for ${id}`)
-    const bands = decoder.decode(new Uint8Array(wasm.memory.buffer, wasm.output(), length))
     const selector = `[data-castle-tile="${id}"]`
     const frame = `${selector}{--tile-left:${x}px;--tile-top:${y}px;width:${w + 1}px;height:${h + 1}px}`
+    const length = wasm.renderLandTile(first, last, left, right)
+    if (!length) {
+      rules.push(frame)
+      continue
+    }
+    const bands = decoder.decode(new Uint8Array(wasm.memory.buffer, wasm.output(), length))
     rules.push(frame + rule(piece, bands, `${selector}::before`, 3))
   }
   return rules
 }
 
 async function motion(ids) {
-  if (ids.length >= 4) {
+  if (ids.length >= 7) {
     const all = await unpack('motion')
     return all.filter(({ piece }) => ids.includes(piece.id))
   }
@@ -119,23 +140,39 @@ function renderPiece(wasm, piece, source, season, decoder) {
     piece.id === 'LAND',
     season,
     piece.drawing ? crossLen : 0,
-    ['LAND', 'VISTA', 'COURT'].includes(piece.id) ? crossLen : 0
+    BACKDROPS.has(piece.id) ? crossLen : 0
   )
   if (!length) throw Error(`Missing Castle gradients for ${piece.id}`)
   return decoder.decode(new Uint8Array(wasm.memory.buffer, wasm.output(), length))
 }
 
+function renderCastleCards(pack, wasm, season, decoder) {
+  const land = pack.find(({ piece }) => piece.id === 'LAND')
+  if (!land) return []
+  renderPiece(wasm, land.piece, land.source, season, decoder)
+  return cardTileRules(land.piece, wasm, decoder)
+}
+
+function renderPackRules(name, pack, wasm, season, decoder) {
+  if (name === 'castle-cards') return renderCastleCards(pack, wasm, season, decoder)
+  const rules = []
+  for (const { piece, source } of pack) {
+    const background = renderPiece(wasm, piece, source, season, decoder)
+    if (piece.id === 'LAND') {
+      const base = landBaseRule(wasm, decoder)
+      if (base) rules.push(base)
+    }
+    rules.push(name === 'castle' ? rule(piece, background) : unitRule(piece, background))
+  }
+  return rules
+}
+
 async function draw({ name, season = -1, ids }) {
-  const [pack, wasm] = await Promise.all([ids ? motion(ids) : unpack(name), getWasm()])
+  const packName = name === 'castle-cards' ? 'castle' : name
+  const [pack, wasm] = await Promise.all([ids ? motion(ids) : unpack(packName), getWasm()])
   const run = async () => {
     const decoder = new TextDecoder()
-    const rules = []
-    for (const { piece, source } of pack) {
-      const background = renderPiece(wasm, piece, source, season, decoder)
-      if (piece.id === 'LAND') rules.push(...cardRules(piece, wasm, decoder))
-      rules.push(name === 'castle' ? rule(piece, background) : unitRule(piece, background))
-    }
-    return new Blob(rules, { type: 'text/css' })
+    return new Blob(renderPackRules(name, pack, wasm, season, decoder), { type: 'text/css' })
   }
   // Serialize access to the shared WASM input/output buffers across concurrent messages.
   const result = renderQueue.then(run, run)

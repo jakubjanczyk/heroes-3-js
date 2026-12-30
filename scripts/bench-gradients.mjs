@@ -102,6 +102,8 @@ function paintBoxLocal(vertical, rowHeight = 2) {
     : `background-position-x:-0.5px;background-size:calc(100% + 1px) ${rowHeight}px;background-repeat:no-repeat`
 }
 
+const BACKDROPS_LOCAL = new Set(['LAND', 'VISTA', 'COURT'])
+
 function castleRuleLocal(piece, background, target, rowHeight = 2) {
   const { id, hit, vertical } = piece
   const [width, height] = piece.drawing ?? [piece.width, piece.height]
@@ -114,7 +116,11 @@ function castleRuleLocal(piece, background, target, rowHeight = 2) {
   const outline = hit
     ? `--site-outline:polygon(${hit.map(([x, y]) => `${x}px ${y}px`).join(',')});`
     : ''
-  return `${selector}{${outline}--piece-width:${width}px;--piece-height:${height}px;background:${background};${paintBoxLocal(vertical, rowHeight)}}`
+  const box =
+    target || BACKDROPS_LOCAL.has(id)
+      ? paintBoxLocal(vertical, rowHeight)
+      : 'background-repeat:no-repeat'
+  return `${selector}{${outline}--piece-width:${width}px;--piece-height:${height}px;background:${background};${box}}`
 }
 
 function cardRulesLocal(piece, wasm, decoder) {
@@ -134,11 +140,14 @@ function cardRulesLocal(piece, wasm, decoder) {
     const last = Math.ceil((y + h) * scaleY) + 2
     const left = Math.floor(x * scaleX - 2)
     const right = Math.ceil((x + w) * scaleX + 2)
-    const length = wasm.renderLandTile(first, last, left, right)
-    if (!length) throw new Error(`renderLandTile failed for ${id}`)
-    const bands = decoder.decode(new Uint8Array(wasm.memory.buffer, wasm.output(), length))
     const selector = `[data-castle-tile="${id}"]`
     const frame = `${selector}{--tile-left:${x}px;--tile-top:${y}px;width:${w + 1}px;height:${h + 1}px}`
+    const length = wasm.renderLandTile(first, last, left, right)
+    if (!length) {
+      rules.push(frame)
+      continue
+    }
+    const bands = decoder.decode(new Uint8Array(wasm.memory.buffer, wasm.output(), length))
     rules.push(frame + castleRuleLocal(piece, bands, `${selector}::before`, 3))
   }
   return rules
