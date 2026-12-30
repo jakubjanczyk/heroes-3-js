@@ -3,7 +3,7 @@ import { calendarDateOfTurn } from './calendar.js'
 const SPECIAL_WEEK_CHANCE = 0.25
 const CREATURE_MONTH_CHANCE = 0.4
 const PLAGUE_CHANCE = 0.1
-export const SPECIAL_WEEK_GROWTH = 5
+const SPECIAL_WEEK_GROWTH = 5
 
 const ANIMALS = [
   'Squirrel',
@@ -98,16 +98,34 @@ export function weekNameMessage(weekName, monsters = {}) {
   return `Astrologers proclaim week of the ${weekName.name}. All dwellings increase population.`
 }
 
-export function specialWeekCreature(weekName, turnNumber) {
-  return weekName?.kind === 'creature' && weekName.turnNumber === turnNumber
-    ? weekName.creature
-    : null
+function isSameDwellingsCreature(creature, other, monsters) {
+  return (
+    creature === other ||
+    creature === monsters?.[other]?.upgradesTo ||
+    monsters?.[creature]?.upgradesTo === other
+  )
+}
+
+// A creature's week helps only a dwelling that makes that very creature; a creature's month doubles
+// its dwellings whether or not they are upgraded.
+export function creaturesAtWeekStart(weekName, { creature, growth, left }, monsters) {
+  const grown = left + growth
+  switch (weekName?.kind) {
+    case 'plague':
+      return Math.floor(left / 2)
+    case 'creature':
+      return creature === weekName.creature ? grown + SPECIAL_WEEK_GROWTH : grown
+    case 'creature-month':
+      return isSameDwellingsCreature(creature, weekName.creature, monsters) ? grown * 2 : grown
+    default:
+      return grown
+  }
 }
 
 export function isMonthName(weekName) {
   return ['insect', 'plague', 'creature-month'].includes(weekName.kind)
 }
 
-export function monthOfTurn(weekName, turnNumber) {
+export function weekNameOfTurn(weekName, turnNumber) {
   return weekName?.turnNumber === turnNumber ? weekName : null
 }

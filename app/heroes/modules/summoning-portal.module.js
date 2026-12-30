@@ -1,5 +1,5 @@
 import { calendarDateOfTurn } from '../../../game/heroes/calendar.js'
-import { monthOfTurn } from '../../../game/heroes/special-weeks.js'
+import { weekNameOfTurn } from '../../../game/heroes/special-weeks.js'
 import { hasSummoningPortal, rollSummoningPortal } from '../../../game/heroes/summoning-portal.js'
 import { townBuildingsCatalogue } from '../../../game/heroes/town-buildings.js'
 import {
@@ -56,8 +56,8 @@ export const registerSummoningPortalModule = defineModule(
       if (calendarDateOfTurn(turnNumber).day !== 1) {
         return
       }
-      const month = monthOfTurn(state.get().weekName, turnNumber)
-      summon(portalTownIds(), { isPlague: month?.kind === 'plague' })
+      const weekName = weekNameOfTurn(state.get().weekName, turnNumber)
+      summon(portalTownIds(), { isPlague: weekName?.kind === 'plague' })
     }
 
     return {
