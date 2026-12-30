@@ -34,7 +34,8 @@ import {
   aHero,
   aResource,
   aScenario,
-  aTown
+  aTown,
+  aTownDefinition
 } from './builders.js'
 import { dragRecruitSlider, readAvailable, recruit } from './recruit-window.utils.js'
 import {
@@ -706,5 +707,193 @@ describe("new groups on the map in a creature's month", () => {
 
       expect(readMonsterTiles()).toEqual([])
     })
+  })
+})
+
+const HIVE = 'HIVE'
+const GNAT_GROWTH = 10
+const EXTRA_GNATS = 7
+const GNATS_IN_A_WEEK_WITH_EXTRA = GNAT_GROWTH + EXTRA_GNATS
+const HALF_MORE_GROWTH = 50
+const CITADEL_GNAT_GROWTH_WITH_HALF_MORE = 22
+const GNAT_GROUP = 50
+const EVERY_WEEK_OF_THE_GNAT = {
+  creature: 'GNAT',
+  growth: EXTRA_GNATS,
+  groupSize: { min: GNAT_GROUP, max: GNAT_GROUP }
+}
+const WEEK_OF_THE_GNAT =
+  'Astrologers proclaim week of the Gnat. Gnat growth +7. Hornet growth +7. All dwellings increase in population.'
+
+const hiveDefinitions = {
+  ...gameDefinitions,
+  monsters: {
+    ...monsters,
+    GNAT: aCreatureDefinition()
+      .withName('Gnat')
+      .withNamePlural('Gnats')
+      .withTier(1)
+      .withGrowth(GNAT_GROWTH)
+      .withCost({ GOLD_PILE: 10 })
+      .withUpgradesTo('HORNET')
+      .build(),
+    HORNET: aCreatureDefinition()
+      .withName('Hornet')
+      .withNamePlural('Hornets')
+      .withTier(1)
+      .withGrowth(GNAT_GROWTH)
+      .withCost({ GOLD_PILE: 10 })
+      .build()
+  },
+  towns: {
+    ...gameDefinitions.towns,
+    [HIVE]: aTownDefinition()
+      .withName('Hive')
+      .withBuildings({
+        NEST: { name: 'Nest', creature: 'GNAT' },
+        UPG_NEST: { name: 'Upg. Nest', creature: 'HORNET', upgrades: 'NEST' },
+        QUEEN: { name: 'Queen', everyWeekOf: EVERY_WEEK_OF_THE_GNAT },
+        FERTILE_QUEEN: {
+          name: 'Fertile Queen',
+          everyWeekOf: EVERY_WEEK_OF_THE_GNAT,
+          totalGrowthPercent: HALF_MORE_GROWTH
+        }
+      })
+      .build()
+  }
+}
+
+const aHive = (buildings) => aWhitemoon(buildings).withType(HIVE)
+const anotherHive = (buildings) =>
+  aTown().withId('town-2').withType(HIVE).named('Greenvale').withBuildings(buildings).at(12, 3)
+
+const setupHives = ({
+  towns = [aHive(['NEST', 'QUEEN'])],
+  eventLog,
+  weekRandom = weekOfAnimal('Rabbit'),
+  ...appConfig
+} = {}) =>
+  setupMovementBehaviorApp({
+    loadGameOptions: aScenario()
+      .withSize(16, 7)
+      .withEntities(aHero().at(4, 5), ...towns)
+      .withDefinitions(hiveDefinitions)
+      .withStartingResources({ GOLD_PILE: 10000 })
+      .build(),
+    appConfig: { interactionModalTransitionMs: 0, weekRandom, ...appConfig },
+    eventLog
+  })
+
+async function startSecondWeekAndClose(user) {
+  await startSecondWeek(user)
+  await closeInteractionModal(user)
+}
+
+describe("a building that makes every week a creature's week", () => {
+  test("the new week's window names the creature, with the growth of it and its upgrade", async () => {
+    const { user } = await setupHives()
+
+    await startSecondWeek(user)
+
+    expect(readMessage()).toBe(WEEK_OF_THE_GNAT)
+  })
+
+  test("the week after that is the creature's week again", async () => {
+    const { user } = await setupHives()
+    await startSecondWeekAndClose(user)
+
+    await startSecondWeek(user)
+
+    expect(readMessage()).toBe(WEEK_OF_THE_GNAT)
+  })
+
+  test("the creature's dwelling gets the extra creatures, not raised by the Citadel or the building's half", async () => {
+    const { user } = await setupHives({
+      towns: [aHive(['FORT', 'CITADEL', 'NEST', 'FERTILE_QUEEN'])]
+    })
+
+    await startSecondWeekAndClose(user)
+
+    expect(await availableInWhitemoon(user, 'Gnats')).toBe(
+      2 * CITADEL_GNAT_GROWTH_WITH_HALF_MORE + EXTRA_GNATS
+    )
+  })
+
+  test('an upgraded dwelling gets the extra creatures too', async () => {
+    const { user } = await setupHives({ towns: [aHive(['NEST', 'UPG_NEST', 'QUEEN'])] })
+
+    await startSecondWeekAndClose(user)
+
+    expect(await availableInWhitemoon(user, 'Hornets')).toBe(
+      GNAT_GROWTH + GNATS_IN_A_WEEK_WITH_EXTRA
+    )
+  })
+
+  test("a player's dwelling gets the extra creatures from a building in an enemy's town", async () => {
+    const { user } = await setupHives({
+      towns: [aHive(['NEST']), anotherHive(['QUEEN']).ownedBy('blue')]
+    })
+
+    await startSecondWeekAndClose(user)
+
+    expect(await availableInWhitemoon(user, 'Gnats')).toBe(GNAT_GROWTH + GNATS_IN_A_WEEK_WITH_EXTRA)
+  })
+
+  test('two such buildings add the extra creatures once', async () => {
+    const { user } = await setupHives({
+      towns: [aHive(['NEST', 'QUEEN']), anotherHive(['QUEEN']).ownedByPlayer()]
+    })
+
+    await startSecondWeekAndClose(user)
+
+    expect(await availableInWhitemoon(user, 'Gnats')).toBe(GNAT_GROWTH + GNATS_IN_A_WEEK_WITH_EXTRA)
+  })
+
+  test("the first day of a month shows the creature's week, even when the roll is the Plague", async () => {
+    const { user } = await setupHives({ weekRandom: () => PLAGUE_MONTH })
+
+    await startSecondMonth(user)
+
+    expect(readMessage()).toBe(WEEK_OF_THE_GNAT)
+  })
+
+  test("a month's first week adds the extra creatures without doubling or halving any", async () => {
+    const { user } = await setupHives({ weekRandom: () => PLAGUE_MONTH })
+
+    await startSecondMonthAndClose(user)
+
+    expect(await availableInWhitemoon(user, 'Gnats')).toBe(
+      GNAT_GROWTH + WEEKS_IN_A_MONTH * GNATS_IN_A_WEEK_WITH_EXTRA
+    )
+  })
+
+  test("groups of the creature, of the building's size, appear on the map on the first day of a month", async () => {
+    const { user } = await setupHives({ monthGroupsRandom: groupOnFreeTile(1) })
+
+    await startSecondMonthAndClose(user)
+    await hoverTile(user, 0, 0)
+
+    expect(readMonsterTiles()).toEqual([{ x: 0, y: 0 }])
+    expectStatusBarText('Horde of Gnats')
+  })
+
+  test("a week that doesn't start a month brings no groups", async () => {
+    const { user } = await setupHives({ monthGroupsRandom: () => A_GROUP })
+
+    await startSecondWeekAndClose(user)
+
+    expect(readMonsterTiles()).toEqual([])
+  })
+
+  test('after a reload the town still has the extra creatures', async () => {
+    const eventLog = createMemoryEventLog()
+    const { user } = await setupHives({ eventLog })
+    await startSecondWeekAndClose(user)
+
+    const reloaded = await setupHives({ eventLog })
+
+    expect(await availableInWhitemoon(reloaded.user, 'Gnats')).toBe(
+      GNAT_GROWTH + GNATS_IN_A_WEEK_WITH_EXTRA
+    )
   })
 })

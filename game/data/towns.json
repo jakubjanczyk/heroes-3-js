@@ -1371,7 +1371,8 @@
       },
       "GRAIL": {
         "name": "Deity of Fire",
-        "description": "The presence of the Deity of Fire increases weekly creature generation by 50% and provides your empire with an additional 5000 gold each day."
+        "description": "The presence of the Deity of Fire increases weekly creature generation by 50% and provides your empire with an additional 5000 gold each day. Every week hereafter will be a Week of the Imp.",
+        "everyWeekOf": { "creature": "IMP", "growth": 15, "groupSize": { "min": 40, "max": 100 } }
       }
     },
     "hall": [

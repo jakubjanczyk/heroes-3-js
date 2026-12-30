@@ -1,4 +1,5 @@
 import { calendarDateOfTurn } from './calendar.js'
+import { townBuildingsCatalogue } from './town-buildings.js'
 
 const SPECIAL_WEEK_CHANCE = 0.25
 const CREATURE_MONTH_CHANCE = 0.4
@@ -70,17 +71,43 @@ function rollMonth(monsters, random) {
   return { kind: 'insect', name: pick(INSECTS, random) }
 }
 
-export function rollWeekName(turnNumber, { definitions, random }) {
+function weekSetByTowns(towns, definitions) {
+  for (const { type, built } of towns) {
+    const { buildings } = townBuildingsCatalogue(definitions, type)
+    const buildingId = built.find((id) => buildings[id]?.everyWeekOf)
+    if (buildingId) {
+      return { kind: 'every-week', ...buildings[buildingId].everyWeekOf }
+    }
+  }
+  return null
+}
+
+export function rollWeekName(turnNumber, { definitions, towns, random }) {
   const { week, day } = calendarDateOfTurn(turnNumber)
   if (day !== 1 || turnNumber <= 1) {
     return null
+  }
+  const weekSet = weekSetByTowns(towns, definitions)
+  if (weekSet) {
+    return { turnNumber, ...weekSet }
   }
   return week === 1
     ? { turnNumber, ...rollMonth(definitions?.monsters, random) }
     : { turnNumber, ...rollWeekOf(definitions?.monsters, random) }
 }
 
+function everyWeekMessage({ creature, growth }, monsters) {
+  const { name, upgradesTo } = monsters[creature]
+  const growths = [name, monsters[upgradesTo]?.name]
+    .filter(Boolean)
+    .map((grower) => `${grower} growth +${growth}.`)
+  return `Astrologers proclaim week of the ${name}. ${growths.join(' ')} All dwellings increase in population.`
+}
+
 export function weekNameMessage(weekName, monsters = {}) {
+  if (weekName.kind === 'every-week') {
+    return everyWeekMessage(weekName, monsters)
+  }
   if (weekName.kind === 'insect') {
     return `Astrologers proclaim month of the ${weekName.name}. All dwellings increase population.`
   }
@@ -117,13 +144,17 @@ export function creaturesAtWeekStart(weekName, { creature, growth, left }, monst
       return creature === weekName.creature ? grown + SPECIAL_WEEK_GROWTH : grown
     case 'creature-month':
       return isSameDwellingsCreature(creature, weekName.creature, monsters) ? grown * 2 : grown
+    case 'every-week':
+      return isSameDwellingsCreature(creature, weekName.creature, monsters)
+        ? grown + weekName.growth
+        : grown
     default:
       return grown
   }
 }
 
-export function isMonthName(weekName) {
-  return ['insect', 'plague', 'creature-month'].includes(weekName.kind)
+export function startsMonth({ turnNumber }) {
+  return calendarDateOfTurn(turnNumber).week === 1
 }
 
 export function weekNameOfTurn(weekName, turnNumber) {
