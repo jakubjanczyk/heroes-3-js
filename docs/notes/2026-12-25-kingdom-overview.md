@@ -55,7 +55,7 @@ The user sent two screenshots of the original screen (2026-12-25), one of the he
 
 ## The parts
 
-2.6.1 to 2.6.4a are built; 2.6.4b to 2.6.7 are left.
+2.6.1 to 2.6.4a are built; 2.6.4b is planned at the end of this note; 2.6.4c to 2.6.7 are left.
 
 Seven parts, each its own PR. The later ones build on 2.6.1 but not on each other, except 2.6.7.
 
@@ -356,3 +356,63 @@ The engine also has shortcuts of its own (the hall opens the Hall, the fort a wi
 - opening the overview again shows the list last shown
 - clicking a town's picture opens that town's screen
 - leaving the town comes back to the overview, which shows the creatures moved there
+
+## 2.6.4b The towns' creatures (planned 2026-12-30)
+
+### The rules, as checked
+
+Checked again against the user's screenshot of the towns (above), the wiki's copies of the game's text files (`GENRLTXT.TXT` 17, 265, 266) and an open-source engine's overview window and town code. "Engine only" marks what nothing else says.
+
+- **The line** runs along the bottom of the row: "Creature Bonuses" and the growths on the left, "Creatures Available" and the counts on the right (screenshot, texts and engine). The English heading says "Bonuses", but the number is the whole weekly growth, as on the town screen (engine; the Polish text is simply "Growth").
+- **A place for each of the seven levels** on both sides. A level without a dwelling leaves its place empty rather than closing the gap (engine only).
+- **The creature** is the upgraded one once its dwelling is upgraded (engine only).
+- **A click** on either side opens that dwelling's recruit window, also with none left to hire (engine only).
+- **The recruits** join the town's garrison, never the visiting hero (engine only). With no room: "There is no room in the garrison for this army." (`GENRLTXT.TXT` 17), as on the town screen.
+- **Dungeon's Portal of Summoning** is an eighth place, after the seven levels: on the right with how many it offers, and on the left with "+0", as nothing grows there (engine only).
+
+Not confirmed in the original game: everything marked "engine only", the Portal's place above all.
+
+### Decided
+
+- The Portal's creature shows on the right only, in an eighth place that is there only while the Portal offers something. A "+0" on the left would say nothing (agreed with the user, 2026-12-30).
+- With an empty Portal nothing shows; its message stays on the town screen's picture.
+- The recruit window closes after recruiting, as on the town screen, and the overview takes the focus back.
+- The no-room message is the usual message window over the recruit window, which stays open.
+- Status bar texts and right-click popups over these creatures are 2.6.4c. Until then a creature's button only has its name for screen readers ("Recruit Pikemen") and no browser tooltip.
+- Recruiting everything at once is the engine's own addition: left out, as said under 2.6.4.
+
+### For the build (2.6.4b)
+
+- **Refactor first** (small, its own commit): what a town offers is gathered from the state inside `app/heroes/modules/town.module.js`: `creaturesOf` (`:114`) and `portalOfferOf` (`:126`), with `treasuryOf` and `flaggedDwellingsOfOwner`. Move both to a new `game/heroes/state/town-creatures.js`, as functions of `(state, townId, definitions)`, beside `recruit-sources.js`, which does this for map dwellings. The town module and the overview then read the same numbers. `behavior.town-recruitment.test.js` and `behavior.town-summoning-portal.test.js` cover it.
+- **The row:** `renderTownRow` (`app/heroes/presentation/kingdom-overview-town-row.js`) also gets `creatures` (null for a level without a dwelling) and `portalOffer`, and draws each with `renderArmyStack` (`hero-box.js`) in a button: `+<growth>` on the left, the number available on the right. Remove the `title` that `renderArmyStack` sets.
+- **The window:** `openRecruitWindow` (`app/heroes/presentation/recruit-window.js`) from `kingdom-overview-view.module.js`, with `gameShell` as its container, as `dwelling-recruit-view.module.js` does: `.game-shell > .town-hall-backdrop` already has `z-index: 30`, above the overview's 25, and being last in the page it gets Enter and Escape first. The map is already covered, so don't emit covered or uncovered. `removeOverview` closes it too.
+- **Don't reuse `data-recruit-tier`** on the overview's buttons: `town-recruit-view.module.js` listens for it on the whole game shell.
+- **Events:** nothing new, nothing new saved. The overview also produces `APP_COMMAND_TOWN_RECRUIT_REQUESTED` (`{ entityId, tier, creature, count }`, or `source: 'portal'` in place of the tier); `recruit` in the town module needs no open town. It also consumes:
+  - `APP_FACT_TOWN_CREATURES_RECRUITED`: closes the window;
+  - `APP_FACT_TOWN_GARRISON_CHANGED`: draws the rows anew. It is the last of the three facts of recruiting;
+  - `APP_UI_TOWN_MESSAGE_OPENED`: while its own recruit window is open, shows the message as `APP_UI_NOTICE_OPENED` with `title: null`, as `dwellings.module.js:58` does.
+- `openMessage` in `town-recruit-view.module.js` builds its message even with no town screen to put it on: make it do nothing while `town` is null.
+- **Markup:** in `kingdom-overview-town-template` (`index.html`), under the two armies, one strip with two labelled lists, "Creature Bonuses" (seven places) and "Creatures Available" (eight, the eighth hidden while empty).
+- **Styles:** `game/ui/kingdom-overview.css`. The row is 114 of its pixels high and the upper part takes 75, so the strip has about 36: four rows still fit a desktop. It spans all three columns (`grid-column: 1 / -1`) in two halves. On a portrait phone the halves stand one above the other and the town row's `min-block-size` grows; check there that a place is wide enough for a finger.
+- **Test helpers:** `tests/behavior/kingdom-overview.utils.js` gets reading the two lists (`readArmySlots` with the list's name) and clicking a creature in either; `recruit-window.utils.js` has the window's, `readMessage` is in `adventure-panels.utils.js`. The Portal's town type and dwelling are in `behavior.town-summoning-portal.test.js` (`portalTownType`, `:51`): move what both need to a small shared file beside them rather than copy it. Not to `builders.js`, which PR #461 changes.
+- **Demo map:** nothing to add. Whitemoon has a Guardhouse. For the screenshots give it more dwellings, one of them upgraded, in the screenshot's own scenario.
+- **Work in progress:** the sessions on 7.10.8a (creature banks) and 7.10.10a (boat spells, PR #461), and PR #456, touch none of these modules or tests.
+
+### Scenarios (2.6.4b)
+
+`tests/behavior/behavior.kingdom-overview-towns.test.js` (added to)
+
+A town's creatures
+- a town's row shows each dwelling's weekly growth, with an empty place for a level without a dwelling
+- a town's row shows how many creatures each dwelling has for hire
+- an upgraded dwelling shows the upgraded creature in both lists
+- the Portal of Summoning's creature shows after the seven levels among the creatures for hire
+
+Recruiting
+- clicking a creature for hire opens its recruit window
+- clicking a creature's growth opens the same window
+- with two towns, the recruits join the garrison of the town whose row was clicked
+- recruiting takes the cost off the resources and leaves fewer for hire in the row
+- recruiting the Portal of Summoning's creature puts it in the garrison and leaves fewer in the row
+- Escape closes the recruit window and leaves the overview open
+- with the garrison full, says there is no room, and the recruit window is still open after the message
