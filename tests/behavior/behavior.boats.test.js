@@ -17,6 +17,7 @@ import {
 import {
   answerMessage,
   closeInteractionModal,
+  dig,
   endTurns,
   expectMovementPoints,
   readHeroListSpellPoints,
@@ -103,6 +104,7 @@ const NECKLACE_POINTS_AT_SEA = 1000
 const STABLES = 'STABLES'
 const CRATE = 'CRATE'
 const REEF = 'REEF'
+const REEF_X = 2
 const REEF_MESSAGE = 'Waves break over the reef.'
 
 const NAVIGATOR = 'Navigator'
@@ -192,6 +194,12 @@ const aShoreScenario = ({ rows = ['gwwg'], hero = aChristian(), others = [] } = 
     .withTerrain(...rows)
     .withEntities(hero, aBoat().at(1, 0), ...others)
     .withDefinitions(gameDefinitions)
+
+const aReefScenario = ({ rows = ['gwwww', 'ggggg'] } = {}) =>
+  aShoreScenario({
+    rows,
+    others: [aBonusObject().withType(REEF).at(REEF_X, 0)]
+  })
 
 const setupApp = (scenario, { eventLog } = {}) =>
   setupMovementBehaviorApp({
@@ -330,14 +338,8 @@ describe('boats behavior', () => {
   describe('things on the water', () => {
     const STRAIGHT_STEP = 100
     const PICKUP_FADE_MS = 1000
-    const REEF_X = 2
     const aCrate = () => aBonusObject().withType(CRATE)
     const WATER_AROUND_THE_REEF = ['gwwww', 'gwwww']
-    const aReefScenario = ({ rows = ['gwwww', 'ggggg'] } = {}) =>
-      aShoreScenario({
-        rows,
-        others: [aBonusObject().withType(REEF).at(REEF_X, 0)]
-      })
 
     test('given a pickup on the water next to a hero in a boat when they go to it then they take it from where they are', async () => {
       const { user } = await setupHeroAtSea(aShoreScenario({ others: [aCrate().at(2, 0)] }))
@@ -439,6 +441,62 @@ describe('boats behavior', () => {
 
       expect(queryBattleScreen()).toBeNull()
       expectHeroAt(1, 0)
+    })
+  })
+
+  describe('holes on the shore', () => {
+    test('given a hole on the shore when a hero at sea is sent there then there is no route', async () => {
+      const { user } = await setupApp(
+        aShoreScenario({ rows: ['gwgg'], others: [anEdric().at(2, 0)] })
+      )
+      await confirmMove(user, 1, 0)
+      await clickHeroInHeroList(user, OTHER_HERO)
+      await dig(user)
+      await closeInteractionModal(user)
+      await endTurns(user, 1)
+      await clickHeroInHeroList(user, OTHER_HERO)
+      await confirmMove(user, 3, 0)
+      await clickHeroInHeroList(user, HERO)
+
+      await clickTile(user, 2, 0)
+
+      expectNoPreview()
+    })
+
+    test('given a hero standing on a hole when they go to a boat next to it then they board it', async () => {
+      const { user } = await setupApp(aShoreScenario())
+      await dig(user)
+      await closeInteractionModal(user)
+      await endTurns(user, 1)
+
+      await confirmMove(user, 1, 0)
+
+      expectHeroAt(1, 0)
+      expect(readOwnerFlags(getBoatEntity())).toEqual(['Red player flag'])
+    })
+  })
+
+  describe('digging at sea', () => {
+    const LOOK_ON_LAND = 'Try looking on land!'
+
+    test('given a hero in a boat when they dig then they are told to look on land and keep their movement points', async () => {
+      const { user } = await setupHeroAtSea()
+
+      await dig(user)
+
+      expect(readMessage()).toBe(LOOK_ON_LAND)
+      expectMovementPoints(POINTS_AT_SEA)
+    })
+
+    test('given a hero in a boat on an object when they dig then they are told to look on land', async () => {
+      const { user } = await setupHeroAtSea(aReefScenario())
+      await confirmMove(user, REEF_X, 0)
+      await closeInteractionModal(user)
+      await endTurns(user, 1)
+
+      await dig(user)
+
+      expect(readMessage()).toBe(LOOK_ON_LAND)
     })
   })
 
