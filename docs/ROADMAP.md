@@ -203,7 +203,7 @@ The full screen behind the Kingdom overview button (shown disabled since 1.3); t
 - [x] 2.6.3 The heroes' artifacts: a line in each row with the equipped ones, the miscellaneous ones (war machines and spell book too) or the backpack, by three buttons; their descriptions, the backpack's arrows, and the spell book opening on a click
 - [ ] 2.6.4 The towns, in place of the heroes, in three parts:
   - [x] 2.6.4a The list: two buttons switch between heroes and towns; a row for each town with picture, name, hall, fort, gold a day, its garrison and visiting hero; clicking the picture opens the town
-  - [ ] 2.6.4b The creatures: each dwelling's growth and the creatures it has for hire; clicking either recruits them into the garrison (planned, see the note)
+  - [x] 2.6.4b The creatures: each dwelling's growth and the creatures it has for hire, the Portal of Summoning's too; clicking either recruits them into the garrison
   - [ ] 2.6.4c What a town's row explains: status bar texts and right-click popups; the visiting hero's screen on a click
 - [ ] 2.6.5 The player's mines by kind and the gold a day
 - [ ] 2.6.6 Controlled locations: the player's dwellings, garrisons, map Shipyards (7.10.4b) and Lighthouses (7.10.5), by kind

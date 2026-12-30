@@ -16,7 +16,7 @@ import {
   readGameData,
   setupMovementBehaviorApp
 } from './app.utils.js'
-import { aDwelling, aHero, aScenario, aTown, aTownDefinition } from './builders.js'
+import { aDwelling, aHero, aScenario, aTown } from './builders.js'
 import {
   cancelRecruiting,
   dragRecruitSlider,
@@ -24,6 +24,7 @@ import {
   readAvailable,
   recruit
 } from './recruit-window.utils.js'
+import { PORTAL, portalTownType, TIER_CREATURES } from './summoning-portal.fixtures.js'
 import {
   buildInTown,
   clickBuildingOnPicture,
@@ -35,7 +36,6 @@ import {
   readTownMessage
 } from './town-screen.utils.js'
 
-const PORTAL = 'Portal of Summoning'
 const NOTHING_TO_SUMMON =
   'An external creature dwelling must be flagged to summon creatures through the portal.'
 
@@ -47,21 +47,6 @@ const GRIFFINS_GROWTH = 7
 const ARCHERS_IN_A_PLAGUE = Math.floor(ARCHERS_GROWTH / 2)
 const STARTING_GOLD = 10000
 const ARCHER_COST = 100
-
-const portalTownType = aTownDefinition()
-  .withName('Den')
-  .withBuildings({
-    PORTAL: { name: PORTAL, cost: { GOLD_PILE: 2500 }, summoningPortal: true },
-    ...Object.fromEntries(
-      ['PIKEMAN', 'ARCHER', 'GRIFFIN', 'SWORDSMAN', 'MONK', 'CAVALIER', 'ANGEL'].map((creature) => [
-        `${creature}_HOME`,
-        { name: `${creature} Home`, cost: {}, creature }
-      ])
-    )
-  })
-  .withHall([[['VILLAGE_HALL'], ['PORTAL']]])
-  .withPicture({ VILLAGE_HALL: { x: 100, y: 100 }, PORTAL: { x: 300, y: 100 } })
-  .build()
 
 const monsters = readGameData('monsters.json')
 
@@ -318,10 +303,9 @@ describe('Portal of Summoning', () => {
     })
 
     test('shows it after the seven tiers when the town has a dwelling of each', async () => {
-      const allTiers = ['PIKEMAN', 'ARCHER', 'GRIFFIN', 'SWORDSMAN', 'MONK', 'CAVALIER', 'ANGEL']
       const { user } = await setupApp({
         scenario: aPortalScenario({
-          town: aCavern(['PORTAL', ...allTiers.map((creature) => `${creature}_HOME`)])
+          town: aCavern(['PORTAL', ...TIER_CREATURES.map((creature) => `${creature}_HOME`)])
         })
       })
 
