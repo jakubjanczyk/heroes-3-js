@@ -354,11 +354,144 @@ function writeSplitMotionPacks(outParts) {
   }
 }
 
-function optimizePiece(piece, source, { tol, landSkyTol, landGroundTol, allowVertical, rgb3Snap }) {
-  const { w, h, hasAlpha, rgba, palette } = decodePieceToRgba(piece, source)
+function getRgba(rgba, w, h, x, y) {
+  const cx = Math.max(0, Math.min(w - 1, x))
+  const cy = Math.max(0, Math.min(h - 1, y))
+  const o = (cy * w + cx) * 4
+  return [rgba[o], rgba[o + 1], rgba[o + 2], rgba[o + 3]]
+}
+
+function pixelsClose(c1, c2) {
+  const t1 = c1[3] < 32
+  const t2 = c2[3] < 32
+  if (t1 !== t2) return false
+  if (t1) return true
+  return Math.abs(c1[0] - c2[0]) + Math.abs(c1[1] - c2[1]) + Math.abs(c1[2] - c2[2]) < 55
+}
+
+function blendPremul(c1, c2, t) {
+  const a1 = c1[3] / 255
+  const a2 = c2[3] / 255
+  const a = a1 * (1 - t) + a2 * t
+  if (a <= 0.05) return [0, 0, 0, 0]
+  return [
+    Math.min(255, Math.round((c1[0] * a1 * (1 - t) + c2[0] * a2 * t) / a)),
+    Math.min(255, Math.round((c1[1] * a1 * (1 - t) + c2[1] * a2 * t) / a)),
+    Math.min(255, Math.round((c1[2] * a1 * (1 - t) + c2[2] * a2 * t) / a)),
+    a > 0.93 ? 255 : Math.round(a * 255)
+  ]
+}
+
+function samplePremulBilinear(rgba, w, h, fx, fy) {
+  const x0 = Math.floor(fx)
+  const y0 = Math.floor(fy)
+  const tx = fx - x0
+  const ty = fy - y0
+  const corners = [
+    [getRgba(rgba, w, h, x0, y0), (1 - tx) * (1 - ty)],
+    [getRgba(rgba, w, h, x0 + 1, y0), tx * (1 - ty)],
+    [getRgba(rgba, w, h, x0, y0 + 1), (1 - tx) * ty],
+    [getRgba(rgba, w, h, x0 + 1, y0 + 1), tx * ty]
+  ]
+  let a = 0
+  let r = 0
+  let g = 0
+  let b = 0
+  for (const [c, wt] of corners) {
+    const wa = (c[3] / 255) * wt
+    a += wa
+    r += c[0] * wa
+    g += c[1] * wa
+    b += c[2] * wa
+  }
+  if (a <= 0.06) return [0, 0, 0, 0]
+  return [
+    Math.min(255, Math.round(r / a)),
+    Math.min(255, Math.round(g / a)),
+    Math.min(255, Math.round(b / a)),
+    a > 0.93 ? 255 : Math.round(a * 255)
+  ]
+}
+
+function epxQuads(rgba, w, h, x, y) {
+  const p = getRgba(rgba, w, h, x, y)
+  const a = getRgba(rgba, w, h, x, y - 1)
+  const b = getRgba(rgba, w, h, x + 1, y)
+  const c = getRgba(rgba, w, h, x - 1, y)
+  const d = getRgba(rgba, w, h, x, y + 1)
+  if (pixelsClose(a, d) || pixelsClose(c, b)) return [p, p, p, p]
+  return [
+    pixelsClose(c, a) ? blendPremul(c, a, 0.5) : p,
+    pixelsClose(a, b) ? blendPremul(a, b, 0.5) : p,
+    pixelsClose(c, d) ? blendPremul(c, d, 0.5) : p,
+    pixelsClose(d, b) ? blendPremul(d, b, 0.5) : p
+  ]
+}
+
+function unsharpRgba(src, w, h, amount = 0.55) {
+  const out = new Uint8Array(src)
+  for (let y = 1; y < h - 1; y++) {
+    for (let x = 1; x < w - 1; x++) {
+      const o = (y * w + x) * 4
+      if (src[o + 3] < 40) continue
+      for (let ch = 0; ch < 3; ch++) {
+        const blur =
+          (src[o - 4 + ch] + src[o + 4 + ch] + src[o - w * 4 + ch] + src[o + w * 4 + ch]) * 0.25
+        const diff = src[o + ch] - blur
+        if (Math.abs(diff) > 5) {
+          out[o + ch] = Math.max(0, Math.min(255, Math.round(src[o + ch] + diff * amount)))
+        }
+      }
+    }
+  }
+  return out
+}
+
+function upscale2xSprite(rgba, w, h) {
+  const outW = w * 2
+  const outH = h * 2
+  const out = new Uint8Array(outW * outH * 4)
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      const [p1, p2, p3, p4] = epxQuads(rgba, w, h, x, y)
+      const subs = [
+        [2 * x, 2 * y, p1, x - 0.25, y - 0.25],
+        [2 * x + 1, 2 * y, p2, x + 0.25, y - 0.25],
+        [2 * x, 2 * y + 1, p3, x - 0.25, y + 0.25],
+        [2 * x + 1, 2 * y + 1, p4, x + 0.25, y + 0.25]
+      ]
+      for (const [ox, oy, ep, fx, fy] of subs) {
+        const res = blendPremul(ep, samplePremulBilinear(rgba, w, h, fx, fy), 0.42)
+        const o = (oy * outW + ox) * 4
+        out[o] = res[0]
+        out[o + 1] = res[1]
+        out[o + 2] = res[2]
+        out[o + 3] = res[3]
+      }
+    }
+  }
+  return { w: outW, h: outH, rgba: unsharpRgba(out, outW, outH) }
+}
+
+function shouldUpscaleUnit(piece, upscaleUnits) {
+  return upscaleUnits && piece.width === 112 && piece.height === 112 && !piece.drawing
+}
+
+function optimizePiece(piece, source, opts) {
+  const { tol, landSkyTol, landGroundTol, allowVertical, rgb3Snap, upscaleUnits } = opts
+  let { w, h, hasAlpha, rgba, palette } = decodePieceToRgba(piece, source)
+  let drawing = piece.drawing
+  if (shouldUpscaleUnit(piece, upscaleUnits)) {
+    const up = upscale2xSprite(rgba, w, h)
+    w = up.w
+    h = up.h
+    rgba = up.rgba
+    hasAlpha = true
+    drawing = [w, h]
+  }
   const isScenery = ['LAND', 'VISTA', 'COURT'].includes(piece.id)
   const isDetailed = piece.pose === 'portrait' || piece.id === 'VISTA' || piece.id === 'COURT'
-  const pieceTol = isDetailed ? tol * 0.7 : tol
+  const pieceTol = isDetailed ? tol * 0.75 : tol
   const tolFn = (y) => {
     if (piece.id === 'LAND') return (y * 468) / h < 185 ? landSkyTol : landGroundTol
     return pieceTol
@@ -375,15 +508,20 @@ function optimizePiece(piece, source, { tol, landSkyTol, landGroundTol, allowVer
     }
   }
   const end = source.readUInt32LE(0)
-  const origStops = hasAlpha ? (source.length - end) / 2 : source.length - end
-  const { length: _len, vertical: _v, ...rest } = piece
+  const origStops = piece.drawing ? (source.length - end) / 2 : source.length - end
+  const { length: _len, vertical: _v, drawing: _d, ...rest } = piece
   return {
     origStops,
-    origGrads: h,
+    origGrads: piece.drawing?.[1] ?? piece.height,
     newStops: chosen.stopCount,
     newGrads: chosen.activeRows,
     vertical,
-    part: { ...rest, ...(vertical ? { vertical: true } : {}), bytes: chosen.bytes }
+    part: {
+      ...rest,
+      ...(drawing ? { drawing } : {}),
+      ...(vertical ? { vertical: true } : {}),
+      bytes: chosen.bytes
+    }
   }
 }
 
@@ -442,10 +580,21 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   )
   const rgb3Snap = Number(process.argv.find((a) => a.startsWith('--rgb3='))?.split('=')[1] ?? 5)
   const allowVertical = !process.argv.includes('--no-vertical')
+  const upscaleUnits = process.argv.includes('--upscale-units')
+  const packsArg = process.argv.find((a) => a.startsWith('--packs='))?.split('=')[1]
+  const packs = packsArg ? packsArg.split(',') : ['castle', 'units', 'motion']
 
-  for (const pack of ['castle', 'units', 'motion']) {
+  for (const pack of packs) {
     console.log(
-      reoptimizePack(pack, { tol, landSkyTol, landGroundTol, allowVertical, rgb3Snap, write })
+      reoptimizePack(pack, {
+        tol,
+        landSkyTol,
+        landGroundTol,
+        allowVertical,
+        rgb3Snap,
+        upscaleUnits,
+        write
+      })
     )
   }
 }
