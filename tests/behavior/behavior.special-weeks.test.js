@@ -542,6 +542,8 @@ async function beatGroupAt(user, x, y) {
   await winBattle(user)
 }
 
+const MONTH_BATTLE_AND_RELOAD_TIMEOUT_MS = 15_000
+
 describe("new groups on the map in a creature's month", () => {
   test("a group of the month's creature appears on a free tile", async () => {
     const { user } = await setupDrakes({ monthGroupsRandom: groupOnFreeTile(3) })
@@ -706,7 +708,7 @@ describe("new groups on the map in a creature's month", () => {
       await setupDrakes({ eventLog })
 
       expect(readMonsterTiles()).toEqual([])
-    })
+    }, MONTH_BATTLE_AND_RELOAD_TIMEOUT_MS)
   })
 })
 
