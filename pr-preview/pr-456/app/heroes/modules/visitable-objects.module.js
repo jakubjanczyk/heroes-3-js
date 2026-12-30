@@ -97,6 +97,10 @@ const EVENTS_BY_GAIN = Object.freeze({
   upgradeCreatures: ({ army }, { heroId }) => [
     { type: APP_FACT_HERO_ARMY_CHANGED, detail: { heroId, army } }
   ],
+  drownsCreatures: ({ army, experience }, { heroId }) => [
+    { type: APP_FACT_HERO_ARMY_CHANGED, detail: { heroId, army } },
+    { type: APP_COMMAND_HERO_EXPERIENCE_GAIN_REQUESTED, detail: { heroId, amount: experience } }
+  ],
   creatures: ({ army }, { heroId }) => [
     { type: APP_FACT_HERO_ARMY_CHANGED, detail: { heroId, army } }
   ],

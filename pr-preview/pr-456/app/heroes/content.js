@@ -48,12 +48,12 @@ import { registerKingdomOverviewViewModule } from './modules/kingdom-overview-vi
 import { registerLighthousesModule } from './modules/lighthouses.module.js'
 import { registerMageGuildModule } from './modules/mage-guild.module.js'
 import { registerMageGuildViewModule } from './modules/mage-guild-view.module.js'
+import { registerMapGatesModule } from './modules/map-gates.module.js'
 import { registerMarketplaceModule } from './modules/marketplace.module.js'
 import { registerMarketplaceViewModule } from './modules/marketplace-view.module.js'
 import { registerMinesModule } from './modules/mines.module.js'
 import { registerMinimapShieldViewModule } from './modules/minimap-shield-view.module.js'
 import { registerMinimapViewModule } from './modules/minimap-view.module.js'
-import { registerMonolithsModule } from './modules/monoliths.module.js'
 import { registerMusicModule } from './modules/music.module.js'
 import { registerOwnerFlagViewModule } from './modules/owner-flag-view.module.js'
 import { registerPuzzleMapModule } from './modules/puzzle-map.module.js'
@@ -152,7 +152,7 @@ export const heroesAppContent = Object.freeze({
     registerTownGrailModule,
     registerTavernModule,
     registerThievesGuildModule,
-    registerMonolithsModule,
+    registerMapGatesModule,
     registerMageGuildModule,
     registerMarketplaceModule,
     registerAltarOfSacrificeModule,

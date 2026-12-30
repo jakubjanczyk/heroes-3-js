@@ -67,6 +67,7 @@ import {
   shootCatapult,
   shootStack,
   shootTower,
+  stepStrike,
   summonDemons,
   teleportStack,
   waitStack
@@ -213,6 +214,7 @@ import {
 import { armyWithRaisedDead } from '../necromancy-raising.js'
 
 const DEFAULT_STEP_DELAY_MS = 180
+const STRIKE_IMPACT_FRACTION = 0.45
 const DEFAULT_HERO_NAME = 'Hero'
 const FLIGHT_STEPS = 4
 const MAGIC_SUPPRESSED = 'This garrison has a powerful enchantment that suppresses all other magic.'
@@ -1181,31 +1183,56 @@ export const registerBattleModule = defineModule(
       return stop === -1 ? path : path.slice(0, stop + 1)
     }
 
-    // A returning flyer makes contact at the far end of its path.
-    function* movementFrames(stack, path, strikes) {
-      const steps = walkedUntilStopped(stack.id, path)
-      for (const to of steps) yield { to }
-      if (strikes?.length && stepDelayMs > 0) yield { strikes }
+    function* returnFrames(stack, steps) {
       const end = battle?.stacks.find(({ id }) => id === stack.id)?.hex
       if (steps.length && end && isSameHex(end, stack.hex)) {
-        for (const to of steps.slice(0, -1).reverse()) yield { to }
-        yield { to: stack.hex }
+        for (const to of steps.slice(0, -1).reverse()) yield to
+        yield stack.hex
       }
     }
 
-    function showMovementFrame({ to, strikes }) {
-      if (strikes) {
-        // Publish the combat log on contact, including during a return flight.
-        moving.battle = { ...moving.battle, messages: battle.messages }
-        const { projectileMs } = moving
-        showBusyBattle(strikes, projectileMs)
-        // Each projectile lands before the next release. Leave half a beat for recoil.
-        return (stepDelayMs + projectileMs) * strikes.length + stepDelayMs / 2
+    async function sleepWhileWalking(ms, walkingBattle) {
+      await sleep(ms)
+      if (started !== walkingBattle) {
+        moving = null
+        return false
       }
-      const from = moving.hex
-      moving.hex = to
-      showBattle()
-      return stepDelayMs * getHexDistance(from, to)
+      return true
+    }
+
+    async function walkSteps(steps, walkingBattle) {
+      for (const to of steps) {
+        const from = moving.hex
+        moving.hex = to
+        showBattle()
+        if (!(await sleepWhileWalking(stepDelayMs * getHexDistance(from, to), walkingBattle))) {
+          return false
+        }
+      }
+      return true
+    }
+
+    async function playStrikes({ stack, path, fact, detail }, walkingBattle) {
+      const { strikes } = detail
+      if (!strikes?.length || stepDelayMs <= 0) {
+        return true
+      }
+      if (path.length > 0) {
+        moving.battle = moveStack(moving.battle, stack.id, path)
+      }
+      const { projectileMs } = moving
+      const retaliatorId = fact === APP_FACT_BATTLE_STACK_ATTACKED ? detail.targetId : null
+      showBusyBattle(strikes, projectileMs)
+      let delay = stepDelayMs * STRIKE_IMPACT_FRACTION + projectileMs
+      for (const strike of strikes) {
+        if (!(await sleepWhileWalking(delay, walkingBattle))) {
+          return false
+        }
+        moving.battle = stepStrike(moving.battle, strike, retaliatorId)
+        showBusyBattle()
+        delay = stepDelayMs + projectileMs
+      }
+      return sleepWhileWalking(stepDelayMs * (1.5 - STRIKE_IMPACT_FRACTION), walkingBattle)
     }
 
     function flightTime(stack, { targetId }) {
@@ -1227,12 +1254,15 @@ export const registerBattleModule = defineModule(
       const projectileMs = fact === APP_FACT_BATTLE_STACK_SHOT ? flightTime(stack, detail) : 0
       moving = { stackId: stack.id, hex: stack.hex, battle, projectileMs }
       emit(fact, detail)
-      for (const frame of movementFrames(stack, path, detail.strikes)) {
-        await sleep(showMovementFrame(frame))
-        if (started !== walkingBattle) {
-          moving = null
-          return
-        }
+      const steps = walkedUntilStopped(stack.id, path)
+      if (!(await walkSteps(steps, walkingBattle))) {
+        return
+      }
+      if (!(await playStrikes({ stack, path, fact, detail }, walkingBattle))) {
+        return
+      }
+      if (!(await walkSteps([...returnFrames(stack, steps)], walkingBattle))) {
+        return
       }
 
       moving = null

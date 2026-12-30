@@ -57,10 +57,13 @@ function missingQuestTexts({ holdsQuest, timeLimit, quests = [] }) {
   ]
 }
 
-// '{artifact}' is the artifact the visit found, '{hero}' the hero who opened what the map filled.
+// '{artifact}' is the artifact the visit found, '{experience}' what the drowned creatures bring,
+// '{hero}' the hero who opened what the map filled.
 const isFoundValue = (definition, placeholder) =>
   (['guards', 'loot'].includes(placeholder) && Boolean(definition.bank)) ||
   (placeholder === 'artifact' && allRewards(definition).some(({ type }) => type === 'artifact')) ||
+  (placeholder === 'experience' &&
+    allRewards(definition).some(({ type }) => type === 'drownsCreatures')) ||
   (['wanted', 'region', 'days'].includes(placeholder) && Boolean(definition.holdsQuest)) ||
   (['hero', 'creatures'].includes(placeholder) && definition.holdsContents)
 

@@ -1643,6 +1643,9 @@ function applyStrike(battle, strike, retaliatorId) {
   return drainLife(struck, strike, struckBefore)
 }
 
+export const stepStrike = (battle, strike, retaliatorId = null) =>
+  settleStacks(applyStrike(battle, strike, retaliatorId))
+
 function strikeWithLightning(battle, { defenderId, lightning }) {
   if (!lightning) {
     return battle
