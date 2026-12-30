@@ -398,6 +398,48 @@ describe('boats behavior', () => {
       expectHeroAt(REEF_X, 0)
       expect(readOwnerFlags(getBoatEntity())).toEqual(['Red player flag'])
     })
+
+    test('given a monster on the water next to a hero in a boat when they go to it then the battle starts from where they are', async () => {
+      const { user } = await setupApp(
+        aScenarioOf(['ww'], aChristian(), aBoat().at(0, 0), aMonster().at(1, 0))
+      )
+
+      await confirmMove(user, 1, 0)
+
+      getBattleScreen()
+      expectHeroAt(0, 0)
+    })
+
+    test('given a monster on the water when a hero sails onto a tile next to it then the battle starts', async () => {
+      const { user } = await setupApp(
+        aScenarioOf(['wwww'], aChristian(), aBoat().at(0, 0), aMonster().at(3, 0))
+      )
+
+      await confirmMove(user, 2, 0)
+
+      getBattleScreen()
+      expectHeroAt(2, 0)
+    })
+
+    test('given a monster on the water when a hero walks past it along the shore then no battle starts', async () => {
+      const { user } = await setupApp(
+        aScenarioOf(['ggg', 'gwg'], aChristian(), aMonster().at(1, 1))
+      )
+
+      await confirmMove(user, 2, 0)
+
+      expect(queryBattleScreen()).toBeNull()
+      expectHeroAt(2, 0)
+    })
+
+    test('given a boat next to a monster on the water when a hero boards it then no battle starts', async () => {
+      const { user } = await setupApp(aShoreScenario({ others: [aMonster().at(2, 0)] }))
+
+      await confirmMove(user, 1, 0)
+
+      expect(queryBattleScreen()).toBeNull()
+      expectHeroAt(1, 0)
+    })
   })
 
   describe('movement points at sea', () => {
