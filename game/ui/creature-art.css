@@ -587,6 +587,8 @@
   }
 }
 
+.entity[data-bonus-object-type="LEAN_TO"],
+.entity[data-bonus-object-type="SWAN_POND"],
 .entity[data-bonus-object-type="CAMPFIRE"],
 .entity[data-mine-type="GOLD_MINE"],
 .entity[data-sprite="windmill"] {
@@ -640,9 +642,11 @@
   height: 28px;
 }
 
-/* Leave the right half of the two-tile Lean-To clear for the sails below. */
-.entity[data-bonus-object-type="LEAN_TO"] {
-  place-items: start;
+.entity[data-bonus-object-type="SWAN_POND"]::before,
+.entity[data-bonus-object-type="LEAN_TO"]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
 }
 
 /* Anchor the mill over its entrance, clear of the pickup to its right. */
