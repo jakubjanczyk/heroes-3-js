@@ -1316,12 +1316,12 @@ In eleven parts. See `docs/notes/2026-12-26-boats.md`.
   - [x] 7.10.8a Both creature banks, fought from a boat on the ship's deck; searching a beaten one lowers morale. Computer heroes no longer walk to banks
   - [x] 7.10.8b The Shipwreck searched from the shore by a hero without a boat
 - [x] 7.10.9 The **Whirlpool** (7.9): takes a hero in a boat to another whirlpool at random, and half of the weakest stack falls overboard; the Sea Captain's Hat prevents the loss (see `docs/notes/2026-12-30-whirlpools.md`)
-- [ ] 7.10.10 Summon Boat, Scuttle Boat and Water Walk (4.8.8); no landing on a hole and no digging at sea (7.11.2)
+- [x] 7.10.10 Summon Boat, Scuttle Boat and Water Walk (4.8.8); no landing on a hole and no digging at sea (7.11.2)
   - In four parts, see `docs/notes/2026-12-30-boat-spells.md`:
   - [x] 7.10.10a Summon Boat: an empty boat comes to the water beside the hero, or a new one at Advanced Water Magic
   - [x] 7.10.10b Scuttle Boat, aimed at an empty boat to sink it, and both boat spells at Expert from the Sea Captain's Hat
   - [x] 7.10.10c Water Walk: a hero walks over water until their next day, as long as they land the same day
-  - [ ] 7.10.10d No landing on a hole from a boat; a hero digging at sea is told to look on land
+  - [x] 7.10.10d No landing on a hole from a boat; a hero digging at sea is told to look on land
 - [ ] 7.10.11 Computer players sail (8.4), and flag the map's Shipyards
 
 ---

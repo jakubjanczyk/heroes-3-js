@@ -9,7 +9,7 @@ Each one is a PR of its own (split approved):
 - **7.10.10a Summon Boat**. Built 2026-12-30, below.
 - **7.10.10b Scuttle Boat**, aimed at a boat on the map, with its own cursor; and the two spells the Sea Captain's Hat gives while worn. Built 2026-12-30, below.
 - **7.10.10c Water Walk**. Built 2026-12-30, below.
-- **7.10.10d Holes and digging**: no landing on a hole, "Try looking on land!" when digging at sea. Planned 2026-12-30, below.
+- **7.10.10d Holes and digging**: no landing on a hole, "Try looking on land!" when digging at sea. Built 2026-12-30, below.
 
 The hat's spells wait for 7.10.10b because the Whirlpool (7.10.9), built at the same time, may edit the same artifact.
 

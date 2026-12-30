@@ -1,4 +1,5 @@
 import { secondarySkillLevel } from './secondary-skills.js'
+import { isHoleAt } from './state/holes.js'
 import { armyNativeTerrain } from './state/native-terrains.js'
 
 // Adventure map movement:
@@ -141,4 +142,11 @@ function movementOf(state, heroId) {
   return movementByHero.get(hero)
 }
 
-export const heroesMovementRules = Object.freeze({ stepCost, chargeSteps, movementOf })
+const canLandFromBoat = (state, tile) => !isHoleAt(state, tile)
+
+export const heroesMovementRules = Object.freeze({
+  stepCost,
+  chargeSteps,
+  movementOf,
+  canLandFromBoat
+})

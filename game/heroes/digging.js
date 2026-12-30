@@ -1,4 +1,4 @@
-import { heroMovementPoints, heroTile } from '../state/queries.js'
+import { heroMovementPoints, heroTile, isAboard } from '../state/queries.js'
 import { hasFullBackpack } from './artifacts.js'
 import { buriedGrail } from './state/grail.js'
 import { heroById } from './state/hero-details.js'
@@ -11,6 +11,7 @@ export const GRAIL_FOUND =
 const NEEDS_WHOLE_DAY = 'Digging for artifacts requires a whole day, try again tomorrow.'
 const NO_ROOM_FOR_GRAIL =
   'Searching for the Grail is fruitless.  Your hero could not carry it even if he found it - all his artifact slots are full.'
+const AT_SEA = 'Try looking on land!'
 const NOT_CLEAR_GROUND = 'Try searching on clear ground.'
 
 export function isDiggableGround(state, map, tile) {
@@ -34,6 +35,9 @@ export function reasonNotToDig({ state, map, objectAt, heroId }) {
   }
   if (hasFullBackpack(heroById(state, heroId).artifacts)) {
     return NO_ROOM_FOR_GRAIL
+  }
+  if (isAboard(state, heroId)) {
+    return AT_SEA
   }
   const tile = heroTile(state, heroId)
   return objectAt(tile) || !isDiggableGround(state, map, tile) ? NOT_CLEAR_GROUND : null
