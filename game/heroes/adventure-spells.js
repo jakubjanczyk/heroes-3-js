@@ -1,4 +1,5 @@
 import { heroIdAt, heroMovementPoints, heroTile, isAboard } from '../state/queries.js'
+import { ADVENTURE_CURSOR } from './adventure-cursor.js'
 import { boatIdToSummon, waterBesideHero } from './boats.js'
 import { spellSkillLevel } from './spell-book.js'
 
@@ -112,7 +113,7 @@ function dimensionDoorAt(hero, spell, definitions) {
 }
 
 // Whether the hero can start aiming: a failure message, or nothing.
-export function decideDimensionDoor({ state, hero, spell, spellId, definitions }) {
+export function decideAiming({ state, hero, spell, spellId, definitions }) {
   if ((heroMovementPoints(state, hero.id)?.value ?? 0) <= 0) {
     return { failure: TOO_TIRED_TEXT }
   }
@@ -129,7 +130,7 @@ const isInRange = (from, to, range) =>
 // What a Dimension Door aimed at `tile` does: nothing (the tile can't be picked), fails (from land
 // onto water, or from a boat onto land), or takes the hero there.
 // `isTaken(tile)` says whether a hero or an object stands on or blocks it.
-export function dimensionDoorTargetAt({ state, hero, spell, definitions, map, isTaken, tile }) {
+function dimensionDoorTargetAt({ state, hero, spell, definitions, map, isTaken, tile }) {
   const { range, movementPoints } = dimensionDoorAt(hero, spell, definitions)
   if (!map.inBounds(tile) || !isInRange(heroTile(state, hero.id), tile, range) || isTaken(tile)) {
     return null
@@ -141,6 +142,13 @@ export function dimensionDoorTargetAt({ state, hero, spell, definitions, map, is
   return isWater === isAboard(state, hero.id)
     ? { destination: tile, movementPoints }
     : { failure: DIMENSION_DOOR_FAILED_TEXT, movementPoints }
+}
+
+// What the aimed spell does to `tile`, with the cursor that shows it: nothing when it can't be
+// aimed there.
+export function aimedSpellAt(aim) {
+  const target = dimensionDoorTargetAt(aim)
+  return target && { ...target, cursor: ADVENTURE_CURSOR.DIMENSION_DOOR }
 }
 
 // A failure message (`isSpent` when the spell points are gone all the same), or the tile the boat

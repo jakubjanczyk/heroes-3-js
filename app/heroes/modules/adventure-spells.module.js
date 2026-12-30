@@ -2,13 +2,13 @@ import { createEntityBehaviors } from '../../../game/domain/entity-behaviors.js'
 import { resolveMovementRules } from '../../../game/domain/movement/movement-rules.js'
 import {
   ANTI_MAGIC_AURA_TEXT,
+  aimedSpellAt,
   aimsAtTile,
   canCastOnMap,
-  decideDimensionDoor,
+  decideAiming,
   decideSummonBoat,
   decideTownPortal,
   decideTownPortalTo,
-  dimensionDoorTargetAt,
   flightOf,
   refusalAtSea
 } from '../../../game/heroes/adventure-spells.js'
@@ -120,7 +120,7 @@ export const registerAdventureSpellsModule = defineModule(
     }
 
     function startAiming(hero, spellId, spell) {
-      const { failure } = decideDimensionDoor({
+      const { failure } = decideAiming({
         state: state.get(),
         hero,
         spell,
@@ -140,7 +140,7 @@ export const registerAdventureSpellsModule = defineModule(
       if (!hero) {
         return
       }
-      const outcome = dimensionDoorTargetAt({
+      const outcome = aimedSpellAt({
         state: state.get(),
         hero,
         spell,
