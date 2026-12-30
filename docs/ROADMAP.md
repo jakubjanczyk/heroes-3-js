@@ -1287,7 +1287,7 @@ See `docs/notes/2026-12-25-monoliths.md`.
 - [x] 7.9.3 Space uses again what the hero stands on (a monolith, or any other object that can be used repeatedly), without stepping off and for no movement points. See `docs/notes/2026-12-26-visit-again-key.md`
 - [x] 7.9.4 The computer counts monoliths when a hero flees or goes back to defend a town, and in what an enemy hero can reach
 - [ ] **Subterranean Gate**: travel between surface and underground layers, with the underground level (7.21)
-- [ ] **Whirlpool**: random teleport on water, with boats (7.10)
+- [x] **Whirlpool**: random teleport on water, with boats (7.10.9)
 
 ### 7.10 Water & Boats
 In eleven parts. See `docs/notes/2026-12-26-boats.md`.
@@ -1312,7 +1312,7 @@ In eleven parts. See `docs/notes/2026-12-26-boats.md`.
   - [x] 7.10.7a Buoy and Mermaids (7.6), a Lighthouse on water (7.10.5), and the sea **Cartographer**: sells a map of all the water for 1000 gold (as the land one, 7.18.3)
   - [ ] 7.10.7b Sirens
 - [ ] 7.10.8 Shipwreck and Derelict Ship (7.13)
-- [ ] 7.10.9 The **Whirlpool** (7.9): takes a hero in a boat to another whirlpool at random, and half of the weakest stack falls overboard; the Sea Captain's Hat prevents the loss (planned, see `docs/notes/2026-12-30-whirlpools.md`)
+- [x] 7.10.9 The **Whirlpool** (7.9): takes a hero in a boat to another whirlpool at random, and half of the weakest stack falls overboard; the Sea Captain's Hat prevents the loss (see `docs/notes/2026-12-30-whirlpools.md`)
 - [ ] 7.10.10 Summon Boat, Scuttle Boat and Water Walk (4.8.8); no landing on a hole and no digging at sea (7.11.2)
 - [ ] 7.10.11 Computer players sail (8.4), and flag the map's Shipyards
 

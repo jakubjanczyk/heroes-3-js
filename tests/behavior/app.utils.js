@@ -216,6 +216,7 @@ function createGameFetch({ scenario, definitions, musicTracks = {} }) {
     'universities.json': definitions.universities,
     'dens-of-thieves.json': definitions.densOfThieves,
     'monoliths.json': definitions.monoliths,
+    'whirlpools.json': definitions.whirlpools,
     'border-guards.json': definitions.borderGuards,
     'garrisons.json': definitions.garrisons,
     'shipyards.json': definitions.shipyards,

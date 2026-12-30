@@ -1,4 +1,4 @@
-# Whirlpools (planned 2026-12-30)
+# Whirlpools (built 2026-12-30)
 
 A hero who sails into a whirlpool comes out of another one, and part of the army falls overboard. Roadmap 7.10.9 (and the Whirlpool line of 7.9), work order 61. Boats: `2026-12-26-boats.md`. The similar travel on land: `2026-12-25-monoliths.md`.
 
@@ -48,16 +48,16 @@ Checked against the Heroes 3 wiki's raw page source (`Whirlpool`, `Sea_Captain's
 - **Computer heroes** don't head for whirlpools; sailing on purpose is 7.10.11.
 - **Demo map**: one at (55, 35), in the lake south of the Fortress town, its tiles (53..55, 34..35). The other at (62, 21), its tiles (60..62, 20..21), on eight new water tiles (59..62, 20..21) that lengthen the eastern lake to the north; column 59 leads to it past the Mermaids. All eight are free grass today, and so is the way round them.
 
-## For the build
+## How it is built
 
-- **The kind** `WHIRLPOOL`: `game/data/whirlpools.json`, `{ "WHIRLPOOL": { "name": "Whirlpool", "entrances": [five offsets] } }`. The scenario tile is the bottom right one, as in the object table, so the offsets are x -2..0, y -1..0 without (0, 0).
+- **The kind** `WHIRLPOOL`: `game/data/whirlpools.json`, with the same `set` and `isExit` as a monolith and five `entrances`. The scenario tile is the bottom right one, as in the object table, so the offsets are x -2..0, y -1..0 without (0, 0).
 - **Entrances on several tiles exist already**: `entranceOffsets` on the behaviour (`game/domain/entity-behaviors.js:13`, used by `entity-behaviors/bonus-object.js:11`) and `createEntranceAliases` (`game/footprint-utils.js:7`). The visited tile comes as `targetTile`; take where the hero stands from `heroTile`, as the entity's own `tile` is only the corner.
 - **Ending a route there from a boat** works: `canEndOn` (`game/systems/hero-routes.js:99`) accepts any visitable object on water.
-- **The row above**: `crossesEntranceTop` (`game/systems/movement-system.js:105`) forbids it for every entrance, and would also stop a hero going between the two rows. Let a behaviour say it is open from the top.
-- **Behaviour** `game/heroes/entity-behaviors/whirlpool.js`, as `monolith.js`; two names in `game/heroes/interaction-kinds.js`; `game/heroes/content.js`, `data-files.js`, `status-bar-text.js:4`; `app/heroes/presentation/entities/whirlpool.js` and `registry.js`; `game/ui/entities.css:158`. `footprintLayerStyle` (`app/heroes/presentation/entities/shared.js:9`) sizes the picture by `footprint` only: give it the entrances too.
-- **The rules**, new `game/heroes/whirlpools.js`: the exit tiles (no hero, no `emptyBoatIdAt`), the weakest stack and the army after the loss, whether the hero is protected (`protectsFromWhirlpools` on the Sea Captain's Hat, `game/data/artifacts.json:522`, worn only).
+- **The row above**: `crossesEntranceTop` (`game/systems/movement-system.js:105`) forbids it for every entrance, and would also stop a hero going between the two rows. A behaviour with `isEnteredFromAbove` is open there.
+- **Behaviour** `game/heroes/entity-behaviors/whirlpool.js`, as `monolith.js`; two names in `game/heroes/interaction-kinds.js`; `game/heroes/content.js`, `data-files.js`, `status-bar-text.js:4`; `app/heroes/presentation/entities/whirlpool.js` and `registry.js`; `game/ui/entities.css:158`. `footprintLayerStyle` (`app/heroes/presentation/entities/shared.js:9`) sizes the picture by the footprint and the entrances.
+- **The rules**: `game/heroes/whirlpools.js` has the weakest stack, the army after the loss and whether the hero is protected (`protectsFromWhirlpools` on the Sea Captain's Hat, `game/data/artifacts.json:522`, worn only).
 - **The trip is shared with the monoliths**: `monoliths.module.js` becomes `map-gates.module.js`, with one `command.mapGate.enter.requested` for both. It asks the kind's rules for the exit tiles, draws one and emits `fact.hero.moved` with `teleported: true`. The boat follows a teleported move, as with Dimension Door (7.10.1c). For a whirlpool it also emits the saved `fact.hero.army.changed` in the same `emitAll`, then `ui.notice.opened` for the viewing player only.
-- **What differs stays in the rules**: which tiles are exits, an enemy hero on one (a battle at a monolith, left out of the draw at a whirlpool), and the loss.
+- **What differs stays in the rules**, by kind in `game/heroes/map-gates.js`: which tiles are exits, an enemy hero on one (a battle at a monolith, left out of the draw at a whirlpool), and the loss.
 - **`WHIRLPOOL` stays a kind of its own**: computer heroes plan trips through everything of kind `MONOLITH`, and would weigh a whirlpool as a free one.
 - **No new saved fact.** Old saves need nothing.
 - **Space** needs nothing new: `visitHere` (`movement-system.js:475`).

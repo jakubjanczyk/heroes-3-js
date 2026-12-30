@@ -23,7 +23,8 @@ import {
   INTERACTION_OUTCOME_KIND_TOWN_VISITED,
   INTERACTION_OUTCOME_KIND_TREASURE_CHEST_FOUND,
   INTERACTION_OUTCOME_KIND_UNIVERSITY_VISITED,
-  INTERACTION_OUTCOME_KIND_WAR_MACHINE_FACTORY_VISITED
+  INTERACTION_OUTCOME_KIND_WAR_MACHINE_FACTORY_VISITED,
+  INTERACTION_OUTCOME_KIND_WHIRLPOOL_ENTERED
 } from '../../game/heroes/interaction-kinds.js'
 import { BATTLE_DEFENDER_DWELLING_GUARDS } from '../../game/heroes/map-dwellings.js'
 import { BATTLE_DEFENDER_MAP_GARRISON } from '../../game/heroes/map-garrison.js'
@@ -424,6 +425,10 @@ function freePrisoner(outcome) {
   }
 }
 
+const enterMapGate = ({ heroId, entityId }) => ({
+  facts: [{ type: APP_COMMAND_MAP_GATE_ENTER_REQUESTED, detail: { heroId, entityId } }]
+})
+
 // Every event the outcomes below can emit, declared so the interaction module may emit them.
 export const heroesOutcomeEvents = Object.freeze([
   APP_FACT_ARTIFACT_PICKED_UP,
@@ -456,14 +461,8 @@ export const heroesOutcomeEffects = Object.freeze({
   [INTERACTION_OUTCOME_KIND_ARTIFACT_PICKED_UP]: pickUpArtifact,
   [INTERACTION_OUTCOME_KIND_BATTLE_STARTED]: meetMonsters,
   [INTERACTION_OUTCOME_KIND_DEN_OF_THIEVES_VISITED]: visitDenOfThieves,
-  [INTERACTION_OUTCOME_KIND_MONOLITH_ENTERED]: (outcome) => ({
-    facts: [
-      {
-        type: APP_COMMAND_MAP_GATE_ENTER_REQUESTED,
-        detail: { heroId: outcome.heroId, entityId: outcome.entityId }
-      }
-    ]
-  }),
+  [INTERACTION_OUTCOME_KIND_MONOLITH_ENTERED]: enterMapGate,
+  [INTERACTION_OUTCOME_KIND_WHIRLPOOL_ENTERED]: enterMapGate,
   [INTERACTION_OUTCOME_KIND_MONOLITH_EXIT_VISITED]: (outcome) => ({
     modal: {
       interactionKind: outcome.kind,

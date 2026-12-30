@@ -18,6 +18,7 @@
       "GOLD_PILE": 60
     },
     "aiValue": 80,
+    "fightValue": 100,
     "abilities": ["immuneToJousting"]
   },
   "HALBERDIER": {
@@ -38,6 +39,7 @@
       "GOLD_PILE": 75
     },
     "aiValue": 115,
+    "fightValue": 115,
     "abilities": ["immuneToJousting"]
   },
   "ARCHER": {
@@ -59,6 +61,7 @@
       "GOLD_PILE": 100
     },
     "aiValue": 126,
+    "fightValue": 115,
     "abilities": ["ranged"],
     "shots": 12
   },
@@ -80,6 +83,7 @@
       "GOLD_PILE": 150
     },
     "aiValue": 184,
+    "fightValue": 115,
     "abilities": ["ranged", "shootsTwice"],
     "shots": 24,
     "abilityText": "Shoots twice."
@@ -104,6 +108,7 @@
       "GOLD_PILE": 200
     },
     "aiValue": 351,
+    "fightValue": 324,
     "abilities": ["flying", "doubleWide", "twoRetaliations"],
     "abilityText": "Retaliates twice."
   },
@@ -125,6 +130,7 @@
       "GOLD_PILE": 240
     },
     "aiValue": 448,
+    "fightValue": 364,
     "abilities": ["flying", "doubleWide", "unlimitedRetaliations"],
     "abilityText": "Unlimited retaliations."
   },
@@ -147,6 +153,7 @@
       "GOLD_PILE": 300
     },
     "aiValue": 445,
+    "fightValue": 445,
     "abilities": []
   },
   "CRUSADER": {
@@ -167,6 +174,7 @@
       "GOLD_PILE": 400
     },
     "aiValue": 588,
+    "fightValue": 588,
     "abilities": ["strikesTwice"],
     "abilityText": "Strikes twice."
   },
@@ -189,6 +197,7 @@
       "GOLD_PILE": 400
     },
     "aiValue": 485,
+    "fightValue": 485,
     "abilities": ["ranged"],
     "shots": 12
   },
@@ -210,6 +219,7 @@
       "GOLD_PILE": 450
     },
     "aiValue": 750,
+    "fightValue": 500,
     "abilities": ["ranged", "noMeleePenalty"],
     "shots": 24,
     "abilityText": "No melee penalty."
@@ -233,6 +243,7 @@
       "GOLD_PILE": 1000
     },
     "aiValue": 1946,
+    "fightValue": 1668,
     "abilities": ["doubleWide", "jousting"],
     "abilityText": "Jousting bonus."
   },
@@ -254,6 +265,7 @@
       "GOLD_PILE": 1200
     },
     "aiValue": 2100,
+    "fightValue": 1800,
     "abilities": ["doubleWide", "jousting"],
     "abilityText": "Jousting bonus."
   },
@@ -277,6 +289,7 @@
       "GEMS_PILE": 1
     },
     "aiValue": 5019,
+    "fightValue": 3585,
     "king": 2,
     "hates": ["DEVIL", "ARCH_DEVIL"],
     "abilities": ["flying", "raisesMorale"],
@@ -301,6 +314,7 @@
       "GEMS_PILE": 3
     },
     "aiValue": 8776,
+    "fightValue": 6033,
     "king": 2,
     "hates": ["DEVIL", "ARCH_DEVIL"],
     "abilities": ["flying", "doubleWide", "raisesMorale", "resurrects"],
@@ -325,6 +339,7 @@
       "GOLD_PILE": 60
     },
     "aiValue": 60,
+    "fightValue": 75,
     "abilities": ["undead"],
     "abilityText": "Undead."
   },
@@ -346,6 +361,7 @@
       "GOLD_PILE": 70
     },
     "aiValue": 85,
+    "fightValue": 85,
     "abilities": ["undead"],
     "abilityText": "Undead."
   },
@@ -368,6 +384,7 @@
       "GOLD_PILE": 100
     },
     "aiValue": 98,
+    "fightValue": 140,
     "abilities": ["undead"],
     "abilityText": "Undead."
   },
@@ -389,6 +406,7 @@
       "GOLD_PILE": 125
     },
     "aiValue": 128,
+    "fightValue": 160,
     "abilities": ["undead"],
     "spellAfterAttack": { "spell": "DISEASE", "chance": 20, "rounds": 3, "skill": 0 },
     "abilityText": "Undead. Disease."
@@ -414,6 +432,7 @@
       "GOLD_PILE": 200
     },
     "aiValue": 252,
+    "fightValue": 231,
     "abilities": ["undead", "flying"],
     "abilityText": "Undead. Regenerates."
   },
@@ -437,6 +456,7 @@
       "GOLD_PILE": 230
     },
     "aiValue": 315,
+    "fightValue": 252,
     "abilities": ["undead", "flying"],
     "abilityText": "Undead. Regenerates. Drains enemy mana."
   },
@@ -459,6 +479,7 @@
       "GOLD_PILE": 360
     },
     "aiValue": 555,
+    "fightValue": 518,
     "abilities": ["undead", "flying", "noRetaliation"],
     "abilityText": "Undead. No enemy retaliation."
   },
@@ -480,6 +501,7 @@
       "GOLD_PILE": 500
     },
     "aiValue": 783,
+    "fightValue": 652,
     "abilities": ["undead", "flying", "noRetaliation"],
     "lifeDrain": 100,
     "abilityText": "Undead. No enemy retaliation. Drains life."
@@ -503,6 +525,7 @@
       "GOLD_PILE": 550
     },
     "aiValue": 848,
+    "fightValue": 742,
     "shots": 12,
     "abilities": ["undead", "ranged"],
     "areaShot": { "name": "Death Cloud", "livingOnly": true },
@@ -526,6 +549,7 @@
       "GOLD_PILE": 600
     },
     "aiValue": 1079,
+    "fightValue": 889,
     "shots": 24,
     "abilities": ["undead", "ranged"],
     "areaShot": { "name": "Death Cloud", "livingOnly": true },
@@ -550,6 +574,7 @@
       "GOLD_PILE": 1200
     },
     "aiValue": 2087,
+    "fightValue": 1753,
     "spellAfterAttack": {
       "spell": "CURSE",
       "chance": 20,
@@ -577,6 +602,7 @@
       "GOLD_PILE": 1500
     },
     "aiValue": 2382,
+    "fightValue": 2029,
     "spellAfterAttack": {
       "spell": "CURSE",
       "chance": 20,
@@ -606,6 +632,7 @@
       "GOLD_PILE": 1800
     },
     "aiValue": 3388,
+    "fightValue": 2420,
     "king": 1,
     "enemyMorale": -1,
     "abilities": ["undead", "flying", "doubleWide"],
@@ -630,6 +657,7 @@
       "MERCURY_PILE": 1
     },
     "aiValue": 4696,
+    "fightValue": 3228,
     "king": 1,
     "enemyMorale": -1,
     "abilities": ["undead", "flying", "doubleWide"],
@@ -656,6 +684,7 @@
       "GOLD_PILE": 70
     },
     "aiValue": 100,
+    "fightValue": 100,
     "abilities": ["doubleWide"]
   },
   "CENTAUR_CAPTAIN": {
@@ -676,6 +705,7 @@
       "GOLD_PILE": 90
     },
     "aiValue": 138,
+    "fightValue": 115,
     "abilities": ["doubleWide"]
   },
   "DWARF": {
@@ -697,6 +727,7 @@
       "GOLD_PILE": 120
     },
     "aiValue": 138,
+    "fightValue": 194,
     "magicResistance": 20,
     "abilities": [],
     "abilityText": "20% magic resistance."
@@ -719,6 +750,7 @@
       "GOLD_PILE": 150
     },
     "aiValue": 209,
+    "fightValue": 209,
     "magicResistance": 40,
     "abilities": [],
     "abilityText": "40% magic resistance."
@@ -742,6 +774,7 @@
       "GOLD_PILE": 200
     },
     "aiValue": 234,
+    "fightValue": 195,
     "shots": 24,
     "abilities": ["ranged"]
   },
@@ -763,6 +796,7 @@
       "GOLD_PILE": 225
     },
     "aiValue": 331,
+    "fightValue": 195,
     "shots": 24,
     "abilities": ["ranged", "shootsTwice"],
     "abilityText": "Shoots twice."
@@ -787,6 +821,7 @@
       "GOLD_PILE": 250
     },
     "aiValue": 518,
+    "fightValue": 407,
     "abilities": ["flying", "doubleWide"],
     "magicDamper": 2,
     "abilityText": "Magic damper."
@@ -809,6 +844,7 @@
       "GOLD_PILE": 275
     },
     "aiValue": 532,
+    "fightValue": 418,
     "abilities": ["flying", "doubleWide"],
     "magicDamper": 2,
     "abilityText": "Magic damper."
@@ -832,6 +868,7 @@
       "GOLD_PILE": 350
     },
     "aiValue": 517,
+    "fightValue": 690,
     "abilities": [],
     "binds": true,
     "abilityText": "Binds enemies in place."
@@ -854,6 +891,7 @@
       "GOLD_PILE": 425
     },
     "aiValue": 803,
+    "fightValue": 765,
     "abilities": [],
     "binds": true,
     "abilityText": "Binds enemies in place."
@@ -877,6 +915,7 @@
       "GOLD_PILE": 850
     },
     "aiValue": 1806,
+    "fightValue": 1548,
     "magicResistanceAura": 20,
     "spellAfterAttack": {
       "spell": "BLIND",
@@ -905,6 +944,7 @@
       "GOLD_PILE": 950
     },
     "aiValue": 2030,
+    "fightValue": 2030,
     "magicResistanceAura": 20,
     "spellAfterAttack": {
       "spell": "BLIND",
@@ -936,6 +976,7 @@
       "CRYSTAL_PILE": 1
     },
     "aiValue": 4872,
+    "fightValue": 3654,
     "king": 1,
     "spellLevelImmunity": 3,
     "breath": true,
@@ -962,6 +1003,7 @@
       "CRYSTAL_PILE": 2
     },
     "aiValue": 8613,
+    "fightValue": 6220,
     "king": 1,
     "spellLevelImmunity": 4,
     "breath": true,
@@ -988,6 +1030,7 @@
       "GOLD_PILE": 30
     },
     "aiValue": 44,
+    "fightValue": 55,
     "abilities": []
   },
   "MASTER_GREMLIN": {
@@ -1008,6 +1051,7 @@
       "GOLD_PILE": 40
     },
     "aiValue": 66,
+    "fightValue": 55,
     "shots": 8,
     "abilities": ["ranged"],
     "abilityText": "Ranged attacker."
@@ -1031,6 +1075,7 @@
       "GOLD_PILE": 130
     },
     "aiValue": 165,
+    "fightValue": 150,
     "abilities": ["flying", "nonLiving"]
   },
   "OBSIDIAN_GARGOYLE": {
@@ -1051,6 +1096,7 @@
       "GOLD_PILE": 160
     },
     "aiValue": 201,
+    "fightValue": 155,
     "abilities": ["flying", "nonLiving"]
   },
   "STONE_GOLEM": {
@@ -1072,6 +1118,7 @@
       "GOLD_PILE": 150
     },
     "aiValue": 260,
+    "fightValue": 339,
     "spellDamageReduction": 50,
     "abilities": ["nonLiving", "neutralMorale", "immuneToMindSpells"],
     "abilityText": "Damage from spells reduced 50%."
@@ -1094,6 +1141,7 @@
       "GOLD_PILE": 200
     },
     "aiValue": 412,
+    "fightValue": 412,
     "spellDamageReduction": 75,
     "abilities": ["nonLiving", "neutralMorale", "immuneToMindSpells"],
     "abilityText": "Damage from spells reduced 75%."
@@ -1117,6 +1165,7 @@
       "GOLD_PILE": 350
     },
     "aiValue": 570,
+    "fightValue": 418,
     "shots": 24,
     "abilities": ["ranged", "noMeleePenalty", "noWallPenalty"],
     "magicChanneler": 2,
@@ -1140,6 +1189,7 @@
       "GOLD_PILE": 450
     },
     "aiValue": 680,
+    "fightValue": 467,
     "shots": 24,
     "abilities": ["ranged", "noMeleePenalty", "noWallPenalty"],
     "magicChanneler": 2,
@@ -1164,6 +1214,7 @@
       "GOLD_PILE": 550
     },
     "aiValue": 884,
+    "fightValue": 680,
     "hates": ["EFREETI", "EFREET_SULTAN"],
     "abilities": ["flying"],
     "abilityText": "Hates Efreet."
@@ -1186,6 +1237,7 @@
       "GOLD_PILE": 600
     },
     "aiValue": 942,
+    "fightValue": 748,
     "casts": {
       "times": 3,
       "skillLevel": 2,
@@ -1237,6 +1289,7 @@
       "GOLD_PILE": 1100
     },
     "aiValue": 2016,
+    "fightValue": 2016,
     "abilities": ["doubleWide", "noRetaliation"],
     "abilityText": "No enemy retaliation."
   },
@@ -1258,6 +1311,7 @@
       "GOLD_PILE": 1600
     },
     "aiValue": 2840,
+    "fightValue": 2840,
     "abilities": ["doubleWide", "noRetaliation"],
     "abilityText": "No enemy retaliation."
   },
@@ -1281,6 +1335,7 @@
       "GEMS_PILE": 1
     },
     "aiValue": 3718,
+    "fightValue": 3146,
     "king": 3,
     "abilities": ["immuneToMindSpells"],
     "abilityText": "Mind spell immunity"
@@ -1304,6 +1359,7 @@
       "GEMS_PILE": 2
     },
     "aiValue": 7500,
+    "fightValue": 5000,
     "king": 3,
     "shots": 24,
     "abilities": ["ranged", "noMeleePenalty", "immuneToMindSpells"],
@@ -1329,6 +1385,7 @@
       "GOLD_PILE": 50
     },
     "aiValue": 50,
+    "fightValue": 50,
     "abilities": []
   },
   "FAMILIAR": {
@@ -1349,6 +1406,7 @@
       "GOLD_PILE": 60
     },
     "aiValue": 60,
+    "fightValue": 60,
     "abilities": [],
     "abilityText": "Magic channel."
   },
@@ -1372,6 +1430,7 @@
       "GOLD_PILE": 125
     },
     "aiValue": 159,
+    "fightValue": 145,
     "shots": 12,
     "abilities": ["ranged"]
   },
@@ -1393,6 +1452,7 @@
       "GOLD_PILE": 175
     },
     "aiValue": 240,
+    "fightValue": 210,
     "shots": 24,
     "areaShot": { "name": "Fireball" },
     "abilities": ["ranged"],
@@ -1417,6 +1477,7 @@
       "GOLD_PILE": 200
     },
     "aiValue": 357,
+    "fightValue": 275,
     "abilities": ["doubleWide"]
   },
   "CERBERUS": {
@@ -1437,6 +1498,7 @@
       "GOLD_PILE": 250
     },
     "aiValue": 392,
+    "fightValue": 308,
     "abilities": ["doubleWide", "noRetaliation"],
     "threeHeads": true,
     "abilityText": "3-headed attack. Enemies cannot retaliate."
@@ -1460,6 +1522,7 @@
       "GOLD_PILE": 250
     },
     "aiValue": 445,
+    "fightValue": 445,
     "abilities": []
   },
   "HORNED_DEMON": {
@@ -1480,6 +1543,7 @@
       "GOLD_PILE": 270
     },
     "aiValue": 480,
+    "fightValue": 480,
     "abilities": []
   },
   "PIT_FIEND": {
@@ -1501,6 +1565,7 @@
       "GOLD_PILE": 500
     },
     "aiValue": 765,
+    "fightValue": 765,
     "abilities": []
   },
   "PIT_LORD": {
@@ -1521,6 +1586,7 @@
       "GOLD_PILE": 700
     },
     "aiValue": 1224,
+    "fightValue": 1071,
     "abilities": [],
     "summonsDemons": {
       "creature": "DEMON",
@@ -1548,6 +1614,7 @@
       "GOLD_PILE": 900
     },
     "aiValue": 1670,
+    "fightValue": 1413,
     "spellSchoolImmunity": ["FIRE"],
     "hates": ["GENIE", "MASTER_GENIE"],
     "abilities": ["flying"],
@@ -1571,6 +1638,7 @@
       "GOLD_PILE": 1100
     },
     "aiValue": 1848,
+    "fightValue": 1584,
     "spellSchoolImmunity": ["FIRE"],
     "fireShieldPercent": 20,
     "hates": ["GENIE", "MASTER_GENIE"],
@@ -1597,6 +1665,7 @@
       "MERCURY_PILE": 1
     },
     "aiValue": 5101,
+    "fightValue": 3759,
     "king": 2,
     "enemyLuck": -1,
     "hates": ["ANGEL", "ARCHANGEL"],
@@ -1622,6 +1691,7 @@
       "MERCURY_PILE": 2
     },
     "aiValue": 7115,
+    "fightValue": 5243,
     "king": 2,
     "enemyLuck": -1,
     "hates": ["ANGEL", "ARCHANGEL"],
@@ -1643,6 +1713,7 @@
     "growth": 14,
     "cost": { "GOLD_PILE": 50 },
     "aiValue": 59,
+    "fightValue": 73,
     "immuneToSpells": ["BLIND", "STONE_GAZE"],
     "abilities": [],
     "abilityText": "Immune to Blind and Stone Gaze."
@@ -1660,6 +1731,7 @@
     "growth": 14,
     "cost": { "GOLD_PILE": 65 },
     "aiValue": 84,
+    "fightValue": 84,
     "immuneToSpells": ["BLIND", "STONE_GAZE"],
     "abilities": [],
     "abilityText": "Immune to Blind and Stone Gaze."
@@ -1679,6 +1751,7 @@
     "growth": 8,
     "cost": { "GOLD_PILE": 130 },
     "aiValue": 154,
+    "fightValue": 140,
     "abilities": ["flying", "returnsAfterStrike"],
     "abilityText": "Strike and return."
   },
@@ -1695,6 +1768,7 @@
     "growth": 8,
     "cost": { "GOLD_PILE": 170 },
     "aiValue": 238,
+    "fightValue": 196,
     "abilities": ["flying", "noRetaliation", "returnsAfterStrike"],
     "abilityText": "Strike and return. No enemy retaliation."
   },
@@ -1712,6 +1786,7 @@
     "growth": 7,
     "cost": { "GOLD_PILE": 250 },
     "aiValue": 336,
+    "fightValue": 240,
     "shots": 12,
     "abilities": ["ranged", "noMeleePenalty"],
     "abilityText": "No melee penalty."
@@ -1729,6 +1804,7 @@
     "growth": 7,
     "cost": { "GOLD_PILE": 280 },
     "aiValue": 367,
+    "fightValue": 245,
     "shots": 24,
     "abilities": ["ranged", "noMeleePenalty"],
     "abilityText": "No melee penalty."
@@ -1747,6 +1823,7 @@
     "growth": 4,
     "cost": { "GOLD_PILE": 300 },
     "aiValue": 517,
+    "fightValue": 379,
     "shots": 4,
     "abilities": ["ranged", "noMeleePenalty", "doubleWide"],
     "spellAfterAttack": { "spell": "STONE_GAZE", "chance": 20, "rounds": 3, "skill": 0 },
@@ -1765,6 +1842,7 @@
     "growth": 4,
     "cost": { "GOLD_PILE": 330 },
     "aiValue": 577,
+    "fightValue": 423,
     "shots": 8,
     "abilities": ["ranged", "noMeleePenalty", "doubleWide"],
     "spellAfterAttack": { "spell": "STONE_GAZE", "chance": 20, "rounds": 3, "skill": 0 },
@@ -1784,6 +1862,7 @@
     "growth": 3,
     "cost": { "GOLD_PILE": 500 },
     "aiValue": 835,
+    "fightValue": 835,
     "moraleAtLeast": 1,
     "abilities": [],
     "abilityText": "Morale is always at least +1."
@@ -1801,6 +1880,7 @@
     "growth": 3,
     "cost": { "GOLD_PILE": 575 },
     "aiValue": 1068,
+    "fightValue": 890,
     "moraleAtLeast": 1,
     "abilities": [],
     "abilityText": "Morale is always at least +1."
@@ -1819,6 +1899,7 @@
     "growth": 2,
     "cost": { "GOLD_PILE": 850 },
     "aiValue": 1547,
+    "fightValue": 1215,
     "abilities": ["flying", "doubleWide"]
   },
   "SCORPICORE": {
@@ -1834,6 +1915,7 @@
     "growth": 2,
     "cost": { "GOLD_PILE": 1050 },
     "aiValue": 1589,
+    "fightValue": 1248,
     "abilities": ["flying", "doubleWide"],
     "spellAfterAttack": { "spell": "PARALYZE", "chance": 20, "rounds": 3, "skill": 0 },
     "abilityText": "Paralyzing Venom."
@@ -1852,6 +1934,7 @@
     "growth": 1,
     "cost": { "GOLD_PILE": 2500, "SULFUR_PILE": 1 },
     "aiValue": 4702,
+    "fightValue": 3762,
     "king": 1,
     "spellLevelImmunity": 3,
     "breath": true,
@@ -1871,6 +1954,7 @@
     "growth": 1,
     "cost": { "GOLD_PILE": 4000, "SULFUR_PILE": 2 },
     "aiValue": 8721,
+    "fightValue": 6783,
     "king": 1,
     "spellLevelImmunity": 5,
     "breath": true,
@@ -1897,6 +1981,7 @@
       "GOLD_PILE": 40
     },
     "aiValue": 60,
+    "fightValue": 60,
     "abilities": []
   },
   "HOBGOBLIN": {
@@ -1918,6 +2003,7 @@
       "GOLD_PILE": 50
     },
     "aiValue": 68,
+    "fightValue": 65,
     "abilities": []
   },
   "WOLF_RIDER": {
@@ -1940,6 +2026,7 @@
       "GOLD_PILE": 100
     },
     "aiValue": 130,
+    "fightValue": 130,
     "abilities": ["doubleWide"]
   },
   "WOLF_RAIDER": {
@@ -1960,6 +2047,7 @@
       "GOLD_PILE": 140
     },
     "aiValue": 203,
+    "fightValue": 174,
     "abilities": ["doubleWide", "strikesTwice"],
     "abilityText": "Strikes twice."
   },
@@ -1982,6 +2070,7 @@
       "GOLD_PILE": 150
     },
     "aiValue": 192,
+    "fightValue": 175,
     "shots": 12,
     "abilities": ["ranged"]
   },
@@ -2003,6 +2092,7 @@
       "GOLD_PILE": 165
     },
     "aiValue": 240,
+    "fightValue": 200,
     "shots": 24,
     "abilities": ["ranged"]
   },
@@ -2025,6 +2115,7 @@
       "GOLD_PILE": 300
     },
     "aiValue": 416,
+    "fightValue": 520,
     "abilities": []
   },
   "OGRE_MAGE": {
@@ -2045,6 +2136,7 @@
       "GOLD_PILE": 400
     },
     "aiValue": 672,
+    "fightValue": 672,
     "casts": {
       "times": 3,
       "skillLevel": 2,
@@ -2073,6 +2165,7 @@
       "GOLD_PILE": 600
     },
     "aiValue": 1027,
+    "fightValue": 790,
     "abilities": ["flying", "doubleWide"]
   },
   "THUNDERBIRD": {
@@ -2093,6 +2186,7 @@
       "GOLD_PILE": 700
     },
     "aiValue": 1106,
+    "fightValue": 869,
     "abilities": ["flying", "doubleWide"],
     "abilityText": "Lightning strike.",
     "spellAfterAttack": { "spell": "THUNDERBOLT", "chance": 20, "damagePerCreature": 10 }
@@ -2116,6 +2210,7 @@
       "GOLD_PILE": 750
     },
     "aiValue": 1266,
+    "fightValue": 1055,
     "shots": 16,
     "abilities": ["ranged"],
     "battersWalls": "BASIC",
@@ -2139,6 +2234,7 @@
       "GOLD_PILE": 1100
     },
     "aiValue": 1433,
+    "fightValue": 1110,
     "shots": 24,
     "abilities": ["ranged"],
     "battersWalls": "ADVANCED",
@@ -2163,6 +2259,7 @@
       "GOLD_PILE": 1500
     },
     "aiValue": 3162,
+    "fightValue": 3162,
     "king": 1,
     "ignoresDefensePercent": 40,
     "abilities": ["doubleWide"],
@@ -2187,6 +2284,7 @@
       "CRYSTAL_PILE": 1
     },
     "aiValue": 6168,
+    "fightValue": 5397,
     "king": 1,
     "ignoresDefensePercent": 80,
     "abilities": ["doubleWide"],
@@ -2211,6 +2309,7 @@
       "GOLD_PILE": 50
     },
     "aiValue": 56,
+    "fightValue": 70,
     "abilities": []
   },
   "GNOLL_MARAUDER": {
@@ -2231,6 +2330,7 @@
       "GOLD_PILE": 70
     },
     "aiValue": 90,
+    "fightValue": 90,
     "abilities": []
   },
   "LIZARDMAN": {
@@ -2253,6 +2353,7 @@
       "GOLD_PILE": 110
     },
     "aiValue": 126,
+    "fightValue": 115,
     "shots": 12,
     "abilities": ["ranged"]
   },
@@ -2274,6 +2375,7 @@
       "GOLD_PILE": 140
     },
     "aiValue": 156,
+    "fightValue": 130,
     "shots": 24,
     "abilities": ["ranged"]
   },
@@ -2297,6 +2399,7 @@
       "GOLD_PILE": 220
     },
     "aiValue": 268,
+    "fightValue": 215,
     "abilities": ["flying"],
     "dispelsHelpfulAfterAttack": true,
     "abilityText": "Dispels beneficial spells."
@@ -2319,6 +2422,7 @@
       "GOLD_PILE": 240
     },
     "aiValue": 312,
+    "fightValue": 250,
     "abilities": ["flying"],
     "dispelsHelpfulAfterAttack": true,
     "spellAfterAttack": { "spell": "WEAKNESS", "chance": 100, "rounds": 3, "skill": 2 },
@@ -2343,6 +2447,7 @@
       "GOLD_PILE": 325
     },
     "aiValue": 552,
+    "fightValue": 506,
     "spellAfterAttack": {
       "spell": "STONE_GAZE",
       "chance": 20,
@@ -2370,6 +2475,7 @@
       "GOLD_PILE": 400
     },
     "aiValue": 714,
+    "fightValue": 561,
     "spellAfterAttack": {
       "spell": "STONE_GAZE",
       "chance": 20,
@@ -2398,6 +2504,7 @@
       "GOLD_PILE": 525
     },
     "aiValue": 890,
+    "fightValue": 890,
     "abilities": ["doubleWide"]
   },
   "MIGHTY_GORGON": {
@@ -2418,6 +2525,7 @@
       "GOLD_PILE": 600
     },
     "aiValue": 1028,
+    "fightValue": 1028,
     "abilities": ["doubleWide"],
     "deathStareChance": 10,
     "abilityText": "Death stare."
@@ -2441,6 +2549,7 @@
       "GOLD_PILE": 800
     },
     "aiValue": 1350,
+    "fightValue": 1050,
     "abilities": ["flying", "doubleWide"]
   },
   "WYVERN_MONARCH": {
@@ -2461,6 +2570,7 @@
       "GOLD_PILE": 1100
     },
     "aiValue": 1518,
+    "fightValue": 1518,
     "abilities": ["flying", "doubleWide"],
     "spellAfterAttack": { "spell": "POISON", "chance": 30, "rounds": 3, "skill": 0 },
     "abilityText": "Poisonous."
@@ -2484,6 +2594,7 @@
       "GOLD_PILE": 2200
     },
     "aiValue": 4120,
+    "fightValue": 4120,
     "king": 1,
     "attacksAllAdjacent": true,
     "skeletonTransformsTo": "BONE_DRAGON",
@@ -2509,6 +2620,7 @@
       "SULFUR_PILE": 1
     },
     "aiValue": 5931,
+    "fightValue": 5272,
     "king": 1,
     "attacksAllAdjacent": true,
     "skeletonTransformsTo": "BONE_DRAGON",
@@ -2534,6 +2646,7 @@
       "GOLD_PILE": 25
     },
     "aiValue": 55,
+    "fightValue": 40,
     "abilities": ["flying"]
   },
   "SPRITE": {
@@ -2554,6 +2667,7 @@
       "GOLD_PILE": 30
     },
     "aiValue": 95,
+    "fightValue": 70,
     "abilities": ["flying", "noRetaliation"],
     "abilityText": "No enemy retaliation."
   },
@@ -2576,6 +2690,7 @@
       "GOLD_PILE": 250
     },
     "aiValue": 356,
+    "fightValue": 324,
     "spellVulnerability": [
       "LIGHTNING_BOLT",
       "CHAIN_LIGHTNING",
@@ -2605,6 +2720,7 @@
       "GOLD_PILE": 275
     },
     "aiValue": 486,
+    "fightValue": 324,
     "spellVulnerability": [
       "LIGHTNING_BOLT",
       "CHAIN_LIGHTNING",
@@ -2642,6 +2758,7 @@
       "GOLD_PILE": 300
     },
     "aiValue": 315,
+    "fightValue": 315,
     "spellVulnerability": ["FIREBALL", "INFERNO", "ARMAGEDDON"],
     "opposes": ["FIRE_ELEMENTAL", "ENERGY_ELEMENTAL"],
     "immuneToSpells": ["ICE_BOLT", "FROST_RING"],
@@ -2666,6 +2783,7 @@
       "GOLD_PILE": 375
     },
     "aiValue": 380,
+    "fightValue": 315,
     "spellVulnerability": ["FIREBALL", "INFERNO", "ARMAGEDDON"],
     "opposes": ["FIRE_ELEMENTAL", "ENERGY_ELEMENTAL"],
     "immuneToSpells": ["ICE_BOLT", "FROST_RING"],
@@ -2698,6 +2816,7 @@
       "GOLD_PILE": 350
     },
     "aiValue": 345,
+    "fightValue": 345,
     "spellVulnerability": ["ICE_BOLT", "FROST_RING"],
     "opposes": ["WATER_ELEMENTAL", "ICE_ELEMENTAL"],
     "spellSchoolImmunity": ["FIRE"],
@@ -2722,6 +2841,7 @@
       "GOLD_PILE": 400
     },
     "aiValue": 470,
+    "fightValue": 360,
     "spellVulnerability": ["ICE_BOLT", "FROST_RING"],
     "opposes": ["WATER_ELEMENTAL", "ICE_ELEMENTAL"],
     "spellSchoolImmunity": ["FIRE"],
@@ -2753,6 +2873,7 @@
       "GOLD_PILE": 400
     },
     "aiValue": 330,
+    "fightValue": 415,
     "spellVulnerability": ["METEOR_SHOWER"],
     "opposes": ["AIR_ELEMENTAL", "STORM_ELEMENTAL"],
     "immuneToSpells": ["LIGHTNING_BOLT", "CHAIN_LIGHTNING", "TITANS_LIGHTNING_BOLT", "ARMAGEDDON"],
@@ -2777,6 +2898,7 @@
       "GOLD_PILE": 500
     },
     "aiValue": 490,
+    "fightValue": 490,
     "spellVulnerability": ["METEOR_SHOWER"],
     "opposes": ["AIR_ELEMENTAL", "STORM_ELEMENTAL"],
     "immuneToSpells": ["LIGHTNING_BOLT", "CHAIN_LIGHTNING", "TITANS_LIGHTNING_BOLT", "ARMAGEDDON"],
@@ -2808,6 +2930,7 @@
       "GOLD_PILE": 750
     },
     "aiValue": 1669,
+    "fightValue": 1431,
     "halfDamageAgainst": "mindImmune",
     "attacksAllAdjacent": true,
     "abilities": ["nonLiving", "neutralMorale", "immuneToMindSpells", "noRetaliation"],
@@ -2831,6 +2954,7 @@
       "GOLD_PILE": 800
     },
     "aiValue": 2012,
+    "fightValue": 1724,
     "halfDamageAgainst": "spellImmune",
     "spellLevelImmunity": 5,
     "attacksAllAdjacent": true,
@@ -2856,6 +2980,7 @@
       "GOLD_PILE": 1500
     },
     "aiValue": 4547,
+    "fightValue": 3248,
     "king": 1,
     "breath": true,
     "spellSchoolImmunity": ["FIRE"],
@@ -2881,6 +3006,7 @@
       "MERCURY_PILE": 1
     },
     "aiValue": 6721,
+    "fightValue": 4929,
     "king": 1,
     "breath": true,
     "spellSchoolImmunity": ["FIRE"],
@@ -2906,6 +3032,7 @@
       "GOLD_PILE": 10
     },
     "aiValue": 15,
+    "fightValue": 15,
     "abilities": []
   },
   "BALLISTA": {

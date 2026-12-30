@@ -25,6 +25,7 @@ import { townBehavior } from './entity-behaviors/town.js'
 import { treasureChestBehavior } from './entity-behaviors/treasure-chest.js'
 import { universityBehavior } from './entity-behaviors/university.js'
 import { warMachineFactoryBehavior } from './entity-behaviors/war-machine-factory.js'
+import { whirlpoolBehavior } from './entity-behaviors/whirlpool.js'
 import { heroesMovementRules } from './movement-rules.js'
 import { heroesRoadTypes } from './road-types.js'
 import { startingMovementPoints } from './starting-movement-points.js'
@@ -84,7 +85,8 @@ export const heroesContent = Object.freeze({
     townBehavior,
     treasureChestBehavior,
     universityBehavior,
-    warMachineFactoryBehavior
+    warMachineFactoryBehavior,
+    whirlpoolBehavior
   ]),
   movementRules: heroesMovementRules,
   startingMovementPoints: ({ hero, definitions, scenario, isAboard }) =>

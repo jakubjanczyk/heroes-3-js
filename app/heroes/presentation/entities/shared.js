@@ -7,7 +7,11 @@ export function typeToClass(type) {
 }
 
 export function footprintLayerStyle({ entity, map, definition, cssName, typeDataKey }) {
-  const offsets = [{ x: 0, y: 0 }, ...(definition?.footprint ?? [])]
+  const offsets = [
+    { x: 0, y: 0 },
+    ...(definition?.footprint ?? []),
+    ...(definition?.entrances ?? [])
+  ]
   const columns = offsets.map((offset) => offset.x)
   const rows = offsets.map((offset) => offset.y)
   const leftColumn = Math.min(...columns)
