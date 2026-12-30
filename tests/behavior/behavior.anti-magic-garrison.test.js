@@ -269,6 +269,7 @@ describe('Anti-Magic Garrison behavior', () => {
       )
 
       await clickBattleButton(user, 'Auto combat')
+      await waitMs(100)
 
       expect(readCombatMessages()[0]).toMatch(/^The Archers do \d+ damage\./)
     })

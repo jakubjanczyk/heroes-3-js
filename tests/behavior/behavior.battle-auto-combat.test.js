@@ -93,6 +93,7 @@ describe('battle Auto combat behavior', () => {
     })
 
     await clickBattleButton(user, 'Auto combat')
+    await waitMs(100)
 
     expect(readCombatMessages()[0]).toBe('The Archers do 10 damage. One Pikeman perishes.')
   })
