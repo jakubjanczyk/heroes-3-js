@@ -16,11 +16,13 @@ import {
   queryBuildingPopup,
   queryFortWindow,
   queryHall,
+  queryTavern,
   readBuildingDescription,
   readDwellingBox,
   readHall,
   readTownBackdrop,
   readTownHouses,
+  readTownMessage,
   readTownPicture,
   readTownStatusBar,
   releaseRightButton,
@@ -444,6 +446,22 @@ describe('town picture behavior', () => {
       await clickBuildingOnPicture(user, 'Village Hall')
 
       expect(queryHall()).toBeTruthy()
+    })
+
+    test('clicking a building with no screen of its own shows its description', async () => {
+      const { user } = await startInElmhollow(['MOONWELL'])
+
+      await clickBuildingOnPicture(user, 'Moonwell')
+
+      expect(readTownMessage()).toBe(MOONWELL_TEXT)
+    })
+
+    test('clicking the Brotherhood of the Sword opens the Tavern window', async () => {
+      const { user } = await startInWhitemoon(['TAVERN', 'BROTHERHOOD_OF_THE_SWORD'])
+
+      await clickBuildingOnPicture(user, 'Brotherhood of the Sword')
+
+      expect(queryTavern()).toBeTruthy()
     })
   })
 
