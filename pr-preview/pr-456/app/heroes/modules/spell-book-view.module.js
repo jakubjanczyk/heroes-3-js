@@ -272,7 +272,7 @@ export const registerSpellBookViewModule = defineModule(
         return
       }
       const definition = definitions.spells?.[spell.id]
-      if (inBattle && castsOnAllStacks(bookHero(), definition)) {
+      if (inBattle && castsOnAllStacks(bookHero(), definition, definitions)) {
         emit(APP_COMMAND_BATTLE_SPELL_CAST_REQUESTED, { spellId: spell.id })
         return
       }

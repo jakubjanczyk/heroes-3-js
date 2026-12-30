@@ -9,7 +9,8 @@ export const ADVENTURE_CURSOR = Object.freeze({
   EXCHANGE: 'exchange',
   SAIL: 'sail',
   LAND: 'land',
-  DIMENSION_DOOR: 'dimension-door'
+  DIMENSION_DOOR: 'dimension-door',
+  SCUTTLE: 'scuttle'
 })
 
 const COMPASS_ROWS = [

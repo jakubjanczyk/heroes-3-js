@@ -1413,7 +1413,7 @@ export const registerBattleModule = defineModule(
     }
 
     const heroSpellCost = (hero, spell, side = playerSide) =>
-      heroCastCost(battle, { hero, spell, side })
+      heroCastCost(battle, { hero, spell, side, definitions })
 
     const canCastNow = (hero, spell, spellId, side = playerSide) =>
       canHeroCast(battle, { hero, spell, spellId, side, definitions })
@@ -1428,7 +1428,7 @@ export const registerBattleModule = defineModule(
         emit(APP_UI_BATTLE_SPELL_AFFECTS_NO_ONE, {})
         return
       }
-      const points = spell.earthquake.points[spellSkillLevel(hero, spell)]
+      const points = spell.earthquake.points[spellSkillLevel(hero, spell, definitions)]
       const hits = planEarthquake(battle.walls, points, catapultRandom)
       const shaken = battle.walls
       emit(APP_FACT_BATTLE_SPELL_CAST, {

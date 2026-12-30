@@ -42,6 +42,7 @@
     "schools": ["WATER"],
     "kind": "adventure",
     "costs": [8, 6, 6, 6],
+    "scuttleBoat": { "chance": [50, 50, 75, 100], "range": { "x": 9, "y": 8 } },
     "mageGuildChances": {
       "CASTLE": 6,
       "RAMPART": 4,
