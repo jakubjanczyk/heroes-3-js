@@ -232,8 +232,18 @@ export function createHeroRoutes({
     return getCrossing() ? Number.POSITIVE_INFINITY : max
   }
 
+  // Boarding and landing cost the rest of the day they happen on.
+  function costOfBoardingOrLanding(path) {
+    const { value, max } = movementPoints() ?? {}
+    const days = travelDays(path, max)
+    return days === null || max === undefined ? Number.POSITIVE_INFINITY : value + (days - 1) * max
+  }
+
   // What the whole of `path` costs the hero, over as many days as it takes.
   function routeCost(path) {
+    if (path.length > 1 && boardsOrLandsOn(path.at(-1))) {
+      return costOfBoardingOrLanding(path)
+    }
     return chargeSteps(path, Number.POSITIVE_INFINITY).reduce((sum, charge) => sum + charge, 0)
   }
 
