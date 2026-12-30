@@ -15,13 +15,12 @@ import {
   waitForBattleToEnd
 } from './battle.utils.js'
 import { aHero, aMonster, aScenario } from './builders.js'
-
-const GRASS = 0
-const SNOW = 4
+import { GRASS, SNOW, WATER } from './terrain-codes.js'
 
 const ONE_HEX = { width: 1, height: 1, blocked: [0] }
 const GRASS_ROCK = { ...ONE_HEX, terrains: ['grass'] }
 const SNOW_ROCK = { ...ONE_HEX, terrains: ['snow'] }
+const BEACH_ROCK = { ...ONE_HEX, terrains: ['beach'] }
 
 const hexIndex = (row, column) => (row - 1) * 17 + column
 const fixedObstacle = (hexes) => ({
@@ -178,6 +177,37 @@ describe('battle obstacles behavior', () => {
         { row: 3, column: 6 },
         { row: 7, column: 8 }
       ])
+    })
+  })
+
+  describe('next to water', () => {
+    const aFightByTheWater = ({ water: [waterX, waterY], battleObstacles }) => {
+      const size = { width: 4, height: 2 }
+      const tiles = new Array(size.width * size.height).fill(GRASS)
+      tiles[waterY * size.width + waterX] = WATER
+      return aFight(size)
+        .withTiles(tiles)
+        .withDefinitions({ monsters: readGameData('monsters.json'), battleObstacles })
+    }
+
+    test("given a battle on a tile next to water then it has the beach's obstacles, not the terrain's", async () => {
+      await startBattle(aFightByTheWater({ water: [2, 0], battleObstacles: { BEACH_ROCK } }))
+      expect(readBattleObstacles().length).toBeGreaterThan(0)
+
+      await startBattle(aFightByTheWater({ water: [2, 0], battleObstacles: { GRASS_ROCK } }))
+      expect(readBattleObstacles()).toEqual([])
+    })
+
+    test("given a battle on a tile with water only diagonally next to it then it has the beach's obstacles", async () => {
+      await startBattle(aFightByTheWater({ water: [2, 1], battleObstacles: { BEACH_ROCK } }))
+
+      expect(readBattleObstacles().length).toBeGreaterThan(0)
+    })
+
+    test("given a battle two tiles from the water then it has the terrain's obstacles", async () => {
+      await startBattle(aFightByTheWater({ water: [3, 0], battleObstacles: { GRASS_ROCK } }))
+
+      expect(readBattleObstacles().length).toBeGreaterThan(0)
     })
   })
 

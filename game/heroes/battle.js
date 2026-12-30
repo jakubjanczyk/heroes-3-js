@@ -396,6 +396,7 @@ export function createBattle({
   walls = null,
   formationAnchor = 'rear',
   obstacles = [],
+  gap = [],
   defenderBonuses = NO_DEFENDER_BONUSES,
   layout = null,
   magicBlocked = false,
@@ -481,6 +482,7 @@ export function createBattle({
     messages: [],
     walls,
     obstacles,
+    gap,
     // What shoots as each round starts, in turn, before every stack.
     roundStartShooters: walls ? [...towerIdsOf(walls), CATAPULT] : [],
     catapultShooting: walls ? catapultShootingOf(sides.attacker, definitions) : null,
@@ -1022,12 +1024,14 @@ function canStandFor(battle, stack) {
     battle.walls && blocksStanding({ walls: battle.walls, stacks: battle.stacks, side, hex })
   const blockedByObstacles = (hex) =>
     (battle.obstacles ?? []).some(({ hexes }) => hexes.some((blocked) => isSameHex(blocked, hex)))
+  const isInTheGap = (hex) => battle.gap.some((open) => isSameHex(open, hex))
   return (hex) =>
     getStackHexes(stack, hex).every(
       (part) =>
         isOnBattlefield(part) &&
         !blockedByWalls(part) &&
         !blockedByObstacles(part) &&
+        !isInTheGap(part) &&
         !others.some((other) => coversHex(other, part))
     )
 }

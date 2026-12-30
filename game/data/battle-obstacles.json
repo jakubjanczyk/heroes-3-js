@@ -1,9 +1,9 @@
 {
   "OBDINO1": {"terrains": ["dirt"], "width": 2, "height": 1, "blocked": [0, 1]},
-  "OBDINO2": {"terrains": ["dirt", "sand", "rough", "subterranean"], "width": 3, "height": 2, "blocked": [0, 1, 2]},
+  "OBDINO2": {"terrains": ["dirt", "sand", "rough", "subterranean", "beach"], "width": 3, "height": 2, "blocked": [0, 1, 2]},
   "OBDINO3": {"terrains": ["dirt"], "width": 4, "height": 2, "blocked": [0, 1, -14, -15, -16]},
   "OBSKEL1": {"terrains": ["dirt", "rough"], "width": 2, "height": 1, "blocked": [0, 1]},
-  "OBSKEL2": {"terrains": ["dirt", "rough", "subterranean"], "width": 2, "height": 1, "blocked": [0, 1]},
+  "OBSKEL2": {"terrains": ["dirt", "rough", "subterranean", "beach"], "width": 2, "height": 1, "blocked": [0, 1]},
   "OBBDT01": {"terrains": ["dirt"], "width": 4, "height": 2, "blocked": [1, 2, 3]},
   "OBDRK01": {"terrains": ["dirt"], "width": 3, "height": 1, "blocked": [0, 1]},
   "OBDRK02": {"terrains": ["dirt"], "width": 2, "height": 2, "blocked": [0, 1]},
@@ -54,6 +54,12 @@
   "OBLVS09": {"terrains": ["lava"], "width": 4, "height": 4, "blocked": [-14, -15, -32, -33, -49, -50]},
   "OBLVS17": {"terrains": ["lava"], "width": 5, "height": 3, "blocked": [-13, -14, -15, -16, -30, -31]},
   "OBLVS22": {"terrains": ["lava"], "width": 5, "height": 3, "blocked": [-13, -14, -15, -16, -31, -32, -33]},
+  "OBBHS02": {"terrains": ["beach"], "width": 3, "height": 2, "blocked": [1, -15, -16]},
+  "OBBHS03": {"terrains": ["beach"], "width": 3, "height": 2, "blocked": [0, 1, 2]},
+  "OBBHS11A": {"terrains": ["beach"], "width": 5, "height": 2, "blocked": [1, 2, 3, -14, -15, -16]},
+  "OBBHS12B": {"terrains": ["beach"], "width": 4, "height": 2, "blocked": [1, 2, -14, -15]},
+  "OBBHS14B": {"terrains": ["beach"], "width": 2, "height": 2, "blocked": [0, 1, -16]},
+  "OBBTS04": {"terrains": ["deck"], "width": 3, "height": 3, "blocked": [-15, -16, -33]},
   "OBDTL04": {"terrains": ["dirt"], "fixed": true, "blocked": [80, 94, 95, 96, 97, 105, 106, 107, 108, 109, 110]},
   "OBDTL06": {"terrains": ["dirt"], "fixed": true, "blocked": [73, 91, 108, 109, 110, 111, 112, 113]},
   "OBDTL10": {"terrains": ["dirt"], "fixed": true, "blocked": [60, 61, 62, 63, 64, 72, 73, 74, 75, 76, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149]},
@@ -75,5 +81,11 @@
   "OBRGL05": {"terrains": ["rough"], "fixed": true, "blocked": [72, 73, 74, 75, 76, 77, 78, 79, 80, 90, 91, 92, 93, 94, 95, 96, 97]},
   "OBRGL06": {"terrains": ["rough"], "fixed": true, "blocked": [73, 74, 75, 76, 77, 78, 91, 92, 93, 94]},
   "OBRGL15": {"terrains": ["rough"], "fixed": true, "blocked": [23, 40, 58, 75, 93, 110, 128, 145, 163]},
-  "OBRGL22": {"terrains": ["rough"], "fixed": true, "blocked": [73, 74, 75, 76, 77, 78, 79, 90, 91, 92, 93, 94, 95, 96, 97, 106, 107, 108, 109, 110, 111, 112]}
+  "OBRGL22": {"terrains": ["rough"], "fixed": true, "blocked": [73, 74, 75, 76, 77, 78, 79, 90, 91, 92, 93, 94, 95, 96, 97, 106, 107, 108, 109, 110, 111, 112]},
+  "OBBHL02": {"terrains": ["beach"], "fixed": true, "blocked": [72, 73, 74, 75, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98]},
+  "OBBHL03": {"terrains": ["beach"], "fixed": true, "blocked": [71, 72, 73, 74, 75, 76, 77, 78, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98]},
+  "OBBHL05": {"terrains": ["beach"], "fixed": true, "blocked": [72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 89, 90, 105, 106]},
+  "OBBHL06": {"terrains": ["beach"], "fixed": true, "blocked": [73, 91, 108, 109, 110, 111, 112, 113]},
+  "OBBHL14": {"terrains": ["beach"], "fixed": true, "blocked": [27, 28, 43, 44, 60, 61, 76, 77, 93, 94, 109, 110, 126, 127, 142, 143, 159]},
+  "OBBHL16": {"terrains": ["beach"], "fixed": true, "blocked": [22, 38, 39, 40, 44, 45, 46, 55, 56, 57, 62, 63, 123, 124, 125, 130, 131, 140, 141, 146, 147, 148]}
 }

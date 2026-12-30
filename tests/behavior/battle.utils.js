@@ -104,6 +104,7 @@ export function readBattleStacks() {
         !image.closest(BATTLE_EFFECT) &&
         !image.closest(BATTLE_WALL) &&
         !image.closest(BATTLE_MOAT) &&
+        !image.closest(BATTLE_GAP) &&
         !image.closest(BATTLE_TOWER)
     )
     .map((creature) => ({
@@ -138,6 +139,7 @@ export const isBattleStackTurnedToStone = (row, column) =>
 const BATTLE_EFFECT = '.battle-effect'
 const BATTLE_WALL = '.battlefield__wall'
 const BATTLE_MOAT = '.battlefield__moat'
+const BATTLE_GAP = '.battlefield__gap'
 const BATTLE_OBSTACLE = '.battlefield__obstacle'
 const BATTLE_CATAPULT = '.battle-catapult'
 const BATTLE_TOWER = '.battlefield__tower'
@@ -220,6 +222,12 @@ export function readBattleObstacles() {
 export function readBattleMoat() {
   return [...getBattlefield().querySelectorAll(BATTLE_MOAT)].map((moat) =>
     readHexPosition(moat.closest('[role="gridcell"]'))
+  )
+}
+
+export function readBattleGap() {
+  return [...getBattlefield().querySelectorAll(BATTLE_GAP)].map((gap) =>
+    readHexPosition(gap.closest('[role="gridcell"]'))
   )
 }
 

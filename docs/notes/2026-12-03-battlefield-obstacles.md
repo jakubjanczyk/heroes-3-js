@@ -56,7 +56,7 @@ Decisions:
 
 Left for later:
 
-- The special battlefields (Magic Plains, Cursed Ground, Holy Ground, Clover Field, Fiery Fields, Lucid Pools, Evil Fog, Rocklands, Magic Clouds; the beach; ship to ship) and their own obstacle sets: they come with the map objects that make them (a new roadmap line under 7.x) and boats (7.10). The table already says which obstacles belong to each.
+- The special battlefields (Magic Plains, Cursed Ground, Holy Ground, Clover Field, Fiery Fields, Lucid Pools, Evil Fog, Rocklands, Magic Clouds) and their own obstacle sets: they come with the map objects that make them (a new roadmap line under 7.x). The table already says which obstacles belong to each. The beach, the deck and ship to ship are built (7.10.3b, `2026-12-26-boats.md`).
 
 ## Built (5.3.2)
 
