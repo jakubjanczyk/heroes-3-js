@@ -94,13 +94,7 @@ export function createHeroRoutes({
 
   const holdsHeroAtSea = (tile) => isWater(tile) && occupancy.getAt(tile)?.kind === 'HERO'
 
-  function isVisitedFromNextToIt(tile) {
-    const object = occupancy.getAt(tile)
-    return (
-      entityBehaviors.isArrivalInteractionEntity(object) &&
-      !entityBehaviors.entersTarget(object, arrivalContext())
-    )
-  }
+  const isVisitable = (tile) => entityBehaviors.isArrivalInteractionEntity(occupancy.getAt(tile))
 
   function canEndOn(tile) {
     if (holdsHeroAtSea(tile)) {
@@ -110,7 +104,7 @@ export function createHeroRoutes({
       return canStandOn(tile) || emptyBoatIdAt(getState(), tile) !== null
     }
     if (isWater(tile)) {
-      return !isTaken(tile) || isVisitedFromNextToIt(tile)
+      return !isTaken(tile) || isVisitable(tile)
     }
     return !isTaken(tile) && map.isPassable(tile) && walkStopperAt(tile) === null
   }

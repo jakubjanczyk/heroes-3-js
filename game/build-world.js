@@ -4,12 +4,15 @@ import { isHero } from './domain/entity-queries.js'
 import { createEntranceAliases, createFootprintBlockers } from './footprint-utils.js'
 
 function assertFootprintsOnPassableTerrain({ footprintBlockers, entities, map }) {
+  const isWater = (tile) => map.getTerrainType(tile)?.isWater === true
+
   for (const blocker of footprintBlockers) {
-    if (map.isPassable(blocker.tile)) {
+    const owner = entities.find((entity) => entity.id === blocker.ownerId)
+    const standsOnWater = isWater(owner.tile) && isWater(blocker.tile)
+    if (standsOnWater || map.isPassable(blocker.tile)) {
       continue
     }
 
-    const owner = entities.find((entity) => entity.id === blocker.ownerId)
     throw new Error(
       `Footprint of ${owner.id} (${owner.kind}) must be on passable terrain: (${blocker.tile.x}, ${blocker.tile.y})`
     )
