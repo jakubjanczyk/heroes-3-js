@@ -5,7 +5,7 @@ import {
   artifactSpellSchools,
   artifactSpells
 } from './artifacts.js'
-import { castRuleOf, spellTargeting } from './battle-spells.js'
+import { reachesAllStacks, spellTargeting } from './battle-spells.js'
 import {
   specialtySpellDamagePercent,
   specialtySpellPercent,
@@ -91,10 +91,7 @@ export function spellSkillLevel(hero, spell, definitions) {
 }
 
 export const castsOnAllStacks = (hero, spell, definitions) =>
-  Boolean(spell?.targets) ||
-  Boolean(spell?.earthquake) ||
-  (Boolean(castRuleOf(spell)?.allAtExpert) &&
-    spellSkillLevel(hero, spell, definitions) === SKILL_LEVELS.EXPERT)
+  Boolean(spell) && reachesAllStacks(spell, spellSkillLevel(hero, spell, definitions))
 
 export function spellCost(hero, spell, definitions, costChange = 0) {
   const cost = spell.costs?.[spellSkillLevel(hero, spell, definitions)] ?? spell.costs?.[0] ?? 0

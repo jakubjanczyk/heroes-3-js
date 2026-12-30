@@ -6,9 +6,67 @@ import {
   isImmuneToSchools
 } from './battle-stats.js'
 
-// A combat spell does damage, lasts on stacks, removes their spells or heals them; each of the last
-// three says whose stacks it goes on and whether it hits all of them at Expert.
-export const castRuleOf = (spell) => spell?.lasting ?? spell?.removesSpells ?? spell?.heals
+const EXPERT = 3
+
+const reachesAllAtExpert = ({ allAtExpert }, skillLevel) =>
+  Boolean(allAtExpert) && skillLevel === EXPERT
+
+// Who a spell goes on, by the field that names its effect; `targetMust` adds to its targeting.
+const EFFECTS = {
+  damage: {
+    side: ({ targets }) => (targets ? 'any' : 'enemy'),
+    reachesAll: ({ targets }) => Boolean(targets),
+    resistible: () => true
+  },
+  lasting: {
+    side: ({ lasting }) => lasting.target ?? 'enemy',
+    reachesAll: ({ lasting }, skillLevel) => reachesAllAtExpert(lasting, skillLevel),
+    resistible: ({ lasting }) => lasting.target !== 'own',
+    // A lasting spell needs a stack in its area; a damage spell may hit nothing.
+    targetMust: ({ lasting, area }) => ({
+      areaNeedsTarget: Boolean(area),
+      shootersOnly: Boolean(lasting.shootersOnly)
+    })
+  },
+  removesSpells: {
+    side: ({ removesSpells }, skillLevel) => removesSpells.targets[skillLevel],
+    reachesAll: ({ removesSpells }, skillLevel) => reachesAllAtExpert(removesSpells, skillLevel),
+    targetMust: () => ({ withRemovableSpellOnly: true })
+  },
+  heals: {
+    side: ({ heals }) => heals.target ?? 'enemy',
+    reachesAll: ({ heals }, skillLevel) => reachesAllAtExpert(heals, skillLevel),
+    targetMust: ({ heals }) => ({
+      hurtOnly: true,
+      orWithHarmfulSpell: Boolean(heals.removesHarmfulSpells)
+    })
+  },
+  teleports: {
+    side: () => 'own',
+    targetMust: ({ teleports }, skillLevel) => ({
+      teleports: true,
+      teleportsAcrossWalls: teleports.acrossWalls?.[skillLevel] ?? false,
+      teleportsAcrossMoat: teleports.acrossMoat?.[skillLevel] ?? false
+    })
+  },
+  clones: {
+    side: () => 'own',
+    targetMust: ({ clones }, skillLevel) => ({ highestTierCloned: clones.highestTier[skillLevel] })
+  },
+  sacrifices: {
+    side: () => 'own',
+    targetMust: () => ({ sacrifices: true })
+  },
+  earthquake: {
+    side: () => 'enemy',
+    reachesAll: () => true
+  }
+}
+
+export const spellEffectOf = (spell) =>
+  Object.keys(EFFECTS).find((effect) => spell?.[effect]) ?? null
+
+const ruleOf = (spell) => EFFECTS[spellEffectOf(spell)]
 
 const highestOf = (stacks, trait) => Math.max(0, ...stacks.map((stack) => stack[trait] ?? 0))
 
@@ -19,30 +77,15 @@ export function battleSpellCostChange(stacks, casterSide) {
   return highestOf(enemyStacks, 'magicDamper') - highestOf(ownStacks, 'magicChanneler')
 }
 
-export const canCastInBattle = (spell) =>
-  Boolean(
-    spell?.kind === 'combat' &&
-      (spell.damage ||
-        spell.teleports ||
-        spell.clones ||
-        spell.sacrifices ||
-        spell.earthquake ||
-        castRuleOf(spell))
-  )
+export const canCastInBattle = (spell) => spell?.kind === 'combat' && Boolean(ruleOf(spell))
 
-// A damage spell hits an enemy stack, unless it hits the whole battlefield.
-export function spellTargetSide(spell, skillLevel = 0) {
-  if (spell?.targets) {
-    return 'any'
-  }
-  if (spell?.removesSpells) {
-    return spell.removesSpells.targets[skillLevel]
-  }
-  if (spell?.teleports || spell?.clones || spell?.sacrifices) {
-    return 'own'
-  }
-  return castRuleOf(spell)?.target ?? 'enemy'
-}
+const spellTargetSide = (spell, skillLevel = 0) => ruleOf(spell)?.side(spell, skillLevel) ?? 'enemy'
+
+export const reachesAllStacks = (spell, skillLevel) =>
+  ruleOf(spell)?.reachesAll?.(spell, skillLevel) ?? false
+
+// Every damage spell and every lasting spell that goes on enemy stacks is hostile; Dispel isn't.
+export const isResistible = (spell) => ruleOf(spell)?.resistible?.(spell) ?? false
 
 export const isHelpful = (spell) => spellTargetSide(spell) === 'own'
 
@@ -75,27 +118,17 @@ export const spellTargeting = (
 ) => ({
   spellId,
   area: spellArea(spell, skillLevel),
-  // A spell that only goes on stacks needs one in its area; a damage spell may hit nothing.
-  areaNeedsTarget: Boolean(spell?.lasting && spell.area),
   healthBelowByTier,
   targetSide: spellTargetSide(spell, skillLevel),
-  shootersOnly: Boolean(spell?.lasting?.shootersOnly),
-  hurtOnly: Boolean(spell?.heals),
-  orWithHarmfulSpell: Boolean(spell?.heals?.removesHarmfulSpells),
-  withRemovableSpellOnly: Boolean(spell?.removesSpells),
   notOnUndead: Boolean(spell?.notOnUndead),
   livingOnly: Boolean(spell?.livingOnly),
   notOnWarMachines: Boolean(spell?.notOnWarMachines),
   mind: Boolean(spell?.mind),
   notOnHypnotized: Boolean(spell?.notOnHypnotized),
-  teleports: Boolean(spell?.teleports),
-  teleportsAcrossWalls: spell?.teleports?.acrossWalls?.[skillLevel] ?? false,
-  teleportsAcrossMoat: spell?.teleports?.acrossMoat?.[skillLevel] ?? false,
-  sacrifices: Boolean(spell?.sacrifices),
-  highestTierCloned: spell?.clones?.highestTier[skillLevel] ?? null,
   spellLevel: spell?.level ?? 0,
   schools: spell?.schools ?? [],
-  ignoresSpellLevelImmunity: Boolean(spell?.ignoresSpellLevelImmunity)
+  ignoresSpellLevelImmunity: Boolean(spell?.ignoresSpellLevelImmunity),
+  ...ruleOf(spell)?.targetMust?.(spell, skillLevel)
 })
 
 // Only one clone of a stack at a time, and never a clone of a clone.
