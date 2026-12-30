@@ -452,6 +452,8 @@
     {"id": "bonus-19", "kind": "BONUS_OBJECT", "type": "STABLES", "tile": {"x": 4, "y": 4}},
     {"id": "flotsam-1", "kind": "BONUS_OBJECT", "type": "FLOTSAM", "tile": {"x": 6, "y": 28}},
     {"id": "sea-chest-1", "kind": "BONUS_OBJECT", "type": "SEA_CHEST", "tile": {"x": 5, "y": 28}},
+    {"id": "shipwreck-survivor-1", "kind": "BONUS_OBJECT", "type": "SHIPWRECK_SURVIVOR", "tile": {"x": 4, "y": 28}},
+    {"id": "ocean-bottle-1", "kind": "BONUS_OBJECT", "type": "OCEAN_BOTTLE", "tile": {"x": 7, "y": 28}},
     {"id": "boat-1", "kind": "BOAT", "type": "BOAT", "tile": {"x": 8, "y": 28}},
     {"id": "boat-2", "kind": "BOAT", "type": "BOAT", "tile": {"x": 59, "y": 24}},
     {"id": "shipyard-1", "kind": "SHIPYARD", "type": "SHIPYARD", "tile": {"x": 2, "y": 30}},
