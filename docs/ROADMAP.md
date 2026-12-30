@@ -1326,7 +1326,7 @@ See `docs/notes/2026-12-26-grail.md`.
 - [ ] 7.11.4 **The other factions' Grail bonuses**, all but Castle's and Rampart's, in four parts:
   - [x] 7.11.4a The defenders' buildings and the Soul Prison: Dungeon's gives +12 Power, Stronghold's +20 Attack and Fortress's +10 Attack and Defense in a battle for the town; Necropolis's adds 20% to the Necromancy of all the owner's heroes
   - [x] 7.11.4b The Skyship (Tower): the owner sees the whole map, and a hero defending the town has 150 more spell points
-  - [ ] 7.11.4c The Deity of Fire (Inferno): every week is a Week of the Imp
+  - [ ] 7.11.4c The Deity of Fire (Inferno): every week is a Week of the Imp, with 15 more Imps or Familiars in every Imp Crucible (planned, see the note)
   - [ ] 7.11.4d The Aurora Borealis (Conflux): every spell in the town's Mage Guild
 - [x] 7.11.5 The barkeep's rumours about who has found the most obelisks and where the Grail is; see `docs/notes/2026-10-25-tavern.md`, "Rumours"
 - [x] 7.11.6 **Computer players look for the Grail** (8.4): their heroes visit obelisks, dig where their own puzzle map shows the cross, and take the Grail to one of their towns
