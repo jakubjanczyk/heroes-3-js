@@ -1,4 +1,5 @@
-import { isShipyard, isTown } from '../../../game/heroes/entity-kinds.js'
+import { isBoat, isHero } from '../../../game/domain/entity-queries.js'
+import { isShipyard } from '../../../game/heroes/entity-kinds.js'
 import {
   ABANDONED_SHIPYARD,
   abandonedShipyardFoundBy,
@@ -37,7 +38,7 @@ export const registerShipyardModule = defineModule(
   ({ emit, emitAll, state }) => {
     const mapObjects = createMapObjects(state)
     let definitions = {}
-    let boatTilesById = new Map()
+    let map = null
 
     function canUseShipyard(entityId) {
       const current = state.get()
@@ -48,8 +49,16 @@ export const registerShipyardModule = defineModule(
       )
     }
 
+    function isPassedOver(tile) {
+      const entity = mapObjects.getEntityAt(tile)
+      return Boolean(entity) && !isBoat(entity) && !isHero(entity)
+    }
+
+    const boatTileFor = (entityId) =>
+      boatTileOf(mapObjects.getEntityById(entityId), map, isPassedOver)
+
     function whyNoBoat(entityId, abandonedMessage = ABANDONED_SHIPYARD) {
-      const boatTile = boatTilesById.get(entityId)
+      const boatTile = boatTileFor(entityId)
       if (!boatTile) {
         return abandonedMessage
       }
@@ -121,7 +130,7 @@ export const registerShipyardModule = defineModule(
         id: nextBoatId(state.get(), entityId),
         kind: 'BOAT',
         type: 'BOAT',
-        tile: boatTilesById.get(entityId)
+        tile: boatTileFor(entityId)
       }
       emitAll([
         {
@@ -144,11 +153,7 @@ export const registerShipyardModule = defineModule(
           handler: ({ detail: world }) => {
             mapObjects.onWorldReady(world)
             definitions = world.definitions ?? {}
-            boatTilesById = new Map(
-              world.scenario.entities
-                .filter((entity) => isTown(entity) || isShipyard(entity))
-                .map((entity) => [entity.id, boatTileOf(entity, world.map)])
-            )
+            map = world.map
           }
         },
         { type: APP_FACT_INTERACTION_REACHED, handler: (event) => visit(event.detail) },

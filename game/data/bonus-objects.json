@@ -512,6 +512,55 @@
       "gives": "Ransacking an enemy camp, you discover a hidden cache of treasures."
     }
   },
+  "FLOTSAM": {
+    "name": "Flotsam",
+    "visits": "always",
+    "pickedUp": true,
+    "rewardChances": [
+      { "chance": 25, "rewards": [] },
+      {
+        "chance": 25,
+        "message": "wood",
+        "rewards": [{ "type": "resources", "resources": { "WOOD_PILE": 5 } }]
+      },
+      {
+        "chance": 25,
+        "message": "woodAndGold",
+        "rewards": [{ "type": "resources", "resources": { "WOOD_PILE": 5, "GOLD_PILE": 200 } }]
+      },
+      {
+        "chance": 25,
+        "message": "woodAndGold",
+        "rewards": [{ "type": "resources", "resources": { "WOOD_PILE": 10, "GOLD_PILE": 500 } }]
+      }
+    ],
+    "messages": {
+      "gives": "You search through the flotsam, but find nothing.",
+      "wood": "You search through the flotsam and find some wood.",
+      "woodAndGold": "You search through the flotsam and find some wood and some gold."
+    }
+  },
+  "SEA_CHEST": {
+    "name": "Sea Chest",
+    "visits": "always",
+    "pickedUp": true,
+    "rewardChances": [
+      { "chance": 20, "rewards": [] },
+      { "chance": 70, "rewards": [{ "type": "resources", "resources": { "GOLD_PILE": 1500 } }] },
+      {
+        "chance": 10,
+        "rewards": [
+          { "type": "artifact", "class": "TREASURE", "fullBackpack": { "GOLD_PILE": 500 } },
+          { "type": "resources", "resources": { "GOLD_PILE": 1000 } }
+        ]
+      }
+    ],
+    "messages": {
+      "gives": "After spending hours trying to fish the chest out of the sea, you open it, only to find it empty.",
+      "gives.resources": "After spending hours trying to fish the chest out of the sea, you open it and find 1500 gold.",
+      "gives.artifact": "After spending hours trying to fish the chest out of the sea, you open it and find 1000 gold and the {artifact}"
+    }
+  },
   "LEAN_TO": {
     "name": "Lean-To",
     "footprint": [{ "x": -1, "y": 0 }],

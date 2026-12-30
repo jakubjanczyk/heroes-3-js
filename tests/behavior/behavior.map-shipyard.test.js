@@ -13,6 +13,7 @@ import {
   readOwnerFlags
 } from './adventure-map.utils.js'
 import {
+  closeInteractionModal,
   expectResourceTotal,
   getInteractionModal,
   getTownInTownList,
@@ -25,7 +26,7 @@ import {
   readGameData,
   setupMovementBehaviorApp
 } from './app.utils.js'
-import { aBoat, aHero, aScenario, aShipyard, aTown } from './builders.js'
+import { aBoat, aBonusObject, aHero, aScenario, aShipyard, aTown } from './builders.js'
 import { GRASS, ROCK, WATER } from './terrain-codes.js'
 import {
   confirmShip,
@@ -40,7 +41,17 @@ const gameDefinitions = {
   resources: readGameData('resources.json'),
   towns: readGameData('towns.json'),
   buildings: readGameData('buildings.json'),
-  shipyards: readGameData('shipyards.json')
+  shipyards: readGameData('shipyards.json'),
+  bonusObjects: {
+    CRATE: {
+      name: 'Crate',
+      footprint: [],
+      visits: 'always',
+      pickedUp: true,
+      rewards: [{ type: 'resources', anyOf: ['WOOD_PILE'], amount: { min: 5, max: 5 } }],
+      messages: { gives: 'You fish a crate out of the sea.' }
+    }
+  }
 }
 
 const TERRAIN_BY_LETTER = { g: GRASS, r: ROCK, w: WATER }
@@ -49,10 +60,12 @@ const ENTRANCE = { x: 4, y: 2 }
 const LEFT_SIDE = { x: 3, y: 2 }
 const RIGHT_SIDE = { x: 5, y: 2 }
 const BOAT_TILE = { x: 6, y: 2 }
+const NEXT_BOAT_TILE = { x: 6, y: 3 }
 const OPEN_WATER = { x: 8, y: 2 }
 const HERO_START = { x: 4, y: 4 }
 
 const LAKE_ON_THE_RIGHT = ['ggggggggg', 'ggggggwww', 'ggggggwww', 'ggggggwww', 'ggggggggg']
+const ONE_WATER_TILE = ['ggggggggg', 'ggggggggg', 'ggggggwgg', 'ggggggggg', 'ggggggggg']
 const NO_WATER = new Array(5).fill('ggggggggg')
 const ENTRANCE_WALLED_IN = ['ggggggggg', 'gggrrrwww', 'ggggggwww', 'gggrrrwww', 'ggggggggg']
 const LAND_FOR_A_TOWN = new Array(5).fill('ggggggggg')
@@ -205,6 +218,49 @@ describe('the Shipyard on the map', () => {
 
       expect(queryShipyardWindow()).toBeTruthy()
       expectNoPreview()
+    })
+  })
+
+  describe('with something on the water', () => {
+    const aCrateOnTheFirstWaterTile = () =>
+      aBonusObject().withType('CRATE').at(BOAT_TILE.x, BOAT_TILE.y)
+
+    test('the boat goes to the next water tile', async () => {
+      const { user } = await setupVisiting(
+        aShipyardScenario({ others: [aCrateOnTheFirstWaterTile()] })
+      )
+
+      await confirmShip(user)
+
+      expect(readBoatTiles()).toEqual([NEXT_BOAT_TILE])
+    })
+
+    test('on every water tile, a visit says the hero encounters an abandoned shipyard', async () => {
+      const { user } = await setupApp(
+        aShipyardScenario({ rows: ONE_WATER_TILE, others: [aCrateOnTheFirstWaterTile()] })
+      )
+
+      await visitShipyard(user)
+
+      expect(readMessage()).toBe(ABANDONED_ON_A_VISIT)
+    })
+
+    test('once it is taken, the boat goes to the first water tile again', async () => {
+      const HERO_TILE = { x: 7, y: 2 }
+      const { user } = await setupApp(
+        aShipyardScenario({
+          shipyard: aRedShipyard(),
+          heroTile: HERO_TILE,
+          others: [aBoat().at(HERO_TILE.x, HERO_TILE.y), aCrateOnTheFirstWaterTile()]
+        })
+      )
+      await confirmMove(user, BOAT_TILE.x, BOAT_TILE.y)
+      await closeInteractionModal(user)
+      await clickTile(user, LEFT_SIDE.x, LEFT_SIDE.y)
+
+      await confirmShip(user)
+
+      expect(readBoatTiles()).toContainEqual(BOAT_TILE)
     })
   })
 
