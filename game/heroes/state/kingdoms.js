@@ -118,6 +118,8 @@ export const kingdomsSlice = {
   }
 }
 
+export const RESOURCE_CHANGING_FACTS = Object.freeze(Object.keys(kingdomsSlice.on))
+
 export function resourcesOf(state, player) {
   return state.kingdoms[player]?.resources ?? {}
 }
