@@ -25,7 +25,7 @@ function renderBuildingInfo(document, { name, description }, thumbnail) {
   return popup
 }
 
-function renderDwellingBox(document, { name, dwelling }, thumbnail) {
+export function renderDwellingBox(document, { name, dwelling }, thumbnail = '') {
   const popup = popupFor(document, name, 'dwelling-box')
   const available = element(document, 'p', 'info-popup__line', `Available: ${dwelling.available}`)
   available.setAttribute('aria-label', 'Available')

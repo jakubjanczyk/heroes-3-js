@@ -55,7 +55,7 @@ The user sent two screenshots of the original screen (2026-12-25), one of the he
 
 ## The parts
 
-2.6.1 to 2.6.4b are built; 2.6.4c is planned at the end of this note; 2.6.5 to 2.6.7 are left.
+2.6.1 to 2.6.4c are built; 2.6.5 to 2.6.7 are left.
 
 Seven parts, each its own PR. The later ones build on 2.6.1 but not on each other, except 2.6.7.
 
@@ -407,7 +407,7 @@ Recruiting
 - Escape closes the recruit window and leaves the overview open
 - with the garrison full, says there is no room, and the recruit window is still open after the message
 
-## 2.6.4c What a town's row explains (planned 2026-12-30)
+## 2.6.4c What a town's row explains (built 2026-12-30)
 
 ### The rules, as checked
 
@@ -437,10 +437,11 @@ The wiki's `Growth` page agrees on the parts and their order of counting: Citade
 
 - **One click on the visiting hero opens their screen.** Picking the hero first is for moving them and their creatures, which comes with 2.6.7 and 6.4. So the status bar says "View Christian". As from a hero's row, it selects the hero and centres the map on them, and closing the hero screen comes back to the towns.
 - **Over the picture** the status bar gives the town's name, and over the gold "Daily income": ours, as the browser's own tooltips on the row go (2.6.2 did the same).
-- **Over a creature for hire** the status bar says "%s growth per week" too, though the number there is how many wait. To be confirmed by the user; the other choice is the town screen's "9 Pikemen available, +14 growth".
+- **Over a creature for hire** the status bar says "%s growth per week" too, though the number there is how many wait. The user chose this (2026-12-30) over the town screen's "9 Pikemen available, +14 growth".
 - **The Portal of Summoning's creature** gets the box of a creature for hire, but no status bar text, as it has no growth of its own.
 - The status bar stays empty over the armies' stacks, as over a hero's (2.6.2), until 2.6.7 lets the player pick them.
 - A finger held still shows the popups too, and lifting it doesn't open the recruit window.
+- **Flagged dwellings** share one line with their number, rather than a line each.
 - The picture has no popup: the row already shows all that the town's popup on the map does.
 
 Left for later: moving creatures and artifacts (2.6.7), garrison heroes (6.4), the Legion artifacts' lines in the growth (7.8.9), pictures (10.1).
@@ -462,7 +463,7 @@ Left for later: moving creatures and artifacts (2.6.7), garrison heroes (6.4), t
 - **Demo map:** Whitemoon has a Fort, a Guardhouse, Pikemen and Archers in its garrison; the growth's other lines need a Citadel built, and a hero has to walk in to be the visiting one.
 - **Work in progress** (2026-12-30): the session on 7.10.8b works on `hero-routes.js`, `map-objects.js`, `bonus-objects.json` and the creature banks' tests. This part needs none of them, only `docs/ROADMAP.md` in other lines.
 
-### Scenarios (2.6.4c, waiting for approval)
+### Scenarios (2.6.4c, approved 2026-12-30)
 
 `tests/behavior/behavior.kingdom-overview-town-explanations.test.js` (new)
 

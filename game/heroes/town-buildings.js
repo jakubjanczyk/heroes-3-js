@@ -125,12 +125,19 @@ export function describeHall({ catalogue, town, builtElsewhere, resources, treas
 // chain (a fort of level 0, with no name, when the town has none), and the gold it earns a day.
 export function describeTownBox({ catalogue, built }) {
   const { buildings } = catalogue
-  const nameOf = (buildingId) => buildings[buildingId]?.name ?? buildingId
-  const hallLevel = hallLevelOf(built)
+  const describeLevel = (chain, level) => {
+    const buildingId = chain[level - 1] ?? null
+    return {
+      buildingId,
+      name: buildings[buildingId]?.name ?? buildingId,
+      description: buildings[buildingId]?.description ?? '',
+      level
+    }
+  }
 
   return {
-    hall: { name: nameOf(HALL_CHAIN[hallLevel - 1]), level: hallLevel },
-    fort: { name: fortNameOf({ buildings, built }), level: fortLevelOf(built) },
+    hall: describeLevel(HALL_CHAIN, hallLevelOf(built)),
+    fort: describeLevel(FORT_CHAIN, fortLevelOf(built)),
     goldIncome: dailyIncomeOfTown({ buildings, built }).GOLD_PILE ?? 0
   }
 }

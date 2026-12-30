@@ -1320,11 +1320,11 @@
             <span class="kingdom-overview__hall hall-icon" role="img"></span>
             <span class="kingdom-overview__fort fort-icon" role="img"></span>
           </div>
-          <span class="kingdom-overview__income" aria-label="Daily income" title="Daily income"></span>
+          <span class="kingdom-overview__income" aria-label="Daily income" data-status="Daily income"></span>
         </div>
         <div class="kingdom-overview__town-army" role="group" aria-label="Garrison Hero">
           <span class="kingdom-overview__hero-place"></span>
-          <ul class="kingdom-overview__town-slots" aria-label="Garrison">
+          <ul class="kingdom-overview__town-slots" aria-label="Garrison" data-town-list="garrison">
             <li class="army-slot"></li>
             <li class="army-slot"></li>
             <li class="army-slot"></li>
@@ -1335,8 +1335,8 @@
           </ul>
         </div>
         <div class="kingdom-overview__town-army" role="group" aria-label="Visiting Hero">
-          <span class="kingdom-overview__hero-place"></span>
-          <ul class="kingdom-overview__town-slots" aria-label="Visiting hero army">
+          <button class="kingdom-overview__hero-place" type="button" disabled></button>
+          <ul class="kingdom-overview__town-slots" aria-label="Visiting hero army" data-town-list="visitingArmy">
             <li class="army-slot"></li>
             <li class="army-slot"></li>
             <li class="army-slot"></li>
@@ -1349,7 +1349,7 @@
         <div class="kingdom-overview__town-creatures">
           <div class="kingdom-overview__creatures">
             <span class="kingdom-overview__creatures-label" aria-hidden="true">Creature Bonuses</span>
-            <ul class="kingdom-overview__creature-places" aria-label="Creature Bonuses">
+            <ul class="kingdom-overview__creature-places" aria-label="Creature Bonuses" data-town-list="growth">
               <li class="army-slot"></li>
               <li class="army-slot"></li>
               <li class="army-slot"></li>
@@ -1361,7 +1361,7 @@
           </div>
           <div class="kingdom-overview__creatures">
             <span class="kingdom-overview__creatures-label" aria-hidden="true">Creatures Available</span>
-            <ul class="kingdom-overview__creature-places" aria-label="Creatures Available">
+            <ul class="kingdom-overview__creature-places" aria-label="Creatures Available" data-town-list="forHire">
               <li class="army-slot"></li>
               <li class="army-slot"></li>
               <li class="army-slot"></li>
