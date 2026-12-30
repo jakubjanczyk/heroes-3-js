@@ -435,7 +435,13 @@ export const registerKingdomOverviewViewModule = defineModule(
         { type: APP_FACT_ENTITY_REMOVED, handler: showList },
         { type: APP_FACT_TOWN_LEFT, handler: showList },
         { type: APP_FACT_TOWN_GARRISON_CHANGED, handler: showList },
-        { type: APP_FACT_TOWN_CREATURES_RECRUITED, handler: closeRecruitWindow },
+        {
+          type: APP_FACT_TOWN_CREATURES_RECRUITED,
+          handler: () => {
+            closeRecruitWindow()
+            showList()
+          }
+        },
         {
           type: APP_UI_TOWN_MESSAGE_OPENED,
           handler: (event) => showRecruitMessage(event.detail.message)

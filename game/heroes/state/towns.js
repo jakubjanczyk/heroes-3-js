@@ -2,6 +2,7 @@ import { DEFAULT_PLAYER } from '../../state/core-slices.js'
 import { viewingPlayer } from '../../state/queries.js'
 import { calendarDateOfTurn } from '../calendar.js'
 import { describeCreatureGrowth } from '../creature-growth.js'
+import { addToArmy } from '../creature-recruitment.js'
 import { isDwelling, isTown } from '../entity-kinds.js'
 import { flaggedDwellingCountsByCreature } from '../map-dwellings.js'
 import { creaturesAtWeekStart, weekNameOfTurn } from '../special-weeks.js'
@@ -123,15 +124,25 @@ function addCreaturesForHire(towns, { townId, creatures = [] }, { definitions })
   })
 }
 
-function recruitCreatures(towns, { entityId, tier, count, source }) {
-  return updateTown(towns, entityId, (town) => {
-    if (source === 'portal') {
-      return { portal: { ...town.portal, count: Math.max(0, (town.portal?.count ?? 0) - count) } }
-    }
-    const available = [...town.available]
-    available[tier - 1] = Math.max(0, (available[tier - 1] ?? 0) - count)
-    return { available }
-  })
+function takeCreaturesForHire(town, { tier, count, source }) {
+  if (source === 'portal') {
+    return { portal: { ...town.portal, count: Math.max(0, (town.portal?.count ?? 0) - count) } }
+  }
+  const available = [...town.available]
+  available[tier - 1] = Math.max(0, (available[tier - 1] ?? 0) - count)
+  return { available }
+}
+
+// A recruit without a cost is from an old save, where a `fact.town.garrison.changed` follows it.
+function garrisonAfterRecruit(town, { creature, count, cost }) {
+  return cost ? (addToArmy(town.garrison, creature, count) ?? town.garrison) : town.garrison
+}
+
+function recruitCreatures(towns, recruited) {
+  return updateTown(towns, recruited.entityId, (town) => ({
+    ...takeCreaturesForHire(town, recruited),
+    garrison: garrisonAfterRecruit(town, recruited)
+  }))
 }
 
 function endTurn(towns, { turnNumber }, { definitions, previousState }) {
