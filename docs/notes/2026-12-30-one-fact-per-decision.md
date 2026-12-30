@@ -8,11 +8,11 @@ No game rules are involved, so nothing was looked up: prices, garrison room and 
 
 Each a PR of its own:
 
-- **9.5.1 Building and recruiting in a town.** Planned below.
+- **9.5.1 Building and recruiting in a town.** Built, as described below. What is left of 9.5 is the other two parts.
 - **9.5.2 The end of the day**: `fact.turn.ended` alone, with the heroes slice restoring every hero's movement points in place of a `fact.hero.movementPoints.changed` for each (`startNewDay`, `app/heroes/modules/turn.module.js:80`). The week's name and a creature month's new groups are rolled, so the plan has to say whether they go in the same fact. It changes the movement state Water Walk (7.10.10c) is changing, so it waits for that to be merged.
 - **9.5.3 Everything else that is paid for**, today `fact.resources.spent` beside another fact: a map dwelling's creatures, a hired hero, the spell book, war machines (Blacksmith and War Machine Factory), a boat, upgrades (town and Hill Fort), University skills, monsters who join for gold, a surrender and the visitable objects that ask a price. Then a look at which `emitAll` calls are left and whether each really is several facts. Probably more than one PR; split it when it is planned.
 
-## 9.5.1, the plan
+## 9.5.1
 
 ### The facts
 
@@ -50,7 +50,7 @@ The computer players send the same commands (`computer-players.module.js:179`, `
 
 ### Refactor first
 
-`hud.module.js:129-143` lists by hand the facts that change resources, and the kingdoms slice lists them again. This part adds two to both lists and 9.5.3 more. In a first commit, `kingdoms.js` exports the names its slice handles (`Object.keys(kingdomsSlice.on)`) and the resource bar subscribes to those, so a new fact that costs something can't be forgotten there. Small, and covered by `behavior.hud.test.js`, `behavior.resources.test.js` and the town tests.
+`hud.module.js:129-143` lists by hand the facts that change resources, and the kingdoms slice lists them again. This part adds two to both lists and 9.5.3 more. In a first commit, `kingdoms.js` exports the names its slice handles as `RESOURCE_CHANGING_FACTS` (`Object.keys(kingdomsSlice.on)`) and the resource bar subscribes to those, so a new fact that costs something can't be forgotten there. Small, and covered by `behavior.hud.test.js`, `behavior.resources.test.js` and the town tests.
 
 ### Tests
 

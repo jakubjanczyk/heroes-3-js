@@ -25,6 +25,12 @@ function changeResources(kingdoms, player, added, sign = 1) {
   return { ...kingdoms, [player]: { resources: addResources(kingdom.resources, added, sign) } }
 }
 
+// A building from an event or the Grail is free, and purchases in old saves are paid for by a
+// `fact.resources.spent` of their own: neither has a cost.
+function payForPurchase(kingdoms, { player, cost }) {
+  return cost ? changeResources(kingdoms, player, cost, -1) : kingdoms
+}
+
 // Resources found before facts named the hero who found them were the red player's.
 function finderOf(previousState, heroId) {
   return heroOwner(previousState, heroId) ?? DEFAULT_PLAYER
@@ -114,6 +120,8 @@ export const kingdomsSlice = {
       changeResources(kingdoms, player, given, -1),
     'fact.hero.creaturesSold': (kingdoms, { player, received }) =>
       changeResources(kingdoms, player, received),
+    'fact.town.building.built': payForPurchase,
+    'fact.town.creatures.recruited': payForPurchase,
     'fact.turn.ended': payIncome
   }
 }

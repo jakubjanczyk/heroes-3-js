@@ -205,6 +205,19 @@ describe('Portal of Summoning', () => {
 
       expect(readAvailable()).toBe(ARCHERS_GROWTH)
     })
+
+    test('after a reload the garrison, the resources and the creatures left in the portal are as they were', async () => {
+      const eventLog = createMemoryEventLog()
+      const { user } = await setupApp({ eventLog })
+      await recruitThreeArchers(user)
+
+      const reloaded = await setupApp({ eventLog })
+
+      expect(readGarrison()[0]).toBe('Archers 3')
+      expectResourceTotal('Gold', STARTING_GOLD - 3 * ARCHER_COST)
+      await clickBuildingOnPicture(reloaded.user, PORTAL)
+      expect(readAvailable()).toBe(ARCHERS_GROWTH - 3)
+    })
   })
 
   test('a new week replaces the creatures left with a new roll', async () => {

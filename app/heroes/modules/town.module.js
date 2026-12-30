@@ -53,7 +53,6 @@ import {
   APP_COMMAND_TOWN_STACK_SPLIT_REQUESTED,
   APP_FACT_HERO_ARMY_CHANGED,
   APP_FACT_HERO_CREATURES_SOLD,
-  APP_FACT_RESOURCES_SPENT,
   APP_FACT_TOWN_BUILDING_BUILT,
   APP_FACT_TOWN_CAPTURED,
   APP_FACT_TOWN_CREATURES_RECRUITED,
@@ -122,31 +121,25 @@ export const registerTownModule = defineModule(
         return
       }
 
-      const garrison = addToArmy(townGarrison(state.get(), entityId), creature, count)
-      if (!garrison) {
+      if (!addToArmy(townGarrison(state.get(), entityId), creature, count)) {
         emit(APP_UI_TOWN_MESSAGE_OPENED, { message: NO_ROOM_IN_GARRISON })
         return
       }
 
-      const cost = definitions.monsters[creature].cost
-      emitAll([
-        {
-          type: APP_FACT_RESOURCES_SPENT,
-          detail: {
-            player: townOwner(state.get(), entityId),
-            resources: Object.fromEntries(
-              Object.entries(cost).map(([resourceType, amount]) => [resourceType, amount * count])
-            ),
-            reason: 'town.recruit',
-            entityId
-          }
-        },
-        {
-          type: APP_FACT_TOWN_CREATURES_RECRUITED,
-          detail: { entityId, tier, creature, count, ...(source ? { source } : {}) }
-        },
-        { type: APP_FACT_TOWN_GARRISON_CHANGED, detail: { entityId, garrison } }
-      ])
+      emit(APP_FACT_TOWN_CREATURES_RECRUITED, {
+        entityId,
+        tier,
+        creature,
+        count,
+        ...(source ? { source } : {}),
+        player: townOwner(state.get(), entityId),
+        cost: Object.fromEntries(
+          Object.entries(definitions.monsters[creature].cost).map(([resourceType, amount]) => [
+            resourceType,
+            amount * count
+          ])
+        )
+      })
     }
 
     function build({ entityId, buildingId }) {
@@ -154,19 +147,12 @@ export const registerTownModule = defineModule(
       const status =
         building && buildingStatus({ buildingId, building, ...buildingContext(entityId) })
       if (isActivePlayersTown(entityId) && status === BUILDING_STATUS.BUILDABLE) {
-        emitAll([
-          {
-            type: APP_FACT_RESOURCES_SPENT,
-            detail: {
-              player: townOwner(state.get(), entityId),
-              resources: { ...building.cost },
-              reason: 'town.building',
-              entityId,
-              buildingId
-            }
-          },
-          { type: APP_FACT_TOWN_BUILDING_BUILT, detail: { entityId, buildingId } }
-        ])
+        emit(APP_FACT_TOWN_BUILDING_BUILT, {
+          entityId,
+          buildingId,
+          player: townOwner(state.get(), entityId),
+          cost: { ...building.cost }
+        })
       }
     }
 
@@ -443,6 +429,15 @@ export const registerTownModule = defineModule(
           }
         },
         {
+          type: APP_FACT_TOWN_CREATURES_RECRUITED,
+          hearsReplay: true,
+          handler: () => {
+            if (openTownId) {
+              showTown()
+            }
+          }
+        },
+        {
           type: APP_FACT_ENTITY_REMOVED,
           hearsReplay: true,
           handler: () => {
@@ -488,12 +483,12 @@ export const registerTownModule = defineModule(
       APP_COMMAND_TOWN_GARRISON_STACK_MOVE_REQUESTED,
       APP_COMMAND_TOWN_STACK_SPLIT_REQUESTED,
       APP_FACT_TOWN_BUILDING_BUILT,
+      APP_FACT_TOWN_CREATURES_RECRUITED,
       APP_FACT_TOWN_GARRISON_CHANGED
     ],
     produces: [
       APP_UI_TOWN_UPDATED,
       APP_FACT_HERO_ARMY_CHANGED,
-      APP_FACT_RESOURCES_SPENT,
       APP_FACT_TOWN_BUILDING_BUILT,
       APP_FACT_TOWN_CREATURES_RECRUITED,
       APP_FACT_TOWN_GARRISON_CHANGED,

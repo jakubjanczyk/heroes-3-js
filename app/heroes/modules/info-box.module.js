@@ -55,6 +55,7 @@ import {
   APP_FACT_MINE_CAPTURED,
   APP_FACT_RESOURCE_COLLECTED,
   APP_FACT_TOWN_BUILDING_BUILT,
+  APP_FACT_TOWN_CREATURES_RECRUITED,
   APP_FACT_TOWN_GARRISON_CHANGED,
   APP_UI_TOWN_SELECTED
 } from '../events.js'
@@ -440,6 +441,10 @@ export const registerInfoBoxModule = defineModule(
           handler: (event) => renderIfTownSelected(event.detail.entityId)
         },
         {
+          type: APP_FACT_TOWN_CREATURES_RECRUITED,
+          handler: (event) => renderIfTownSelected(event.detail.entityId)
+        },
+        {
           type: APP_FACT_TOWN_BUILDING_BUILT,
           handler: (event) => renderIfTownSelected(event.detail.entityId)
         },
@@ -516,6 +521,7 @@ export const registerInfoBoxModule = defineModule(
       APP_UI_TOWN_SELECTED,
       APP_FACT_TOWN_GARRISON_CHANGED,
       APP_FACT_TOWN_BUILDING_BUILT,
+      APP_FACT_TOWN_CREATURES_RECRUITED,
       APP_FACT_TURN_ENDED,
       APP_FACT_RESOURCE_COLLECTED,
       APP_FACT_MINE_CAPTURED,
