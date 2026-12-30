@@ -7,7 +7,6 @@ export function renderGrowthPopup(document, { name, singularName, growth, growth
   picture.className = 'army-slot info-popup__creature'
   picture.append(renderArmyStack(document, { name }))
   return renderDescriptionPopup(document, {
-    title: '',
     lines: [`Weekly ${singularName} growth is ${growth}`, ...growthParts.map(({ line }) => line)],
     picture
   })
