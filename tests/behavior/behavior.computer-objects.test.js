@@ -191,6 +191,18 @@ const SINGERS = {
 const STACK_THAT_COULD_DROWN = [{ creature: 'PEASANT', count: 10 }]
 const PILE_BESIDE_THE_SINGERS = { x: ENTRANCE.x + 2, y: ENTRANCE.y + 1 }
 
+const BANK = {
+  name: 'Bank',
+  visits: 'oncePerGame',
+  asksFirst: 'always',
+  bank: { creature: 'PEASANT', levels: [{ count: 1, resources: { GOLD_PILE: 1000 } }] },
+  messages: { offer: 'Attack the guards?', gives: 'You find {loot}.', visited: 'It is empty.' }
+}
+
+const EDGE_OF_THE_MAP = { x: 0, y: 3 }
+const BANK_IN_SIGHT_OF_THE_EDGE = { x: 3, y: 2 }
+const LAST_COLUMN_SEEN_FROM_THE_EDGE = 5
+
 const setupApp = (scenario) =>
   setupMovementBehaviorApp({
     loadGameOptions: scenario.build(),
@@ -396,6 +408,19 @@ describe('computer heroes going for artifacts and map objects behavior', () => {
 
       expectResourceNotPresent('pile')
       expect(readArmySlots(await readBlueHeroBox(user))).toContain('Peasants 10')
+    })
+
+    test("blue's hero doesn't go to a creature bank, and explores instead", async () => {
+      await startBlueTurn(
+        anObjectScenario(
+          aBlueHero().at(EDGE_OF_THE_MAP.x, EDGE_OF_THE_MAP.y),
+          anObjectOf('BANK', BANK_IN_SIGHT_OF_THE_EDGE)
+        )
+          .withFogOfWar(true)
+          .withDefinitions({ ...definitions, bonusObjects: { BANK } })
+      )
+
+      expect(blueHeroTile().x).toBeGreaterThan(LAST_COLUMN_SEEN_FROM_THE_EDGE)
     })
 
     test("blue's hero pays for a Tree of Knowledge and gains a level when blue can pay", async () => {

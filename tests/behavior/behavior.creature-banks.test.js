@@ -1,9 +1,10 @@
 // @vitest-environment jsdom
-import { screen } from '@testing-library/dom'
+import { screen, within } from '@testing-library/dom'
 import { describe, expect, test } from 'vitest'
 import {
   attackMonsterAt,
   confirmTileClickByDispatch,
+  expectHeroAt,
   getBonusObjectEntity,
   holdRightButtonOn,
   readInfoPopupLines
@@ -25,9 +26,11 @@ import {
   setupMovementBehaviorApp,
   waitMs
 } from './app.utils.js'
+import { loadAppStyles } from './app-styles.js'
 import {
   clickBattleHex,
   closeBattleResults,
+  getBattleScreen,
   LOWEST_ROLLS,
   queryBattleScreen,
   queryTacticsPhaseMessage,
@@ -38,6 +41,7 @@ import {
 } from './battle.utils.js'
 import {
   ARMY_THAT_WINS,
+  aBoat,
   aBonusObject,
   aHero,
   aMonster,
@@ -52,6 +56,7 @@ import {
   readHeroScreenArtifacts,
   readHeroScreenBackpack
 } from './hero-screen.utils.js'
+import { GRASS, WATER } from './terrain-codes.js'
 import { releaseRightButton } from './town-screen.utils.js'
 
 const BANK_OFFER = 'You have found a Monk Bank.  Do you wish to attack the guards?'
@@ -154,11 +159,13 @@ function setupBankMap({
   otherHeroes = [],
   random = LOWEST_ROLLS,
   eventLog,
-  gameDefinitions = definitions
+  gameDefinitions = definitions,
+  terrain = GRASS
 } = {}) {
   return setupMovementBehaviorApp({
     loadGameOptions: aScenario()
       .withSize(5, 3)
+      .withTiles(new Array(5 * 3).fill(terrain))
       .withEntities(hero.at(2, 2), ...otherHeroes, bank)
       .withDefinitions(gameDefinitions)
       .build(),
@@ -604,7 +611,9 @@ const artifactBankDefinitions = {
         artifacts: ['RELIC', 'RELIC']
       }
     ]),
-    CRYPT: cryptDefinition()
+    CRYPT: cryptDefinition(),
+    TOMB: { ...cryptDefinition(), name: 'Tomb' },
+    WRECK: { ...cryptDefinition(), name: 'Wreck', standsBeside: true }
   }
 }
 
@@ -646,6 +655,16 @@ const moraleText = (value) => `Morale ${value > 0 ? '+' : ''}${value}`
 
 async function beatCryptAndStepOff(user) {
   await beatBank(user)
+  await closeInteractionModal(user)
+  await walkTo(2, 2)
+}
+
+async function beatSecondBankAndStepOff(user) {
+  await walkTo(1, 1)
+  await answerMessage(user, 'Yes')
+  await flushMicrotasks()
+  await winBattle(user)
+  await flushMicrotasks()
   await closeInteractionModal(user)
   await walkTo(2, 2)
 }
@@ -799,13 +818,7 @@ describe('creature banks: artifacts as the treasure', () => {
       otherHeroes: [aBankOf('CRYPT').withId('crypt-2').at(1, 1)]
     })
     await beatCryptAndStepOff(user)
-    await walkTo(1, 1)
-    await answerMessage(user, 'Yes')
-    await flushMicrotasks()
-    await winBattle(user)
-    await flushMicrotasks()
-    await closeInteractionModal(user)
-    await walkTo(2, 2)
+    await beatSecondBankAndStepOff(user)
     await revisitCrypt(user)
 
     await walkTo(1, 1)
@@ -849,5 +862,56 @@ describe('creature banks: artifacts as the treasure', () => {
     expect(await readHeroArtifacts(reloadedUser)).toEqual(['Badge', 'Axe'])
     await enterBank()
     expect(readMessage()).toBe(BANK_DESERTED)
+  })
+})
+
+const DECK_COLOUR = 'oklch(0.55 0.08 62)'
+
+const setupBankAtSea = ({ others = [], ...options } = {}) =>
+  setupArtifactBankMap({
+    terrain: WATER,
+    otherHeroes: [aBoat().at(2, 2), ...others],
+    ...options
+  })
+
+const battlefieldColour = () =>
+  window.getComputedStyle(within(getBattleScreen()).getByLabelText('Battlefield ground'))
+    .backgroundColor
+
+describe('creature banks on the water', () => {
+  test("a hero in a boat fights a bank's guards on the ship's deck, in the bank's layout", async () => {
+    await loadAppStyles()
+    const { user } = await setupBankAtSea({ bank: aBankOf('MIXED_BANK') })
+
+    await attackBank(user)
+
+    expect(battlefieldColour()).toBe(DECK_COLOUR)
+    expect(guardHexes()).toEqual(GUARD_HEXES)
+  })
+
+  test('a hero who beat a bank from the tile next to it gets its treasure and is still on that tile', async () => {
+    const { user } = await setupBankAtSea({ bank: aBankOf('WRECK') })
+
+    await beatBank(user)
+    await closeInteractionModal(user)
+
+    expectResourceTotal('Gold', CRYPT_GOLD)
+    expect(await readHeroArtifacts(user)).toEqual(['Badge'])
+    expectHeroAt(2, 2)
+  })
+
+  test('a hero whose morale one kind of beaten bank lowered loses another point at a beaten bank of a different kind', async () => {
+    const { user } = await setupBankAtSea({
+      bank: aBankOf('CRYPT'),
+      others: [aBankOf('TOMB').withId('tomb').at(1, 1)]
+    })
+    await beatCryptAndStepOff(user)
+    await beatSecondBankAndStepOff(user)
+    await revisitCrypt(user)
+
+    await walkTo(1, 1)
+    await closeInteractionModal(user)
+
+    expect(await readMorale(user)).toBe(moraleText(ANGELS_MORALE + 2 * CRYPT_MORALE))
   })
 })
