@@ -1172,7 +1172,7 @@ Bonuses that don't last. Built in four parts; see `docs/notes/2026-10-28-stat-bo
 - [x] Cavaliers upgraded to Champions for free, on any visit
 - [x] The Castle town's Stables building gives the same movement points (6.5.1)
 
-- [ ] Later: the Buoy and the Mermaids on water (7.10)
+- [x] The Buoy and the Mermaids on water (7.10.7a)
 
 ### 7.7 Permanent Bonus Objects (One-Time)
 Once per hero, a bonus that stays. Built in five parts; see `docs/notes/2026-10-27-permanent-bonus-objects.md`.
@@ -1303,13 +1303,13 @@ In eleven parts. See `docs/notes/2026-12-26-boats.md`.
 - [x] 7.10.4 Shipyards: a boat for 1000 gold and 10 wood, in two parts:
   - [x] 7.10.4a The town's Shipyard (6.2): its window, the boat on the water below the town, and the Shipyard of Fortress and Conflux
   - [x] 7.10.4b The Shipyard on the map (7.16): flagged by a visiting hero, then used by its owner without a visit
-- [x] 7.10.5 Lighthouses: Castle's and the map's, which a visiting hero flags; each gives all the owner's heroes 500 more movement points a day at sea. One standing on water comes with 7.10.7
+- [x] 7.10.5 Lighthouses: Castle's and the map's, which a visiting hero flags; each gives all the owner's heroes 500 more movement points a day at sea. One standing on water came with 7.10.7a
 - [ ] 7.10.6 Pickups at sea, in three parts (planned, see the note):
   - [x] 7.10.6a Flotsam and Sea Chest (7.12), which a hero in a boat takes from the tile next to them; Shipyards pass over a water tile with something on it
   - [ ] 7.10.6b Monsters on the water, fought from a boat
   - [x] 7.10.6c Shipwreck Survivor (7.12) and the Ocean Bottle (7.20)
 - [ ] 7.10.7 Visits at sea, in two parts (planned, see the note):
-  - [ ] 7.10.7a Buoy and Mermaids (7.6), a Lighthouse on water (7.10.5), and the sea **Cartographer**: sells a map of all the water for 1000 gold (as the land one, 7.18.3)
+  - [x] 7.10.7a Buoy and Mermaids (7.6), a Lighthouse on water (7.10.5), and the sea **Cartographer**: sells a map of all the water for 1000 gold (as the land one, 7.18.3)
   - [ ] 7.10.7b Sirens
 - [ ] 7.10.8 Shipwreck and Derelict Ship (7.13)
 - [ ] 7.10.9 The Whirlpool (7.9)

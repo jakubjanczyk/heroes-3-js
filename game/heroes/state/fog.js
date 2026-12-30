@@ -20,7 +20,8 @@ const OBJECT_SIGHT_RADIUS = 3
 const NOT_LAND = Object.freeze(['water', 'rock', 'subterranean'])
 
 const IS_ON_MAP_OF = Object.freeze({
-  land: (terrain) => !NOT_LAND.includes(terrain.name)
+  land: (terrain) => !NOT_LAND.includes(terrain.name),
+  water: (terrain) => terrain.isWater === true
 })
 
 // A building with a `sightRadius` (the Lookout Tower) widens its town's.

@@ -90,5 +90,5 @@ Built in four parts, all done: until the next battle (Faerie Ring, Swan Pond, Id
 
 - The Oasis and the Watering Hole (several entrance tiles).
 - The Castle town's Stables building, which gives the same week's movement points (6.5).
-- The Buoy and the Mermaids (water, 7.10).
+- The Buoy and the Mermaids (water): built in 7.10.7a, see `2026-12-26-boats.md`.
 - Pictures on the map (10.1), visit sounds (10.4).
