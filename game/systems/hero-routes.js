@@ -99,10 +99,17 @@ export function createHeroRoutes({
 
   const holdsHeroAtSea = (tile) => isWater(tile) && occupancy.getAt(tile)?.kind === 'HERO'
 
+  const isVisitedFromShore = (tile) =>
+    !isHeroAboard() &&
+    isWater(tile) &&
+    entityBehaviors.isVisitedFromShore(occupancy.getAt(tile), arrivalContext())
+
+  const isVisitedWithoutBoarding = (tile) => holdsHeroAtSea(tile) || isVisitedFromShore(tile)
+
   const isVisitable = (tile) => entityBehaviors.isArrivalInteractionEntity(occupancy.getAt(tile))
 
   function canEndOn(tile) {
-    if (holdsHeroAtSea(tile)) {
+    if (isVisitedWithoutBoarding(tile)) {
       return true
     }
     if (!isHeroAboard()) {
@@ -122,7 +129,8 @@ export function createHeroRoutes({
     return isWater({ x: from.x, y: to.y }) && isWater({ x: to.x, y: from.y })
   }
 
-  const boardsOrLandsOn = (tile) => !canStandOn(tile) && canEndOn(tile) && !holdsHeroAtSea(tile)
+  const boardsOrLandsOn = (tile) =>
+    !canStandOn(tile) && canEndOn(tile) && !isVisitedWithoutBoarding(tile)
 
   // What the last step of a route, onto `tile`, does besides moving the hero.
   function boardingOrLanding(tile) {

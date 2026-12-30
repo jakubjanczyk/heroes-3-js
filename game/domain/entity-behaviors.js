@@ -41,6 +41,11 @@ export function createEntityBehaviors(behaviors = []) {
     return getArrivalInteraction(entity)?.isSheltered?.({ entity, ...context }) === true
   }
 
+  // Whether a hero ashore visits the entity on the water from the land next to it.
+  function isVisitedFromShore(entity, context) {
+    return getArrivalInteraction(entity)?.isVisitedFromShore?.({ entity, ...context }) === true
+  }
+
   // Whether the hero in `context` walks through the entity's tile as if it were empty.
   function isOpenTo(entity, context) {
     return behaviorByKind.get(entity?.kind)?.isOpenTo?.({ entity, ...context }) === true
@@ -74,6 +79,7 @@ export function createEntityBehaviors(behaviors = []) {
     isEnteredFromAbove,
     isOpenTo,
     isSheltered,
+    isVisitedFromShore,
     occupiesOwnTile,
     resolveArrivalOutcome,
     stopsWalk
