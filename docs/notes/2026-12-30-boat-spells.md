@@ -8,8 +8,8 @@ Each one is a PR of its own (split approved):
 
 - **7.10.10a Summon Boat**. Built 2026-12-30, below.
 - **7.10.10b Scuttle Boat**, aimed at a boat on the map, with its own cursor; and the two spells the Sea Captain's Hat gives while worn. Built 2026-12-30, below.
-- **7.10.10c Water Walk**. Planned 2026-12-30, below; waiting for approval.
-- **7.10.10d Holes and digging**: no landing on a hole, "Try looking on land!" when digging at sea.
+- **7.10.10c Water Walk**. Built 2026-12-30, below.
+- **7.10.10d Holes and digging**: no landing on a hole, "Try looking on land!" when digging at sea. Planned 2026-12-30, below.
 
 The hat's spells wait for 7.10.10b because the Whirlpool (7.10.9), built at the same time, may edit the same artifact.
 
@@ -211,9 +211,48 @@ Decided while building:
   - `garrisons.module.js` reads the hero's `flight` from the state, which the Wings don't set.
 - Computer heroes casting it (7.10.11); its sound (10.4).
 
-# The later parts, as read so far
+# 7.10.10d Holes and digging at sea
 
-Read on the wiki's pages and in the same engine while planning 7.10.10a; checked again when each is planned.
+## The rules, as checked
 
-- **Holes**: a boat can't land on a tile with a hole; a hero can board a boat from one.
-- **Digging in a boat**: "Try looking on land!" (`genrltxt` 60).
+Checked against the Heroes 3 wiki's raw page source (`Boat`, `Hole`, `Grail`, `Translation_Data/GENRLTXT.TXT`) and an open-source engine's pathfinder, hero movement and digging code. In both, unless the line says otherwise:
+
+- **A boat can't land on a tile with a hole.** The wiki's `Hole` page calls digging along the shore a way to keep enemy heroes from landing.
+- **A hero standing on a hole can board a boat** next to it. The wiki says so; the engine checks for a hole only when landing.
+- **Holes stop boats only**: a hero on foot walks over them (built in 7.11.2a). That one flying or walking on water may land on them is the engine's; the wiki names only boats.
+- **Digging in a boat**: "Try looking on land!" (`genrltxt` 60). The text is on the wiki; that it answers digging on water is the engine's.
+
+Only the engine says:
+
+- **The order of the checks**: movement points already spent, then a full backpack, then being at sea, then clear ground. So a hero who has sailed today is told to try again tomorrow, and one on a Buoy or Mermaids to look on land rather than on clear ground.
+- **Nothing is said about landing on a hole**: there is just no route, as for any shore tile that can't be landed on.
+
+## Decided
+
+- The rule is the same for every player's heroes: computer heroes use the same routes.
+- "(digging ok)" needs nothing: it is already left off over water, which isn't passable on foot.
+- Dimension Door needs nothing: cast from a boat onto land it always fails.
+
+Left out: holes the map maker places (the wiki's `Hole`), as a scenario can't hold any yet; with the map editor (9.6.2).
+
+## How to build it
+
+- **Landing**: `canEndOn` in `game/systems/hero-routes.js:111` decides it, in its last line. Core code can't import the `holes` slice, so `movementRules` gets `canLandFromBoat(state, tile)`: true by default in `game/domain/movement/movement-rules.js` (`resolveMovementRules` and the comment over it), `!isHoleAt(state, tile)` in `game/heroes/movement-rules.js`. All six `createHeroRoutes` calls already pass `movementRules`, so routes, the cursor and the computer follow. Not in `isClear`, which Summon Boat uses for water.
+- **Digging**: `reasonNotToDig` in `game/heroes/digging.js:32` returns the new text when `isAboard(state, heroId)` (`game/state/queries.js:94`), after the backpack check and before the clear ground one.
+- **No new event, saved fact or markup.** Old saves need nothing.
+- **Tests**: `behavior.boats.test.js` has `setupHeroAtSea`, `aShoreScenario`, `anEdric` and `aReefScenario` (local to "things on the water", so move it up; the hero needs a day's end on the reef before digging); `dig` is in `adventure-panels.utils.js:730`, `clickHeroInHeroList` in `hero-screen.utils.js`. For a hole on the shore, Edric digs on day 1 at (2, 0) of `gwgg` and walks off on day 2, before the hero at sea goes there.
+- **Demo map**: the small lake (x 4 to 8, y 28 and 29) has its boat at (8, 28); (9, 29) is a free shore tile beside it to dig on.
+
+## Scenarios
+
+`tests/behavior/behavior.boats.test.js`
+
+Holes on the shore
+
+- given a hole on the shore when a hero at sea is sent there then there is no route
+- given a hero standing on a hole when they go to a boat next to it then they board it
+
+Digging at sea
+
+- given a hero in a boat when they dig then they are told to look on land and keep their movement points
+- given a hero in a boat on an object when they dig then they are told to look on land

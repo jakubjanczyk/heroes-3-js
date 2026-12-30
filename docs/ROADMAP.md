@@ -1321,7 +1321,7 @@ In eleven parts. See `docs/notes/2026-12-26-boats.md`.
   - [x] 7.10.10a Summon Boat: an empty boat comes to the water beside the hero, or a new one at Advanced Water Magic
   - [x] 7.10.10b Scuttle Boat, aimed at an empty boat to sink it, and both boat spells at Expert from the Sea Captain's Hat
   - [x] 7.10.10c Water Walk: a hero walks over water until their next day, as long as they land the same day
-  - [ ] 7.10.10d No landing on a hole, no digging at sea
+  - [ ] 7.10.10d No landing on a hole from a boat; a hero digging at sea is told to look on land
 - [ ] 7.10.11 Computer players sail (8.4), and flag the map's Shipyards
 
 ---
@@ -1624,7 +1624,7 @@ In three parts, see `docs/notes/2026-12-30-one-fact-per-decision.md`:
 ### 9.6 Map Editor (stretch)
 After the scenario format is settled (9.1). In six parts:
 - [ ] 9.6.1 A new map of a chosen size, with one or two levels; terrain, roads and rivers painted with brushes; saved to and opened from a scenario file
-- [ ] 9.6.2 Placing, moving and deleting objects, showing the tiles each blocks and its entrance; random obstacles filling a brushed area
+- [ ] 9.6.2 Placing, moving and deleting objects, holes (7.11.2) included, showing the tiles each blocks and its entrance; random obstacles filling a brushed area
 - [ ] 9.6.3 Each object's settings: a town's name, buildings and garrison, a hero's skills, artifacts and army, a monster's number and mood, guards and messages
 - [ ] 9.6.4 The players: who may be human or computer, their towns, teams (8.6) and how the computer behaves; the victory and loss conditions (8.5)
 - [ ] 9.6.5 Quests, events, rumours and Pandora's Boxes; heroes, artifacts, spells and skills the scenario bans
