@@ -1,18 +1,10 @@
-import {
-  castDamageSpell,
-  castHealingSpell,
-  castLastingSpell,
-  castRemovingSpell,
-  cloneStack,
-  getTurnSide,
-  sacrificeStack
-} from './battle.js'
+import { getTurnSide } from './battle.js'
 import { threatOf } from './battle-ai.js'
-import { canBeSacrificed, sacrificeTargetIds } from './battle-sacrifice.js'
-import { planSpellCast } from './battle-spell-effects.js'
+import { allSpellAims } from './battle-spell-aiming.js'
+import { applySpellCast, planSpellCast } from './battle-spell-effects.js'
+import { spellEffectOf } from './battle-spells.js'
 import { fightsFor } from './battle-stats.js'
 import { healthOf, worthOfLoss } from './battle-worth.js'
-import { BATTLEFIELD_COLUMNS, BATTLEFIELD_ROWS } from './battlefield.js'
 import { canHeroCast, heroCastCost } from './hero-casts.js'
 import { battleSpellTargeting, castsOnAllStacks, knownSpells } from './spell-book.js'
 
@@ -21,31 +13,15 @@ const OWN_LOSS_WEIGHT = 4
 // A chain spell's tie between hexes as near is weighed as the first of them.
 const FIRST_OF_TIES = () => 0
 
-const ALL_HEXES = Array.from({ length: BATTLEFIELD_ROWS }, (_, row) =>
-  Array.from({ length: BATTLEFIELD_COLUMNS }, (_, column) => ({ row, column }))
-).flat()
-
-function sacrificeAims(battle, targeting) {
-  const aim = { targeting, casterSide: getTurnSide(battle) }
-  return sacrificeTargetIds(battle.stacks, aim).flatMap((targetId) =>
-    battle.stacks
-      .filter((stack) => canBeSacrificed(stack, { ...aim, raisedId: targetId }))
-      .map(({ id }) => ({ targetId, sacrificedId: id }))
-  )
-}
-
 function aimsOf(battle, cast) {
-  const targeting = battleSpellTargeting(cast)
-  if (cast.spell.sacrifices) {
-    return sacrificeAims(battle, targeting)
-  }
-  if (castsOnAllStacks(cast.hero, cast.spell, cast.definitions)) {
+  const { hero, spell, definitions } = cast
+  if (castsOnAllStacks(hero, spell, definitions)) {
     return [{}]
   }
-  if (targeting.area) {
-    return ALL_HEXES.map((hex) => ({ hex }))
-  }
-  return battle.stacks.filter(({ count }) => count > 0).map(({ id }) => ({ targetId: id }))
+  return allSpellAims(
+    { effect: spellEffectOf(spell), targeting: battleSpellTargeting(cast) },
+    { battle, casterSide: getTurnSide(battle) }
+  )
 }
 
 function worthLost(battle, before, after) {
@@ -57,17 +33,14 @@ function worthLost(battle, before, after) {
   })
 }
 
-// What the enemy loses, less four times what the caster's own side loses. No stack is taken to
-// resist.
-function worthOfCast(battle, side, { hits, chained }) {
-  const after = castDamageSpell(battle, { heroName: '', spellName: '', hits, chained })
-  return battle.stacks
+// What the enemy loses, less four times what the caster's own side loses.
+const worthOfLosses = (battle, after, side) =>
+  battle.stacks
     .filter(({ count }) => count > 0)
     .reduce((worth, stack) => {
       const lost = worthLost(battle, stack, after)
       return fightsFor(stack) === side ? worth - OWN_LOSS_WEIGHT * lost : worth + lost
     }, 0)
-}
 
 // The effects a stack's threat answers to; a spell with any other effect is left out.
 const WEIGHED_EFFECTS = new Set([
@@ -95,8 +68,8 @@ const WEIGHED_EFFECTS = new Set([
   'hypnotized'
 ])
 
-const isWeighedLasting = ({ lasting }) =>
-  Boolean(lasting) && Object.keys(lasting.effects ?? {}).every((key) => WEIGHED_EFFECTS.has(key))
+const hasWeighedEffects = ({ lasting }) =>
+  Object.keys(lasting.effects ?? {}).every((key) => WEIGHED_EFFECTS.has(key))
 
 const sumOfThreats = (battle, side) =>
   battle.stacks.reduce((total, stack) => {
@@ -117,31 +90,15 @@ function totalThreat(battle, side) {
   return threat
 }
 
-// Its own side's threat gained and the enemy's lost. No stack is taken to resist.
-function worthOfLastingCast(
-  battle,
-  { side, spellId, targetIds, effects, effectsByTarget, rounds }
-) {
-  const after = castLastingSpell(battle, {
-    heroName: '',
-    spellName: '',
-    targetIds,
-    spellId,
-    effects,
-    effectsByTarget,
-    rounds
-  })
-  return leavesNoEnemy(after, side) ? 0 : totalThreat(after, side) - totalThreat(battle, side)
-}
+// Its own side's threat gained and the enemy's lost.
+const worthOfThreats = (battle, after, side) => totalThreat(after, side) - totalThreat(battle, side)
 
 // Hypnotizing the enemy's last stack leaves nothing to win the battle against while it lasts.
 const leavesNoEnemy = (battle, side) =>
   !battle.stacks.some((stack) => stack.count > 0 && !stack.warMachine && fightsFor(stack) !== side)
 
-function worthOfRemovingCast(battle, { side, targetIds }) {
-  const after = castRemovingSpell(battle, { heroName: '', spellName: '', targetIds })
-  return totalThreat(after, side) - totalThreat(battle, side)
-}
+const worthOfLasting = (battle, after, side) =>
+  leavesNoEnemy(after, side) ? 0 : worthOfThreats(battle, after, side)
 
 // Health its own stacks gain counts once, but none a clone gains: it leaves when the battle ends.
 // The stack Sacrifice destroys counts once against it, a straight trade.
@@ -174,58 +131,34 @@ const withoutNewClones = (battle, after) => ({
   )
 })
 
-const UNNAMED = { heroName: '', spellName: '' }
-
-function castOnCopy(battle, { cast, targetIds, detail }) {
-  const { spell } = cast
-  const onStacks = { ...UNNAMED, targetIds }
-  if (spell.heals) {
-    return castHealingSpell(battle, {
-      ...onStacks,
-      healing: detail.healing,
-      healings: detail.healings,
-      removesHarmful: Boolean(spell.heals.removesHarmfulSpells)
-    })
-  }
-  if (spell.sacrifices) {
-    return sacrificeStack(battle, { ...onStacks, ...detail })
-  }
-  return cloneStack(battle, { ...onStacks, ...detail })
-}
-
-function worthOfRaisingCast(battle, { side, ...casting }) {
-  const after = castOnCopy(battle, casting)
+function worthOfRaising(battle, after, side) {
   const own = sideThreat(after, side, true) - sideThreat(battle, side, true)
   const enemy = sideThreat(withoutNewClones(battle, after), side, false)
   return own - (enemy - sideThreat(battle, side, false)) + worthOfHealthChange(battle, after, side)
 }
 
-const isRaising = ({ heals, clones, sacrifices }) => Boolean(heals || clones || sacrifices)
+// The computer casts no spell whose effect isn't here.
+const WEIGHTS = {
+  damage: { worthOf: worthOfLosses },
+  lasting: { canWeigh: hasWeighedEffects, worthOf: worthOfLasting },
+  removesSpells: { worthOf: worthOfThreats },
+  heals: { worthOf: worthOfRaising },
+  clones: { worthOf: worthOfRaising },
+  sacrifices: { worthOf: worthOfRaising }
+}
 
-function weighCast(battle, { cast, side, aim, spellId }) {
-  const plan = planSpellCast(battle, cast, aim)
-  if (!plan?.detail) {
-    return null
-  }
-  const { detail, reachedIds: targetIds } = plan
-  if (cast.spell.removesSpells) {
-    return worthOfRemovingCast(battle, { side, targetIds })
-  }
-  if (isRaising(cast.spell)) {
-    return worthOfRaisingCast(battle, { side, cast, targetIds, detail })
-  }
-  if (cast.spell.lasting) {
-    const { effects, effectsByTarget, rounds } = detail
-    return worthOfLastingCast(battle, {
-      side,
-      spellId,
-      targetIds,
-      effects,
-      effectsByTarget,
-      rounds
-    })
-  }
-  return worthOfCast(battle, side, { hits: detail.hits, chained: Boolean(cast.spell.chain) })
+function weigherOf(spell) {
+  const weight = WEIGHTS[spellEffectOf(spell)]
+  return weight && (weight.canWeigh?.(spell) ?? true) ? weight.worthOf : null
+}
+
+// No stack is taken to resist.
+function weighCast(battle, { cast, side, aim, worthOf }) {
+  const { spell, spellId } = cast
+  const detail = planSpellCast(battle, cast, aim)?.detail
+  return detail
+    ? worthOf(battle, applySpellCast(battle, { spellId, ...detail }, { spell, heroName: '' }), side)
+    : null
 }
 
 const isBetter = (candidate, best) =>
@@ -235,15 +168,14 @@ const isBetter = (candidate, best) =>
 
 function castsOfSpell(battle, { hero, side, definitions }, spellId) {
   const spell = definitions.spells?.[spellId]
-  const weighed =
-    spell && (spell.damage || spell.removesSpells || isRaising(spell) || isWeighedLasting(spell))
-  if (!weighed || !canHeroCast(battle, { hero, spell, spellId, side, definitions })) {
+  const worthOf = spell && weigherOf(spell)
+  if (!worthOf || !canHeroCast(battle, { hero, spell, spellId, side, definitions })) {
     return []
   }
   const cast = { hero, spell, spellId, definitions, random: FIRST_OF_TIES }
   const cost = heroCastCost(battle, { hero, spell, side, definitions })
   return aimsOf(battle, cast).flatMap((aim) => {
-    const worth = weighCast(battle, { cast, side, aim, spellId })
+    const worth = weighCast(battle, { cast, side, aim, worthOf })
     return worth === null ? [] : [{ spellId, ...aim, worth, cost }]
   })
 }
