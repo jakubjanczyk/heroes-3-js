@@ -12,6 +12,7 @@ import { defineModule } from '../../modules/shared/module-runtime.js'
 import {
   APP_COMMAND_MUSIC_VOLUME_REQUESTED,
   APP_UI_MUSIC_STATE_CHANGED,
+  APP_UI_RESTART_REQUESTED,
   APP_UI_SAVED_GAMES_OPENED
 } from '../events.js'
 
@@ -40,11 +41,14 @@ export const registerSystemOptionsModule = defineModule(
     let musicControl = null
     let autosaveButton = null
 
-    function createButton(label, onClick) {
+    function createButton(label, onClick, key) {
       const button = env.document.createElement('button')
       button.type = 'button'
       button.className = 'system-options__button'
       button.textContent = label
+      if (key) {
+        button.setAttribute('aria-keyshortcuts', key)
+      }
       button.addEventListener('click', (event) => {
         event.stopPropagation()
         onClick()
@@ -156,9 +160,9 @@ export const registerSystemOptionsModule = defineModule(
       actions.append(
         musicControl.element,
         autosaveButton,
-        createButton('Load Game', () => openSavedGames('load')),
-        createButton('Save Game', () => openSavedGames('save')),
-        createButton('Restart Scenario', askToRestart),
+        createButton('Load Game', () => openSavedGames('load'), 'L'),
+        createButton('Save Game', () => openSavedGames('save'), 'S'),
+        createButton('Restart Scenario', askToRestart, 'R'),
         createButton('Return to game', closeSystemOptions)
       )
 
@@ -222,6 +226,7 @@ export const registerSystemOptionsModule = defineModule(
             renderToggleButton(autosaveButton, autosaveLabel(isAutosaveEnabled), isAutosaveEnabled)
           }
         },
+        { type: APP_UI_RESTART_REQUESTED, handler: askToRestart },
         {
           type: APP_UI_INTERACTION_MODAL_CONFIRMED,
           handler: ({ detail: { choice, subject } }) => {
@@ -240,6 +245,7 @@ export const registerSystemOptionsModule = defineModule(
     consumes: [
       APP_UI_MUSIC_STATE_CHANGED,
       APP_UI_AUTOSAVE_STATE_CHANGED,
+      APP_UI_RESTART_REQUESTED,
       APP_UI_INTERACTION_MODAL_CONFIRMED
     ],
     produces: [
