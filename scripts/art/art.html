@@ -42,6 +42,7 @@
     #shortcuts div { width: 48px; height: 48px; background: #261912 }
     #objects div { width: 32px; height: 32px; margin-top: 32px }
     #objects [data-bonus-object-type] { display: grid; place-items: center }
+    #objects [data-bonus-object-type="LEAN_TO"], #objects [data-bonus-object-type="SWAN_POND"] { width: 64px }
     #objects [data-mine-type] { width: 96px; height: 64px; margin-top: 0 }
     #objects [data-mine-type]::before { content: ""; position: absolute }
   </style>
@@ -75,6 +76,8 @@
     <section id="objects" aria-label="Adventure map objects">
       <figure><div class="entity" data-mine-type="GOLD_MINE"></div><figcaption>Gold Mine</figcaption></figure>
       <figure><div class="entity" data-sprite="windmill" data-nearby></div><figcaption>Windmill</figcaption></figure>
+      <figure><div class="entity" data-bonus-object-type="LEAN_TO"></div><figcaption>Lean-To</figcaption></figure>
+      <figure><div class="entity" data-bonus-object-type="SWAN_POND"></div><figcaption>Swan Pond</figcaption></figure>
       <figure><div class="entity" data-bonus-object-type="CAMPFIRE"></div><figcaption>Campfire</figcaption></figure>
     </section>
     <section id="shortcuts" aria-label="Town shortcuts">

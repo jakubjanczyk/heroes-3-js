@@ -6,6 +6,11 @@ import { courtyard, courtyardPalette } from '../../../art-source/castle/courtyar
 import { campfire, campfirePalette } from '../../../art-source/objects/campfire.mjs'
 import landmarks from '../../../art-source/objects/landmarks.mjs'
 import { palette as iconPalette, townIcons } from '../../../art-source/objects/town-icons.mjs'
+import {
+  leanTo,
+  swanPond,
+  palette as waysidePalette
+} from '../../../art-source/objects/wayside.mjs'
 import { encodeStops, readDrawing, writeDrawing } from '../stops.mjs'
 import { shadeCastle } from './colours.mjs'
 import { gallop, passingStep } from './movement.mjs'
@@ -110,6 +115,8 @@ function compile(directory, selected) {
         prop('MINE', landmarks.mine, 96, 56, landmarks.palette),
         prop('MILL', landmarks.tower, 40, 48, landmarks.palette),
         prop('SAILS', landmarks.sails, 40, 40, landmarks.palette),
+        prop('LEAN_TO', leanTo, 64, 32, waysidePalette),
+        prop('SWAN_POND', swanPond, 64, 32, waysidePalette),
         prop('FIRE', campfire, 28, 28, campfirePalette),
         prop('COURT', courtyard, 132, 96, courtyardPalette),
         ...shortcutDrawings()
