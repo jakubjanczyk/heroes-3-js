@@ -14,6 +14,7 @@ import {
 } from './adventure-map.utils.js'
 import {
   clickEndTurn,
+  readArmySlots,
   readMessage,
   readMoraleAndLuck,
   readPrimarySkills
@@ -180,6 +181,15 @@ const aCrownWest = () =>
     .withType('CROWN')
     .withGuards([{ creature: 'PEASANT', count: 1 }])
     .at(2, 3)
+
+const SINGERS = {
+  name: 'Singers',
+  visits: 'whileBonusLasts',
+  rewards: [{ type: 'drownsCreatures', percent: 30 }, { type: 'battleBonus' }],
+  messages: { gives: 'Your army resists the song.', visited: 'Your crew stop up their ears.' }
+}
+const STACK_THAT_COULD_DROWN = [{ creature: 'PEASANT', count: 10 }]
+const PILE_BESIDE_THE_SINGERS = { x: ENTRANCE.x + 2, y: ENTRANCE.y + 1 }
 
 const setupApp = (scenario) =>
   setupMovementBehaviorApp({
@@ -373,6 +383,19 @@ describe('computer heroes going for artifacts and map objects behavior', () => {
 
       expectResourceNotPresent('pile')
       expect(readMoraleAndLuck(await readBlueHeroBox(user))).toContain('Luck +1')
+    })
+
+    test("blue's hero leaves alone an object that drowns part of the army, and goes on to its pile", async () => {
+      const { user } = await startBlueTurn(
+        anObjectScenario(
+          aBlueHero({ army: STACK_THAT_COULD_DROWN }),
+          anObjectOf('SINGERS'),
+          aResource().withId('pile').at(PILE_BESIDE_THE_SINGERS.x, PILE_BESIDE_THE_SINGERS.y)
+        ).withDefinitions({ ...definitions, bonusObjects: { SINGERS } })
+      )
+
+      expectResourceNotPresent('pile')
+      expect(readArmySlots(await readBlueHeroBox(user))).toContain('Peasants 10')
     })
 
     test("blue's hero pays for a Tree of Knowledge and gains a level when blue can pay", async () => {

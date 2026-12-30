@@ -1,7 +1,7 @@
 import { heroOwner, selectedHeroIdOf, viewingPlayer } from '../../state/queries.js'
 import { borderGuardKey, playerHasKey } from '../border-guard.js'
 import { joinCreatures } from '../creature-recruitment.js'
-import { MAX_SECONDARY_SKILLS } from '../secondary-skills.js'
+import { experienceWithLearning, MAX_SECONDARY_SKILLS } from '../secondary-skills.js'
 import { hasSpellBook, maxLearnableSpellLevel } from '../spell-book.js'
 import { getHeroSpellPoints } from '../spell-points.js'
 import { heroById } from '../state/hero-details.js'
@@ -175,9 +175,13 @@ function rolledChance(definition, random) {
 
 const asksEveryVisit = (definition) => definition.asksFirst === 'always'
 
-function foundValues(gains, definitions) {
+function foundValues(gains, { hero, definitions }) {
   const found = gains.find((gain) => gain.type === 'artifact')
-  return found ? { artifact: definitions?.artifacts?.[found.artifact]?.name ?? found.artifact } : {}
+  const drowned = gains.find((gain) => gain.type === 'drownsCreatures')
+  return {
+    ...(found && { artifact: definitions?.artifacts?.[found.artifact]?.name ?? found.artifact }),
+    ...(drowned && { experience: experienceWithLearning(hero, drowned.experience) })
+  }
 }
 
 function decide(definition, visitContext) {
@@ -239,7 +243,7 @@ export function resolveVisit({ state, definitions, entity, heroId, random, entra
   const values = {
     ...context.values,
     ...decision.rolledValues,
-    ...foundValues(decision.gains, definitions)
+    ...foundValues(decision.gains, context)
   }
   const key = messageKeyFor(definition, decision.messageKey, decision.gains)
   return {
@@ -346,7 +350,7 @@ function searched(definition, context) {
     context
   )
   const key = messageKeyFor(definition, rolled.messageKey, gains)
-  const values = { ...context.values, ...foundValues(gains, context.definitions) }
+  const values = { ...context.values, ...foundValues(gains, context) }
   return {
     cost: {},
     gains,

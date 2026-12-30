@@ -193,6 +193,7 @@ function gainsFromVisit(state, target, { player, heroId, definitions, treasury }
   const offer = visitOffer({ state, definitions, entity, heroId, treasury, seenBy: player })
   return (
     offer !== null &&
+    !offer.rewards.some(({ type }) => type === 'drownsCreatures') &&
     !teachesWorthlessSkill(offer.rewards, { hero, definitions }) &&
     (offer.choices === null ||
       computerChoiceAt({ hero, choices: offer.choices, definitions }) !== null)

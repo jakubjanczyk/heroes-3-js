@@ -1780,3 +1780,117 @@ describe("guarded Pandora's Box", () => {
     expectResourceTotal('Gold', 1000)
   })
 })
+
+const SONG_DROWNS = 'Many of your crew drown. You gain {experience} experience.'
+const SONG_DROWNS_NOBODY = 'Your army resists the song.'
+const SONG_VISITED = 'Your crew stop up their ears.'
+
+const songDefinitions = {
+  ...gameDefinitions,
+  monsters: {
+    PIKEMAN: { ...readGameData('monsters.json').PIKEMAN, health: 10 },
+    ARCHER: { ...readGameData('monsters.json').ARCHER, health: 7 },
+    ANGEL: { ...readGameData('monsters.json').ANGEL, health: 200 }
+  },
+  bonusObjects: {
+    SINGERS: {
+      name: 'Singers',
+      visits: 'whileBonusLasts',
+      rewards: [{ type: 'drownsCreatures', percent: 30 }, { type: 'battleBonus' }],
+      messages: {
+        'gives.drownsCreatures': SONG_DROWNS,
+        gives: SONG_DROWNS_NOBODY,
+        visited: SONG_VISITED
+      }
+    }
+  }
+}
+
+const ARMY_BEFORE_THE_SONG = [
+  { creature: 'PIKEMAN', count: 20 },
+  { creature: 'ARCHER', count: 11 },
+  { creature: 'ANGEL', count: 1 }
+]
+const ARMY_AFTER_THE_SONG = ['Pikemen 14', 'Archers 7', 'Angel 1']
+const DROWNED_HEALTH = 6 * 10 + 4 * 7
+const TENTH_FROM_LEARNING = 8
+const SONG_EXPERIENCE = DROWNED_HEALTH + TENTH_FROM_LEARNING
+const EXPERIENCE_BEFORE = 200
+
+const ARMY_OF_SINGLE_CREATURES = [
+  { creature: 'PIKEMAN', count: 1 },
+  { creature: 'ANGEL', count: 1 }
+]
+
+function setupSingersMap({ army = ARMY_BEFORE_THE_SONG } = {}) {
+  return setupMovementBehaviorApp({
+    loadGameOptions: aScenario()
+      .withSize(5, 3)
+      .withEntities(
+        aHero()
+          .withName('Sir Christian')
+          .withExperience(EXPERIENCE_BEFORE)
+          .withSecondarySkills([{ skill: 'LEARNING', level: 'ADVANCED' }])
+          .withArmy(army)
+          .at(2, 2),
+        aBonusObject().withType('SINGERS').at(2, 1)
+      )
+      .withDefinitions(songDefinitions)
+      .build()
+  })
+}
+
+const readArmy = async (user) =>
+  (await readHeroScreen(user, readHeroScreenArmy)).filter((slot) => slot !== '')
+
+describe('An object that drowns part of the army', () => {
+  test('three in ten of each stack drown, rounded up, and a stack of one loses nobody', async () => {
+    const { user } = await setupSingersMap()
+
+    await enterEntrance()
+    await closeInteractionModal(user)
+
+    expect(await readArmy(user)).toEqual(ARMY_AFTER_THE_SONG)
+  })
+
+  test("its message says the experience gained, the drowned creatures' health raised by Learning", async () => {
+    await setupSingersMap()
+
+    await enterEntrance()
+
+    expect(readMessage()).toBe(SONG_DROWNS.replace('{experience}', SONG_EXPERIENCE))
+  })
+
+  test('the hero has gained the experience the message said', async () => {
+    const { user } = await setupSingersMap()
+
+    await enterEntrance()
+    await closeInteractionModal(user)
+
+    expect(await readHeroScreen(user, () => readHeroScreenBox('Experience'))).toBe(
+      `Experience ${EXPERIENCE_BEFORE + SONG_EXPERIENCE}`
+    )
+  })
+
+  test('an army of single creatures loses nobody and gets the message for that', async () => {
+    const { user } = await setupSingersMap({ army: ARMY_OF_SINGLE_CREATURES })
+
+    await enterEntrance()
+
+    expect(readMessage()).toBe(SONG_DROWNS_NOBODY)
+    await closeInteractionModal(user)
+    expect(await readArmy(user)).toEqual(['Pikeman 1', 'Angel 1'])
+  })
+
+  test('a hero who comes again before a battle gets the visited message and loses nobody', async () => {
+    const { user } = await setupSingersMap()
+    await enterEntrance()
+    await closeMessageAndStepOff(user)
+
+    await enterEntrance()
+
+    expect(readMessage()).toBe(SONG_VISITED)
+    await closeInteractionModal(user)
+    expect(await readArmy(user)).toEqual(ARMY_AFTER_THE_SONG)
+  })
+})
