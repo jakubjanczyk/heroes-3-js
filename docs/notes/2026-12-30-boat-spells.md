@@ -7,7 +7,7 @@ What is left of the hero's side of boats: the spells that bring a boat, sink one
 Each one is a PR of its own (split approved):
 
 - **7.10.10a Summon Boat**. Built 2026-12-30, below.
-- **7.10.10b Scuttle Boat**, aimed at a boat on the map, with its own cursor; and the two spells the Sea Captain's Hat gives while worn.
+- **7.10.10b Scuttle Boat**, aimed at a boat on the map, with its own cursor; and the two spells the Sea Captain's Hat gives while worn. Built 2026-12-30, below.
 - **7.10.10c Water Walk**.
 - **7.10.10d Holes and digging**: no landing on a hole, "Try looking on land!" when digging at sea.
 
@@ -103,12 +103,54 @@ Afterwards
 - after a reload the summoned boat is where it came
 - after a reload the new boat is still there
 
+# 7.10.10b Scuttle Boat, and the Sea Captain's Hat's spells
+
+## The rules, as checked
+
+Checked against the Heroes 3 wiki's raw page source (`Scuttle_Boat`, `List_of_spells`, `Spell`, `Tricks`, `Cursors`, `Sea_Captain's_Hat`, `Combination_artifact`, `Spell_scroll`, `Translation_Data/GENRLTXT.TXT`, `Translation_Data/SPTRAITS.TXT`) and an open-source engine's spell and artifact config and its code for the spell. In both, unless the line says otherwise:
+
+- **Water, level 2**, 8 / 6 / 6 / 6 spell points (already in `game/data/spells.json`).
+- **Aimed at a boat with nobody aboard**: the spell book closes and the next click on such a boat casts it.
+- **It works** 50% of the time without Water Magic and at Basic, 75% at Advanced, always at Expert. The boat is then gone for good.
+- **When it fails**: "%s tried to scuttle the boat, but failed." (`genrltxt` 337); the boat stays. That the spell points are spent all the same is the engine's; the wiki doesn't say.
+- **Any player's boat**, not only the caster's: the wiki's `Scuttle_Boat`, `Spell` and `Tricks` pages speak of sinking enemy boats, and the engine doesn't look at whose it is. The spell's own description says "Destroys a boat you own".
+- **A cursor of its own** over a boat it can sink (a ship going down).
+- **The Sea Captain's Hat** gives Summon Boat and Scuttle Boat while worn, and casts both at Expert whatever the hero's Water Magic: they always work, Summon Boat makes a boat when there is none, and they cost the lower price (7 and 6). Expert is the engine's (its hat gives both at level 3) and the wiki's on `Combination_artifact`, listing what the hat brings to the Admiral's Hat; the wiki's page on the hat names no level.
+
+Only the engine says:
+
+- **The range**: 9 tiles left and right and 8 up and down from the hero, as Dimension Door. The wiki says only "in the visibility zone".
+- It takes no movement points and needs none, has no limit of casts a day, and shows no message when it works. It can be cast from a boat.
+
+Not settled:
+
+- **A boat under the fog**: the wiki's "visibility zone" rules it out; the engine's config says the fog counts, but its check skips that for a hero.
+- **Without a spell book**: the wiki says artifacts' spells can be cast on the map without one (it names scrolls, Tomes and the Spellbinder's Hat), and so does a comment in the engine's code. Here every artifact's spells need a book (`2026-12-05-spell-scrolls.md`).
+
+Left out: the computer never casts it (wiki); the sound (10.4); the Admiral's Hat (7.8.15).
+
+## Decided
+
+- Any player's empty boat can be sunk.
+- The boat must stand on a tile the player has explored; over any other tile the cursor is the arrow, so it gives nothing away.
+- The hat needs a spell book, as scrolls and Tomes do here.
+- Clicking anything else while aiming does nothing; Escape or a right-click stops aiming, as for Dimension Door.
+- The caster's planned route is dropped when a boat sinks, as for Summon Boat. Another hero's route to it can't be followed: a stored path is checked again before the walk (`game/systems/movement-system.js:12`).
+- The cursor is our own pixel art.
+
+## How it is built
+
+- **What an aimed spell does to a tile** is one function, `aimedSpellAt` (`game/heroes/adventure-spells.js`): it returns the outcome and its cursor, or nothing. The casting and the cursor modules both ask it, so a new aimed spell is added there.
+- **An artifact's spells at Expert** are its `expertSpells` (`game/data/artifacts.json`): they are in the book while it is worn, and `spellSkillLevel` (`game/heroes/spell-book.js`) gives Expert for them. A spell given at the hero's own level stays in `spells`.
+- **The roll** is `scuttleBoatRandom` in the app's config.
+- **A sunk boat** is saved as `fact.entity.removed` with the boat's id, with no new event; `boatsSlice` drops it. A new boat never takes its id.
+- **Tests**: `behavior.scuttle-boat.test.js`, and "spells at Expert" in `behavior.artifacts-spells.test.js`.
+- **On the demo map** the hat lies at (7, 31), three tiles from the small lake's boat at (8, 28).
+
 # The later parts, as read so far
 
 Read on the wiki's pages and in the same engine while planning 7.10.10a; checked again when each is planned.
 
-- **Scuttle Boat** (Water, level 2, 8 / 6 / 6 / 6): aimed at a boat with nobody aboard, any player's; works 50% / 50% / 75% / 100% of the time. "%s tried to scuttle the boat, but failed." (`genrltxt` 337), the spell points spent. Range 9 tiles left and right and 8 up and down, as Dimension Door, and a cursor of its own (the engine only). The aiming code only knows Dimension Door (`startAiming` and `castAt` in `adventure-spells.module.js`, `aimCursor` in `adventure-cursor.module.js`): make it ask one function what the aimed spell does to a tile first.
 - **Water Walk** (Water, level 4, 12 / 8 / 8 / 8): until the hero's next day, over water with a 40% / 40% / 20% / 0% penalty, ending on free land. The Boots of Levitation give it at Expert (7.8.15).
-- **Sea Captain's Hat**: Summon Boat and Scuttle Boat while worn, whatever the hero has learned.
 - **Holes**: a boat can't land on a tile with a hole; a hero can board a boat from one.
 - **Digging in a boat**: "Try looking on land!" (`genrltxt` 60).

@@ -4,11 +4,11 @@ import { getHeroPrimarySkills } from './primary-skills.js'
 import { spellSkillLevel } from './spell-book.js'
 import { heroById } from './state/hero-details.js'
 
-export function visionsOf(hero, spell) {
+export function visionsOf(hero, spell, definitions) {
   if (!spell?.visions) {
     return null
   }
-  const level = spellSkillLevel(hero, spell)
+  const level = spellSkillLevel(hero, spell, definitions)
   const cast = {
     rangePerPower: spell.visions.rangePerPower[level],
     minimumRange: spell.visions.minimumRange,

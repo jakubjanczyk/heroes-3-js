@@ -6,7 +6,7 @@ import {
   getAdventureCursor,
   getScrollCursor
 } from '../../../game/heroes/adventure-cursor.js'
-import { dimensionDoorTargetAt } from '../../../game/heroes/adventure-spells.js'
+import { aimedSpellAt } from '../../../game/heroes/adventure-spells.js'
 import { isGarrison, isShipyard, isTown } from '../../../game/heroes/entity-kinds.js'
 import { heroById } from '../../../game/heroes/state/hero-details.js'
 import { isGarrisonDefendedAgainst, shipyardOwner } from '../../../game/heroes/state/map-objects.js'
@@ -54,20 +54,21 @@ export const registerAdventureCursorModule = defineModule(
     let tileCursor = ADVENTURE_CURSOR.ARROW
     let scrollDirection = null
     let isTownSelected = false
-    let spells = {}
+    let definitions = {}
     let aim = null
 
     function aimCursor() {
       const hero = heroById(state.get(), aim.heroId)
-      const target = dimensionDoorTargetAt({
+      const outcome = aimedSpellAt({
         state: state.get(),
         hero,
-        spell: spells[aim.spellId],
+        spell: definitions.spells?.[aim.spellId],
+        definitions,
         map,
         isTaken: heroRoutes.isTaken,
         tile: hoveredTile
       })
-      return target ? ADVENTURE_CURSOR.DIMENSION_DOOR : ADVENTURE_CURSOR.ARROW
+      return outcome?.cursor ?? ADVENTURE_CURSOR.ARROW
     }
 
     function showCursor(cursor) {
@@ -170,7 +171,7 @@ export const registerAdventureCursorModule = defineModule(
             mapObjects.onWorldReady(event.detail)
             heroRoutes.onWorldReady(event.detail)
             routePlanner = heroRoutes.createMovementSystem()
-            spells = event.detail.definitions?.spells ?? {}
+            definitions = event.detail.definitions ?? {}
             aim = null
             isTownSelected = false
             map = event.detail.map

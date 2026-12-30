@@ -39,7 +39,7 @@ function aimsOf(battle, cast) {
   if (cast.spell.sacrifices) {
     return sacrificeAims(battle, targeting)
   }
-  if (castsOnAllStacks(cast.hero, cast.spell)) {
+  if (castsOnAllStacks(cast.hero, cast.spell, cast.definitions)) {
     return [{}]
   }
   if (targeting.area) {
@@ -246,7 +246,7 @@ function castsOfSpell(battle, { hero, side, definitions }, spellId) {
     return []
   }
   const cast = { hero, spell, spellId, definitions, random: FIRST_OF_TIES }
-  const cost = heroCastCost(battle, { hero, spell, side })
+  const cost = heroCastCost(battle, { hero, spell, side, definitions })
   return aimsOf(battle, cast).flatMap((aim) => {
     const worth = weighCast(battle, { cast, side, aim, spellId })
     return worth === null ? [] : [{ spellId, ...aim, worth, cost }]

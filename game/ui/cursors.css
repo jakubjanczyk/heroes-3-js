@@ -19,6 +19,11 @@ button {
     url("../../assets/cursors/dimension-door.png") 16 16,
     pointer;
 }
+.viewport[data-cursor="scuttle"] {
+  cursor:
+    url("../../assets/cursors/scuttle.png") 16 16,
+    pointer;
+}
 .viewport[data-cursor="move"] {
   cursor:
     url("../../assets/cursors/move.png") 16 16,

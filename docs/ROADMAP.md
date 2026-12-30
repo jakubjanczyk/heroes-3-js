@@ -514,7 +514,7 @@ In five parts. See `docs/notes/2026-11-06-adventure-map-spells.md`.
 - [x] 4.8.8.4 Visions: the exact count of monsters within range, for the day
 - [ ] Visions: whether the monsters would join, pay, flee or fight with 5.2; Rogues acting as Expert Visions with the other factions (5.1)
 - [ ] 4.8.8.5 View World, with View Air and View Earth: moved to the end of the work order (66); the note says what the game's screen looks like
-- [ ] Scuttle Boat and Water Walk with boats (7.10; Summon Boat is done); Disguise with enemy heroes (8.1)
+- [ ] Water Walk with boats (7.10; Summon Boat and Scuttle Boat are done); Disguise with enemy heroes (8.1)
 
 #### 4.8 later
 - [x] 4.8.9 Shrines of Magic Incantation, Gesture and Thought: a hero with a spell book learns the shrine's spell; see `docs/notes/2026-12-03-shrines-of-magic.md`
@@ -1296,7 +1296,7 @@ In eleven parts. See `docs/notes/2026-12-26-boats.md`.
   - [x] 7.10.1a Boarding, sailing and landing: a hero boards a boat from the shore, sails and lands; boarding and landing each take the rest of the day
   - [x] 7.10.1b Sailing rules and cursors: 1500 movement points at sea, no cutting corners of land, the battle on landing next to a monster, the ship and anchor cursors
   - [x] 7.10.1c Dimension Door, Fly and Town Portal at sea
-- [x] 7.10.2 Faster at sea: Navigation and its specialists, the Necklace of Ocean Guidance, the Sea Captain's Hat (its movement; its boat spells come with 7.10.10, its whirlpool protection with 7.10.9)
+- [x] 7.10.2 Faster at sea: Navigation and its specialists, the Necklace of Ocean Guidance, the Sea Captain's Hat (its movement; its boat spells came with 7.10.10b, its whirlpool protection with 7.10.9)
 - [x] 7.10.3 Heroes at sea, in two parts:
   - [x] 7.10.3a Meeting and fighting a hero in a boat, from the shore and from another boat; a hero beaten in a boat loses it; heroes who start the game in a boat
   - [x] 7.10.3b The beach, ship's deck and ship to ship battlefields (5.3)
@@ -1318,7 +1318,7 @@ In eleven parts. See `docs/notes/2026-12-26-boats.md`.
 - [ ] 7.10.10 Summon Boat, Scuttle Boat and Water Walk (4.8.8); no landing on a hole and no digging at sea (7.11.2)
   - In four parts, see `docs/notes/2026-12-30-boat-spells.md`:
   - [x] 7.10.10a Summon Boat: an empty boat comes to the water beside the hero, or a new one at Advanced Water Magic
-  - [ ] 7.10.10b Scuttle Boat, and both spells from the Sea Captain's Hat
+  - [x] 7.10.10b Scuttle Boat, aimed at an empty boat to sink it, and both boat spells at Expert from the Sea Captain's Hat
   - [ ] 7.10.10c Water Walk
   - [ ] 7.10.10d No landing on a hole, no digging at sea
 - [ ] 7.10.11 Computer players sail (8.4), and flag the map's Shipyards

@@ -27,8 +27,8 @@ import {
 } from './spell-book.js'
 import { getHeroSpellPoints } from './spell-points.js'
 
-export const heroCastCost = (battle, { hero, spell, side }) =>
-  spellCost(hero, spell, battleSpellCostChange(battle.stacks, side))
+export const heroCastCost = (battle, { hero, spell, side, definitions }) =>
+  spellCost(hero, spell, definitions, battleSpellCostChange(battle.stacks, side))
 
 export function canHeroCast(battle, { hero, spell, spellId, side, definitions }) {
   return (
@@ -37,7 +37,7 @@ export function canHeroCast(battle, { hero, spell, spellId, side, definitions })
     hasSpellBook(hero) &&
     knownSpells(hero, definitions).includes(spellId) &&
     canCastInBattle(spell) &&
-    heroCastCost(battle, { hero, spell, side }) <=
+    heroCastCost(battle, { hero, spell, side, definitions }) <=
       getHeroSpellPoints({ entity: hero, definitions }).value
   )
 }
@@ -64,11 +64,11 @@ function chooseSacrificeTargets(battle, targeting, { targetId, sacrificedId }) {
     : null
 }
 
-function chainOf(battle, { hero, spell, random }, { targeting, targetId, hex }) {
+function chainOf(battle, { hero, spell, definitions, random }, { targeting, targetId, hex }) {
   const target = battle.stacks.find(({ id }) => id === targetId)
   const landedOn =
     hex && getStackHexes(target).some((own) => isSameHex(own, hex)) ? hex : target.hex
-  const strikes = spell.chain.strikes[spellSkillLevel(hero, spell)]
+  const strikes = spell.chain.strikes[spellSkillLevel(hero, spell, definitions)]
   return chainTargetIds(battle, { targeting, targetId, hex: landedOn, strikes, random })
 }
 
@@ -84,7 +84,7 @@ export function chooseHeroSpellTargets(battle, cast, { targetId, hex, sacrificed
     return chooseAreaTargets(battle, targeting, hex)
   }
   const targetIds = spellTargetIds(battle, targeting)
-  if (castsOnAllStacks(hero, spell)) {
+  if (castsOnAllStacks(hero, spell, definitions)) {
     return targetIds.length === 0 ? { noOne: true } : { targetIds }
   }
   if (!targetIds.includes(targetId)) {
@@ -166,13 +166,13 @@ export function heroCastDetail(battle, cast, { hex, targetIds, sacrificedId }) {
   }
   if (spell.damage) {
     const hits = damageHits(battle, cast, targetIds)
-    if (hex || castsOnAllStacks(hero, spell)) {
+    if (hex || castsOnAllStacks(hero, spell, definitions)) {
       return hex ? { hex, hits } : { hits }
     }
     return { targetId: targetIds[0], hits }
   }
   const detail = castDetail(battle, cast, targetIds)
-  return targetIds.length === 1 && !castsOnAllStacks(hero, spell)
+  return targetIds.length === 1 && !castsOnAllStacks(hero, spell, definitions)
     ? { targetId: targetIds[0], ...detail }
     : { targetIds, ...detail }
 }
