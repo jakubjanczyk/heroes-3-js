@@ -1,4 +1,3 @@
-import { ALTAR_CAPACITY } from '../../../game/heroes/altar-of-sacrifice.js'
 import {
   APP_UI_ADVENTURE_MAP_COVERED,
   APP_UI_ADVENTURE_MAP_UNCOVERED,
@@ -11,7 +10,7 @@ import {
   APP_FACT_HERO_SECONDARY_SKILL_LEARNED,
   APP_UI_ALTAR_UPDATED
 } from '../events.js'
-import { renderDescriptionPopup } from '../presentation/artifacts.js'
+import { createAltarArtifacts } from '../presentation/altar-artifacts.js'
 import { showCreatureWindowUnder } from '../presentation/creature-window.js'
 import { createHoldPopup } from '../presentation/hold-popup.js'
 
@@ -24,7 +23,10 @@ export const registerAltarOfSacrificeViewModule = defineModule(
     let backdrop = null
     let popup = null
     let view = null
-    let placed = []
+    const content = createAltarArtifacts({
+      document,
+      onRefused: () => emit(APP_UI_NOTICE_OPENED, { title: null, message: CANNOT_SACRIFICE })
+    })
     const holdPopup = createHoldPopup({
       window: env.window,
       longPressMs: config?.longPressMs ?? 500,
@@ -34,48 +36,12 @@ export const registerAltarOfSacrificeViewModule = defineModule(
 
     const part = (name) => backdrop.querySelector(`[data-altar="${name}"]`)
 
-    function artifactItem(artifact) {
-      const item = document.createElement('li')
-      const button = document.createElement('button')
-      button.type = 'button'
-      button.className = 'altar__artifact'
-      button.dataset.artifactIndex = String(view.artifacts.indexOf(artifact))
-      const name = document.createElement('span')
-      name.className = 'altar__artifact-name'
-      name.textContent = artifact.name
-      const experience = document.createElement('span')
-      experience.textContent = artifact.experience ? `${artifact.experience} exp` : ''
-      button.setAttribute(
-        'aria-label',
-        [artifact.name, experience.textContent].filter(Boolean).join(', ')
-      )
-      button.append(name, experience)
-      item.append(button)
-      return item
-    }
-
-    function emptyPlace() {
-      const item = document.createElement('li')
-      item.className = 'altar__artifact altar__artifact--empty'
-      item.setAttribute('aria-hidden', 'true')
-      return item
-    }
-
     function render() {
-      const total = placed.reduce((sum, { experience }) => sum + experience, 0)
-      const heroTitle = `${view.heroName}'s Artifacts`
-      part('hero-title').textContent = heroTitle
-      part('hero').setAttribute('aria-label', heroTitle)
-      part('hero').replaceChildren(
-        ...view.artifacts.filter((artifact) => !placed.includes(artifact)).map(artifactItem)
-      )
-      part('altar').replaceChildren(
-        ...placed.map(artifactItem),
-        ...Array.from({ length: ALTAR_CAPACITY - placed.length }, emptyPlace)
-      )
+      const total = content.total()
+      content.render(part)
       part('next-level').textContent = String(view.experienceToNextLevel)
       part('total').textContent = String(total)
-      backdrop.querySelector('[data-altar-action="sacrifice"]').disabled = placed.length === 0
+      backdrop.querySelector('[data-altar-action="sacrifice"]').disabled = total === 0
     }
 
     function open(detail) {
@@ -83,7 +49,7 @@ export const registerAltarOfSacrificeViewModule = defineModule(
         return
       }
       view = detail
-      placed = []
+      content.open(detail)
       if (!backdrop) {
         backdrop = document
           .getElementById('altar-of-sacrifice-template')
@@ -106,39 +72,9 @@ export const registerAltarOfSacrificeViewModule = defineModule(
       emit(APP_UI_ADVENTURE_MAP_UNCOVERED, {})
     }
 
-    function place(artifacts) {
-      const added = artifacts.filter(
-        (artifact) => artifact.experience && !placed.includes(artifact)
-      )
-      placed = [...placed, ...added].slice(0, ALTAR_CAPACITY)
-      render()
-    }
-
-    function move(artifact) {
-      if (placed.includes(artifact)) {
-        placed = placed.filter((candidate) => candidate !== artifact)
-        render()
-      } else if (artifact.experience) {
-        place([artifact])
-      } else {
-        emit(APP_UI_NOTICE_OPENED, { title: null, message: CANNOT_SACRIFICE })
-      }
-    }
-
-    const actions = {
-      all: () => place(view.artifacts),
-      backpack: () => place(view.artifacts.filter((artifact) => !artifact.place.slot)),
-      sacrifice: () =>
-        emit(APP_COMMAND_ALTAR_SACRIFICE_REQUESTED, {
-          entityId: view.entityId,
-          places: placed.map((artifact) => artifact.place)
-        }),
-      done: close
-    }
-
-    function artifactAt(target) {
-      const button = backdrop?.contains(target) && target.closest('[data-artifact-index]')
-      return button ? view.artifacts[Number(button.dataset.artifactIndex)] : null
+    function sacrifice() {
+      const { type, detail } = content.sacrificeRequest()
+      emit(type, detail)
     }
 
     function onClick(event) {
@@ -146,26 +82,29 @@ export const registerAltarOfSacrificeViewModule = defineModule(
         return
       }
       event.stopPropagation()
-      const artifact = artifactAt(event.target)
       const action = event.target.closest('[data-altar-action]')?.dataset.altarAction
-      if (artifact) {
-        move(artifact)
-      } else if (action) {
-        actions[action]()
+      if (action === 'sacrifice') {
+        sacrifice()
+      } else if (action === 'done') {
+        close()
+      } else {
+        if (action) {
+          content.actions[action]()
+        } else {
+          content.click(event.target)
+        }
+        render()
       }
     }
 
     function openPopup(target) {
-      const artifact = artifactAt(target)
-      if (!artifact) {
+      const found = content.popupAt(target)
+      if (!found) {
         return false
       }
       closePopup()
-      popup = renderDescriptionPopup(document, {
-        title: artifact.name,
-        description: artifact.description
-      })
-      showCreatureWindowUnder(gameShell, target.closest('[data-artifact-index]'), popup)
+      popup = found.popup
+      showCreatureWindowUnder(gameShell, found.source, popup)
       return true
     }
 
