@@ -5,12 +5,14 @@ import {
   aimsAtTile,
   canCastOnMap,
   decideDimensionDoor,
+  decideSummonBoat,
   decideTownPortal,
   decideTownPortalTo,
   dimensionDoorTargetAt,
   flightOf,
   refusalAtSea
 } from '../../../game/heroes/adventure-spells.js'
+import { nextBoatId } from '../../../game/heroes/boats.js'
 import { getTownName } from '../../../game/heroes/entity-behaviors/town.js'
 import { isTown } from '../../../game/heroes/entity-kinds.js'
 import { knownSpells, spellCost } from '../../../game/heroes/spell-book.js'
@@ -23,6 +25,8 @@ import { createHeroRoutes } from '../../../game/systems/hero-routes.js'
 import {
   APP_COMMAND_HERO_TELEPORT_REQUESTED,
   APP_COMMAND_MAP_TILE_AIMED,
+  APP_FACT_BOAT_SUMMONED,
+  APP_FACT_ENTITIES_ADDED,
   APP_FACT_HERO_MOVED,
   APP_FACT_MOVEMENT_POINTS_CHANGED,
   APP_FACT_PREVIEW_CLEARED,
@@ -46,6 +50,8 @@ export const registerAdventureSpellsModule = defineModule(
       movementRules: resolveMovementRules(config?.content?.movementRules),
       getState: state.get
     })
+    const summonBoatRandom =
+      typeof config?.summonBoatRandom === 'function' ? config.summonBoatRandom : Math.random
     let definitions = {}
     let townsById = new Map()
     let map = null
@@ -160,6 +166,40 @@ export const registerAdventureSpellsModule = defineModule(
       }
     }
 
+    function castSummonBoat(hero, spellId, spell) {
+      const outcome = decideSummonBoat({
+        state: state.get(),
+        hero,
+        spell,
+        map,
+        isFree: heroRoutes.isClear,
+        random: summonBoatRandom
+      })
+      if (!outcome.failure || outcome.isSpent) {
+        spendCast(hero, spellId, 0)
+      }
+      if (outcome.failure) {
+        emit(APP_UI_NOTICE_OPENED, { title: null, message: outcome.failure })
+        return
+      }
+      summonBoat(hero.id, outcome)
+      // A planned route may lead to the boat that just left.
+      emit(APP_FACT_PREVIEW_CLEARED, { heroId: hero.id })
+    }
+
+    function summonBoat(heroId, { boatId, tile }) {
+      const newBoat = boatId
+        ? null
+        : { id: nextBoatId(state.get(), heroId), kind: 'BOAT', type: 'BOAT', tile }
+      emitAll([
+        ...(newBoat ? [{ type: APP_FACT_ENTITIES_ADDED, detail: { entities: [newBoat] } }] : []),
+        {
+          type: APP_FACT_BOAT_SUMMONED,
+          detail: { heroId, boatId: boatId ?? newBoat.id, tile }
+        }
+      ])
+    }
+
     function castTownPortal(hero, spellId, spell, townId) {
       const decide = townId ? decideTownPortalTo : decideTownPortal
       const outcome = decide({ state: state.get(), hero, spell, towns: townsOf(hero.id), townId })
@@ -192,6 +232,8 @@ export const registerAdventureSpellsModule = defineModule(
         startAiming(hero, spellId, spell)
       } else if (spell.fly || spell.visions) {
         castLastingSpell(hero, spellId, spell)
+      } else if (spell.summonBoat) {
+        castSummonBoat(hero, spellId, spell)
       } else {
         castTownPortal(hero, spellId, spell, townId)
       }
@@ -252,6 +294,8 @@ export const registerAdventureSpellsModule = defineModule(
       APP_FACT_HERO_ADVENTURE_SPELL_CAST,
       APP_FACT_MOVEMENT_POINTS_CHANGED,
       APP_FACT_PREVIEW_CLEARED,
+      APP_FACT_BOAT_SUMMONED,
+      APP_FACT_ENTITIES_ADDED,
       APP_FACT_HERO_MOVED,
       APP_FACT_TOWN_VISITED,
       APP_UI_NOTICE_OPENED,

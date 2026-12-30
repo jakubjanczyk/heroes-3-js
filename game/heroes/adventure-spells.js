@@ -1,4 +1,5 @@
 import { heroIdAt, heroMovementPoints, heroTile, isAboard } from '../state/queries.js'
+import { boatIdToSummon, waterBesideHero } from './boats.js'
 import { spellSkillLevel } from './spell-book.js'
 
 export const TOO_TIRED_TEXT =
@@ -13,13 +14,20 @@ export const DIMENSION_DOOR_FAILED_TEXT = 'Dimension Door failed!'
 const FLY_AT_SEA_TEXT = 'The flight spell is not powerful enough to affect a boat.'
 const TOWN_PORTAL_AT_SEA_TEXT = 'Spell Failed!  Your hero must be on land to cast this spell.'
 
+const NO_PLACE_FOR_BOAT_TEXT = 'There is no place to put the boat.'
+const NO_BOATS_TEXT = 'There are no boats to summon.'
+const alreadyInBoatText = (heroName) => `${heroName} is already in a boat.`
+const summonBoatFailedText = (heroName) => `${heroName} tried to summon a boat, but failed.`
+
 export const ANTI_MAGIC_AURA_TEXT = 'An aura of anti-magic prevents spellcasting in this garrison.'
 
 export const notSkilledEnoughText = (heroName) =>
   `${heroName} is not skilled enough to cast this spell again today.`
 
 export function canCastOnMap(spell) {
-  return Boolean(spell?.townPortal || spell?.dimensionDoor || spell?.fly || spell?.visions)
+  return Boolean(
+    spell?.townPortal || spell?.dimensionDoor || spell?.fly || spell?.visions || spell?.summonBoat
+  )
 }
 
 export function refusalAtSea(state, heroId, spell) {
@@ -131,4 +139,24 @@ export function dimensionDoorTargetAt({ state, hero, spell, map, isTaken, tile }
   return isWater === isAboard(state, hero.id)
     ? { destination: tile, movementPoints }
     : { failure: DIMENSION_DOOR_FAILED_TEXT, movementPoints }
+}
+
+// A failure message (`isSpent` when the spell points are gone all the same), or the tile the boat
+// comes to, with no `boatId` when a new one is made.
+export function decideSummonBoat({ state, hero, spell, map, isFree, random }) {
+  if (isAboard(state, hero.id)) {
+    return { failure: alreadyInBoatText(hero.name) }
+  }
+  const tile = waterBesideHero({ state, heroId: hero.id, map, isFree })
+  if (!tile) {
+    return { failure: NO_PLACE_FOR_BOAT_TEXT }
+  }
+  const level = spellSkillLevel(hero, spell)
+  if (random() * 100 >= spell.summonBoat.chance[level]) {
+    return { failure: summonBoatFailedText(hero.name), isSpent: true }
+  }
+  const boatId = boatIdToSummon(state, hero.id)
+  return boatId || spell.summonBoat.createsBoat[level]
+    ? { boatId, tile }
+    : { failure: NO_BOATS_TEXT }
 }

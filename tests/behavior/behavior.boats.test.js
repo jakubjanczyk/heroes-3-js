@@ -64,7 +64,6 @@ import {
 } from './builders.js'
 import { getHeroExchange } from './hero-exchange.utils.js'
 import { clickHeroInHeroList, clickHeroScreenDismissButton } from './hero-screen.utils.js'
-import { GRASS, WATER } from './terrain-codes.js'
 
 const HERO = 'Christian'
 const OTHER_HERO = 'Edric'
@@ -159,8 +158,6 @@ const gameDefinitions = {
   }
 }
 
-const TERRAIN_BY_LETTER = { g: GRASS, w: WATER }
-
 const aChristian = () => aHero().withName(HERO)
 const anEdric = () => aHero().withId('hero-2').withName(OTHER_HERO)
 
@@ -173,8 +170,7 @@ const inABoat = (hero, x, y) => [hero.at(x, y), aBoat().withId(OTHER_BOAT).at(x,
 
 const aScenarioOf = (rows, ...entities) =>
   aScenario()
-    .withSize(rows[0].length, rows.length)
-    .withTiles(rows.flatMap((row) => [...row].map((letter) => TERRAIN_BY_LETTER[letter])))
+    .withTerrain(...rows)
     .withEntities(...entities)
     .withDefinitions(gameDefinitions)
 
@@ -193,8 +189,7 @@ const aSeaBattle = ({ army, enemyArmy }) =>
 
 const aShoreScenario = ({ rows = ['gwwg'], hero = aChristian(), others = [] } = {}) =>
   aScenario()
-    .withSize(rows[0].length, rows.length)
-    .withTiles(rows.flatMap((row) => [...row].map((letter) => TERRAIN_BY_LETTER[letter])))
+    .withTerrain(...rows)
     .withEntities(hero, aBoat().at(1, 0), ...others)
     .withDefinitions(gameDefinitions)
 

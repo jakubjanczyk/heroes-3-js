@@ -6,7 +6,7 @@ What is left of the hero's side of boats: the spells that bring a boat, sink one
 
 Each one is a PR of its own (split approved):
 
-- **7.10.10a Summon Boat**. Planned, below.
+- **7.10.10a Summon Boat**. Built 2026-12-30, below.
 - **7.10.10b Scuttle Boat**, aimed at a boat on the map, with its own cursor; and the two spells the Sea Captain's Hat gives while worn.
 - **7.10.10c Water Walk**.
 - **7.10.10d Holes and digging**: no landing on a hole, "Try looking on land!" when digging at sea.
@@ -54,20 +54,16 @@ Left out:
 - One picture for every boat, as before (the game draws a summoned one as Necropolis's).
 - Computer heroes don't cast it (7.10.11).
 
-## Building it
+## How it is built
 
-- **Data**: `summonBoat: { "chance": [50, 50, 75, 100], "createsBoat": [false, false, true, true] }` on `SUMMON_BOAT` in `game/data/spells.json`, by skill level as `dimensionDoor`.
-- **Rules** (`game/heroes/adventure-spells.js`): `canCastOnMap` (`:21`) learns `summonBoat`, which also makes the book cast it (`spell-book-view.module.js:289`). A new `decideSummonBoat({ state, hero, spell, map, isFree, random })` returns `{ failure, isSpent }`, `{ boatId, tile }` or `{ createsBoat: true, tile }`, making the checks in the order above. `spellSkillLevel` gives the level.
-- **Casting** (`app/heroes/modules/adventure-spells.module.js`): a branch in `cast` (`:179`, before Town Portal's `else`), with `spendCast(hero, spellId, 0)` when spent and `fact.preview.cleared` when it works, as `castLastingSpell`. The roll comes from `config.summonBoatRandom`, else `Math.random`, as `eagleEyeRandom` (`eagle-eye.module.js:18`). The anti-magic refusal already comes first.
-- **Free tiles**: `heroRoutes.isTaken` (`game/systems/hero-routes.js`) knows objects, boats and heroes but not unused events, which `walkStopperAt` there finds; expose what is needed.
-- **Events**: one new saved fact, `fact.boat.summoned` `{ heroId, boatId, tile }`, in `app/events.js` beside `APP_FACT_ENTITIES_ADDED` (`:46`, and in the saved list at `:109`). A new boat is `fact.entities.added` first, as a Shipyard's, then the same fact.
-- **State**: the `boats` slice (`game/state/core-slices.js:186`): `moveBoat` (`:177`) keeps `lastHeroId`, also for a hero who starts the game aboard; its owner is `heroOwner` of that hero; `fact.boat.summoned` sets `tile` and `lastHeroId`.
-- **Ids of new boats**: `nextBoatId` (`game/heroes/shipyard.js:49`) works with the hero's id in place of the Shipyard's. It now has two users, so move it to `game/heroes/boats.js` first, in its own commit.
-- **Drawing**: `app/modules/entity-view.module.js` moves the boat on the new fact with `moveEntityElement({ …, teleported: true })`; a new one is drawn by `fact.entities.added` already.
-- **Cursor**: `adventure-cursor.module.js` (`consumes` at `:254`) updates on the new fact, or the ship shows only after the mouse moves.
-- **Tests**: `behavior.summon-boat.test.js` (new). `castSpellFromMap` (`adventure-spells.utils.js`), `expectBoatAt` and `getBoatEntity` (`adventure-map.utils.js`), `aBoat()`; `aSpellDefinition()` in `builders.js` needs a `withSummonBoat`. `setupHeroAtSea` and `aShoreScenario` are in `behavior.boats.test.js`: move them somewhere shared if needed.
-- **Demo map**: Valeska (`hero-2` in `scenarios/scenario.json`) learns Summon Boat. The small lake is at x 4–8, y 28–29, its boat at (8, 28); the big lake's boat is at (59, 24).
-- **Work in progress elsewhere**: 7.10.9 turns the monoliths' module into a shared one and changes the demo map, `monsters.json` and maybe the Sea Captain's Hat; 7.10.7b (#458) changes the bonus objects, `computer-heroes.js` and the demo map. Neither should touch the files above but the demo map and the roadmap.
+- **Data**: `summonBoat` on `SUMMON_BOAT` in `game/data/spells.json`: the chance, and whether a new boat is made, by skill level.
+- **Rules**: `decideSummonBoat` (`game/heroes/adventure-spells.js`) makes the checks in the order above; `game/heroes/boats.js` has the water beside the hero, which boat comes and the ids of new boats.
+- **Free tiles**: `heroRoutes.isClear` (`game/systems/hero-routes.js`): not taken and no event the hero would set off.
+- **Saved fact**: `fact.boat.summoned` `{ heroId, boatId, tile }`. A new boat is `fact.entities.added` first, as a Shipyard's.
+- **State**: a boat's `lastHeroId` in the `boats` slice, and through that hero its owner. A hero may have sailed several boats: any of them comes before other boats, the nearest first.
+- **Tests** set the roll with `summonBoatRandom` in the app's config, and draw their map with `aScenario().withTerrain('gww', …)`.
+- The cursor needs nothing: it is worked out again when the mouse comes back from the spell book.
+- **Demo map**: Valeska knows the spell. The small lake is at x 4–8, y 28–29, its boat at (8, 28); the big lake's boat is at (59, 24).
 
 ## Scenarios (approved)
 

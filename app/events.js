@@ -44,6 +44,8 @@ export const APP_FACT_MOVEMENT_POINTS_CHANGED = 'fact.hero.movementPoints.change
 // `player` is whose hero made a monster leave the map, beaten, fled or joined.
 export const APP_FACT_ENTITY_REMOVED = 'fact.entity.removed'
 export const APP_FACT_ENTITIES_ADDED = 'fact.entities.added'
+// A spell brought the boat to `tile`, beside the hero.
+export const APP_FACT_BOAT_SUMMONED = 'fact.boat.summoned'
 export const APP_FACT_PREVIEW_TARGET_SELECTED = 'fact.preview.target.selected'
 export const APP_FACT_PREVIEW_CLEARED = 'fact.preview.cleared'
 // A player's turn is over; the new day is APP_FACT_TURN_ENDED, once every player's turn is.
@@ -107,6 +109,7 @@ export const CORE_SAVED_FACT_TYPES = Object.freeze([
   APP_FACT_MOVEMENT_POINTS_CHANGED,
   APP_FACT_ENTITY_REMOVED,
   APP_FACT_ENTITIES_ADDED,
+  APP_FACT_BOAT_SUMMONED,
   APP_FACT_PREVIEW_TARGET_SELECTED,
   APP_FACT_PREVIEW_CLEARED,
   APP_FACT_INTERACTIONS_QUEUED,

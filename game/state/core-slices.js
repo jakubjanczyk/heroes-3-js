@@ -179,7 +179,7 @@ function moveBoat(boats, { heroId, to, boards, lands }) {
   if (!boats[boatId]) {
     return boats
   }
-  const boat = lands ? { ...boats[boatId], heroId: null } : { tile: to, heroId }
+  const boat = lands ? { ...boats[boatId], heroId: null } : { tile: to, heroId, lastHeroId: heroId }
   return { ...boats, [boatId]: boat }
 }
 
@@ -190,15 +190,23 @@ const boatsSlice = {
     const heroIdOn = (tile) =>
       entities.find((entity) => isHero(entity) && sameTile(entity.tile, tile))?.id ?? null
     return Object.fromEntries(
-      entities.filter(isBoat).map(({ id, tile }) => [id, { tile, heroId: heroIdOn(tile) }])
+      entities
+        .filter(isBoat)
+        .map(({ id, tile }) => [id, { tile, heroId: heroIdOn(tile), lastHeroId: heroIdOn(tile) }])
     )
   },
   on: {
     'fact.hero.moved': moveBoat,
+    'fact.boat.summoned': (boats, { boatId, tile, heroId }) => ({
+      ...boats,
+      [boatId]: { tile, heroId: null, lastHeroId: heroId }
+    }),
     'fact.entities.added': (boats, { entities }) => ({
       ...boats,
       ...Object.fromEntries(
-        entities.filter(isBoat).map(({ id, tile }) => [id, { tile, heroId: null }])
+        entities
+          .filter(isBoat)
+          .map(({ id, tile }) => [id, { tile, heroId: null, lastHeroId: null }])
       )
     }),
     'fact.entity.removed': (boats, { entityId }) => {
