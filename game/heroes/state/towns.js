@@ -145,10 +145,11 @@ function recruitCreatures(towns, recruited) {
   }))
 }
 
-function endTurn(towns, { turnNumber }, { definitions, previousState }) {
+// In an old save the week's name is a fact of its own, before the turn's end.
+function endTurn(towns, { turnNumber, weekName }, { definitions, previousState }) {
   const isNewWeek = calendarDateOfTurn(turnNumber).day === 1
   const mapDwellings = Object.values(previousState.dwellings ?? {})
-  const weekName = weekNameOfTurn(previousState.weekName, turnNumber)
+  const newWeekName = weekName ?? weekNameOfTurn(previousState.weekName, turnNumber)
   const byId = Object.fromEntries(
     Object.entries(towns.byId).map(([townId, town]) => [
       townId,
@@ -157,7 +158,7 @@ function endTurn(towns, { turnNumber }, { definitions, previousState }) {
         builtToday: false,
         ...(isNewWeek
           ? {
-              ...growCreatures(town, definitions, mapDwellings, weekName),
+              ...growCreatures(town, definitions, mapDwellings, newWeekName),
               producedThisWeek: null,
               portal: null
             }

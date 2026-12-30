@@ -7,6 +7,7 @@ import {
   APP_FACT_HERO_HIRED,
   APP_FACT_HERO_MOVED,
   APP_FACT_PLAYER_VANQUISHED,
+  APP_FACT_TURN_ENDED,
   APP_FACT_WORLD_READY
 } from '../../events.js'
 import { defineModule } from '../../modules/shared/module-runtime.js'
@@ -124,6 +125,14 @@ export const registerOwnerFlagViewModule = defineModule(
         { type: APP_FACT_HERO_HIRED, handler: showAllFlags },
         { type: APP_FACT_HERO_FREED, handler: showAllFlags },
         { type: APP_FACT_ENTITIES_ADDED, handler: showAllFlags },
+        {
+          type: APP_FACT_TURN_ENDED,
+          handler: ({ detail }) => {
+            if (detail.entities) {
+              showAllFlags()
+            }
+          }
+        },
         { type: APP_FACT_HERO_MOVED, handler: syncMovedHeroFlags },
         { type: APP_FACT_DWELLING_FLAGGED, handler: syncCapturedFlag },
         { type: APP_FACT_GARRISON_CAPTURED, handler: syncCapturedFlag },
@@ -143,6 +152,7 @@ export const registerOwnerFlagViewModule = defineModule(
       APP_FACT_HERO_HIRED,
       APP_FACT_HERO_FREED,
       APP_FACT_ENTITIES_ADDED,
+      APP_FACT_TURN_ENDED,
       APP_FACT_HERO_MOVED,
       APP_FACT_MINE_CAPTURED,
       APP_FACT_DWELLING_FLAGGED,
