@@ -111,6 +111,26 @@ const SAIL_ROWS = [
   '...kkkkkkkkk....'
 ]
 
+// Over a boat Scuttle Boat can sink: a ship going down by the bow.
+const SCUTTLE_ROWS = [
+  '................',
+  '..........kk....',
+  '....k....kRRk...',
+  '...kBk..kBkk....',
+  '...kBBkkBk......',
+  '....kBBBWWk.....',
+  '....kBBBWWWk....',
+  '.....kBBBWWWk...',
+  '.....kBBBBWWk...',
+  '......kBBBBkk...',
+  '......kbBBBBk...',
+  'kkk.kkkkbBBBkkkk',
+  'CCCkCCCCkkkkCCCC',
+  'NCCCNNCCCNNCCCNN',
+  'NNNNNNNNNNNNNNNN',
+  'kkkkkkkkkkkkkkkk'
+]
+
 // Over a shore to land on: an anchor.
 const LAND_ROWS = [
   '......kkk.......',
@@ -676,6 +696,7 @@ const CURSORS = {
   hero: HERO_ROWS,
   castle: CASTLE_ROWS,
   'dimension-door': DIMENSION_DOOR_ROWS,
+  scuttle: SCUTTLE_ROWS,
   'battle-walk': BATTLE_WALK_ROWS,
   'battle-fly': BATTLE_FLY_ROWS,
   'battle-blocked': drawBlockedSign(),

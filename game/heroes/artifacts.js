@@ -276,10 +276,14 @@ export function artifactTownsCountingAsOne(artifacts, definitions) {
   )
 }
 
+export const artifactExpertSpells = (artifacts, definitions) =>
+  countedDefinitions(artifacts, definitions).flatMap((artifact) => artifact.expertSpells ?? [])
+
 export const artifactSpells = (artifacts, definitions) => [
-  ...new Set(
-    countedDefinitions(artifacts, definitions).flatMap((artifact) => artifact.spells ?? [])
-  )
+  ...new Set([
+    ...countedDefinitions(artifacts, definitions).flatMap((artifact) => artifact.spells ?? []),
+    ...artifactExpertSpells(artifacts, definitions)
+  ])
 ]
 
 export const artifactScrollSpells = (artifacts, definitions) => [

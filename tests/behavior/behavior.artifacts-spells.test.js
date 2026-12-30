@@ -1,15 +1,23 @@
 // @vitest-environment jsdom
 import { describe, expect, test } from 'vitest'
 
-import { confirmTileClickByDispatch } from './adventure-map.utils.js'
+import { confirmTileClickByDispatch, readBoatTiles } from './adventure-map.utils.js'
 import { answerMessage } from './adventure-panels.utils.js'
+import { castSpellFromMap } from './adventure-spells.utils.js'
 import {
   createMemoryEventLog,
   flushMicrotasks,
   readGameData,
   setupMovementBehaviorApp
 } from './app.utils.js'
-import { aHero, anArtifact, anArtifactDefinition, aScenario, aSpellDefinition } from './builders.js'
+import {
+  aBoat,
+  aHero,
+  anArtifact,
+  anArtifactDefinition,
+  aScenario,
+  aSpellDefinition
+} from './builders.js'
 import {
   clickHeroInHeroList,
   clickHeroScreenArtifactSlot,
@@ -33,6 +41,9 @@ const HELM = 'HELM'
 const GLADIUS = 'GLADIUS'
 const THUNDER = 'THUNDER'
 const SWORD = 'SWORD'
+const CAPTAINS_SABRE = 'CAPTAINS_SABRE'
+
+const ROLL_ONLY_EXPERT_PASSES = 0.99
 
 const artifactDefinitions = {
   [HELM]: anArtifactDefinition().withName('Thunder Helmet').withSlot('HELMET').build(),
@@ -45,7 +56,12 @@ const artifactDefinitions = {
     .withGrantsSpellBook(true)
     .withSpells(['TITAN_BOLT'])
     .build(),
-  [SWORD]: anArtifactDefinition().withName('Centaur Axe').withSlot('WEAPON').build()
+  [SWORD]: anArtifactDefinition().withName('Centaur Axe').withSlot('WEAPON').build(),
+  [CAPTAINS_SABRE]: anArtifactDefinition()
+    .withName("Captain's Sabre")
+    .withSlot('WEAPON')
+    .withExpertSpells(['SUMMON_BOAT'])
+    .build()
 }
 
 const spellDefinitions = {
@@ -57,6 +73,14 @@ const spellDefinitions = {
     .withDamageInDescription(true)
     .withSpecial(true)
     .describedAs('Does 600 points of damage at no spell cost to the spellcaster.')
+    .build(),
+  SUMMON_BOAT: aSpellDefinition()
+    .withName('Summon Boat')
+    .withSchools(['WATER'])
+    .withKind('adventure')
+    .withCosts([8, 7, 7, 7])
+    .withSummonBoat({ chance: [50, 50, 75, 100], createsBoat: [false, false, true, true] })
+    .describedAs('Summon Boat description.')
     .build()
 }
 
@@ -80,10 +104,10 @@ const aScenarioWith = ({ hero = aHeroWithoutSpellBook(), others = [] } = {}) =>
 
 const thunderOnTheMap = () => anArtifact().withType(THUNDER).at(1, 0)
 
-async function setupApp(scenario, { eventLog } = {}) {
+async function setupApp(scenario, { eventLog, ...appConfig } = {}) {
   return setupMovementBehaviorApp({
     loadGameOptions: scenario.build(),
-    appConfig: { interactionModalTransitionMs: 0 },
+    appConfig: { interactionModalTransitionMs: 0, ...appConfig },
     eventLog
   })
 }
@@ -200,6 +224,65 @@ describe('artifacts giving spells behavior', () => {
       await closeHeroScreen(user)
 
       expect(await readCombatSpellsInBook(user)).toEqual([])
+    })
+  })
+
+  describe('spells at Expert', () => {
+    const SUMMON_BOAT_AT_EXPERT = 'Summon Boat 1st lev/Exp Spell Points: 7'
+    const SUMMON_BOAT_UNSKILLED = 'Summon Boat 1st lev Spell Points: 8'
+
+    const aSailorWearing = (...artifacts) =>
+      aHero()
+        .withPrimarySkills({ knowledge: 10 })
+        .withSecondarySkills([])
+        .withSpellBook(true)
+        .withSpells([])
+        .withArtifacts(artifacts)
+
+    const aShoreFor = (hero) =>
+      aScenario()
+        .withTerrain('gwwwww')
+        .withEntities(hero, aBoat().at(5, 0))
+        .withDefinitions(gameDefinitions)
+
+    async function readSpellsInBook(user) {
+      await openSpellBookFromMap(user)
+      return readSpellBookSpells()
+    }
+
+    test('given a hero without Water Magic wearing an artifact that gives a spell at Expert then the book shows it at Expert, at the lower price', async () => {
+      const { user } = await setupApp(aShoreFor(aSailorWearing(CAPTAINS_SABRE)))
+
+      expect(await readSpellsInBook(user)).toEqual([SUMMON_BOAT_AT_EXPERT])
+    })
+
+    test('given a hero without Water Magic wearing that artifact when they cast the spell on a roll only Expert passes then it works', async () => {
+      const { user } = await setupApp(aShoreFor(aSailorWearing(CAPTAINS_SABRE)), {
+        summonBoatRandom: () => ROLL_ONLY_EXPERT_PASSES
+      })
+
+      await castSpellFromMap(user, 'Summon Boat')
+
+      expect(readBoatTiles()).toEqual([{ x: 1, y: 0 }])
+    })
+
+    test('given a hero who has learned the spell when they take that artifact off then the book shows it at their own level again', async () => {
+      const { user } = await setupApp(
+        aShoreFor(aSailorWearing(CAPTAINS_SABRE).withSpells(['SUMMON_BOAT']))
+      )
+      await clickHeroInHeroList(user, HERO)
+      await takeOffWeapon(user)
+      await closeHeroScreen(user)
+
+      expect(await readSpellsInBook(user)).toEqual([SUMMON_BOAT_UNSKILLED])
+    })
+
+    test('given a hero who has learned the spell wearing that artifact then the book shows it once, at Expert', async () => {
+      const { user } = await setupApp(
+        aShoreFor(aSailorWearing(CAPTAINS_SABRE).withSpells(['SUMMON_BOAT']))
+      )
+
+      expect(await readSpellsInBook(user)).toEqual([SUMMON_BOAT_AT_EXPERT])
     })
   })
 })

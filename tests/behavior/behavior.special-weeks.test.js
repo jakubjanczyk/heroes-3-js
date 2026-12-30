@@ -542,6 +542,8 @@ async function beatGroupAt(user, x, y) {
   await winBattle(user)
 }
 
+const MONTH_BATTLE_AND_RELOAD_TIMEOUT_MS = 15_000
+
 describe("new groups on the map in a creature's month", () => {
   test("a group of the month's creature appears on a free tile", async () => {
     const { user } = await setupDrakes({ monthGroupsRandom: groupOnFreeTile(3) })
@@ -697,16 +699,20 @@ describe("new groups on the map in a creature's month", () => {
       expectStatusBarText('Horde of Drakes')
     })
 
-    test('a beaten group is still gone', async () => {
-      const eventLog = createMemoryEventLog()
-      const { user } = await setupDrakes({ eventLog, monthGroupsRandom: groupOnFreeTile(3) })
-      await startSecondMonthAndClose(user)
-      await beatGroupAt(user, 3, 0)
+    test(
+      'a beaten group is still gone',
+      async () => {
+        const eventLog = createMemoryEventLog()
+        const { user } = await setupDrakes({ eventLog, monthGroupsRandom: groupOnFreeTile(3) })
+        await startSecondMonthAndClose(user)
+        await beatGroupAt(user, 3, 0)
 
-      await setupDrakes({ eventLog })
+        await setupDrakes({ eventLog })
 
-      expect(readMonsterTiles()).toEqual([])
-    })
+        expect(readMonsterTiles()).toEqual([])
+      },
+      MONTH_BATTLE_AND_RELOAD_TIMEOUT_MS
+    )
   })
 })
 

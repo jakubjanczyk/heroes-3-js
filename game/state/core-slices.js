@@ -210,8 +210,9 @@ const boatsSlice = {
       )
     }),
     'fact.entity.removed': (boats, { entityId }) => {
-      const { [boatIdOf({ boats }, entityId)]: taken, ...others } = boats
-      return taken ? others : boats
+      const lostBoatId = boats[entityId] ? entityId : boatIdOf({ boats }, entityId)
+      const { [lostBoatId]: lost, ...others } = boats
+      return lost ? others : boats
     }
   }
 }
