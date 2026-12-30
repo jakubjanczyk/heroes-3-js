@@ -8,7 +8,7 @@ Each one is a PR of its own (split approved):
 
 - **7.10.10a Summon Boat**. Built 2026-12-30, below.
 - **7.10.10b Scuttle Boat**, aimed at a boat on the map, with its own cursor; and the two spells the Sea Captain's Hat gives while worn. Built 2026-12-30, below.
-- **7.10.10c Water Walk**.
+- **7.10.10c Water Walk**. Planned 2026-12-30, below; waiting for approval.
 - **7.10.10d Holes and digging**: no landing on a hole, "Try looking on land!" when digging at sea.
 
 The hat's spells wait for 7.10.10b because the Whirlpool (7.10.9), built at the same time, may edit the same artifact.
@@ -147,10 +147,73 @@ Left out: the computer never casts it (wiki); the sound (10.4); the Admiral's Ha
 - **Tests**: `behavior.scuttle-boat.test.js`, and "spells at Expert" in `behavior.artifacts-spells.test.js`.
 - **On the demo map** the hat lies at (7, 31), three tiles from the small lake's boat at (8, 28).
 
+# 7.10.10c Water Walk
+
+## The rules, as checked
+
+Checked against the Heroes 3 wiki's raw page source (`Water_Walk`, `Fly`, `Terrain`, `Boots_of_Levitation`, `Tricks`, `Restoration_of_Erathia_Manual`, `Translation_Data/SPTRAITS.TXT`, `GENRLTXT.TXT`) and an open-source engine's spell config, pathfinder and hero movement code. In both, unless the line says otherwise:
+
+- **Water, level 4**, 12 / 8 / 8 / 8 spell points; the costs, texts and Mage Guild chances are already in `game/data/spells.json`.
+- **Lasts one day**, until the hero's next day starts.
+- **Over water only**, on foot: rock and objects still block the way. Movement on land doesn't change.
+- **Penalty over water**: 40% without Water Magic and at Basic, 20% at Advanced, none at Expert. (The manual words it as moving "up to 60%" and "80%" of the hero's movement; it does the same for Fly, where we follow the wiki too.)
+- **Ends on land**: "You must end your movement on dry land." (the spell's text); the wiki adds "an unoccupied location". A lake too wide for what is left today can't be crossed.
+- **No text of its own** for a refusal or for casting: `GENRLTXT` has none.
+
+Only the engine says:
+
+- It is cast at once from the book, takes no movement points and has no limit of casts a day.
+- Nothing can be visited or attacked from the water, and no boat boarded from it: the hero has to be on land.
+- A water tile guarded by a monster at sea, or with something blocking on it, can't be walked over.
+- Whatever else lies on the water under the route isn't visited.
+- A stop asked for over the water waits until the hero is on land.
+
+The sources disagree, or only one says:
+
+- **Water under the fog**: the wiki's `Terrain` page says the hero can walk or fly over unexplored water when both shores are explored. The engine doesn't let them, and Fly here doesn't either.
+- **Landing on a shore tile a monster guards**: the engine gives no route there from the water. The wiki doesn't say, except that Horn of the Abyss makes a hero land and fight first before taking a guarded object.
+- **Cast in a boat**: the engine allows it. The wiki rules out Fly in a boat and says nothing of Water Walk.
+- **Which step pays the penalty**: the engine takes it on the step onto a water tile, as a share of the cost of the tile left; the wiki's table for Fly takes it on the step off water.
+
+## Decided
+
+- **The penalty is on steps off water**, 140 / 120 / 100 and × √2 on a diagonal, as for Fly (agreed with the user then). The step from the shore onto water costs what the shore's terrain does.
+- **Objects on water** are walked around, those a boat would sail onto (Buoy, Whirlpool) too.
+- **An event on water** the route goes over doesn't happen, as under a flying hero.
+- **With Fly cast too**, the hero flies, and pays the lower of the two penalties off water.
+- **The planned route is dropped** on casting, as for Fly.
+- **Computer heroes** don't cast it (7.10.11).
+
+Agreed with the user:
+
+- **Unexplored water** can't be crossed.
+- **A guarded shore tile** can be landed on, and the battle starts, as walking or flying there does.
+- **In a boat** it can be cast, for its spell points, with no effect at sea. It is no use after landing either, as landing takes the rest of the day.
+
+Decided while building:
+
+- **An occupied shore tile** (a garrison, a mine's entrance) can't be landed on from the water, as the wiki's "unoccupied location" and the engine say. The hero lands next to it and walks on.
+- **A stop asked for** over water, or in flight, takes effect on the first tile where nothing waits: not over water, an object, a guarded tile or an event. Before this a flying hero could be left standing on a lake.
+
+## How it is built
+
+- **Data**: `"waterWalk": { "penalty": [40, 40, 20, 0] }` on `WATER_WALK` in `game/data/spells.json`, as `fly` has.
+- **Saved** on the cast fact as `waterWalk: { penalty }`, like `flight`; the hero keeps it until their next day (`game/heroes/state/hero-details.js`).
+- **Costs**: `straightStepCost` in `game/heroes/movement-rules.js`.
+- **Routes**: `getCrossing()` in `game/systems/hero-routes.js` is the one description of what the hero can cross today, `FLYING` or `WALKING_ON_WATER`; the movement system knows neither by name.
+- **Tests**: `behavior.water-walk.test.js`; the stop also in `behavior.fly.test.js`.
+- **On the demo map** Valeska knows the spell. The small lake's row y = 29 is free water from x 4 to 8, between free land at (3, 29) and (9, 29).
+
+## Left for later
+
+- **Boots of Levitation and Angel Wings (7.8.15)**. `movementOf` in `game/heroes/movement-rules.js` is the only place that says a hero walks on water or flies: have it also return `waterWalk: { penalty: 0 }` for a hero wearing the Boots (`flight` for the Wings), and routes, costs, landing and stopping follow. Tried in a throwaway copy: the hero crossed without casting, that day and the next. Two things to settle then:
+  - a lake reached only on a later day gets no route, because a crossing counts for today alone (`crosses: day === 1` in `travelDays`, and `getStepCost`, both in `hero-routes.js`). A spell ends with the day; a worn artifact doesn't;
+  - `garrisons.module.js` reads the hero's `flight` from the state, which the Wings don't set.
+- Computer heroes casting it (7.10.11); its sound (10.4).
+
 # The later parts, as read so far
 
 Read on the wiki's pages and in the same engine while planning 7.10.10a; checked again when each is planned.
 
-- **Water Walk** (Water, level 4, 12 / 8 / 8 / 8): until the hero's next day, over water with a 40% / 40% / 20% / 0% penalty, ending on free land. The Boots of Levitation give it at Expert (7.8.15).
 - **Holes**: a boat can't land on a tile with a hole; a hero can board a boat from one.
 - **Digging in a boat**: "Try looking on land!" (`genrltxt` 60).
