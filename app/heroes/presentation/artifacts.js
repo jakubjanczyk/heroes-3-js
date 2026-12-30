@@ -78,10 +78,12 @@ export function renderDescriptionPopup(
   const popup = document.createElement('div')
   popup.className = 'info-popup info-popup--skill message-box'
   popup.setAttribute('role', 'tooltip')
-  const heading = document.createElement('h2')
-  heading.className = 'info-popup__title'
-  heading.textContent = title
-  popup.append(heading)
+  if (title) {
+    const heading = document.createElement('h2')
+    heading.className = 'info-popup__title'
+    heading.textContent = title
+    popup.append(heading)
+  }
   if (picture) {
     popup.append(picture)
   }

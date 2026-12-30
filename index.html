@@ -340,13 +340,10 @@
     <link rel="modulepreload" href="./app/heroes/presentation/garrison-box.js" />
     <link rel="modulepreload" href="./app/heroes/modules/kingdom-overview-view.module.js" />
     <link rel="modulepreload" href="./game/heroes/state/town-creatures.js" />
-    <link rel="modulepreload" href="./app/heroes/presentation/kingdom-overview-artifacts.js" />
-    <link rel="modulepreload" href="./app/heroes/presentation/kingdom-overview-hero-row.js" />
-    <link rel="modulepreload" href="./app/heroes/presentation/kingdom-overview-town-row.js" />
-    <link rel="modulepreload" href="./app/heroes/modules/lighthouses.module.js" />
-    <link rel="modulepreload" href="./app/heroes/modules/mage-guild.module.js" />
-    <link rel="modulepreload" href="./app/heroes/modules/mage-guild-view.module.js" />
-    <link rel="modulepreload" href="./app/heroes/presentation/mage-guild-room.js" />
+    <link rel="modulepreload" href="./app/heroes/presentation/building-popup.js" />
+    <link rel="modulepreload" href="./app/heroes/presentation/building-picture.js" />
+    <link rel="modulepreload" href="./app/heroes/presentation/castle-landscape.js" />
+    <link rel="modulepreload" href="./app/heroes/presentation/castle-sites.js" />
     <link rel="modulepreload" href="./app/heroes/presentation/town-art.js" />
     <link rel="modulepreload" href="./app/heroes/presentation/castle-town-art.js" />
     <link rel="modulepreload" href="./app/heroes/presentation/conflux-town-art.js" />
@@ -358,6 +355,14 @@
     <link rel="modulepreload" href="./app/heroes/presentation/rampart-town-art.js" />
     <link rel="modulepreload" href="./app/heroes/presentation/stronghold-town-art.js" />
     <link rel="modulepreload" href="./app/heroes/presentation/tower-town-art.js" />
+    <link rel="modulepreload" href="./app/heroes/presentation/kingdom-overview-artifacts.js" />
+    <link rel="modulepreload" href="./app/heroes/presentation/kingdom-overview-hero-row.js" />
+    <link rel="modulepreload" href="./app/heroes/presentation/kingdom-overview-town-popups.js" />
+    <link rel="modulepreload" href="./app/heroes/presentation/kingdom-overview-town-row.js" />
+    <link rel="modulepreload" href="./app/heroes/modules/lighthouses.module.js" />
+    <link rel="modulepreload" href="./app/heroes/modules/mage-guild.module.js" />
+    <link rel="modulepreload" href="./app/heroes/modules/mage-guild-view.module.js" />
+    <link rel="modulepreload" href="./app/heroes/presentation/mage-guild-room.js" />
     <link rel="modulepreload" href="./app/heroes/modules/map-gates.module.js" />
     <link rel="modulepreload" href="./app/heroes/modules/marketplace.module.js" />
     <link rel="modulepreload" href="./game/heroes/marketplace.js" />
@@ -415,9 +420,6 @@
     <link rel="modulepreload" href="./game/heroes/fort-window.js" />
     <link rel="modulepreload" href="./game/heroes/town-picture.js" />
     <link rel="modulepreload" href="./app/heroes/modules/town-fort-view.module.js" />
-    <link rel="modulepreload" href="./app/heroes/presentation/building-picture.js" />
-    <link rel="modulepreload" href="./app/heroes/presentation/castle-landscape.js" />
-    <link rel="modulepreload" href="./app/heroes/presentation/castle-sites.js" />
     <link rel="modulepreload" href="./app/heroes/modules/town-gate.module.js" />
     <link rel="modulepreload" href="./game/heroes/town-gate.js" />
     <link rel="modulepreload" href="./app/heroes/modules/town-grail.module.js" />
@@ -427,7 +429,6 @@
     <link rel="modulepreload" href="./app/heroes/modules/town-portal-view.module.js" />
     <link rel="modulepreload" href="./app/heroes/modules/town-recruit-view.module.js" />
     <link rel="modulepreload" href="./app/heroes/modules/town-screen-view.module.js" />
-    <link rel="modulepreload" href="./app/heroes/presentation/building-popup.js" />
     <link rel="modulepreload" href="./app/heroes/modules/town-visit-bonuses.module.js" />
     <link rel="modulepreload" href="./app/heroes/modules/town-weekly-resources.module.js" />
     <link rel="modulepreload" href="./app/heroes/modules/treasure-chests.module.js" />
@@ -1806,11 +1807,11 @@
             <span class="kingdom-overview__hall hall-icon" role="img"></span>
             <span class="kingdom-overview__fort fort-icon" role="img"></span>
           </div>
-          <span class="kingdom-overview__income" aria-label="Daily income" title="Daily income"></span>
+          <span class="kingdom-overview__income" aria-label="Daily income" data-status="Daily income"></span>
         </div>
         <div class="kingdom-overview__town-army" role="group" aria-label="Garrison Hero">
           <span class="kingdom-overview__hero-place"></span>
-          <ul class="kingdom-overview__town-slots" aria-label="Garrison">
+          <ul class="kingdom-overview__town-slots" aria-label="Garrison" data-town-list="garrison">
             <li class="army-slot"></li>
             <li class="army-slot"></li>
             <li class="army-slot"></li>
@@ -1821,8 +1822,8 @@
           </ul>
         </div>
         <div class="kingdom-overview__town-army" role="group" aria-label="Visiting Hero">
-          <span class="kingdom-overview__hero-place"></span>
-          <ul class="kingdom-overview__town-slots" aria-label="Visiting hero army">
+          <button class="kingdom-overview__hero-place" type="button" disabled></button>
+          <ul class="kingdom-overview__town-slots" aria-label="Visiting hero army" data-town-list="visitingArmy">
             <li class="army-slot"></li>
             <li class="army-slot"></li>
             <li class="army-slot"></li>
@@ -1835,7 +1836,7 @@
         <div class="kingdom-overview__town-creatures">
           <div class="kingdom-overview__creatures">
             <span class="kingdom-overview__creatures-label" aria-hidden="true">Creature Bonuses</span>
-            <ul class="kingdom-overview__creature-places" aria-label="Creature Bonuses">
+            <ul class="kingdom-overview__creature-places" aria-label="Creature Bonuses" data-town-list="growth">
               <li class="army-slot"></li>
               <li class="army-slot"></li>
               <li class="army-slot"></li>
@@ -1847,7 +1848,7 @@
           </div>
           <div class="kingdom-overview__creatures">
             <span class="kingdom-overview__creatures-label" aria-hidden="true">Creatures Available</span>
-            <ul class="kingdom-overview__creature-places" aria-label="Creatures Available">
+            <ul class="kingdom-overview__creature-places" aria-label="Creatures Available" data-town-list="forHire">
               <li class="army-slot"></li>
               <li class="army-slot"></li>
               <li class="army-slot"></li>

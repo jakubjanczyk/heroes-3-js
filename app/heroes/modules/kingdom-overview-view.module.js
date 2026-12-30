@@ -33,10 +33,13 @@ import {
   APP_FACT_TOWN_LEFT,
   APP_UI_ADVENTURE_SPELL_PICKED,
   APP_UI_HERO_SCREEN_OPEN_REQUESTED,
+  APP_UI_OBJECT_INFO_DISMISSED,
+  APP_UI_OBJECT_INFO_REQUESTED,
   APP_UI_SPELL_BOOK_OPEN_REQUESTED,
   APP_UI_TOWN_MESSAGE_OPENED
 } from '../events.js'
 import { renderArtifactPopup, renderDescriptionPopup } from '../presentation/artifacts.js'
+import { renderBuildingPopup } from '../presentation/building-popup.js'
 import { renderCreatureWindow, showCreatureWindowUnder } from '../presentation/creature-window.js'
 import {
   describeHeroPartMessage,
@@ -49,6 +52,10 @@ import {
   showArtifactList
 } from '../presentation/kingdom-overview-artifacts.js'
 import { DEFAULT_HERO_NAME, renderHeroRow } from '../presentation/kingdom-overview-hero-row.js'
+import {
+  renderForHirePopup,
+  renderGrowthPopup
+} from '../presentation/kingdom-overview-town-popups.js'
 import { RECRUITS_FROM_PORTAL, renderTownRow } from '../presentation/kingdom-overview-town-row.js'
 import { openRecruitWindow } from '../presentation/recruit-window.js'
 
@@ -67,6 +74,7 @@ export const registerKingdomOverviewViewModule = defineModule(
     let definitions = {}
     let overview = null
     let popup = null
+    let isObjectInfoShown = false
     let recruitWindow = null
     let townsById = new Map()
     let shownList = 'heroes'
@@ -80,9 +88,19 @@ export const registerKingdomOverviewViewModule = defineModule(
       })
     }
 
+    function visitingHeroOf(townId) {
+      return heroById(state.get(), heroIdAt(state.get(), townsById.get(townId).tile))
+    }
+
+    function townBoxOf(townId) {
+      return describeTownBox({
+        catalogue: townBuildingsCatalogue(definitions, townType(state.get(), townId)),
+        built: builtIn(state.get(), townId)
+      })
+    }
+
     function describeVisitingHero(townId) {
-      const heroId = heroIdAt(state.get(), townsById.get(townId).tile)
-      const hero = heroById(state.get(), heroId)
+      const hero = visitingHeroOf(townId)
       return (
         hero && {
           name: hero.name ?? DEFAULT_HERO_NAME,
@@ -96,10 +114,7 @@ export const registerKingdomOverviewViewModule = defineModule(
       return renderTownRow(document, {
         townId,
         name: getTownName({ entity: townsById.get(townId), definitions }),
-        ...describeTownBox({
-          catalogue: townBuildingsCatalogue(definitions, townType(current, townId)),
-          built: builtIn(current, townId)
-        }),
+        ...townBoxOf(townId),
         garrison: getGarrison({
           entity: { garrison: townGarrison(current, townId) },
           definitions
@@ -120,15 +135,54 @@ export const registerKingdomOverviewViewModule = defineModule(
       return heroById(state.get(), heroId)
     }
 
-    function renderCreaturePopup(slot) {
-      const hero = heroOfRowAt(slot)
-      const stack = hero.army[[...slot.parentElement.children].indexOf(slot)]
-      return renderCreatureWindow(document, describeCreatureWindow({ ...stack, hero, definitions }))
+    function townIdOfRowAt(target) {
+      return target.closest('.kingdom-overview__row').dataset.townId
+    }
+
+    function renderCreaturePopup(slot, army, hero) {
+      const stack = army[[...slot.parentElement.children].indexOf(slot)]
+      return (
+        stack &&
+        renderCreatureWindow(document, describeCreatureWindow({ ...stack, hero, definitions }))
+      )
+    }
+
+    function renderTownBuildingPopup(townId, building) {
+      return building.name && renderBuildingPopup(document, building, townType(state.get(), townId))
+    }
+
+    function offerOf(creatureButton) {
+      const townId = townIdOfRowAt(creatureButton)
+      const { recruitsFrom } = creatureButton.dataset
+      return recruitsFrom === RECRUITS_FROM_PORTAL
+        ? portalOfferOf(state.get(), townId, definitions)
+        : townCreaturesOf(state.get(), townId, definitions)[Number(recruitsFrom) - 1]
+    }
+
+    const townPopups = {
+      '.kingdom-overview__hall': (_, townId) =>
+        renderTownBuildingPopup(townId, townBoxOf(townId).hall),
+      '.kingdom-overview__fort': (_, townId) =>
+        renderTownBuildingPopup(townId, townBoxOf(townId).fort),
+      '[data-town-list="garrison"] > .army-slot': (slot, townId) =>
+        renderCreaturePopup(slot, townGarrison(state.get(), townId)),
+      '[data-town-list="visitingArmy"] > .army-slot': (slot, townId) => {
+        const hero = visitingHeroOf(townId)
+        return hero && renderCreaturePopup(slot, hero.army ?? [], hero)
+      },
+      '[data-town-list="growth"] [data-recruits-from]': (button) =>
+        renderGrowthPopup(document, offerOf(button)),
+      '[data-town-list="forHire"] [data-recruits-from]': (button) =>
+        renderForHirePopup(document, offerOf(button))
     }
 
     function closePopup() {
       popup?.remove()
       popup = null
+      if (isObjectInfoShown) {
+        isObjectInfoShown = false
+        emit(APP_UI_OBJECT_INFO_DISMISSED, {})
+      }
     }
 
     function renderPopupFor(source) {
@@ -141,13 +195,35 @@ export const registerKingdomOverviewViewModule = defineModule(
       if (source.dataset.help) {
         return renderDescriptionPopup(document, { description: source.dataset.help })
       }
-      return source.querySelector('.army-slot__creature') && renderCreaturePopup(source)
+      const townPart = Object.keys(townPopups).find((selector) => source.matches(selector))
+      if (townPart) {
+        return townPopups[townPart](source, townIdOfRowAt(source))
+      }
+      const hero = heroOfRowAt(source)
+      return renderCreaturePopup(source, hero.army ?? [], hero)
     }
 
-    function openPopup(target) {
+    function showVisitingHeroInfo(place, pointer) {
+      const hero = visitingHeroOf(townIdOfRowAt(place))
+      if (!hero) {
+        return false
+      }
+      isObjectInfoShown = true
+      emit(APP_UI_OBJECT_INFO_REQUESTED, { entityId: hero.id, pointer })
+      return true
+    }
+
+    function openPopup(target, pointer) {
       closePopup()
+      const visitingHeroPlace = target.closest('button.kingdom-overview__hero-place')
+      if (visitingHeroPlace) {
+        return showVisitingHeroInfo(visitingHeroPlace, pointer)
+      }
       const source = target.closest(
-        '[data-explains], [data-artifact], [data-help], .kingdom-overview__army > .army-slot'
+        [
+          '[data-explains], [data-artifact], [data-help], .kingdom-overview__army > .army-slot',
+          ...Object.keys(townPopups)
+        ].join()
       )
       popup = source && renderPopupFor(source)
       if (!popup) {
@@ -209,22 +285,22 @@ export const registerKingdomOverviewViewModule = defineModule(
     }
 
     function openTown(picture) {
-      const { townId } = picture.closest('.kingdom-overview__row').dataset
+      const entityId = townIdOfRowAt(picture)
       overview.focus()
-      emit(APP_COMMAND_TOWN_OPEN_REQUESTED, { entityId: townId })
+      emit(APP_COMMAND_TOWN_OPEN_REQUESTED, { entityId })
     }
 
     function openRecruitWindowFor(creatureButton) {
-      const { townId } = creatureButton.closest('.kingdom-overview__row').dataset
+      const townId = townIdOfRowAt(creatureButton)
       const { recruitsFrom } = creatureButton.dataset
-      const isFromPortal = recruitsFrom === RECRUITS_FROM_PORTAL
-      const source = isFromPortal ? { source: 'portal' } : { tier: Number(recruitsFrom) }
+      const source =
+        recruitsFrom === RECRUITS_FROM_PORTAL
+          ? { source: 'portal' }
+          : { tier: Number(recruitsFrom) }
       recruitWindow = openRecruitWindow({
         document,
         container: gameShell,
-        offer: isFromPortal
-          ? portalOfferOf(state.get(), townId, definitions)
-          : townCreaturesOf(state.get(), townId, definitions)[source.tier - 1],
+        offer: offerOf(creatureButton),
         onRecruit: ({ creature, count }) =>
           emit(APP_COMMAND_TOWN_RECRUIT_REQUESTED, {
             entityId: townId,
@@ -291,6 +367,11 @@ export const registerKingdomOverviewViewModule = defineModule(
       }
     }
 
+    function openHeroScreenOf(heroId) {
+      selectHero(heroId)
+      emit(APP_UI_HERO_SCREEN_OPEN_REQUESTED, {})
+    }
+
     function pickArtifactList(button) {
       const row = button.closest('.kingdom-overview__row')
       const listName = button.dataset.showsArtifacts
@@ -308,10 +389,9 @@ export const registerKingdomOverviewViewModule = defineModule(
 
     const clickActions = {
       '.kingdom-overview__close': close,
-      '.kingdom-overview__portrait': (portrait) => {
-        selectHero(heroOfRowAt(portrait).id)
-        emit(APP_UI_HERO_SCREEN_OPEN_REQUESTED, {})
-      },
+      '.kingdom-overview__portrait': (portrait) => openHeroScreenOf(heroOfRowAt(portrait).id),
+      'button.kingdom-overview__hero-place': (place) =>
+        openHeroScreenOf(visitingHeroOf(townIdOfRowAt(place)).id),
       '[data-shows-list]': pickList,
       '.kingdom-overview__town-picture': openTown,
       '[data-recruits-from]': openRecruitWindowFor,
@@ -401,6 +481,8 @@ export const registerKingdomOverviewViewModule = defineModule(
       APP_UI_ADVENTURE_MAP_UNCOVERED,
       APP_UI_HERO_SCREEN_OPEN_REQUESTED,
       APP_UI_NOTICE_OPENED,
+      APP_UI_OBJECT_INFO_DISMISSED,
+      APP_UI_OBJECT_INFO_REQUESTED,
       APP_UI_SPELL_BOOK_OPEN_REQUESTED
     ]
   }
