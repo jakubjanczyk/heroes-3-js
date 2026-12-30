@@ -526,6 +526,7 @@
     "cost": 15000,
     "seaMovementPoints": 500,
     "protectsFromWhirlpools": true,
+    "expertSpells": ["SUMMON_BOAT", "SCUTTLE_BOAT"],
     "description": "When worn, this hat increases your movement at sea, allows you to summon and destroy boats, and protects you from whirlpools."
   },
   "ANGELIC_ALLIANCE": {
