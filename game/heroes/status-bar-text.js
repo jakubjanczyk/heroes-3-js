@@ -10,6 +10,7 @@ const DEFINITIONS_KEY_BY_KIND = Object.freeze({
   MINE: 'mines',
   DEN_OF_THIEVES: 'densOfThieves',
   MONOLITH: 'monoliths',
+  WHIRLPOOL: 'whirlpools',
   DWELLING: 'dwellings',
   RESOURCE_GENERATOR: 'resourceGenerators',
   BONUS_OBJECT: 'bonusObjects',
