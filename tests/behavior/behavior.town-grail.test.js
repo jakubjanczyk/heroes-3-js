@@ -16,9 +16,21 @@ import {
   setupMovementBehaviorApp,
   waitMs
 } from './app.utils.js'
-import { aDwelling, aGrailDefinition, aHero, aScenario, aTown } from './builders.js'
+import {
+  aDwelling,
+  aGrailDefinition,
+  aHero,
+  aScenario,
+  aSpellDefinition,
+  aTown
+} from './builders.js'
 import { clickHeroInHeroList, getHeroScreen, readHeroScreenBackpack } from './hero-screen.utils.js'
 import { readAvailable } from './recruit-window.utils.js'
+import {
+  clickSpellBookControl,
+  openSpellBookFromMap,
+  readSpellBookSpellNames
+} from './spell-book.utils.js'
 import {
   clickBuildingOnPicture,
   closeHall,
@@ -53,6 +65,17 @@ const definitions = {
   artifacts: { GRAIL: aGrailDefinition().build() }
 }
 
+const withGrailTeachingEverySpell = ({ CASTLE, ...towns }) => ({
+  ...towns,
+  CASTLE: {
+    ...CASTLE,
+    buildings: {
+      ...CASTLE.buildings,
+      GRAIL: { ...CASTLE.buildings.GRAIL, teachesEverySpell: true }
+    }
+  }
+})
+
 const aGriffinTower = (id, y) =>
   aDwelling().withId(id).withType('GRIFFIN_TOWER').ownedByPlayer().at(9, y)
 
@@ -61,17 +84,27 @@ const ARMY_WITH_NO_MORALE = [
   { creature: 'IMP', count: 10 }
 ]
 
-async function setupApp({ buildings = [], dwellings = [] } = {}) {
+async function setupApp({
+  buildings = [],
+  dwellings = [],
+  hasSpellBook = false,
+  gameDefinitions = definitions
+} = {}) {
   const session = {
     eventLog: createMemoryEventLog(),
     loadGameOptions: aScenario()
       .withSize(12, 7)
       .withEntities(
-        aHero().withName(HERO).withArmy(ARMY_WITH_NO_MORALE).withArtifacts(['GRAIL']).at(4, 5),
+        aHero()
+          .withName(HERO)
+          .withArmy(ARMY_WITH_NO_MORALE)
+          .withArtifacts(['GRAIL'])
+          .withSpellBook(hasSpellBook)
+          .at(4, 5),
         aTown().named('Whitemoon').ownedByPlayer().withBuildings(buildings).at(TOWN.x, TOWN.y),
         ...dwellings
       )
-      .withDefinitions(definitions)
+      .withDefinitions(gameDefinitions)
       .withStartingResources({ GOLD_PILE: 20000, WOOD_PILE: 20, ORE_PILE: 20 })
       .build(),
     appConfig: { interactionModalTransitionMs: 0 }
@@ -234,5 +267,24 @@ describe('what the Grail building gives', () => {
     await clickHeroInHeroList(user, HERO)
 
     expect(readMoraleAndLuck(getHeroScreen())).toEqual(['Morale +2', 'Luck 0'])
+  })
+
+  test('a hero who gives the Grail to a town whose Grail building teaches every spell learns them at once', async () => {
+    const curse = aSpellDefinition().withName('Curse').withLevel(1).inMageGuildOf('INFERNO', 10)
+    const { user } = await giveGrailToTown({
+      buildings: ['MAGE_GUILD_1'],
+      hasSpellBook: true,
+      gameDefinitions: {
+        ...definitions,
+        towns: withGrailTeachingEverySpell(definitions.towns),
+        spells: { CURSE: curse.build() }
+      }
+    })
+
+    await leaveTown(user)
+    await openSpellBookFromMap(user)
+    await clickSpellBookControl(user, 'Combat spells')
+
+    expect(readSpellBookSpellNames()).toEqual(['Curse'])
   })
 })
