@@ -80,6 +80,7 @@ Checked against the wiki's raw page source (`GENRLTXT.TXT`, `Help.txt`, `Keybind
 - **Restart Scenario** is the button's name: "Restart the current scenario" (`Help.txt`), "start the current scenario from the beginning" (manual). It asks "Are you sure you want to restart? (Your current game will be lost)" (`67`; the engine asks this from System Options too).
 - **Keys in System Options**: S, L and R (manual and engine). The manual's columns run together on the wiki, but S, L and R stand with "Esc – Return to Game" and "Q – Quit to Desktop", which are that window's buttons.
 - **Keys straight from the map**: S and L (`Keybinds` and engine). For restart the sources disagree: R in the engine, N in `Keybinds`, where R shows Dimension Door's range (a fan addition). The manual names no restart key for the map with certainty, so the rules above ("Restart is R in the manual") hold for System Options only.
+- Checked again on 2026-12-29 for 10.7.3c: S and L open saving and loading straight from the map (`Keybinds` and engine). N and R for restarting still disagree. The engine asks before restarting from the map too, and its keys inside System Options are S, L and R as well.
 
 ### Proposed
 
@@ -95,25 +96,32 @@ Checked against the wiki's raw page source (`GENRLTXT.TXT`, `Help.txt`, `Keybind
 - S, L and R work from the map and in System Options. R only opens the question, so a slip loses nothing.
 - The keys follow the other map keys (`2026-12-25-adventure-map-keys.md`): only with the map on top, not while a spell waits for a tile, not in another player's turn, and one that stops a walking hero does nothing else. In a battle S and R stay Surrender and Retreat.
 
-### For the build
+### For the build (10.7.3c, planned 2026-12-29)
 
-For 10.7.3c (deleting and restarting are built, see below). No new saved facts, no new data.
+No new saved facts, data, screen or markup in `index.html`.
 
-- **Keys in System Options**: `createButton` (`:38`) sets `aria-keyshortcuts` on Load Game (L), Save Game (S) and Restart Scenario (R).
-- **Keys from the map**: `mapRequestsByKey` in `app/heroes/content.js:113`. `keyboard-shortcuts.module.js` emits each request with an empty detail, but `ui.savedGames.opened` needs a `mode`. Let an entry be `{ type, detail }` (the other keys' entries included, and the module's `produces`). R emits a new `ui.restart.requested` in `app/heroes/events.js`, which System Options answers.
+- **Keys in System Options**: `createButton` (`app/heroes/modules/system-options.module.js:43`) takes the key and sets `aria-keyshortcuts` on Load Game (L), Save Game (S) and Restart Scenario (R), where `actions.append` makes them. `pressButtonFor` in `app/modules/keyboard-shortcuts.module.js` then clicks them, as the open options are the top screen.
+- **Keys from the map**: `mapRequestsByKey` in `app/heroes/content.js:114` gets S, L and R. The shortcuts' module emits every request with an empty detail, but `APP_UI_SAVED_GAMES_OPENED` needs `{ mode: 'save' }` or `{ mode: 'load' }`. So each entry becomes `{ type, detail }`, in `heroRequestsByKey` and the module's own Enter and Space too; its `produces` lists the entries' types.
+- **R** emits a new `APP_UI_RESTART_REQUESTED` (`ui.restart.requested`), put beside `APP_UI_SAVED_GAMES_OPENED` in `app/heroes/events.js:241`. System Options answers it with `askToRestart`, which already works with the options closed. Add it to that module's `consumes`.
+- **Nothing to do for**: covering the map (the save and load screens do it themselves, however they were opened), another player's turn (`turn-input-lock.module.js`), a walk (`walk-stop.module.js`), a battle or another window (the map isn't the top screen) and letters typed as a save's name (the save screen is on top; tests type "Castle" there).
 - `setupResetListener` and `createGameRestart` (`app/boot-lifecycle.js`) stay as they are.
-- **Helpers to use**: `pickSavedGame`, `openLoadScreen`, `openSaveScreen`, `readSavedGamesList`, `answerSavedGamesQuestion`, `getNameField` (`saved-games.utils.js`), `readMessage` (`adventure-panels.utils.js`), `pressKey` and `createWindowWithReloadSpy` (`app.utils.js`).
-- **Other branches** (2026-12-29): PR #326 and the branch `codex/griffin-creator` change `app/heroes/content.js` and `index.html`, which only 10.7.3c touches.
-- The question's text (`67`), the button's name and the engine's use of the question in System Options were checked again on 2026-12-29.
+- **Helpers to use**: `querySaveScreen`, `queryLoadScreen` (`saved-games.utils.js`), `readMessage`, `openSystemOptions`, `querySystemOptions` (`adventure-panels.utils.js`), `pressKey` (`app.utils.js`). The test file's own `setupApp` starts the app; pass it `savedGames: createMemorySavedGames()`, as opening a screen reads the list.
+- **Run besides**: `behavior.adventure-keys`, `behavior.saved-games`, `behavior.save-files`, `behavior.reset`, `behavior.visit-again` and `tests/architecture`.
+- **On finishing**: tick 10.7.3c, and change 10.6's "Keys that come with their features" line and the S, L and restart rows' "left" lines in `2026-12-25-adventure-map-keys.md`.
+- **Other branches** (2026-12-29): PR #326 changes other lines of `app/heroes/content.js`; 7.11.6's branch adds an event elsewhere in `app/heroes/events.js`. 9.4 changes `app/events.js`, the movement, selection and Shipyard modules, none of which this touches.
 
 ### Scenarios
 
 `tests/behavior/behavior.adventure-keys.test.js`
 
+A new group "Saving, loading and restarting by key":
+
 - given the map when the player presses S then the save screen opens
 - given the map when the player presses L then the load screen opens
 - given the map when the player presses R then it asks whether to restart
-- given System options are open when the player presses S, L or R then the save screen, the load screen or the restart question opens (one test for each key)
+- given System options are open when the player presses S then they close and the save screen opens
+- given System options are open when the player presses L then they close and the load screen opens
+- given System options are open when the player presses R then they close and it asks whether to restart
 
 ### As built (10.7.3a, built 2026-12-27)
 
@@ -126,6 +134,12 @@ For 10.7.3c (deleting and restarting are built, see below). No new saved facts, 
 - `askToRestart` in `system-options.module.js` closes the options and asks; Yes restarts through the same command as Restart in the end windows, which doesn't ask.
 - The options have to close first: their dialog comes after the question in the page, so the shortcuts would take it for the top screen and Escape would close it instead of the question.
 - Tests: `tests/behavior/behavior.reset.test.js`, with `clickRestartScenario` and `restartScenario` in `adventure-panels.utils.js`.
+
+### As built (10.7.3c, built 2026-12-29)
+
+- R restarts from the map, not the wiki's N: it is the key System Options uses too.
+- A key's entry in the content's `mapRequestsByKey` and `heroRequestsByKey` is `{ type, detail }`, as S and L open the same screen in different modes.
+- R on the map emits `ui.restart.requested`, which System Options answers with the question.
 
 ## 10.7.4 Saves as files (built 2026-12-27)
 
@@ -163,4 +177,4 @@ The player chooses where to save, this browser or a file, and where to load from
 
 ## Left
 
-10.7.3c, as listed in "The parts". Deleting several saves at once isn't planned.
+Nothing in 10.7.3. Deleting several saves at once isn't planned.

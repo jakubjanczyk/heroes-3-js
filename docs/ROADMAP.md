@@ -1713,7 +1713,7 @@ A button lists its keys in `aria-keyshortcuts`; the screen on top takes the keys
 - [x] 10.6.1 The adventure map buttons' keys: `E` end turn, `H` next hero, `M` move hero, `C` cast spell, `A` Adventure options, `O` System options; a key that stops a walking hero does nothing else. See `docs/notes/2026-12-25-adventure-map-keys.md`
 - [x] 10.6.2 Heroes and towns by key: `Z` sleep and `W` wake, `T` next town, `Enter` centres the map on the selected hero or town. See `docs/notes/2026-12-25-adventure-map-keys.md`, 10.6.2
 - [x] 10.6.3 Adventure Options by key, straight from the map: `I` Scenario Information, `P` puzzle map, `D` dig; `I` in the Adventure Options window too, as `P` and `D` already are. See `docs/notes/2026-12-25-adventure-map-keys.md`, 10.6.3
-- [ ] Keys that come with their features: `U` underground (7.21), `V` View World (4.8.8.5), save, load and restart (10.7); `K` Kingdom Overview (2.6) is built
+- [ ] Keys that come with their features: `U` underground (7.21), `V` View World (4.8.8.5); `K` Kingdom Overview (2.6) and `S` save, `L` load, `R` restart (10.7) are built
 - [ ] (Not in H3, optional extra) `G` Thieves' Guild from the map, as the HD mod has
 - [x] `Arrow keys`: scroll map (camera input, not a button)
 - [ ] `+`/`-`: zoom in/out
@@ -1733,7 +1733,7 @@ The browser keeps the current game after every step. This adds games saved under
 - [x] 10.7.2 Autosave on each End Turn (with an Autosave On/Off toggle in System Options), and Load Game in the window a lost game ends with
 - [x] 10.7.3a Deleting a save: a Delete button and Ctrl+Delete on the save and load screens, with a question first
 - [x] 10.7.3b Reset turned into Restart Scenario, with a question first
-- [ ] 10.7.3c The keys `S`, `L` and `R`, from the map and in System Options
+- [x] 10.7.3c The keys `S`, `L` and `R`, from the map and in System Options
 - [x] 10.7.4 Saves as files: the save and load screens let the player choose this browser or a file, to move a game to another device
 
 ### 10.8 Options

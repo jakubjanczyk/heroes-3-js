@@ -23,7 +23,7 @@ Checked against the Heroes 3 wiki's "Keybinds" page (raw source) and the referen
 | U | Surface / underground | both |
 | I, V, P, D | Scenario information, View World, puzzle map, dig | both |
 | S, L | Save, load | both |
-| N or R | Restart: N in the wiki, R in the engine | they disagree |
+| N or R | Restart: N in the wiki, R in the engine | they disagree; we use R |
 | G | Thieves' Guild | both |
 
 - A key does nothing when its button is greyed out or a window is open over the map (the engine).
@@ -38,7 +38,7 @@ The roadmap's earlier guesses (Space for the next hero, H for the hero list, T /
 - **10.6.1 The buttons' keys** (built): E, H, M, C, A and O.
 - **10.6.2 Heroes and towns by key**: Z and W, T, and Enter. Built, see below.
 - **10.6.3 Adventure Options by key**: I, P and D straight from the map. Built, see the end of this note.
-- With their features: K (2.6.1), Space (with the monoliths, 7.9), U (7.21), V (4.8.8.5), S, L and restart (10.7). P and D came with 7.11, but only inside the Adventure Options window.
+- With their features: K (2.6.1), Space (with the monoliths, 7.9), U (7.21), V (4.8.8.5), S, L and R (10.7.3c, built). P and D came with 7.11, but only inside the Adventure Options window.
 - Later: zoom, picking a stack in battle. G is the HD mod's key, see 10.6.3.
 
 ## Decisions (10.6.1)
@@ -99,7 +99,7 @@ The roadmap's earlier guesses (Space for the next hero, H for the hero list, T /
 
 ## Left for later
 
-- G as an optional extra, zoom, and picking a stack in battle by number (10.6); U (7.21), V (4.8.8.5), S, L and restart (10.7).
+- G as an optional extra, zoom, and picking a stack in battle by number (10.6); U (7.21), V (4.8.8.5).
 - The arrow keys moving the hero, and the town screen's Up and Down for the previous and next town (manual).
 
 # 10.6.3 Adventure Options by key (built 2026-12-28)
