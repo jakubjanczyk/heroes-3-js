@@ -935,7 +935,9 @@
       },
       "GRAIL": {
         "name": "Skyship",
-        "description": "The presence of the Skyship increases weekly creature generation by 50% and provides your kingdom with an additional 5000 gold each day."
+        "description": "The presence of the Skyship increases weekly creature generation by 50%, provides your kingdom with an additional 5000 gold each day, reveals the entire world map, and increases the knowledge of any defending hero by +15 (these spell points do not follow a hero who leaves the town).",
+        "revealsMap": true,
+        "defenderBonuses": { "knowledge": 15, "spellPoints": 150 }
       }
     },
     "hall": [

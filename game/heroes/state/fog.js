@@ -24,12 +24,20 @@ const IS_ON_MAP_OF = Object.freeze({
 })
 
 // A building with a `sightRadius` (the Lookout Tower) widens its town's.
-function townSightRadius(definitions, townType, built) {
+function dailyTownSightRadius(definitions, townType, built) {
   const { buildings } = townBuildingsCatalogue(definitions, townType)
   return Math.max(
     TOWN_SIGHT_RADIUS,
     ...[...built].map((buildingId) => buildings[buildingId]?.sightRadius ?? 0)
   )
+}
+
+// The whole map is revealed only once, so that a Cover of Darkness can still hide it.
+function townSightRadius(definitions, townType, built) {
+  const { buildings } = townBuildingsCatalogue(definitions, townType)
+  return [...built].some((buildingId) => buildings[buildingId]?.revealsMap)
+    ? Number.POSITIVE_INFINITY
+    : dailyTownSightRadius(definitions, townType, built)
 }
 
 export function heroSightRadius(hero) {
@@ -47,15 +55,18 @@ function sightRadiusOf(entity, { definitions } = {}) {
     : OBJECT_SIGHT_RADIUS
 }
 
-function townSight(townId, owner, { scenario, definitions, previousState }, alsoBuilt = []) {
+function townSight(
+  townId,
+  owner,
+  { scenario, definitions, previousState },
+  { alsoBuilt = [], radiusOf = townSightRadius } = {}
+) {
   const town = scenario.entities.find((entity) => entity.id === townId)
   if (!town || !owner) {
     return []
   }
   const built = [...builtIn(previousState, townId), ...alsoBuilt]
-  return [
-    { player: owner, center: town.tile, radius: townSightRadius(definitions, town.type, built) }
-  ]
+  return [{ player: owner, center: town.tile, radius: radiusOf(definitions, town.type, built) }]
 }
 
 // What a player's heroes, towns and other objects see, without a Lookout Tower's wider sight.
@@ -103,7 +114,7 @@ const firstPlayer = (_detail, { previousState: { players } }) => nextPlayerInGam
 const townSightsAsTurnStarts = (startingPlayer) => (detail, context) => {
   const player = startingPlayer(detail, context)
   return townIdsOf(context.previousState, player).flatMap((townId) =>
-    townSight(townId, player, context)
+    townSight(townId, player, context, { radiusOf: dailyTownSightRadius })
   )
 }
 
@@ -167,7 +178,9 @@ export const fogSlice = createFogSlice({
     'fact.town.captured': ({ entityId, owner = DEFAULT_PLAYER }, context) =>
       townSight(entityId, owner, context),
     'fact.town.building.built': ({ entityId, buildingId }, context) =>
-      townSight(entityId, townOwner(context.previousState, entityId), context, [buildingId]),
+      townSight(entityId, townOwner(context.previousState, entityId), context, {
+        alsoBuilt: [buildingId]
+      }),
     'fact.player.turn.ended': townSightsAsTurnStarts(playerAfter),
     'fact.turn.ended': townSightsAsTurnStarts(firstPlayer)
   },
