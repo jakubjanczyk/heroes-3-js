@@ -200,6 +200,84 @@ function createTargetMarker(tile, className, { makeElement, map, origin }) {
   return target
 }
 
+const previousRenderByContainer = new WeakMap()
+
+function sameTile(a, b) {
+  return Boolean(a && b && a.x === b.x && a.y === b.y)
+}
+
+function isOneStepAhead(previousPath, nextPath) {
+  if (!Array.isArray(previousPath) || previousPath.length !== nextPath.length + 1) {
+    return false
+  }
+  for (let i = 0; i < nextPath.length; i += 1) {
+    if (!sameTile(previousPath[i + 1], nextPath[i])) {
+      return false
+    }
+  }
+  return true
+}
+
+function updateSegmentClasses(svg, segmentCount, maxAffordableSteps) {
+  const children = svg.children
+  for (let i = 0; i < segmentCount; i += 1) {
+    const node = children[i]
+    if (!node) break
+    const base = node.tagName === 'path' ? 'path-preview-corner' : 'path-preview-dash'
+    setClass(node, classWithOverLimit(base, i + 1 > maxAffordableSteps))
+  }
+  const target = children[segmentCount]
+  if (!target?.children) return
+  const targetClass = classWithOverLimit(
+    'path-preview-target-line',
+    segmentCount + 1 > maxAffordableSteps
+  )
+  for (const line of target.children) {
+    setClass(line, targetClass)
+  }
+}
+
+function isSamePath(a, b) {
+  if (!Array.isArray(a) || a.length !== b.length) {
+    return false
+  }
+  for (let i = 0; i < b.length; i += 1) {
+    if (!sameTile(a[i], b[i])) {
+      return false
+    }
+  }
+  return true
+}
+
+function tryAdvanceExistingPreview(container, { path, effectiveTarget, maxAffordableSteps }) {
+  const prev = previousRenderByContainer.get(container)
+  if (!prev || prev.svg.parentNode !== container || !sameTile(prev.targetTile, effectiveTarget)) {
+    return false
+  }
+  const same = isSamePath(prev.path, path)
+  const stepped = !same && isOneStepAhead(prev.path, path)
+  if (!same && !stepped) {
+    return false
+  }
+  if (stepped && prev.path.length >= 3 && prev.svg.firstElementChild) {
+    prev.svg.firstElementChild.remove()
+  }
+  const segmentCount = Math.max(0, path.length - 2)
+  const expectedAffordable = stepped ? prev.maxAffordableSteps - 1 : prev.maxAffordableSteps
+  const prevRemainingOver = prev.path.length - 1 > prev.maxAffordableSteps
+  const nextRemainingOver = path.length - 1 > maxAffordableSteps
+  if (expectedAffordable !== maxAffordableSteps || prevRemainingOver !== nextRemainingOver) {
+    updateSegmentClasses(prev.svg, segmentCount, maxAffordableSteps)
+  }
+  previousRenderByContainer.set(container, {
+    svg: prev.svg,
+    path: path.slice(),
+    targetTile: effectiveTarget,
+    maxAffordableSteps
+  })
+  return true
+}
+
 export function renderPathPreviewLayer({
   container,
   map,
@@ -208,24 +286,30 @@ export function renderPathPreviewLayer({
   maxAffordableSteps = Number.POSITIVE_INFINITY,
   createElement
 }) {
-  const makeElement = getLayerElementFactory(createElement)
-  clearLayerContainer(container)
-
   const effectiveTarget = targetTile ?? (path && path.length > 0 ? path[path.length - 1] : null)
   const hasPath = Array.isArray(path) && path.length >= 2
-  const isTargetOverLimit = hasPath && path.length - 1 > maxAffordableSteps
 
   if (!hasPath && !effectiveTarget) {
+    previousRenderByContainer.delete(container)
+    clearLayerContainer(container)
     return
   }
 
-  const width = container.clientWidth ?? 0
-  const height = container.clientHeight ?? 0
-  const origin = getMapCenteredOrigin({ width, height, map })
+  if (
+    hasPath &&
+    tryAdvanceExistingPreview(container, { path, effectiveTarget, maxAffordableSteps })
+  ) {
+    return
+  }
+
+  const makeElement = getLayerElementFactory(createElement)
+  clearLayerContainer(container)
+
+  const isTargetOverLimit = hasPath && path.length - 1 > maxAffordableSteps
+  const origin = getMapCenteredOrigin()
   const dashLength = getDashLength(map)
   const svg = createSvgNode(makeElement, 'svg')
   setClass(svg, 'path-preview-svg')
-  setAttr(svg, 'viewBox', `0 0 ${width} ${height}`)
 
   const segment = { makeElement, map, origin, dashLength, maxAffordableSteps }
   if (hasPath) {
@@ -238,4 +322,10 @@ export function renderPathPreviewLayer({
   }
 
   container.appendChild(svg)
+  previousRenderByContainer.set(container, {
+    svg,
+    path: hasPath ? path.slice() : null,
+    targetTile: effectiveTarget,
+    maxAffordableSteps
+  })
 }
