@@ -8,6 +8,7 @@
     user-select: none;
     -webkit-tap-highlight-color: transparent;
     aspect-ratio: var(--minimap-map-width, 1) / var(--minimap-map-height, 1);
+    contain: layout style paint;
   }
 
   & .minimap__terrain,
@@ -31,10 +32,12 @@
   }
 
   & .minimap__viewport {
-    inset-inline-start: var(--minimap-viewport-left, 0%);
-    inset-block-start: var(--minimap-viewport-top, 0%);
+    inset-inline-start: 0;
+    inset-block-start: 0;
     inline-size: var(--minimap-viewport-width, 0%);
     block-size: var(--minimap-viewport-height, 0%);
+    translate: var(--minimap-viewport-x, 0%) var(--minimap-viewport-y, 0%);
+    will-change: translate;
     border: 1px solid white;
   }
 

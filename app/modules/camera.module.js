@@ -40,7 +40,31 @@ export const registerCameraModule = defineModule(
     let camera = null
     let map = null
     let detachCameraInput = null
+    let resizeObserver = null
+    let cachedViewportSize = null
     let isAiming = false
+
+    function readViewportSize() {
+      if (cachedViewportSize && cachedViewportSize.width > 0 && cachedViewportSize.height > 0) {
+        return cachedViewportSize
+      }
+      const width = viewport?.clientWidth ?? 0
+      const height = viewport?.clientHeight ?? 0
+      if (width > 0 && height > 0 && resizeObserver) {
+        cachedViewportSize = { width, height }
+      }
+      return { width, height }
+    }
+
+    if (viewport && typeof env.window?.ResizeObserver === 'function') {
+      resizeObserver = new env.window.ResizeObserver((entries) => {
+        const rect = entries[entries.length - 1]?.contentRect
+        if (rect && rect.width > 0 && rect.height > 0) {
+          cachedViewportSize = { width: Math.round(rect.width), height: Math.round(rect.height) }
+        }
+      })
+      resizeObserver.observe(viewport)
+    }
 
     function stopAiming() {
       if (isAiming) {
@@ -91,10 +115,7 @@ export const registerCameraModule = defineModule(
 
       emit(APP_UI_CAMERA_UPDATED, {
         offset,
-        viewportSize: {
-          width: viewport?.clientWidth ?? 0,
-          height: viewport?.clientHeight ?? 0
-        }
+        viewportSize: readViewportSize()
       })
     }
 
@@ -117,6 +138,7 @@ export const registerCameraModule = defineModule(
           type: APP_FACT_WORLD_READY,
           handler: (event) => {
             isAiming = false
+            cachedViewportSize = null
             const world = event.detail
             map = world.map
 
@@ -126,7 +148,8 @@ export const registerCameraModule = defineModule(
 
             camera = createCamera({
               viewport,
-              map
+              map,
+              getViewportSize: resizeObserver ? readViewportSize : null
             })
 
             emitWorldMotionUpdated({
@@ -273,6 +296,7 @@ export const registerCameraModule = defineModule(
         ? [{ target: env.window, type: 'keydown', handler: onKeyDown }]
         : [],
       dispose: () => {
+        resizeObserver?.disconnect()
         detachCameraInput?.()
       }
     }

@@ -16,19 +16,24 @@ const props = {
 
 function mapRule({ pose, stature, id }, style) {
   const unit = `.entity--monster[data-sprite="${id.toLowerCase()}"][data-nearby]`
-  const selector = `${unit}::before`
-  if (pose === 'watch') return `@container style(--pose: 7){${selector}{${style}}}`
-  return `${selector}{width:40px;height:48px;scale:calc(40 * var(--stature,1) / ${stature});${style}}
- @media(prefers-reduced-motion:no-preference){:not(.entity-layer) > ${unit}{animation:creature-watch 5.3s steps(1) infinite;animation-delay:var(--watch-delay,0s)}}`
+  if (pose === 'watch') {
+    return `:not(.entity-layer) > ${unit}::after{content:"";position:absolute;pointer-events:none;bottom:-5px;left:50%;translate:-50% 0;transform-origin:bottom;width:40px;height:48px;scale:calc(40 * var(--stature,1) / ${stature});opacity:0;${style}}
+ @media(prefers-reduced-motion:no-preference){:not(.entity-layer) > ${unit}::before{animation:creature-watch-hide 5.3s steps(1) infinite;animation-delay:var(--watch-delay,0s)}:not(.entity-layer) > ${unit}::after{animation:creature-watch-show 5.3s steps(1) infinite;animation-delay:var(--watch-delay,0s)}}`
+  }
+  return `${unit}::before{width:40px;height:48px;scale:calc(40 * var(--stature,1) / ${stature});${style}}`
+}
+
+function unitBox(id, vertical) {
+  if (id !== 'COURT') return 'background-repeat:no-repeat'
+  return vertical
+    ? 'background-position-y:-0.5px;background-size:2px calc(100% + 1px);background-repeat:no-repeat'
+    : 'background-position-x:-0.5px;background-size:calc(100% + 1px) 2px;background-repeat:no-repeat'
 }
 
 export function unitRule(piece, background) {
   const { id, pose, width, ready, vertical, drawing } = piece
   const artWidth = drawing?.[0] ?? width
-  const box = vertical
-    ? 'background-position-y:-0.5px;background-size:2px calc(100% + 1px);background-repeat:no-repeat'
-    : 'background-position-x:-0.5px;background-size:calc(100% + 1px) 2px;background-repeat:no-repeat'
-  const style = `background:${background};${box}`
+  const style = `background:${background};${unitBox(id, vertical)}`
   if (pose === 'prop') return `${props[id]}{${style}}`
   if (pose === 'map' || pose === 'watch') return mapRule(piece, style)
   const unit = `:root [data-creature-art="${id.toLowerCase()}"]`
