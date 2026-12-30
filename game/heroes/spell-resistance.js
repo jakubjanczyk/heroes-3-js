@@ -1,10 +1,5 @@
-import { spellTargetSide } from './battle-spells.js'
 import { fightsFor } from './battle-stats.js'
 import { getHexNeighbours, getOccupiedHexes, isSameHex } from './battlefield.js'
-
-// Every damage spell and every spell that goes on enemy stacks is hostile; Dispel isn't.
-export const isResistible = (spell) =>
-  Boolean(spell?.damage) || (Boolean(spell?.lasting) && spellTargetSide(spell) !== 'own')
 
 const areNextTo = (stack, other) => {
   const around = getOccupiedHexes(stack).flatMap((hex) =>

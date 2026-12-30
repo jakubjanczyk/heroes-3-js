@@ -1642,7 +1642,7 @@ See `docs/notes/2026-12-30-battle-spells-as-data.md`.
 
 Each battle spell with its own way of working is a special case in the code: `canCastInBattle` and `spellTargetSide` list the effects one by one, the battle module branches on them to pick targets, plan the cast and build its fact (`castEarthquake` beside `castSpell`, Teleport's destination, Sacrifice's raised stack), and the cast fact is replayed through another branch per effect (`castSpellOn`, the Earthquake's `wallHits`).
 In two parts:
-- [ ] 9.8.1 Casting, saving and replaying: each spell effect (damage, lasting, removing, healing, Teleport, Clone, Sacrifice, Earthquake) has one entry for who it can go on and one for what its cast does: how it is planned, what its fact holds and how the fact changes the battle. The battle module asks them instead of branching on the spell, and old saves replay as before
+- [x] 9.8.1 Casting, saving and replaying: each spell effect (damage, lasting, removing, healing, Teleport, Clone, Sacrifice, Earthquake) has one entry for who it can go on and one for what its cast does: how it is planned, what its fact holds and how the fact changes the battle. The battle module asks them instead of branching on the spell, and old saves replay as before
 - [ ] 9.8.2 Aiming and the computer: each effect says what it needs aimed (nothing, a stack, a hex, a stack and a hex) and how the computer weighs it; the battle screen, the spell book and the battle AI ask it. A new spell of an existing effect then needs only its entry in `game/data/spells.json`, a new effect only its entries
 
 ### 9.9 Faster Battle Drawing
