@@ -4,7 +4,7 @@ import { calendarDateOfTurn } from '../calendar.js'
 import { describeCreatureGrowth } from '../creature-growth.js'
 import { isDwelling, isTown } from '../entity-kinds.js'
 import { flaggedDwellingCountsByCreature } from '../map-dwellings.js'
-import { monthOfTurn, SPECIAL_WEEK_GROWTH, specialWeekCreature } from '../special-weeks.js'
+import { creaturesAtWeekStart, weekNameOfTurn } from '../special-weeks.js'
 import { startingBuildingsOf, townBuildingsCatalogue } from '../town-buildings.js'
 import { hasCreatures } from '../town-garrison.js'
 import { dailyIncomeOfTown, weeklyInterestOfTown } from '../town-income.js'
@@ -33,53 +33,23 @@ function weeklyGrowthOf(town, definitions, mapDwellings) {
   })
 }
 
-// A creature's week adds to its dwelling only while the dwelling makes that very creature.
-function withSpecialWeek(tiers, weekCreature) {
-  return tiers.map((tier) =>
-    tier ? tier.growth + (tier.creature === weekCreature ? SPECIAL_WEEK_GROWTH : 0) : 0
-  )
-}
-
 // Every town's dwellings, neutral towns' too, add a week of creatures at the start of each week,
 // on top of those left unbought.
-function growCreatures(town, definitions, mapDwellings, weekCreature = null) {
-  const growth = withSpecialWeek(weeklyGrowthOf(town, definitions, mapDwellings), weekCreature)
-  return { available: growth.map((amount, index) => (town.available[index] ?? 0) + amount) }
-}
-
-function isOfMonthCreature(creature, month, monsters) {
-  return (
-    creature === month.creature ||
-    creature === monsters?.[month.creature]?.upgradesTo ||
-    monsters?.[creature]?.upgradesTo === month.creature
-  )
-}
-
-// The Plague halves what was left and adds no growth; a creature's month doubles its dwellings
-// once the week's growth is in, whether or not they are upgraded.
-function growCreaturesInMonth(town, definitions, mapDwellings, month) {
-  if (month?.kind === 'plague') {
-    return { available: town.available.map((count) => Math.floor((count ?? 0) / 2)) }
-  }
-  const grown = growCreatures(town, definitions, mapDwellings)
-  if (month?.kind !== 'creature-month') {
-    return grown
-  }
+function growCreatures(town, definitions, mapDwellings, weekName = null) {
   const tiers = weeklyGrowthOf(town, definitions, mapDwellings)
   return {
-    available: grown.available.map((count, index) =>
-      isOfMonthCreature(tiers[index]?.creature, month, definitions?.monsters) ? count * 2 : count
+    available: tiers.map((tier, index) =>
+      creaturesAtWeekStart(
+        weekName,
+        {
+          creature: tier?.creature,
+          growth: tier?.growth ?? 0,
+          left: town.available[index] ?? 0
+        },
+        definitions?.monsters
+      )
     )
   }
-}
-
-function growCreaturesInWeek(town, definitions, mapDwellings, previousState, turnNumber) {
-  const month = monthOfTurn(previousState.weekName, turnNumber)
-  if (calendarDateOfTurn(turnNumber).week === 1) {
-    return growCreaturesInMonth(town, definitions, mapDwellings, month)
-  }
-  const weekCreature = specialWeekCreature(previousState.weekName, turnNumber)
-  return growCreatures(town, definitions, mapDwellings, weekCreature)
 }
 
 // Days without a town, per player: 0 when they lose their last one, then one more at the end of
@@ -167,6 +137,7 @@ function recruitCreatures(towns, { entityId, tier, count, source }) {
 function endTurn(towns, { turnNumber }, { definitions, previousState }) {
   const isNewWeek = calendarDateOfTurn(turnNumber).day === 1
   const mapDwellings = Object.values(previousState.dwellings ?? {})
+  const weekName = weekNameOfTurn(previousState.weekName, turnNumber)
   const byId = Object.fromEntries(
     Object.entries(towns.byId).map(([townId, town]) => [
       townId,
@@ -175,7 +146,7 @@ function endTurn(towns, { turnNumber }, { definitions, previousState }) {
         builtToday: false,
         ...(isNewWeek
           ? {
-              ...growCreaturesInWeek(town, definitions, mapDwellings, previousState, turnNumber),
+              ...growCreatures(town, definitions, mapDwellings, weekName),
               producedThisWeek: null,
               portal: null
             }

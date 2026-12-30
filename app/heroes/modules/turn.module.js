@@ -1,5 +1,5 @@
 import { rollMonthGroups } from '../../../game/heroes/month-groups.js'
-import { isMonthName, rollWeekName, weekNameMessage } from '../../../game/heroes/special-weeks.js'
+import { rollWeekName, startsMonth, weekNameMessage } from '../../../game/heroes/special-weeks.js'
 import {
   decideMaxMovementPoints,
   decideNewDay,
@@ -55,9 +55,9 @@ export const registerTurnModule = defineModule(
     let moveStartedAt = 0
     let suppressEndTurnUntil = 0
 
-    function monthGroupFacts(month, turnNumber) {
+    function monthGroupFacts(weekName, turnNumber) {
       const entities = rollMonthGroups({
-        month,
+        weekName,
         turnNumber,
         map,
         isTaken: (tile) =>
@@ -79,7 +79,11 @@ export const registerTurnModule = defineModule(
 
     function startNewDay() {
       const newDay = decideNewDay(state.get(), { definitions })
-      const weekName = rollWeekName(newDay.turnNumber, { definitions, random: weekRandom })
+      const weekName = rollWeekName(newDay.turnNumber, {
+        definitions,
+        towns: Object.values(state.get().towns.byId),
+        random: weekRandom
+      })
       emitAll([
         ...(weekName ? [{ type: APP_FACT_WEEK_NAMED, detail: weekName }] : []),
         { type: APP_FACT_TURN_ENDED, detail: { turnNumber: newDay.turnNumber } },
@@ -93,7 +97,7 @@ export const registerTurnModule = defineModule(
 
       if (weekName) {
         emit(APP_UI_NOTICE_OPENED, {
-          title: isMonthName(weekName) ? 'New month' : 'New week',
+          title: startsMonth(weekName) ? 'New month' : 'New week',
           message: weekNameMessage(weekName, definitions.monsters)
         })
       }
