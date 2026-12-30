@@ -1314,6 +1314,11 @@ In eleven parts. See `docs/notes/2026-12-26-boats.md`.
 - [ ] 7.10.8 Shipwreck and Derelict Ship (7.13)
 - [ ] 7.10.9 The Whirlpool (7.9)
 - [ ] 7.10.10 Summon Boat, Scuttle Boat and Water Walk (4.8.8); no landing on a hole and no digging at sea (7.11.2)
+  - In four parts, see `docs/notes/2026-12-30-boat-spells.md`:
+  - [ ] 7.10.10a Summon Boat: an empty boat comes to the water beside the hero, or a new one at Advanced Water Magic
+  - [ ] 7.10.10b Scuttle Boat, and both spells from the Sea Captain's Hat
+  - [ ] 7.10.10c Water Walk
+  - [ ] 7.10.10d No landing on a hole, no digging at sea
 - [ ] 7.10.11 Computer players sail (8.4), and flag the map's Shipyards
 
 ---
