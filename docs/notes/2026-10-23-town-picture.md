@@ -7,7 +7,7 @@ Roadmap 6.3.5: the town screen's picture draws the buildings the town has, and t
 - **What is drawn.** Only buildings that stand. Some replace the one before them: Village, Town, City Hall and Capitol; Fort, Citadel and Castle; Mage Guild levels; a dwelling and its upgrade. Others are drawn beside their base: the Brotherhood of the Sword by the Tavern, the Resource Silo by the Marketplace, the Lighthouse by the Shipyard, the Griffin Bastion around the Griffin Tower.
 - **Where.** Each faction places its buildings on an 800x374 background.
 - **Hover.** The building under the mouse gets a bright outline, its shape only, and its name shows in the town screen's own status bar, between the panel and the resource bar.
-- **Left click.** The hall opens the Hall, the fort the Fort window, a dwelling or its horde building the dwelling's recruit window (the upgraded creature chosen). The Tavern, Marketplace, Mage Guild, Blacksmith and Shipyard open their screens; the Brotherhood, Lighthouse and Stables show their description.
+- **Left click.** The hall opens the Hall, the fort the Fort window, a dwelling or its horde building the dwelling's recruit window (the upgraded creature chosen). The Tavern, Marketplace, Mage Guild, Blacksmith and Shipyard open their screens, and the Brotherhood of the Sword the Tavern's. A building with no screen of its own shows its description; see `2026-12-03-town-picture-building-clicks.md`.
 - **Right click.** A window with the building's picture, name and description. A building just built fades in.
 
 ## What we do
@@ -20,7 +20,6 @@ Roadmap 6.3.5: the town screen's picture draws the buildings the town has, and t
 
 ## Not yet
 
-- Clicking the other buildings: their screens don't exist yet, so clicking them does nothing. The Blacksmith opens its war machine's recruit window (5.11.6).
 - Fade in a building just built.
 - Add artwork for the remaining factions. Buildings without drawings still use placeholders.
 

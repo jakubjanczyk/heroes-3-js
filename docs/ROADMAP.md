@@ -923,7 +923,7 @@ Stages, one PR each, done in this order:
 - [x] Clicking the Mage Guild opens its screen (4.8.2.1)
 - [x] Clicking the Blacksmith opens its war machine's recruit window (5.11.6)
 - [x] Clicking the Shipyard opens its window (7.10.4a)
-- [ ] Clicking the other buildings opens their screens as they come: Marketplace and Resource Silo; the Brotherhood, Lighthouse and Stables show their description (moved to the work order, 69c)
+- [x] Clicking the Brotherhood of the Sword opens the tavern window; a building with no screen of its own (Resource Silo, Lighthouse, Stables, the Grail buildings) shows its description. See `docs/notes/2026-12-03-town-picture-building-clicks.md`
 - [x] Right-click info on a building (6.1.1)
 - [ ] A building just built fades in, as in H3
 

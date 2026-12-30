@@ -1,30 +1,37 @@
 # Clicking the other buildings on the town picture (6.3.5)
 
-Builds on `docs/notes/2026-10-23-town-picture.md`. Today clicking a building with no screen of its own (Brotherhood of the Sword, Stables, Lighthouse, Resource Silo, Shipyard, Grail buildings, Rampart's Treasury...) does nothing.
+Roadmap 6.3.5, work order 69c. Built 2026-12-30. Builds on `2026-10-23-town-picture.md`. A click on a building with no screen of its own shows its description.
 
 ## Rules, as checked
 
-- A click on a building first tries the building's own screen (Hall, Fort window, recruit window, Tavern, Mage Guild, Blacksmith, Marketplace, Mystic Pond). Any building with none shows an info window: its description with its picture, closed with OK. Checked against the game's town screen code in the open-source engine (`buildingClicked` falls back to the building's description) and the existing note (2026-10-23, "the Brotherhood, Lighthouse and Stables show their description").
-- The Shipyard opens the shipyard window, or "Cannot build another boat" when one is waiting; built with 7.10.4a (`2026-12-26-boats.md`).
-- A building built over another tries the base building's screen first: in the engine the Brotherhood of the Sword upgrades the Tavern, so a click on it opens the Tavern window. The existing note says it shows its description. **Open question** (see below).
-- The Resource Silo does not upgrade the Marketplace in the engine's data (it only requires it), so it shows its description, not the trading window. The roadmap line "Marketplace and Resource Silo open their screens" is read as the Marketplace only.
+Checked against an open-source engine's town screen code and faction configs, the Heroes 3 wiki's raw page source (`Translation_Data/BldgSpec.txt`, its copy of the Restoration of Erathia manual, Brotherhood of the Sword) and one web search.
+
+- **A click** on a building shows "a menu appropriate to each building" (manual, Town View). A building without a screen shows a message with its description and its picture, closed with OK (engine only; the manual doesn't name these buildings).
+- **Which ones**, of those we have: the Resource Silo and the Grail building in every town, and
+  - Castle: Stables, Lighthouse, Brotherhood of the Sword (see below)
+  - Rampart: Treasury
+  - Tower: Library, Wall of Knowledge, Lookout Tower
+  - Inferno: Order of Fire, Brimstone Stormclouds
+  - Necropolis: Necromancy Amplifier, Cover of Darkness
+  - Dungeon: Mana Vortex, Academy of Battle Scholars
+  - Stronghold: Hall of Valhalla, Escape Tunnel
+  - Fortress: Glyphs of Fear, Blood Obelisk, Cage of Warlords
+- **The texts** are the buildings' descriptions, already in `game/data/towns.json` for the right-click popup. The wiki's `BldgSpec.txt` has them.
+- **A building that upgrades another** opens the other's screen (engine only):
+  - The Brotherhood of the Sword upgrades the Tavern (manual: "This Tavern upgrade gives a +2 morale bonus"; engine config), so a click opens the Tavern window.
+  - The Resource Silo: the manual calls it "an upgrade to the marketplace", but the engine's config only makes it require one, so there it shows its description.
+
+Not confirmed in the game: what a click on the Brotherhood and on the Resource Silo opens. The web search found nothing on it.
 
 ## Decided
 
-- One rule, no per-building list: `openedBy` in `game/heroes/town-picture.js:50` returns `{ opens: 'message', message: <description> }` when nothing else matches and the building has a description. A new building then needs data only.
-- The window is the same message window the Mystic Pond uses (`data-town-message`, `app/heroes/modules/town-screen-view.module.js:213`), so no new event or module.
-- The building's picture in the window waits for sprites (10.1), as in the Hall and popups.
+- One rule instead of a list of buildings: when nothing else matches and the building has a description, a click opens it as a message. A new building needs data only.
+- The Mystic Pond's message window is used as it is; it already shows the building's picture, or a stand-in where there is no art yet.
+- The Brotherhood of the Sword opens the Tavern window, and the Resource Silo shows its description.
+- The Brotherhood has no `upgrades: 'TAVERN'` in the data: `buildingsInEffect` would then take the Tavern off the picture and drop its morale.
+- A building without a description still does nothing.
 
 ## Left for later
 
 - A building just built fades in (6.3.5, own part).
-
-## For the build
-
-- Rules: `game/heroes/town-picture.js` (`openedBy`, `OPENED_BY_ID`, lines 43-70; the comment at 43 lists what opens what and must be updated).
-- View: `app/heroes/modules/town-screen-view.module.js:198-216` (`renderBuilding`), and the click handler around line 390-400.
-- Tests: `tests/behavior/behavior.town-picture.test.js`, `describe('clicking')` at line 251; helpers `readTownMessage` (`tests/behavior/town-screen.utils.js:204`). Build towns with `aScenario()`/town builders and test definitions, not real entries.
-
-## Open questions
-
-- Brotherhood of the Sword: open the Tavern window (engine) or show its description (our earlier note)?
+- Real pictures (10.1).
