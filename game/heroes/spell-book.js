@@ -79,17 +79,18 @@ function schoolSkillLevel(hero, school) {
 }
 
 // A spell of several schools is cast with the best of the hero's skills in them.
-export function spellSkillLevel(hero, spell) {
+export function spellSkillLevel(hero, spell, definitions) {
   return Math.max(0, ...(spell.schools ?? []).map((school) => schoolSkillLevel(hero, school)))
 }
 
-export const castsOnAllStacks = (hero, spell) =>
+export const castsOnAllStacks = (hero, spell, definitions) =>
   Boolean(spell?.targets) ||
   Boolean(spell?.earthquake) ||
-  (Boolean(castRuleOf(spell)?.allAtExpert) && spellSkillLevel(hero, spell) === SKILL_LEVELS.EXPERT)
+  (Boolean(castRuleOf(spell)?.allAtExpert) &&
+    spellSkillLevel(hero, spell, definitions) === SKILL_LEVELS.EXPERT)
 
-export function spellCost(hero, spell, costChange = 0) {
-  const cost = spell.costs?.[spellSkillLevel(hero, spell)] ?? spell.costs?.[0] ?? 0
+export function spellCost(hero, spell, definitions, costChange = 0) {
+  const cost = spell.costs?.[spellSkillLevel(hero, spell, definitions)] ?? spell.costs?.[0] ?? 0
   return Math.max(0, cost + costChange)
 }
 
@@ -117,7 +118,7 @@ export function spellDamage({ hero, spell, definitions }) {
   const power = powerOf(hero, definitions)
   const { base, perPower } = spell.damage
   const raisedBySorcery = raiseByPercent(
-    base[spellSkillLevel(hero, spell)] + perPower * power,
+    base[spellSkillLevel(hero, spell, definitions)] + perPower * power,
     sorceryPercentOf(hero, definitions)
   )
   const raisedBySpecialty = raiseByPercent(
@@ -131,7 +132,10 @@ export const healingAt = (spell, { skillLevel, power }) =>
   spell.heals.base[skillLevel] + spell.heals.perPower * power
 
 export const spellHealing = ({ hero, spell, definitions }) =>
-  healingAt(spell, { skillLevel: spellSkillLevel(hero, spell), power: powerOf(hero, definitions) })
+  healingAt(spell, {
+    skillLevel: spellSkillLevel(hero, spell, definitions),
+    power: powerOf(hero, definitions)
+  })
 
 // Each effect's value at the hero's skill level, for as many rounds as the hero's Power, or no
 // rounds for a spell that lasts until the battle ends. One that ends on the stack's turn in the
@@ -144,7 +148,7 @@ function lastingRounds({ untilBattleEnds, untilOwnTurn, untilOwnAttack }, power)
 }
 
 export function sacrificeHealing({ hero, spell, definitions, sacrificed }) {
-  const extra = spell.sacrifices.healthPerCreature[spellSkillLevel(hero, spell)]
+  const extra = spell.sacrifices.healthPerCreature[spellSkillLevel(hero, spell, definitions)]
   return (powerOf(hero, definitions) + sacrificed.health + extra) * sacrificed.count
 }
 
@@ -163,7 +167,7 @@ export function lastingAt(spell, { skillLevel, power, sorceryPercent = 0, orbPer
 
 export const spellLasting = ({ hero, spell, definitions }) =>
   lastingAt(spell, {
-    skillLevel: spellSkillLevel(hero, spell),
+    skillLevel: spellSkillLevel(hero, spell, definitions),
     power: powerOf(hero, definitions),
     sorceryPercent: sorceryPercentOf(hero, definitions),
     orbPercent: orbPercentOf(hero, spell, definitions)
@@ -172,7 +176,8 @@ export const spellLasting = ({ hero, spell, definitions }) =>
 function healthLimit({ hero, spell, definitions }) {
   const limit = spell.lasting?.healthLimit
   return limit
-    ? limit.base[spellSkillLevel(hero, spell)] + limit.perPower * powerOf(hero, definitions)
+    ? limit.base[spellSkillLevel(hero, spell, definitions)] +
+        limit.perPower * powerOf(hero, definitions)
     : null
 }
 
@@ -192,7 +197,7 @@ function healthLimitByTier({ hero, spell, definitions }, spellId) {
 
 export function battleSpellTargeting({ hero, spell, definitions }) {
   const spellId = spellIdOf(spell, definitions)
-  return spellTargeting(spell, spellSkillLevel(hero, spell), {
+  return spellTargeting(spell, spellSkillLevel(hero, spell, definitions), {
     healthBelowByTier: healthLimitByTier({ hero, spell, definitions }, spellId),
     spellId
   })
@@ -215,9 +220,9 @@ function compareSpells(a, b) {
 }
 
 function describeSpell(id, spell, { hero, spellPoints, definitions, extraCost }) {
-  const skillLevel = spellSkillLevel(hero, spell)
+  const skillLevel = spellSkillLevel(hero, spell, definitions)
   const levelName = SPELL_LEVEL_NAMES[spell.level] ?? ''
-  const cost = spellCost(hero, spell, extraCost)
+  const cost = spellCost(hero, spell, definitions, extraCost)
   const description = spell.descriptions?.[skillLevel] ?? { title: spell.name, text: '' }
   return {
     id,

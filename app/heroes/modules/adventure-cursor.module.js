@@ -54,7 +54,7 @@ export const registerAdventureCursorModule = defineModule(
     let tileCursor = ADVENTURE_CURSOR.ARROW
     let scrollDirection = null
     let isTownSelected = false
-    let spells = {}
+    let definitions = {}
     let aim = null
 
     function aimCursor() {
@@ -62,7 +62,8 @@ export const registerAdventureCursorModule = defineModule(
       const target = dimensionDoorTargetAt({
         state: state.get(),
         hero,
-        spell: spells[aim.spellId],
+        spell: definitions.spells?.[aim.spellId],
+        definitions,
         map,
         isTaken: heroRoutes.isTaken,
         tile: hoveredTile
@@ -170,7 +171,7 @@ export const registerAdventureCursorModule = defineModule(
             mapObjects.onWorldReady(event.detail)
             heroRoutes.onWorldReady(event.detail)
             routePlanner = heroRoutes.createMovementSystem()
-            spells = event.detail.definitions?.spells ?? {}
+            definitions = event.detail.definitions ?? {}
             aim = null
             isTownSelected = false
             map = event.detail.map

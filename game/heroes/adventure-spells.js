@@ -41,14 +41,16 @@ export function refusalAtSea(state, heroId, spell) {
 }
 
 // The hero's flight for the rest of the day, with the penalty of the level they cast it at.
-export function flightOf(hero, spell) {
-  return spell?.fly ? { penalty: spell.fly.penalty[spellSkillLevel(hero, spell)] } : null
+export function flightOf(hero, spell, definitions) {
+  return spell?.fly
+    ? { penalty: spell.fly.penalty[spellSkillLevel(hero, spell, definitions)] }
+    : null
 }
 
 export const aimsAtTile = (spell) => Boolean(spell?.dimensionDoor)
 
-function townPortalAt(hero, spell) {
-  const level = spellSkillLevel(hero, spell)
+function townPortalAt(hero, spell, definitions) {
+  const level = spellSkillLevel(hero, spell, definitions)
   return {
     choosesTown: spell.townPortal.choosesTown[level],
     movementPoints: spell.townPortal.movementPoints[level]
@@ -71,8 +73,8 @@ const hasNoHeroIn = (state) => (town) => !heroIdAt(state, town.tile)
 
 // `towns` are the caster's player's, each with its id and entrance tile. The outcome is a failure
 // message, the towns to choose from, or the town the hero goes to.
-export function decideTownPortal({ state, hero, spell, towns }) {
-  const { choosesTown, movementPoints } = townPortalAt(hero, spell)
+export function decideTownPortal({ state, hero, spell, definitions, towns }) {
+  const { choosesTown, movementPoints } = townPortalAt(hero, spell, definitions)
   if ((heroMovementPoints(state, hero.id)?.value ?? 0) < movementPoints) {
     return { failure: TOO_TIRED_TEXT }
   }
@@ -92,16 +94,16 @@ export function decideTownPortal({ state, hero, spell, towns }) {
 }
 
 // The town the player picked in the window, if it can still be gone to.
-export function decideTownPortalTo({ state, hero, spell, towns, townId }) {
-  const outcome = decideTownPortal({ state, hero, spell, towns })
+export function decideTownPortalTo({ state, hero, spell, definitions, towns, townId }) {
+  const outcome = decideTownPortal({ state, hero, spell, definitions, towns })
   const destination = outcome.choices?.find((town) => town.id === townId)
   return destination
-    ? { destination, movementPoints: townPortalAt(hero, spell).movementPoints }
+    ? { destination, movementPoints: townPortalAt(hero, spell, definitions).movementPoints }
     : { failure: outcome.failure }
 }
 
-function dimensionDoorAt(hero, spell) {
-  const level = spellSkillLevel(hero, spell)
+function dimensionDoorAt(hero, spell, definitions) {
+  const level = spellSkillLevel(hero, spell, definitions)
   return {
     castsPerDay: spell.dimensionDoor.castsPerDay[level],
     movementPoints: spell.dimensionDoor.movementPoints[level],
@@ -110,12 +112,12 @@ function dimensionDoorAt(hero, spell) {
 }
 
 // Whether the hero can start aiming: a failure message, or nothing.
-export function decideDimensionDoor({ state, hero, spell, spellId }) {
+export function decideDimensionDoor({ state, hero, spell, spellId, definitions }) {
   if ((heroMovementPoints(state, hero.id)?.value ?? 0) <= 0) {
     return { failure: TOO_TIRED_TEXT }
   }
   const castsToday = hero.adventureCastsToday?.[spellId] ?? 0
-  if (castsToday >= dimensionDoorAt(hero, spell).castsPerDay) {
+  if (castsToday >= dimensionDoorAt(hero, spell, definitions).castsPerDay) {
     return { failure: notSkilledEnoughText(hero.name) }
   }
   return {}
@@ -127,8 +129,8 @@ const isInRange = (from, to, range) =>
 // What a Dimension Door aimed at `tile` does: nothing (the tile can't be picked), fails (from land
 // onto water, or from a boat onto land), or takes the hero there.
 // `isTaken(tile)` says whether a hero or an object stands on or blocks it.
-export function dimensionDoorTargetAt({ state, hero, spell, map, isTaken, tile }) {
-  const { range, movementPoints } = dimensionDoorAt(hero, spell)
+export function dimensionDoorTargetAt({ state, hero, spell, definitions, map, isTaken, tile }) {
+  const { range, movementPoints } = dimensionDoorAt(hero, spell, definitions)
   if (!map.inBounds(tile) || !isInRange(heroTile(state, hero.id), tile, range) || isTaken(tile)) {
     return null
   }
@@ -143,7 +145,7 @@ export function dimensionDoorTargetAt({ state, hero, spell, map, isTaken, tile }
 
 // A failure message (`isSpent` when the spell points are gone all the same), or the tile the boat
 // comes to, with no `boatId` when a new one is made.
-export function decideSummonBoat({ state, hero, spell, map, isFree, random }) {
+export function decideSummonBoat({ state, hero, spell, definitions, map, isFree, random }) {
   if (isAboard(state, hero.id)) {
     return { failure: alreadyInBoatText(hero.name) }
   }
@@ -151,7 +153,7 @@ export function decideSummonBoat({ state, hero, spell, map, isFree, random }) {
   if (!tile) {
     return { failure: NO_PLACE_FOR_BOAT_TEXT }
   }
-  const level = spellSkillLevel(hero, spell)
+  const level = spellSkillLevel(hero, spell, definitions)
   if (random() * 100 >= spell.summonBoat.chance[level]) {
     return { failure: summonBoatFailedText(hero.name), isSpent: true }
   }

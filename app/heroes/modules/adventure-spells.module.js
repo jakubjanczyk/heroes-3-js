@@ -93,7 +93,7 @@ export const registerAdventureSpellsModule = defineModule(
       if (!knownSpells(hero, definitions).includes(spellId) || !canCastOnMap(spell)) {
         return null
       }
-      return spellCost(hero, spell) > hero.spellPoints ? null : { hero, spell }
+      return spellCost(hero, spell, definitions) > hero.spellPoints ? null : { hero, spell }
     }
 
     function spendCast(hero, spellId, movementPoints, effect = {}) {
@@ -104,7 +104,7 @@ export const registerAdventureSpellsModule = defineModule(
           detail: {
             heroId: hero.id,
             spellId,
-            cost: spellCost(hero, definitions.spells[spellId]),
+            cost: spellCost(hero, definitions.spells[spellId], definitions),
             ...effect
           }
         },
@@ -120,7 +120,13 @@ export const registerAdventureSpellsModule = defineModule(
     }
 
     function startAiming(hero, spellId, spell) {
-      const { failure } = decideDimensionDoor({ state: state.get(), hero, spell, spellId })
+      const { failure } = decideDimensionDoor({
+        state: state.get(),
+        hero,
+        spell,
+        definitions,
+        spellId
+      })
       if (failure) {
         emit(APP_UI_NOTICE_OPENED, { title: null, message: failure })
         return
@@ -138,6 +144,7 @@ export const registerAdventureSpellsModule = defineModule(
         state: state.get(),
         hero,
         spell,
+        definitions,
         map,
         isTaken: heroRoutes.isTaken,
         tile
@@ -158,11 +165,11 @@ export const registerAdventureSpellsModule = defineModule(
 
     function castLastingSpell(hero, spellId, spell) {
       if (spell.fly) {
-        spendCast(hero, spellId, 0, { flight: flightOf(hero, spell) })
+        spendCast(hero, spellId, 0, { flight: flightOf(hero, spell, definitions) })
         // A route planned on foot is planned again in the air.
         emit(APP_FACT_PREVIEW_CLEARED, { heroId: hero.id })
       } else {
-        spendCast(hero, spellId, 0, { visions: visionsOf(hero, spell) })
+        spendCast(hero, spellId, 0, { visions: visionsOf(hero, spell, definitions) })
       }
     }
 
@@ -171,6 +178,7 @@ export const registerAdventureSpellsModule = defineModule(
         state: state.get(),
         hero,
         spell,
+        definitions,
         map,
         isFree: heroRoutes.isClear,
         random: summonBoatRandom
@@ -202,7 +210,14 @@ export const registerAdventureSpellsModule = defineModule(
 
     function castTownPortal(hero, spellId, spell, townId) {
       const decide = townId ? decideTownPortalTo : decideTownPortal
-      const outcome = decide({ state: state.get(), hero, spell, towns: townsOf(hero.id), townId })
+      const outcome = decide({
+        state: state.get(),
+        hero,
+        spell,
+        definitions,
+        towns: townsOf(hero.id),
+        townId
+      })
       if (outcome.failure) {
         emit(APP_UI_NOTICE_OPENED, { title: null, message: outcome.failure })
       } else if (outcome.choices) {
