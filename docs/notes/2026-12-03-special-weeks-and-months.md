@@ -39,7 +39,7 @@ Checked against the Heroes 3 wiki (`Growth`, section "Special Weeks & Months", a
 
 ## Left out
 
-- The Inferno Grail's week of the Imp (7.11, with Inferno).
+- The Inferno Grail's week of the Imp: built as 7.11.4c, see `2026-12-26-grail.md`.
 - Neutral towns growing half as fast: the engine does it, the wiki doesn't say; to be checked on its own.
 
 # 7.23 New wandering groups in a creature's month (done 2026-12-24)
@@ -49,7 +49,7 @@ Checked against the Heroes 3 wiki (`Growth`, section "Special Weeks & Months", a
 Checked against the Heroes 3 wiki's raw page source (`Growth`, "Special Weeks & Months"; `Wandering_creature`) and an open-source engine's new-turn code and creature data. "Engine only" and "wiki only" mark what one of them says alone. A web search found nothing more.
 
 - **On the first day of a creature's month**, "any free tile except water has a 0,5% chance for a title creature troop to appear" (wiki). The engine places one group per 200 free tiles instead, at random.
-- **No other month or week brings groups** (both; the Inferno Grail's month of the Imp waits for 7.11).
+- **No other month or week brings groups** (both; but for the Inferno Grail's week of the Imp, 7.11.4c).
 - **Free** (engine only): land that can be walked on, with nothing on it. The engine also leaves out tiles next to a wandering monster, and its comments say that is for its own AI.
 - **How many in a group**, by creature (wiki):
 
@@ -88,7 +88,7 @@ Checked against the Heroes 3 wiki's raw page source (`Growth`, "Special Weeks & 
 
 ## Left for later
 
-- The Inferno Grail's month of the Imp (7.11).
+- The Inferno Grail's groups of Imps: built as 7.11.4c, see `2026-12-26-grail.md`.
 
 ## Scenarios for 7.23
 
