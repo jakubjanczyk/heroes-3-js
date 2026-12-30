@@ -103,6 +103,8 @@ const SEA_NECKLACE = 'SEA_NECKLACE'
 const NECKLACE_POINTS_AT_SEA = 1000
 const STABLES = 'STABLES'
 const CRATE = 'CRATE'
+const REEF = 'REEF'
+const REEF_MESSAGE = 'Waves break over the reef.'
 
 const NAVIGATOR = 'Navigator'
 const LEVEL_10_EXPERIENCE = 14700
@@ -140,6 +142,12 @@ const gameDefinitions = {
       pickedUp: true,
       rewards: [{ type: 'resources', anyOf: ['WOOD_PILE'], amount: { min: 5, max: 5 } }],
       messages: { gives: 'You fish a crate out of the sea.' }
+    },
+    [REEF]: {
+      name: 'Reef',
+      footprint: [{ x: 1, y: 0 }],
+      visits: 'always',
+      messages: { gives: REEF_MESSAGE }
     },
     [STABLES]: {
       name: 'Stables',
@@ -327,7 +335,14 @@ describe('boats behavior', () => {
   describe('things on the water', () => {
     const STRAIGHT_STEP = 100
     const PICKUP_FADE_MS = 1000
+    const REEF_X = 2
     const aCrate = () => aBonusObject().withType(CRATE)
+    const WATER_AROUND_THE_REEF = ['gwwww', 'gwwww']
+    const aReefScenario = ({ rows = ['gwwww', 'ggggg'] } = {}) =>
+      aShoreScenario({
+        rows,
+        others: [aBonusObject().withType(REEF).at(REEF_X, 0)]
+      })
 
     test('given a pickup on the water next to a hero in a boat when they go to it then they take it from where they are', async () => {
       const { user } = await setupHeroAtSea(aShoreScenario({ others: [aCrate().at(2, 0)] }))
@@ -356,6 +371,37 @@ describe('boats behavior', () => {
       await clickTile(user, 1, 1)
 
       expectNoPreview()
+    })
+
+    test('given an object on the water when a hero in a boat goes to it then they sail onto it and visit it', async () => {
+      const { user } = await setupHeroAtSea(aReefScenario())
+
+      await confirmMove(user, REEF_X, 0)
+
+      expect(readMessage()).toBe(REEF_MESSAGE)
+      expectHeroAt(REEF_X, 0)
+      expectBoatAt(REEF_X, 0)
+    })
+
+    test('given a water tile an object on the water blocks when a hero in a boat is sent there then there is no route', async () => {
+      const { user } = await setupHeroAtSea(aReefScenario({ rows: WATER_AROUND_THE_REEF }))
+
+      await clickTile(user, REEF_X + 1, 0)
+
+      expectNoPreview()
+    })
+
+    test("given a hero who landed from an object's tile when they go back to the boat they left there then they board it", async () => {
+      const { user } = await setupHeroAtSea(aReefScenario())
+      await confirmMove(user, REEF_X, 0)
+      await closeInteractionModal(user)
+      await confirmMove(user, REEF_X, 1)
+      await endTurns(user, 1)
+
+      await confirmMove(user, REEF_X, 0)
+
+      expectHeroAt(REEF_X, 0)
+      expect(readOwnerFlags(getBoatEntity())).toEqual(['Red player flag'])
     })
   })
 

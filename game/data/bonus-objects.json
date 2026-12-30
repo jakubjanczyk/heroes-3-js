@@ -371,6 +371,19 @@
       "visited": "You've already seen all my maps laddy, now run along."
     }
   },
+  "SEA_CARTOGRAPHER": {
+    "name": "Cartographer",
+    "footprint": [{ "x": 1, "y": 0 }],
+    "visits": "oncePerPlayerOfKind",
+    "cost": { "GOLD_PILE": 1000 },
+    "asksFirst": true,
+    "reveals": { "terrain": "water" },
+    "messages": {
+      "offer": "You find an old fisherman who has the most detailed maps of the seas that you have ever seen.  Would you like to purchase a set of maps for 1000 gold?",
+      "tooPoor": "My maps cost 1000 gold, which you don't seem to have.  Please stop wasting my time.",
+      "visited": "You've already seen all my maps laddy, now run along."
+    }
+  },
   "COVER_OF_DARKNESS": {
     "name": "Cover of Darkness",
     "footprint": [{ "x": 1, "y": 0 }],
@@ -400,6 +413,28 @@
     "messages": {
       "gives": "Childhood stories said that a scarlet swan was a portent of good fortune. You decide to rest here for the remainder of the day.",
       "visited": "Childhood stories said that a scarlet swan was a portent of good fortune. However, you are still blessed with luck from your last visit here. Since there is nothing more to gain here, you move on."
+    }
+  },
+  "BUOY": {
+    "name": "Buoy",
+    "description": "+1 Morale until the next battle",
+    "visits": "whileBonusLasts",
+    "standsBeside": true,
+    "rewards": [{ "type": "battleBonus", "morale": 1 }],
+    "messages": {
+      "gives": "Your men spot a navigational buoy, confirming that you are on course and increasing their morale.",
+      "visited": "Your men spot a navigational buoy, confirming that you are on course."
+    }
+  },
+  "MERMAIDS": {
+    "name": "Mermaids",
+    "description": "+1 Luck until the next battle",
+    "footprint": [{ "x": -1, "y": 0 }, { "x": 1, "y": 0 }],
+    "visits": "whileBonusLasts",
+    "rewards": [{ "type": "battleBonus", "luck": 1 }],
+    "messages": {
+      "gives": "The magical, soothing beauty of the Mermaids reaches you and your crew.  Briefly you forget your worries and bask in the beauty of the moment.  The mermaids' charms bless you with increased luck for your next combat.",
+      "visited": "The mermaids silently entice you to return later and be blessed again."
     }
   },
   "IDOL_OF_FORTUNE": {

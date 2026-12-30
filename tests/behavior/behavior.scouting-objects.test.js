@@ -302,6 +302,12 @@ const MAP_SELLER = {
     visited: 'You have all my maps.'
   }
 }
+const SEA_MAP_SELLER = {
+  ...MAP_SELLER,
+  name: 'Sea Map Seller',
+  reveals: { terrain: 'water' },
+  messages: { ...MAP_SELLER.messages, offer: 'A map of the sea for 700 gold?' }
+}
 const FIRST_SELLER_TILE = { x: 1, y: 0 }
 const BELOW_FIRST_SELLER = { x: 1, y: 1 }
 const SECOND_SELLER_TILE = { x: 4, y: 0 }
@@ -317,27 +323,34 @@ const SELLER_MAP_TILES = [
   ...new Array(SELLER_MAP_WIDTH).fill(GRASS)
 ]
 
-async function setupMapSellersApp() {
+async function setupMapSellersApp({
+  firstSeller = 'MAP_SELLER',
+  secondSeller = 'MAP_SELLER',
+  gold = 1000
+} = {}) {
   const session = {
     eventLog: createMemoryEventLog(),
     loadGameOptions: aScenario()
       .withFogOfWar(true)
       .withSize(SELLER_MAP_WIDTH, 2)
       .withTiles(SELLER_MAP_TILES)
-      .withStartingResources({ GOLD_PILE: 1000 })
+      .withStartingResources({ GOLD_PILE: gold })
       .withEntities(
         aHero().at(BELOW_FIRST_SELLER.x, BELOW_FIRST_SELLER.y),
         aHero().withId('hero-2').withName('Valeska').at(4, 1),
         aBonusObject()
           .withId('seller-1')
-          .withType('MAP_SELLER')
+          .withType(firstSeller)
           .at(FIRST_SELLER_TILE.x, FIRST_SELLER_TILE.y),
         aBonusObject()
           .withId('seller-2')
-          .withType('MAP_SELLER')
+          .withType(secondSeller)
           .at(SECOND_SELLER_TILE.x, SECOND_SELLER_TILE.y)
       )
-      .withDefinitions({ bonusObjects: { MAP_SELLER }, resources: readGameData('resources.json') })
+      .withDefinitions({
+        bonusObjects: { MAP_SELLER, SEA_MAP_SELLER },
+        resources: readGameData('resources.json')
+      })
       .build()
   }
   const { user } = await setupMovementBehaviorApp(session)
@@ -361,6 +374,31 @@ describe('an object that sells a map', () => {
     expect(isExplored(FAR_ROCK)).toBe(false)
     expect(isExplored(FAR_SUBTERRANEAN)).toBe(false)
     expectResourceTotal('Gold', 300)
+  })
+
+  test('buying a map of the sea reveals all the water and nothing else', async () => {
+    const { user } = await setupMapSellersApp({ firstSeller: 'SEA_MAP_SELLER' })
+
+    await answerTheFirstSeller(user, 'Yes')
+
+    expect(isExplored(FAR_WATER)).toBe(true)
+    expect(isExplored(FAR_GRASS)).toBe(false)
+    expect(isExplored(FAR_LAVA)).toBe(false)
+    expect(isExplored(FAR_ROCK)).toBe(false)
+    expect(isExplored(FAR_SUBTERRANEAN)).toBe(false)
+  })
+
+  test("a player who bought the land's map can still buy the sea's", async () => {
+    const { user } = await setupMapSellersApp({ secondSeller: 'SEA_MAP_SELLER', gold: 1400 })
+    await answerTheFirstSeller(user, 'Yes')
+
+    await user.click(getHeroInHeroList('Valeska'))
+    await walkTo(SECOND_SELLER_TILE)
+    expect(readMessage()).toBe('A map of the sea for 700 gold?')
+    await answerMessage(user, 'Yes')
+
+    expect(isExplored(FAR_WATER)).toBe(true)
+    expectResourceTotal('Gold', 0)
   })
 
   test('saying No leaves the map for sale', async () => {
