@@ -31,7 +31,8 @@ function neededMessages(definition) {
     definition.choices || mapSoldBy(definition) ? null : 'gives',
     asks ? 'offer' : null,
     definition.cost ? 'tooPoor' : null,
-    ...(definition.requires ?? []).map(({ message }) => message)
+    ...(definition.requires ?? []).map(({ message }) => message),
+    ...(definition.rewardChances ?? []).map(({ message }) => message)
   ].filter(Boolean)
 }
 

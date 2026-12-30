@@ -38,7 +38,12 @@ import {
   visitableDefinition
 } from './definitions.js'
 import { completeQuest, questStatusText, visitQuestGiver } from './quests.js'
-import { describeRewards, gainsOf, spellPointsAtPercentOfMax } from './rewards.js'
+import {
+  describeRewards,
+  gainsOf,
+  spellPointsAtPercentOfMax,
+  withResourcesAsOneGain
+} from './rewards.js'
 
 function hasLastingBonusFrom(state, heroId, entityType) {
   const hero = state.heroDetails[heroId]
@@ -159,17 +164,13 @@ function refusalOf(definition, visitContext) {
 // An object with chances of what it holds rolls one of them on the visit.
 function rolledChance(definition, random) {
   if (!definition.rewardChances) {
-    return []
+    return { rewards: [], messageKey: 'gives' }
   }
-  const weighted = definition.rewardChances.map(({ chance, rewards }) => ({
+  const weighted = definition.rewardChances.map(({ chance, rewards, message = 'gives' }) => ({
     chance,
-    value: rewards
+    value: { rewards, messageKey: message }
   }))
   return rollWeighted(weighted, random())
-}
-
-function rewardsRolled(definition, random) {
-  return [...(definition.rewards ?? []), ...rolledChance(definition, random)]
 }
 
 const asksEveryVisit = (definition) => definition.asksFirst === 'always'
@@ -201,11 +202,14 @@ function decide(definition, visitContext) {
     const choices = definition.choices.map((rewards) => gainsOf(rewards, context))
     return { ...offer, outcome: 'choice', messageKey: 'offer', choices, gains: [] }
   }
-  const gains = gainsOf(rewardsRolled(definition, context.random), context)
+  const rolled = rolledChance(definition, context.random)
+  const gains = withResourcesAsOneGain(
+    gainsOf([...(definition.rewards ?? []), ...rolled.rewards], context)
+  )
   if (definition.asksFirst && hasCost(cost)) {
     return { ...offer, outcome: 'question', messageKey: 'offer', gains }
   }
-  return { ...offer, outcome: 'given', messageKey: 'gives', gains }
+  return { ...offer, outcome: 'given', messageKey: rolled.messageKey, gains }
 }
 
 // A message can have its own wording when one of the gains is given, as 'gives.upgradeCreatures'.
@@ -333,19 +337,21 @@ function withoutLastingBonus(gains, { state, heroId, entity }) {
 // take (an artifact with a full backpack) leaves the object as it was for the next hero.
 function searched(definition, context) {
   const used = hasUsed(definition, context)
-  const rolled = used ? [] : rolledChance(definition, context.random)
-  const rolledGains = gainsOf(rolled, context)
+  const rolled = used
+    ? { rewards: [], messageKey: 'visited' }
+    : rolledChance(definition, context.random)
+  const rolledGains = gainsOf(rolled.rewards, context)
   const gains = withoutLastingBonus(
     [...everyVisitGains(definition, context), ...rolledGains],
     context
   )
-  const key = messageKeyFor(definition, used ? 'visited' : 'gives', gains)
+  const key = messageKeyFor(definition, rolled.messageKey, gains)
   const values = { ...context.values, ...foundValues(gains, context.definitions) }
   return {
     cost: {},
     gains,
     visits: definition.visits,
-    usesUp: !used && rolledGains.length === rolled.length,
+    usesUp: !used && rolledGains.length === rolled.rewards.length,
     shownGains: rolledGains.length > 0 ? rolledGains : gains,
     message: fillText(definition.messages?.[key], definition, values, context.definitions)
   }
