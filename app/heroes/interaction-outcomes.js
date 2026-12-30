@@ -27,11 +27,11 @@ import {
 } from '../../game/heroes/interaction-kinds.js'
 import { BATTLE_DEFENDER_DWELLING_GUARDS } from '../../game/heroes/map-dwellings.js'
 import { BATTLE_DEFENDER_MAP_GARRISON } from '../../game/heroes/map-garrison.js'
+import { MONOLITH_NO_LONGER_WORKS } from '../../game/heroes/map-gates.js'
 import {
   BATTLE_DEFENDER_MINE_GARRISON,
   BATTLE_DEFENDER_MINE_GUARDS
 } from '../../game/heroes/mine-battles.js'
-import { MONOLITH_NO_LONGER_WORKS } from '../../game/heroes/monoliths.js'
 import { describeMonsterGroupInText } from '../../game/heroes/monster-count.js'
 import { MEETING_FLEE, MEETING_JOIN, MEETING_OFFER } from '../../game/heroes/monster-mood.js'
 import { PRISON_FREED, PRISON_NO_ROOM } from '../../game/heroes/prison.js'
@@ -43,9 +43,9 @@ import {
   APP_COMMAND_HERO_EXPERIENCE_GAIN_REQUESTED,
   APP_COMMAND_HEROES_SPELLS_TEACH_REQUESTED,
   APP_COMMAND_HILL_FORT_OPEN_REQUESTED,
+  APP_COMMAND_MAP_GATE_ENTER_REQUESTED,
   APP_COMMAND_MAP_OBJECT_VISIT_REQUESTED,
   APP_COMMAND_MARKETPLACE_OPEN_REQUESTED,
-  APP_COMMAND_MONOLITH_ENTER_REQUESTED,
   APP_COMMAND_REFUGEE_CAMP_VISIT_REQUESTED,
   APP_COMMAND_THIEVES_GUILD_OPEN_REQUESTED,
   APP_COMMAND_UNIVERSITY_OPEN_REQUESTED,
@@ -427,7 +427,7 @@ function freePrisoner(outcome) {
 // Every event the outcomes below can emit, declared so the interaction module may emit them.
 export const heroesOutcomeEvents = Object.freeze([
   APP_FACT_ARTIFACT_PICKED_UP,
-  APP_COMMAND_MONOLITH_ENTER_REQUESTED,
+  APP_COMMAND_MAP_GATE_ENTER_REQUESTED,
   APP_COMMAND_THIEVES_GUILD_OPEN_REQUESTED,
   APP_COMMAND_DWELLING_RECRUIT_REQUESTED,
   APP_UI_DWELLING_RECRUIT_OPEN_REQUESTED,
@@ -459,7 +459,7 @@ export const heroesOutcomeEffects = Object.freeze({
   [INTERACTION_OUTCOME_KIND_MONOLITH_ENTERED]: (outcome) => ({
     facts: [
       {
-        type: APP_COMMAND_MONOLITH_ENTER_REQUESTED,
+        type: APP_COMMAND_MAP_GATE_ENTER_REQUESTED,
         detail: { heroId: outcome.heroId, entityId: outcome.entityId }
       }
     ]
