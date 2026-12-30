@@ -560,6 +560,38 @@ chanceDefinitions.bonusObjects.CORPSE = {
   standsBeside: true
 }
 
+const DRIFTWOOD_FEW = 'You find some wood.'
+const DRIFTWOOD_MANY = 'You find plenty of wood.'
+const FEW_ROLL = () => 0
+const MANY_ROLL = () => 0.99
+chanceDefinitions.bonusObjects.DRIFTWOOD = {
+  name: 'Driftwood',
+  visits: 'always',
+  pickedUp: true,
+  rewardChances: [
+    {
+      chance: 50,
+      rewards: [{ type: 'resources', anyOf: ['WOOD_PILE'], amount: { min: 1, max: 1 } }]
+    },
+    {
+      chance: 50,
+      message: 'plenty',
+      rewards: [{ type: 'resources', anyOf: ['WOOD_PILE'], amount: { min: 9, max: 9 } }]
+    }
+  ],
+  messages: { gives: DRIFTWOOD_FEW, plenty: DRIFTWOOD_MANY }
+}
+chanceDefinitions.bonusObjects.STRONGBOX = {
+  name: 'Strongbox',
+  visits: 'always',
+  pickedUp: true,
+  rewards: [
+    { type: 'artifact', class: 'TREASURE', fullBackpack: { GOLD_PILE: 500 } },
+    { type: 'resources', anyOf: ['GOLD_PILE'], amount: { min: 1000, max: 1000 } }
+  ],
+  messages: { gives: 'You open the box.' }
+}
+
 const foundMessage = (artifact) => WAGON_ARTIFACT.replace('{artifact}', artifact)
 
 // The object stands at (2, 1); the first hero is right below it, the second at (0, 2).
@@ -654,6 +686,28 @@ describe('An object with a chance of what it holds', () => {
     await enterEntrance()
 
     expectResourceTotal('Gold', FULL_BACKPACK_GOLD)
+  })
+
+  test.each([
+    { chance: 'a chance with a message of its own', random: MANY_ROLL, message: DRIFTWOOD_MANY },
+    { chance: 'a chance without one', random: FEW_ROLL, message: DRIFTWOOD_FEW }
+  ])("rolled to $chance, shows that message or the object's", async ({ random, message }) => {
+    await setupChanceMap('DRIFTWOOD', { random })
+
+    await enterEntrance()
+
+    expect(readMessage()).toBe(message)
+  })
+
+  test('gold in place of an artifact and other gold from the same object show as one amount', async () => {
+    await setupChanceMap('STRONGBOX', {
+      hero: aHero().withName('Sir Christian').withArtifacts(new Array(65).fill('AXE'))
+    })
+
+    await enterEntrance()
+
+    expect(readMessageRewards()).toEqual(['1500 Gold'])
+    expectResourceTotal('Gold', 1500)
   })
 
   test('one the hero stands beside: the hero stops next to it and it stays', async () => {
