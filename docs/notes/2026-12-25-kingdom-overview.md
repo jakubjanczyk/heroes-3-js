@@ -55,7 +55,7 @@ The user sent two screenshots of the original screen (2026-12-25), one of the he
 
 ## The parts
 
-2.6.1 to 2.6.4b are built; 2.6.4c to 2.6.7 are left.
+2.6.1 to 2.6.4c are built; 2.6.5 to 2.6.7 are left.
 
 Seven parts, each its own PR. The later ones build on 2.6.1 but not on each other, except 2.6.7.
 
@@ -406,3 +406,102 @@ Recruiting
 - recruiting the Portal of Summoning's creature puts it in the garrison and leaves fewer in the row
 - Escape closes the recruit window and leaves the overview open
 - with the garrison full, says there is no room, and the recruit window is still open after the message
+
+## 2.6.4c What a town's row explains (built 2026-12-30)
+
+### The rules, as checked
+
+The texts are checked against the wiki's copies of the game's text files (`GENRLTXT.TXT`, `TCommand.txt`; rows counted from 0). Where each one shows is from an open-source engine's overview window only: the wiki has no page on this screen. What growth is made of is checked against the wiki's `Growth` page and the same engine.
+
+- **Status bar**
+  - the hall and the fort: the building's name; nothing over the place of a missing fort;
+  - a creature, in "Creature Bonuses" and in "Creatures Available" alike: "%s growth per week" (`GENRLTXT.TXT` 588), the creature in the singular;
+  - the visiting hero: "Select %s (visiting)" (`TCommand.txt` 32) before the first click, which picks the hero, and "View %s" (4) before the second, which opens their screen;
+  - the picture and the gold a day: nothing.
+- **A right click**
+  - on the hall or the fort: the building's name, picture and description;
+  - on a creature's growth: "Weekly %s growth is %d" (589), then a line for each part, with the creature's picture:
+    - "Basic growth %d" (590);
+    - the Castle or the Citadel, "Castle +14";
+    - the horde building, "Griffin Bastion +3";
+    - "External dwellings %+d" (591), one for each flagged dwelling of the creature;
+    - the Grail building, half of all the lines above, rounded down;
+  - on a creature for hire: the box the town picture shows for a dwelling: the creatures' name and picture, "Available: " (217) with the number, "Cost Per Troop" (346) and the cost;
+  - on a stack of the garrison or of the visiting hero: its creature window;
+  - on the visiting hero: the box a right click on the hero shows on the map.
+- **A part that adds nothing has no line** (engine only).
+
+The wiki's `Growth` page agrees on the parts and their order of counting: Citadel and Castle multiply the basic growth only, a flagged dwelling adds one, the Grail's bonus comes last.
+
+### What we decided
+
+- **One click on the visiting hero opens their screen.** Picking the hero first is for moving them and their creatures, which comes with 2.6.7 and 6.4. So the status bar says "View Christian". As from a hero's row, it selects the hero and centres the map on them, and closing the hero screen comes back to the towns.
+- **Over the picture** the status bar gives the town's name, and over the gold "Daily income": ours, as the browser's own tooltips on the row go (2.6.2 did the same).
+- **Over a creature for hire** the status bar says "%s growth per week" too, though the number there is how many wait. The user chose this (2026-12-30) over the town screen's "9 Pikemen available, +14 growth".
+- **The Portal of Summoning's creature** gets the box of a creature for hire, but no status bar text, as it has no growth of its own.
+- The status bar stays empty over the armies' stacks, as over a hero's (2.6.2), until 2.6.7 lets the player pick them.
+- A finger held still shows the popups too, and lifting it doesn't open the recruit window.
+- **Flagged dwellings** share one line with their number, rather than a line each.
+- The picture has no popup: the row already shows all that the town's popup on the map does.
+
+Left for later: moving creatures and artifacts (2.6.7), garrison heroes (6.4), the Legion artifacts' lines in the growth (7.8.9), pictures (10.1).
+
+### For the build (2.6.4c)
+
+- **Refactor first** (small, its own commit): `dwellingGrowth` (`game/heroes/creature-growth.js:8`) adds everything up in one go. Split it into the parts, `[{ source, name, amount }]`, and let the growth be their sum, so the popup's lines and the number in the row can't disagree. The sum stays the same: the rounded-down bonus is `floor(growth * percent / 100)` either way. `describeCreatureGrowth` (`:21`) then carries `growthParts` beside `growth`, and `describeTownCreatures` (`game/heroes/creature-recruitment.js:49`) passes it on with its `...tier`. Callers of `dwellingGrowth` and `describeCreatureGrowth`: `fort-window.js:16` and `:31`, `creature-recruitment.js:60` and `:80`, `state/towns.js:28`. The growth, Fort window and Grail behavior tests cover it.
+- **Module:** `app/heroes/modules/kingdom-overview-view.module.js` and `app/heroes/presentation/kingdom-overview-town-row.js` only.
+  - `openPopup` (`:147`) and `renderPopupFor` (`:134`) get the town's sources; `renderCreaturePopup` (`:123`) reads the row's hero, so a town's stack needs its own way: `townGarrison` without a hero, or the visiting hero's army with them, as `town.module.js:246` does.
+  - `clickActions` (`:309`) gets the visiting hero, with `selectHero` and `APP_UI_HERO_SCREEN_OPEN_REQUESTED` as the portrait's.
+  - Status texts are `data-status` on the parts; `onMouseOver` already reads them.
+- **Hall and fort:** `describeTownBox` (`game/heroes/town-buildings.js:126`) also gives each one's `buildingId` and `description`; `renderBuildingPopup` (`app/heroes/presentation/building-popup.js:55`) draws the popup as it is, with the town's type.
+- **A creature for hire:** `renderDwellingBox` (`building-popup.js:28`), exported and with its thumbnail optional. The creature and its cost are the last of the tier's `recruits` (the upgraded one comes last), the Portal's the only one of `portalOfferOf`.
+- **The growth popup:** `renderDescriptionPopup` (`app/heroes/presentation/artifacts.js:74`) with `lines` and `picture`.
+- **The visiting hero's popup:** `APP_UI_OBJECT_INFO_REQUESTED` with `{ entityId, pointer }` and `APP_UI_OBJECT_INFO_DISMISSED` on letting go, as `adventure-panel-help.module.js:92` and `:112`. The overview newly produces both; `createHoldPopup` already hands `open` the pointer.
+- **Markup:** the visiting hero's place (`index.html:1338`) becomes a button, disabled without a hero, named after the hero. `readVisitingHeroInTownRow` (`tests/behavior/kingdom-overview.utils.js`) looks for an image there and changes with it. `showBuilding` (`town-box.js:6`) sets a `title`, which the row takes off again, as the map's town box keeps it; `title="Daily income"` (`index.html:1323`) goes.
+- **No new event, saved fact, module or screen.**
+- **Test helpers** (`tests/behavior/kingdom-overview.utils.js`): hovering, holding the right button and touching a part of a town's row, and clicking the visiting hero. `readInfoPopupLines`, `queryBuildingPopup`, `readDwellingBox` and the creature window's readers exist. The Portal's fixtures are in `summoning-portal.fixtures.js`.
+- **Demo map:** Whitemoon has a Fort, a Guardhouse, Pikemen and Archers in its garrison; the growth's other lines need a Citadel built, and a hero has to walk in to be the visiting one.
+- **Work in progress** (2026-12-30): the session on 7.10.8b works on `hero-routes.js`, `map-objects.js`, `bonus-objects.json` and the creature banks' tests. This part needs none of them, only `docs/ROADMAP.md` in other lines.
+
+### Scenarios (2.6.4c, approved 2026-12-30)
+
+`tests/behavior/behavior.kingdom-overview-town-explanations.test.js` (new)
+
+The status bar
+- names the town over its picture
+- names the hall and the fort
+- stays empty over the place of a missing fort
+- says "Pikeman growth per week" over a creature's growth
+- says the same over a creature for hire
+- says "View Christian" over the visiting hero
+
+Holding the right button on the hall or the fort
+- on the hall shows its name and description until the button is let go
+- on the fort shows its name and description
+- on the place of a missing fort shows nothing
+
+Holding the right button on a creature's growth
+- shows the week's growth and the basic growth
+- with a Citadel or a Castle, adds a line with what it brings (one case for each)
+- with a horde building, adds its line for its own creature only
+- with flagged dwellings of the creature, adds a line with their number
+- with the Grail building, adds a line with half of the rest, rounded down
+
+Holding the right button on a creature for hire
+- shows how many there are and what one costs
+- with the dwelling upgraded, shows the upgraded creature and its cost
+- on the Portal of Summoning's creature shows how many there are and what one costs
+
+Holding the right button on the armies and the hero
+- on a garrison's creature shows its window, without a hero's attack and defense
+- on the visiting hero's creature shows its window, with the attack and defense the hero gives it
+- on an empty slot shows nothing
+- on the visiting hero shows the hero's box
+
+Holding a finger
+- on a creature's growth shows its popup, and lifting the finger opens no recruit window
+
+Opening the visiting hero
+- clicking the visiting hero opens their screen
+- the hero opened is the selected one back on the map
+- closing the hero screen comes back to the towns

@@ -92,12 +92,67 @@ export const clickCreatureGrowthInTownRow = (user, townName, creaturePlural) =>
 
 // The hero's name, or null when nobody visits the town.
 export function readVisitingHeroInTownRow(townName) {
+  return getVisitingHeroPlace(townName).getAttribute('aria-label')
+}
+
+function getVisitingHeroPlace(townName) {
   const visiting = within(getTownRow(townName)).getByRole('group', { name: 'Visiting Hero' })
-  const armySlots = within(visiting).getByRole('list')
-  const hero = within(visiting)
-    .queryAllByRole('img')
-    .find((picture) => !armySlots.contains(picture))
-  return hero?.getAttribute('aria-label') ?? null
+  return within(visiting).getByRole('button')
+}
+
+export async function clickVisitingHeroInTownRow(user, townName) {
+  await user.click(getVisitingHeroPlace(townName))
+}
+
+const HOLD_RIGHT_BUTTON = '[MouseRight>]'
+const HOLD_FINGER = '[TouchA>]'
+
+function getBuildingInTownRow(townName, building) {
+  const buildings = within(getTownRow(townName)).getByRole('group', { name: 'Buildings' })
+  return within(buildings).getByRole('img', { name: building })
+}
+
+// Slots count from 1; the lists are Garrison, Visiting hero army, Creature Bonuses and Creatures
+// Available.
+function getSlotInTownRow(townName, listName, number) {
+  const list = within(getTownRow(townName)).getByRole('list', { name: listName })
+  const slot = within(list).getAllByRole('listitem')[number - 1]
+  return within(slot).queryByRole('button') ?? slot
+}
+
+export async function hoverTownPicture(user, townName) {
+  await user.hover(portraitIn(getTownRow(townName)))
+}
+
+export async function hoverVisitingHeroInTownRow(user, townName) {
+  await user.hover(getVisitingHeroPlace(townName))
+}
+
+export async function hoverBuildingInTownRow(user, townName, building) {
+  await user.hover(getBuildingInTownRow(townName, building))
+}
+
+export async function hoverSlotInTownRow(user, townName, listName, slot) {
+  await user.hover(getSlotInTownRow(townName, listName, slot))
+}
+
+export async function holdRightButtonOnBuildingInTownRow(user, townName, building) {
+  await user.pointer({ keys: HOLD_RIGHT_BUTTON, target: getBuildingInTownRow(townName, building) })
+}
+
+export async function holdRightButtonOnSlotInTownRow(user, townName, listName, slot) {
+  await user.pointer({
+    keys: HOLD_RIGHT_BUTTON,
+    target: getSlotInTownRow(townName, listName, slot)
+  })
+}
+
+export async function holdRightButtonOnVisitingHero(user, townName) {
+  await user.pointer({ keys: HOLD_RIGHT_BUTTON, target: getVisitingHeroPlace(townName) })
+}
+
+export async function touchSlotInTownRow(user, townName, listName, slot) {
+  await user.pointer({ keys: HOLD_FINGER, target: getSlotInTownRow(townName, listName, slot) })
 }
 
 export async function clickHeroInKingdomOverview(user, heroName) {
