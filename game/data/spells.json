@@ -262,6 +262,7 @@
     "schools": ["WATER"],
     "kind": "adventure",
     "costs": [12, 8, 8, 8],
+    "waterWalk": { "penalty": [40, 40, 20, 0] },
     "mageGuildChances": {
       "CASTLE": 10,
       "RAMPART": 10,

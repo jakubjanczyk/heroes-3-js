@@ -119,6 +119,7 @@ function startingDetailsOf(hero, definitions) {
     adventureCastsToday: {},
     drankToday: [],
     flight: null,
+    waterWalk: null,
     visions: null
   }
 }
@@ -167,7 +168,14 @@ function forgetAdventureCasts(heroes) {
   return Object.fromEntries(
     Object.entries(heroes).map(([heroId, hero]) => [
       heroId,
-      { ...hero, adventureCastsToday: {}, drankToday: [], flight: null, visions: null }
+      {
+        ...hero,
+        adventureCastsToday: {},
+        drankToday: [],
+        flight: null,
+        waterWalk: null,
+        visions: null
+      }
     ])
   )
 }
@@ -176,9 +184,10 @@ function startNewDay(heroes, detail, context) {
   return forgetAdventureCasts(regainSpellPoints(endWeekBonuses(heroes, detail), context))
 }
 
-const castAdventureSpell = updateHero((hero, { cost, spellId, flight, visions }) => ({
+const castAdventureSpell = updateHero((hero, { cost, spellId, flight, waterWalk, visions }) => ({
   spellPoints: hero.spellPoints - cost,
   ...(flight ? { flight } : {}),
+  ...(waterWalk ? { waterWalk } : {}),
   ...(visions ? { visions } : {}),
   adventureCastsToday: {
     ...hero.adventureCastsToday,

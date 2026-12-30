@@ -5,12 +5,13 @@ import {
   aimedSpellAt,
   aimsAtTile,
   canCastOnMap,
+  crossesTheMap,
+  crossingOf,
   decideAiming,
   decideScuttleBoat,
   decideSummonBoat,
   decideTownPortal,
   decideTownPortalTo,
-  flightOf,
   refusalAtSea
 } from '../../../game/heroes/adventure-spells.js'
 import { nextBoatId } from '../../../game/heroes/boats.js'
@@ -181,9 +182,9 @@ export const registerAdventureSpellsModule = defineModule(
     }
 
     function castLastingSpell(hero, spellId, spell) {
-      if (spell.fly) {
-        spendCast(hero, spellId, 0, { flight: flightOf(hero, spell, definitions) })
-        // A route planned on foot is planned again in the air.
+      if (crossesTheMap(spell)) {
+        spendCast(hero, spellId, 0, crossingOf(hero, spell, definitions))
+        // A shorter route may lead there now.
         emit(APP_FACT_PREVIEW_CLEARED, { heroId: hero.id })
       } else {
         spendCast(hero, spellId, 0, { visions: visionsOf(hero, spell, definitions) })
@@ -262,7 +263,7 @@ export const registerAdventureSpellsModule = defineModule(
       }
       if (aimsAtTile(spell)) {
         startAiming(hero, spellId, spell)
-      } else if (spell.fly || spell.visions) {
+      } else if (crossesTheMap(spell) || spell.visions) {
         castLastingSpell(hero, spellId, spell)
       } else if (spell.summonBoat) {
         castSummonBoat(hero, spellId, spell)
