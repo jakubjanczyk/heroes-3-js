@@ -11,6 +11,7 @@ import {
   APP_FACT_HERO_FREED,
   APP_FACT_HERO_HIRED,
   APP_FACT_HERO_MOVED,
+  APP_FACT_TURN_ENDED,
   APP_FACT_WORLD_READY,
   APP_UI_CAMERA_UPDATED,
   APP_UI_RESTORE_COMPLETED,
@@ -246,6 +247,14 @@ export const registerEntityViewModule = defineModule(
         { type: APP_FACT_HERO_FREED, handler: render },
         { type: APP_FACT_ENTITIES_ADDED, handler: render },
         {
+          type: APP_FACT_TURN_ENDED,
+          handler: ({ detail }) => {
+            if (detail.entities) {
+              render()
+            }
+          }
+        },
+        {
           type: APP_FACT_BOAT_SUMMONED,
           handler: ({ detail: { boatId, tile } }) => {
             moveEntityElement({ entity: mapEntities.byId(boatId), tile, teleported: true })
@@ -295,6 +304,7 @@ export const registerEntityViewModule = defineModule(
       APP_FACT_HERO_HIRED,
       APP_FACT_HERO_FREED,
       APP_FACT_ENTITIES_ADDED,
+      APP_FACT_TURN_ENDED,
       APP_FACT_BOAT_SUMMONED,
       APP_FACT_ENTITY_REMOVED,
       APP_UI_RESTORE_STARTED,

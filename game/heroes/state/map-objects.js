@@ -328,6 +328,14 @@ function growMonsters(groups, { turnNumber }) {
   )
 }
 
+// The groups a creature's month brings don't grow on the day they appear.
+function startNewDay(groups, { turnNumber, entities = [] }) {
+  return {
+    ...growMonsters(groups, { turnNumber }),
+    ...Object.fromEntries(entities.map(({ id, count }) => [id, monsterGroup(count, true)]))
+  }
+}
+
 export const monsterCountsSlice = {
   key: 'monsterCounts',
   initial: ({ scenario }) =>
@@ -341,7 +349,7 @@ export const monsterCountsSlice = {
       ...groups,
       [entityId]: monsterGroup(count, groups[entityId]?.grows ?? true)
     }),
-    'fact.turn.ended': growMonsters
+    'fact.turn.ended': startNewDay
   }
 }
 

@@ -117,7 +117,7 @@ export const APP_COMMAND_SCENARIO_INFO_OPEN_REQUESTED = 'command.scenarioInfo.op
 export const APP_COMMAND_PUZZLE_MAP_OPEN_REQUESTED = 'command.puzzleMap.open.requested'
 export const APP_COMMAND_TOWN_GARRISON_STACK_MOVE_REQUESTED =
   'command.town.garrisonStackMove.requested'
-// The name of the week starting with the next turn, and the creature whose growth it raises.
+// Only in old saves: the week's name is now part of the fact that ends the turn.
 export const APP_FACT_WEEK_NAMED = 'fact.week.named'
 export const APP_FACT_BATTLE_STARTED = 'fact.battle.started'
 // The battle is over and its results window is open; it ends when the player closes the window.

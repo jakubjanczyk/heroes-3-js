@@ -4,7 +4,7 @@ import {
   normalizeMovementPoints,
   toMovementPointsOrNull
 } from '../domain/value-objects/movement-points.js'
-import { boatIdOf } from './queries.js'
+import { boatIdOf, heroIdsOf, playerColors } from './queries.js'
 
 // The only player so far. Facts saved before they named a hero's or a town's owner were all red's.
 export const DEFAULT_PLAYER = 'red'
@@ -122,6 +122,22 @@ function addHero(heroes, { heroId, player, tile, movementPoints }, { config }) {
   }
 }
 
+function restoreMovementPoints(heroes, { turnNumber }, { config, definitions, previousState }) {
+  const restored = playerColors(previousState)
+    .flatMap((player) => heroIdsOf(previousState, player))
+    .map((heroId) => {
+      const hero = heroes[heroId]
+      const movementPoints = config?.content?.newDayMovementPoints?.({
+        state: previousState,
+        heroId,
+        turnNumber,
+        definitions
+      }) ?? { value: hero.movementPoints.max, max: hero.movementPoints.max }
+      return [heroId, { ...hero, movementPoints }]
+    })
+  return { ...heroes, ...Object.fromEntries(restored) }
+}
+
 const heroesSlice = {
   key: 'heroes',
   initial: (world) => {
@@ -143,6 +159,7 @@ const heroesSlice = {
   on: {
     'fact.hero.moved': updateHero((_hero, { to }) => ({ tile: to })),
     'fact.hero.movementPoints.changed': updateHero(changeMovementPoints),
+    'fact.turn.ended': restoreMovementPoints,
     'fact.hero.slept': updateHero(() => ({ isAsleep: true })),
     'fact.hero.woke': updateHero(() => ({ isAsleep: false })),
     'fact.hero.hired': addHero,
@@ -150,6 +167,12 @@ const heroesSlice = {
     'fact.entity.removed': (heroes, { entityId }) =>
       heroes[entityId] ? { ...heroes, [entityId]: { ...heroes[entityId], removed: true } } : heroes
   }
+}
+
+function addEntities(mapObjects, { entities = [] }) {
+  return entities.length > 0
+    ? { ...mapObjects, addedEntities: [...mapObjects.addedEntities, ...entities] }
+    : mapObjects
 }
 
 const mapObjectsSlice = {
@@ -163,10 +186,8 @@ const mapObjectsSlice = {
             ...mapObjects,
             removedEntityIds: [...mapObjects.removedEntityIds, entityId]
           },
-    'fact.entities.added': (mapObjects, { entities }) => ({
-      ...mapObjects,
-      addedEntities: [...mapObjects.addedEntities, ...entities]
-    }),
+    'fact.entities.added': addEntities,
+    'fact.turn.ended': addEntities,
     'fact.hero.hired': (mapObjects, { heroId }) => ({
       ...mapObjects,
       removedEntityIds: mapObjects.removedEntityIds.filter((entityId) => entityId !== heroId)

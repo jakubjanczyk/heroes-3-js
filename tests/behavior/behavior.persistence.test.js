@@ -7,11 +7,14 @@ import {
   expectMonsterDefeating,
   expectMonsterNotPresent,
   expectNoPreview,
+  expectPreviewDashAt,
   expectPreviewNotOverLimitTargetAt,
+  expectPreviewOverLimitDashAt,
   expectPreviewOverLimitTargetAt,
   expectPreviewTargetAt,
   expectResourceCollecting,
-  expectResourceNotPresent
+  expectResourceNotPresent,
+  getPreviewOverLimitDashAt
 } from './adventure-map.utils.js'
 import {
   clickEndTurn,
@@ -354,6 +357,22 @@ describe('session persistence behavior', () => {
     expectHeroAt(17, 0)
     expectMovementPoints(800)
     expectNoPreview()
+  })
+
+  test('given a route past today’s movement points and the day ended when the app reloads then the part the hero reaches in the new day is no longer red', async () => {
+    const session = createSession(aScenario().withSize(40))
+    const { user } = await setupMovementBehaviorApp(session)
+    confirmTileClickByDispatch(15, 0)
+    await flushMicrotasks()
+    dispatchTileClick(31, 0)
+    expectPreviewOverLimitDashAt(16, 0)
+    await clickEndTurn(user)
+
+    await reload(session)
+
+    expectPreviewDashAt(16, 0)
+    expect(getPreviewOverLimitDashAt(16, 0)).toBeFalsy()
+    expectPreviewOverLimitTargetAt(31, 0)
   })
 
   test('given progress was saved when app reloads repeatedly without new actions then nothing is applied twice', async () => {

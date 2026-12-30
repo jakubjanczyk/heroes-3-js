@@ -336,6 +336,7 @@ export const registerHeroPanelModule = defineModule(
         {
           type: APP_FACT_TURN_ENDED,
           handler: () => {
+            renderMovementPoints()
             renderSpellPoints()
             selectAndCenterOnHero()
           }

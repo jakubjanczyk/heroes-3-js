@@ -8,8 +8,8 @@ No game rules are involved, so nothing was looked up: prices, garrison room and 
 
 Each a PR of its own:
 
-- **9.5.1 Building and recruiting in a town.** Built, as described below. What is left of 9.5 is the other two parts.
-- **9.5.2 The end of the day**: `fact.turn.ended` alone, with the heroes slice restoring every hero's movement points in place of a `fact.hero.movementPoints.changed` for each (`startNewDay`, `app/heroes/modules/turn.module.js:80`). The week's name and a creature month's new groups are rolled, so the plan has to say whether they go in the same fact. It changes the movement state Water Walk (7.10.10c) is changing, so it waits for that to be merged.
+- **9.5.1 Building and recruiting in a town.** Built, as described below.
+- **9.5.2 The end of the day.** Built, as described at the end of this note.
 - **9.5.3 Everything else that is paid for**, today `fact.resources.spent` beside another fact: a map dwelling's creatures, a hired hero, the spell book, war machines (Blacksmith and War Machine Factory), a boat, upgrades (town and Hill Fort), University skills, monsters who join for gold, a surrender and the visitable objects that ask a price. Then a look at which `emitAll` calls are left and whether each really is several facts. Probably more than one PR; split it when it is planned.
 
 ## 9.5.1
@@ -78,3 +78,84 @@ The new scenarios fill what those don't check. The behavior ones pass before the
 
 - given a recruit saved as separate payment, recruit and garrison facts when it is replayed then it is paid for once and the garrison gets the creatures once
 - given a building saved as separate payment and building facts when it is replayed then it is paid for once
+
+## 9.5.2
+
+Water Walk (7.10.10c), which this waited for, is merged. No game rules are looked up or changed.
+
+A new day was saved by `startNewDay` (`app/heroes/modules/turn.module.js`) as `fact.week.named` (on a week's first day), `fact.turn.ended`, `fact.entities.added` with a `fact.monster.count.changed` for each new group (in a creature's month), and a `fact.hero.movementPoints.changed` for every hero of every player.
+
+### The fact
+
+`fact.turn.ended { turnNumber, weekName?, entities? }`, sent with `emit`.
+
+- **The movement points are not in it.** The heroes slice works them out from the state before the day, as the kingdoms slice does the income.
+- **What was rolled is in it**, so a reload can't roll it again: `weekName` (what `rollWeekName` returns, only on a week's first day) and `entities` (what `rollMonthGroups` returns, with their `count`, only when there are any).
+
+Still facts of their own:
+
+- `fact.player.turn.ended`, before it: each player ends their own turn, and it can end the game (`game-end.module.js:231`) before there is a new day.
+- What other modules roll or decide on hearing the new day: the Portal of Summoning (`summoning-portal.module.js:75`), the Mystic Pond (`town-weekly-resources.module.js:47`) and timed events (`timed-events.module.js:116`). They don't hear a replay, so nothing is paid twice.
+
+### Who works out what
+
+- `game/state/core-slices.js:143` (heroes): on `fact.turn.ended`, every hero who isn't removed and whose player is still in the game (as `decideNewDay` picks them now) gets `config.content.newDayMovementPoints({ state: previousState, heroId, turnNumber, definitions })`, a new content hook beside `startingMovementPoints` (`game/heroes/content.js:92`). Without the hook: the hero's own maximum. Core code can't import the rule, as `tests/architecture/` checks.
+- `game/heroes/turn-system.js:63`: `decideNewDay` becomes `newDayMovementPoints` for one hero, with the same sums (Stables until the week ends, artifacts worn, Lighthouses at sea). `turn.module.js` takes the turn number from the `turnNumber` query, plus one.
+- `game/state/core-slices.js:166` (map objects): `fact.turn.ended` adds its `entities`, as `fact.entities.added` does.
+- `game/heroes/state/map-objects.js:322` (`growMonsters`): the groups on the map grow first, then the new ones are added with their count, so they don't grow on the day they appear.
+- `game/heroes/state/week-name.js`: takes `weekName` from `fact.turn.ended`, and keeps the last one on a day without it. `fact.week.named` stays for old saves.
+- `game/heroes/state/towns.js:148` (`endTurn`): the week's name comes from the fact, or else from `weekNameOfTurn(previousState.weekName, ...)`, for old saves. `previousState` doesn't have the new name yet.
+
+The modules that hear `fact.turn.ended` run after every slice, so `summoning-portal.module.js` finds the new week's name in the state as before.
+
+### Old saves
+
+The old facts stay saved facts and their handlers stay. An old new day replays as the week's name, a `fact.turn.ended` with only `turnNumber`, then the groups and each hero's movement points, which replace what the slice worked out. `APP_FACT_WEEK_NAMED` (`app/heroes/events.js:121`) is then only in old saves, and says so in a comment.
+
+### Who has to listen to something new
+
+These redrew on the facts that went away, and do on `fact.turn.ended`:
+
+| Listener | Hears today | Does now on `fact.turn.ended` |
+|---|---|---|
+| Hero list's movement bars and Next Hero, `hero-panel.module.js:366` | movement points | already heard at `:337`: `renderMovementPoints` as well |
+| The map's objects, `entity-view.module.js:247` | entities added | new subscription, `render` only when the fact has `entities`: drawing the map again every day would be slow |
+| Owner flags, `owner-flag-view.module.js:126` | entities added | the same, `showAllFlags` only with `entities`; it has to run after the objects are drawn, as now |
+
+The route's preview and the cursor need nothing new: on a new day, and after a reload, the hero panel announces the selected hero again (`ui.hero.selected`), and both redraw on that.
+
+`shipyard-view.module.js:81` hears entities added only for a boat, so it doesn't change. Computer players read the state when their turn starts. `turn.module.js` no longer produces `APP_FACT_WEEK_NAMED`, `APP_FACT_ENTITIES_ADDED` and `APP_FACT_MONSTER_COUNT_CHANGED`; it keeps `APP_FACT_MOVEMENT_POINTS_CHANGED` for steps and skills.
+
+### Refactor first
+
+None is worth a commit of its own: turning `decideNewDay` into a rule for one hero is the part itself.
+
+### Tests
+
+On 2026-12-30, before any change, `behavior.{end-turn,end-turn-reminder,calendar,special-weeks,computer-turns,cursor,sleeping-heroes,army-movement-points,artifacts-morale-luck-movement,lighthouses,boats,timed-events,town-summoning-portal,town-mystic-pond,town-events,reload-property,saved-games}`, `tests/architecture` and `game` pass (977 tests, 93 s). They cover full points for both heroes of a player, artifacts, Navigation and Lighthouses at sea, routes turning affordable, the week's and month's windows, growth and groups, and most reloads. Also run `multiple-heroes`, `stat-boosting-objects`, `persistence`, `adventure-keys`, `fly`, `water-walk`, `minimap*` and `kingdom-overview*`, and the reload property test on more games than usual.
+
+The new behavior scenarios passed before the change; each was seen red with the heroes slice no longer restoring the points. Old saves can't be made in a behavior test, so they are a unit test on `combineSlices`, as `saved-purchases.test.js` is.
+
+`tests/behavior/behavior.cursor.test.js`
+
+- given a hero with no movement points left and the mouse on a tile they reach tomorrow when the player ends the day with the E key then the cursor is the horse for today
+
+`tests/behavior/behavior.persistence.test.js`
+
+- given a route past today's movement points and the day ended when the app reloads then the part the hero reaches in the new day is no longer red
+
+`tests/behavior/behavior.stat-boosting-objects.test.js`
+
+- given a hero who visited the Stables and the next day started when the page reloads then the hero still has the Stables' extra movement points
+
+`game/heroes/state/saved-new-days.test.js` (new)
+
+- given a new week saved as separate week, day and movement points facts when it is replayed then the town grows by the week's creatures once
+- given a creature's month saved as separate week, day, group and count facts when it is replayed then each group is on the map once with its saved count
+- given a new day saved with each hero's movement points when it is replayed then the heroes have the saved points
+
+`game/heroes/turn-system.test.js` (changed)
+
+- "every player's heroes get their movement points back" checks the state after `fact.turn.ended` instead of what `decideNewDay` returns
+
+Nothing the player sees changes, so there are no screenshots.
