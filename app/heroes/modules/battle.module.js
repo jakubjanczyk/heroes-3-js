@@ -6,19 +6,12 @@ import {
   CATAPULT,
   canHeroAimCatapult,
   canHeroAimTowers,
-  canTeleportTo,
   castByStack,
-  castDamageSpell,
-  castHealingSpell,
-  castLastingSpell,
-  castRemovingSpell,
-  cloneStack,
   createBattle,
   defendStack,
   drainSpellPoints,
   endTactics,
   endTurn,
-  findCloneHex,
   finishAction,
   freezeStack,
   getActiveStack,
@@ -60,16 +53,13 @@ import {
   resolveAttack,
   resolveShot,
   rollRebirth,
-  sacrificeStack,
   selectNextTacticsStack,
   selectTacticsStack,
-  shakeWalls,
   shootCatapult,
   shootStack,
   shootTower,
   stepStrike,
   summonDemons,
-  teleportStack,
   waitStack
 } from '../../../game/heroes/battle.js'
 import { planComputerTurn } from '../../../game/heroes/battle-ai.js'
@@ -89,8 +79,13 @@ import {
   describeBattleResults
 } from '../../../game/heroes/battle-results.js'
 import { shouldRetreat } from '../../../game/heroes/battle-retreat.js'
+import {
+  applySpellCast,
+  lastingRule,
+  planSpellCast
+} from '../../../game/heroes/battle-spell-effects.js'
 import { getCastTargets, planStackCast } from '../../../game/heroes/battle-spellcasters.js'
-import { battleSpellCostChange, isHelpful } from '../../../game/heroes/battle-spells.js'
+import { battleSpellCostChange, isResistible } from '../../../game/heroes/battle-spells.js'
 import {
   fightsFor,
   getSpellBalance,
@@ -100,12 +95,7 @@ import {
 import { getHexDistance, isSameHex } from '../../../game/heroes/battlefield.js'
 import { describeBattleCreatureWindow } from '../../../game/heroes/creature-window.js'
 import { defendingHeroExperience } from '../../../game/heroes/enemy-hero-battle.js'
-import {
-  canHeroCast,
-  chooseHeroSpellTargets,
-  heroCastCost,
-  heroCastDetail
-} from '../../../game/heroes/hero-casts.js'
+import { canHeroCast, heroCastCost } from '../../../game/heroes/hero-casts.js'
 import {
   describeBoulderHit,
   describeCatapultShot,
@@ -115,17 +105,11 @@ import {
   describeTowers,
   describeWallPartHex,
   describeWalls,
-  hasWallToShake,
   hitWall,
-  planEarthquake,
   towerOf
 } from '../../../game/heroes/siege-walls.js'
-import {
-  battleSpellTargeting,
-  hasSpellBook,
-  spellSkillLevel
-} from '../../../game/heroes/spell-book.js'
-import { isResistible, rollResisted } from '../../../game/heroes/spell-resistance.js'
+import { hasSpellBook } from '../../../game/heroes/spell-book.js'
+import { rollResisted } from '../../../game/heroes/spell-resistance.js'
 import { heroById } from '../../../game/heroes/state/hero-details.js'
 import { resourcesOf } from '../../../game/heroes/state/kingdoms.js'
 import { victoryConditionOf } from '../../../game/heroes/state/scenario-goal.js'
@@ -230,17 +214,6 @@ const withHexes = (stacks, definitions) =>
       petrified: isPetrified(stack),
       creatureWindow: describeBattleCreatureWindow(stack, definitions)
     }))
-
-const lastingRule = ({ lasting, ...spell }) => ({
-  helpful: isHelpful({ lasting, ...spell }),
-  addsUp: Boolean(lasting.addsUp),
-  castMessage: lasting.castMessage,
-  removable: !lasting.cannotBeRemoved,
-  endsOnOwnTurn: Boolean(lasting.untilOwnTurn),
-  endsOnOwnAttack: Boolean(lasting.untilOwnAttack),
-  endsSpellIds: lasting.endsSpells ?? [],
-  removesHarmful: Boolean(lasting.removesHarmfulSpells)
-})
 
 const sleep = (ms) =>
   ms > 0 ? new Promise((resolve) => setTimeout(resolve, ms)) : Promise.resolve()
@@ -1396,95 +1369,51 @@ export const registerBattleModule = defineModule(
       })
     }
 
-    // Where Teleport takes its stack, or where the clone stands: undefined when there is no such
-    // place, and nothing to keep for another spell.
-    function spellDestination({ hero, spell }, { targetIds }, destination) {
-      const target = battle.stacks.find(({ id }) => id === targetIds[0])
-      if (spell.teleports) {
-        const targeting = battleSpellTargeting({ hero, spell, definitions })
-        return destination && canTeleportTo(battle, target, destination, targeting)
-          ? destination
-          : undefined
-      }
-      if (spell.clones) {
-        return findCloneHex(battle, target) ?? undefined
-      }
-      return null
-    }
-
     const heroSpellCost = (hero, spell, side = playerSide) =>
       heroCastCost(battle, { hero, spell, side, definitions })
 
     const canCastNow = (hero, spell, spellId, side = playerSide) =>
       canHeroCast(battle, { hero, spell, spellId, side, definitions })
 
-    // Only the attacker can shake the walls; the defender's book finds no one for it.
-    function castEarthquake(hero, spell, spellId) {
-      if (!hasWallToShake(battle.walls)) {
-        emit(APP_UI_BATTLE_SPELL_AFFECTS_NO_ONE, { noWalls: true })
-        return
-      }
-      if (getTurnSide(battle) !== 'attacker') {
-        emit(APP_UI_BATTLE_SPELL_AFFECTS_NO_ONE, {})
-        return
-      }
-      const points = spell.earthquake.points[spellSkillLevel(hero, spell, definitions)]
-      const hits = planEarthquake(battle.walls, points, catapultRandom)
-      const shaken = battle.walls
-      emit(APP_FACT_BATTLE_SPELL_CAST, {
-        heroId: hero.id,
-        spellId,
-        wallHits: hits,
-        cost: heroSpellCost(hero, spell)
-      })
-      wallHits = hits.map((hit) => ({
-        ...describeWallPartHex(shaken, hit.part),
-        result: describeEarthquakeHit(shaken, hit).result,
+    const hitsOnWalls = (walls, hits) =>
+      hits.map((hit) => ({
+        ...describeWallPartHex(walls, hit.part),
+        result: describeEarthquakeHit(walls, hit).result,
         cause: 'earthquake'
       }))
-      showBattle()
-      continueBattle()
-    }
-
-    function requestCast(detail) {
-      const hero = castingHero()
-      const spell = definitions.spells?.[detail.spellId]
-      if (!spell?.earthquake) {
-        castSpell(detail)
-      } else if (canCastNow(hero, spell, detail.spellId)) {
-        castEarthquake(hero, spell, detail.spellId)
-      }
-    }
 
     function castSpell(
-      { spellId, targetId, hex, destination, sacrificedId },
+      { spellId, ...aim },
       { hero, side } = { hero: castingHero(), side: playerSide }
     ) {
       const spell = definitions.spells?.[spellId]
-      const cast = { hero, spell, spellId, definitions, random }
-      const targets = canCastNow(hero, spell, spellId, side)
-        ? chooseHeroSpellTargets(battle, cast, { targetId, hex, sacrificedId })
-        : null
-      if (targets?.noOne) {
-        emit(APP_UI_BATTLE_SPELL_AFFECTS_NO_ONE, {})
+      if (!canCastNow(hero, spell, spellId, side)) {
         return false
       }
-      const goesTo = targets && spellDestination({ hero, spell }, targets, destination)
-      if (goesTo === undefined || !targets) {
+      const cast = { hero, spell, spellId, definitions, random, catapultRandom }
+      const plan = planSpellCast(battle, cast, aim)
+      if (plan?.affectsNoOne) {
+        emit(APP_UI_BATTLE_SPELL_AFFECTS_NO_ONE, plan.affectsNoOne)
+      }
+      if (!plan?.detail) {
         return false
       }
 
       const resistedIds = isResistible(spell)
-        ? rollResisted(battle.stacks, targets.targetIds, resistanceRandom)
+        ? rollResisted(battle.stacks, plan.reachedIds, resistanceRandom)
         : []
+      const { walls } = battle
       emit(APP_FACT_BATTLE_SPELL_CAST, {
         heroId: hero.id,
         spellId,
-        ...heroCastDetail(battle, cast, targets),
-        ...(goesTo ? { destination: goesTo } : {}),
+        ...plan.detail,
         ...(resistedIds.length > 0 ? { resistedIds } : {}),
         cost: heroSpellCost(hero, spell, side)
       })
+      if (plan.detail.wallHits) {
+        wallHits = hitsOnWalls(walls, plan.detail.wallHits)
+        showBattle()
+      }
       continueBattle()
       return true
     }
@@ -1498,72 +1427,6 @@ export const registerBattleModule = defineModule(
       const hero = heroOfSide(side)
       const aim = planHeroCast(battle, { hero, definitions })
       return Boolean(aim) && castSpell(aim, { hero, side })
-    }
-
-    // The fact keeps a lasting spell's effects and rounds, a healing spell's hit points and the
-    // damage each stack took, as they were when cast. A bolt saved before area spells has its
-    // target's damage rather than hits.
-    function castSpellOn(
-      current,
-      {
-        heroId: casterId,
-        spellId,
-        targetId,
-        targetIds,
-        damage,
-        hits,
-        effects,
-        effectsByTarget,
-        rounds,
-        healing,
-        healings,
-        destination,
-        sacrificedId,
-        resistedIds = []
-      }
-    ) {
-      const spell = definitions.spells?.[spellId]
-      const named = {
-        heroName: casterNameOf(casterId),
-        spellName: spell?.name ?? spellId,
-        resistedIds
-      }
-      const onStacks = { ...named, targetIds: targetIds ?? [targetId] }
-      if (spell?.lasting) {
-        return castLastingSpell(current, {
-          ...onStacks,
-          spellId,
-          effects,
-          effectsByTarget,
-          rounds,
-          ...lastingRule(spell)
-        })
-      }
-      if (spell?.teleports) {
-        return teleportStack(current, { ...onStacks, destination })
-      }
-      if (spell?.clones) {
-        return cloneStack(current, { ...onStacks, destination, rounds })
-      }
-      if (spell?.sacrifices) {
-        return sacrificeStack(current, { ...onStacks, sacrificedId, healing })
-      }
-      if (spell?.removesSpells) {
-        return castRemovingSpell(current, onStacks)
-      }
-      if (spell?.heals) {
-        return castHealingSpell(current, {
-          ...onStacks,
-          healing,
-          healings,
-          removesHarmful: Boolean(spell.heals.removesHarmfulSpells)
-        })
-      }
-      return castDamageSpell(current, {
-        ...named,
-        hits: hits ?? [{ stackId: targetId, damage }],
-        chained: Boolean(spell?.chain)
-      })
     }
 
     return {
@@ -1737,13 +1600,10 @@ export const registerBattleModule = defineModule(
               return
             }
 
-            const cast = event.detail.wallHits
-              ? shakeWalls(battle, {
-                  heroName: casterNameOf(event.detail.heroId),
-                  spellName: definitions.spells?.[event.detail.spellId]?.name,
-                  wallHits: event.detail.wallHits
-                })
-              : castSpellOn(battle, event.detail)
+            const cast = applySpellCast(battle, event.detail, {
+              spell: definitions.spells?.[event.detail.spellId],
+              heroName: casterNameOf(event.detail.heroId)
+            })
             // The same stack's turn goes on, its morale already rolled for.
             if (badMoraleRolledFor === battle) {
               badMoraleRolledFor = cast
@@ -1992,7 +1852,7 @@ export const registerBattleModule = defineModule(
           type: APP_COMMAND_BATTLE_SPELL_CAST_REQUESTED,
           handler: (event) => {
             if (isLeadingHerosTurn() && !isTacticsPhase(battle)) {
-              requestCast(event.detail)
+              castSpell(event.detail)
             }
           }
         },

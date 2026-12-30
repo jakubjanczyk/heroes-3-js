@@ -1638,10 +1638,12 @@ The map was about 10,000 elements: a terrain tile per tile (4096 on the demo map
 - [ ] Measure with the game's largest map, 144 by 144 on two levels: 41,472 tiles, ten times the demo map. Only what is in view should cost anything to draw; routes, fog and the computer's turn measured as well
 
 ### 9.8 Battle Spells as Data
+See `docs/notes/2026-12-30-battle-spells-as-data.md`.
+
 Each battle spell with its own way of working is a special case in the code: `canCastInBattle` and `spellTargetSide` list the effects one by one, the battle module branches on them to pick targets, plan the cast and build its fact (`castEarthquake` beside `castSpell`, Teleport's destination, Sacrifice's raised stack), and the cast fact is replayed through another branch per effect (`castSpellOn`, the Earthquake's `wallHits`).
-- [ ] One handler per spell effect (damage, lasting, removing, healing, Teleport, Clone, Sacrifice, Earthquake), each saying whether it can be cast, what it needs aimed (nothing, a stack, a hex, a stack and a hex), how its cast is planned, what its fact holds and how the fact changes the battle; the battle module and the spell book ask the handler instead of branching on the spell
-- [ ] A new spell of an existing effect needs only its entry in `game/data/spells.json`; a new effect needs only its handler, with no change to the battle module, the spell book or the cast fact's replay
-- [ ] Old saves replay as before: the cast fact keeps its shape for each effect
+In two parts:
+- [x] 9.8.1 Casting, saving and replaying: each spell effect (damage, lasting, removing, healing, Teleport, Clone, Sacrifice, Earthquake) has one entry for who it can go on and one for what its cast does: how it is planned, what its fact holds and how the fact changes the battle. The battle module asks them instead of branching on the spell, and old saves replay as before
+- [ ] 9.8.2 Aiming and the computer: each effect says what it needs aimed (nothing, a stack, a hex, a stack and a hex) and how the computer weighs it; the battle screen, the spell book and the battle AI ask it. A new spell of an existing effect then needs only its entry in `game/data/spells.json`, a new effect only its entries
 
 ### 9.9 Faster Battle Drawing
 After every step of a battle the battle screen redraws more than changed. A test that let Auto combat play a whole battle (93 computer turns, 132 combat log lines) took about 3 s, of which the computer's decisions were about 0.4 s; the rest was mostly drawing. It went over the 5 s test limit on CI until the Auto combat tests were slowed to stop at the first actions (6.5.8d). In the app it may show on a slow phone during Auto combat or late in a long battle.
