@@ -592,7 +592,8 @@ export function readMageGuildLevels() {
 }
 
 function getMageGuildSpell(spellName) {
-  return within(getMageGuild()).getByRole('button', { name: spellName })
+  const [scroll] = within(getMageGuild()).getAllByRole('button', { name: spellName })
+  return scroll
 }
 
 export async function clickMageGuildSpell(user, spellName) {

@@ -1,6 +1,8 @@
 import { isTown } from '../../../game/heroes/entity-kinds.js'
 import {
+  allSpellsText,
   BUY_SPELL_BOOK_QUESTION,
+  buildingTeachingEverySpell,
   extraSpellPlaces,
   highestMageGuildLevel,
   isMageGuild,
@@ -9,6 +11,7 @@ import {
   SHORT_OF_CASH_FOR_SPELL_BOOK,
   SPELL_BOOK_COST,
   spellPlacesAt,
+  spellsTaught,
   spellsToLearn
 } from '../../../game/heroes/mage-guild.js'
 import { hasSpellBook } from '../../../game/heroes/spell-book.js'
@@ -58,29 +61,50 @@ export const registerMageGuildModule = defineModule(
         type: town.type,
         builtLevel: mageGuildLevel(built),
         highestLevel: highestMageGuildLevel(hall),
-        extraPlaces: extraSpellPlaces(built, buildings)
+        extraPlaces: extraSpellPlaces(built, buildings),
+        everySpellBuilding: buildingTeachingEverySpell(built, buildings)
       }
     }
 
     function describeSpell(spellId) {
       const spell = definitions.spells?.[spellId] ?? {}
+      const name = spell.name ?? spellId
       return {
         spellId,
-        name: spell.name ?? spellId,
+        name,
+        status: name,
+        title: name,
         description: spell.descriptions?.[0]?.text ?? ''
       }
     }
 
+    function describeAllSpells({ name }) {
+      const text = allSpellsText(name)
+      return {
+        spellId: 'ALL_SPELLS',
+        name: 'All spells',
+        status: text,
+        title: name,
+        description: text
+      }
+    }
+
     function show() {
-      const { type, builtLevel, highestLevel, extraPlaces } = guildOf(openTownId)
+      const { type, builtLevel, highestLevel, extraPlaces, everySpellBuilding } =
+        guildOf(openTownId)
       const rolled = mageGuildSpellsOf(state.get(), openTownId)
       const levels = Array.from({ length: highestLevel }, (_, index) => {
         const level = index + 1
+        const places = spellPlacesAt(level, extraPlaces)
+        if (everySpellBuilding) {
+          const spells = new Array(places).fill(describeAllSpells(everySpellBuilding))
+          return { level, spells, closedScrolls: 0 }
+        }
         const isBuilt = level <= builtLevel
         return {
           level,
           spells: isBuilt ? (rolled[level] ?? []).map(describeSpell) : [],
-          closedScrolls: isBuilt ? 0 : spellPlacesAt(level, extraPlaces)
+          closedScrolls: isBuilt ? 0 : places
         }
       })
       emit(APP_UI_MAGE_GUILD_UPDATED, { entityId: openTownId, townType: type, levels })
@@ -110,10 +134,13 @@ export const registerMageGuildModule = defineModule(
         }))
     }
 
-    function addsSpellPlaces({ entityId, buildingId }) {
+    function addsSpells({ entityId, buildingId }) {
       const town = townsById.get(entityId)
       const { buildings } = townBuildingsCatalogue(definitions, town.type)
-      return extraSpellPlaces([buildingId], buildings) > 0
+      return (
+        extraSpellPlaces([buildingId], buildings) > 0 ||
+        buildingTeachingEverySpell([buildingId], buildings) !== null
+      )
     }
 
     function hasGuild(townId) {
@@ -126,11 +153,14 @@ export const registerMageGuildModule = defineModule(
         emitAll(rolls)
       }
       const hero = heroId && heroById(state.get(), heroId)
-      const spells = spellsToLearn({
+      const { builtLevel, everySpellBuilding } = guildOf(townId)
+      const taught = spellsTaught({
+        teachesEverySpell: everySpellBuilding !== null,
+        spells: definitions.spells,
         rolled: mageGuildSpellsOf(state.get(), townId),
-        builtLevel: guildOf(townId).builtLevel,
-        hero
+        builtLevel
       })
+      const spells = spellsToLearn({ taught, hero })
       if (spells.length > 0) {
         emit(APP_FACT_HERO_SPELLS_LEARNED, { heroId, spells })
       }
@@ -260,7 +290,7 @@ export const registerMageGuildModule = defineModule(
         {
           type: APP_FACT_TOWN_BUILDING_BUILT,
           handler: ({ detail }) => {
-            if (isMageGuild(detail.buildingId) || addsSpellPlaces(detail)) {
+            if (isMageGuild(detail.buildingId) || addsSpells(detail)) {
               teachHeroIn(detail.entityId, heroInTown(detail.entityId))
             }
           }

@@ -1,6 +1,7 @@
 import { maxLearnableSpellLevel } from './spell-book.js'
 
 const MAGE_GUILD_PREFIX = 'MAGE_GUILD_'
+const HIGHEST_SPELL_LEVEL = 5
 
 function guildLevelOf(buildingId) {
   return buildingId.startsWith(MAGE_GUILD_PREFIX)
@@ -30,6 +31,32 @@ export function extraSpellPlaces(built, buildings) {
     (sum, buildingId) => sum + (buildings?.[buildingId]?.extraSpellsOnEachGuildLevel ?? 0),
     0
   )
+}
+
+export function buildingTeachingEverySpell(built, buildings) {
+  const buildingId = [...built].find((id) => buildings?.[id]?.teachesEverySpell)
+  return buildingId ? buildings[buildingId] : null
+}
+
+export const allSpellsText = (buildingName) => `The ${buildingName} makes all spells available.`
+
+const isOfferedInSomeGuild = ({ mageGuildChances = {} }) =>
+  Object.values(mageGuildChances).some((chance) => chance > 0)
+
+function everyGuildSpellByLevel(spells = {}) {
+  const byLevel = {}
+  for (const [spellId, spell] of Object.entries(spells)) {
+    if (isOfferedInSomeGuild(spell)) {
+      byLevel[spell.level] = [...(byLevel[spell.level] ?? []), spellId]
+    }
+  }
+  return byLevel
+}
+
+export function spellsTaught({ teachesEverySpell, spells, rolled, builtLevel }) {
+  return teachesEverySpell
+    ? { byLevel: everyGuildSpellByLevel(spells), highestLevel: HIGHEST_SPELL_LEVEL }
+    : { byLevel: rolled, highestLevel: builtLevel }
 }
 
 function pickWeighted(candidates, random) {
@@ -73,15 +100,13 @@ export const BUY_SPELL_BOOK_QUESTION =
 export const SHORT_OF_CASH_FOR_SPELL_BOOK =
   'To cast spells, your hero must first buy a spell book for 500 gold.  Unfortunately, you seem to be a little short of cash at the moment.'
 
-// `rolled` holds the guild's spells by level; the hero learns those of the built levels Wisdom
-// lets them, if they have a spell book.
-export function spellsToLearn({ rolled, builtLevel, hero }) {
+export function spellsToLearn({ taught, hero }) {
   if (!hero?.spellBook) {
     return []
   }
   const known = new Set(hero.spells ?? [])
-  const highest = Math.min(builtLevel, maxLearnableSpellLevel(hero))
-  return Array.from({ length: highest }, (_, index) => rolled[index + 1] ?? [])
+  const highest = Math.min(taught.highestLevel, maxLearnableSpellLevel(hero))
+  return Array.from({ length: highest }, (_, index) => taught.byLevel[index + 1] ?? [])
     .flat()
     .filter((spellId) => !known.has(spellId))
 }

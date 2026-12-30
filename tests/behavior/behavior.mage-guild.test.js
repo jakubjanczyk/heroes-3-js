@@ -128,6 +128,22 @@ const aCastleWithALibrary = () => {
   }
 }
 
+const NORTHERN_LIGHTS = 'NORTHERN_LIGHTS'
+const ALL_SPELLS_TEXT = 'The Northern Lights makes all spells available.'
+
+const aCastleWithNorthernLights = () => {
+  const fiveLevels = aCastleWithFiveGuildLevels().CASTLE
+  return {
+    CASTLE: {
+      ...fiveLevels,
+      buildings: {
+        ...fiveLevels.buildings,
+        [NORTHERN_LIGHTS]: { name: 'Northern Lights', teachesEverySpell: true }
+      }
+    }
+  }
+}
+
 const WITH_LIBRARY_LEVEL_1 = ['Bless', 'Cure', 'Dispel', 'Haste', 'Shield', 'Slow']
 const WITH_LIBRARY_LEVEL_2 = ['Blind', 'Fortune', 'Ice Bolt', 'Precision', 'Weakness']
 
@@ -201,6 +217,7 @@ const aGlade = () =>
     .build()
 
 const closedScrolls = (count) => new Array(count).fill('Closed scroll')
+const allSpellsScrolls = (count) => new Array(count).fill('All spells')
 
 describe('mage guild behavior', () => {
   describe('opening it', () => {
@@ -651,6 +668,106 @@ describe('mage guild behavior', () => {
     })
   })
 
+  describe('a building that teaches every spell', () => {
+    test('every scroll place shows "All spells", on the levels not built yet too', async () => {
+      await startInNorthernLightsGuild()
+
+      expect(readMageGuildLevels()).toEqual({
+        'Level 1': allSpellsScrolls(5),
+        'Level 2': allSpellsScrolls(4),
+        'Level 3': allSpellsScrolls(3),
+        'Level 4': allSpellsScrolls(2),
+        'Level 5': allSpellsScrolls(1)
+      })
+    })
+
+    test('hovering an "All spells" scroll says in the status bar that the building makes all spells available', async () => {
+      const { user } = await startInNorthernLightsGuild()
+
+      await hoverMageGuildSpell(user, 'All spells')
+
+      expect(readMageGuildStatusBar()).toBe(ALL_SPELLS_TEXT)
+    })
+
+    test('clicking an "All spells" scroll says that the building makes all spells available', async () => {
+      const { user } = await startInNorthernLightsGuild()
+
+      await clickMageGuildSpell(user, 'All spells')
+
+      expect(readMageGuildMessage()).toEqual(['Northern Lights', ALL_SPELLS_TEXT])
+    })
+
+    test('holding the right button on an "All spells" scroll shows the same text', async () => {
+      const { user } = await startInNorthernLightsGuild()
+
+      await holdRightButtonOnMageGuildSpell(user, 'All spells')
+
+      expect(readSpellPopup()).toEqual(['Northern Lights', ALL_SPELLS_TEXT])
+    })
+
+    test('a hero with Expert Wisdom who walks into a level 1 guild learns the spells of all five levels', async () => {
+      const { user } = await setupApp(
+        aNorthernLightsScenario({
+          hero: aHeroWithSpellBook().withSecondarySkills([{ skill: 'WISDOM', level: 'EXPERT' }])
+        })
+      )
+
+      await enterTownAt(4, 3)
+
+      expect(await readSpellsInBook(user)).toEqual([
+        ...LEARNED_UP_TO_LEVEL_2,
+        'Fireball',
+        'Prayer',
+        'Fly'
+      ])
+    })
+
+    test('a hero without Wisdom learns only the spells of levels 1 and 2', async () => {
+      const { user } = await setupApp(aNorthernLightsScenario())
+
+      await enterTownAt(4, 3)
+
+      expect(await readSpellsInBook(user)).toEqual(LEARNED_UP_TO_LEVEL_2)
+    })
+
+    test("a hero learns a spell the town's own guild never offers", async () => {
+      const curse = aSpellDefinition().withName('Curse').withLevel(1).inMageGuildOf('INFERNO', 90)
+      const { user } = await setupApp(aNorthernLightsScenario({ spells: { CURSE: curse.build() } }))
+
+      await enterTownAt(4, 3)
+
+      expect(await readSpellsInBook(user)).toEqual(['Curse'])
+    })
+
+    test("a hero doesn't learn a spell no town's guild offers", async () => {
+      const thunder = aSpellDefinition().withName('Thunder').withLevel(1)
+      const { user } = await setupApp(
+        aNorthernLightsScenario({ spells: { ...learnableSpells, THUNDER: thunder.build() } })
+      )
+
+      await enterTownAt(4, 3)
+
+      expect(await readSpellsInBook(user)).toEqual(LEARNED_UP_TO_LEVEL_2)
+    })
+
+    test('a hero who walks into such a town without a Mage Guild learns nothing', async () => {
+      const { user } = await setupApp(aNorthernLightsScenario({ buildings: [NORTHERN_LIGHTS] }))
+
+      await enterTownAt(4, 3)
+
+      expect(await readSpellsInBook(user)).toEqual([])
+    })
+
+    test('building the first guild level there teaches the hero in the town every spell', async () => {
+      const { user } = await setupApp(aNorthernLightsScenario({ buildings: [NORTHERN_LIGHTS] }))
+      await enterTownAt(4, 3)
+
+      await buildInTown(user, 'Mage Guild Level 1')
+
+      expect(await readSpellsInBook(user)).toEqual(LEARNED_UP_TO_LEVEL_2)
+    })
+  })
+
   describe('buying a spell book', () => {
     test('with a hero without a spell book in the town, clicking the Mage Guild asks to buy one for 500 gold', async () => {
       const { user } = await startInWhitemoon(aBookBuyingScenario())
@@ -775,14 +892,25 @@ const aHeroWithSpellBook = (spells = []) =>
 const aLearningScenario = ({
   hero = aHeroWithSpellBook(),
   guildLevel,
+  buildings = guildUpTo(guildLevel),
   spells = learnableSpells,
   towns = aCastleWithFiveGuildLevels()
 }) =>
   aScenario()
     .withSize(8, 7)
-    .withEntities(hero.at(4, 5), aWhitemoon({ guildLevel }).at(4, 3))
+    .withEntities(hero.at(4, 5), aWhitemoon().withBuildings(buildings).at(4, 3))
     .withDefinitions(gameDefinitions(spells, towns))
     .withStartingResources(PLENTY_OF_RESOURCES)
+
+const aNorthernLightsScenario = (options) =>
+  aLearningScenario({
+    buildings: ['MAGE_GUILD_1', NORTHERN_LIGHTS],
+    towns: aCastleWithNorthernLights(),
+    ...options
+  })
+
+const startInNorthernLightsGuild = () =>
+  startInMageGuild(aNorthernLightsScenario(), { guildName: 'Mage Guild Level 1' })
 
 // A hero without a spell book stands in Whitemoon; the player opens it from the town list.
 const aBookBuyingScenario = ({
