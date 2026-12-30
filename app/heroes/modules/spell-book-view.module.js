@@ -1,6 +1,6 @@
 import { canCastOnMap } from '../../../game/heroes/adventure-spells.js'
-import { sacrificeTargetIds } from '../../../game/heroes/battle-sacrifice.js'
-import { canCastInBattle } from '../../../game/heroes/battle-spells.js'
+import { bookFindsNoTarget } from '../../../game/heroes/battle-spell-aiming.js'
+import { canCastInBattle, spellEffectOf } from '../../../game/heroes/battle-spells.js'
 import { fightsFor } from '../../../game/heroes/battle-stats.js'
 import {
   ALL_SCHOOLS,
@@ -256,13 +256,12 @@ export const registerSpellBookViewModule = defineModule(
       return id ? currentSpread().spells.find((spell) => spell.id === id) : null
     }
 
-    function hasStackToRaise(targeting) {
+    function affectsNoOne(spell) {
       const caster = battleShown?.stacks.find(({ id }) => id === battleShown.activeStackId)
-      return (
-        Boolean(caster) &&
-        sacrificeTargetIds(battleShown.stacks, { targeting, casterSide: fightsFor(caster) })
-          .length > 0
-      )
+      return bookFindsNoTarget(spell, {
+        battle: battleShown,
+        casterSide: caster ? fightsFor(caster) : null
+      })
     }
 
     function clickSpell(spell) {
@@ -277,13 +276,19 @@ export const registerSpellBookViewModule = defineModule(
         return
       }
       if (inBattle && canCastInBattle(definition)) {
+        const effect = spellEffectOf(definition)
         const targeting = battleSpellTargeting({ hero: bookHero(), spell: definition, definitions })
-        if (definition.sacrifices && !hasStackToRaise(targeting)) {
+        if (affectsNoOne({ effect, targeting })) {
           showMessage({ title: '', text: SPELL_AFFECTS_NO_ONE_TEXT })
           return
         }
         close()
-        emit(APP_UI_BATTLE_SPELL_PICKED, { spellId: spell.id, spellName: spell.name, targeting })
+        emit(APP_UI_BATTLE_SPELL_PICKED, {
+          spellId: spell.id,
+          spellName: spell.name,
+          effect,
+          targeting
+        })
         return
       }
       if (!inBattle && !isInTown && canCastOnMap(definition)) {

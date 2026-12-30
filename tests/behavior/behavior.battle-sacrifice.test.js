@@ -17,6 +17,8 @@ import {
   readBattleSpellPoints,
   readBattleStacks,
   readCombatMessages,
+  readHighlightedBattleHexes,
+  readStacksGlowingForSpell,
   reloadBattle,
   rightClickBattleHex,
   startBattle,
@@ -213,6 +215,27 @@ describe('battle sacrifice behavior', () => {
         ['Choose an army to sacrifice', 'battle-blocked'],
         ['Choose an army to sacrifice', 'battle-blocked']
       ])
+    })
+
+    test('given the Brutes died when Sacrifice is picked and the player points at them then their hex is lit', async () => {
+      const { user } = await startBattleWithStyles(aSacrificeFight(aSacrificer()))
+      await fireballOwnStackAt(user, TOP)
+      await pickSpell(user, 'Sacrifice')
+
+      await hoverBattleHex(user, TOP.row, TOP.column)
+
+      expect(readHighlightedBattleHexes()).toEqual([TOP])
+    })
+
+    test('given the Brutes were picked to rise when the player points at the Squires then the Squires glow', async () => {
+      const { user } = await startBattleWithStyles(aSacrificeFight(aSacrificer()))
+      await fireballOwnStackAt(user, TOP)
+      await pickSpell(user, 'Sacrifice')
+      await clickBattleHex(user, TOP.row, TOP.column)
+
+      await hoverBattleHex(user, BOTTOM.row, BOTTOM.column)
+
+      expect(readStacksGlowingForSpell()).toEqual([{ stack: 'Squires 2', ...BOTTOM }])
     })
 
     test('given the hurt Brutes were picked to rise when the player clicks them again then nothing happens, and clicking the Squires sacrifices them', async () => {
