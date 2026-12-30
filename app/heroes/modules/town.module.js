@@ -1,10 +1,6 @@
 import { sameTile } from '../../../engine/tile-utils.js'
 import { canDismissStack, moveStack, splitStack } from '../../../game/heroes/army-exchange.js'
-import {
-  addToArmy,
-  describeRecruit,
-  describeTownCreatures
-} from '../../../game/heroes/creature-recruitment.js'
+import { addToArmy } from '../../../game/heroes/creature-recruitment.js'
 import { describeCreatureWindows } from '../../../game/heroes/creature-window.js'
 import { getTownName } from '../../../game/heroes/entity-behaviors/town.js'
 import { isTown } from '../../../game/heroes/entity-kinds.js'
@@ -14,8 +10,8 @@ import { boatTileOf } from '../../../game/heroes/shipyard.js'
 import { upgradeOfStack } from '../../../game/heroes/state/armies.js'
 import { buildingContextOf } from '../../../game/heroes/state/building-context.js'
 import { heroById } from '../../../game/heroes/state/hero-details.js'
-import { resourcesOf } from '../../../game/heroes/state/kingdoms.js'
 import { flaggedDwellingsOf } from '../../../game/heroes/state/map-objects.js'
+import { portalOfferOf, townCreaturesOf } from '../../../game/heroes/state/town-creatures.js'
 import {
   availableCreatures,
   builtIn,
@@ -23,7 +19,6 @@ import {
   hasBuiltToday,
   isDefendedAgainst,
   producedThisWeek,
-  summoningPortalOf,
   townGarrison,
   townIdsOf,
   townOwner,
@@ -92,10 +87,6 @@ export const registerTownModule = defineModule(
       return getTownName({ entity: townsById.get(townId), definitions })
     }
 
-    function treasuryOf(townId) {
-      return resourcesOf(state.get(), townOwner(state.get(), townId))
-    }
-
     function buildingContext(townId) {
       return buildingContextOf(state.get(), townId, {
         hasWaterForBoats: townIdsWithWaterForBoats.has(townId)
@@ -111,39 +102,11 @@ export const registerTownModule = defineModule(
       return flaggedDwellingsOf(current, townOwner(current, townId), definitions)
     }
 
-    function creaturesOf(townId) {
-      return describeTownCreatures({
-        buildings: catalogueOf(townId).buildings,
-        built: builtIn(state.get(), townId),
-        monsters: definitions.monsters,
-        resources: definitions.resources,
-        available: availableCreatures(state.get(), townId),
-        treasury: treasuryOf(townId),
-        flaggedDwellings: flaggedDwellingsOfOwner(townId)
-      })
-    }
-
-    function portalOfferOf(townId) {
-      const portal = summoningPortalOf(state.get(), townId)
-      if (!portal) {
-        return null
-      }
-      return {
-        available: portal.count,
-        recruits: [
-          describeRecruit({
-            creature: portal.creature,
-            monsters: definitions.monsters,
-            resources: definitions.resources,
-            available: portal.count,
-            treasury: treasuryOf(townId)
-          })
-        ]
-      }
-    }
-
     function offerOf(entityId, { tier, source }) {
-      return source === 'portal' ? portalOfferOf(entityId) : creaturesOf(entityId)[tier - 1]
+      const current = state.get()
+      return source === 'portal'
+        ? portalOfferOf(current, entityId, definitions)
+        : townCreaturesOf(current, entityId, definitions)[tier - 1]
     }
 
     function recruit({ entityId, tier, source, creature, count }) {
@@ -301,8 +264,11 @@ export const registerTownModule = defineModule(
         })),
         goldIncome: dailyIncomeOf(current.towns.byId[openTownId], definitions).GOLD_PILE ?? 0,
         hallIcon: describeTownBox({ catalogue: catalogueOf(openTownId), built }).hall,
-        creatures: creaturesOf(openTownId),
-        summoningPortal: { offer: portalOfferOf(openTownId), emptyMessage: NOTHING_TO_SUMMON },
+        creatures: townCreaturesOf(current, openTownId, definitions),
+        summoningPortal: {
+          offer: portalOfferOf(current, openTownId, definitions),
+          emptyMessage: NOTHING_TO_SUMMON
+        },
         fort: describeFort({
           buildings: catalogueOf(openTownId).buildings,
           built,

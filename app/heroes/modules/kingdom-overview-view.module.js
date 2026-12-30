@@ -3,6 +3,7 @@ import { getTownName } from '../../../game/heroes/entity-behaviors/town.js'
 import { isTown } from '../../../game/heroes/entity-kinds.js'
 import { getGarrison, getHeroArmy } from '../../../game/heroes/hero-army.js'
 import { heroById } from '../../../game/heroes/state/hero-details.js'
+import { portalOfferOf, townCreaturesOf } from '../../../game/heroes/state/town-creatures.js'
 import {
   builtIn,
   townGarrison,
@@ -24,12 +25,16 @@ import { defineModule } from '../../modules/shared/module-runtime.js'
 import {
   APP_COMMAND_HERO_BACKPACK_SCROLL_REQUESTED,
   APP_COMMAND_TOWN_OPEN_REQUESTED,
+  APP_COMMAND_TOWN_RECRUIT_REQUESTED,
   APP_FACT_HERO_ARMY_CHANGED,
   APP_FACT_HERO_ARTIFACTS_CHANGED,
+  APP_FACT_TOWN_CREATURES_RECRUITED,
+  APP_FACT_TOWN_GARRISON_CHANGED,
   APP_FACT_TOWN_LEFT,
   APP_UI_ADVENTURE_SPELL_PICKED,
   APP_UI_HERO_SCREEN_OPEN_REQUESTED,
-  APP_UI_SPELL_BOOK_OPEN_REQUESTED
+  APP_UI_SPELL_BOOK_OPEN_REQUESTED,
+  APP_UI_TOWN_MESSAGE_OPENED
 } from '../events.js'
 import { renderArtifactPopup, renderDescriptionPopup } from '../presentation/artifacts.js'
 import { renderCreatureWindow, showCreatureWindowUnder } from '../presentation/creature-window.js'
@@ -44,7 +49,8 @@ import {
   showArtifactList
 } from '../presentation/kingdom-overview-artifacts.js'
 import { DEFAULT_HERO_NAME, renderHeroRow } from '../presentation/kingdom-overview-hero-row.js'
-import { renderTownRow } from '../presentation/kingdom-overview-town-row.js'
+import { RECRUITS_FROM_PORTAL, renderTownRow } from '../presentation/kingdom-overview-town-row.js'
+import { openRecruitWindow } from '../presentation/recruit-window.js'
 
 const PLACES_SHOWN = 4
 const DEFAULT_LONG_PRESS_MS = 500
@@ -61,6 +67,7 @@ export const registerKingdomOverviewViewModule = defineModule(
     let definitions = {}
     let overview = null
     let popup = null
+    let recruitWindow = null
     let townsById = new Map()
     let shownList = 'heroes'
     const pickedArtifactLists = new Map()
@@ -97,7 +104,9 @@ export const registerKingdomOverviewViewModule = defineModule(
           entity: { garrison: townGarrison(current, townId) },
           definitions
         }),
-        visitingHero: describeVisitingHero(townId)
+        visitingHero: describeVisitingHero(townId),
+        creatures: townCreaturesOf(current, townId, definitions),
+        portalOffer: portalOfferOf(current, townId, definitions)
       })
     }
 
@@ -205,6 +214,42 @@ export const registerKingdomOverviewViewModule = defineModule(
       emit(APP_COMMAND_TOWN_OPEN_REQUESTED, { entityId: townId })
     }
 
+    function openRecruitWindowFor(creatureButton) {
+      const { townId } = creatureButton.closest('.kingdom-overview__row').dataset
+      const { recruitsFrom } = creatureButton.dataset
+      const isFromPortal = recruitsFrom === RECRUITS_FROM_PORTAL
+      const source = isFromPortal ? { source: 'portal' } : { tier: Number(recruitsFrom) }
+      recruitWindow = openRecruitWindow({
+        document,
+        container: gameShell,
+        offer: isFromPortal
+          ? portalOfferOf(state.get(), townId, definitions)
+          : townCreaturesOf(state.get(), townId, definitions)[source.tier - 1],
+        onRecruit: ({ creature, count }) =>
+          emit(APP_COMMAND_TOWN_RECRUIT_REQUESTED, {
+            entityId: townId,
+            ...source,
+            creature,
+            count
+          }),
+        onCancel: closeRecruitWindow
+      })
+    }
+
+    function closeRecruitWindow() {
+      if (recruitWindow) {
+        recruitWindow.close()
+        recruitWindow = null
+        overview.focus()
+      }
+    }
+
+    function showRecruitMessage(message) {
+      if (recruitWindow) {
+        emit(APP_UI_NOTICE_OPENED, { title: null, message })
+      }
+    }
+
     function open() {
       if (!gameShell || overview) {
         return
@@ -225,6 +270,7 @@ export const registerKingdomOverviewViewModule = defineModule(
 
     function removeOverview() {
       holdPopup.release()
+      closeRecruitWindow()
       overview?.remove()
       overview = null
       pickedArtifactLists.clear()
@@ -268,6 +314,7 @@ export const registerKingdomOverviewViewModule = defineModule(
       },
       '[data-shows-list]': pickList,
       '.kingdom-overview__town-picture': openTown,
+      '[data-recruits-from]': openRecruitWindowFor,
       '[data-shows-artifacts]': pickArtifactList,
       '.kingdom-overview__backpack-arrow': scrollBackpack,
       '.kingdom-overview__spell-book-button': (spellBook) => {
@@ -307,6 +354,12 @@ export const registerKingdomOverviewViewModule = defineModule(
         { type: APP_FACT_HERO_ARTIFACTS_CHANGED, handler: showList },
         { type: APP_FACT_ENTITY_REMOVED, handler: showList },
         { type: APP_FACT_TOWN_LEFT, handler: showList },
+        { type: APP_FACT_TOWN_GARRISON_CHANGED, handler: showList },
+        { type: APP_FACT_TOWN_CREATURES_RECRUITED, handler: closeRecruitWindow },
+        {
+          type: APP_UI_TOWN_MESSAGE_OPENED,
+          handler: (event) => showRecruitMessage(event.detail.message)
+        },
         { type: APP_UI_ADVENTURE_SPELL_PICKED, handler: close }
       ],
       domSubscriptions: [
@@ -332,14 +385,18 @@ export const registerKingdomOverviewViewModule = defineModule(
       APP_FACT_ENTITY_REMOVED,
       APP_FACT_HERO_ARMY_CHANGED,
       APP_FACT_HERO_ARTIFACTS_CHANGED,
+      APP_FACT_TOWN_CREATURES_RECRUITED,
+      APP_FACT_TOWN_GARRISON_CHANGED,
       APP_FACT_TOWN_LEFT,
-      APP_UI_ADVENTURE_SPELL_PICKED
+      APP_UI_ADVENTURE_SPELL_PICKED,
+      APP_UI_TOWN_MESSAGE_OPENED
     ],
     produces: [
       APP_COMMAND_CAMERA_CENTER_ON_TILE,
       APP_COMMAND_HERO_BACKPACK_SCROLL_REQUESTED,
       APP_COMMAND_HERO_SELECT_REQUESTED,
       APP_COMMAND_TOWN_OPEN_REQUESTED,
+      APP_COMMAND_TOWN_RECRUIT_REQUESTED,
       APP_UI_ADVENTURE_MAP_COVERED,
       APP_UI_ADVENTURE_MAP_UNCOVERED,
       APP_UI_HERO_SCREEN_OPEN_REQUESTED,
