@@ -5,6 +5,7 @@
 .effects-layer {
   position: absolute;
   inset: 0;
+  contain: layout style;
 }
 
 .terrain-layer {

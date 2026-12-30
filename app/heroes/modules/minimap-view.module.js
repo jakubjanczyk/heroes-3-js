@@ -161,7 +161,10 @@ export const registerMinimapViewModule = defineModule(
       return getFlaggedObjectCovering(tile) ?? getTileClassName(tile)
     }
 
-    function addTile(x, y, width = 1, height = 1) {
+    let lastExploredTownKey = ''
+    let lastExploredHeroKey = ''
+
+    function addTile(x, y, width = 1, height = 1, parent = minimapTerrain) {
       const tile = createElement('div')
       paintTile(tile, { x, y })
       tile.dataset.x = String(x)
@@ -169,7 +172,7 @@ export const registerMinimapViewModule = defineModule(
       if (compactMap(map)) {
         tile.style.gridArea = `${y + 1} / ${x + 1} / span ${height} / span ${width}`
       } else tileElements[y * map.width + x] = tile
-      minimapTerrain.appendChild(tile)
+      parent.appendChild(tile)
       const object = getFlaggedObjectCovering({ x, y })
       if (object) {
         if (!flaggedObjectTilesById.has(object.id)) flaggedObjectTilesById.set(object.id, [])
@@ -196,12 +199,34 @@ export const registerMinimapViewModule = defineModule(
         bounds.top = Math.min(bounds.top, y)
         bounds.bottom = Math.max(bounds.bottom, y + 1)
       }
+      const fragment = env.document?.createDocumentFragment?.() ?? minimapTerrain
       forEachTileRegion(
         map,
         (x, y) => (fresh.has(y * map.width + x) ? tileKey(x, y) : null),
-        addRegion,
+        ({ x, y, width, height, value }) => {
+          if (value !== null) addTile(x, y, width, height, fragment)
+        },
         bounds
       )
+      if (fragment !== minimapTerrain) {
+        minimapTerrain.appendChild(fragment)
+      }
+    }
+
+    function exploredTownKey(current) {
+      return towns
+        .filter((town) => isExplored(town.tile))
+        .map((town) => `${town.id}:${townOwner(current, town.id) ?? ''}`)
+        .join(',')
+    }
+
+    function syncExploredMarkers(current) {
+      if (exploredTownKey(current) !== lastExploredTownKey) {
+        renderTowns()
+      }
+      if (heroIdsShown().join(',') !== lastExploredHeroKey) {
+        renderHeroes()
+      }
     }
 
     // The towns are drawn again only when tiles were explored or covered, since one may have come
@@ -210,17 +235,17 @@ export const registerMinimapViewModule = defineModule(
       if (!minimapTerrain || !shownState) return
       const current = state.get()
       const { explored, covered } = fogChangesSince(shownState, current, viewingPlayer(current))
-      const changed = [...explored, ...covered]
       shownState = current
-      if (!changed.length) return
+      if (explored.length === 0 && covered.length === 0) return
       if (compactMap(map)) {
         if (covered.length) renderTerrain()
         else addExplored(explored)
       } else {
-        for (const tile of changed) paintTile(tileElements[tile.y * map.width + tile.x], tile)
+        for (const tile of [...explored, ...covered]) {
+          paintTile(tileElements[tile.y * map.width + tile.x], tile)
+        }
       }
-      renderTowns()
-      renderHeroes()
+      syncExploredMarkers(current)
     }
 
     function renderExploration() {
@@ -236,10 +261,15 @@ export const registerMinimapViewModule = defineModule(
 
       clearNode(minimapTowns)
 
-      for (const town of towns.filter((town) => isExplored(town.tile))) {
+      const visibleTowns = towns.filter((town) => isExplored(town.tile))
+      const current = state.get()
+      lastExploredTownKey = visibleTowns
+        .map((town) => `${town.id}:${townOwner(current, town.id) ?? ''}`)
+        .join(',')
+      for (const town of visibleTowns) {
         const marker = createElement('div')
         marker.className = 'minimap-town-marker'
-        paintMarker(marker, townOwner(state.get(), town.id))
+        paintMarker(marker, townOwner(current, town.id))
         marker.dataset.entityId = town.id
         placeMarker(marker, town.tile)
         minimapTowns.appendChild(marker)
@@ -261,7 +291,9 @@ export const registerMinimapViewModule = defineModule(
       }
 
       clearNode(minimapHeroes)
-      for (const heroId of heroIdsShown()) {
+      const shownIds = heroIdsShown()
+      lastExploredHeroKey = shownIds.join(',')
+      for (const heroId of shownIds) {
         const marker = createElement('div')
         marker.className = 'minimap-hero-marker'
         paintMarker(marker, heroOwner(state.get(), heroId))

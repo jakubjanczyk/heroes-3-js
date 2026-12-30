@@ -39,6 +39,19 @@ export const registerEntityViewModule = defineModule(
     let sprites
     let map = null
     let definitions = {}
+    const movingElementsById = new Map()
+
+    function findMovingElement(entityId) {
+      let element = movingElementsById.get(entityId)
+      if (element && element.parentNode === entityLayer) {
+        return element
+      }
+      element = entityLayer?.querySelector?.(`.entity[data-entity-id="${entityId}"]`) ?? null
+      if (element) {
+        movingElementsById.set(entityId, element)
+      }
+      return element
+    }
 
     function applyHeroRestoreMotionOverride() {
       if (!entityLayer || !isReplaying()) {
@@ -56,7 +69,7 @@ export const registerEntityViewModule = defineModule(
         return false
       }
 
-      const element = entityLayer.querySelector?.(`.entity[data-entity-id="${entity.id}"]`)
+      const element = findMovingElement(entity.id)
       if (!element) {
         return false
       }
@@ -81,10 +94,17 @@ export const registerEntityViewModule = defineModule(
       return true
     }
 
-    function hideHeroesAboard() {
+    function hideHeroesAboard(heroId = null) {
+      const current = state.get()
+      if (heroId) {
+        const element = findMovingElement(heroId)
+        element?.classList.toggle('entity--in-boat', isAboard(current, heroId))
+        return
+      }
       for (const element of entityLayer?.querySelectorAll?.('.entity--hero') ?? []) {
-        const isInBoat = isAboard(state.get(), element.dataset.entityId)
-        element.classList.toggle('entity--in-boat', isInBoat)
+        const id = element.dataset.entityId
+        movingElementsById.set(id, element)
+        element.classList.toggle('entity--in-boat', isAboard(current, id))
       }
     }
 
@@ -127,6 +147,7 @@ export const registerEntityViewModule = defineModule(
       }
 
       sprites?.disconnect()
+      movingElementsById.clear()
       const options = {
         container: entityLayer,
         map,
@@ -137,7 +158,7 @@ export const registerEntityViewModule = defineModule(
       presentation?.installSpriteStyles?.(env.document)
       if (
         presentation?.windowOffsets &&
-        options.entities.length >= 1024 &&
+        options.entities.length >= 64 &&
         env.window?.ResizeObserver &&
         env.window.IntersectionObserver &&
         camera?.viewportSize?.width &&
@@ -158,7 +179,12 @@ export const registerEntityViewModule = defineModule(
       }
 
       sprites?.forget?.(entityId)
-      const el = entityLayer.querySelector?.(`[data-entity-id="${entityId}"]`)
+      const cached = movingElementsById.get(entityId)
+      movingElementsById.delete(entityId)
+      const el =
+        cached?.parentNode === entityLayer
+          ? cached
+          : entityLayer.querySelector?.(`[data-entity-id="${entityId}"]`)
       if (!el) {
         return
       }
@@ -208,7 +234,7 @@ export const registerEntityViewModule = defineModule(
             const toTile = event.detail?.to
             const teleported = Boolean(event.detail?.teleported)
             if (updateHeroPosition({ heroId, tile: toTile, teleported })) {
-              hideHeroesAboard()
+              hideHeroesAboard(heroId)
               return
             }
 

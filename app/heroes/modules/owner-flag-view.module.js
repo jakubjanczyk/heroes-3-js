@@ -48,6 +48,56 @@ export const registerOwnerFlagViewModule = defineModule(
       }
     }
 
+    function collectOwnedBoats(current) {
+      const ownedBoats = new Map()
+      for (const player of playerColors(current)) {
+        for (const heroId of heroIdsOf(current, player)) {
+          const boatId = boatIdOf(current, heroId)
+          if (boatId) ownedBoats.set(boatId, player)
+        }
+      }
+      return ownedBoats
+    }
+
+    function syncBoatFlags(current) {
+      const ownedBoats = collectOwnedBoats(current)
+      for (const [boatId, player] of ownedBoats) {
+        showFlagOn(boatId, player)
+      }
+      for (const flag of entityLayer?.querySelectorAll('.entity--boat .owner-flag') ?? []) {
+        const boatId = flag.closest('[data-entity-id]')?.dataset.entityId
+        if (boatId && !ownedBoats.has(boatId)) {
+          flag.remove()
+        }
+      }
+    }
+
+    function syncMovedHeroFlags(event) {
+      const heroId = event?.detail?.heroId
+      if (!heroId) {
+        showAllFlags()
+        return
+      }
+      const current = state.get()
+      const owner = playerColors(current).find((player) =>
+        heroIdsOf(current, player).includes(heroId)
+      )
+      if (owner) {
+        showFlagOn(heroId, owner)
+      }
+      syncBoatFlags(current)
+    }
+
+    function syncCapturedFlag(event) {
+      const entityId = event?.detail?.entityId ?? event?.detail?.townId
+      const player = event?.detail?.player ?? event?.detail?.owner
+      if (entityId && player) {
+        showFlagOn(entityId, player)
+        return
+      }
+      showAllFlags()
+    }
+
     // The map draws its objects again when a hero or a monster comes onto it, so every flag is put back each time.
     function showAllFlags() {
       const current = state.get()
@@ -74,13 +124,13 @@ export const registerOwnerFlagViewModule = defineModule(
         { type: APP_FACT_HERO_HIRED, handler: showAllFlags },
         { type: APP_FACT_HERO_FREED, handler: showAllFlags },
         { type: APP_FACT_ENTITIES_ADDED, handler: showAllFlags },
-        { type: APP_FACT_HERO_MOVED, handler: showAllFlags },
-        { type: APP_FACT_DWELLING_FLAGGED, handler: showAllFlags },
-        { type: APP_FACT_GARRISON_CAPTURED, handler: showAllFlags },
-        { type: APP_FACT_LIGHTHOUSE_FLAGGED, handler: showAllFlags },
-        { type: APP_FACT_SHIPYARD_FLAGGED, handler: showAllFlags },
-        { type: APP_FACT_MINE_CAPTURED, handler: showAllFlags },
-        { type: APP_FACT_TOWN_CAPTURED, handler: showAllFlags },
+        { type: APP_FACT_HERO_MOVED, handler: syncMovedHeroFlags },
+        { type: APP_FACT_DWELLING_FLAGGED, handler: syncCapturedFlag },
+        { type: APP_FACT_GARRISON_CAPTURED, handler: syncCapturedFlag },
+        { type: APP_FACT_LIGHTHOUSE_FLAGGED, handler: syncCapturedFlag },
+        { type: APP_FACT_SHIPYARD_FLAGGED, handler: syncCapturedFlag },
+        { type: APP_FACT_MINE_CAPTURED, handler: syncCapturedFlag },
+        { type: APP_FACT_TOWN_CAPTURED, handler: syncCapturedFlag },
         { type: APP_FACT_PLAYER_VANQUISHED, handler: showAllFlags }
       ]
     }
