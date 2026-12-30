@@ -40,6 +40,7 @@ import {
   APP_UI_BATTLE_UPDATED,
   APP_UI_SPELL_BOOK_OPEN_REQUESTED
 } from '../events.js'
+import { releaseUnitMotion } from '../gradients/castle.js'
 import { renderBattleHeroWindow } from '../presentation/battle-hero-window.js'
 import {
   addCreatureArt,
@@ -1460,6 +1461,7 @@ export const registerBattleViewModule = defineModule(
       creatureDialog = null
       battleScreen.remove()
       battleScreen = null
+      releaseUnitMotion(document)
       question = null
       resultsWindow = null
       pickedSpell = null
@@ -1805,6 +1807,7 @@ export const registerBattleViewModule = defineModule(
         breathTimer = null
         battleScreen?.remove()
         battleScreen = null
+        releaseUnitMotion(document)
       }
     }
   },

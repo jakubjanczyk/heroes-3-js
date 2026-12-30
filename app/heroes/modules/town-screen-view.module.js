@@ -13,7 +13,12 @@ import {
   APP_UI_HERO_SCREEN_OPEN_REQUESTED,
   APP_UI_TOWN_UPDATED
 } from '../events.js'
-import { prepareCastle } from '../gradients/castle.js'
+import {
+  prepareCastle,
+  prepareUnits,
+  releaseCastle,
+  releaseUnitMotion
+} from '../gradients/castle.js'
 import { createArmyRearranging } from '../presentation/army-rearranging.js'
 import { showBuildingArt } from '../presentation/building-picture.js'
 import { renderBuildingPopup } from '../presentation/building-popup.js'
@@ -63,7 +68,7 @@ export const registerTownScreenViewModule = defineModule(
     const gameShell = document?.querySelector('.game-shell')
     let townScreen = null
     let pendingTown = null
-    let landscape = gameShell && preloadLandscape()
+    let landscape = null
     let coversMap = false
     let rearranging = null
     let isVisitingHeroFramed = false
@@ -405,9 +410,10 @@ export const registerTownScreenViewModule = defineModule(
 
     function presentTown(town) {
       if (!gameShell) return
-      if (town.townType === 'CASTLE' && landscape) {
-        if (landscape.state === 'failed') landscape = preloadLandscape()
-        if (landscape.state !== 'ready') {
+      prepareUnits(document)
+      if (town.townType === 'CASTLE') {
+        if (!landscape || landscape.state === 'failed') landscape = preloadLandscape()
+        if (landscape && landscape.state !== 'ready') {
           pendingTown = town
           gameShell.setAttribute('aria-busy', 'true')
           return
@@ -483,6 +489,9 @@ export const registerTownScreenViewModule = defineModule(
 
     function closeTown() {
       clearPendingTown()
+      releaseCastle(document)
+      releaseUnitMotion(document)
+      landscape = null
       if (!townScreen) {
         return
       }
@@ -654,6 +663,9 @@ export const registerTownScreenViewModule = defineModule(
       dispose: () => {
         clearPendingTown()
         landscape?.dispose()
+        landscape = null
+        releaseCastle(document)
+        releaseUnitMotion(document)
         castleScene = null
         closeStackDialog()
         townScreen?.remove()

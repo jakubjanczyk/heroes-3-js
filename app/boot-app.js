@@ -14,14 +14,13 @@ import {
 } from './events.js'
 import { createGameStateStore, savedFactTypes } from './game-state.js'
 import { heroesAppContent } from './heroes/content.js'
-import { createBusDevPanel } from './modules/dev/bus-dev-panel.js'
 import { createDevViewState } from './modules/dev/dev-view-state.js'
-import { createFpsOverlay } from './modules/dev/fps-overlay.js'
 import { registerModules } from './modules/register-modules.js'
 import { createReplayState } from './replay-state.js'
 import { restoreSession } from './restore-session.js'
 import { setupSavedGamesListeners } from './saved-games.js'
 import { createScreenState } from './screen-state.js'
+import { ensureStyle } from './ui/lazy-style.js'
 
 const MAX_MOVEMENT_POINTS = 1500
 
@@ -43,7 +42,31 @@ function composeBusLoggers(...loggers) {
   }
 }
 
-function setupAppBus({
+async function createDevTools({ busDebug, document, window }) {
+  if (!busDebug) return { busPanel: null, fpsOverlay: null, setFpsToggle: () => {} }
+  ensureStyle(document, './app/modules/dev/bus-dev-panel.css')
+  ensureStyle(document, './app/modules/dev/fps-overlay.css')
+  const [{ createBusDevPanel }, { createFpsOverlay }] = await Promise.all([
+    import('./modules/dev/bus-dev-panel.js'),
+    import('./modules/dev/fps-overlay.js')
+  ])
+  const busPanel = createBusDevPanel({ document })
+  let fpsToggle = null
+  const fpsOverlay = createFpsOverlay({
+    document,
+    window,
+    onHide: () => fpsToggle?.setChecked(false)
+  })
+  return {
+    busPanel,
+    fpsOverlay,
+    setFpsToggle: (toggle) => {
+      fpsToggle = toggle
+    }
+  }
+}
+
+async function setupAppBus({
   busDebug,
   document,
   window,
@@ -53,15 +76,11 @@ function setupAppBus({
   beforeDispatch,
   devViewState
 }) {
-  const busPanel = busDebug ? createBusDevPanel({ document }) : null
-  let fpsToggle = null
-  const fpsOverlay = busDebug
-    ? createFpsOverlay({
-        document,
-        window,
-        onHide: () => fpsToggle?.setChecked(false)
-      })
-    : null
+  const { busPanel, fpsOverlay, setFpsToggle } = await createDevTools({
+    busDebug,
+    document,
+    window
+  })
   const activeBusLogger = composeBusLoggers(busLogger, busPanel?.log)
 
   const bus = createBus({
@@ -82,11 +101,13 @@ function setupAppBus({
   })
 
   if (fpsOverlay) {
-    fpsToggle = busPanel?.addToggle({
-      label: 'FPS tracker',
-      checked: fpsOverlay.isVisible(),
-      onChange: (enabled) => fpsOverlay.setVisible(enabled)
-    })
+    setFpsToggle(
+      busPanel?.addToggle({
+        label: 'FPS tracker',
+        checked: fpsOverlay.isVisible(),
+        onChange: (enabled) => fpsOverlay.setVisible(enabled)
+      })
+    )
   }
 
   return {
@@ -96,6 +117,12 @@ function setupAppBus({
       busPanel?.destroy()
     }
   }
+}
+
+function loadScreenStyles(document, screenStyles, type) {
+  const styles = screenStyles?.[type]
+  if (!styles) return
+  for (const href of styles) ensureStyle(document, href)
 }
 
 export async function bootApp({
@@ -131,7 +158,7 @@ export async function bootApp({
   const devViewState = createDevViewState(store.get)
   const screen = createScreenState()
   const replay = createReplayState()
-  const { bus: appBus, dispose: disposeDevTools } = setupAppBus({
+  const { bus: appBus, dispose: disposeDevTools } = await setupAppBus({
     busDebug,
     document,
     window,
@@ -139,6 +166,7 @@ export async function bootApp({
     appEventLog,
     savedFacts: savedFactTypes(config.content),
     beforeDispatch: (event) => {
+      loadScreenStyles(document, config.content.screenStyles, event.type)
       store.apply(event)
       screen.apply(event)
       replay.apply(event)

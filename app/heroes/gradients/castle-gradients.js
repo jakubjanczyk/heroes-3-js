@@ -23,7 +23,8 @@ function getWasm() {
   return wasmPromise
 }
 
-const packCache = new Map()
+const castlePackCache = new Map()
+const MAP_PROPS = new Set(['MINE', 'MILL', 'SAILS', 'FIRE', 'LEAN_TO', 'SWAN_POND'])
 
 async function loadPack(name) {
   const response = await resource(`${name}.gradients.gz`)
@@ -40,14 +41,17 @@ async function loadPack(name) {
   })
 }
 
-function unpack(name) {
-  let cached = packCache.get(name)
+function loadCastlePack(evictAfter) {
+  let cached = castlePackCache.get('castle')
   if (!cached) {
-    cached = loadPack(name).catch((error) => {
-      packCache.delete(name)
+    cached = loadPack('castle').catch((error) => {
+      castlePackCache.delete('castle')
       throw error
     })
-    packCache.set(name, cached)
+    castlePackCache.set('castle', cached)
+  }
+  if (evictAfter) {
+    return cached.finally(() => castlePackCache.delete('castle'))
   }
   return cached
 }
@@ -109,19 +113,62 @@ function cardTileRules(piece, wasm, decoder) {
   return rules
 }
 
-async function motion(ids) {
+async function loadMotion(ids) {
   if (ids.length >= 7) {
-    const all = await unpack('motion')
+    const all = await loadPack('motion')
     return all.filter(({ piece }) => ids.includes(piece.id))
   }
   try {
-    const packs = await Promise.all(ids.map((id) => unpack(`motion/${id}`)))
+    const packs = await Promise.all(ids.map((id) => loadPack(`motion/${id}`)))
     return packs.flat()
   } catch {
     // A missing individual pack must not freeze the other stacks in the battle.
-    const all = await unpack('motion')
+    const all = await loadPack('motion')
     return all.filter(({ piece }) => ids.includes(piece.id))
   }
+}
+
+async function loadPortraits(ids) {
+  try {
+    const packs = await Promise.all(ids.map((id) => loadPack(`portraits/${id}`)))
+    return packs.flat()
+  } catch {
+    const all = await loadPack('units')
+    return all.filter(({ piece }) => piece.pose === 'portrait' && ids.includes(piece.id))
+  }
+}
+
+async function loadMapUnits() {
+  try {
+    return await loadPack('map-units')
+  } catch {
+    const all = await loadPack('units')
+    return all.filter(
+      ({ piece }) => piece.pose === 'map' || (piece.pose === 'prop' && MAP_PROPS.has(piece.id))
+    )
+  }
+}
+
+async function loadScreenUnits() {
+  try {
+    return await loadPack('screen-units')
+  } catch {
+    const all = await loadPack('units')
+    return all.filter(({ piece }) => {
+      if (piece.pose === 'map' || piece.pose === 'watch' || piece.pose === 'portrait') return false
+      return !(piece.pose === 'prop' && MAP_PROPS.has(piece.id))
+    })
+  }
+}
+
+function loadRequestedPack({ name, ids }) {
+  if (name === 'castle') return loadCastlePack(false)
+  if (name === 'castle-cards') return loadCastlePack(true)
+  if (name === 'map-units') return loadMapUnits()
+  if (name === 'portraits') return loadPortraits(ids)
+  if (name === 'units-screen') return loadScreenUnits()
+  if (ids) return loadMotion(ids)
+  return loadPack(name)
 }
 
 let renderQueue = Promise.resolve()
@@ -168,8 +215,7 @@ function renderPackRules(name, pack, wasm, season, decoder) {
 }
 
 async function draw({ name, season = -1, ids }) {
-  const packName = name === 'castle-cards' ? 'castle' : name
-  const [pack, wasm] = await Promise.all([ids ? motion(ids) : unpack(packName), getWasm()])
+  const [pack, wasm] = await Promise.all([loadRequestedPack({ name, ids }), getWasm()])
   const run = async () => {
     const decoder = new TextDecoder()
     return new Blob(renderPackRules(name, pack, wasm, season, decoder), { type: 'text/css' })

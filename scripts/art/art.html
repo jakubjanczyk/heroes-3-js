@@ -93,6 +93,7 @@
   <script type="module">
     import { addCreatureArt, installCreatureStyles, mapSprite } from '../presentation/creature-art.js'
     import { creatures } from '../presentation/creatures/index.js'
+    import { prepareAllUnits } from './castle.js'
 
     const select = document.querySelector('select')
     const button = document.querySelector('button')
@@ -130,6 +131,7 @@
       }
       button.textContent = paused ? 'Animate' : 'Pause'
     }
+    prepareAllUnits(document)
     installCreatureStyles(document)
     document.querySelector('#map').dataset.sprite = mapSprite(select.value)
     for (const kind of ['recruit', 'portrait', 'standing']) {

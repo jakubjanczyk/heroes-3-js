@@ -133,14 +133,30 @@ function compile(directory, selected) {
   saveUnits(core, moves, selected)
 }
 
+const MAP_PROPS = new Set(['MINE', 'MILL', 'SAILS', 'FIRE', 'LEAN_TO', 'SWAN_POND'])
+
+function isMapUnitPiece(piece) {
+  return piece.pose === 'map' || (piece.pose === 'prop' && MAP_PROPS.has(piece.id))
+}
+
 function saveUnits(core, moves, selected) {
   writeDrawing('units', core)
   writeDrawing('motion', moves)
+  writeDrawing('map-units', core.filter(isMapUnitPiece))
+  writeDrawing(
+    'screen-units',
+    core.filter(
+      (piece) => !isMapUnitPiece(piece) && piece.pose !== 'watch' && piece.pose !== 'portrait'
+    )
+  )
   mkdirSync('app/heroes/gradients/motion', { recursive: true })
+  mkdirSync('app/heroes/gradients/portraits', { recursive: true })
   for (const { id } of creatures) {
     if (selected && id !== selected) continue
     const frames = moves.filter((piece) => piece.id === id)
     if (frames.length) writeDrawing(`motion/${id}`, frames)
+    const portrait = core.filter((piece) => piece.id === id && piece.pose === 'portrait')
+    if (portrait.length) writeDrawing(`portraits/${id}`, portrait)
   }
 }
 

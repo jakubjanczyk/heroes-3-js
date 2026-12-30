@@ -32,6 +32,7 @@ import {
   APP_UI_SELECTED_HERO_CLICKED
 } from '../../events.js'
 import { defineModule } from '../../modules/shared/module-runtime.js'
+import { ensureStyle } from '../../ui/lazy-style.js'
 import {
   APP_COMMAND_HERO_ARTIFACT_COMBINATION_REQUESTED,
   APP_COMMAND_HERO_ARTIFACT_PUT_BACK_REQUESTED,
@@ -439,6 +440,7 @@ export const registerHeroScreenViewModule = defineModule(
       if (!gameShell || heroScreen) {
         return
       }
+      ensureStyle(document, './game/ui/hero-screen.css')
 
       heroScreen = document
         .getElementById('hero-screen-template')
