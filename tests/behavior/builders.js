@@ -327,6 +327,13 @@ export const aMonolith = () =>
     placeable
   )
 
+// The tile is the bottom right of its three by two tiles, all of them entrances.
+export const aWhirlpool = () =>
+  builder(
+    { id: 'whirlpool-1', kind: 'WHIRLPOOL', type: 'WHIRLPOOL', tile: { x: 2, y: 1 } },
+    placeable
+  )
+
 // TRADING_POST; the tile is its entrance, the right of its two tiles.
 export const aMarket = () =>
   builder({ id: 'market-1', kind: 'MARKET', type: 'TRADING_POST', tile: { x: 1, y: 0 } }, placeable)
