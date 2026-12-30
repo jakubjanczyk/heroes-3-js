@@ -1323,7 +1323,7 @@ In eleven parts. See `docs/notes/2026-12-26-boats.md`.
   - [x] 7.10.10c Water Walk: a hero walks over water until their next day, as long as they land the same day
   - [x] 7.10.10d No landing on a hole from a boat; a hero digging at sea is told to look on land
 - [ ] 7.10.11 Computer players sail (8.4), in four parts, see `docs/notes/2026-12-30-computer-players-sail.md`:
-  - [ ] 7.10.11a Sailing to what they know of: a computer hero boards an empty boat, sails and lands for a target it can't walk to
+  - [x] 7.10.11a Sailing to what they know of: a computer hero boards an empty boat, sails and lands for a target it can't walk to
   - [ ] 7.10.11b Exploring by sea
   - [ ] 7.10.11c Flagging the map's Shipyards and Lighthouses, and buying boats
   - [ ] 7.10.11d Danger from the sea: what an enemy can reach by boat, and fleeing or defending by boat

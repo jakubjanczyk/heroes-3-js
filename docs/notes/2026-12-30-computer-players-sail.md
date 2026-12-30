@@ -20,7 +20,7 @@ Each a PR of its own that leaves the game playable:
 
 So how the computer weighs a crossing is **our own rule**, in line with 8.4.8.
 
-## What happens today
+## What happened before 7.10.11a
 
 Tried on 2026-12-30 in a copy of the app, a 30 by 4 map with water six tiles wide and the blue hero's four turns played:
 
@@ -30,7 +30,7 @@ Tried on 2026-12-30 in a copy of the app, a 30 by 4 map with water six tiles wid
 
 From reading: `routeCost` (`game/systems/hero-routes.js:236`) charges a route with endless movement points, and boarding or landing takes all that are left (`chargeSteps`, `game/heroes/movement-rules.js:108`). So such a route costs `Infinity`, every landing scores 0 and which one is taken doesn't depend on what it shows. Costing the days instead mends this too.
 
-# 7.10.11a Sailing to what they know of
+# 7.10.11a Sailing to what they know of (built)
 
 ## Rules
 
@@ -45,11 +45,11 @@ From reading: `routeCost` (`game/systems/hero-routes.js:236`) charges a route wi
 ## Building it
 
 - **`game/heroes/computer-boats.js`** (new), beside `computer-monoliths.js`: `weighCrossings(decision, { openTargets, worthOf, risk, scoreToBeat })` gives candidates of the same shape as `weighMonoliths` (`computer-monoliths.js:68`): `{ target, tile, path, cost, score }`, with `path` the first leg only (to the boat, or to the landing tile). `bestTarget` (`game/heroes/computer-heroes.js:393`) adds them to `tripsBeating`. No new event, command or saved fact: a leg is an ordinary `command.move.requested`.
-- **Routes from a boat the hero isn't in yet**: `standingAt` (`hero-routes.js:28`, `:88`, `:163`; `computer-players.module.js:104-125`) gains `isAboard` and the maximum movement points there. `isHeroAboard` (`hero-routes.js:92`) asks it first, and `arrivalContext` (`:264`) passes it on, as `entity-behaviors/boat.js:7` reads the state itself.
+- **Routes from a boat the hero isn't in yet**: `standingAt` (`hero-routes.js:28`, `:88`, `:163`; `computer-players.module.js:104-125`) gains `aboard` and the maximum movement points there. `isHeroAboard` (`hero-routes.js:92`) asks it first, and `arrivalContext` (`:264`) passes it on, as `entity-behaviors/boat.js:7` reads the state itself.
 - **Movement points** ashore and at sea: `fullMovementPoints` and `fullMovementPointsAtSea` (`game/heroes/movement-points.js:41`, `:52`). Days: `travelDays` (`hero-routes.js:242`), which already ends a day on boarding and landing.
 - **Searches**: one from the hero, one over the water, one over the land beyond, each for all targets. The last has many starting tiles, so `findPaths` (`engine/pathfinding.js:195`) takes several starts, each with its cost so far, instead of being run once per landing tile. `planRoutes` (`game/systems/movement-system.js:232`) passes them on. As with monoliths, no search is made when the best worth over the days to the boat can't beat `scoreToBeat`.
 - **Landing tiles**: explored tiles where `boardingOrLanding(tile).lands` holds (holes are left out already), with no guards.
-- **Measure** blue's turn on the demo map before and after; it has boats at (8, 28) and (59, 24), and blue starts at (55, 50) and (57, 52).
+- **Measured** in Chromium on the demo map with no fog, the most a computer turn holds the page in one go over five days: 526 ms before and 575 ms after on a day whose boats are too far to matter, 487 and 636 ms on one when a crossing is weighed. The walk to the boats was the slow search, so it stops where no target could still beat the best one found without a boat.
 
 ## Refactor first
 
