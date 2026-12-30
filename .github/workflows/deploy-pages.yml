@@ -9,8 +9,11 @@ permissions:
   contents: write
 
 # Shared with the other workflow that pushes to gh-pages, so their pushes run one at a time.
+# By default a new run cancels the one already waiting in the group; `queue: max` keeps them all.
+# Both workflows need it.
 concurrency:
-  group: gh-pages
+  group: gh-pages-push
+  queue: max
   cancel-in-progress: false
 
 jobs:
@@ -29,3 +32,5 @@ jobs:
           branch: gh-pages
           # PR previews live in pr-preview/ on the same branch; keep them.
           clean-exclude: pr-preview/
+          # A force push would erase a preview pushed in the meantime; without it the action rebases and retries.
+          force: false
