@@ -63,14 +63,21 @@ const aFoggyScenario = () => aScenario().withFogOfWar(true)
 
 const castle = readGameData('towns.json').CASTLE
 
-const aCastleWithALookoutTower = () => ({
+const ALL_SEEING_EYE = {
+  name: 'All-Seeing Eye',
+  cost: { GOLD_PILE: 1000 },
+  revealsMap: true
+}
+
+const aCastleWithSightBuildings = () => ({
   CASTLE: {
     ...castle,
     buildings: {
       ...castle.buildings,
-      LOOKOUT_TOWER: { name: 'Lookout Tower', cost: { GOLD_PILE: 1000 }, sightRadius: 20 }
+      LOOKOUT_TOWER: { name: 'Lookout Tower', cost: { GOLD_PILE: 1000 }, sightRadius: 20 },
+      ALL_SEEING_EYE
     },
-    hall: [...castle.hall, [['LOOKOUT_TOWER']]]
+    hall: [...castle.hall, [['LOOKOUT_TOWER'], ['ALL_SEEING_EYE']]]
   }
 })
 
@@ -80,11 +87,20 @@ const JUST_BEYOND_IT = [3, 45]
 
 const exploredOnTheTownsRow = (xs) => xs.map((x) => isTileExplored(x, TOWN_TILE.y))
 
+const LOOKOUT_MAP = { width: 50, height: 10 }
+const FAR_CORNER = { x: 0, y: 9 }
+
+const unexploredTilesOf = ({ width, height }) =>
+  Array.from({ length: width * height }, (_, index) => ({
+    x: index % width,
+    y: Math.floor(index / width)
+  })).filter(({ x, y }) => !isTileExplored(x, y))
+
 const aLookoutScenario = (town) =>
   aFoggyScenario()
-    .withSize(50, 10)
+    .withSize(LOOKOUT_MAP.width, LOOKOUT_MAP.height)
     .withEntities(aHero().at(TOWN_TILE.x, 2), town.at(TOWN_TILE.x, TOWN_TILE.y))
-    .withDefinitions({ ...gameDefinitions, towns: aCastleWithALookoutTower() })
+    .withDefinitions({ ...gameDefinitions, towns: aCastleWithSightBuildings() })
     .withStartingResources({ GOLD_PILE: 5000 })
 
 const scouting = (level) => [{ skill: 'SCOUTING', level }]
@@ -141,11 +157,14 @@ const BLACK = 'rgb(0, 0, 0)'
 
 const exploredOnTheRow = (x) => isTileExplored(x, 0)
 
-async function buildALookoutTowerInTheTown(user) {
+async function buildInTheTown(user, building) {
   await enterTownAt(TOWN_TILE.x, TOWN_TILE.y)
-  await buildInTown(user, 'Lookout Tower')
+  await buildInTown(user, building)
   await leaveTown(user)
 }
+
+const buildALookoutTowerInTheTown = (user) => buildInTheTown(user, 'Lookout Tower')
+const buildAnAllSeeingEyeInTheTown = (user) => buildInTheTown(user, 'All-Seeing Eye')
 
 const COMPUTER_TURN_MS = 2000
 const COVERING_TOWN = { x: 20, y: 2 }
@@ -175,7 +194,8 @@ const aCoveredScenario = ({ hero = { x: 5, y: 2 }, town, others = [] }) =>
         CASTLE: aTownDefinition()
           .withBuildings({
             SHROUD: { name: 'Shroud', cost: { GOLD_PILE: 1000 }, coversRadius: 6 },
-            LOOKOUT_TOWER: { name: 'Lookout Tower', cost: { GOLD_PILE: 1000 }, sightRadius: 16 }
+            LOOKOUT_TOWER: { name: 'Lookout Tower', cost: { GOLD_PILE: 1000 }, sightRadius: 16 },
+            ALL_SEEING_EYE
           })
           .build()
       },
@@ -439,6 +459,92 @@ describe('fog of war behavior', () => {
       await setupMovementBehaviorApp(session)
 
       expect(exploredOnTheTownsRow(SEEN_FROM_THE_LOOKOUT_TOWER)).toEqual([true, true])
+    })
+  })
+
+  describe('a building that reveals the map', () => {
+    test('building it explores every tile', async () => {
+      const { user } = await setupMovementBehaviorApp({
+        loadGameOptions: aLookoutScenario(aTown().ownedByPlayer()).build()
+      })
+      expect(isTileExplored(FAR_CORNER.x, FAR_CORNER.y)).toBe(false)
+
+      await buildAnAllSeeingEyeInTheTown(user)
+
+      expect(unexploredTilesOf(LOOKOUT_MAP)).toEqual([])
+    })
+
+    test('building it shows the whole map on the minimap', async () => {
+      const { user } = await setupMovementBehaviorApp({
+        loadGameOptions: aLookoutScenario(aTown().ownedByPlayer()).build()
+      })
+      await loadAppStyles()
+      expect(readMinimapTileColour(FAR_CORNER.x, FAR_CORNER.y)).toBe(BLACK)
+
+      await buildAnAllSeeingEyeInTheTown(user)
+
+      expect(readMinimapTileColour(FAR_CORNER.x, FAR_CORNER.y)).not.toBe(BLACK)
+    })
+
+    test('capturing a town that has it explores every tile', async () => {
+      const { user } = await setupMovementBehaviorApp({
+        loadGameOptions: aLookoutScenario(aTown().withBuildings(['ALL_SEEING_EYE'])).build()
+      })
+
+      await enterTownAt(TOWN_TILE.x, TOWN_TILE.y)
+      await leaveTown(user)
+
+      expect(unexploredTilesOf(LOOKOUT_MAP)).toEqual([])
+    })
+
+    test('a town the player starts with that has it explores every tile', async () => {
+      await setupMovementBehaviorApp({
+        loadGameOptions: aLookoutScenario(
+          aTown().ownedByPlayer().withBuildings(['ALL_SEEING_EYE'])
+        ).build()
+      })
+
+      expect(unexploredTilesOf(LOOKOUT_MAP)).toEqual([])
+    })
+
+    test("another player's building reveals nothing to the player", async () => {
+      await setupMovementBehaviorApp({
+        loadGameOptions: aLookoutScenario(
+          aTown().ownedBy('blue').withBuildings(['ALL_SEEING_EYE'])
+        ).build()
+      })
+
+      expect(isTileExplored(FAR_CORNER.x, FAR_CORNER.y)).toBe(false)
+    })
+
+    test("tiles a Cover of Darkness hides stay hidden when the player's next turn starts", async () => {
+      const { user } = await setupCoveredApp({
+        town: aCoveringTown().ownedBy('blue'),
+        others: [
+          aTown()
+            .ownedByPlayer()
+            .withBuildings(['ALL_SEEING_EYE'])
+            .at(LOOKOUT_TOWN.x, LOOKOUT_TOWN.y)
+        ]
+      })
+      expect(exploredOnTheCoveringTownsRow(COVERED_ON_ITS_ROW)).toEqual([true, true])
+
+      await endTurn(user)
+
+      expect(exploredOnTheCoveringTownsRow(COVERED_ON_ITS_ROW)).toEqual([false, false])
+    })
+
+    test('after a reload the whole map is still explored', async () => {
+      const session = {
+        eventLog: createMemoryEventLog(),
+        loadGameOptions: aLookoutScenario(aTown().ownedByPlayer()).build()
+      }
+      const { user } = await setupMovementBehaviorApp(session)
+      await buildAnAllSeeingEyeInTheTown(user)
+
+      await setupMovementBehaviorApp(session)
+
+      expect(unexploredTilesOf(LOOKOUT_MAP)).toEqual([])
     })
   })
 

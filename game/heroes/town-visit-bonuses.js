@@ -29,12 +29,17 @@ export function visitedBuildingsOf(definitions, townType, built) {
   return [...built].filter((buildingId) => townBuildingVisit(definitions, townType, buildingId))
 }
 
-export const NO_DEFENDER_BONUSES = Object.freeze({ morale: [], luck: [], skills: {} })
+export const NO_DEFENDER_BONUSES = Object.freeze({
+  morale: [],
+  luck: [],
+  skills: {},
+  spellPoints: 0
+})
 
-const DEFENDER_SKILLS = ['attack', 'defense', 'power']
+const DEFENDER_SKILLS = ['attack', 'defense', 'power', 'knowledge']
 
 // What the town's buildings give its defenders in a battle for it (`defenderBonuses`): morale and
-// luck, each building a line of its own, and primary skills added up.
+// luck, each building a line of its own, and primary skills and spell points added up.
 export function townDefenderBonuses({ built, buildings }) {
   const giving = [...built]
     .map((buildingId) => buildings?.[buildingId])
@@ -43,13 +48,17 @@ export function townDefenderBonuses({ built, buildings }) {
     giving
       .filter(({ defenderBonuses }) => defenderBonuses[kind])
       .map(({ name, defenderBonuses }) => ({ text: name, value: defenderBonuses[kind] }))
+  const totalOf = (key) =>
+    giving.reduce((total, { defenderBonuses }) => total + (defenderBonuses[key] ?? 0), 0)
   const skills = Object.fromEntries(
-    DEFENDER_SKILLS.map((key) => [
-      key,
-      giving.reduce((total, { defenderBonuses }) => total + (defenderBonuses[key] ?? 0), 0)
-    ]).filter(([, value]) => value)
+    DEFENDER_SKILLS.map((key) => [key, totalOf(key)]).filter(([, value]) => value)
   )
-  return { morale: linesOf('morale'), luck: linesOf('luck'), skills }
+  return {
+    morale: linesOf('morale'),
+    luck: linesOf('luck'),
+    skills,
+    spellPoints: totalOf('spellPoints')
+  }
 }
 
 export function addedSkills(skills = {}, added = {}) {

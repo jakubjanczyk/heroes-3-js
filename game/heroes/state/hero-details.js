@@ -18,8 +18,10 @@ import {
   startingSecondarySkills
 } from '../secondary-skills.js'
 import { maxSpellPoints, spellPointsOnNewDay } from '../spell-points.js'
+import { townBuildingsCatalogue } from '../town-buildings.js'
+import { townDefenderBonuses } from '../town-visit-bonuses.js'
 import { heroBonusesFromLighthousesOf } from './map-objects.js'
-import { heroBonusesFromTownsOf } from './towns.js'
+import { builtIn, heroBonusesFromTownsOf, townType } from './towns.js'
 
 const DEFAULT_HERO_NAME = 'Hero'
 
@@ -184,6 +186,37 @@ const castAdventureSpell = updateHero((hero, { cost, spellId, flight, visions })
   }
 }))
 
+const lendSpellPoints = (heroes, { defender }, { previousState, definitions }) => {
+  if (!defender?.heroId || !defender.townId) {
+    return heroes
+  }
+  const { spellPoints } = townDefenderBonuses({
+    built: builtIn(previousState, defender.townId),
+    buildings: townBuildingsCatalogue(definitions, townType(previousState, defender.townId))
+      .buildings
+  })
+  return updateHero((hero) => ({
+    spellPoints: hero.spellPoints + spellPoints,
+    spellPointsBeforeBattle: hero.spellPoints
+  }))(heroes, defender)
+}
+
+function takeBackLentSpellPoints(heroes) {
+  return Object.fromEntries(
+    Object.entries(heroes).map(([heroId, { spellPointsBeforeBattle, ...hero }]) => [
+      heroId,
+      spellPointsBeforeBattle === undefined
+        ? hero
+        : { ...hero, spellPoints: Math.min(hero.spellPoints, spellPointsBeforeBattle) }
+    ])
+  )
+}
+
+function endBattle(heroes, detail) {
+  const settled = takeBackLentSpellPoints(heroes)
+  return detail.heroId ? updateHero(() => ({ battleBonuses: [] }))(settled, detail) : settled
+}
+
 function addSkills(skills, added) {
   return Object.fromEntries(
     [...new Set([...Object.keys(skills), ...Object.keys(added)])].map((key) => [
@@ -232,8 +265,8 @@ export const heroDetailsSlice = {
       drankToday: [...(hero.drankToday ?? []), entityType]
     })),
     'fact.turn.ended': startNewDay,
-    'fact.battle.ended': (heroes, detail) =>
-      detail.heroId ? updateHero(() => ({ battleBonuses: [] }))(heroes, detail) : heroes,
+    'fact.battle.started': lendSpellPoints,
+    'fact.battle.ended': endBattle,
     'fact.battle.spell.cast': spendSpellPoints,
     'fact.battle.spellPoints.drained': updateHero((hero, { spellPoints }) => ({
       spellPoints: hero.spellPoints - spellPoints

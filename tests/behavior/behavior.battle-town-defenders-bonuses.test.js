@@ -2,9 +2,33 @@
 import { describe, expect, test } from 'vitest'
 
 import { clickEndTurn } from './adventure-panels.utils.js'
-import { readGameData, setupMovementBehaviorApp, waitMs } from './app.utils.js'
-import { castSpellAt, LOWEST_ROLLS, readCombatMessages, shootAt } from './battle.utils.js'
-import { aCreatureDefinition, aHero, aScenario, aTown, aTownDefinition } from './builders.js'
+import {
+  createMemoryEventLog,
+  readGameData,
+  setupMovementBehaviorApp,
+  waitMs
+} from './app.utils.js'
+import {
+  castSpellAt,
+  closeResultsAndWait,
+  holdRightButtonOnBattleHero,
+  LOWEST_ROLLS,
+  readBattleHeroSkills,
+  readBattleHeroSpellPoints,
+  readCombatMessages,
+  reloadBattle,
+  shootAt,
+  waitForBattleResults
+} from './battle.utils.js'
+import {
+  aCreatureDefinition,
+  aHero,
+  aScenario,
+  aSpellDefinition,
+  aTown,
+  aTownDefinition
+} from './builders.js'
+import { openSpellBookFromMap, readSpellBookSpellPoints } from './spell-book.utils.js'
 
 // Neither shooter has Attack or Defense, so a shot across the battlefield does half its 20 damage.
 // Blue's Marksman is fast and strong enough for blue's hero to attack the player's town and shoot
@@ -30,13 +54,25 @@ const aDefendersBuilding = (name, defenderBonuses) => ({
   defenderBonuses
 })
 
+const aKillingSpell = (name, cost) =>
+  aSpellDefinition()
+    .withName(name)
+    .withCosts([cost, cost, cost, cost])
+    .withDamage({ base: [5000, 5000, 5000, 5000], perPower: 0 })
+    .describedAs(`${name} description.`)
+    .build()
+
 const definitions = {
   hero: readGameData('hero.json'),
   heroClasses: readGameData('hero-classes.json'),
   secondarySkills: readGameData('secondary-skills.json'),
   resources: readGameData('resources.json'),
   monsters: { ...readGameData('monsters.json'), MARKSMAN, LONGBOW },
-  spells: readGameData('spells.json'),
+  spells: {
+    ...readGameData('spells.json'),
+    THUNDERCLAP: aKillingSpell('Thunderclap', 100),
+    CATACLYSM: aKillingSpell('Cataclysm', 155)
+  },
   heroes: readGameData('heroes.json'),
   buildings: readGameData('buildings.json'),
   tavern: readGameData('tavern.json'),
@@ -47,7 +83,8 @@ const definitions = {
         FOUNTAIN: aDefendersBuilding('Fountain', { luck: 2 }),
         BLOOD_STONE: aDefendersBuilding('Blood Stone', { attack: 2 }),
         GLYPHS: aDefendersBuilding('Glyphs', { defense: 2 }),
-        STORMCLOUDS: aDefendersBuilding('Stormclouds', { power: 2 })
+        STORMCLOUDS: aDefendersBuilding('Stormclouds', { power: 2 }),
+        SPIRE: aDefendersBuilding('Spire', { knowledge: 15, spellPoints: 150 })
       })
       .build()
   }
@@ -78,13 +115,13 @@ const COMPUTER_TURN_MS = 2000
 const GATE = { x: 20, y: 2 }
 const BLUES_STACK = { row: 6, column: 1 }
 
-const aDefendingHero = ({ secondarySkills = [] } = {}) =>
+const aDefendingHero = ({ secondarySkills = [], spells = ['MAGIC_ARROW'] } = {}) =>
   aHero()
     .withName('Lord Haart')
     .withPrimarySkills(NO_SKILLS)
     .withSecondarySkills(secondarySkills)
     .withSpellBook(true)
-    .withSpells(['MAGIC_ARROW'])
+    .withSpells(spells)
     .withArmy([stack('LONGBOW')])
     .at(GATE.x, GATE.y)
 
@@ -113,9 +150,10 @@ const aDefenceScenario = ({ buildings, hero = null } = {}) =>
     )
     .withDefinitions(definitions)
 
-async function defendAgainstBlue(scenario, { luckRandom = () => 0.99 } = {}) {
+async function defendAgainstBlue(scenario, { luckRandom = () => 0.99, eventLog } = {}) {
   const app = await setupMovementBehaviorApp({
     loadGameOptions: scenario.build(),
+    eventLog,
     appConfig: { random: LOWEST_ROLLS, luckRandom, interactionModalTransitionMs: 0 }
   })
   await clickEndTurn(app.user)
@@ -208,5 +246,72 @@ describe('the primary skills of a town’s defenders', () => {
     await castSpellAt(user, 'Magic Arrow', BLUES_STACK)
 
     expect(readCombatMessages().at(-1)).toMatch(MAGIC_ARROW_OF_POWER_3)
+  })
+})
+
+describe('the spell points of a town’s defenders', () => {
+  const aSpireScenario = (hero) => aDefenceScenario({ buildings: ['SPIRE'], hero })
+
+  async function readSpellPointsInBattle(user, name) {
+    await holdRightButtonOnBattleHero(user, name)
+    return readBattleHeroSpellPoints(name)
+  }
+
+  async function winWithSpell(user, name) {
+    await castSpellAt(user, name, BLUES_STACK)
+    await waitForBattleResults()
+    await closeResultsAndWait(user)
+  }
+
+  test('a hero defending a town with a spell point building has the extra points in the battle', async () => {
+    const { user } = await defendAgainstBlue(aSpireScenario(aDefendingHero()))
+
+    expect(await readSpellPointsInBattle(user, 'Lord Haart')).toBe('Spell Points 160/160')
+    expect(readBattleHeroSkills('Lord Haart').at(-1)).toMatch(/ 16$/)
+  })
+
+  test('a hero with no spell points left can cast with the extra ones', async () => {
+    const { user } = await defendAgainstBlue(aSpireScenario(aDefendingHero().withSpellPoints(0)))
+
+    await castSpellAt(user, 'Magic Arrow', BLUES_STACK)
+
+    expect(readCombatMessages().at(-1)).toMatch(/The Magic Arrow does \d+ damage\./)
+  })
+
+  test('the attacking hero gets no extra points', async () => {
+    const { user } = await defendAgainstBlue(aSpireScenario(aDefendingHero()))
+
+    expect(await readSpellPointsInBattle(user, 'Valeska')).toBe('Spell Points 10/10')
+  })
+
+  test('a hero who spends no more than the extra points has as many after the battle as before it', async () => {
+    const hero = aDefendingHero({ spells: ['THUNDERCLAP'] })
+    const { user } = await defendAgainstBlue(aSpireScenario(hero.withSpellPoints(8)))
+
+    await winWithSpell(user, 'Thunderclap')
+
+    await openSpellBookFromMap(user)
+    expect(readSpellBookSpellPoints()).toBe('8')
+  })
+
+  test('a hero who spends more than the extra points has only what is left after the battle', async () => {
+    const hero = aDefendingHero({ spells: ['CATACLYSM'] })
+    const { user } = await defendAgainstBlue(aSpireScenario(hero.withSpellPoints(8)))
+
+    await winWithSpell(user, 'Cataclysm')
+
+    await openSpellBookFromMap(user)
+    expect(readSpellBookSpellPoints()).toBe('3')
+  })
+
+  test('after a reload in the middle of the battle the hero has the points they had left', async () => {
+    const scenario = aSpireScenario(aDefendingHero())
+    const eventLog = createMemoryEventLog()
+    const { user } = await defendAgainstBlue(scenario, { eventLog })
+    await castSpellAt(user, 'Magic Arrow', BLUES_STACK)
+
+    const reloaded = await reloadBattle(scenario, { eventLog })
+
+    expect(await readSpellPointsInBattle(reloaded.user, 'Lord Haart')).toBe('Spell Points 155/160')
   })
 })
