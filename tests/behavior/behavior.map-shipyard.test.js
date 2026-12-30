@@ -13,6 +13,7 @@ import {
   readOwnerFlags
 } from './adventure-map.utils.js'
 import {
+  closeInteractionModal,
   expectResourceTotal,
   getInteractionModal,
   getTownInTownList,
@@ -25,7 +26,7 @@ import {
   readGameData,
   setupMovementBehaviorApp
 } from './app.utils.js'
-import { aBoat, aHero, aResource, aScenario, aShipyard, aTown } from './builders.js'
+import { aBoat, aBonusObject, aHero, aScenario, aShipyard, aTown } from './builders.js'
 import { GRASS, ROCK, WATER } from './terrain-codes.js'
 import {
   confirmShip,
@@ -40,7 +41,17 @@ const gameDefinitions = {
   resources: readGameData('resources.json'),
   towns: readGameData('towns.json'),
   buildings: readGameData('buildings.json'),
-  shipyards: readGameData('shipyards.json')
+  shipyards: readGameData('shipyards.json'),
+  bonusObjects: {
+    CRATE: {
+      name: 'Crate',
+      footprint: [],
+      visits: 'always',
+      pickedUp: true,
+      rewards: [{ type: 'resources', anyOf: ['WOOD_PILE'], amount: { min: 5, max: 5 } }],
+      messages: { gives: 'You fish a crate out of the sea.' }
+    }
+  }
 }
 
 const TERRAIN_BY_LETTER = { g: GRASS, r: ROCK, w: WATER }
@@ -211,11 +222,12 @@ describe('the Shipyard on the map', () => {
   })
 
   describe('with something on the water', () => {
-    const aPileOnTheFirstWaterTile = () => aResource().at(BOAT_TILE.x, BOAT_TILE.y)
+    const aCrateOnTheFirstWaterTile = () =>
+      aBonusObject().withType('CRATE').at(BOAT_TILE.x, BOAT_TILE.y)
 
     test('the boat goes to the next water tile', async () => {
       const { user } = await setupVisiting(
-        aShipyardScenario({ others: [aPileOnTheFirstWaterTile()] })
+        aShipyardScenario({ others: [aCrateOnTheFirstWaterTile()] })
       )
 
       await confirmShip(user)
@@ -225,7 +237,7 @@ describe('the Shipyard on the map', () => {
 
     test('on every water tile, a visit says the hero encounters an abandoned shipyard', async () => {
       const { user } = await setupApp(
-        aShipyardScenario({ rows: ONE_WATER_TILE, others: [aPileOnTheFirstWaterTile()] })
+        aShipyardScenario({ rows: ONE_WATER_TILE, others: [aCrateOnTheFirstWaterTile()] })
       )
 
       await visitShipyard(user)
@@ -239,10 +251,11 @@ describe('the Shipyard on the map', () => {
         aShipyardScenario({
           shipyard: aRedShipyard(),
           heroTile: HERO_TILE,
-          others: [aBoat().at(HERO_TILE.x, HERO_TILE.y), aPileOnTheFirstWaterTile()]
+          others: [aBoat().at(HERO_TILE.x, HERO_TILE.y), aCrateOnTheFirstWaterTile()]
         })
       )
       await confirmMove(user, BOAT_TILE.x, BOAT_TILE.y)
+      await closeInteractionModal(user)
       await clickTile(user, LEFT_SIDE.x, LEFT_SIDE.y)
 
       await confirmShip(user)

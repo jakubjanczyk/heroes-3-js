@@ -7,8 +7,8 @@ import {
   expectBoatAt,
   expectHeroAt,
   expectNoPreview,
-  expectResourceNotPresent,
   getBoatEntity,
+  getBonusObjectEntity,
   getHeroEntity,
   getMapCursor,
   hoverTile,
@@ -92,6 +92,7 @@ const BOOTS = 'BOOTS'
 const SEA_NECKLACE = 'SEA_NECKLACE'
 const NECKLACE_POINTS_AT_SEA = 1000
 const STABLES = 'STABLES'
+const CRATE = 'CRATE'
 
 const NAVIGATOR = 'Navigator'
 const LEVEL_10_EXPERIENCE = 14700
@@ -122,6 +123,14 @@ const gameDefinitions = {
       .build()
   },
   bonusObjects: {
+    [CRATE]: {
+      name: 'Crate',
+      footprint: [],
+      visits: 'always',
+      pickedUp: true,
+      rewards: [{ type: 'resources', anyOf: ['WOOD_PILE'], amount: { min: 5, max: 5 } }],
+      messages: { gives: 'You fish a crate out of the sea.' }
+    },
     [STABLES]: {
       name: 'Stables',
       footprint: [],
@@ -281,28 +290,30 @@ describe('boats behavior', () => {
   describe('things on the water', () => {
     const STRAIGHT_STEP = 100
     const PICKUP_FADE_MS = 1000
+    const aCrate = () => aBonusObject().withType(CRATE)
 
-    test('given a pile on the water next to a hero in a boat when they go to it then they take it from where they are', async () => {
-      const { user } = await setupHeroAtSea(aShoreScenario({ others: [aResource().at(2, 0)] }))
+    test('given a pickup on the water next to a hero in a boat when they go to it then they take it from where they are', async () => {
+      const { user } = await setupHeroAtSea(aShoreScenario({ others: [aCrate().at(2, 0)] }))
 
       await confirmMove(user, 2, 0)
+      await closeInteractionModal(user)
       await waitMs(PICKUP_FADE_MS)
 
-      expectResourceNotPresent()
+      expect(getBonusObjectEntity()).toBeNull()
       expectHeroAt(1, 0)
     })
 
-    test('given a pile on the water when a hero in a boat takes it then it costs them the step onto it', async () => {
-      const { user } = await setupHeroAtSea(aShoreScenario({ others: [aResource().at(2, 0)] }))
+    test('given a pickup on the water when a hero in a boat takes it then it costs them the step onto it', async () => {
+      const { user } = await setupHeroAtSea(aShoreScenario({ others: [aCrate().at(2, 0)] }))
 
       await confirmMove(user, 2, 0)
 
       expectMovementPoints(POINTS_AT_SEA - STRAIGHT_STEP)
     })
 
-    test('given a pile on the water next to a hero ashore when they are sent to it then there is no route', async () => {
+    test('given a pickup on the water next to a hero ashore when they are sent to it then there is no route', async () => {
       const { user } = await setupApp(
-        aShoreScenario({ rows: ['gw', 'gw'], others: [aResource().at(1, 1)] })
+        aShoreScenario({ rows: ['gw', 'gw'], others: [aCrate().at(1, 1)] })
       )
 
       await clickTile(user, 1, 1)

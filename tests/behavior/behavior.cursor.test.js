@@ -23,6 +23,7 @@ import { winBattle } from './battle.utils.js'
 import {
   ARMY_THAT_WINS,
   aBoat,
+  aBonusObject,
   aDwelling,
   aHero,
   aMine,
@@ -44,7 +45,17 @@ const gameDefinitions = {
   mines: readGameData('mines.json'),
   dwellings: readGameData('dwellings.json'),
   resourceGenerators: readGameData('resource-generators.json'),
-  shipyards: readGameData('shipyards.json')
+  shipyards: readGameData('shipyards.json'),
+  bonusObjects: {
+    CRATE: {
+      name: 'Crate',
+      footprint: [],
+      visits: 'always',
+      pickedUp: true,
+      rewards: [{ type: 'resources', anyOf: ['WOOD_PILE'], amount: { min: 5, max: 5 } }],
+      messages: { gives: 'You fish a crate out of the sea.' }
+    }
+  }
 }
 
 async function setupApp(scenario) {
@@ -519,8 +530,10 @@ describe('adventure map cursor behavior', () => {
       expect(getMapCursor()).toBe('arrow')
     })
 
-    test('given a hero at sea when the mouse is over a pile on the water they can sail to then the cursor is the ship', async () => {
-      const { user } = await setupHeroAtSea(aLakeScenario({ others: [aResource().at(2, 0)] }))
+    test('given a hero at sea when the mouse is over a pickup on the water they can sail to then the cursor is the ship', async () => {
+      const { user } = await setupHeroAtSea(
+        aLakeScenario({ others: [aBonusObject().withType('CRATE').at(2, 0)] })
+      )
 
       await hoverTile(user, 2, 0)
 

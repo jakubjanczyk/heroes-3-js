@@ -1304,7 +1304,7 @@ In eleven parts. See `docs/notes/2026-12-26-boats.md`.
   - [x] 7.10.4b The Shipyard on the map (7.16): flagged by a visiting hero, then used by its owner without a visit
 - [x] 7.10.5 Lighthouses: Castle's and the map's, which a visiting hero flags; each gives all the owner's heroes 500 more movement points a day at sea. One standing on water comes with 7.10.7
 - [ ] 7.10.6 Pickups at sea, in three parts (planned, see the note):
-  - [x] 7.10.6a Piles, artifacts and chests on the water, taken from a boat; Shipyards pass over a water tile with something on it
+  - [x] 7.10.6a What sea pickups need: a hero in a boat takes them from the tile next to them; Shipyards pass over a water tile with something on it
   - [ ] 7.10.6b Monsters on the water, fought from a boat
   - [ ] 7.10.6c Flotsam, Sea Chest and Shipwreck Survivor (7.12), and the Ocean Bottle (7.20)
 - [ ] 7.10.7 Visits at sea: Buoy and Mermaids (7.6), Sirens, a Lighthouse on water (7.10.5); the sea **Cartographer**: sells a map of all the water for 1000 gold (as the land one, 7.18.3)
