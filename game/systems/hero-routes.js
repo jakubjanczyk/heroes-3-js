@@ -132,6 +132,11 @@ export function createHeroRoutes({
     return isHeroAboard() ? { lands: true } : { boards: emptyBoatIdAt(getState(), tile) }
   }
 
+  // Boarding a boat next to a guard starts no battle.
+  function getGuardsAt(tile) {
+    return boardingOrLanding(tile).boards ? [] : currentGuardedTiles().getGuardsAt(tile)
+  }
+
   function canLand(tile) {
     const occupant = occupancy.getAt(tile)
     return canStandOn(tile) && (occupant === null || occupant.id === routedHeroId())
@@ -257,7 +262,7 @@ export function createHeroRoutes({
         canStandOn,
         canEndOn,
         canStep,
-        getGuardsAt: (tile) => currentGuardedTiles().getGuardsAt(tile),
+        getGuardsAt,
         getWalkStopperAt: walkStopperAt,
         getStepCost,
         getStepCharges: chargeStepsToday,

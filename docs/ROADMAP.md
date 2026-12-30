@@ -1297,16 +1297,16 @@ In eleven parts. See `docs/notes/2026-12-26-boats.md`.
   - [x] 7.10.1b Sailing rules and cursors: 1500 movement points at sea, no cutting corners of land, the battle on landing next to a monster, the ship and anchor cursors
   - [x] 7.10.1c Dimension Door, Fly and Town Portal at sea
 - [x] 7.10.2 Faster at sea: Navigation and its specialists, the Necklace of Ocean Guidance, the Sea Captain's Hat (its movement; its boat spells came with 7.10.10b, its whirlpool protection with 7.10.9)
-- [ ] 7.10.3 Heroes at sea, in two parts:
+- [x] 7.10.3 Heroes at sea, in two parts:
   - [x] 7.10.3a Meeting and fighting a hero in a boat, from the shore and from another boat; a hero beaten in a boat loses it; heroes who start the game in a boat
   - [x] 7.10.3b The beach, ship's deck and ship to ship battlefields (5.3)
 - [x] 7.10.4 Shipyards: a boat for 1000 gold and 10 wood, in two parts:
   - [x] 7.10.4a The town's Shipyard (6.2): its window, the boat on the water below the town, and the Shipyard of Fortress and Conflux
   - [x] 7.10.4b The Shipyard on the map (7.16): flagged by a visiting hero, then used by its owner without a visit
 - [x] 7.10.5 Lighthouses: Castle's and the map's, which a visiting hero flags; each gives all the owner's heroes 500 more movement points a day at sea. One standing on water came with 7.10.7a
-- [ ] 7.10.6 Pickups at sea, in three parts (planned, see the note):
+- [x] 7.10.6 Pickups at sea, in three parts:
   - [x] 7.10.6a Flotsam and Sea Chest (7.12), which a hero in a boat takes from the tile next to them; Shipyards pass over a water tile with something on it
-  - [ ] 7.10.6b Monsters on the water, fought from a boat
+  - [x] 7.10.6b Monsters on the water, fought from a boat
   - [x] 7.10.6c Shipwreck Survivor (7.12) and the Ocean Bottle (7.20)
 - [x] 7.10.7 Visits at sea, in two parts:
   - [x] 7.10.7a Buoy and Mermaids (7.6), a Lighthouse on water (7.10.5), and the sea **Cartographer**: sells a map of all the water for 1000 gold (as the land one, 7.18.3)

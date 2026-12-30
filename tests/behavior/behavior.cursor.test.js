@@ -540,6 +540,27 @@ describe('adventure map cursor behavior', () => {
       expect(getMapCursor()).toBe('sail')
     })
 
+    test('given a hero in a boat when the mouse is over a monster on the water then the cursor is the crossed swords', async () => {
+      const { user } = await setupApp(
+        aScenario()
+          .withSize(2, 1)
+          .withTiles([WATER, WATER])
+          .withEntities(aHero(), aBoat().at(0, 0), aMonster().at(1, 0))
+      )
+
+      await hoverTile(user, 1, 0)
+
+      expect(getMapCursor()).toBe('attack')
+    })
+
+    test('given a boat next to a monster on the water when the mouse is over the boat then the cursor is the ship', async () => {
+      const { user } = await setupApp(aLakeScenario({ others: [aMonster().at(2, 0)] }))
+
+      await hoverTile(user, 1, 0)
+
+      expect(getMapCursor()).toBe('sail')
+    })
+
     const ON_THE_SHORE = { where: 'on the shore', boats: [] }
     const IN_A_BOAT = { where: 'in a boat', boats: [aBoat().at(1, 0)] }
 
