@@ -2,7 +2,6 @@ import { rollMonthGroups } from '../../../game/heroes/month-groups.js'
 import { rollWeekName, startsMonth, weekNameMessage } from '../../../game/heroes/special-weeks.js'
 import {
   decideMaxMovementPoints,
-  decideNewDay,
   decideSpendMovementPoints
 } from '../../../game/heroes/turn-system.js'
 import {
@@ -11,13 +10,13 @@ import {
   hasHeroThatMayStillMove,
   heroIdAt,
   isDayOver,
+  turnNumber,
   viewingPlayer
 } from '../../../game/state/queries.js'
 import { createMapEntities } from '../../../game/systems/map-entities.js'
 import {
   APP_COMMAND_GAME_AUTOSAVE_REQUESTED,
   APP_COMMAND_TURN_SPEND_MOVEMENT_POINTS_REQUESTED,
-  APP_FACT_ENTITIES_ADDED,
   APP_FACT_MOVE_FINISHED,
   APP_FACT_MOVE_STARTED,
   APP_FACT_MOVEMENT_POINTS_CHANGED,
@@ -28,19 +27,14 @@ import {
   APP_UI_NOTICE_OPENED
 } from '../../events.js'
 import { defineModule } from '../../modules/shared/module-runtime.js'
-import {
-  APP_COMMAND_END_TURN_REQUESTED,
-  APP_FACT_HERO_SECONDARY_SKILL_LEARNED,
-  APP_FACT_MONSTER_COUNT_CHANGED,
-  APP_FACT_WEEK_NAMED
-} from '../events.js'
+import { APP_COMMAND_END_TURN_REQUESTED, APP_FACT_HERO_SECONDARY_SKILL_LEARNED } from '../events.js'
 
 const END_TURN_REMINDER_SUBJECT = 'end-turn-reminder'
 const END_TURN_REMINDER =
   'One or more heroes may still move, are you sure you want to end your turn?'
 
 export const registerTurnModule = defineModule(
-  ({ emit, emitAll, config, state, screen }) => {
+  ({ emit, config, state, screen }) => {
     const weekRandom = typeof config?.weekRandom === 'function' ? config.weekRandom : Math.random
     const monthGroupsRandom =
       typeof config?.monthGroupsRandom === 'function' ? config.monthGroupsRandom : Math.random
@@ -55,45 +49,27 @@ export const registerTurnModule = defineModule(
     let moveStartedAt = 0
     let suppressEndTurnUntil = 0
 
-    function monthGroupFacts(weekName, turnNumber) {
+    function startNewDay() {
+      const newTurnNumber = turnNumber(state.get()) + 1
+      const weekName = rollWeekName(newTurnNumber, {
+        definitions,
+        towns: Object.values(state.get().towns.byId),
+        random: weekRandom
+      })
       const entities = rollMonthGroups({
         weekName,
-        turnNumber,
+        turnNumber: newTurnNumber,
         map,
         isTaken: (tile) =>
           mapEntities.objectAt(tile) !== null || Boolean(heroIdAt(state.get(), tile)),
         monsters: definitions.monsters,
         random: monthGroupsRandom
       })
-      if (entities.length === 0) {
-        return []
-      }
-      return [
-        { type: APP_FACT_ENTITIES_ADDED, detail: { entities } },
-        ...entities.map(({ id, count }) => ({
-          type: APP_FACT_MONSTER_COUNT_CHANGED,
-          detail: { entityId: id, count }
-        }))
-      ]
-    }
-
-    function startNewDay() {
-      const newDay = decideNewDay(state.get(), { definitions })
-      const weekName = rollWeekName(newDay.turnNumber, {
-        definitions,
-        towns: Object.values(state.get().towns.byId),
-        random: weekRandom
+      emit(APP_FACT_TURN_ENDED, {
+        turnNumber: newTurnNumber,
+        ...(weekName ? { weekName } : {}),
+        ...(entities.length > 0 ? { entities } : {})
       })
-      emitAll([
-        ...(weekName ? [{ type: APP_FACT_WEEK_NAMED, detail: weekName }] : []),
-        { type: APP_FACT_TURN_ENDED, detail: { turnNumber: newDay.turnNumber } },
-        // After the turn has ended, so the groups don't grow on the day they appear.
-        ...monthGroupFacts(weekName, newDay.turnNumber),
-        ...newDay.movementPoints.map((detail) => ({
-          type: APP_FACT_MOVEMENT_POINTS_CHANGED,
-          detail
-        }))
-      ])
 
       if (weekName) {
         emit(APP_UI_NOTICE_OPENED, {
@@ -225,12 +201,9 @@ export const registerTurnModule = defineModule(
     ],
     produces: [
       APP_COMMAND_GAME_AUTOSAVE_REQUESTED,
-      APP_FACT_ENTITIES_ADDED,
-      APP_FACT_MONSTER_COUNT_CHANGED,
       APP_FACT_MOVEMENT_POINTS_CHANGED,
       APP_FACT_PLAYER_TURN_ENDED,
       APP_FACT_TURN_ENDED,
-      APP_FACT_WEEK_NAMED,
       APP_UI_NOTICE_OPENED
     ]
   }

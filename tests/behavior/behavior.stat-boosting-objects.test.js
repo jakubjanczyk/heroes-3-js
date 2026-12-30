@@ -995,6 +995,17 @@ describe('Stables', () => {
     expectMovementPoints(1960, 1560)
   })
 
+  test('given a hero who visited the Stables and the next day started when the page reloads then the hero still has the extra movement points', async () => {
+    const session = { eventLog: createMemoryEventLog() }
+    const { user } = await setupMapWith('STABLES', session)
+    await enterAndClose(user)
+    await endTurns(user, 1)
+
+    await setupMapWith('STABLES', session)
+
+    expectMovementPoints(1960, 1560)
+  })
+
   test('the Champions are kept after a reload', async () => {
     const session = { eventLog: createMemoryEventLog() }
     const hero = aBoostedHero({ army: WITH_CAVALIERS })

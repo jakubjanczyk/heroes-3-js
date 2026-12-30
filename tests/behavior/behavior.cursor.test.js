@@ -373,6 +373,16 @@ describe('adventure map cursor behavior', () => {
     expect(getMapCursor()).toBe('move-2')
   })
 
+  test('given a hero with no movement points left and the mouse on a tile they reach tomorrow when the player ends the day with the E key then the cursor is the horse for today', async () => {
+    const { user } = await setupApp(aLongRow())
+    await moveHeroTo(15, 0)
+    await hoverTile(user, 16, 0)
+
+    await user.keyboard('e')
+
+    expect(getMapCursor()).toBe('move')
+  })
+
   test("given the hero has moved when the mouse is over a tile then the day counts from the hero's new tile", async () => {
     const { user } = await setupApp(aLongRow())
     await moveHeroTo(10, 0)

@@ -58,6 +58,7 @@ import { townsSlice } from './state/towns.js'
 import { universitiesSlice } from './state/universities.js'
 import { weekNameSlice } from './state/week-name.js'
 import { heroesTerrainTypes } from './terrain-types.js'
+import { newDayMovementPoints } from './turn-system.js'
 
 export const heroesContent = Object.freeze({
   entityBehaviors: Object.freeze([
@@ -91,6 +92,7 @@ export const heroesContent = Object.freeze({
   movementRules: heroesMovementRules,
   startingMovementPoints: ({ hero, definitions, scenario, isAboard }) =>
     startingMovementPoints(hero, definitions, { isAboard, scenario }),
+  newDayMovementPoints,
   dataFiles: HEROES_DATA_FILES,
   requiredData: HEROES_REQUIRED_DATA,
   checkScenario,

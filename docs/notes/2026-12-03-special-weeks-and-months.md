@@ -19,7 +19,7 @@ Checked against the Heroes 3 wiki (`Growth`, section "Special Weeks & Months", a
 
 ## What we decide
 
-- The week is rolled when the new week starts and saved as a fact (`fact.week.named`: the turn, the kind, the creature or animal), before the turn's growth, so a reload shows the same week and the towns grow from it.
+- The week is rolled when the new week starts and saved in the new day's fact (`weekName` in `fact.turn.ended`: the turn, the kind, the creature or animal; a `fact.week.named` of its own in saves from before 9.5.2), so a reload shows the same week and the towns grow from it.
 - The roll comes from a config random, as the other rolls do, so tests can pick the week.
 - The window replaces today's "A new week begins. Week N" stand-in. Its title stays our own ("New week", "New month"): the game shows the text alone.
 - The week's creature may be an upgraded one (a week of the Royal Griffin); it then helps only upgraded dwellings.
@@ -28,9 +28,9 @@ Checked against the Heroes 3 wiki (`Growth`, section "Special Weeks & Months", a
 ## Parts
 
 1. **6.3.5 Special weeks**: done. The week's name and window, the +5 for a creature's week. A new month already gets its window with an insect's name (no effect yet).
-   - The rules are in `game/heroes/special-weeks.js`; the roll is saved as `fact.week.named` and kept by the `weekName` slice; the towns read it when the new week's growth arrives. The roll comes from the `weekRandom` config.
+   - The rules are in `game/heroes/special-weeks.js`; the roll is saved in `fact.turn.ended` and kept by the `weekName` slice; the towns read it when the new week's growth arrives. The roll comes from the `weekRandom` config.
 2. **6.3.6 Special months** (done): the month's name and window, the doubled creature and the Plague.
-   - The roll: `rollWeekName` (`game/heroes/special-weeks.js:56`) already returns `kind: 'insect'` for day 1 of week 1; it grows to 40% `{ kind: 'creature-month', creature }`, 10% `{ kind: 'plague' }`, 50% `{ kind: 'insect', name }`, from the same `weekRandom` (first roll the kind, second the creature or insect), saved in the same `fact.week.named`.
+   - The roll: `rollWeekName` (`game/heroes/special-weeks.js:56`) already returns `kind: 'insect'` for day 1 of week 1; it grows to 40% `{ kind: 'creature-month', creature }`, 10% `{ kind: 'plague' }`, 50% `{ kind: 'insect', name }`, from the same `weekRandom` (first roll the kind, second the creature or insect), saved the same way.
    - Which creatures can have a month: a `monthOfCreature: true` flag in `game/data/monsters.json` on Griffin, Centaur, Pegasus and Gremlin (data, so a new faction adds its own). The base creature is named; its dwelling doubles whether or not it is upgraded.
    - Growth: `endTurn` in `game/heroes/state/towns.js:118` passes the week's creature to `growCreatures` (`:45`); it gets the month as well. Creature's month: a dwelling of that creature (base or upgraded tier, i.e. the creature's tier in its own faction's town) ends with `(left + growth (+5 if also...)) * 2`; Plague: `floor(left / 2)` and no growth. Other dwellings grow as usual. Map dwellings (7.4) are not touched.
    - Window: `weekNameMessage` (`special-weeks.js:65`) gets the two new texts; the title is "New month" for all three kinds (`app/heroes/modules/turn.module.js:61`).
@@ -81,7 +81,7 @@ Checked against the Heroes 3 wiki's raw page source (`Growth`, "Special Weeks & 
 ## How it is built
 
 - **What stands on the map**: `game/systems/map-entities.js` holds the scenario's objects and those added since (`all`, `byId`, `objectAt`). The map drawing, visits, tile descriptions, hero routes and the computer's targets all read it, so a new way of adding an object to the map needs only the fact below. Code that reads `scenario.entities` directly doesn't see added objects.
-- **Facts**: `fact.entities.added` `{ entities }` is saved and kept by `mapObjectsSlice` as `addedEntities`. A `fact.monster.count.changed` follows for each group. Both come after `fact.turn.ended`, so the groups don't grow on the day they appear.
+- **Facts**: the groups are the `entities` of `fact.turn.ended`, kept by `mapObjectsSlice` as `addedEntities`. `monsterCountsSlice` adds them with their count after the others have grown, so they don't grow on the day they appear. Saves from before 9.5.2 have a `fact.entities.added` and a `fact.monster.count.changed` for each group instead.
 - **The roll**: `game/heroes/month-groups.js`, called by the turn module, goes over the free tiles row by row: one roll for a group, then one for its size. Its random is `monthGroupsRandom` in the config, apart from the week's.
 - **Data**: `monthOfCreature` in `game/data/monsters.json` is the size range, `{ "min": 24, "max": 50 }`; a creature without it has no month.
 - **Tests**: `tests/behavior/special-months.utils.js` has the rolls for a creature's month and for a group on the n-th free tile.
