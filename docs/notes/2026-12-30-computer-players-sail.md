@@ -7,7 +7,7 @@ Roadmap 7.10.11, work order 61, the last of the boats. Computer heroes use boats
 Each a PR of its own that leaves the game playable:
 
 - **7.10.11a Sailing to what they know of** (below): a computer hero boards an empty boat, sails, and lands for a target its owner has explored.
-- **7.10.11b Exploring by sea**: with no target left, sailing to water and shores that show unexplored tiles, and boarding a boat to do so. Whirlpools as a way to explore are looked at here.
+- **7.10.11b Exploring by sea** (planned below): with no target left, sailing to water and shores that show unexplored tiles, and boarding a boat to do so.
 - **7.10.11c Shipyards**: flagging the map's Shipyards and Lighthouses, buying a boat in a town or at a Shipyard when there is none to board, keeping the buyer's colour on the boat (`2026-12-30-boat-spells.md`), what Navigation is worth to a computer hero, and whether it casts Summon Boat or Water Walk.
 - **7.10.11d Danger from the sea**: what an enemy can reach by boat, a landed hero not attacking the same day (today the shore it could land on counts as in danger), and fleeing or going back to defend a town by boat.
 
@@ -83,6 +83,60 @@ Helpers there: `computer-monoliths.utils.js` (`aMapWithWalls`, `aBlueHero`, `aRe
 
 - given several starts with different costs so far when routes are searched then each goes from the start that makes it cheapest
 
+# 7.10.11b Exploring by sea (planned 2026-12-31)
+
+## What happens today
+
+Tried on 2026-12-31 in a copy of the app, in the fog, on small maps with a strip of water, 4 to 8 of blue's turns played:
+
+- Ashore, with its own side explored and an empty boat at the shore: the hero never moves again.
+- At sea with open water ahead: it doesn't sail on. It turns back, lands on the shore it knows, explores the last tiles there and stays.
+- Only shore tiles count as places to explore from when the hero is in a boat, as `emptyExploredTiles` leaves out water (`map.isPassable`).
+
+## What the sources say
+
+- **No source describes how the original's computer players explore the sea.** The wiki's `AI_Behavior` page says only that an Explorer "will sequentially explore the map", and its `Boat` and `Whirlpool` pages don't mention the computer. A web search found nothing either.
+- **An open-source engine's computer** scores water tiles as it does land ones: the hidden tiles seen from there, squared, over the movement the way costs, boarding included. A whirlpool with an exit it can't see is a reason to go in, worth 50 hidden tiles.
+
+So this is **our own rule** again, the one of 8.4.8b carried over the water.
+
+## Rules
+
+- **When**: as today, only with no target left, on its own side or across the water.
+- **Where to**: explored, empty tiles that would show the hero's owner something new, now water as well as land. Scored as in 8.4.8b: the unexplored tiles in the hero's sight from there, squared, over the days of the whole way.
+- **By boat**: the days count as in 7.10.11a, with the day of boarding and the day of landing counted whole. So a hero explores its own side first, unless little is left to see there, and sails past a shore that shows less than the open water does.
+- **After landing** it explores on foot, and boards again when the water or another shore shows more for the days.
+- **Danger** as in 7.10.11a: no boarding or landing where a stronger enemy hero could reach it next turn.
+- **Nothing left to see**: it stays where it is, in its boat if it is in one.
+- **Whirlpools are left alone** (to be agreed): going in costs half of the weakest stack, and the computer can't yet plan the way back through one. A sea reached only by whirlpool then stays unexplored.
+- **Not weighed**: how little there is to see. A hero with nothing else to do sails out even for a few tiles, as it walks for them today.
+
+## Building it
+
+- **Refactor first**, in a commit of its own: move exploring out of `game/heroes/computer-heroes.js` (475 lines) into a new `game/heroes/computer-exploring.js`: `explorationTiles` (`:250`), `revealWorth` (`:260`) and the list `bestTarget` builds (`:405`). `emptyExploredTiles` (`:235`) is shared with `safeTilesToday` (`:338`), so it is exported from there. `computer-monoliths.js` keeps `monolithsToExplore`.
+- **Water tiles**: `explorationTiles` also takes explored water tiles. `safeTilesToday` keeps to land: fleeing by boat is 7.10.11d. Water a hero ashore can't get to costs only the look at the tile, as the route search finds no way there.
+- **Crossings**: the second `goTo` of `bestTarget` gets `tripsBeating` too, calling `weighCrossings` (`game/heroes/computer-boats.js:74`) with the exploration tiles as `openTargets`, `revealWorth` as `worthOf` and no `risk`. It needs no change itself.
+- **No new event, command or saved fact**, and no data or screen changes.
+- **Tried** in that copy: with these two changes the hero sails out, lands, explores inland and comes back to its boat, and the tests of computer heroes, boats and whirlpools listed below pass, but for one in `behavior.summon-boat.test.js` (below).
+- **Measured** in Chromium on the demo map with only the heroes, the blue player's own objects, obstacles, boats and whirlpools left on it, so that blue's heroes explore all the time, one of them starting beside a boat: over 14 days a decision took 94 ms on average and 280 ms at most before, 106 and 311 ms after. On the demo map itself blue's heroes have targets for a long time, so exploring by sea is rarely seen there. Screenshots and the recording need a scenario of their own.
+
+## Tests
+
+In `tests/behavior/behavior.computer-boats.test.js`, with its helpers and `withFogOfWar(true)`. Blue's hero sees 5 tiles, so a strip of water wider than that hides the far shore. Also run `behavior.computer-{turns,weighing,monoliths,monolith-threats,threats,objects,grail}.test.js`, `behavior.{whirlpools,summon-boat}.test.js` and `tests/architecture`.
+
+- exploring by sea
+  - given its own side explored and a boat at the shore when blue's turns pass then its hero boards the boat and sails out
+  - given much unexplored land on its own side and a boat at the shore when blue's turn comes then its hero explores the land first
+  - given a pile on its own side and unexplored water when blue's turn comes then its hero takes the pile first
+  - given a hero at sea with open water ahead and a known shore behind when blue's turn comes then they sail on
+  - given a mine hidden across the water when blue's turns pass then its hero finds it, lands and flags it
+  - given unexplored land across the water when blue's turns pass then its hero lands and explores inland
+  - given a hero who has explored the land they sailed to when blue's turns pass then they board their boat again
+
+One test's setup changes, `behavior.summon-boat.test.js:188` (a boat a computer player's hero landed from): its enemy hero lands only to explore, and now sails on along the water instead. A pile ashore at (14, 0) gives it a reason to land, and what the test checks stays the same. Tried in the copy: it passes.
+
+Already covered: a boat in a stronger hero's reach, landing where the hero sees the most, and a reload partway (7.10.11a's tests, which go through the same code).
+
 ## Left for later
 
-7.10.11b to d above; computer heroes at banks at sea (7.13, 8.4).
+7.10.11c and d above; computer heroes at banks at sea (7.13, 8.4).
