@@ -2,9 +2,11 @@ import { describe, expect, test } from 'vitest'
 
 import { combineSlices } from '../../state/combine-slices.js'
 import { CORE_SLICES } from '../../state/core-slices.js'
+import { selectedHeroIdOf } from '../../state/queries.js'
 import { heroById, heroDetailsSlice } from './hero-details.js'
 import { kingdomsSlice, resourcesOf } from './kingdoms.js'
 import { lighthousesSlice } from './map-objects.js'
+import { tavernOf, tavernSlice } from './tavern.js'
 import { availableCreatures, builtIn, townGarrison, townsSlice } from './towns.js'
 
 const PIKEMEN_GROWTH = 14
@@ -20,6 +22,7 @@ const world = {
   },
   definitions: {
     monsters: { PIKEMAN: { tier: 1, growth: PIKEMEN_GROWTH, cost: { GOLD_PILE: 60 } } },
+    tavern: { cost: { GOLD_PILE: 400 } },
     buildings: { TAVERN: { cost: { GOLD_PILE: 500 } } },
     towns: { CASTLE: { buildings: { GUARDHOUSE: { creature: 'PIKEMAN' } } } }
   }
@@ -31,7 +34,8 @@ function replay(facts) {
     heroDetailsSlice,
     lighthousesSlice,
     townsSlice,
-    kingdomsSlice
+    kingdomsSlice,
+    tavernSlice
   ])
   return facts.reduce((state, fact) => applyFact(state, fact, world), initialGameState(world))
 }
@@ -117,5 +121,40 @@ describe('purchases saved before a purchase was one fact', () => {
     ])
 
     expect(resourcesOf(state, 'red').GOLD_PILE).toBe(600)
+  })
+
+  test('given a hire saved as separate payment, hire, offer and selection facts when it is replayed then it is paid for once, the tavern has the saved offer and the hero is selected', () => {
+    const state = replay([
+      { type: 'fact.resources.spent', detail: { player: 'red', resources: { GOLD_PILE: 400 } } },
+      {
+        type: 'fact.hero.hired',
+        detail: {
+          heroId: 'hired-hero-3',
+          player: 'red',
+          tile: { x: 4, y: 0 },
+          entityId: 'whitemoon',
+          name: 'Orrin',
+          heroClass: 'KNIGHT',
+          army: [{ creature: 'PIKEMAN', count: 10 }],
+          movementPoints: { value: 1560, max: 1560 }
+        }
+      },
+      {
+        type: 'fact.tavern.heroesOffered',
+        detail: {
+          player: 'red',
+          heroes: [{ name: 'Sorsha' }, { name: 'Valeska' }],
+          rumour: { text: 'The scarlet swan swims in a small lake.' }
+        }
+      },
+      { type: 'fact.hero.selected', detail: { heroId: 'hired-hero-3', player: 'red' } }
+    ])
+
+    expect(resourcesOf(state, 'red').GOLD_PILE).toBe(600)
+    expect(tavernOf(state, 'red')).toEqual({
+      heroes: [{ name: 'Sorsha' }, { name: 'Valeska' }],
+      rumour: { text: 'The scarlet swan swims in a small lake.' }
+    })
+    expect(selectedHeroIdOf(state, 'red')).toBe('hired-hero-3')
   })
 })

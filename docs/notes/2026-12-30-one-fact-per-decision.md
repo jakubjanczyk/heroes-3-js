@@ -12,7 +12,7 @@ Each a PR of its own:
 - **9.5.2 The end of the day.** Built, as described at the end of this note.
 - **9.5.3 Everything else that is paid for**, today `fact.resources.spent` beside another fact. Split in four (2026-12-31):
   - **9.5.3a What a hero buys where one other fact already says it**: a map dwelling's or Refugee Camp's creatures, the spell book, a University or Magic University skill, a boat. Built, as described at the end of this note.
-  - **9.5.3b Hiring a hero**: today the payment, `fact.hero.hired`, the tavern's new offer and the hero's selection. The offer is rolled, so it goes into the fact.
+  - **9.5.3b Hiring a hero**: today the payment, `fact.hero.hired`, the tavern's new offer and the hero's selection. The offer is rolled, so it goes into the fact. Built, as described at the end of this note.
   - **9.5.3c War machines and upgrades** (Blacksmith, War Machine Factory, a town's upgrades, Hill Fort): today the payment beside the whole new artifacts or army, so they need new facts, which the hero screen, the hero exchange and the overview have to hear. Best after PR #478, which changes the hero screen's and the overview's view modules.
   - **9.5.3d Monsters who join for gold, a surrender, and the visitable objects that ask a price.** Then a look at which `emitAll` calls are left and whether each really is several facts.
 
@@ -226,7 +226,7 @@ Nothing the player sees changes, so there are no screenshots.
 
 ## 9.5.3b
 
-Planned 2026-12-31. No game rules are looked up or changed: the price, the offer's rolls and the movement points on hiring stay as `2026-10-25-tavern.md` has them.
+Built 2026-12-31. No game rules are looked up or changed: the price, the offer's rolls and the movement points on hiring stay as `2026-10-25-tavern.md` has them.
 
 ### The fact
 
@@ -278,7 +278,5 @@ The new scenarios fill the gaps. They pass before the change too, so each is see
 `game/heroes/state/saved-purchases.test.js`
 
 - given a hire saved as separate payment, hire, offer and selection facts when it is replayed then it is paid for once, the tavern has the saved offer and the hero is selected
-
-When it is built, `2026-10-25-tavern.md:19` has to say that hiring is one fact.
 
 Nothing the player sees changes, so there are no screenshots.

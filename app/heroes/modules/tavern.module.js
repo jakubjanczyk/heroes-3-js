@@ -34,12 +34,11 @@ import {
   heroMovementPoints,
   turnNumber
 } from '../../../game/state/queries.js'
-import { APP_FACT_HERO_HIRED, APP_FACT_HERO_SELECTED, APP_FACT_WORLD_READY } from '../../events.js'
+import { APP_FACT_HERO_HIRED, APP_FACT_WORLD_READY } from '../../events.js'
 import { defineModule } from '../../modules/shared/module-runtime.js'
 import {
   APP_COMMAND_TAVERN_HIRE_REQUESTED,
   APP_COMMAND_TAVERN_OPEN_REQUESTED,
-  APP_FACT_RESOURCES_SPENT,
   APP_FACT_TAVERN_HEROES_OFFERED,
   APP_FACT_TOWN_LEFT,
   APP_UI_TAVERN_UPDATED
@@ -50,7 +49,7 @@ const HIRED_HERO_ID_PREFIX = 'hired-hero-'
 // The tavern of a player's town: the two heroes their taverns offer this week, rolled the first
 // time one opens, and hiring one of them.
 export const registerTavernModule = defineModule(
-  ({ emit, emitAll, config, state }) => {
+  ({ emit, config, state }) => {
     const random = typeof config?.random === 'function' ? config.random : Math.random
     let definitions = {}
     let entities = []
@@ -84,20 +83,16 @@ export const registerTavernModule = defineModule(
 
     function offerHeroes({ player, kept, rumour, hiredName }) {
       return {
-        type: APP_FACT_TAVERN_HEROES_OFFERED,
-        detail: {
-          player,
-          heroes: rollHeroesForHire({
-            pool: withHeroesWhoLeft(pool, heroesWhoLeft(state.get())),
-            heroClasses: definitions.heroClasses,
-            heroNamesOnMap: [...heroNamesOnMap(state.get()), ...(hiredName ? [hiredName] : [])],
-            kept,
-            isReplacement: Boolean(hiredName),
-            startingTownType: townTypesStartedAs[player],
-            random
-          }),
-          rumour
-        }
+        heroes: rollHeroesForHire({
+          pool: withHeroesWhoLeft(pool, heroesWhoLeft(state.get())),
+          heroClasses: definitions.heroClasses,
+          heroNamesOnMap: [...heroNamesOnMap(state.get()), ...(hiredName ? [hiredName] : [])],
+          kept,
+          isReplacement: Boolean(hiredName),
+          startingTownType: townTypesStartedAs[player],
+          random
+        }),
+        rumour
       }
     }
 
@@ -182,7 +177,10 @@ export const registerTavernModule = defineModule(
         { length: HEROES_FOR_HIRE },
         (_slot, index) => offer?.heroes[index] ?? null
       )
-      emitAll([offerHeroes({ player, kept, rumour: rumourOfTheWeek() })])
+      emit(APP_FACT_TAVERN_HEROES_OFFERED, {
+        player,
+        ...offerHeroes({ player, kept, rumour: rumourOfTheWeek() })
+      })
     }
 
     function rumourOfTheWeek() {
@@ -231,34 +229,20 @@ export const registerTavernModule = defineModule(
       const heroId =
         hero.heroId ?? `${HIRED_HERO_ID_PREFIX}${Object.keys(current.heroes).length + 1}`
       const kept = offer.heroes.map((offered, index) => (index === slot ? null : offered))
-      emitAll([
-        {
-          type: APP_FACT_RESOURCES_SPENT,
-          detail: {
-            player,
-            resources: { ...definitions.tavern.cost },
-            reason: 'tavern.hire',
-            entityId: townId
-          }
-        },
-        {
-          type: APP_FACT_HERO_HIRED,
-          detail: {
-            heroId,
-            player,
-            tile: townsById.get(townId).tile,
-            entityId: townId,
-            name: hero.name,
-            heroClass: hero.heroClass,
-            army: hero.army,
-            ...(hero.warMachines ? { warMachines: hero.warMachines } : {}),
-            movementPoints: movementPointsOnHiring(hero),
-            ...(hero.heroId ? refilledSpellPoints(hero, heroById(current, hero.heroId)) : {})
-          }
-        },
-        offerHeroes({ player, kept, rumour: offer.rumour, hiredName: hero.name }),
-        { type: APP_FACT_HERO_SELECTED, detail: { heroId, player } }
-      ])
+      emit(APP_FACT_HERO_HIRED, {
+        heroId,
+        player,
+        tile: townsById.get(townId).tile,
+        entityId: townId,
+        name: hero.name,
+        heroClass: hero.heroClass,
+        army: hero.army,
+        ...(hero.warMachines ? { warMachines: hero.warMachines } : {}),
+        movementPoints: movementPointsOnHiring(hero),
+        ...(hero.heroId ? refilledSpellPoints(hero, heroById(current, hero.heroId)) : {}),
+        cost: { ...definitions.tavern.cost },
+        offer: offerHeroes({ player, kept, rumour: offer.rumour, hiredName: hero.name })
+      })
     }
 
     function showIfOpen() {
@@ -309,7 +293,6 @@ export const registerTavernModule = defineModule(
           }
         },
         { type: APP_FACT_TAVERN_HEROES_OFFERED, handler: showIfOpen },
-        { type: APP_FACT_RESOURCES_SPENT, handler: showIfOpen },
         {
           type: APP_FACT_HERO_HIRED,
           handler: () => {
@@ -333,16 +316,9 @@ export const registerTavernModule = defineModule(
       APP_COMMAND_TAVERN_OPEN_REQUESTED,
       APP_COMMAND_TAVERN_HIRE_REQUESTED,
       APP_FACT_TAVERN_HEROES_OFFERED,
-      APP_FACT_RESOURCES_SPENT,
       APP_FACT_HERO_HIRED,
       APP_FACT_TOWN_LEFT
     ],
-    produces: [
-      APP_FACT_TAVERN_HEROES_OFFERED,
-      APP_FACT_RESOURCES_SPENT,
-      APP_FACT_HERO_HIRED,
-      APP_FACT_HERO_SELECTED,
-      APP_UI_TAVERN_UPDATED
-    ]
+    produces: [APP_FACT_TAVERN_HEROES_OFFERED, APP_FACT_HERO_HIRED, APP_UI_TAVERN_UPDATED]
   }
 )
