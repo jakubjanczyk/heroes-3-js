@@ -288,10 +288,12 @@
   cursor: inherit;
 }
 
+.mage-guild__window:has([data-rampart-art]),
 .mage-guild__window.castle-view {
   container-type: size;
 }
 
+.mage-guild__window [data-rampart-art],
 .mage-guild__window.castle-view::before {
   content: "";
   position: absolute;

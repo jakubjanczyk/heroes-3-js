@@ -13,6 +13,8 @@ const props = {
   FORT_1: '.fort-icon:is([data-level="0"],[data-level="1"])::before',
   FORT_2: '.fort-icon[data-level="2"]::before',
   FORT_3: '.fort-icon[data-level="3"]::before',
+  MEADOW:
+    ':root [data-faction="RAMPART"]:is(.creature-art--standing,.creature-art--recruit,.creature-art--portrait)::before,:root .fort-card__creature:has([data-faction="RAMPART"])::before',
   COURT:
     ':is(.creature-art--recruit,.creature-art--standing)::before,.fort-card__creature.has-creature-art::before'
 }
