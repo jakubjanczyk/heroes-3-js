@@ -208,9 +208,9 @@ Whether a town or Shipyard can build a boat now (its tile, what blocks it, who m
 
 Also run `behavior.computer-*`, `behavior.{boats,town-shipyard,map-shipyard,lighthouses,summon-boat,whirlpools,cursor,fly}.test.js` and `tests/architecture`.
 
-# 7.10.11d Danger at sea (planned 2026-12-31)
+# 7.10.11d Danger at sea (built 2026-12-31)
 
-## What happens today
+## What happened before
 
 Tried on 2026-12-31 in a copy of the app, on small maps with no fog, a blue hero with 5 Knights and a red one with 20:
 
@@ -242,19 +242,14 @@ Tried on 2026-12-31 in a copy of the app, on small maps with no fog, a blue hero
 - **An enemy who could land today and attack tomorrow** isn't a danger until it has landed. The computer then still has its own turn to answer, as with an enemy who comes on foot.
 - **Enemies through a whirlpool, or casting Summon Boat or Water Walk**: not counted. A hero already walking on water today is.
 
-## Building it
+## How it's built
 
-- **The reach**: `createDangerMap` (`game/heroes/computer-threats.js:25`) gets `map`. For an enemy hero `isAboard`, only water tiles are asked for, which also saves a search. For the rest, the water tiles asked for are passed as `offeredBoats` to `routesOf`, on foot (`:79`) and from a monolith's exit (`:61`), so a route may end there as if at a boat.
-- **A lookup, not a list**: `boatIdToBoardAt` (`game/systems/hero-routes.js:114`) searches the offered boats for each tile. With a whole sea of them, make it a lookup by tile.
-- **Callers**: `computer-heroes.js` (`decideComputerHeroMove`) and `threatenedTownIds` (`computer-threats.js:99`, called in `computer-players.module.js:332`) pass `map`. `decisionWith` in `computer-boat-buying.js:10` no longer needs a danger map of its own, as the new boat's tile counts without it.
-- **Fleeing**: `safeTilesToday` (`computer-heroes.js`) adds water tiles for a hero aboard, with the `canStandOn` that `emptyExploredTiles` (`computer-exploring.js:5`) takes, and `emptyBoats` (`computer-boats.js:8`, to export) for one ashore.
-- **No new event, command or saved fact**, and no data or screen changes.
-- **Tried** in that copy: with these changes each scenario below comes out as written. The tests of computer heroes, boats, Shipyards, Lighthouses, Summon Boat and whirlpools, `tests/architecture` and those in `game/heroes` pass (878).
-- **To measure when built**: the longest a computer turn holds the page, in Chromium on the demo map and on a wide sea with heroes on it.
-
-## Refactor first
-
-Small, its own commit: whether a tile is water is written out as `map.getTerrainType(tile)?.isWater` in eleven places, and this part needs it in two more. Add `map.isWater(tile)` beside `isPassable` in `engine/map.js:40`, and use it in the files this part touches (`hero-routes.js:97`, `computer-boats.js:15`, `computer-exploring.js:22`). Nothing seen changes; the tests of boats and computer heroes cover it.
+- **The reach**: `createDangerMap` (`game/heroes/computer-threats.js`) asks only for the water tiles for an enemy hero aboard. For one ashore, on foot or from a monolith's exit, every water tile is offered as a boat to board, so a route may end there.
+- **Offered boats are a lookup**: `routesOf` takes `offeredBoatIdAt(tile)`, which replaces the list `offeredBoats` of 7.10.11c.
+- **Buying a boat** no longer needs a danger map of its own, as the new boat's tile counts without it.
+- **Fleeing**: `placesToFleeTo` (`game/heroes/computer-heroes.js`) adds water for a hero aboard, and empty boats for one ashore.
+- **`map.isWater(tile)`** (`engine/map.js`) says whether a tile is water. The files this part didn't touch still write it out.
+- **Measured** in Chromium, the most a computer turn holds the page in one go over five days, two runs each: on the demo map with no fog 930 and 805 ms before, 839 and 719 ms after; on a 64 by 64 map with a sea 48 tiles wide, 80 piles on it, three blue heroes and two stronger red ones, 1061 and 1174 ms before, 1104 and 1133 ms after.
 
 ## Tests
 
@@ -276,10 +271,10 @@ Helpers: `computer-boats.utils.js` (`aMapWith`, `land`, `water`, `boatAt`, `mine
   - given a safe tile on land nearer than a boat when blue's turn comes then its hero walks there
   - given no safe land and a boat in red's reach when blue's turn comes then its hero doesn't board it
 
-The last two pass today as well, and guard the new choice: check them red by breaking the code.
+The last two passed before too, and guard the new choice. Each was seen red by breaking the code.
 
 Already covered: a town's defence and fleeing on land (`behavior.computer-threats.test.js`), a boat in a stronger hero's reach (`behavior.computer-boats.test.js`), a new boat in one's reach (`behavior.computer-shipyards.test.js`). Also run `behavior.computer-*`, `behavior.{boats,town-shipyard,map-shipyard,lighthouses,summon-boat,whirlpools,cursor,fly}.test.js` and `tests/architecture`.
 
 ## Left for later
 
-7.10.11e above; saving for a boat before a building (8.4.11); computer heroes at banks at sea (7.13, 8.4).
+Defending a town by boat, buying a boat to flee, and enemies through a whirlpool or casting Summon Boat or Water Walk ("Left out" above); 7.10.11e above; saving for a boat before a building (8.4.11); computer heroes at banks at sea (7.13, 8.4).
