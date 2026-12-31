@@ -587,6 +587,7 @@
   }
 }
 
+.entity[data-sprite="lighthouse"],
 .entity[data-bonus-object-type="LEAN_TO"],
 .entity[data-bonus-object-type="SWAN_POND"],
 .entity[data-bonus-object-type="CAMPFIRE"],
@@ -647,6 +648,86 @@
   content: "";
   position: absolute;
   inset: 0;
+}
+
+.entity[data-sprite="lighthouse"] {
+  z-index: var(--z-entity-boat);
+
+  &::before {
+    content: "";
+    position: absolute;
+    bottom: 0;
+    left: -6px;
+    width: 44px;
+    height: 110px;
+    pointer-events: none;
+  }
+
+  &::after {
+    content: "";
+    position: absolute;
+    top: -56px;
+    left: 2px;
+    width: 28px;
+    height: 24px;
+    background: radial-gradient(ellipse, #fffbbcaa, #ffae3455 38%, transparent 70%);
+    pointer-events: none;
+  }
+
+  & .owner-flag {
+    inset: -75px auto auto 18px;
+    width: 17px;
+    height: 9px;
+    border: none;
+    box-shadow: none;
+    background-image: linear-gradient(
+      110deg,
+      #fff6,
+      transparent 30%,
+      #1c102455 60%,
+      transparent 85%
+    );
+    clip-path: polygon(0 0, 40% 0, 65% 20%, 100% 20%, 76% 55%, 100% 100%, 55% 100%, 35% 80%, 0 80%);
+    transform-origin: left center;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .entity[data-sprite="lighthouse"][data-nearby] {
+    &::after {
+      animation: beacon 3s ease-in-out infinite;
+    }
+
+    & .owner-flag {
+      animation: pennant 1s steps(4) infinite;
+    }
+  }
+}
+
+@keyframes beacon {
+  0%,
+  100% {
+    opacity: 0.15;
+    transform: translateX(-6px);
+  }
+  35% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+  70% {
+    opacity: 0;
+    transform: translateX(6px);
+  }
+  85% {
+    opacity: 0;
+    transform: translateX(-6px);
+  }
+}
+
+@keyframes pennant {
+  50% {
+    transform: skewY(-9deg) scaleX(0.85);
+  }
 }
 
 /* Anchor the mill over its entrance, clear of the pickup to its right. */

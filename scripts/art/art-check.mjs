@@ -15,6 +15,7 @@ export const props = {
   MINE: [96, 56],
   MILL: [40, 48],
   SAILS: [40, 40],
+  MAP_LIGHTHOUSE: [44, 110],
   LEAN_TO: [64, 32],
   SWAN_POND: [64, 32],
   FIRE: [28, 28],

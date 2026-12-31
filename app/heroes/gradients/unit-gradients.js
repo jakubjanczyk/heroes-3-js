@@ -2,6 +2,7 @@ const props = {
   MINE: '.entity[data-mine-type="GOLD_MINE"]::before',
   MILL: '.entity[data-sprite="windmill"]::before',
   SAILS: '.entity[data-sprite="windmill"]::after',
+  MAP_LIGHTHOUSE: '.entity[data-sprite="lighthouse"]::before',
   LEAN_TO: '.entity[data-bonus-object-type="LEAN_TO"]::before',
   SWAN_POND: '.entity[data-bonus-object-type="SWAN_POND"]::before',
   FIRE: '.entity[data-bonus-object-type="CAMPFIRE"]::before',

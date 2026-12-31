@@ -5,6 +5,7 @@ import { creatures } from '../../../app/heroes/presentation/creatures/index.js'
 import { courtyard, courtyardPalette } from '../../../art-source/castle/courtyard.mjs'
 import { campfire, campfirePalette } from '../../../art-source/objects/campfire.mjs'
 import landmarks from '../../../art-source/objects/landmarks.mjs'
+import { lighthouse, lighthousePalette } from '../../../art-source/objects/lighthouse.mjs'
 import { palette as iconPalette, townIcons } from '../../../art-source/objects/town-icons.mjs'
 import {
   leanTo,
@@ -115,6 +116,7 @@ function compile(directory, selected) {
         prop('MINE', landmarks.mine, 96, 56, landmarks.palette),
         prop('MILL', landmarks.tower, 40, 48, landmarks.palette),
         prop('SAILS', landmarks.sails, 40, 40, landmarks.palette),
+        prop('MAP_LIGHTHOUSE', lighthouse, 44, 110, lighthousePalette),
         prop('LEAN_TO', leanTo, 64, 32, waysidePalette),
         prop('SWAN_POND', swanPond, 64, 32, waysidePalette),
         prop('FIRE', campfire, 28, 28, campfirePalette),
