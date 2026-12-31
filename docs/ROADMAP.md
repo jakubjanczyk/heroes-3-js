@@ -1620,10 +1620,13 @@ See `docs/notes/2026-12-29-quieter-event-bus.md`.
 
 ### 9.5 One Fact per Decision
 A decision is saved today as several facts emitted together: recruiting is `fact.resources.spent`, `fact.town.creatures.recruited` and `fact.town.garrison.changed`. The log then follows how the game state is split up instead of what the player did. Instead, each decision is saved as one fact naming everything that happened, and each slice of the game state works out its own part, as `fact.turn.ended` already pays income and grows creatures. Facts never cause other facts: a fact a listener emits on hearing another would be paid twice on replay, or have to be re-emitted on every reload. See `docs/notes/2026-10-25-game-state-store.md`.
-In three parts, see `docs/notes/2026-12-30-one-fact-per-decision.md`:
+In six parts, see `docs/notes/2026-12-30-one-fact-per-decision.md`:
 - [x] 9.5.1 Building and recruiting in a town: one fact each, with who paid and the cost. The towns slice moves the creatures into the garrison, the kingdoms slice takes the cost, and the views redraw on these facts. The cost is in the fact, so a saved game keeps what was paid if prices change later
 - [x] 9.5.2 Ending the day is one fact, with the week's name and the groups a creature's month brings, as both are rolled; the heroes slice restores every hero's movement points
-- [ ] 9.5.3 The other purchases (map dwellings, hired heroes, spell book, war machines, boats, upgrades, University, ...) are one fact each, and `emitAll` stays only for a decision that really is several facts, or goes
+- [ ] 9.5.3a What a hero buys: creatures at a map dwelling or Refugee Camp, the spell book, a University skill, a boat
+- [ ] 9.5.3b Hiring a hero, with the tavern's newly rolled offer
+- [ ] 9.5.3c War machines, and upgrades in a town and at the Hill Fort
+- [ ] 9.5.3d Monsters who join for gold, a surrender, map objects that ask a price; `emitAll` stays only for a decision that really is several facts, or goes
 
 ### 9.6 Map Editor (stretch)
 After the scenario format is settled (9.1). In six parts:
@@ -1878,7 +1881,7 @@ First: the game state store, steps 1 to 4 of `docs/notes/2026-10-25-game-state-s
 62. Hot-seat multiplayer (8.2)
 63. Map editor (9.6)
 64. Quieter event bus (9.4): no route events on hover
-65. One fact per decision (9.5), in three parts: building and recruiting in a town, the end of the day, the other purchases
+65. One fact per decision (9.5), in six parts: building and recruiting in a town, the end of the day, and the other purchases in four
 66. View World, with View Air and View Earth (4.8.8.5): the game's screen takes the adventure map's place and part of the sidebar, so it waits until the rest is done
 67. Faster map drawing (9.7): tiles placed without a transform each, so a step doesn't make the browser go over every tile
 68. Sleeping heroes (4.5.6): Sleep hero and Wake hero, Next Hero passing over sleeping heroes, moving one wakes it

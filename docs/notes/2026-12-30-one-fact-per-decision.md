@@ -10,7 +10,11 @@ Each a PR of its own:
 
 - **9.5.1 Building and recruiting in a town.** Built, as described below.
 - **9.5.2 The end of the day.** Built, as described at the end of this note.
-- **9.5.3 Everything else that is paid for**, today `fact.resources.spent` beside another fact: a map dwelling's creatures, a hired hero, the spell book, war machines (Blacksmith and War Machine Factory), a boat, upgrades (town and Hill Fort), University skills, monsters who join for gold, a surrender and the visitable objects that ask a price. Then a look at which `emitAll` calls are left and whether each really is several facts. Probably more than one PR; split it when it is planned.
+- **9.5.3 Everything else that is paid for**, today `fact.resources.spent` beside another fact. Split in four (2026-12-31):
+  - **9.5.3a What a hero buys where one other fact already says it**: a map dwelling's or Refugee Camp's creatures, the spell book, a University or Magic University skill, a boat. Planned at the end of this note.
+  - **9.5.3b Hiring a hero**: today the payment, `fact.hero.hired`, the tavern's new offer and the hero's selection. The offer is rolled, so it goes into the fact.
+  - **9.5.3c War machines and upgrades** (Blacksmith, War Machine Factory, a town's upgrades, Hill Fort): today the payment beside the whole new artifacts or army, so they need new facts, which the hero screen, the hero exchange and the overview have to hear. Best after PR #478, which changes the hero screen's and the overview's view modules.
+  - **9.5.3d Monsters who join for gold, a surrender, and the visitable objects that ask a price.** Then a look at which `emitAll` calls are left and whether each really is several facts.
 
 ## 9.5.1
 
@@ -157,5 +161,64 @@ The new behavior scenarios passed before the change; each was seen red with the 
 `game/heroes/turn-system.test.js` (changed)
 
 - "every player's heroes get their movement points back" checks the state after `fact.turn.ended` instead of what `decideNewDay` returns
+
+Nothing the player sees changes, so there are no screenshots.
+
+## 9.5.3a
+
+Planned 2026-12-31, not built. No game rules are looked up or changed.
+
+### The facts
+
+All keep their names, so old saves still load, and gain `player` and `cost`:
+
+- `fact.dwelling.creatures.recruited { entityId, creature, count, heroId, player, cost? }`. `cost` is the total. Creatures that join for free (a level 1 dwelling) have none.
+- `fact.hero.spellBook.bought { heroId, entityId, player, cost }`.
+- `fact.hero.secondarySkill.learned { heroId, skill, level, player, cost }` from a University. From a level-up or a Witch Hut it stays without `cost`.
+- `fact.entities.added { entities, player, cost }` for a boat from a Shipyard. A boat from Summon Boat stays without `cost`.
+
+### Who works out what
+
+- `game/heroes/state/kingdoms.js:123`: `payForPurchase` handles these four too. The resource bar follows by itself (`RESOURCE_CHANGING_FACTS`).
+- `game/heroes/state/hero-details.js:238` (`heroDetailsSlice`): a new handler for `fact.dwelling.creatures.recruited` puts the creatures in the hero's army with `addToArmy` (`game/heroes/creature-recruitment.js:87`), only when the fact has a `heroId`. It can't go by `cost`, as `garrisonAfterRecruit` in `towns.js:137` does, because free creatures have none. It must check `heroId` itself: `updateHero` (`game/state/core-slices.js:24`) takes a missing one to mean the scenario's first hero, which would give an old save's creatures twice.
+- The dwelling's stock (`game/heroes/state/map-objects.js:183`) and the camp's (`refugee-camps.js:11`), the skill, the book and the boat are handled as today.
+- The modules emit one fact with `emit` and keep every check they have: `dwellings.module.js:73-101` (`recruitedFacts` goes; `joinArmy` still works out whether there is room), `mage-guild.module.js:221`, `university.module.js:137`, `shipyard.module.js:135`. `APP_FACT_RESOURCES_SPENT` leaves the `produces` of all four, `APP_FACT_HERO_ARMY_CHANGED` that of the dwellings. The Mage Guild keeps `emitAll` for its rolled spells (`:153`).
+
+### Who has to listen to something new
+
+Only the info box: `info-box.module.js:425` redraws the selected hero's army on `fact.hero.army.changed`, and has to on `fact.dwelling.creatures.recruited`. The others that hear the army change (hero screen, hero exchange, garrison window, town screen, Kingdom Overview) can't be open while the map's recruit window is. `tavern.module.js:312` hears `fact.resources.spent`, but none of these purchases can be made while the Tavern's window is open.
+
+`dwelling-recruit-view.module.js:45`, `shipyard-view.module.js:81`, `entity-view.module.js:248` and `owner-flag-view.module.js:127` already hear the facts that stay. Computer players send the same commands and read the state after each, so they don't change.
+
+### Old saves
+
+A fact without `cost` pays nothing, and a dwelling recruit without `heroId` adds nothing to an army: the `fact.resources.spent` and `fact.hero.army.changed` saved beside them do so, as before.
+
+### Refactor first
+
+None: 9.5.1 already left `payForPurchase` and `RESOURCE_CHANGING_FACTS` to build on.
+
+### Tests
+
+On 2026-12-31, before any change, `behavior.{map-dwellings,refugee-camp,mage-guild,university,town-magic-university,town-shipyard,map-shipyard,computer-recruiting,computer-towns,info-box,info-box-army,hud,boats,reload-property,scholar,visit-again}`, `game/heroes/state` and `tests/architecture` pass (537 tests, 36 s). They cover each price, each purchase, free creatures, a full army, and most reloads. Also run `summon-boat`, `secondary-skills`, `witch-hut`, `hero-levels`, `persistence` and `saved-games`, and the reload property test on more games than usual.
+
+The new behavior scenarios fill the gaps and pass before the change, so each is seen red by breaking the code it covers. The prices of the spell book, the University and the boat are constants in the code, so only the dwelling can be tested with a changed price. Old saves are unit tests on `combineSlices`, as in 9.5.1.
+
+`tests/behavior/behavior.map-dwellings.test.js`
+
+- given Archers bought before their price changed when the page reloads then the gold is what was left after paying the old price
+
+`tests/behavior/behavior.mage-guild.test.js`
+
+- given a bought spell book when the page reloads then the gold is what was left after paying for it
+
+`tests/behavior/behavior.town-shipyard.test.js`
+
+- given a boat built in the town when the page reloads then the gold and wood are what was left after paying for it
+
+`game/heroes/state/saved-purchases.test.js`
+
+- given a dwelling recruit saved as separate payment, recruit and army facts when it is replayed then it is paid for once and the hero gets the creatures once
+- given a (spell book / University skill / boat) saved as separate payment and purchase facts when it is replayed then it is paid for once
 
 Nothing the player sees changes, so there are no screenshots.
