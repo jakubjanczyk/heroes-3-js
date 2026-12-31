@@ -136,13 +136,13 @@ test.describe('town', () => {
     await expect(town).toBeHidden()
     expect(await original.evaluate((node) => node.isConnected)).toBe(true)
 
-    await page.locator('#town-list button').first().dblclick()
+    await page.keyboard.press('Space')
     await expect(picture).toBeVisible()
     expect(await picture.evaluate((node, previous) => node === previous, original)).toBe(true)
     await page.clock.fastForward(61_000)
     await expect(picture).toBeVisible()
 
-    await press(leave)
+    await page.keyboard.press('Escape')
     await page.clock.fastForward(61_000)
     expect(await original.evaluate((node) => node.isConnected)).toBe(false)
     await page.locator('#town-list button').first().dblclick()

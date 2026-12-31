@@ -459,6 +459,7 @@ export const registerTownScreenViewModule = defineModule(
         element.className = 'town-screen'
         element.removeAttribute('inert')
         element.removeAttribute('aria-hidden')
+        element.setAttribute('aria-modal', 'true')
         return element
       }
       discardCachedTown()
@@ -479,6 +480,8 @@ export const registerTownScreenViewModule = defineModule(
         return
       }
       showStatus('')
+      if (townScreen.contains(document.activeElement)) document.activeElement.blur()
+      townScreen.removeAttribute('aria-modal')
       townScreen.setAttribute('inert', '')
       townScreen.setAttribute('aria-hidden', 'true')
       townScreen.className = 'town-screen--cached'
