@@ -17,7 +17,6 @@ import {
   APP_COMMAND_UNIVERSITY_LEARN_REQUESTED,
   APP_COMMAND_UNIVERSITY_OPEN_REQUESTED,
   APP_FACT_HERO_SECONDARY_SKILL_LEARNED,
-  APP_FACT_RESOURCES_SPENT,
   APP_FACT_UNIVERSITY_SKILLS_ROLLED,
   APP_UI_UNIVERSITY_UPDATED
 } from '../events.js'
@@ -25,7 +24,7 @@ import {
 const LEARNED_LEVEL = 'BASIC'
 
 export const registerUniversityModule = defineModule(
-  ({ emit, emitAll, config, state }) => {
+  ({ emit, config, state }) => {
     const random = typeof config?.random === 'function' ? config.random : Math.random
     let definitions = {}
     let townsById = new Map()
@@ -134,21 +133,13 @@ export const registerUniversityModule = defineModule(
       if (offered?.state !== 'learnable') {
         return
       }
-      emitAll([
-        {
-          type: APP_FACT_RESOURCES_SPENT,
-          detail: {
-            player: viewingPlayer(state.get()),
-            resources: { ...UNIVERSITY_COST },
-            reason: 'university',
-            entityId: heroId
-          }
-        },
-        {
-          type: APP_FACT_HERO_SECONDARY_SKILL_LEARNED,
-          detail: { heroId, skill, level: LEARNED_LEVEL }
-        }
-      ])
+      emit(APP_FACT_HERO_SECONDARY_SKILL_LEARNED, {
+        heroId,
+        skill,
+        level: LEARNED_LEVEL,
+        player: viewingPlayer(state.get()),
+        cost: { ...UNIVERSITY_COST }
+      })
       show(entityId)
     }
 
@@ -192,7 +183,6 @@ export const registerUniversityModule = defineModule(
     ],
     produces: [
       APP_FACT_UNIVERSITY_SKILLS_ROLLED,
-      APP_FACT_RESOURCES_SPENT,
       APP_FACT_HERO_SECONDARY_SKILL_LEARNED,
       APP_UI_UNIVERSITY_UPDATED
     ]

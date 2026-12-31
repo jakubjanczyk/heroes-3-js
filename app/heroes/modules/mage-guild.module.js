@@ -34,7 +34,6 @@ import {
   APP_FACT_HERO_SPELL_BOOK_BOUGHT,
   APP_FACT_HERO_SPELLS_LEARNED,
   APP_FACT_MAGE_GUILD_SPELLS_ROLLED,
-  APP_FACT_RESOURCES_SPENT,
   APP_FACT_TOWN_BUILDING_BUILT,
   APP_FACT_TOWN_LEFT,
   APP_FACT_TOWN_VISITED,
@@ -218,18 +217,12 @@ export const registerMageGuildModule = defineModule(
       if (gold < SPELL_BOOK_COST.GOLD_PILE || heroInTown(townId) !== heroId) {
         return
       }
-      emitAll([
-        {
-          type: APP_FACT_RESOURCES_SPENT,
-          detail: {
-            player: townOwner(state.get(), townId),
-            resources: { ...SPELL_BOOK_COST },
-            reason: 'mageGuild.spellBook',
-            entityId: townId
-          }
-        },
-        { type: APP_FACT_HERO_SPELL_BOOK_BOUGHT, detail: { heroId, entityId: townId } }
-      ])
+      emit(APP_FACT_HERO_SPELL_BOOK_BOUGHT, {
+        heroId,
+        entityId: townId,
+        player: townOwner(state.get(), townId),
+        cost: { ...SPELL_BOOK_COST }
+      })
       rollAndTeach(townId, heroId)
     }
 
@@ -319,7 +312,6 @@ export const registerMageGuildModule = defineModule(
     ],
     produces: [
       APP_FACT_MAGE_GUILD_SPELLS_ROLLED,
-      APP_FACT_RESOURCES_SPENT,
       APP_FACT_HERO_SPELL_BOOK_BOUGHT,
       APP_FACT_HERO_SPELLS_LEARNED,
       APP_UI_MAGE_GUILD_UPDATED,
