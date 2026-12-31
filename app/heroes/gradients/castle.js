@@ -1,6 +1,7 @@
 import { creatures } from '../presentation/creatures/index.js'
 
-const preparations = new WeakMap()
+const castlePreparations = new WeakMap()
+const rampartPreparations = new WeakMap()
 
 const workers = new WeakMap()
 
@@ -70,6 +71,14 @@ export function prepareCastleCards(document) {
 }
 
 export function prepareCastle(document) {
+  return prepareLandscape(document, 'castle', castlePreparations)
+}
+
+export function prepareRampart(document) {
+  return prepareLandscape(document, 'rampart', rampartPreparations)
+}
+
+function prepareLandscape(document, name, preparations) {
   const view = document?.defaultView
   if (!view?.Worker) return null
   const previous = preparations.get(document)
@@ -81,10 +90,11 @@ export function prepareCastle(document) {
     }
   }
   preparations.set(document, painting)
-  install(document, 'castle').then(
+  install(document, name).then(
     () => {
       painting.state = 'ready'
       painting.onLoad?.()
+      if (name !== 'castle') return
       const defer = view.requestIdleCallback ?? ((fn) => view.setTimeout(fn, 50))
       defer(() => prepareCastleCards(document))
     },
