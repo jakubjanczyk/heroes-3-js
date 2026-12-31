@@ -13,9 +13,14 @@ import {
 } from '../../../game/heroes/computer-recruiting.js'
 import { threatenedTownIds } from '../../../game/heroes/computer-threats.js'
 import { decideTownBuilding } from '../../../game/heroes/computer-towns.js'
-import { isTown } from '../../../game/heroes/entity-kinds.js'
+import { isShipyard, isTown } from '../../../game/heroes/entity-kinds.js'
 import { MOVEMENT_INTERACTION_KIND_DWELLING_VISIT } from '../../../game/heroes/interaction-kinds.js'
-import { boatTileOf } from '../../../game/heroes/shipyard.js'
+import {
+  boatTileOf,
+  canUseShipyard,
+  currentBoatTileOf,
+  isBoatAt
+} from '../../../game/heroes/shipyard.js'
 import {
   buildingContextOf,
   guildWorthContextOf
@@ -58,6 +63,7 @@ import {
   APP_COMMAND_END_TURN_REQUESTED,
   APP_COMMAND_HERO_DIG_REQUESTED,
   APP_COMMAND_MAGE_GUILD_LEARN_REQUESTED,
+  APP_COMMAND_SHIPYARD_BUILD_REQUESTED,
   APP_COMMAND_TOWN_BUILD_REQUESTED,
   APP_COMMAND_TOWN_GRAIL_HOME_REQUESTED,
   APP_COMMAND_TOWN_RECRUIT_REQUESTED,
@@ -75,13 +81,15 @@ export const registerComputerPlayersModule = defineModule(
     let planningHeroId = null
     let absentHeroId = null
     let standingAt = null
+    let offeredBoats = []
     const heroRoutes = createHeroRoutes({
       entityBehaviors,
       movementRules,
       getState: state.get,
       getHeroId: () => planningHeroId,
       getAbsentHeroId: () => absentHeroId,
-      getStandingAt: () => standingAt
+      getStandingAt: () => standingAt,
+      getOfferedBoats: () => offeredBoats
     })
     const mapEntities = createMapEntities(state.get)
     let routePlanner = null
@@ -103,6 +111,7 @@ export const registerComputerPlayersModule = defineModule(
 
     // The routes of `heroId`, with `absentHeroId` taken off the map, or from `standingAt`: a tile,
     // the movement points it has left there and, for a crossing, whether it is in a boat.
+    // `offeredBoats` are not there yet, but may be boarded.
     function routesOf(heroId, options = {}) {
       const forHero =
         (plan) =>
@@ -110,6 +119,7 @@ export const registerComputerPlayersModule = defineModule(
           planningHeroId = heroId
           absentHeroId = options.absentHeroId ?? null
           standingAt = options.standingAt ?? null
+          offeredBoats = options.offeredBoats ?? []
           return plan(...args)
         }
       return {
@@ -146,13 +156,29 @@ export const registerComputerPlayersModule = defineModule(
       return mapEntities.all().filter(({ kind }) => kind === 'MONOLITH')
     }
 
-    // What a computer player may spend on recruits and objects' prices: what it has beyond what
+    function boatsForSaleTo(player) {
+      const current = state.get()
+      return mapEntities
+        .all()
+        .filter(
+          (entity) =>
+            (isTown(entity) || isShipyard(entity)) && canUseShipyard(current, player, entity.id)
+        )
+        .map((builder) => ({
+          id: builder.id,
+          tile: currentBoatTileOf(builder, { state: current, map, objectAt: mapEntities.objectAt })
+        }))
+        .filter(({ tile }) => tile !== null && !isBoatAt(current, tile))
+    }
+
+    // What a computer player may spend on recruits, objects' prices and boats: what it has beyond what
     // it keeps for a building.
     function spendableOf(player) {
       return leftOver(resourcesOf(state.get(), player), turn?.kept)
     }
 
     function nextMove(heroId) {
+      const player = heroOwner(state.get(), heroId)
       return decideComputerHeroMove({
         state: state.get(),
         map,
@@ -162,8 +188,16 @@ export const registerComputerPlayersModule = defineModule(
         objectAt: mapEntities.objectAt,
         routesOf,
         definitions,
-        treasury: spendableOf(heroOwner(state.get(), heroId))
+        treasury: spendableOf(player),
+        boatsForSale: boatsForSaleTo(player)
       })
+    }
+
+    function requestMove(heroId, { buysBoatAt, ...move }) {
+      if (buysBoatAt) {
+        emit(APP_COMMAND_SHIPYARD_BUILD_REQUESTED, { entityId: buysBoatAt })
+      }
+      emit(APP_COMMAND_MOVE_REQUESTED, { heroId, ...move })
     }
 
     function recruitInTown(heroId, townId) {
@@ -245,7 +279,7 @@ export const registerComputerPlayersModule = defineModule(
         recruitWhereHeroStands(heroId)
         const move = nextMove(heroId)
         if (move && !move.digs) {
-          emit(APP_COMMAND_MOVE_REQUESTED, { heroId, ...move })
+          requestMove(heroId, move)
           return
         }
         if (move) {
@@ -412,6 +446,7 @@ export const registerComputerPlayersModule = defineModule(
       APP_COMMAND_HERO_DIG_REQUESTED,
       APP_COMMAND_TOWN_GRAIL_HOME_REQUESTED,
       APP_COMMAND_MOVE_REQUESTED,
+      APP_COMMAND_SHIPYARD_BUILD_REQUESTED,
       APP_COMMAND_MAGE_GUILD_LEARN_REQUESTED,
       APP_COMMAND_TOWN_BUILD_REQUESTED,
       APP_COMMAND_TOWN_RECRUIT_REQUESTED,

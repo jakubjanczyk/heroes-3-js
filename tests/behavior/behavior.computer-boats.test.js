@@ -5,14 +5,27 @@ import {
   expectHeroAt,
   expectMonsterPresent,
   expectResourceNotPresent,
-  expectResourcePresent,
-  getMineEntity,
-  readOwnerFlags
+  expectResourcePresent
 } from './adventure-map.utils.js'
 import { createMemoryEventLog } from './app.utils.js'
 import { queryBattleScreen } from './battle.utils.js'
-import { aBoat, aMine, aMonster } from './builders.js'
+import { aMonster } from './builders.js'
 import { endTurn } from './computer-attack.utils.js'
+import {
+  aBlueHeroAtSea,
+  aMapWith,
+  aSeaMapWith,
+  boatAt,
+  expectMineOfBlue,
+  INLAND,
+  inTheFog,
+  land,
+  mineAt,
+  playBlueTurns,
+  START,
+  TWO_SHORES,
+  water
+} from './computer-boats.utils.js'
 import {
   aBlueHero,
   aMapDrawnAs,
@@ -27,38 +40,14 @@ import {
   WEAKLINGS
 } from './computer-monoliths.utils.js'
 
-const TWO_SHORES = new Array(4).fill('ggggggggggggggggggggggwwwwwwgggggggggggg')
 const WALL_X = 30
 const WALL_BEHIND_THE_FAR_SHORE = TWO_SHORES.map(
   (row) => `${row.slice(0, WALL_X)}x${row.slice(WALL_X + 1)}`
 )
 
-const RED_CORNER = { x: 0, y: 3 }
-const START = { x: 18, y: 2 }
 const BOAT = { x: 22, y: 2 }
 const AT_SEA = { x: 25, y: 2 }
 const FAR_SHORE_X = 28
-const INLAND = { x: 33, y: 2 }
-
-const boatAt = ({ x, y }) => aBoat().at(x, y)
-const mineAt = ({ x, y }) => aMine().withId('mine').at(x, y)
-const aBlueHeroAtSea = (tile) => [aBlueHero(tile), boatAt(tile)]
-
-const aMapWith = (rows, ...entities) =>
-  aMapDrawnAs(rows, RED_CORNER).withEntities(aRedHero(RED_CORNER, WEAKLINGS(1)), ...entities)
-
-const aSeaMapWith = (...entities) => aMapWith(TWO_SHORES, ...entities)
-
-async function playBlueTurns(scenario, turns, options) {
-  const app = await startBlueTurn(scenario, options)
-  for (let turn = 2; turn <= turns; turn += 1) {
-    await endTurn(app.user)
-  }
-  return app
-}
-
-const expectMineOfBlue = () =>
-  expect(readOwnerFlags(getMineEntity('mine'))).toEqual(['Blue player flag'])
 
 describe('computer heroes in boats behavior', () => {
   describe('going across', () => {
@@ -245,16 +234,6 @@ describe('computer heroes in boats behavior', () => {
   })
 
   describe('exploring by sea', () => {
-    const ROWS = 4
-    const land = (width) => 'g'.repeat(width)
-    const water = (width) => 'w'.repeat(width)
-    const inTheFog = (row, ...entities) => {
-      const redTile = { x: row.length - 1, y: ROWS - 1 }
-      return aMapDrawnAs(new Array(ROWS).fill(row), redTile)
-        .withFogOfWar(true)
-        .withEntities(aRedHero(redTile, WEAKLINGS(1)), ...entities)
-    }
-
     const EXPLORED_SIDE = 6
     const WIDE_WATER = 20
     const ON_THE_EXPLORED_SIDE = { x: 3, y: 1 }

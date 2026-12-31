@@ -8,8 +8,9 @@ Each a PR of its own that leaves the game playable:
 
 - **7.10.11a Sailing to what they know of** (below): a computer hero boards an empty boat, sails, and lands for a target its owner has explored.
 - **7.10.11b Exploring by sea** (below): with no target left, sailing to water and shores that show unexplored tiles, and boarding a boat to do so.
-- **7.10.11c Shipyards**: flagging the map's Shipyards and Lighthouses, buying a boat in a town or at a Shipyard when there is none to board, keeping the buyer's colour on the boat (`2026-12-30-boat-spells.md`), what Navigation is worth to a computer hero, and whether it casts Summon Boat or Water Walk.
+- **7.10.11c Shipyards** (below): flagging the map's Shipyards and Lighthouses, and buying a boat in a town or at a Shipyard when there is none to board.
 - **7.10.11d Danger from the sea**: what an enemy can reach by boat, a landed hero not attacking the same day (today the shore it could land on counts as in danger), and fleeing or going back to defend a town by boat.
+- **7.10.11e Skills and spells at sea**: what Navigation is worth to a computer hero, whether it casts Summon Boat or Water Walk, and the buyer's colour on a boat nobody has sailed yet (`2026-12-30-boat-spells.md`).
 
 ## What the sources say
 
@@ -137,6 +138,76 @@ One test's setup changes, `behavior.summon-boat.test.js:188` (a boat a computer 
 
 Already covered: a boat in a stronger hero's reach, landing where the hero sees the most, and a reload partway (7.10.11a's tests, which go through the same code).
 
+# 7.10.11c Flagging Shipyards and Lighthouses, and buying boats (built 2026-12-31)
+
+## What happened before
+
+Before this part, a computer hero passed by Shipyards and Lighthouses, as `COMPUTER_HERO_TARGET_KINDS` (`game/heroes/computer-heroes.js:69`) has neither, and nothing but the Shipyard window asks for a boat. So a computer player with no empty boat to walk to never leaves its shore. A computer town may build its Shipyard, last of all, but gets nothing from it.
+
+## What the sources say
+
+- **No source describes how the original's computer players use Shipyards.** Checked again on 2026-12-31: the wiki's `AI_Behavior`, `Difficulty_level`, `Shipyard`, `Lighthouse`, `Boat` and `Navigation` pages, and a web search.
+- **An open-source engine's computer** counts each Shipyard it may use as a boat waiting on its water. It gives a visit to a Shipyard a worth of 1000 and to a Lighthouse 500. It buys the boat when its hero gets there, from what it hasn't set aside for something else, and when it is short it can make the price something to save for.
+- **The rules of buying** are built and were checked in `2026-12-26-boats.md`, and read again on the wiki: 1000 gold and 10 wood; the owner needs no hero there; only the first clear water tile in the Shipyard's order counts, and any boat on it blocks the Shipyard.
+
+So when the computer buys is **our own rule**.
+
+## Rules
+
+- **Flagging**: a Shipyard or Lighthouse its owner doesn't have, neutral or an enemy's, is a target like a mine, worth 1000 and 500. One on the water is a target for a hero in a boat. A Shipyard with no water for a boat is not a target.
+- **Where it buys**: in its own towns with a Shipyard and at the map's Shipyards it owns, visited or not, under the player's rules.
+- **When it buys for something it knows of**: with nothing left to go to on its own side or with a boat that is already there, and when what the hero could get to with the new boat is worth more altogether than the boat: 3500, the 1000 gold and 10 wood at the resource prices. So a gold mine (5000) across the water is enough, and one pile of wood is not. This comes before exploring.
+- **When it buys to explore**: with nothing left to go to or explore otherwise, and none of its owner's heroes at sea.
+- **What it pays with**: what is left after the day's building and what is kept for the next one, as for recruits and objects. Nothing is saved for a boat.
+- **The boat is bought on the day the hero boards it**, just before the hero's move. Until then the hero walks to the shore beside its tile. So no boat waits for someone else to take, and the buyer's colour isn't needed yet.
+- **Danger** as in 7.10.11a: no boat where a stronger enemy hero could reach the hero that night.
+
+**What follows from paying for buildings first**: a computer player starts with 7500 gold and 10 wood, just enough wood for one boat, and its town usually spends some on the first day. In the trial below, blue with a Castle town had 5 wood left after its first building and none on day 3, and never bought. It needs a sawmill or piles of wood first. One without a town buys at once.
+
+## Building it
+
+- **Targets**: `SHIPYARD_VISIT` and `LIGHTHOUSE_VISIT` (`game/heroes/interaction-kinds.js:19`, `:10`) in `COMPUTER_HERO_TARGET_KINDS` and `isWorthGoingTo` (`computer-heroes.js:69`, `:208`), asking `shipyardOwner` and `lighthouseOwner` (`state/map-objects.js:490`, `:494`); their worth in `WORTH_OF_KIND` (`computer-worth.js:293`). The visits already flag for any player and open windows only for the viewing one (`shipyard.module.js:100`, `lighthouses.module.js:20`).
+- **Boats on offer**: `computer-players.module.js` passes `decideComputerHeroMove` the boats the owner's towns and Shipyards can build now, `boatsForSale`, as `{ id, tile }` with the builder's id.
+- **Buying has its own file**, `game/heroes/computer-boat-buying.js`. It weighs each boat on its own, with `weighCrossings` from `computer-boats.js`, adds up the worths of the distinct targets that boat leads to and compares them with `resourcesWorth(BOAT_COST)`.
+- **Routes to a boat that isn't there yet**: `routesOf` takes `offeredBoats`, which `game/systems/hero-routes.js` lets a hero board as if they were there. The danger map is built anew with them, as an enemy only reaches the tile if there is a boat to board.
+- **Order**: `bestTarget` in `computer-heroes.js` tries what the hero can already get to, then a boat for what it knows of, then exploring, then a boat to explore.
+- **Buying**: the move has `buysBoatAt` when the hero boards today; the module sends `command.shipyard.build.requested`, then the move, and the shipyard module checks the owner, the tile and the price again. Otherwise the path is cut before the boat's tile.
+- **No new event, command or saved fact.** The module's `produces` gains the command.
+- **Measured** in Chromium on a 64 by 64 map with no fog, two blue heroes and 80 piles, all across the water: the most a computer turn holds the page in one go was 981 ms with a boat to buy, and 810 ms before with an empty boat on the same tile. One run each. With anything to go to on the hero's own side no boat is weighed for buying.
+
+## Refactor first
+
+Whether a town or Shipyard can build a boat now (its tile, what blocks it, who may use it) was worked out inside `shipyard.module.js`. Moved to `game/heroes/shipyard.js` as pure functions in a first commit, so the computer asks the same rule. Nothing seen changes; `behavior.town-shipyard.test.js` and `behavior.map-shipyard.test.js` cover it.
+
+## Tests
+
+`tests/behavior/behavior.computer-shipyards.test.js` (new). The map helpers in `behavior.computer-boats.test.js` (`aSeaMapWith`, `aMapWith`, `playBlueTurns`, the tiles) moved to a shared `computer-boats.utils.js`; the definitions in `computer-monoliths.utils.js` gain `shipyards` and `lighthouses`. A computer player's starting resources can't be set (`starting-resources.js:13`), so "can't pay" uses two heroes and the 10 wood for one boat. Read the boats with `readBoatTiles`, flags with `readOwnerFlags`.
+
+- flagging
+  - given a Shipyard nobody owns when blue's turn comes then its hero flags it
+  - given a red Shipyard when blue's turn comes then its hero flags it
+  - given a Lighthouse nobody owns when blue's turn comes then its hero flags it
+  - given a Lighthouse on the water and a hero at sea when blue's turn comes then its hero flags it
+  - given a Shipyard with no water around it when blue's turn comes then its hero stays where it is
+- buying a boat
+  - given a mine across the water and blue's own Shipyard when blue's turns pass then its hero sails over in a new boat and flags the mine
+  - given a mine across the water and a Shipyard nobody owns when blue's turns pass then its hero flags the Shipyard and sails to the mine
+  - given a mine across the water and a Shipyard in blue's town when blue's turns pass then its hero sails to the mine
+  - given a Shipyard too far to board at today when blue's turns pass then the boat appears only on the day its hero boards it
+  - given piles across the water worth more together than a boat when blue's turn comes then its hero buys one
+  - given its own side explored and nothing it knows of across when blue's turn comes then its hero buys a boat to explore
+  - given a hero who has just bought a boat when the page reloads then they still sail to the mine
+- not buying
+  - given a single pile across the water when blue's turn comes then no boat is bought
+  - given an empty boat its hero can board when blue's turn comes then no boat is bought
+  - given two heroes and wood for one boat when blue's turn comes then only one boat is bought
+  - given a town that spends blue's wood on a building when blue's turn comes then no boat is bought
+  - given unexplored land on its own side when blue's turn comes then its hero explores it and buys no boat
+  - given another blue hero at sea and nothing known across when blue's turn comes then no boat is bought to explore
+  - given a stronger red hero who could reach the new boat next turn when blue's turn comes then no boat is bought
+
+Also run `behavior.computer-*`, `behavior.{boats,town-shipyard,map-shipyard,lighthouses,summon-boat,whirlpools,cursor,fly}.test.js` and `tests/architecture`.
+
 ## Left for later
 
-7.10.11c and d above; computer heroes at banks at sea (7.13, 8.4).
+7.10.11d and e above; saving for a boat before a building (8.4.11); computer heroes at banks at sea (7.13, 8.4).
