@@ -1325,7 +1325,7 @@ In eleven parts. See `docs/notes/2026-12-26-boats.md`.
 - [ ] 7.10.11 Computer players sail (8.4), in five parts, see `docs/notes/2026-12-30-computer-players-sail.md`:
   - [x] 7.10.11a Sailing to what they know of: a computer hero boards an empty boat, sails and lands for a target it can't walk to
   - [x] 7.10.11b Exploring by sea: with nothing left to go to, a computer hero sails where it sees the most, boards a boat to do so when that shows more than its own side, and lands to explore the other shore
-  - [ ] 7.10.11c Flagging the map's Shipyards and Lighthouses, and buying boats
+  - [x] 7.10.11c Flagging the map's Shipyards and Lighthouses, and buying boats
   - [ ] 7.10.11d Danger from the sea: what an enemy can reach by boat, and fleeing or defending by boat
   - [ ] 7.10.11e Skills and spells at sea: what Navigation is worth to a computer hero, casting Summon Boat and Water Walk, and the buyer's colour on a boat not sailed yet
 

@@ -138,11 +138,11 @@ One test's setup changes, `behavior.summon-boat.test.js:188` (a boat a computer 
 
 Already covered: a boat in a stronger hero's reach, landing where the hero sees the most, and a reload partway (7.10.11a's tests, which go through the same code).
 
-# 7.10.11c Flagging Shipyards and Lighthouses, and buying boats (planned 2026-12-31)
+# 7.10.11c Flagging Shipyards and Lighthouses, and buying boats (built 2026-12-31)
 
-## What happens today
+## What happened before
 
-From reading: a computer hero passes by Shipyards and Lighthouses, as `COMPUTER_HERO_TARGET_KINDS` (`game/heroes/computer-heroes.js:69`) has neither, and nothing but the Shipyard window asks for a boat. So a computer player with no empty boat to walk to never leaves its shore. A computer town may build its Shipyard, last of all, but gets nothing from it.
+Before this part, a computer hero passed by Shipyards and Lighthouses, as `COMPUTER_HERO_TARGET_KINDS` (`game/heroes/computer-heroes.js:69`) has neither, and nothing but the Shipyard window asks for a boat. So a computer player with no empty boat to walk to never leaves its shore. A computer town may build its Shipyard, last of all, but gets nothing from it.
 
 ## What the sources say
 
@@ -167,21 +167,21 @@ So when the computer buys is **our own rule**.
 ## Building it
 
 - **Targets**: `SHIPYARD_VISIT` and `LIGHTHOUSE_VISIT` (`game/heroes/interaction-kinds.js:19`, `:10`) in `COMPUTER_HERO_TARGET_KINDS` and `isWorthGoingTo` (`computer-heroes.js:69`, `:208`), asking `shipyardOwner` and `lighthouseOwner` (`state/map-objects.js:490`, `:494`); their worth in `WORTH_OF_KIND` (`computer-worth.js:293`). The visits already flag for any player and open windows only for the viewing one (`shipyard.module.js:100`, `lighthouses.module.js:20`).
-- **Boats on offer**: `computer-players.module.js` passes `decideComputerHeroMove` the towns and Shipyards on the map; `computer-boats.js` turns the owner's into `{ id, tile }`, as `emptyBoats` gives boats. `weighCrossings` (`:74`) takes the boats to weigh, the empty ones by default. `byWayOf` (`:62`) keeps which boat a trip starts with.
-- **Routes to a boat that isn't there yet**: `routesOf` (`computer-players.module.js:106`) gains `offeredBoats`, passed to `createHeroRoutes` as `standingAt` is. `canEndOn` and `boardingOrLanding` (`game/systems/hero-routes.js:112`, `:137`) ask them beside `emptyBoatIdAt`.
-- **Choosing**: in `bestTarget` (`computer-heroes.js:373`), after `goTo` finds nothing and again after `bestPlaceToExplore`. The worths of the distinct targets among the trips are added up and compared with `resourcesWorth(BOAT_COST)`.
-- **Buying**: the move returned has `buysBoatAt`, the town's or Shipyard's id, when the hero boards today; the module sends `command.shipyard.build.requested` and then the move. The shipyard module checks the owner, the tile and the price again. Otherwise the path is cut before the boat's tile, as it can't end on water with no boat there.
+- **Boats on offer**: `computer-players.module.js` passes `decideComputerHeroMove` the boats the owner's towns and Shipyards can build now, `boatsForSale`, as `{ id, tile }` with the builder's id.
+- **Buying has its own file**, `game/heroes/computer-boat-buying.js`. It weighs each boat on its own, with `weighCrossings` from `computer-boats.js`, adds up the worths of the distinct targets that boat leads to and compares them with `resourcesWorth(BOAT_COST)`.
+- **Routes to a boat that isn't there yet**: `routesOf` takes `offeredBoats`, which `game/systems/hero-routes.js` lets a hero board as if they were there. The danger map is built anew with them, as an enemy only reaches the tile if there is a boat to board.
+- **Order**: `bestTarget` in `computer-heroes.js` tries what the hero can already get to, then a boat for what it knows of, then exploring, then a boat to explore.
+- **Buying**: the move has `buysBoatAt` when the hero boards today; the module sends `command.shipyard.build.requested`, then the move, and the shipyard module checks the owner, the tile and the price again. Otherwise the path is cut before the boat's tile.
 - **No new event, command or saved fact.** The module's `produces` gains the command.
-
-**Tried** on 2026-12-31 in a copy of the app: heroes flagged a Shipyard and Lighthouses, bought at a Shipyard and in a town, boarded, crossed and flagged a mine; one two days away bought only on the day it boarded; one bought a boat to explore. All `behavior.computer-*` tests, those of boats, Shipyards, Lighthouses, whirlpools and Summon Boat, and `tests/architecture` passed with it. Not tried: the limit of one hero at sea, several small targets adding up, skipping a Shipyard without water. Not measured: how much longer a turn takes on the demo map. A second search for crossings is made only when there is a boat to buy and money for it; measure it as 7.10.11a did.
+- **Measured** in Chromium on a 64 by 64 map with no fog, two blue heroes and 80 piles, all across the water: the most a computer turn holds the page in one go was 981 ms with a boat to buy, and 810 ms before with an empty boat on the same tile. One run each. With anything to go to on the hero's own side no boat is weighed for buying.
 
 ## Refactor first
 
-Whether a town or Shipyard can build a boat now (its tile, what blocks it, who may use it) is worked out inside `shipyard.module.js:42-65`. Move it to `game/heroes/shipyard.js` as pure functions in a first commit, so the computer asks the same rule. Small, nothing seen changes, and `behavior.town-shipyard.test.js` and `behavior.map-shipyard.test.js` cover it.
+Whether a town or Shipyard can build a boat now (its tile, what blocks it, who may use it) was worked out inside `shipyard.module.js`. Moved to `game/heroes/shipyard.js` as pure functions in a first commit, so the computer asks the same rule. Nothing seen changes; `behavior.town-shipyard.test.js` and `behavior.map-shipyard.test.js` cover it.
 
 ## Tests
 
-`tests/behavior/behavior.computer-shipyards.test.js` (new). The map helpers in `behavior.computer-boats.test.js` (`aSeaMapWith`, `aMapWith`, `playBlueTurns`, the tiles) move to a shared `computer-boats.utils.js`; the definitions in `computer-monoliths.utils.js` gain `shipyards` and `lighthouses`. A computer player's starting resources can't be set (`starting-resources.js:13`), so "can't pay" uses two heroes and the 10 wood for one boat. Read the boats with `readBoatTiles`, flags with `readOwnerFlags`.
+`tests/behavior/behavior.computer-shipyards.test.js` (new). The map helpers in `behavior.computer-boats.test.js` (`aSeaMapWith`, `aMapWith`, `playBlueTurns`, the tiles) moved to a shared `computer-boats.utils.js`; the definitions in `computer-monoliths.utils.js` gain `shipyards` and `lighthouses`. A computer player's starting resources can't be set (`starting-resources.js:13`), so "can't pay" uses two heroes and the 10 wood for one boat. Read the boats with `readBoatTiles`, flags with `readOwnerFlags`.
 
 - flagging
   - given a Shipyard nobody owns when blue's turn comes then its hero flags it
