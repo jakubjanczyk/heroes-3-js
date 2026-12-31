@@ -1327,7 +1327,7 @@ In eleven parts. See `docs/notes/2026-12-26-boats.md`.
   - [x] 7.10.11b Exploring by sea: with nothing left to go to, a computer hero sails where it sees the most, boards a boat to do so when that shows more than its own side, and lands to explore the other shore
   - [x] 7.10.11c Flagging the map's Shipyards and Lighthouses, and buying boats
   - [x] 7.10.11d Danger at sea: where an enemy in a boat or on the shore can attack, and fleeing by boat
-  - [ ] 7.10.11e Summon Boat: a computer hero summons a boat to sail when there is none to board, whose a bought boat is before it sails, and what Navigation is worth to a computer hero
+  - [x] 7.10.11e Summon Boat: a computer hero summons a boat to sail when there is none to board, whose a bought boat is before it sails, and what Navigation is worth to a computer hero
   - [ ] 7.10.11f Water Walk: a computer hero casts it to cross water
 
 ---

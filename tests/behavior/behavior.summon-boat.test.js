@@ -20,15 +20,9 @@ import {
 } from './adventure-panels.utils.js'
 import { castSpellFromMap } from './adventure-spells.utils.js'
 import { createMemoryEventLog, readGameData, setupMovementBehaviorApp } from './app.utils.js'
-import {
-  aBoat,
-  aBonusObject,
-  aHero,
-  anEvent,
-  aResource,
-  aScenario,
-  aSpellDefinition
-} from './builders.js'
+import { aBoat, aBonusObject, aHero, anEvent, aResource, aScenario, aShipyard } from './builders.js'
+import { SUMMON_BOAT } from './summon-boat.fixtures.js'
+import { confirmShip } from './town-screen.utils.js'
 
 const HERO = 'Christian'
 const OTHER_BOAT = 'boat-2'
@@ -62,19 +56,8 @@ const gameDefinitions = {
       messages: { gives: 'Waves break over the reef.' }
     }
   },
-  spells: {
-    SUMMON_BOAT: aSpellDefinition()
-      .withName('Summon Boat')
-      .withSchools(['WATER'])
-      .withKind('adventure')
-      .withCosts([8, 7, 7, 7])
-      .withSummonBoat({
-        chance: [50, 50, 75, 100],
-        createsBoat: [false, false, true, true]
-      })
-      .describedAs('Summon Boat description.')
-      .build()
-  }
+  shipyards: readGameData('shipyards.json'),
+  spells: { SUMMON_BOAT }
 }
 
 const aCaster = ({ water } = {}) =>
@@ -191,6 +174,24 @@ describe('Summon Boat behavior', () => {
 
       expectBoatAt(3, 0, OTHER_BOAT)
       expectBoatAt(1, 0)
+    })
+
+    test("given a boat the player bought and hasn't sailed when their hero summons a boat then it comes", async () => {
+      const { user } = await setupApp(
+        aSeaScenario(
+          ['ggggggggg', 'ggggggwww', 'ggggggwww', 'ggggggwww', 'ggggggggg'],
+          aCaster().at(4, 4),
+          aShipyard().at(4, 2)
+        ).withStartingResources({ GOLD_PILE: 1000, WOOD_PILE: 10 })
+      )
+      await confirmMove(user, 4, 2)
+      await confirmShip(user)
+      expect(readBoatTiles()).toEqual([{ x: 6, y: 2 }])
+      await confirmMove(user, 5, 4)
+
+      await castSpellFromMap(user, 'Summon Boat')
+
+      expect(readBoatTiles()).toEqual([{ x: 6, y: 3 }])
     })
 
     test("given a boat a computer player's hero landed from when the hero summons a boat then an empty one farther away comes", async () => {

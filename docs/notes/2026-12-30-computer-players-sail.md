@@ -10,7 +10,7 @@ Each a PR of its own that leaves the game playable:
 - **7.10.11b Exploring by sea** (below): with no target left, sailing to water and shores that show unexplored tiles, and boarding a boat to do so.
 - **7.10.11c Shipyards** (below): flagging the map's Shipyards and Lighthouses, and buying a boat in a town or at a Shipyard when there is none to board.
 - **7.10.11d Danger at sea** (below): where an enemy hero can attack at sea and from the shore, no longer counting the shore an enemy could only land on, and fleeing by boat. Going back to defend a town by boat is left out, as landing ends the day.
-- **7.10.11e Summon Boat** (below, planned): a computer hero with no boat to board casts it, a boat bought at a Shipyard belongs to its buyer, and what Navigation is worth to a computer hero.
+- **7.10.11e Summon Boat** (below): a computer hero with no boat to board casts it, a boat bought at a Shipyard belongs to its buyer, and what Navigation is worth to a computer hero.
 - **7.10.11f Water Walk**: a computer hero casts it to walk to what it can get to that day. What is known so far is at the end of 7.10.11e below.
 
 ## What the sources say
@@ -278,15 +278,13 @@ Already covered: a town's defence and fleeing on land (`behavior.computer-threat
 
 ## Left for later
 
-Defending a town by boat, buying a boat to flee, and enemies through a whirlpool or casting Summon Boat or Water Walk ("Left out" above); 7.10.11e and f; saving for a boat before a building (8.4.11); computer heroes at banks at sea (7.13, 8.4).
+Defending a town by boat, buying a boat to flee, and enemies through a whirlpool or casting Summon Boat or Water Walk ("Left out" above); 7.10.11f; saving for a boat before a building (8.4.11); computer heroes at banks at sea (7.13, 8.4).
 
-# 7.10.11e Summon Boat (planned 2026-12-31, not built)
+# 7.10.11e Summon Boat (built 2026-12-31)
 
-## What happens today
+## What happened before
 
-From reading the code, not tried:
-
-- A computer hero never casts a spell on the map: `computer-players.module.js` sends no cast command. It can know Summon Boat, from its Mage Guild or a scenario.
+- A computer hero never cast a spell on the map: `computer-players.module.js` sent no cast command. It can know Summon Boat, from its Mage Guild or a scenario.
 - A boat bought at a Shipyard and not sailed yet counts as nobody's (`fact.entities.added` leaves `lastHeroId` null, `game/state/core-slices.js:230`), so another player's hero could summon it away.
 - A computer hero's routes already count its Navigation (`fullMovementPointsAtSea`), but the skill's `worth` is 0 in `game/data/secondary-skills.json`: it is learnt on a level-up only when every offer is worth 0 (the first is taken then), and a Witch Hut known to teach it is passed by.
 
@@ -323,7 +321,8 @@ So when the computer casts it is **our own rule**.
 - **Messages**: `castSummonBoat` (`app/heroes/modules/adventure-spells.module.js`) opens its notice only when the hero is the viewing player's, as `hero-levels.module.js:82` does.
 - **The buyer**: `boatsSlice` keeps `buyer: player ?? null` from `fact.entities.added`, which has carried `player` since 9.5.3a. `canCome` asks the last hero's owner, or else the buyer. `moveBoat` and `fact.boat.summoned` drop it, as the hero says whose it is from then on.
 - **No new event or saved fact.** The computer players' `produces` gains the cast command.
-- **Speed**: one more search over the shore, only for a hero who knows the spell and has nothing else to go to. Measure as 7.10.11c did.
+- **Speed**: one more search over the shore, only for a hero who knows the spell and has nothing else to go to. A failed try is repeated without choosing the move again.
+- **Measured** in Chromium on a 64 by 64 map with no fog, two blue heroes, a blue Shipyard and 80 piles, all across the water, over four days, two runs each: the most a computer turn holds the page in one go was 621 and 437 ms where one hero buys a boat, 1142 and 1035 ms where both summon one. The move is chosen again once the boat is there, in the same go.
 
 ## Refactor first
 
@@ -331,9 +330,7 @@ None worth a commit of its own. `waterBesideHero` by tile and `weighCrossings` b
 
 ## Tests
 
-On 2026-12-31, before any change, `behavior.{computer-boats,computer-shipyards,computer-sea-threats,summon-boat,computer-weighing,map-shipyard,town-shipyard,witch-hut}.test.js` and `tests/architecture` pass (209 tests, 19 s).
-
-Helpers: `computer-boats.utils.js` (`aSeaMapWith`, `aMapWith`, `inTheFog`, `playBlueTurns`, `mineAt`, `boatAt`, `START`, `INLAND`, `expectMineOfBlue`), `computer-monoliths.utils.js` (`aBlueHero`, `anotherRedHero`, `aPile`, `startBlueTurn`; its `definitions` need the spell, and `setupApp` needs `summonBoatRandom` beside `random`), `readBoatTiles` (`adventure-map.utils.js:99`). The spell's definition and `aCaster` are in `behavior.summon-boat.test.js:67-86`; the definition moves to a shared file.
+Helpers: `computer-boats.utils.js` (`aSeaMapWith`, `aMapWith`, `inTheFog`, `playBlueTurns`, `mineAt`, `boatAt`, `START`, `INLAND`, `expectMineOfBlue`), `computer-monoliths.utils.js` (`aBlueHero`, `anotherRedHero`, `aPile`, `startBlueTurn`; its `definitions` need the spell, and `setupApp` needs `summonBoatRandom` beside `random`), `readBoatTiles` (`adventure-map.utils.js:99`). The spell's definition and `aCaster` are in `behavior.summon-boat.test.js:67-86`; the definition is in `summon-boat.fixtures.js`.
 
 `tests/behavior/behavior.computer-summon-boat.test.js` (new)
 
