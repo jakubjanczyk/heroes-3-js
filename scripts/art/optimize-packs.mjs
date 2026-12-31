@@ -74,7 +74,7 @@ function rasterizeRow(rgba, rowOff, w, stops) {
   fillSpan(rgba, rowOff, last.x, w - 1, last.r, last.g, last.b, last.a)
 }
 
-function decodePieceToRgba(piece, source) {
+export function decodePieceToRgba(piece, source) {
   const w = piece.drawing?.[0] ?? piece.width
   const h = piece.drawing?.[1] ?? piece.height
   const hasAlpha = Boolean(piece.drawing)
@@ -283,7 +283,16 @@ function packColorIndices(colors, alphas, origPalette, rgb3Snap, offsetsLen, has
   return { header, indices, alphasBuf: hasAlpha ? Buffer.from(alphas) : null }
 }
 
-function encodeStripRgba(rgba, w, h, hasAlpha, opaqueBackground, origPalette, tolFn, rgb3Snap) {
+export function encodeStripRgba(
+  rgba,
+  w,
+  h,
+  hasAlpha,
+  opaqueBackground,
+  origPalette,
+  tolFn,
+  rgb3Snap
+) {
   const offsets = []
   const colors = []
   const alphas = []

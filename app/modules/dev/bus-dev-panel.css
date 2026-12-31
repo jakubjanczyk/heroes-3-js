@@ -4,7 +4,12 @@
   inset-inline-start: 24px;
   inset-block-start: 24px;
   z-index: var(--z-ui-dev-panel);
-  inline-size: min(460px, calc(100vw - 24px));
+  inline-size: fit-content;
+  max-inline-size: calc(100vw - 24px);
+
+  &[open] {
+    inline-size: 460px;
+  }
   display: grid;
   gap: 6px;
   contain: layout style paint;

@@ -66,6 +66,70 @@
   --stature: 1.15;
 }
 
+[data-sprite="centaur"],
+[data-sprite="centaur_captain"] {
+  --stature: calc(45 / 40);
+}
+[data-creature-art="centaur"],
+[data-creature-art="centaur_captain"] {
+  --battle-height: 1.72;
+  --stature: 1.02;
+}
+[data-sprite="dwarf"],
+[data-sprite="battle_dwarf"] {
+  --stature: calc(32 / 40);
+}
+[data-creature-art="dwarf"],
+[data-creature-art="battle_dwarf"] {
+  --battle-height: 1.17;
+  --stature: 0.69;
+}
+[data-sprite="wood_elf"],
+[data-sprite="grand_elf"] {
+  --stature: calc(41 / 40);
+}
+[data-creature-art="wood_elf"],
+[data-creature-art="grand_elf"] {
+  --battle-height: 1.52;
+  --stature: 0.83;
+}
+[data-sprite="pegasus"],
+[data-sprite="silver_pegasus"] {
+  --stature: calc(44 / 40);
+}
+[data-creature-art="pegasus"],
+[data-creature-art="silver_pegasus"] {
+  --battle-height: 1.66;
+  --stature: 1.02;
+}
+[data-sprite="dendroid_guard"],
+[data-sprite="dendroid_soldier"] {
+  --stature: calc(48 / 40);
+}
+[data-creature-art="dendroid_guard"],
+[data-creature-art="dendroid_soldier"] {
+  --battle-height: 1.82;
+  --stature: 1.04;
+}
+[data-sprite="unicorn"],
+[data-sprite="war_unicorn"] {
+  --stature: calc(43 / 40);
+}
+[data-creature-art="unicorn"],
+[data-creature-art="war_unicorn"] {
+  --battle-height: 1.58;
+  --stature: 0.95;
+}
+[data-sprite="green_dragon"],
+[data-sprite="gold_dragon"] {
+  --stature: calc(51 / 40);
+}
+[data-creature-art="green_dragon"],
+[data-creature-art="gold_dragon"] {
+  --battle-height: 1.95;
+  --stature: 1.16;
+}
+
 .entity--monster[data-sprite] {
   background: none;
   border: 0;
@@ -210,6 +274,21 @@
     inset: 0;
     background: linear-gradient(transparent 35%, #231214cc);
     box-shadow: inset 0 0 4px #150f22aa;
+  }
+}
+.creature-art--portrait[data-faction="RAMPART"]:not(:where(.creature-growth *)) {
+  overflow: hidden;
+  isolation: isolate;
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0 auto auto 0;
+    z-index: -1;
+    width: 132px;
+    height: 96px;
+    transform-origin: top left;
+    transform: translate(-31px, 0);
+    scale: tan(atan2(100cqw, 70px)) tan(atan2(100cqh, 77px));
   }
 }
 .creature-art--portrait .creature-art__sprite {

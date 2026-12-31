@@ -103,14 +103,15 @@ async function openFort(page, startGame, dwellings) {
   return { fort: page.getByRole('dialog', { name: 'Fort' }), press }
 }
 
+const hasGradients = (locator, pseudo) =>
+  locator.evaluate(
+    (element, part) =>
+      getComputedStyle(element, part).backgroundImage.startsWith('linear-gradient('),
+    pseudo
+  )
+
 async function expectFortArtwork(fort) {
   const pikemen = fort.getByRole('article', { name: 'Pikemen' })
-  const hasGradients = (locator, pseudo) =>
-    locator.evaluate(
-      (element, part) =>
-        getComputedStyle(element, part).backgroundImage.startsWith('linear-gradient('),
-      pseudo
-    )
   await expect.poll(() => hasGradients(pikemen.locator('[data-castle-art=GUARDHOUSE]'))).toBe(true)
   await expect
     .poll(() => hasGradients(pikemen.locator('[data-castle-tile]').first(), '::before'))
@@ -122,6 +123,24 @@ async function expectFortArtwork(fort) {
 
 test.describe('town', () => {
   for (const type of ['CASTLE', 'RAMPART']) {
+    test(`only the owned ${type} landscape loads before entering town`, async ({
+      page,
+      startGame
+    }) => {
+      const landscapes = []
+      page.on('request', (request) => {
+        const match = request.url().match(/\/(castle|rampart)\.gradients\.gz$/)
+        if (match) landscapes.push(match[1])
+      })
+      await startGame(
+        aScenario()
+          .withSize(30, 30)
+          .withEntities(aHero().at(8, 12), aTown().withType(type).ownedByPlayer().at(8, 10))
+      )
+
+      await expect.poll(() => landscapes).toEqual([type.toLowerCase()])
+    })
+
     test(`${type} uses the shared Hall and Fort shortcuts`, async ({ page, startGame }) => {
       await visitFortifiedTown(startGame, type)
 
@@ -140,6 +159,20 @@ test.describe('town', () => {
     })
   }
 
+  test('Rampart shows only built sites and opens the Fort from the Highlands', async ({
+    page,
+    startGame
+  }) => {
+    const press = await visitFortifiedTown(startGame, 'RAMPART')
+    const scene = page.getByRole('group', { name: 'Town picture' })
+    await expect.poll(() => hasGradients(scene.locator('[data-rampart-art="LAND"]'))).toBe(true)
+    await expect(scene.getByRole('button', { name: 'Centaur Stables' })).toHaveCount(0)
+    const fort = scene.getByRole('button', { name: 'Fort', exact: true })
+    await expect.poll(() => hasGradients(fort)).toBe(true)
+    await press(fort)
+    await expect(page.getByRole('dialog', { name: 'Fort' })).toBeVisible()
+  })
+
   test('the Rampart Hall shows the Centaur Stables drawing above its name', async ({
     page,
     startGame
@@ -150,17 +183,33 @@ test.describe('town', () => {
     const hall = page.getByRole('dialog', { name: 'Hall' })
     const stables = hall.getByRole('button', { name: 'Centaur Stables' })
     await expectPictureAbove(stables, 'Centaur Stables')
-    await expect(stables.locator('svg[viewBox]')).toBeVisible()
+    await expect
+      .poll(() => hasGradients(stables.locator('[data-rampart-art="UPG_CENTAUR_STABLES"]')))
+      .toBe(true)
   })
 
-  test('the Rampart Fort shows all seven dwelling drawings', async ({ page, startGame }) => {
+  test('the Rampart Fort shows all seven dwellings and creatures', async ({ page, startGame }) => {
     const press = await visitFortifiedTown(startGame, 'RAMPART')
     await press(page.locator('.town-panel__fort'))
 
     const fort = page.getByRole('dialog', { name: 'Fort' })
     await expect(
-      fort.getByRole('article').locator('.town-hall__picture svg[viewBox]:visible')
+      fort
+        .getByRole('article')
+        .locator('.town-hall__picture [data-rampart-art]:not([data-rampart-art="LAND"]):visible')
     ).toHaveCount(7)
+    const figures = fort.locator('.fort-card__creature .creature-art__sprite')
+    await expect(figures).toHaveCount(7)
+    await expect
+      .poll(() =>
+        figures.evaluateAll(
+          (nodes) =>
+            nodes.filter((node) =>
+              getComputedStyle(node, '::before').backgroundImage.startsWith('linear-gradient(')
+            ).length
+        )
+      )
+      .toBe(7)
   })
 
   test('the Fort shows the Guardhouse and Pikemen without CSS Paint support', async ({

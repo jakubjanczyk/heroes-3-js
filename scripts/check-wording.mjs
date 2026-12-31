@@ -7,6 +7,7 @@ const RULES = [
     appliesTo: (file) =>
       !file.startsWith('.claude/') &&
       !file.startsWith('.codex/') &&
+      !file.endsWith('.gradients.gz') &&
       file !== 'AGENTS.md' &&
       file !== 'scripts/check-wording.mjs',
     why: 'Never mention VCMI in code, tests or docs: describe the rule itself (AGENTS.md).'

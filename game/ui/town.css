@@ -1771,7 +1771,8 @@
 }
 
 .castle-scene .town-screen__buildings,
-.castle-landscape {
+.castle-landscape,
+.rampart-landscape {
   position: absolute;
   inline-size: 1000px;
   block-size: 468px;
@@ -1779,7 +1780,8 @@
   transform: scale(tan(atan2(100cqw, 1000px)));
 }
 
-[data-castle-art] {
+[data-castle-art],
+[data-rampart-art] {
   position: absolute;
   inline-size: var(--piece-width);
   block-size: var(--piece-height);
@@ -1844,7 +1846,24 @@
   }
 }
 
-.castle-scene .town-building:not([data-castle-art]) {
+.castle-scene [data-rampart-art]:not(.rampart-landscape),
+.castle-backdrop [data-rampart-art] {
+  transform-origin: top left;
+  scale: tan(atan2(var(--site-width), var(--piece-width)))
+    tan(atan2(var(--site-height), var(--piece-height)));
+  pointer-events: none;
+}
+
+.castle-scene .town-building[data-rampart-art],
+.castle-backdrop [data-rampart-art]:not([data-rampart-art="LAND"]) {
+  filter: drop-shadow(2px 2px 1px #0e190b77);
+}
+
+.castle-scene .town-building[data-rampart-art]:is(:hover, :focus-visible) {
+  filter: brightness(1.13) drop-shadow(0 0 3px #ffd984);
+}
+
+.castle-scene .town-building:not([data-castle-art], [data-rampart-art]) {
   position: absolute;
   width: 50px;
   height: 50px;
