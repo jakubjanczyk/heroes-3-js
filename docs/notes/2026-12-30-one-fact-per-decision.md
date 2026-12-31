@@ -314,7 +314,9 @@ Saved before by the handler of `command.battle.surrender.requested` (`app/heroes
 
 ### Who has to listen to something new
 
-Only the info box: `info-box.module.js:426` redraws the selected hero's army on `fact.hero.army.changed`, and has to on `fact.entity.removed` with `joined`. The other listeners of the army change (hero screen, hero exchange, garrison window, town screen, Kingdom Overview) can't be open while the monsters' question is. Computer players answer through the same outcome (`otherPlayersChoice`), so they don't change.
+The end of the game (`game-end.module.js`) heard the enemy's gain, so it checks after `fact.battle.finished`: the price can take a computer player to a "gather gold" goal, which ends the game at once.
+
+The info box: `info-box.module.js:426` redraws the selected hero's army on `fact.hero.army.changed`, and has to on `fact.entity.removed` with `joined`. The other listeners of the army change (hero screen, hero exchange, garrison window, town screen, Kingdom Overview) can't be open while the monsters' question is. Computer players answer through the same outcome (`otherPlayersChoice`), so they don't change.
 
 ### Old saves
 
@@ -340,6 +342,10 @@ No test looks at a paid join after a reload. The new behavior scenarios pass bef
 - given a hero surrendered when the player opens the Thieves' Guild then the blue player, now richer by the price, ranks first in gold
 
 For the last one blue has to pass red only because it was paid: blue starts with 7500, so with a price of 550 red starts with 8300 (7750 against 8050 after). It needs two red towns with a Tavern, as one doesn't show the gold.
+
+`tests/behavior/behavior.scenario-victory.test.js`, "gather a resource" (not in the plan, found from the architecture report)
+
+- given computer players can win by it when the price of the player's surrender takes blue to the amount then the enemy has collected it at once
 
 `game/heroes/state/saved-purchases.test.js`
 
