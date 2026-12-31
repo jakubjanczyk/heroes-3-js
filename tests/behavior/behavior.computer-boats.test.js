@@ -243,4 +243,105 @@ describe('computer heroes in boats behavior', () => {
       expectResourceNotPresent('pile')
     })
   })
+
+  describe('exploring by sea', () => {
+    const ROWS = 4
+    const land = (width) => 'g'.repeat(width)
+    const water = (width) => 'w'.repeat(width)
+    const inTheFog = (row, ...entities) => {
+      const redTile = { x: row.length - 1, y: ROWS - 1 }
+      return aMapDrawnAs(new Array(ROWS).fill(row), redTile)
+        .withFogOfWar(true)
+        .withEntities(aRedHero(redTile, WEAKLINGS(1)), ...entities)
+    }
+
+    const EXPLORED_SIDE = 6
+    const WIDE_WATER = 20
+    const ON_THE_EXPLORED_SIDE = { x: 3, y: 1 }
+    const BOAT_AT_ITS_SHORE = { x: EXPLORED_SIDE, y: 1 }
+    const FAR_SHORE = EXPLORED_SIDE + WIDE_WATER
+    const seaBeside = (farSide) => land(EXPLORED_SIDE) + water(WIDE_WATER) + farSide
+
+    test("given its own side explored and a boat at the shore when blue's turns pass then its hero boards the boat and sails out", async () => {
+      const { user } = await startBlueTurn(
+        inTheFog(seaBeside(land(4)), aBlueHero(ON_THE_EXPLORED_SIDE), boatAt(BOAT_AT_ITS_SHORE))
+      )
+      expectBlueHeroAt(BOAT_AT_ITS_SHORE)
+
+      await endTurn(user)
+
+      expect(blueHeroX()).toBeGreaterThan(BOAT_AT_ITS_SHORE.x)
+    })
+
+    test("given much unexplored land on its own side and a boat at the shore when blue's turn comes then its hero explores the land first", async () => {
+      const start = { x: 27, y: 1 }
+      const boat = { x: 30, y: 1 }
+      await startBlueTurn(
+        inTheFog(land(30) + water(WIDE_WATER) + land(4), aBlueHero(start), boatAt(boat))
+      )
+
+      expect(blueHeroX()).toBeLessThan(start.x)
+    })
+
+    test("given a pile on its own side and unexplored water when blue's turn comes then its hero takes the pile first", async () => {
+      await startBlueTurn(
+        inTheFog(
+          seaBeside(land(4)),
+          aBlueHero(ON_THE_EXPLORED_SIDE),
+          boatAt(BOAT_AT_ITS_SHORE),
+          aPile('pile', { x: 0, y: 1 })
+        )
+      )
+
+      expectResourceNotPresent('pile')
+    })
+
+    test("given a hero at sea with open water ahead and a known shore behind when blue's turn comes then they sail on", async () => {
+      const offTheShore = { x: EXPLORED_SIDE + 1, y: 1 }
+      await startBlueTurn(inTheFog(seaBeside(land(4)), ...aBlueHeroAtSea(offTheShore)))
+
+      expect(blueHeroX()).toBeGreaterThan(offTheShore.x)
+    })
+
+    test("given a mine hidden across the water when blue's turns pass then its hero finds it, lands and flags it", async () => {
+      await playBlueTurns(
+        inTheFog(
+          seaBeside(land(10)),
+          aBlueHero(ON_THE_EXPLORED_SIDE),
+          boatAt(BOAT_AT_ITS_SHORE),
+          mineAt({ x: FAR_SHORE + 4, y: 1 })
+        ),
+        5
+      )
+
+      expectMineOfBlue()
+    })
+
+    test("given unexplored land across the water when blue's turns pass then its hero lands and explores inland", async () => {
+      await playBlueTurns(
+        inTheFog(seaBeside(land(30)), aBlueHero(ON_THE_EXPLORED_SIDE), boatAt(BOAT_AT_ITS_SHORE)),
+        6
+      )
+
+      expect(blueHeroX()).toBeGreaterThan(FAR_SHORE)
+    })
+
+    test("given a hero who has explored the land they sailed to when blue's turns pass then they board their boat again", async () => {
+      const besideTheIsland = { x: 8, y: 1 }
+      const inlandPile = { x: 11, y: 1 }
+      const { user } = await startBlueTurn(
+        inTheFog(
+          water(9) + land(4) + water(WIDE_WATER) + land(4),
+          ...aBlueHeroAtSea(besideTheIsland),
+          aPile('pile', inlandPile)
+        )
+      )
+      expect(blueHeroX()).toBeGreaterThan(besideTheIsland.x)
+
+      await endTurn(user)
+
+      expectResourceNotPresent('pile')
+      expectBlueHeroAt(besideTheIsland)
+    })
+  })
 })
