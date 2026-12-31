@@ -36,7 +36,7 @@ Run locally:
 - `npm test` — runs unit tests once (CI-friendly).
 - `npm run test:watch` — runs tests in watch mode.
 - `npm run test:browser` — plays the app in Chromium on desktop and phone sizes (`tests/browser/`, about 40 s).
-- `npm run lint` — runs Biome checks (lint + formatting diagnostics), then `scripts/check-wording.mjs`, which fails on the wording the comment rules below ban (VCMI anywhere, "Heroes 3" in code).
+- `npm run lint` — runs Biome checks (lint + formatting diagnostics), then `scripts/check-wording.mjs`, which fails on the wording the comment rules below ban (VCMI anywhere, "Heroes 3" in code), and `scripts/check-test-comments.mjs`, which fails on comments the branch adds to test files.
 - `npm run lint:fix` — applies Biome fixes/formatting.
 
 Continuous integration:
@@ -67,7 +67,7 @@ Deployment (GitHub Pages, served from the `gh-pages` branch):
   - Never mention VCMI (or its classes, functions and files) in code or docs. Describe the rule itself instead. The `game-sources` and `new-map-object` skills name it only as a source to check rules against.
   - Not every function or variable needs one; most need none.
 - One `expect` per value checked: a test that checks the log line and the picture has two `expect`s, never one `expect` on an object or array gathering them (`expect({ log, picture }).toEqual(...)`). A failure then names the value that is wrong.
-- Test files hold no comments. The test name says what is checked; named constants, helpers and builder values say how an expected value comes about (`HALVED_SHOT`, `SHOOTER_CLOSE_TO_THE_WALLS`, a creature built with damage 10 and no Attack).
+- Test files hold no comments (lint checks new ones, so don't copy the old ones): use the test name, named constants (`HALVED_SHOT`), helpers and builder values.
 
 ## Game Rules & Map Objects
 
@@ -84,7 +84,7 @@ Deployment (GitHub Pages, served from the `gh-pages` branch):
 - Test files: `**/*.test.js` (co-located with source files).
 - Keep tests deterministic (no network, no wall-clock dependencies unless mocked).
 - For new features, start by adding behavior coverage in `tests/behavior/` for that feature before implementation work.
-- Behavior tests drive the app only the way a player can (clicks, keys, reloads) and assert on what is visible. They must not emit or listen to bus events, nor read the saved event log; prove persistence by reloading and checking what the player sees.
+- Behavior tests drive the app only the way a player can (clicks, keys, reloads) and assert on what is visible. They must not use bus events or read the saved event log; prove persistence by reloading and checking what the player sees.
 - Behavior tests run on a fake clock (`tests/behavior/fake-timers.setup.js`, the `behavior` Vitest project). Let time pass with `waitMs(ms)`, never a real `setTimeout`, so a check partway through a walk or fade always lands at the same moment.
 - Behavior test files share a worker and its jsdom page (`isolate: false` in `vitest.config.mjs`), which halves the run. After each test, `tests/behavior/reset-page.setup.js` stops the app and removes the app's styles; anything else a test changes on `window` or `document` it must put back itself.
 - Build test scenarios with the builders in `tests/behavior/builders.js` (`aScenario()`, `aHero()`, `aMonster()`, ...), based on `@jjanczyk/object-builder`; change only what matters for the test case.
