@@ -1,5 +1,5 @@
 import { sameTile, tileKey } from '../../engine/tile-utils.js'
-import { enemiesOf, heroIdsOf, heroTile, isTileExplored } from '../state/queries.js'
+import { enemiesOf, heroIdsOf, heroTile, isAboard, isTileExplored } from '../state/queries.js'
 import { heroStrength } from './computer-strength.js'
 import { reachesToday } from './computer-weighing.js'
 import { exitsOnNewDay } from './monolith-trips.js'
@@ -11,6 +11,7 @@ function visibleEnemyHeroes({ state, player, definitions }) {
     .filter((enemyHeroId) => isTileExplored(state, player, heroTile(state, enemyHeroId)))
     .map((enemyHeroId) => ({
       id: enemyHeroId,
+      sails: isAboard(state, enemyHeroId),
       strength: heroStrength(heroById(state, enemyHeroId), definitions)
     }))
 }
@@ -20,16 +21,19 @@ function reachesWithoutBattle(routes, path, reaches) {
 }
 
 // For each tile, the strength of the strongest enemy hero that can get there next turn without a
-// battle on the way, on foot or through one monolith, or 0. The deciding hero, if any, is taken off
-// the map, as it may move away first.
+// battle on the way, on foot or through one monolith, or 0. An enemy ashore gets to the water beside
+// the shore, where it could attack a boat, and one in a boat only to water, as landing ends its day.
+// The deciding hero, if any, is taken off the map, as it may move away first.
 export function createDangerMap({
   state,
   player,
+  map,
   heroId = null,
   routesOf,
   definitions,
   monoliths
 }) {
+  const offeredBoatIdAt = (tile) => (map.isWater(tile) ? 'attacked-boat' : null)
   const enemies = visibleEnemyHeroes({ state, player, definitions })
 
   const dangerByTile = new Map()
@@ -58,7 +62,11 @@ export function createDangerMap({
   }
 
   function tilesReachedFromExit(tiles, enemyId, exit) {
-    const routes = routesOf(enemyId, { absentHeroId: heroId, standingAt: exit })
+    const routes = routesOf(enemyId, {
+      absentHeroId: heroId,
+      standingAt: exit,
+      offeredBoatIdAt
+    })
     const paths = routes.planRoutes(tiles, { maxCost: exit.movementPoints })
     return tiles.filter(
       (tile, index) =>
@@ -70,13 +78,14 @@ export function createDangerMap({
   function addDangerAt(tiles) {
     const danger = new Map(tiles.map((tile) => [tile, 0]))
     for (const enemy of enemies) {
-      const lessDangerous = () => tiles.filter((tile) => danger.get(tile) < enemy.strength)
+      const attackable = enemy.sails ? tiles.filter(map.isWater) : tiles
+      const lessDangerous = () => attackable.filter((tile) => danger.get(tile) < enemy.strength)
       const raiseDangerAt = (reached) => {
         for (const tile of reached) {
           danger.set(tile, enemy.strength)
         }
       }
-      const routes = routesOf(enemy.id, { absentHeroId: heroId })
+      const routes = routesOf(enemy.id, { absentHeroId: heroId, offeredBoatIdAt })
       raiseDangerAt(tilesReachedOnFoot(lessDangerous(), routes))
       for (const exit of exitsOf(enemy.id, routes)) {
         raiseDangerAt(tilesReachedFromExit(lessDangerous(), enemy.id, exit))
@@ -96,8 +105,8 @@ export function createDangerMap({
   }
 }
 
-export function threatenedTownIds({ state, player, towns, routesOf, definitions, monoliths }) {
-  const danger = createDangerMap({ state, player, routesOf, definitions, monoliths })(
+export function threatenedTownIds({ state, player, towns, map, routesOf, definitions, monoliths }) {
+  const danger = createDangerMap({ state, player, map, routesOf, definitions, monoliths })(
     towns.map(({ tile }) => tile)
   )
   return new Set(towns.filter((_, index) => danger[index] > 0).map(({ id }) => id))

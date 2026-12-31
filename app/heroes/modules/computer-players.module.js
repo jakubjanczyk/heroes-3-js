@@ -73,6 +73,7 @@ import {
 } from '../events.js'
 
 const MONOLITH_EXIT_SHOWN_MS = 500
+const NO_OFFERED_BOATS = () => null
 
 export const registerComputerPlayersModule = defineModule(
   ({ emit, config, state, screen }) => {
@@ -81,7 +82,7 @@ export const registerComputerPlayersModule = defineModule(
     let planningHeroId = null
     let absentHeroId = null
     let standingAt = null
-    let offeredBoats = []
+    let offeredBoatIdAt = NO_OFFERED_BOATS
     const heroRoutes = createHeroRoutes({
       entityBehaviors,
       movementRules,
@@ -89,7 +90,7 @@ export const registerComputerPlayersModule = defineModule(
       getHeroId: () => planningHeroId,
       getAbsentHeroId: () => absentHeroId,
       getStandingAt: () => standingAt,
-      getOfferedBoats: () => offeredBoats
+      getOfferedBoatIdAt: (tile) => offeredBoatIdAt(tile)
     })
     const mapEntities = createMapEntities(state.get)
     let routePlanner = null
@@ -111,7 +112,7 @@ export const registerComputerPlayersModule = defineModule(
 
     // The routes of `heroId`, with `absentHeroId` taken off the map, or from `standingAt`: a tile,
     // the movement points it has left there and, for a crossing, whether it is in a boat.
-    // `offeredBoats` are not there yet, but may be boarded.
+    // `offeredBoatIdAt(tile)` names a boat that isn't there yet, but may be boarded.
     function routesOf(heroId, options = {}) {
       const forHero =
         (plan) =>
@@ -119,7 +120,7 @@ export const registerComputerPlayersModule = defineModule(
           planningHeroId = heroId
           absentHeroId = options.absentHeroId ?? null
           standingAt = options.standingAt ?? null
-          offeredBoats = options.offeredBoats ?? []
+          offeredBoatIdAt = options.offeredBoatIdAt ?? NO_OFFERED_BOATS
           return plan(...args)
         }
       return {
@@ -333,6 +334,7 @@ export const registerComputerPlayersModule = defineModule(
         state: state.get(),
         player,
         towns: targets().filter(({ id }) => townOwner(state.get(), id) === player),
+        map,
         routesOf,
         definitions,
         monoliths: monoliths()

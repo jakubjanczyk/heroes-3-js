@@ -6,6 +6,7 @@ import {
   heroMovementPoints,
   heroOwner,
   heroTile,
+  isAboard,
   isRemoved,
   isTileExplored
 } from '../state/queries.js'
@@ -15,7 +16,7 @@ import {
   bestTripWorthABoat,
   moveToNewBoat
 } from './computer-boat-buying.js'
-import { weighCrossings } from './computer-boats.js'
+import { emptyBoats, weighCrossings } from './computer-boats.js'
 import { computerChoiceAt } from './computer-choices.js'
 import { emptyExploredTiles, placesToExplore, revealWorth } from './computer-exploring.js'
 import { GRAIL_SPOT, grailSpotFor, isObelisk, isObeliskWorthVisiting } from './computer-grail.js'
@@ -328,13 +329,19 @@ function defendTown(decision) {
   return nearest ? movesTo(nearest) : null
 }
 
-function safeTilesToday(decision, routes) {
-  const { state, map, player, ownTowns } = decision
-  const tiles = [
-    ...emptyExploredTiles({ state, player, map, isEmpty: routes.isEmpty }),
+function placesToFleeTo(decision, routes) {
+  const { state, map, player, heroId, ownTowns } = decision
+  const aboard = isAboard(state, heroId)
+  const canStandOn = (tile) => map.isPassable(tile) || (aboard && map.isWater(tile))
+  return [
+    ...emptyExploredTiles({ state, player, map, isEmpty: routes.isEmpty, canStandOn }),
+    ...(aboard ? [] : emptyBoats(decision).map(({ tile }) => tile)),
     ...ownTowns.filter((town) => heroIdAt(state, town.tile) === null).map(({ tile }) => tile)
   ].map((tile) => ({ tile }))
-  const reachable = reachedToday(tiles, routes)
+}
+
+function safePlacesToday(decision, routes) {
+  const reachable = reachedToday(placesToFleeTo(decision, routes), routes)
   const danger = decision.dangerAt(reachable.map(({ tile }) => tile))
   return reachable.filter(({ tile }, index) => isSafeAt(decision, tile, danger[index]))
 }
@@ -343,8 +350,8 @@ function nearestSafety(decision) {
   const isSafe = (tile) => isSafeAt(decision, tile, decision.dangerAt([tile])[0])
   return nearestOnFootOrThrough(
     decision,
-    safeTilesToday(decision, decision.routes)[0],
-    (exit, routes) => (isSafe(exit.tile) ? 0 : (safeTilesToday(decision, routes)[0]?.cost ?? null))
+    safePlacesToday(decision, decision.routes)[0],
+    (exit, routes) => (isSafe(exit.tile) ? 0 : (safePlacesToday(decision, routes)[0]?.cost ?? null))
   )
 }
 
@@ -455,7 +462,7 @@ export function decideComputerHeroMove({
     routes: routesOf(heroId),
     maxMovementPoints: heroMovementPoints(state, heroId)?.max || 1,
     ownTowns: ownTownsOf(state, targets, player),
-    dangerAt: createDangerMap({ state, player, heroId, routesOf, definitions, monoliths })
+    dangerAt: createDangerMap({ state, player, map, heroId, routesOf, definitions, monoliths })
   }
 
   const defence = defendTown(decision)

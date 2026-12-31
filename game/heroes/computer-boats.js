@@ -5,7 +5,7 @@ import { fullMovementPoints, fullMovementPointsAtSea } from './movement-points.j
 
 const NEIGHBOR_OFFSETS = [-1, 0, 1].flatMap((dy) => [-1, 0, 1].map((dx) => ({ dx, dy })))
 
-function emptyBoats({ state, player }) {
+export function emptyBoats({ state, player }) {
   return Object.entries(state.boats)
     .filter(([, { heroId, tile }]) => heroId === null && isTileExplored(state, player, tile))
     .map(([id, { tile }]) => ({ id, tile }))
