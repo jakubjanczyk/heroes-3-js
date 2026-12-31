@@ -19,7 +19,7 @@ export function emptyExploredTiles({ state, player, map, isEmpty, canStandOn = m
 // it some it hasn't.
 export function placesToExplore(decision) {
   const { state, player, map, routes, hero } = decision
-  const isLandOrWater = (tile) => map.isPassable(tile) || map.getTerrainType(tile)?.isWater === true
+  const isLandOrWater = (tile) => map.isPassable(tile) || map.isWater(tile)
   const sightRadius = heroSightRadius(hero)
   return [
     ...emptyExploredTiles({
