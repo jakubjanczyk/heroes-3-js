@@ -1,5 +1,9 @@
 import { sameTile } from '../../engine/tile-utils.js'
+import { isBoat } from '../domain/entity-queries.js'
+import { heroIdAt } from '../state/queries.js'
 import { isShipyard } from './entity-kinds.js'
+import { shipyardOwner } from './state/map-objects.js'
+import { builtIn, townOwner } from './state/towns.js'
 
 export const BOAT_COST = Object.freeze({ WOOD_PILE: 10, GOLD_PILE: 1000 })
 
@@ -43,4 +47,19 @@ export function boatTileOf(builder, map, isTaken = () => false) {
 // Any boat blocks the shipyard, even another player's or one with a hero aboard.
 export function isBoatAt(state, tile) {
   return Object.values(state.boats).some((boat) => sameTile(boat.tile, tile))
+}
+
+export function canUseShipyard(state, player, entityId) {
+  return (
+    shipyardOwner(state, entityId) === player ||
+    (townOwner(state, entityId) === player && builtIn(state, entityId).has('SHIPYARD'))
+  )
+}
+
+// Objects on the water are passed over; a boat or a hero is not, and blocks the shipyard.
+export function currentBoatTileOf(builder, { state, map, objectAt }) {
+  return boatTileOf(builder, map, (tile) => {
+    const object = objectAt(tile)
+    return Boolean(object) && !isBoat(object) && heroIdAt(state, tile) === null
+  })
 }
