@@ -7,7 +7,7 @@ Roadmap 7.10.11, work order 61, the last of the boats. Computer heroes use boats
 Each a PR of its own that leaves the game playable:
 
 - **7.10.11a Sailing to what they know of** (below): a computer hero boards an empty boat, sails, and lands for a target its owner has explored.
-- **7.10.11b Exploring by sea** (planned below): with no target left, sailing to water and shores that show unexplored tiles, and boarding a boat to do so.
+- **7.10.11b Exploring by sea** (below): with no target left, sailing to water and shores that show unexplored tiles, and boarding a boat to do so.
 - **7.10.11c Shipyards**: flagging the map's Shipyards and Lighthouses, buying a boat in a town or at a Shipyard when there is none to board, keeping the buyer's colour on the boat (`2026-12-30-boat-spells.md`), what Navigation is worth to a computer hero, and whether it casts Summon Boat or Water Walk.
 - **7.10.11d Danger from the sea**: what an enemy can reach by boat, a landed hero not attacking the same day (today the shore it could land on counts as in danger), and fleeing or going back to defend a town by boat.
 
@@ -83,7 +83,7 @@ Helpers there: `computer-monoliths.utils.js` (`aMapWithWalls`, `aBlueHero`, `aRe
 
 - given several starts with different costs so far when routes are searched then each goes from the start that makes it cheapest
 
-# 7.10.11b Exploring by sea (planned 2026-12-31)
+# 7.10.11b Exploring by sea (built 2026-12-31)
 
 ## What happens today
 
@@ -108,14 +108,14 @@ So this is **our own rule** again, the one of 8.4.8b carried over the water.
 - **After landing** it explores on foot, and boards again when the water or another shore shows more for the days.
 - **Danger** as in 7.10.11a: no boarding or landing where a stronger enemy hero could reach it next turn.
 - **Nothing left to see**: it stays where it is, in its boat if it is in one.
-- **Whirlpools are left alone** (to be agreed): going in costs half of the weakest stack, and the computer can't yet plan the way back through one. A sea reached only by whirlpool then stays unexplored.
+- **Whirlpools are left alone** (agreed): going in costs half of the weakest stack, and the computer can't yet plan the way back through one. A sea reached only by whirlpool then stays unexplored.
 - **Not weighed**: how little there is to see. A hero with nothing else to do sails out even for a few tiles, as it walks for them today.
 
 ## Building it
 
-- **Refactor first**, in a commit of its own: move exploring out of `game/heroes/computer-heroes.js` (475 lines) into a new `game/heroes/computer-exploring.js`: `explorationTiles` (`:250`), `revealWorth` (`:260`) and the list `bestTarget` builds (`:405`). `emptyExploredTiles` (`:235`) is shared with `safeTilesToday` (`:338`), so it is exported from there. `computer-monoliths.js` keeps `monolithsToExplore`.
-- **Water tiles**: `explorationTiles` also takes explored water tiles. `safeTilesToday` keeps to land: fleeing by boat is 7.10.11d. Water a hero ashore can't get to costs only the look at the tile, as the route search finds no way there.
-- **Crossings**: the second `goTo` of `bestTarget` gets `tripsBeating` too, calling `weighCrossings` (`game/heroes/computer-boats.js:74`) with the exploration tiles as `openTargets`, `revealWorth` as `worthOf` and no `risk`. It needs no change itself.
+- **Exploring has its own file**, `game/heroes/computer-exploring.js`: `placesToExplore`, `revealWorth`, and `emptyExploredTiles`, which `safeTilesToday` in `computer-heroes.js` uses too. `computer-monoliths.js` keeps `monolithsToExplore`.
+- **Water tiles**: `placesToExplore` also takes explored water tiles. `safeTilesToday` keeps to land: fleeing by boat is 7.10.11d. Water a hero ashore can't get to costs only the look at the tile, as the route search finds no way there.
+- **Crossings**: `bestPlaceToExplore` in `computer-heroes.js` passes the places to explore to `weighCrossings` (`game/heroes/computer-boats.js`) as its `openTargets`, with `revealWorth` as `worthOf` and no `risk`.
 - **No new event, command or saved fact**, and no data or screen changes.
 - **Tried** in that copy: with these two changes the hero sails out, lands, explores inland and comes back to its boat, and the tests of computer heroes, boats and whirlpools listed below pass, but for one in `behavior.summon-boat.test.js` (below).
 - **Measured** in Chromium on the demo map with only the heroes, the blue player's own objects, obstacles, boats and whirlpools left on it, so that blue's heroes explore all the time, one of them starting beside a boat: over 14 days a decision took 94 ms on average and 280 ms at most before, 106 and 311 ms after. On the demo map itself blue's heroes have targets for a long time, so exploring by sea is rarely seen there. Screenshots and the recording need a scenario of their own.

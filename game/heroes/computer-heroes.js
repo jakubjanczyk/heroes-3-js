@@ -361,6 +361,15 @@ function openTargets({ state, heroId, player, targets, definitions, treasury, ro
   ]
 }
 
+function bestPlaceToExplore(decision) {
+  const places = placesToExplore(decision)
+  return goTo(decision, places, {
+    worthOf: revealWorth,
+    tripsBeating: (scoreToBeat) =>
+      weighCrossings(decision, { openTargets: places, worthOf: revealWorth, scoreToBeat })
+  })
+}
+
 function bestTarget(decision, targets) {
   const { hero, definitions } = decision
   const weighing = {
@@ -372,10 +381,7 @@ function bestTarget(decision, targets) {
     [weighMonoliths, weighCrossings].flatMap((weigh) =>
       weigh(decision, { ...weighing, openTargets: open, scoreToBeat })
     )
-  return (
-    goTo(decision, open, { ...weighing, tripsBeating }) ??
-    goTo(decision, placesToExplore(decision), { worthOf: revealWorth })
-  )
+  return goTo(decision, open, { ...weighing, tripsBeating }) ?? bestPlaceToExplore(decision)
 }
 
 // Digging takes a whole day's movement points, so a hero who got there today waits.

@@ -20,7 +20,15 @@ import {
 } from './adventure-panels.utils.js'
 import { castSpellFromMap } from './adventure-spells.utils.js'
 import { createMemoryEventLog, readGameData, setupMovementBehaviorApp } from './app.utils.js'
-import { aBoat, aBonusObject, aHero, anEvent, aScenario, aSpellDefinition } from './builders.js'
+import {
+  aBoat,
+  aBonusObject,
+  aHero,
+  anEvent,
+  aResource,
+  aScenario,
+  aSpellDefinition
+} from './builders.js'
 
 const HERO = 'Christian'
 const OTHER_BOAT = 'boat-2'
@@ -193,7 +201,8 @@ describe('Summon Boat behavior', () => {
           aCaster(),
           anotherBoat().at(10, 0),
           anEnemy().at(10, 0),
-          aBoat().at(29, 0)
+          aBoat().at(29, 0),
+          aResource().at(14, 0)
         ).withFogOfWar(true)
       )
       await endTurns(user, 1)
