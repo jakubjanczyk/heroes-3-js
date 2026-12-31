@@ -752,12 +752,13 @@ describe('joining', () => {
     .withAiValue(100)
     .withSpeed(10)
     .build()
+  const GRUNT_PRICE = 25
   const GRUNT = aCreatureDefinition()
     .withName('Grunt')
     .withNamePlural('Grunts')
     .withAiValue(10)
     .withSpeed(10)
-    .withCost({ GOLD_PILE: 25 })
+    .withCost({ GOLD_PILE: GRUNT_PRICE })
     .build()
   const definitions = {
     monsters: { WARRIOR, GRUNT },
@@ -796,13 +797,17 @@ describe('joining', () => {
     hero = aHeroWith([warriors(FAR_STRONGER)]),
     moodRandom = FRIENDLY_MOOD_1,
     gold = 0,
+    gruntPrice = GRUNT_PRICE,
     eventLog
   } = {}) {
     return setupMovementBehaviorApp({
       loadGameOptions: aScenario()
         .withSize(4)
         .withEntities(hero, friendlyGrunts())
-        .withDefinitions(definitions)
+        .withDefinitions({
+          ...definitions,
+          monsters: { WARRIOR, GRUNT: { ...GRUNT, cost: { GOLD_PILE: gruntPrice } } }
+        })
         .withStartingResources({ GOLD_PILE: gold })
         .build(),
       appConfig: { interactionRandom: moodRandom, fadeOutMsByKind: { MONSTER: 0 } },
@@ -893,6 +898,20 @@ describe('joining', () => {
     expectResourceTotal('Gold', 1000 - TEN_GRUNTS_PRICE)
     expect(readInfoBoxArmy()[1]).toBe('Grunts 10')
     expectMonsterNotPresent()
+  })
+
+  test("given a group that joined for gold before its creature's price changed when the page reloads then the gold is what was left after paying the old price", async () => {
+    const eventLog = createMemoryEventLog()
+    const setup = { moodRandom: FRIENDLY_MOOD_3, gold: 1000, eventLog }
+    const { user } = await setupGrunts(setup)
+    await attackMonsterAt(1, 0)
+    await answerQuestion(user, GRUNTS_OFFER, 'Yes')
+    await waitMs()
+
+    await setupGrunts({ ...setup, gruntPrice: 2 * GRUNT_PRICE })
+
+    expectResourceTotal('Gold', 1000 - TEN_GRUNTS_PRICE)
+    expect(readInfoBoxArmy()[1]).toBe('Grunts 10')
   })
 
   test('given a group offering to join for gold when the player has too little then it says so and the group asks whether to pursue them', async () => {

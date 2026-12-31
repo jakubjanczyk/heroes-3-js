@@ -294,6 +294,8 @@ export const heroDetailsSlice = {
     // In old saves the recruit names no hero, and a `fact.hero.army.changed` follows it.
     'fact.dwelling.creatures.recruited': (heroes, recruited) =>
       recruited.heroId ? recruitIntoArmy(heroes, recruited) : heroes,
+    'fact.entity.removed': (heroes, { heroId, joined }) =>
+      joined ? recruitIntoArmy(heroes, { heroId, ...joined }) : heroes,
     'fact.hero.creaturesSold': updateHero((hero, { slot, count }) => ({
       army: hero.army.map((stack, index) => {
         if (index !== slot || !stack) {

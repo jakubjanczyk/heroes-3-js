@@ -10,11 +10,12 @@ Each a PR of its own:
 
 - **9.5.1 Building and recruiting in a town.** Built, as described below.
 - **9.5.2 The end of the day.** Built, as described at the end of this note.
-- **9.5.3 Everything else that is paid for**, today `fact.resources.spent` beside another fact. Split in four (2026-12-31):
+- **9.5.3 Everything else that is paid for**, today `fact.resources.spent` beside another fact. Split in five (2026-12-31):
   - **9.5.3a What a hero buys where one other fact already says it**: a map dwelling's or Refugee Camp's creatures, the spell book, a University or Magic University skill, a boat. Built, as described at the end of this note.
   - **9.5.3b Hiring a hero**: today the payment, `fact.hero.hired`, the tavern's new offer and the hero's selection. The offer is rolled, so it goes into the fact. Built, as described at the end of this note.
   - **9.5.3c War machines and upgrades** (Blacksmith, War Machine Factory, a town's upgrades, Hill Fort): today the payment beside the whole new artifacts or army, so they need new facts, which the hero screen, the hero exchange and the overview have to hear. Best after PR #478, which changes the hero screen's and the overview's view modules.
-  - **9.5.3d Monsters who join for gold, a surrender, and the visitable objects that ask a price.** Then a look at which `emitAll` calls are left and whether each really is several facts.
+  - **9.5.3d Monsters who join a hero, and a surrender.** Built, as described at the end of this note.
+  - **9.5.3e The visitable objects that ask a price**, then a look at which `emitAll` calls are left and whether each really is several facts. Its own part because one visit can pay, take artifacts or creatures and give any of fourteen kinds of gain (`EVENTS_BY_GAIN`, `visitable-objects.module.js:67`), each its own fact today, so it is larger than the other two together.
 
 ## 9.5.1
 
@@ -278,5 +279,79 @@ The new scenarios fill the gaps. They pass before the change too, so each is see
 `game/heroes/state/saved-purchases.test.js`
 
 - given a hire saved as separate payment, hire, offer and selection facts when it is replayed then it is paid for once, the tavern has the saved offer and the hero is selected
+
+Nothing the player sees changes, so there are no screenshots.
+
+## 9.5.3d
+
+Built 2026-12-31. No game rules are looked up or changed: the price of joining, the free slot it needs and the price of a surrender stay as `2026-12-02-wandering-monsters.md` and `game/heroes/surrender.js` have them.
+
+### Monsters who join
+
+Saved before by `joinFacts` (`app/heroes/interaction-outcomes.js`) as `fact.resources.spent` (when they ask for gold), `fact.hero.army.changed` with the whole army, and `fact.entity.removed`. Now it is one:
+
+`fact.entity.removed { entityId, player, heroId, joined: { creature, count }, cost? }`
+
+- It keeps its name because the group leaving the map is what most listeners need: the map, minimap, cursor, quest targets (`quest-targets.js:26`, which reads `player`) and the end of the game don't change. A new name would need all of them, and the hero screen and Kingdom Overview, which PR #478 is changing.
+- `joined` says what joined, not the army after it. `cost` is `{ GOLD_PILE: price }`, left out when they join for free.
+- A group that flees, or joins a full army, leaves with neither, as today. It costs nothing.
+
+### A surrender
+
+Saved before by the handler of `command.battle.surrender.requested` (`app/heroes/modules/battle.module.js`) as `fact.resources.spent`, `fact.resources.gained` for the enemy, and `fact.battle.finished`. Now it is one:
+
+`fact.battle.finished { outcome: 'surrendered', side?, player, cost, paidTo }`
+
+`paidTo` is the enemy hero's player. What closing the results window does (`fact.battle.ended`, the hero going to the tavern) stays as it is: the player decides that later, and a reload can come in between.
+
+### Who works out what
+
+- `game/heroes/state/kingdoms.js`: `fact.entity.removed` uses `payForPurchase`. `fact.battle.finished` takes `cost` from `player` and gives it to `paidTo`, and does nothing without `cost`. The resource bar follows by itself (`RESOURCE_CHANGING_FACTS`).
+- `game/heroes/state/hero-details.js:239`: a new handler of `fact.entity.removed` uses `recruitIntoArmy` with `joined`, only when the fact has it. Nearly every removal has no `heroId`, and `updateHero` takes a missing one to mean the scenario's first hero, so the check matters.
+- `joinFacts` needs the count and creature the outcome already has (`count`, `entityType`; `game/heroes/entity-behaviors/monster.js:58`). `joinedArmy` stays: it says whether there is room, also for the computer's answer (`computerChoice`).
+- `finishAs` (`battle.module.js:814`) takes the payment as an extra argument.
+- `APP_FACT_RESOURCES_SPENT` and `APP_FACT_HERO_ARMY_CHANGED` leave `heroesOutcomeEvents`; nothing else in that file sends them. `APP_FACT_RESOURCES_SPENT` and `APP_FACT_RESOURCES_GAINED` leave the battle module's `produces`.
+
+### Who has to listen to something new
+
+The end of the game (`game-end.module.js`) heard the enemy's gain, so it checks after `fact.battle.finished`: the price can take a computer player to a "gather gold" goal, which ends the game at once.
+
+The info box: `info-box.module.js:426` redraws the selected hero's army on `fact.hero.army.changed`, and has to on `fact.entity.removed` with `joined`. The other listeners of the army change (hero screen, hero exchange, garrison window, town screen, Kingdom Overview) can't be open while the monsters' question is. Computer players answer through the same outcome (`otherPlayersChoice`), so they don't change.
+
+### Old saves
+
+An `entity.removed` without `joined` and a `battle.finished` without `cost` do only what they do today; the payment and army facts saved beside them do the rest.
+
+### Refactor first
+
+None: `payForPurchase`, `RESOURCE_CHANGING_FACTS` and `recruitIntoArmy` are there from the earlier parts.
+
+### Tests
+
+On 2026-12-31, before any change, `behavior.{monsters,battle-surrender,battle-retreat,battle-results,hero-in-tavern,computer-battles,seers-hut,quest-log,hud,info-box,info-box-army,secondary-skills,reload-property,saved-games,prison,keymasters,thieves-guild}`, `game/heroes/state` and `tests/architecture` pass (614 tests, 54 s). They cover the price and the army when a group joins, a full army, too little gold, a free join after a reload, and the player's gold after a surrender and a reload. Also run `computer-objects`, `computer-attacks`, `enemy-hero-battle`, `quest-guard`, `scenario-victory`, `persistence` and `save-files`, and the reload property test on more games than usual.
+
+No test looks at a paid join after a reload. The new behavior scenarios pass before the change too, so each was seen red by breaking the code it covers.
+
+`tests/behavior/behavior.monsters.test.js`, "joining"
+
+- given a group that joined for gold before its creature's price changed when the page reloads then the gold is what was left after paying the old price
+
+`tests/behavior/behavior.battle-surrender.test.js`, "against a blue hero"
+
+- given a hero surrendered before their creatures' price changed when the page reloads then the gold is what was left after paying the old price
+- given a hero surrendered when the player opens the Thieves' Guild then the blue player, now richer by the price, ranks first in gold
+
+For the last one blue has to pass red only because it was paid: blue starts with 7500, so with a price of 550 red starts with 8300 (7750 against 8050 after). It needs two red towns with a Tavern, as one doesn't show the gold.
+
+`tests/behavior/behavior.scenario-victory.test.js`, "gather a resource" (not in the plan, found from the architecture report)
+
+- given computer players can win by it when the price of the player's surrender takes blue to the amount then the enemy has collected it at once
+
+`game/heroes/state/saved-purchases.test.js`
+
+- given a group that joined for gold saved as separate payment, army and removal facts when it is replayed then it is paid for once and the hero gets the creatures once
+- given a surrender saved as separate payment, gain and battle facts when it is replayed then it is paid for once and the enemy gets the gold once
+
+In the first, the hero who gets the creatures isn't the scenario's first, or a missing `joined` check could go unnoticed.
 
 Nothing the player sees changes, so there are no screenshots.
