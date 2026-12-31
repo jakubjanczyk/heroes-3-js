@@ -1777,6 +1777,17 @@ Bigger features with no priority yet, kept here so they aren't forgotten. None i
 - **Pickups in the side panel**: bonus objects that show what they give in the side panel's "Resources found" box instead of a message, chosen in the object's data (`game/data/bonus-objects.json`), so moving an object there needs no code (the Campfire, if the game does it that way)
 - **Online multiplayer**: other players' turns from another browser, after hot-seat (8.2), by sending the facts each turn makes
 
+### 2D engine improvements after gameplay is complete
+
+Start this work only after all planned game features are complete. Keep the existing DOM, CSS and SVG renderer and use native browser APIs without external runtime libraries or custom shaders.
+
+- [ ] **Rendering performance** — Profile panning and hero movement on large maps. Measure off-screen work and eliminate unnecessary DOM updates where they slow play.
+- [ ] **Animation** — Share timing and playback controls across idle animations, hero movement and combat sequences.
+- [ ] **Assets** — Centralize image and sprite loading, preload what the next screen needs and reuse cached assets.
+- [ ] **Scenarios** — Load and validate maps with different sizes, starting positions and rules from scenario data.
+- [ ] **Map editor** — Paint terrain, place objects and heroes, then export a scenario and play it in the game.
+- [ ] **Engine independence** — Run a second scenario with different game rules without editing `engine/`. Add a test that keeps both scenarios working.
+
 ---
 
 ## Future Refactorings
