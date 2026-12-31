@@ -9,7 +9,7 @@ Each a PR of its own that leaves the game playable:
 - **7.10.11a Sailing to what they know of** (below): a computer hero boards an empty boat, sails, and lands for a target its owner has explored.
 - **7.10.11b Exploring by sea** (below): with no target left, sailing to water and shores that show unexplored tiles, and boarding a boat to do so.
 - **7.10.11c Shipyards** (below): flagging the map's Shipyards and Lighthouses, and buying a boat in a town or at a Shipyard when there is none to board.
-- **7.10.11d Danger from the sea**: what an enemy can reach by boat, a landed hero not attacking the same day (today the shore it could land on counts as in danger), and fleeing or going back to defend a town by boat.
+- **7.10.11d Danger at sea** (below): where an enemy hero can attack at sea and from the shore, no longer counting the shore an enemy could only land on, and fleeing by boat. Going back to defend a town by boat is left out, as landing ends the day.
 - **7.10.11e Skills and spells at sea**: what Navigation is worth to a computer hero, whether it casts Summon Boat or Water Walk, and the buyer's colour on a boat nobody has sailed yet (`2026-12-30-boat-spells.md`).
 
 ## What the sources say
@@ -208,6 +208,78 @@ Whether a town or Shipyard can build a boat now (its tile, what blocks it, who m
 
 Also run `behavior.computer-*`, `behavior.{boats,town-shipyard,map-shipyard,lighthouses,summon-boat,whirlpools,cursor,fly}.test.js` and `tests/architecture`.
 
+# 7.10.11d Danger at sea (planned 2026-12-31)
+
+## What happens today
+
+Tried on 2026-12-31 in a copy of the app, on small maps with no fog, a blue hero with 5 Knights and a red one with 20:
+
+- **A shore an enemy in a boat could land on counts as in its reach**, though landing ends the day. Blue's hero on the shore walks inland from a red one in a boat, and doesn't board a boat for a mine across the water when red could land on the far shore.
+- **The water an enemy ashore could attack doesn't count.** Blue's hero in a boat at the shore stays beside a red hero ashore, and sails to a pile at the shore in red's reach. Only a tile with an empty boat counts, as the enemy could board there.
+- **A hero never flees over water.** With no safe tile on land it stays where it is, with a boat beside it or open water behind it.
+
+## What the sources say
+
+- **Boarding and landing** take the rest of the day (wiki, `Boat`, read again on 2026-12-31; an open-source engine's source).
+- **A hero in a boat can't attack a hero or enter a town ashore**: it has to land first (the engine; the wiki doesn't say). A hero ashore can attack one in a boat (the wiki's `Combat` page, in its ship's deck battlefield; the engine). Both are built (7.10.3a, `2026-12-26-boats.md`).
+- **No source describes how the original's computer players judge danger at sea** or flee by boat. The wiki's `AI_Behavior` page doesn't mention boats or danger.
+- **The engine's computer** plans every enemy hero's routes over land and sea alike, several days ahead, and weighs the danger by the day it comes. Ours looks one turn ahead (8.4.7), so what it does at sea is **our own rule**.
+
+## Rules
+
+- **From a boat**, an enemy hero reaches next turn the water it can sail to, and no land. So a hero ashore and a town are safe from it until it has landed.
+- **From the shore**, it reaches the water next to the land it can walk to, whether or not a boat is there: it could attack a hero in a boat there. This counts through a monolith too.
+- **Everything that asks for danger uses this**: targets, exploring, boarding, landing and buying a boat.
+- **Fleeing** from a stronger hero stays as in 8.4.7, to the nearest safe place by what the way costs today, now also:
+  - from the shore, an empty boat the hero can board today;
+  - from a boat, safe water. It could already land.
+- **A boat is a late choice**: boarding and landing cost all the movement points left that day, so a safe tile the hero can walk or sail to with points to spare comes first.
+- **No boat is bought to flee.**
+
+## Left out
+
+- **Defending a town by boat.** A hero goes back to a town only when it gets into it today (8.4.7), and one who boards or lands gets no further that day. It would take a computer that looks two turns ahead.
+- **An enemy who could land today and attack tomorrow** isn't a danger until it has landed. The computer then still has its own turn to answer, as with an enemy who comes on foot.
+- **Enemies through a whirlpool, or casting Summon Boat or Water Walk**: not counted. A hero already walking on water today is.
+
+## Building it
+
+- **The reach**: `createDangerMap` (`game/heroes/computer-threats.js:25`) gets `map`. For an enemy hero `isAboard`, only water tiles are asked for, which also saves a search. For the rest, the water tiles asked for are passed as `offeredBoats` to `routesOf`, on foot (`:79`) and from a monolith's exit (`:61`), so a route may end there as if at a boat.
+- **A lookup, not a list**: `boatIdToBoardAt` (`game/systems/hero-routes.js:114`) searches the offered boats for each tile. With a whole sea of them, make it a lookup by tile.
+- **Callers**: `computer-heroes.js` (`decideComputerHeroMove`) and `threatenedTownIds` (`computer-threats.js:99`, called in `computer-players.module.js:332`) pass `map`. `decisionWith` in `computer-boat-buying.js:10` no longer needs a danger map of its own, as the new boat's tile counts without it.
+- **Fleeing**: `safeTilesToday` (`computer-heroes.js`) adds water tiles for a hero aboard, with the `canStandOn` that `emptyExploredTiles` (`computer-exploring.js:5`) takes, and `emptyBoats` (`computer-boats.js:8`, to export) for one ashore.
+- **No new event, command or saved fact**, and no data or screen changes.
+- **Tried** in that copy: with these changes each scenario below comes out as written. The tests of computer heroes, boats, Shipyards, Lighthouses, Summon Boat and whirlpools, `tests/architecture` and those in `game/heroes` pass (878).
+- **To measure when built**: the longest a computer turn holds the page, in Chromium on the demo map and on a wide sea with heroes on it.
+
+## Refactor first
+
+Small, its own commit: whether a tile is water is written out as `map.getTerrainType(tile)?.isWater` in eleven places, and this part needs it in two more. Add `map.isWater(tile)` beside `isPassable` in `engine/map.js:40`, and use it in the files this part touches (`hero-routes.js:97`, `computer-boats.js:15`, `computer-exploring.js:22`). Nothing seen changes; the tests of boats and computer heroes cover it.
+
+## Tests
+
+Helpers: `computer-boats.utils.js` (`aMapWith`, `land`, `water`, `boatAt`, `mineAt`, `aBlueHeroAtSea`), `computer-monoliths.utils.js` (`aBlueHero`, `anotherRedHero`, `aPile`, `aTwoWayPairAt`, `KNIGHTS`, `startBlueTurn`, `expectBlueHeroAt`). A hero of Knights walks 16 tiles a day there and sails 15. A second `aBoat()` needs its own id.
+
+`tests/behavior/behavior.computer-sea-threats.test.js` (new)
+
+- an enemy in a boat
+  - given a stronger red hero in a boat who could land beside blue's hero when blue's turn comes then its hero stays on the shore
+  - given a mine across the water and a stronger red hero who could land on the far shore when blue's turn comes then its hero boards its boat
+- an enemy ashore
+  - given a pile on the water beside a shore a stronger red hero can walk to when blue's turn comes then its hero at sea leaves the pile
+  - given a stronger red hero who could come through a monolith to the shore beside blue's boat when blue's turn comes then its hero sails out of reach
+- fleeing by boat
+  - given a stronger red hero ashore beside blue's boat when blue's turn comes then its hero sails out of reach
+  - given a stronger red hero in a boat and open water behind when blue's turn comes then its hero sails out of reach
+  - given a stronger red hero in a boat and no safe water when blue's turn comes then its hero lands
+  - given no safe land and a boat out of red's reach when blue's turn comes then its hero boards it
+  - given a safe tile on land nearer than a boat when blue's turn comes then its hero walks there
+  - given no safe land and a boat in red's reach when blue's turn comes then its hero doesn't board it
+
+The last two pass today as well, and guard the new choice: check them red by breaking the code.
+
+Already covered: a town's defence and fleeing on land (`behavior.computer-threats.test.js`), a boat in a stronger hero's reach (`behavior.computer-boats.test.js`), a new boat in one's reach (`behavior.computer-shipyards.test.js`). Also run `behavior.computer-*`, `behavior.{boats,town-shipyard,map-shipyard,lighthouses,summon-boat,whirlpools,cursor,fly}.test.js` and `tests/architecture`.
+
 ## Left for later
 
-7.10.11d and e above; saving for a boat before a building (8.4.11); computer heroes at banks at sea (7.13, 8.4).
+7.10.11e above; saving for a boat before a building (8.4.11); computer heroes at banks at sea (7.13, 8.4).
