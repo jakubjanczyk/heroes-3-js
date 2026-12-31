@@ -12,16 +12,15 @@ function emptyBoats({ state, player }) {
 }
 
 function exploredShore({ state, player, map }) {
-  const isWater = (tile) => map.inBounds(tile) && map.getTerrainType(tile)?.isWater === true
   const isShore = ({ x, y }) =>
-    NEIGHBOR_OFFSETS.some(({ dx, dy }) => isWater({ x: x + dx, y: y + dy }))
+    NEIGHBOR_OFFSETS.some(({ dx, dy }) => map.isWater({ x: x + dx, y: y + dy }))
   const shore = []
   for (let y = 0; y < map.height; y += 1) {
     for (let x = 0; x < map.width; x += 1) {
       const tile = { x, y }
       if (
         map.isPassable(tile) &&
-        !isWater(tile) &&
+        !map.isWater(tile) &&
         isShore(tile) &&
         isTileExplored(state, player, tile)
       ) {

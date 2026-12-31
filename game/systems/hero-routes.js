@@ -94,7 +94,7 @@ export function createHeroRoutes({
 
   const isHeroAboard = () => getStandingAt()?.aboard ?? isAboard(getState(), routedHeroId())
 
-  const isWater = (tile) => map.getTerrainType(tile)?.isWater === true
+  const isWater = (tile) => map.isWater(tile)
 
   function canStandOn(tile) {
     return isHeroAboard() ? isWater(tile) : map.isPassable(tile)

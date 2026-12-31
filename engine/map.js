@@ -40,6 +40,10 @@ export function createMap(terrain, terrainTypes = DEFAULT_TERRAIN_TYPES, roadTyp
     return getTerrainType(tile)?.passable === true
   }
 
+  function isWater(tile) {
+    return getTerrainType(tile)?.isWater === true
+  }
+
   function tileToScreen(tile) {
     return {
       x: tile.x * tileWidth,
@@ -66,6 +70,7 @@ export function createMap(terrain, terrainTypes = DEFAULT_TERRAIN_TYPES, roadTyp
     getTerrainType,
     getRoadType,
     isPassable,
+    isWater,
     tileToScreen,
     screenToTile
   }
