@@ -223,3 +223,62 @@ The new behavior scenarios fill the gaps. They passed before the change, so each
 - given a (spell book / University skill / boat) saved as separate payment and purchase facts when it is replayed then it is paid for once
 
 Nothing the player sees changes, so there are no screenshots.
+
+## 9.5.3b
+
+Planned 2026-12-31. No game rules are looked up or changed: the price, the offer's rolls and the movement points on hiring stay as `2026-10-25-tavern.md` has them.
+
+### The fact
+
+Hiring is saved today by `hire` (`app/heroes/modules/tavern.module.js:222`) as `fact.resources.spent`, `fact.hero.hired`, `fact.tavern.heroesOffered` and `fact.hero.selected`. It becomes one, sent with `emit`:
+
+`fact.hero.hired { heroId, player, tile, entityId, name, heroClass, army, warMachines?, movementPoints, spellPoints?, cost, offer }`
+
+- It keeps its name and what it holds, and gains `cost` and `offer: { heroes, rumour }`, what the player's taverns offer from then on. The hero who takes the hired one's place is rolled, so a reload must not roll them again.
+- The selection isn't in it: hiring a hero always selects them, so the players slice works it out.
+- `fact.tavern.heroesOffered` stays for the first tavern opened in a week, where nothing is hired, and `fact.hero.selected` for every other selection.
+
+### Who works out what
+
+- `game/heroes/state/kingdoms.js:123`: `payForPurchase` handles it too. The resource bar follows by itself (`RESOURCE_CHANGING_FACTS`).
+- `game/heroes/state/tavern.js:43` (`tavernSlice`): a new handler sets the player's offer to `offer`, when the fact has one.
+- `game/state/core-slices.js:78` (`playersSlice`): the handler of `fact.hero.selected` becomes a function that `fact.hero.hired` uses as well. This is core code, and so is the fact.
+- The heroes, map objects and hero details slices add the hero as today.
+- `tavern.module.js`: `offerHeroes` returns the offer instead of an event, for both `open` (which sends `fact.tavern.heroesOffered` with `emit`) and `hire`. Every check in `hire` stays. `emitAll` leaves the module, `APP_FACT_RESOURCES_SPENT` and `APP_FACT_HERO_SELECTED` leave its `produces`, and `APP_FACT_RESOURCES_SPENT` its subscriptions and `consumes`: nothing else can be bought while the Tavern's window is open.
+
+### Who has to listen to something new
+
+Only the hero panel, `hero-panel.module.js:293`: after listing the new hero it has to call `selectHero`, as it does on `fact.hero.selected` (`:309`), and its `ui.hero.selected` tells the info box, town list, town module, cursor, route preview, keys, spell book button, Adventure Options and music. The list has to be updated first.
+
+Without it nothing visible goes wrong today: the adventure panel is hidden while a town is open, and on leaving the town the panel selects the hero standing there (`:357`). So no test can see it missing. It keeps those modules' selection the same as the state's in the meantime.
+
+The other listeners of `fact.hero.selected` hear `ui.hero.selected` too, except the hero screen (`hero-screen-view.module.js:592`), which can't be open while the Tavern is. The listeners of `fact.hero.hired` (map, owner flags, minimap, town screen, Mage Guild, Tavern and Thieves' Guild windows) don't change. Computer players don't hire yet (8.4.9).
+
+### Old saves
+
+A hire without `cost` pays nothing and one without `offer` leaves the offer alone: the payment and the offer saved beside it do so, as before. The hero is selected twice, with the same result.
+
+### Refactor first
+
+None: `payForPurchase` and `RESOURCE_CHANGING_FACTS` are there from 9.5.1, and reshaping `offerHeroes` is the part itself.
+
+### Tests
+
+Tried on 2026-12-31 in a throwaway copy. Before the change `behavior.{town-tavern,hero-in-tavern,mage-guild,secondary-skills,logistics,music,thieves-guild,multiple-heroes,hero-defeat,hud,info-box,town-list,adventure-keys,battle-retreat,battle-surrender,reload-property,spell-points,scenario-loss,days-without-town}`, `game/heroes/state`, `game/heroes/tavern` and `tests/architecture` pass (577 tests, 87 s). With the change, those, `army-movement-points`, `computer-attacks`, `enemy-hero-battle`, all of `game` and the three new scenarios pass (1218 tests, 91 s). Also run `persistence`, `saved-games` and `save-files`.
+
+They already cover the price, the hired hero and their army after a reload, the selection, and the hero who takes the hired one's place. The reload property test never opens a Tavern, so it says little here.
+
+The new scenarios fill the gaps. They pass before the change too, so each is seen red by breaking the code it covers: leaving out the offer's handler, taking the price from the definitions. The old save's test needs a `tavern.cost` in its definitions, or it would pass with the price taken from there.
+
+`tests/behavior/behavior.town-tavern.test.js`, "after a reload"
+
+- given a hired hero when the page reloads then the tavern still offers the hero who took their place
+- given a hero hired before the price changed when the page reloads then the gold is what was left after paying the old price
+
+`game/heroes/state/saved-purchases.test.js`
+
+- given a hire saved as separate payment, hire, offer and selection facts when it is replayed then it is paid for once, the tavern has the saved offer and the hero is selected
+
+When it is built, `2026-10-25-tavern.md:19` has to say that hiring is one fact.
+
+Nothing the player sees changes, so there are no screenshots.
