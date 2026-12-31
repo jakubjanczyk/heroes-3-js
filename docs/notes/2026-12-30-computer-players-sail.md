@@ -10,7 +10,8 @@ Each a PR of its own that leaves the game playable:
 - **7.10.11b Exploring by sea** (below): with no target left, sailing to water and shores that show unexplored tiles, and boarding a boat to do so.
 - **7.10.11c Shipyards** (below): flagging the map's Shipyards and Lighthouses, and buying a boat in a town or at a Shipyard when there is none to board.
 - **7.10.11d Danger at sea** (below): where an enemy hero can attack at sea and from the shore, no longer counting the shore an enemy could only land on, and fleeing by boat. Going back to defend a town by boat is left out, as landing ends the day.
-- **7.10.11e Skills and spells at sea**: what Navigation is worth to a computer hero, whether it casts Summon Boat or Water Walk, and the buyer's colour on a boat nobody has sailed yet (`2026-12-30-boat-spells.md`).
+- **7.10.11e Summon Boat** (below, planned): a computer hero with no boat to board casts it, a boat bought at a Shipyard belongs to its buyer, and what Navigation is worth to a computer hero.
+- **7.10.11f Water Walk**: a computer hero casts it to walk to what it can get to that day. What is known so far is at the end of 7.10.11e below.
 
 ## What the sources say
 
@@ -277,4 +278,94 @@ Already covered: a town's defence and fleeing on land (`behavior.computer-threat
 
 ## Left for later
 
-Defending a town by boat, buying a boat to flee, and enemies through a whirlpool or casting Summon Boat or Water Walk ("Left out" above); 7.10.11e above; saving for a boat before a building (8.4.11); computer heroes at banks at sea (7.13, 8.4).
+Defending a town by boat, buying a boat to flee, and enemies through a whirlpool or casting Summon Boat or Water Walk ("Left out" above); 7.10.11e and f; saving for a boat before a building (8.4.11); computer heroes at banks at sea (7.13, 8.4).
+
+# 7.10.11e Summon Boat (planned 2026-12-31, not built)
+
+## What happens today
+
+From reading the code, not tried:
+
+- A computer hero never casts a spell on the map: `computer-players.module.js` sends no cast command. It can know Summon Boat, from its Mage Guild or a scenario.
+- A boat bought at a Shipyard and not sailed yet counts as nobody's (`fact.entities.added` leaves `lastHeroId` null, `game/state/core-slices.js:230`), so another player's hero could summon it away.
+- A computer hero's routes already count its Navigation (`fullMovementPointsAtSea`), but the skill's `worth` is 0 in `game/data/secondary-skills.json`: it is learnt on a level-up only when every offer is worth 0 (the first is taken then), and a Witch Hut known to teach it is passed by.
+
+## What the sources say
+
+- **Whose a boat is** (the wiki's `Summon_Boat`): "one of your hero's" if any of your heroes landed from it or summoned it, or if you bought it in a shipyard. An enemy's can't be summoned.
+- **The original's computer casts Water Walk**: the wiki's `Water_Walk` page lists a bug, "AI could fly using the Water Walk spell". Nothing says when it casts it.
+- **No source says whether it casts Summon Boat**, or what Navigation is worth to it. Checked on 2026-12-31: the wiki's `AI_Behavior`, `Summon_Boat`, `Navigation`, `Boat` and `Shipyard` pages, and a web search.
+- **An open-source engine's computer** plans with Summon Boat only where it always works and makes a new boat (Expert), counting a boat on the one tile it would come to from each place on the shore. It plans Water Walk and Fly into its routes. It rates Navigation among the worst skills for its main heroes, with Mysticism, Estates and five others, and gives it nothing for the rest.
+- The spell's own rules are built and were checked in `2026-12-30-boat-spells.md`.
+
+So when the computer casts it is **our own rule**.
+
+## Rules
+
+- **When**: where it would think of buying a boat (7.10.11c), and before buying: with nothing left to go to on its own side or with a boat that is already there; and again with nothing left to explore otherwise. Any target across the water is enough, as the boat costs no gold. To explore, it may cast even with another of its owner's heroes at sea.
+- **At any skill level.** When the chance fails it tries again while it has the spell points, and goes on the next day if it still has or regains them.
+- **Only when a boat can come**: at Advanced and Expert always, as one is made. Without Water Magic and at Basic only when its owner has explored the tile of an empty boat that may come, so it doesn't use a boat it can't know of.
+- **On the day it boards**: until then it walks to the shore it will cast from. The boat comes to the first free water tile around that shore tile, and only that one counts.
+- **Not from an Anti-Magic Garrison**, where no spell can be cast.
+- **Danger** as in 7.10.11a: no boat where a stronger enemy hero could reach the hero that night. It isn't cast to flee.
+- **The player reads no message** when a computer hero's cast fails.
+- **A bought boat is its buyer's** until a hero sails it; then it is that hero's player's, as today. This holds for every player's Summon Boat. Boats bought in older saves whose fact names no player stay nobody's.
+- **Navigation stays worth 0**: it would take one of the eight skill slots.
+
+## How to build it
+
+- **Choosing** goes in a new file, `game/heroes/computer-boat-summoning.js`, beside `computer-boat-buying.js`. `bestTarget` (`game/heroes/computer-heroes.js`) tries it before `bestTripWorthABoat`, and `bestPlaceToExplore` before `bestExplorationInNewBoat`.
+- **Places to board**: for each shore tile the hero can reach (`exploredShore` in `computer-boats.js`), the tile the boat would come to. The hero must board from that shore tile, so an offered boat alone isn't enough: `routesOf`'s `offeredBoatIdAt` would let it board the same water from another shore tile, from which the boat would come elsewhere. Build each place as the path to the shore plus the water tile, cost it with `routeCost` with the boat offered there, and keep the cheapest for each water tile. `weighCrossings` then takes these places in place of `boats`, which it routes to itself.
+- **Where the boat comes**: `waterBesideHero` (`game/heroes/boats.js:15`) takes a tile instead of a hero, so both the cast and the choice ask it. Its `isFree` is `heroRoutes.isClear`, which `routesOf` (`computer-players.module.js`) has to pass on.
+- **Which boats can come**: `canCome` inside `boatIdToSummon` (`boats.js:28`) moves out, for "has explored one".
+- **Casting**: the decision returns `{ casts: 'SUMMON_BOAT' }` (the id of the known spell with `summonBoat`) when the hero stands on the shore tile and has the movement points to board today, otherwise the walk to the shore. `playNextMove` sends `command.hero.adventureSpellCast.requested` and decides again for the same hero: with the boat there it is an ordinary crossing. Every refusal that spends nothing (aboard, no place, no boat, blocked magic, too few points) must be ruled out before casting, or the loop never ends.
+- **Known spell and points**: `knownSpells`, `spellCost`, `spellSkillLevel` (`game/heroes/spell-book.js`), and `isMagicBlockedAt` (`game/heroes/state/map-objects.js:477`) for the shore tile.
+- **Messages**: `castSummonBoat` (`app/heroes/modules/adventure-spells.module.js`) opens its notice only when the hero is the viewing player's, as `hero-levels.module.js:82` does.
+- **The buyer**: `boatsSlice` keeps `buyer: player ?? null` from `fact.entities.added`, which has carried `player` since 9.5.3a. `canCome` asks the last hero's owner, or else the buyer. `moveBoat` and `fact.boat.summoned` drop it, as the hero says whose it is from then on.
+- **No new event or saved fact.** The computer players' `produces` gains the cast command.
+- **Speed**: one more search over the shore, only for a hero who knows the spell and has nothing else to go to. Measure as 7.10.11c did.
+
+## Refactor first
+
+None worth a commit of its own. `waterBesideHero` by tile and `weighCrossings` by places to board are small and part of the work.
+
+## Tests
+
+On 2026-12-31, before any change, `behavior.{computer-boats,computer-shipyards,computer-sea-threats,summon-boat,computer-weighing,map-shipyard,town-shipyard,witch-hut}.test.js` and `tests/architecture` pass (209 tests, 19 s).
+
+Helpers: `computer-boats.utils.js` (`aSeaMapWith`, `aMapWith`, `inTheFog`, `playBlueTurns`, `mineAt`, `boatAt`, `START`, `INLAND`, `expectMineOfBlue`), `computer-monoliths.utils.js` (`aBlueHero`, `anotherRedHero`, `aPile`, `startBlueTurn`; its `definitions` need the spell, and `setupApp` needs `summonBoatRandom` beside `random`), `readBoatTiles` (`adventure-map.utils.js:99`). The spell's definition and `aCaster` are in `behavior.summon-boat.test.js:67-86`; the definition moves to a shared file.
+
+`tests/behavior/behavior.computer-summon-boat.test.js` (new)
+
+- casting it
+  - given a mine across the water and a hero with Expert Water Magic when blue's turns pass then they sail over in a new boat and flag the mine
+  - given a hero too far from the shore to board today when blue's turns pass then the boat comes only on the day they board it
+  - given a hero without Water Magic and an empty boat out of reach when blue's turn comes then the boat comes and they board it
+  - given a try that fails when blue's turn comes then they try again and board the boat
+  - given every try fails when blue's turn ends then the hero is still ashore and the player has read no message
+  - given its own side explored and nothing known across when blue's turn comes then its hero summons a boat to explore
+  - given blue's own Shipyard and a hero who can summon a boat when blue's turn comes then the boat comes to the hero and none is built
+  - given a hero who has just boarded the summoned boat when the page reloads then they still sail to the mine
+- not casting it
+  - given a pile on its own side when blue's turn comes then its hero takes it and summons no boat
+  - given an empty boat its hero can board when blue's turn comes then they board it and it isn't moved
+  - given a hero without Water Magic and no boat its owner knows of when blue's turn comes then none comes
+  - given too few spell points when blue's turn comes then no boat comes
+  - given a stronger red hero who could reach the boat next turn when blue's turn comes then no boat comes
+  - given a hero in an Anti-Magic Garrison at the shore when blue's turn comes then no boat comes
+- a bought boat
+  - given a boat the player bought and hasn't sailed when blue's hero could summon one then it stays at the Shipyard
+
+`tests/behavior/behavior.summon-boat.test.js`
+
+- given a boat the player bought and hasn't sailed when their hero summons a boat then it comes
+
+The last one passes before the change too, and guards the new owner. Also run `behavior.computer-*`, `behavior.{boats,town-shipyard,map-shipyard,scuttle-boat,water-walk,whirlpools,fly}.test.js`, `tests/architecture` and the reload property test.
+
+**Recording**: on a small map made for it, a blue hero walking to the shore, the boat coming, and the crossing.
+
+## For 7.10.11f Water Walk
+
+- The spell crosses water only on the day it is cast, and the hero has to be on land when it ends. So it is worth casting only when the hero gets to its target, or to a shore it wants, that same day.
+- Routes read the crossing from the hero's `waterWalk` in the state (`movementOf` in `game/heroes/movement-rules.js`, `heroMovement` in `game/systems/hero-routes.js`). Planning before the cast needs a way to say "as if cast", as `standingAt` and `offeredBoatIdAt` do for boats.
+- To settle then: whether it also casts Fly and other map spells, and enemies who cast Water Walk in the danger map (left out in 7.10.11d).
