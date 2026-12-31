@@ -8,6 +8,7 @@ import {
   startingArtifacts
 } from '../artifacts.js'
 import { calendarDateOfTurn } from '../calendar.js'
+import { addToArmy } from '../creature-recruitment.js'
 import { isTown } from '../entity-kinds.js'
 import { levelForExperience } from '../hero-experience.js'
 import { prisonerInFact } from '../prisoners.js'
@@ -235,6 +236,10 @@ function addSkills(skills, added) {
   )
 }
 
+const recruitIntoArmy = updateHero((hero, { creature, count }) => ({
+  army: addToArmy(hero.army, creature, count) ?? hero.army
+}))
+
 export const heroDetailsSlice = {
   key: 'heroDetails',
   initial: ({ scenario, definitions }) =>
@@ -286,6 +291,9 @@ export const heroDetailsSlice = {
       spells: [...new Set([...hero.spells, ...spells])]
     })),
     'fact.hero.army.changed': updateHero((_hero, { army }) => ({ army })),
+    // In old saves the recruit names no hero, and a `fact.hero.army.changed` follows it.
+    'fact.dwelling.creatures.recruited': (heroes, recruited) =>
+      recruited.heroId ? recruitIntoArmy(heroes, recruited) : heroes,
     'fact.hero.creaturesSold': updateHero((hero, { slot, count }) => ({
       army: hero.army.map((stack, index) => {
         if (index !== slot || !stack) {

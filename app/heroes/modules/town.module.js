@@ -1,6 +1,6 @@
 import { sameTile } from '../../../engine/tile-utils.js'
 import { canDismissStack, moveStack, splitStack } from '../../../game/heroes/army-exchange.js'
-import { addToArmy } from '../../../game/heroes/creature-recruitment.js'
+import { addToArmy, recruitCost } from '../../../game/heroes/creature-recruitment.js'
 import { describeCreatureWindows } from '../../../game/heroes/creature-window.js'
 import { getTownName } from '../../../game/heroes/entity-behaviors/town.js'
 import { isTown } from '../../../game/heroes/entity-kinds.js'
@@ -133,12 +133,7 @@ export const registerTownModule = defineModule(
         count,
         ...(source ? { source } : {}),
         player: townOwner(state.get(), entityId),
-        cost: Object.fromEntries(
-          Object.entries(definitions.monsters[creature].cost).map(([resourceType, amount]) => [
-            resourceType,
-            amount * count
-          ])
-        )
+        cost: recruitCost({ creature, count, monsters: definitions.monsters })
       })
     }
 

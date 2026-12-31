@@ -1,4 +1,8 @@
-import { addToArmy, describeRecruit } from '../../../game/heroes/creature-recruitment.js'
+import {
+  addToArmy,
+  describeRecruit,
+  recruitCost
+} from '../../../game/heroes/creature-recruitment.js'
 import { describeStack } from '../../../game/heroes/hero-army.js'
 import { heroById } from '../../../game/heroes/state/hero-details.js'
 import { resourcesOf } from '../../../game/heroes/state/kingdoms.js'
@@ -15,8 +19,6 @@ import {
   APP_COMMAND_DWELLING_RECRUIT_REQUESTED,
   APP_FACT_DWELLING_CREATURES_RECRUITED,
   APP_FACT_DWELLING_FLAGGED,
-  APP_FACT_HERO_ARMY_CHANGED,
-  APP_FACT_RESOURCES_SPENT,
   APP_UI_DWELLING_RECRUIT_OPEN_REQUESTED,
   APP_UI_DWELLING_RECRUIT_UPDATED
 } from '../events.js'
@@ -26,7 +28,7 @@ function noRoomMessage(stack) {
 }
 
 export const registerDwellingsModule = defineModule(
-  ({ emit, emitAll, state }) => {
+  ({ emit, state }) => {
     let definitions = {}
 
     function dwellingOf(entityId) {
@@ -70,35 +72,23 @@ export const registerDwellingsModule = defineModule(
       }
     }
 
-    function recruitedFacts({ heroId, entityId, creature, count, army, isFree }) {
-      const cost = definitions.monsters[creature].cost ?? {}
-      const spent = {
-        type: APP_FACT_RESOURCES_SPENT,
-        detail: {
-          player: heroOwner(state.get(), heroId),
-          resources: Object.fromEntries(
-            Object.entries(cost).map(([resourceType, amount]) => [resourceType, amount * count])
-          ),
-          reason: 'dwelling.recruit',
-          entityId
-        }
-      }
-      return [
-        ...(isFree ? [] : [spent]),
-        { type: APP_FACT_DWELLING_CREATURES_RECRUITED, detail: { entityId, creature, count } },
-        { type: APP_FACT_HERO_ARMY_CHANGED, detail: { heroId, army } }
-      ]
-    }
-
     function joinArmy({ hero, entityId, offer, count, isFree }) {
       const { creature } = offer.recruit
-      const army = addToArmy(hero.army, creature, count)
-      if (!army) {
+      if (!addToArmy(hero.army, creature, count)) {
         showMessage(noRoomMessage(describeStack({ creature, count }, definitions)))
         return false
       }
 
-      emitAll(recruitedFacts({ heroId: hero.id, entityId, creature, count, army, isFree }))
+      emit(APP_FACT_DWELLING_CREATURES_RECRUITED, {
+        entityId,
+        creature,
+        count,
+        heroId: hero.id,
+        player: heroOwner(state.get(), hero.id),
+        ...(isFree
+          ? {}
+          : { cost: recruitCost({ creature, count, monsters: definitions.monsters }) })
+      })
       return true
     }
 
@@ -173,9 +163,7 @@ export const registerDwellingsModule = defineModule(
     ],
     produces: [
       APP_FACT_DWELLING_FLAGGED,
-      APP_FACT_RESOURCES_SPENT,
       APP_FACT_DWELLING_CREATURES_RECRUITED,
-      APP_FACT_HERO_ARMY_CHANGED,
       APP_UI_DWELLING_RECRUIT_UPDATED,
       APP_UI_NOTICE_OPENED
     ]

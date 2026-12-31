@@ -27,7 +27,6 @@ import { defineModule } from '../../modules/shared/module-runtime.js'
 import {
   APP_COMMAND_SHIPYARD_BUILD_REQUESTED,
   APP_COMMAND_SHIPYARD_OPEN_REQUESTED,
-  APP_FACT_RESOURCES_SPENT,
   APP_FACT_SHIPYARD_FLAGGED,
   APP_UI_SHIPYARD_UPDATED,
   APP_UI_TOWN_MESSAGE_OPENED
@@ -35,7 +34,7 @@ import {
 import { createMapObjects } from '../map-objects.js'
 
 export const registerShipyardModule = defineModule(
-  ({ emit, emitAll, state }) => {
+  ({ emit, state }) => {
     const mapObjects = createMapObjects(state)
     let definitions = {}
     let map = null
@@ -132,18 +131,11 @@ export const registerShipyardModule = defineModule(
         type: 'BOAT',
         tile: boatTileFor(entityId)
       }
-      emitAll([
-        {
-          type: APP_FACT_RESOURCES_SPENT,
-          detail: {
-            player: activePlayer(state.get()),
-            resources: { ...BOAT_COST },
-            reason: 'shipyard.boat',
-            entityId
-          }
-        },
-        { type: APP_FACT_ENTITIES_ADDED, detail: { entities: [boat] } }
-      ])
+      emit(APP_FACT_ENTITIES_ADDED, {
+        entities: [boat],
+        player: activePlayer(state.get()),
+        cost: { ...BOAT_COST }
+      })
     }
 
     return {
@@ -187,7 +179,6 @@ export const registerShipyardModule = defineModule(
       APP_UI_TOWN_MESSAGE_OPENED,
       APP_UI_NOTICE_OPENED,
       APP_FACT_SHIPYARD_FLAGGED,
-      APP_FACT_RESOURCES_SPENT,
       APP_FACT_ENTITIES_ADDED
     ]
   }

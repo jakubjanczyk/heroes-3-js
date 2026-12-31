@@ -863,6 +863,17 @@ describe('mage guild behavior', () => {
 
       expect(await readSpellsInBook(user)).toEqual(['Bless', 'Cure'])
     })
+
+    test('given a bought spell book when the page reloads then the gold is what was left after paying for it', async () => {
+      const eventLog = createMemoryEventLog()
+      const { user } = await startInWhitemoon(aBookBuyingScenario({ gold: 2000 }), { eventLog })
+      await clickMageGuildOnPicture(user)
+      await answerMessage(user, 'Yes')
+
+      await setupApp(aBookBuyingScenario({ gold: 2000 }), { eventLog })
+
+      expectResourceTotal('Gold', 1500)
+    })
   })
 })
 

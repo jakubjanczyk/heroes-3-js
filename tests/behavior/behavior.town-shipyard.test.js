@@ -231,6 +231,18 @@ describe("the town's Shipyard", () => {
     expect(readBoatTiles()).toEqual([LEFT_BOAT_TILE])
   })
 
+  test('given a boat built in the town when the page reloads then the gold and wood are what was left after paying for it', async () => {
+    const eventLog = createMemoryEventLog()
+    const scenario = aShipyardScenario({ resources: { GOLD_PILE: 5000, WOOD_PILE: 30 } })
+    const { user } = await setupInTown(scenario, { eventLog })
+    await buildShip(user)
+
+    await setupApp(scenario, { eventLog })
+
+    expectResourceTotal('Gold', 4000)
+    expectResourceTotal('Wood', 20)
+  })
+
   test('a built boat that has sailed is where it sailed to after a reload', async () => {
     const eventLog = createMemoryEventLog()
     const { user } = await setupInTown(aShipyardScenario(), { eventLog })
