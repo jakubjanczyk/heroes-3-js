@@ -44,6 +44,8 @@ export const tavernSlice = {
       ...tavern,
       [player]: { heroes, rumour }
     }),
+    'fact.hero.hired': (tavern, { player, offer }) =>
+      offer ? { ...tavern, [player]: offer } : tavern,
     'fact.hero.wentToTavern': goToTavern,
     'fact.turn.ended': (tavern, { turnNumber }) =>
       calendarDateOfTurn(turnNumber).day === 1 ? startNewWeek(tavern) : tavern

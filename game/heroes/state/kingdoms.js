@@ -126,6 +126,7 @@ export const kingdomsSlice = {
     'fact.hero.spellBook.bought': payForPurchase,
     'fact.hero.secondarySkill.learned': payForPurchase,
     'fact.entities.added': payForPurchase,
+    'fact.hero.hired': payForPurchase,
     'fact.turn.ended': payIncome
   }
 }
