@@ -28,6 +28,7 @@ import {
   viewingPlayer
 } from '../../../game/state/queries.js'
 import {
+  APP_FACT_ENTITY_REMOVED,
   APP_FACT_MOVE_STARTED,
   APP_FACT_PLAYER_TURN_ENDED,
   APP_FACT_TURN_ENDED,
@@ -424,6 +425,14 @@ export const registerInfoBoxModule = defineModule(
         { type: APP_FACT_BLACK_MARKET_ARTIFACT_BOUGHT, handler: () => render() },
         { type: APP_FACT_HERO_BATTLE_BONUS_GAINED, handler: () => render() },
         { type: APP_FACT_HERO_ARMY_CHANGED, handler: () => render() },
+        {
+          type: APP_FACT_ENTITY_REMOVED,
+          handler: (event) => {
+            if (event.detail.joined) {
+              render()
+            }
+          }
+        },
         { type: APP_FACT_DWELLING_CREATURES_RECRUITED, handler: () => render() },
         { type: APP_FACT_HERO_ARTIFACTS_CHANGED, handler: () => render() },
         { type: APP_FACT_HERO_ADVENTURE_SPELL_CAST, handler: () => render() },
@@ -518,6 +527,7 @@ export const registerInfoBoxModule = defineModule(
       APP_FACT_BLACK_MARKET_ARTIFACT_BOUGHT,
       APP_FACT_HERO_BATTLE_BONUS_GAINED,
       APP_FACT_HERO_ARMY_CHANGED,
+      APP_FACT_ENTITY_REMOVED,
       APP_FACT_DWELLING_CREATURES_RECRUITED,
       APP_FACT_HERO_ARTIFACTS_CHANGED,
       APP_UI_HERO_SELECTED,
