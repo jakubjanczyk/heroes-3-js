@@ -157,4 +157,31 @@ describe('purchases saved before a purchase was one fact', () => {
     })
     expect(selectedHeroIdOf(state, 'red')).toBe('hired-hero-3')
   })
+
+  test('given a group that joined for gold saved as separate payment, army and removal facts when it is replayed then it is paid for once and the hero gets the creatures once', () => {
+    const state = replay([
+      { type: 'fact.resources.spent', detail: { player: 'red', resources: { GOLD_PILE: 300 } } },
+      {
+        type: 'fact.hero.army.changed',
+        detail: { heroId: 'christian', army: [{ creature: 'PIKEMAN', count: 5 }] }
+      },
+      { type: 'fact.entity.removed', detail: { entityId: 'pikemen', player: 'red' } }
+    ])
+
+    expect(resourcesOf(state, 'red').GOLD_PILE).toBe(700)
+    expect(heroById(state, 'christian').army).toEqual([{ creature: 'PIKEMAN', count: 5 }])
+    expect(heroById(state, 'edric').army).toEqual([])
+  })
+
+  test('given a surrender saved as separate payment, gain and battle facts when it is replayed then it is paid for once and the enemy gets the gold once', () => {
+    const blueGold = resourcesOf(replay([]), 'blue').GOLD_PILE ?? 0
+    const state = replay([
+      { type: 'fact.resources.spent', detail: { player: 'red', resources: { GOLD_PILE: 300 } } },
+      { type: 'fact.resources.gained', detail: { player: 'blue', resources: { GOLD_PILE: 300 } } },
+      { type: 'fact.battle.finished', detail: { outcome: 'surrendered' } }
+    ])
+
+    expect(resourcesOf(state, 'red').GOLD_PILE).toBe(700)
+    expect(resourcesOf(state, 'blue').GOLD_PILE).toBe(blueGold + 300)
+  })
 })

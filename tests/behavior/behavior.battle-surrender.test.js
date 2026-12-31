@@ -31,8 +31,10 @@ import {
   aHero,
   aMonster,
   aScenario,
+  aTown,
   aWarMachineDefinition
 } from './builders.js'
+import { openThievesGuildOf, readThievesGuildRanking } from './town-screen.utils.js'
 
 const ENEMY_HERO = 'Valeska'
 
@@ -84,6 +86,29 @@ const aSurrenderFight = ({
       ...aFightWithAHero({ enemy, ...warMachineDefinitions }).build().definitions,
       resources: readGameData('resources.json')
     })
+}
+
+const COMPUTER_STARTING_GOLD = 7500
+
+const aSurrenderFightWithTaverns = ({ gold }) => {
+  const { definitions } = aSurrenderFight().build()
+  const townWithTavern = (name, x) =>
+    aTown().withId(name).named(name).ownedByPlayer().withBuildings(['TAVERN']).at(x, 9)
+  return aScenario()
+    .withSize(24, 13)
+    .withEntities(
+      aHero().withName(HERO).withArmy(PIKEMEN_AND_ARCHERS),
+      aBlueHero().at(1, 0),
+      townWithTavern('Whitemoon', 4),
+      townWithTavern('Alamar', 12)
+    )
+    .withDefinitions({
+      ...definitions,
+      towns: readGameData('towns.json'),
+      buildings: readGameData('buildings.json'),
+      tavern: readGameData('tavern.json')
+    })
+    .withStartingResources({ GOLD_PILE: gold })
 }
 
 const offerFor = (price) =>
@@ -243,6 +268,37 @@ describe('battle surrender behavior', () => {
 
       expectResourceTotal('Gold', 450)
       expect(getHeroEntity()).toBeNull()
+    })
+
+    test("given a hero surrendered before their creatures' price changed when the page reloads then the gold is what was left after paying the old price", async () => {
+      const eventLog = createMemoryEventLog()
+      const { user } = await startBattle(aSurrenderFight(), { eventLog })
+      await surrender(user)
+      await closeBattleResults(user)
+
+      const { definitions } = aSurrenderFight().build()
+      const dearerPikemen = { ...definitions.monsters.PIKEMAN, cost: { GOLD_PILE: 120 } }
+      await reloadBattle(
+        aSurrenderFight().withDefinitions({
+          ...definitions,
+          monsters: { ...definitions.monsters, PIKEMAN: dearerPikemen }
+        }),
+        { eventLog }
+      )
+
+      expectResourceTotal('Gold', 450)
+    })
+
+    test("given a hero surrendered when the player opens the Thieves' Guild then the blue player, now richer by the price, ranks first in gold", async () => {
+      const { user } = await startBattle(
+        aSurrenderFightWithTaverns({ gold: COMPUTER_STARTING_GOLD + 800 })
+      )
+      await surrender(user)
+      await closeBattleResults(user)
+
+      await openThievesGuildOf(user, 'Whitemoon')
+
+      expect(readThievesGuildRanking('Gold')).toEqual({ '1st': ['blue'], '2nd': ['red'] })
     })
   })
 })

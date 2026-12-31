@@ -14,7 +14,7 @@ Each a PR of its own:
   - **9.5.3a What a hero buys where one other fact already says it**: a map dwelling's or Refugee Camp's creatures, the spell book, a University or Magic University skill, a boat. Built, as described at the end of this note.
   - **9.5.3b Hiring a hero**: today the payment, `fact.hero.hired`, the tavern's new offer and the hero's selection. The offer is rolled, so it goes into the fact. Built, as described at the end of this note.
   - **9.5.3c War machines and upgrades** (Blacksmith, War Machine Factory, a town's upgrades, Hill Fort): today the payment beside the whole new artifacts or army, so they need new facts, which the hero screen, the hero exchange and the overview have to hear. Best after PR #478, which changes the hero screen's and the overview's view modules.
-  - **9.5.3d Monsters who join a hero, and a surrender.** Planned, as described at the end of this note.
+  - **9.5.3d Monsters who join a hero, and a surrender.** Built, as described at the end of this note.
   - **9.5.3e The visitable objects that ask a price**, then a look at which `emitAll` calls are left and whether each really is several facts. Its own part because one visit can pay, take artifacts or creatures and give any of fourteen kinds of gain (`EVENTS_BY_GAIN`, `visitable-objects.module.js:67`), each its own fact today, so it is larger than the other two together.
 
 ## 9.5.1
@@ -284,11 +284,11 @@ Nothing the player sees changes, so there are no screenshots.
 
 ## 9.5.3d
 
-Planned 2026-12-31, not built. No game rules are looked up or changed: the price of joining, the free slot it needs and the price of a surrender stay as `2026-12-02-wandering-monsters.md` and `game/heroes/surrender.js` have them.
+Built 2026-12-31. No game rules are looked up or changed: the price of joining, the free slot it needs and the price of a surrender stay as `2026-12-02-wandering-monsters.md` and `game/heroes/surrender.js` have them.
 
 ### Monsters who join
 
-Saved today by `joinFacts` (`app/heroes/interaction-outcomes.js:303`) as `fact.resources.spent` (when they ask for gold), `fact.hero.army.changed` with the whole army, and `fact.entity.removed`. It becomes one:
+Saved before by `joinFacts` (`app/heroes/interaction-outcomes.js`) as `fact.resources.spent` (when they ask for gold), `fact.hero.army.changed` with the whole army, and `fact.entity.removed`. Now it is one:
 
 `fact.entity.removed { entityId, player, heroId, joined: { creature, count }, cost? }`
 
@@ -298,7 +298,7 @@ Saved today by `joinFacts` (`app/heroes/interaction-outcomes.js:303`) as `fact.r
 
 ### A surrender
 
-Saved today by the handler of `command.battle.surrender.requested` (`app/heroes/modules/battle.module.js:1909`) as `fact.resources.spent`, `fact.resources.gained` for the enemy, and `fact.battle.finished`. It becomes one:
+Saved before by the handler of `command.battle.surrender.requested` (`app/heroes/modules/battle.module.js`) as `fact.resources.spent`, `fact.resources.gained` for the enemy, and `fact.battle.finished`. Now it is one:
 
 `fact.battle.finished { outcome: 'surrendered', side?, player, cost, paidTo }`
 
@@ -328,7 +328,7 @@ None: `payForPurchase`, `RESOURCE_CHANGING_FACTS` and `recruitIntoArmy` are ther
 
 On 2026-12-31, before any change, `behavior.{monsters,battle-surrender,battle-retreat,battle-results,hero-in-tavern,computer-battles,seers-hut,quest-log,hud,info-box,info-box-army,secondary-skills,reload-property,saved-games,prison,keymasters,thieves-guild}`, `game/heroes/state` and `tests/architecture` pass (614 tests, 54 s). They cover the price and the army when a group joins, a full army, too little gold, a free join after a reload, and the player's gold after a surrender and a reload. Also run `computer-objects`, `computer-attacks`, `enemy-hero-battle`, `quest-guard`, `scenario-victory`, `persistence` and `save-files`, and the reload property test on more games than usual.
 
-No test looks at a paid join after a reload. The new behavior scenarios should pass before the change too, so each has to be seen red by breaking the code it covers. The change was not tried out while planning.
+No test looks at a paid join after a reload. The new behavior scenarios pass before the change too, so each was seen red by breaking the code it covers.
 
 `tests/behavior/behavior.monsters.test.js`, "joining"
 
@@ -339,7 +339,7 @@ No test looks at a paid join after a reload. The new behavior scenarios should p
 - given a hero surrendered before their creatures' price changed when the page reloads then the gold is what was left after paying the old price
 - given a hero surrendered when the player opens the Thieves' Guild then the blue player, now richer by the price, ranks first in gold
 
-For the last one blue has to pass red only because it was paid: blue starts with 7500, so with a price of 550 red starts with 8300 (7750 against 8050 after). It needs a red town with a Tavern on the map.
+For the last one blue has to pass red only because it was paid: blue starts with 7500, so with a price of 550 red starts with 8300 (7750 against 8050 after). It needs two red towns with a Tavern, as one doesn't show the gold.
 
 `game/heroes/state/saved-purchases.test.js`
 

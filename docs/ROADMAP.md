@@ -1627,7 +1627,7 @@ In seven parts, see `docs/notes/2026-12-30-one-fact-per-decision.md`:
 - [x] 9.5.3a What a hero buys: creatures at a map dwelling or Refugee Camp, the spell book, a University skill, a boat
 - [x] 9.5.3b Hiring a hero, with the tavern's newly rolled offer
 - [ ] 9.5.3c War machines, and upgrades in a town and at the Hill Fort
-- [ ] 9.5.3d Monsters who join a hero, and a surrender
+- [x] 9.5.3d Monsters who join a hero, and a surrender
 - [ ] 9.5.3e Map objects that ask a price; `emitAll` stays only for a decision that really is several facts, or goes
 
 ### 9.6 Map Editor (stretch)
