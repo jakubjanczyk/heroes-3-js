@@ -1,3 +1,1 @@
-import { prepareUnits } from './castle.js'
-
-prepareUnits(document)
+import{prepareUnits}from"./shared-SBTP4VFL.js";prepareUnits(document);

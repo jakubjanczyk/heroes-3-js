@@ -5,23 +5,22 @@ import { fullMovementPoints, fullMovementPointsAtSea } from './movement-points.j
 
 const NEIGHBOR_OFFSETS = [-1, 0, 1].flatMap((dy) => [-1, 0, 1].map((dx) => ({ dx, dy })))
 
-function emptyBoats({ state, player }) {
+export function emptyBoats({ state, player }) {
   return Object.entries(state.boats)
     .filter(([, { heroId, tile }]) => heroId === null && isTileExplored(state, player, tile))
     .map(([id, { tile }]) => ({ id, tile }))
 }
 
 function exploredShore({ state, player, map }) {
-  const isWater = (tile) => map.inBounds(tile) && map.getTerrainType(tile)?.isWater === true
   const isShore = ({ x, y }) =>
-    NEIGHBOR_OFFSETS.some(({ dx, dy }) => isWater({ x: x + dx, y: y + dy }))
+    NEIGHBOR_OFFSETS.some(({ dx, dy }) => map.isWater({ x: x + dx, y: y + dy }))
   const shore = []
   for (let y = 0; y < map.height; y += 1) {
     for (let x = 0; x < map.width; x += 1) {
       const tile = { x, y }
       if (
         map.isPassable(tile) &&
-        !isWater(tile) &&
+        !map.isWater(tile) &&
         isShore(tile) &&
         isTileExplored(state, player, tile)
       ) {
@@ -71,7 +70,10 @@ function byWayOf(places, candidates) {
 // The path of each is its first leg: to the boat, or for a hero at sea to where it lands. One that
 // scores no more than `scoreToBeat` is left out, and places too far for even the best target to beat
 // it aren't searched from, as the searches are slow.
-export function weighCrossings(decision, { openTargets, worthOf, risk, scoreToBeat }) {
+export function weighCrossings(
+  decision,
+  { openTargets, worthOf, risk, scoreToBeat, boats = emptyBoats(decision) }
+) {
   const { state, heroId, hero, definitions } = decision
   const worth = Math.max(0, ...openTargets.map(worthOf))
   const beatsScore =
@@ -113,15 +115,15 @@ export function weighCrossings(decision, { openTargets, worthOf, risk, scoreToBe
   }
 
   function weighBoats() {
-    const boats = placesToSetOffFrom(withinReachOfTheScore(), emptyBoats(decision))
-    if (boats.length === 0) {
+    const boardable = placesToSetOffFrom(withinReachOfTheScore(), boats)
+    if (boardable.length === 0) {
       return []
     }
-    const atSea = decisionFrom(decision, boats, {
+    const atSea = decisionFrom(decision, boardable, {
       aboard: true,
       maxMovementPoints: fullMovementPointsAtSea(hero, definitions)
     })
-    return byWayOf(boats, [...weighFrom(atSea), ...weighLandings(atSea)])
+    return byWayOf(boardable, [...weighFrom(atSea), ...weighLandings(atSea)])
   }
 
   if (worth === 0) {

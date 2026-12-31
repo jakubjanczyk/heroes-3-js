@@ -19,14 +19,16 @@ import { createMovementSystem } from './movement-system.js'
 // heroes stand, which tiles monsters guard, and how far and how the hero moves today, read from
 // the game state. The hero is the player's selected one unless `getHeroId` names another.
 // `getStandingAt` puts it on another tile with other movement points today, and may put it in a
-// boat or ashore (`aboard`) with the most points it has a day there.
+// boat or ashore (`aboard`) with the most points it has a day there. `getOfferedBoatIdAt` gives
+// the boat it may board on a tile as if it were there.
 export function createHeroRoutes({
   entityBehaviors,
   movementRules,
   getState,
   getHeroId,
   getAbsentHeroId = () => null,
-  getStandingAt = () => null
+  getStandingAt = () => null,
+  getOfferedBoatIdAt = () => null
 }) {
   const mapEntities = createMapEntities(getState)
   let map = null
@@ -92,7 +94,7 @@ export function createHeroRoutes({
 
   const isHeroAboard = () => getStandingAt()?.aboard ?? isAboard(getState(), routedHeroId())
 
-  const isWater = (tile) => map.getTerrainType(tile)?.isWater === true
+  const isWater = (tile) => map.isWater(tile)
 
   function canStandOn(tile) {
     return isHeroAboard() ? isWater(tile) : map.isPassable(tile)
@@ -109,12 +111,14 @@ export function createHeroRoutes({
 
   const isVisitable = (tile) => entityBehaviors.isArrivalInteractionEntity(occupancy.getAt(tile))
 
+  const boatIdToBoardAt = (tile) => emptyBoatIdAt(getState(), tile) ?? getOfferedBoatIdAt(tile)
+
   function canEndOn(tile) {
     if (isVisitedWithoutBoarding(tile)) {
       return true
     }
     if (!isHeroAboard()) {
-      return canStandOn(tile) || emptyBoatIdAt(getState(), tile) !== null
+      return canStandOn(tile) || boatIdToBoardAt(tile) !== null
     }
     if (isWater(tile)) {
       return !isTaken(tile) || isVisitable(tile)
@@ -138,7 +142,7 @@ export function createHeroRoutes({
     if (!boardsOrLandsOn(tile)) {
       return {}
     }
-    return isHeroAboard() ? { lands: true } : { boards: emptyBoatIdAt(getState(), tile) }
+    return isHeroAboard() ? { lands: true } : { boards: boatIdToBoardAt(tile) }
   }
 
   // Boarding a boat next to a guard starts no battle.
