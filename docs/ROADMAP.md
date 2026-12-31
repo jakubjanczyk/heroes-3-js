@@ -1623,7 +1623,7 @@ A decision is saved today as several facts emitted together: recruiting is `fact
 In six parts, see `docs/notes/2026-12-30-one-fact-per-decision.md`:
 - [x] 9.5.1 Building and recruiting in a town: one fact each, with who paid and the cost. The towns slice moves the creatures into the garrison, the kingdoms slice takes the cost, and the views redraw on these facts. The cost is in the fact, so a saved game keeps what was paid if prices change later
 - [x] 9.5.2 Ending the day is one fact, with the week's name and the groups a creature's month brings, as both are rolled; the heroes slice restores every hero's movement points
-- [ ] 9.5.3a What a hero buys: creatures at a map dwelling or Refugee Camp, the spell book, a University skill, a boat
+- [x] 9.5.3a What a hero buys: creatures at a map dwelling or Refugee Camp, the spell book, a University skill, a boat
 - [ ] 9.5.3b Hiring a hero, with the tavern's newly rolled offer
 - [ ] 9.5.3c War machines, and upgrades in a town and at the Hill Fort
 - [ ] 9.5.3d Monsters who join for gold, a surrender, map objects that ask a price; `emitAll` stays only for a decision that really is several facts, or goes

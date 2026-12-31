@@ -1,7 +1,10 @@
 import { describe, expect, test } from 'vitest'
 
 import { combineSlices } from '../../state/combine-slices.js'
+import { CORE_SLICES } from '../../state/core-slices.js'
+import { heroById, heroDetailsSlice } from './hero-details.js'
 import { kingdomsSlice, resourcesOf } from './kingdoms.js'
+import { lighthousesSlice } from './map-objects.js'
 import { availableCreatures, builtIn, townGarrison, townsSlice } from './towns.js'
 
 const PIKEMEN_GROWTH = 14
@@ -10,6 +13,8 @@ const world = {
   scenario: {
     startingResources: { GOLD_PILE: 1000 },
     entities: [
+      { id: 'edric', kind: 'HERO', owner: 'red', tile: { x: 2, y: 0 } },
+      { id: 'christian', kind: 'HERO', owner: 'red', tile: { x: 0, y: 0 } },
       { id: 'whitemoon', kind: 'TOWN', type: 'CASTLE', owner: 'red', buildings: ['GUARDHOUSE'] }
     ]
   },
@@ -21,7 +26,13 @@ const world = {
 }
 
 function replay(facts) {
-  const { initialGameState, applyFact } = combineSlices([townsSlice, kingdomsSlice])
+  const { initialGameState, applyFact } = combineSlices([
+    ...CORE_SLICES,
+    heroDetailsSlice,
+    lighthousesSlice,
+    townsSlice,
+    kingdomsSlice
+  ])
   return facts.reduce((state, fact) => applyFact(state, fact, world), initialGameState(world))
 }
 
@@ -55,5 +66,56 @@ describe('purchases saved before a purchase was one fact', () => {
 
     expect(resourcesOf(state, 'red').GOLD_PILE).toBe(500)
     expect(builtIn(state, 'whitemoon').has('TAVERN')).toBe(true)
+  })
+
+  test('given a dwelling recruit saved as separate payment, recruit and army facts when it is replayed then it is paid for once and the hero gets the creatures once', () => {
+    const state = replay([
+      { type: 'fact.resources.spent', detail: { player: 'red', resources: { GOLD_PILE: 300 } } },
+      {
+        type: 'fact.dwelling.creatures.recruited',
+        detail: { entityId: 'guardhouse', creature: 'PIKEMAN', count: 5 }
+      },
+      {
+        type: 'fact.hero.army.changed',
+        detail: { heroId: 'christian', army: [{ creature: 'PIKEMAN', count: 5 }] }
+      }
+    ])
+
+    expect(resourcesOf(state, 'red').GOLD_PILE).toBe(700)
+    expect(heroById(state, 'christian').army).toEqual([{ creature: 'PIKEMAN', count: 5 }])
+    expect(heroById(state, 'edric').army).toEqual([])
+  })
+
+  test.each([
+    {
+      purchase: 'spell book',
+      bought: {
+        type: 'fact.hero.spellBook.bought',
+        detail: { heroId: 'christian', entityId: 'whitemoon' }
+      }
+    },
+    {
+      purchase: 'University skill',
+      bought: {
+        type: 'fact.hero.secondarySkill.learned',
+        detail: { heroId: 'christian', skill: 'WISDOM', level: 'BASIC' }
+      }
+    },
+    {
+      purchase: 'boat',
+      bought: {
+        type: 'fact.entities.added',
+        detail: { entities: [{ id: 'boat-1', kind: 'BOAT', type: 'BOAT', tile: { x: 1, y: 0 } }] }
+      }
+    }
+  ])('given a $purchase saved as separate payment and purchase facts when it is replayed then it is paid for once', ({
+    bought
+  }) => {
+    const state = replay([
+      { type: 'fact.resources.spent', detail: { player: 'red', resources: { GOLD_PILE: 400 } } },
+      bought
+    ])
+
+    expect(resourcesOf(state, 'red').GOLD_PILE).toBe(600)
   })
 })

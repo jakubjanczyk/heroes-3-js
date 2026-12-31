@@ -81,6 +81,14 @@ const gameDefinitions = {
   }
 }
 
+const definitionsWithDearerArchers = {
+  ...gameDefinitions,
+  monsters: {
+    ...gameDefinitions.monsters,
+    ARCHER: { ...gameDefinitions.monsters.ARCHER, cost: { GOLD_PILE: 200 } }
+  }
+}
+
 // The hero stands right below the dwelling's entrance, so entering it takes one step.
 function aDwellingScenario(dwelling = aDwelling().at(2, 1), hero = aHero().at(2, 2)) {
   return aScenario()
@@ -470,6 +478,27 @@ describe('creature dwellings on the map', () => {
         ''
       ])
       expect(readAvailable()).toBe(6)
+    })
+
+    test('given Archers bought before their price changed when the page reloads then the gold is what was left after paying the old price', async () => {
+      const eventLog = createMemoryEventLog()
+      const { user } = await setupMovementBehaviorApp({
+        eventLog,
+        loadGameOptions: aDwellingScenario(anArchersTower())
+      })
+      await enterDwellingAt(2, 1)
+      dragRecruitSlider(3)
+      await recruit(user)
+
+      await setupMovementBehaviorApp({
+        eventLog,
+        loadGameOptions: {
+          ...aDwellingScenario(anArchersTower()),
+          definitions: definitionsWithDearerArchers
+        }
+      })
+
+      expectResourceTotal('Gold', 9700)
     })
   })
 

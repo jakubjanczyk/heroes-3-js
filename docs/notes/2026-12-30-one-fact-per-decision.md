@@ -11,7 +11,7 @@ Each a PR of its own:
 - **9.5.1 Building and recruiting in a town.** Built, as described below.
 - **9.5.2 The end of the day.** Built, as described at the end of this note.
 - **9.5.3 Everything else that is paid for**, today `fact.resources.spent` beside another fact. Split in four (2026-12-31):
-  - **9.5.3a What a hero buys where one other fact already says it**: a map dwelling's or Refugee Camp's creatures, the spell book, a University or Magic University skill, a boat. Planned at the end of this note.
+  - **9.5.3a What a hero buys where one other fact already says it**: a map dwelling's or Refugee Camp's creatures, the spell book, a University or Magic University skill, a boat. Built, as described at the end of this note.
   - **9.5.3b Hiring a hero**: today the payment, `fact.hero.hired`, the tavern's new offer and the hero's selection. The offer is rolled, so it goes into the fact.
   - **9.5.3c War machines and upgrades** (Blacksmith, War Machine Factory, a town's upgrades, Hill Fort): today the payment beside the whole new artifacts or army, so they need new facts, which the hero screen, the hero exchange and the overview have to hear. Best after PR #478, which changes the hero screen's and the overview's view modules.
   - **9.5.3d Monsters who join for gold, a surrender, and the visitable objects that ask a price.** Then a look at which `emitAll` calls are left and whether each really is several facts.
@@ -166,7 +166,7 @@ Nothing the player sees changes, so there are no screenshots.
 
 ## 9.5.3a
 
-Planned 2026-12-31, not built. No game rules are looked up or changed.
+Built 2026-12-31. No game rules are looked up or changed.
 
 ### The facts
 
@@ -182,6 +182,7 @@ All keep their names, so old saves still load, and gain `player` and `cost`:
 - `game/heroes/state/kingdoms.js:123`: `payForPurchase` handles these four too. The resource bar follows by itself (`RESOURCE_CHANGING_FACTS`).
 - `game/heroes/state/hero-details.js:238` (`heroDetailsSlice`): a new handler for `fact.dwelling.creatures.recruited` puts the creatures in the hero's army with `addToArmy` (`game/heroes/creature-recruitment.js:87`), only when the fact has a `heroId`. It can't go by `cost`, as `garrisonAfterRecruit` in `towns.js:137` does, because free creatures have none. It must check `heroId` itself: `updateHero` (`game/state/core-slices.js:24`) takes a missing one to mean the scenario's first hero, which would give an old save's creatures twice.
 - The dwelling's stock (`game/heroes/state/map-objects.js:183`) and the camp's (`refugee-camps.js:11`), the skill, the book and the boat are handled as today.
+- `recruitCost` (`game/heroes/creature-recruitment.js`) works out the total for the towns' and the dwellings' recruits.
 - The modules emit one fact with `emit` and keep every check they have: `dwellings.module.js:73-101` (`recruitedFacts` goes; `joinArmy` still works out whether there is room), `mage-guild.module.js:221`, `university.module.js:137`, `shipyard.module.js:135`. `APP_FACT_RESOURCES_SPENT` leaves the `produces` of all four, `APP_FACT_HERO_ARMY_CHANGED` that of the dwellings. The Mage Guild keeps `emitAll` for its rolled spells (`:153`).
 
 ### Who has to listen to something new
@@ -202,7 +203,7 @@ None: 9.5.1 already left `payForPurchase` and `RESOURCE_CHANGING_FACTS` to build
 
 On 2026-12-31, before any change, `behavior.{map-dwellings,refugee-camp,mage-guild,university,town-magic-university,town-shipyard,map-shipyard,computer-recruiting,computer-towns,info-box,info-box-army,hud,boats,reload-property,scholar,visit-again}`, `game/heroes/state` and `tests/architecture` pass (537 tests, 36 s). They cover each price, each purchase, free creatures, a full army, and most reloads. Also run `summon-boat`, `secondary-skills`, `witch-hut`, `hero-levels`, `persistence` and `saved-games`, and the reload property test on more games than usual.
 
-The new behavior scenarios fill the gaps and pass before the change, so each is seen red by breaking the code it covers. The prices of the spell book, the University and the boat are constants in the code, so only the dwelling can be tested with a changed price. Old saves are unit tests on `combineSlices`, as in 9.5.1.
+The new behavior scenarios fill the gaps. They passed before the change, so each was seen red by breaking the code it covers. In the old dwelling recruit's test the hero who recruits isn't the scenario's first, or it would pass without the `heroId` check. The prices of the spell book, the University and the boat are constants in the code, so only the dwelling can be tested with a changed price. Old saves are unit tests on `combineSlices`, as in 9.5.1.
 
 `tests/behavior/behavior.map-dwellings.test.js`
 
