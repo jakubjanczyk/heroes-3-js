@@ -1,20 +1,19 @@
+import { sameTile } from '../../engine/tile-utils.js'
 import { heroIdsOf, isAboard } from '../state/queries.js'
 import { weighCrossings } from './computer-boats.js'
-import { createDangerMap } from './computer-threats.js'
 import { byScore, reachesToday } from './computer-weighing.js'
 import { resourcesWorth } from './computer-worth.js'
 import { BOAT_COST } from './shipyard.js'
 import { canAfford } from './treasury.js'
 
-// The decision as it would be with the boat already there, for its enemies too.
+// The decision as it would be with the boat already there.
 function decisionWith(decision, boat) {
-  const { state, player, heroId, definitions, monoliths } = decision
-  const routesOf = (id, options) => decision.routesOf(id, { ...options, offeredBoats: [boat] })
+  const offeredBoatIdAt = (tile) => (sameTile(boat.tile, tile) ? boat.id : null)
+  const routesOf = (id, options) => decision.routesOf(id, { ...options, offeredBoatIdAt })
   return {
     ...decision,
     routesOf,
-    routes: routesOf(heroId),
-    dangerAt: createDangerMap({ state, player, heroId, routesOf, definitions, monoliths })
+    routes: routesOf(decision.heroId)
   }
 }
 
