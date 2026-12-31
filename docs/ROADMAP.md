@@ -1322,11 +1322,12 @@ In eleven parts. See `docs/notes/2026-12-26-boats.md`.
   - [x] 7.10.10b Scuttle Boat, aimed at an empty boat to sink it, and both boat spells at Expert from the Sea Captain's Hat
   - [x] 7.10.10c Water Walk: a hero walks over water until their next day, as long as they land the same day
   - [x] 7.10.10d No landing on a hole from a boat; a hero digging at sea is told to look on land
-- [ ] 7.10.11 Computer players sail (8.4), in four parts, see `docs/notes/2026-12-30-computer-players-sail.md`:
+- [ ] 7.10.11 Computer players sail (8.4), in five parts, see `docs/notes/2026-12-30-computer-players-sail.md`:
   - [x] 7.10.11a Sailing to what they know of: a computer hero boards an empty boat, sails and lands for a target it can't walk to
   - [x] 7.10.11b Exploring by sea: with nothing left to go to, a computer hero sails where it sees the most, boards a boat to do so when that shows more than its own side, and lands to explore the other shore
   - [ ] 7.10.11c Flagging the map's Shipyards and Lighthouses, and buying boats
   - [ ] 7.10.11d Danger from the sea: what an enemy can reach by boat, and fleeing or defending by boat
+  - [ ] 7.10.11e Skills and spells at sea: what Navigation is worth to a computer hero, casting Summon Boat and Water Walk, and the buyer's colour on a boat not sailed yet
 
 ---
 
@@ -1551,7 +1552,7 @@ In nineteen parts, the last five not built yet. See `docs/notes/2026-11-15-ai-de
 
 - [ ] 8.4.9 Hiring heroes: a computer player hires in its Taverns, at least one when it has none left and more while there is enough to gather, up to a limit; today one that loses its heroes never gets another
 - [ ] 8.4.10 Its heroes together: a computer hero puts on the better of two artifacts, and passes creatures and artifacts to its owner's stronger hero when they meet
-- [ ] 8.4.11 Spending on more than buildings and creatures: trading at the Marketplace for what a building lacks (7.16.1), a spell book and war machines for its main hero (5.11.6), upgrading creatures
+- [ ] 8.4.11 Spending on more than buildings and creatures: saving for a boat (7.10.11c), trading at the Marketplace for what a building lacks (7.16.1), a spell book and war machines for its main hero (5.11.6), upgrading creatures
 - [ ] 8.4.12 Going after the scenario's own goal (8.5.3), and guarding what would lose it the game
 - [ ] 8.4.13 Difficulty (9.2.4): how carefully it moves near enemies, how often it builds, how many heroes it hires and what it starts with; and its behaviour, Builder, Warrior or Explorer, rolled or set by the scenario. Only the wiki describes these, so check them again when planned
 
