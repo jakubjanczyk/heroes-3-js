@@ -102,6 +102,11 @@ const ARCHERS = { creature: 'ARCHER', min: 4, max: 7 }
 const GRIFFINS = { creature: 'GRIFFIN', min: 2, max: 3 }
 const A_MAGIC_CLASS = { ...gameDefinitions.heroClasses.KNIGHT, name: 'Cleric', kind: 'MAGIC' }
 
+const definitionsWithDearerHeroes = {
+  ...gameDefinitions,
+  tavern: { ...gameDefinitions.tavern, cost: { GOLD_PILE: 4000 } }
+}
+
 const withHeroes = (heroes) => ({ ...gameDefinitions, heroes })
 
 // Whitemoon's entrance is at (4, 3) and Greywater's at (12, 3); the hero starts away from both, so
@@ -545,6 +550,29 @@ describe('town tavern behavior', () => {
       await openTavernIn(reloaded.user)
 
       expect(readHeroesForHire()).toEqual(['Orrin', 'Valeska'])
+    })
+
+    test('given a hired hero when the page reloads then the tavern still offers the hero who took their place', async () => {
+      const scenario = aTavernScenario()
+      const eventLog = createMemoryEventLog()
+      const { user } = await setupApp(scenario, { eventLog })
+      await hireHeroInTown(user, 'Orrin')
+
+      const reloaded = await setupApp(scenario, { eventLog, random: HIGHEST_ROLLS })
+      await leaveTown(reloaded.user)
+      await openTavernIn(reloaded.user)
+
+      expect(readHeroesForHire()).toEqual(['Edric', 'Valeska'])
+    })
+
+    test('given a hero hired before the price changed when the page reloads then the gold is what was left after paying the old price', async () => {
+      const eventLog = createMemoryEventLog()
+      const { user } = await setupApp(aTavernScenario(), { eventLog })
+      await hireHeroInTown(user, 'Orrin')
+
+      await setupApp(aTavernScenario().withDefinitions(definitionsWithDearerHeroes), { eventLog })
+
+      expectResourceTotal('Gold', 7500)
     })
   })
 

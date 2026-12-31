@@ -62,6 +62,13 @@ export function nextPlayerInGame(players, index) {
   return players.colors.slice(index).find((color) => !players.vanquished.includes(color)) ?? null
 }
 
+function selectHero(players, { heroId, player = DEFAULT_PLAYER }) {
+  return {
+    ...players,
+    selectedHeroIds: { ...players.selectedHeroIds, [player]: heroId }
+  }
+}
+
 const playersSlice = {
   key: 'players',
   initial: ({ scenario }) => ({
@@ -75,10 +82,8 @@ const playersSlice = {
     standardVictory: scenario?.victoryCondition?.standardVictory !== false
   }),
   on: {
-    'fact.hero.selected': (players, { heroId, player = DEFAULT_PLAYER }) => ({
-      ...players,
-      selectedHeroIds: { ...players.selectedHeroIds, [player]: heroId }
-    }),
+    'fact.hero.selected': selectHero,
+    'fact.hero.hired': selectHero,
     'fact.player.turn.ended': (players, { player }) => ({
       ...players,
       activePlayer: nextPlayerInGame(players, players.colors.indexOf(player) + 1)
