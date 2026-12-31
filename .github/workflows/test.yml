@@ -16,7 +16,10 @@ jobs:
   lint:
     runs-on: ubuntu-latest
     steps:
+      # The commit before this one (for a PR, `main`) is what the check for new test comments compares with.
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
 
       - uses: actions/setup-node@v4
         with:
@@ -28,6 +31,8 @@ jobs:
 
       - name: Lint
         run: npm run lint
+        env:
+          LINT_BASE: HEAD^1
 
   test-part:
     name: test (${{ matrix.part }}/4)
