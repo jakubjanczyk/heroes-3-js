@@ -7,14 +7,14 @@ import {
   heroOwner,
   heroTile,
   isRemoved,
-  isTileExplored,
-  unexploredTilesInSight
+  isTileExplored
 } from '../state/queries.js'
 import { hasFullBackpack } from './artifacts.js'
 import { weighCrossings } from './computer-boats.js'
 import { computerChoiceAt } from './computer-choices.js'
+import { emptyExploredTiles, placesToExplore, revealWorth } from './computer-exploring.js'
 import { GRAIL_SPOT, grailSpotFor, isObelisk, isObeliskWorthVisiting } from './computer-grail.js'
-import { monolithsToExplore, tripsToday, weighMonoliths } from './computer-monoliths.js'
+import { tripsToday, weighMonoliths } from './computer-monoliths.js'
 import { dwellingRecruitCount, stacksLedOutOfTown } from './computer-recruiting.js'
 import { canBeat, heroStrength, outmatches, withWalls } from './computer-strength.js'
 import { createDangerMap } from './computer-threats.js'
@@ -47,7 +47,6 @@ import {
   MOVEMENT_INTERACTION_KIND_TREASURE_CHEST_OPEN
 } from './interaction-kinds.js'
 import { getArmyStrength } from './monster-stacks.js'
-import { heroSightRadius } from './state/fog.js'
 import { heroById } from './state/hero-details.js'
 import {
   dwellingGuardsAgainst,
@@ -232,35 +231,6 @@ const isWorthGoingTo = {
   [MOVEMENT_INTERACTION_KIND_BONUS_OBJECT_VISIT]: gainsFromVisit
 }
 
-function emptyExploredTiles({ state, player, map, isEmpty }) {
-  const tiles = []
-  for (let y = 0; y < map.height; y += 1) {
-    for (let x = 0; x < map.width; x += 1) {
-      const tile = { x, y }
-      if (isTileExplored(state, player, tile) && map.isPassable(tile) && isEmpty(tile)) {
-        tiles.push(tile)
-      }
-    }
-  }
-  return tiles
-}
-
-// A hero only walks on tiles its owner has explored, so it explores from those that would show
-// it some it hasn't.
-function explorationTiles(where) {
-  return emptyExploredTiles(where)
-    .map((tile) => ({
-      tile,
-      reveals: unexploredTilesInSight(where.state, where.player, tile, where.sightRadius)
-    }))
-    .filter(({ reveals }) => reveals > 0)
-}
-
-// Squared, so that a long walk revealing much beats creeping a tile at a time.
-function revealWorth({ reveals }) {
-  return reveals ** 2
-}
-
 // A hero standing in a town is attacked with the town.
 function enemyHeroTargets({ state, player, heroId, definitions }) {
   const hero = heroById(state, heroId)
@@ -392,7 +362,7 @@ function openTargets({ state, heroId, player, targets, definitions, treasury, ro
 }
 
 function bestTarget(decision, targets) {
-  const { state, player, map, routes, hero, definitions } = decision
+  const { hero, definitions } = decision
   const weighing = {
     worthOf: createTargetWorth(decision).worthOf,
     risk: heroRisk(hero, definitions)
@@ -402,19 +372,9 @@ function bestTarget(decision, targets) {
     [weighMonoliths, weighCrossings].flatMap((weigh) =>
       weigh(decision, { ...weighing, openTargets: open, scoreToBeat })
     )
-  const exploration = () => [
-    ...explorationTiles({
-      state,
-      player,
-      map,
-      isEmpty: routes.isEmpty,
-      sightRadius: heroSightRadius(hero)
-    }),
-    ...monolithsToExplore(decision)
-  ]
   return (
     goTo(decision, open, { ...weighing, tripsBeating }) ??
-    goTo(decision, exploration(), { worthOf: revealWorth })
+    goTo(decision, placesToExplore(decision), { worthOf: revealWorth })
   )
 }
 
