@@ -122,6 +122,33 @@ async function expectFortArtwork(fort) {
 }
 
 test.describe('town', () => {
+  test('leaving Rampart restores the map and reuses the picture until a minute away', async ({
+    page,
+    startGame
+  }) => {
+    await page.clock.install()
+    const press = await visitFortifiedTown(startGame, 'RAMPART')
+    const town = page.getByRole('dialog', { name: 'Town', exact: true })
+    const picture = town.getByRole('group', { name: 'Town picture' })
+    const leave = town.getByRole('button', { name: 'Leave town' })
+    const original = await picture.elementHandle()
+    await press(leave)
+    await expect(town).toBeHidden()
+    expect(await original.evaluate((node) => node.isConnected)).toBe(true)
+
+    await page.locator('#town-list button').first().dblclick()
+    await expect(picture).toBeVisible()
+    expect(await picture.evaluate((node, previous) => node === previous, original)).toBe(true)
+    await page.clock.fastForward(61_000)
+    await expect(picture).toBeVisible()
+
+    await press(leave)
+    await page.clock.fastForward(61_000)
+    expect(await original.evaluate((node) => node.isConnected)).toBe(false)
+    await page.locator('#town-list button').first().dblclick()
+    await expect(picture.getByRole('button', { name: 'Fort', exact: true })).toBeVisible()
+  })
+
   for (const type of ['CASTLE', 'RAMPART']) {
     test(`only the owned ${type} landscape loads before entering town`, async ({
       page,

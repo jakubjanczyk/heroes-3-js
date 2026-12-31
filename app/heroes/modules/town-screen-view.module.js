@@ -32,6 +32,7 @@ import { rampartBuilding, rampartGround } from '../presentation/rampart-landscap
 import { townArt } from '../presentation/town-art.js'
 import { renderTownList } from '../presentation/town-list.js'
 
+const TOWN_CACHE_MS = 60_000
 const NO_ARMY = []
 const SVG_NS = 'http://www.w3.org/2000/svg'
 // The size of a town picture, which the town's `picture` data places buildings on.
@@ -76,7 +77,8 @@ export const registerTownScreenViewModule = defineModule(
     let shownTownId = null
     let creatureWindows = { garrison: [], hero: [] }
     let pictureBuildings = new Map()
-    const scenes = new Map()
+    let cachedTown = null
+    let evictionTimer
     const layouts = new WeakMap()
     let buildingPopup = null
     let upgrades = { garrison: [], hero: [] }
@@ -294,18 +296,15 @@ export const registerTownScreenViewModule = defineModule(
       return houses
     }
 
-    function landscapeScene(type, art) {
-      if (scenes.has(type)) return scenes.get(type)
-      const scene = townLandscapePicture(document, type, art.backdropName)
-      scenes.set(type, scene)
-      return scene
-    }
-
     function mountPicture(view, townType, drawBuilding, art, picture) {
       if (view.dataset.townType !== townType) {
         view.dataset.townType = townType
         view.classList.toggle('has-landscape', Boolean(drawBuilding))
-        view.replaceChildren(drawBuilding ? landscapeScene(townType, art) : createPicture(art))
+        view.replaceChildren(
+          drawBuilding
+            ? townLandscapePicture(document, townType, art.backdropName)
+            : createPicture(art)
+        )
       }
       if (!drawBuilding) {
         view
@@ -446,6 +445,47 @@ export const registerTownScreenViewModule = defineModule(
       showTown(town)
     }
 
+    function discardCachedTown() {
+      clearTimeout(evictionTimer)
+      cachedTown?.screen.remove()
+      cachedTown = null
+    }
+
+    function openTownScreen(entityId) {
+      if (cachedTown && cachedTown.entityId === entityId) {
+        clearTimeout(evictionTimer)
+        const element = cachedTown.screen
+        cachedTown = null
+        element.className = 'town-screen'
+        element.removeAttribute('inert')
+        element.removeAttribute('aria-hidden')
+        return element
+      }
+      discardCachedTown()
+      const element = document
+        .getElementById('town-screen-template')
+        .content.firstElementChild.cloneNode(true)
+      gameShell.append(element)
+      return element
+    }
+
+    function cacheTownScreen() {
+      if (
+        document.hidden ||
+        !townScreen.querySelector('.has-landscape') ||
+        townScreen.querySelector('[role="dialog"], [role="alertdialog"]')
+      ) {
+        townScreen.remove()
+        return
+      }
+      showStatus('')
+      townScreen.setAttribute('inert', '')
+      townScreen.setAttribute('aria-hidden', 'true')
+      townScreen.className = 'town-screen--cached'
+      cachedTown = { entityId: shownTownId, screen: townScreen }
+      evictionTimer = setTimeout(discardCachedTown, TOWN_CACHE_MS)
+    }
+
     function showTown({
       entityId,
       name,
@@ -468,10 +508,7 @@ export const registerTownScreenViewModule = defineModule(
       shownVisitingHero = visitingHero
       closeStackDialogIfChanged()
       if (!townScreen) {
-        townScreen = document
-          .getElementById('town-screen-template')
-          .content.firstElementChild.cloneNode(true)
-        gameShell.append(townScreen)
+        townScreen = openTownScreen(entityId)
         rearranging = createArmyRearranging({
           document,
           container: townScreen,
@@ -519,8 +556,7 @@ export const registerTownScreenViewModule = defineModule(
       closeCreatureWindow()
       closeBuildingPopup()
       closeStackDialog()
-      for (const scene of scenes.values()) scene.remove()
-      townScreen.remove()
+      cacheTownScreen()
       townScreen = null
       rearranging = null
       isVisitingHeroFramed = false
@@ -536,6 +572,13 @@ export const registerTownScreenViewModule = defineModule(
         { type: APP_FACT_TOWN_LEFT, handler: closeTown }
       ],
       domSubscriptions: [
+        {
+          target: document,
+          type: 'visibilitychange',
+          handler: () => {
+            if (document.hidden) discardCachedTown()
+          }
+        },
         {
           target: gameShell,
           type: 'pointerdown',
@@ -684,7 +727,7 @@ export const registerTownScreenViewModule = defineModule(
         clearPendingTown()
         landscape?.dispose()
         highlands?.dispose()
-        scenes.clear()
+        discardCachedTown()
         closeStackDialog()
         townScreen?.remove()
         townScreen = null
