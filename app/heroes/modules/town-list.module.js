@@ -18,6 +18,7 @@ import {
   APP_UI_NEXT_TOWN_REQUESTED,
   APP_UI_TOWN_SELECTED
 } from '../events.js'
+import { prepareCastle, prepareRampart } from '../gradients/castle.js'
 import { markSelectedTown, renderTownList } from '../presentation/town-list.js'
 
 // Registered after the info box, which shows the hero when the game starts.
@@ -35,8 +36,13 @@ export const registerTownListModule = defineModule(
         return
       }
 
+      const ids = viewingPlayersTownIds(state.get())
+      const factions = new Set(ids.map((id) => townsById.get(id)?.type))
+      if (factions.has('CASTLE')) prepareCastle(env.document)
+      if (factions.has('RAMPART')) prepareRampart(env.document)
+
       renderTownList(townList, env.document, {
-        towns: viewingPlayersTownIds(state.get()).map((entityId) => ({
+        towns: ids.map((entityId) => ({
           entityId,
           name: getTownName({ entity: townsById.get(entityId), definitions }),
           builtToday: hasBuiltToday(state.get(), entityId)

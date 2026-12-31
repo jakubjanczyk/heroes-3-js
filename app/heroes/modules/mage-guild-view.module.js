@@ -76,6 +76,11 @@ export const registerMageGuildViewModule = defineModule(
       view.setAttribute('aria-label', name)
       view.classList.toggle('castle-view', Boolean(className))
       if (className) return view.replaceChildren()
+      if (townType === 'RAMPART' && document.defaultView.Worker) {
+        const valley = document.createElement('span')
+        valley.dataset.rampartArt = 'LAND'
+        return view.replaceChildren(valley)
+      }
       view.innerHTML = `<svg viewBox="0 0 138 198" preserveAspectRatio="xMidYMid slice">${art()}</svg>`
     }
 

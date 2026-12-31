@@ -5,6 +5,7 @@ import { join } from 'node:path'
 import { expect, test } from 'vitest'
 import { creatures } from '../../app/heroes/presentation/creatures/index.js'
 import { checkArt } from './art-check.mjs'
+import { decodePieceToRgba } from './optimize-packs.mjs'
 import { encodeStops, readDrawing } from './stops.mjs'
 import { bounds } from './units/sheet.mjs'
 
@@ -141,4 +142,22 @@ test('each Hall and Fort level has a distinct shortcut', () => {
   const icons = readDrawing('units').filter(({ id }) => /^(HALL|FORT)_/.test(id))
   expect(icons).toHaveLength(7)
   expect(new Set(icons.map(({ bytes }) => bytes.toString('base64'))).size).toBe(7)
+})
+
+test('Rampart portraits have no pale fringe against transparent pixels', () => {
+  const units = readDrawing('units')
+  for (const { id, faction } of creatures) {
+    if (faction !== 'RAMPART') continue
+    const portrait = units.find((p) => p.id === id && p.pose === 'portrait')
+    const { w, h, rgba } = decodePieceToRgba(portrait, portrait.bytes)
+    const neighbours = [-w, -1, 1, w]
+    let palePixels = 0
+    for (let i = 0; i < w * h; i++) {
+      const offset = 4 * i
+      if (!rgba[offset + 3] || Math.min(rgba[offset], rgba[offset + 1], rgba[offset + 2]) <= 150)
+        continue
+      if (neighbours.some((d) => !rgba[4 * (i + d) + 3])) palePixels++
+    }
+    expect(palePixels, id).toBe(0)
+  }
 })
