@@ -4,6 +4,25 @@ import { createMap } from './map.js'
 import { findPath, findPaths } from './pathfinding.js'
 
 describe('pathfinding', () => {
+  test('with fixed step costs a detour never expands a tile reached more cheaply', () => {
+    const map = createMap({ width: 5, height: 1, tiles: [0, 0, 0, 1, 0] })
+    let stepsFromMiddle = 0
+
+    const path = findPath({
+      map,
+      fromTile: { x: 0, y: 0 },
+      toTile: { x: 4, y: 0 },
+      fixedStepCosts: true,
+      getStepCost: (from, to) => {
+        if (from.x === 1 && to.x === 2 && to.y === 0) stepsFromMiddle += 1
+        return 1
+      }
+    })
+
+    expect(path).toBeNull()
+    expect(stepsFromMiddle).toBe(1)
+  })
+
   test('returns direct path for adjacent passable tile', () => {
     const map = createMap({
       width: 2,

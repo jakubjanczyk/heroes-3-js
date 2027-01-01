@@ -129,6 +129,7 @@ export function createMovementSystem({
       crossing !== null && routeCost <= crossing.points && crossing.isOver(tile)
     const canWalkOn = (tile) => canStandOn(tile) && !isTakenByOther(tile, hero)
     return {
+      fixedStepCosts: crossing === null,
       fromTile: hero.tile,
       map,
       canEndOn,

@@ -122,6 +122,26 @@ async function expectFortArtwork(fort) {
 }
 
 test.describe('town', () => {
+  test('the checkmark targets Leave town on the first visit and after reopening', async ({
+    page,
+    startGame
+  }) => {
+    const press = await visitFortifiedTown(startGame, 'CASTLE')
+    const leave = page.getByRole('button', { name: 'Leave town' })
+    for (let visit = 0; visit < 2; visit += 1) {
+      if (visit) await page.keyboard.press('Space')
+      await expect(leave).toBeVisible()
+      expect(
+        await leave.evaluate((button) => {
+          const { x, y, width, height } = button.getBoundingClientRect()
+          return document.elementFromPoint(x + width / 2, y + height / 2) === button
+        })
+      ).toBe(true)
+      await press(leave)
+      await expect(leave).toBeHidden()
+    }
+  })
+
   test('leaving Rampart restores the map and reuses the picture until a minute away', async ({
     page,
     startGame

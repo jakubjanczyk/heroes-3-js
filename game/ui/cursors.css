@@ -9,184 +9,184 @@ body {
 button {
   cursor: inherit;
 }
-.viewport[data-cursor="hero"] {
+.map-input[data-cursor="hero"] {
   cursor:
     url("../../assets/cursors/hero.png") 16 16,
     pointer;
 }
-.viewport[data-cursor="dimension-door"] {
+.map-input[data-cursor="dimension-door"] {
   cursor:
     url("../../assets/cursors/dimension-door.png") 16 16,
     pointer;
 }
-.viewport[data-cursor="scuttle"] {
+.map-input[data-cursor="scuttle"] {
   cursor:
     url("../../assets/cursors/scuttle.png") 16 16,
     pointer;
 }
-.viewport[data-cursor="move"] {
+.map-input[data-cursor="move"] {
   cursor:
     url("../../assets/cursors/move.png") 16 16,
     pointer;
 }
-.viewport[data-cursor="move-2"] {
+.map-input[data-cursor="move-2"] {
   cursor:
     url("../../assets/cursors/move-2.png") 16 16,
     pointer;
 }
-.viewport[data-cursor="move-3"] {
+.map-input[data-cursor="move-3"] {
   cursor:
     url("../../assets/cursors/move-3.png") 16 16,
     pointer;
 }
-.viewport[data-cursor="move-4"] {
+.map-input[data-cursor="move-4"] {
   cursor:
     url("../../assets/cursors/move-4.png") 16 16,
     pointer;
 }
-.viewport[data-cursor="attack"] {
+.map-input[data-cursor="attack"] {
   cursor:
     url("../../assets/cursors/attack.png") 16 16,
     pointer;
 }
-.viewport[data-cursor="attack-2"] {
+.map-input[data-cursor="attack-2"] {
   cursor:
     url("../../assets/cursors/attack-2.png") 16 16,
     pointer;
 }
-.viewport[data-cursor="attack-3"] {
+.map-input[data-cursor="attack-3"] {
   cursor:
     url("../../assets/cursors/attack-3.png") 16 16,
     pointer;
 }
-.viewport[data-cursor="attack-4"] {
+.map-input[data-cursor="attack-4"] {
   cursor:
     url("../../assets/cursors/attack-4.png") 16 16,
     pointer;
 }
-.viewport[data-cursor="castle"] {
+.map-input[data-cursor="castle"] {
   cursor:
     url("../../assets/cursors/castle.png") 16 16,
     pointer;
 }
-.viewport[data-cursor="visit"] {
+.map-input[data-cursor="visit"] {
   cursor:
     url("../../assets/cursors/visit.png") 16 16,
     pointer;
 }
-.viewport[data-cursor="visit-2"] {
+.map-input[data-cursor="visit-2"] {
   cursor:
     url("../../assets/cursors/visit-2.png") 16 16,
     pointer;
 }
-.viewport[data-cursor="visit-3"] {
+.map-input[data-cursor="visit-3"] {
   cursor:
     url("../../assets/cursors/visit-3.png") 16 16,
     pointer;
 }
-.viewport[data-cursor="visit-4"] {
+.map-input[data-cursor="visit-4"] {
   cursor:
     url("../../assets/cursors/visit-4.png") 16 16,
     pointer;
 }
-.viewport[data-cursor="exchange"] {
+.map-input[data-cursor="exchange"] {
   cursor:
     url("../../assets/cursors/exchange.png") 16 16,
     pointer;
 }
-.viewport[data-cursor="exchange-2"] {
+.map-input[data-cursor="exchange-2"] {
   cursor:
     url("../../assets/cursors/exchange-2.png") 16 16,
     pointer;
 }
-.viewport[data-cursor="exchange-3"] {
+.map-input[data-cursor="exchange-3"] {
   cursor:
     url("../../assets/cursors/exchange-3.png") 16 16,
     pointer;
 }
-.viewport[data-cursor="exchange-4"] {
+.map-input[data-cursor="exchange-4"] {
   cursor:
     url("../../assets/cursors/exchange-4.png") 16 16,
     pointer;
 }
-.viewport[data-cursor="sail"] {
+.map-input[data-cursor="sail"] {
   cursor:
     url("../../assets/cursors/sail.png") 16 16,
     pointer;
 }
-.viewport[data-cursor="sail-2"] {
+.map-input[data-cursor="sail-2"] {
   cursor:
     url("../../assets/cursors/sail-2.png") 16 16,
     pointer;
 }
-.viewport[data-cursor="sail-3"] {
+.map-input[data-cursor="sail-3"] {
   cursor:
     url("../../assets/cursors/sail-3.png") 16 16,
     pointer;
 }
-.viewport[data-cursor="sail-4"] {
+.map-input[data-cursor="sail-4"] {
   cursor:
     url("../../assets/cursors/sail-4.png") 16 16,
     pointer;
 }
-.viewport[data-cursor="land"] {
+.map-input[data-cursor="land"] {
   cursor:
     url("../../assets/cursors/land.png") 16 16,
     pointer;
 }
-.viewport[data-cursor="land-2"] {
+.map-input[data-cursor="land-2"] {
   cursor:
     url("../../assets/cursors/land-2.png") 16 16,
     pointer;
 }
-.viewport[data-cursor="land-3"] {
+.map-input[data-cursor="land-3"] {
   cursor:
     url("../../assets/cursors/land-3.png") 16 16,
     pointer;
 }
-.viewport[data-cursor="land-4"] {
+.map-input[data-cursor="land-4"] {
   cursor:
     url("../../assets/cursors/land-4.png") 16 16,
     pointer;
 }
 
 /* While the map scrolls from its edge: an arrow pointing the way it scrolls, its tip the hotspot. */
-.viewport[data-cursor="scroll-n"] {
+.map-input[data-cursor="scroll-n"] {
   cursor:
     url("../../assets/cursors/scroll-n.png") 16 0,
     move;
 }
-.viewport[data-cursor="scroll-ne"] {
+.map-input[data-cursor="scroll-ne"] {
   cursor:
     url("../../assets/cursors/scroll-ne.png") 31 0,
     move;
 }
-.viewport[data-cursor="scroll-e"] {
+.map-input[data-cursor="scroll-e"] {
   cursor:
     url("../../assets/cursors/scroll-e.png") 31 16,
     move;
 }
-.viewport[data-cursor="scroll-se"] {
+.map-input[data-cursor="scroll-se"] {
   cursor:
     url("../../assets/cursors/scroll-se.png") 31 31,
     move;
 }
-.viewport[data-cursor="scroll-s"] {
+.map-input[data-cursor="scroll-s"] {
   cursor:
     url("../../assets/cursors/scroll-s.png") 16 31,
     move;
 }
-.viewport[data-cursor="scroll-sw"] {
+.map-input[data-cursor="scroll-sw"] {
   cursor:
     url("../../assets/cursors/scroll-sw.png") 0 31,
     move;
 }
-.viewport[data-cursor="scroll-w"] {
+.map-input[data-cursor="scroll-w"] {
   cursor:
     url("../../assets/cursors/scroll-w.png") 0 16,
     move;
 }
-.viewport[data-cursor="scroll-nw"] {
+.map-input[data-cursor="scroll-nw"] {
   cursor:
     url("../../assets/cursors/scroll-nw.png") 0 0,
     move;

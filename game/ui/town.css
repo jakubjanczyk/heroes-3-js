@@ -556,6 +556,7 @@
 }
 
 .town-panel__leave-check {
+  pointer-events: none;
   inline-size: 70%;
   fill: none;
   stroke: var(--trim-gold);
