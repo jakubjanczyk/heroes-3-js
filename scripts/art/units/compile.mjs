@@ -6,6 +6,7 @@ import { courtyard, courtyardPalette } from '../../../art-source/castle/courtyar
 import { campfire, campfirePalette } from '../../../art-source/objects/campfire.mjs'
 import landmarks from '../../../art-source/objects/landmarks.mjs'
 import { lighthouse, lighthousePalette } from '../../../art-source/objects/lighthouse.mjs'
+import { boxPalette, pandorasBox } from '../../../art-source/objects/pandoras-box.mjs'
 import { palette as iconPalette, townIcons } from '../../../art-source/objects/town-icons.mjs'
 import {
   leanTo,
@@ -152,6 +153,7 @@ function compile(directory, selected) {
         prop('SAILS', landmarks.sails, 40, 40, landmarks.palette),
         prop('MAP_LIGHTHOUSE', lighthouse, 44, 110, lighthousePalette),
         prop('LEAN_TO', leanTo, 64, 32, waysidePalette),
+        prop('PANDORAS_BOX', pandorasBox, 32, 32, boxPalette),
         prop('SWAN_POND', swanPond, 64, 32, waysidePalette),
         prop('FIRE', campfire, 28, 28, campfirePalette),
         ...Object.entries(grassArt).map(([id, art]) =>
