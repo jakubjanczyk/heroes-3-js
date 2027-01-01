@@ -78,6 +78,7 @@ export function renderTerrainLayer({ container, map, createElement }) {
     const tileEl = makeElement('div')
     tileEl.className = terrainName ? `terrain-tile terrain-tile--${terrainName}` : 'terrain-tile'
     tileEl.style.transform = `translate(${topLeft.x}px, ${topLeft.y}px)`
+    setStyleVar(tileEl, '--terrain-offset', `${-topLeft.x}px ${-topLeft.y}px`)
     setTileSpan(tileEl, map, x, y, width, height)
     if (width > 1 || height > 1) tileEl.classList.add('terrain-run')
     container.appendChild(tileEl)
