@@ -88,3 +88,74 @@ That a hire is paid once after a reload is already tested there ("the hired hero
 Without a test of their own: gold kept for a building isn't spent on a hero, and no window opens.
 
 **Recording**: on a small map made for it, a blue town in the player's sight where a hero appears and walks to a pile.
+
+## 8.4.9b Hiring to defend, and where to hire
+
+Agreed on 2027-01-01. Today a computer player whose town an enemy hero can take, with none of its own heroes near enough, leaves the town to them even with gold for a hero and creatures for hire. And it hires in the first free town of its list, even where the new hero has to flee at once.
+
+### The rules, as checked
+
+| Rule | Sources |
+| --- | --- |
+| At most 3 heroes on Normal, so nobody is hired to defend beyond that | the wiki's Difficulty level page (raw), read again for this part, and the engine's AI settings |
+| A computer player hires a hero to defend a town an enemy hero can reach by the next turn, in that town's own Tavern, when the hero would hold it and its defenders don't, and the hero stays in the town | the engine's AI only |
+| Being strong enough to hold: above the enemy's strength by a tenth | the engine's AI settings; the same margin as 8.4.7 |
+| The hire comes before its other spending, from all its gold | the engine's AI only |
+| A hero who would hold a threatened town is hired before a better one elsewhere | the engine's AI only |
+
+The wiki says nothing of when the original's computer players hire to defend, only that a Builder "will act more in defense". The engine's AI isn't the original's.
+
+Where we differ from the engine:
+
+- It compares the hired hero's own army with the enemy. We count what really defends: the hero's army, the garrison beside it, the creatures the hero can recruit there that day, and the walls, as 8.4.7 does for a hero who goes back.
+- It ignores an enemy hero worth less than 1250 (half a hero's price) who comes only next turn. We don't: such a hero still takes an empty town.
+- At the limit it dismisses a weak hero to hire a stronger one. Left for later.
+
+### Decisions
+
+- **When to defend**: once the player's heroes have moved, before its turn ends. By then a hero who could go back has done so, or the enemy has been beaten. A town counts when an enemy hero on an explored tile can take it next turn (the danger of 8.4.7), nobody stands at its entrance, it has a Tavern and its garrison with the walls wouldn't hold.
+- **Who**: of the two heroes for hire, the one with whom the town is strongest, if the town then holds by the margin. If neither would, nobody is hired.
+- **The gold**: all the player has, also what it was saving for a building, for the price and then the recruits.
+- **After the hire**: the hero plays its turn as any other: it recruits, finds the town threatened and stays (`defendTown`). Next day it stays as long as the threat does.
+- **Where to hire otherwise** (no hero left, or enough to gather): first a threatened town the hero would hold; then a town no enemy hero can reach next turn, the one with the most things to gather nearer to it than to the player's other towns; then any other. Ties: the first in the list. A player with no hero still hires in a threatened town when it has no other: the hero can walk away from it.
+- "Nearer" is counted in tiles as the crow flies, not by the route, as the engine has its own map of this and a wrong guess costs little.
+
+### Left for later
+
+- Dismissing a weak hero to hire a stronger one; counting the town's own growth on the next day.
+- The limits by difficulty and for the whole map (8.4.13); casting Town Portal to get back to a town (8.4.14); passing creatures to the hired hero (8.4.10).
+
+### Refactor first
+
+Its own commit at the start of the PR, covered by `behavior.town-tavern.test.js`, `behavior.hero-in-tavern.test.js` and `behavior.computer-threats.test.js`:
+
+- `heroAsHired` and `refilledSpellPoints` (`app/heroes/modules/tavern.module.js:124` and `:136`) move to a pure function in `game/heroes/`, so the computer weighs a hero for hire as the hero will be: a returning one with the level, skills and artifacts they left with.
+- `garrisonStrength` (`game/heroes/computer-heroes.js:278`, private) moves beside `strengthInTown` (`game/heroes/computer-weighing.js:67`), so going back and hiring ask the same question.
+
+### The build
+
+- **`game/heroes/computer-threats.js`**: `threatenedTownIds` keeps only which towns are in danger; a version that gives each town's danger (the strongest enemy's strength) is needed, and the first can be built on it.
+- **`game/heroes/computer-hiring.js`**: `decideTownToHireIn` (38) and `strongestHeroSlot` (56) become one decision giving `{ townId, slot }`, for a defence and for the other hires. `strengthInTown` takes the hired hero, with the town's garrison after `decideTownRecruits` (`computer-recruiting.js:24`) for what is left of the gold after the price. `MAX_HEROES` and the rule on gathering stay.
+- **`app/heroes/modules/computer-players.module.js`**: `playNextMove` (304) tries a defence after its loop, before `APP_COMMAND_END_TURN_REQUESTED`; after a hire it puts the new hero in `turn.heroIds`, empties `turn.kept` and goes on playing. `hireHero` (409) asks for the week's heroes first (`APP_COMMAND_TAVERN_OFFER_REQUESTED`), then decides the town and the hero together. The danger is worked out again only when the player has the price, fewer than three heroes and a free town with a Tavern.
+- **Events**: none new, and no new saved fact. A reload decides again from the saved state; a hired defender stands at the entrance, so the town isn't tried twice.
+- The map, flags, minimap and attacks on a town with a hero in it need no change.
+
+### Tests
+
+`tests/behavior/behavior.computer-hiring.test.js`, in two new `describe` groups. Helpers: `aHiringScenario`, `blueHeroes` and `piles` there; the enemy's reach and the `WEAKLING` army (60 each) as in `behavior.computer-threats.test.js:20-70`, moved to a shared file if both need them; a hero for hire gets their army with `startingArmy`, as the test with two heroes for hire does. `expectHeroAt` with the id `hired-hero-N` shows who stands in the town. The scenarios of `behavior.computer-threats.test.js` have no Tavern built, so nobody is hired in them.
+
+Defending a town
+
+- given a red hero who could take blue's town and a blue hero too far away to defend it when blue's turn comes then it hires a hero who stays in the town
+- given a hero for hire who holds the town only with `<help>` when blue's turn comes then it hires them: the garrison; the creatures it can recruit there
+- given `<reason>` when blue's turn comes then it hires nobody to defend its town: no hero for hire would hold it; its own hero gets back in time; it has three heroes
+- given blue is saving its gold for a building when a red hero threatens its town then it spends it on a defender
+
+Choosing the town
+
+- given a town a red hero could take and one out of reach when blue has no hero then it hires in the one out of reach
+- given two towns out of reach when blue hires then the hero comes to the one with more to gather nearby
+
+Already covered: a hero in a threatened town stays and one who can get back does (`behavior.computer-threats.test.js`, "defending towns"); the player fighting a hero in a town (`behavior.computer-town-attacks.test.js`).
+
+**Recording**: on a small map made for it, the player's hero ends the day near a blue town, and a hero appears in its entrance and stays.
