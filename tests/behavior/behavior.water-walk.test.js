@@ -37,18 +37,14 @@ import {
   aScenario,
   aSpellDefinition
 } from './builders.js'
-
-const aLastingSpell = (name) =>
-  aSpellDefinition().withName(name).withKind('adventure').describedAs(`${name} description.`)
+import { WATER_WALK } from './water-walk.fixtures.js'
 
 const spells = {
-  WATER_WALK: aLastingSpell('Water Walk')
-    .withLevel(4)
-    .withSchools(['WATER'])
-    .withCosts([12, 8, 8, 8])
-    .withWaterWalk({ penalty: [40, 40, 20, 0] })
-    .build(),
-  FLY: aLastingSpell('Fly')
+  WATER_WALK,
+  FLY: aSpellDefinition()
+    .withName('Fly')
+    .withKind('adventure')
+    .describedAs('Fly description.')
     .withLevel(5)
     .withSchools(['AIR'])
     .withCosts([20, 15, 15, 15])

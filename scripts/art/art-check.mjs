@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs'
 import { sites, sizes } from '../../app/heroes/presentation/castle-sites.js'
 import { layout as highlands } from '../../app/heroes/presentation/rampart-sites.js'
 import { townIcons } from '../../art-source/objects/town-icons.mjs'
+import { grassSizes } from '../../art-source/terrain/grass.mjs'
 import { readDrawing } from './stops.mjs'
 
 export const plots = {
@@ -20,6 +21,7 @@ export const props = {
   LEAN_TO: [64, 32],
   SWAN_POND: [64, 32],
   FIRE: [28, 28],
+  ...grassSizes,
   COURT: [132, 96]
 }
 

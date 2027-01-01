@@ -12,6 +12,11 @@ import {
   swanPond,
   palette as waysidePalette
 } from '../../../art-source/objects/wayside.mjs'
+import {
+  grassArt,
+  palette as grassPalette,
+  grassSizes
+} from '../../../art-source/terrain/grass.mjs'
 import { meadow } from '../../rampart/meadow.mjs'
 import { encodeStops, readDrawing, writeDrawing } from '../stops.mjs'
 import { shadeCastle } from './colours.mjs'
@@ -149,6 +154,9 @@ function compile(directory, selected) {
         prop('LEAN_TO', leanTo, 64, 32, waysidePalette),
         prop('SWAN_POND', swanPond, 64, 32, waysidePalette),
         prop('FIRE', campfire, 28, 28, campfirePalette),
+        ...Object.entries(grassArt).map(([id, art]) =>
+          prop(id, art, ...grassSizes[id], grassPalette)
+        ),
         prop('COURT', courtyard, 132, 96, courtyardPalette),
         ...shortcutDrawings()
       ]

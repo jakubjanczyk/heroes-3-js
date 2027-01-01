@@ -11,12 +11,8 @@ import {
   isTileExplored
 } from '../state/queries.js'
 import { hasFullBackpack } from './artifacts.js'
-import {
-  bestExplorationInNewBoat,
-  bestTripWorthABoat,
-  moveToNewBoat
-} from './computer-boat-buying.js'
-import { bestTripInSummonedBoat, moveToSummonedBoat } from './computer-boat-summoning.js'
+import { bestExplorationInNewBoat, bestTripWorthABoat } from './computer-boat-buying.js'
+import { bestTripInSummonedBoat } from './computer-boat-summoning.js'
 import { emptyBoats, weighCrossings } from './computer-boats.js'
 import { computerChoiceAt } from './computer-choices.js'
 import { emptyExploredTiles, placesToExplore, revealWorth } from './computer-exploring.js'
@@ -25,6 +21,7 @@ import { tripsToday, weighMonoliths } from './computer-monoliths.js'
 import { dwellingRecruitCount, stacksLedOutOfTown } from './computer-recruiting.js'
 import { canBeat, heroStrength, outmatches, withWalls } from './computer-strength.js'
 import { createDangerMap } from './computer-threats.js'
+import { bestTripOverWater } from './computer-water-walk.js'
 import {
   byScore,
   isSafeAt,
@@ -401,6 +398,7 @@ function bestPlaceToExplore(decision) {
       worthOf: revealWorth,
       tripsBeating: (scoreToBeat) => weighCrossings(decision, { ...weighing, scoreToBeat })
     }) ??
+    bestTripOverWater(decision, weighing) ??
     bestTripInSummonedBoat(decision, weighing) ??
     bestExplorationInNewBoat(decision, weighing)
   )
@@ -420,6 +418,7 @@ function bestTarget(decision, targets) {
     )
   return (
     goTo(decision, open, { ...weighing, tripsBeating }) ??
+    bestTripOverWater(decision, weighing) ??
     bestTripInSummonedBoat(decision, weighing) ??
     bestTripWorthABoat(decision, weighing) ??
     bestPlaceToExplore(decision)
@@ -480,11 +479,8 @@ export function decideComputerHeroMove({
     return digOrWait(decision)
   }
   const nearest = safety ?? bestTarget(decision, targets)
-  if (nearest?.casts) {
-    return moveToSummonedBoat(decision, nearest)
-  }
-  if (nearest?.buysBoatAt) {
-    return moveToNewBoat(decision, nearest)
+  if (nearest?.toMove) {
+    return nearest.toMove()
   }
   if (!nearest || decision.routes.chargeStepsToday(nearest.path).length === 0) {
     return null

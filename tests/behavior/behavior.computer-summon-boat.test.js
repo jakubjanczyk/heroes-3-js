@@ -6,6 +6,7 @@ import { createMemoryEventLog } from './app.utils.js'
 import { aGarrison, aShipyard } from './builders.js'
 import { endTurn } from './computer-attack.utils.js'
 import {
+  aBlueCaster,
   aMapWith,
   aSeaMapWith,
   boatAt,
@@ -20,7 +21,6 @@ import {
   water
 } from './computer-boats.utils.js'
 import {
-  aBlueHero,
   aMapDrawnAs,
   anotherRedHero,
   aPile,
@@ -41,12 +41,6 @@ const OUT_AT_SEA = { x: 25, y: 2 }
 const LAST_LAND_X = 21
 const FIRST_WATER_X = 22
 
-const aBlueCaster = (tile, { water: level } = {}) =>
-  aBlueHero(tile)
-    .withPrimarySkills({ attack: 0, defense: 0, power: 1, knowledge: 10 })
-    .withSecondarySkills(level ? [{ skill: 'WATER_MAGIC', level }] : [])
-    .withSpellBook(true)
-    .withSpells(['SUMMON_BOAT'])
 const anExpert = (tile) => aBlueCaster(tile, { water: 'EXPERT' })
 
 function rolling(...rolls) {

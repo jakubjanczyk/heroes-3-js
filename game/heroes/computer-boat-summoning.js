@@ -31,7 +31,7 @@ function spellIdToSummonWith(decision) {
 const routesWithBoat = ({ routesOf, heroId }) =>
   routesOf(heroId, { offeredBoatIdAt: () => SUMMONED_BOAT })
 
-function shoreToCastFrom(decision) {
+export function shoreToCastFrom(decision) {
   const { state, tile: heroTile, routes } = decision
   const shore = exploredShore(decision).filter(({ tile }) => !isMagicBlockedAt(state, tile))
   const isHeroOnShore = shore.some(({ tile }) => sameTile(tile, heroTile))
@@ -64,10 +64,18 @@ function placesToBoard(decision) {
   return [...placeByWater.values()]
 }
 
+function moveToSummonedBoat(decision, path, spellId) {
+  const [, ...stepsToBoat] = path
+  if (stepsToBoat.length > 1) {
+    return walkToShore(decision, path)
+  }
+  return reachesToday(routesWithBoat(decision), path) ? { summonsBoatWith: spellId } : null
+}
+
 export function bestTripInSummonedBoat(decision, weighing) {
   const { state, heroId } = decision
-  const casts = isAboard(state, heroId) ? undefined : spellIdToSummonWith(decision)
-  if (!casts) {
+  const spellId = isAboard(state, heroId) ? undefined : spellIdToSummonWith(decision)
+  if (!spellId) {
     return undefined
   }
   const [best] = weighCrossings(decision, {
@@ -75,13 +83,5 @@ export function bestTripInSummonedBoat(decision, weighing) {
     placesToBoard: () => placesToBoard(decision),
     scoreToBeat: 0
   }).sort(byScore)
-  return best && { ...best, casts }
-}
-
-export function moveToSummonedBoat(decision, { casts, path }) {
-  const [, ...stepsToBoat] = path
-  if (stepsToBoat.length > 1) {
-    return walkToShore(decision, path)
-  }
-  return reachesToday(routesWithBoat(decision), path) ? { casts } : null
+  return best && { ...best, toMove: () => moveToSummonedBoat(decision, best.path, spellId) }
 }
