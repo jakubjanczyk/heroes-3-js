@@ -5,6 +5,7 @@ import { expectHeroAt, getHeroEntity } from './adventure-map.utils.js'
 import { readGameData, setupMovementBehaviorApp } from './app.utils.js'
 import { aHero, aMonolith, aResource, aScenario, aTownDefinition } from './builders.js'
 import { endTurn, RIGGED_CREATURES } from './computer-attack.utils.js'
+import { SUMMON_BOAT } from './summon-boat.fixtures.js'
 import { GRASS, ROCK } from './terrain-codes.js'
 
 export const MONOLITHS = {
@@ -43,7 +44,9 @@ const definitions = {
   },
   monoliths: MONOLITHS,
   shipyards: readGameData('shipyards.json'),
-  lighthouses: readGameData('lighthouses.json')
+  lighthouses: readGameData('lighthouses.json'),
+  garrisons: readGameData('garrisons.json'),
+  spells: { SUMMON_BOAT }
 }
 
 const PICKS_THE_FIRST = () => 0
@@ -91,10 +94,13 @@ export const aMapDrawnAs = (rows, redHeroTile) =>
     .withRockAround(redHeroTile.x, redHeroTile.y)
     .withDefinitions(definitions)
 
-export function setupApp(scenario, { random = PICKS_THE_FIRST, ...options } = {}) {
+export function setupApp(
+  scenario,
+  { random = PICKS_THE_FIRST, summonBoatRandom, ...options } = {}
+) {
   return setupMovementBehaviorApp({
     loadGameOptions: scenario.build(),
-    appConfig: { random },
+    appConfig: { random, summonBoatRandom },
     ...options
   })
 }
