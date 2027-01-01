@@ -14,7 +14,7 @@ npm run art -- init ID DIRECTORY
 npm run art -- preview ID FILE [--detailed]
 npm run art -- build ID FILE [--detailed]
 
-Use a monster ID, a Castle layer, or MINE, MILL, SAILS, LEAN_TO, SWAN_POND, FIRE, COURT, HALL_1 to HALL_4 or FORT_1 to FORT_3.
+Use a monster ID, a Castle layer, or MINE, MILL, SAILS, MAP_LIGHTHOUSE, LEAN_TO, SWAN_POND, FIRE, COURT, HALL_1 to HALL_4 or FORT_1 to FORT_3.
 Try "npm run art -- init FIRE ../art" for a working text drawing.
 See docs/notes/asset-workshop.md for style, source formats and examples.`
 const catalog = 'app/heroes/presentation/creatures/index.js'
@@ -117,7 +117,7 @@ function compile(spec, path) {
   const core = readDrawing('units')
   if (kind === 'object') {
     const prop = drawing(id, 'prop', source, width, height)
-    return new Map([['units', core.map((p) => (p.id === id ? prop : p))]])
+    return new Map([['units', replace(core, id, [prop])]])
   }
   const moves = []
   const frames = []
