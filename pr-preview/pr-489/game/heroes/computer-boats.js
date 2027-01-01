@@ -11,7 +11,7 @@ export function emptyBoats({ state, player }) {
     .map(([id, { tile }]) => ({ id, tile }))
 }
 
-function exploredShore({ state, player, map }) {
+export function exploredShore({ state, player, map }) {
   const isShore = ({ x, y }) =>
     NEIGHBOR_OFFSETS.some(({ dx, dy }) => map.isWater({ x: x + dx, y: y + dy }))
   const shore = []
@@ -69,10 +69,11 @@ function byWayOf(places, candidates) {
 // Targets a hero can only get to by boat, or sooner by it, scored by the days of the whole way.
 // The path of each is its first leg: to the boat, or for a hero at sea to where it lands. One that
 // scores no more than `scoreToBeat` is left out, and places too far for even the best target to beat
-// it aren't searched from, as the searches are slow.
+// it aren't searched from, as the searches are slow. `placesToBoard` gives the reachable places of
+// boats that aren't there yet, in place of `boats`.
 export function weighCrossings(
   decision,
-  { openTargets, worthOf, risk, scoreToBeat, boats = emptyBoats(decision) }
+  { openTargets, worthOf, risk, scoreToBeat, boats = emptyBoats(decision), placesToBoard }
 ) {
   const { state, heroId, hero, definitions } = decision
   const worth = Math.max(0, ...openTargets.map(worthOf))
@@ -81,9 +82,12 @@ export function weighCrossings(
     ({ cost }) =>
       scoreFor({ worth, cost, maxMovementPoints }) > scoreToBeat
 
+  function worthSettingOffFrom(from, reachable) {
+    return safeForTheNight(from, reachable.filter(beatsScore(from)))
+  }
+
   function placesToSetOffFrom(from, places) {
-    const reachable = reachableByCost(places, from.routes).filter(beatsScore(from))
-    return safeForTheNight(from, reachable)
+    return worthSettingOffFrom(from, reachableByCost(places, from.routes))
   }
 
   function weighFrom(from) {
@@ -115,7 +119,9 @@ export function weighCrossings(
   }
 
   function weighBoats() {
-    const boardable = placesToSetOffFrom(withinReachOfTheScore(), boats)
+    const boardable = placesToBoard
+      ? worthSettingOffFrom(decision, placesToBoard())
+      : placesToSetOffFrom(withinReachOfTheScore(), boats)
     if (boardable.length === 0) {
       return []
     }

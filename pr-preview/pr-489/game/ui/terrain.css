@@ -70,10 +70,30 @@
 .terrain-tile.terrain-tile--grass {
   border: none;
   box-shadow: none;
-  background-color: #2c5d1a;
 }
 
 .terrain-run.terrain-tile--grass::before,
 .terrain-run.terrain-tile--grass::after {
   content: none;
+}
+
+.grass-strip {
+  position: relative;
+  height: 32px;
+  pointer-events: none;
+}
+
+.grass-wear {
+  position: absolute;
+  width: 24px;
+  height: 16px;
+  overflow: hidden;
+}
+
+.grass-wear::before {
+  content: "";
+  position: absolute;
+  width: 168px;
+  height: 16px;
+  left: var(--wear-x);
 }

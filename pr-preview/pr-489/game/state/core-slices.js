@@ -227,12 +227,12 @@ const boatsSlice = {
       ...boats,
       [boatId]: { tile, heroId: null, lastHeroId: heroId }
     }),
-    'fact.entities.added': (boats, { entities }) => ({
+    'fact.entities.added': (boats, { entities, player = null }) => ({
       ...boats,
       ...Object.fromEntries(
         entities
           .filter(isBoat)
-          .map(({ id, tile }) => [id, { tile, heroId: null, lastHeroId: null }])
+          .map(({ id, tile }) => [id, { tile, heroId: null, lastHeroId: null, buyer: player }])
       )
     }),
     'fact.entity.removed': (boats, { entityId }) => {

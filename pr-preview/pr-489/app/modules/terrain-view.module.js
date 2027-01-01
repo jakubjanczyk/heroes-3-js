@@ -3,7 +3,7 @@ import { APP_FACT_WORLD_READY } from '../events.js'
 import { defineModule } from './shared/module-runtime.js'
 
 export const registerTerrainViewModule = defineModule(
-  ({ env }) => {
+  ({ env, config }) => {
     const terrainLayer = env.document?.querySelector('.terrain-layer')
     const createElement = env.document?.createElement?.bind(env.document)
 
@@ -20,6 +20,7 @@ export const registerTerrainViewModule = defineModule(
             const renderTerrain = () => {
               renderTerrainLayer({
                 container: terrainLayer,
+                terrainArt: config?.content?.terrainArt,
                 map,
                 createElement
               })

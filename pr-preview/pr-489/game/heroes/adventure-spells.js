@@ -8,7 +8,7 @@ import {
   isTileExplored
 } from '../state/queries.js'
 import { ADVENTURE_CURSOR } from './adventure-cursor.js'
-import { boatIdToSummon, waterBesideHero } from './boats.js'
+import { boatIdToSummon, freeWaterBeside } from './boats.js'
 import { spellSkillLevel } from './spell-book.js'
 
 export const TOO_TIRED_TEXT =
@@ -192,7 +192,7 @@ export function decideSummonBoat({ state, hero, spell, definitions, map, isFree,
   if (isAboard(state, hero.id)) {
     return { failure: alreadyInBoatText(hero.name) }
   }
-  const tile = waterBesideHero({ state, heroId: hero.id, map, isFree })
+  const tile = freeWaterBeside(heroTile(state, hero.id), { map, isFree })
   if (!tile) {
     return { failure: NO_PLACE_FOR_BOAT_TEXT }
   }

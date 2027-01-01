@@ -104,6 +104,7 @@ import {
   getEntityLayerStyle,
   windowOffsets
 } from './presentation/entities/registry.js'
+import { drawGrass } from './presentation/grass.js'
 import { mapAnimations } from './presentation/map-watch.js'
 
 export const heroesAppContent = Object.freeze({
@@ -123,6 +124,7 @@ export const heroesAppContent = Object.freeze({
   },
   heroRequestsByKey: { D: { type: APP_COMMAND_HERO_DIG_REQUESTED } },
   savedFactTypes: HEROES_SAVED_FACT_TYPES,
+  terrainArt: { grass: drawGrass },
   entityPresentation: Object.freeze({
     installSpriteStyles: installCreatureStyles,
     batchSprites: mapAnimations,
