@@ -11,12 +11,7 @@ import {
 } from './adventure-map.utils.js'
 import { clickEndTurn, readArmySlots } from './adventure-panels.utils.js'
 import { castSpellFromMap } from './adventure-spells.utils.js'
-import {
-  createMemoryEventLog,
-  readGameData,
-  setupMovementBehaviorApp,
-  waitMs
-} from './app.utils.js'
+import { createMemoryEventLog, setupMovementBehaviorApp, waitMs } from './app.utils.js'
 import {
   ARMY_THAT_WINS,
   aDwelling,
@@ -27,12 +22,9 @@ import {
   aSpellDefinition,
   aTown
 } from './builders.js'
+import { definitionsWithDearBuildings, endTurnAndWaitForComputer } from './computer-towns.utils.js'
 import { readAvailable } from './recruit-window.utils.js'
 import { openRecruitWindow } from './town-screen.utils.js'
-
-const monsters = readGameData('monsters.json')
-const towns = readGameData('towns.json')
-const buildings = readGameData('buildings.json')
 
 const VISIONS = aSpellDefinition()
   .withName('Visions')
@@ -48,38 +40,10 @@ const VISIONS = aSpellDefinition()
   })
   .build()
 
-// Every building costs more than blue has, so blue's town builds nothing unless a test makes one
-// cheaper; computer players start with 7500 gold, 10 wood, 10 ore and 4 of each rare resource.
-const DEAR = { GOLD_PILE: 100000 }
-
-function definitionsWith({ buildingCosts = {}, creatureCosts = {} } = {}) {
-  const priced = (catalogue) =>
-    Object.fromEntries(
-      Object.entries(catalogue).map(([buildingId, building]) => [
-        buildingId,
-        { ...building, cost: buildingCosts[buildingId] ?? DEAR }
-      ])
-    )
-  return {
-    hero: readGameData('hero.json'),
-    heroClasses: readGameData('hero-classes.json'),
-    heroes: readGameData('heroes.json'),
-    secondarySkills: readGameData('secondary-skills.json'),
-    resources: readGameData('resources.json'),
-    dwellings: readGameData('dwellings.json'),
-    mines: readGameData('mines.json'),
-    tavern: readGameData('tavern.json'),
-    monsters: Object.fromEntries(
-      Object.entries(monsters).map(([creature, monster]) => [
-        creature,
-        creatureCosts[creature] ? { ...monster, cost: creatureCosts[creature] } : monster
-      ])
-    ),
-    buildings: priced(buildings),
-    towns: { ...towns, CASTLE: { ...towns.CASTLE, buildings: priced(towns.CASTLE.buildings) } },
-    spells: { VISIONS }
-  }
-}
+const definitionsWith = (costs) => ({
+  ...definitionsWithDearBuildings(costs),
+  spells: { VISIONS }
+})
 
 const COMPUTER_TURN_MS = 2000
 const PLAYER_WALK_MS = 1000
@@ -120,11 +84,6 @@ const aTownScenario = ({
 const setupApp = (scenario, options = {}) =>
   setupMovementBehaviorApp({ loadGameOptions: scenario.build(), ...options })
 
-async function endTurn(user) {
-  await clickEndTurn(user)
-  await waitMs(COMPUTER_TURN_MS)
-}
-
 // On the player's next turn their hero casts Visions and reads the blue hero's army.
 async function readBlueArmyAt(user, { x, y }) {
   await castSpellFromMap(user, 'Visions')
@@ -139,7 +98,7 @@ describe('computer heroes recruiting behavior', () => {
         aTownScenario({ entities: [aBlueTown(['GUARDHOUSE']), aBlueHero().at(TOWN.x, TOWN.y)] })
       )
 
-      await endTurn(user)
+      await endTurnAndWaitForComputer(user)
 
       expect(await readBlueArmyAt(user, TOWN)).toEqual([
         'Swordsmen 2',
@@ -161,7 +120,7 @@ describe('computer heroes recruiting behavior', () => {
         })
       )
 
-      await endTurn(user)
+      await endTurnAndWaitForComputer(user)
 
       expect(await readBlueArmyAt(user, TOWN)).toEqual([
         'Swordsmen 2',
@@ -181,7 +140,7 @@ describe('computer heroes recruiting behavior', () => {
         })
       )
 
-      await endTurn(user)
+      await endTurnAndWaitForComputer(user)
 
       expect(await readBlueArmyAt(user, TOWN)).toEqual([
         'Swordsmen 2',
@@ -203,7 +162,7 @@ describe('computer heroes recruiting behavior', () => {
         })
       )
 
-      await endTurn(user)
+      await endTurnAndWaitForComputer(user)
 
       expect((await readBlueArmyAt(user, TOWN))[1]).toBe('Pikemen 7')
     })
@@ -218,7 +177,7 @@ describe('computer heroes recruiting behavior', () => {
         })
       )
 
-      await endTurn(user)
+      await endTurnAndWaitForComputer(user)
 
       expect(await readBlueArmyAt(user, TOWN)).toEqual([
         'Swordsmen 2',
@@ -241,7 +200,7 @@ describe('computer heroes recruiting behavior', () => {
         })
       )
 
-      await endTurn(user)
+      await endTurnAndWaitForComputer(user)
 
       expect(await readBlueArmyAt(user, TOWN)).toEqual([
         'Pikemen 16',
@@ -262,7 +221,7 @@ describe('computer heroes recruiting behavior', () => {
         })
       )
 
-      await endTurn(user)
+      await endTurnAndWaitForComputer(user)
 
       expect((await readBlueArmyAt(user, TOWN))[1]).toBe('Pikemen 14')
     })
@@ -277,7 +236,7 @@ describe('computer heroes recruiting behavior', () => {
         })
       )
 
-      await endTurn(user)
+      await endTurnAndWaitForComputer(user)
 
       expect((await readBlueArmyAt(user, TOWN))[1]).toBe('Pikemen 14')
     })
@@ -293,7 +252,7 @@ describe('computer heroes recruiting behavior', () => {
         })
       )
 
-      await endTurn(user)
+      await endTurnAndWaitForComputer(user)
 
       expectResourceNotPresent('pile')
     })
@@ -303,7 +262,7 @@ describe('computer heroes recruiting behavior', () => {
         aTownScenario({ entities: [aBlueTown(['GUARDHOUSE']), aBlueHero().at(TOWN.x, TOWN.y)] })
       )
 
-      await endTurn(user)
+      await endTurnAndWaitForComputer(user)
 
       expectHeroAt(TOWN.x, TOWN.y, 'hero-2')
     })
@@ -320,7 +279,7 @@ describe('computer heroes recruiting behavior', () => {
         })
       )
 
-      await endTurn(user)
+      await endTurnAndWaitForComputer(user)
       confirmTileClickByDispatch(TOWN.x, TOWN.y)
       await waitMs(PLAYER_WALK_MS)
       await openRecruitWindow(user, 'Pikemen')
@@ -364,7 +323,7 @@ describe('computer heroes recruiting behavior', () => {
         aTownScenario({ entities: [aBlueTown(['GUARDHOUSE']), aBlueHero().at(AWAY.x, AWAY.y)] })
       )
 
-      await endTurn(user)
+      await endTurnAndWaitForComputer(user)
 
       expect(await readBlueArmyAt(user, TOWN)).toEqual([
         'Swordsmen 2',
@@ -387,7 +346,7 @@ describe('computer heroes recruiting behavior', () => {
         })
       )
 
-      await endTurn(user)
+      await endTurnAndWaitForComputer(user)
 
       expect(await readBlueArmyAt(user, TOWN)).toEqual([
         'Swordsmen 2',
@@ -405,7 +364,7 @@ describe('computer heroes recruiting behavior', () => {
         aTownScenario({ entities: [aBlueTown(), aBlueHero().at(AWAY.x, AWAY.y)] })
       )
 
-      await endTurn(user)
+      await endTurnAndWaitForComputer(user)
 
       expectHeroAt(AWAY.x, AWAY.y, 'hero-2')
     })
@@ -432,7 +391,7 @@ describe('computer heroes recruiting behavior', () => {
         })
       )
 
-      await endTurn(user)
+      await endTurnAndWaitForComputer(user)
 
       expectHeroAt(AWAY.x, AWAY.y, 'hero-2')
     })
@@ -453,7 +412,7 @@ describe('computer heroes recruiting behavior', () => {
         })
       )
 
-      await endTurn(user)
+      await endTurnAndWaitForComputer(user)
 
       expectHeroAt(AWAY.x, AWAY.y, 'hero-2')
     })
@@ -471,7 +430,7 @@ describe('computer heroes recruiting behavior', () => {
         })
       )
 
-      await endTurn(user)
+      await endTurnAndWaitForComputer(user)
 
       expectResourceNotPresent('gems')
       expect(Number(getHeroEntity('hero-2').dataset.tileX)).toBeGreaterThan(TOWN.x)
@@ -495,7 +454,7 @@ describe('computer heroes recruiting behavior', () => {
         })
       )
 
-      await endTurn(user)
+      await endTurnAndWaitForComputer(user)
 
       expect(await readBlueArmyAt(user, TOWN)).toEqual([
         'Swordsmen 2',
@@ -526,7 +485,7 @@ describe('computer heroes recruiting behavior', () => {
           .withDefinitions(savingDefinitions())
       )
 
-      await endTurn(user)
+      await endTurnAndWaitForComputer(user)
 
       expect((await readBlueArmyAt(user, dwelling))[1]).toBe('Archers 5')
     })
@@ -549,7 +508,7 @@ describe('computer heroes recruiting behavior', () => {
     test("blue's hero recruits at a dwelling it flags", async () => {
       const { user } = await setupApp(aDwellingScenario({ dwelling: anArchersTower() }))
 
-      await endTurn(user)
+      await endTurnAndWaitForComputer(user)
 
       expect(await readBlueArmyAt(user, DWELLING)).toEqual([
         'Swordsmen 2',
@@ -571,7 +530,7 @@ describe('computer heroes recruiting behavior', () => {
         })
       )
 
-      await endTurn(user)
+      await endTurnAndWaitForComputer(user)
 
       expect((await readBlueArmyAt(user, DWELLING))[1]).toBe('Archers 7')
     })
@@ -581,7 +540,7 @@ describe('computer heroes recruiting behavior', () => {
         aDwellingScenario({ dwelling: aDwelling().withType('GUARDHOUSE') })
       )
 
-      await endTurn(user)
+      await endTurnAndWaitForComputer(user)
 
       expect(screen.queryAllByRole('dialog')).toEqual([])
       expect((await readBlueArmyAt(user, DWELLING))[1]).toBe('Pikemen 14')
@@ -592,7 +551,7 @@ describe('computer heroes recruiting behavior', () => {
         aDwellingScenario({ dwelling: anArchersTower().ownedBy('blue') })
       )
 
-      await endTurn(user)
+      await endTurnAndWaitForComputer(user)
 
       expect((await readBlueArmyAt(user, DWELLING))[1]).toBe('Archers 9')
     })
@@ -605,7 +564,7 @@ describe('computer heroes recruiting behavior', () => {
         })
       )
 
-      await endTurn(user)
+      await endTurnAndWaitForComputer(user)
 
       expectHeroAt(15, 2, 'hero-2')
     })
@@ -618,7 +577,7 @@ describe('computer heroes recruiting behavior', () => {
         aDwellingScenario({ dwelling: anArchersTower().ownedBy('blue'), hero: aBlueHero(army) })
       )
 
-      await endTurn(user)
+      await endTurnAndWaitForComputer(user)
 
       expectHeroAt(15, 2, 'hero-2')
     })

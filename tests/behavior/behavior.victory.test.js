@@ -367,6 +367,7 @@ describe('victory behavior', () => {
   })
 
   describe('the score', () => {
+    const { tavern: _tavern, ...definitionsWithoutHiring } = definitions
     const aRedTown = (id, x) => aTown().withId(id).ownedByPlayer().at(x, 2)
     // Red owns Whitemoon and the towns given; blue has only Kirkwall, next to the red hero.
     const aLastBlueTown = (...redTowns) => aLastBlueTownFacing(aRedHero(), ...redTowns)
@@ -374,7 +375,7 @@ describe('victory behavior', () => {
       aScenario()
         .withSize(36, 6)
         .withEntities(redHero.at(14, 3), aWhitemoon(), aBlueTown(), ...redTowns)
-        .withDefinitions(definitions)
+        .withDefinitions(definitionsWithoutHiring)
         .withStandardVictoryAndLoss()
 
     async function captureTheLastTown(scenario, { daysFirst = 0, eventLog } = {}) {
