@@ -14,7 +14,7 @@ npm run art -- init ID DIRECTORY
 npm run art -- preview ID FILE [--detailed]
 npm run art -- build ID FILE [--detailed]
 
-Use a monster ID, a Castle layer, or MINE, MILL, SAILS, MAP_LIGHTHOUSE, LEAN_TO, SWAN_POND, GRASS_1 to GRASS_4, GRASS_WEAR, FIRE, COURT, HALL_1 to HALL_4 or FORT_1 to FORT_3.
+Use a monster ID, a Castle layer, or MINE, MILL, SAILS, MAP_LIGHTHOUSE, LEAN_TO, SWAN_POND, GRASS_1 to GRASS_4, GRASS_RIDGE_A to GRASS_RIDGE_F, GRASS_WEAR, FIRE, COURT, HALL_1 to HALL_4 or FORT_1 to FORT_3.
 Try "npm run art -- init FIRE ../art" for a working text drawing.
 See docs/notes/asset-workshop.md for style, source formats and examples.`
 const catalog = 'app/heroes/presentation/creatures/index.js'

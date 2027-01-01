@@ -41,17 +41,17 @@ For objects, choose `MINE`, `MILL`, `SAILS`, `MAP_LIGHTHOUSE`, `LEAN_TO`, `SWAN_
 
 ### Grass terrain
 
-The four strips (`GRASS_1` through `GRASS_4`) and seven marks in `GRASS_WEAR` use the same prop compiler, units pack and WebAssembly renderer as map objects. Edit [grass.mjs](../../art-source/terrain/grass.mjs) and start in a fresh draft directory to regenerate the set.
+The four strips (`GRASS_1` through `GRASS_4`), six shaded ridges (`GRASS_RIDGE_A` through `GRASS_RIDGE_F`) and twelve marks in `GRASS_WEAR` use the same prop compiler, units pack and WebAssembly renderer as map objects. Edit [grass.mjs](../../art-source/terrain/grass.mjs) and start in a fresh draft directory to regenerate the set.
 
 ```sh
-for id in GRASS_1 GRASS_2 GRASS_3 GRASS_4 GRASS_WEAR; do
+for id in GRASS_1 GRASS_2 GRASS_3 GRASS_4 GRASS_RIDGE_A GRASS_RIDGE_B GRASS_RIDGE_C GRASS_RIDGE_D GRASS_RIDGE_E GRASS_RIDGE_F GRASS_WEAR; do
   npm run art -- init "$id" ../grass-drafts
   npm run art -- build "$id" "../grass-drafts/$id.json"
 done
 npm run art -- check
 ```
 
-Use `preview` in place of `build` to see one draft alongside the installed strips in the gallery. Each strip fills a 32-pixel map row. Keep its left and right edges opaque so every scanline repeats at the same width. Each worn patch occupies a 24 × 16 cell. The map picks a cell and its position from map coordinates so both stay fixed as the camera moves.
+Use `preview` in place of `build` to see one draft alongside the installed strips in the gallery. Each strip fills a 32-pixel map row. Keep its left and right edges opaque so every scanline repeats at the same width. Each worn patch, tuft or pebble cluster occupies a 24 × 16 cell. The map picks a cell and its position from map coordinates so both stay fixed as the camera moves.
 
 The older full rebuild commands read their own source directories and the original prop patterns. Reapply individual overrides after a full rebuild. For the underlying formats see [creature art](creature-art.md) and [Castle lighting](2026-12-13-castle-renderer.md).
 
