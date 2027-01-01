@@ -667,6 +667,7 @@
 }
 
 .entity[data-sprite="lighthouse"],
+.entity[data-bonus-object-type="PANDORAS_BOX"],
 .entity[data-bonus-object-type="LEAN_TO"],
 .entity[data-bonus-object-type="SWAN_POND"],
 .entity[data-bonus-object-type="CAMPFIRE"],
@@ -723,6 +724,7 @@
 }
 
 .entity[data-bonus-object-type="SWAN_POND"]::before,
+.entity[data-bonus-object-type="PANDORAS_BOX"]::before,
 .entity[data-bonus-object-type="LEAN_TO"]::before {
   content: "";
   position: absolute;
