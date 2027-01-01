@@ -17,6 +17,23 @@ function decisionWith(decision, boat) {
   }
 }
 
+export function walkToShore(decision, pathToBoat) {
+  const toShore = pathToBoat.slice(0, -1)
+  return decision.routes.chargeStepsToday(toShore).length === 0
+    ? null
+    : { targetTile: toShore.at(-1), path: toShore }
+}
+
+// The boat is bought on the day the hero boards it; until then the hero walks to the shore beside
+// its tile.
+function moveToNewBoat(decision, boat, path) {
+  const { routes } = decisionWith(decision, boat)
+  if (reachesToday(routes, path)) {
+    return { buysBoatAt: boat.id, targetTile: boat.tile, path }
+  }
+  return walkToShore(decision, path)
+}
+
 function worthOfAll(trips, worthOf) {
   const targets = new Set(trips.map(({ target }) => target))
   return [...targets].reduce((sum, target) => sum + worthOf(target), 0)
@@ -37,7 +54,10 @@ function bestTripInNewBoat(decision, weighing, minWorth) {
         scoreToBeat: 0
       })
       return worthOfAll(trips, weighing.worthOf) > minWorth
-        ? trips.map((trip) => ({ ...trip, buysBoatAt: boat.id }))
+        ? trips.map((trip) => ({
+            ...trip,
+            toMove: () => moveToNewBoat(decision, boat, trip.path)
+          }))
         : []
     })
     .sort(byScore)
@@ -52,21 +72,4 @@ export function bestExplorationInNewBoat(decision, weighing) {
   const { state, player } = decision
   const isAnyoneAtSea = heroIdsOf(state, player).some((heroId) => isAboard(state, heroId))
   return isAnyoneAtSea ? undefined : bestTripInNewBoat(decision, weighing, 0)
-}
-
-// The boat is bought on the day the hero boards it; until then the hero walks to the shore beside
-// its tile.
-export function moveToNewBoat(decision, { buysBoatAt, tile, path }) {
-  const { routes } = decisionWith(decision, { id: buysBoatAt, tile })
-  if (reachesToday(routes, path)) {
-    return { buysBoatAt, targetTile: tile, path }
-  }
-  return walkToShore(decision, path)
-}
-
-export function walkToShore(decision, pathToBoat) {
-  const toShore = pathToBoat.slice(0, -1)
-  return decision.routes.chargeStepsToday(toShore).length === 0
-    ? null
-    : { targetTile: toShore.at(-1), path: toShore }
 }

@@ -20,7 +20,8 @@ import { createMovementSystem } from './movement-system.js'
 // the game state. The hero is the player's selected one unless `getHeroId` names another.
 // `getStandingAt` puts it on another tile with other movement points today, and may put it in a
 // boat or ashore (`aboard`) with the most points it has a day there. `getOfferedBoatIdAt` gives
-// the boat it may board on a tile as if it were there.
+// the boat it may board on a tile as if it were there, and `getCastCrossing` the flight or water
+// walk of a spell as if it were cast.
 export function createHeroRoutes({
   entityBehaviors,
   movementRules,
@@ -28,7 +29,8 @@ export function createHeroRoutes({
   getHeroId,
   getAbsentHeroId = () => null,
   getStandingAt = () => null,
-  getOfferedBoatIdAt = () => null
+  getOfferedBoatIdAt = () => null,
+  getCastCrossing = () => null
 }) {
   const mapEntities = createMapEntities(getState)
   let map = null
@@ -160,7 +162,11 @@ export function createHeroRoutes({
   function heroMovement() {
     const heroId = routedHeroId()
     const movement = heroId ? movementRules.movementOf(getState(), heroId) : {}
-    return !heroId || isHeroAboard() ? withoutCrossing(movement) : movement
+    if (!heroId || isHeroAboard()) {
+      return withoutCrossing(movement)
+    }
+    const castCrossing = getCastCrossing()
+    return castCrossing ? { ...movement, ...castCrossing } : movement
   }
 
   function movementPoints() {

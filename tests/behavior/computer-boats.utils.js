@@ -21,6 +21,13 @@ export const boatAt = ({ x, y }) => aBoat().at(x, y)
 export const mineAt = ({ x, y }) => aMine().withId('mine').at(x, y)
 export const aBlueHeroAtSea = (tile) => [aBlueHero(tile), boatAt(tile)]
 
+export const aBlueCaster = (tile, { water: level, spells = ['SUMMON_BOAT'] } = {}) =>
+  aBlueHero(tile)
+    .withPrimarySkills({ attack: 0, defense: 0, power: 1, knowledge: 10 })
+    .withSecondarySkills(level ? [{ skill: 'WATER_MAGIC', level }] : [])
+    .withSpellBook(true)
+    .withSpells(spells)
+
 export const aMapWith = (rows, ...entities) =>
   aMapDrawnAs(rows, RED_CORNER).withEntities(aRedHero(RED_CORNER, WEAKLINGS(1)), ...entities)
 
