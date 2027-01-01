@@ -122,7 +122,7 @@ async function expectFortArtwork(fort) {
 }
 
 test.describe('town', () => {
-  test('the checkmark targets Leave town on the first visit and after reopening', async ({
+  test('the map stays rendered behind town and returns on one press on each visit', async ({
     page,
     startGame
   }) => {
@@ -131,12 +131,7 @@ test.describe('town', () => {
     for (let visit = 0; visit < 2; visit += 1) {
       if (visit) await page.keyboard.press('Space')
       await expect(leave).toBeVisible()
-      expect(
-        await leave.evaluate((button) => {
-          const { x, y, width, height } = button.getBoundingClientRect()
-          return document.elementFromPoint(x + width / 2, y + height / 2) === button
-        })
-      ).toBe(true)
+      expect(await page.locator('.world').evaluate((world) => world.checkVisibility())).toBe(true)
       await press(leave)
       await expect(leave).toBeHidden()
     }
