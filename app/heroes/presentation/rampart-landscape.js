@@ -1,4 +1,4 @@
-import { prepareRampart } from '../gradients/castle.js'
+import { prepareRampart } from '../gradients/towns.js'
 import { layout } from './rampart-sites.js'
 
 const plots = new Map(

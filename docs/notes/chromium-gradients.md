@@ -4,7 +4,7 @@ The [Castle renderer](2026-12-13-castle-renderer.md) gives us a large, repeatabl
 
 ## What the game sends to Chromium
 
-At game revision `98d827b`, the [worker](../../app/heroes/gradients/castle-gradients.js) expands a 588,364-byte Castle pack into daylight CSS. The [loader](../../app/heroes/gradients/castle.js) installs the result once per document as a linked stylesheet backed by a Blob.
+At game revision `98d827b`, the [worker](../../app/heroes/gradients/gradient-worker.js) expands a 588,364-byte Castle pack into daylight CSS. The [loader](../../app/heroes/gradients/loader.js) installs the result once per document as a linked stylesheet backed by a Blob.
 
 | Scope | CSS bytes | Linear gradients | Hex colour stops |
 | --- | ---: | ---: | ---: |

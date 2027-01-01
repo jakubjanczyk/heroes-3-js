@@ -507,7 +507,7 @@ async function runLoadBreakdown(browser, baseUrl, profile) {
       return performance.now() - t0
     }
 
-    const warmWorker = new Worker(new URL('castle-gradients.js', base), { type: 'module' })
+    const warmWorker = new Worker(new URL('gradient-worker.js', base), { type: 'module' })
     let warmReqId = 0
     function timeWarmWorker(payload) {
       const t0 = performance.now()
@@ -854,8 +854,8 @@ async function measureColdCastleOpen(browser, baseUrl, scenario, profile) {
     await cdp.send('Emulation.setCPUThrottlingRate', { rate: profile.cpuThrottle })
   }
 
-  // Block preload-castle.js so Castle gradients only start when opening Whitemoon.
-  await page.route('**/app/heroes/gradients/preload-castle.js', (route) =>
+  // Disable the eager unit preload for this town benchmark.
+  await page.route('**/app/heroes/gradients/preload-units.js', (route) =>
     route.fulfill({ status: 200, contentType: 'text/javascript', body: '' })
   )
   await openGame(page, baseUrl, scenario)
