@@ -5,9 +5,11 @@ import landmarks from '../../art-source/objects/landmarks.mjs'
 import { lighthouse, lighthousePalette } from '../../art-source/objects/lighthouse.mjs'
 import { palette as iconPalette, townIcons } from '../../art-source/objects/town-icons.mjs'
 import { leanTo, swanPond, palette as waysidePalette } from '../../art-source/objects/wayside.mjs'
+import { grassArt, palette as grassPalette } from '../../art-source/terrain/grass.mjs'
 import { labels } from './units/compile.mjs'
 
 const patterns = {
+  ...Object.fromEntries(Object.entries(grassArt).map(([id, art]) => [id, [art, grassPalette]])),
   ...Object.fromEntries(Object.entries(townIcons).map(([id, art]) => [id, [art, iconPalette]])),
   MINE: [landmarks.mine, landmarks.palette],
   MILL: [landmarks.tower, landmarks.palette],

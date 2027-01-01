@@ -8,6 +8,7 @@
   <link rel="stylesheet" href="../../../game/ui/hud.css">
   <link rel="stylesheet" href="../../../game/ui/creature-art.css">
   <link rel="stylesheet" href="../../../game/ui/griffin-map.css">
+  <link rel="stylesheet" href="../../../game/ui/terrain.css">
   <style>
     * { box-sizing: border-box }
     body { margin: 0; color: #e8dfcb; background: #10191e; font: 14px system-ui, sans-serif }
@@ -39,6 +40,7 @@
     #roster .creature-art--battle .creature-art__sprite { bottom: 0; top: auto; translate: -50% 0; transform-origin: bottom; scale: tan(atan2(min(100cqw, 75cqh * var(--body-height)), 64px)) }
     #sizes .battle-stack div { overflow: visible }
     #roster strong { grid-column: span 2; font-weight: normal }
+    #grass { width: 100%; position: relative; overflow: hidden }
     #shortcuts div { width: 48px; height: 48px; background: #261912 }
     #objects div { width: 32px; height: 32px; margin-top: 32px }
     #objects [data-bonus-object-type] { display: grid; place-items: center }
@@ -82,6 +84,7 @@
       <figure><div class="entity" data-bonus-object-type="SWAN_POND"></div><figcaption>Swan Pond</figcaption></figure>
       <figure><div class="entity" data-bonus-object-type="CAMPFIRE"></div><figcaption>Campfire</figcaption></figure>
     </section>
+    <section aria-label="Grass terrain"><div id="grass"></div></section>
     <section id="shortcuts" aria-label="Town shortcuts">
       <figure><div class="hall-icon" data-level="1"></div><figcaption>Village Hall</figcaption></figure>
       <figure><div class="hall-icon" data-level="2"></div><figcaption>Town Hall</figcaption></figure>
@@ -95,7 +98,11 @@
   <script type="module">
     import { addCreatureArt, installCreatureStyles, mapSprite } from '../presentation/creature-art.js'
     import { creatures } from '../presentation/creatures/index.js'
+    import { drawGrass } from '../presentation/grass.js'
 
+    drawGrass(document.querySelector('#grass'), tag => document.createElement(tag), {
+      x: 0, y: 0, width: 32, height: 8
+    })
     const select = document.querySelector('select')
     const button = document.querySelector('button')
     const roster = [...creatures]

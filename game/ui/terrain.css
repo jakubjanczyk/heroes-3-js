@@ -66,3 +66,43 @@
   background: radial-gradient(ellipse at 50% 60%, oklch(0.12 0.02 50) 50%, oklch(0.26 0.05 55));
   box-shadow: 0 1px 2px oklch(0.2 0.03 60 / 0.7);
 }
+
+.terrain-tile.terrain-tile--grass {
+  overflow: hidden;
+  border: none;
+  box-shadow: none;
+}
+
+.terrain-run.terrain-tile--grass::before,
+.terrain-run.terrain-tile--grass::after {
+  content: none;
+}
+
+.grass-strip {
+  position: relative;
+  height: 32px;
+  pointer-events: none;
+}
+
+.grass-wear {
+  pointer-events: none;
+  position: absolute;
+  width: 24px;
+  height: 16px;
+  overflow: hidden;
+}
+
+.grass-wear::before {
+  content: "";
+  position: absolute;
+  width: 288px;
+  height: 16px;
+  left: var(--wear-x);
+}
+
+.grass-ridge {
+  position: absolute;
+  width: 144px;
+  height: 72px;
+  pointer-events: none;
+}
