@@ -168,18 +168,18 @@ function poolForSlot({ pool, heroClasses, takenNames, slot, isReplacement, start
   return ofStartingType.length > 0 ? ofStartingType : pool
 }
 
-// Heroes on the map are never offered. `kept` holds the heroes still offered, null where a new one
+// Heroes on the map, or offered to another player, are never offered. `kept` holds the heroes still offered, null where a new one
 // is needed; a hero filling the place of one just hired is a replacement.
 export function rollHeroesForHire({
   pool,
   heroClasses,
-  heroNamesOnMap,
+  unavailableNames,
   kept,
   isReplacement,
   startingTownType,
   random
 }) {
-  const takenNames = new Set([...heroNamesOnMap, ...kept.filter(Boolean).map(({ name }) => name)])
+  const takenNames = new Set([...unavailableNames, ...kept.filter(Boolean).map(({ name }) => name)])
   return kept.map((hero, slot) => {
     if (hero) {
       return hero
