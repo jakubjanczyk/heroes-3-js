@@ -338,4 +338,23 @@ describe('Tree of Knowledge', () => {
     expectResourceTotal('Gold', 0)
     expect(await readExperience(reloaded.user)).toBe('Experience 1000')
   })
+
+  test('given a hero with Basic Learning who paid a tree for a level when the page reloads then they have the experience raised by Learning once', async () => {
+    const session = {
+      heroes: [
+        aHero()
+          .withSecondarySkills([{ skill: 'LEARNING', level: 'BASIC' }])
+          .at(2, 2)
+      ],
+      eventLog: createMemoryEventLog()
+    }
+    const { user } = await setupTree(GOLD, session)
+    await enterEntrance()
+    await accept(user)
+    await closeLevelUpPopup(user)
+
+    const reloaded = await setupTree(GOLD, session)
+
+    expect(await readExperience(reloaded.user)).toBe('Experience 1050')
+  })
 })

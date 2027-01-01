@@ -15,7 +15,7 @@ Each a PR of its own:
   - **9.5.3b Hiring a hero**: today the payment, `fact.hero.hired`, the tavern's new offer and the hero's selection. The offer is rolled, so it goes into the fact. Built, as described at the end of this note.
   - **9.5.3c War machines and upgrades** (Blacksmith, War Machine Factory, a town's upgrades, Hill Fort): today the payment beside the whole new artifacts or army, so they need new facts, which the hero screen, the hero exchange and the overview have to hear. Best after PR #478, which changes the hero screen's and the overview's view modules.
   - **9.5.3d Monsters who join a hero, and a surrender.** Built, as described at the end of this note.
-  - **9.5.3e What a visited object sells**: the Schools of War and Magic, the Tree of Knowledge and the Cartographers. Planned at the end of this note.
+  - **9.5.3e What a visited object sells**: the Schools of War and Magic, the Tree of Knowledge and the Cartographers. Built, as described at the end of this note.
   - **9.5.3f A finished quest** (Seer's Hut, Quest Guard): its price can be resources, artifacts or creatures and its reward nearly any kind of gain, each its own fact today.
   - **9.5.3g The other visits**, which are free but save a fact for each gain, then a look at which `emitAll` calls are left and whether each really is several facts.
 
@@ -362,13 +362,13 @@ Nothing the player sees changes, so there are no screenshots.
 
 ## 9.5.3e
 
-Planned 2027-01-01. No game rules are looked up or changed: prices, gains, Learning and messages stay as `2026-10-29-visitable-objects.md` and the data have them.
+Planned and built 2027-01-01. No game rules are looked up or changed: prices, gains, Learning and messages stay as `2026-10-29-visitable-objects.md` and the data have them.
 
-### Today
+### Before
 
 Saying yes to a price goes through `give` (`app/heroes/modules/visitable-objects.module.js`), one `emit` after another:
 
-| Object | Saved today |
+| Object | Saved before |
 |---|---|
 | Schools of War and Magic | `fact.resources.spent`, `fact.hero.primarySkills.gained`, `fact.hero.bonusObject.visited` |
 | Tree of Knowledge | `fact.resources.spent` (unless it is free), `fact.hero.bonusObject.visited`, then `fact.hero.experience.gained` from `hero-levels.module.js` |
@@ -410,10 +410,6 @@ A visited fact without `cost`, `primarySkills` and `experience`, and a revealed 
 ### Refactor first
 
 None: `payForPurchase`, `RESOURCE_CHANGING_FACTS` and `addSkills` are there.
-
-### No conflict with
-
-PR #478 and PR #489 change none of these files. 7.10.11f (computer players and Water Walk) works in `computer-players.module.js` and `game/heroes/computer-*.js`. 9.5.3c would change the hero screen and Kingdom Overview, which #478 changes, so it still waits.
 
 ### Tests
 

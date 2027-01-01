@@ -328,9 +328,8 @@ async function setupMapSellersApp({
   secondSeller = 'MAP_SELLER',
   gold = 1000
 } = {}) {
-  const session = {
-    eventLog: createMemoryEventLog(),
-    loadGameOptions: aScenario()
+  const optionsWithMapPrice = (price) =>
+    aScenario()
       .withFogOfWar(true)
       .withSize(SELLER_MAP_WIDTH, 2)
       .withTiles(SELLER_MAP_TILES)
@@ -348,13 +347,27 @@ async function setupMapSellersApp({
           .at(SECOND_SELLER_TILE.x, SECOND_SELLER_TILE.y)
       )
       .withDefinitions({
-        bonusObjects: { MAP_SELLER, SEA_MAP_SELLER },
+        bonusObjects: {
+          MAP_SELLER: { ...MAP_SELLER, cost: { GOLD_PILE: price } },
+          SEA_MAP_SELLER
+        },
         resources: readGameData('resources.json')
       })
       .build()
+  const session = {
+    eventLog: createMemoryEventLog(),
+    loadGameOptions: optionsWithMapPrice(MAP_SELLER.cost.GOLD_PILE)
   }
   const { user } = await setupMovementBehaviorApp(session)
-  return { user, reload: () => setupMovementBehaviorApp(session) }
+  return {
+    user,
+    reload: () => setupMovementBehaviorApp(session),
+    reloadWithMapPrice: (price) =>
+      setupMovementBehaviorApp({
+        ...session,
+        loadGameOptions: optionsWithMapPrice(price)
+      })
+  }
 }
 
 async function answerTheFirstSeller(user, answer) {
@@ -439,6 +452,15 @@ describe('an object that sells a map', () => {
     expect(isExplored(FAR_GRASS)).toBe(true)
     await hoverTile(userAfterReload, SECOND_SELLER_TILE.x, SECOND_SELLER_TILE.y)
     expectStatusBarText('Map Seller (Visited)')
+  })
+
+  test('given a map bought before its price changed when the page reloads then the gold is what was left after paying the old price', async () => {
+    const { user, reloadWithMapPrice } = await setupMapSellersApp()
+    await answerTheFirstSeller(user, 'Yes')
+
+    await reloadWithMapPrice(100)
+
+    expectResourceTotal('Gold', 300)
   })
 })
 

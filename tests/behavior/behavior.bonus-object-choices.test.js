@@ -11,6 +11,7 @@ import {
   expectResourceTotal,
   getHeroInfoBox,
   pickInMessage,
+  readHeroListSpellPoints,
   readMessage,
   readMessageButtons,
   readMessageChoices,
@@ -56,13 +57,16 @@ const gameDefinitions = {
 // The object's entrance is at (2, 2), with room above it for the School of War's two rows,
 // and the hero, a Knight with Attack 2, Defense 2, Power 1 and Knowledge 1, stands right below
 // it, so entering it takes one step.
-function setupMapWith(type, { gold = 1000, entities = [], eventLog } = {}) {
+function setupMapWith(
+  type,
+  { gold = 1000, entities = [], definitions = gameDefinitions, eventLog } = {}
+) {
   return setupMovementBehaviorApp({
     loadGameOptions: aScenario()
       .withSize(5, 4)
       .withEntities(aHero().at(2, 3), aBonusObject().withType(type).at(2, 2), ...entities)
       .withStartingResources({ GOLD_PILE: gold })
-      .withDefinitions(gameDefinitions)
+      .withDefinitions(definitions)
       .build(),
     eventLog
   })
@@ -71,6 +75,17 @@ function setupMapWith(type, { gold = 1000, entities = [], eventLog } = {}) {
 async function walkTo(x, y) {
   confirmTileClickByDispatch(x, y)
   await flushMicrotasks()
+}
+
+function withSchoolOfWarPrice(gold) {
+  const { bonusObjects } = gameDefinitions
+  return {
+    ...gameDefinitions,
+    bonusObjects: {
+      ...bonusObjects,
+      SCHOOL_OF_WAR: { ...bonusObjects.SCHOOL_OF_WAR, cost: { GOLD_PILE: gold } }
+    }
+  }
 }
 
 const enterEntrance = () => walkTo(2, 2)
@@ -300,5 +315,25 @@ describe('Arena, School of War and School of Magic', () => {
       'Knowledge 1'
     ])
     expectResourceTotal('Gold', 500)
+  })
+
+  test('given a skill bought at a school before its price changed when the page reloads then the gold is what was left after paying the old price', async () => {
+    const session = { gold: 1500, eventLog: createMemoryEventLog() }
+    const { user } = await setupMapWith('SCHOOL_OF_WAR', session)
+    await pickAndStepOff(user, '+1 Attack')
+
+    await setupMapWith('SCHOOL_OF_WAR', { ...session, definitions: withSchoolOfWarPrice(200) })
+
+    expectResourceTotal('Gold', 500)
+  })
+
+  test('given a hero in the hero list when they pick Knowledge at the School of Magic then their spell points bar has the higher maximum', async () => {
+    const { user } = await setupMapWith('SCHOOL_OF_MAGIC')
+    await enterEntrance()
+    expect(readHeroListSpellPoints().max).toBe('10')
+
+    await pickInMessage(user, '+1 Knowledge')
+
+    expect(readHeroListSpellPoints().max).toBe('20')
   })
 })

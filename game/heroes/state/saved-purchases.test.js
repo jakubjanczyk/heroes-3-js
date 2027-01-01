@@ -184,4 +184,50 @@ describe('purchases saved before a purchase was one fact', () => {
     expect(resourcesOf(state, 'red').GOLD_PILE).toBe(700)
     expect(resourcesOf(state, 'blue').GOLD_PILE).toBe(blueGold + 300)
   })
+
+  test("given a school's skill saved as separate payment, skill and visit facts when it is replayed then it is paid for once and the hero gets the skill once", () => {
+    const state = replay([
+      { type: 'fact.resources.spent', detail: { player: 'red', resources: { GOLD_PILE: 300 } } },
+      {
+        type: 'fact.hero.primarySkills.gained',
+        detail: { heroId: 'christian', primarySkills: { attack: 1 } }
+      },
+      {
+        type: 'fact.hero.bonusObject.visited',
+        detail: { heroId: 'christian', entityId: 'school', entityType: 'SCHOOL_OF_WAR' }
+      }
+    ])
+
+    expect(resourcesOf(state, 'red').GOLD_PILE).toBe(700)
+    expect(heroById(state, 'christian').bonusPrimarySkills.attack).toBe(1)
+    expect(heroById(state, 'christian').visitedBonusObjects).toEqual(['school'])
+    expect(heroById(state, 'edric').bonusPrimarySkills).toEqual({})
+  })
+
+  test("given a tree's level saved as separate payment, visit and experience facts when it is replayed then it is paid for once and the hero gets the experience once", () => {
+    const state = replay([
+      { type: 'fact.resources.spent', detail: { player: 'red', resources: { GOLD_PILE: 300 } } },
+      {
+        type: 'fact.hero.bonusObject.visited',
+        detail: { heroId: 'christian', entityId: 'tree', entityType: 'TREE_OF_KNOWLEDGE' }
+      },
+      { type: 'fact.hero.experience.gained', detail: { heroId: 'christian', amount: 1000 } }
+    ])
+
+    expect(resourcesOf(state, 'red').GOLD_PILE).toBe(700)
+    expect(heroById(state, 'christian').experience).toBe(1000)
+    expect(heroById(state, 'edric').experience).toBe(0)
+  })
+
+  test('given a map saved as separate payment and map facts when it is replayed then it is paid for once', () => {
+    const state = replay([
+      { type: 'fact.resources.spent', detail: { player: 'red', resources: { GOLD_PILE: 300 } } },
+      {
+        type: 'fact.map.revealed',
+        detail: { entityId: 'seller', heroId: 'christian', player: 'red', terrain: 'land' }
+      }
+    ])
+
+    expect(resourcesOf(state, 'red').GOLD_PILE).toBe(700)
+  })
 })
