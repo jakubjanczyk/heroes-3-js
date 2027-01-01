@@ -193,7 +193,6 @@ export const registerHeroPanelModule = defineModule(
     function renderSleep() {
       for (const [heroId, { portrait }] of itemsByHeroId) {
         const isAsleep = isHeroAsleep(state.get(), heroId)
-        portrait.dataset.asleep = String(isAsleep)
         if (isAsleep) {
           portrait.setAttribute('aria-describedby', 'hero-asleep-description')
         } else {
