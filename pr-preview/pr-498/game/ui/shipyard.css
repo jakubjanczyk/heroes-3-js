@@ -1,0 +1,22 @@
+.shipyard {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: var(--space-sm);
+  inline-size: min(22rem, calc(100% - 2rem));
+  padding: var(--space-md);
+
+  &:focus {
+    outline: none;
+  }
+}
+
+.shipyard__picture {
+  block-size: min(6rem, 24vh);
+  border: 1px solid var(--trim-gold-dark);
+}
+
+.shipyard__cost-label {
+  margin: 0;
+  color: var(--hud-text-gold);
+}
