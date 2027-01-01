@@ -18,6 +18,7 @@ import {
 import { defineModule } from '../../modules/shared/module-runtime.js'
 import {
   APP_COMMAND_HERO_EXPERIENCE_GAIN_REQUESTED,
+  APP_COMMAND_HERO_LEVEL_UP_REQUESTED,
   APP_FACT_HERO_EXPERIENCE_GAINED,
   APP_FACT_HERO_LEVELED_UP,
   APP_FACT_HERO_SECONDARY_SKILL_LEARNED
@@ -128,6 +129,10 @@ export const registerHeroLevelsModule = defineModule(
           }
         },
         {
+          type: APP_COMMAND_HERO_LEVEL_UP_REQUESTED,
+          handler: ({ detail }) => levelUpOnce(detail.heroId)
+        },
+        {
           type: APP_UI_INTERACTION_MODAL_CONFIRMED,
           handler: (event) => {
             const { choice, subject } = event.detail
@@ -161,6 +166,7 @@ export const registerHeroLevelsModule = defineModule(
     consumes: [
       APP_FACT_WORLD_READY,
       APP_COMMAND_HERO_EXPERIENCE_GAIN_REQUESTED,
+      APP_COMMAND_HERO_LEVEL_UP_REQUESTED,
       APP_UI_INTERACTION_MODAL_CONFIRMED,
       APP_UI_RESTORE_COMPLETED
     ],
