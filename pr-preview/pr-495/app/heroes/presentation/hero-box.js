@@ -1,4 +1,4 @@
-import { prepareCastle } from '../gradients/castle.js'
+import { prepareCastle } from '../gradients/towns.js'
 import { addCreatureArt } from './creature-art.js'
 import { showHeroPortrait } from './hero-portrait.js'
 import { showInfoBoxView } from './info-box-view.js'

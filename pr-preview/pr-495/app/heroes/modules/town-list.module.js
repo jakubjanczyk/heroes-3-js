@@ -18,7 +18,7 @@ import {
   APP_UI_NEXT_TOWN_REQUESTED,
   APP_UI_TOWN_SELECTED
 } from '../events.js'
-import { prepareCastle, prepareRampart } from '../gradients/castle.js'
+import { prepareCastle, prepareRampart } from '../gradients/towns.js'
 import { markSelectedTown, renderTownList } from '../presentation/town-list.js'
 
 // Registered after the info box, which shows the hero when the game starts.

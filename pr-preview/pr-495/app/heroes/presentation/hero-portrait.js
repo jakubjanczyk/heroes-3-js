@@ -1,4 +1,6 @@
-import { prepareHeroPortraits } from '../gradients/castle.js'
+import { sheetLoader } from '../gradients/loader.js'
+
+const prepareHeroPortraits = sheetLoader('hero-portraits')
 
 export function showHeroPortrait(element, name, document = element.ownerDocument) {
   element.textContent = name.charAt(0)
