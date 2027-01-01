@@ -57,16 +57,26 @@ async function install(document, name = 'castle') {
   await adopt(document, css)
 }
 
+const portraitPreparations = new WeakMap()
+
+export function prepareHeroPortraits(document) {
+  return prepareSheet(document, 'hero-portraits', portraitPreparations)
+}
+
 export function prepareCastleCards(document) {
+  return prepareSheet(document, 'castle-cards', cardPreparations)
+}
+
+function prepareSheet(document, name, preparations) {
   const view = document?.defaultView
   if (!view?.Worker) return null
-  const previous = cardPreparations.get(document)
+  const previous = preparations.get(document)
   if (previous) return previous
-  const loading = install(document, 'castle-cards').catch((error) => {
-    cardPreparations.delete(document)
+  const loading = install(document, name).catch((error) => {
+    preparations.delete(document)
     console.error(error)
   })
-  cardPreparations.set(document, loading)
+  preparations.set(document, loading)
   return loading
 }
 

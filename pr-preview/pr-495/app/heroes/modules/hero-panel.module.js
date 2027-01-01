@@ -299,7 +299,14 @@ export const registerHeroPanelModule = defineModule(
             renderHeroes()
           }
         })),
-        { type: APP_FACT_HERO_HIRED, handler: selectHero },
+        {
+          type: APP_FACT_HERO_HIRED,
+          handler: (event) => {
+            if (event.detail.player === viewingPlayer(state.get())) {
+              selectHero()
+            }
+          }
+        },
         {
           type: APP_FACT_ENTITY_REMOVED,
           handler: (event) => {

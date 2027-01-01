@@ -1,3 +1,5 @@
+import { prepareHeroPortraits } from '../gradients/castle.js'
+
 // Row order in the four-column portrait sheet. Custom heroes keep their initial.
 export const portraitNames = [
   'Lord Haart',
@@ -18,9 +20,12 @@ export const portraitNames = [
   'Galthran'
 ]
 
-export function showHeroPortrait(element, name) {
+export function showHeroPortrait(element, name, document = element.ownerDocument) {
   element.textContent = name.charAt(0)
   const index = portraitNames.indexOf(name)
   if (index < 0) delete element.dataset.heroPortrait
-  else element.dataset.heroPortrait = String(index)
+  else {
+    prepareHeroPortraits(document)
+    element.dataset.heroPortrait = String(index)
+  }
 }

@@ -79,7 +79,7 @@ export function renderHeroRow(document, { hero, definitions, shownArtifacts }) {
   row.dataset.heroId = hero.id
   portrait.setAttribute('aria-label', name)
   portrait.dataset.status = heroTitle(hero, definitions)
-  showHeroPortrait(portrait, name)
+  showHeroPortrait(portrait, name, document)
   row.querySelector('.kingdom-overview__name').textContent = name
   const { value, max } = getHeroSpellPoints({ entity: hero, definitions })
   row.querySelector('.kingdom-overview__spell-points').textContent = `${value}/${max}`
