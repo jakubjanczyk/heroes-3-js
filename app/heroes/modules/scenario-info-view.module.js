@@ -5,6 +5,7 @@ import {
   APP_UI_ADVENTURE_MAP_UNCOVERED
 } from '../../events.js'
 import { defineModule } from '../../modules/shared/module-runtime.js'
+import { showHeroPortrait } from '../../ui/hero-portrait.js'
 import { APP_UI_SCENARIO_INFO_UPDATED } from '../events.js'
 import { createPlayerFlag } from '../presentation/player-flag.js'
 
@@ -35,7 +36,8 @@ export const registerScenarioInfoViewModule = defineModule(
       const cell = element('td', `scenario-info__cell scenario-info__cell--${kind}`)
       const picture = element('div', `scenario-info__picture scenario-info__picture--${kind}`)
       picture.setAttribute('aria-hidden', 'true')
-      picture.textContent = name.charAt(0)
+      if (kind === 'hero') showHeroPortrait(picture, name)
+      else picture.textContent = name.charAt(0)
       cell.append(picture, element('span', `scenario-info__${kind}-name`, name))
       return cell
     }

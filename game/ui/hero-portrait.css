@@ -1,0 +1,17 @@
+/* The drawing covers the hero's initial, which stays for a hero without one. */
+[data-hero-portrait] {
+  contain: layout paint;
+  container-type: size;
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 42% auto auto 50%;
+    width: 87px;
+    height: 96px;
+    transform-origin: 50% 42%;
+    translate: -50% -42%;
+    scale: max(tan(atan2(100cqw, 87px)), tan(atan2(100cqh, 96px)));
+    pointer-events: none;
+  }
+}

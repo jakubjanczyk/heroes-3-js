@@ -4,6 +4,7 @@ import {
   APP_UI_ADVENTURE_MAP_UNCOVERED
 } from '../../events.js'
 import { defineModule } from '../../modules/shared/module-runtime.js'
+import { showHeroPortrait } from '../../ui/hero-portrait.js'
 import { APP_FACT_TOWN_LEFT, APP_UI_THIEVES_GUILD_UPDATED } from '../events.js'
 import { addCreatureArt } from '../presentation/creature-art.js'
 import { createPlayerFlag } from '../presentation/player-flag.js'
@@ -54,8 +55,8 @@ export const registerThievesGuildViewModule = defineModule(
       return rowOf(name, cells)
     }
 
-    function picture(className, name, text = '') {
-      const created = element('div', className, text)
+    function picture(className, name) {
+      const created = element('div', className)
       created.setAttribute('role', 'img')
       created.setAttribute('aria-label', name)
       created.title = name
@@ -77,8 +78,10 @@ export const registerThievesGuildViewModule = defineModule(
           return item
         })
       )
+      const portrait = picture('thieves-guild__portrait', hero.name)
+      showHeroPortrait(portrait, hero.name)
       return [
-        picture('thieves-guild__portrait', hero.name, hero.name.charAt(0)),
+        portrait,
         element('span', 'thieves-guild__hero-name', hero.name),
         ...(hero.skills.length > 0 ? [skills] : [])
       ]

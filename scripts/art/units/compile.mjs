@@ -12,6 +12,7 @@ import {
   swanPond,
   palette as waysidePalette
 } from '../../../art-source/objects/wayside.mjs'
+import { portraitSize, portraits } from '../../../art-source/portraits/index.mjs'
 import {
   grassArt,
   palette as grassPalette,
@@ -61,7 +62,8 @@ function capBrightness(pixels, start, limit) {
 }
 
 export function drawing(id, pose, pixels, width = size, height = size) {
-  const bytes = encodeStops(pixels, width, height, () => (pose === 'portrait' ? 10 : 15))
+  const isPortrait = pose === 'portrait' || id.startsWith('PORTRAIT_')
+  const bytes = encodeStops(pixels, width, height, () => (isPortrait ? 10 : 15))
   return { id, pose, width, height, bytes }
 }
 
@@ -158,7 +160,10 @@ function compile(directory, selected) {
           prop(id, art, ...grassSizes[id], grassPalette)
         ),
         prop('COURT', courtyard, 132, 96, courtyardPalette),
-        ...shortcutDrawings()
+        ...shortcutDrawings(),
+        ...Object.entries(portraits).map(([id, [art, palette]]) =>
+          prop(id, art, ...portraitSize, palette)
+        )
       ]
   core.push(meadow())
   const moves = []

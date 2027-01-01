@@ -2,6 +2,7 @@ import { describeAvailableCreatures } from '../../../game/heroes/creature-recrui
 import { FORT_CHAIN, HALL_CHAIN } from '../../../game/heroes/town-buildings.js'
 import { APP_UI_ADVENTURE_MAP_COVERED, APP_UI_ADVENTURE_MAP_UNCOVERED } from '../../events.js'
 import { defineModule } from '../../modules/shared/module-runtime.js'
+import { showHeroPortrait } from '../../ui/hero-portrait.js'
 import {
   APP_COMMAND_STACK_DISMISS_REQUESTED,
   APP_COMMAND_STACK_UPGRADE_REQUESTED,
@@ -388,7 +389,7 @@ export const registerTownScreenViewModule = defineModule(
         hero.removeAttribute('data-status')
       }
       hero.title = name
-      hero.textContent = name.charAt(0)
+      showHeroPortrait(hero, name)
       fillSlots(
         townScreen.querySelector('[aria-label="Visiting hero army"]'),
         visitingHero?.army ?? NO_ARMY

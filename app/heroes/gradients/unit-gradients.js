@@ -24,6 +24,8 @@ const props = {
   FORT_1: '.fort-icon:is([data-level="0"],[data-level="1"])::before',
   FORT_2: '.fort-icon[data-level="2"]::before',
   FORT_3: '.fort-icon[data-level="3"]::before',
+  PORTRAIT_LORD_HAART: '[data-hero-portrait="Lord Haart"]::before',
+  PORTRAIT_VALESKA: '[data-hero-portrait="Valeska"]::before',
   MEADOW:
     ':root [data-faction="RAMPART"]:is(.creature-art--standing,.creature-art--recruit,.creature-art--portrait)::before,:root .fort-card__creature:has([data-faction="RAMPART"])::before',
   COURT:
