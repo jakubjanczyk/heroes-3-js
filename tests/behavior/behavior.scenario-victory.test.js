@@ -27,6 +27,7 @@ import {
 } from './battle.utils.js'
 import {
   ARMY_THAT_WINS,
+  aBonusObject,
   aCreatureDefinition,
   aHero,
   aMine,
@@ -37,6 +38,7 @@ import {
   aScenario,
   aTown
 } from './builders.js'
+import { aSeersHutDefinition } from './quest-objects.utils.js'
 import { enterTownAt } from './town-screen.utils.js'
 
 // Worth next to nothing by its AI value, yet nothing a test's hero leads can hurt it.
@@ -78,6 +80,7 @@ const definitions = {
   buildings: readGameData('buildings.json'),
   tavern: readGameData('tavern.json'),
   scoreRanks: readGameData('score-ranks.json'),
+  bonusObjects: { HUT: aSeersHutDefinition() },
   artifacts: {
     [AXE]: anArtifactDefinition().withName("Centaur's Axe").withSlot('WEAPON').build(),
     [SWORD]: anArtifactDefinition().withName('Sword of Hellfire').withSlot('WEAPON').build()
@@ -364,6 +367,27 @@ describe("the scenario's victory condition behavior", () => {
       await waitMs()
 
       expect(readTheEnd()).toEqual(NO_END)
+    })
+
+    test("given the goal is an amount of gold when a seer's reward takes the player to it then they have collected it at once", async () => {
+      const { user } = await setupApp(
+        aGame(
+          gatherResource('GOLD_PILE', 100000),
+          aRedHero(),
+          aBonusObject()
+            .withType('HUT')
+            .withQuest({ level: 1 })
+            .withReward({ resources: { GOLD_PILE: 100 } })
+            .at(3, 5)
+        ).withStartingResources({ GOLD_PILE: 99950 })
+      )
+
+      await confirmMove(user, 3, 5)
+      await answerMessage(user, 'OK')
+      await answerMessage(user, 'Yes')
+      await waitMs()
+
+      expect(readMessage()).toBe(GATHERED)
     })
 
     // The gold mine brings in 1000 a day.
