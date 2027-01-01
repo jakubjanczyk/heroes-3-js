@@ -44,7 +44,6 @@ const gameDefinitions = {
   resources: readGameData('resources.json'),
   towns,
   buildings,
-  tavern: readGameData('tavern.json'),
   hero: readGameData('hero.json'),
   heroClasses: readGameData('hero-classes.json'),
   heroes: readGameData('heroes.json'),

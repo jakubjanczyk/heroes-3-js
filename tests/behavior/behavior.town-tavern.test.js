@@ -20,9 +20,11 @@ import {
   flushMicrotasks,
   readGameData,
   readKnightsForHire,
-  setupMovementBehaviorApp
+  setupMovementBehaviorApp,
+  waitMs
 } from './app.utils.js'
 import {
+  ARMY_THAT_WINS,
   aBonusObject,
   aGrailDefinition,
   aHero,
@@ -96,6 +98,7 @@ const HIGHEST_ROLLS = () => 0.99
 const ROLL_OF_TWO_STACKS = () => 0.5
 
 const TAVERN = ['TAVERN']
+const COMPUTER_TURN_MS = 2000
 
 const PIKEMEN = { creature: 'PIKEMAN', min: 10, max: 20 }
 const ARCHERS = { creature: 'ARCHER', min: 4, max: 7 }
@@ -514,6 +517,27 @@ describe('town tavern behavior', () => {
       await openTavernIn(user)
 
       expect(readHeroesForHire()).toEqual(['Christian', 'Sorsha'])
+    })
+
+    test("given the heroes blue's Tavern offers this week when the player opens theirs then it offers others", async () => {
+      const aBlueTown = aTown()
+        .withId('town-2')
+        .named('Greywater')
+        .ownedBy('blue')
+        .withBuildings(TAVERN)
+        .at(12, 3)
+      const { user } = await setupApp(
+        aTavernScenario({
+          heroes: [aHero().withName('Sir Christian').withArmy(ARMY_THAT_WINS).at(0, 6)],
+          towns: [aWhitemoon().withGarrison(ARMY_THAT_WINS), aBlueTown]
+        })
+      )
+
+      await endTurns(user, 1)
+      await waitMs(COMPUTER_TURN_MS)
+      await openTavernIn(user)
+
+      expect(readHeroesForHire()).toEqual(['Sylvia', 'Lord Haart'])
     })
   })
 

@@ -6,7 +6,7 @@ Roadmap 8.4.9, work order 83. Today a computer player that loses its heroes neve
 
 Each a PR of its own:
 
-- **8.4.9a Hiring**: a hero when it has none, and up to three while there is enough to gather. Planned below.
+- **8.4.9a Hiring**: a hero when it has none, and up to three while there is enough to gather. Built.
 - **8.4.9b Hiring to defend**: a hero for a town an enemy hero could take, when the hero and the garrison together would hold it, and which town to hire in.
 
 ## The rules, as checked
@@ -25,9 +25,9 @@ Each a PR of its own:
 
 The engine's AI isn't the original game's, which nobody has documented beyond the wiki's list. The game is always on Normal until 9.2.4, so 3 is a constant until 8.4.13, which also brings the limit for the whole map.
 
-## Decisions (waiting for approval)
+## Decisions
 
-Cut down on 2027-01-01, when the first plan had too many tests: rules a player would hardly notice are left for later.
+Agreed on 2027-01-01. Rules a player would hardly notice are left for later.
 
 - **With no hero**: once one of its towns has a Tavern, building leaves 2500 gold alone, so the player can hire as soon as it has them. Without a Tavern its towns build as today, which already puts one up on the way to the Town Hall.
 - **With one or two heroes**: it hires another when there are more than five things to gather for each hero it has, with gold beyond what it keeps for a building. Three heroes is the limit.
@@ -62,20 +62,18 @@ In its own commit at the start of the PR: `open()` in `app/heroes/modules/tavern
 
 ## Tests
 
-`tests/behavior/behavior.computer-hiring.test.js` (new) and `behavior.town-tavern.test.js`, with the scenarios in the approval list below.
+`tests/behavior/behavior.computer-hiring.test.js` (new) and `behavior.town-tavern.test.js`, with the scenarios below.
 
-Helpers: `aTownScenario`, `definitionsWith` and `endTurn` in `behavior.computer-recruiting.test.js` (47-130) are close to what is needed: move what is shared to a `computer-towns.utils.js` rather than copy it. `readKnightsForHire` (`app.utils.js:34`) gives six heroes without armies of their own; `appConfig.random` fixes the rolls, as `behavior.town-tavern.test.js` does. A hero is read on the map with `expectHeroAt` and the popup with `holdRightButtonOn`.
+Helpers: `computer-towns.utils.js` has the definitions whose buildings cost more than a computer player has, and ends the player's turn. `readKnightsForHire` (`app.utils.js:34`) gives six heroes without armies of their own; `appConfig.random` fixes the rolls, as `behavior.town-tavern.test.js` does. A hero is read on the map with `expectHeroAt` and the popup with `holdRightButtonOn`.
 
-Existing tests whose computer player has a town, no hero and the Tavern's price in the definitions will start hiring. Known: `behavior.computer-towns.test.js`, which counts blue's gold; drop `tavern` from its definitions, except where a test reads a Tavern. Look also at `behavior.{computer-recruiting,computer-weighing,victory,defeat,days-without-town,scenario-victory,scenario-loss,seers-hut,thieves-guild,timed-events}.test.js`.
-
-Also run `behavior.computer-*`, `behavior.{town-tavern,hero-in-tavern,hero-defeat,info-box}.test.js`, `tests/architecture` and the reload property test, wider than usual as a computer's choices change what is saved.
+Existing tests whose computer player has a town, no hero and the Tavern's price in the definitions hires. A test that isn't about hiring leaves `tavern` out of its definitions, as `behavior.computer-towns.test.js` and the scores in `behavior.victory.test.js` do.
 
 ### Scenarios
 
 `tests/behavior/behavior.computer-hiring.test.js` (new)
 
 - given blue has no hero when its turn comes then it hires one who takes the pile beside the town the same day
-- given blue has no hero and too little gold when its turns pass then it puts off a building and hires once it has 2500
+- given blue has no hero and too little gold when its turns pass then it puts off a building and hires once it has the price
 - given two heroes for hire when blue hires then it takes the one with the stronger army
 - given more than five things to gather for its one hero when blue's turn comes then it hires a second
 - given `<limit>` when blue's turn comes then it hires nobody: five things to gather for its one hero; three heroes and plenty to gather

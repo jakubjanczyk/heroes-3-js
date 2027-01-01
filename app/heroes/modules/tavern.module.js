@@ -38,6 +38,7 @@ import { APP_FACT_HERO_HIRED, APP_FACT_WORLD_READY } from '../../events.js'
 import { defineModule } from '../../modules/shared/module-runtime.js'
 import {
   APP_COMMAND_TAVERN_HIRE_REQUESTED,
+  APP_COMMAND_TAVERN_OFFER_REQUESTED,
   APP_COMMAND_TAVERN_OPEN_REQUESTED,
   APP_FACT_TAVERN_HEROES_OFFERED,
   APP_FACT_TOWN_LEFT,
@@ -73,6 +74,12 @@ export const registerTavernModule = defineModule(
         .map((heroId) => ({ id: heroId, name: heroById(current, heroId)?.name }))
     }
 
+    function heroNamesOfferedToOthers(player) {
+      return Object.entries(state.get().tavern)
+        .filter(([otherPlayer]) => otherPlayer !== player)
+        .flatMap(([, { heroes }]) => heroes.filter(Boolean).map(({ name }) => name))
+    }
+
     function hasTavern(townId) {
       const current = state.get()
       return (
@@ -87,7 +94,11 @@ export const registerTavernModule = defineModule(
         heroes: rollHeroesForHire({
           pool: withHeroesWhoLeft(pool, heroesWhoLeft(state.get())),
           heroClasses: definitions.heroClasses,
-          heroNamesOnMap: [...heroNamesOnMap(state.get()), ...(hiredName ? [hiredName] : [])],
+          unavailableNames: [
+            ...heroNamesOnMap(state.get()),
+            ...heroNamesOfferedToOthers(player),
+            ...(hiredName ? [hiredName] : [])
+          ],
           kept,
           isReplacement: Boolean(hiredName),
           startingTownType: townTypesStartedAs[player],
@@ -283,6 +294,14 @@ export const registerTavernModule = defineModule(
           handler: (event) => open(event.detail.entityId)
         },
         {
+          type: APP_COMMAND_TAVERN_OFFER_REQUESTED,
+          handler: ({ detail }) => {
+            if (hasTavern(detail.entityId)) {
+              rollHeroesOfTheWeek(townOwner(state.get(), detail.entityId))
+            }
+          }
+        },
+        {
           type: APP_COMMAND_TAVERN_HIRE_REQUESTED,
           handler: (event) => hire(event.detail.entityId, event.detail.slot)
         },
@@ -306,6 +325,7 @@ export const registerTavernModule = defineModule(
     phase: 'domain',
     consumes: [
       APP_FACT_WORLD_READY,
+      APP_COMMAND_TAVERN_OFFER_REQUESTED,
       APP_COMMAND_TAVERN_OPEN_REQUESTED,
       APP_COMMAND_TAVERN_HIRE_REQUESTED,
       APP_FACT_HERO_HIRED,
