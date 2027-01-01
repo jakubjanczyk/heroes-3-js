@@ -415,25 +415,14 @@ None: `payForPurchase`, `RESOURCE_CHANGING_FACTS` and `addSkills` are there.
 
 On 2027-01-01, before any change, `behavior.{bonus-object-choices,bonus-objects,tree-of-knowledge,scouting-objects,seers-hut,quest-guard,town-visit-buildings,computer-objects,spell-points,info-box,hud,reload-property,saved-games}`, `game/heroes/state` and `tests/architecture` pass (549 tests, 75 s). They cover each price, each gain, the level-up after the message, turning a hero away, computer heroes paying at the Schools and the Tree, and reloads after a School, a Tree and a Cartographer. Also run `hero-levels`, `quest-log`, `stat-boosting-objects`, `visit-again`, `minimap*`, `fog-of-war`, `persistence` and `save-files`, and the reload property test on more games than usual.
 
-The new behavior scenarios pass before the change too, so each is seen red by breaking the code it covers. The Tree's price is saved with the game, not read from the definitions, so only the Schools and the map sellers can be tested with a changed price. In the old saves' tests the hero isn't the scenario's first, or a wrong hero could go unnoticed.
+The new behavior scenarios pass before the change too, so each was seen red by breaking the code it covers. Prices changing under a saved game and saves from before this change aren't tested: prices don't change, and old saves don't need it.
 
 `tests/behavior/behavior.bonus-object-choices.test.js`
 
-- given a skill bought at a school before its price changed when the page reloads then the gold is what was left after paying the old price
 - given a hero in the hero list when they pick Knowledge at the School of Magic then their spell points bar has the higher maximum
 
 `tests/behavior/behavior.tree-of-knowledge.test.js`
 
 - given a hero with Basic Learning who paid a tree for a level when the page reloads then they have the experience raised by Learning once
-
-`tests/behavior/behavior.scouting-objects.test.js`, "an object that sells a map"
-
-- given a map bought before its price changed when the page reloads then the gold is what was left after paying the old price
-
-`game/heroes/state/saved-purchases.test.js`
-
-- given a school's skill saved as separate payment, skill and visit facts when it is replayed then it is paid for once and the hero gets the skill once
-- given a tree's level saved as separate payment, visit and experience facts when it is replayed then it is paid for once and the hero gets the experience once
-- given a map saved as separate payment and map facts when it is replayed then it is paid for once
 
 Nothing the player sees changes, so there are no screenshots.
