@@ -68,6 +68,7 @@
 }
 
 .terrain-tile.terrain-tile--grass {
+  overflow: hidden;
   border: none;
   box-shadow: none;
 }
@@ -84,6 +85,7 @@
 }
 
 .grass-wear {
+  pointer-events: none;
   position: absolute;
   width: 24px;
   height: 16px;
@@ -93,7 +95,14 @@
 .grass-wear::before {
   content: "";
   position: absolute;
-  width: 168px;
+  width: 288px;
   height: 16px;
   left: var(--wear-x);
+}
+
+.grass-ridge {
+  position: absolute;
+  width: 144px;
+  height: 72px;
+  pointer-events: none;
 }
