@@ -321,20 +321,6 @@
     outline-offset: -2px;
   }
 
-  &[data-asleep="true"] {
-    position: relative;
-    filter: brightness(0.55) grayscale(0.5);
-
-    &::after {
-      content: "z";
-      position: absolute;
-      inset-block-start: 1px;
-      inset-inline-end: 3px;
-      font-size: 0.7rem;
-      font-style: italic;
-    }
-  }
-
   &:focus-visible {
     outline: 2px solid var(--trim-gold-light);
     outline-offset: -2px;
