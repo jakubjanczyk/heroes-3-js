@@ -21,6 +21,7 @@ export const props = {
   SAILS: [40, 40],
   MAP_LIGHTHOUSE: [44, 110],
   LEAN_TO: [64, 32],
+  PANDORAS_BOX: [32, 32],
   SWAN_POND: [64, 32],
   FIRE: [28, 28],
   ...grassSizes,

@@ -1,5 +1,6 @@
 import { computerChoiceAt } from '../../../game/heroes/computer-choices.js'
-import { heroById } from '../../../game/heroes/state/hero-details.js'
+import { experienceWithLearning } from '../../../game/heroes/secondary-skills.js'
+import { addSkills, heroById } from '../../../game/heroes/state/hero-details.js'
 import { objectGuards, visitableValues } from '../../../game/heroes/state/map-objects.js'
 import { builtIn, townType } from '../../../game/heroes/state/towns.js'
 import { townBuildingVisitEntity } from '../../../game/heroes/town-visit-bonuses.js'
@@ -36,6 +37,7 @@ import { defineModule } from '../../modules/shared/module-runtime.js'
 import {
   APP_COMMAND_BOX_OPEN_REQUESTED,
   APP_COMMAND_HERO_EXPERIENCE_GAIN_REQUESTED,
+  APP_COMMAND_HERO_LEVEL_UP_REQUESTED,
   APP_COMMAND_MAP_OBJECT_VISIT_REQUESTED,
   APP_COMMAND_TOWN_BUILDING_VISIT_REQUESTED,
   APP_FACT_ARTIFACT_PICKED_UP,
@@ -121,8 +123,28 @@ const EVENTS_BY_GAIN = Object.freeze({
   ]
 })
 
-// A hero's experience is given once the message is shown, so a level it brings opens after it.
-const AFTER_MESSAGE = new Set([APP_COMMAND_HERO_EXPERIENCE_GAIN_REQUESTED])
+// A level-up opens after the object's message.
+const AFTER_MESSAGE = new Set([
+  APP_COMMAND_HERO_EXPERIENCE_GAIN_REQUESTED,
+  APP_COMMAND_HERO_LEVEL_UP_REQUESTED
+])
+
+const GAINS_IN_THE_VISITED_FACT = new Set(['primarySkills', 'experience'])
+
+// What the fact of a visit made once per hero says the hero got, beside the gains that stay events
+// of their own.
+function gainsOfVisitOncePerHero(hero, gains) {
+  const primarySkills = gains
+    .filter(({ type }) => type === 'primarySkills')
+    .reduce((total, gain) => addSkills(total, gain.primarySkills), {})
+  const experience = gains
+    .filter(({ type }) => type === 'experience')
+    .reduce((total, { amount }) => total + experienceWithLearning(hero, amount), 0)
+  return {
+    ...(hasAny(primarySkills) ? { primarySkills } : {}),
+    ...(experience > 0 ? { experience } : {})
+  }
+}
 
 // What a visit to a bonus object or resource generator does comes from the object's data: see
 // `game/heroes/visitable-objects/`.
@@ -182,12 +204,7 @@ export const registerVisitableObjectsModule = defineModule(
       }
     }
 
-    // Gives the gains and returns what has to wait until the message is shown.
-    function give(
-      { heroId, entity },
-      { cost, left, gains, visits, outcome, completesQuest, soldMap }
-    ) {
-      const player = heroOwner(state.get(), heroId)
+    function handOver({ heroId, entity, player }, { cost, left }) {
       if (hasAny(cost)) {
         emit(APP_FACT_RESOURCES_SPENT, {
           player,
@@ -202,24 +219,53 @@ export const registerVisitableObjectsModule = defineModule(
       if (left?.army) {
         emit(APP_FACT_HERO_ARMY_CHANGED, { heroId, army: left.army })
       }
-      if (completesQuest) {
-        emit(APP_FACT_QUEST_COMPLETED, { entityId: entity.id, heroId, player })
-      }
-      if (soldMap) {
-        emit(APP_FACT_MAP_REVEALED, { entityId: entity.id, heroId, player, terrain: soldMap })
-      }
+    }
 
+    function giveGains({ heroId, entity, player }, gains) {
       const context = { heroId, player, entity, movementPoints: movementPointsChanged }
       const events = gains.flatMap((gain) => EVENTS_BY_GAIN[gain.type]?.(gain, context) ?? [])
       emitAll(events.filter(({ type }) => !AFTER_MESSAGE.has(type)))
-      if (visits === 'oncePerHero' && outcome !== 'refused') {
-        emit(APP_FACT_HERO_BONUS_OBJECT_VISITED, {
-          heroId,
+      return events.filter(({ type }) => AFTER_MESSAGE.has(type))
+    }
+
+    function giveOncePerHero({ heroId, entity, player }, { cost, gains }) {
+      const afterMessage = giveGains(
+        { heroId, entity, player },
+        gains.filter(({ type }) => !GAINS_IN_THE_VISITED_FACT.has(type))
+      )
+      const visitGains = gainsOfVisitOncePerHero(heroById(state.get(), heroId), gains)
+      emit(APP_FACT_HERO_BONUS_OBJECT_VISITED, {
+        heroId,
+        entityId: entity.id,
+        entityType: entity.type,
+        player,
+        ...(hasAny(cost) ? { cost } : {}),
+        ...visitGains
+      })
+      return visitGains.experience
+        ? [...afterMessage, { type: APP_COMMAND_HERO_LEVEL_UP_REQUESTED, detail: { heroId } }]
+        : afterMessage
+    }
+
+    // Gives the gains and returns what has to wait until the message is shown.
+    function give({ heroId, entity }, result) {
+      const { cost, left, gains, visits, outcome, completesQuest, soldMap } = result
+      const visitor = { heroId, entity, player: heroOwner(state.get(), heroId) }
+      const isOncePerHero = visits === 'oncePerHero' && outcome !== 'refused'
+      handOver(visitor, { cost: isOncePerHero || soldMap ? {} : cost, left })
+      if (completesQuest) {
+        emit(APP_FACT_QUEST_COMPLETED, { entityId: entity.id, heroId, player: visitor.player })
+      }
+      if (soldMap) {
+        emit(APP_FACT_MAP_REVEALED, {
           entityId: entity.id,
-          entityType: entity.type
+          heroId,
+          player: visitor.player,
+          terrain: soldMap,
+          ...(isOncePerHero ? {} : { cost })
         })
       }
-      return events.filter(({ type }) => AFTER_MESSAGE.has(type))
+      return isOncePerHero ? giveOncePerHero(visitor, result) : giveGains(visitor, gains)
     }
 
     function openMessage(message, extra = {}) {
@@ -482,7 +528,8 @@ export const registerVisitableObjectsModule = defineModule(
       APP_FACT_RESOURCES_GAINED,
       APP_FACT_RESOURCES_SPENT,
       APP_UI_NOTICE_OPENED,
-      APP_COMMAND_HERO_EXPERIENCE_GAIN_REQUESTED
+      APP_COMMAND_HERO_EXPERIENCE_GAIN_REQUESTED,
+      APP_COMMAND_HERO_LEVEL_UP_REQUESTED
     ]
   }
 )

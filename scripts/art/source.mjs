@@ -3,6 +3,7 @@ import { courtyard, courtyardPalette } from '../../art-source/castle/courtyard.m
 import { campfire, campfirePalette } from '../../art-source/objects/campfire.mjs'
 import landmarks from '../../art-source/objects/landmarks.mjs'
 import { lighthouse, lighthousePalette } from '../../art-source/objects/lighthouse.mjs'
+import { boxPalette, pandorasBox } from '../../art-source/objects/pandoras-box.mjs'
 import { palette as iconPalette, townIcons } from '../../art-source/objects/town-icons.mjs'
 import { leanTo, swanPond, palette as waysidePalette } from '../../art-source/objects/wayside.mjs'
 import { portraits } from '../../art-source/portraits/index.mjs'
@@ -18,6 +19,7 @@ const patterns = {
   SAILS: [landmarks.sails, landmarks.palette],
   MAP_LIGHTHOUSE: [lighthouse, lighthousePalette],
   LEAN_TO: [leanTo, waysidePalette],
+  PANDORAS_BOX: [pandorasBox, boxPalette],
   SWAN_POND: [swanPond, waysidePalette],
   FIRE: [campfire, campfirePalette],
   COURT: [courtyard, courtyardPalette]
