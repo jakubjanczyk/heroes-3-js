@@ -227,7 +227,7 @@ function endBattle(heroes, detail) {
   return detail.heroId ? updateHero(() => ({ battleBonuses: [] }))(settled, detail) : settled
 }
 
-function addSkills(skills, added) {
+export function addSkills(skills, added) {
   return Object.fromEntries(
     [...new Set([...Object.keys(skills), ...Object.keys(added)])].map((key) => [
       key,
@@ -262,9 +262,14 @@ export const heroDetailsSlice = {
       secondarySkills: learnSecondarySkill(hero.secondarySkills, { skill, level }),
       pendingLevelUp: null
     })),
-    'fact.hero.bonusObject.visited': updateHero((hero, { entityId }) => ({
-      visitedBonusObjects: [...hero.visitedBonusObjects, entityId]
-    })),
+    // In old saves the visit names no gains: those are facts of their own.
+    'fact.hero.bonusObject.visited': updateHero(
+      (hero, { entityId, primarySkills = {}, experience = 0 }) => ({
+        visitedBonusObjects: [...hero.visitedBonusObjects, entityId],
+        bonusPrimarySkills: addSkills(hero.bonusPrimarySkills, primarySkills),
+        experience: hero.experience + experience
+      })
+    ),
     'fact.hero.primarySkills.gained': updateHero((hero, { primarySkills }) => ({
       bonusPrimarySkills: addSkills(hero.bonusPrimarySkills, primarySkills)
     })),

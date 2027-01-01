@@ -130,6 +130,8 @@ export const kingdomsSlice = {
     'fact.hero.spellBook.bought': payForPurchase,
     'fact.hero.secondarySkill.learned': payForPurchase,
     'fact.entities.added': payForPurchase,
+    'fact.hero.bonusObject.visited': payForPurchase,
+    'fact.map.revealed': payForPurchase,
     'fact.hero.hired': payForPurchase,
     'fact.entity.removed': payForPurchase,
     'fact.battle.finished': payForSurrender,

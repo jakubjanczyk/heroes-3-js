@@ -4,6 +4,7 @@ const props = {
   SAILS: '.entity[data-sprite="windmill"]::after',
   MAP_LIGHTHOUSE: '.entity[data-sprite="lighthouse"]::before',
   LEAN_TO: '.entity[data-bonus-object-type="LEAN_TO"]::before',
+  PANDORAS_BOX: '.entity[data-bonus-object-type="PANDORAS_BOX"]::before',
   SWAN_POND: '.entity[data-bonus-object-type="SWAN_POND"]::before',
   FIRE: '.entity[data-bonus-object-type="CAMPFIRE"]::before',
   GRASS_1: '.grass-strip--1',
