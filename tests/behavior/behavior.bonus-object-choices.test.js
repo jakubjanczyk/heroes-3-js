@@ -11,6 +11,7 @@ import {
   expectResourceTotal,
   getHeroInfoBox,
   pickInMessage,
+  readHeroListSpellPoints,
   readMessage,
   readMessageButtons,
   readMessageChoices,
@@ -300,5 +301,15 @@ describe('Arena, School of War and School of Magic', () => {
       'Knowledge 1'
     ])
     expectResourceTotal('Gold', 500)
+  })
+
+  test('given a hero in the hero list when they pick Knowledge at the School of Magic then their spell points bar has the higher maximum', async () => {
+    const { user } = await setupMapWith('SCHOOL_OF_MAGIC')
+    await enterEntrance()
+    expect(readHeroListSpellPoints().max).toBe('10')
+
+    await pickInMessage(user, '+1 Knowledge')
+
+    expect(readHeroListSpellPoints().max).toBe('20')
   })
 })

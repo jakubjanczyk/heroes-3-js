@@ -6,17 +6,22 @@ import {
   heroMovementPoints,
   heroOwner,
   heroTile,
+  isAboard,
   isRemoved,
-  isTileExplored,
-  unexploredTilesInSight
+  isTileExplored
 } from '../state/queries.js'
 import { hasFullBackpack } from './artifacts.js'
+import { bestExplorationInNewBoat, bestTripWorthABoat } from './computer-boat-buying.js'
+import { bestTripInSummonedBoat } from './computer-boat-summoning.js'
+import { emptyBoats, weighCrossings } from './computer-boats.js'
 import { computerChoiceAt } from './computer-choices.js'
+import { emptyExploredTiles, placesToExplore, revealWorth } from './computer-exploring.js'
 import { GRAIL_SPOT, grailSpotFor, isObelisk, isObeliskWorthVisiting } from './computer-grail.js'
-import { monolithsToExplore, tripsToday, weighMonoliths } from './computer-monoliths.js'
+import { tripsToday, weighMonoliths } from './computer-monoliths.js'
 import { dwellingRecruitCount, stacksLedOutOfTown } from './computer-recruiting.js'
 import { canBeat, heroStrength, outmatches, withWalls } from './computer-strength.js'
 import { createDangerMap } from './computer-threats.js'
+import { bestTripOverWater } from './computer-water-walk.js'
 import {
   byScore,
   isSafeAt,
@@ -38,15 +43,17 @@ import {
   MOVEMENT_INTERACTION_KIND_DWELLING_VISIT,
   MOVEMENT_INTERACTION_KIND_GARRISON_ATTACK,
   MOVEMENT_INTERACTION_KIND_HERO_MEET,
+  MOVEMENT_INTERACTION_KIND_LIGHTHOUSE_VISIT,
   MOVEMENT_INTERACTION_KIND_MINE_ENTER,
   MOVEMENT_INTERACTION_KIND_MONSTER_COMBAT,
   MOVEMENT_INTERACTION_KIND_RESOURCE_COLLECT,
   MOVEMENT_INTERACTION_KIND_RESOURCE_GENERATOR_VISIT,
+  MOVEMENT_INTERACTION_KIND_SHIPYARD_VISIT,
   MOVEMENT_INTERACTION_KIND_TOWN_VISIT,
   MOVEMENT_INTERACTION_KIND_TREASURE_CHEST_OPEN
 } from './interaction-kinds.js'
 import { getArmyStrength } from './monster-stacks.js'
-import { heroSightRadius } from './state/fog.js'
+import { currentBoatTileOf } from './shipyard.js'
 import { heroById } from './state/hero-details.js'
 import {
   dwellingGuardsAgainst,
@@ -54,10 +61,12 @@ import {
   garrisonCreatures,
   isGarrisonDefendedAgainst,
   isMineDefendedAgainst,
+  lighthouseOwner,
   mineGarrison,
   mineOwner,
   monsterCount,
-  objectGuards
+  objectGuards,
+  shipyardOwner
 } from './state/map-objects.js'
 import { townGarrison, townIdAt, townOwner, townType } from './state/towns.js'
 import { townBuildingsCatalogue } from './town-buildings.js'
@@ -76,7 +85,9 @@ export const COMPUTER_HERO_TARGET_KINDS = Object.freeze([
   MOVEMENT_INTERACTION_KIND_ARTIFACT_PICK_UP,
   MOVEMENT_INTERACTION_KIND_TREASURE_CHEST_OPEN,
   MOVEMENT_INTERACTION_KIND_RESOURCE_GENERATOR_VISIT,
-  MOVEMENT_INTERACTION_KIND_BONUS_OBJECT_VISIT
+  MOVEMENT_INTERACTION_KIND_BONUS_OBJECT_VISIT,
+  MOVEMENT_INTERACTION_KIND_SHIPYARD_VISIT,
+  MOVEMENT_INTERACTION_KIND_LIGHTHOUSE_VISIT
 ])
 
 function canBeatGuards(state, target, { player, heroId, definitions }) {
@@ -205,6 +216,14 @@ function gainsFromVisit(state, target, { player, heroId, definitions, treasury }
   )
 }
 
+function isShipyardWorthFlagging(state, target, { player, map, objectAt }) {
+  const builder = { kind: target.entityKind, tile: target.tile }
+  return (
+    shipyardOwner(state, target.id) !== player &&
+    currentBoatTileOf(builder, { state, map, objectAt }) !== null
+  )
+}
+
 const isWorthGoingTo = {
   [MOVEMENT_INTERACTION_KIND_RESOURCE_COLLECT]: (state, target) => !isRemoved(state, target.id),
   [MOVEMENT_INTERACTION_KIND_MINE_ENTER]: canTakeMine,
@@ -228,36 +247,10 @@ const isWorthGoingTo = {
   [MOVEMENT_INTERACTION_KIND_ARTIFACT_PICK_UP]: canTakeArtifact,
   [MOVEMENT_INTERACTION_KIND_TREASURE_CHEST_OPEN]: (state, target) => !isRemoved(state, target.id),
   [MOVEMENT_INTERACTION_KIND_RESOURCE_GENERATOR_VISIT]: gainsFromVisit,
-  [MOVEMENT_INTERACTION_KIND_BONUS_OBJECT_VISIT]: gainsFromVisit
-}
-
-function emptyExploredTiles({ state, player, map, isEmpty }) {
-  const tiles = []
-  for (let y = 0; y < map.height; y += 1) {
-    for (let x = 0; x < map.width; x += 1) {
-      const tile = { x, y }
-      if (isTileExplored(state, player, tile) && map.isPassable(tile) && isEmpty(tile)) {
-        tiles.push(tile)
-      }
-    }
-  }
-  return tiles
-}
-
-// A hero only walks on tiles its owner has explored, so it explores from those that would show
-// it some it hasn't.
-function explorationTiles(where) {
-  return emptyExploredTiles(where)
-    .map((tile) => ({
-      tile,
-      reveals: unexploredTilesInSight(where.state, where.player, tile, where.sightRadius)
-    }))
-    .filter(({ reveals }) => reveals > 0)
-}
-
-// Squared, so that a long walk revealing much beats creeping a tile at a time.
-function revealWorth({ reveals }) {
-  return reveals ** 2
+  [MOVEMENT_INTERACTION_KIND_BONUS_OBJECT_VISIT]: gainsFromVisit,
+  [MOVEMENT_INTERACTION_KIND_SHIPYARD_VISIT]: isShipyardWorthFlagging,
+  [MOVEMENT_INTERACTION_KIND_LIGHTHOUSE_VISIT]: (state, target, { player }) =>
+    lighthouseOwner(state, target.id) !== player
 }
 
 // A hero standing in a town is attacked with the town.
@@ -334,13 +327,19 @@ function defendTown(decision) {
   return nearest ? movesTo(nearest) : null
 }
 
-function safeTilesToday(decision, routes) {
-  const { state, map, player, ownTowns } = decision
-  const tiles = [
-    ...emptyExploredTiles({ state, player, map, isEmpty: routes.isEmpty }),
+function placesToFleeTo(decision, routes) {
+  const { state, map, player, heroId, ownTowns } = decision
+  const aboard = isAboard(state, heroId)
+  const canStandOn = (tile) => map.isPassable(tile) || (aboard && map.isWater(tile))
+  return [
+    ...emptyExploredTiles({ state, player, map, isEmpty: routes.isEmpty, canStandOn }),
+    ...(aboard ? [] : emptyBoats(decision).map(({ tile }) => tile)),
     ...ownTowns.filter((town) => heroIdAt(state, town.tile) === null).map(({ tile }) => tile)
   ].map((tile) => ({ tile }))
-  const reachable = reachedToday(tiles, routes)
+}
+
+function safePlacesToday(decision, routes) {
+  const reachable = reachedToday(placesToFleeTo(decision, routes), routes)
   const danger = decision.dangerAt(reachable.map(({ tile }) => tile))
   return reachable.filter(({ tile }, index) => isSafeAt(decision, tile, danger[index]))
 }
@@ -349,8 +348,8 @@ function nearestSafety(decision) {
   const isSafe = (tile) => isSafeAt(decision, tile, decision.dangerAt([tile])[0])
   return nearestOnFootOrThrough(
     decision,
-    safeTilesToday(decision, decision.routes)[0],
-    (exit, routes) => (isSafe(exit.tile) ? 0 : (safeTilesToday(decision, routes)[0]?.cost ?? null))
+    safePlacesToday(decision, decision.routes)[0],
+    (exit, routes) => (isSafe(exit.tile) ? 0 : (safePlacesToday(decision, routes)[0]?.cost ?? null))
   )
 }
 
@@ -377,41 +376,52 @@ function goTo(decision, candidates, { worthOf, risk, tripsBeating = () => [] }) 
 
 // A hero standing on another target is attacked as a hero, not as what it stands on, unless it
 // defends a town.
-function openTargets({ state, heroId, player, targets, definitions, treasury, routes, grailSpot }) {
+function openTargets(decision, targets) {
+  const { state, heroId, player, definitions, routes, grailSpot } = decision
   return [
     ...targets.filter(
       (target) =>
         (target.kind === MOVEMENT_INTERACTION_KIND_TOWN_VISIT ||
           [null, heroId].includes(heroIdAt(state, target.tile))) &&
-        isWorthGoingTo[target.kind](state, target, { player, heroId, definitions, treasury })
+        isWorthGoingTo[target.kind](state, target, decision)
     ),
     ...enemyHeroTargets({ state, player, heroId, definitions }),
     ...(grailSpot && routes.isEmpty(grailSpot) ? [{ kind: GRAIL_SPOT, tile: grailSpot }] : [])
   ]
 }
 
+function bestPlaceToExplore(decision) {
+  const places = placesToExplore(decision)
+  const weighing = { openTargets: places, worthOf: revealWorth }
+  return (
+    goTo(decision, places, {
+      worthOf: revealWorth,
+      tripsBeating: (scoreToBeat) => weighCrossings(decision, { ...weighing, scoreToBeat })
+    }) ??
+    bestTripOverWater(decision, weighing) ??
+    bestTripInSummonedBoat(decision, weighing) ??
+    bestExplorationInNewBoat(decision, weighing)
+  )
+}
+
 function bestTarget(decision, targets) {
-  const { state, player, map, routes, hero, definitions } = decision
+  const { hero, definitions } = decision
+  const open = openTargets(decision, targets)
   const weighing = {
+    openTargets: open,
     worthOf: createTargetWorth(decision).worthOf,
     risk: heroRisk(hero, definitions)
   }
-  const open = openTargets({ ...decision, targets })
   const tripsBeating = (scoreToBeat) =>
-    weighMonoliths(decision, { ...weighing, openTargets: open, scoreToBeat })
-  const exploration = () => [
-    ...explorationTiles({
-      state,
-      player,
-      map,
-      isEmpty: routes.isEmpty,
-      sightRadius: heroSightRadius(hero)
-    }),
-    ...monolithsToExplore(decision)
-  ]
+    [weighMonoliths, weighCrossings].flatMap((weigh) =>
+      weigh(decision, { ...weighing, scoreToBeat })
+    )
   return (
     goTo(decision, open, { ...weighing, tripsBeating }) ??
-    goTo(decision, exploration(), { worthOf: revealWorth })
+    bestTripOverWater(decision, weighing) ??
+    bestTripInSummonedBoat(decision, weighing) ??
+    bestTripWorthABoat(decision, weighing) ??
+    bestPlaceToExplore(decision)
   )
 }
 
@@ -421,7 +431,8 @@ function digOrWait({ state, heroId }) {
   return value < max ? null : { digs: true }
 }
 
-// `treasury` is what the hero's owner may spend on recruits and objects' prices.
+// `treasury` is what the hero's owner may spend on recruits, objects' prices and a boat;
+// `boatsForSale` those its Shipyards can build now, each with the Shipyard's or town's id.
 export function decideComputerHeroMove({
   state,
   map,
@@ -431,7 +442,8 @@ export function decideComputerHeroMove({
   objectAt,
   routesOf,
   definitions,
-  treasury
+  treasury,
+  boatsForSale
 }) {
   const player = heroOwner(state, heroId)
   const hero = heroById(state, heroId)
@@ -445,13 +457,15 @@ export function decideComputerHeroMove({
     hero,
     definitions,
     treasury,
+    boatsForSale,
+    objectAt,
     monoliths,
     grailSpot: grailSpotFor({ state, player, hero, map, objectAt }),
     routesOf,
     routes: routesOf(heroId),
     maxMovementPoints: heroMovementPoints(state, heroId)?.max || 1,
     ownTowns: ownTownsOf(state, targets, player),
-    dangerAt: createDangerMap({ state, player, heroId, routesOf, definitions, monoliths })
+    dangerAt: createDangerMap({ state, player, map, heroId, routesOf, definitions, monoliths })
   }
 
   const defence = defendTown(decision)
@@ -465,6 +479,9 @@ export function decideComputerHeroMove({
     return digOrWait(decision)
   }
   const nearest = safety ?? bestTarget(decision, targets)
+  if (nearest?.toMove) {
+    return nearest.toMove()
+  }
   if (!nearest || decision.routes.chargeStepsToday(nearest.path).length === 0) {
     return null
   }

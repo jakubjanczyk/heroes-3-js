@@ -12,7 +12,7 @@ Roadmap 3.4, and the last rule of 6.1: a building costs resources, the player mu
 ## What we do
 
 - `game/heroes/treasury.js` keeps the player's resources by type (`createTreasury`: starting resources, `add`, `spend`), and says whether a cost can be paid (`canAfford`) and which resources fall short (`isShortOf`). Costs are objects by resource type, as `startingResources`.
-- Spending is `fact.resources.spent` with `{ resources, reason }`; the town module adds `entityId` and `buildingId` for a building. It is persisted, unlike income: income comes back by replaying turn ends, a spend has nothing else to come back from. The town module emits it just before `fact.town.building.built`, so the Hall already shows the new totals when it redraws.
+- Spending is `fact.resources.spent` with `{ resources, reason }`; the town module adds `entityId` and `buildingId` for a building. It is persisted, unlike income: income comes back by replaying turn ends, a spend has nothing else to come back from. The town module emits it just before `fact.town.building.built`, so the Hall already shows the new totals when it redraws. Since 9.5.1 a town purchase is one fact with its cost, see `2026-12-30-one-fact-per-decision.md`.
 - The town module and the HUD each keep a treasury from the same facts (starting resources, resources picked up, income, treasure chests, spending): the town module to decide what can be built, the HUD to draw the resource bar.
 - The Hall gives a building the player can't afford the `notEnoughResources` status ("Not enough resources") and a red bar. The building window draws the resources the player is short of in red, with a hidden " (not enough)" for screen readers.
 

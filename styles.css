@@ -1,4 +1,4 @@
-@layer base, shell, layers, ui, art;
+@layer base, shell, layers, ui;
 
 @import url("./styles/base.css") layer(base);
 @import url("./styles/elements/app-shell.css") layer(shell);
@@ -19,4 +19,4 @@
 @import url("./game/ui/secondary-skill-icon.css") layer(ui);
 @import url("./game/ui/specialty-picture.css") layer(ui);
 @import url("./game/ui/morale-luck.css") layer(ui);
-@import url("./game/ui/creature-art.css") layer(art);
+@import url("./game/ui/creature-art.css") layer(ui);

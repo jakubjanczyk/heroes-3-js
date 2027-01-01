@@ -3,6 +3,8 @@ export const APP_COMMAND_HERO_DIG_REQUESTED = 'command.hero.dig.requested'
 export const APP_COMMAND_END_TURN_REQUESTED = 'command.turn.end.requested'
 export const APP_COMMAND_MUSIC_VOLUME_REQUESTED = 'command.music.volume.requested'
 export const APP_COMMAND_HERO_EXPERIENCE_GAIN_REQUESTED = 'command.hero.experience.gain.requested'
+// Opens the level-up a hero's experience already brings, if any.
+export const APP_COMMAND_HERO_LEVEL_UP_REQUESTED = 'command.hero.levelUp.requested'
 export const APP_COMMAND_HERO_DISMISS_REQUESTED = 'command.hero.dismiss.requested'
 export const APP_COMMAND_HERO_STACK_MOVE_REQUESTED = 'command.hero.stackMove.requested'
 export const APP_COMMAND_HERO_STACK_SPLIT_REQUESTED = 'command.hero.stackSplit.requested'
@@ -75,6 +77,8 @@ export const APP_COMMAND_TOWN_BUILDING_VISIT_REQUESTED = 'command.townBuilding.v
 export const APP_COMMAND_TOWN_STACK_MOVE_REQUESTED = 'command.town.stackMove.requested'
 export const APP_COMMAND_TOWN_STACK_SPLIT_REQUESTED = 'command.town.stackSplit.requested'
 export const APP_COMMAND_TAVERN_OPEN_REQUESTED = 'command.tavern.open.requested'
+// Rolls the week's heroes without showing the tavern.
+export const APP_COMMAND_TAVERN_OFFER_REQUESTED = 'command.tavern.offer.requested'
 export const APP_COMMAND_TAVERN_HIRE_REQUESTED = 'command.tavern.hire.requested'
 export const APP_COMMAND_MAGE_GUILD_OPEN_REQUESTED = 'command.mageGuild.open.requested'
 export const APP_COMMAND_MAGE_GUILD_LEARN_REQUESTED = 'command.mageGuild.learn.requested'
@@ -117,7 +121,7 @@ export const APP_COMMAND_SCENARIO_INFO_OPEN_REQUESTED = 'command.scenarioInfo.op
 export const APP_COMMAND_PUZZLE_MAP_OPEN_REQUESTED = 'command.puzzleMap.open.requested'
 export const APP_COMMAND_TOWN_GARRISON_STACK_MOVE_REQUESTED =
   'command.town.garrisonStackMove.requested'
-// The name of the week starting with the next turn, and the creature whose growth it raises.
+// Only in old saves: the week's name is now part of the fact that ends the turn.
 export const APP_FACT_WEEK_NAMED = 'fact.week.named'
 export const APP_FACT_BATTLE_STARTED = 'fact.battle.started'
 // The battle is over and its results window is open; it ends when the player closes the window.

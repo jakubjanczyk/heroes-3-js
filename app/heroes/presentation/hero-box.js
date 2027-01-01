@@ -1,3 +1,4 @@
+import { prepareCastle } from '../gradients/castle.js'
 import { addCreatureArt } from './creature-art.js'
 import { showInfoBoxView } from './info-box-view.js'
 import { showMoraleOrLuck } from './morale-and-luck.js'
@@ -74,4 +75,11 @@ export function renderArmyStack(document, { name, count }, art = 'portrait') {
   countLabel.textContent = String(count)
   stack.append(countLabel)
   return stack
+}
+
+// Large army slots use Castle's valley backdrop even in a mixed garrison.
+export function showArmySlot(document, slot, stack) {
+  const picture = stack && renderArmyStack(document, stack)
+  if (picture?.querySelector('.creature-art--portrait:not([data-faction])')) prepareCastle(document)
+  slot.replaceChildren(...(picture ? [picture] : []))
 }

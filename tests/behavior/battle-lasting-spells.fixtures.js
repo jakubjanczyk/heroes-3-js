@@ -401,6 +401,11 @@ const gameDefinitions = {
   artifacts: artifactDefinitions
 }
 
+const ROCK = { terrains: ['grass'], width: 1, height: 1, blocked: [0] }
+
+// Rows and columns count from 1 on the screen and from 0 in a scenario.
+const rockOn = ({ row, column }) => ({ type: 'ROCK', hex: { row: row - 1, column: column - 1 } })
+
 export const stack = (creature, count) => ({ creature, count })
 
 // Knowledge 2, so 20 spell points, and Power 2: a spell lasts two rounds. The hero's class gives
@@ -422,7 +427,7 @@ export const aCaster = ({
     .withArmy(army)
     .withArtifacts(artifacts)
 
-// `heroes`, `creatures`, `artifacts` and `spells` add definitions to the game's.
+// `heroes`, `creatures`, `artifacts` and `spells` add definitions to the game's; a rock stands on each hex of `rocks`.
 export const aFight = ({
   hero = aCaster(),
   monster = 'PIKEMAN',
@@ -430,13 +435,23 @@ export const aFight = ({
   stacks = 1,
   creatures = {},
   artifacts = {},
-  spells = {}
+  spells = {},
+  rocks = []
 } = {}) =>
   aScenario()
     .withSize(3, 2)
-    .withEntities(hero, aMonster().withType(monster).withCount(count).withStacks(stacks).at(1, 1))
+    .withEntities(
+      hero,
+      aMonster()
+        .withType(monster)
+        .withCount(count)
+        .withStacks(stacks)
+        .withBattlefieldObstacles(rocks.map(rockOn))
+        .at(1, 1)
+    )
     .withDefinitions({
       ...gameDefinitions,
+      battleObstacles: { ROCK },
       monsters: { ...gameDefinitions.monsters, ...creatures },
       spells: { ...gameDefinitions.spells, ...spells },
       artifacts: { ...gameDefinitions.artifacts, ...artifacts }

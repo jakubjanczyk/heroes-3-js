@@ -101,6 +101,15 @@ describe('architecture boundaries', () => {
     ).toEqual([])
   })
 
+  test('behavior tests never import the event bus or the event names', () => {
+    const busAndEvents = ['engine/bus.js', 'app/events.js', 'app/heroes/events.js']
+
+    expect(
+      findViolations(walkJsFiles('tests/behavior'), (imported) => busAndEvents.includes(imported)),
+      'behavior tests act and look only the way a player can: clicks, keys, reloads, what is visible'
+    ).toEqual([])
+  })
+
   test('only the world module builds the static world', () => {
     const moduleFiles = walkJsFiles('app/modules').filter(
       (filePath) => !isTest(filePath) && filePath !== 'app/modules/world.module.js'

@@ -514,7 +514,8 @@ In five parts. See `docs/notes/2026-11-06-adventure-map-spells.md`.
 - [x] 4.8.8.4 Visions: the exact count of monsters within range, for the day
 - [ ] Visions: whether the monsters would join, pay, flee or fight with 5.2; Rogues acting as Expert Visions with the other factions (5.1)
 - [ ] 4.8.8.5 View World, with View Air and View Earth: moved to the end of the work order (66); the note says what the game's screen looks like
-- [ ] Water Walk with boats (7.10; Summon Boat and Scuttle Boat are done); Disguise with enemy heroes (8.1)
+- [x] Summon Boat, Scuttle Boat and Water Walk with boats (7.10.10)
+- [ ] Disguise with enemy heroes (8.1)
 
 #### 4.8 later
 - [x] 4.8.9 Shrines of Magic Incantation, Gesture and Thought: a hero with a spell book learns the shrine's spell; see `docs/notes/2026-12-03-shrines-of-magic.md`
@@ -1315,13 +1316,19 @@ In eleven parts. See `docs/notes/2026-12-26-boats.md`.
   - [x] 7.10.8a Both creature banks, fought from a boat on the ship's deck; searching a beaten one lowers morale. Computer heroes no longer walk to banks
   - [x] 7.10.8b The Shipwreck searched from the shore by a hero without a boat
 - [x] 7.10.9 The **Whirlpool** (7.9): takes a hero in a boat to another whirlpool at random, and half of the weakest stack falls overboard; the Sea Captain's Hat prevents the loss (see `docs/notes/2026-12-30-whirlpools.md`)
-- [ ] 7.10.10 Summon Boat, Scuttle Boat and Water Walk (4.8.8); no landing on a hole and no digging at sea (7.11.2)
+- [x] 7.10.10 Summon Boat, Scuttle Boat and Water Walk (4.8.8); no landing on a hole and no digging at sea (7.11.2)
   - In four parts, see `docs/notes/2026-12-30-boat-spells.md`:
   - [x] 7.10.10a Summon Boat: an empty boat comes to the water beside the hero, or a new one at Advanced Water Magic
   - [x] 7.10.10b Scuttle Boat, aimed at an empty boat to sink it, and both boat spells at Expert from the Sea Captain's Hat
-  - [ ] 7.10.10c Water Walk
-  - [ ] 7.10.10d No landing on a hole, no digging at sea
-- [ ] 7.10.11 Computer players sail (8.4), and flag the map's Shipyards
+  - [x] 7.10.10c Water Walk: a hero walks over water until their next day, as long as they land the same day
+  - [x] 7.10.10d No landing on a hole from a boat; a hero digging at sea is told to look on land
+- [x] 7.10.11 Computer players sail (8.4), in six parts, see `docs/notes/2026-12-30-computer-players-sail.md`:
+  - [x] 7.10.11a Sailing to what they know of: a computer hero boards an empty boat, sails and lands for a target it can't walk to
+  - [x] 7.10.11b Exploring by sea: with nothing left to go to, a computer hero sails where it sees the most, boards a boat to do so when that shows more than its own side, and lands to explore the other shore
+  - [x] 7.10.11c Flagging the map's Shipyards and Lighthouses, and buying boats
+  - [x] 7.10.11d Danger at sea: where an enemy in a boat or on the shore can attack, and fleeing by boat
+  - [x] 7.10.11e Summon Boat: a computer hero summons a boat to sail when there is none to board, whose a bought boat is before it sails, and what Navigation is worth to a computer hero
+  - [x] 7.10.11f Water Walk: a computer hero with nothing left to go to on its own side casts it to cross water on foot the same day
 
 ---
 
@@ -1528,7 +1535,7 @@ In three parts. See `docs/notes/2026-11-13-ai-basics.md`. The roadmap's "AI is t
 - [x] 8.3.3 The hourglass with the player's crest in the info box (moved from 8.1) and the shield over the minimap during a computer player's turn
 
 ### 8.4 AI Decision Making
-In nineteen parts, the last five not built yet. See `docs/notes/2026-11-15-ai-decision-making.md`. What the computer does with an object not built yet comes with that object.
+In twenty parts, the last six not built yet. See `docs/notes/2026-11-15-ai-decision-making.md`. What the computer does with an object not built yet comes with that object.
 - [x] 8.4.1 Capturing mines and dwellings: a computer hero's targets are resource piles and the mines and dwellings its owner hasn't flagged that it can reach without a fight, the nearest first; flagging a dwelling recruits nothing
 - [x] 8.4.2 Exploration: with nothing to go to, a computer hero walks towards the nearest tile its owner hasn't explored
 - [x] 8.4.3 Town building: each day a computer player builds one building in each town that can, income first, then dwellings, then the rest
@@ -1544,11 +1551,14 @@ In nineteen parts, the last five not built yet. See `docs/notes/2026-11-15-ai-de
 - [x] 8.4.8c Saving up: a town's building chosen by what it is worth, and its owner saving for it instead of recruiting or paying for an object
 - [x] 8.4.8d Weighing danger and skills: a target in a stronger enemy's reach weighed down rather than left out, a Witch Hut's skill weighed, a hero going back to a town to recruit
 
-- [ ] 8.4.9 Hiring heroes: a computer player hires in its Taverns, at least one when it has none left and more while there is enough to gather, up to a limit; today one that loses its heroes never gets another
+- [ ] 8.4.9 Hiring heroes, in two parts, see `docs/notes/2027-01-01-computer-players-hire.md`; today a computer player that loses its heroes never gets another:
+  - [x] 8.4.9a Hiring in its towns' Taverns: a hero when it has none, and up to three while there is enough to gather; a hero one player's Tavern offers isn't offered by another's
+  - [ ] 8.4.9b Hiring a hero to defend a town an enemy hero could take, and choosing the town to hire in
 - [ ] 8.4.10 Its heroes together: a computer hero puts on the better of two artifacts, and passes creatures and artifacts to its owner's stronger hero when they meet
-- [ ] 8.4.11 Spending on more than buildings and creatures: trading at the Marketplace for what a building lacks (7.16.1), a spell book and war machines for its main hero (5.11.6), upgrading creatures
+- [ ] 8.4.11 Spending on more than buildings and creatures: saving for a boat (7.10.11c), trading at the Marketplace for what a building lacks (7.16.1), a spell book and war machines for its main hero (5.11.6), upgrading creatures
 - [ ] 8.4.12 Going after the scenario's own goal (8.5.3), and guarding what would lose it the game
-- [ ] 8.4.13 Difficulty (9.2.4): how carefully it moves near enemies, how often it builds, how many heroes it hires and what it starts with; and its behaviour, Builder, Warrior or Explorer, rolled or set by the scenario. Only the wiki describes these, so check them again when planned
+- [ ] 8.4.13 Difficulty (9.2.4): how carefully it moves near enemies, how often it builds, how many heroes it hires and how many on the whole map stop it, and what it starts with; and its behaviour, Builder, Warrior or Explorer, rolled or set by the scenario. Only the wiki describes these, so check them again when planned
+- [ ] 8.4.14 More spells on the map: a computer hero casts Fly, Dimension Door and Town Portal, and these or Water Walk (7.10.11f) to get back to a threatened town or to flee
 
 ### 8.5 Victory Conditions
 In eight parts, the last two not built yet. See `docs/notes/2026-11-18-victory-conditions.md`.
@@ -1615,17 +1625,21 @@ See `docs/notes/2026-12-29-quieter-event-bus.md`.
 
 ### 9.5 One Fact per Decision
 A decision is saved today as several facts emitted together: recruiting is `fact.resources.spent`, `fact.town.creatures.recruited` and `fact.town.garrison.changed`. The log then follows how the game state is split up instead of what the player did. Instead, each decision is saved as one fact naming everything that happened, and each slice of the game state works out its own part, as `fact.turn.ended` already pays income and grows creatures. Facts never cause other facts: a fact a listener emits on hearing another would be paid twice on replay, or have to be re-emitted on every reload. See `docs/notes/2026-10-25-game-state-store.md`.
-- [ ] Recruiting is one fact `{ townId, player, tier, creature, count, cost }`: the towns slice moves the creatures into the garrison, the kingdoms slice takes the cost
-- [ ] Building is one fact with its cost; the kingdoms slice takes the cost
-- [ ] Ending the day is one fact; the heroes slice restores every hero's movement points
-- [ ] The cost goes in the fact, so an old session keeps what was paid if prices change later
-- [ ] Views that showed resources redraw on the facts that change them (recruit, build, pickups, a new day)
-- [ ] `emitAll` stays only for a decision that really is several facts, or goes
+In nine parts, see `docs/notes/2026-12-30-one-fact-per-decision.md`:
+- [x] 9.5.1 Building and recruiting in a town: one fact each, with who paid and the cost. The towns slice moves the creatures into the garrison, the kingdoms slice takes the cost, and the views redraw on these facts. The cost is in the fact, so a saved game keeps what was paid if prices change later
+- [x] 9.5.2 Ending the day is one fact, with the week's name and the groups a creature's month brings, as both are rolled; the heroes slice restores every hero's movement points
+- [x] 9.5.3a What a hero buys: creatures at a map dwelling or Refugee Camp, the spell book, a University skill, a boat
+- [x] 9.5.3b Hiring a hero, with the tavern's newly rolled offer
+- [ ] 9.5.3c War machines, and upgrades in a town and at the Hill Fort
+- [x] 9.5.3d Monsters who join a hero, and a surrender
+- [x] 9.5.3e What a visited object sells: a skill at the Schools of War and Magic, a level at the Tree of Knowledge, a Cartographer's map; the objects a hero uses once for free (Arena, Learning Stone, ...) the same way
+- [ ] 9.5.3f A finished quest at a Seer's Hut or Quest Guard: the resources, artifacts or creatures handed over and the reward
+- [ ] 9.5.3g The other visits, which are free and give several things (Stables, Pandora's Box, a beaten creature bank); `emitAll` stays only for a decision that really is several facts, or goes
 
 ### 9.6 Map Editor (stretch)
 After the scenario format is settled (9.1). In six parts:
 - [ ] 9.6.1 A new map of a chosen size, with one or two levels; terrain, roads and rivers painted with brushes; saved to and opened from a scenario file
-- [ ] 9.6.2 Placing, moving and deleting objects, showing the tiles each blocks and its entrance; random obstacles filling a brushed area
+- [ ] 9.6.2 Placing, moving and deleting objects, holes (7.11.2) included, showing the tiles each blocks and its entrance; random obstacles filling a brushed area
 - [ ] 9.6.3 Each object's settings: a town's name, buildings and garrison, a hero's skills, artifacts and army, a monster's number and mood, guards and messages
 - [ ] 9.6.4 The players: who may be human or computer, their towns, teams (8.6) and how the computer behaves; the victory and loss conditions (8.5)
 - [ ] 9.6.5 Quests, events, rumours and Pandora's Boxes; heroes, artifacts, spells and skills the scenario bans
@@ -1643,7 +1657,7 @@ See `docs/notes/2026-12-30-battle-spells-as-data.md`.
 Each battle spell with its own way of working is a special case in the code: `canCastInBattle` and `spellTargetSide` list the effects one by one, the battle module branches on them to pick targets, plan the cast and build its fact (`castEarthquake` beside `castSpell`, Teleport's destination, Sacrifice's raised stack), and the cast fact is replayed through another branch per effect (`castSpellOn`, the Earthquake's `wallHits`).
 In two parts:
 - [x] 9.8.1 Casting, saving and replaying: each spell effect (damage, lasting, removing, healing, Teleport, Clone, Sacrifice, Earthquake) has one entry for who it can go on and one for what its cast does: how it is planned, what its fact holds and how the fact changes the battle. The battle module asks them instead of branching on the spell, and old saves replay as before
-- [ ] 9.8.2 Aiming and the computer: each effect says what it needs aimed (nothing, a stack, a hex, a stack and a hex) and how the computer weighs it; the battle screen, the spell book and the battle AI ask it. A new spell of an existing effect then needs only its entry in `game/data/spells.json`, a new effect only its entries
+- [x] 9.8.2 Aiming and the computer: each effect says what it needs aimed (nothing, a stack, a hex, a stack and a hex) and how the computer weighs it; the battle screen, the spell book and the battle AI ask it. A new spell of an existing effect then needs only its entry in `game/data/spells.json`, a new effect only its entries
 
 ### 9.9 Faster Battle Drawing
 After every step of a battle the battle screen redraws more than changed. A test that let Auto combat play a whole battle (93 computer turns, 132 combat log lines) took about 3 s, of which the computer's decisions were about 0.4 s; the rest was mostly drawing. It went over the 5 s test limit on CI until the Auto combat tests were slowed to stop at the first actions (6.5.8d). In the app it may show on a slow phone during Auto combat or late in a long battle.
@@ -1770,6 +1784,17 @@ Bigger features with no priority yet, kept here so they aren't forgotten. None i
 - **Pickups in the side panel**: bonus objects that show what they give in the side panel's "Resources found" box instead of a message, chosen in the object's data (`game/data/bonus-objects.json`), so moving an object there needs no code (the Campfire, if the game does it that way)
 - **Online multiplayer**: other players' turns from another browser, after hot-seat (8.2), by sending the facts each turn makes
 
+### 2D engine improvements after gameplay is complete
+
+Start this work only after all planned game features are complete. Keep the existing DOM, CSS and SVG renderer and use native browser APIs without external runtime libraries or custom shaders.
+
+- [ ] **Rendering performance** — Profile panning and hero movement on large maps. Measure off-screen work and eliminate unnecessary DOM updates where they slow play.
+- [ ] **Animation** — Share timing and playback controls across idle animations, hero movement and combat sequences.
+- [ ] **Assets** — Centralize image and sprite loading, preload what the next screen needs and reuse cached assets.
+- [ ] **Scenarios** — Load and validate maps with different sizes, starting positions and rules from scenario data.
+- [ ] **Map editor** — Paint terrain, place objects and heroes, then export a scenario and play it in the game.
+- [ ] **Engine independence** — Run a second scenario with different game rules without editing `engine/`. Add a test that keeps both scenarios working.
+
 ---
 
 ## Future Refactorings
@@ -1875,7 +1900,7 @@ First: the game state store, steps 1 to 4 of `docs/notes/2026-10-25-game-state-s
 62. Hot-seat multiplayer (8.2)
 63. Map editor (9.6)
 64. Quieter event bus (9.4): no route events on hover
-65. One fact per decision (9.5): recruiting, building and ending the day each saved as one fact
+65. One fact per decision (9.5), in nine parts: building and recruiting in a town, the end of the day, and the other purchases and visits in seven
 66. View World, with View Air and View Earth (4.8.8.5): the game's screen takes the adventure map's place and part of the sidebar, so it waits until the rest is done
 67. Faster map drawing (9.7): tiles placed without a transform each, so a step doesn't make the browser go over every tile
 68. Sleeping heroes (4.5.6): Sleep hero and Wake hero, Next Hero passing over sleeping heroes, moving one wakes it
@@ -1903,7 +1928,7 @@ What most real maps use. The data-only objects come first, as they need little c
 ### Phase 9 - "The Whole Original"
 What the original game has and no phase above plans. Computer players and starting a game come first, as every game played needs them; then the content, by how often maps use it; then what is built on top of all of it.
 
-83. Computer players' hiring and spending (8.4.9 to 8.4.11)
+83. Computer players' hiring and spending (8.4.9 to 8.4.11), and more of their spells on the map (8.4.14)
 84. Starting a game (9.2, first named in 52), in eight parts, with difficulty (8.4.13)
 85. Options (10.8), in four parts
 86. Garrison heroes (6.4.1 to 6.4.4)

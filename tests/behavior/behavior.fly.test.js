@@ -22,7 +22,12 @@ import {
   readSpellPoints
 } from './adventure-panels.utils.js'
 import { castSpellFromMap } from './adventure-spells.utils.js'
-import { createMemoryEventLog, readGameData, setupMovementBehaviorApp } from './app.utils.js'
+import {
+  createMemoryEventLog,
+  readGameData,
+  setupMovementBehaviorApp,
+  waitMs
+} from './app.utils.js'
 import { queryBattleScreen } from './battle.utils.js'
 import {
   aGarrison,
@@ -99,8 +104,12 @@ const aFlyScenario = ({ rows = ['gwwg'], hero = aFlier(), others = [] } = {}) =>
     .withDefinitions(gameDefinitions)
 }
 
-const setupApp = (scenario = aFlyScenario(), { eventLog } = {}) =>
-  setupMovementBehaviorApp({ loadGameOptions: scenario.build(), eventLog })
+const STEP_MS = 100
+const WHILE_GLIDING_ONTO_FIRST_TILE = STEP_MS + STEP_MS / 2
+const LONG_ENOUGH_TO_FINISH_ANY_WALK = 20 * STEP_MS
+
+const setupApp = (scenario = aFlyScenario(), options = {}) =>
+  setupMovementBehaviorApp({ loadGameOptions: scenario.build(), ...options })
 
 async function setupFlyingApp(scenario, options) {
   const app = await setupApp(scenario, options)
@@ -393,6 +402,24 @@ describe('Fly behavior', () => {
       await clickTile(user, 3, 0)
 
       expectNoPreview()
+    })
+
+    test.each([
+      ['a lake', { rows: ['gwwggg'] }],
+      [
+        'a resource and an event',
+        { rows: [grassRow(6)], others: [aResource().at(1, 0), anEvent().at(2, 0)] }
+      ]
+    ])('given the player clicks while the hero flies over %s then the hero stops on the first free tile past it', async (_what, map) => {
+      const { user } = await setupFlyingApp(aFlyScenario(map), { movementStepDelayMs: STEP_MS })
+      await clickTile(user, 5, 0)
+      await clickTile(user, 5, 0)
+      await waitMs(WHILE_GLIDING_ONTO_FIRST_TILE)
+
+      await clickTile(user, 0, 0)
+      await waitMs(LONG_ENOUGH_TO_FINISH_ANY_WALK)
+
+      expectHeroAt(3, 0)
     })
 
     test('given a hero who flew yesterday when the new day starts then water has no route again', async () => {

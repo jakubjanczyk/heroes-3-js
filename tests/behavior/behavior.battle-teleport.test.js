@@ -14,6 +14,7 @@ import {
   readBattleSpellPoints,
   readBattleStacks,
   readCombatMessages,
+  readHighlightedBattleHexes,
   reloadBattle,
   rightClickBattleHex,
   startBattle,
@@ -142,7 +143,45 @@ describe('battle teleport behavior', () => {
     })
   })
 
+  describe('on a battlefield with a rock', () => {
+    const ROCK_HEX = { row: 4, column: 8 }
+
+    test('given the Swordsmen were picked to teleport when the player clicks a free hex then they stand there', async () => {
+      const { user } = await startBattle(aFight({ hero: aTeleporter(), rocks: [ROCK_HEX] }))
+
+      await teleport(user, OWN_HEX, FAR_HEX)
+
+      expect(stackNamed('Swordsmen')).toEqual({ stack: 'Swordsmen 10', ...FAR_HEX })
+    })
+
+    test('given the Swordsmen were picked to teleport when the player points at the rock then it is invalid', async () => {
+      const { user } = await startBattle(aFight({ hero: aTeleporter(), rocks: [ROCK_HEX] }))
+      await pickSpell(user, 'Teleport')
+      await clickBattleHex(user, OWN_HEX.row, OWN_HEX.column)
+
+      await hoverBattleHex(user, ROCK_HEX.row, ROCK_HEX.column)
+
+      expect(getBattleStatusBarText()).toBe('Invalid Teleport Destination')
+    })
+  })
+
   describe('double-wide stacks', () => {
+    test('given the Cavaliers were picked to teleport when the player points at a free hex then both hexes they would stand on are lit', async () => {
+      const { user } = await startBattleWithStyles(
+        aFight({ hero: aTeleporter({ army: [stack('CAVALIER', 5)] }) })
+      )
+      const cavaliers = stackNamed('Cavaliers 5')
+      await pickSpell(user, 'Teleport')
+      await clickBattleHex(user, cavaliers.row, cavaliers.column)
+
+      await hoverBattleHex(user, FAR_HEX.row, FAR_HEX.column)
+
+      expect(readHighlightedBattleHexes()).toEqual([
+        { row: FAR_HEX.row, column: FAR_HEX.column - 1 },
+        FAR_HEX
+      ])
+    })
+
     test('Teleport rejects a landing with the rear half outside the grid', async () => {
       const { user } = await startBattle(
         aFight({ hero: aTeleporter({ army: [stack('CAVALIER', 5)] }) })

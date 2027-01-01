@@ -5,7 +5,7 @@ import { sites, sizes } from '../../app/heroes/presentation/castle-sites.js'
 import { encodeStops, writeDrawing } from './stops.mjs'
 
 // Follow the top and bottom silhouette. An open door or arch remains clickable.
-function outline({ pixels, width, height }, threshold = 1) {
+export function outline({ pixels, width, height }, threshold = 1) {
   const upper = [],
     lower = []
   for (let x = 0; x < width; x += 3) {

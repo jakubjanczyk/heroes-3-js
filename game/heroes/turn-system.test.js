@@ -2,16 +2,16 @@ import { describe, expect, test } from 'vitest'
 
 import { combineSlices } from '../state/combine-slices.js'
 import { CORE_SLICES } from '../state/core-slices.js'
-import { activePlayer, isDayOver, turnNumber } from '../state/queries.js'
+import { activePlayer, heroMovementPoints, isDayOver, turnNumber } from '../state/queries.js'
 import { kingdomsSlice, resourcesOf } from './state/kingdoms.js'
-import { decideNewDay } from './turn-system.js'
+import { newDayMovementPoints } from './turn-system.js'
 
 const aHero = (id, owner) => ({ id, kind: 'HERO', owner, tile: { x: 0, y: 0 } })
 
 function worldWithHeroesOf(...owners) {
   return {
     scenario: { entities: owners.map((owner) => aHero(`${owner}-hero`, owner)) },
-    config: { maxMovementPoints: 1500 },
+    config: { maxMovementPoints: 1500, content: { newDayMovementPoints } },
     definitions: {}
   }
 }
@@ -80,13 +80,10 @@ describe('the new day', () => {
     game.apply('fact.hero.movementPoints.changed', { heroId: 'red-hero', value: 300, max: 1500 })
     game.apply('fact.hero.movementPoints.changed', { heroId: 'blue-hero', value: 200, max: 1500 })
 
-    const newDay = decideNewDay(game.state, { definitions: {} })
+    game.apply('fact.turn.ended', { turnNumber: 2 })
 
-    expect(newDay.turnNumber).toBe(2)
-    expect(newDay.movementPoints).toEqual([
-      { heroId: 'red-hero', value: 1500, max: 1500 },
-      { heroId: 'blue-hero', value: 1500, max: 1500 }
-    ])
+    expect(heroMovementPoints(game.state, 'red-hero')).toEqual({ value: 1500, max: 1500 })
+    expect(heroMovementPoints(game.state, 'blue-hero')).toEqual({ value: 1500, max: 1500 })
   })
 })
 

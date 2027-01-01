@@ -66,7 +66,7 @@ import {
   renderCreatureWindow,
   showCreatureWindowUnder
 } from '../presentation/creature-window.js'
-import { renderArmyStack } from '../presentation/hero-box.js'
+import { showArmySlot } from '../presentation/hero-box.js'
 import { explainedPartAt, renderHeroPartPopup } from '../presentation/hero-explanations.js'
 import { showMoraleOrLuck } from '../presentation/morale-and-luck.js'
 import {
@@ -430,7 +430,7 @@ export const registerHeroScreenViewModule = defineModule(
       const army = getHeroArmy({ entity: selectedHero(), definitions })
       heroScreen.querySelectorAll('.hero-screen__army .army-slot').forEach((slot, index) => {
         const stack = army[index]
-        slot.replaceChildren(...(stack ? [renderArmyStack(document, stack)] : []))
+        showArmySlot(document, slot, stack)
       })
       rearranging.showArmies({ hero: army })
       showMoraleAndLuck()

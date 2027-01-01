@@ -22,6 +22,7 @@ import {
   closeBattleResults,
   LOWEST_ROLLS,
   startBattle,
+  surrender,
   waitForBattleResults
 } from './battle.utils.js'
 import {
@@ -401,6 +402,22 @@ describe("the scenario's victory condition behavior", () => {
         pictures: ['Blue player flag'],
         defeated: true
       })
+    })
+
+    test("given computer players can win by it when the price of the player's surrender takes blue to the amount then the enemy has collected it at once", async () => {
+      const armyFor600Gold = [stack('PIKEMAN', 20)]
+      const { user } = await startBattle(
+        aGame(
+          gatherResource('GOLD_PILE', 8000, { computerCanWin: true }),
+          aRedHero().withArmy(armyFor600Gold),
+          aBlueHero().at(1, 5)
+        ).withStartingResources({ GOLD_PILE: 1000 })
+      )
+
+      await surrender(user)
+      await waitMs()
+
+      expect(readMessage()).toBe('The enemy has collected over 8000 Gold. Victory is theirs!')
     })
   })
 

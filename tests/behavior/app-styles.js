@@ -6,6 +6,7 @@ import postcss from 'postcss'
 import customProperties from 'postcss-custom-properties'
 import postcssImport from 'postcss-import'
 import nesting from 'postcss-nesting'
+import { LAZY_SCREEN_STYLES } from '../../app/heroes/content.js'
 
 const STYLES_PATH = join(import.meta.dirname, '../../styles.css')
 const STYLE_ELEMENT_ID = 'app-styles'
@@ -19,12 +20,19 @@ let appCssPromise = null
 // flattened before loading. Only variables declared on :root are resolved.
 function getAppCss() {
   appCssPromise ??= readFile(STYLES_PATH, 'utf8').then(async (source) => {
+    const lazyImports = LAZY_SCREEN_STYLES.map((href) => `@import url("${href}") layer(ui);`).join(
+      '\n'
+    )
+    const creatureArtImport = '@import url("./game/ui/creature-art.css") layer(ui);'
+    const combined = source.includes(creatureArtImport)
+      ? source.replace(creatureArtImport, `${lazyImports}\n${creatureArtImport}`)
+      : `${source}\n${lazyImports}\n`
     const result = await postcss([
       postcssImport(),
       nesting(),
       cascadeLayers(),
       customProperties({ preserve: false })
-    ]).process(source, { from: STYLES_PATH })
+    ]).process(combined, { from: STYLES_PATH })
     return result.css
   })
   return appCssPromise
@@ -43,4 +51,7 @@ export async function loadAppStyles() {
 
 export function unloadAppStyles() {
   document.getElementById(STYLE_ELEMENT_ID)?.remove()
+  for (const el of document.querySelectorAll('[data-lazy-style]')) {
+    el.remove()
+  }
 }

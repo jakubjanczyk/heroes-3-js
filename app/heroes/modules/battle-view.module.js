@@ -1,17 +1,13 @@
-import { areaTargetIds, canTeleportTo, getStackHexes } from '../../../game/heroes/battle.js'
-import { canBeSacrificed, sacrificeTargetIds } from '../../../game/heroes/battle-sacrifice.js'
-import { isSpellTarget } from '../../../game/heroes/battle-spells.js'
+import { spellAimSteps } from '../../../game/heroes/battle-spell-aiming.js'
 import { areEnemies, fightsFor } from '../../../game/heroes/battle-stats.js'
 import {
   BATTLEFIELD_COLUMNS,
   BATTLEFIELD_ROWS,
   EDGE_COLUMNS,
   findNearestHexSide,
-  getAreaHexes,
   getHexDistance,
   getHexNeighbourOnSide,
   hexKey,
-  isOnBattlefield,
   isSameHex
 } from '../../../game/heroes/battlefield.js'
 import { APP_UI_ADVENTURE_MAP_COVERED, APP_UI_ADVENTURE_MAP_UNCOVERED } from '../../events.js'
@@ -479,136 +475,35 @@ export const registerBattleViewModule = defineModule(
         : ''
     }
 
-    function isPickedSpellTarget(target) {
+    const currentAimStep = () => pickedSpell.steps[pickedSpell.aimedSteps]
+
+    function aimPickedSpellAt(hex) {
       const casterSide = idleTurnSide()
-      return Boolean(casterSide) && isSpellTarget(pickedSpell.targeting, target, casterSide)
-    }
-
-    function findCorpseOn(hex) {
-      return shown?.stacks.find(
-        (stack) => stack.count === 0 && stack.hexes.some((own) => isSameHex(own, hex))
-      )
-    }
-
-    const sacrificeAim = () => ({
-      targeting: pickedSpell.targeting,
-      casterSide: idleTurnSide()
-    })
-
-    // Sacrifice brings back a stack that lost creatures, or a dead one no stack stands on.
-    function findStackToRaise(hex) {
-      const target = findLivingStackOn(hex) ?? findCorpseOn(hex)
-      return target && sacrificeTargetIds(shown.stacks, sacrificeAim()).includes(target.id)
-        ? target
+      return casterSide
+        ? currentAimStep().aimAt(
+            {
+              battle: {
+                ...shown,
+                walls: shown.siege,
+                obstacles: [{ hexes: shown.obstacles }]
+              },
+              targeting: pickedSpell.targeting,
+              spellName: pickedSpell.name,
+              casterSide,
+              aim: pickedSpell.aim
+            },
+            hex
+          )
         : null
     }
 
-    function findSpellTarget(hex) {
-      if (!idleTurnSide()) {
-        return null
-      }
-      if (pickedSpell.targeting.sacrifices) {
-        return findStackToRaise(hex)
-      }
-      const target = findLivingStackOn(hex)
-      return target && isPickedSpellTarget(target) ? target : null
-    }
-
-    // Sacrifice is aimed twice: at the stack to bring back, then at the stack to sacrifice.
-    const isPickingSacrifice = () => Boolean(pickedSpell.raisingId)
-
-    function findStackToSacrifice(hex) {
-      const target = findLivingStackOn(hex)
-      const aim = { ...sacrificeAim(), raisedId: pickedSpell.raisingId }
-      return target && canBeSacrificed(target, aim) ? target : null
-    }
-
-    function describeSacrificeAim(hex) {
-      const target = findStackToSacrifice(hex)
-      return target ? `Sacrifice the ${target.name}` : 'Choose an army to sacrifice'
-    }
-
-    function stacksInAreaAt(hex) {
-      const inArea = areaTargetIds(shown, pickedSpell.targeting, hex)
-      return pickedSpell.targeting.areaNeedsTarget
-        ? inArea.filter((id) => isPickedSpellTarget(shown.stacks.find((stack) => stack.id === id)))
-        : inArea
-    }
-
-    // An area damage spell is aimed at any hex of the battlefield, empty or not; one that only goes
-    // on stacks needs one it can go on in its area.
-    const canAimAreaAt = (hex) =>
-      Boolean(pickedSpell.targeting.area) &&
-      isOnBattlefield(hex) &&
-      (!pickedSpell.targeting.areaNeedsTarget || stacksInAreaAt(hex).length > 0)
-
-    // Teleport is aimed twice: at an own stack, then at the hex it goes to.
-    const findTeleportingStack = () =>
-      pickedSpell.teleportingId
-        ? shown.stacks.find(({ id }) => id === pickedSpell.teleportingId)
-        : null
-
-    const canTeleportPickedStackTo = (hex) =>
-      canTeleportTo(
-        { ...shown, walls: shown.siege },
-        findTeleportingStack(),
-        hex,
-        pickedSpell.targeting
-      )
-
-    function describeTeleportAim(hex) {
-      return canTeleportPickedStackTo(hex) ? 'Teleport Here' : 'Invalid Teleport Destination'
-    }
-
-    function describeSpellAim(hex) {
-      if (isPickingSacrifice()) {
-        return describeSacrificeAim(hex)
-      }
-      if (findTeleportingStack()) {
-        return describeTeleportAim(hex)
-      }
-      if (canAimAreaAt(hex)) {
-        return `Cast ${pickedSpell.name}`
-      }
-      const target = findSpellTarget(hex)
-      return target ? `Cast ${pickedSpell.name} on ${target.name}` : 'Select Spell Target'
-    }
-
-    function pickSacrificeCursor(hex) {
-      if (findStackToSacrifice(hex)) {
-        return 'sacrifice'
-      }
-      return EDGE_COLUMNS.includes(hex.column) ? null : 'blocked'
-    }
+    const describeSpellAim = (hex) => aimPickedSpellAt(hex)?.text ?? currentAimStep().missText
 
     function pickSpellCursor(hex) {
-      if (isPickingSacrifice()) {
-        return pickSacrificeCursor(hex)
-      }
-      if (findTeleportingStack() && canTeleportPickedStackTo(hex)) {
-        return 'teleport'
-      }
-      if (findTeleportingStack()) {
-        return EDGE_COLUMNS.includes(hex.column) ? null : 'blocked'
-      }
-      if (canAimAreaAt(hex) || findSpellTarget(hex)) {
-        return 'spell'
+      if (aimPickedSpellAt(hex)) {
+        return currentAimStep().cursor
       }
       return EDGE_COLUMNS.includes(hex.column) ? null : 'blocked'
-    }
-
-    function findSpellHexes(hex) {
-      if (isPickingSacrifice()) {
-        return findStackToSacrifice(hex)?.hexes ?? []
-      }
-      const teleporting = findTeleportingStack()
-      if (teleporting) {
-        return canTeleportPickedStackTo(hex) ? getStackHexes(teleporting, hex) : []
-      }
-      if (canAimAreaAt(hex)) {
-        return getAreaHexes(hex, pickedSpell.targeting.area)
-      }
-      return findSpellTarget(hex)?.hexes ?? []
     }
 
     function describeHex(hex) {
@@ -712,7 +607,7 @@ export const registerBattleViewModule = defineModule(
       }
 
       if (pickedSpell) {
-        return findSpellHexes(hex)
+        return aimPickedSpellAt(hex)?.hexes ?? []
       }
 
       if (isAimingCatapult()) {
@@ -749,18 +644,7 @@ export const registerBattleViewModule = defineModule(
       if (!hex || !pickedSpell || !idleTurnSide() || pointerType === 'touch') {
         return []
       }
-      if (isPickingSacrifice()) {
-        const target = findStackToSacrifice(hex)
-        return target ? [target.id] : []
-      }
-      if (findTeleportingStack()) {
-        return []
-      }
-      if (canAimAreaAt(hex)) {
-        return stacksInAreaAt(hex)
-      }
-      const target = findSpellTarget(hex)
-      return target ? [target.id] : []
+      return aimPickedSpellAt(hex)?.stackIds ?? []
     }
 
     function showStacksSpellWouldHit(stackIds) {
@@ -1515,63 +1399,26 @@ export const registerBattleViewModule = defineModule(
       describeHoveredHex()
     }
 
-    // A click where the stack can't go waits for one where it can.
-    function teleportPickedStackTo(hex) {
-      if (!canTeleportPickedStackTo(hex)) {
-        return
-      }
-      const { id: spellId, teleportingId: targetId } = pickedSpell
-      pickedSpell = null
-      emit(APP_COMMAND_BATTLE_SPELL_CAST_REQUESTED, { spellId, targetId, destination: hex })
-    }
-
-    // A click on a stack that can't be sacrificed waits for one that can.
-    function sacrificeStackOn(hex) {
-      const target = findStackToSacrifice(hex)
-      if (!target) {
-        return
-      }
-      const { id: spellId, raisingId: targetId } = pickedSpell
-      pickedSpell = null
-      emit(APP_COMMAND_BATTLE_SPELL_CAST_REQUESTED, { spellId, targetId, sacrificedId: target.id })
-    }
-
-    // Clicking anywhere the spell can't be aimed at cancels it.
+    // Clicking where the spell can't be aimed cancels it, but once aimed at its first target it
+    // waits for a second it can go with.
     function castPickedSpellOn(hex) {
-      if (isPickingSacrifice()) {
-        sacrificeStackOn(hex)
+      const aimed = aimPickedSpellAt(hex)
+      if (!aimed) {
+        if (pickedSpell.aimedSteps === 0) {
+          cancelPickedSpell()
+        }
         return
       }
-      if (findTeleportingStack()) {
-        teleportPickedStackTo(hex)
-        return
-      }
-      if (canAimAreaAt(hex)) {
-        const spellId = pickedSpell.id
-        pickedSpell = null
-        emit(APP_COMMAND_BATTLE_SPELL_CAST_REQUESTED, { spellId, hex })
-        return
-      }
-
-      const target = findSpellTarget(hex)
-      if (!target) {
-        cancelPickedSpell()
-        return
-      }
-      if (pickedSpell.targeting.teleports) {
-        pickedSpell.teleportingId = target.id
+      const aim = { ...pickedSpell.aim, ...aimed.aim }
+      const aimedSteps = pickedSpell.aimedSteps + 1
+      if (aimedSteps < pickedSpell.steps.length) {
+        pickedSpell = { ...pickedSpell, aim, aimedSteps }
         describeHoveredHex()
         return
       }
-      if (pickedSpell.targeting.sacrifices) {
-        pickedSpell.raisingId = target.id
-        describeHoveredHex()
-        return
-      }
-
       const spellId = pickedSpell.id
       pickedSpell = null
-      emit(APP_COMMAND_BATTLE_SPELL_CAST_REQUESTED, { spellId, targetId: target.id, hex })
+      emit(APP_COMMAND_BATTLE_SPELL_CAST_REQUESTED, { spellId, ...aim })
     }
 
     // A click on a hex: move there, or shoot or attack the enemy standing on it.
@@ -1688,8 +1535,15 @@ export const registerBattleViewModule = defineModule(
         {
           type: APP_UI_BATTLE_SPELL_PICKED,
           handler: (event) => {
-            const { spellId, spellName, targeting } = event.detail
-            pickedSpell = { id: spellId, name: spellName, targeting }
+            const { spellId, spellName, effect, targeting } = event.detail
+            pickedSpell = {
+              id: spellId,
+              name: spellName,
+              targeting,
+              steps: spellAimSteps({ effect, targeting }),
+              aimedSteps: 0,
+              aim: {}
+            }
           }
         },
         {

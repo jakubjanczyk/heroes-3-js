@@ -54,8 +54,7 @@ const EFFECTS = {
     targetMust: ({ clones }, skillLevel) => ({ highestTierCloned: clones.highestTier[skillLevel] })
   },
   sacrifices: {
-    side: () => 'own',
-    targetMust: () => ({ sacrifices: true })
+    side: () => 'own'
   },
   earthquake: {
     side: () => 'enemy',

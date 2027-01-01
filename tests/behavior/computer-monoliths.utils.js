@@ -1,16 +1,31 @@
-// What a test of computer heroes and monoliths needs: a map cut up by walls of rock, monoliths of
+// What a test of computer heroes and monoliths or boats needs: a map cut up by walls of rock or drawn by hand, monoliths of
 // every kind to get past them, and the red and blue heroes on it.
 
 import { expectHeroAt, getHeroEntity } from './adventure-map.utils.js'
 import { readGameData, setupMovementBehaviorApp } from './app.utils.js'
-import { aHero, aMonolith, aResource, aScenario } from './builders.js'
+import { aHero, aMonolith, aResource, aScenario, aTownDefinition } from './builders.js'
 import { endTurn, RIGGED_CREATURES } from './computer-attack.utils.js'
+import { SUMMON_BOAT } from './summon-boat.fixtures.js'
 import { GRASS, ROCK } from './terrain-codes.js'
+import { WATER_WALK } from './water-walk.fixtures.js'
 
 export const MONOLITHS = {
   ENTRANCE: { name: 'Entrance', set: 'RED', isEntrance: true, isExit: false },
   EXIT: { name: 'Exit', set: 'RED', isEntrance: false, isExit: true },
   TWO_WAY: { name: 'Two Way', set: 'GREEN', isEntrance: true, isExit: true }
+}
+
+export const TOWN_WITH_NOTHING_TO_BUILD = 'HARBOUR'
+export const TOWN_BUILDING_WITH_WOOD = 'TIMBERTON'
+
+const towns = {
+  ...readGameData('towns.json'),
+  [TOWN_WITH_NOTHING_TO_BUILD]: aTownDefinition().withName('Harbour').build(),
+  [TOWN_BUILDING_WITH_WOOD]: aTownDefinition()
+    .withName('Timberton')
+    .withBuildings({ TIMBER_HALL: { name: 'Timber Hall', cost: { WOOD_PILE: 5 } } })
+    .withHall([[['TIMBER_HALL']]])
+    .build()
 }
 
 const definitions = {
@@ -19,7 +34,7 @@ const definitions = {
   heroes: readGameData('heroes.json'),
   secondarySkills: readGameData('secondary-skills.json'),
   monsters: RIGGED_CREATURES,
-  towns: readGameData('towns.json'),
+  towns,
   buildings: readGameData('buildings.json'),
   tavern: readGameData('tavern.json'),
   mines: readGameData('mines.json'),
@@ -28,7 +43,11 @@ const definitions = {
     WOOD_PILE: { name: 'Wood', amount: 5, price: 250 },
     GEMS_PILE: { name: 'Gems', amount: 5, price: 500 }
   },
-  monoliths: MONOLITHS
+  monoliths: MONOLITHS,
+  shipyards: readGameData('shipyards.json'),
+  lighthouses: readGameData('lighthouses.json'),
+  garrisons: readGameData('garrisons.json'),
+  spells: { SUMMON_BOAT, WATER_WALK }
 }
 
 const PICKS_THE_FIRST = () => 0
@@ -69,10 +88,20 @@ export const aMapWithWalls = ({ width, height, walls, redHeroTile }) =>
     .withRockAround(redHeroTile.x, redHeroTile.y)
     .withDefinitions(definitions)
 
-export function setupApp(scenario, { random = PICKS_THE_FIRST, ...options } = {}) {
+// `rows` as `withTerrain` takes them.
+export const aMapDrawnAs = (rows, redHeroTile) =>
+  aScenario()
+    .withTerrain(...rows)
+    .withRockAround(redHeroTile.x, redHeroTile.y)
+    .withDefinitions(definitions)
+
+export function setupApp(
+  scenario,
+  { random = PICKS_THE_FIRST, summonBoatRandom, ...options } = {}
+) {
   return setupMovementBehaviorApp({
     loadGameOptions: scenario.build(),
-    appConfig: { random },
+    appConfig: { random, summonBoatRandom },
     ...options
   })
 }

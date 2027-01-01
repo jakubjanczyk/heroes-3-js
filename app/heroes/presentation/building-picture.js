@@ -1,8 +1,14 @@
 import { castlePortrait, castleSite } from './castle-landscape.js'
+import { rampartPortrait } from './rampart-landscape.js'
 import { townArt } from './town-art.js'
 
 export function showBuildingArt(frame, townType, buildingId) {
   const document = frame.ownerDocument
+  const portrait = townType === 'RAMPART' && rampartPortrait(document, buildingId)
+  if (portrait) {
+    frame.replaceChildren(portrait)
+    return
+  }
   const site = townType === 'CASTLE' && castleSite(buildingId)
   if (site) {
     frame.replaceChildren(castlePortrait(document, site))

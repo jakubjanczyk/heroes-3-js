@@ -61,6 +61,17 @@
   },
   "overrides": [
     {
+      "includes": ["**/*.test.js", "**/*.spec.js"],
+      "linter": {
+        "rules": {
+          "suspicious": {
+            "noFocusedTests": "error",
+            "noSkippedTests": "error"
+          }
+        }
+      }
+    },
+    {
       "includes": [
         "app/heroes/presentation/homm3-resource-atlas.js",
         "app/heroes/presentation/adventure-sprite-atlas.js"

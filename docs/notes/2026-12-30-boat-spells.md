@@ -8,8 +8,8 @@ Each one is a PR of its own (split approved):
 
 - **7.10.10a Summon Boat**. Built 2026-12-30, below.
 - **7.10.10b Scuttle Boat**, aimed at a boat on the map, with its own cursor; and the two spells the Sea Captain's Hat gives while worn. Built 2026-12-30, below.
-- **7.10.10c Water Walk**.
-- **7.10.10d Holes and digging**: no landing on a hole, "Try looking on land!" when digging at sea.
+- **7.10.10c Water Walk**. Built 2026-12-30, below.
+- **7.10.10d Holes and digging**: no landing on a hole, "Try looking on land!" when digging at sea. Built 2026-12-30, below.
 
 The hat's spells wait for 7.10.10b because the Whirlpool (7.10.9), built at the same time, may edit the same artifact.
 
@@ -147,10 +147,112 @@ Left out: the computer never casts it (wiki); the sound (10.4); the Admiral's Ha
 - **Tests**: `behavior.scuttle-boat.test.js`, and "spells at Expert" in `behavior.artifacts-spells.test.js`.
 - **On the demo map** the hat lies at (7, 31), three tiles from the small lake's boat at (8, 28).
 
-# The later parts, as read so far
+# 7.10.10c Water Walk
 
-Read on the wiki's pages and in the same engine while planning 7.10.10a; checked again when each is planned.
+## The rules, as checked
 
-- **Water Walk** (Water, level 4, 12 / 8 / 8 / 8): until the hero's next day, over water with a 40% / 40% / 20% / 0% penalty, ending on free land. The Boots of Levitation give it at Expert (7.8.15).
-- **Holes**: a boat can't land on a tile with a hole; a hero can board a boat from one.
-- **Digging in a boat**: "Try looking on land!" (`genrltxt` 60).
+Checked against the Heroes 3 wiki's raw page source (`Water_Walk`, `Fly`, `Terrain`, `Boots_of_Levitation`, `Tricks`, `Restoration_of_Erathia_Manual`, `Translation_Data/SPTRAITS.TXT`, `GENRLTXT.TXT`) and an open-source engine's spell config, pathfinder and hero movement code. In both, unless the line says otherwise:
+
+- **Water, level 4**, 12 / 8 / 8 / 8 spell points; the costs, texts and Mage Guild chances are already in `game/data/spells.json`.
+- **Lasts one day**, until the hero's next day starts.
+- **Over water only**, on foot: rock and objects still block the way. Movement on land doesn't change.
+- **Penalty over water**: 40% without Water Magic and at Basic, 20% at Advanced, none at Expert. (The manual words it as moving "up to 60%" and "80%" of the hero's movement; it does the same for Fly, where we follow the wiki too.)
+- **Ends on land**: "You must end your movement on dry land." (the spell's text); the wiki adds "an unoccupied location". A lake too wide for what is left today can't be crossed.
+- **No text of its own** for a refusal or for casting: `GENRLTXT` has none.
+
+Only the engine says:
+
+- It is cast at once from the book, takes no movement points and has no limit of casts a day.
+- Nothing can be visited or attacked from the water, and no boat boarded from it: the hero has to be on land.
+- A water tile guarded by a monster at sea, or with something blocking on it, can't be walked over.
+- Whatever else lies on the water under the route isn't visited.
+- A stop asked for over the water waits until the hero is on land.
+
+The sources disagree, or only one says:
+
+- **Water under the fog**: the wiki's `Terrain` page says the hero can walk or fly over unexplored water when both shores are explored. The engine doesn't let them, and Fly here doesn't either.
+- **Landing on a shore tile a monster guards**: the engine gives no route there from the water. The wiki doesn't say, except that Horn of the Abyss makes a hero land and fight first before taking a guarded object.
+- **Cast in a boat**: the engine allows it. The wiki rules out Fly in a boat and says nothing of Water Walk.
+- **Which step pays the penalty**: the engine takes it on the step onto a water tile, as a share of the cost of the tile left; the wiki's table for Fly takes it on the step off water.
+
+## Decided
+
+- **The penalty is on steps off water**, 140 / 120 / 100 and × √2 on a diagonal, as for Fly (agreed with the user then). The step from the shore onto water costs what the shore's terrain does.
+- **Objects on water** are walked around, those a boat would sail onto (Buoy, Whirlpool) too.
+- **An event on water** the route goes over doesn't happen, as under a flying hero.
+- **With Fly cast too**, the hero flies, and pays the lower of the two penalties off water.
+- **The planned route is dropped** on casting, as for Fly.
+- **Computer heroes** don't cast it (7.10.11).
+
+Agreed with the user:
+
+- **Unexplored water** can't be crossed.
+- **A guarded shore tile** can be landed on, and the battle starts, as walking or flying there does.
+- **In a boat** it can be cast, for its spell points, with no effect at sea. It is no use after landing either, as landing takes the rest of the day.
+
+Decided while building:
+
+- **An occupied shore tile** (a garrison, a mine's entrance) can't be landed on from the water, as the wiki's "unoccupied location" and the engine say. The hero lands next to it and walks on.
+- **A stop asked for** over water, or in flight, takes effect on the first tile where nothing waits: not over water, an object, a guarded tile or an event. Before this a flying hero could be left standing on a lake.
+
+## How it is built
+
+- **Data**: `"waterWalk": { "penalty": [40, 40, 20, 0] }` on `WATER_WALK` in `game/data/spells.json`, as `fly` has.
+- **Saved** on the cast fact as `waterWalk: { penalty }`, like `flight`; the hero keeps it until their next day (`game/heroes/state/hero-details.js`).
+- **Costs**: `straightStepCost` in `game/heroes/movement-rules.js`.
+- **Routes**: `getCrossing()` in `game/systems/hero-routes.js` is the one description of what the hero can cross today, `FLYING` or `WALKING_ON_WATER`; the movement system knows neither by name.
+- **Tests**: `behavior.water-walk.test.js`; the stop also in `behavior.fly.test.js`.
+- **On the demo map** Valeska knows the spell. The small lake's row y = 29 is free water from x 4 to 8, between free land at (3, 29) and (9, 29).
+
+## Left for later
+
+- **Boots of Levitation and Angel Wings (7.8.15)**. `movementOf` in `game/heroes/movement-rules.js` is the only place that says a hero walks on water or flies: have it also return `waterWalk: { penalty: 0 }` for a hero wearing the Boots (`flight` for the Wings), and routes, costs, landing and stopping follow. Tried in a throwaway copy: the hero crossed without casting, that day and the next. Two things to settle then:
+  - a lake reached only on a later day gets no route, because a crossing counts for today alone (`crosses: day === 1` in `travelDays`, and `getStepCost`, both in `hero-routes.js`). A spell ends with the day; a worn artifact doesn't;
+  - `garrisons.module.js` reads the hero's `flight` from the state, which the Wings don't set.
+- Computer heroes casting it (7.10.11); its sound (10.4).
+
+# 7.10.10d Holes and digging at sea
+
+## The rules, as checked
+
+Checked against the Heroes 3 wiki's raw page source (`Boat`, `Hole`, `Grail`, `Translation_Data/GENRLTXT.TXT`) and an open-source engine's pathfinder, hero movement and digging code. In both, unless the line says otherwise:
+
+- **A boat can't land on a tile with a hole.** The wiki's `Hole` page calls digging along the shore a way to keep enemy heroes from landing.
+- **A hero standing on a hole can board a boat** next to it. The wiki says so; the engine checks for a hole only when landing.
+- **Holes stop boats only**: a hero on foot walks over them (built in 7.11.2a). That one flying or walking on water may land on them is the engine's; the wiki names only boats.
+- **Digging in a boat**: "Try looking on land!" (`genrltxt` 60). The text is on the wiki; that it answers digging on water is the engine's.
+
+Only the engine says:
+
+- **The order of the checks**: movement points already spent, then a full backpack, then being at sea, then clear ground. So a hero who has sailed today is told to try again tomorrow, and one on a Buoy or Mermaids to look on land rather than on clear ground.
+- **Nothing is said about landing on a hole**: there is just no route, as for any shore tile that can't be landed on.
+
+## Decided
+
+- The rule is the same for every player's heroes: computer heroes use the same routes.
+- "(digging ok)" needs nothing: it is already left off over water, which isn't passable on foot.
+- Dimension Door needs nothing: cast from a boat onto land it always fails.
+
+Left out: holes the map maker places (the wiki's `Hole`), as a scenario can't hold any yet; with the map editor (9.6.2).
+
+## How to build it
+
+- **Landing**: `canEndOn` in `game/systems/hero-routes.js:111` decides it, in its last line. Core code can't import the `holes` slice, so `movementRules` gets `canLandFromBoat(state, tile)`: true by default in `game/domain/movement/movement-rules.js` (`resolveMovementRules` and the comment over it), `!isHoleAt(state, tile)` in `game/heroes/movement-rules.js`. All six `createHeroRoutes` calls already pass `movementRules`, so routes, the cursor and the computer follow. Not in `isClear`, which Summon Boat uses for water.
+- **Digging**: `reasonNotToDig` in `game/heroes/digging.js:32` returns the new text when `isAboard(state, heroId)` (`game/state/queries.js:94`), after the backpack check and before the clear ground one.
+- **No new event, saved fact or markup.** Old saves need nothing.
+- **Tests**: `behavior.boats.test.js` has `setupHeroAtSea`, `aShoreScenario`, `anEdric` and `aReefScenario` (local to "things on the water", so move it up; the hero needs a day's end on the reef before digging); `dig` is in `adventure-panels.utils.js:730`, `clickHeroInHeroList` in `hero-screen.utils.js`. For a hole on the shore, Edric digs on day 1 at (2, 0) of `gwgg` and walks off on day 2, before the hero at sea goes there.
+- **Demo map**: the small lake (x 4 to 8, y 28 and 29) has its boat at (8, 28); (9, 29) is a free shore tile beside it to dig on.
+
+## Scenarios
+
+`tests/behavior/behavior.boats.test.js`
+
+Holes on the shore
+
+- given a hole on the shore when a hero at sea is sent there then there is no route
+- given a hero standing on a hole when they go to a boat next to it then they board it
+
+Digging at sea
+
+- given a hero in a boat when they dig then they are told to look on land and keep their movement points
+- given a hero in a boat on an object when they dig then they are told to look on land

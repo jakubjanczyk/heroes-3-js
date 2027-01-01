@@ -149,13 +149,13 @@ const aBlueTown = ({ buildings = ['FORT'] } = {}) =>
 const anAttackScenario = ({ hero = aCaster(), town = aBlueTown() } = {}) =>
   aScenario().withSize(9, 7).withEntities(hero.at(4, 5), town).withDefinitions(definitions)
 
-const setupApp = (scenario, { rolls = [], eventLog } = {}) =>
+const setupApp = (scenario, { rolls = [], battleStepDelayMs = 0, eventLog } = {}) =>
   setupMovementBehaviorApp({
     loadGameOptions: scenario.build(),
     appConfig: {
       random: LOWEST_ROLLS,
       catapultRandom: wallRolls(...rolls),
-      battleStepDelayMs: 0,
+      battleStepDelayMs,
       interactionModalTransitionMs: 0
     },
     ...(eventLog ? { eventLog } : {})
@@ -371,6 +371,21 @@ describe('siege Earthquake behavior', () => {
       expect(readSpellBookMessage()).toEqual(['', 'That spell will affect no one!'])
       expect(readSpellBookSpellPoints()).toBe(FULL_SPELL_POINTS)
       expect(wallAt(UPPER_WALL)).toBe('Wall')
+    })
+  })
+
+  describe('under Auto combat', () => {
+    test('given the hero attacking a town knows only Earthquake when Auto combat plays their turn then they cast nothing', async () => {
+      const { user } = await attackTown(anAttackScenario(), {
+        rolls: A_HARMLESS_FIRST_SHOT,
+        battleStepDelayMs: 100
+      })
+      await waitMs(1000)
+
+      await clickBattleButton(user, 'Auto combat')
+      await waitMs(1000)
+
+      expect(earthquakeMessages()).toEqual([])
     })
   })
 

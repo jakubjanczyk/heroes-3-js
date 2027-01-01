@@ -2,7 +2,10 @@ import { creatures } from '../presentation/creatures/index.js'
 
 const WORKER_IDLE_MS = 5000
 
-const castleStates = new WeakMap()
+const landscapeStates = {
+  castle: new WeakMap(),
+  rampart: new WeakMap()
+}
 const unitSheets = new WeakMap()
 const workers = new WeakMap()
 
@@ -94,16 +97,17 @@ async function adopt(document, css) {
   }
 }
 
-function castleStateFor(document) {
-  let state = castleStates.get(document)
+function landscapeStateFor(document, name) {
+  const store = landscapeStates[name]
+  let state = store.get(document)
   if (!state) {
     state = { generation: 0, painting: null, cards: null, disposers: [] }
-    castleStates.set(document, state)
+    store.set(document, state)
   }
   return state
 }
 
-async function installCastleSheet(document, state, generation, name) {
+async function installLandscapeSheet(document, state, generation, name) {
   const view = document.defaultView
   const css = await gradients(view, name, { season: castleSeason(view) })
   if (state.generation !== generation) return
@@ -118,21 +122,23 @@ async function installCastleSheet(document, state, generation, name) {
 export function prepareCastleCards(document) {
   const view = document?.defaultView
   if (!view?.Worker) return null
-  const state = castleStateFor(document)
+  const state = landscapeStateFor(document, 'castle')
   if (state.cards) return state.cards
   const generation = state.generation
-  const loading = installCastleSheet(document, state, generation, 'castle-cards').catch((error) => {
-    if (state.cards === loading) state.cards = null
-    console.error(error)
-  })
+  const loading = installLandscapeSheet(document, state, generation, 'castle-cards').catch(
+    (error) => {
+      if (state.cards === loading) state.cards = null
+      console.error(error)
+    }
+  )
   state.cards = loading
   return loading
 }
 
-export function prepareCastle(document) {
+function prepareLandscape(document, name) {
   const view = document?.defaultView
   if (!view?.Worker) return null
-  const state = castleStateFor(document)
+  const state = landscapeStateFor(document, name)
   if (state.painting) return state.painting
   const generation = state.generation
   const painting = {
@@ -142,11 +148,12 @@ export function prepareCastle(document) {
     }
   }
   state.painting = painting
-  installCastleSheet(document, state, generation, 'castle').then(
+  installLandscapeSheet(document, state, generation, name).then(
     () => {
       if (state.generation !== generation) return
       painting.state = 'ready'
       painting.onLoad?.()
+      if (name !== 'castle') return
       const defer = view.requestIdleCallback ?? ((fn) => view.setTimeout(fn, 50))
       defer(() => {
         if (state.generation === generation) prepareCastleCards(document)
@@ -162,8 +169,16 @@ export function prepareCastle(document) {
   return painting
 }
 
-export function releaseCastle(document) {
-  const state = castleStates.get(document)
+export function prepareCastle(document) {
+  return prepareLandscape(document, 'castle')
+}
+
+export function prepareRampart(document) {
+  return prepareLandscape(document, 'rampart')
+}
+
+function releaseLandscape(document, name) {
+  const state = landscapeStates[name].get(document)
   if (!state) return
   state.generation += 1
   state.painting?.dispose()
@@ -171,6 +186,14 @@ export function releaseCastle(document) {
   state.cards = null
   for (const dispose of state.disposers) dispose()
   state.disposers = []
+}
+
+export function releaseCastle(document) {
+  releaseLandscape(document, 'castle')
+}
+
+export function releaseRampart(document) {
+  releaseLandscape(document, 'rampart')
 }
 
 function unitStateFor(document) {

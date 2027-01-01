@@ -8,6 +8,7 @@ import {
   startingArtifacts
 } from '../artifacts.js'
 import { calendarDateOfTurn } from '../calendar.js'
+import { addToArmy } from '../creature-recruitment.js'
 import { isTown } from '../entity-kinds.js'
 import { levelForExperience } from '../hero-experience.js'
 import { prisonerInFact } from '../prisoners.js'
@@ -119,6 +120,7 @@ function startingDetailsOf(hero, definitions) {
     adventureCastsToday: {},
     drankToday: [],
     flight: null,
+    waterWalk: null,
     visions: null
   }
 }
@@ -167,7 +169,14 @@ function forgetAdventureCasts(heroes) {
   return Object.fromEntries(
     Object.entries(heroes).map(([heroId, hero]) => [
       heroId,
-      { ...hero, adventureCastsToday: {}, drankToday: [], flight: null, visions: null }
+      {
+        ...hero,
+        adventureCastsToday: {},
+        drankToday: [],
+        flight: null,
+        waterWalk: null,
+        visions: null
+      }
     ])
   )
 }
@@ -176,9 +185,10 @@ function startNewDay(heroes, detail, context) {
   return forgetAdventureCasts(regainSpellPoints(endWeekBonuses(heroes, detail), context))
 }
 
-const castAdventureSpell = updateHero((hero, { cost, spellId, flight, visions }) => ({
+const castAdventureSpell = updateHero((hero, { cost, spellId, flight, waterWalk, visions }) => ({
   spellPoints: hero.spellPoints - cost,
   ...(flight ? { flight } : {}),
+  ...(waterWalk ? { waterWalk } : {}),
   ...(visions ? { visions } : {}),
   adventureCastsToday: {
     ...hero.adventureCastsToday,
@@ -217,7 +227,7 @@ function endBattle(heroes, detail) {
   return detail.heroId ? updateHero(() => ({ battleBonuses: [] }))(settled, detail) : settled
 }
 
-function addSkills(skills, added) {
+export function addSkills(skills, added) {
   return Object.fromEntries(
     [...new Set([...Object.keys(skills), ...Object.keys(added)])].map((key) => [
       key,
@@ -225,6 +235,10 @@ function addSkills(skills, added) {
     ])
   )
 }
+
+const recruitIntoArmy = updateHero((hero, { creature, count }) => ({
+  army: addToArmy(hero.army, creature, count) ?? hero.army
+}))
 
 export const heroDetailsSlice = {
   key: 'heroDetails',
@@ -248,9 +262,14 @@ export const heroDetailsSlice = {
       secondarySkills: learnSecondarySkill(hero.secondarySkills, { skill, level }),
       pendingLevelUp: null
     })),
-    'fact.hero.bonusObject.visited': updateHero((hero, { entityId }) => ({
-      visitedBonusObjects: [...hero.visitedBonusObjects, entityId]
-    })),
+    // In old saves the visit names no gains: those are facts of their own.
+    'fact.hero.bonusObject.visited': updateHero(
+      (hero, { entityId, primarySkills = {}, experience = 0 }) => ({
+        visitedBonusObjects: [...hero.visitedBonusObjects, entityId],
+        bonusPrimarySkills: addSkills(hero.bonusPrimarySkills, primarySkills),
+        experience: hero.experience + experience
+      })
+    ),
     'fact.hero.primarySkills.gained': updateHero((hero, { primarySkills }) => ({
       bonusPrimarySkills: addSkills(hero.bonusPrimarySkills, primarySkills)
     })),
@@ -277,6 +296,11 @@ export const heroDetailsSlice = {
       spells: [...new Set([...hero.spells, ...spells])]
     })),
     'fact.hero.army.changed': updateHero((_hero, { army }) => ({ army })),
+    // In old saves the recruit names no hero, and a `fact.hero.army.changed` follows it.
+    'fact.dwelling.creatures.recruited': (heroes, recruited) =>
+      recruited.heroId ? recruitIntoArmy(heroes, recruited) : heroes,
+    'fact.entity.removed': (heroes, { heroId, joined }) =>
+      joined ? recruitIntoArmy(heroes, { heroId, ...joined }) : heroes,
     'fact.hero.creaturesSold': updateHero((hero, { slot, count }) => ({
       army: hero.army.map((stack, index) => {
         if (index !== slot || !stack) {

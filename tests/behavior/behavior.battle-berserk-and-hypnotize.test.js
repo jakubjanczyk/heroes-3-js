@@ -5,6 +5,7 @@ import { createMemoryEventLog, getCursorOver, readGameData, waitMs } from './app
 import {
   castSpellAt,
   clickBattleButton,
+  clickBattleHex,
   getBattleButton,
   getBattleHex,
   getBattleStatusBarText,
@@ -55,6 +56,7 @@ const damageBy = (name) =>
 // from the middle one and six from the bottom one.
 const TOP = { row: 3, column: 15 }
 const MIDDLE = { row: 6, column: 15 }
+const FAR_FROM_EVERY_STACK = { row: 6, column: 8 }
 
 describe('battle Berserk and Hypnotize behavior', () => {
   describe('Berserk', () => {
@@ -189,6 +191,24 @@ describe('battle Berserk and Hypnotize behavior', () => {
       await hoverBattleHex(user, PIKEMEN_CLOSE_BY.row, PIKEMEN_CLOSE_BY.column)
 
       expect(readHighlightedBattleHexes()).toHaveLength(7)
+    })
+
+    test('given Advanced Fire Magic when Berserk is aimed where no stack stands in its area then the status bar asks for a target', async () => {
+      const { user } = await startBattle(aFight({ hero: aMindCaster({ fire: 'ADVANCED' }) }))
+      await pickSpell(user, 'Berserk')
+
+      await hoverBattleHex(user, FAR_FROM_EVERY_STACK.row, FAR_FROM_EVERY_STACK.column)
+
+      expect(getBattleStatusBarText()).toBe('Select Spell Target')
+    })
+
+    test('given Advanced Fire Magic when Berserk is clicked where no stack stands in its area then the spell is cancelled', async () => {
+      const { user } = await startBattle(aFight({ hero: aMindCaster({ fire: 'ADVANCED' }) }))
+      await pickSpell(user, 'Berserk')
+
+      await clickBattleHex(user, FAR_FROM_EVERY_STACK.row, FAR_FROM_EVERY_STACK.column)
+
+      expect(getBattleStatusBarText()).toBe('Spell cancelled')
     })
 
     test('given Advanced Fire Magic when Berserk is cast on the Cavalier next to the Swordsmen then both are berserk', async () => {

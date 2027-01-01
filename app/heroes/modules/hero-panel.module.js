@@ -36,6 +36,7 @@ import {
   APP_FACT_BLACK_MARKET_ARTIFACT_BOUGHT,
   APP_FACT_HERO_ADVENTURE_SPELL_CAST,
   APP_FACT_HERO_ARTIFACTS_CHANGED,
+  APP_FACT_HERO_BONUS_OBJECT_VISITED,
   APP_FACT_HERO_LEVELED_UP,
   APP_FACT_HERO_PRIMARY_SKILLS_GAINED,
   APP_FACT_HERO_SECONDARY_SKILL_LEARNED,
@@ -298,6 +299,14 @@ export const registerHeroPanelModule = defineModule(
           }
         })),
         {
+          type: APP_FACT_HERO_HIRED,
+          handler: (event) => {
+            if (event.detail.player === viewingPlayer(state.get())) {
+              selectHero()
+            }
+          }
+        },
+        {
           type: APP_FACT_ENTITY_REMOVED,
           handler: (event) => {
             if (heroIds.includes(event.detail.entityId)) {
@@ -336,6 +345,7 @@ export const registerHeroPanelModule = defineModule(
         {
           type: APP_FACT_TURN_ENDED,
           handler: () => {
+            renderMovementPoints()
             renderSpellPoints()
             selectAndCenterOnHero()
           }
@@ -347,6 +357,7 @@ export const registerHeroPanelModule = defineModule(
           APP_FACT_HERO_ADVENTURE_SPELL_CAST,
           APP_FACT_HERO_SPELL_POINTS_RESTORED,
           APP_FACT_HERO_ARTIFACTS_CHANGED,
+          APP_FACT_HERO_BONUS_OBJECT_VISITED,
           APP_FACT_HERO_LEVELED_UP,
           APP_FACT_HERO_PRIMARY_SKILLS_GAINED,
           APP_FACT_HERO_SECONDARY_SKILL_LEARNED,
@@ -389,6 +400,7 @@ export const registerHeroPanelModule = defineModule(
       APP_FACT_HERO_SPELL_POINTS_RESTORED,
       APP_FACT_HERO_ARTIFACTS_CHANGED,
       APP_FACT_HERO_LEVELED_UP,
+      APP_FACT_HERO_BONUS_OBJECT_VISITED,
       APP_FACT_HERO_PRIMARY_SKILLS_GAINED,
       APP_FACT_HERO_SECONDARY_SKILL_LEARNED,
       APP_FACT_TREASURE_CHEST_OPENED,

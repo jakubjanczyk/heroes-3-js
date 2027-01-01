@@ -5,12 +5,13 @@ import {
   aimedSpellAt,
   aimsAtTile,
   canCastOnMap,
+  crossesTheMap,
+  crossingOf,
   decideAiming,
   decideScuttleBoat,
   decideSummonBoat,
   decideTownPortal,
   decideTownPortalTo,
-  flightOf,
   refusalAtSea
 } from '../../../game/heroes/adventure-spells.js'
 import { nextBoatId } from '../../../game/heroes/boats.js'
@@ -21,7 +22,12 @@ import { heroById } from '../../../game/heroes/state/hero-details.js'
 import { isMagicBlockedAt } from '../../../game/heroes/state/map-objects.js'
 import { townIdsOf } from '../../../game/heroes/state/towns.js'
 import { visionsOf } from '../../../game/heroes/visions.js'
-import { heroMovementPoints, heroOwner, heroTile } from '../../../game/state/queries.js'
+import {
+  heroMovementPoints,
+  heroOwner,
+  heroTile,
+  viewingPlayer
+} from '../../../game/state/queries.js'
 import { createHeroRoutes } from '../../../game/systems/hero-routes.js'
 import {
   APP_COMMAND_HERO_TELEPORT_REQUESTED,
@@ -181,9 +187,9 @@ export const registerAdventureSpellsModule = defineModule(
     }
 
     function castLastingSpell(hero, spellId, spell) {
-      if (spell.fly) {
-        spendCast(hero, spellId, 0, { flight: flightOf(hero, spell, definitions) })
-        // A route planned on foot is planned again in the air.
+      if (crossesTheMap(spell)) {
+        spendCast(hero, spellId, 0, crossingOf(hero, spell, definitions))
+        // A shorter route may lead there now.
         emit(APP_FACT_PREVIEW_CLEARED, { heroId: hero.id })
       } else {
         spendCast(hero, spellId, 0, { visions: visionsOf(hero, spell, definitions) })
@@ -204,7 +210,9 @@ export const registerAdventureSpellsModule = defineModule(
         spendCast(hero, spellId, 0)
       }
       if (outcome.failure) {
-        emit(APP_UI_NOTICE_OPENED, { title: null, message: outcome.failure })
+        if (heroOwner(state.get(), hero.id) === viewingPlayer(state.get())) {
+          emit(APP_UI_NOTICE_OPENED, { title: null, message: outcome.failure })
+        }
         return
       }
       summonBoat(hero.id, outcome)
@@ -262,7 +270,7 @@ export const registerAdventureSpellsModule = defineModule(
       }
       if (aimsAtTile(spell)) {
         startAiming(hero, spellId, spell)
-      } else if (spell.fly || spell.visions) {
+      } else if (crossesTheMap(spell) || spell.visions) {
         castLastingSpell(hero, spellId, spell)
       } else if (spell.summonBoat) {
         castSummonBoat(hero, spellId, spell)

@@ -49,10 +49,11 @@ function clampDelayMs(delayMs) {
 // lists what each step of `path` the hero can still take costs. `getGuardsAt(tile)` lists the
 // entities that fight a hero stepping onto `tile`, in the order it fights them; a route can't go
 // on from there. `getWalkStopperAt(tile)` is the entity that ends a walk over `tile`, unknown to
-// the player beforehand, or null. `getFlightPoints()` is how many movement points the hero can
-// still fly with today, or null when they walk: in the air they cross water, objects and guarded
-// tiles, and the route must land before those points run out. `getStepDelayMs(from, to)` is how
-// long one step takes, `stepDelayMs` for every step unless given.
+// the player beforehand, or null. `getCrossing()` is what the hero can cross today without standing
+// on it, or null: `canCross(tile)` says which tiles, `isOver(tile)` where they pass over whatever
+// is there, `canGoOnTo(tile)` where they can step from such a tile, and the route must land before
+// `points` movement points run out.
+// `getStepDelayMs(from, to)` is how long one step takes, `stepDelayMs` for every step unless given.
 export function createMovementSystem({
   getHero,
   map,
@@ -70,7 +71,7 @@ export function createMovementSystem({
   getStepCost = () => 1,
   getStepCharges = (path) => new Array(path.length - 1).fill(1),
   getArrivalContext = () => ({}),
-  getFlightPoints = () => null,
+  getCrossing = () => null,
   spendMovementPoints = () => {},
   onMoveStart = () => {},
   onMoveFinish = () => {},
@@ -114,36 +115,35 @@ export function createMovementSystem({
     return occupant !== null && occupant.id !== hero.id
   }
 
-  function canFlyOver(tile) {
-    return canStandOn(tile) || map.getTerrainType(tile)?.flyable === true
-  }
-
-  // Whether the hero may go through `tile` on some route, with or without flying.
+  // Whether the hero may go through `tile` on some route, walking on it or crossing it.
   function canCross(tile, hero) {
     const walkable = canStandOn(tile) && !isTakenByOther(tile, hero)
-    return walkable || (getFlightPoints() !== null && canFlyOver(tile))
+    return walkable || getCrossing()?.canCross(tile) === true
   }
 
   // `visitsFromNextTo(tile)` says whether a route to `tile` ends next to it, to visit it.
-  function routeRules(hero, visitsFromNextTo) {
-    const flightPoints = getFlightPoints()
-    const isAirborne = (routeCost) => flightPoints !== null && routeCost <= flightPoints
+  function routeRules(hero, visitsFromNextTo, startTiles = [hero.tile]) {
+    const startKeys = new Set(startTiles.map(tileKey))
+    const crossing = getCrossing()
+    const crossesOver = (tile, routeCost) =>
+      crossing !== null && routeCost <= crossing.points && crossing.isOver(tile)
     const canWalkOn = (tile) => canStandOn(tile) && !isTakenByOther(tile, hero)
     return {
       fromTile: hero.tile,
       map,
       canEndOn,
       getStepCost,
-      // A hero never walks or flies through tiles its owner has not explored.
+      // A hero never goes through tiles its owner has not explored.
       canPass: (tile, routeCost) =>
-        isExplored(tile) && (canWalkOn(tile) || (canFlyOver(tile) && isAirborne(routeCost))),
+        isExplored(tile) &&
+        (canWalkOn(tile) || (crossesOver(tile, routeCost) && crossing.canCross(tile))),
       // The hero fights on the first guarded tile it lands on, so a route ends there, unless it
-      // only goes on to visit the target from it. A flying hero has to land first to visit it.
+      // only goes on to visit the target from it. A crossing hero has to land first to visit it.
       canLeave: (from, to, routeCost) =>
         canStep(from, to) &&
         !crossesEntranceTop(from, to) &&
-        (sameTile(from, hero.tile) ||
-          (isAirborne(routeCost) && !visitsFromNextTo(to)) ||
+        (startKeys.has(tileKey(from)) ||
+          (crossesOver(from, routeCost) && crossing.canGoOnTo(to) && !visitsFromNextTo(to)) ||
           (canWalkOn(from) && (guardsAt(from).length === 0 || visitsFromNextTo(to))))
     }
   }
@@ -158,9 +158,11 @@ export function createMovementSystem({
 
   // The first step of `path`, up to `lastStepIndex`, that lands on a tile `isStop(tile)`.
   function firstStopStep(path, lastStepIndex, isStop) {
-    const firstStepIndex = firstLandingStep(path, lastStepIndex)
-    for (let stepIndex = firstStepIndex; stepIndex <= lastStepIndex; stepIndex += 1) {
-      if (isStop(path[stepIndex])) {
+    const crossing = getCrossing()
+    const lastCrossingStep = crossing ? Math.min(getStepCharges(path).length, lastStepIndex) : 0
+    for (let stepIndex = 1; stepIndex <= lastStepIndex; stepIndex += 1) {
+      const passesOver = stepIndex < lastCrossingStep && crossing.isOver(path[stepIndex])
+      if (!passesOver && isStop(path[stepIndex])) {
         return stepIndex
       }
     }
@@ -169,14 +171,6 @@ export function createMovementSystem({
   }
 
   const isGuarded = (tile) => guardsAt(tile).length > 0
-
-  // A flying hero passes over the guarded tiles of today's steps until they land.
-  function firstLandingStep(path, lastStepIndex) {
-    if (getFlightPoints() === null) {
-      return 1
-    }
-    return Math.max(1, Math.min(getStepCharges(path).length, lastStepIndex))
-  }
 
   function interactionsWith(entities) {
     return entities.map((entity) => ({
@@ -235,8 +229,9 @@ export function createMovementSystem({
     return path && path.length >= 2 ? path : null
   }
 
-  // `planRoute` for each of `toTiles`, from one search, which gives up past `maxCost`.
-  function planRoutes(toTiles, { maxCost } = {}) {
+  // `planRoute` for each of `toTiles`, from one search, which gives up past `maxCost`. With `starts`
+  // (see `findPaths`) the hero may set off from any of them, or already be on the tile.
+  function planRoutes(toTiles, { maxCost, starts } = {}) {
     const hero = getHero()
     if (!hero?.tile) {
       return toTiles.map(() => null)
@@ -247,13 +242,18 @@ export function createMovementSystem({
       targets.filter((toTile) => isVisitedFromNextTo(toTile, hero)).map(tileKey)
     )
     const paths = findPaths({
-      ...routeRules(hero, (tile) => visitedFromNextTo.has(tileKey(tile))),
+      ...routeRules(
+        hero,
+        (tile) => visitedFromNextTo.has(tileKey(tile)),
+        starts?.map(({ tile }) => tile)
+      ),
+      starts,
       toTiles: targets,
       maxCost
     })
     return toTiles.map((toTile) => {
       const path = paths[targets.indexOf(toTile)] ?? null
-      return path && path.length >= 2 ? path : null
+      return path && (starts || path.length >= 2) ? path : null
     })
   }
 
@@ -371,6 +371,18 @@ export function createMovementSystem({
     }
   }
 
+  // Whether a stop asked for can take effect on `tile`: a hero passing over it goes on to the
+  // first tile where nothing would have happened had they landed.
+  function canStopOn(tile) {
+    return (
+      !getCrossing()?.isOver(tile) ||
+      (canStandOn(tile) &&
+        occupancy.getObjectAt(tile) === null &&
+        !isGuarded(tile) &&
+        getWalkStopperAt(tile) === null)
+    )
+  }
+
   // Walks the planned steps and returns the tile the hero ends on.
   async function walk({ hero, path, stepCharges, executedStepCount }, onTileReached) {
     let currentTile = { x: hero.tile.x, y: hero.tile.y }
@@ -381,7 +393,7 @@ export function createMovementSystem({
       lastStepDelayMs = clampDelayMs(getStepDelayMs(stepFromTile, stepTile))
       await sleep(lastStepDelayMs)
       // The step drawn while the hero waited is the one under way: a stop asked for then ends there.
-      if (isStopRequested) {
+      if (isStopRequested && (stepIndex === 0 || canStopOn(currentTile))) {
         break
       }
       currentTile = { x: stepTile.x, y: stepTile.y }

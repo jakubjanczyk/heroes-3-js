@@ -8,7 +8,7 @@ import {
   isTileExplored
 } from '../state/queries.js'
 import { ADVENTURE_CURSOR } from './adventure-cursor.js'
-import { boatIdToSummon, waterBesideHero } from './boats.js'
+import { boatIdToSummon, freeWaterBeside } from './boats.js'
 import { spellSkillLevel } from './spell-book.js'
 
 export const TOO_TIRED_TEXT =
@@ -36,7 +36,11 @@ export const notSkilledEnoughText = (heroName) =>
 
 export function canCastOnMap(spell) {
   return Boolean(
-    aimsAtTile(spell) || spell?.townPortal || spell?.fly || spell?.visions || spell?.summonBoat
+    aimsAtTile(spell) ||
+      spell?.townPortal ||
+      crossesTheMap(spell) ||
+      spell?.visions ||
+      spell?.summonBoat
   )
 }
 
@@ -50,11 +54,14 @@ export function refusalAtSea(state, heroId, spell) {
   return spell.townPortal ? TOWN_PORTAL_AT_SEA_TEXT : null
 }
 
-// The hero's flight for the rest of the day, with the penalty of the level they cast it at.
-export function flightOf(hero, spell, definitions) {
-  return spell?.fly
-    ? { penalty: spell.fly.penalty[spellSkillLevel(hero, spell, definitions)] }
-    : null
+export const crossesTheMap = (spell) => Boolean(spell?.fly || spell?.waterWalk)
+
+// What the hero crosses for the rest of the day, with the penalty of the level they cast it at.
+export function crossingOf(hero, spell, definitions) {
+  const level = spellSkillLevel(hero, spell, definitions)
+  return spell.fly
+    ? { flight: { penalty: spell.fly.penalty[level] } }
+    : { waterWalk: { penalty: spell.waterWalk.penalty[level] } }
 }
 
 export const aimsAtTile = (spell) => Boolean(spell?.dimensionDoor || spell?.scuttleBoat)
@@ -185,7 +192,7 @@ export function decideSummonBoat({ state, hero, spell, definitions, map, isFree,
   if (isAboard(state, hero.id)) {
     return { failure: alreadyInBoatText(hero.name) }
   }
-  const tile = waterBesideHero({ state, heroId: hero.id, map, isFree })
+  const tile = freeWaterBeside(heroTile(state, hero.id), { map, isFree })
   if (!tile) {
     return { failure: NO_PLACE_FOR_BOAT_TEXT }
   }

@@ -24,7 +24,28 @@ function getWasm() {
 }
 
 const castlePackCache = new Map()
-const MAP_PROPS = new Set(['MINE', 'MILL', 'SAILS', 'FIRE', 'LEAN_TO', 'SWAN_POND'])
+const MAP_PROPS = new Set([
+  'MINE',
+  'MILL',
+  'SAILS',
+  'MAP_LIGHTHOUSE',
+  'LEAN_TO',
+  'PANDORAS_BOX',
+  'SWAN_POND',
+  'FIRE',
+  'GRASS_1',
+  'GRASS_2',
+  'GRASS_3',
+  'GRASS_4',
+  'GRASS_RIDGE_A',
+  'GRASS_RIDGE_B',
+  'GRASS_RIDGE_C',
+  'GRASS_RIDGE_D',
+  'GRASS_RIDGE_E',
+  'GRASS_RIDGE_F',
+  'GRASS_WEAR',
+  'MEADOW'
+])
 
 async function loadPack(name) {
   const response = await resource(`${name}.gradients.gz`)
@@ -70,15 +91,23 @@ function paintBox(vertical, rowHeight = 2) {
     : `background-position-x:-0.5px;background-size:calc(100% + 1px) ${rowHeight}px;background-repeat:no-repeat`
 }
 
-function rule(piece, background, target, rowHeight = 2) {
+function selectorFor(faction, id) {
+  if (faction !== 'rampart') return castleSelectors[id] ?? `[data-castle-art="${id}"]`
+  if (id === 'HIGHLANDS_CARD') return '.castle-backdrop [data-rampart-art="LAND"]'
+  return `[data-rampart-art="${id}"]`
+}
+
+function rule(piece, background, target, rowHeight = 2, faction = 'castle') {
   const { id, hit, vertical } = piece
   const [width, height] = piece.drawing ?? [piece.width, piece.height]
-  const selector = target ?? castleSelectors[id] ?? `[data-castle-art="${id}"]`
+  const selector = target ?? selectorFor(faction, id)
   const outline = hit
     ? `--site-outline:polygon(${hit.map(([x, y]) => `${x}px ${y}px`).join(',')});`
     : ''
   const box =
-    target || BACKDROPS.has(id) ? paintBox(vertical, rowHeight) : 'background-repeat:no-repeat'
+    target || (faction === 'castle' && BACKDROPS.has(id))
+      ? paintBox(vertical, rowHeight)
+      : 'background-repeat:no-repeat'
   return `${selector}{${outline}--piece-width:${width}px;--piece-height:${height}px;background:${background};${box}}`
 }
 
@@ -201,6 +230,13 @@ function renderCastleCards(pack, wasm, season, decoder) {
 }
 
 function renderPackRules(name, pack, wasm, season, decoder) {
+  if (name === 'rampart') {
+    return pack.map(({ piece, source }) => {
+      // The Highlands terrain is a complete drawing. Castle's LAND uses a separate base colour.
+      const drawing = piece.id === 'LAND' ? { ...piece, id: 'HIGHLANDS' } : piece
+      return rule(piece, renderPiece(wasm, drawing, source, -1, decoder), undefined, 2, name)
+    })
+  }
   if (name === 'castle-cards') return renderCastleCards(pack, wasm, season, decoder)
   const rules = []
   for (const { piece, source } of pack) {

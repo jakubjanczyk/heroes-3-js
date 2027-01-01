@@ -18,14 +18,19 @@ import { createMovementSystem } from './movement-system.js'
 // What a hero's routes depend on: where it stands, what is still on the map, where the other
 // heroes stand, which tiles monsters guard, and how far and how the hero moves today, read from
 // the game state. The hero is the player's selected one unless `getHeroId` names another.
-// `getStandingAt` puts it on another tile with other movement points today.
+// `getStandingAt` puts it on another tile with other movement points today, and may put it in a
+// boat or ashore (`aboard`) with the most points it has a day there. `getOfferedBoatIdAt` gives
+// the boat it may board on a tile as if it were there, and `getCastCrossing` the flight or water
+// walk of a spell as if it were cast.
 export function createHeroRoutes({
   entityBehaviors,
   movementRules,
   getState,
   getHeroId,
   getAbsentHeroId = () => null,
-  getStandingAt = () => null
+  getStandingAt = () => null,
+  getOfferedBoatIdAt = () => null,
+  getCastCrossing = () => null
 }) {
   const mapEntities = createMapEntities(getState)
   let map = null
@@ -89,9 +94,9 @@ export function createHeroRoutes({
       : null
   }
 
-  const isHeroAboard = () => isAboard(getState(), routedHeroId())
+  const isHeroAboard = () => getStandingAt()?.aboard ?? isAboard(getState(), routedHeroId())
 
-  const isWater = (tile) => map.getTerrainType(tile)?.isWater === true
+  const isWater = (tile) => map.isWater(tile)
 
   function canStandOn(tile) {
     return isHeroAboard() ? isWater(tile) : map.isPassable(tile)
@@ -108,17 +113,19 @@ export function createHeroRoutes({
 
   const isVisitable = (tile) => entityBehaviors.isArrivalInteractionEntity(occupancy.getAt(tile))
 
+  const boatIdToBoardAt = (tile) => emptyBoatIdAt(getState(), tile) ?? getOfferedBoatIdAt(tile)
+
   function canEndOn(tile) {
     if (isVisitedWithoutBoarding(tile)) {
       return true
     }
     if (!isHeroAboard()) {
-      return canStandOn(tile) || emptyBoatIdAt(getState(), tile) !== null
+      return canStandOn(tile) || boatIdToBoardAt(tile) !== null
     }
     if (isWater(tile)) {
       return !isTaken(tile) || isVisitable(tile)
     }
-    return map.isPassable(tile) && isClear(tile)
+    return map.isPassable(tile) && isClear(tile) && movementRules.canLandFromBoat(getState(), tile)
   }
 
   // A boat sails around a corner of land, though its hero may board and land across one.
@@ -137,7 +144,7 @@ export function createHeroRoutes({
     if (!boardsOrLandsOn(tile)) {
       return {}
     }
-    return isHeroAboard() ? { lands: true } : { boards: emptyBoatIdAt(getState(), tile) }
+    return isHeroAboard() ? { lands: true } : { boards: boatIdToBoardAt(tile) }
   }
 
   // Boarding a boat next to a guard starts no battle.
@@ -150,36 +157,67 @@ export function createHeroRoutes({
     return canStandOn(tile) && (occupant === null || occupant.id === routedHeroId())
   }
 
+  const withoutCrossing = (movement) => ({ ...movement, flight: null, waterWalk: null })
+
   function heroMovement() {
     const heroId = routedHeroId()
-    const movement = heroId ? movementRules.movementOf(getState(), heroId) : { flight: null }
-    return isHeroAboard() ? { ...movement, flight: null } : movement
+    const movement = heroId ? movementRules.movementOf(getState(), heroId) : {}
+    if (!heroId || isHeroAboard()) {
+      return withoutCrossing(movement)
+    }
+    const castCrossing = getCastCrossing()
+    return castCrossing ? { ...movement, ...castCrossing } : movement
   }
 
   function movementPoints() {
     const points = heroMovementPoints(getState(), routedHeroId())
     const standingAt = getStandingAt()
-    return points && standingAt ? { ...points, value: standingAt.movementPoints } : points
+    if (!points || !standingAt) {
+      return points
+    }
+    return { value: standingAt.movementPoints, max: standingAt.maxMovementPoints ?? points.max }
   }
 
-  function getFlightPoints() {
-    return heroMovement().flight ? (movementPoints()?.value ?? 0) : null
+  const FLYING = {
+    canCross: (tile) => canStandOn(tile) || map.getTerrainType(tile)?.flyable === true,
+    isOver: () => true,
+    canGoOnTo: () => true
   }
 
-  // A flight lasts the day: steps the hero can't pay today are walked.
+  const isOpenWater = (tile) =>
+    isWater(tile) && !isTaken(tile) && currentGuardedTiles().getGuardsAt(tile).length === 0
+
+  // Nothing is visited, fought or boarded from the water.
+  const WALKING_ON_WATER = {
+    canCross: isOpenWater,
+    isOver: isWater,
+    canGoOnTo: (tile) => isOpenWater(tile) || (map.isPassable(tile) && !isTaken(tile))
+  }
+
+  // What the hero can cross today without standing on it, for as long as `points` last, or null.
+  function getCrossing() {
+    const { flight, waterWalk } = heroMovement()
+    if (!flight && !waterWalk) {
+      return null
+    }
+    return { points: movementPoints()?.value ?? 0, ...(flight ? FLYING : WALKING_ON_WATER) }
+  }
+
+  // A crossing lasts the day: steps the hero can't pay today are walked.
   function getStepCost(from, to, routeCost) {
     const movement = heroMovement()
-    if (movement.flight) {
-      const flyingCost = movementRules.stepCost({ map, from, to, canLand, ...movement })
-      if (routeCost + flyingCost <= getFlightPoints()) {
-        return flyingCost
+    const crossing = getCrossing()
+    if (crossing) {
+      const crossingCost = movementRules.stepCost({ map, from, to, canLand, ...movement })
+      if (routeCost + crossingCost <= crossing.points) {
+        return crossingCost
       }
     }
-    return movementRules.stepCost({ map, from, to, canLand, ...movement, flight: null })
+    return movementRules.stepCost({ map, from, to, canLand, ...withoutCrossing(movement) })
   }
 
   // What each step of `path` the hero can still take today costs.
-  function chargeSteps(path, remainingMovementPoints, { flies = true } = {}) {
+  function chargeSteps(path, remainingMovementPoints, { crosses = true } = {}) {
     const movement = heroMovement()
     return movementRules.chargeSteps({
       map,
@@ -187,8 +225,7 @@ export function createHeroRoutes({
       remainingMovementPoints,
       canLand,
       lastStepEndsDay: boardsOrLandsOn(path.at(-1)),
-      ...movement,
-      flight: flies ? movement.flight : null
+      ...(crosses ? movement : withoutCrossing(movement))
     })
   }
 
@@ -203,14 +240,24 @@ export function createHeroRoutes({
   }
 
   // The most a route `reachesOnNewDay` accepts can cost before its last step. The route search
-  // prices a flight by today's points, not a new day's, so its costs don't limit a flying hero.
+  // prices a crossing by today's points, not a new day's, so its costs don't limit that hero.
   function maxCostOnNewDay() {
     const max = movementPoints()?.max ?? Number.POSITIVE_INFINITY
-    return heroMovement().flight ? Number.POSITIVE_INFINITY : max
+    return getCrossing() ? Number.POSITIVE_INFINITY : max
+  }
+
+  // Boarding and landing cost the rest of the day they happen on.
+  function costOfBoardingOrLanding(path) {
+    const { value, max } = movementPoints() ?? {}
+    const days = travelDays(path, max)
+    return days === null || max === undefined ? Number.POSITIVE_INFINITY : value + (days - 1) * max
   }
 
   // What the whole of `path` costs the hero, over as many days as it takes.
   function routeCost(path) {
+    if (path.length > 1 && boardsOrLandsOn(path.at(-1))) {
+      return costOfBoardingOrLanding(path)
+    }
     return chargeSteps(path, Number.POSITIVE_INFINITY).reduce((sum, charge) => sum + charge, 0)
   }
 
@@ -221,7 +268,7 @@ export function createHeroRoutes({
     return countTravelDays({
       path,
       chargeSteps: ({ path: pathLeft, remainingMovementPoints, day }) =>
-        chargeSteps(pathLeft, remainingMovementPoints, { flies: day === 1 }),
+        chargeSteps(pathLeft, remainingMovementPoints, { crosses: day === 1 }),
       remainingMovementPoints: points?.value ?? fallbackMovementPoints,
       maxMovementPoints: points?.max ?? fallbackMovementPoints
     })
@@ -239,7 +286,7 @@ export function createHeroRoutes({
   }
 
   function arrivalContext() {
-    return { state: getState(), heroId: routedHeroId(), definitions }
+    return { state: getState(), heroId: routedHeroId(), aboard: isHeroAboard(), definitions }
   }
 
   return {
@@ -274,7 +321,7 @@ export function createHeroRoutes({
         getWalkStopperAt: walkStopperAt,
         getStepCost,
         getStepCharges: chargeStepsToday,
-        getFlightPoints,
+        getCrossing,
         getArrivalContext: arrivalContext,
         // A hero never walks through tiles its owner has not explored.
         isExplored: (tile) =>

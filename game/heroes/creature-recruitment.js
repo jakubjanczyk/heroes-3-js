@@ -82,6 +82,15 @@ export function weeklyGrowthByTier({ buildings, built, monsters, flaggedDwelling
   )
 }
 
+export function recruitCost({ creature, count, monsters }) {
+  return Object.fromEntries(
+    Object.entries(monsters[creature].cost ?? {}).map(([resourceType, amount]) => [
+      resourceType,
+      amount * count
+    ])
+  )
+}
+
 // Recruits join a stack of the same creature, else the first empty slot; null when neither is
 // there.
 export function addToArmy(army, creature, count) {

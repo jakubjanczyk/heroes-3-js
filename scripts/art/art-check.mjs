@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { sites, sizes } from '../../app/heroes/presentation/castle-sites.js'
+import { layout as highlands } from '../../app/heroes/presentation/rampart-sites.js'
 import { townIcons } from '../../art-source/objects/town-icons.mjs'
+import { grassSizes } from '../../art-source/terrain/grass.mjs'
 import { readDrawing } from './stops.mjs'
 
 export const plots = {
@@ -15,9 +17,12 @@ export const props = {
   MINE: [96, 56],
   MILL: [40, 48],
   SAILS: [40, 40],
+  MAP_LIGHTHOUSE: [44, 110],
   LEAN_TO: [64, 32],
+  PANDORAS_BOX: [32, 32],
   SWAN_POND: [64, 32],
   FIRE: [28, 28],
+  ...grassSizes,
   COURT: [132, 96]
 }
 
@@ -60,6 +65,22 @@ function checkCastle(parts) {
     assert(width === w && height === h, `${id} should be ${w} × ${h}.`)
     if (sites[id]) assert(hit?.length >= 3, `${id} is missing its clickable outline.`)
   }
+}
+
+function checkRampart(parts) {
+  assert.deepEqual(
+    parts.map((piece) => piece.id).sort(),
+    [...highlands.map(([id]) => id), 'HIGHLANDS_CARD'].sort(),
+    'Rampart layers disagree with rampart-sites.js.'
+  )
+  for (const piece of parts) {
+    if (piece.id !== 'LAND' && piece.id !== 'HIGHLANDS_CARD')
+      assert(piece.hit?.length >= 3, `${piece.id} is missing its outline.`)
+  }
+  render(
+    parts.map((piece) => (piece.id === 'LAND' ? { ...piece, id: 'HIGHLANDS' } : piece)),
+    -1
+  )
 }
 
 function renderPiece(wasm, { id, pose, width, height, drawing, vertical, bytes }, season) {
@@ -107,13 +128,25 @@ export function checkArt(roster, changes = new Map()) {
       `Missing or invalid ${id}.`
     )
   }
+  const meadow = units.filter((piece) => piece.id === 'MEADOW')
+  assert(
+    meadow.length === 1 &&
+      meadow[0].pose === 'prop' &&
+      meadow[0].width === 132 &&
+      meadow[0].height === 96,
+    'Missing Rampart meadow.'
+  )
   const drawings = units.concat(read('motion'))
   for (const p of drawings)
-    assert(ids.has(p.id) || Object.hasOwn(props, p.id), `Unexpected drawing ${p.id}.`)
+    assert(
+      p.id === 'MEADOW' || ids.has(p.id) || Object.hasOwn(props, p.id),
+      `Unexpected drawing ${p.id}.`
+    )
   checkCastle(read('castle'))
+  checkRampart(read('rampart'))
   render(drawings, -1)
   for (const season of [0, 1, 2]) render(read('castle'), season)
   console.log(
-    `Verified ${ids.size} creatures, ${Object.keys(props).length} props and ${read('castle').length} Castle layers with the game’s WebAssembly renderer.`
+    `Verified ${ids.size} creatures, ${Object.keys(props).length + meadow.length} props and ${read('castle').length} Castle layers and ${highlands.length} Rampart layers with the game’s WebAssembly renderer.`
   )
 }
