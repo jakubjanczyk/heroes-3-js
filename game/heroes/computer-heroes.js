@@ -16,6 +16,7 @@ import {
   bestTripWorthABoat,
   moveToNewBoat
 } from './computer-boat-buying.js'
+import { bestTripInSummonedBoat, moveToSummonedBoat } from './computer-boat-summoning.js'
 import { emptyBoats, weighCrossings } from './computer-boats.js'
 import { computerChoiceAt } from './computer-choices.js'
 import { emptyExploredTiles, placesToExplore, revealWorth } from './computer-exploring.js'
@@ -399,7 +400,9 @@ function bestPlaceToExplore(decision) {
     goTo(decision, places, {
       worthOf: revealWorth,
       tripsBeating: (scoreToBeat) => weighCrossings(decision, { ...weighing, scoreToBeat })
-    }) ?? bestExplorationInNewBoat(decision, weighing)
+    }) ??
+    bestTripInSummonedBoat(decision, weighing) ??
+    bestExplorationInNewBoat(decision, weighing)
   )
 }
 
@@ -417,6 +420,7 @@ function bestTarget(decision, targets) {
     )
   return (
     goTo(decision, open, { ...weighing, tripsBeating }) ??
+    bestTripInSummonedBoat(decision, weighing) ??
     bestTripWorthABoat(decision, weighing) ??
     bestPlaceToExplore(decision)
   )
@@ -476,6 +480,9 @@ export function decideComputerHeroMove({
     return digOrWait(decision)
   }
   const nearest = safety ?? bestTarget(decision, targets)
+  if (nearest?.casts) {
+    return moveToSummonedBoat(decision, nearest)
+  }
   if (nearest?.buysBoatAt) {
     return moveToNewBoat(decision, nearest)
   }

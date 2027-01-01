@@ -61,6 +61,7 @@ import { defineModule } from '../../modules/shared/module-runtime.js'
 import {
   APP_COMMAND_DWELLING_RECRUIT_REQUESTED,
   APP_COMMAND_END_TURN_REQUESTED,
+  APP_COMMAND_HERO_ADVENTURE_SPELL_CAST_REQUESTED,
   APP_COMMAND_HERO_DIG_REQUESTED,
   APP_COMMAND_MAGE_GUILD_LEARN_REQUESTED,
   APP_COMMAND_SHIPYARD_BUILD_REQUESTED,
@@ -131,7 +132,8 @@ export const registerComputerPlayersModule = defineModule(
         chargeStepsToday: forHero(heroRoutes.chargeStepsToday),
         reachesOnNewDay: forHero(heroRoutes.reachesOnNewDay),
         maxCostOnNewDay: forHero(heroRoutes.maxCostOnNewDay),
-        isEmpty: forHero((tile) => heroRoutes.occupancy.getAt(tile) === null)
+        isEmpty: forHero((tile) => heroRoutes.occupancy.getAt(tile) === null),
+        isClear: forHero(heroRoutes.isClear)
       }
     }
 
@@ -265,6 +267,25 @@ export const registerComputerPlayersModule = defineModule(
       }
     }
 
+    // A failed try only spends spell points, so the hero tries again without the slow choice of a
+    // move.
+    function castUntilBoatComes(heroId, spellId) {
+      const spellPoints = () => heroById(state.get(), heroId).spellPoints
+      const { boats } = state.get()
+      let pointsBefore
+      do {
+        pointsBefore = spellPoints()
+        emit(APP_COMMAND_HERO_ADVENTURE_SPELL_CAST_REQUESTED, { heroId, spellId })
+      } while (state.get().boats === boats && spellPoints() < pointsBefore)
+    }
+
+    function finishTurnOf(heroId, move) {
+      if (move?.digs) {
+        emit(APP_COMMAND_HERO_DIG_REQUESTED, { heroId })
+      }
+      turn.heroIds.shift()
+    }
+
     function playNextMove() {
       if (gameResult(state.get())) {
         turn = null
@@ -279,14 +300,15 @@ export const registerComputerPlayersModule = defineModule(
         }
         recruitWhereHeroStands(heroId)
         const move = nextMove(heroId)
-        if (move && !move.digs) {
+        if (move?.targetTile) {
           requestMove(heroId, move)
           return
         }
-        if (move) {
-          emit(APP_COMMAND_HERO_DIG_REQUESTED, { heroId })
+        if (move?.casts) {
+          castUntilBoatComes(heroId, move.casts)
+        } else {
+          finishTurnOf(heroId, move)
         }
-        turn.heroIds.shift()
       }
 
       const { player } = turn
@@ -445,6 +467,7 @@ export const registerComputerPlayersModule = defineModule(
       APP_UI_INTERACTION_MODAL_CLOSED
     ],
     produces: [
+      APP_COMMAND_HERO_ADVENTURE_SPELL_CAST_REQUESTED,
       APP_COMMAND_HERO_DIG_REQUESTED,
       APP_COMMAND_TOWN_GRAIL_HOME_REQUESTED,
       APP_COMMAND_MOVE_REQUESTED,

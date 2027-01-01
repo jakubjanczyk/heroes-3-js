@@ -61,7 +61,11 @@ export function moveToNewBoat(decision, { buysBoatAt, tile, path }) {
   if (reachesToday(routes, path)) {
     return { buysBoatAt, targetTile: tile, path }
   }
-  const toShore = path.slice(0, -1)
+  return walkToShore(decision, path)
+}
+
+export function walkToShore(decision, pathToBoat) {
+  const toShore = pathToBoat.slice(0, -1)
   return decision.routes.chargeStepsToday(toShore).length === 0
     ? null
     : { targetTile: toShore.at(-1), path: toShore }
