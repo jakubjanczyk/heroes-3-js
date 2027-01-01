@@ -55,7 +55,7 @@ Use `preview` in place of `build` to see one draft alongside the installed strip
 
 ### Hero portraits
 
-Each portrait is an opaque 136 × 150 drawing in `art-source/portraits/`, in the proportions of the hero screen's 58 × 64 frame. Both are cut and repainted from the project's own creature busts and town landscapes, at the busts' full 224 × 224 resolution. Shaded 3D models reduced to pixels were tried first and looked like plastic beside the creatures, so start from painted material. The same drawing fills every frame that shows the hero. Square frames and the wide ones in the hero lists crop it around a point 42% from the top, so keep the eyes, nose and mouth between 25% and 60% of the height. Check the hero list at 48 × 32 first.
+Each portrait is an opaque 272 × 300 drawing in `art-source/portraits/`, in the proportions of the hero screen's 58 × 64 frame. Both are cut and repainted from the project's own creature busts and town landscapes, then cleaned of speckle and enlarged to twice the busts' resolution with smooth edges. The hero box shows a portrait about 90 pixels wide, so on a phone or another sharp screen a smaller drawing shows its pixels; check new ones at a device scale of 2 and 3. Shaded 3D models reduced to pixels were tried first and looked like plastic beside the creatures, so start from painted material. The same drawing fills every frame that shows the hero. Square frames and the wide ones in the hero lists crop it around a point 42% from the top, so keep the eyes, nose and mouth between 25% and 60% of the height. Check the hero list at 48 × 32 first.
 
 A hero without a drawing keeps the initial of the name. To add one:
 
