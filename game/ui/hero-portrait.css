@@ -7,11 +7,11 @@
     content: "";
     position: absolute;
     inset: 42% auto auto 50%;
-    width: 87px;
-    height: 96px;
+    width: 136px;
+    height: 150px;
     transform-origin: 50% 42%;
     translate: -50% -42%;
-    scale: max(tan(atan2(100cqw, 87px)), tan(atan2(100cqh, 96px)));
+    scale: max(tan(atan2(100cqw, 136px)), tan(atan2(100cqh, 150px)));
     pointer-events: none;
   }
 }

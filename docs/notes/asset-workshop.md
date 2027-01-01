@@ -55,7 +55,7 @@ Use `preview` in place of `build` to see one draft alongside the installed strip
 
 ### Hero portraits
 
-Each portrait is an opaque 87 × 96 drawing in `art-source/portraits/`, the 58 × 64 frame of the hero screen at one and a half times its size. The same drawing fills every frame that shows the hero. Square frames and the wide ones in the hero lists crop it around a point 42% from the top, so keep the eyes, nose and mouth between 25% and 60% of the height. Check the hero list at 48 × 32 first.
+Each portrait is an opaque 136 × 150 drawing in `art-source/portraits/`, in the proportions of the hero screen's 58 × 64 frame. Both are cut and repainted from the project's own creature busts and town landscapes, at the busts' full 224 × 224 resolution. Shaded 3D models reduced to pixels were tried first and looked like plastic beside the creatures, so start from painted material. The same drawing fills every frame that shows the hero. Square frames and the wide ones in the hero lists crop it around a point 42% from the top, so keep the eyes, nose and mouth between 25% and 60% of the height. Check the hero list at 48 × 32 first.
 
 A hero without a drawing keeps the initial of the name. To add one:
 
@@ -65,8 +65,8 @@ A hero without a drawing keeps the initial of the name. To add one:
 
 | Portrait | Reference checked | Kept | Ours |
 | --- | --- | --- | --- |
-| Lord Haart | [large](https://heroes.thelazy.net/index.php/File:Hero_Lord_Haart.png) and [small](https://heroes.thelazy.net/index.php/File:Hero_Lord_Haart_small.png) | fair-haired knight with blue eyes | faces the other way, beard, gorget, blue cloak, towers at dusk |
-| Valeska | [large](https://heroes.thelazy.net/index.php/File:Hero_Valeska.png) and [small](https://heroes.thelazy.net/index.php/File:Hero_Valeska_small.png) | stern markswoman with mail and arrows | bare head, auburn braid, blue cowl, woodland |
+| Lord Haart | [large](https://heroes.thelazy.net/index.php/File:Hero_Lord_Haart.png) and [small](https://heroes.thelazy.net/index.php/File:Hero_Lord_Haart_small.png) | fair-haired knight with blue eyes | curls, beard, no headband, mail collar, mountain sky; face from the Angel, mail from the Pikeman |
+| Valeska | [large](https://heroes.thelazy.net/index.php/File:Hero_Valeska.png) and [small](https://heroes.thelazy.net/index.php/File:Hero_Valeska_small.png) | stern markswoman with arrows at her shoulder | bare head, auburn hair with a plaited crown, open collar, rocky valley; face from the Archangel, tunic and quiver from the Archer |
 
 The older full rebuild commands read their own source directories and the original prop patterns. Reapply individual overrides after a full rebuild. For the underlying formats see [creature art](creature-art.md) and [Castle lighting](2026-12-13-castle-renderer.md).
 
