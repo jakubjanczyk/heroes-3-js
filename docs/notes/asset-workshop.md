@@ -39,6 +39,20 @@ The preview shows the individual drawing, two thumbnail sizes and the assembled 
 
 For objects, choose `MINE`, `MILL`, `SAILS`, `MAP_LIGHTHOUSE`, `LEAN_TO`, `SWAN_POND`, `FIRE` or `COURT`. The shared HUD shortcuts use `HALL_1` through `HALL_4` and `FORT_1` through `FORT_3`. Each is a 48 × 48 drawing in `art-source/objects/town-icons.mjs`. The tools in `scripts/art/` read the courtyard from `art-source/castle/courtyard.mjs` and the map objects from `art-source/objects/` when creating a draft. Keep your edited JSON for later revisions. The courtyard appears behind the recruitment and detail figures. New types of map objects need a selector, a placement rule and registration in the game. New town plots need coordinates and gameplay definitions. The workshop covers existing slots.
 
+### Grass terrain
+
+The four strips (`GRASS_1` through `GRASS_4`) and seven marks in `GRASS_WEAR` use the same prop compiler, units pack and WebAssembly renderer as map objects. Edit [grass.mjs](../../art-source/terrain/grass.mjs) and start in a fresh draft directory to regenerate the set.
+
+```sh
+for id in GRASS_1 GRASS_2 GRASS_3 GRASS_4 GRASS_WEAR; do
+  npm run art -- init "$id" ../grass-drafts
+  npm run art -- build "$id" "../grass-drafts/$id.json"
+done
+npm run art -- check
+```
+
+Use `preview` in place of `build` to see one draft alongside the installed strips in the gallery. Each strip fills a 32-pixel map row. Keep its left and right edges opaque so every scanline repeats at the same width. Each worn patch occupies a 24 × 16 cell. The map picks a cell and its position from map coordinates so both stay fixed as the camera moves.
+
 The older full rebuild commands read their own source directories and the original prop patterns. Reapply individual overrides after a full rebuild. For the underlying formats see [creature art](creature-art.md) and [Castle lighting](2026-12-13-castle-renderer.md).
 
 ## Style guide

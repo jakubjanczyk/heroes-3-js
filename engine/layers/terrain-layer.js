@@ -59,7 +59,7 @@ function createRoadElement({ map, tile, topLeft, makeElement }) {
   return roadEl
 }
 
-export function renderTerrainLayer({ container, map, createElement }) {
+export function renderTerrainLayer({ container, map, createElement, terrainArt }) {
   const makeElement = getLayerElementFactory(createElement)
   clearLayerContainer(container)
   const origin = getMapCenteredOrigin()
@@ -78,7 +78,7 @@ export function renderTerrainLayer({ container, map, createElement }) {
     const tileEl = makeElement('div')
     tileEl.className = terrainName ? `terrain-tile terrain-tile--${terrainName}` : 'terrain-tile'
     tileEl.style.transform = `translate(${topLeft.x}px, ${topLeft.y}px)`
-    setStyleVar(tileEl, '--terrain-offset', `${-topLeft.x}px ${-topLeft.y}px`)
+    terrainArt?.[terrainName]?.(tileEl, makeElement, { x, y, width, height })
     setTileSpan(tileEl, map, x, y, width, height)
     if (width > 1 || height > 1) tileEl.classList.add('terrain-run')
     container.appendChild(tileEl)

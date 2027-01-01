@@ -508,7 +508,8 @@ function optimizePiece(piece, source, opts) {
   const horiz = encodeStripRgba(rgba, w, h, hasAlpha, isScenery, palette, tolFn, rgb3Snap)
   let chosen = horiz
   let vertical = false
-  if (allowVertical && !isScenery) {
+  // Grass repeats one horizontal scanline at a time across the map.
+  if (allowVertical && !isScenery && !/^GRASS_\d+$/.test(piece.id)) {
     const tr = transposeRgba(rgba, w, h)
     const vert = encodeStripRgba(tr, h, w, hasAlpha, false, palette, () => pieceTol, rgb3Snap)
     if (vert.activeRows * 12 + vert.stopCount < (horiz.activeRows * 12 + horiz.stopCount) * 0.92) {
