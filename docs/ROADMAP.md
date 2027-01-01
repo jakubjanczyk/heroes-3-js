@@ -1767,7 +1767,10 @@ The browser keeps the current game after every step. This adds games saved under
 
 ### 10.8 Options
 System Options has only music, autosave, saving and loading. Kept in this browser, as the music volume is. In four parts:
-- [ ] 10.8.1 On the map: hero speed (four, the last without animation), enemy speed (three, and not shown), map scroll speed, showing a hero's path before walking it (off walks at once), and the end-turn reminder (4.5.7) on or off
+- [ ] 10.8.1 On the map, in three parts; see `docs/notes/2027-01-01-map-options.md`:
+  - [ ] 10.8.1a Hero Speed (four, the last without animation) and Map Scroll Speed (three)
+  - [ ] 10.8.1b Enemy Speed (three, and not shown)
+  - [ ] 10.8.1c Showing a hero's path before walking it (off walks at once), and the end-turn reminder (4.5.7) on or off
 - [ ] 10.8.2 Quick Combat: a battle played by the computer for both sides, showing only its results
 - [ ] 10.8.3 Combat Options, in battle: animation speed; what Auto combat plays for the player (creatures, spells, Catapult, Ballista, First Aid Tent); the hex grid, the range of the stack's movement and the cursor's shadow shown or not; what hovering a creature tells; the spell book's page turning (10.3)
 - [ ] 10.8.4 Replay Opponent Turn, in Adventure Options: shows again what the player could see of the others' moves since their own last turn
