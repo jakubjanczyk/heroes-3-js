@@ -69,9 +69,12 @@ export function garrisonStrength({ state, definitions }, town) {
   return withWalls(state, town.id, getArmyStrength(townGarrison(state, town.id), definitions))
 }
 
-export function strengthInTown(decision, town) {
-  const { state, hero, definitions } = decision
-  const army = joinGarrison(hero.army, townGarrison(state, town.id)).army
+export function strengthInTown(
+  { state, hero, definitions },
+  town,
+  garrison = townGarrison(state, town.id)
+) {
+  const { army } = joinGarrison(hero.army, garrison)
   return withWalls(state, town.id, heroStrength({ ...hero, army }, definitions))
 }
 
