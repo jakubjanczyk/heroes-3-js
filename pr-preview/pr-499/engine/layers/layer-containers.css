@@ -1,0 +1,32 @@
+.terrain-layer,
+.hole-layer,
+.entity-layer,
+.fog-layer,
+.effects-layer {
+  position: absolute;
+  inset: 0;
+  contain: layout style;
+}
+
+.terrain-layer {
+  z-index: var(--z-layer-terrain);
+  overflow: visible;
+}
+
+.hole-layer {
+  z-index: var(--z-layer-terrain);
+  pointer-events: none;
+}
+
+.entity-layer {
+  z-index: var(--z-layer-entities);
+}
+
+.fog-layer {
+  z-index: var(--z-layer-fog);
+  pointer-events: none;
+}
+
+.effects-layer {
+  z-index: var(--z-layer-effects);
+}
