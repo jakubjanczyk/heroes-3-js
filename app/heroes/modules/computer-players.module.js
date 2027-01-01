@@ -84,6 +84,7 @@ export const registerComputerPlayersModule = defineModule(
     let absentHeroId = null
     let standingAt = null
     let offeredBoatIdAt = NO_OFFERED_BOATS
+    let castCrossing = null
     const heroRoutes = createHeroRoutes({
       entityBehaviors,
       movementRules,
@@ -91,7 +92,8 @@ export const registerComputerPlayersModule = defineModule(
       getHeroId: () => planningHeroId,
       getAbsentHeroId: () => absentHeroId,
       getStandingAt: () => standingAt,
-      getOfferedBoatIdAt: (tile) => offeredBoatIdAt(tile)
+      getOfferedBoatIdAt: (tile) => offeredBoatIdAt(tile),
+      getCastCrossing: () => castCrossing
     })
     const mapEntities = createMapEntities(state.get)
     let routePlanner = null
@@ -113,7 +115,8 @@ export const registerComputerPlayersModule = defineModule(
 
     // The routes of `heroId`, with `absentHeroId` taken off the map, or from `standingAt`: a tile,
     // the movement points it has left there and, for a crossing, whether it is in a boat.
-    // `offeredBoatIdAt(tile)` names a boat that isn't there yet, but may be boarded.
+    // `offeredBoatIdAt(tile)` names a boat that isn't there yet, but may be boarded, and
+    // `castCrossing` is what a spell not cast yet would let the hero cross.
     function routesOf(heroId, options = {}) {
       const forHero =
         (plan) =>
@@ -122,6 +125,7 @@ export const registerComputerPlayersModule = defineModule(
           absentHeroId = options.absentHeroId ?? null
           standingAt = options.standingAt ?? null
           offeredBoatIdAt = options.offeredBoatIdAt ?? NO_OFFERED_BOATS
+          castCrossing = options.castCrossing ?? null
           return plan(...args)
         }
       return {
@@ -196,9 +200,12 @@ export const registerComputerPlayersModule = defineModule(
       })
     }
 
-    function requestMove(heroId, { buysBoatAt, ...move }) {
+    function requestMove(heroId, { buysBoatAt, casts, ...move }) {
       if (buysBoatAt) {
         emit(APP_COMMAND_SHIPYARD_BUILD_REQUESTED, { entityId: buysBoatAt })
+      }
+      if (casts) {
+        emit(APP_COMMAND_HERO_ADVENTURE_SPELL_CAST_REQUESTED, { heroId, spellId: casts })
       }
       emit(APP_COMMAND_MOVE_REQUESTED, { heroId, ...move })
     }
@@ -304,8 +311,8 @@ export const registerComputerPlayersModule = defineModule(
           requestMove(heroId, move)
           return
         }
-        if (move?.casts) {
-          castUntilBoatComes(heroId, move.casts)
+        if (move?.summonsBoatWith) {
+          castUntilBoatComes(heroId, move.summonsBoatWith)
         } else {
           finishTurnOf(heroId, move)
         }
