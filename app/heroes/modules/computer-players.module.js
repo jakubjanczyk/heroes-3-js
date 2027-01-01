@@ -7,6 +7,11 @@ import {
   decideComputerHeroMove
 } from '../../../game/heroes/computer-heroes.js'
 import {
+  decideTownToHireIn,
+  keptForFirstHero,
+  strongestHeroSlot
+} from '../../../game/heroes/computer-hiring.js'
+import {
   decideGarrisonTaken,
   decideTownRecruits,
   dwellingRecruitCount
@@ -28,6 +33,7 @@ import {
 import { heroById } from '../../../game/heroes/state/hero-details.js'
 import { dailyIncomeOfPlayer, resourcesOf } from '../../../game/heroes/state/kingdoms.js'
 import { dwellingOwner } from '../../../game/heroes/state/map-objects.js'
+import { tavernOf } from '../../../game/heroes/state/tavern.js'
 import {
   townGarrison,
   townIdAt,
@@ -65,6 +71,8 @@ import {
   APP_COMMAND_HERO_DIG_REQUESTED,
   APP_COMMAND_MAGE_GUILD_LEARN_REQUESTED,
   APP_COMMAND_SHIPYARD_BUILD_REQUESTED,
+  APP_COMMAND_TAVERN_HIRE_REQUESTED,
+  APP_COMMAND_TAVERN_OFFER_REQUESTED,
   APP_COMMAND_TOWN_BUILD_REQUESTED,
   APP_COMMAND_TOWN_GRAIL_HOME_REQUESTED,
   APP_COMMAND_TOWN_RECRUIT_REQUESTED,
@@ -368,6 +376,11 @@ export const registerComputerPlayersModule = defineModule(
         definitions,
         monoliths: monoliths()
       })
+      const keptForHero = keptForFirstHero({
+        state: state.get(),
+        player,
+        cost: definitions.tavern?.cost
+      })
       let kept = null
       for (const townId of townIdsOf(state.get(), player)) {
         const context = buildingContextOf(state.get(), townId, {
@@ -377,7 +390,7 @@ export const registerComputerPlayersModule = defineModule(
           catalogue: townBuildingsCatalogue(definitions, townType(state.get(), townId)),
           context: {
             ...context,
-            treasury: leftOver(context.treasury, kept ?? {}),
+            treasury: leftOver(leftOver(context.treasury, keptForHero), kept ?? {}),
             magic: guildWorthContextOf(state.get(), townId, definitions)
           },
           definitions,
@@ -391,6 +404,26 @@ export const registerComputerPlayersModule = defineModule(
         kept = decision?.save ?? kept
       }
       return kept ?? {}
+    }
+
+    function hireHero(player) {
+      const townId = decideTownToHireIn({
+        state: state.get(),
+        player,
+        targets: targets(),
+        cost: definitions.tavern?.cost,
+        kept: turn.kept
+      })
+      if (townId === null) {
+        return
+      }
+      emit(APP_COMMAND_TAVERN_OFFER_REQUESTED, { entityId: townId })
+      const { heroes } = tavernOf(state.get(), player)
+      emit(APP_COMMAND_TAVERN_HIRE_REQUESTED, {
+        entityId: townId,
+        slot: strongestHeroSlot(heroes, definitions)
+      })
+      turn.heroIds = heroIdsOf(state.get(), player)
     }
 
     function playIfComputersTurn() {
@@ -408,6 +441,7 @@ export const registerComputerPlayersModule = defineModule(
 
       turn = { player, heroIds: heroIdsOf(current, player), kept: {} }
       turn.kept = buildInTowns(player)
+      hireHero(player)
       playNextMoveWhenFree()
     }
 
@@ -479,6 +513,8 @@ export const registerComputerPlayersModule = defineModule(
       APP_COMMAND_TOWN_GRAIL_HOME_REQUESTED,
       APP_COMMAND_MOVE_REQUESTED,
       APP_COMMAND_SHIPYARD_BUILD_REQUESTED,
+      APP_COMMAND_TAVERN_HIRE_REQUESTED,
+      APP_COMMAND_TAVERN_OFFER_REQUESTED,
       APP_COMMAND_MAGE_GUILD_LEARN_REQUESTED,
       APP_COMMAND_TOWN_BUILD_REQUESTED,
       APP_COMMAND_TOWN_RECRUIT_REQUESTED,
