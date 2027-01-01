@@ -41,9 +41,40 @@ export function attachCameraInput({
   setTimeout = window?.setTimeout?.bind(window) ?? globalThis.setTimeout,
   clearTimeout = window?.clearTimeout?.bind(window) ?? globalThis.clearTimeout
 }) {
+  let cachedViewportRect = null
+  let resizeObserver = null
+
+  function invalidateViewportRect() {
+    cachedViewportRect = null
+  }
+
+  function getViewportRect() {
+    if (cachedViewportRect && cachedViewportRect.width > 0 && cachedViewportRect.height > 0) {
+      return cachedViewportRect
+    }
+    const rect = viewport.getBoundingClientRect()
+    if (resizeObserver && rect.width > 0 && rect.height > 0) {
+      cachedViewportRect = {
+        left: rect.left,
+        top: rect.top,
+        right: rect.right,
+        bottom: rect.bottom,
+        width: rect.width,
+        height: rect.height
+      }
+    }
+    return rect
+  }
+
+  if (viewport && typeof window?.ResizeObserver === 'function') {
+    resizeObserver = new window.ResizeObserver(invalidateViewportRect)
+    resizeObserver.observe(viewport)
+  }
+
   const edgePanController = createEdgePanController({
     camera,
     viewport,
+    getViewportRect,
     edgeSize,
     edgePanDelayMs,
     edgePanSpeed,
@@ -97,11 +128,11 @@ export function attachCameraInput({
       return null
     }
 
-    const rect = viewport.getBoundingClientRect()
+    const rect = getViewportRect()
     const offset = camera.getOffset?.() ?? { x: 0, y: 0 }
     const origin = getMapCenteredOrigin({
-      width: viewport.clientWidth ?? 0,
-      height: viewport.clientHeight ?? 0,
+      width: rect.width || (viewport.clientWidth ?? 0),
+      height: rect.height || (viewport.clientHeight ?? 0),
       map
     })
     const tile = map.screenToTile({
@@ -261,6 +292,8 @@ export function attachCameraInput({
   window.addEventListener('keydown', onKeyDown)
   window.addEventListener('mousemove', onMouseMove)
   window.addEventListener('pointerdown', notePointerType, { capture: true })
+  window.addEventListener('resize', invalidateViewportRect)
+  window.addEventListener('scroll', invalidateViewportRect, { passive: true })
   viewport.addEventListener('mousemove', onViewportMouseMove)
   viewport.addEventListener('mouseenter', onMouseEnter)
   viewport.addEventListener('mouseleave', onMouseLeave)
@@ -272,11 +305,14 @@ export function attachCameraInput({
   window.addEventListener('pointercancel', onWindowPointerUp)
 
   return () => {
+    resizeObserver?.disconnect()
     cancelLongPress()
     edgePanController.stop()
     window.removeEventListener('keydown', onKeyDown)
     window.removeEventListener('mousemove', onMouseMove)
     window.removeEventListener('pointerdown', notePointerType, { capture: true })
+    window.removeEventListener('resize', invalidateViewportRect)
+    window.removeEventListener('scroll', invalidateViewportRect)
     viewport.removeEventListener('mousemove', onViewportMouseMove)
     viewport.removeEventListener('mouseenter', onMouseEnter)
     viewport.removeEventListener('mouseleave', onMouseLeave)

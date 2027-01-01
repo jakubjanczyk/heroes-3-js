@@ -39,14 +39,20 @@ export function createMapEntities(getState) {
 
   function addedAt(tile) {
     indexAdded()
+    if (addedByTile.size === 0) {
+      return null
+    }
     const entity = addedByTile.get(tileKey(tile))
     return entity && !currentRemovedIds().has(entity.id) ? entity : null
   }
 
   function emptyBoatAt(tile) {
     const boatId = emptyBoatIdAt(getState(), tile)
+    if (!boatId) {
+      return null
+    }
     indexAdded()
-    return boatId ? { ...entitiesById.get(boatId), tile } : null
+    return { ...entitiesById.get(boatId), tile }
   }
 
   return {
@@ -66,6 +72,21 @@ export function createMapEntities(getState) {
       return entitiesById.get(entityId)
     },
     removedIds: currentRemovedIds,
+    createStaticOrAddedLookup() {
+      indexAdded()
+      const removed = currentRemovedIds()
+      const hasAdded = addedByTile.size > 0
+      const addedSnapshot = addedByTile
+      return (tile) => {
+        if (hasAdded) {
+          const added = addedSnapshot.get(tileKey(tile))
+          if (added && !removed.has(added.id)) {
+            return added
+          }
+        }
+        return getOccupantAt({ tile, staticOccupancy, removedIds: removed })
+      }
+    },
     objectAt: (tile) =>
       addedAt(tile) ??
       getOccupantAt({ tile, staticOccupancy, removedIds: currentRemovedIds() }) ??

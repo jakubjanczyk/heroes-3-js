@@ -1,6 +1,7 @@
 export function createEdgePanController({
   camera,
   viewport,
+  getViewportRect = () => viewport.getBoundingClientRect(),
   edgeSize = 24,
   edgePanDelayMs = 0,
   edgePanSpeed = 700,
@@ -101,7 +102,7 @@ export function createEdgePanController({
   }
 
   function setEdgeVelocityFromPointer(event) {
-    const rect = viewport.getBoundingClientRect()
+    const rect = getViewportRect()
     const nextVelocity = {
       x: getEdgeIntensity({ value: event.clientX, min: rect.left, max: rect.right }),
       y: getEdgeIntensity({ value: event.clientY, min: rect.top, max: rect.bottom })

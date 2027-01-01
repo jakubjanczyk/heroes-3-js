@@ -1,11 +1,26 @@
-import { findPath, findPaths } from '../../engine/pathfinding.js'
-import { sameTile, tileKey } from '../../engine/tile-utils.js'
+import { buildRouteTree, findPath } from '../../engine/pathfinding.js'
+import { sameTile } from '../../engine/tile-utils.js'
 import { toEntityIdOrNull } from '../domain/value-objects/entity-id.js'
 
 function isStep(from, to) {
   const dx = Math.abs(to.x - from.x)
   const dy = Math.abs(to.y - from.y)
   return (dx !== 0 || dy !== 0) && dx <= 1 && dy <= 1
+}
+
+function sameCacheKey(a, b) {
+  return a !== null && b !== null && a.state === b.state && a.heroId === b.heroId && a.map === b.map
+}
+
+function cachedTileFlag(flags, width, tile, compute) {
+  const idx = tile.y * width + tile.x
+  const cached = flags[idx]
+  if (cached !== -1) {
+    return cached === 1
+  }
+  const value = compute(tile)
+  flags[idx] = value ? 1 : 0
+  return value
 }
 
 // `canCross(tile)` says whether the hero may still go through a tile between the ends.
@@ -72,6 +87,8 @@ export function createMovementSystem({
   getStepCharges = (path) => new Array(path.length - 1).fill(1),
   getArrivalContext = () => ({}),
   getCrossing = () => null,
+  createSearchContext = null,
+  getRouteCacheKey = null,
   spendMovementPoints = () => {},
   onMoveStart = () => {},
   onMoveFinish = () => {},
@@ -79,39 +96,58 @@ export function createMovementSystem({
 }) {
   let isMoving = false
   let isStopRequested = false
+  let cachedRouteLookup = null
+
+  const defaultSnapshot = {
+    occupancy,
+    canStandOn,
+    canEndOn,
+    canStep,
+    getGuardsAt,
+    getWalkStopperAt,
+    getStepCost,
+    getCrossing,
+    getArrivalContext,
+    isExplored
+  }
+
+  function currentSearchSnapshot() {
+    return createSearchContext ? createSearchContext() : defaultSnapshot
+  }
 
   // A guard's own tile is not guarded.
-  function guardsAt(tile) {
-    return entityBehaviors.guardsSurroundings(occupancy.getAt(tile)) ? [] : getGuardsAt(tile)
+  function guardsAt(tile, snapshot = defaultSnapshot) {
+    return entityBehaviors.guardsSurroundings(snapshot.occupancy.getAt(tile))
+      ? []
+      : snapshot.getGuardsAt(tile)
   }
 
   // Whether the hero interacts with what stands on `tile` from the tile next to it.
-  function isVisitedFromNextTo(tile, hero) {
-    const occupant = occupancy.getAt(tile)
+  function isVisitedFromNextTo(tile, hero, snapshot = defaultSnapshot) {
+    const occupant = snapshot.occupancy.getAt(tile)
     if (!occupant || occupant.id === hero.id) {
       return false
     }
 
     return (
       entityBehaviors.isArrivalInteractionEntity(occupant) &&
-      !entityBehaviors.entersTarget(occupant, getArrivalContext())
+      !entityBehaviors.entersTarget(occupant, snapshot.getArrivalContext())
     )
   }
 
-  function isEntrance(tile) {
-    return entityBehaviors.entersTarget(occupancy.getObjectAt(tile), getArrivalContext())
+  function isEntrance(tile, snapshot = defaultSnapshot) {
+    return entityBehaviors.entersTarget(
+      snapshot.occupancy.getObjectAt(tile),
+      snapshot.getArrivalContext()
+    )
   }
 
-  const isClosedFromAbove = (tile) =>
-    isEntrance(tile) && !entityBehaviors.isEnteredFromAbove(occupancy.getObjectAt(tile))
+  const isClosedFromAbove = (tile, snapshot = defaultSnapshot) =>
+    isEntrance(tile, snapshot) &&
+    !entityBehaviors.isEnteredFromAbove(snapshot.occupancy.getObjectAt(tile))
 
-  // Most entrances are entered and left from below or the sides, never through the row above.
-  function crossesEntranceTop(from, to) {
-    return (to.y < from.y && isClosedFromAbove(from)) || (to.y > from.y && isClosedFromAbove(to))
-  }
-
-  function isTakenByOther(tile, hero) {
-    const occupant = occupancy.getAt(tile)
+  function isTakenByOther(tile, hero, snapshot = defaultSnapshot) {
+    const occupant = snapshot.occupancy.getAt(tile)
     return occupant !== null && occupant.id !== hero.id
   }
 
@@ -121,37 +157,109 @@ export function createMovementSystem({
     return walkable || getCrossing()?.canCross(tile) === true
   }
 
-  // `visitsFromNextTo(tile)` says whether a route to `tile` ends next to it, to visit it.
-  function routeRules(hero, visitsFromNextTo, startTiles = [hero.tile]) {
-    const startKeys = new Set(startTiles.map(tileKey))
-    const crossing = getCrossing()
+  function createSearchRules(hero, snapshot, startTiles = [hero.tile]) {
+    const { width, height } = map
+    const tileCount = width * height
+    const startMask = new Uint8Array(tileCount)
+    for (const tile of startTiles) {
+      if (map.inBounds(tile)) {
+        startMask[tile.y * width + tile.x] = 1
+      }
+    }
+
+    const canWalkOnFlags = new Int8Array(tileCount).fill(-1)
+    const exploredFlags = new Int8Array(tileCount).fill(-1)
+    const guardedFlags = new Int8Array(tileCount).fill(-1)
+    const closedAboveFlags = new Int8Array(tileCount).fill(-1)
+
+    const canWalkOn = (tile) =>
+      cachedTileFlag(
+        canWalkOnFlags,
+        width,
+        tile,
+        (t) => snapshot.canStandOn(t) && !isTakenByOther(t, hero, snapshot)
+      )
+    const isExploredCached = (tile) =>
+      cachedTileFlag(exploredFlags, width, tile, snapshot.isExplored)
+    const isGuardedCached = (tile) =>
+      cachedTileFlag(guardedFlags, width, tile, (t) => guardsAt(t, snapshot).length > 0)
+    const isClosedAboveCached = (tile) =>
+      cachedTileFlag(closedAboveFlags, width, tile, (t) => isClosedFromAbove(t, snapshot))
+    const crossesEntranceTop = (from, to) =>
+      (to.y < from.y && isClosedAboveCached(from)) || (to.y > from.y && isClosedAboveCached(to))
+
+    const crossing = snapshot.getCrossing()
     const crossesOver = (tile, routeCost) =>
       crossing !== null && routeCost <= crossing.points && crossing.isOver(tile)
-    const canWalkOn = (tile) => canStandOn(tile) && !isTakenByOther(tile, hero)
+    const isStart = (tile) => startMask[tile.y * width + tile.x] === 1
+
+    const canLeaveTile = (from, to, routeCost, visitsTarget) => {
+      if (isStart(from)) {
+        return true
+      }
+      if (crossesOver(from, routeCost) && crossing.canGoOnTo(to) && !visitsTarget) {
+        return true
+      }
+      return canWalkOn(from) && (!isGuardedCached(from) || visitsTarget)
+    }
+
+    const canLeaveWith = (visitsTarget) => (from, to, routeCost) =>
+      snapshot.canStep(from, to) &&
+      !crossesEntranceTop(from, to) &&
+      canLeaveTile(from, to, routeCost, visitsTarget)
+
+    const canLeavePass = canLeaveWith(false)
+    const canLeaveVisit = canLeaveWith(true)
+
     return {
       fromTile: hero.tile,
       map,
-      canEndOn,
-      getStepCost,
-      // A hero never goes through tiles its owner has not explored.
+      canEndOn: snapshot.canEndOn,
+      getStepCost: snapshot.getStepCost,
       canPass: (tile, routeCost) =>
-        isExplored(tile) &&
+        isExploredCached(tile) &&
         (canWalkOn(tile) || (crossesOver(tile, routeCost) && crossing.canCross(tile))),
-      // The hero fights on the first guarded tile it lands on, so a route ends there, unless it
-      // only goes on to visit the target from it. A crossing hero has to land first to visit it.
-      canLeave: (from, to, routeCost) =>
-        canStep(from, to) &&
-        !crossesEntranceTop(from, to) &&
-        (startKeys.has(tileKey(from)) ||
-          (crossesOver(from, routeCost) && crossing.canGoOnTo(to) && !visitsFromNextTo(to)) ||
-          (canWalkOn(from) && (guardsAt(from).length === 0 || visitsFromNextTo(to))))
+      canLeave: canLeavePass,
+      canLeaveTarget: (toTile) =>
+        isVisitedFromNextTo(toTile, hero, snapshot) ? canLeaveVisit : canLeavePass
     }
   }
 
+  function routeLookupFor(hero) {
+    const key = getRouteCacheKey ? getRouteCacheKey() : null
+    if (key && cachedRouteLookup && sameCacheKey(cachedRouteLookup.key, key)) {
+      return cachedRouteLookup
+    }
+
+    const snapshot = currentSearchSnapshot()
+    const rules = createSearchRules(hero, snapshot)
+    const tree = buildRouteTree(rules)
+    const lookup = { key, hero, snapshot, rules, tree }
+    if (key) {
+      cachedRouteLookup = lookup
+    }
+    return lookup
+  }
+
   function findRoute(hero, toTile) {
-    const visitsTargetFromNextTo = isVisitedFromNextTo(toTile, hero)
+    if (getRouteCacheKey) {
+      const lookup = routeLookupFor(hero)
+      return lookup.tree.pathTo(toTile, {
+        canEndOn: lookup.snapshot.canEndOn,
+        canLeave: lookup.rules.canLeaveTarget(toTile)
+      })
+    }
+
+    const snapshot = currentSearchSnapshot()
+    const rules = createSearchRules(hero, snapshot)
+    const visitsTarget = isVisitedFromNextTo(toTile, hero, snapshot)
     return findPath({
-      ...routeRules(hero, (tile) => visitsTargetFromNextTo && sameTile(tile, toTile)),
+      ...rules,
+      canLeave: (from, to, routeCost) => {
+        const leave =
+          visitsTarget && sameTile(to, toTile) ? rules.canLeaveTarget(toTile) : rules.canLeave
+        return leave(from, to, routeCost)
+      },
       toTile
     })
   }
@@ -201,30 +309,46 @@ export function createMovementSystem({
 
   // Whether the hero may plan a route ending on `toTile`: one holding an entity only when the hero
   // can interact with it.
-  function canTarget(hero, toTile) {
-    if (!isExplored(toTile)) {
+  function canTarget(hero, toTile, snapshot = defaultSnapshot) {
+    if (!snapshot.isExplored(toTile)) {
       return false
     }
 
-    const destinationOccupant = occupancy.getAt(toTile)
+    const destinationOccupant = snapshot.occupancy.getAt(toTile)
     return (
       !destinationOccupant ||
       destinationOccupant.id === hero.id ||
       (entityBehaviors.isArrivalInteractionEntity(destinationOccupant) &&
         !entityBehaviors.isSheltered(destinationOccupant, {
-          ...getArrivalContext(),
-          standsOn: occupancy.getObjectAt(toTile)
+          ...snapshot.getArrivalContext(),
+          standsOn: snapshot.occupancy.getObjectAt(toTile)
         }))
     )
+  }
+
+  function pathFromLookup(lookup, hero, toTile) {
+    if (!canTarget(hero, toTile, lookup.snapshot)) {
+      return null
+    }
+    const path = lookup.tree.pathTo(toTile, {
+      canEndOn: lookup.snapshot.canEndOn,
+      canLeave: lookup.rules.canLeaveTarget(toTile)
+    })
+    return path && path.length >= 2 ? path : null
   }
 
   // The route the hero would take to `toTile`, or null when it can't go there.
   function planRoute(toTile) {
     const hero = getHero()
-    if (!hero?.tile || !canTarget(hero, toTile)) {
+    if (!hero?.tile) {
       return null
     }
-
+    if (getRouteCacheKey) {
+      return pathFromLookup(routeLookupFor(hero), hero, toTile)
+    }
+    if (!canTarget(hero, toTile)) {
+      return null
+    }
     const path = findRoute(hero, toTile)
     return path && path.length >= 2 ? path : null
   }
@@ -237,22 +361,25 @@ export function createMovementSystem({
       return toTiles.map(() => null)
     }
 
-    const targets = toTiles.filter((toTile) => canTarget(hero, toTile))
-    const visitedFromNextTo = new Set(
-      targets.filter((toTile) => isVisitedFromNextTo(toTile, hero)).map(tileKey)
+    const snapshot = currentSearchSnapshot()
+    const rules = createSearchRules(
+      hero,
+      snapshot,
+      starts?.map(({ tile }) => tile)
     )
-    const paths = findPaths({
-      ...routeRules(
-        hero,
-        (tile) => visitedFromNextTo.has(tileKey(tile)),
-        starts?.map(({ tile }) => tile)
-      ),
+    const tree = buildRouteTree({
+      ...rules,
       starts,
-      toTiles: targets,
       maxCost
     })
     return toTiles.map((toTile) => {
-      const path = paths[targets.indexOf(toTile)] ?? null
+      if (!canTarget(hero, toTile, snapshot)) {
+        return null
+      }
+      const path = tree.pathTo(toTile, {
+        canEndOn: snapshot.canEndOn,
+        canLeave: rules.canLeaveTarget(toTile)
+      })
       return path && (starts || path.length >= 2) ? path : null
     })
   }

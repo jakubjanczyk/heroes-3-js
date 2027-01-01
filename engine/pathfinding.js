@@ -1,153 +1,506 @@
-import { sameTile, tileKey } from './tile-utils.js'
+import { sameTile } from './tile-utils.js'
 
-function stateKey(tile, dirX, dirY) {
-  return `${tile.x},${tile.y}|${dirX},${dirY}`
-}
+const DIR_X = [-1, 0, 1, -1, 1, -1, 0, 1]
+const DIR_Y = [-1, -1, -1, 0, 0, 1, 1, 1]
 
-function getNeighbors(tile) {
-  const neighbors = []
-  for (let dy = -1; dy <= 1; dy += 1) {
-    for (let dx = -1; dx <= 1; dx += 1) {
-      if (dx === 0 && dy === 0) {
-        continue
-      }
-      neighbors.push({ x: tile.x + dx, y: tile.y + dy })
+const tileGrids = new WeakMap()
+
+function tileGridFor(map) {
+  let grid = tileGrids.get(map)
+  if (grid) {
+    return grid
+  }
+
+  grid = new Array(map.width * map.height)
+  for (let y = 0; y < map.height; y += 1) {
+    const rowOffset = y * map.width
+    for (let x = 0; x < map.width; x += 1) {
+      grid[rowOffset + x] = { x, y }
     }
   }
-  return neighbors
+  tileGrids.set(map, grid)
+  return grid
 }
 
-function reconstructPath(cameFrom, endTile) {
-  const path = []
-  let currentState = endTile
+function tileIndex(tile, width) {
+  return tile.y * width + tile.x
+}
 
-  while (currentState) {
-    path.push({ x: currentState.tile.x, y: currentState.tile.y })
-    currentState = cameFrom.get(currentState.key) ?? null
+function distanceSq(x, y, toTile) {
+  const dx = x - toTile.x
+  const dy = y - toTile.y
+  return dx * dx + dy * dy
+}
+
+function createStateHeap() {
+  let capacity = 256
+  let state = new Int32Array(capacity)
+  let cost = new Float64Array(capacity)
+  let turns = new Int32Array(capacity)
+  let dist = new Int32Array(capacity)
+  let order = new Int32Array(capacity)
+  let size = 0
+
+  function grow() {
+    capacity *= 2
+    const nextState = new Int32Array(capacity)
+    const nextCost = new Float64Array(capacity)
+    const nextTurns = new Int32Array(capacity)
+    const nextDist = new Int32Array(capacity)
+    const nextOrder = new Int32Array(capacity)
+    nextState.set(state)
+    nextCost.set(cost)
+    nextTurns.set(turns)
+    nextDist.set(dist)
+    nextOrder.set(order)
+    state = nextState
+    cost = nextCost
+    turns = nextTurns
+    dist = nextDist
+    order = nextOrder
+  }
+
+  function isEarlier(cA, tA, dA, oA, cB, tB, dB, oB) {
+    if (cA !== cB) {
+      return cA < cB
+    }
+    if (tA !== tB) {
+      return tA < tB
+    }
+    if (dA !== dB) {
+      return dA < dB
+    }
+    return oA < oB
+  }
+
+  function push(s, c, t, d, o) {
+    if (size === capacity) {
+      grow()
+    }
+    let idx = size
+    size += 1
+    while (idx > 0) {
+      const parent = (idx - 1) >> 1
+      if (!isEarlier(c, t, d, o, cost[parent], turns[parent], dist[parent], order[parent])) {
+        break
+      }
+      state[idx] = state[parent]
+      cost[idx] = cost[parent]
+      turns[idx] = turns[parent]
+      dist[idx] = dist[parent]
+      order[idx] = order[parent]
+      idx = parent
+    }
+    state[idx] = s
+    cost[idx] = c
+    turns[idx] = t
+    dist[idx] = d
+    order[idx] = o
+  }
+
+  function siftDown(lastS, lastC, lastT, lastD, lastO) {
+    let idx = 0
+    while (true) {
+      const left = (idx << 1) + 1
+      if (left >= size) {
+        break
+      }
+      const right = left + 1
+      let smallest = left
+      if (
+        right < size &&
+        isEarlier(
+          cost[right],
+          turns[right],
+          dist[right],
+          order[right],
+          cost[left],
+          turns[left],
+          dist[left],
+          order[left]
+        )
+      ) {
+        smallest = right
+      }
+      if (
+        isEarlier(
+          lastC,
+          lastT,
+          lastD,
+          lastO,
+          cost[smallest],
+          turns[smallest],
+          dist[smallest],
+          order[smallest]
+        )
+      ) {
+        break
+      }
+      state[idx] = state[smallest]
+      cost[idx] = cost[smallest]
+      turns[idx] = turns[smallest]
+      dist[idx] = dist[smallest]
+      order[idx] = order[smallest]
+      idx = smallest
+    }
+    state[idx] = lastS
+    cost[idx] = lastC
+    turns[idx] = lastT
+    dist[idx] = lastD
+    order[idx] = lastO
+  }
+
+  const popped = { state: 0, cost: 0, turns: 0 }
+
+  function pop() {
+    if (size === 0) {
+      return null
+    }
+    popped.state = state[0]
+    popped.cost = cost[0]
+    popped.turns = turns[0]
+    size -= 1
+    if (size > 0) {
+      siftDown(state[size], cost[size], turns[size], dist[size], order[size])
+    }
+    return popped
+  }
+
+  return {
+    push,
+    pop,
+    get size() {
+      return size
+    }
+  }
+}
+
+function reconstructPathFromState(cameFrom, endState, starts, tileGrid, extraTile = null) {
+  const path = extraTile ? [{ x: extraTile.x, y: extraTile.y }] : []
+  let current = endState
+
+  while (current >= 0) {
+    const tile = tileGrid[current >> 3]
+    path.push({ x: tile.x, y: tile.y })
+    current = cameFrom[current]
+  }
+
+  const start = starts[-current - 1]
+  if (start) {
+    path.push({ x: start.tile.x, y: start.tile.y })
   }
 
   return path.reverse()
 }
 
-function distanceSq(tile, toTile) {
-  const dx = tile.x - toTile.x
-  const dy = tile.y - toTile.y
-  return dx * dx + dy * dy
+function isDominatedByTile(tileBestCost, tileBestTurns, tIdx, cost, turns) {
+  const bestCost = tileBestCost[tIdx]
+  return cost > bestCost || (cost === bestCost && turns > tileBestTurns[tIdx])
 }
 
-function isBetterCost(a, b) {
-  if (b === null) {
-    return true
-  }
-  if (a.cost !== b.cost) {
-    return a.cost < b.cost
-  }
-  if (a.turns !== b.turns) {
-    return a.turns < b.turns
-  }
-  return false
+function isBetterState(bestCost, bestTurns, sIdx, cost, turns) {
+  const knownCost = bestCost[sIdx]
+  return cost < knownCost || (cost === knownCost && turns < bestTurns[sIdx])
 }
 
-function compareStates(a, b, toTile) {
-  if (a.cost !== b.cost) {
-    return a.cost - b.cost
+function recordTileBest(tileBestCost, tileBestTurns, tIdx, cost, turns) {
+  const knownCost = tileBestCost[tIdx]
+  if (cost < knownCost || (cost === knownCost && turns < tileBestTurns[tIdx])) {
+    tileBestCost[tIdx] = cost
+    tileBestTurns[tIdx] = turns
   }
-  if (a.turns !== b.turns) {
-    return a.turns - b.turns
-  }
-
-  const distanceDifference = toTile ? distanceSq(a.tile, toTile) - distanceSq(b.tile, toTile) : 0
-  if (distanceDifference !== 0) {
-    return distanceDifference
-  }
-
-  return a.order - b.order
 }
 
-function heapPush(heap, state, toTile) {
-  heap.push(state)
-  let index = heap.length - 1
+function tryExpandNeighbor(current, dir, nextTileIdx, ctx) {
+  const fromTile = ctx.tileGrid[current.tileIdx]
+  const nextTile = ctx.tileGrid[nextTileIdx]
+  const nextCost = current.cost + ctx.getStepCost(fromTile, nextTile, current.cost)
+  const nextTurns = current.turns + (current.dir === -1 || current.dir === dir ? 0 : 1)
+  const isTarget = nextTileIdx === ctx.targetIndex
+  if (
+    !isTarget &&
+    isDominatedByTile(ctx.tileBestCost, ctx.tileBestTurns, nextTileIdx, nextCost, nextTurns)
+  ) {
+    return
+  }
 
-  while (index > 0) {
-    const parentIndex = Math.floor((index - 1) / 2)
-    if (compareStates(heap[index], heap[parentIndex], toTile) >= 0) {
-      break
+  const nextStateIdx = (nextTileIdx << 3) | dir
+  if (!isBetterState(ctx.bestCost, ctx.bestTurns, nextStateIdx, nextCost, nextTurns)) {
+    return
+  }
+  if (
+    (!isTarget && !ctx.canPass(nextTile, nextCost)) ||
+    !ctx.canLeave(fromTile, nextTile, nextCost)
+  ) {
+    return
+  }
+
+  ctx.bestCost[nextStateIdx] = nextCost
+  ctx.bestTurns[nextStateIdx] = nextTurns
+  ctx.cameFrom[nextStateIdx] = current.state
+  if (!isTarget) {
+    recordTileBest(ctx.tileBestCost, ctx.tileBestTurns, nextTileIdx, nextCost, nextTurns)
+  }
+  const dist = ctx.toTile ? distanceSq(nextTile.x, nextTile.y, ctx.toTile) : 0
+  ctx.heap.push(nextStateIdx, nextCost, nextTurns, dist, ctx.nextOrder)
+  ctx.nextOrder += 1
+}
+
+function expandNeighbors(current, ctx) {
+  const { width, height, tileGrid } = ctx
+  const { x: fromX, y: fromY } = tileGrid[current.tileIdx]
+
+  for (let dir = 0; dir < 8; dir += 1) {
+    const nx = fromX + DIR_X[dir]
+    const ny = fromY + DIR_Y[dir]
+    if (nx < 0 || ny < 0 || nx >= width || ny >= height) {
+      continue
     }
-
-    ;[heap[index], heap[parentIndex]] = [heap[parentIndex], heap[index]]
-    index = parentIndex
+    tryExpandNeighbor(current, dir, ny * width + nx, ctx)
   }
 }
 
-function heapPop(heap, toTile) {
-  if (heap.length === 0) {
-    return null
-  }
-
-  const root = heap[0]
-  const last = heap.pop()
-  if (heap.length === 0) {
-    return root
-  }
-
-  heap[0] = last
-  let index = 0
-
-  while (true) {
-    const leftIndex = 2 * index + 1
-    const rightIndex = leftIndex + 1
-    let smallestIndex = index
-
-    if (
-      leftIndex < heap.length &&
-      compareStates(heap[leftIndex], heap[smallestIndex], toTile) < 0
-    ) {
-      smallestIndex = leftIndex
-    }
-
-    if (
-      rightIndex < heap.length &&
-      compareStates(heap[rightIndex], heap[smallestIndex], toTile) < 0
-    ) {
-      smallestIndex = rightIndex
-    }
-
-    if (smallestIndex === index) {
-      return root
-    }
-
-    ;[heap[index], heap[smallestIndex]] = [heap[smallestIndex], heap[index]]
-    index = smallestIndex
-  }
+function isStaleState(state, tileIdx, cost, turns, ctx) {
+  return (
+    isDominatedByTile(ctx.tileBestCost, ctx.tileBestTurns, tileIdx, cost, turns) ||
+    cost > ctx.bestCost[state] ||
+    (cost === ctx.bestCost[state] && turns > ctx.bestTurns[state])
+  )
 }
 
-// A destination may be impassable or blocked: the route ends on it to interact.
-function canEnter(tile, routeCost, { map, isTarget, canPass }) {
-  return map.inBounds(tile) && (isTarget(tile) || canPass(tile, routeCost))
-}
+function createSearchContext({ starts, map, canPass, getStepCost, canLeave, toTile }) {
+  const { width, height } = map
+  const tileCount = width * height
+  const stateCount = tileCount << 3
+  const heap = createStateHeap()
 
-function stepTo(current, next, { order, getStepCost }) {
-  const dirX = next.x - current.tile.x
-  const dirY = next.y - current.tile.y
-  const isStart = current.dirX === 0 && current.dirY === 0
-  const keepsDirection = current.dirX === dirX && current.dirY === dirY
+  let nextOrder = 0
+  for (let i = 0; i < starts.length; i += 1) {
+    const { tile, cost } = starts[i]
+    const dist = toTile ? distanceSq(tile.x, tile.y, toTile) : 0
+    heap.push(-(i + 1), cost, 0, dist, nextOrder)
+    nextOrder += 1
+  }
+
   return {
-    key: stateKey(next, dirX, dirY),
-    tile: next,
-    dirX,
-    dirY,
-    cost: current.cost + getStepCost(current.tile, next, current.cost),
-    turns: current.turns + (isStart || keepsDirection ? 0 : 1),
-    order
+    width,
+    height,
+    tileGrid: tileGridFor(map),
+    canPass,
+    getStepCost,
+    canLeave,
+    targetIndex: toTile ? tileIndex(toTile, width) : -1,
+    toTile,
+    tileBestCost: new Float64Array(tileCount).fill(Number.POSITIVE_INFINITY),
+    tileBestTurns: new Int32Array(tileCount),
+    bestCost: new Float64Array(stateCount).fill(Number.POSITIVE_INFINITY),
+    bestTurns: new Int32Array(stateCount),
+    cameFrom: new Int32Array(stateCount).fill(-1),
+    heap,
+    nextOrder
   }
 }
 
-// Cheapest route by `getStepCost(from, to, routeCost)`; among equally cheap routes, the one with
-// fewest turns. `routeCost` is what the route cost before the step, or with it for `canPass` and
-// `canLeave`. `canEndOn(tile)` says whether a route may end on `tile` (by default a passable one);
-// `canPass(tile, routeCost)` says whether a route may go through `tile` (by default a
-// passable tile `isBlocked` doesn't block); `canLeave(from, to, routeCost)` whether a route that
-// got to `from` may go on to `to`.
+function runSearch({ starts, map, canPass, getStepCost, canLeave, maxCost, toTile = null }) {
+  const ctx = createSearchContext({ starts, map, canPass, getStepCost, canLeave, toTile })
+  const current = { state: 0, tileIdx: 0, dir: -1, cost: 0, turns: 0 }
+
+  while (ctx.heap.size > 0) {
+    const popped = ctx.heap.pop()
+    const isStart = popped.state < 0
+    const tileIdx = isStart
+      ? tileIndex(starts[-popped.state - 1].tile, ctx.width)
+      : popped.state >> 3
+
+    if (tileIdx === ctx.targetIndex) {
+      return { ...ctx, reachedState: popped.state }
+    }
+    if (!isStart && isStaleState(popped.state, tileIdx, popped.cost, popped.turns, ctx)) {
+      continue
+    }
+    if (popped.cost <= maxCost) {
+      current.state = popped.state
+      current.tileIdx = tileIdx
+      current.dir = isStart ? -1 : popped.state & 7
+      current.cost = popped.cost
+      current.turns = popped.turns
+      expandNeighbors(current, ctx)
+    }
+  }
+
+  return { ...ctx, reachedState: null }
+}
+
+function findOptimalDirAtTile(bestCost, bestTurns, uIdx, tCost, tTurns, preferredDir) {
+  const base = uIdx << 3
+  const preferred = base | preferredDir
+  if (bestCost[preferred] === tCost && bestTurns[preferred] === tTurns) {
+    return { state: preferred, addedTurns: 0 }
+  }
+  for (let dir = 0; dir < 8; dir += 1) {
+    const state = base | dir
+    if (bestCost[state] === tCost && bestTurns[state] === tTurns) {
+      return { state, addedTurns: 1 }
+    }
+  }
+  return null
+}
+
+function buildStartIndexByTile(starts, width, tileCount) {
+  const byTile = new Int32Array(tileCount).fill(-1)
+  for (let i = 0; i < starts.length; i += 1) {
+    const idx = tileIndex(starts[i].tile, width)
+    const prev = byTile[idx]
+    if (prev === -1 || starts[i].cost < starts[prev].cost) {
+      byTile[idx] = i
+    }
+  }
+  return byTile
+}
+
+function isBetterCandidate(cost, turns, best) {
+  return cost < best.cost || (cost === best.cost && turns < best.turns)
+}
+
+function considerStartNeighbor(sIdx, uTile, toTile, tree, canLeaveTarget, best) {
+  const startCost = tree.starts[sIdx].cost
+  if (startCost > tree.maxCost) {
+    return
+  }
+  const nextCost = startCost + tree.getStepCost(uTile, toTile, startCost)
+  if (isBetterCandidate(nextCost, 0, best) && canLeaveTarget(uTile, toTile, nextCost)) {
+    best.kind = 'step'
+    best.state = -(sIdx + 1)
+    best.cost = nextCost
+    best.turns = 0
+  }
+}
+
+function considerTreeNeighbor(uIdx, stepDir, uTile, toTile, tree, canLeaveTarget, best) {
+  const tCost = tree.tileBestCost[uIdx]
+  if (!Number.isFinite(tCost) || tCost > tree.maxCost) {
+    return
+  }
+  const tTurns = tree.tileBestTurns[uIdx]
+  const nextCost = tCost + tree.getStepCost(uTile, toTile, tCost)
+  if (nextCost > best.cost || (nextCost === best.cost && tTurns >= best.turns)) {
+    return
+  }
+
+  const match = findOptimalDirAtTile(tree.bestCost, tree.bestTurns, uIdx, tCost, tTurns, stepDir)
+  if (!match) {
+    return
+  }
+  const nextTurns = tTurns + match.addedTurns
+  if (isBetterCandidate(nextCost, nextTurns, best) && canLeaveTarget(uTile, toTile, nextCost)) {
+    best.kind = 'step'
+    best.state = match.state
+    best.cost = nextCost
+    best.turns = nextTurns
+  }
+}
+
+function findBestArrival(toTile, tree, canLeaveTarget) {
+  const { width, height, starts, startIndexByTile, tileGrid } = tree
+  const toIdx = tileIndex(toTile, width)
+  const best = {
+    kind: null,
+    state: null,
+    cost: Number.POSITIVE_INFINITY,
+    turns: Number.POSITIVE_INFINITY
+  }
+
+  const ownStartIdx = startIndexByTile[toIdx]
+  if (ownStartIdx >= 0) {
+    best.kind = 'start'
+    best.state = -(ownStartIdx + 1)
+    best.cost = starts[ownStartIdx].cost
+    best.turns = 0
+    if (best.cost === 0) {
+      return best
+    }
+  }
+
+  for (let stepDir = 0; stepDir < 8; stepDir += 1) {
+    const ux = toTile.x - DIR_X[stepDir]
+    const uy = toTile.y - DIR_Y[stepDir]
+    if (ux < 0 || uy < 0 || ux >= width || uy >= height) {
+      continue
+    }
+    const uIdx = uy * width + ux
+    const uTile = tileGrid[uIdx]
+    const sIdx = startIndexByTile[uIdx]
+    if (sIdx >= 0) {
+      considerStartNeighbor(sIdx, uTile, toTile, tree, canLeaveTarget, best)
+    }
+    considerTreeNeighbor(uIdx, stepDir, uTile, toTile, tree, canLeaveTarget, best)
+  }
+
+  return best.kind ? best : null
+}
+
+export function buildRouteTree({
+  fromTile,
+  starts = [{ tile: fromTile, cost: 0 }],
+  map,
+  isBlocked = () => false,
+  canPass = (tile) => map.isPassable(tile) && !isBlocked(tile),
+  getStepCost = () => 1,
+  canLeave = () => true,
+  maxCost = Number.POSITIVE_INFINITY
+}) {
+  const startsOnMap = starts.filter(({ tile }) => map.inBounds(tile))
+  const startIndexByTile = buildStartIndexByTile(startsOnMap, map.width, map.width * map.height)
+  if (startsOnMap.length === 0) {
+    return { pathTo: () => null }
+  }
+
+  const result = runSearch({
+    starts: startsOnMap,
+    map,
+    canPass,
+    getStepCost,
+    canLeave,
+    maxCost
+  })
+  const tree = {
+    width: map.width,
+    height: map.height,
+    starts: startsOnMap,
+    startIndexByTile,
+    maxCost,
+    getStepCost,
+    ...result
+  }
+
+  return {
+    pathTo(toTile, { canEndOn = map.isPassable, canLeave: canLeaveTarget = canLeave } = {}) {
+      if (!map.inBounds(toTile)) {
+        return null
+      }
+      const toIdx = tileIndex(toTile, map.width)
+      const isStart = startIndexByTile[toIdx] >= 0
+      if (!isStart && !canEndOn(toTile)) {
+        return null
+      }
+      const arrival = findBestArrival(toTile, tree, canLeaveTarget)
+      if (!arrival) {
+        return null
+      }
+      if (arrival.kind === 'start') {
+        return [{ x: toTile.x, y: toTile.y }]
+      }
+      return reconstructPathFromState(
+        tree.cameFrom,
+        arrival.state,
+        startsOnMap,
+        tree.tileGrid,
+        toTile
+      )
+    }
+  }
+}
+
 export function findPath({
   fromTile,
   toTile,
@@ -170,27 +523,22 @@ export function findPath({
     return null
   }
 
-  let path = null
-  searchRoute({
-    starts: [{ tile: fromTile, cost: 0 }],
-    toTile,
+  const starts = [{ tile: fromTile, cost: 0 }]
+  const result = runSearch({
+    starts,
     map,
     canPass,
     getStepCost,
     canLeave,
-    isTarget: (tile) => sameTile(tile, toTile),
-    onTargetReached: (reached) => {
-      path = reached
-      return true
-    }
+    maxCost: Number.POSITIVE_INFINITY,
+    toTile
   })
-  return path
+  if (result.reachedState === null) {
+    return null
+  }
+  return reconstructPathFromState(result.cameFrom, result.reachedState, starts, result.tileGrid)
 }
 
-// The cheapest route to each of `toTiles`, as `findPath` would find it, or null for one it can't
-// reach, from one search instead of one per tile. No route goes on once it has cost more than
-// `maxCost`, though its last step may take it over. A route goes from whichever of `starts` makes it
-// cheapest, each with the `cost` of having got there.
 export function findPaths({
   fromTile,
   starts = [{ tile: fromTile, cost: 0 }],
@@ -203,112 +551,15 @@ export function findPaths({
   canLeave = () => true,
   maxCost = Number.POSITIVE_INFINITY
 }) {
-  const paths = toTiles.map(() => null)
-  const startsOnMap = starts.filter(({ tile }) => map.inBounds(tile))
-  const startKeys = new Set(startsOnMap.map(({ tile }) => tileKey(tile)))
-  if (startsOnMap.length === 0) {
-    return paths
-  }
-
-  const indexesByTile = new Map()
-  toTiles.forEach((toTile, index) => {
-    const key = tileKey(toTile)
-    if (!startKeys.has(key) && (!map.inBounds(toTile) || !canEndOn(toTile))) {
-      return
-    }
-    indexesByTile.set(key, [...(indexesByTile.get(key) ?? []), index])
-  })
-
-  let remaining = indexesByTile.size
-  if (remaining === 0) {
-    return paths
-  }
-
-  searchRoute({
-    starts: startsOnMap,
+  const tree = buildRouteTree({
+    fromTile,
+    starts,
     map,
+    isBlocked,
     canPass,
     getStepCost,
     canLeave,
-    maxCost,
-    isTarget: (tile) => indexesByTile.has(tileKey(tile)),
-    onTargetReached: (path) => {
-      const key = tileKey(path.at(-1))
-      const indexes = indexesByTile.get(key)
-      if (paths[indexes[0]]) {
-        return false
-      }
-      for (const index of indexes) {
-        paths[index] = path
-      }
-      remaining -= 1
-      return remaining === 0
-    }
+    maxCost
   })
-  return paths
-}
-
-// Queues each neighbour of `current` a route may step onto, when that is the best way there yet.
-function expandFrom(current, search) {
-  const { map, canPass, getStepCost, canLeave, isTarget, toTile } = search
-  for (const next of getNeighbors(current.tile)) {
-    const nextState = stepTo(current, next, { order: search.nextStateOrder, getStepCost })
-    search.nextStateOrder += 1
-    const bestKnown = search.bestByState.get(nextState.key) ?? null
-    if (
-      !isBetterCost(nextState, bestKnown) ||
-      !canEnter(next, nextState.cost, { map, isTarget, canPass }) ||
-      !canLeave(current.tile, next, nextState.cost)
-    ) {
-      continue
-    }
-    search.bestByState.set(nextState.key, { cost: nextState.cost, turns: nextState.turns })
-    search.cameFrom.set(nextState.key, current)
-    heapPush(search.frontier, nextState, toTile)
-  }
-}
-
-// Searches outwards from `starts`, calling `onTargetReached(path)` with the cheapest route to each
-// tile `isTarget` names, until it returns true or nothing is left to search. A target is only
-// gone through when `canPass` lets a route through it.
-function searchRoute({
-  starts,
-  toTile = null,
-  onTargetReached,
-  maxCost = Number.POSITIVE_INFINITY,
-  ...rules
-}) {
-  const startStates = starts.map(({ tile, cost }, order) => ({
-    key: stateKey(tile, 0, 0),
-    tile,
-    dirX: 0,
-    dirY: 0,
-    cost,
-    turns: 0,
-    order
-  }))
-  const search = {
-    ...rules,
-    toTile,
-    frontier: [],
-    nextStateOrder: startStates.length,
-    bestByState: new Map(startStates.map(({ key, cost }) => [key, { cost, turns: 0 }])),
-    cameFrom: new Map()
-  }
-  for (const startState of startStates) {
-    heapPush(search.frontier, startState, toTile)
-  }
-
-  while (search.frontier.length > 0) {
-    const current = heapPop(search.frontier, toTile)
-    const isReachedTarget = rules.isTarget(current.tile)
-    if (isReachedTarget && onTargetReached(reconstructPath(search.cameFrom, current))) {
-      return
-    }
-    const isStart = current.dirX === 0 && current.dirY === 0
-    const mayGoOn = isStart || !isReachedTarget || rules.canPass(current.tile, current.cost)
-    if (mayGoOn && current.cost <= maxCost) {
-      expandFrom(current, search)
-    }
-  }
+  return toTiles.map((toTile) => tree.pathTo(toTile, { canEndOn, canLeave }))
 }

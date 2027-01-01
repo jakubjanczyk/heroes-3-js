@@ -22,16 +22,81 @@ import { createMovementSystem } from './movement-system.js'
 // boat or ashore (`aboard`) with the most points it has a day there. `getOfferedBoatIdAt` gives
 // the boat it may board on a tile as if it were there, and `getCastCrossing` the flight or water
 // walk of a spell as if it were cast.
+const NO_VALUE = () => null
+
+const ROUTING_OVERRIDE_KEYS = [
+  'occupancy',
+  'canStandOn',
+  'canEndOn',
+  'canStep',
+  'getGuardsAt',
+  'getWalkStopperAt',
+  'getStepCost',
+  'getCrossing',
+  'getArrivalContext',
+  'isExplored'
+]
+
+function indexHeroesByTile(heroes, absentHeroId, width) {
+  const byTile = new Map()
+  for (const id in heroes) {
+    const hero = heroes[id]
+    if (!hero.removed && id !== absentHeroId && hero.tile) {
+      byTile.set(hero.tile.y * width + hero.tile.x, id)
+    }
+  }
+  return byTile
+}
+
+function indexEmptyBoatsByTile(boats, width) {
+  const byTile = new Map()
+  for (const id in boats) {
+    const boat = boats[id]
+    if (boat.heroId === null && boat.tile) {
+      byTile.set(boat.tile.y * width + boat.tile.x, id)
+    }
+  }
+  return byTile
+}
+
+function indexWalkStoppersByTile(entities, entityBehaviors, context, width) {
+  const byTile = new Map()
+  for (const entity of entities) {
+    if (entity.tile && entityBehaviors.stopsWalk(entity, context)) {
+      const idx = entity.tile.y * width + entity.tile.x
+      if (!byTile.has(idx)) {
+        byTile.set(idx, entity)
+      }
+    }
+  }
+  return byTile
+}
+
+function pickRoutingOverrides(options) {
+  const overrides = {}
+  for (const key of ROUTING_OVERRIDE_KEYS) {
+    if (options[key] !== undefined) {
+      overrides[key] = options[key]
+    }
+  }
+  return overrides
+}
+
 export function createHeroRoutes({
   entityBehaviors,
   movementRules,
   getState,
   getHeroId,
-  getAbsentHeroId = () => null,
-  getStandingAt = () => null,
-  getOfferedBoatIdAt = () => null,
-  getCastCrossing = () => null
+  getAbsentHeroId = NO_VALUE,
+  getStandingAt = NO_VALUE,
+  getOfferedBoatIdAt = NO_VALUE,
+  getCastCrossing = NO_VALUE
 }) {
+  const canCacheRoutes =
+    getAbsentHeroId === NO_VALUE &&
+    getStandingAt === NO_VALUE &&
+    getOfferedBoatIdAt === NO_VALUE &&
+    getCastCrossing === NO_VALUE
   const mapEntities = createMapEntities(getState)
   let map = null
   let definitions = {}
@@ -289,6 +354,172 @@ export function createHeroRoutes({
     return { state: getState(), heroId: routedHeroId(), aboard: isHeroAboard(), definitions }
   }
 
+  function createSnapshotOccupancy(context, heroByTile, emptyBoatByTile) {
+    const { width } = map
+    const staticOrAddedAt = mapEntities.createStaticOrAddedLookup()
+    const hasEmptyBoats = emptyBoatByTile.size > 0
+    const hasHeroes = heroByTile.size > 0
+    const objectAt = (tile) => {
+      const staticOrAdded = staticOrAddedAt(tile)
+      if (staticOrAdded || !hasEmptyBoats) {
+        return staticOrAdded
+      }
+      const boatId = emptyBoatByTile.get(tile.y * width + tile.x)
+      return boatId ? { ...mapEntities.byId(boatId), tile } : null
+    }
+    return {
+      getObjectAt: objectAt,
+      getAt: (tile) => {
+        if (hasHeroes) {
+          const otherHeroId = heroByTile.get(tile.y * width + tile.x)
+          if (otherHeroId) {
+            return { id: otherHeroId, kind: 'HERO', tile }
+          }
+        }
+        const object = objectAt(tile)
+        if (!object) {
+          return null
+        }
+        return entityBehaviors.isOpenTo(object, context) ? null : object
+      }
+    }
+  }
+
+  function createSnapshotStepCost(movement, walkingMovement, crossing, canLandFn) {
+    const walkingStep = { map, from: null, to: null, canLand: canLandFn, ...walkingMovement }
+    if (!crossing) {
+      return (from, to) => {
+        walkingStep.from = from
+        walkingStep.to = to
+        return movementRules.stepCost(walkingStep)
+      }
+    }
+    const crossingStep = { map, from: null, to: null, canLand: canLandFn, ...movement }
+    return (from, to, routeCost) => {
+      crossingStep.from = from
+      crossingStep.to = to
+      const crossingCost = movementRules.stepCost(crossingStep)
+      if (routeCost + crossingCost <= crossing.points) {
+        return crossingCost
+      }
+      walkingStep.from = from
+      walkingStep.to = to
+      return movementRules.stepCost(walkingStep)
+    }
+  }
+
+  function createSnapshotCrossing(movement, pointsValue, isStandable, isTakenFn, guarded) {
+    if (!movement.flight && !movement.waterWalk) {
+      return null
+    }
+    if (movement.flight) {
+      return {
+        points: pointsValue,
+        canCross: (tile) => isStandable(tile) || map.getTerrainType(tile)?.flyable === true,
+        isOver: () => true,
+        canGoOnTo: () => true
+      }
+    }
+    const isOpenWaterTile = (tile) =>
+      isWater(tile) && !isTakenFn(tile) && guarded.getGuardsAt(tile).length === 0
+    return {
+      points: pointsValue,
+      canCross: isOpenWaterTile,
+      isOver: isWater,
+      canGoOnTo: (tile) => isOpenWaterTile(tile) || (map.isPassable(tile) && !isTakenFn(tile))
+    }
+  }
+
+  function buildSearchSnapshot(routingOverrides) {
+    const state = getState()
+    const heroId = routedHeroId()
+    const standingAt = getStandingAt()
+    const aboard = standingAt?.aboard ?? isAboard(state, heroId)
+    const context = { state, heroId, aboard, definitions }
+    const { width } = map
+    const heroByTile = indexHeroesByTile(state.heroes, getAbsentHeroId(), width)
+    const emptyBoatByTile = indexEmptyBoatsByTile(state.boats, width)
+    const snapshotOccupancy = createSnapshotOccupancy(context, heroByTile, emptyBoatByTile)
+    const guarded = currentGuardedTiles()
+    const standable = aboard ? isWater : map.isPassable
+    const isTakenFn = (tile) =>
+      snapshotOccupancy.getAt(tile) !== null || snapshotOccupancy.getObjectAt(tile) !== null
+    const boatIdAt = (tile) =>
+      emptyBoatByTile.get(tile.y * width + tile.x) ?? getOfferedBoatIdAt(tile)
+    const isVisitedWithoutBoat = (tile) => {
+      if (!isWater(tile)) {
+        return false
+      }
+      const occupant = snapshotOccupancy.getAt(tile)
+      return (
+        occupant?.kind === 'HERO' ||
+        (!aboard && entityBehaviors.isVisitedFromShore(occupant, context))
+      )
+    }
+    let walkStoppers = null
+    const getWalkStopper = (tile) => {
+      if (walkStoppers === null) {
+        walkStoppers = indexWalkStoppersByTile(mapEntities.all(), entityBehaviors, context, width)
+      }
+      return walkStoppers.get(tile.y * width + tile.x) ?? null
+    }
+    const endable = (tile) => {
+      if (isVisitedWithoutBoat(tile)) {
+        return true
+      }
+      if (!aboard) {
+        return standable(tile) || boatIdAt(tile) !== null
+      }
+      if (isWater(tile)) {
+        return (
+          !isTakenFn(tile) ||
+          entityBehaviors.isArrivalInteractionEntity(snapshotOccupancy.getAt(tile))
+        )
+      }
+      return (
+        map.isPassable(tile) &&
+        !isTakenFn(tile) &&
+        getWalkStopper(tile) === null &&
+        movementRules.canLandFromBoat(state, tile)
+      )
+    }
+    const boardsOrLands = (tile) => !standable(tile) && endable(tile) && !isVisitedWithoutBoat(tile)
+    const canLandFn = (tile) => {
+      const occupant = snapshotOccupancy.getAt(tile)
+      return standable(tile) && (occupant === null || occupant.id === heroId)
+    }
+    const movement = heroMovement()
+    const walkingMovement = withoutCrossing(movement)
+    const crossing = createSnapshotCrossing(
+      movement,
+      movementPoints()?.value ?? 0,
+      standable,
+      isTakenFn,
+      guarded
+    )
+    const exploredMask = state.fog?.enabled
+      ? (state.fog.explored[heroOwner(state, heroId)] ?? null)
+      : null
+    const fogEnabled = Boolean(state.fog?.enabled)
+
+    return {
+      occupancy: snapshotOccupancy,
+      canStandOn: standable,
+      canEndOn: endable,
+      canStep: aboard
+        ? (from, to) =>
+            !isWater(to) || (isWater({ x: from.x, y: to.y }) && isWater({ x: to.x, y: from.y }))
+        : () => true,
+      getGuardsAt: (tile) => (!aboard && boardsOrLands(tile) ? [] : guarded.getGuardsAt(tile)),
+      getWalkStopperAt: getWalkStopper,
+      getStepCost: createSnapshotStepCost(movement, walkingMovement, crossing, canLandFn),
+      getCrossing: () => crossing,
+      getArrivalContext: () => context,
+      isExplored: fogEnabled ? (tile) => exploredMask?.[tile.y * width + tile.x] === 1 : () => true,
+      ...routingOverrides
+    }
+  }
+
   return {
     occupancy,
     isTaken,
@@ -309,6 +540,7 @@ export function createHeroRoutes({
     },
     // A movement system over the current world; `options` adds what moving the hero needs.
     createMovementSystem(options = {}) {
+      const routingOverrides = pickRoutingOverrides(options)
       return createMovementSystem({
         getHero,
         map,
@@ -326,6 +558,10 @@ export function createHeroRoutes({
         // A hero never walks through tiles its owner has not explored.
         isExplored: (tile) =>
           isTileExplored(getState(), heroOwner(getState(), routedHeroId()), tile),
+        createSearchContext: () => buildSearchSnapshot(routingOverrides),
+        getRouteCacheKey: canCacheRoutes
+          ? () => ({ state: getState(), heroId: routedHeroId(), map })
+          : null,
         ...options
       })
     }
