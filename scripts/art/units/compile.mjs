@@ -2,6 +2,7 @@ import { mkdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { creatures } from '../../../app/heroes/presentation/creatures/index.js'
+import { portraitNames } from '../../../app/heroes/presentation/hero-portrait.js'
 import { courtyard, courtyardPalette } from '../../../art-source/castle/courtyard.mjs'
 import { campfire, campfirePalette } from '../../../art-source/objects/campfire.mjs'
 import landmarks from '../../../art-source/objects/landmarks.mjs'
@@ -64,6 +65,19 @@ function capBrightness(pixels, start, limit) {
 export function drawing(id, pose, pixels, width = size, height = size) {
   const bytes = encodeStops(pixels, width, height, () => (pose === 'portrait' ? 10 : 15))
   return { id, pose, width, height, bytes }
+}
+
+export function heroPortraits() {
+  const { pixels, size, height } = decode(readFileSync('art-source/heroes/portraits.png'))
+  if (size !== 320 || height !== 320) throw Error('Expected four rows of four 80px portraits.')
+  return portraitNames.map((_, index) => {
+    const face = Buffer.alloc(80 * 80 * 4)
+    for (let y = 0; y < 80; y++) {
+      const start = ((Math.floor(index / 4) * 80 + y) * size + (index % 4) * 80) * 4
+      pixels.copy(face, y * 320, start, start + 320)
+    }
+    return drawing(`HERO_FACE_${index}`, 'prop', face, 80, 80)
+  })
 }
 
 function prop(id, art, width, height, palette) {
@@ -160,6 +174,7 @@ function compile(directory, selected) {
           prop(id, art, ...grassSizes[id], grassPalette)
         ),
         prop('COURT', courtyard, 132, 96, courtyardPalette),
+        ...heroPortraits(),
         ...shortcutDrawings()
       ]
   core.push(meadow())

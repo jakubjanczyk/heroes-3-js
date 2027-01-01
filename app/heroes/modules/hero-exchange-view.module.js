@@ -43,6 +43,7 @@ import {
 } from '../presentation/artifacts.js'
 import { openCreatureDialog } from '../presentation/creature-window.js'
 import { renderArmyStack } from '../presentation/hero-box.js'
+import { showHeroPortrait } from '../presentation/hero-portrait.js'
 import { showMoraleOrLuck } from '../presentation/morale-and-luck.js'
 import {
   renderSecondarySkillIcon,
@@ -125,7 +126,7 @@ export const registerHeroExchangeViewModule = defineModule(
       element.querySelector('.hero-exchange__banner').textContent = `${hero.name}, ${level}`
       const portrait = element.querySelector('.hero-exchange__portrait')
       portrait.setAttribute('aria-label', `${hero.name} portrait`)
-      portrait.textContent = hero.name.charAt(0)
+      showHeroPortrait(portrait, hero.name)
       element.querySelector('.hero-exchange__experience .hero-exchange__box-value').textContent =
         String(hero.experience)
       element.querySelector('.hero-exchange__spell-points .hero-exchange__box-value').textContent =

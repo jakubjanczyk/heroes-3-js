@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { sites, sizes } from '../../app/heroes/presentation/castle-sites.js'
+import { portraitNames } from '../../app/heroes/presentation/hero-portrait.js'
 import { layout as highlands } from '../../app/heroes/presentation/rampart-sites.js'
 import { townIcons } from '../../art-source/objects/town-icons.mjs'
 import { grassSizes } from '../../art-source/terrain/grass.mjs'
@@ -13,6 +14,7 @@ export const plots = {
   BASTION_CARD: [0, 0, 88, 100]
 }
 export const props = {
+  ...Object.fromEntries(portraitNames.map((_, i) => [`HERO_FACE_${i}`, [80, 80]])),
   ...Object.fromEntries(Object.keys(townIcons).map((id) => [id, [48, 48]])),
   MINE: [96, 56],
   MILL: [40, 48],

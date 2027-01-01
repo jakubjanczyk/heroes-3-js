@@ -95,8 +95,8 @@ As in H3, the popup is shown only while the right mouse button is held down and 
 - [x] Mine: mine name, and the owner's colour on the next line ("(Red)") once owned
 - [x] Town: town info box (picture, name, Hall and Fort icons, daily gold, garrison) for own towns; name only for others; see `docs/notes/2026-10-22-town-income.md`
   - [x] For now: the player's own town gets the town box (name and the empty garrison); other towns their name. Fort and Hall need buildings (6.2)
-- [x] Hero: hero info box (portrait, name, primary stats A/D/P/K, morale/luck, spell points, army); the portrait is the initial until hero portraits (4.4)
-  - [x] For now: the same box as the info box (portrait initial, name, primary skills, the army with exact counts); morale/luck and spell points need later work
+- [x] Hero: hero info box (portrait, name, primary stats A/D/P/K, morale/luck, spell points, army); heroes without artwork show their initial (4.4)
+  - [x] For now: the same box as the info box (portrait or initial, name, primary skills, the army with exact counts); morale/luck and spell points need later work
 - [x] Right-click on empty terrain shows the terrain name
 - [x] Popups look like H3 message boxes: brown leather background, player colour only in the gold-trimmed frame
 - [x] (Not in H3, touch screens) Long press (500 ms) opens the same popup above the finger; lifting the finger closes it, a short tap still moves as before
@@ -313,7 +313,7 @@ Heroes become characters with identity and progression.
 ### 4.3b Hero Screen
 The H3 hero screen, laid out as the game's; see `docs/notes/2026-10-23-hero-screen.md`.
 - [x] Opens on a click on the selected hero in the hero list or on the map, and on a second click on the visiting hero's portrait in a town (the first frames it); ✓, Enter or Escape close it
-- [x] Shows the portrait (the initial for now), name, "Level N Knight", the four primary skills, experience and the seven army slots
+- [x] Shows the portrait (or the initial), name, "Level N Knight", the four primary skills, experience and the seven army slots
 - [x] Status bar along the bottom: "View Attack Info" over a primary skill, "View Experience Info" over Experience
 - [x] Not saved: a reload shows the map
 - [x] Empty frames where H3 shows what the game has no data for yet: specialty, morale, luck, spell points, eight secondary skills, the artifact slots on the paper doll, the backpack, Quest Log and Dismiss Hero, the formation, tactics and split buttons
@@ -329,6 +329,7 @@ The H3 hero screen, laid out as the game's; see `docs/notes/2026-10-23-hero-scre
 
 ### 4.4 Hero Identity & Portrait
 - [ ] Hero has a portrait image (displayed in HUD sidebar, hero panel, map)
+  - [x] Show portraits for the first 16 heroes with artwork in the sidebar, hero box and hero screen. Other heroes keep their initial.
 - [ ] Hero class: Knight, Cleric, Ranger, Druid, etc. (affects starting stats/skills)
 - [ ] Hero specialty: unique bonus (e.g. "+1 Attack per level", "Archery specialist")
   - [ ] Every hero's specialty in the data, by kind: a creature (bonus growing with level), a secondary skill, a spell, a resource a day, a primary skill per level, a war machine (5.11), speed; each kind built once, so a hero is only data

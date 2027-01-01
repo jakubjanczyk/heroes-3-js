@@ -20,7 +20,7 @@ Roadmap 4.3b: the Heroes 3 hero screen, with what the game knows about the hero 
 - The markup is `#hero-screen-template` in `index.html`, styled in `game/ui/hero-screen.css`. Every part is placed in the game's 670 × 584 pixels and the window scales as a whole, so it keeps the game's look on any screen; on a phone it is small.
 - It covers the map (`ui.adventureMap.covered`) unless the town screen already does, and uncovers only what it covered, so closing it over a town leaves the map covered.
 - What the game has no data for yet is an empty frame where Heroes 3 draws it: specialty, morale, luck, spell points (left empty until there are spells), secondary skills, artifacts, backpack, Quest Log, Dismiss Hero and the four army buttons.
-- The portrait is the hero's initial, as in the hero box; the icons are the hero box's stand-ins.
+- The hero box and hero screen share 16 portraits. The initial stays visible while artwork loads and for heroes without a portrait. The remaining heroes still need artwork. The sheet follows the name order in `app/heroes/presentation/hero-portrait.js`.
 - It isn't saved: a reload shows the map.
 
 ## Rearranging the army
@@ -71,7 +71,7 @@ Checked against the wiki's copies of the game's text files (`Translation_Data/He
 
 ### What we do in 4.3b.1 (built)
 
-- The list shows each of the player's heroes on the map (`heroIdsOf`, `game/state/queries.js:78`, in the adventure map hero list's order) by their initial, as the portrait does; the shown hero's portrait keeps the gold frame the one entry has now (`game/ui/hero-screen.css:517`). Empty places stay empty frames.
+- The list shows each of the player's heroes on the map (`heroIdsOf`, `game/state/queries.js:78`, in the adventure map hero list's order) by portrait or initial; the shown hero's portrait keeps the gold frame the one entry has now (`game/ui/hero-screen.css:517`). Empty places stay empty frames.
 - A click on another hero asks to select them (`command.hero.select.requested`, handled at `app/modules/selection.module.js:258`) and centres the camera on them, as a click in the adventure map's hero list does (`selectOtherHero`, `app/heroes/modules/hero-panel.module.js:79`); the screen then fills itself again for the new selected hero (it always shows the selected hero, `selectedHero()` at `app/heroes/modules/hero-screen-view.module.js:150`).
 - Switching first does what closing does to the screen's own state: a held artifact goes back (`closeHeroScreen`, line 424), popups and the creature window close, and a framed stack or split mode is cleared.
 - Opened over a town, the list switches heroes the same way; closing goes back to the town, which shows its own visiting hero as before.
