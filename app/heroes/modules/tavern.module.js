@@ -76,6 +76,7 @@ export const registerTavernModule = defineModule(
     function hasTavern(townId) {
       const current = state.get()
       return (
+        townsById.has(townId) &&
         townOwner(current, townId) === activePlayer(current) &&
         builtIn(current, townId).has('TAVERN')
       )
@@ -161,15 +162,18 @@ export const registerTavernModule = defineModule(
     }
 
     function open(townId) {
-      if (!townsById.has(townId) || !hasTavern(townId)) {
+      if (!hasTavern(townId)) {
         return
       }
 
       openTownId = townId
-      const player = townOwner(state.get(), townId)
+      rollHeroesOfTheWeek(townOwner(state.get(), townId))
+      showTavern()
+    }
+
+    function rollHeroesOfTheWeek(player) {
       const offer = tavernOf(state.get(), player)
       if (offer && !offer.unrolled) {
-        showTavern()
         return
       }
 
@@ -245,12 +249,6 @@ export const registerTavernModule = defineModule(
       })
     }
 
-    function showIfOpen() {
-      if (openTownId) {
-        showTavern()
-      }
-    }
-
     return {
       subscriptions: [
         {
@@ -286,13 +284,8 @@ export const registerTavernModule = defineModule(
         },
         {
           type: APP_COMMAND_TAVERN_HIRE_REQUESTED,
-          handler: (event) => {
-            if (event.detail.entityId === openTownId) {
-              hire(event.detail.entityId, event.detail.slot)
-            }
-          }
+          handler: (event) => hire(event.detail.entityId, event.detail.slot)
         },
-        { type: APP_FACT_TAVERN_HEROES_OFFERED, handler: showIfOpen },
         {
           type: APP_FACT_HERO_HIRED,
           handler: () => {
@@ -315,7 +308,6 @@ export const registerTavernModule = defineModule(
       APP_FACT_WORLD_READY,
       APP_COMMAND_TAVERN_OPEN_REQUESTED,
       APP_COMMAND_TAVERN_HIRE_REQUESTED,
-      APP_FACT_TAVERN_HEROES_OFFERED,
       APP_FACT_HERO_HIRED,
       APP_FACT_TOWN_LEFT
     ],
