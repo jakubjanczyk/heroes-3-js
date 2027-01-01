@@ -21,6 +21,7 @@ import { tripsToday, weighMonoliths } from './computer-monoliths.js'
 import { dwellingRecruitCount, stacksLedOutOfTown } from './computer-recruiting.js'
 import { canBeat, heroStrength, outmatches, withWalls } from './computer-strength.js'
 import { createDangerMap } from './computer-threats.js'
+import { bestTripOverWater } from './computer-water-walk.js'
 import {
   byScore,
   isSafeAt,
@@ -397,6 +398,7 @@ function bestPlaceToExplore(decision) {
       worthOf: revealWorth,
       tripsBeating: (scoreToBeat) => weighCrossings(decision, { ...weighing, scoreToBeat })
     }) ??
+    bestTripOverWater(decision, weighing) ??
     bestTripInSummonedBoat(decision, weighing) ??
     bestExplorationInNewBoat(decision, weighing)
   )
@@ -416,6 +418,7 @@ function bestTarget(decision, targets) {
     )
   return (
     goTo(decision, open, { ...weighing, tripsBeating }) ??
+    bestTripOverWater(decision, weighing) ??
     bestTripInSummonedBoat(decision, weighing) ??
     bestTripWorthABoat(decision, weighing) ??
     bestPlaceToExplore(decision)

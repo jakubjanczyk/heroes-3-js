@@ -1322,13 +1322,13 @@ In eleven parts. See `docs/notes/2026-12-26-boats.md`.
   - [x] 7.10.10b Scuttle Boat, aimed at an empty boat to sink it, and both boat spells at Expert from the Sea Captain's Hat
   - [x] 7.10.10c Water Walk: a hero walks over water until their next day, as long as they land the same day
   - [x] 7.10.10d No landing on a hole from a boat; a hero digging at sea is told to look on land
-- [ ] 7.10.11 Computer players sail (8.4), in six parts, see `docs/notes/2026-12-30-computer-players-sail.md`:
+- [x] 7.10.11 Computer players sail (8.4), in six parts, see `docs/notes/2026-12-30-computer-players-sail.md`:
   - [x] 7.10.11a Sailing to what they know of: a computer hero boards an empty boat, sails and lands for a target it can't walk to
   - [x] 7.10.11b Exploring by sea: with nothing left to go to, a computer hero sails where it sees the most, boards a boat to do so when that shows more than its own side, and lands to explore the other shore
   - [x] 7.10.11c Flagging the map's Shipyards and Lighthouses, and buying boats
   - [x] 7.10.11d Danger at sea: where an enemy in a boat or on the shore can attack, and fleeing by boat
   - [x] 7.10.11e Summon Boat: a computer hero summons a boat to sail when there is none to board, whose a bought boat is before it sails, and what Navigation is worth to a computer hero
-  - [ ] 7.10.11f Water Walk: a computer hero with nothing left to go to on its own side casts it to cross water on foot the same day
+  - [x] 7.10.11f Water Walk: a computer hero with nothing left to go to on its own side casts it to cross water on foot the same day
 
 ---
 

@@ -31,7 +31,7 @@ function spellIdToSummonWith(decision) {
 const routesWithBoat = ({ routesOf, heroId }) =>
   routesOf(heroId, { offeredBoatIdAt: () => SUMMONED_BOAT })
 
-function shoreToCastFrom(decision) {
+export function shoreToCastFrom(decision) {
   const { state, tile: heroTile, routes } = decision
   const shore = exploredShore(decision).filter(({ tile }) => !isMagicBlockedAt(state, tile))
   const isHeroOnShore = shore.some(({ tile }) => sameTile(tile, heroTile))

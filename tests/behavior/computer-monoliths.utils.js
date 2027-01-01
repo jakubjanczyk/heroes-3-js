@@ -7,6 +7,7 @@ import { aHero, aMonolith, aResource, aScenario, aTownDefinition } from './build
 import { endTurn, RIGGED_CREATURES } from './computer-attack.utils.js'
 import { SUMMON_BOAT } from './summon-boat.fixtures.js'
 import { GRASS, ROCK } from './terrain-codes.js'
+import { WATER_WALK } from './water-walk.fixtures.js'
 
 export const MONOLITHS = {
   ENTRANCE: { name: 'Entrance', set: 'RED', isEntrance: true, isExit: false },
@@ -46,7 +47,7 @@ const definitions = {
   shipyards: readGameData('shipyards.json'),
   lighthouses: readGameData('lighthouses.json'),
   garrisons: readGameData('garrisons.json'),
-  spells: { SUMMON_BOAT }
+  spells: { SUMMON_BOAT, WATER_WALK }
 }
 
 const PICKS_THE_FIRST = () => 0
