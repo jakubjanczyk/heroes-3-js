@@ -1,4 +1,5 @@
 import { cardTiles } from '../presentation/castle-sites.js'
+import { heroPortraitRule } from './hero-portraits.js'
 import { unitRule } from './unit-gradients.js'
 
 let wasmPromise = null
@@ -162,6 +163,11 @@ function renderCastleCards(pack, wasm, season, decoder) {
 }
 
 function renderPackRules(name, pack, wasm, season, decoder) {
+  if (name === 'hero-portraits') {
+    return pack.map(({ piece, source }) =>
+      heroPortraitRule(piece, renderPiece(wasm, piece, source, -1, decoder))
+    )
+  }
   if (name === 'rampart') {
     return pack.map(({ piece, source }) => {
       // The Highlands terrain is a complete drawing. Castle's LAND uses a separate base colour.

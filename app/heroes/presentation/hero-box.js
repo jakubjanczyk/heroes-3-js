@@ -18,7 +18,7 @@ export function renderHeroBox(
 
   const portrait = box.querySelector('.hero-box__portrait')
   portrait.setAttribute('aria-label', name)
-  showHeroPortrait(portrait, name)
+  showHeroPortrait(portrait, name, document)
 
   box.querySelector('.hero-box__name').textContent = name
 

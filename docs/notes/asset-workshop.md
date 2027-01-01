@@ -139,3 +139,7 @@ npm run art -- preview ARCHANGEL ../art/ARCHANGEL.png --detailed
 With `--detailed`, building cutouts retain graduated opacity and 1.35 times the drawing resolution inside the original plot. Terrain and vista stay at native dimensions. Supply finished daylight colours. The renderer handles sunset and winter. For creatures the option preserves the source palette through resizing and skips Castle-specific recolouring. Creatures from other factions use their own palette by default. Check highlight clipping on white coats, depth in dark wings and the final quantized colours at actual size.
 
 Reuse the chosen flag with `build`. Check the size change printed for each pack. The workshop rejects identical raised, pass and down drawings and checks all three Castle lighting modes. Visual review still matters for anatomy, timing, clipping, obscured paths and palette. Keep the offline inputs outside the website.
+
+## Hero portraits
+
+Keep the 80 × 80 portraits in four columns in `art-source/heroes/portraits.png`, in the order listed in `app/heroes/presentation/hero-portrait.js`. Run `node scripts/art/hero-portraits.mjs` to rebuild only `app/heroes/gradients/hero-portraits.gradients.gz`, then run `npm run art -- check`. The first matching hero requests this sheet once per document. Heroes without artwork keep their initials.

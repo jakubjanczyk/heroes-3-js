@@ -14,7 +14,6 @@ export const plots = {
   BASTION_CARD: [0, 0, 88, 100]
 }
 export const props = {
-  ...Object.fromEntries(portraitNames.map((_, i) => [`HERO_FACE_${i}`, [80, 80]])),
   ...Object.fromEntries(Object.keys(townIcons).map((id) => [id, [48, 48]])),
   MINE: [96, 56],
   MILL: [40, 48],
@@ -146,9 +145,18 @@ export function checkArt(roster, changes = new Map()) {
     )
   checkCastle(read('castle'))
   checkRampart(read('rampart'))
+  const portraits = read('hero-portraits')
+  assert.equal(portraits.length, portraitNames.length)
+  for (const [index, piece] of portraits.entries()) {
+    assert(
+      piece.id === index && piece.width === 80 && piece.height === 80,
+      `Invalid portrait for ${portraitNames[index]}.`
+    )
+  }
+  render(portraits, -1)
   render(drawings, -1)
   for (const season of [0, 1, 2]) render(read('castle'), season)
   console.log(
-    `Verified ${ids.size} creatures, ${Object.keys(props).length + meadow.length} props and ${read('castle').length} Castle layers and ${highlands.length} Rampart layers with the game’s WebAssembly renderer.`
+    `Verified ${portraits.length} hero portraits, ${ids.size} creatures, ${Object.keys(props).length + meadow.length} props and ${read('castle').length} Castle layers and ${highlands.length} Rampart layers with the game’s WebAssembly renderer.`
   )
 }

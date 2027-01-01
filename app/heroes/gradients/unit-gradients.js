@@ -53,12 +53,6 @@ export function unitRule(piece, background) {
   const { id, pose, width, ready, vertical, drawing } = piece
   const artWidth = drawing?.[0] ?? width
   const style = `background:${background};${unitBox(id, vertical, width)}`
-  if (id.startsWith('HERO_FACE_')) {
-    const face = `:root [data-hero-portrait="${id.slice('HERO_FACE_'.length)}"]`
-    // Keep the initial visible until the gradient sheet arrives. Crop wide roster buttons around the eyes.
-    return `${face}{container-type:size;contain:layout;overflow:clip;color:transparent;text-shadow:none}
-    ${face}::before{content:"";position:absolute;pointer-events:none;left:50%;top:40%;translate:-50% -40%;transform-origin:50% 40%;width:${width}px;height:${width}px;scale:tan(atan2(100cqmax,${width}px));${style}}`
-  }
   if (pose === 'prop') return `${props[id]}{${style}}`
   if (pose === 'map' || pose === 'watch') return mapRule(piece, style)
   const unit = `:root [data-creature-art="${id.toLowerCase()}"]`
