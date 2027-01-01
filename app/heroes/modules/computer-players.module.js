@@ -304,8 +304,8 @@ export const registerComputerPlayersModule = defineModule(
           requestMove(heroId, move)
           return
         }
-        if (move?.casts) {
-          castUntilBoatComes(heroId, move.casts)
+        if (move?.summonsBoatWith) {
+          castUntilBoatComes(heroId, move.summonsBoatWith)
         } else {
           finishTurnOf(heroId, move)
         }
