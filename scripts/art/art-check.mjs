@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { sites, sizes } from '../../app/heroes/presentation/castle-sites.js'
-import { portraitNames } from '../../app/heroes/presentation/hero-portrait.js'
 import { layout as highlands } from '../../app/heroes/presentation/rampart-sites.js'
 import { townIcons } from '../../art-source/objects/town-icons.mjs'
 import { grassSizes } from '../../art-source/terrain/grass.mjs'
@@ -146,12 +145,14 @@ export function checkArt(roster, changes = new Map()) {
   checkCastle(read('castle'))
   checkRampart(read('rampart'))
   const portraits = read('hero-portraits')
-  assert.equal(portraits.length, portraitNames.length)
-  for (const [index, piece] of portraits.entries()) {
-    assert(
-      piece.id === index && piece.width === 80 && piece.height === 80,
-      `Invalid portrait for ${portraitNames[index]}.`
-    )
+  const heroes = JSON.parse(readFileSync('game/data/heroes.json', 'utf8'))
+  const portraitIds = new Set()
+  for (const piece of portraits) {
+    assert(Object.hasOwn(heroes, piece.id), `Unknown hero portrait: ${piece.id}`)
+    assert.equal(heroes[piece.id].name.toUpperCase().replaceAll(' ', '_'), piece.id)
+    assert(!portraitIds.has(piece.id), `Duplicate hero portrait: ${piece.id}`)
+    portraitIds.add(piece.id)
+    assert(piece.width === 80 && piece.height === 80, `Invalid portrait for ${piece.id}.`)
   }
   render(portraits, -1)
   render(drawings, -1)

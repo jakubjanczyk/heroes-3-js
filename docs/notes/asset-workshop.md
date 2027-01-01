@@ -142,4 +142,4 @@ Reuse the chosen flag with `build`. Check the size change printed for each pack.
 
 ## Hero portraits
 
-Keep the 80 × 80 portraits in four columns in `art-source/heroes/portraits.png`, in the order listed in `app/heroes/presentation/hero-portrait.js`. Run `node scripts/art/hero-portraits.mjs` to rebuild only `app/heroes/gradients/hero-portraits.gradients.gz`, then run `npm run art -- check`. The first matching hero requests this sheet once per document. Heroes without artwork keep their initials.
+Keep portraits as gradient stops in `app/heroes/gradients/hero-portraits.gradients.gz`. Use `readDrawing('hero-portraits')` and `writeDrawing('hero-portraits', parts)` from `scripts/art/stops.mjs` to add or replace an 80 × 80 drawing keyed by its ID from `game/data/heroes.json`. Run `npm run art -- check` to validate IDs, dimensions and rendering. The first portrait slot requests the pack once per document. Heroes without a matching rule keep their initial.

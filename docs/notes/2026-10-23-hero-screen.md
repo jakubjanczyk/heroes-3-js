@@ -20,7 +20,7 @@ Roadmap 4.3b: the Heroes 3 hero screen, with what the game knows about the hero 
 - The markup is `#hero-screen-template` in `index.html`, styled in `game/ui/hero-screen.css`. Every part is placed in the game's 670 × 584 pixels and the window scales as a whole, so it keeps the game's look on any screen; on a phone it is small.
 - It covers the map (`ui.adventureMap.covered`) unless the town screen already does, and uncovers only what it covered, so closing it over a town leaves the map covered.
 - What the game has no data for yet is an empty frame where Heroes 3 draws it: specialty, morale, luck, spell points (left empty until there are spells), secondary skills, artifacts, backpack, Quest Log, Dismiss Hero and the four army buttons.
-- The hero box and hero screen share 16 portraits. The initial stays visible while artwork loads and for heroes without a portrait. The remaining heroes still need artwork. The sheet follows the name order in `app/heroes/presentation/hero-portrait.js`.
+- The hero box and hero screen share 16 portraits. The initial stays visible while artwork loads and for heroes without a portrait. The remaining heroes still need artwork. Gradient entries use hero IDs from `game/data/heroes.json`.
 - It isn't saved: a reload shows the map.
 
 ## Rearranging the army
