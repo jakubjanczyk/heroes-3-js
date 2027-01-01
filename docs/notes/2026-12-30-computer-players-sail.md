@@ -11,7 +11,7 @@ Each a PR of its own that leaves the game playable:
 - **7.10.11c Shipyards** (below): flagging the map's Shipyards and Lighthouses, and buying a boat in a town or at a Shipyard when there is none to board.
 - **7.10.11d Danger at sea** (below): where an enemy hero can attack at sea and from the shore, no longer counting the shore an enemy could only land on, and fleeing by boat. Going back to defend a town by boat is left out, as landing ends the day.
 - **7.10.11e Summon Boat** (below): a computer hero with no boat to board casts it, a boat bought at a Shipyard belongs to its buyer, and what Navigation is worth to a computer hero.
-- **7.10.11f Water Walk**: a computer hero casts it to walk to what it can get to that day. What is known so far is at the end of 7.10.11e below.
+- **7.10.11f Water Walk** (below): a computer hero casts it to cross water on foot that day.
 
 ## What the sources say
 
@@ -361,8 +361,82 @@ The last one passes before the change too, and guards the new owner. Also run `b
 
 **Recording**: on a small map made for it, a blue hero walking to the shore, the boat coming, and the crossing.
 
-## For 7.10.11f Water Walk
+# 7.10.11f Water Walk (planned 2027-01-01)
 
-- The spell crosses water only on the day it is cast, and the hero has to be on land when it ends. So it is worth casting only when the hero gets to its target, or to a shore it wants, that same day.
-- Routes read the crossing from the hero's `waterWalk` in the state (`movementOf` in `game/heroes/movement-rules.js`, `heroMovement` in `game/systems/hero-routes.js`). Planning before the cast needs a way to say "as if cast", as `standingAt` and `offeredBoatIdAt` do for boats.
-- To settle then: whether it also casts Fly and other map spells, and enemies who cast Water Walk in the danger map (left out in 7.10.11d).
+## What happens today
+
+A computer hero never casts Water Walk, though it can learn it in its Mage Guild. One who knows it, with a mine across four tiles of water and nothing else to do, stays where it is.
+
+## What the sources say
+
+- **The original's computer casts it**: the wiki's `Water_Walk` page lists a bug, "AI could fly using the Water Walk spell", fixed in an expansion. Nothing says when it casts it. Checked on 2027-01-01: the wiki's `Water_Walk`, `Fly`, `AI_Behavior` and `Boots_of_Levitation` pages, and a web search.
+- **An open-source engine's computer** plans the cast into any route: at the step from land onto water, when the hero has the spell points there and magic isn't blocked on that tile. It does the same with Fly.
+- **The bug isn't copied** (our decision): computer heroes follow the player's rules.
+- The spell's own rules are built and were checked in `2026-12-30-boat-spells.md`, 7.10.10c: 12 / 8 / 8 / 8 spell points, the penalty off water 40 / 40 / 20 / 0%, until the next day, no stop on water, none of it in a boat.
+
+So when the computer casts it is **our own rule**, in line with 7.10.11e.
+
+## Rules
+
+- **When**: with nothing left to go to on its own side, through a monolith or with a boat that is already there; and again with nothing left to explore otherwise. So it isn't cast to shorten a way the hero can walk.
+- **Before Summon Boat and before buying a boat**: the hero crosses the same day, while boarding and landing take a day each. Water too wide to cross in a day leaves it to them.
+- **Where to**: any target or place to explore the spell opens a way to, weighed by worth over days as in 8.4.8. It may be more days' walk past the far shore; only the water has to be crossed on the day of the cast.
+- **Cast only when the hero gets over the water that day** with the movement points it has left. Otherwise it walks to a shore it can cross from with a full day's points, and decides again there.
+- **Once**: until the next day its routes go over water, so it may go on to other targets across it.
+- **Not** in a boat, when already flying or walking on water, with too few spell points, or from an Anti-Magic Garrison.
+- **Danger**: not when a stronger enemy hero could reach the tile where the hero would end that day, nor the shore it would wait on.
+- **No way back is kept.** The hero leaves no boat behind, so on a small island it may have to wait for its spell points. That is why the spell waits until nothing is left on its own side. To be agreed.
+
+## Left out
+
+- **Casting it to defend a town, or to flee**, and computer heroes casting **Fly, Dimension Door and Town Portal**: a new part, 8.4.14.
+- **Enemies who could cast Water Walk** aren't counted as a danger until they have; one walking on water already is. A computer player can't know which spells an enemy hero has.
+- **The Boots of Levitation** (7.8.15).
+
+## How to build it
+
+Tried on 2027-01-01 in a throwaway copy, about 80 lines: the scenarios below were played there and came out as listed, except these, not tried or not settled by it: the Shipyard, the reload, the single cast for two lakes, the way around the water and the garrison's missing message, and the 643 tests of computer heroes, boats, Summon Boat, Water Walk, Fly, whirlpools and architecture passed.
+
+- **Routes as if it were cast**: `createHeroRoutes` (`game/systems/hero-routes.js`) gains `getCastCrossing`, whose `{ waterWalk: { penalty } }` `heroMovement()` lays over what `movementOf` returns. `routesOf` in `computer-players.module.js` gains the option `castCrossing`, beside `standingAt` and `offeredBoatIdAt`. `crossingOf` (`game/heroes/adventure-spells.js:60`) gives its value.
+- **Choosing** goes in a new file, `game/heroes/computer-water-walk.js`, beside `computer-boat-summoning.js`. `bestTarget` and `bestPlaceToExplore` (`game/heroes/computer-heroes.js`) try it before `bestTripInSummonedBoat`. Two searches:
+  1. From where the hero stands, as if cast now: `weighTargets` over `reachableByCost`, keeping routes that cross water and whose last step today (`chargeStepsToday`) ends on a safe tile. The best one returns `casts`.
+  2. With none, from every safe shore tile the hero can walk to (`exploredShore`, its own tile included, without those where magic is blocked), as if cast there with a full day's points: one search with several `starts`, all at cost 0, as a crossing is priced from the start of a day. The walk to the shore is added to the cost in whole days, and the hero walks to that shore. Each target gets its narrowest crossing, not always the soonest.
+- **Casting**: the decision returns `{ casts }`, and after the cast `playNextMove` decides again, with the water now open to ordinary routes. `castUntilBoatComes` repeats a cast while no boat has come, so Water Walk must not go through that loop: it would spend all the hero's spell points.
+- **No message to the player**: a cast that works shows none. The Anti-Magic refusal opens a window whoever casts, so it is ruled out before casting.
+- **No new event, command or saved fact.**
+- **Speed** isn't measured yet: up to two more searches, only for a hero who knows the spell and has nothing else to go to. Measure in Chromium on the 64 by 64 map of 7.10.11e.
+
+## Refactor first
+
+Small, in a first commit: `decideComputerHeroMove` tells the kinds of trip apart by the fields they carry (`casts`, `buysBoatAt`), and both Summon Boat and Water Walk would carry `casts`. Let each trip bring its own way of turning into a move (`toMove`), so the function no longer branches on them. Nothing seen changes; `behavior.computer-{summon-boat,shipyards,boats}.test.js` cover it.
+
+## Tests
+
+Helpers: as for 7.10.11e. The Water Walk definition in `behavior.water-walk.test.js:43` moves to a fixtures file beside `summon-boat.fixtures.js`, and goes into the `definitions` of `computer-monoliths.utils.js`. A hero of Knights walks 16 tiles a day there; water four tiles wide can be crossed in a day, 18 can't.
+
+`tests/behavior/behavior.computer-water-walk.test.js` (new)
+
+- casting it
+  - given a mine across narrow water when blue's turn comes then its hero crosses on foot and flags it the same day
+  - given a shore too far to cross from today when blue's turns pass then its hero walks to the shore and crosses the next day
+  - given a mine more than a day's walk past the far shore when blue's turns pass then its hero crosses on the first day and flags it on the next
+  - given its own side explored and unexplored land across when blue's turn comes then its hero crosses to explore
+  - given two lakes on the way to a pile when blue's turn comes then its hero crosses both for one cast
+  - given a hero who also knows Summon Boat when blue's turn comes then they cross on foot and no boat comes
+  - given blue's own Shipyard when blue's turn comes then its hero crosses on foot and no boat is bought
+  - given a hero who has walked to the shore when the page reloads then they still cross the next day
+- not casting it
+  - given a pile on its own side when blue's turn comes then its hero takes it before crossing
+  - given an empty boat its hero can board when blue's turn comes then they board it
+  - given a mine its hero can walk to around the water when blue's turn comes then they walk around
+  - given water too wide to cross in a day when blue's turns pass then its hero stays ashore
+  - given water too wide to cross in a day and a hero who also knows Summon Boat when blue's turn comes then they board a summoned boat
+  - given too few spell points when blue's turn comes then its hero stays ashore
+  - given a stronger red hero who could reach where its hero would spend the night when blue's turn comes then they stay ashore
+  - given a hero in an Anti-Magic Garrison at the shore when blue's turn comes then they stay there and the player reads no message
+
+"Walk around" needs a way round that takes longer than a day, so that the two ways end on different tiles. "Both for one cast" gives the hero spell points for one.
+
+Also run `behavior.computer-*`, `behavior.{boats,summon-boat,water-walk,fly,whirlpools}.test.js`, `tests/architecture` and the reload property test.
+
+**Recording**: on a small map made for it, a blue hero walking over the water to a mine in the player's sight.

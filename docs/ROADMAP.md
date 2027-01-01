@@ -1328,7 +1328,7 @@ In eleven parts. See `docs/notes/2026-12-26-boats.md`.
   - [x] 7.10.11c Flagging the map's Shipyards and Lighthouses, and buying boats
   - [x] 7.10.11d Danger at sea: where an enemy in a boat or on the shore can attack, and fleeing by boat
   - [x] 7.10.11e Summon Boat: a computer hero summons a boat to sail when there is none to board, whose a bought boat is before it sails, and what Navigation is worth to a computer hero
-  - [ ] 7.10.11f Water Walk: a computer hero casts it to cross water
+  - [ ] 7.10.11f Water Walk: a computer hero with nothing left to go to on its own side casts it to cross water on foot the same day
 
 ---
 
@@ -1535,7 +1535,7 @@ In three parts. See `docs/notes/2026-11-13-ai-basics.md`. The roadmap's "AI is t
 - [x] 8.3.3 The hourglass with the player's crest in the info box (moved from 8.1) and the shield over the minimap during a computer player's turn
 
 ### 8.4 AI Decision Making
-In nineteen parts, the last five not built yet. See `docs/notes/2026-11-15-ai-decision-making.md`. What the computer does with an object not built yet comes with that object.
+In twenty parts, the last six not built yet. See `docs/notes/2026-11-15-ai-decision-making.md`. What the computer does with an object not built yet comes with that object.
 - [x] 8.4.1 Capturing mines and dwellings: a computer hero's targets are resource piles and the mines and dwellings its owner hasn't flagged that it can reach without a fight, the nearest first; flagging a dwelling recruits nothing
 - [x] 8.4.2 Exploration: with nothing to go to, a computer hero walks towards the nearest tile its owner hasn't explored
 - [x] 8.4.3 Town building: each day a computer player builds one building in each town that can, income first, then dwellings, then the rest
@@ -1556,6 +1556,7 @@ In nineteen parts, the last five not built yet. See `docs/notes/2026-11-15-ai-de
 - [ ] 8.4.11 Spending on more than buildings and creatures: saving for a boat (7.10.11c), trading at the Marketplace for what a building lacks (7.16.1), a spell book and war machines for its main hero (5.11.6), upgrading creatures
 - [ ] 8.4.12 Going after the scenario's own goal (8.5.3), and guarding what would lose it the game
 - [ ] 8.4.13 Difficulty (9.2.4): how carefully it moves near enemies, how often it builds, how many heroes it hires and what it starts with; and its behaviour, Builder, Warrior or Explorer, rolled or set by the scenario. Only the wiki describes these, so check them again when planned
+- [ ] 8.4.14 More spells on the map: a computer hero casts Fly, Dimension Door and Town Portal, and these or Water Walk (7.10.11f) to get back to a threatened town or to flee
 
 ### 8.5 Victory Conditions
 In eight parts, the last two not built yet. See `docs/notes/2026-11-18-victory-conditions.md`.
@@ -1923,7 +1924,7 @@ What most real maps use. The data-only objects come first, as they need little c
 ### Phase 9 - "The Whole Original"
 What the original game has and no phase above plans. Computer players and starting a game come first, as every game played needs them; then the content, by how often maps use it; then what is built on top of all of it.
 
-83. Computer players' hiring and spending (8.4.9 to 8.4.11)
+83. Computer players' hiring and spending (8.4.9 to 8.4.11), and more of their spells on the map (8.4.14)
 84. Starting a game (9.2, first named in 52), in eight parts, with difficulty (8.4.13)
 85. Options (10.8), in four parts
 86. Garrison heroes (6.4.1 to 6.4.4)
