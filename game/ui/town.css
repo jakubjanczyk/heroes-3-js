@@ -23,12 +23,9 @@
   pointer-events: none;
 }
 
-/*
- * The adventure panel's buttons are not for use in a town. On a phone in portrait the panel sits
- * under the resource bar, out of the town screen's reach, so it goes away while a town is open.
- */
-.game-shell:has(.town-screen) .adventure-panel {
-  visibility: hidden;
+/* Keep the sidebar's artwork on its own layer behind the opaque town screen. */
+.adventure-panel {
+  will-change: opacity;
 }
 
 /* The recruit window: the dwelling's creatures side by side, four boxes (cost per
@@ -208,6 +205,7 @@
 }
 
 @media (width < 48rem) and (orientation: portrait) {
+  /* In portrait the panel sits below the town instead of behind it. */
   .game-shell:has(.town-screen) .adventure-panel {
     display: none;
   }

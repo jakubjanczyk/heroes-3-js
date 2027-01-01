@@ -128,12 +128,19 @@ test.describe('town', () => {
   }) => {
     const press = await visitFortifiedTown(startGame, 'CASTLE')
     const leave = page.getByRole('button', { name: 'Leave town' })
+    const endTurn = page.locator('#end-turn-button')
     for (let visit = 0; visit < 2; visit += 1) {
       if (visit) await page.keyboard.press('Space')
       await expect(leave).toBeVisible()
       expect(await page.locator('.world').evaluate((world) => world.checkVisibility())).toBe(true)
+      await expect(endTurn).toBeVisible()
+      await endTurn.evaluate((button) => button.focus())
+      await expect(endTurn).not.toBeFocused()
       await press(leave)
       await expect(leave).toBeHidden()
+      await endTurn.focus()
+      await expect(endTurn).toBeFocused()
+      await endTurn.evaluate((button) => button.blur())
     }
   })
 
