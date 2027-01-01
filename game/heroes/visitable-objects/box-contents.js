@@ -158,6 +158,30 @@ function contentsGroups(contents, context, treasury) {
   return [...groups, ...said]
 }
 
+// What the gains of `contentsNotices` come to, under the names a scenario gives contents by.
+export function rewardOf(gains) {
+  const valuesOf = (type, key) =>
+    gains.filter((gain) => gain.type === type).map((gain) => gain[key])
+  const only = (type, key) => valuesOf(type, key)[0]
+  const reward = {
+    experience: only('experience', 'amount'),
+    primarySkills: only('primarySkills', 'primarySkills'),
+    secondarySkills: gains
+      .filter(({ type }) => type === 'secondarySkill')
+      .map(({ skill, level }) => ({ skill, level })),
+    spellPoints: only('spellPoints', 'amount'),
+    morale: only('battleBonus', 'morale'),
+    luck: only('battleBonus', 'luck'),
+    resources: only('resources', 'resources'),
+    artifacts: valuesOf('artifact', 'artifact'),
+    spells: valuesOf('spell', 'spell'),
+    creatures: only('creatures', 'joined')
+  }
+  return Object.fromEntries(
+    Object.entries(reward).filter(([, value]) => (Array.isArray(value) ? value.length : value))
+  )
+}
+
 // One message for each group of contents that gives something, in the order they are shown.
 export function contentsNotices(contents = {}, context, treasury) {
   return contentsGroups(contents, context, treasury).map(({ messageKeys, gains, values }) => ({

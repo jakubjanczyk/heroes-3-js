@@ -1631,7 +1631,7 @@ In nine parts, see `docs/notes/2026-12-30-one-fact-per-decision.md`:
 - [ ] 9.5.3c War machines, and upgrades in a town and at the Hill Fort
 - [x] 9.5.3d Monsters who join a hero, and a surrender
 - [x] 9.5.3e What a visited object sells: a skill at the Schools of War and Magic, a level at the Tree of Knowledge, a Cartographer's map; the objects a hero uses once for free (Arena, Learning Stone, ...) the same way
-- [ ] 9.5.3f A finished quest at a Seer's Hut or Quest Guard: the resources, artifacts or creatures handed over and the reward
+- [x] 9.5.3f A finished quest at a Seer's Hut or Quest Guard: the resources, artifacts or creatures handed over and the reward
 - [ ] 9.5.3g The other visits, which are free and give several things (Stables, Pandora's Box, a beaten creature bank); `emitAll` stays only for a decision that really is several facts, or goes
 
 ### 9.6 Map Editor (stretch)

@@ -16,7 +16,7 @@ Each a PR of its own:
   - **9.5.3c War machines and upgrades** (Blacksmith, War Machine Factory, a town's upgrades, Hill Fort): today the payment beside the whole new artifacts or army, so they need new facts, which the hero screen, the hero exchange and the overview have to hear. Best after PR #478, which changes the hero screen's and the overview's view modules.
   - **9.5.3d Monsters who join a hero, and a surrender.** Built, as described at the end of this note.
   - **9.5.3e What a visited object sells**: the Schools of War and Magic, the Tree of Knowledge and the Cartographers. Built, as described at the end of this note.
-  - **9.5.3f A finished quest** (Seer's Hut, Quest Guard): its price can be resources, artifacts or creatures and its reward nearly any kind of gain, each its own fact today. Planned, as described at the end of this note.
+  - **9.5.3f A finished quest** (Seer's Hut, Quest Guard): its price can be resources, artifacts or creatures and its reward nearly any kind of gain, each its own fact before. Built, as described at the end of this note.
   - **9.5.3g The other visits**, which are free but save a fact for each gain, then a look at which `emitAll` calls are left and whether each really is several facts.
 
 9.5.3e was one part until 2027-01-01, thought to need all fourteen kinds of gain (`EVENTS_BY_GAIN`, `visitable-objects.module.js:67`). The data says otherwise: only five objects have a `cost`, and they give primary skills, a level or a map. Only quests combine a price with any gain, so they became a part of their own.
@@ -387,7 +387,7 @@ Still facts of their own:
 
 - `fact.mapObject.visited` and the rolled values: saved as the hero walks in, before the question is answered.
 - `fact.hero.leveledUp`: its primary skill and its offer of skills are rolled, and a hero can go up several levels, with a question between them.
-- Any other kind of gain from an object used once per hero, which no object in the data has, and the payment for an object with a `cost` that is neither used once per hero nor sells a map. Both go on as today, so that a new object is still only data. Quests pay that way too until 9.5.3f.
+- Any other kind of gain from an object used once per hero, which no object in the data has, and the payment for an object with a `cost` that is neither used once per hero nor sells a map. Both go on as today, so that a new object is still only data. Quests paid that way too until 9.5.3f.
 
 ### Who works out what
 
@@ -429,11 +429,11 @@ Nothing the player sees changes, so there are no screenshots.
 
 ## 9.5.3f
 
-Planned 2027-01-01. No game rules are looked up or changed: what a quest takes and gives, and its messages, stay as `2026-12-22-seers-hut.md` has them.
+Planned and built 2027-01-01. No game rules are looked up or changed: what a quest takes and gives, and its messages, stay as `2026-12-22-seers-hut.md` has them.
 
-### Today
+### Before
 
-Saying yes to a seer or a Quest Guard goes through `give` (`app/heroes/modules/visitable-objects.module.js:251`), one `emit` after another: `fact.resources.spent`, `fact.hero.artifacts.changed` or `fact.hero.army.changed` for what is handed over (`handOver`, `:207`), `fact.quest.completed`, then a fact for each thing in the reward (`EVENTS_BY_GAIN`, `:69`), and `fact.hero.experience.gained` from `hero-levels.module.js`. A reward with an artifact and a skill for two artifacts saves four.
+Saying yes to a seer or a Quest Guard went through `give` (`app/heroes/modules/visitable-objects.module.js:251`), one `emit` after another: `fact.resources.spent`, `fact.hero.artifacts.changed` or `fact.hero.army.changed` for what is handed over (`handOver`, `:207`), `fact.quest.completed`, then a fact for each thing in the reward (`EVENTS_BY_GAIN`, `:69`), and `fact.hero.experience.gained` from `hero-levels.module.js`. A reward with an artifact and a skill for two artifacts saves four.
 
 ### The fact
 
@@ -453,7 +453,7 @@ Still facts of their own:
 
 ### Who works out what
 
-- `game/heroes/visitable-objects/quests.js`: `completeQuest` (`:188`) returns `handedOver` and the reward beside the gains the messages use. `pay`'s `left` stays for `questReward`, which needs the hero as they are after handing over.
+- `game/heroes/visitable-objects/quests.js`: `completeQuest` returns `completedQuest: { handedOver, reward }` beside the gains the messages use; `rewardOf` (`box-contents.js`) turns gains into a reward, for 9.5.3g too. `pay`'s `left` stays for `questReward`, which needs the hero as they are after handing over.
 - `game/heroes/state/kingdoms.js:108`: takes `cost` and gives `reward.resources`, as `payForSurrender` does for two players. The resource bar follows by itself (`RESOURCE_CHANGING_FACTS`).
 - `game/heroes/state/hero-details.js:251`: a handler that first hands over (`giveUpArtifacts`, `combination-artifacts.js:96`, and `giveUpCreatures`, `creature-recruitment.js:135`), then adds the reward with what the single facts' handlers use (`putOnArtifact`, `addToArmy`, `addSkills`, `learnSecondarySkill`). The order matters: an artifact or creature gained may need the place of one handed over.
 - `game/heroes/state/fog.js:151`: Scouting in the reward uncovers tiles, as learning it does.
@@ -472,7 +472,7 @@ Still facts of their own:
 | Minimap, `minimap-view.module.js:477` | a skill learned | `renderExplored` |
 | End of the game, `game-end.module.js:59` | artifacts, resources gained | one more in `CHECKED_AFTER` |
 
-With two parts of a combination in one reward, the hero wears both by the time the first is looked at, so asking for each would ask twice. `combinationsCompletedBy` (`hero-artifacts.module.js:151`) already finds each combination once.
+With two parts of a combination in one reward, the hero wears both by the time the first is looked at, so asking for each would ask twice. `combinationsCompletedBy` (`hero-artifacts.module.js`) already finds each combination once. As with captured artifacts, a computer player's hero puts the combination together straight away; before, the question could open for the player.
 
 The Quest Log already hears the fact (`quest-log-view.module.js:171`). The hero screen, hero exchange, garrison window, town screen and Kingdom Overview can't be open while the seer asks. None of these handlers needs `hearsReplay`: the domain ones decide something, and what they emit is saved.
 
@@ -494,7 +494,7 @@ None: the helpers are there from the earlier parts, and turning the gains into `
 
 On 2027-01-01, before any change, `behavior.{seers-hut,quest-guard,quest-log,bonus-objects,creature-banks,scenario-victory,artifacts-combinations,spell-scrolls,hud,info-box,computer-objects,reload-property,saved-games,hero-levels,logistics,secondary-skills}`, `game/heroes/state`, `game/heroes/visitable-objects` and `tests/architecture` pass (740 tests, 68 s). `behavior.seers-hut.test.js` covers each price, each kind of reward on the hero screen or the resource bar, the level-up, places freed by what is handed over, and reloads after experience, artifacts and creatures. Also run `fog-of-war`, `minimap*`, `spell-points`, `persistence` and `save-files`, and the reload property test on more games than usual.
 
-The gaps are the listeners above. The scenarios should pass before the change too, so each has to be seen red by leaving out its subscription.
+The gaps are the listeners above. The scenarios pass before the change too, so each was seen red by leaving out the code it covers.
 
 `tests/behavior/behavior.seers-hut.test.js`
 
