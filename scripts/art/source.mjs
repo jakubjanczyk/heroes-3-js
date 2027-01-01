@@ -6,10 +6,12 @@ import { lighthouse, lighthousePalette } from '../../art-source/objects/lighthou
 import { boxPalette, pandorasBox } from '../../art-source/objects/pandoras-box.mjs'
 import { palette as iconPalette, townIcons } from '../../art-source/objects/town-icons.mjs'
 import { leanTo, swanPond, palette as waysidePalette } from '../../art-source/objects/wayside.mjs'
+import { portraits } from '../../art-source/portraits/index.mjs'
 import { grassArt, palette as grassPalette } from '../../art-source/terrain/grass.mjs'
 import { labels } from './units/compile.mjs'
 
 const patterns = {
+  ...portraits,
   ...Object.fromEntries(Object.entries(grassArt).map(([id, art]) => [id, [art, grassPalette]])),
   ...Object.fromEntries(Object.entries(townIcons).map(([id, art]) => [id, [art, iconPalette]])),
   MINE: [landmarks.mine, landmarks.palette],

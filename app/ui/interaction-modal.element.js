@@ -1,5 +1,6 @@
 import { setStyleVar } from '../../engine/layers/dom-layer-utils.js'
 import { renderCaption, renderPicture } from './captioned-picture.js'
+import { showHeroPortrait } from './hero-portrait.js'
 
 export const INTERACTION_MODAL_CLOSED_EVENT = 'interaction-modal-closed'
 
@@ -152,7 +153,7 @@ function ensureModalContent(host) {
 function renderHero(host, heroName) {
   host._heroEl.hidden = !heroName
   host._portraitEl.setAttribute('aria-label', heroName ?? '')
-  host._portraitEl.textContent = heroName?.charAt(0) ?? ''
+  showHeroPortrait(host._portraitEl, heroName)
 }
 
 function renderDetailsPicture(host, picture) {

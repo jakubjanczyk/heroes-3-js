@@ -1,5 +1,6 @@
 import { APP_FACT_HERO_HIRED } from '../../events.js'
 import { defineModule } from '../../modules/shared/module-runtime.js'
+import { showHeroPortrait } from '../../ui/hero-portrait.js'
 import {
   APP_COMMAND_TAVERN_HIRE_REQUESTED,
   APP_COMMAND_TAVERN_OPEN_REQUESTED,
@@ -36,7 +37,7 @@ export const registerTavernViewModule = defineModule(
       button.dataset.statusText = `Select ${hero.name}`
       button.setAttribute('aria-label', hero.name)
       button.setAttribute('aria-pressed', String(index === selectedIndex))
-      button.textContent = hero.name.charAt(0)
+      showHeroPortrait(button, hero.name)
       return button
     }
 

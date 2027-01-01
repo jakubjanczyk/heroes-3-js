@@ -14,7 +14,7 @@ npm run art -- init ID DIRECTORY
 npm run art -- preview ID FILE [--detailed]
 npm run art -- build ID FILE [--detailed]
 
-Use a monster ID, a Castle layer, or MINE, MILL, SAILS, MAP_LIGHTHOUSE, LEAN_TO, PANDORAS_BOX, SWAN_POND, GRASS_1 to GRASS_4, GRASS_RIDGE_A to GRASS_RIDGE_F, GRASS_WEAR, FIRE, COURT, HALL_1 to HALL_4 or FORT_1 to FORT_3.
+Use a monster ID, a Castle layer, or MINE, MILL, SAILS, MAP_LIGHTHOUSE, LEAN_TO, PANDORAS_BOX, SWAN_POND, GRASS_1 to GRASS_4, GRASS_RIDGE_A to GRASS_RIDGE_F, GRASS_WEAR, FIRE, COURT, HALL_1 to HALL_4, FORT_1 to FORT_3, PORTRAIT_LORD_HAART or PORTRAIT_VALESKA.
 Try "npm run art -- init FIRE ../art" for a working text drawing.
 See docs/notes/asset-workshop.md for style, source formats and examples.`
 const catalog = 'app/heroes/presentation/creatures/index.js'
@@ -169,6 +169,7 @@ function preview(spec) {
   let group = 'objects'
   if (/^(HALL|FORT)_/.test(spec.id)) group = 'shortcuts'
   if (spec.id.startsWith('GRASS_')) group = 'grass'
+  if (spec.id.startsWith('PORTRAIT_')) group = 'portraits'
   const hash = spec.kind === 'object' ? group : spec.id
   console.log(
     `Run npm run dev:static and open ${base}app/heroes/gradients/${page}#${hash}\nGame copy: ${base}`

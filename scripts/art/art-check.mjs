@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs'
 import { sites, sizes } from '../../app/heroes/presentation/castle-sites.js'
 import { layout as highlands } from '../../app/heroes/presentation/rampart-sites.js'
 import { townIcons } from '../../art-source/objects/town-icons.mjs'
+import { portraitSize, portraits } from '../../art-source/portraits/index.mjs'
 import { grassSizes } from '../../art-source/terrain/grass.mjs'
 import { readDrawing } from './stops.mjs'
 
@@ -14,6 +15,7 @@ export const plots = {
 }
 export const props = {
   ...Object.fromEntries(Object.keys(townIcons).map((id) => [id, [48, 48]])),
+  ...Object.fromEntries(Object.keys(portraits).map((id) => [id, portraitSize])),
   MINE: [96, 56],
   MILL: [40, 48],
   SAILS: [40, 40],

@@ -13,6 +13,8 @@ export default defineConfig({
   testDir: 'tests/browser',
   testMatch: '**/*.spec.js',
   outputDir: 'test-results',
+  // The saved-games tests take about 20 s on a normal CI runner, and a slow one needs half as much again.
+  timeout: 60_000,
   fullyParallel: true,
   forbidOnly: Boolean(process.env.CI),
   reporter: 'list',

@@ -683,7 +683,6 @@
   align-content: start;
   gap: var(--space-xs) var(--space-sm);
 
-  /* The hero's initial until there are portraits, as in the hero list. */
   & .hero-box__portrait {
     grid-area: portrait;
     display: grid;

@@ -1,5 +1,6 @@
 import { APP_UI_ADVENTURE_MAP_COVERED, APP_UI_ADVENTURE_MAP_UNCOVERED } from '../../events.js'
 import { defineModule } from '../../modules/shared/module-runtime.js'
+import { showHeroPortrait } from '../../ui/hero-portrait.js'
 import {
   APP_COMMAND_GARRISON_LEAVE_REQUESTED,
   APP_COMMAND_GARRISON_STACK_MOVE_REQUESTED,
@@ -114,7 +115,7 @@ export const registerGarrisonViewModule = defineModule(
       }
       const portrait = part('.garrison-window__portrait')
       portrait.setAttribute('aria-label', `${view.hero.name} portrait`)
-      portrait.textContent = view.hero.name.charAt(0)
+      showHeroPortrait(portrait, view.hero.name)
       fillSlots('garrison', view.garrison)
       fillSlots('hero', view.hero.army)
       rearranging.showArmies({

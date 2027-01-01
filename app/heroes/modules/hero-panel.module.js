@@ -30,6 +30,7 @@ import {
   APP_UI_RESTORE_COMPLETED
 } from '../../events.js'
 import { defineModule } from '../../modules/shared/module-runtime.js'
+import { showHeroPortrait } from '../../ui/hero-portrait.js'
 import {
   APP_FACT_ARTIFACT_PICKED_UP,
   APP_FACT_BATTLE_SPELL_CAST,
@@ -140,7 +141,7 @@ export const registerHeroPanelModule = defineModule(
       portrait.className = 'hero-list__portrait'
       portrait.dataset.entityId = heroId
       portrait.setAttribute('aria-label', name)
-      portrait.textContent = name.charAt(0)
+      showHeroPortrait(portrait, name)
       portrait.addEventListener('click', (event) => {
         event.stopPropagation()
         clickPortrait(heroId)

@@ -15,6 +15,7 @@ import {
   APP_UI_ADVENTURE_MAP_UNCOVERED
 } from '../../events.js'
 import { defineModule } from '../../modules/shared/module-runtime.js'
+import { showHeroPortrait } from '../../ui/hero-portrait.js'
 import {
   APP_COMMAND_HERO_ARTIFACT_COMBINATION_REQUESTED,
   APP_COMMAND_HEROES_ARMIES_SWAP_REQUESTED,
@@ -125,7 +126,7 @@ export const registerHeroExchangeViewModule = defineModule(
       element.querySelector('.hero-exchange__banner').textContent = `${hero.name}, ${level}`
       const portrait = element.querySelector('.hero-exchange__portrait')
       portrait.setAttribute('aria-label', `${hero.name} portrait`)
-      portrait.textContent = hero.name.charAt(0)
+      showHeroPortrait(portrait, hero.name)
       element.querySelector('.hero-exchange__experience .hero-exchange__box-value').textContent =
         String(hero.experience)
       element.querySelector('.hero-exchange__spell-points .hero-exchange__box-value').textContent =

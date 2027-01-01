@@ -32,6 +32,7 @@ import {
   APP_UI_SELECTED_HERO_CLICKED
 } from '../../events.js'
 import { defineModule } from '../../modules/shared/module-runtime.js'
+import { showHeroPortrait } from '../../ui/hero-portrait.js'
 import {
   APP_COMMAND_HERO_ARTIFACT_COMBINATION_REQUESTED,
   APP_COMMAND_HERO_ARTIFACT_PUT_BACK_REQUESTED,
@@ -167,7 +168,7 @@ export const registerHeroScreenViewModule = defineModule(
       const heroClass = definitions?.heroClasses?.[hero?.heroClass]
       const portrait = heroScreen.querySelector('.hero-screen__portrait')
       portrait.setAttribute('aria-label', heroName)
-      portrait.textContent = heroName.charAt(0)
+      showHeroPortrait(portrait, heroName)
       const heroTitle = heroClass ? `${heroName} the ${heroClass.name}` : heroName
       portrait.dataset.status = heroTitle
       showDismissButton(hero, heroTitle)
@@ -219,7 +220,7 @@ export const registerHeroScreenViewModule = defineModule(
       if (heroId === shownHeroId) {
         button.setAttribute('aria-current', 'true')
       }
-      button.textContent = name.charAt(0)
+      showHeroPortrait(button, name)
       return button
     }
 

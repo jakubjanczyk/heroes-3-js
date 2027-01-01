@@ -8,6 +8,7 @@
   <link rel="stylesheet" href="../../../game/ui/hud.css">
   <link rel="stylesheet" href="../../../game/ui/creature-art.css">
   <link rel="stylesheet" href="../../../game/ui/griffin-map.css">
+  <link rel="stylesheet" href="../../../game/ui/hero-portrait.css">
   <link rel="stylesheet" href="../../../game/ui/terrain.css">
   <style>
     * { box-sizing: border-box }
@@ -42,6 +43,8 @@
     #roster strong { grid-column: span 2; font-weight: normal }
     #grass { width: 100%; position: relative; overflow: hidden }
     #shortcuts div { width: 48px; height: 48px; background: #261912 }
+    #portraits div { width:272px; height:300px }
+    #portraits .list { width: 48px; height: 32px }
     #objects div { width: 32px; height: 32px; margin-top: 32px }
     #objects [data-bonus-object-type] { display: grid; place-items: center }
     #objects [data-bonus-object-type="LEAN_TO"], #objects [data-bonus-object-type="SWAN_POND"] { width: 64px }
@@ -94,6 +97,12 @@
       <figure><div class="fort-icon" data-level="1"></div><figcaption>Fort</figcaption></figure>
       <figure><div class="fort-icon" data-level="2"></div><figcaption>Citadel</figcaption></figure>
       <figure><div class="fort-icon" data-level="3"></div><figcaption>Castle</figcaption></figure>
+    </section>
+    <section id="portraits" aria-label="Hero portraits">
+      <figure><div data-hero-portrait="Lord Haart"></div><figcaption>Lord Haart</figcaption></figure>
+      <figure><div class="list" data-hero-portrait="Lord Haart"></div><figcaption>Hero list</figcaption></figure>
+      <figure><div data-hero-portrait="Valeska"></div><figcaption>Valeska</figcaption></figure>
+      <figure><div class="list" data-hero-portrait="Valeska"></div><figcaption>Hero list</figcaption></figure>
     </section>
   </main>
   <script type="module">

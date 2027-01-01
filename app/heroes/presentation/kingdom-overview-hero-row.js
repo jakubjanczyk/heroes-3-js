@@ -5,6 +5,7 @@ import { getHeroLuck, getHeroMorale } from '../../../game/heroes/morale-and-luck
 import { getHeroPrimarySkills } from '../../../game/heroes/primary-skills.js'
 import { describeSecondarySkill } from '../../../game/heroes/secondary-skills.js'
 import { getHeroSpellPoints } from '../../../game/heroes/spell-points.js'
+import { showHeroPortrait } from '../../ui/hero-portrait.js'
 import { fillArmySlots } from './hero-box.js'
 import { heroTitle } from './hero-explanations.js'
 import { fillArtifactLists, showArtifactList } from './kingdom-overview-artifacts.js'
@@ -78,7 +79,7 @@ export function renderHeroRow(document, { hero, definitions, shownArtifacts }) {
   row.dataset.heroId = hero.id
   portrait.setAttribute('aria-label', name)
   portrait.dataset.status = heroTitle(hero, definitions)
-  portrait.textContent = name.charAt(0)
+  showHeroPortrait(portrait, name)
   row.querySelector('.kingdom-overview__name').textContent = name
   const { value, max } = getHeroSpellPoints({ entity: hero, definitions })
   row.querySelector('.kingdom-overview__spell-points').textContent = `${value}/${max}`

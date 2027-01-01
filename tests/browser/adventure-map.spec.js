@@ -29,7 +29,29 @@ const adventureButtonsNotFullyVisible = (page) =>
 const seeTheGold = (page, amount) =>
   expect(page.getByRole('list', { name: 'Resources' })).toContainText(`Gold ${amount}`)
 
+const drawingOver = (portrait) =>
+  portrait.evaluate((element) => getComputedStyle(element, '::before').backgroundImage)
+
 test.describe('adventure map', () => {
+  test('the hero list shows the drawing of a hero who has one and the initial of one who has none', async ({
+    page,
+    startGame
+  }) => {
+    await startGame(
+      aScenario()
+        .withSize(60, 40)
+        .withEntities(
+          aHero().withName('Valeska').at(1, 1),
+          aHero().withId('hero-2').withName('Nameless').at(5, 5)
+        )
+    )
+    const portraitOf = (name) => page.locator('.hero-list__portrait').and(page.getByLabel(name))
+
+    await expect.poll(() => drawingOver(portraitOf('Valeska'))).toContain('gradient')
+    await expect(portraitOf('Nameless')).toHaveText('N')
+    expect(await drawingOver(portraitOf('Nameless'))).toBe('none')
+  })
+
   test('the hero walks to a tile the player clicks', async ({ startGame }) => {
     const { walkTo, heroTile } = await startGame(aMapWiderThanTheScreen())
 

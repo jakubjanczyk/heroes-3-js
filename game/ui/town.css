@@ -1095,7 +1095,6 @@
   gap: var(--space-md);
 }
 
-/* The hero's initial until there are portraits, as in the hero list. */
 .tavern-window__hero {
   appearance: none;
   inline-size: 4rem;
@@ -1291,7 +1290,6 @@
   }
 }
 
-/* The hero's initial until there are portraits, as in the tavern. */
 .thieves-guild__portrait {
   display: grid;
   place-items: center;

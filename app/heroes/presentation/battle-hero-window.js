@@ -1,3 +1,4 @@
+import { showHeroPortrait } from '../../ui/hero-portrait.js'
 import { showMoraleOrLuck } from './morale-and-luck.js'
 
 function element(document, tag, className, text) {
@@ -53,7 +54,8 @@ export function renderBattleHeroWindow(document, view) {
   const popup = element(document, 'div', 'info-popup battle-hero-window message-box')
   popup.setAttribute('role', 'tooltip')
   popup.setAttribute('aria-label', `${view.name} info`)
-  const portrait = element(document, 'div', 'battle-hero-window__portrait', view.name.charAt(0))
+  const portrait = element(document, 'div', 'battle-hero-window__portrait')
+  showHeroPortrait(portrait, view.name)
   portrait.setAttribute('aria-hidden', 'true')
   popup.append(
     portrait,

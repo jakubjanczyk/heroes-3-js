@@ -37,7 +37,7 @@ npm run art -- preview TAVERN ../art/TAVERN.json
 
 The preview shows the individual drawing, two thumbnail sizes and the assembled Castle. Click buildings, change the selection and switch off neighbours to inspect the footprint. The building command edits just one registered layer. A base dwelling and its upgrade can have independent sources. Use the same command with `build` after review.
 
-For objects, choose `MINE`, `MILL`, `SAILS`, `MAP_LIGHTHOUSE`, `LEAN_TO`, `PANDORAS_BOX`, `SWAN_POND`, `FIRE` or `COURT`. The shared HUD shortcuts use `HALL_1` through `HALL_4` and `FORT_1` through `FORT_3`. Each is a 48 × 48 drawing in `art-source/objects/town-icons.mjs`. The tools in `scripts/art/` read the courtyard from `art-source/castle/courtyard.mjs` and the map objects from `art-source/objects/` when creating a draft. Keep your edited JSON for later revisions. The courtyard appears behind the recruitment and detail figures. New types of map objects need a selector, a placement rule and registration in the game. New town plots need coordinates and gameplay definitions. The workshop covers existing slots.
+For objects, choose `MINE`, `MILL`, `SAILS`, `MAP_LIGHTHOUSE`, `LEAN_TO`, `PANDORAS_BOX`, `SWAN_POND`, `FIRE` or `COURT`. The shared HUD shortcuts use `HALL_1` through `HALL_4` and `FORT_1` through `FORT_3`. Each is a 48 × 48 drawing in `art-source/objects/town-icons.mjs`. Hero portraits are `PORTRAIT_LORD_HAART` and `PORTRAIT_VALESKA`, described [below](#hero-portraits). The tools in `scripts/art/` read the courtyard from `art-source/castle/courtyard.mjs` and the map objects from `art-source/objects/` when creating a draft. Keep your edited JSON for later revisions. The courtyard appears behind the recruitment and detail figures. New types of map objects need a selector, a placement rule and registration in the game. New town plots need coordinates and gameplay definitions. The workshop covers existing slots.
 
 ### Grass terrain
 
@@ -52,6 +52,21 @@ npm run art -- check
 ```
 
 Use `preview` in place of `build` to see one draft alongside the installed strips in the gallery. Each strip fills a 32-pixel map row. Keep its left and right edges opaque so every scanline repeats at the same width. Each worn patch, tuft or pebble cluster occupies a 24 × 16 cell. The map picks a cell and its position from map coordinates so both stay fixed as the camera moves.
+
+### Hero portraits
+
+Each portrait is an opaque 272 × 300 drawing in `art-source/portraits/`, in the proportions of the hero screen's 58 × 64 frame. Both are cut and repainted from the project's own creature busts and town landscapes, then cleaned of speckle and enlarged to twice the busts' resolution with smooth edges. The hero box shows a portrait about 90 pixels wide, so on a phone or another sharp screen a smaller drawing shows its pixels; check new ones at a device scale of 2 and 3. Shaded 3D models reduced to pixels were tried first and looked like plastic beside the creatures, so start from painted material. The same drawing fills every frame that shows the hero. Square frames and the wide ones in the hero lists crop it around a point 42% from the top, so keep the eyes, nose and mouth between 25% and 60% of the height. Check the hero list at 48 × 32 first.
+
+A hero without a drawing keeps the initial of the name. To add one:
+
+1. Draw `art-source/portraits/<name>.mjs` and add it to `index.mjs` there as `PORTRAIT_<ID>`.
+2. Add its selector, which goes by the hero's name, to `app/heroes/gradients/unit-gradients.js`.
+3. Run `init`, `preview` and `build` with that ID, then `check`. The checks expect every listed portrait in the pack, so build new portraits one at a time.
+
+| Portrait | Reference checked | Kept | Ours |
+| --- | --- | --- | --- |
+| Lord Haart | [large](https://heroes.thelazy.net/index.php/File:Hero_Lord_Haart.png) and [small](https://heroes.thelazy.net/index.php/File:Hero_Lord_Haart_small.png) | fair-haired knight with blue eyes | curls, beard, no headband, mail collar, mountain sky; face from the Angel, mail from the Pikeman |
+| Valeska | [large](https://heroes.thelazy.net/index.php/File:Hero_Valeska.png) and [small](https://heroes.thelazy.net/index.php/File:Hero_Valeska_small.png) | stern markswoman with arrows at her shoulder | bare head, auburn hair with a plaited crown, open collar, rocky valley; face from the Archangel, tunic and quiver from the Archer |
 
 The older full rebuild commands read their own source directories and the original prop patterns. Reapply individual overrides after a full rebuild. For the underlying formats see [creature art](creature-art.md) and [Castle lighting](2026-12-13-castle-renderer.md).
 
