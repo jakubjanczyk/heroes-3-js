@@ -39,6 +39,7 @@ import {
   APP_FACT_MAP_OBJECT_VISITED,
   APP_FACT_MAP_REVEALED,
   APP_FACT_MINE_CAPTURED,
+  APP_FACT_QUEST_COMPLETED,
   APP_FACT_SHIPYARD_FLAGGED,
   APP_FACT_TOWN_BUILDING_BUILT,
   APP_FACT_TOWN_CAPTURED
@@ -480,6 +481,12 @@ export const registerMinimapViewModule = defineModule(
           }
         },
         {
+          type: APP_FACT_QUEST_COMPLETED,
+          handler: () => {
+            renderExplored()
+          }
+        },
+        {
           type: APP_FACT_MAP_REVEALED,
           handler: () => {
             renderExplored()
@@ -567,6 +574,7 @@ export const registerMinimapViewModule = defineModule(
     id: 'minimap-view',
     phase: 'view',
     consumes: [
+      APP_FACT_QUEST_COMPLETED,
       APP_FACT_WORLD_READY,
       APP_FACT_HERO_MOVED,
       APP_FACT_HERO_SECONDARY_SKILL_LEARNED,

@@ -27,7 +27,11 @@ import {
   APP_UI_NOTICE_OPENED
 } from '../../events.js'
 import { defineModule } from '../../modules/shared/module-runtime.js'
-import { APP_COMMAND_END_TURN_REQUESTED, APP_FACT_HERO_SECONDARY_SKILL_LEARNED } from '../events.js'
+import {
+  APP_COMMAND_END_TURN_REQUESTED,
+  APP_FACT_HERO_SECONDARY_SKILL_LEARNED,
+  APP_FACT_QUEST_COMPLETED
+} from '../events.js'
 
 const END_TURN_REMINDER_SUBJECT = 'end-turn-reminder'
 const END_TURN_REMINDER =
@@ -121,6 +125,13 @@ export const registerTurnModule = defineModule(
       endTurn(player)
     }
 
+    function updateMaxMovementPoints({ detail: { heroId } }) {
+      const movementPoints = decideMaxMovementPoints(state.get(), { heroId, definitions })
+      if (movementPoints) {
+        emit(APP_FACT_MOVEMENT_POINTS_CHANGED, movementPoints)
+      }
+    }
+
     return {
       subscriptions: [
         {
@@ -160,18 +171,8 @@ export const registerTurnModule = defineModule(
             }
           }
         },
-        {
-          type: APP_FACT_HERO_SECONDARY_SKILL_LEARNED,
-          handler: (event) => {
-            const movementPoints = decideMaxMovementPoints(state.get(), {
-              heroId: event.detail.heroId,
-              definitions
-            })
-            if (movementPoints) {
-              emit(APP_FACT_MOVEMENT_POINTS_CHANGED, movementPoints)
-            }
-          }
-        },
+        { type: APP_FACT_HERO_SECONDARY_SKILL_LEARNED, handler: updateMaxMovementPoints },
+        { type: APP_FACT_QUEST_COMPLETED, handler: updateMaxMovementPoints },
         {
           type: APP_COMMAND_END_TURN_REQUESTED,
           handler: (event) => requestEndTurn(event.detail?.player)
@@ -191,6 +192,7 @@ export const registerTurnModule = defineModule(
     id: 'turn',
     phase: 'domain',
     consumes: [
+      APP_FACT_QUEST_COMPLETED,
       APP_FACT_WORLD_READY,
       APP_FACT_MOVE_STARTED,
       APP_FACT_MOVE_FINISHED,

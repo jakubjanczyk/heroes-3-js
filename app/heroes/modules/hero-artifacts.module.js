@@ -47,6 +47,7 @@ import {
   APP_FACT_BLACK_MARKET_ARTIFACT_BOUGHT,
   APP_FACT_HERO_ARTIFACTS_CAPTURED,
   APP_FACT_HERO_ARTIFACTS_CHANGED,
+  APP_FACT_QUEST_COMPLETED,
   APP_FACT_TREASURE_CHEST_OPENED
 } from '../events.js'
 import { noticesWithPictures } from '../presentation/notice-windows.js'
@@ -129,13 +130,33 @@ export const registerHeroArtifactsModule = defineModule(
       if (isViewingPlayers) {
         showCaptured(captured)
       }
-      for (const combination of combinationsCompletedBy(heroId, captured)) {
+      assembleOrAsk(heroId, captured)
+    }
+
+    function assembleOrAsk(heroId, gained) {
+      const isViewingPlayers = heroOwner(state.get(), heroId) === viewingPlayer(state.get())
+      for (const combination of combinationsCompletedBy(heroId, gained)) {
         if (isViewingPlayers) {
           ask(heroId, { action: 'assemble', artifact: combination })
         } else {
           rearrange((artifacts) => assembleCombination(artifacts, combination, definitions), heroId)
         }
       }
+    }
+
+    function tellQuestArtifacts({ heroId, reward }) {
+      const gained = reward?.artifacts ?? []
+      if (gained.length === 0) {
+        return
+      }
+      for (const artifactId of gained) {
+        tellScrollFound(heroId, artifactId)
+      }
+      const justPacked = heroById(state.get(), heroId).artifacts.backpack.slice(-gained.length)
+      assembleOrAsk(
+        heroId,
+        gained.filter((artifactId) => !justPacked.includes(artifactId))
+      )
     }
 
     function showCaptured(captured) {
@@ -148,10 +169,10 @@ export const registerHeroArtifactsModule = defineModule(
       }
     }
 
-    function combinationsCompletedBy(heroId, captured) {
+    function combinationsCompletedBy(heroId, gained) {
       const artifacts = heroById(state.get(), heroId)?.artifacts
       const combinations = new Set(
-        captured.map((artifactId) => combinationToAssemble(artifacts, artifactId, definitions))
+        gained.map((artifactId) => combinationToAssemble(artifacts, artifactId, definitions))
       )
       return [...combinations].filter(Boolean)
     }
@@ -278,6 +299,10 @@ export const registerHeroArtifactsModule = defineModule(
           }
         },
         {
+          type: APP_FACT_QUEST_COMPLETED,
+          handler: ({ detail }) => tellQuestArtifacts(detail)
+        },
+        {
           type: APP_FACT_TREASURE_CHEST_OPENED,
           handler: ({ detail }) => offerAfterPickUp(detail)
         },
@@ -357,6 +382,7 @@ export const registerHeroArtifactsModule = defineModule(
     id: 'hero-artifacts',
     phase: 'domain',
     consumes: [
+      APP_FACT_QUEST_COMPLETED,
       APP_FACT_WORLD_READY,
       APP_FACT_ARTIFACT_PICKED_UP,
       APP_FACT_BLACK_MARKET_ARTIFACT_BOUGHT,
