@@ -31,6 +31,7 @@ const MAP_PROPS = new Set([
   'MILL',
   'SAILS',
   'MAP_LIGHTHOUSE',
+  'MAP_SHIPYARD',
   'LEAN_TO',
   'PANDORAS_BOX',
   'SWAN_POND',

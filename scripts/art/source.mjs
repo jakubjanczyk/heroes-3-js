@@ -4,6 +4,7 @@ import { campfire, campfirePalette } from '../../art-source/objects/campfire.mjs
 import landmarks from '../../art-source/objects/landmarks.mjs'
 import { lighthouse, lighthousePalette } from '../../art-source/objects/lighthouse.mjs'
 import { boxPalette, pandorasBox } from '../../art-source/objects/pandoras-box.mjs'
+import { shipyard, shipyardPalette } from '../../art-source/objects/shipyard.mjs'
 import { palette as iconPalette, townIcons } from '../../art-source/objects/town-icons.mjs'
 import { leanTo, swanPond, palette as waysidePalette } from '../../art-source/objects/wayside.mjs'
 import { grassArt, palette as grassPalette } from '../../art-source/terrain/grass.mjs'
@@ -16,6 +17,7 @@ const patterns = {
   MILL: [landmarks.tower, landmarks.palette],
   SAILS: [landmarks.sails, landmarks.palette],
   MAP_LIGHTHOUSE: [lighthouse, lighthousePalette],
+  MAP_SHIPYARD: [shipyard, shipyardPalette],
   LEAN_TO: [leanTo, waysidePalette],
   PANDORAS_BOX: [pandorasBox, boxPalette],
   SWAN_POND: [swanPond, waysidePalette],

@@ -3,6 +3,7 @@ const props = {
   MILL: '.entity[data-sprite="windmill"]::before',
   SAILS: '.entity[data-sprite="windmill"]::after',
   MAP_LIGHTHOUSE: '.entity[data-sprite="lighthouse"]::before',
+  MAP_SHIPYARD: '.entity[data-sprite="shipyard"]::before',
   LEAN_TO: '.entity[data-bonus-object-type="LEAN_TO"]::before',
   PANDORAS_BOX: '.entity[data-bonus-object-type="PANDORAS_BOX"]::before',
   SWAN_POND: '.entity[data-bonus-object-type="SWAN_POND"]::before',
