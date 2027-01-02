@@ -1,4 +1,4 @@
-import { prepareUnits } from '../gradients/castle.js'
+import { prepareUnits } from '../gradients/units.js'
 import { creatures } from './creatures/index.js'
 import { launchProjectile } from './projectile.js'
 

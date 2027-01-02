@@ -4,7 +4,7 @@ export function createEdgePanController({
   getViewportRect = () => viewport.getBoundingClientRect(),
   edgeSize = 24,
   edgePanDelayMs = 0,
-  edgePanSpeed = 700,
+  getEdgePanSpeed = () => 700,
   now = () => Date.now(),
   requestAnimationFrame = globalThis.requestAnimationFrame,
   cancelAnimationFrame = globalThis.cancelAnimationFrame,
@@ -151,8 +151,9 @@ export function createEdgePanController({
 
     if (shouldPanFromEdge()) {
       const deltaSeconds = deltaMs / 1000
-      const dx = edgeVelocity.x * edgePanSpeed * deltaSeconds
-      const dy = edgeVelocity.y * edgePanSpeed * deltaSeconds
+      const distance = getEdgePanSpeed() * deltaSeconds
+      const dx = edgeVelocity.x * distance
+      const dy = edgeVelocity.y * distance
       if (dx !== 0 || dy !== 0) {
         panCamera(dx, dy)
       }

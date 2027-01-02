@@ -2,6 +2,7 @@ import { APP_UI_ADVENTURE_MAP_COVERED, APP_UI_ADVENTURE_MAP_UNCOVERED } from '..
 import { defineModule } from '../../modules/shared/module-runtime.js'
 import { APP_COMMAND_HILL_FORT_UPGRADE_REQUESTED, APP_UI_HILL_FORT_UPDATED } from '../events.js'
 import { renderArmyStack } from '../presentation/hero-box.js'
+import { showHeroPortrait } from '../presentation/hero-portrait.js'
 
 const ARMY_SLOTS = 7
 const COST_BOXES = 2
@@ -111,7 +112,7 @@ export const registerHillFortViewModule = defineModule(
       part('.hill-fort__title').textContent = view.title
       const portrait = part('.hill-fort__portrait')
       portrait.setAttribute('aria-label', `${view.heroName} portrait`)
-      portrait.textContent = view.heroName.charAt(0)
+      showHeroPortrait(portrait, view.heroName)
       part('[data-hill-fort="army"]').replaceChildren(...slots().map(renderStack))
       part('[data-hill-fort="costs"]').replaceChildren(...slots().map(renderCosts))
       part('[data-hill-fort="buttons"]').replaceChildren(...slots().map(renderButton))

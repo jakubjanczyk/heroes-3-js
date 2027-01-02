@@ -1,5 +1,6 @@
 import { createCamera } from '../../engine/camera.js'
 import { attachCameraInput } from '../../engine/input.js'
+import { DEFAULT_HERO_SPEED, stepDurationMs } from '../../game/domain/movement/hero-speeds.js'
 import {
   heroOwner,
   heroTile,
@@ -21,6 +22,7 @@ import {
   APP_UI_MAP_AIMING_ENDED,
   APP_UI_MAP_AIMING_STARTED,
   APP_UI_MAP_EDGE_SCROLLED,
+  APP_UI_MAP_SPEEDS_CHANGED,
   APP_UI_RESTORE_COMPLETED,
   APP_UI_RESTORE_STARTED,
   APP_UI_TILE_HOVERED,
@@ -28,15 +30,18 @@ import {
   APP_UI_TILE_INFO_REQUESTED,
   APP_UI_WORLD_MOTION_UPDATED
 } from '../events.js'
+import { DEFAULT_MAP_SCROLL_SPEED, scrollPixelsPerSecond } from '../map-scroll-speeds.js'
 import { defineModule } from './shared/module-runtime.js'
 
 export const registerCameraModule = defineModule(
   ({ emit, env, config, state, screen }) => {
     const viewport = env.document?.querySelector('.viewport')
     const configuredStepDurationMs = Number(config?.movementStepDelayMs ?? 220)
-    const cameraStepDurationMs = Number.isFinite(configuredStepDurationMs)
+    const walkStepDurationMs = Number.isFinite(configuredStepDurationMs)
       ? Math.max(0, configuredStepDurationMs)
       : 220
+    let heroSpeed = DEFAULT_HERO_SPEED
+    let mapScrollSpeed = DEFAULT_MAP_SCROLL_SPEED
     let camera = null
     let map = null
     let detachCameraInput = null
@@ -97,6 +102,13 @@ export const registerCameraModule = defineModule(
       }
     }
 
+    function heroStepDurationMs(heroId) {
+      const current = state.get()
+      return heroOwner(current, heroId) === viewingPlayer(current)
+        ? stepDurationMs(heroSpeed, walkStepDurationMs)
+        : walkStepDurationMs
+    }
+
     function centerOn(tile) {
       if (!camera || !tile) {
         return
@@ -154,7 +166,7 @@ export const registerCameraModule = defineModule(
 
             emitWorldMotionUpdated({
               followHero: false,
-              stepDurationMs: cameraStepDurationMs
+              stepDurationMs: walkStepDurationMs
             })
 
             // Start on the hero; from here on every hero fact carries the tile to center on.
@@ -176,6 +188,7 @@ export const registerCameraModule = defineModule(
                 viewport,
                 window: env.window,
                 edgePanDelayMs: 300,
+                getEdgePanSpeed: () => scrollPixelsPerSecond(mapScrollSpeed),
                 map,
                 onTileClick: (tile) => {
                   emit(isAiming ? APP_COMMAND_MAP_TILE_AIMED : APP_COMMAND_TILE_CLICKED, { tile })
@@ -200,6 +213,13 @@ export const registerCameraModule = defineModule(
                 },
                 longPressMs: config?.longPressMs
               }) ?? null
+          }
+        },
+        {
+          type: APP_UI_MAP_SPEEDS_CHANGED,
+          handler: ({ detail }) => {
+            heroSpeed = detail.heroSpeed
+            mapScrollSpeed = detail.mapScrollSpeed
           }
         },
         {
@@ -262,10 +282,13 @@ export const registerCameraModule = defineModule(
               return
             }
 
-            emitWorldMotionUpdated({ followHero: true })
+            const { heroId, from } = event.detail ?? {}
+            emitWorldMotionUpdated({
+              followHero: true,
+              stepDurationMs: heroStepDurationMs(heroId)
+            })
             camera.clearPan?.()
             camera.lockFollow?.()
-            const { heroId, from } = event.detail ?? {}
             if (from) {
               followHero(heroId, from)
             }
@@ -306,6 +329,7 @@ export const registerCameraModule = defineModule(
     phase: 'domain',
     consumes: [
       APP_FACT_WORLD_READY,
+      APP_UI_MAP_SPEEDS_CHANGED,
       APP_UI_RESTORE_STARTED,
       APP_UI_RESTORE_COMPLETED,
       APP_UI_MAP_AIMING_STARTED,

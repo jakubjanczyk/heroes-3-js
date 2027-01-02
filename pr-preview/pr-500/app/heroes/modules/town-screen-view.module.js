@@ -13,7 +13,7 @@ import {
   APP_UI_HERO_SCREEN_OPEN_REQUESTED,
   APP_UI_TOWN_UPDATED
 } from '../events.js'
-import { prepareCastle, prepareRampart } from '../gradients/castle.js'
+import { prepareCastle, prepareRampart } from '../gradients/towns.js'
 import { createArmyRearranging } from '../presentation/army-rearranging.js'
 import { showBuildingArt } from '../presentation/building-picture.js'
 import { renderBuildingPopup } from '../presentation/building-popup.js'

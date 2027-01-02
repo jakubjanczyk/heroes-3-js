@@ -71,6 +71,7 @@ import {
   APP_COMMAND_DWELLING_RECRUIT_REQUESTED,
   APP_COMMAND_END_TURN_REQUESTED,
   APP_COMMAND_HERO_ADVENTURE_SPELL_CAST_REQUESTED,
+  APP_COMMAND_HERO_BEST_ARTIFACTS_WEAR_REQUESTED,
   APP_COMMAND_HERO_DIG_REQUESTED,
   APP_COMMAND_MAGE_GUILD_LEARN_REQUESTED,
   APP_COMMAND_SHIPYARD_BUILD_REQUESTED,
@@ -313,6 +314,7 @@ export const registerComputerPlayersModule = defineModule(
           turn.heroIds.shift()
           continue
         }
+        emit(APP_COMMAND_HERO_BEST_ARTIFACTS_WEAR_REQUESTED, { heroId })
         recruitWhereHeroStands(heroId)
         const move = nextMove(heroId)
         if (move?.targetTile) {
@@ -570,6 +572,7 @@ export const registerComputerPlayersModule = defineModule(
     ],
     produces: [
       APP_COMMAND_HERO_ADVENTURE_SPELL_CAST_REQUESTED,
+      APP_COMMAND_HERO_BEST_ARTIFACTS_WEAR_REQUESTED,
       APP_COMMAND_HERO_DIG_REQUESTED,
       APP_COMMAND_TOWN_GRAIL_HOME_REQUESTED,
       APP_COMMAND_MOVE_REQUESTED,
