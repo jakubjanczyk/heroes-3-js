@@ -53,10 +53,8 @@ import {
   APP_COMMAND_WAR_MACHINE_FACTORY_OPEN_REQUESTED,
   APP_FACT_ARTIFACT_PICKED_UP,
   APP_FACT_BATTLE_STARTED,
-  APP_FACT_HERO_ARMY_CHANGED,
   APP_FACT_MONSTER_MOOD_ROLLED,
   APP_FACT_RESOURCE_COLLECTED,
-  APP_FACT_RESOURCES_SPENT,
   APP_FACT_TOWN_VISITED,
   APP_FACT_TREASURE_CHEST_OPENED,
   APP_UI_DWELLING_RECRUIT_OPEN_REQUESTED,
@@ -304,22 +302,18 @@ function joinFacts(outcome, price) {
   if (!outcome.joinedArmy) {
     return [groupLeaves(outcome)]
   }
-  const payment =
-    price > 0
-      ? [
-          {
-            type: APP_FACT_RESOURCES_SPENT,
-            detail: { player: outcome.player, resources: { GOLD_PILE: price } }
-          }
-        ]
-      : []
+  const { entityId, entityType, count, player, heroId } = outcome
   return [
-    ...payment,
     {
-      type: APP_FACT_HERO_ARMY_CHANGED,
-      detail: { heroId: outcome.heroId, army: outcome.joinedArmy }
-    },
-    groupLeaves(outcome)
+      type: APP_FACT_ENTITY_REMOVED,
+      detail: {
+        entityId,
+        player,
+        heroId,
+        joined: { creature: entityType, count },
+        ...(price > 0 ? { cost: { GOLD_PILE: price } } : {})
+      }
+    }
   ]
 }
 
@@ -438,11 +432,9 @@ export const heroesOutcomeEvents = Object.freeze([
   APP_UI_DWELLING_RECRUIT_OPEN_REQUESTED,
   APP_FACT_BATTLE_STARTED,
   APP_FACT_ENTITY_REMOVED,
-  APP_FACT_HERO_ARMY_CHANGED,
   APP_FACT_HERO_FREED,
   APP_FACT_MONSTER_MOOD_ROLLED,
   APP_FACT_RESOURCE_COLLECTED,
-  APP_FACT_RESOURCES_SPENT,
   APP_FACT_TOWN_VISITED,
   APP_FACT_TREASURE_CHEST_OPENED,
   APP_COMMAND_HERO_EXPERIENCE_GAIN_REQUESTED,

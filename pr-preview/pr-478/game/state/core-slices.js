@@ -62,6 +62,13 @@ export function nextPlayerInGame(players, index) {
   return players.colors.slice(index).find((color) => !players.vanquished.includes(color)) ?? null
 }
 
+function selectHero(players, { heroId, player = DEFAULT_PLAYER }) {
+  return {
+    ...players,
+    selectedHeroIds: { ...players.selectedHeroIds, [player]: heroId }
+  }
+}
+
 const playersSlice = {
   key: 'players',
   initial: ({ scenario }) => ({
@@ -75,10 +82,8 @@ const playersSlice = {
     standardVictory: scenario?.victoryCondition?.standardVictory !== false
   }),
   on: {
-    'fact.hero.selected': (players, { heroId, player = DEFAULT_PLAYER }) => ({
-      ...players,
-      selectedHeroIds: { ...players.selectedHeroIds, [player]: heroId }
-    }),
+    'fact.hero.selected': selectHero,
+    'fact.hero.hired': selectHero,
     'fact.player.turn.ended': (players, { player }) => ({
       ...players,
       activePlayer: nextPlayerInGame(players, players.colors.indexOf(player) + 1)
@@ -222,12 +227,12 @@ const boatsSlice = {
       ...boats,
       [boatId]: { tile, heroId: null, lastHeroId: heroId }
     }),
-    'fact.entities.added': (boats, { entities }) => ({
+    'fact.entities.added': (boats, { entities, player = null }) => ({
       ...boats,
       ...Object.fromEntries(
         entities
           .filter(isBoat)
-          .map(({ id, tile }) => [id, { tile, heroId: null, lastHeroId: null }])
+          .map(({ id, tile }) => [id, { tile, heroId: null, lastHeroId: null, buyer: player }])
       )
     }),
     'fact.entity.removed': (boats, { entityId }) => {

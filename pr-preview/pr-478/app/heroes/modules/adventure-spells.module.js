@@ -22,7 +22,12 @@ import { heroById } from '../../../game/heroes/state/hero-details.js'
 import { isMagicBlockedAt } from '../../../game/heroes/state/map-objects.js'
 import { townIdsOf } from '../../../game/heroes/state/towns.js'
 import { visionsOf } from '../../../game/heroes/visions.js'
-import { heroMovementPoints, heroOwner, heroTile } from '../../../game/state/queries.js'
+import {
+  heroMovementPoints,
+  heroOwner,
+  heroTile,
+  viewingPlayer
+} from '../../../game/state/queries.js'
 import { createHeroRoutes } from '../../../game/systems/hero-routes.js'
 import {
   APP_COMMAND_HERO_TELEPORT_REQUESTED,
@@ -205,7 +210,9 @@ export const registerAdventureSpellsModule = defineModule(
         spendCast(hero, spellId, 0)
       }
       if (outcome.failure) {
-        emit(APP_UI_NOTICE_OPENED, { title: null, message: outcome.failure })
+        if (heroOwner(state.get(), hero.id) === viewingPlayer(state.get())) {
+          emit(APP_UI_NOTICE_OPENED, { title: null, message: outcome.failure })
+        }
         return
       }
       summonBoat(hero.id, outcome)

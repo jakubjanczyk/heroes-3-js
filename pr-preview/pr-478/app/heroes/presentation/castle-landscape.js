@@ -1,4 +1,4 @@
-import { prepareCastleCards } from '../gradients/castle.js'
+import { prepareCastle, prepareCastleCards } from '../gradients/towns.js'
 import { cardTiles, foreground, sites } from './castle-sites.js'
 
 // The ends of each span lie inside both versions of the towers.
@@ -135,6 +135,7 @@ function placeBuilding(element, art) {
 }
 
 export function castlePortrait(document, site) {
+  prepareCastle(document)
   prepareCastleCards(document)
   const view = document.createElement('span')
   view.className = 'castle-backdrop'
@@ -173,11 +174,12 @@ function framePlot(view, center, ground, width, height) {
   }
 }
 
-export function castlePicture(document, name) {
+export function townLandscapePicture(document, type, name) {
   const scene = document.createElement('div')
   scene.className = 'castle-scene'
   const landscape = document.createElement('div')
-  landscape.className = 'castle-landscape'
+  landscape.className = type === 'RAMPART' ? 'rampart-landscape' : 'castle-landscape'
+  if (type === 'RAMPART') landscape.dataset.rampartArt = 'LAND'
   landscape.setAttribute('role', 'img')
   landscape.setAttribute('aria-label', name)
   const buildings = document.createElement('div')

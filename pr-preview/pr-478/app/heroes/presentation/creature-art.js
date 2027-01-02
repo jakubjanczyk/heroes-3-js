@@ -1,4 +1,4 @@
-import { prepareMapUnits, preparePortrait, prepareUnits } from '../gradients/castle.js'
+import { prepareMapUnits, preparePortrait, prepareUnits } from '../gradients/units.js'
 import { creatures } from './creatures/index.js'
 import { launchProjectile } from './projectile.js'
 
@@ -49,6 +49,7 @@ export function addCreatureArt(document, frame, name, kind = 'portrait') {
   art.className = `creature-art creature-art--${kind}`
   art.dataset.creatureArt = key
   art.dataset.motion = creature.motion
+  if (creature.faction) art.dataset.faction = creature.faction
   art.setAttribute('aria-hidden', 'true')
   const sprite = document.createElement('span')
   sprite.className = 'creature-art__sprite'

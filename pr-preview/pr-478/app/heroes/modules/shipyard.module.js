@@ -1,18 +1,17 @@
-import { isBoat, isHero } from '../../../game/domain/entity-queries.js'
 import { nextBoatId } from '../../../game/heroes/boats.js'
 import { isShipyard } from '../../../game/heroes/entity-kinds.js'
 import {
   ABANDONED_SHIPYARD,
   abandonedShipyardFoundBy,
   BOAT_COST,
-  boatTileOf,
   CANNOT_BUILD_ANOTHER_BOAT,
+  canUseShipyard,
+  currentBoatTileOf,
   isBoatAt
 } from '../../../game/heroes/shipyard.js'
 import { heroById } from '../../../game/heroes/state/hero-details.js'
 import { resourcesOf } from '../../../game/heroes/state/kingdoms.js'
 import { shipyardOwner } from '../../../game/heroes/state/map-objects.js'
-import { builtIn, townOwner } from '../../../game/heroes/state/towns.js'
 import { describeCost } from '../../../game/heroes/town-buildings.js'
 import { canAfford } from '../../../game/heroes/treasury.js'
 import { activePlayer, heroOwner, viewingPlayer } from '../../../game/state/queries.js'
@@ -27,7 +26,6 @@ import { defineModule } from '../../modules/shared/module-runtime.js'
 import {
   APP_COMMAND_SHIPYARD_BUILD_REQUESTED,
   APP_COMMAND_SHIPYARD_OPEN_REQUESTED,
-  APP_FACT_RESOURCES_SPENT,
   APP_FACT_SHIPYARD_FLAGGED,
   APP_UI_SHIPYARD_UPDATED,
   APP_UI_TOWN_MESSAGE_OPENED
@@ -35,27 +33,20 @@ import {
 import { createMapObjects } from '../map-objects.js'
 
 export const registerShipyardModule = defineModule(
-  ({ emit, emitAll, state }) => {
+  ({ emit, state }) => {
     const mapObjects = createMapObjects(state)
     let definitions = {}
     let map = null
 
-    function canUseShipyard(entityId) {
-      const current = state.get()
-      const player = activePlayer(current)
-      return (
-        shipyardOwner(current, entityId) === player ||
-        (townOwner(current, entityId) === player && builtIn(current, entityId).has('SHIPYARD'))
-      )
-    }
-
-    function isPassedOver(tile) {
-      const entity = mapObjects.getEntityAt(tile)
-      return Boolean(entity) && !isBoat(entity) && !isHero(entity)
-    }
+    const isUsableByActivePlayer = (entityId) =>
+      canUseShipyard(state.get(), activePlayer(state.get()), entityId)
 
     const boatTileFor = (entityId) =>
-      boatTileOf(mapObjects.getEntityById(entityId), map, isPassedOver)
+      currentBoatTileOf(mapObjects.getEntityById(entityId), {
+        state: state.get(),
+        map,
+        objectAt: mapObjects.getEntityAt
+      })
 
     function whyNoBoat(entityId, abandonedMessage = ABANDONED_SHIPYARD) {
       const boatTile = boatTileFor(entityId)
@@ -78,7 +69,7 @@ export const registerShipyardModule = defineModule(
     }
 
     function openInTown({ entityId }) {
-      if (!canUseShipyard(entityId)) {
+      if (!isUsableByActivePlayer(entityId)) {
         return
       }
       const message = whyNoBoat(entityId)
@@ -123,7 +114,11 @@ export const registerShipyardModule = defineModule(
     }
 
     function build({ entityId }) {
-      if (!canUseShipyard(entityId) || whyNoBoat(entityId) || !canAfford(treasury(), BOAT_COST)) {
+      if (
+        !isUsableByActivePlayer(entityId) ||
+        whyNoBoat(entityId) ||
+        !canAfford(treasury(), BOAT_COST)
+      ) {
         return
       }
       const boat = {
@@ -132,18 +127,11 @@ export const registerShipyardModule = defineModule(
         type: 'BOAT',
         tile: boatTileFor(entityId)
       }
-      emitAll([
-        {
-          type: APP_FACT_RESOURCES_SPENT,
-          detail: {
-            player: activePlayer(state.get()),
-            resources: { ...BOAT_COST },
-            reason: 'shipyard.boat',
-            entityId
-          }
-        },
-        { type: APP_FACT_ENTITIES_ADDED, detail: { entities: [boat] } }
-      ])
+      emit(APP_FACT_ENTITIES_ADDED, {
+        entities: [boat],
+        player: activePlayer(state.get()),
+        cost: { ...BOAT_COST }
+      })
     }
 
     return {
@@ -187,7 +175,6 @@ export const registerShipyardModule = defineModule(
       APP_UI_TOWN_MESSAGE_OPENED,
       APP_UI_NOTICE_OPENED,
       APP_FACT_SHIPYARD_FLAGGED,
-      APP_FACT_RESOURCES_SPENT,
       APP_FACT_ENTITIES_ADDED
     ]
   }

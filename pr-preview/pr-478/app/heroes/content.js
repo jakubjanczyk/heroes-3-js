@@ -121,7 +121,30 @@ import {
   getEntityLayerStyle,
   windowOffsets
 } from './presentation/entities/registry.js'
+import { drawGrass } from './presentation/grass.js'
 import { mapAnimations } from './presentation/map-watch.js'
+
+export const LAZY_SCREEN_STYLES = Object.freeze([
+  './game/ui/battle.css',
+  './game/ui/town.css',
+  './game/ui/kingdom-overview.css',
+  './game/ui/hero-screen.css',
+  './game/ui/hero-exchange.css',
+  './game/ui/spell-book.css',
+  './game/ui/town-portal.css',
+  './game/ui/quest-log.css',
+  './game/ui/skeleton-transformer.css',
+  './game/ui/hill-fort.css',
+  './game/ui/garrison-window.css',
+  './game/ui/shipyard.css',
+  './game/ui/university.css',
+  './game/ui/altar-of-sacrifice.css',
+  './game/ui/mage-guild.css',
+  './game/ui/game-end.css',
+  './game/ui/scenario-info.css',
+  './game/ui/saved-games.css',
+  './game/ui/puzzle-map.css'
+])
 
 const SCREEN_STYLES = Object.freeze({
   [APP_UI_BATTLE_UPDATED]: ['./game/ui/battle.css'],
@@ -163,6 +186,7 @@ export const heroesAppContent = Object.freeze({
   },
   heroRequestsByKey: { D: { type: APP_COMMAND_HERO_DIG_REQUESTED } },
   savedFactTypes: HEROES_SAVED_FACT_TYPES,
+  terrainArt: { grass: drawGrass },
   entityPresentation: Object.freeze({
     installSpriteStyles: installCreatureStyles,
     batchSprites: mapAnimations,

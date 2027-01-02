@@ -190,8 +190,6 @@ import {
   APP_FACT_HERO_ARMY_CHANGED,
   APP_FACT_HERO_ARTIFACTS_CHANGED,
   APP_FACT_HERO_WENT_TO_TAVERN,
-  APP_FACT_RESOURCES_GAINED,
-  APP_FACT_RESOURCES_SPENT,
   APP_UI_BATTLE_SPELL_AFFECTS_NO_ONE,
   APP_UI_BATTLE_UPDATED
 } from '../events.js'
@@ -811,10 +809,11 @@ export const registerBattleModule = defineModule(
     }
 
     // The player's hero leaves the battle; a saved retreat with no side is the attacker's.
-    function finishAs(battleOutcome) {
+    function finishAs(battleOutcome, payment = {}) {
       emit(APP_FACT_BATTLE_FINISHED, {
         outcome: battleOutcome,
-        ...(playerSide === 'defender' ? { side: 'defender' } : {})
+        ...(playerSide === 'defender' ? { side: 'defender' } : {}),
+        ...payment
       })
     }
 
@@ -1913,13 +1912,11 @@ export const registerBattleModule = defineModule(
               return
             }
 
-            const paid = { GOLD_PILE: offer.price }
-            emit(APP_FACT_RESOURCES_SPENT, {
+            finishAs(BATTLE_OUTCOME_SURRENDERED, {
               player: heroOwner(state.get(), playerHeroId()),
-              resources: paid
+              cost: { GOLD_PILE: offer.price },
+              paidTo: offer.owner
             })
-            emit(APP_FACT_RESOURCES_GAINED, { player: offer.owner, resources: paid })
-            finishAs(BATTLE_OUTCOME_SURRENDERED)
           }
         },
         {
@@ -2016,8 +2013,6 @@ export const registerBattleModule = defineModule(
       APP_FACT_BATTLE_TOWER_SHOT,
       APP_FACT_BATTLE_FINISHED,
       APP_FACT_BATTLE_ENDED,
-      APP_FACT_RESOURCES_SPENT,
-      APP_FACT_RESOURCES_GAINED,
       ...battleDefenderEvents,
       APP_FACT_HERO_ARMY_CHANGED,
       APP_FACT_HERO_ARTIFACTS_CHANGED,

@@ -36,7 +36,7 @@ import {
   APP_UI_BATTLE_UPDATED,
   APP_UI_SPELL_BOOK_OPEN_REQUESTED
 } from '../events.js'
-import { releaseUnitMotion } from '../gradients/castle.js'
+import { releaseUnitMotion } from '../gradients/units.js'
 import { renderBattleHeroWindow } from '../presentation/battle-hero-window.js'
 import {
   addCreatureArt,

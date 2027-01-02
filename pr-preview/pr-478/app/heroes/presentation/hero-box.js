@@ -1,10 +1,12 @@
+import { prepareCastle } from '../gradients/towns.js'
 import { addCreatureArt } from './creature-art.js'
+import { showHeroPortrait } from './hero-portrait.js'
 import { showInfoBoxView } from './info-box-view.js'
 import { showMoraleOrLuck } from './morale-and-luck.js'
 import { shortCreatureName } from './short-creature-name.js'
 
-// Fills a container with the hero box from `#hero-box-template` in index.html: the portrait (the
-// hero's initial until there are portraits), the name, the four primary skills (an icon each with
+// Fills a container with the hero box from `#hero-box-template` in index.html: the portrait,
+// the name, the four primary skills (an icon each with
 // the value under it), morale and luck, the spell points and the seven army slots. Another player's
 // hero comes without skills, morale, luck or spell points: the icons stay, the values are blank.
 export function renderHeroBox(
@@ -16,7 +18,7 @@ export function renderHeroBox(
 
   const portrait = box.querySelector('.hero-box__portrait')
   portrait.setAttribute('aria-label', name)
-  portrait.textContent = name.charAt(0)
+  showHeroPortrait(portrait, name, document)
 
   box.querySelector('.hero-box__name').textContent = name
 
@@ -74,4 +76,11 @@ export function renderArmyStack(document, { name, count }, art = 'portrait') {
   countLabel.textContent = String(count)
   stack.append(countLabel)
   return stack
+}
+
+// Large army slots use Castle's valley backdrop even in a mixed garrison.
+export function showArmySlot(document, slot, stack) {
+  const picture = stack && renderArmyStack(document, stack)
+  if (picture?.querySelector('.creature-art--portrait:not([data-faction])')) prepareCastle(document)
+  slot.replaceChildren(...(picture ? [picture] : []))
 }

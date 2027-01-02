@@ -1,5 +1,6 @@
 import { createEntityBehaviors } from '../../game/domain/entity-behaviors.js'
 import { buildArrivalPlan } from '../../game/domain/movement/arrival-plan.js'
+import { DEFAULT_HERO_SPEED, stepDurationMs } from '../../game/domain/movement/hero-speeds.js'
 import { resolveMovementRules } from '../../game/domain/movement/movement-rules.js'
 import {
   activePlayer,
@@ -18,13 +19,14 @@ import {
   APP_FACT_HERO_MOVED,
   APP_FACT_MOVE_FINISHED,
   APP_FACT_MOVE_STARTED,
-  APP_FACT_WORLD_READY
+  APP_FACT_WORLD_READY,
+  APP_UI_MAP_SPEEDS_CHANGED
 } from '../events.js'
 import { defineModule } from './shared/module-runtime.js'
 
 export const registerMovementModule = defineModule(
   ({ emit, config, state }) => {
-    const stepDelayMs = config?.movementStepDelayMs ?? 220
+    const walkStepDelayMs = config?.movementStepDelayMs ?? 220
     const movementSleep =
       typeof config?.movementSleep === 'function' ? config.movementSleep : undefined
     const entityBehaviors = createEntityBehaviors(config?.content?.entityBehaviors)
@@ -40,6 +42,7 @@ export const registerMovementModule = defineModule(
       getHeroId: () => otherHeroId
     })
 
+    let heroSpeed = DEFAULT_HERO_SPEED
     let movement = null
     let otherHeroMovement = null
     let isMoveCommandInProgress = false
@@ -88,7 +91,7 @@ export const registerMovementModule = defineModule(
       const current = state.get()
       const player = viewingPlayer(current)
       const isSeen = isTileExplored(current, player, from) || isTileExplored(current, player, to)
-      return isSeen ? stepDelayMs : 0
+      return isSeen ? walkStepDelayMs : 0
     }
 
     function createMovement(routes, movementOptions) {
@@ -195,8 +198,14 @@ export const registerMovementModule = defineModule(
 
             movement = createMovement(heroRoutes, {
               ...(movementSleep ? { sleep: movementSleep } : {}),
-              stepDelayMs
+              getStepDelayMs: () => stepDurationMs(heroSpeed, walkStepDelayMs)
             })
+          }
+        },
+        {
+          type: APP_UI_MAP_SPEEDS_CHANGED,
+          handler: ({ detail }) => {
+            heroSpeed = detail.heroSpeed
           }
         },
         {
@@ -220,6 +229,7 @@ export const registerMovementModule = defineModule(
     phase: 'domain',
     consumes: [
       APP_FACT_WORLD_READY,
+      APP_UI_MAP_SPEEDS_CHANGED,
       APP_COMMAND_MOVE_REQUESTED,
       APP_COMMAND_MOVE_STOP_REQUESTED,
       APP_COMMAND_HERO_TELEPORT_REQUESTED,

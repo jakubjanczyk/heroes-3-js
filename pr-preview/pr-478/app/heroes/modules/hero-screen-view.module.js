@@ -66,8 +66,9 @@ import {
   renderCreatureWindow,
   showCreatureWindowUnder
 } from '../presentation/creature-window.js'
-import { renderArmyStack } from '../presentation/hero-box.js'
+import { showArmySlot } from '../presentation/hero-box.js'
 import { explainedPartAt, renderHeroPartPopup } from '../presentation/hero-explanations.js'
+import { showHeroPortrait } from '../presentation/hero-portrait.js'
 import { showMoraleOrLuck } from '../presentation/morale-and-luck.js'
 import {
   renderSecondarySkillIcon,
@@ -168,7 +169,7 @@ export const registerHeroScreenViewModule = defineModule(
       const heroClass = definitions?.heroClasses?.[hero?.heroClass]
       const portrait = heroScreen.querySelector('.hero-screen__portrait')
       portrait.setAttribute('aria-label', heroName)
-      portrait.textContent = heroName.charAt(0)
+      showHeroPortrait(portrait, heroName)
       const heroTitle = heroClass ? `${heroName} the ${heroClass.name}` : heroName
       portrait.dataset.status = heroTitle
       showDismissButton(hero, heroTitle)
@@ -220,7 +221,7 @@ export const registerHeroScreenViewModule = defineModule(
       if (heroId === shownHeroId) {
         button.setAttribute('aria-current', 'true')
       }
-      button.textContent = name.charAt(0)
+      showHeroPortrait(button, name)
       return button
     }
 
@@ -430,7 +431,7 @@ export const registerHeroScreenViewModule = defineModule(
       const army = getHeroArmy({ entity: selectedHero(), definitions })
       heroScreen.querySelectorAll('.hero-screen__army .army-slot').forEach((slot, index) => {
         const stack = army[index]
-        slot.replaceChildren(...(stack ? [renderArmyStack(document, stack)] : []))
+        showArmySlot(document, slot, stack)
       })
       rearranging.showArmies({ hero: army })
       showMoraleAndLuck()

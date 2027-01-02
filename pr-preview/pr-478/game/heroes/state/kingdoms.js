@@ -25,10 +25,19 @@ function changeResources(kingdoms, player, added, sign = 1) {
   return { ...kingdoms, [player]: { resources: addResources(kingdom.resources, added, sign) } }
 }
 
-// A building from an event or the Grail is free, and purchases in old saves are paid for by a
-// `fact.resources.spent` of their own: neither has a cost.
+// What a hero or town gets for free has no cost. Neither do purchases in old saves: those are paid
+// for by a `fact.resources.spent` of their own.
 function payForPurchase(kingdoms, { player, cost }) {
   return cost ? changeResources(kingdoms, player, cost, -1) : kingdoms
+}
+
+function payForSurrender(kingdoms, { player, cost, paidTo }) {
+  return cost ? changeResources(payForPurchase(kingdoms, { player, cost }), paidTo, cost) : kingdoms
+}
+
+function payForQuest(kingdoms, { player, cost, reward }) {
+  const paid = payForPurchase(kingdoms, { player, cost })
+  return reward?.resources ? changeResources(paid, player, reward.resources) : paid
 }
 
 // Resources found before facts named the hero who found them were the red player's.
@@ -122,6 +131,16 @@ export const kingdomsSlice = {
       changeResources(kingdoms, player, received),
     'fact.town.building.built': payForPurchase,
     'fact.town.creatures.recruited': payForPurchase,
+    'fact.dwelling.creatures.recruited': payForPurchase,
+    'fact.hero.spellBook.bought': payForPurchase,
+    'fact.hero.secondarySkill.learned': payForPurchase,
+    'fact.entities.added': payForPurchase,
+    'fact.hero.bonusObject.visited': payForPurchase,
+    'fact.map.revealed': payForPurchase,
+    'fact.hero.hired': payForPurchase,
+    'fact.entity.removed': payForPurchase,
+    'fact.quest.completed': payForQuest,
+    'fact.battle.finished': payForSurrender,
     'fact.turn.ended': payIncome
   }
 }
