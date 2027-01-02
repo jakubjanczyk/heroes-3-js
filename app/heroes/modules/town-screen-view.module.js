@@ -68,6 +68,7 @@ export const registerTownScreenViewModule = defineModule(
   ({ emit, env, screen }) => {
     const document = env.document
     const gameShell = document?.querySelector('.game-shell')
+    const adventurePanel = gameShell?.querySelector('.adventure-panel')
     let townScreen = null
     let pendingTown = null
     let landscape = null
@@ -494,8 +495,8 @@ export const registerTownScreenViewModule = defineModule(
         releaseUnusedLandscapes()
         return
       }
-      showStatus('')
       if (townScreen.contains(document.activeElement)) document.activeElement.blur()
+      showStatus('')
       townScreen.removeAttribute('aria-modal')
       townScreen.setAttribute('inert', '')
       townScreen.setAttribute('aria-hidden', 'true')
@@ -527,6 +528,7 @@ export const registerTownScreenViewModule = defineModule(
       closeStackDialogIfChanged()
       if (!townScreen) {
         townScreen = openTownScreen(entityId, townType)
+        adventurePanel?.setAttribute('inert', '')
         rearranging = createArmyRearranging({
           document,
           container: townScreen,
@@ -577,6 +579,7 @@ export const registerTownScreenViewModule = defineModule(
       closeBuildingPopup()
       closeStackDialog()
       cacheTownScreen()
+      adventurePanel?.removeAttribute('inert')
       townScreen = null
       rearranging = null
       isVisitingHeroFramed = false
@@ -746,6 +749,7 @@ export const registerTownScreenViewModule = defineModule(
       dispose: () => {
         clearPendingTown()
         closeStackDialog()
+        if (townScreen) adventurePanel?.removeAttribute('inert')
         townScreen?.remove()
         townScreen = null
         discardCachedTown()
