@@ -15,7 +15,8 @@ import {
   APP_FACT_WORLD_READY,
   APP_UI_CAMERA_UPDATED,
   APP_UI_RESTORE_COMPLETED,
-  APP_UI_RESTORE_STARTED
+  APP_UI_RESTORE_STARTED,
+  APP_UI_WORLD_MOTION_UPDATED
 } from '../events.js'
 import { windowEntities } from './entity-window.js'
 import { defineModule } from './shared/module-runtime.js'
@@ -29,10 +30,6 @@ export const registerEntityViewModule = defineModule(
     const getEntityStyle = presentation?.getEntityStyle ?? (() => null)
     const entityLayer = env.document?.querySelector('.entity-layer')
     const createElement = env.document?.createElement?.bind(env.document)
-    const configuredStepDurationMs = Number(config?.movementStepDelayMs ?? 220)
-    const heroStepDurationMs = Number.isFinite(configuredStepDurationMs)
-      ? Math.max(0, configuredStepDurationMs)
-      : 220
     const fadeOutTimers = new Set()
     const mapEntities = createMapEntities(state.get)
 
@@ -219,12 +216,19 @@ export const registerEntityViewModule = defineModule(
           }
         },
         {
+          type: APP_UI_WORLD_MOTION_UPDATED,
+          handler: ({ detail: { cameraStepDurationMs } }) => {
+            if (cameraStepDurationMs !== undefined) {
+              setStyleVar(entityLayer, '--hero-step-duration', `${cameraStepDurationMs}ms`)
+            }
+          }
+        },
+        {
           type: APP_FACT_WORLD_READY,
           handler: (event) => {
             map = event.detail.map
             definitions = event.detail.definitions ?? {}
             mapEntities.onWorldReady(event.detail)
-            setStyleVar(entityLayer, '--hero-step-duration', `${heroStepDurationMs}ms`)
             render()
           }
         },
@@ -308,7 +312,8 @@ export const registerEntityViewModule = defineModule(
       APP_FACT_BOAT_SUMMONED,
       APP_FACT_ENTITY_REMOVED,
       APP_UI_RESTORE_STARTED,
-      APP_UI_RESTORE_COMPLETED
+      APP_UI_RESTORE_COMPLETED,
+      APP_UI_WORLD_MOTION_UPDATED
     ],
     produces: []
   }

@@ -23,8 +23,14 @@ import {
   combinationToAssemble,
   disassembleCombination
 } from '../../../game/heroes/combination-artifacts.js'
+import { wearBestArtifacts } from '../../../game/heroes/computer-artifacts.js'
 import { heroById } from '../../../game/heroes/state/hero-details.js'
-import { heroOwner, selectedHeroIdOf, viewingPlayer } from '../../../game/state/queries.js'
+import {
+  heroOwner,
+  isAboard,
+  selectedHeroIdOf,
+  viewingPlayer
+} from '../../../game/state/queries.js'
 import {
   APP_FACT_WORLD_READY,
   APP_UI_INTERACTION_MODAL_CONFIRMED,
@@ -37,6 +43,7 @@ import {
   APP_COMMAND_HERO_ARTIFACT_PUT_REQUESTED,
   APP_COMMAND_HERO_ARTIFACT_TAKE_REQUESTED,
   APP_COMMAND_HERO_BACKPACK_SCROLL_REQUESTED,
+  APP_COMMAND_HERO_BEST_ARTIFACTS_WEAR_REQUESTED,
   APP_COMMAND_HEROES_ARTIFACT_PUT_BACK_REQUESTED,
   APP_COMMAND_HEROES_ARTIFACT_PUT_REQUESTED,
   APP_COMMAND_HEROES_ARTIFACT_TAKE_REQUESTED,
@@ -47,6 +54,7 @@ import {
   APP_FACT_BLACK_MARKET_ARTIFACT_BOUGHT,
   APP_FACT_HERO_ARTIFACTS_CAPTURED,
   APP_FACT_HERO_ARTIFACTS_CHANGED,
+  APP_FACT_QUEST_COMPLETED,
   APP_FACT_TREASURE_CHEST_OPENED
 } from '../events.js'
 import { noticesWithPictures } from '../presentation/notice-windows.js'
@@ -129,13 +137,43 @@ export const registerHeroArtifactsModule = defineModule(
       if (isViewingPlayers) {
         showCaptured(captured)
       }
-      for (const combination of combinationsCompletedBy(heroId, captured)) {
+      assembleOrAsk(heroId, captured)
+    }
+
+    function assembleOrAsk(heroId, gained) {
+      const isViewingPlayers = heroOwner(state.get(), heroId) === viewingPlayer(state.get())
+      for (const combination of combinationsCompletedBy(heroId, gained)) {
         if (isViewingPlayers) {
           ask(heroId, { action: 'assemble', artifact: combination })
         } else {
           rearrange((artifacts) => assembleCombination(artifacts, combination, definitions), heroId)
         }
       }
+    }
+
+    function wearBest(heroId) {
+      const hero = heroById(state.get(), heroId)
+      const best =
+        hero && wearBestArtifacts(hero, { definitions, aboard: isAboard(state.get(), heroId) })
+      if (best) {
+        emit(APP_FACT_HERO_ARTIFACTS_CHANGED, { heroId, artifacts: best.artifacts })
+        assembleOrAsk(heroId, best.putOn)
+      }
+    }
+
+    function tellQuestArtifacts({ heroId, reward }) {
+      const gained = reward?.artifacts ?? []
+      if (gained.length === 0) {
+        return
+      }
+      for (const artifactId of gained) {
+        tellScrollFound(heroId, artifactId)
+      }
+      const justPacked = heroById(state.get(), heroId).artifacts.backpack.slice(-gained.length)
+      assembleOrAsk(
+        heroId,
+        gained.filter((artifactId) => !justPacked.includes(artifactId))
+      )
     }
 
     function showCaptured(captured) {
@@ -148,10 +186,10 @@ export const registerHeroArtifactsModule = defineModule(
       }
     }
 
-    function combinationsCompletedBy(heroId, captured) {
+    function combinationsCompletedBy(heroId, gained) {
       const artifacts = heroById(state.get(), heroId)?.artifacts
       const combinations = new Set(
-        captured.map((artifactId) => combinationToAssemble(artifacts, artifactId, definitions))
+        gained.map((artifactId) => combinationToAssemble(artifacts, artifactId, definitions))
       )
       return [...combinations].filter(Boolean)
     }
@@ -278,6 +316,10 @@ export const registerHeroArtifactsModule = defineModule(
           }
         },
         {
+          type: APP_FACT_QUEST_COMPLETED,
+          handler: ({ detail }) => tellQuestArtifacts(detail)
+        },
+        {
           type: APP_FACT_TREASURE_CHEST_OPENED,
           handler: ({ detail }) => offerAfterPickUp(detail)
         },
@@ -305,6 +347,10 @@ export const registerHeroArtifactsModule = defineModule(
           type: APP_COMMAND_HERO_BACKPACK_SCROLL_REQUESTED,
           handler: ({ detail: { heroId, direction } }) =>
             rearrange((artifacts) => scrollBackpack(artifacts, direction), heroId)
+        },
+        {
+          type: APP_COMMAND_HERO_BEST_ARTIFACTS_WEAR_REQUESTED,
+          handler: ({ detail: { heroId } }) => wearBest(heroId)
         },
         {
           type: APP_COMMAND_HEROES_ARTIFACT_TAKE_REQUESTED,
@@ -357,6 +403,7 @@ export const registerHeroArtifactsModule = defineModule(
     id: 'hero-artifacts',
     phase: 'domain',
     consumes: [
+      APP_FACT_QUEST_COMPLETED,
       APP_FACT_WORLD_READY,
       APP_FACT_ARTIFACT_PICKED_UP,
       APP_FACT_BLACK_MARKET_ARTIFACT_BOUGHT,
@@ -368,6 +415,7 @@ export const registerHeroArtifactsModule = defineModule(
       APP_COMMAND_HERO_ARTIFACT_PUT_REQUESTED,
       APP_COMMAND_HERO_ARTIFACT_PUT_BACK_REQUESTED,
       APP_COMMAND_HERO_BACKPACK_SCROLL_REQUESTED,
+      APP_COMMAND_HERO_BEST_ARTIFACTS_WEAR_REQUESTED,
       APP_COMMAND_HEROES_ARTIFACT_TAKE_REQUESTED,
       APP_COMMAND_HEROES_ARTIFACT_PUT_REQUESTED,
       APP_COMMAND_HEROES_ARTIFACT_PUT_BACK_REQUESTED,

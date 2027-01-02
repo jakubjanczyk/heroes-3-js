@@ -6,6 +6,7 @@ import {
   MOVEMENT_INTERACTION_KIND_HERO_MEET,
   MOVEMENT_INTERACTION_KIND_MONSTER_COMBAT
 } from './interaction-kinds.js'
+import { getArmyStrength } from './monster-stacks.js'
 import { townGarrison } from './state/towns.js'
 import { joinGarrison } from './town-garrison.js'
 
@@ -64,9 +65,16 @@ function standingTile({ target, path }) {
   return KINDS_FOUGHT_FROM_THE_TILE_BEFORE.includes(target.kind) ? path.at(-2) : path.at(-1)
 }
 
-export function strengthInTown(decision, town) {
-  const { state, hero, definitions } = decision
-  const army = joinGarrison(hero.army, townGarrison(state, town.id)).army
+export function garrisonStrength({ state, definitions }, town) {
+  return withWalls(state, town.id, getArmyStrength(townGarrison(state, town.id), definitions))
+}
+
+export function strengthInTown(
+  { state, hero, definitions },
+  town,
+  garrison = townGarrison(state, town.id)
+) {
+  const { army } = joinGarrison(hero.army, garrison)
   return withWalls(state, town.id, heroStrength({ ...hero, army }, definitions))
 }
 

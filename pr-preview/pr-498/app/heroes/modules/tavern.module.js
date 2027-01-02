@@ -1,8 +1,8 @@
 import { isHero } from '../../../game/domain/entity-queries.js'
-import { startingArtifacts } from '../../../game/heroes/artifacts.js'
 import { canGrailBeDugUp } from '../../../game/heroes/digging.js'
 import { isTown } from '../../../game/heroes/entity-kinds.js'
 import { getHeroArmy } from '../../../game/heroes/hero-army.js'
+import { heroAsHired, refilledSpellPoints } from '../../../game/heroes/hero-for-hire.js'
 import { getHeroLuck, getHeroMorale } from '../../../game/heroes/morale-and-luck.js'
 import { fullMovementPoints } from '../../../game/heroes/movement-points.js'
 import { getHeroPrimarySkills } from '../../../game/heroes/primary-skills.js'
@@ -21,7 +21,6 @@ import {
   describeHeroForHire,
   HEROES_FOR_HIRE,
   heroPool,
-  isBackFromBattle,
   rollHeroesForHire,
   startingTownTypes,
   withHeroesWhoLeft
@@ -119,28 +118,8 @@ export const registerTavernModule = defineModule(
       })
     }
 
-    // A hero who was on the map before comes back as they left; a new one with what they start
-    // with. Only a hero straight back from a battle keeps the spell points they had left.
-    function heroAsHired(hero) {
-      const returning = hero.heroId ? heroById(state.get(), hero.heroId) : null
-      if (!returning) {
-        return {
-          ...hero,
-          secondarySkills: startingSecondarySkills(hero, definitions),
-          artifacts: startingArtifacts(hero.warMachines, definitions)
-        }
-      }
-      return { ...returning, army: hero.army, ...refilledSpellPoints(hero, returning) }
-    }
-
-    function refilledSpellPoints(offered, returning) {
-      return isBackFromBattle(offered)
-        ? {}
-        : { spellPoints: maxSpellPoints({ entity: returning, definitions }) }
-    }
-
     function describeHero(offered, slot) {
-      const hero = heroAsHired(offered)
+      const hero = heroAsHired({ state: state.get(), offered, definitions })
       return {
         slot,
         name: hero.name,
@@ -254,7 +233,9 @@ export const registerTavernModule = defineModule(
         army: hero.army,
         ...(hero.warMachines ? { warMachines: hero.warMachines } : {}),
         movementPoints: movementPointsOnHiring(hero),
-        ...(hero.heroId ? refilledSpellPoints(hero, heroById(current, hero.heroId)) : {}),
+        ...(hero.heroId
+          ? refilledSpellPoints(hero, heroById(current, hero.heroId), definitions)
+          : {}),
         cost: { ...definitions.tavern.cost },
         offer: offerHeroes({ player, kept, rumour: offer.rumour, hiredName: hero.name })
       })

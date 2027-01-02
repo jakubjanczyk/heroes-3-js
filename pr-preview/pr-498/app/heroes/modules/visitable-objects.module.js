@@ -43,7 +43,6 @@ import {
   APP_FACT_ARTIFACT_PICKED_UP,
   APP_FACT_BATTLE_STARTED,
   APP_FACT_HERO_ARMY_CHANGED,
-  APP_FACT_HERO_ARTIFACTS_CHANGED,
   APP_FACT_HERO_BATTLE_BONUS_GAINED,
   APP_FACT_HERO_BONUS_OBJECT_VISITED,
   APP_FACT_HERO_PRIMARY_SKILLS_GAINED,
@@ -204,7 +203,7 @@ export const registerVisitableObjectsModule = defineModule(
       }
     }
 
-    function handOver({ heroId, entity, player }, { cost, left }) {
+    function pay({ entity, player }, cost) {
       if (hasAny(cost)) {
         emit(APP_FACT_RESOURCES_SPENT, {
           player,
@@ -212,12 +211,6 @@ export const registerVisitableObjectsModule = defineModule(
           reason: 'mapObject.visit',
           entityId: entity.id
         })
-      }
-      if (left?.artifacts) {
-        emit(APP_FACT_HERO_ARTIFACTS_CHANGED, { heroId, artifacts: left.artifacts })
-      }
-      if (left?.army) {
-        emit(APP_FACT_HERO_ARMY_CHANGED, { heroId, army: left.army })
       }
     }
 
@@ -227,6 +220,9 @@ export const registerVisitableObjectsModule = defineModule(
       emitAll(events.filter(({ type }) => !AFTER_MESSAGE.has(type)))
       return events.filter(({ type }) => AFTER_MESSAGE.has(type))
     }
+
+    const levelUpAfter = (heroId, { experience }) =>
+      experience ? [{ type: APP_COMMAND_HERO_LEVEL_UP_REQUESTED, detail: { heroId } }] : []
 
     function giveOncePerHero({ heroId, entity, player }, { cost, gains }) {
       const afterMessage = giveGains(
@@ -242,20 +238,32 @@ export const registerVisitableObjectsModule = defineModule(
         ...(hasAny(cost) ? { cost } : {}),
         ...visitGains
       })
-      return visitGains.experience
-        ? [...afterMessage, { type: APP_COMMAND_HERO_LEVEL_UP_REQUESTED, detail: { heroId } }]
-        : afterMessage
+      return [...afterMessage, ...levelUpAfter(heroId, visitGains)]
+    }
+
+    function completeQuest({ heroId, entity, player }, { cost, completedQuest }) {
+      const { handedOver, reward } = completedQuest
+      emit(APP_FACT_QUEST_COMPLETED, {
+        entityId: entity.id,
+        entityType: entity.type,
+        heroId,
+        player,
+        ...(hasAny(cost) ? { cost } : {}),
+        ...(handedOver ? { handedOver } : {}),
+        ...(hasAny(reward) ? { reward } : {})
+      })
+      return levelUpAfter(heroId, reward)
     }
 
     // Gives the gains and returns what has to wait until the message is shown.
     function give({ heroId, entity }, result) {
-      const { cost, left, gains, visits, outcome, completesQuest, soldMap } = result
+      const { cost, gains, visits, outcome, completedQuest, soldMap } = result
       const visitor = { heroId, entity, player: heroOwner(state.get(), heroId) }
-      const isOncePerHero = visits === 'oncePerHero' && outcome !== 'refused'
-      handOver(visitor, { cost: isOncePerHero || soldMap ? {} : cost, left })
-      if (completesQuest) {
-        emit(APP_FACT_QUEST_COMPLETED, { entityId: entity.id, heroId, player: visitor.player })
+      if (completedQuest) {
+        return completeQuest(visitor, result)
       }
+      const isOncePerHero = visits === 'oncePerHero' && outcome !== 'refused'
+      pay(visitor, isOncePerHero || soldMap ? {} : cost)
       if (soldMap) {
         emit(APP_FACT_MAP_REVEALED, {
           entityId: entity.id,
@@ -522,7 +530,6 @@ export const registerVisitableObjectsModule = defineModule(
       APP_FACT_HERO_BATTLE_BONUS_GAINED,
       APP_FACT_HERO_WEEK_BONUS_GAINED,
       APP_FACT_HERO_ARMY_CHANGED,
-      APP_FACT_HERO_ARTIFACTS_CHANGED,
       APP_FACT_MOVEMENT_POINTS_CHANGED,
       APP_FACT_QUEST_COMPLETED,
       APP_FACT_RESOURCES_GAINED,

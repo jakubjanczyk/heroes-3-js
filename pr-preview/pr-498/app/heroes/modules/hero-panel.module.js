@@ -41,12 +41,14 @@ import {
   APP_FACT_HERO_PRIMARY_SKILLS_GAINED,
   APP_FACT_HERO_SECONDARY_SKILL_LEARNED,
   APP_FACT_HERO_SPELL_POINTS_RESTORED,
+  APP_FACT_QUEST_COMPLETED,
   APP_FACT_TOWN_LEFT,
   APP_FACT_TREASURE_CHEST_OPENED,
   APP_UI_FIRST_TOWN_REQUESTED,
   APP_UI_HERO_SCREEN_OPEN_REQUESTED,
   APP_UI_TOWN_SELECTED
 } from '../events.js'
+import { showHeroPortrait } from '../presentation/hero-portrait.js'
 
 const DEFAULT_HERO_NAME = 'Hero'
 
@@ -140,7 +142,7 @@ export const registerHeroPanelModule = defineModule(
       portrait.className = 'hero-list__portrait'
       portrait.dataset.entityId = heroId
       portrait.setAttribute('aria-label', name)
-      portrait.textContent = name.charAt(0)
+      showHeroPortrait(portrait, name)
       portrait.addEventListener('click', (event) => {
         event.stopPropagation()
         clickPortrait(heroId)
@@ -192,7 +194,6 @@ export const registerHeroPanelModule = defineModule(
     function renderSleep() {
       for (const [heroId, { portrait }] of itemsByHeroId) {
         const isAsleep = isHeroAsleep(state.get(), heroId)
-        portrait.dataset.asleep = String(isAsleep)
         if (isAsleep) {
           portrait.setAttribute('aria-describedby', 'hero-asleep-description')
         } else {
@@ -361,6 +362,7 @@ export const registerHeroPanelModule = defineModule(
           APP_FACT_HERO_LEVELED_UP,
           APP_FACT_HERO_PRIMARY_SKILLS_GAINED,
           APP_FACT_HERO_SECONDARY_SKILL_LEARNED,
+          APP_FACT_QUEST_COMPLETED,
           APP_FACT_TREASURE_CHEST_OPENED
         ].map((type) => ({ type, handler: renderSpellPoints })),
         {
@@ -392,6 +394,7 @@ export const registerHeroPanelModule = defineModule(
     id: 'hero-panel',
     phase: 'view',
     consumes: [
+      APP_FACT_QUEST_COMPLETED,
       APP_FACT_WORLD_READY,
       APP_FACT_ARTIFACT_PICKED_UP,
       APP_FACT_BLACK_MARKET_ARTIFACT_BOUGHT,

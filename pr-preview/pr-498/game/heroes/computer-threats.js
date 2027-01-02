@@ -105,9 +105,9 @@ export function createDangerMap({
   }
 }
 
-export function threatenedTownIds({ state, player, towns, map, routesOf, definitions, monoliths }) {
+export function dangerByTownId({ state, player, towns, map, routesOf, definitions, monoliths }) {
   const danger = createDangerMap({ state, player, map, routesOf, definitions, monoliths })(
     towns.map(({ tile }) => tile)
   )
-  return new Set(towns.filter((_, index) => danger[index] > 0).map(({ id }) => id))
+  return new Map(towns.map(({ id }, index) => [id, danger[index]]))
 }

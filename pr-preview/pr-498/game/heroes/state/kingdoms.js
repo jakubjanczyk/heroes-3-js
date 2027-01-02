@@ -35,6 +35,11 @@ function payForSurrender(kingdoms, { player, cost, paidTo }) {
   return cost ? changeResources(payForPurchase(kingdoms, { player, cost }), paidTo, cost) : kingdoms
 }
 
+function payForQuest(kingdoms, { player, cost, reward }) {
+  const paid = payForPurchase(kingdoms, { player, cost })
+  return reward?.resources ? changeResources(paid, player, reward.resources) : paid
+}
+
 // Resources found before facts named the hero who found them were the red player's.
 function finderOf(previousState, heroId) {
   return heroOwner(previousState, heroId) ?? DEFAULT_PLAYER
@@ -134,6 +139,7 @@ export const kingdomsSlice = {
     'fact.map.revealed': payForPurchase,
     'fact.hero.hired': payForPurchase,
     'fact.entity.removed': payForPurchase,
+    'fact.quest.completed': payForQuest,
     'fact.battle.finished': payForSurrender,
     'fact.turn.ended': payIncome
   }
