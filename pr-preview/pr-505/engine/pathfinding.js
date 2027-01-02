@@ -147,7 +147,8 @@ function stepTo(current, next, { order, getStepCost }) {
 // `canLeave`. `canEndOn(tile)` says whether a route may end on `tile` (by default a passable one);
 // `canPass(tile, routeCost)` says whether a route may go through `tile` (by default a
 // passable tile `isBlocked` doesn't block); `canLeave(from, to, routeCost)` whether a route that
-// got to `from` may go on to `to`.
+// got to `from` may go on to `to`. Set fixedStepCosts only when costs and permitted
+// steps are independent of the cost so far.
 export function findPath({
   fromTile,
   toTile,
@@ -155,6 +156,7 @@ export function findPath({
   canEndOn = map.isPassable,
   isBlocked = () => false,
   canPass = (tile) => map.isPassable(tile) && !isBlocked(tile),
+  fixedStepCosts = false,
   getStepCost = () => 1,
   canLeave = () => true
 }) {
@@ -176,6 +178,7 @@ export function findPath({
     toTile,
     map,
     canPass,
+    fixedStepCosts,
     getStepCost,
     canLeave,
     isTarget: (tile) => sameTile(tile, toTile),
@@ -268,6 +271,15 @@ function expandFrom(current, search) {
   }
 }
 
+// Equal-cost arrivals from different directions can still save a turn.
+function reachedMoreCheaply(expandedCosts, current) {
+  if (!expandedCosts) return false
+  const key = tileKey(current.tile)
+  if (expandedCosts.get(key) < current.cost) return true
+  expandedCosts.set(key, current.cost)
+  return false
+}
+
 // Searches outwards from `starts`, calling `onTargetReached(path)` with the cheapest route to each
 // tile `isTarget` names, until it returns true or nothing is left to search. A target is only
 // gone through when `canPass` lets a route through it.
@@ -299,8 +311,10 @@ function searchRoute({
     heapPush(search.frontier, startState, toTile)
   }
 
+  const expandedCosts = rules.fixedStepCosts ? new Map() : null
   while (search.frontier.length > 0) {
     const current = heapPop(search.frontier, toTile)
+    if (reachedMoreCheaply(expandedCosts, current)) continue
     const isReachedTarget = rules.isTarget(current.tile)
     if (isReachedTarget && onTargetReached(reconstructPath(search.cameFrom, current))) {
       return

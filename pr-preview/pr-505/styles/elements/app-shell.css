@@ -55,6 +55,13 @@
   }
 }
 
+/* Cursor changes here don't cascade through the map artwork. */
+.map-input {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+
 .world {
   position: absolute;
   inset: 0;
