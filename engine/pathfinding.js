@@ -268,6 +268,8 @@ function isStaleState(state, tileIdx, cost, turns, ctx) {
   )
 }
 
+const UNSET_STATE = -2147483648
+
 function createSearchContext({ starts, map, canPass, getStepCost, canLeave, toTile }) {
   const { width, height } = map
   const tileCount = width * height
@@ -291,19 +293,31 @@ function createSearchContext({ starts, map, canPass, getStepCost, canLeave, toTi
     canLeave,
     targetIndex: toTile ? tileIndex(toTile, width) : -1,
     toTile,
+    tileFirstState: new Int32Array(tileCount).fill(UNSET_STATE),
     tileBestCost: new Float64Array(tileCount).fill(Number.POSITIVE_INFINITY),
     tileBestTurns: new Int32Array(tileCount),
     bestCost: new Float64Array(stateCount).fill(Number.POSITIVE_INFINITY),
     bestTurns: new Int32Array(stateCount),
+    statePopOrder: new Int32Array(stateCount).fill(-1),
+    startPopOrder: new Int32Array(starts.length).fill(-1),
     cameFrom: new Int32Array(stateCount).fill(-1),
     heap,
     nextOrder
   }
 }
 
+function recordPopOrder(ctx, state, isStart, popSeq) {
+  if (isStart) {
+    ctx.startPopOrder[-state - 1] = popSeq
+  } else {
+    ctx.statePopOrder[state] = popSeq
+  }
+}
+
 function runSearch({ starts, map, canPass, getStepCost, canLeave, maxCost, toTile = null }) {
   const ctx = createSearchContext({ starts, map, canPass, getStepCost, canLeave, toTile })
   const current = { state: 0, tileIdx: 0, dir: -1, cost: 0, turns: 0 }
+  let popSeq = 0
 
   while (ctx.heap.size > 0) {
     const popped = ctx.heap.pop()
@@ -318,7 +332,12 @@ function runSearch({ starts, map, canPass, getStepCost, canLeave, maxCost, toTil
     if (!isStart && isStaleState(popped.state, tileIdx, popped.cost, popped.turns, ctx)) {
       continue
     }
+    if (ctx.tileFirstState[tileIdx] === UNSET_STATE) {
+      ctx.tileFirstState[tileIdx] = popped.state
+    }
     if (popped.cost <= maxCost) {
+      recordPopOrder(ctx, popped.state, isStart, popSeq)
+      popSeq += 1
       current.state = popped.state
       current.tileIdx = tileIdx
       current.dir = isStart ? -1 : popped.state & 7
@@ -331,19 +350,29 @@ function runSearch({ starts, map, canPass, getStepCost, canLeave, maxCost, toTil
   return { ...ctx, reachedState: null }
 }
 
-function findOptimalDirAtTile(bestCost, bestTurns, uIdx, tCost, tTurns, preferredDir) {
+function findOptimalDirAtTile(tree, uIdx, tCost, tTurns, preferredDir) {
+  const { bestCost, bestTurns, statePopOrder } = tree
   const base = uIdx << 3
   const preferred = base | preferredDir
-  if (bestCost[preferred] === tCost && bestTurns[preferred] === tTurns) {
-    return { state: preferred, addedTurns: 0 }
+  if (
+    bestCost[preferred] === tCost &&
+    bestTurns[preferred] === tTurns &&
+    statePopOrder[preferred] >= 0
+  ) {
+    return { state: preferred, addedTurns: 0, popOrder: statePopOrder[preferred] }
   }
+  let bestMatch = null
   for (let dir = 0; dir < 8; dir += 1) {
     const state = base | dir
-    if (bestCost[state] === tCost && bestTurns[state] === tTurns) {
-      return { state, addedTurns: 1 }
+    const popOrder = statePopOrder[state]
+    if (bestCost[state] !== tCost || bestTurns[state] !== tTurns || popOrder < 0) {
+      continue
+    }
+    if (!bestMatch || popOrder < bestMatch.popOrder) {
+      bestMatch = { state, addedTurns: 1, popOrder }
     }
   }
-  return null
+  return bestMatch
 }
 
 function buildStartIndexByTile(starts, width, tileCount) {
@@ -358,21 +387,36 @@ function buildStartIndexByTile(starts, width, tileCount) {
   return byTile
 }
 
-function isBetterCandidate(cost, turns, best) {
-  return cost < best.cost || (cost === best.cost && turns < best.turns)
+function isBetterCandidate(cost, turns, popOrder, dir, best) {
+  if (cost !== best.cost) {
+    return cost < best.cost
+  }
+  if (turns !== best.turns) {
+    return turns < best.turns
+  }
+  if (popOrder !== best.popOrder) {
+    return popOrder < best.popOrder
+  }
+  return dir < best.dir
 }
 
-function considerStartNeighbor(sIdx, uTile, toTile, tree, canLeaveTarget, best) {
+function considerStartNeighbor(sIdx, stepDir, uTile, toTile, tree, canLeaveTarget, best) {
   const startCost = tree.starts[sIdx].cost
-  if (startCost > tree.maxCost) {
+  const popOrder = tree.startPopOrder[sIdx]
+  if (startCost > tree.maxCost || popOrder < 0) {
     return
   }
   const nextCost = startCost + tree.getStepCost(uTile, toTile, startCost)
-  if (isBetterCandidate(nextCost, 0, best) && canLeaveTarget(uTile, toTile, nextCost)) {
+  if (
+    isBetterCandidate(nextCost, 0, popOrder, stepDir, best) &&
+    canLeaveTarget(uTile, toTile, nextCost)
+  ) {
     best.kind = 'step'
     best.state = -(sIdx + 1)
     best.cost = nextCost
     best.turns = 0
+    best.popOrder = popOrder
+    best.dir = stepDir
   }
 }
 
@@ -383,20 +427,25 @@ function considerTreeNeighbor(uIdx, stepDir, uTile, toTile, tree, canLeaveTarget
   }
   const tTurns = tree.tileBestTurns[uIdx]
   const nextCost = tCost + tree.getStepCost(uTile, toTile, tCost)
-  if (nextCost > best.cost || (nextCost === best.cost && tTurns >= best.turns)) {
+  if (nextCost > best.cost || (nextCost === best.cost && tTurns > best.turns)) {
     return
   }
 
-  const match = findOptimalDirAtTile(tree.bestCost, tree.bestTurns, uIdx, tCost, tTurns, stepDir)
+  const match = findOptimalDirAtTile(tree, uIdx, tCost, tTurns, stepDir)
   if (!match) {
     return
   }
   const nextTurns = tTurns + match.addedTurns
-  if (isBetterCandidate(nextCost, nextTurns, best) && canLeaveTarget(uTile, toTile, nextCost)) {
+  if (
+    isBetterCandidate(nextCost, nextTurns, match.popOrder, stepDir, best) &&
+    canLeaveTarget(uTile, toTile, nextCost)
+  ) {
     best.kind = 'step'
     best.state = match.state
     best.cost = nextCost
     best.turns = nextTurns
+    best.popOrder = match.popOrder
+    best.dir = stepDir
   }
 }
 
@@ -407,7 +456,9 @@ function findBestArrival(toTile, tree, canLeaveTarget) {
     kind: null,
     state: null,
     cost: Number.POSITIVE_INFINITY,
-    turns: Number.POSITIVE_INFINITY
+    turns: Number.POSITIVE_INFINITY,
+    popOrder: Number.POSITIVE_INFINITY,
+    dir: Number.POSITIVE_INFINITY
   }
 
   const ownStartIdx = startIndexByTile[toIdx]
@@ -416,6 +467,8 @@ function findBestArrival(toTile, tree, canLeaveTarget) {
     best.state = -(ownStartIdx + 1)
     best.cost = starts[ownStartIdx].cost
     best.turns = 0
+    best.popOrder = -1
+    best.dir = -1
     if (best.cost === 0) {
       return best
     }
@@ -431,7 +484,7 @@ function findBestArrival(toTile, tree, canLeaveTarget) {
     const uTile = tileGrid[uIdx]
     const sIdx = startIndexByTile[uIdx]
     if (sIdx >= 0) {
-      considerStartNeighbor(sIdx, uTile, toTile, tree, canLeaveTarget, best)
+      considerStartNeighbor(sIdx, stepDir, uTile, toTile, tree, canLeaveTarget, best)
     }
     considerTreeNeighbor(uIdx, stepDir, uTile, toTile, tree, canLeaveTarget, best)
   }
@@ -482,6 +535,12 @@ export function buildRouteTree({
       const isStart = startIndexByTile[toIdx] >= 0
       if (!isStart && !canEndOn(toTile)) {
         return null
+      }
+      const firstState = tree.tileFirstState[toIdx]
+      if (canLeaveTarget === canLeave && firstState !== UNSET_STATE) {
+        return firstState < 0
+          ? [{ x: toTile.x, y: toTile.y }]
+          : reconstructPathFromState(tree.cameFrom, firstState, startsOnMap, tree.tileGrid)
       }
       const arrival = findBestArrival(toTile, tree, canLeaveTarget)
       if (!arrival) {
