@@ -16,6 +16,7 @@ import { createHeroRoutes } from '../../../game/systems/hero-routes.js'
 import {
   APP_FACT_ENTITY_REMOVED,
   APP_FACT_HERO_MOVED,
+  APP_FACT_MOVE_FINISHED,
   APP_FACT_MOVEMENT_POINTS_CHANGED,
   APP_FACT_WORLD_READY,
   APP_UI_HERO_SELECTED,
@@ -39,7 +40,7 @@ import { createMapObjects } from '../map-objects.js'
 // It plans the route to the tile itself rather than asking the movement module, so moving the
 // mouse over the map puts nothing on the bus but `ui.tile.hovered`.
 export const registerAdventureCursorModule = defineModule(
-  ({ env, config, state }) => {
+  ({ env, config, state, screen }) => {
     const viewport = env.document.querySelector('.viewport')
     const mapObjects = createMapObjects(state)
     const heroRoutes = createHeroRoutes({
@@ -142,6 +143,9 @@ export const registerAdventureCursorModule = defineModule(
         showCursor(ADVENTURE_CURSOR.ARROW)
         return
       }
+      if (screen?.isHeroWalking?.()) {
+        return
+      }
 
       const current = state.get()
       const cache = ensureCursorCache(current)
@@ -220,6 +224,10 @@ export const registerAdventureCursorModule = defineModule(
           handler: () => updateCursor()
         },
         {
+          type: APP_FACT_MOVE_FINISHED,
+          handler: () => updateCursor()
+        },
+        {
           type: APP_FACT_ENTITY_REMOVED,
           handler: () => updateCursor()
         },
@@ -290,6 +298,7 @@ export const registerAdventureCursorModule = defineModule(
     consumes: [
       APP_FACT_WORLD_READY,
       APP_FACT_HERO_MOVED,
+      APP_FACT_MOVE_FINISHED,
       APP_FACT_ENTITY_REMOVED,
       APP_FACT_GARRISON_CAPTURED,
       APP_FACT_SHIPYARD_FLAGGED,

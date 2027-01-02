@@ -237,8 +237,16 @@ export const registerHeroPanelModule = defineModule(
     }
 
     function fillBar(bar, { value, max }, fillProperty) {
-      bar.setAttribute('aria-valuenow', String(value))
-      bar.setAttribute('aria-valuemax', String(max))
+      const nextValue = String(value)
+      const nextMax = String(max)
+      if (
+        bar.getAttribute('aria-valuenow') === nextValue &&
+        bar.getAttribute('aria-valuemax') === nextMax
+      ) {
+        return
+      }
+      bar.setAttribute('aria-valuenow', nextValue)
+      bar.setAttribute('aria-valuemax', nextMax)
       bar.style.setProperty(fillProperty, `${max > 0 ? Math.min(100, (value / max) * 100) : 0}%`)
     }
 

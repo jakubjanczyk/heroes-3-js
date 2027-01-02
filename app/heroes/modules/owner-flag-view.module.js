@@ -60,8 +60,15 @@ export const registerOwnerFlagViewModule = defineModule(
       return ownedBoats
     }
 
+    let lastBoatFlagsKey = null
+
     function syncBoatFlags(current) {
       const ownedBoats = collectOwnedBoats(current)
+      const nextKey = [...ownedBoats.entries()].map(([id, player]) => `${id}:${player}`).join(',')
+      if (nextKey === lastBoatFlagsKey) {
+        return
+      }
+      lastBoatFlagsKey = nextKey
       for (const [boatId, player] of ownedBoats) {
         showFlagOn(boatId, player)
       }
@@ -101,6 +108,7 @@ export const registerOwnerFlagViewModule = defineModule(
 
     // The map draws its objects again when a hero or a monster comes onto it, so every flag is put back each time.
     function showAllFlags() {
+      lastBoatFlagsKey = null
       const current = state.get()
       const allOwnedIds = new Set()
       for (const player of playerColors(current)) {

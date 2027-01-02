@@ -84,7 +84,10 @@ export const registerEntityViewModule = defineModule(
 
       element.dataset.tileX = String(tile.x)
       element.dataset.tileY = String(tile.y)
-      element.style.transition = isReplaying() || teleported ? 'none' : ''
+      const nextTransition = isReplaying() || teleported ? 'none' : ''
+      if (element.style.transition !== nextTransition) {
+        element.style.transition = nextTransition
+      }
       const style = getEntityStyle({ entity, map })
       const offsetX = Number(style?.offsetX)
       const offsetY = Number(style?.offsetY)
@@ -99,13 +102,19 @@ export const registerEntityViewModule = defineModule(
       const current = state.get()
       if (heroId) {
         const element = findMovingElement(heroId)
-        element?.classList.toggle('entity--in-boat', isAboard(current, heroId))
+        const aboard = isAboard(current, heroId)
+        if (element && element.classList.contains('entity--in-boat') !== aboard) {
+          element.classList.toggle('entity--in-boat', aboard)
+        }
         return
       }
       for (const element of entityLayer?.querySelectorAll?.('.entity--hero') ?? []) {
         const id = element.dataset.entityId
         movingElementsById.set(id, element)
-        element.classList.toggle('entity--in-boat', isAboard(current, id))
+        const aboard = isAboard(current, id)
+        if (element.classList.contains('entity--in-boat') !== aboard) {
+          element.classList.toggle('entity--in-boat', aboard)
+        }
       }
     }
 
