@@ -334,6 +334,7 @@ export const registerMinimapViewModule = defineModule(
 
     let lastViewportWidthPct = ''
     let lastViewportHeightPct = ''
+    let lastViewportBoxKey = ''
 
     function setViewportSize(widthPct, heightPct) {
       if (widthPct !== lastViewportWidthPct) {
@@ -359,6 +360,7 @@ export const registerMinimapViewModule = defineModule(
       const mapPixelHeight = map.height * map.tileHeight
 
       if (mapPixelWidth <= 0 || mapPixelHeight <= 0 || viewportWidth <= 0 || viewportHeight <= 0) {
+        lastViewportBoxKey = ''
         setViewportSize('0%', '0%')
         return
       }
@@ -367,6 +369,11 @@ export const registerMinimapViewModule = defineModule(
       const maxVisibleY = Math.max(0, mapPixelHeight - viewportHeight)
       const visibleStartX = clamp(-offsetX, 0, maxVisibleX)
       const visibleStartY = clamp(-offsetY, 0, maxVisibleY)
+      const boxKey = `${visibleStartX},${visibleStartY},${viewportWidth},${viewportHeight},${mapPixelWidth},${mapPixelHeight}`
+      if (boxKey === lastViewportBoxKey) {
+        return
+      }
+      lastViewportBoxKey = boxKey
 
       setViewportSize(
         `${clamp((viewportWidth / mapPixelWidth) * 100, 0, 100)}%`,
@@ -455,6 +462,9 @@ export const registerMinimapViewModule = defineModule(
               setStyleVar(minimapMap, '--minimap-map-height', String(map.height))
             }
 
+            lastViewportWidthPct = ''
+            lastViewportHeightPct = ''
+            lastViewportBoxKey = ''
             renderExploration()
             renderHeroes()
             updateViewportBox(lastCameraUpdate)

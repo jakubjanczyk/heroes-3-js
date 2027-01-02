@@ -24,6 +24,7 @@ import { createDangerMap } from './computer-threats.js'
 import { bestTripOverWater } from './computer-water-walk.js'
 import {
   byScore,
+  garrisonStrength,
   isSafeAt,
   reachableByCost,
   reachesToday,
@@ -273,10 +274,6 @@ function ownTownsOf(state, targets, player) {
     (target) =>
       target.kind === MOVEMENT_INTERACTION_KIND_TOWN_VISIT && townOwner(state, target.id) === player
   )
-}
-
-function garrisonStrength({ state, definitions }, town) {
-  return withWalls(state, town.id, getArmyStrength(townGarrison(state, town.id), definitions))
 }
 
 function movesTo(nearest) {

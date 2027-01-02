@@ -34,6 +34,7 @@
   min-inline-size: 0;
   min-block-size: 0;
   overflow: clip;
+  contain: layout style paint;
   background: black;
   isolation: isolate;
   /* A long press opens the info popup, not the browser's callout or a text selection. */

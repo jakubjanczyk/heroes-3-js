@@ -11,6 +11,9 @@ export const registerWorldViewModule = defineModule(
   ({ env }) => {
     const worldElement = env.document?.querySelector?.('.world')
 
+    let lastTransform = ''
+    let lastFollowHero = null
+
     return {
       subscriptions: [
         {
@@ -41,7 +44,8 @@ export const registerWorldViewModule = defineModule(
             }
 
             const followHero = event.detail?.followHero
-            if (typeof followHero === 'boolean') {
+            if (typeof followHero === 'boolean' && followHero !== lastFollowHero) {
+              lastFollowHero = followHero
               worldElement.dataset.followHero = String(followHero)
             }
 
@@ -65,7 +69,11 @@ export const registerWorldViewModule = defineModule(
               return
             }
 
-            worldElement.style.transform = `translate(${x}px, ${y}px)`
+            const nextTransform = `translate(${x}px, ${y}px)`
+            if (nextTransform !== lastTransform) {
+              lastTransform = nextTransform
+              worldElement.style.transform = nextTransform
+            }
           }
         }
       ]
