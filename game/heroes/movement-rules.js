@@ -36,7 +36,7 @@ function terrainCost(map, tile, terrainDiscount, nativeTerrain) {
   return Math.max(DEFAULT_TERRAIN_MOVEMENT_COST, cost - terrainDiscount)
 }
 
-function walkingStepCost({ map, from, to, terrainDiscount, nativeTerrain }) {
+function walkingStepCost({ map, from, to, terrainDiscount = 0, nativeTerrain = null }) {
   const fromRoad = map.getRoadType(from)
   return fromRoad && map.getRoadType(to)
     ? fromRoad.movementCost
@@ -44,10 +44,11 @@ function walkingStepCost({ map, from, to, terrainDiscount, nativeTerrain }) {
 }
 
 function straightStepCost(step) {
-  const { map, from, flight, waterWalk, canLand } = step
+  const { map, from, flight = null, waterWalk = null } = step
   if (!flight && !waterWalk) {
     return walkingStepCost(step)
   }
+  const canLand = step.canLand ?? map.isPassable
   const isOnLand = canLand(from)
   const isOverWater = !isOnLand && map.getTerrainType(from)?.isWater === true
   const crossingCosts = [flight, isOverWater ? waterWalk : null]
@@ -70,19 +71,8 @@ function isDiagonalStep(from, to) {
 }
 
 function stepCost(step) {
-  const { map, from, to, flight = null, waterWalk = null, canLand = map.isPassable } = step
-  const { terrainDiscount = 0, nativeTerrain = null } = step
-  const straightCost = straightStepCost({
-    map,
-    from,
-    to,
-    flight,
-    waterWalk,
-    canLand,
-    terrainDiscount,
-    nativeTerrain
-  })
-  return isDiagonalStep(from, to) ? Math.floor(straightCost * Math.SQRT2) : straightCost
+  const straightCost = straightStepCost(step)
+  return isDiagonalStep(step.from, step.to) ? Math.floor(straightCost * Math.SQRT2) : straightCost
 }
 
 function chargeSteps(steps) {

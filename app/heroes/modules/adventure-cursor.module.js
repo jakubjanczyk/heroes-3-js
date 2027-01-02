@@ -16,6 +16,7 @@ import { createHeroRoutes } from '../../../game/systems/hero-routes.js'
 import {
   APP_FACT_ENTITY_REMOVED,
   APP_FACT_HERO_MOVED,
+  APP_FACT_MOVE_FINISHED,
   APP_FACT_MOVEMENT_POINTS_CHANGED,
   APP_FACT_WORLD_READY,
   APP_UI_HERO_SELECTED,
@@ -39,7 +40,7 @@ import { createMapObjects } from '../map-objects.js'
 // It plans the route to the tile itself rather than asking the movement module, so moving the
 // mouse over the map puts nothing on the bus but `ui.tile.hovered`.
 export const registerAdventureCursorModule = defineModule(
-  ({ env, config, state }) => {
+  ({ env, config, state, screen }) => {
     const viewport = env.document.querySelector('.viewport')
     const mapObjects = createMapObjects(state)
     const heroRoutes = createHeroRoutes({
@@ -56,6 +57,24 @@ export const registerAdventureCursorModule = defineModule(
     let isTownSelected = false
     let definitions = {}
     let aim = null
+    let cursorCache = new Map()
+    let cursorCacheState = null
+    let cursorCacheTownSelected = false
+    let cursorCacheAim = null
+
+    function ensureCursorCache(current) {
+      if (
+        cursorCacheState !== current ||
+        cursorCacheTownSelected !== isTownSelected ||
+        cursorCacheAim !== aim
+      ) {
+        cursorCache = new Map()
+        cursorCacheState = current
+        cursorCacheTownSelected = isTownSelected
+        cursorCacheAim = aim
+      }
+      return cursorCache
+    }
 
     function aimCursor() {
       const hero = heroById(state.get(), aim.heroId)
@@ -77,7 +96,10 @@ export const registerAdventureCursorModule = defineModule(
     }
 
     function render() {
-      viewport.dataset.cursor = scrollDirection ? getScrollCursor(scrollDirection) : tileCursor
+      const next = scrollDirection ? getScrollCursor(scrollDirection) : tileCursor
+      if (viewport.dataset.cursor !== next) {
+        viewport.dataset.cursor = next
+      }
     }
 
     function isOwnHero(entity) {
@@ -94,31 +116,49 @@ export const registerAdventureCursorModule = defineModule(
       )
     }
 
-    function updateCursor() {
-      if (aim && hoveredTile) {
-        showCursor(aimCursor())
-        return
+    function computeHoveredCursor(current) {
+      if (aim) {
+        return aimCursor()
       }
-      if (!hoveredTile || !isTileExplored(state.get(), viewingPlayer(state.get()), hoveredTile)) {
-        showCursor(ADVENTURE_CURSOR.ARROW)
-        return
+      if (!isTileExplored(current, viewingPlayer(current), hoveredTile)) {
+        return ADVENTURE_CURSOR.ARROW
       }
 
       const entity = mapObjects.getEntityAt(hoveredTile)
       if (isOwnHero(entity) && (isTownSelected || entity.id === heroRoutes.getHero()?.id)) {
-        showCursor(getAdventureCursor({ entity, isSelectedHero: true }))
-        return
+        return getAdventureCursor({ entity, isSelectedHero: true })
       }
       if (opensTown(entity)) {
-        showCursor(ADVENTURE_CURSOR.CASTLE)
-        return
+        return ADVENTURE_CURSOR.CASTLE
       }
       if (isTownSelected) {
+        return ADVENTURE_CURSOR.ARROW
+      }
+
+      return cursorForRoute(entity)
+    }
+
+    function updateCursor() {
+      if (!hoveredTile || !map) {
         showCursor(ADVENTURE_CURSOR.ARROW)
         return
       }
+      if (screen?.isHeroWalking?.()) {
+        return
+      }
 
-      showCursorForRoute()
+      const current = state.get()
+      const cache = ensureCursorCache(current)
+      const tileIdx = hoveredTile.y * map.width + hoveredTile.x
+      const cached = cache.get(tileIdx)
+      if (cached !== undefined) {
+        showCursor(cached)
+        return
+      }
+
+      const next = computeHoveredCursor(current)
+      cache.set(tileIdx, next)
+      showCursor(next)
     }
 
     function hasGarrisonToFight(entity) {
@@ -144,23 +184,20 @@ export const registerAdventureCursorModule = defineModule(
         : null
     }
 
-    function showCursorForRoute() {
+    function cursorForRoute(entity) {
       const path = routePlanner.planRoute(hoveredTile)
       const pathToBattle = path ? routePlanner.getPathToBattle(path) : null
       const travelDays = path
         ? heroRoutes.travelDays(pathToBattle ?? path, config.maxMovementPoints)
         : null
-      const entity = mapObjects.getEntityAt(hoveredTile)
-      showCursor(
-        getAdventureCursor({
-          entity,
-          travelDays,
-          attacks: Boolean(pathToBattle) || hasGarrisonToFight(entity),
-          isOwnHero: isOwnHero(entity),
-          isOwnShipyard: isOwnShipyard(entity),
-          boatAction: boatActionOn(hoveredTile)
-        })
-      )
+      return getAdventureCursor({
+        entity,
+        travelDays,
+        attacks: Boolean(pathToBattle) || hasGarrisonToFight(entity),
+        isOwnHero: isOwnHero(entity),
+        isOwnShipyard: isOwnShipyard(entity),
+        boatAction: boatActionOn(hoveredTile)
+      })
     }
 
     return {
@@ -174,6 +211,8 @@ export const registerAdventureCursorModule = defineModule(
             definitions = event.detail.definitions ?? {}
             aim = null
             isTownSelected = false
+            cursorCache = new Map()
+            cursorCacheState = null
             map = event.detail.map
             hoveredTile = null
             scrollDirection = null
@@ -182,6 +221,10 @@ export const registerAdventureCursorModule = defineModule(
         },
         {
           type: APP_FACT_HERO_MOVED,
+          handler: () => updateCursor()
+        },
+        {
+          type: APP_FACT_MOVE_FINISHED,
           handler: () => updateCursor()
         },
         {
@@ -255,6 +298,7 @@ export const registerAdventureCursorModule = defineModule(
     consumes: [
       APP_FACT_WORLD_READY,
       APP_FACT_HERO_MOVED,
+      APP_FACT_MOVE_FINISHED,
       APP_FACT_ENTITY_REMOVED,
       APP_FACT_GARRISON_CAPTURED,
       APP_FACT_SHIPYARD_FLAGGED,

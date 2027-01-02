@@ -965,6 +965,7 @@
   block-size: 1.5rem;
   padding-inline: var(--space-sm);
   overflow: hidden;
+  contain: strict;
   background: linear-gradient(180deg, #1a1d26, #0b0d12);
   font-size: var(--font-size-sm);
   line-height: 1.5rem;

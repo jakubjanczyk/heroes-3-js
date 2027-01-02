@@ -1,4 +1,12 @@
-export function createEntityBehaviors(behaviors = []) {
+const EMPTY_BEHAVIORS = Object.freeze([])
+const entityBehaviorsCache = new WeakMap()
+
+export function createEntityBehaviors(behaviors = EMPTY_BEHAVIORS) {
+  const cached =
+    behaviors && typeof behaviors === 'object' ? entityBehaviorsCache.get(behaviors) : null
+  if (cached) {
+    return cached
+  }
   const behaviorByKind = new Map(behaviors.map((behavior) => [behavior.kind, behavior]))
 
   function getArrivalInteraction(entity) {
@@ -69,7 +77,7 @@ export function createEntityBehaviors(behaviors = []) {
     return interaction.resolveArrivalOutcome({ entity, definitions, tile, state, heroId, random })
   }
 
-  return Object.freeze({
+  const resolved = Object.freeze({
     entersTarget,
     getArrivalInteraction,
     getEntranceOffsets,
@@ -84,4 +92,8 @@ export function createEntityBehaviors(behaviors = []) {
     resolveArrivalOutcome,
     stopsWalk
   })
+  if (behaviors && typeof behaviors === 'object') {
+    entityBehaviorsCache.set(behaviors, resolved)
+  }
+  return resolved
 }

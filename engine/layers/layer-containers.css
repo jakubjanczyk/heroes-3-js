@@ -8,6 +8,21 @@
   contain: layout style;
 }
 
+.terrain-layer,
+.entity-layer,
+.fog-layer,
+.effects-layer {
+  will-change: transform;
+}
+
+.terrain-layer,
+.hole-layer,
+.entity-layer,
+.fog-layer {
+  pointer-events: none;
+  cursor: default;
+}
+
 .terrain-layer {
   z-index: var(--z-layer-terrain);
   overflow: visible;
@@ -15,7 +30,6 @@
 
 .hole-layer {
   z-index: var(--z-layer-terrain);
-  pointer-events: none;
 }
 
 .entity-layer {
@@ -24,7 +38,6 @@
 
 .fog-layer {
   z-index: var(--z-layer-fog);
-  pointer-events: none;
 }
 
 .effects-layer {

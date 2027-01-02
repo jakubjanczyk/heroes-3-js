@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest'
 
 import { createMap } from './map.js'
-import { findPath, findPaths } from './pathfinding.js'
+import { buildRouteTree, findPath, findPaths } from './pathfinding.js'
 
 describe('pathfinding', () => {
   test('returns direct path for adjacent passable tile', () => {
@@ -335,5 +335,53 @@ describe('pathfinding to several tiles at once', () => {
 
     expect(nearCostlyStart[0]).toEqual(COSTLY_START.tile)
     expect(nearCheapStart[0]).toEqual(CHEAP_START.tile)
+  })
+})
+
+describe('reusable route tree', () => {
+  const map = createMap({
+    width: 5,
+    height: 3,
+    tiles: [0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0]
+  })
+  const fromTile = { x: 0, y: 1 }
+
+  test('looks up optimal routes to passable, occupied, and unreachable tiles from one tree', () => {
+    const occupied = { x: 4, y: 1 }
+    const isBlocked = (tile) => tile.x === occupied.x && tile.y === occupied.y
+    const tree = buildRouteTree({ fromTile, map, isBlocked })
+
+    const toOpen = tree.pathTo({ x: 3, y: 0 })
+    const toOccupied = tree.pathTo(occupied)
+    const toWall = tree.pathTo({ x: 2, y: 0 })
+
+    expect(toOpen).toHaveLength(
+      findPath({ fromTile, toTile: { x: 3, y: 0 }, map, isBlocked }).length
+    )
+    expect(toOccupied).toHaveLength(findPath({ fromTile, toTile: occupied, map, isBlocked }).length)
+    expect(toWall).toBe(null)
+  })
+
+  test('applies target-specific leave rules without rebuilding the tree', () => {
+    const guarded = { x: 1, y: 1 }
+    const target = { x: 2, y: 1 }
+    const beyond = { x: 3, y: 1 }
+    const corridor = createMap({ width: 4, height: 1, tiles: [0, 0, 0, 0] })
+    const isGuarded = (tile) => tile.x === guarded.x && tile.y === 0
+    const tree = buildRouteTree({
+      fromTile: { x: 0, y: 0 },
+      map: corridor,
+      canLeave: (from) => !isGuarded(from)
+    })
+
+    const pastGuarded = tree.pathTo({ x: beyond.x, y: 0 })
+    const visitingTarget = tree.pathTo({ x: target.x, y: 0 }, { canLeave: () => true })
+
+    expect(pastGuarded).toBe(null)
+    expect(visitingTarget).toEqual([
+      { x: 0, y: 0 },
+      { x: 1, y: 0 },
+      { x: 2, y: 0 }
+    ])
   })
 })
