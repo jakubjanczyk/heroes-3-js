@@ -20,6 +20,7 @@ import {
   APP_UI_RESTART_REQUESTED,
   APP_UI_SAVED_GAMES_OPENED
 } from '../events.js'
+import { renderSpeedIcon } from '../presentation/speed-icon.js'
 
 const RESTART_QUESTION = 'Are you sure you want to restart? (Your current game will be lost)'
 const RESTART_SUBJECT = 'restart-scenario'
@@ -128,6 +129,14 @@ export const registerSystemOptionsModule = defineModule(
       return { element, render }
     }
 
+    function createSpeedButton(speed, onPick) {
+      const button = createButton('', () => onPick(speed))
+      button.setAttribute('aria-label', SPEED_LABELS[speed])
+      button.title = SPEED_LABELS[speed]
+      button.append(renderSpeedIcon(env.document, speed))
+      return button
+    }
+
     function createSpeedRow({ name, className, options, readPicked, onPick }) {
       const element = env.document.createElement('div')
       element.className = `speed-row ${className}`
@@ -135,15 +144,17 @@ export const registerSystemOptionsModule = defineModule(
       element.setAttribute('aria-label', name)
       const title = env.document.createElement('span')
       title.textContent = name
-      const buttons = options.map((speed) => createButton(SPEED_LABELS[speed], () => onPick(speed)))
+      const picked = env.document.createElement('span')
+      const buttons = options.map((speed) => createSpeedButton(speed, onPick))
       const bar = env.document.createElement('div')
       bar.className = 'speed-row__buttons'
       bar.append(...buttons)
-      element.append(title, bar)
+      element.append(title, picked, bar)
 
       function render() {
+        picked.textContent = SPEED_LABELS[readPicked()]
         for (const [index, speed] of options.entries()) {
-          renderToggleButton(buttons[index], SPEED_LABELS[speed], speed === readPicked())
+          buttons[index].setAttribute('aria-pressed', String(speed === readPicked()))
         }
       }
 

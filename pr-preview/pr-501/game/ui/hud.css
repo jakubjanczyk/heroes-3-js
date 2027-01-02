@@ -1198,13 +1198,37 @@
 
 .speed-row {
   display: grid;
+  grid-template-columns: 1fr auto;
   gap: var(--space-xs);
   color: var(--hud-text-gold);
 
   & .speed-row__buttons {
+    grid-column: 1 / -1;
     display: grid;
     grid-auto-flow: column;
     grid-auto-columns: 1fr;
+  }
+
+  & .system-options__button {
+    display: grid;
+    place-items: center;
+    padding: 0.25rem;
+  }
+
+  & .speed-icon {
+    block-size: 1.75rem;
+  }
+
+  & .speed-icon__body {
+    fill: currentColor;
+  }
+
+  & .speed-icon__line {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
   }
 
   & .system-options__button[aria-pressed="true"] {
