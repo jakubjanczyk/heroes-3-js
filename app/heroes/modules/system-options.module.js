@@ -1,13 +1,18 @@
 import { MAX_MUSIC_VOLUME } from '../../../game/audio/music-volume.js'
+import { HERO_SPEEDS } from '../../../game/domain/movement/hero-speeds.js'
 import {
   APP_COMMAND_AUTOSAVE_TOGGLE_REQUESTED,
+  APP_COMMAND_HERO_SPEED_REQUESTED,
+  APP_COMMAND_MAP_SCROLL_SPEED_REQUESTED,
   APP_COMMAND_RESET_SESSION_REQUESTED,
   APP_UI_AUTOSAVE_STATE_CHANGED,
   APP_UI_INTERACTION_MODAL_CONFIRMED,
+  APP_UI_MAP_SPEEDS_CHANGED,
   APP_UI_NOTICE_OPENED,
   APP_UI_SYSTEM_OPTIONS_CLOSED,
   APP_UI_SYSTEM_OPTIONS_OPENED
 } from '../../events.js'
+import { MAP_SCROLL_SPEEDS } from '../../map-scroll-speeds.js'
 import { defineModule } from '../../modules/shared/module-runtime.js'
 import {
   APP_COMMAND_MUSIC_VOLUME_REQUESTED,
@@ -18,6 +23,16 @@ import {
 
 const RESTART_QUESTION = 'Are you sure you want to restart? (Your current game will be lost)'
 const RESTART_SUBJECT = 'restart-scenario'
+
+const SPEED_LABELS = {
+  walk: 'Walk',
+  canter: 'Canter',
+  gallop: 'Gallop',
+  jump: 'Jump',
+  slow: 'Slow',
+  medium: 'Medium',
+  fast: 'Fast'
+}
 
 function musicLabel(enabled) {
   return enabled ? 'Music: On' : 'Music: Off'
@@ -37,6 +52,8 @@ export const registerSystemOptionsModule = defineModule(
     const gameShell = env.document?.querySelector('.game-shell')
     let music = { volume: 0, canChangeVolume: true }
     let isAutosaveEnabled = true
+    let speeds = {}
+    let speedRows = []
     let dialog = null
     let musicControl = null
     let autosaveButton = null
@@ -111,6 +128,48 @@ export const registerSystemOptionsModule = defineModule(
       return { element, render }
     }
 
+    function createSpeedRow({ name, className, options, readPicked, onPick }) {
+      const element = env.document.createElement('div')
+      element.className = `speed-row ${className}`
+      element.setAttribute('role', 'group')
+      element.setAttribute('aria-label', name)
+      const title = env.document.createElement('span')
+      title.textContent = name
+      const buttons = options.map((speed) => createButton(SPEED_LABELS[speed], () => onPick(speed)))
+      const bar = env.document.createElement('div')
+      bar.className = 'speed-row__buttons'
+      bar.append(...buttons)
+      element.append(title, bar)
+
+      function render() {
+        for (const [index, speed] of options.entries()) {
+          renderToggleButton(buttons[index], SPEED_LABELS[speed], speed === readPicked())
+        }
+      }
+
+      render()
+      return { element, render }
+    }
+
+    function createSpeedRows() {
+      return [
+        createSpeedRow({
+          name: 'Hero Speed',
+          className: 'speed-row--hero',
+          options: HERO_SPEEDS,
+          readPicked: () => speeds.heroSpeed,
+          onPick: (speed) => emit(APP_COMMAND_HERO_SPEED_REQUESTED, { speed })
+        }),
+        createSpeedRow({
+          name: 'Map Scroll Speed',
+          className: 'speed-row--map-scroll',
+          options: MAP_SCROLL_SPEEDS,
+          readPicked: () => speeds.mapScrollSpeed,
+          onPick: (speed) => emit(APP_COMMAND_MAP_SCROLL_SPEED_REQUESTED, { speed })
+        })
+      ]
+    }
+
     function onKeyDown(event) {
       // A modal dialog closes itself on Escape; this covers a dialog shown without showModal.
       if (event.key === 'Escape') {
@@ -155,10 +214,13 @@ export const registerSystemOptionsModule = defineModule(
       })
       renderToggleButton(autosaveButton, autosaveLabel(isAutosaveEnabled), isAutosaveEnabled)
 
+      speedRows = createSpeedRows()
+
       const actions = env.document.createElement('div')
       actions.className = 'system-options__actions'
       actions.append(
         musicControl.element,
+        ...speedRows.map(({ element }) => element),
         autosaveButton,
         createButton('Load Game', () => openSavedGames('load'), 'L'),
         createButton('Save Game', () => openSavedGames('save'), 'S'),
@@ -192,6 +254,7 @@ export const registerSystemOptionsModule = defineModule(
       dialog = null
       musicControl = null
       autosaveButton = null
+      speedRows = []
       env.document?.removeEventListener('keydown', onKeyDown)
       if (closingDialog.open) {
         closingDialog.close?.()
@@ -226,6 +289,15 @@ export const registerSystemOptionsModule = defineModule(
             renderToggleButton(autosaveButton, autosaveLabel(isAutosaveEnabled), isAutosaveEnabled)
           }
         },
+        {
+          type: APP_UI_MAP_SPEEDS_CHANGED,
+          handler: ({ detail }) => {
+            speeds = detail
+            for (const row of speedRows) {
+              row.render()
+            }
+          }
+        },
         { type: APP_UI_RESTART_REQUESTED, handler: askToRestart },
         {
           type: APP_UI_INTERACTION_MODAL_CONFIRMED,
@@ -245,11 +317,14 @@ export const registerSystemOptionsModule = defineModule(
     consumes: [
       APP_UI_MUSIC_STATE_CHANGED,
       APP_UI_AUTOSAVE_STATE_CHANGED,
+      APP_UI_MAP_SPEEDS_CHANGED,
       APP_UI_RESTART_REQUESTED,
       APP_UI_INTERACTION_MODAL_CONFIRMED
     ],
     produces: [
       APP_COMMAND_AUTOSAVE_TOGGLE_REQUESTED,
+      APP_COMMAND_HERO_SPEED_REQUESTED,
+      APP_COMMAND_MAP_SCROLL_SPEED_REQUESTED,
       APP_COMMAND_MUSIC_VOLUME_REQUESTED,
       APP_COMMAND_RESET_SESSION_REQUESTED,
       APP_UI_NOTICE_OPENED,

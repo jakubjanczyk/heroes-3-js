@@ -1196,8 +1196,41 @@
   }
 }
 
+.speed-row {
+  display: grid;
+  gap: var(--space-xs);
+  color: var(--hud-text-gold);
+
+  & .speed-row__buttons {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
+  }
+
+  & .system-options__button[aria-pressed="true"] {
+    background: linear-gradient(180deg, #6b5426, #3a2c10);
+    color: white;
+  }
+}
+
+/* The map scrolls under a mouse at its edge, which a touch screen doesn't have. */
+@media not (any-hover: hover) {
+  .speed-row--map-scroll {
+    display: none;
+  }
+}
+
 /* Short screens (a landscape phone, a small laptop window): army slots in one row. */
 @media (height < 48rem) {
+  .system-options {
+    inline-size: min(36rem, calc(100vw - 2rem));
+
+    & .system-options__actions {
+      grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+      align-items: end;
+    }
+  }
+
   .minimap {
     /* 18.5rem is what the rest of the screen needs with the button rows at their smallest: a larger
        minimap pushes the End turn button under the info box. */

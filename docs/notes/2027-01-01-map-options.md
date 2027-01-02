@@ -16,7 +16,7 @@ The names and texts are from the Heroes 3 wiki's copies of the game's texts (`GE
 
 ## The parts
 
-- **10.8.1a Hero Speed and Map Scroll Speed**
+- **10.8.1a Hero Speed and Map Scroll Speed** (done)
 - **10.8.1b Enemy Speed**, with "Do not show enemy movement": the camera stays where it is, and the pause at a monolith's exit (`MONOLITH_EXIT_SHOWN_MS` in `computer-players.module.js`) goes. After 8.4.9b, which works on the computer players.
 - **10.8.1c Show Move Path and Show Hero Reminder**: the reminder is asked in `turn.module.js`, which PR #496 changes. Showing the path first is what the game does today; switched off, one click walks.
 
@@ -25,10 +25,11 @@ The names and texts are from the Heroes 3 wiki's copies of the game's texts (`GE
 ### What we decided
 
 - System options gets two rows of buttons, one pressed in each: **Hero Speed** (Walk, Canter, Gallop, Jump) and **Map Scroll Speed** (Slow, Medium, Fast).
-- A step takes 220 ms at Walk, as every step does today, 110 at Canter, 55 at Gallop and nothing at Jump. Starts on Walk, so nothing changes until the player picks another (proposed, to be agreed).
+- A step takes 220 ms at Walk, as every step does today, 110 at Canter, 55 at Gallop and nothing at Jump. Starts on Walk, so nothing changes until the player picks another.
 - The map scrolls 400, 800 or 1200 pixels a second at its edge; 700 today. Starts on Medium.
-- Map Scroll Speed is about the mouse at the map's edge, so a device with only a touch screen doesn't show it (proposed, to be agreed). The arrow keys move the map one step a press, as today.
+- Map Scroll Speed is about the mouse at the map's edge, so a device with only a touch screen doesn't show it. The arrow keys move the map one step a press, as today.
 - Other players' heroes keep today's speed until 10.8.1b.
+- On a short screen (a landscape phone) System options stands in two columns, or Return to game would be below the screen.
 - Jump changes only the time: the hero still takes every step, so what happens on the way is the same.
 
 ### Refactor first
@@ -64,7 +65,7 @@ Helpers to reuse: `openSystemOptions` (`adventure-panels.utils.js:412`), `closeS
 - given Map Scroll Speed is `<Slow, Fast>` when the mouse stays at the map edge then the map scrolls `<less, more>` than at Medium in the same time
 - given the player picked Fast when the page reloads then Map Scroll Speed is Fast
 
-`tests/browser/system-options.spec.js` (new)
+`tests/browser/system-options.spec.js`
 
 - every System options button can be reached on a phone
 - Map Scroll Speed shows with a mouse and not on a touch screen
