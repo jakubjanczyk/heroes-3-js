@@ -517,7 +517,7 @@ Nothing the player sees changes, so there are no screenshots.
 
 ## 9.5.3g
 
-Planned 2027-01-02. No game rules are looked up or changed: what each object gives, its limits and its messages stay as they are.
+Planned and built 2027-01-02. No game rules are looked up or changed: what each object gives, its limits and its messages stay as they are.
 
 ### Before
 
@@ -530,7 +530,7 @@ Planned 2027-01-02. No game rules are looked up or changed: what each object giv
 - `rolledValues`: what was rolled for this object on this visit (a Fountain of Fortune's luck). `fact.mapObject.values.rolled` stays for what is rolled as the game starts (`rollMissingGameValues`, `:168`).
 - `reward`: under the names `fact.quest.completed` has, from `rewardOf` (`game/heroes/visitable-objects/box-contents.js`), and two more: `weekMovementPoints` (Stables) and `army`, the whole army afterwards (Stables' Champions, creatures drowned by Sirens).
   - `morale` and `luck` are there whenever the object gives a bonus, **also as 0**. Sirens give a bonus of nothing, which is what stops a second visit before a battle (`whileBonusLasts`); `rewardOf` drops zeros today.
-  - `spellPoints` is the change, where a well's gain has only the new total. Work it out as the fact is built: with an `amount` on the gain, `describeGains` (`app/heroes/presentation/visit-rewards.js`) would start to show a picture under the well's message.
+  - `spellPoints` is the change, where a well's gain has only the new total. `visitReward` (`game/heroes/visitable-objects/visit-reward.js`) works it out as the fact is built: with an `amount` on the gain, `describeGains` (`app/heroes/presentation/visit-rewards.js`) would start to show a picture under the well's message.
   - `experience` is with Learning, counted with the skills the hero has after the reward, as a quest's is. Sirens' comes from the drowned creatures.
 - A visit turned away can have a reward too: Stables upgrade Cavaliers on every visit.
 
@@ -543,8 +543,8 @@ Still facts of their own:
 
 ### Who works out what
 
-- `visitable-objects.module.js`: `saveVisit` puts `rolledValues` and `reward` in the fact. `giveAndTell` then gives only what is left: movement points and artifacts. It returns `command.hero.levelUp.requested` for after the message when there is experience, as `completeQuest` does (`:244`). `EVENTS_BY_GAIN` stays whole for `accept`, so `produces` doesn't change.
-- `game/heroes/state/hero-details.js`: a new handler for `fact.mapObject.visited`, which does nothing without a `reward`. It uses `rewarded` (`:253`), which learns `weekMovementPoints` (sets `weekBonus`) and `army`, and adds the morale and luck bonus when the reward names one, also of 0. Spell points also add `entityType` to `drankToday`, as `fact.hero.spellPoints.restored` does; not for an event tile.
+- `visitable-objects.module.js`: `saveVisit` puts `rolledValues` and `reward` (`visitReward`) in the fact. `giveAndTell` then gives only what is left (`gainsBesideVisit`): movement points and artifacts. It returns `command.hero.levelUp.requested` for after the message when there is experience, as `completeQuest` does (`:244`). `EVENTS_BY_GAIN` stays whole for `accept`, so `produces` doesn't change.
+- `game/heroes/state/hero-details.js`: a new handler for `fact.mapObject.visited`, which does nothing without a `reward`. It uses `rewarded` (`:253`), which learns `weekMovementPoints` (sets `weekBonus`) and `army`, and adds the morale and luck bonus when the reward names one, also of 0. Spell points also add `entityType` to `drankToday`, as `fact.hero.spellPoints.restored` does.
 - `game/heroes/state/kingdoms.js:108`: gives `reward.resources`, which may be negative on an event tile. The resource bar follows by itself (`RESOURCE_CHANGING_FACTS`).
 - `game/heroes/state/map-objects.js:284`: `rolledValues` go to the object's `values`, as `fact.mapObject.values.rolled` does; what is there already wins.
 - `game/heroes/state/fog.js:169`: Scouting in the reward uncovers tiles (`areasSeenWithSkills`), beside what the object itself reveals.
@@ -578,7 +578,7 @@ None: `rewardOf` and `rewarded` are there from 9.5.3f, and extending them is the
 
 On 2027-01-02, before any change, `behavior.{stat-boosting-objects,bonus-objects,bonus-object-choices,resource-generators,visit-again,town-visit-buildings,creature-banks,computer-objects,fog-of-war,scenario-victory,event-tiles,witch-hut,seers-hut,info-box,hud,reload-property,spell-points,saved-games,logistics}`, `game/heroes/state`, `game/heroes/visitable-objects` and `tests/architecture` pass (881 tests, 59 s). They cover each object's gains, its limits and most reloads. Also run `magic-well`, `shrines`, `timed-events`, `minimap*`, `quest-log`, `persistence`, `save-files` and `computer-*`, and the reload property test on more games than usual.
 
-The new behavior scenarios fill what those don't check. They pass before the change, so each is seen red by leaving out the code it covers.
+The new behavior scenarios fill what those don't check. They passed before the change, so each was seen red by leaving out the code it covers.
 
 `tests/behavior/behavior.bonus-objects.test.js`, "An object that drowns part of the army"
 

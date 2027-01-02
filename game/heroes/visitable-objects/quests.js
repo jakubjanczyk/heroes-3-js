@@ -3,7 +3,6 @@ import { artifactDefinition } from '../artifacts.js'
 import { giveUpArtifacts } from '../combination-artifacts.js'
 import { giveUpCreatures } from '../creature-recruitment.js'
 import { getHeroPrimarySkills, PRIMARY_SKILLS } from '../primary-skills.js'
-import { experienceWithLearning, learnSecondarySkill } from '../secondary-skills.js'
 import { resourcesOf } from '../state/kingdoms.js'
 import { hasBeenInside, isQuestCompleted, visitableValues } from '../state/map-objects.js'
 import { isTargetBeatenBy, questTarget } from '../state/quest-targets.js'
@@ -12,6 +11,7 @@ import { canAfford } from '../treasury.js'
 import { listOf } from '../word-lists.js'
 import { contentsNotices, rewardOf } from './box-contents.js'
 import { fillText, visitableDefinition } from './definitions.js'
+import { withLearning } from './visit-reward.js'
 
 const treasuryOf = ({ state, heroId }) => resourcesOf(state, heroOwner(state, heroId))
 
@@ -185,20 +185,6 @@ export function visitQuestGiver(context) {
   }
 }
 
-function withLearning(reward, { hero }) {
-  if (!reward.experience) {
-    return reward
-  }
-  const secondarySkills = (reward.secondarySkills ?? []).reduce(
-    learnSecondarySkill,
-    hero.secondarySkills
-  )
-  return {
-    ...reward,
-    experience: experienceWithLearning({ ...hero, secondarySkills }, reward.experience)
-  }
-}
-
 const leavesTheMap = ({ definitions, entity }) =>
   visitableDefinition(definitions, entity).goneOnceDone ? { removesEntity: true, notices: [] } : {}
 
@@ -214,7 +200,7 @@ export function completeQuest(context) {
     cost,
     ...leavesTheMap(context),
     gains,
-    completedQuest: { handedOver, reward: withLearning(rewardOf(gains), context) }
+    completedQuest: { handedOver, reward: withLearning(rewardOf(gains), context.hero) }
   }
 }
 

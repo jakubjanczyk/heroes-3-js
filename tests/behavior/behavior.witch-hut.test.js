@@ -10,7 +10,8 @@ import {
   closeInteractionModal,
   expectStatusBarText,
   readMessage,
-  readMessageRewards
+  readMessageRewards,
+  readMovementPointsOf
 } from './adventure-panels.utils.js'
 import {
   createMemoryEventLog,
@@ -28,6 +29,9 @@ const ALREADY_KNOWN = (skill) =>
   `You approach the strange hut and observe a witch inside studying an ancient tome on ${skill}. As you approach, she turns and speaks. "You already know that which I would teach you. I can help you no further."`
 const TOO_WISE = (skill) =>
   `You approach the strange hut and observe a witch inside studying an ancient tome on ${skill}. As you approach, she turns and focuses her one glass eye on you. "HA!" she screeches, "I would not presume to try to teach new tricks to someone so clearly as wise as you." You leave, but can't quite shake the feeling that you have just been insulted.`
+
+const MAX_MOVEMENT_POINTS = '1500'
+const MAX_MOVEMENT_POINTS_WITH_LOGISTICS = '1650'
 
 const EIGHT_SKILLS = [
   'PATHFINDING',
@@ -115,6 +119,15 @@ describe('Witch Hut', () => {
       await closeInteractionModal(user)
 
       expect(await readSkills(user)).toEqual(['Basic Archery'])
+    })
+
+    test('given a hut that teaches Logistics when a hero learns it then the movement bar has the higher maximum at once', async () => {
+      await setupHut('LOGISTICS')
+      expect(readMovementPointsOf('Hero').max).toBe(MAX_MOVEMENT_POINTS)
+
+      await enterEntrance()
+
+      expect(readMovementPointsOf('Hero').max).toBe(MAX_MOVEMENT_POINTS_WITH_LOGISTICS)
     })
 
     test("teaches a skill the hero's class never offers on level-up", async () => {

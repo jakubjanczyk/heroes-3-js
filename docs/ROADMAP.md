@@ -1635,7 +1635,7 @@ In ten parts, see `docs/notes/2026-12-30-one-fact-per-decision.md`:
 - [x] 9.5.3d Monsters who join a hero, and a surrender
 - [x] 9.5.3e What a visited object sells: a skill at the Schools of War and Magic, a level at the Tree of Knowledge, a Cartographer's map; the objects a hero uses once for free (Arena, Learning Stone, ...) the same way
 - [x] 9.5.3f A finished quest at a Seer's Hut or Quest Guard: the resources, artifacts or creatures handed over and the reward
-- [ ] 9.5.3g What a visit gives at once (Stables, Temple, Witch Hut, Windmill, an unguarded event tile), all but artifacts
+- [x] 9.5.3g What a visit gives at once (Stables, Temple, Witch Hut, Windmill, an unguarded event tile), all but artifacts
 - [ ] 9.5.3h What is found: artifacts on a visit, Pandora's Box, a beaten creature bank, the Warrior's Tomb, guarded event tiles; `emitAll` stays only for a decision that really is several facts, or goes
 
 ### 9.6 Map Editor (stretch)

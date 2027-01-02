@@ -30,6 +30,7 @@ import { defineModule } from '../../modules/shared/module-runtime.js'
 import {
   APP_COMMAND_END_TURN_REQUESTED,
   APP_FACT_HERO_SECONDARY_SKILL_LEARNED,
+  APP_FACT_MAP_OBJECT_VISITED,
   APP_FACT_QUEST_COMPLETED
 } from '../events.js'
 
@@ -174,6 +175,14 @@ export const registerTurnModule = defineModule(
         { type: APP_FACT_HERO_SECONDARY_SKILL_LEARNED, handler: updateMaxMovementPoints },
         { type: APP_FACT_QUEST_COMPLETED, handler: updateMaxMovementPoints },
         {
+          type: APP_FACT_MAP_OBJECT_VISITED,
+          handler: (event) => {
+            if (event.detail.reward?.secondarySkills) {
+              updateMaxMovementPoints(event)
+            }
+          }
+        },
+        {
           type: APP_COMMAND_END_TURN_REQUESTED,
           handler: (event) => requestEndTurn(event.detail?.player)
         },
@@ -192,6 +201,7 @@ export const registerTurnModule = defineModule(
     id: 'turn',
     phase: 'domain',
     consumes: [
+      APP_FACT_MAP_OBJECT_VISITED,
       APP_FACT_QUEST_COMPLETED,
       APP_FACT_WORLD_READY,
       APP_FACT_MOVE_STARTED,

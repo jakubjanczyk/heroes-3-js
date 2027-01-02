@@ -245,6 +245,8 @@ const recruitIntoArmy = updateHero((hero, recruited) => ({
 
 const withSpells = (known, learned) => [...new Set([...known, ...learned])]
 
+const hasSpellPoints = (reward) => reward.spellPoints !== undefined
+
 const withBattleBonus = (battleBonuses, { entityType, morale = 0, luck = 0 }) => [
   ...battleBonuses,
   { entityType, morale, luck }
@@ -261,14 +263,26 @@ function rewarded(hero, reward, { entityType, definitions }) {
     ),
     spellPoints: hero.spellPoints + (reward.spellPoints ?? 0),
     battleBonuses:
-      morale || luck
+      morale !== undefined || luck !== undefined
         ? withBattleBonus(hero.battleBonuses, { entityType, morale, luck })
         : hero.battleBonuses,
     artifacts: wearAll(hero.artifacts, reward.artifacts ?? [], definitions),
     spells: withSpells(hero.spells, reward.spells ?? []),
-    army: (reward.creatures ?? []).reduce(withCreatures, hero.army)
+    army: (reward.creatures ?? []).reduce(withCreatures, reward.army ?? hero.army)
   }
 }
+
+// In old saves a visit names no reward: what it gave are facts of their own.
+const rewardVisit = (heroes, detail, { definitions }) =>
+  detail.reward
+    ? updateHero((hero, { entityType, reward }) => ({
+        ...rewarded(hero, reward, { entityType, definitions }),
+        ...(reward.weekMovementPoints
+          ? { weekBonus: { entityType, movementPoints: reward.weekMovementPoints } }
+          : {}),
+        ...(hasSpellPoints(reward) ? { drankToday: [...(hero.drankToday ?? []), entityType] } : {})
+      }))(heroes, detail)
+    : heroes
 
 function withoutHandedOver(hero, { artifacts = [], creatures = [] }, definitions) {
   return {
@@ -341,6 +355,7 @@ export const heroDetailsSlice = {
     })),
     // In old saves a finished quest names nothing handed over or gained: those are facts of their own.
     'fact.quest.completed': completeQuest,
+    'fact.mapObject.visited': rewardVisit,
     'fact.hero.army.changed': updateHero((_hero, { army }) => ({ army })),
     // In old saves the recruit names no hero, and a `fact.hero.army.changed` follows it.
     'fact.dwelling.creatures.recruited': (heroes, recruited) =>

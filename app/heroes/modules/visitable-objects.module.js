@@ -16,6 +16,10 @@ import {
   visitableDefinition
 } from '../../../game/heroes/visitable-objects/definitions.js'
 import {
+  gainsBesideVisit,
+  visitReward
+} from '../../../game/heroes/visitable-objects/visit-reward.js'
+import {
   resolveAcceptedOffer,
   resolveVisit
 } from '../../../game/heroes/visitable-objects/visits.js'
@@ -148,16 +152,26 @@ function gainsOfVisitOncePerHero(hero, gains) {
 // What a visit to a bonus object or resource generator does comes from the object's data: see
 // `game/heroes/visitable-objects/`.
 // A visit turned away still counts as seen, but doesn't use the object up for the week.
-function visitedFact({ heroId, entity, player, result, entrance }) {
+function visitedFact({ heroId, entity, player, result, entrance, reward }) {
   const fact = {
     heroId,
     entityId: entity.id,
     entityType: entity.type,
     player,
-    ...(entrance ? { entrance } : {})
+    ...(entrance ? { entrance } : {}),
+    ...(hasAny(result.rolledValues) ? { rolledValues: result.rolledValues } : {}),
+    ...(hasAny(reward) ? { reward } : {})
   }
   return result.outcome === 'refused' ? { ...fact, turnedAway: true } : fact
 }
+
+const isOncePerHeroGiven = ({ visits, outcome }) =>
+  visits === 'oncePerHero' && outcome !== 'refused'
+
+const isGivenByVisitedFact = (result) =>
+  !result.asksEveryVisit &&
+  ['given', 'refused'].includes(result.outcome) &&
+  !isOncePerHeroGiven(result)
 
 export const registerVisitableObjectsModule = defineModule(
   ({ emit, config, state }) => {
@@ -257,12 +271,12 @@ export const registerVisitableObjectsModule = defineModule(
 
     // Gives the gains and returns what has to wait until the message is shown.
     function give({ heroId, entity }, result) {
-      const { cost, gains, visits, outcome, completedQuest, soldMap } = result
+      const { cost, gains, completedQuest, soldMap } = result
       const visitor = { heroId, entity, player: heroOwner(state.get(), heroId) }
       if (completedQuest) {
         return completeQuest(visitor, result)
       }
-      const isOncePerHero = visits === 'oncePerHero' && outcome !== 'refused'
+      const isOncePerHero = isOncePerHeroGiven(result)
       pay(visitor, isOncePerHero || soldMap ? {} : cost)
       if (soldMap) {
         emit(APP_FACT_MAP_REVEALED, {
@@ -299,8 +313,17 @@ export const registerVisitableObjectsModule = defineModule(
       }
     }
 
-    function giveAndTell(visit, result) {
-      const afterMessage = give(visit, result)
+    function giveBesideVisit(visit, result, reward) {
+      return [
+        ...give(visit, { ...result, gains: gainsBesideVisit(result.gains) }),
+        ...levelUpAfter(visit.heroId, reward)
+      ]
+    }
+
+    function giveAndTell(visit, result, savedReward = null) {
+      const afterMessage = savedReward
+        ? giveBesideVisit(visit, result, savedReward)
+        : give(visit, result)
       if (result.removesEntity) {
         emit(APP_FACT_ENTITY_REMOVED, { entityId: visit.entity.id })
       }
@@ -364,13 +387,18 @@ export const registerVisitableObjectsModule = defineModule(
       })
     }
 
+    // Returns what the saved visit gives the hero, or null when the gains are still to be given.
     function saveVisit({ heroId, entity, player, result, entrance }) {
+      const reward = isGivenByVisitedFact(result)
+        ? visitReward(result.gains, heroById(state.get(), heroId))
+        : null
       if (!result.asksEveryVisit) {
-        emit(APP_FACT_MAP_OBJECT_VISITED, visitedFact({ heroId, entity, player, result, entrance }))
+        emit(
+          APP_FACT_MAP_OBJECT_VISITED,
+          visitedFact({ heroId, entity, player, result, entrance, reward })
+        )
       }
-      if (hasAny(result.rolledValues)) {
-        emit(APP_FACT_MAP_OBJECT_VALUES_ROLLED, { values: { [entity.id]: result.rolledValues } })
-      }
+      return reward
     }
 
     function visit(heroId, entity, tile) {
@@ -389,7 +417,7 @@ export const registerVisitableObjectsModule = defineModule(
         attackedBy({ heroId, entityId: entity.id }, result)
         return
       }
-      saveVisit({ heroId, entity, player, result, entrance })
+      const reward = saveVisit({ heroId, entity, player, result, entrance })
       if (result.outcome === 'choice' || result.outcome === 'question') {
         if (isViewingPlayers(heroId)) {
           offer({ heroId, entity }, result)
@@ -398,7 +426,7 @@ export const registerVisitableObjectsModule = defineModule(
         }
         return
       }
-      giveAndTell({ heroId, entity }, result)
+      giveAndTell({ heroId, entity }, result, reward)
     }
 
     function accept({ heroId, entityId, isQuestion }, choice) {

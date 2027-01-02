@@ -20,6 +20,7 @@ import {
   expectInteractionModalClosed,
   expectResourceTotal,
   expectStatusBarText,
+  queryLevelUpPopup,
   readMessage,
   readMessagePictures,
   readMessageRewards
@@ -61,9 +62,26 @@ import {
   readGuardStacks,
   SURVIVING_MONKS
 } from './guards.utils.js'
-import { clickHeroInHeroList, holdRightButtonOnHeroScreenBox } from './hero-screen.utils.js'
+import {
+  clickHeroInHeroList,
+  closeHeroScreen,
+  holdRightButtonOnHeroScreenBox,
+  readHeroScreenArmy,
+  readHeroScreenBox,
+  readHeroScreenPrimarySkills,
+  readHeroScreenSecondarySkills
+} from './hero-screen.utils.js'
+import {
+  clickSpellBookControl,
+  openSpellBookFromMap,
+  readSpellBookSpellNames
+} from './spell-book.utils.js'
 import { GRASS, ROCK } from './terrain-codes.js'
-import { openThievesGuildOf, readThievesGuildRanking } from './town-screen.utils.js'
+import {
+  openThievesGuildOf,
+  readThievesGuildRanking,
+  releaseRightButton
+} from './town-screen.utils.js'
 
 const HERO = 'Sir Christian'
 const OTHER_HERO = 'Edric'
@@ -76,6 +94,8 @@ const COMPUTER_STARTING_WOOD_AND_ORE = 20
 const COMPUTER_TURN_MS = 2000
 const WOOD_GIFT = 5
 const BLUES_WOOD_AND_ORE_WITH_THE_GIFT = COMPUTER_STARTING_WOOD_AND_ORE + WOOD_GIFT
+
+const LEVEL_TWO_EXPERIENCE = 1000
 
 const MONK_DEFENSE = 7
 const MONK_HEALTH = 30
@@ -389,6 +409,59 @@ describe('event tiles behavior', () => {
       await holdRightButtonOnHeroScreenBox(user, 'Morale')
 
       expect(readInfoPopupLines()).toContain('Event Visit +1')
+    })
+  })
+
+  describe('an event tile that changes the hero', () => {
+    test('given an event with enough experience for a level when its messages are closed then the hero levels up', async () => {
+      const { user } = await setupApp(
+        aCorridor({
+          event: anEventOnTheWay().withContents({ experience: LEVEL_TWO_EXPERIENCE })
+        })
+      )
+      await walkTo(user, 5, 0)
+      await closeMessage(user)
+      expect(queryLevelUpPopup(HERO)).toBeNull()
+
+      await closeMessage(user)
+
+      expect(queryLevelUpPopup(HERO)).toBeTruthy()
+    })
+
+    test('given an event that gave skills, a spell, creatures, morale and spell points when the page reloads then the hero still has each of them', async () => {
+      const eventLog = createMemoryEventLog()
+      const scenario = aCorridor({
+        hero: aWalkingHero()
+          .withPrimarySkills({ attack: 1, defense: 1, power: 1, knowledge: 2 })
+          .withSpellBook(true)
+          .withSpells([])
+          .withArmy([{ creature: 'PIKEMAN', count: 5 }]),
+        event: anEventOnTheWay().withContents({
+          primarySkills: { attack: 2 },
+          secondarySkills: [{ skill: 'ARCHERY', level: 'BASIC' }],
+          spellPoints: 7,
+          morale: 1,
+          spells: ['FIREBALL'],
+          creatures: [{ creature: 'ARCHER', count: 3 }]
+        })
+      })
+      const { user } = await setupApp(scenario, { eventLog })
+      await walkTo(user, 5, 0)
+
+      const reloaded = await setupApp(scenario, { eventLog })
+
+      await clickHeroInHeroList(reloaded.user, HERO)
+      expect(readHeroScreenPrimarySkills()).toContain('Attack 3')
+      expect(readHeroScreenSecondarySkills()).toContain('Basic Archery')
+      expect(readHeroScreenBox('Spell Points')).toBe('Spell Points 27/20')
+      expect(readHeroScreenArmy()).toContain('Archers 3')
+      await holdRightButtonOnHeroScreenBox(reloaded.user, 'Morale')
+      expect(readInfoPopupLines()).toContain('Event Visit +1')
+      await releaseRightButton(reloaded.user)
+      await closeHeroScreen(reloaded.user)
+      await openSpellBookFromMap(reloaded.user)
+      await clickSpellBookControl(reloaded.user, 'Combat spells')
+      expect(readSpellBookSpellNames()).toContain('Fireball')
     })
   })
 
