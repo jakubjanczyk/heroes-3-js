@@ -18,6 +18,7 @@ export const props = {
   MILL: [40, 48],
   SAILS: [40, 40],
   MAP_LIGHTHOUSE: [44, 110],
+  MAP_SHIPYARD: [74, 61],
   LEAN_TO: [64, 32],
   PANDORAS_BOX: [32, 32],
   SWAN_POND: [64, 32],

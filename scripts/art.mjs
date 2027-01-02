@@ -6,7 +6,7 @@ import { checkArt, plots, props } from './art/art-check.mjs'
 import { castleDrawing, detailedLayer, layer } from './art/compile.mjs'
 import { template, textSource } from './art/source.mjs'
 import { packDrawing, readDrawing } from './art/stops.mjs'
-import { drawing, unit } from './art/units/compile.mjs'
+import { drawing, isMapUnitPiece, unit } from './art/units/compile.mjs'
 import { decode } from './art/units/sheet.mjs'
 
 const help = `npm run art -- check
@@ -14,7 +14,7 @@ npm run art -- init ID DIRECTORY
 npm run art -- preview ID FILE [--detailed]
 npm run art -- build ID FILE [--detailed]
 
-Use a monster ID, a Castle layer, or MINE, MILL, SAILS, MAP_LIGHTHOUSE, LEAN_TO, PANDORAS_BOX, SWAN_POND, GRASS_1 to GRASS_4, GRASS_RIDGE_A to GRASS_RIDGE_F, GRASS_WEAR, FIRE, COURT, HALL_1 to HALL_4 or FORT_1 to FORT_3.
+Use a monster ID, a Castle layer, or MINE, MILL, SAILS, MAP_LIGHTHOUSE, MAP_SHIPYARD, LEAN_TO, PANDORAS_BOX, SWAN_POND, GRASS_1 to GRASS_4, GRASS_RIDGE_A to GRASS_RIDGE_F, GRASS_WEAR, FIRE, COURT, HALL_1 to HALL_4 or FORT_1 to FORT_3.
 Try "npm run art -- init FIRE ../art" for a working text drawing.
 See docs/notes/asset-workshop.md for style, source formats and examples.`
 const catalog = 'app/heroes/presentation/creatures/index.js'
@@ -117,7 +117,9 @@ function compile(spec, path) {
   const core = readDrawing('units')
   if (kind === 'object') {
     const prop = drawing(id, 'prop', source, width, height)
-    return new Map([['units', replace(core, id, [prop])]])
+    const packs = new Map([['units', replace(core, id, [prop])]])
+    if (isMapUnitPiece(prop)) packs.set('map-units', replace(readDrawing('map-units'), id, [prop]))
+    return packs
   }
   const moves = []
   const frames = []

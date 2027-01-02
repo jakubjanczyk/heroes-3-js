@@ -7,6 +7,7 @@ import { campfire, campfirePalette } from '../../../art-source/objects/campfire.
 import landmarks from '../../../art-source/objects/landmarks.mjs'
 import { lighthouse, lighthousePalette } from '../../../art-source/objects/lighthouse.mjs'
 import { boxPalette, pandorasBox } from '../../../art-source/objects/pandoras-box.mjs'
+import { shipyard, shipyardPalette } from '../../../art-source/objects/shipyard.mjs'
 import { palette as iconPalette, townIcons } from '../../../art-source/objects/town-icons.mjs'
 import {
   leanTo,
@@ -152,6 +153,7 @@ function compile(directory, selected) {
         prop('MILL', landmarks.tower, 40, 48, landmarks.palette),
         prop('SAILS', landmarks.sails, 40, 40, landmarks.palette),
         prop('MAP_LIGHTHOUSE', lighthouse, 44, 110, lighthousePalette),
+        prop('MAP_SHIPYARD', shipyard, 74, 61, shipyardPalette),
         prop('LEAN_TO', leanTo, 64, 32, waysidePalette),
         prop('PANDORAS_BOX', pandorasBox, 32, 32, boxPalette),
         prop('SWAN_POND', swanPond, 64, 32, waysidePalette),
@@ -182,6 +184,7 @@ const MAP_PROPS = new Set([
   'MILL',
   'SAILS',
   'MAP_LIGHTHOUSE',
+  'MAP_SHIPYARD',
   'LEAN_TO',
   'PANDORAS_BOX',
   'SWAN_POND',
@@ -200,7 +203,7 @@ const MAP_PROPS = new Set([
   'MEADOW'
 ])
 
-function isMapUnitPiece(piece) {
+export function isMapUnitPiece(piece) {
   return piece.pose === 'map' || (piece.pose === 'prop' && MAP_PROPS.has(piece.id))
 }
 
