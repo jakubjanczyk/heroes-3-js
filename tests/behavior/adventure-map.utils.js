@@ -375,7 +375,7 @@ export async function hoverTile(user, x, y) {
 export function pointerOverTile(x, y) {
   const offset = getWorldOffset()
   return {
-    target: document.querySelector('.effects-layer'),
+    target: document.querySelector('.map-input'),
     coords: {
       clientX: offset.x + x * TILE_SIZE + TILE_SIZE / 2,
       clientY: offset.y + y * TILE_SIZE + TILE_SIZE / 2
@@ -406,9 +406,9 @@ export async function longPressOn(user, x, y, longPressMs = 500) {
   await waitMs(longPressMs + 10)
 }
 
-// The cursor over the map, where the pointer lands on the layer drawn on top of the tiles.
+// The cursor over the map, where the viewport receives pointer events.
 export function getMapCursor() {
-  return getCursorOver(document.querySelector('.effects-layer'))
+  return getCursorOver(document.querySelector('.map-input'))
 }
 
 // Moves the mouse onto a tile in one step: the tile's position is read and the mouse moved before
@@ -422,9 +422,9 @@ export function moveMouseOntoTile(x, y) {
 // waits before it starts.
 export async function holdMouseOverMap(x, y) {
   const viewport = document.querySelector('.viewport')
-  const effectsLayer = document.querySelector('.effects-layer')
+  const mapInput = document.querySelector('.map-input')
   viewport.dispatchEvent(new window.MouseEvent('mouseenter'))
-  effectsLayer.dispatchEvent(
+  mapInput.dispatchEvent(
     new window.MouseEvent('mousemove', { bubbles: true, clientX: x, clientY: y })
   )
   await waitMs(360)
@@ -446,20 +446,20 @@ function pointerEventAt(type, pointerType, x, y) {
 
 export async function tapMap(x, y) {
   const viewport = document.querySelector('.viewport')
-  const effectsLayer = document.querySelector('.effects-layer')
-  effectsLayer.dispatchEvent(pointerEventAt('pointerdown', 'touch', x, y))
-  effectsLayer.dispatchEvent(pointerEventAt('pointerup', 'touch', x, y))
+  const mapInput = document.querySelector('.map-input')
+  mapInput.dispatchEvent(pointerEventAt('pointerdown', 'touch', x, y))
+  mapInput.dispatchEvent(pointerEventAt('pointerup', 'touch', x, y))
   viewport.dispatchEvent(new window.MouseEvent('mouseenter'))
-  effectsLayer.dispatchEvent(
+  mapInput.dispatchEvent(
     new window.MouseEvent('mousemove', { bubbles: true, clientX: x, clientY: y })
   )
   await waitMs(360)
 }
 
 export async function moveMouseBackOverMap(x, y) {
-  const effectsLayer = document.querySelector('.effects-layer')
-  effectsLayer.dispatchEvent(pointerEventAt('pointermove', 'mouse', x, y))
-  effectsLayer.dispatchEvent(
+  const mapInput = document.querySelector('.map-input')
+  mapInput.dispatchEvent(pointerEventAt('pointermove', 'mouse', x, y))
+  mapInput.dispatchEvent(
     new window.MouseEvent('mousemove', { bubbles: true, clientX: x, clientY: y })
   )
   await waitMs(360)

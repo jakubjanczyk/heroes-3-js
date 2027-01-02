@@ -16,7 +16,7 @@ export const registerStatusBarModule = defineModule(
     let definitions = {}
 
     function showText(text) {
-      statusBar.textContent = text
+      if (statusBar.textContent !== text) statusBar.textContent = text
     }
 
     return {

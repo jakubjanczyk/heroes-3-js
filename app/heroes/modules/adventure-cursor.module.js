@@ -1,4 +1,4 @@
-import { sameTile } from '../../../engine/tile-utils.js'
+import { sameTile, tileKey } from '../../../engine/tile-utils.js'
 import { createEntityBehaviors } from '../../../game/domain/entity-behaviors.js'
 import { resolveMovementRules } from '../../../game/domain/movement/movement-rules.js'
 import {
@@ -40,7 +40,7 @@ import { createMapObjects } from '../map-objects.js'
 // mouse over the map puts nothing on the bus but `ui.tile.hovered`.
 export const registerAdventureCursorModule = defineModule(
   ({ env, config, state }) => {
-    const viewport = env.document.querySelector('.viewport')
+    const mapInput = env.document.querySelector('.map-input')
     const mapObjects = createMapObjects(state)
     const heroRoutes = createHeroRoutes({
       entityBehaviors: createEntityBehaviors(config?.content?.entityBehaviors),
@@ -50,6 +50,8 @@ export const registerAdventureCursorModule = defineModule(
 
     let map = null
     let routePlanner = null
+    let plannedState = null
+    const routeCursors = new Map()
     let hoveredTile = null
     let tileCursor = ADVENTURE_CURSOR.ARROW
     let scrollDirection = null
@@ -77,7 +79,8 @@ export const registerAdventureCursorModule = defineModule(
     }
 
     function render() {
-      viewport.dataset.cursor = scrollDirection ? getScrollCursor(scrollDirection) : tileCursor
+      const cursor = scrollDirection ? getScrollCursor(scrollDirection) : tileCursor
+      if (mapInput.dataset.cursor !== cursor) mapInput.dataset.cursor = cursor
     }
 
     function isOwnHero(entity) {
@@ -118,7 +121,7 @@ export const registerAdventureCursorModule = defineModule(
         return
       }
 
-      showCursorForRoute()
+      showCursorForRoute(entity)
     }
 
     function hasGarrisonToFight(entity) {
@@ -144,23 +147,30 @@ export const registerAdventureCursorModule = defineModule(
         : null
     }
 
-    function showCursorForRoute() {
+    function showCursorForRoute(entity) {
+      if (plannedState !== state.get()) {
+        routeCursors.clear()
+        plannedState = state.get()
+      }
+      const key = tileKey(hoveredTile)
+      if (!routeCursors.has(key)) routeCursors.set(key, cursorForRoute(entity))
+      showCursor(routeCursors.get(key))
+    }
+
+    function cursorForRoute(entity) {
       const path = routePlanner.planRoute(hoveredTile)
       const pathToBattle = path ? routePlanner.getPathToBattle(path) : null
       const travelDays = path
         ? heroRoutes.travelDays(pathToBattle ?? path, config.maxMovementPoints)
         : null
-      const entity = mapObjects.getEntityAt(hoveredTile)
-      showCursor(
-        getAdventureCursor({
-          entity,
-          travelDays,
-          attacks: Boolean(pathToBattle) || hasGarrisonToFight(entity),
-          isOwnHero: isOwnHero(entity),
-          isOwnShipyard: isOwnShipyard(entity),
-          boatAction: boatActionOn(hoveredTile)
-        })
-      )
+      return getAdventureCursor({
+        entity,
+        travelDays,
+        attacks: Boolean(pathToBattle) || hasGarrisonToFight(entity),
+        isOwnHero: isOwnHero(entity),
+        isOwnShipyard: isOwnShipyard(entity),
+        boatAction: boatActionOn(hoveredTile)
+      })
     }
 
     return {
@@ -171,6 +181,7 @@ export const registerAdventureCursorModule = defineModule(
             mapObjects.onWorldReady(event.detail)
             heroRoutes.onWorldReady(event.detail)
             routePlanner = heroRoutes.createMovementSystem()
+            routeCursors.clear()
             definitions = event.detail.definitions ?? {}
             aim = null
             isTownSelected = false
