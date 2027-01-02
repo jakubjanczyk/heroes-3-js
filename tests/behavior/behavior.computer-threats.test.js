@@ -17,13 +17,7 @@ import {
   aSpellDefinition,
   aTown
 } from './builders.js'
-
-// Worth 60 by its AI value.
-const WEAKLING = aCreatureDefinition()
-  .withName('Weakling')
-  .withNamePlural('Weaklings')
-  .withAiValue(60)
-  .build()
+import { NO_SKILLS, WEAKLING, weaklings } from './computer-heroes.utils.js'
 
 // Worth more than any army in these tests.
 const COLOSSUS = aCreatureDefinition()
@@ -49,10 +43,6 @@ const COMPUTER_TURN_MS = 2000
 
 const CITADEL = ['FORT', 'CITADEL']
 const CASTLE = ['FORT', 'CITADEL', 'CASTLE']
-
-const NO_SKILLS = { attack: 0, defense: 0, power: 1, knowledge: 1 }
-
-const weaklings = (count) => [{ creature: 'WEAKLING', count }]
 
 const aRedHero = (x, army, y = 0) => aHero().withPrimarySkills(NO_SKILLS).withArmy(army).at(x, y)
 

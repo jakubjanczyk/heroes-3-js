@@ -1788,6 +1788,10 @@
   block-size: var(--piece-height);
 }
 
+.rampart-landscape {
+  scale: tan(atan2(1000px, var(--piece-width))) tan(atan2(468px, var(--piece-height)));
+}
+
 [data-castle-tile] {
   position: absolute;
   left: var(--tile-left);

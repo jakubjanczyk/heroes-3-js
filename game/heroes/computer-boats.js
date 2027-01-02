@@ -32,7 +32,7 @@ export function exploredShore({ state, player, map }) {
 }
 
 // The hero spends the night where it boards or lands.
-function safeForTheNight(decision, places) {
+export function safeForTheNight(decision, places) {
   const danger = decision.dangerAt(places.map(({ tile }) => tile))
   return places.filter(({ tile }, index) => isSafeAt(decision, tile, danger[index]))
 }

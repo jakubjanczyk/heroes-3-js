@@ -1,8 +1,8 @@
 import { isHero } from '../../../game/domain/entity-queries.js'
-import { startingArtifacts } from '../../../game/heroes/artifacts.js'
 import { canGrailBeDugUp } from '../../../game/heroes/digging.js'
 import { isTown } from '../../../game/heroes/entity-kinds.js'
 import { getHeroArmy } from '../../../game/heroes/hero-army.js'
+import { heroAsHired, refilledSpellPoints } from '../../../game/heroes/hero-for-hire.js'
 import { getHeroLuck, getHeroMorale } from '../../../game/heroes/morale-and-luck.js'
 import { fullMovementPoints } from '../../../game/heroes/movement-points.js'
 import { getHeroPrimarySkills } from '../../../game/heroes/primary-skills.js'
@@ -21,7 +21,6 @@ import {
   describeHeroForHire,
   HEROES_FOR_HIRE,
   heroPool,
-  isBackFromBattle,
   rollHeroesForHire,
   startingTownTypes,
   withHeroesWhoLeft
@@ -38,6 +37,7 @@ import { APP_FACT_HERO_HIRED, APP_FACT_WORLD_READY } from '../../events.js'
 import { defineModule } from '../../modules/shared/module-runtime.js'
 import {
   APP_COMMAND_TAVERN_HIRE_REQUESTED,
+  APP_COMMAND_TAVERN_OFFER_REQUESTED,
   APP_COMMAND_TAVERN_OPEN_REQUESTED,
   APP_FACT_TAVERN_HEROES_OFFERED,
   APP_FACT_TOWN_LEFT,
@@ -73,9 +73,16 @@ export const registerTavernModule = defineModule(
         .map((heroId) => ({ id: heroId, name: heroById(current, heroId)?.name }))
     }
 
+    function heroNamesOfferedToOthers(player) {
+      return Object.entries(state.get().tavern)
+        .filter(([otherPlayer]) => otherPlayer !== player)
+        .flatMap(([, { heroes }]) => heroes.filter(Boolean).map(({ name }) => name))
+    }
+
     function hasTavern(townId) {
       const current = state.get()
       return (
+        townsById.has(townId) &&
         townOwner(current, townId) === activePlayer(current) &&
         builtIn(current, townId).has('TAVERN')
       )
@@ -86,7 +93,11 @@ export const registerTavernModule = defineModule(
         heroes: rollHeroesForHire({
           pool: withHeroesWhoLeft(pool, heroesWhoLeft(state.get())),
           heroClasses: definitions.heroClasses,
-          heroNamesOnMap: [...heroNamesOnMap(state.get()), ...(hiredName ? [hiredName] : [])],
+          unavailableNames: [
+            ...heroNamesOnMap(state.get()),
+            ...heroNamesOfferedToOthers(player),
+            ...(hiredName ? [hiredName] : [])
+          ],
           kept,
           isReplacement: Boolean(hiredName),
           startingTownType: townTypesStartedAs[player],
@@ -107,28 +118,8 @@ export const registerTavernModule = defineModule(
       })
     }
 
-    // A hero who was on the map before comes back as they left; a new one with what they start
-    // with. Only a hero straight back from a battle keeps the spell points they had left.
-    function heroAsHired(hero) {
-      const returning = hero.heroId ? heroById(state.get(), hero.heroId) : null
-      if (!returning) {
-        return {
-          ...hero,
-          secondarySkills: startingSecondarySkills(hero, definitions),
-          artifacts: startingArtifacts(hero.warMachines, definitions)
-        }
-      }
-      return { ...returning, army: hero.army, ...refilledSpellPoints(hero, returning) }
-    }
-
-    function refilledSpellPoints(offered, returning) {
-      return isBackFromBattle(offered)
-        ? {}
-        : { spellPoints: maxSpellPoints({ entity: returning, definitions }) }
-    }
-
     function describeHero(offered, slot) {
-      const hero = heroAsHired(offered)
+      const hero = heroAsHired({ state: state.get(), offered, definitions })
       return {
         slot,
         name: hero.name,
@@ -161,15 +152,18 @@ export const registerTavernModule = defineModule(
     }
 
     function open(townId) {
-      if (!townsById.has(townId) || !hasTavern(townId)) {
+      if (!hasTavern(townId)) {
         return
       }
 
       openTownId = townId
-      const player = townOwner(state.get(), townId)
+      rollHeroesOfTheWeek(townOwner(state.get(), townId))
+      showTavern()
+    }
+
+    function rollHeroesOfTheWeek(player) {
       const offer = tavernOf(state.get(), player)
       if (offer && !offer.unrolled) {
-        showTavern()
         return
       }
 
@@ -239,16 +233,12 @@ export const registerTavernModule = defineModule(
         army: hero.army,
         ...(hero.warMachines ? { warMachines: hero.warMachines } : {}),
         movementPoints: movementPointsOnHiring(hero),
-        ...(hero.heroId ? refilledSpellPoints(hero, heroById(current, hero.heroId)) : {}),
+        ...(hero.heroId
+          ? refilledSpellPoints(hero, heroById(current, hero.heroId), definitions)
+          : {}),
         cost: { ...definitions.tavern.cost },
         offer: offerHeroes({ player, kept, rumour: offer.rumour, hiredName: hero.name })
       })
-    }
-
-    function showIfOpen() {
-      if (openTownId) {
-        showTavern()
-      }
     }
 
     return {
@@ -285,14 +275,17 @@ export const registerTavernModule = defineModule(
           handler: (event) => open(event.detail.entityId)
         },
         {
-          type: APP_COMMAND_TAVERN_HIRE_REQUESTED,
-          handler: (event) => {
-            if (event.detail.entityId === openTownId) {
-              hire(event.detail.entityId, event.detail.slot)
+          type: APP_COMMAND_TAVERN_OFFER_REQUESTED,
+          handler: ({ detail }) => {
+            if (hasTavern(detail.entityId)) {
+              rollHeroesOfTheWeek(townOwner(state.get(), detail.entityId))
             }
           }
         },
-        { type: APP_FACT_TAVERN_HEROES_OFFERED, handler: showIfOpen },
+        {
+          type: APP_COMMAND_TAVERN_HIRE_REQUESTED,
+          handler: (event) => hire(event.detail.entityId, event.detail.slot)
+        },
         {
           type: APP_FACT_HERO_HIRED,
           handler: () => {
@@ -313,9 +306,9 @@ export const registerTavernModule = defineModule(
     phase: 'domain',
     consumes: [
       APP_FACT_WORLD_READY,
+      APP_COMMAND_TAVERN_OFFER_REQUESTED,
       APP_COMMAND_TAVERN_OPEN_REQUESTED,
       APP_COMMAND_TAVERN_HIRE_REQUESTED,
-      APP_FACT_TAVERN_HEROES_OFFERED,
       APP_FACT_HERO_HIRED,
       APP_FACT_TOWN_LEFT
     ],

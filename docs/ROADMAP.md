@@ -95,8 +95,8 @@ As in H3, the popup is shown only while the right mouse button is held down and 
 - [x] Mine: mine name, and the owner's colour on the next line ("(Red)") once owned
 - [x] Town: town info box (picture, name, Hall and Fort icons, daily gold, garrison) for own towns; name only for others; see `docs/notes/2026-10-22-town-income.md`
   - [x] For now: the player's own town gets the town box (name and the empty garrison); other towns their name. Fort and Hall need buildings (6.2)
-- [x] Hero: hero info box (portrait, name, primary stats A/D/P/K, morale/luck, spell points, army); the portrait is the initial until hero portraits (4.4)
-  - [x] For now: the same box as the info box (portrait initial, name, primary skills, the army with exact counts); morale/luck and spell points need later work
+- [x] Hero: hero info box (portrait, name, primary stats A/D/P/K, morale/luck, spell points, army); heroes without artwork show their initial (4.4)
+  - [x] For now: the same box as the info box (portrait or initial, name, primary skills, the army with exact counts); morale/luck and spell points need later work
 - [x] Right-click on empty terrain shows the terrain name
 - [x] Popups look like H3 message boxes: brown leather background, player colour only in the gold-trimmed frame
 - [x] (Not in H3, touch screens) Long press (500 ms) opens the same popup above the finger; lifting the finger closes it, a short tap still moves as before
@@ -313,7 +313,7 @@ Heroes become characters with identity and progression.
 ### 4.3b Hero Screen
 The H3 hero screen, laid out as the game's; see `docs/notes/2026-10-23-hero-screen.md`.
 - [x] Opens on a click on the selected hero in the hero list or on the map, and on a second click on the visiting hero's portrait in a town (the first frames it); ✓, Enter or Escape close it
-- [x] Shows the portrait (the initial for now), name, "Level N Knight", the four primary skills, experience and the seven army slots
+- [x] Shows the portrait (or the initial), name, "Level N Knight", the four primary skills, experience and the seven army slots
 - [x] Status bar along the bottom: "View Attack Info" over a primary skill, "View Experience Info" over Experience
 - [x] Not saved: a reload shows the map
 - [x] Empty frames where H3 shows what the game has no data for yet: specialty, morale, luck, spell points, eight secondary skills, the artifact slots on the paper doll, the backpack, Quest Log and Dismiss Hero, the formation, tactics and split buttons
@@ -329,6 +329,7 @@ The H3 hero screen, laid out as the game's; see `docs/notes/2026-10-23-hero-scre
 
 ### 4.4 Hero Identity & Portrait
 - [ ] Hero has a portrait image (displayed in HUD sidebar, hero panel, map)
+  - [x] Show portraits for the first 16 heroes with artwork in the sidebar, hero box and hero screen. Other heroes keep their initial.
 - [ ] Hero class: Knight, Cleric, Ranger, Druid, etc. (affects starting stats/skills)
 - [ ] Hero specialty: unique bonus (e.g. "+1 Attack per level", "Archery specialist")
   - [ ] Every hero's specialty in the data, by kind: a creature (bonus growing with level), a secondary skill, a spell, a resource a day, a primary skill per level, a war machine (5.11), speed; each kind built once, so a hero is only data
@@ -1322,13 +1323,13 @@ In eleven parts. See `docs/notes/2026-12-26-boats.md`.
   - [x] 7.10.10b Scuttle Boat, aimed at an empty boat to sink it, and both boat spells at Expert from the Sea Captain's Hat
   - [x] 7.10.10c Water Walk: a hero walks over water until their next day, as long as they land the same day
   - [x] 7.10.10d No landing on a hole from a boat; a hero digging at sea is told to look on land
-- [ ] 7.10.11 Computer players sail (8.4), in six parts, see `docs/notes/2026-12-30-computer-players-sail.md`:
+- [x] 7.10.11 Computer players sail (8.4), in six parts, see `docs/notes/2026-12-30-computer-players-sail.md`:
   - [x] 7.10.11a Sailing to what they know of: a computer hero boards an empty boat, sails and lands for a target it can't walk to
   - [x] 7.10.11b Exploring by sea: with nothing left to go to, a computer hero sails where it sees the most, boards a boat to do so when that shows more than its own side, and lands to explore the other shore
   - [x] 7.10.11c Flagging the map's Shipyards and Lighthouses, and buying boats
   - [x] 7.10.11d Danger at sea: where an enemy in a boat or on the shore can attack, and fleeing by boat
   - [x] 7.10.11e Summon Boat: a computer hero summons a boat to sail when there is none to board, whose a bought boat is before it sails, and what Navigation is worth to a computer hero
-  - [ ] 7.10.11f Water Walk: a computer hero casts it to cross water
+  - [x] 7.10.11f Water Walk: a computer hero with nothing left to go to on its own side casts it to cross water on foot the same day
 
 ---
 
@@ -1535,7 +1536,7 @@ In three parts. See `docs/notes/2026-11-13-ai-basics.md`. The roadmap's "AI is t
 - [x] 8.3.3 The hourglass with the player's crest in the info box (moved from 8.1) and the shield over the minimap during a computer player's turn
 
 ### 8.4 AI Decision Making
-In nineteen parts, the last five not built yet. See `docs/notes/2026-11-15-ai-decision-making.md`. What the computer does with an object not built yet comes with that object.
+In twenty parts, the last six not built yet. See `docs/notes/2026-11-15-ai-decision-making.md`. What the computer does with an object not built yet comes with that object.
 - [x] 8.4.1 Capturing mines and dwellings: a computer hero's targets are resource piles and the mines and dwellings its owner hasn't flagged that it can reach without a fight, the nearest first; flagging a dwelling recruits nothing
 - [x] 8.4.2 Exploration: with nothing to go to, a computer hero walks towards the nearest tile its owner hasn't explored
 - [x] 8.4.3 Town building: each day a computer player builds one building in each town that can, income first, then dwellings, then the rest
@@ -1551,11 +1552,16 @@ In nineteen parts, the last five not built yet. See `docs/notes/2026-11-15-ai-de
 - [x] 8.4.8c Saving up: a town's building chosen by what it is worth, and its owner saving for it instead of recruiting or paying for an object
 - [x] 8.4.8d Weighing danger and skills: a target in a stronger enemy's reach weighed down rather than left out, a Witch Hut's skill weighed, a hero going back to a town to recruit
 
-- [ ] 8.4.9 Hiring heroes: a computer player hires in its Taverns, at least one when it has none left and more while there is enough to gather, up to a limit; today one that loses its heroes never gets another
-- [ ] 8.4.10 Its heroes together: a computer hero puts on the better of two artifacts, and passes creatures and artifacts to its owner's stronger hero when they meet
+- [x] 8.4.9 Hiring heroes, in two parts, see `docs/notes/2027-01-01-computer-players-hire.md`:
+  - [x] 8.4.9a Hiring in its towns' Taverns: a hero when it has none, and up to three while there is enough to gather; a hero one player's Tavern offers isn't offered by another's
+  - [x] 8.4.9b Hiring a hero to defend a town an enemy hero could take, and choosing the town to hire in
+- [ ] 8.4.10 Its heroes together, in two parts, see `docs/notes/2027-01-02-computer-heroes-together.md`:
+  - [x] 8.4.10a Wearing the better artifact: a computer hero swaps what it wears for something worth more to it from its backpack
+  - [ ] 8.4.10b Uniting armies: a computer hero walks to its owner's strongest hero and hands over creatures and artifacts
 - [ ] 8.4.11 Spending on more than buildings and creatures: saving for a boat (7.10.11c), trading at the Marketplace for what a building lacks (7.16.1), a spell book and war machines for its main hero (5.11.6), upgrading creatures
 - [ ] 8.4.12 Going after the scenario's own goal (8.5.3), and guarding what would lose it the game
-- [ ] 8.4.13 Difficulty (9.2.4): how carefully it moves near enemies, how often it builds, how many heroes it hires and what it starts with; and its behaviour, Builder, Warrior or Explorer, rolled or set by the scenario. Only the wiki describes these, so check them again when planned
+- [ ] 8.4.13 Difficulty (9.2.4): how carefully it moves near enemies, how often it builds, how many heroes it hires and how many on the whole map stop it, and what it starts with; and its behaviour, Builder, Warrior or Explorer, rolled or set by the scenario. Only the wiki describes these, so check them again when planned
+- [ ] 8.4.14 More spells on the map: a computer hero casts Fly, Dimension Door and Town Portal, and these or Water Walk (7.10.11f) to get back to a threatened town or to flee
 
 ### 8.5 Victory Conditions
 In eight parts, the last two not built yet. See `docs/notes/2026-11-18-victory-conditions.md`.
@@ -1622,14 +1628,16 @@ See `docs/notes/2026-12-29-quieter-event-bus.md`.
 
 ### 9.5 One Fact per Decision
 A decision is saved today as several facts emitted together: recruiting is `fact.resources.spent`, `fact.town.creatures.recruited` and `fact.town.garrison.changed`. The log then follows how the game state is split up instead of what the player did. Instead, each decision is saved as one fact naming everything that happened, and each slice of the game state works out its own part, as `fact.turn.ended` already pays income and grows creatures. Facts never cause other facts: a fact a listener emits on hearing another would be paid twice on replay, or have to be re-emitted on every reload. See `docs/notes/2026-10-25-game-state-store.md`.
-In seven parts, see `docs/notes/2026-12-30-one-fact-per-decision.md`:
+In nine parts, see `docs/notes/2026-12-30-one-fact-per-decision.md`:
 - [x] 9.5.1 Building and recruiting in a town: one fact each, with who paid and the cost. The towns slice moves the creatures into the garrison, the kingdoms slice takes the cost, and the views redraw on these facts. The cost is in the fact, so a saved game keeps what was paid if prices change later
 - [x] 9.5.2 Ending the day is one fact, with the week's name and the groups a creature's month brings, as both are rolled; the heroes slice restores every hero's movement points
 - [x] 9.5.3a What a hero buys: creatures at a map dwelling or Refugee Camp, the spell book, a University skill, a boat
 - [x] 9.5.3b Hiring a hero, with the tavern's newly rolled offer
 - [ ] 9.5.3c War machines, and upgrades in a town and at the Hill Fort
 - [x] 9.5.3d Monsters who join a hero, and a surrender
-- [ ] 9.5.3e Map objects that ask a price; `emitAll` stays only for a decision that really is several facts, or goes
+- [x] 9.5.3e What a visited object sells: a skill at the Schools of War and Magic, a level at the Tree of Knowledge, a Cartographer's map; the objects a hero uses once for free (Arena, Learning Stone, ...) the same way
+- [x] 9.5.3f A finished quest at a Seer's Hut or Quest Guard: the resources, artifacts or creatures handed over and the reward
+- [ ] 9.5.3g The other visits, which are free and give several things (Stables, Pandora's Box, a beaten creature bank); `emitAll` stays only for a decision that really is several facts, or goes
 
 ### 9.6 Map Editor (stretch)
 After the scenario format is settled (9.1). In six parts:
@@ -1762,7 +1770,10 @@ The browser keeps the current game after every step. This adds games saved under
 
 ### 10.8 Options
 System Options has only music, autosave, saving and loading. Kept in this browser, as the music volume is. In four parts:
-- [ ] 10.8.1 On the map: hero speed (four, the last without animation), enemy speed (three, and not shown), map scroll speed, showing a hero's path before walking it (off walks at once), and the end-turn reminder (4.5.7) on or off
+- [ ] 10.8.1 On the map, in three parts; see `docs/notes/2027-01-01-map-options.md`:
+  - [x] 10.8.1a Hero Speed (four, the last without animation) and Map Scroll Speed (three)
+  - [ ] 10.8.1b Enemy Speed (three, and not shown)
+  - [ ] 10.8.1c Showing a hero's path before walking it (off walks at once), and the end-turn reminder (4.5.7) on or off
 - [ ] 10.8.2 Quick Combat: a battle played by the computer for both sides, showing only its results
 - [ ] 10.8.3 Combat Options, in battle: animation speed; what Auto combat plays for the player (creatures, spells, Catapult, Ballista, First Aid Tent); the hex grid, the range of the stack's movement and the cursor's shadow shown or not; what hovering a creature tells; the spell book's page turning (10.3)
 - [ ] 10.8.4 Replay Opponent Turn, in Adventure Options: shows again what the player could see of the others' moves since their own last turn
@@ -1895,7 +1906,7 @@ First: the game state store, steps 1 to 4 of `docs/notes/2026-10-25-game-state-s
 62. Hot-seat multiplayer (8.2)
 63. Map editor (9.6)
 64. Quieter event bus (9.4): no route events on hover
-65. One fact per decision (9.5), in seven parts: building and recruiting in a town, the end of the day, and the other purchases in five
+65. One fact per decision (9.5), in nine parts: building and recruiting in a town, the end of the day, and the other purchases and visits in seven
 66. View World, with View Air and View Earth (4.8.8.5): the game's screen takes the adventure map's place and part of the sidebar, so it waits until the rest is done
 67. Faster map drawing (9.7): tiles placed without a transform each, so a step doesn't make the browser go over every tile
 68. Sleeping heroes (4.5.6): Sleep hero and Wake hero, Next Hero passing over sleeping heroes, moving one wakes it
@@ -1923,7 +1934,7 @@ What most real maps use. The data-only objects come first, as they need little c
 ### Phase 9 - "The Whole Original"
 What the original game has and no phase above plans. Computer players and starting a game come first, as every game played needs them; then the content, by how often maps use it; then what is built on top of all of it.
 
-83. Computer players' hiring and spending (8.4.9 to 8.4.11)
+83. Computer players' hiring and spending (8.4.9 to 8.4.11), and more of their spells on the map (8.4.14)
 84. Starting a game (9.2, first named in 52), in eight parts, with difficulty (8.4.13)
 85. Options (10.8), in four parts
 86. Garrison heroes (6.4.1 to 6.4.4)

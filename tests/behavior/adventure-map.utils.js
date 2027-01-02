@@ -31,6 +31,10 @@ export function getHeroEntity(heroId = 'hero-1') {
   return document.querySelector(`.entity--hero[data-entity-id="${heroId}"]`)
 }
 
+export function countHeroesOnMap() {
+  return document.querySelectorAll('.entity-layer .entity--hero').length
+}
+
 export function getMonsterEntity(entityId = 'monster-1') {
   return document.querySelector(`.entity--monster[data-entity-id="${entityId}"]`)
 }

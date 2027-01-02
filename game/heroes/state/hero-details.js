@@ -8,7 +8,8 @@ import {
   startingArtifacts
 } from '../artifacts.js'
 import { calendarDateOfTurn } from '../calendar.js'
-import { addToArmy } from '../creature-recruitment.js'
+import { giveUpArtifacts } from '../combination-artifacts.js'
+import { addToArmy, giveUpCreatures } from '../creature-recruitment.js'
 import { isTown } from '../entity-kinds.js'
 import { levelForExperience } from '../hero-experience.js'
 import { prisonerInFact } from '../prisoners.js'
@@ -26,12 +27,12 @@ import { builtIn, heroBonusesFromTownsOf, townType } from './towns.js'
 
 const DEFAULT_HERO_NAME = 'Hero'
 
+const wearAll = (artifacts, gained, definitions) =>
+  gained.reduce((wearing, artifact) => putOnArtifact(wearing, artifact, definitions), artifacts)
+
 const wearCaptured = (heroes, detail, definitions) =>
   updateHero((hero, { artifacts }) => ({
-    artifacts: artifacts.reduce(
-      (wearing, artifact) => putOnArtifact(wearing, artifact, definitions),
-      hero.artifacts
-    )
+    artifacts: wearAll(hero.artifacts, artifacts, definitions)
   }))(heroes, detail)
 
 const loseArtifacts = updateHero(() => ({ artifacts: NO_ARTIFACTS }))
@@ -227,7 +228,7 @@ function endBattle(heroes, detail) {
   return detail.heroId ? updateHero(() => ({ battleBonuses: [] }))(settled, detail) : settled
 }
 
-function addSkills(skills, added) {
+export function addSkills(skills, added) {
   return Object.fromEntries(
     [...new Set([...Object.keys(skills), ...Object.keys(added)])].map((key) => [
       key,
@@ -236,9 +237,52 @@ function addSkills(skills, added) {
   )
 }
 
-const recruitIntoArmy = updateHero((hero, { creature, count }) => ({
-  army: addToArmy(hero.army, creature, count) ?? hero.army
+const withCreatures = (army, { creature, count }) => addToArmy(army, creature, count) ?? army
+
+const recruitIntoArmy = updateHero((hero, recruited) => ({
+  army: withCreatures(hero.army, recruited)
 }))
+
+const withSpells = (known, learned) => [...new Set([...known, ...learned])]
+
+const withBattleBonus = (battleBonuses, { entityType, morale = 0, luck = 0 }) => [
+  ...battleBonuses,
+  { entityType, morale, luck }
+]
+
+function rewarded(hero, reward, { entityType, definitions }) {
+  const { morale, luck } = reward
+  return {
+    experience: hero.experience + (reward.experience ?? 0),
+    bonusPrimarySkills: addSkills(hero.bonusPrimarySkills, reward.primarySkills ?? {}),
+    secondarySkills: (reward.secondarySkills ?? []).reduce(
+      learnSecondarySkill,
+      hero.secondarySkills
+    ),
+    spellPoints: hero.spellPoints + (reward.spellPoints ?? 0),
+    battleBonuses:
+      morale || luck
+        ? withBattleBonus(hero.battleBonuses, { entityType, morale, luck })
+        : hero.battleBonuses,
+    artifacts: wearAll(hero.artifacts, reward.artifacts ?? [], definitions),
+    spells: withSpells(hero.spells, reward.spells ?? []),
+    army: (reward.creatures ?? []).reduce(withCreatures, hero.army)
+  }
+}
+
+function withoutHandedOver(hero, { artifacts = [], creatures = [] }, definitions) {
+  return {
+    ...hero,
+    artifacts: giveUpArtifacts(hero.artifacts, artifacts, definitions) ?? hero.artifacts,
+    army: giveUpCreatures(hero.army, creatures) ?? hero.army
+  }
+}
+
+// What is handed over goes first: what is gained may need its place.
+const completeQuest = (heroes, detail, { definitions }) =>
+  updateHero((hero, { entityType, handedOver = {}, reward = {} }) =>
+    rewarded(withoutHandedOver(hero, handedOver, definitions), reward, { entityType, definitions })
+  )(heroes, detail)
 
 export const heroDetailsSlice = {
   key: 'heroDetails',
@@ -262,14 +306,19 @@ export const heroDetailsSlice = {
       secondarySkills: learnSecondarySkill(hero.secondarySkills, { skill, level }),
       pendingLevelUp: null
     })),
-    'fact.hero.bonusObject.visited': updateHero((hero, { entityId }) => ({
-      visitedBonusObjects: [...hero.visitedBonusObjects, entityId]
-    })),
+    // In old saves the visit names no gains: those are facts of their own.
+    'fact.hero.bonusObject.visited': updateHero(
+      (hero, { entityId, primarySkills = {}, experience = 0 }) => ({
+        visitedBonusObjects: [...hero.visitedBonusObjects, entityId],
+        bonusPrimarySkills: addSkills(hero.bonusPrimarySkills, primarySkills),
+        experience: hero.experience + experience
+      })
+    ),
     'fact.hero.primarySkills.gained': updateHero((hero, { primarySkills }) => ({
       bonusPrimarySkills: addSkills(hero.bonusPrimarySkills, primarySkills)
     })),
-    'fact.hero.battleBonus.gained': updateHero((hero, { entityType, morale = 0, luck = 0 }) => ({
-      battleBonuses: [...hero.battleBonuses, { entityType, morale, luck }]
+    'fact.hero.battleBonus.gained': updateHero((hero, bonus) => ({
+      battleBonuses: withBattleBonus(hero.battleBonuses, bonus)
     })),
     'fact.hero.weekBonus.gained': updateHero((_hero, { entityType, movementPoints }) => ({
       weekBonus: { entityType, movementPoints }
@@ -288,8 +337,10 @@ export const heroDetailsSlice = {
     'fact.hero.adventureSpell.cast': castAdventureSpell,
     'fact.hero.spellBook.bought': updateHero(() => ({ spellBook: true })),
     'fact.hero.spells.learned': updateHero((hero, { spells }) => ({
-      spells: [...new Set([...hero.spells, ...spells])]
+      spells: withSpells(hero.spells, spells)
     })),
+    // In old saves a finished quest names nothing handed over or gained: those are facts of their own.
+    'fact.quest.completed': completeQuest,
     'fact.hero.army.changed': updateHero((_hero, { army }) => ({ army })),
     // In old saves the recruit names no hero, and a `fact.hero.army.changed` follows it.
     'fact.dwelling.creatures.recruited': (heroes, recruited) =>

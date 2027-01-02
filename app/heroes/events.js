@@ -3,6 +3,8 @@ export const APP_COMMAND_HERO_DIG_REQUESTED = 'command.hero.dig.requested'
 export const APP_COMMAND_END_TURN_REQUESTED = 'command.turn.end.requested'
 export const APP_COMMAND_MUSIC_VOLUME_REQUESTED = 'command.music.volume.requested'
 export const APP_COMMAND_HERO_EXPERIENCE_GAIN_REQUESTED = 'command.hero.experience.gain.requested'
+// Opens the level-up a hero's experience already brings, if any.
+export const APP_COMMAND_HERO_LEVEL_UP_REQUESTED = 'command.hero.levelUp.requested'
 export const APP_COMMAND_HERO_DISMISS_REQUESTED = 'command.hero.dismiss.requested'
 export const APP_COMMAND_HERO_STACK_MOVE_REQUESTED = 'command.hero.stackMove.requested'
 export const APP_COMMAND_HERO_STACK_SPLIT_REQUESTED = 'command.hero.stackSplit.requested'
@@ -15,6 +17,8 @@ export const APP_COMMAND_HERO_ARTIFACT_TAKE_REQUESTED = 'command.hero.artifactTa
 export const APP_COMMAND_HERO_ARTIFACT_PUT_REQUESTED = 'command.hero.artifactPut.requested'
 export const APP_COMMAND_HERO_ARTIFACT_PUT_BACK_REQUESTED = 'command.hero.artifactPutBack.requested'
 export const APP_COMMAND_HERO_BACKPACK_SCROLL_REQUESTED = 'command.hero.backpackScroll.requested'
+export const APP_COMMAND_HERO_BEST_ARTIFACTS_WEAR_REQUESTED =
+  'command.hero.bestArtifacts.wear.requested'
 // A right-click on an artifact that can be assembled into a combination, or taken apart.
 export const APP_COMMAND_HERO_ARTIFACT_COMBINATION_REQUESTED =
   'command.hero.artifactCombination.requested'
@@ -75,6 +79,8 @@ export const APP_COMMAND_TOWN_BUILDING_VISIT_REQUESTED = 'command.townBuilding.v
 export const APP_COMMAND_TOWN_STACK_MOVE_REQUESTED = 'command.town.stackMove.requested'
 export const APP_COMMAND_TOWN_STACK_SPLIT_REQUESTED = 'command.town.stackSplit.requested'
 export const APP_COMMAND_TAVERN_OPEN_REQUESTED = 'command.tavern.open.requested'
+// Rolls the week's heroes without showing the tavern.
+export const APP_COMMAND_TAVERN_OFFER_REQUESTED = 'command.tavern.offer.requested'
 export const APP_COMMAND_TAVERN_HIRE_REQUESTED = 'command.tavern.hire.requested'
 export const APP_COMMAND_MAGE_GUILD_OPEN_REQUESTED = 'command.mageGuild.open.requested'
 export const APP_COMMAND_MAGE_GUILD_LEARN_REQUESTED = 'command.mageGuild.learn.requested'

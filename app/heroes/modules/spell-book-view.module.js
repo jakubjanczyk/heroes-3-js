@@ -24,6 +24,7 @@ import {
   APP_UI_HERO_SELECTED
 } from '../../events.js'
 import { defineModule } from '../../modules/shared/module-runtime.js'
+import { ensureStyle } from '../../ui/lazy-style.js'
 import {
   APP_COMMAND_BATTLE_SPELL_CAST_REQUESTED,
   APP_COMMAND_HERO_ADVENTURE_SPELL_CAST_REQUESTED,
@@ -32,6 +33,7 @@ import {
   APP_FACT_BLACK_MARKET_ARTIFACT_BOUGHT,
   APP_FACT_HERO_ARTIFACTS_CAPTURED,
   APP_FACT_HERO_ARTIFACTS_CHANGED,
+  APP_FACT_QUEST_COMPLETED,
   APP_FACT_TOWN_LEFT,
   APP_FACT_TOWN_OPENED,
   APP_FACT_TOWN_VISITED,
@@ -50,6 +52,7 @@ const ARTIFACT_FACTS = Object.freeze([
   APP_FACT_BLACK_MARKET_ARTIFACT_BOUGHT,
   APP_FACT_HERO_ARTIFACTS_CAPTURED,
   APP_FACT_HERO_ARTIFACTS_CHANGED,
+  APP_FACT_QUEST_COMPLETED,
   APP_FACT_TREASURE_CHEST_OPENED
 ])
 
@@ -195,6 +198,7 @@ export const registerSpellBookViewModule = defineModule(
       if (!gameShell || book || !hasSpellBook(hero)) {
         return
       }
+      ensureStyle(document, './game/ui/spell-book.css')
 
       heroId = id
       kind = openOn

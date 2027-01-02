@@ -1,6 +1,6 @@
 // Copies the runtime files into a static site folder for GitHub Pages.
 // Usage: node scripts/build-site.mjs <outDir> [--music-from <path to another build of the site>]
-import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { cpSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { parseArgs } from 'node:util'
 
@@ -42,10 +42,24 @@ if (musicSite) {
   writeFileSync(manifestPath, manifest.replaceAll('"/assets/', `"${musicSite}/assets/`))
 }
 
+function minifyJsonTree(dir) {
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    const full = join(dir, entry.name)
+    if (entry.isDirectory()) minifyJsonTree(full)
+    else if (entry.name.endsWith('.json')) {
+      writeFileSync(full, JSON.stringify(JSON.parse(readFileSync(full, 'utf8'))))
+    }
+  }
+}
+
+for (const dir of ['game/data', 'scenarios', 'assets/music']) {
+  minifyJsonTree(join(outDir, dir))
+}
+
 // Keep the shared module beside the worker it locates via import.meta.url.
 // Both entry points must share the same worker and stylesheet caches.
 await build({
-  entryPoints: ['main.js', 'app/heroes/gradients/preload-castle.js', 'styles.css'],
+  entryPoints: ['main.js', 'app/heroes/gradients/preload-units.js', 'styles.css'],
   outdir: outDir,
   bundle: true,
   format: 'esm',

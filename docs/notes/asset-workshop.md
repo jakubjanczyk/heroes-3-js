@@ -37,7 +37,21 @@ npm run art -- preview TAVERN ../art/TAVERN.json
 
 The preview shows the individual drawing, two thumbnail sizes and the assembled Castle. Click buildings, change the selection and switch off neighbours to inspect the footprint. The building command edits just one registered layer. A base dwelling and its upgrade can have independent sources. Use the same command with `build` after review.
 
-For objects, choose `MINE`, `MILL`, `SAILS`, `MAP_LIGHTHOUSE`, `LEAN_TO`, `SWAN_POND`, `FIRE` or `COURT`. The shared HUD shortcuts use `HALL_1` through `HALL_4` and `FORT_1` through `FORT_3`. Each is a 48 × 48 drawing in `art-source/objects/town-icons.mjs`. The tools in `scripts/art/` read the courtyard from `art-source/castle/courtyard.mjs` and the map objects from `art-source/objects/` when creating a draft. Keep your edited JSON for later revisions. The courtyard appears behind the recruitment and detail figures. New types of map objects need a selector, a placement rule and registration in the game. New town plots need coordinates and gameplay definitions. The workshop covers existing slots.
+For objects, choose `MINE`, `MILL`, `SAILS`, `MAP_LIGHTHOUSE`, `LEAN_TO`, `PANDORAS_BOX`, `SWAN_POND`, `FIRE` or `COURT`. The shared HUD shortcuts use `HALL_1` through `HALL_4` and `FORT_1` through `FORT_3`. Each is a 48 × 48 drawing in `art-source/objects/town-icons.mjs`. The tools in `scripts/art/` read the courtyard from `art-source/castle/courtyard.mjs` and the map objects from `art-source/objects/` when creating a draft. Keep your edited JSON for later revisions. The courtyard appears behind the recruitment and detail figures. New types of map objects need a selector, a placement rule and registration in the game. New town plots need coordinates and gameplay definitions. The workshop covers existing slots.
+
+### Grass terrain
+
+The four strips (`GRASS_1` through `GRASS_4`), six shaded ridges (`GRASS_RIDGE_A` through `GRASS_RIDGE_F`) and twelve marks in `GRASS_WEAR` use the same prop compiler, units pack and WebAssembly renderer as map objects. Edit [grass.mjs](../../art-source/terrain/grass.mjs) and start in a fresh draft directory to regenerate the set.
+
+```sh
+for id in GRASS_1 GRASS_2 GRASS_3 GRASS_4 GRASS_RIDGE_A GRASS_RIDGE_B GRASS_RIDGE_C GRASS_RIDGE_D GRASS_RIDGE_E GRASS_RIDGE_F GRASS_WEAR; do
+  npm run art -- init "$id" ../grass-drafts
+  npm run art -- build "$id" "../grass-drafts/$id.json"
+done
+npm run art -- check
+```
+
+Use `preview` in place of `build` to see one draft alongside the installed strips in the gallery. Each strip fills a 32-pixel map row. Keep its left and right edges opaque so every scanline repeats at the same width. Each worn patch, tuft or pebble cluster occupies a 24 × 16 cell. The map picks a cell and its position from map coordinates so both stay fixed as the camera moves.
 
 The older full rebuild commands read their own source directories and the original prop patterns. Reapply individual overrides after a full rebuild. For the underlying formats see [creature art](creature-art.md) and [Castle lighting](2026-12-13-castle-renderer.md).
 
@@ -125,3 +139,7 @@ npm run art -- preview ARCHANGEL ../art/ARCHANGEL.png --detailed
 With `--detailed`, building cutouts retain graduated opacity and 1.35 times the drawing resolution inside the original plot. Terrain and vista stay at native dimensions. Supply finished daylight colours. The renderer handles sunset and winter. For creatures the option preserves the source palette through resizing and skips Castle-specific recolouring. Creatures from other factions use their own palette by default. Check highlight clipping on white coats, depth in dark wings and the final quantized colours at actual size.
 
 Reuse the chosen flag with `build`. Check the size change printed for each pack. The workshop rejects identical raised, pass and down drawings and checks all three Castle lighting modes. Visual review still matters for anatomy, timing, clipping, obscured paths and palette. Keep the offline inputs outside the website.
+
+## Hero portraits
+
+Keep portraits as gradient stops in `app/heroes/gradients/hero-portraits.gradients.gz`. Use `readDrawing('hero-portraits')` and `writeDrawing('hero-portraits', parts)` from `scripts/art/stops.mjs` to add or replace an 80 × 80 drawing keyed by its ID from `game/data/heroes.json`. Run `npm run art -- check` to validate IDs, dimensions and rendering. The first portrait slot requests the pack once per document. Heroes without a matching rule keep their initial.

@@ -7,11 +7,19 @@ import {
   decideComputerHeroMove
 } from '../../../game/heroes/computer-heroes.js'
 import {
+  decideDefender,
+  decideGatherer,
+  keptForFirstHero,
+  townsInNeedOfDefender,
+  townsToHireDefenderIn,
+  townsToHireGathererIn
+} from '../../../game/heroes/computer-hiring.js'
+import {
   decideGarrisonTaken,
   decideTownRecruits,
   dwellingRecruitCount
 } from '../../../game/heroes/computer-recruiting.js'
-import { threatenedTownIds } from '../../../game/heroes/computer-threats.js'
+import { dangerByTownId } from '../../../game/heroes/computer-threats.js'
 import { decideTownBuilding } from '../../../game/heroes/computer-towns.js'
 import { isShipyard, isTown } from '../../../game/heroes/entity-kinds.js'
 import { MOVEMENT_INTERACTION_KIND_DWELLING_VISIT } from '../../../game/heroes/interaction-kinds.js'
@@ -28,6 +36,7 @@ import {
 import { heroById } from '../../../game/heroes/state/hero-details.js'
 import { dailyIncomeOfPlayer, resourcesOf } from '../../../game/heroes/state/kingdoms.js'
 import { dwellingOwner } from '../../../game/heroes/state/map-objects.js'
+import { tavernOf } from '../../../game/heroes/state/tavern.js'
 import {
   townGarrison,
   townIdAt,
@@ -62,9 +71,12 @@ import {
   APP_COMMAND_DWELLING_RECRUIT_REQUESTED,
   APP_COMMAND_END_TURN_REQUESTED,
   APP_COMMAND_HERO_ADVENTURE_SPELL_CAST_REQUESTED,
+  APP_COMMAND_HERO_BEST_ARTIFACTS_WEAR_REQUESTED,
   APP_COMMAND_HERO_DIG_REQUESTED,
   APP_COMMAND_MAGE_GUILD_LEARN_REQUESTED,
   APP_COMMAND_SHIPYARD_BUILD_REQUESTED,
+  APP_COMMAND_TAVERN_HIRE_REQUESTED,
+  APP_COMMAND_TAVERN_OFFER_REQUESTED,
   APP_COMMAND_TOWN_BUILD_REQUESTED,
   APP_COMMAND_TOWN_GRAIL_HOME_REQUESTED,
   APP_COMMAND_TOWN_RECRUIT_REQUESTED,
@@ -84,6 +96,7 @@ export const registerComputerPlayersModule = defineModule(
     let absentHeroId = null
     let standingAt = null
     let offeredBoatIdAt = NO_OFFERED_BOATS
+    let castCrossing = null
     const heroRoutes = createHeroRoutes({
       entityBehaviors,
       movementRules,
@@ -91,7 +104,8 @@ export const registerComputerPlayersModule = defineModule(
       getHeroId: () => planningHeroId,
       getAbsentHeroId: () => absentHeroId,
       getStandingAt: () => standingAt,
-      getOfferedBoatIdAt: (tile) => offeredBoatIdAt(tile)
+      getOfferedBoatIdAt: (tile) => offeredBoatIdAt(tile),
+      getCastCrossing: () => castCrossing
     })
     const mapEntities = createMapEntities(state.get)
     let routePlanner = null
@@ -113,7 +127,8 @@ export const registerComputerPlayersModule = defineModule(
 
     // The routes of `heroId`, with `absentHeroId` taken off the map, or from `standingAt`: a tile,
     // the movement points it has left there and, for a crossing, whether it is in a boat.
-    // `offeredBoatIdAt(tile)` names a boat that isn't there yet, but may be boarded.
+    // `offeredBoatIdAt(tile)` names a boat that isn't there yet, but may be boarded, and
+    // `castCrossing` is what a spell not cast yet would let the hero cross.
     function routesOf(heroId, options = {}) {
       const forHero =
         (plan) =>
@@ -122,6 +137,7 @@ export const registerComputerPlayersModule = defineModule(
           absentHeroId = options.absentHeroId ?? null
           standingAt = options.standingAt ?? null
           offeredBoatIdAt = options.offeredBoatIdAt ?? NO_OFFERED_BOATS
+          castCrossing = options.castCrossing ?? null
           return plan(...args)
         }
       return {
@@ -196,9 +212,12 @@ export const registerComputerPlayersModule = defineModule(
       })
     }
 
-    function requestMove(heroId, { buysBoatAt, ...move }) {
+    function requestMove(heroId, { buysBoatAt, casts, ...move }) {
       if (buysBoatAt) {
         emit(APP_COMMAND_SHIPYARD_BUILD_REQUESTED, { entityId: buysBoatAt })
+      }
+      if (casts) {
+        emit(APP_COMMAND_HERO_ADVENTURE_SPELL_CAST_REQUESTED, { heroId, spellId: casts })
       }
       emit(APP_COMMAND_MOVE_REQUESTED, { heroId, ...move })
     }
@@ -286,11 +305,8 @@ export const registerComputerPlayersModule = defineModule(
       turn.heroIds.shift()
     }
 
-    function playNextMove() {
-      if (gameResult(state.get())) {
-        turn = null
-        return
-      }
+    // Whether a hero set off: its turn goes on once the move is finished.
+    function sendNextHero() {
       while (turn.heroIds.length > 0) {
         const [heroId] = turn.heroIds
         // A hero beaten in battle is no longer on the map.
@@ -298,20 +314,34 @@ export const registerComputerPlayersModule = defineModule(
           turn.heroIds.shift()
           continue
         }
+        emit(APP_COMMAND_HERO_BEST_ARTIFACTS_WEAR_REQUESTED, { heroId })
         recruitWhereHeroStands(heroId)
         const move = nextMove(heroId)
         if (move?.targetTile) {
           requestMove(heroId, move)
-          return
+          return true
         }
-        if (move?.casts) {
-          castUntilBoatComes(heroId, move.casts)
+        if (move?.summonsBoatWith) {
+          castUntilBoatComes(heroId, move.summonsBoatWith)
         } else {
           finishTurnOf(heroId, move)
         }
       }
+      return false
+    }
 
+    function playNextMove() {
+      if (gameResult(state.get())) {
+        turn = null
+        return
+      }
       const { player } = turn
+      do {
+        if (sendNextHero()) {
+          return
+        }
+      } while (hireDefender(player))
+
       turn = null
       emit(APP_COMMAND_END_TURN_REQUESTED, { player })
     }
@@ -349,10 +379,8 @@ export const registerComputerPlayersModule = defineModule(
       }
     }
 
-    // Each town builds, or the first that can't pay for what it wants saves for it.
-    function buildInTowns(player) {
-      const income = dailyIncomeOfPlayer(state.get(), player, definitions)
-      const threatened = threatenedTownIds({
+    function dangerInTownsOf(player) {
+      return dangerByTownId({
         state: state.get(),
         player,
         towns: targets().filter(({ id }) => townOwner(state.get(), id) === player),
@@ -360,6 +388,16 @@ export const registerComputerPlayersModule = defineModule(
         routesOf,
         definitions,
         monoliths: monoliths()
+      })
+    }
+
+    // Each town builds, or the first that can't pay for what it wants saves for it.
+    function buildInTowns(player, danger) {
+      const income = dailyIncomeOfPlayer(state.get(), player, definitions)
+      const keptForHero = keptForFirstHero({
+        state: state.get(),
+        player,
+        cost: definitions.tavern?.cost
       })
       let kept = null
       for (const townId of townIdsOf(state.get(), player)) {
@@ -370,13 +408,13 @@ export const registerComputerPlayersModule = defineModule(
           catalogue: townBuildingsCatalogue(definitions, townType(state.get(), townId)),
           context: {
             ...context,
-            treasury: leftOver(context.treasury, kept ?? {}),
+            treasury: leftOver(leftOver(context.treasury, keptForHero), kept ?? {}),
             magic: guildWorthContextOf(state.get(), townId, definitions)
           },
           definitions,
           income,
           maySave: kept === null,
-          isThreatened: threatened.has(townId)
+          isThreatened: danger.get(townId) > 0
         })
         if (decision?.build) {
           emit(APP_COMMAND_TOWN_BUILD_REQUESTED, { entityId: townId, buildingId: decision.build })
@@ -384,6 +422,70 @@ export const registerComputerPlayersModule = defineModule(
         kept = decision?.save ?? kept
       }
       return kept ?? {}
+    }
+
+    function hire(player, { townId, slot }) {
+      const before = heroIdsOf(state.get(), player)
+      emit(APP_COMMAND_TAVERN_HIRE_REQUESTED, { entityId: townId, slot })
+      return heroIdsOf(state.get(), player).filter((heroId) => !before.includes(heroId))
+    }
+
+    function heroesForHire(player, townId) {
+      emit(APP_COMMAND_TAVERN_OFFER_REQUESTED, { entityId: townId })
+      return tavernOf(state.get(), player).heroes
+    }
+
+    function hireGatherer(player, danger) {
+      const cost = definitions.tavern?.cost
+      const current = { state: state.get(), player, targets: targets() }
+      const townIds = townsToHireGathererIn({ ...current, cost, kept: turn.kept })
+      if (townIds.length === 0) {
+        return
+      }
+      const heroes = heroesForHire(player, townIds[0])
+      const choice = { ...current, state: state.get(), townIds, heroes, danger, definitions }
+      const defender = decideDefender({ ...choice, cost })
+      hire(player, defender ?? decideGatherer(choice))
+      if (defender) {
+        turn.kept = {}
+      }
+      turn.heroIds = heroIdsOf(state.get(), player)
+    }
+
+    // Once its heroes have moved, a town none of them went back to hires its own defender, who
+    // then plays its turn. Returns whether one was hired.
+    function hireDefender(player) {
+      const cost = definitions.tavern?.cost
+      const free = townsToHireDefenderIn({ state: state.get(), player, cost })
+      if (free.length === 0) {
+        return false
+      }
+      const danger = dangerInTownsOf(player)
+      const townIds = townsInNeedOfDefender({
+        state: state.get(),
+        townIds: free,
+        danger,
+        definitions
+      })
+      if (townIds.length === 0) {
+        return false
+      }
+      const heroes = heroesForHire(player, townIds[0])
+      const defender = decideDefender({
+        state: state.get(),
+        player,
+        townIds,
+        heroes,
+        danger,
+        definitions,
+        cost
+      })
+      if (!defender) {
+        return false
+      }
+      turn.heroIds = hire(player, defender)
+      turn.kept = {}
+      return turn.heroIds.length > 0
     }
 
     function playIfComputersTurn() {
@@ -400,7 +502,9 @@ export const registerComputerPlayersModule = defineModule(
       }
 
       turn = { player, heroIds: heroIdsOf(current, player), kept: {} }
-      turn.kept = buildInTowns(player)
+      const danger = dangerInTownsOf(player)
+      turn.kept = buildInTowns(player, danger)
+      hireGatherer(player, danger)
       playNextMoveWhenFree()
     }
 
@@ -468,10 +572,13 @@ export const registerComputerPlayersModule = defineModule(
     ],
     produces: [
       APP_COMMAND_HERO_ADVENTURE_SPELL_CAST_REQUESTED,
+      APP_COMMAND_HERO_BEST_ARTIFACTS_WEAR_REQUESTED,
       APP_COMMAND_HERO_DIG_REQUESTED,
       APP_COMMAND_TOWN_GRAIL_HOME_REQUESTED,
       APP_COMMAND_MOVE_REQUESTED,
       APP_COMMAND_SHIPYARD_BUILD_REQUESTED,
+      APP_COMMAND_TAVERN_HIRE_REQUESTED,
+      APP_COMMAND_TAVERN_OFFER_REQUESTED,
       APP_COMMAND_MAGE_GUILD_LEARN_REQUESTED,
       APP_COMMAND_TOWN_BUILD_REQUESTED,
       APP_COMMAND_TOWN_RECRUIT_REQUESTED,

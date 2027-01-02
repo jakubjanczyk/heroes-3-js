@@ -6,12 +6,18 @@ import { courtyard, courtyardPalette } from '../../../art-source/castle/courtyar
 import { campfire, campfirePalette } from '../../../art-source/objects/campfire.mjs'
 import landmarks from '../../../art-source/objects/landmarks.mjs'
 import { lighthouse, lighthousePalette } from '../../../art-source/objects/lighthouse.mjs'
+import { boxPalette, pandorasBox } from '../../../art-source/objects/pandoras-box.mjs'
 import { palette as iconPalette, townIcons } from '../../../art-source/objects/town-icons.mjs'
 import {
   leanTo,
   swanPond,
   palette as waysidePalette
 } from '../../../art-source/objects/wayside.mjs'
+import {
+  grassArt,
+  palette as grassPalette,
+  grassSizes
+} from '../../../art-source/terrain/grass.mjs'
 import { meadow } from '../../rampart/meadow.mjs'
 import { encodeStops, readDrawing, writeDrawing } from '../stops.mjs'
 import { shadeCastle } from './colours.mjs'
@@ -147,8 +153,12 @@ function compile(directory, selected) {
         prop('SAILS', landmarks.sails, 40, 40, landmarks.palette),
         prop('MAP_LIGHTHOUSE', lighthouse, 44, 110, lighthousePalette),
         prop('LEAN_TO', leanTo, 64, 32, waysidePalette),
+        prop('PANDORAS_BOX', pandorasBox, 32, 32, boxPalette),
         prop('SWAN_POND', swanPond, 64, 32, waysidePalette),
         prop('FIRE', campfire, 28, 28, campfirePalette),
+        ...Object.entries(grassArt).map(([id, art]) =>
+          prop(id, art, ...grassSizes[id], grassPalette)
+        ),
         prop('COURT', courtyard, 132, 96, courtyardPalette),
         ...shortcutDrawings()
       ]
@@ -167,13 +177,50 @@ function compile(directory, selected) {
   saveUnits(core, moves, creatures.filter(matches))
 }
 
+const MAP_PROPS = new Set([
+  'MINE',
+  'MILL',
+  'SAILS',
+  'MAP_LIGHTHOUSE',
+  'LEAN_TO',
+  'PANDORAS_BOX',
+  'SWAN_POND',
+  'FIRE',
+  'GRASS_1',
+  'GRASS_2',
+  'GRASS_3',
+  'GRASS_4',
+  'GRASS_RIDGE_A',
+  'GRASS_RIDGE_B',
+  'GRASS_RIDGE_C',
+  'GRASS_RIDGE_D',
+  'GRASS_RIDGE_E',
+  'GRASS_RIDGE_F',
+  'GRASS_WEAR',
+  'MEADOW'
+])
+
+function isMapUnitPiece(piece) {
+  return piece.pose === 'map' || (piece.pose === 'prop' && MAP_PROPS.has(piece.id))
+}
+
 function saveUnits(core, moves, selected) {
   writeDrawing('units', core)
   writeDrawing('motion', moves)
+  writeDrawing('map-units', core.filter(isMapUnitPiece))
+  writeDrawing(
+    'screen-units',
+    core.filter(
+      (piece) => !isMapUnitPiece(piece) && piece.pose !== 'watch' && piece.pose !== 'portrait'
+    )
+  )
   mkdirSync('app/heroes/gradients/motion', { recursive: true })
+  mkdirSync('app/heroes/gradients/portraits', { recursive: true })
   for (const { id } of selected) {
     const frames = moves.filter((piece) => piece.id === id)
     if (frames.length) writeDrawing(`motion/${id}`, frames)
+    const portrait = core.filter((piece) => piece.id === id && piece.pose === 'portrait')
+    if (portrait.length) writeDrawing(`portraits/${id}`, portrait)
   }
 }
 

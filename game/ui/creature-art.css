@@ -172,11 +172,13 @@
   background: none;
   border: 0;
   border-radius: 0;
-  box-shadow: none;
   overflow: hidden;
   &::after {
     display: none;
   }
+}
+.has-creature-art:not(.battle-stack__creature) {
+  box-shadow: none;
 }
 .army-slot__creature.has-creature-art {
   inset: 0;
@@ -667,6 +669,7 @@
 }
 
 .entity[data-sprite="lighthouse"],
+.entity[data-bonus-object-type="PANDORAS_BOX"],
 .entity[data-bonus-object-type="LEAN_TO"],
 .entity[data-bonus-object-type="SWAN_POND"],
 .entity[data-bonus-object-type="CAMPFIRE"],
@@ -723,6 +726,7 @@
 }
 
 .entity[data-bonus-object-type="SWAN_POND"]::before,
+.entity[data-bonus-object-type="PANDORAS_BOX"]::before,
 .entity[data-bonus-object-type="LEAN_TO"]::before {
   content: "";
   position: absolute;

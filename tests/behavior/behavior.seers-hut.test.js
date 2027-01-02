@@ -19,10 +19,13 @@ import {
   getInteractionModal,
   getResourceBarItems,
   queryLevelUpPopup,
+  readHeroListSpellPoints,
   readMessage,
   readMessageButtons,
+  readMessageDetails,
   readMessagePictures,
   readMoraleAndLuck,
+  readMovementPointsOf,
   readPrimarySkills
 } from './adventure-panels.utils.js'
 import {
@@ -64,6 +67,7 @@ import {
 import { aSeersHutDefinition } from './quest-objects.utils.js'
 import {
   clickSpellBookControl,
+  getCastSpellButton,
   openSpellBookFromMap,
   readSpellBookSpellNames
 } from './spell-book.utils.js'
@@ -117,6 +121,16 @@ const hutDefinitions = {
     CLOAK: anArtifactDefinition().withName('Cloak').withSlot('CAPE').build(),
     BOOTS: anArtifactDefinition().withName('Boots').withSlot('FEET').build(),
     OTHER_CLOAK: anArtifactDefinition().withName('Other Cloak').withSlot('CAPE').build(),
+    TOME: anArtifactDefinition()
+      .withName('Tome')
+      .withSlot('MISC')
+      .withGrantsSpellBook(true)
+      .build(),
+    SPELL_SCROLL: anArtifactDefinition()
+      .withName('Spell Scroll')
+      .withSlot('MISC')
+      .withClass('SCROLL')
+      .build(),
     REGALIA: anArtifactDefinition()
       .withName('Regalia')
       .withSlot('CAPE')
@@ -1060,6 +1074,78 @@ describe('What a seer gives', () => {
 })
 
 describe('More on the reward', () => {
+  test.each([
+    {
+      kind: 'Knowledge',
+      reward: { primarySkills: { knowledge: 2 } },
+      shown: 'the higher maximum on the spell points bar in the hero list',
+      read: () => readHeroListSpellPoints().max,
+      value: '30'
+    },
+    {
+      kind: 'Logistics',
+      reward: { secondarySkills: [{ skill: 'LOGISTICS', level: 'BASIC' }] },
+      shown: 'the higher maximum on the movement bar',
+      read: () => readMovementPointsOf('Sir Christian').max,
+      value: '1716'
+    },
+    {
+      kind: 'an artifact that gives a spell book',
+      hero: aSeerHero().withSpellBook(false),
+      reward: { artifacts: ['TOME'] },
+      shown: 'Cast spell enabled',
+      read: () => getCastSpellButton().disabled,
+      value: false
+    },
+    {
+      kind: 'a Spell Scroll',
+      reward: { artifacts: ['SPELL_SCROLL:MAGIC_ARROW'] },
+      shown: 'a message naming its spell',
+      read: readMessage,
+      value:
+        'You find a spell scroll inscribed with the Magic Arrow spell. You toss it into your backpack.'
+    }
+  ])('given a reward of $kind when the player says yes then they see $shown', async ({
+    hero,
+    reward,
+    read,
+    value
+  }) => {
+    const { user } = await setupHutMap({ quest: DONE_AT_ONCE, hero, reward })
+
+    await acceptReward(user)
+
+    expect(read()).toBe(value)
+  })
+
+  test('given a hero missing two parts of a combination when the reward is both then the question to assemble it is asked once', async () => {
+    const { user } = await setupHutMap({
+      quest: DONE_AT_ONCE,
+      hero: aSeerHero().withArtifacts(['HELM']),
+      reward: { artifacts: ['CLOAK', 'BOOTS'] }
+    })
+
+    await acceptReward(user)
+
+    expect(readMessageDetails()).toEqual([
+      'You possess all of the components needed to assemble the Regalia.  Do you wish to assemble this artifact?'
+    ])
+    await answerMessage(user, 'No')
+    expect(readMessage()).toBeNull()
+  })
+
+  test('given a hero with Basic Learning when the reward is experience then they get it raised by Learning', async () => {
+    const { user } = await setupHutMap({
+      quest: DONE_AT_ONCE,
+      hero: aSeerHero().withSecondarySkills([{ skill: 'LEARNING', level: 'BASIC' }]),
+      reward: { experience: 500 }
+    })
+
+    await acceptReward(user)
+
+    expect(await readExperience(user)).toBe('Experience 525')
+  })
+
   test('an artifact fits in the backpack place the one handed over leaves', async () => {
     const { user } = await setupHutMap({
       quest: { artifacts: ['CLOAK'] },
