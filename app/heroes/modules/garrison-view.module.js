@@ -14,6 +14,7 @@ import {
   showCreatureWindowUnder
 } from '../presentation/creature-window.js'
 import { renderArmyStack } from '../presentation/hero-box.js'
+import { showHeroPortrait } from '../presentation/hero-portrait.js'
 import { createPlayerFlag } from '../presentation/player-flag.js'
 
 const SELECT_TEXT = { garrison: 'Move %s', hero: 'Move %s' }
@@ -114,7 +115,7 @@ export const registerGarrisonViewModule = defineModule(
       }
       const portrait = part('.garrison-window__portrait')
       portrait.setAttribute('aria-label', `${view.hero.name} portrait`)
-      portrait.textContent = view.hero.name.charAt(0)
+      showHeroPortrait(portrait, view.hero.name)
       fillSlots('garrison', view.garrison)
       fillSlots('hero', view.hero.army)
       rearranging.showArmies({
