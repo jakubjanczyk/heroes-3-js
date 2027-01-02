@@ -53,6 +53,8 @@ npm run art -- check
 
 Use `preview` in place of `build` to see one draft alongside the installed strips in the gallery. Each strip fills a 32-pixel map row. Keep its left and right edges opaque so every scanline repeats at the same width. Each worn patch, tuft or pebble cluster occupies a 24 × 16 cell. The map picks a cell and its position from map coordinates so both stay fixed as the camera moves.
 
+Grass covers the whole map, and painting its gradients again for every tile made each repaint take seconds. The gradient worker therefore turns each `GRASS_` drawing into an image once, at one, two and three times its size, and the map stamps that image (`app/heroes/gradients/gradient-image.js`). Without `OffscreenCanvas` the gradients themselves are used. Keep `var()` out of the declaration that holds the image: the browser would parse the whole image again for every element.
+
 The older full rebuild commands read their own source directories and the original prop patterns. Reapply individual overrides after a full rebuild. For the underlying formats see [creature art](creature-art.md) and [Castle lighting](2026-12-13-castle-renderer.md).
 
 ## Style guide
