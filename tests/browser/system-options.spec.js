@@ -41,14 +41,15 @@ test('every System options button can be reached', async ({ page, startGame }) =
   const systemOptions = await openSystemOptions(page, startGame)
   const buttons = systemOptions.getByRole('button')
 
-  const names = await buttons.allTextContents()
   const reached = []
-  for (const [index, name] of names.entries()) {
-    await buttons.nth(index).click({ trial: true })
-    reached.push(name)
+  for (const button of await buttons.all()) {
+    await button.click({ trial: true })
+    reached.push((await button.getAttribute('aria-label')) ?? (await button.textContent()))
   }
 
-  expect(reached).toEqual(expect.arrayContaining(['Walk', 'Canter', 'Gallop', 'Jump']))
+  expect(reached).toEqual(
+    expect.arrayContaining(['Walk', 'Canter', 'Gallop', 'Jump', 'Return to game'])
+  )
 })
 
 test('Map Scroll Speed shows with a mouse and not on a touch screen', async ({

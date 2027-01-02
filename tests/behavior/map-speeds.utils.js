@@ -3,16 +3,15 @@ import { screen, within } from '@testing-library/dom'
 import { openSystemOptions } from './adventure-panels.utils.js'
 import { closeSystemOptions } from './music.utils.js'
 
-const speedButtons = (option) =>
-  within(screen.getByRole('group', { name: option })).getAllByRole('button')
+const speedRow = (option) => within(screen.getByRole('group', { name: option }))
 
 export const readPickedSpeeds = (option) =>
-  speedButtons(option)
-    .filter((button) => button.getAttribute('aria-pressed') === 'true')
-    .map((button) => button.textContent)
+  speedRow(option)
+    .getAllByRole('button', { pressed: true })
+    .map((button) => button.getAttribute('aria-label'))
 
 export async function pickSpeed(user, option, speed) {
   await openSystemOptions(user)
-  await user.click(speedButtons(option).find((button) => button.textContent === speed))
+  await user.click(speedRow(option).getByRole('button', { name: speed }))
   await closeSystemOptions(user)
 }

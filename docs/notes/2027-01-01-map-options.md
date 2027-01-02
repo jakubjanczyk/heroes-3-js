@@ -24,7 +24,7 @@ The names and texts are from the Heroes 3 wiki's copies of the game's texts (`GE
 
 ### What we decided
 
-- System options gets two rows of buttons, one pressed in each: **Hero Speed** (Walk, Canter, Gallop, Jump) and **Map Scroll Speed** (Slow, Medium, Fast).
+- System options gets two rows of buttons, one pressed in each: **Hero Speed** (Walk, Canter, Gallop, Jump) and **Map Scroll Speed** (Slow, Medium, Fast). As in the game they are picture buttons (checked against the reference engine's window, which has a picture for each speed): our own drawings of a horse in each gait, and one to three arrows for the scroll speed (our choice). The picked one's name stands beside the option's, as the volume's value does.
 - A step takes 220 ms at Walk, as every step does today, 110 at Canter, 55 at Gallop and nothing at Jump. Starts on Walk, so nothing changes until the player picks another.
 - The map scrolls 400, 800 or 1200 pixels a second at its edge; 700 today. Starts on Medium.
 - Map Scroll Speed is about the mouse at the map's edge, so a device with only a touch screen doesn't show it. The arrow keys move the map one step a press, as today.
