@@ -1554,7 +1554,9 @@ In twenty parts, the last six not built yet. See `docs/notes/2026-11-15-ai-decis
 - [x] 8.4.9 Hiring heroes, in two parts, see `docs/notes/2027-01-01-computer-players-hire.md`:
   - [x] 8.4.9a Hiring in its towns' Taverns: a hero when it has none, and up to three while there is enough to gather; a hero one player's Tavern offers isn't offered by another's
   - [x] 8.4.9b Hiring a hero to defend a town an enemy hero could take, and choosing the town to hire in
-- [ ] 8.4.10 Its heroes together: a computer hero puts on the better of two artifacts, and passes creatures and artifacts to its owner's stronger hero when they meet
+- [ ] 8.4.10 Its heroes together, in two parts, see `docs/notes/2027-01-02-computer-heroes-together.md`:
+  - [ ] 8.4.10a Wearing the better artifact: a computer hero swaps what it wears for something worth more to it from its backpack
+  - [ ] 8.4.10b Uniting armies: a computer hero walks to its owner's strongest hero and hands over creatures and artifacts
 - [ ] 8.4.11 Spending on more than buildings and creatures: saving for a boat (7.10.11c), trading at the Marketplace for what a building lacks (7.16.1), a spell book and war machines for its main hero (5.11.6), upgrading creatures
 - [ ] 8.4.12 Going after the scenario's own goal (8.5.3), and guarding what would lose it the game
 - [ ] 8.4.13 Difficulty (9.2.4): how carefully it moves near enemies, how often it builds, how many heroes it hires and how many on the whole map stop it, and what it starts with; and its behaviour, Builder, Warrior or Explorer, rolled or set by the scenario. Only the wiki describes these, so check them again when planned
