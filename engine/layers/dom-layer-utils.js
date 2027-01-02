@@ -28,9 +28,9 @@ export function compactMap(map) {
 }
 
 // Adjacent equal tiles share a single element. The last interval ends at width.
-export function forEachTileRun(map, valueAt, visit, left = 0, right = map.width) {
+export function forEachTileRun(map, valueAt, visit, bounds = {}) {
+  const { left = 0, right = map.width, compact = compactMap(map) } = bounds
   if (left >= right) return
-  const compact = compactMap(map)
   let start = left
   let value = valueAt(left)
   for (let x = left + 1; x < right; x++) {
@@ -46,8 +46,7 @@ export function forEachTileRun(map, valueAt, visit, left = 0, right = map.width)
 // Extend a horizontal run downwards only while both ends and the value match.
 // A row of different terrain closes the previous rectangles at that boundary.
 export function forEachTileRegion(map, valueAt, visit, bounds = {}) {
-  const { left, right, top = 0, bottom = map.height } = bounds
-  const compact = compactMap(map)
+  const { left, right, top = 0, bottom = map.height, compact = compactMap(map) } = bounds
   let above = new Map()
   for (let y = top; y < bottom; y++) {
     const current = new Map()
@@ -66,8 +65,7 @@ export function forEachTileRegion(map, valueAt, visit, bounds = {}) {
           current.set(x, region)
         } else current.set(x, { x, y, width, height: 1, value })
       },
-      left,
-      right
+      { left, right, compact }
     )
     for (const region of above.values()) visit(region)
     above = current
