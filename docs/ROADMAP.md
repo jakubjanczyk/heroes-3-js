@@ -95,8 +95,8 @@ As in H3, the popup is shown only while the right mouse button is held down and 
 - [x] Mine: mine name, and the owner's colour on the next line ("(Red)") once owned
 - [x] Town: town info box (picture, name, Hall and Fort icons, daily gold, garrison) for own towns; name only for others; see `docs/notes/2026-10-22-town-income.md`
   - [x] For now: the player's own town gets the town box (name and the empty garrison); other towns their name. Fort and Hall need buildings (6.2)
-- [x] Hero: hero info box (portrait, name, primary stats A/D/P/K, morale/luck, spell points, army); the portrait is the initial until hero portraits (4.4)
-  - [x] For now: the same box as the info box (portrait initial, name, primary skills, the army with exact counts); morale/luck and spell points need later work
+- [x] Hero: hero info box (portrait, name, primary stats A/D/P/K, morale/luck, spell points, army); heroes without artwork show their initial (4.4)
+  - [x] For now: the same box as the info box (portrait or initial, name, primary skills, the army with exact counts); morale/luck and spell points need later work
 - [x] Right-click on empty terrain shows the terrain name
 - [x] Popups look like H3 message boxes: brown leather background, player colour only in the gold-trimmed frame
 - [x] (Not in H3, touch screens) Long press (500 ms) opens the same popup above the finger; lifting the finger closes it, a short tap still moves as before
@@ -313,7 +313,7 @@ Heroes become characters with identity and progression.
 ### 4.3b Hero Screen
 The H3 hero screen, laid out as the game's; see `docs/notes/2026-10-23-hero-screen.md`.
 - [x] Opens on a click on the selected hero in the hero list or on the map, and on a second click on the visiting hero's portrait in a town (the first frames it); ✓, Enter or Escape close it
-- [x] Shows the portrait (the initial for now), name, "Level N Knight", the four primary skills, experience and the seven army slots
+- [x] Shows the portrait (or the initial), name, "Level N Knight", the four primary skills, experience and the seven army slots
 - [x] Status bar along the bottom: "View Attack Info" over a primary skill, "View Experience Info" over Experience
 - [x] Not saved: a reload shows the map
 - [x] Empty frames where H3 shows what the game has no data for yet: specialty, morale, luck, spell points, eight secondary skills, the artifact slots on the paper doll, the backpack, Quest Log and Dismiss Hero, the formation, tactics and split buttons
@@ -329,6 +329,7 @@ The H3 hero screen, laid out as the game's; see `docs/notes/2026-10-23-hero-scre
 
 ### 4.4 Hero Identity & Portrait
 - [ ] Hero has a portrait image (displayed in HUD sidebar, hero panel, map)
+  - [x] Show portraits for the first 16 heroes with artwork in the sidebar, hero box and hero screen. Other heroes keep their initial.
 - [ ] Hero class: Knight, Cleric, Ranger, Druid, etc. (affects starting stats/skills)
 - [ ] Hero specialty: unique bonus (e.g. "+1 Attack per level", "Archery specialist")
   - [ ] Every hero's specialty in the data, by kind: a creature (bonus growing with level), a secondary skill, a spell, a resource a day, a primary skill per level, a war machine (5.11), speed; each kind built once, so a hero is only data
@@ -1554,7 +1555,9 @@ In twenty parts, the last six not built yet. See `docs/notes/2026-11-15-ai-decis
 - [x] 8.4.9 Hiring heroes, in two parts, see `docs/notes/2027-01-01-computer-players-hire.md`:
   - [x] 8.4.9a Hiring in its towns' Taverns: a hero when it has none, and up to three while there is enough to gather; a hero one player's Tavern offers isn't offered by another's
   - [x] 8.4.9b Hiring a hero to defend a town an enemy hero could take, and choosing the town to hire in
-- [ ] 8.4.10 Its heroes together: a computer hero puts on the better of two artifacts, and passes creatures and artifacts to its owner's stronger hero when they meet
+- [ ] 8.4.10 Its heroes together, in two parts, see `docs/notes/2027-01-02-computer-heroes-together.md`:
+  - [x] 8.4.10a Wearing the better artifact: a computer hero swaps what it wears for something worth more to it from its backpack
+  - [ ] 8.4.10b Uniting armies: a computer hero walks to its owner's strongest hero and hands over creatures and artifacts
 - [ ] 8.4.11 Spending on more than buildings and creatures: saving for a boat (7.10.11c), trading at the Marketplace for what a building lacks (7.16.1), a spell book and war machines for its main hero (5.11.6), upgrading creatures
 - [ ] 8.4.12 Going after the scenario's own goal (8.5.3), and guarding what would lose it the game
 - [ ] 8.4.13 Difficulty (9.2.4): how carefully it moves near enemies, how often it builds, how many heroes it hires and how many on the whole map stop it, and what it starts with; and its behaviour, Builder, Warrior or Explorer, rolled or set by the scenario. Only the wiki describes these, so check them again when planned
@@ -1767,7 +1770,10 @@ The browser keeps the current game after every step. This adds games saved under
 
 ### 10.8 Options
 System Options has only music, autosave, saving and loading. Kept in this browser, as the music volume is. In four parts:
-- [ ] 10.8.1 On the map: hero speed (four, the last without animation), enemy speed (three, and not shown), map scroll speed, showing a hero's path before walking it (off walks at once), and the end-turn reminder (4.5.7) on or off
+- [ ] 10.8.1 On the map, in three parts; see `docs/notes/2027-01-01-map-options.md`:
+  - [x] 10.8.1a Hero Speed (four, the last without animation) and Map Scroll Speed (three)
+  - [ ] 10.8.1b Enemy Speed (three, and not shown)
+  - [ ] 10.8.1c Showing a hero's path before walking it (off walks at once), and the end-turn reminder (4.5.7) on or off
 - [ ] 10.8.2 Quick Combat: a battle played by the computer for both sides, showing only its results
 - [ ] 10.8.3 Combat Options, in battle: animation speed; what Auto combat plays for the player (creatures, spells, Catapult, Ballista, First Aid Tent); the hex grid, the range of the stack's movement and the cursor's shadow shown or not; what hovering a creature tells; the spell book's page turning (10.3)
 - [ ] 10.8.4 Replay Opponent Turn, in Adventure Options: shows again what the player could see of the others' moves since their own last turn

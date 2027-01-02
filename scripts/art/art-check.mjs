@@ -144,9 +144,20 @@ export function checkArt(roster, changes = new Map()) {
     )
   checkCastle(read('castle'))
   checkRampart(read('rampart'))
+  const portraits = read('hero-portraits')
+  const heroes = JSON.parse(readFileSync('game/data/heroes.json', 'utf8'))
+  const portraitIds = new Set()
+  for (const piece of portraits) {
+    assert(Object.hasOwn(heroes, piece.id), `Unknown hero portrait: ${piece.id}`)
+    assert.equal(heroes[piece.id].name.toUpperCase().replaceAll(' ', '_'), piece.id)
+    assert(!portraitIds.has(piece.id), `Duplicate hero portrait: ${piece.id}`)
+    portraitIds.add(piece.id)
+    assert(piece.width === 80 && piece.height === 80, `Invalid portrait for ${piece.id}.`)
+  }
+  render(portraits, -1)
   render(drawings, -1)
   for (const season of [0, 1, 2]) render(read('castle'), season)
   console.log(
-    `Verified ${ids.size} creatures, ${Object.keys(props).length + meadow.length} props and ${read('castle').length} Castle layers and ${highlands.length} Rampart layers with the game’s WebAssembly renderer.`
+    `Verified ${portraits.length} hero portraits, ${ids.size} creatures, ${Object.keys(props).length + meadow.length} props and ${read('castle').length} Castle layers and ${highlands.length} Rampart layers with the game’s WebAssembly renderer.`
   )
 }
