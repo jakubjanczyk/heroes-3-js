@@ -17,6 +17,8 @@ export const APP_COMMAND_HERO_ARTIFACT_TAKE_REQUESTED = 'command.hero.artifactTa
 export const APP_COMMAND_HERO_ARTIFACT_PUT_REQUESTED = 'command.hero.artifactPut.requested'
 export const APP_COMMAND_HERO_ARTIFACT_PUT_BACK_REQUESTED = 'command.hero.artifactPutBack.requested'
 export const APP_COMMAND_HERO_BACKPACK_SCROLL_REQUESTED = 'command.hero.backpackScroll.requested'
+export const APP_COMMAND_HERO_BEST_ARTIFACTS_WEAR_REQUESTED =
+  'command.hero.bestArtifacts.wear.requested'
 // A right-click on an artifact that can be assembled into a combination, or taken apart.
 export const APP_COMMAND_HERO_ARTIFACT_COMBINATION_REQUESTED =
   'command.hero.artifactCombination.requested'

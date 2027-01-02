@@ -6,7 +6,7 @@ Roadmap 8.4.10, work order 83. Since 8.4.9 a computer player often has up to thr
 
 Each a PR of its own:
 
-- **8.4.10a Wearing the better artifact**: a computer hero swaps what it wears for something better from its backpack.
+- **8.4.10a Wearing the better artifact** (built 2027-01-02): a computer hero swaps what it wears for something better from its backpack.
 - **8.4.10b Uniting armies**: a computer hero walks to its owner's strongest hero and hands over creatures and artifacts.
 
 ## The rules, as checked
@@ -49,41 +49,12 @@ Where we would differ from the engine in 8.4.10a:
 - An artifact on the map still counts its whole price as a target, also when the hero wears something better: with 8.4.10b another hero may use it.
 - Selling or sacrificing what nobody uses (8.4.11).
 
-### Refactor first
+### How it is built
 
-One, its own commit at the start of the PR, tests only: the helpers for reading blue's hero through Visions (`VISIONS`, `aSeer`, `aBlueHero`, `aBlueSpellcaster`, `anObjectScenario`, `startBlueTurn`, `readBluePrimarySkills`; `tests/behavior/behavior.computer-objects.test.js:38-235`) move to a new `tests/behavior/computer-objects.utils.js`, so the new test file doesn't copy them. The product code needs none: `swapIntoSlot` already swaps and refuses locked slots.
-
-### The build
-
-- **`game/heroes/computer-artifacts.js`** (new, pure): `artifactWorthTo(hero, artifactId, { definitions, aboard })` and `wearBestArtifacts(hero, { definitions, aboard })`, which returns the new artifacts and which were put on, or null when nothing changes. Work out each worth once, from the hero as they are before the first swap, so the swaps can't go round in circles. Uses `swapIntoSlot`, `fitsSlot`, `ARTIFACT_SLOTS`, `lockedSlots`, `layoutOf` and `artifactDefinition` (`game/heroes/artifacts.js`), `castsInBattle` (`computer-strength.js`) and `hasSpellBook` (`spell-book.js:38`).
-- **`app/heroes/events.js:16`**: a new `command.hero.bestArtifacts.wear.requested { heroId }`.
-- **`app/heroes/modules/hero-artifacts.module.js`**: answers it with `rearrange(..., heroId)` (`:74`), then `assembleOrAsk` (`:136`) with what was put on. `isAboard` is at `game/state/queries.js:94`. Saved as today's `fact.hero.artifacts.changed`, only when something changes, so old saves load as before and a reload needs nothing new.
-- **`app/heroes/modules/computer-players.module.js`**: `sendNextHero` (`:308`) sends it before `recruitWhereHeroStands` (`:316`), so the move is weighed with the hero's new strength. It runs again after each finished move. Add the command to `produces` (`:571`).
-- Every listener of `fact.hero.artifacts.changed` already hears other players' heroes (captured combinations use it), so none changes.
-
-Open PRs (#326, #430, #478, #493, #495, #498, #500, #502 on 2027-01-02) touch none of these files. 10.8.1b (Enemy Speed), if started, changes `computer-players.module.js` at the monolith's exit (`MONOLITH_EXIT_SHOWN_MS`), not here.
-
-### Tests
-
-On 2027-01-02, before any change (on 54e2341), `behavior.{computer-objects,computer-turns,computer-weighing,computer-attacks,computer-boats,artifacts-combinations}` and `tests/architecture` pass (229 tests, 25 s). Also run the other `computer-*` files, `artifacts*`, `hero-screen-artifacts`, `hero-exchange-artifacts`, and the reload property test on more games than usual.
-
-`withArtifacts([...])` puts on the first artifact of a slot and the next ones go to the backpack. Artifacts are built with `anArtifactDefinition()` (`builders.js:424`), with the price each case needs. `aBlueSpellcaster` casts in battle, `aBlueHero` doesn't.
-
-`tests/behavior/behavior.computer-artifacts.test.js` (new)
-
-- given a better weapon in blue's hero's backpack when blue's turn comes then the hero wears it
-- given blue's hero picks up a better weapon than it wears then it wears it the same day
-- given both of blue's hero's ring slots are taken when it has a better ring then the ring takes the place of the lesser one
-- given `<artifact>` in the backpack when blue's turn comes then blue's hero keeps what it wears: a weapon worth less; a costlier helmet of Knowledge, for a hero who can't cast in battle; a costlier hat that only helps at sea, for a hero on land
-- given a hero who casts in battle when a costlier helmet of Knowledge is in its backpack then it wears it
-- given blue's hero is in a boat when a costlier hat that helps at sea is in its backpack then it wears it
-- given the better artifact is the last part of a combination when blue's hero puts it on then it has the whole combination's bonus
-- given blue's hero wears a combination when a costlier artifact for one of the slots it takes is in the backpack then it keeps the combination
-- given a better weapon in the player's hero's backpack when the day passes then the hero still wears what the player put on
-
-Without a test of their own: no window opens (covered for pick-ups in `behavior.computer-objects.test.js`), and worn artifacts after a reload (the same fact as the player's).
-
-**Screenshots**: on a small map made for it, the popup of a blue hero under Visions before and after it picks up a better weapon.
+- `game/heroes/computer-artifacts.js`: `wearBestArtifacts(hero, { definitions, aboard })` goes through the backpack, the artifact worth most first, and puts each one in place of the worn one worth least, if it is worth more. What the hero can use is judged from the hero as they are before the first swap.
+- `computer-players.module.js` sends `command.hero.bestArtifacts.wear.requested` before each of a hero's moves and after the last; `hero-artifacts.module.js` answers it, saving today's `fact.hero.artifacts.changed` only when something changed.
+- Tests: `tests/behavior/behavior.computer-artifacts.test.js`. The helpers that read blue's hero through Visions, which also works on a hero in a boat, are in `tests/behavior/computer-objects.utils.js`.
+- Known edge: a hero whose only battle spells come from a scroll or Tome, with all five misc slots taken, can swap it out for something only a caster uses, and back at the next move.
 
 ## 8.4.10b, in outline
 
