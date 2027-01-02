@@ -1,3 +1,5 @@
+import { ensureStyle } from '../../ui/lazy-style.js'
+
 // A moving layer per wing is expensive on crowded maps. Three shared layers
 // change pose together, with different starting poses for neighbouring stacks.
 export function griffinFlock(layer) {
@@ -50,6 +52,7 @@ export function griffinFlock(layer) {
   return {
     change(sprite, visible) {
       if (visible && sprite.parentNode === layer) {
+        ensureStyle(document, './game/ui/griffin-map.css', { layered: false })
         if (nearby.has(sprite)) return
         const { tileX, tileY } = sprite.dataset
         sprite.style.setProperty('--flap-start', `-${(Number(tileX) + 3 * Number(tileY)) % 4}s`)

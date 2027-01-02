@@ -22,6 +22,7 @@ import { createReplayState } from './replay-state.js'
 import { restoreSession } from './restore-session.js'
 import { setupSavedGamesListeners } from './saved-games.js'
 import { createScreenState } from './screen-state.js'
+import { ensureStyle } from './ui/lazy-style.js'
 
 const MAX_MOVEMENT_POINTS = 1500
 
@@ -98,6 +99,12 @@ function setupAppBus({
   }
 }
 
+function loadScreenStyles(document, screenStyles, type) {
+  const styles = screenStyles?.[type]
+  if (!styles) return
+  for (const href of styles) ensureStyle(document, href)
+}
+
 export async function bootApp({
   fetch = globalThis.fetch,
   document = globalThis.document,
@@ -139,6 +146,7 @@ export async function bootApp({
     appEventLog,
     savedFacts: savedFactTypes(config.content),
     beforeDispatch: (event) => {
+      loadScreenStyles(document, config.content.screenStyles, event.type)
       store.apply(event)
       screen.apply(event)
       replay.apply(event)

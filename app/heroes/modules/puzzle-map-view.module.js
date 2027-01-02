@@ -8,6 +8,7 @@ import {
   APP_UI_RESTORE_COMPLETED
 } from '../../events.js'
 import { defineModule } from '../../modules/shared/module-runtime.js'
+import { ensureStyle } from '../../ui/lazy-style.js'
 import {
   APP_COMMAND_PUZZLE_MAP_OPEN_REQUESTED,
   APP_FACT_MAP_OBJECT_VISITED,
@@ -97,6 +98,7 @@ export const registerPuzzleMapViewModule = defineModule(
       if (!gameShell) {
         return
       }
+      ensureStyle(document, './game/ui/puzzle-map.css')
       backdrop = document
         .getElementById('puzzle-map-template')
         .content.firstElementChild.cloneNode(true)

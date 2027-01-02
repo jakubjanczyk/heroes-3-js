@@ -4,10 +4,27 @@ import {
   APP_COMMAND_PUZZLE_MAP_OPEN_REQUESTED,
   APP_COMMAND_SCENARIO_INFO_OPEN_REQUESTED,
   APP_FACT_MONSTER_DEFEATED,
+  APP_UI_ALTAR_UPDATED,
+  APP_UI_BATTLE_UPDATED,
+  APP_UI_GAME_ENDED,
+  APP_UI_GARRISON_UPDATED,
+  APP_UI_HERO_EXCHANGE_OPEN_REQUESTED,
+  APP_UI_HERO_SCREEN_OPEN_REQUESTED,
+  APP_UI_HILL_FORT_UPDATED,
+  APP_UI_MAGE_GUILD_UPDATED,
   APP_UI_NEXT_TOWN_REQUESTED,
+  APP_UI_QUEST_LOG_OPEN_REQUESTED,
   APP_UI_RESTART_REQUESTED,
   APP_UI_SAVED_GAMES_OPENED,
+  APP_UI_SCENARIO_INFO_UPDATED,
+  APP_UI_SHIPYARD_UPDATED,
+  APP_UI_SKELETON_TRANSFORMER_OPENED,
+  APP_UI_SPELL_BOOK_OPEN_REQUESTED,
+  APP_UI_TOWN_GATE_TOWNS_OFFERED,
+  APP_UI_TOWN_PORTAL_TOWNS_OFFERED,
   APP_UI_TOWN_SELECTED,
+  APP_UI_TOWN_UPDATED,
+  APP_UI_UNIVERSITY_UPDATED,
   HEROES_SAVED_FACT_TYPES
 } from './events.js'
 import { heroesOutcomeEffects, heroesOutcomeEvents } from './interaction-outcomes.js'
@@ -107,10 +124,55 @@ import {
 import { drawGrass } from './presentation/grass.js'
 import { mapAnimations } from './presentation/map-watch.js'
 
+export const LAZY_SCREEN_STYLES = Object.freeze([
+  './game/ui/battle.css',
+  './game/ui/town.css',
+  './game/ui/kingdom-overview.css',
+  './game/ui/hero-screen.css',
+  './game/ui/hero-exchange.css',
+  './game/ui/spell-book.css',
+  './game/ui/town-portal.css',
+  './game/ui/quest-log.css',
+  './game/ui/skeleton-transformer.css',
+  './game/ui/hill-fort.css',
+  './game/ui/garrison-window.css',
+  './game/ui/shipyard.css',
+  './game/ui/university.css',
+  './game/ui/altar-of-sacrifice.css',
+  './game/ui/mage-guild.css',
+  './game/ui/game-end.css',
+  './game/ui/scenario-info.css',
+  './game/ui/saved-games.css',
+  './game/ui/puzzle-map.css'
+])
+
+const SCREEN_STYLES = Object.freeze({
+  [APP_UI_BATTLE_UPDATED]: ['./game/ui/battle.css'],
+  [APP_UI_TOWN_UPDATED]: ['./game/ui/town.css'],
+  [APP_UI_MAGE_GUILD_UPDATED]: ['./game/ui/mage-guild.css'],
+  [APP_UI_SHIPYARD_UPDATED]: ['./game/ui/shipyard.css'],
+  [APP_UI_HERO_SCREEN_OPEN_REQUESTED]: ['./game/ui/hero-screen.css'],
+  [APP_UI_HERO_EXCHANGE_OPEN_REQUESTED]: ['./game/ui/hero-exchange.css'],
+  [APP_UI_SPELL_BOOK_OPEN_REQUESTED]: ['./game/ui/spell-book.css'],
+  [APP_UI_TOWN_PORTAL_TOWNS_OFFERED]: ['./game/ui/town-portal.css'],
+  [APP_UI_TOWN_GATE_TOWNS_OFFERED]: ['./game/ui/town-portal.css'],
+  [APP_UI_QUEST_LOG_OPEN_REQUESTED]: ['./game/ui/quest-log.css'],
+  [APP_UI_SKELETON_TRANSFORMER_OPENED]: ['./game/ui/skeleton-transformer.css'],
+  [APP_UI_HILL_FORT_UPDATED]: ['./game/ui/hill-fort.css'],
+  [APP_UI_GARRISON_UPDATED]: ['./game/ui/garrison-window.css'],
+  [APP_UI_UNIVERSITY_UPDATED]: ['./game/ui/university.css'],
+  [APP_UI_ALTAR_UPDATED]: ['./game/ui/altar-of-sacrifice.css'],
+  [APP_UI_GAME_ENDED]: ['./game/ui/game-end.css'],
+  [APP_UI_SCENARIO_INFO_UPDATED]: ['./game/ui/scenario-info.css'],
+  [APP_UI_SAVED_GAMES_OPENED]: ['./game/ui/saved-games.css'],
+  [APP_COMMAND_PUZZLE_MAP_OPEN_REQUESTED]: ['./game/ui/puzzle-map.css']
+})
+
 export const heroesAppContent = Object.freeze({
   ...heroesContent,
   outcomeEffects: heroesOutcomeEffects,
   outcomeEvents: heroesOutcomeEvents,
+  screenStyles: SCREEN_STYLES,
   // The next of the hero's queued interactions waits for the battle under way to be won.
   queuedInteractionsResumeOn: APP_FACT_MONSTER_DEFEATED,
   heroDeselectedOn: [APP_UI_TOWN_SELECTED],
