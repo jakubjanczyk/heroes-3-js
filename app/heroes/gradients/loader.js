@@ -1,3 +1,5 @@
+const WORKER_IDLE_MS = 5000
+
 const workers = new WeakMap()
 
 function workerFor(view) {
@@ -8,6 +10,21 @@ function workerFor(view) {
   })
   const pending = new Map()
   let nextId = 1
+  let idleTimer = null
+
+  function shutdown() {
+    view.clearTimeout?.(idleTimer)
+    idleTimer = null
+    if (workers.get(view) === entry) workers.delete(view)
+    worker.terminate?.()
+  }
+
+  function scheduleIdleShutdown() {
+    view.clearTimeout?.(idleTimer)
+    if (pending.size > 0 || !view.setTimeout) return
+    idleTimer = view.setTimeout(shutdown, WORKER_IDLE_MS)
+  }
+
   worker.onmessage = ({ data }) => {
     const { requestId, blob } = data ?? {}
     const task = pending.get(requestId)
@@ -15,15 +32,17 @@ function workerFor(view) {
     pending.delete(requestId)
     if (blob) task.resolve(blob)
     else task.reject(Error('Gradient drawing failed'))
+    scheduleIdleShutdown()
   }
   worker.onerror = (error) => {
-    workers.delete(view)
-    worker.terminate()
+    shutdown()
     for (const task of pending.values()) task.reject(error)
     pending.clear()
   }
   entry = {
     request(payload) {
+      view.clearTimeout?.(idleTimer)
+      idleTimer = null
       const requestId = nextId++
       return new Promise((resolve, reject) => {
         pending.set(requestId, { resolve, reject })
@@ -41,7 +60,7 @@ export function gradients(view, name, { season, ids } = {}) {
 
 export async function install(document, name, options) {
   const css = await gradients(document.defaultView, name, options)
-  await adopt(document, css)
+  return adopt(document, css)
 }
 
 export function sheetLoader(name) {
@@ -73,8 +92,8 @@ export async function adopt(document, css) {
       link.onerror = () => resolve(false)
       document.head.append(link)
     })
-    if (loaded) return
-    link.remove()
+    if (loaded) return () => link.remove?.()
+    link.remove?.()
   } finally {
     view.URL.revokeObjectURL(url)
   }
@@ -82,4 +101,7 @@ export async function adopt(document, css) {
   const sheet = new view.CSSStyleSheet()
   await sheet.replace(await css.text())
   document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet]
+  return () => {
+    document.adoptedStyleSheets = document.adoptedStyleSheets.filter((s) => s !== sheet)
+  }
 }

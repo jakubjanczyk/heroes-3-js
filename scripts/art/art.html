@@ -100,6 +100,7 @@
     import { addCreatureArt, installCreatureStyles, mapSprite } from '../presentation/creature-art.js'
     import { creatures } from '../presentation/creatures/index.js'
     import { drawGrass } from '../presentation/grass.js'
+    import { prepareAllUnits } from './units.js'
 
     drawGrass(document.querySelector('#grass'), tag => document.createElement(tag), {
       x: 0, y: 0, width: 32, height: 8
@@ -142,6 +143,7 @@
       }
       button.textContent = paused ? 'Animate' : 'Pause'
     }
+    prepareAllUnits(document)
     installCreatureStyles(document)
     document.querySelector('#map').dataset.sprite = mapSprite(select.value)
     for (const kind of ['recruit', 'portrait', 'standing']) {

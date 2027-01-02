@@ -1,4 +1,4 @@
-import { prepareUnits } from '../gradients/units.js'
+import { prepareMapUnits, preparePortrait, prepareUnits } from '../gradients/units.js'
 import { creatures } from './creatures/index.js'
 import { launchProjectile } from './projectile.js'
 
@@ -15,7 +15,7 @@ export function mapSprite(id) {
 
 export function installCreatureStyles(document) {
   if (!document?.head) return
-  prepareUnits(document)
+  prepareMapUnits(document)
 }
 
 const RECRUIT_STRIPS = {
@@ -41,7 +41,9 @@ function buildStrip(document, poses) {
 export function addCreatureArt(document, frame, name, kind = 'portrait') {
   const creature = byName.get(name)
   if (!creature) return false
-  if (kind === 'battle' || kind === 'recruit') prepareUnits(document, creature.id)
+  if (kind === 'portrait' || kind === 'folded') preparePortrait(document, creature.id)
+  else if (kind === 'standing') prepareUnits(document)
+  else if (kind === 'battle' || kind === 'recruit') prepareUnits(document, creature.id)
   const key = mapSprite(creature.id)
   const art = document.createElement('span')
   art.className = `creature-art creature-art--${kind}`

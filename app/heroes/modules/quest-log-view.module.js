@@ -9,6 +9,7 @@ import {
 } from '../../events.js'
 import { defineModule } from '../../modules/shared/module-runtime.js'
 import { renderCaption, renderPicture } from '../../ui/captioned-picture.js'
+import { ensureStyle } from '../../ui/lazy-style.js'
 import {
   APP_FACT_MAP_OBJECT_VISITED,
   APP_FACT_QUEST_COMPLETED,
@@ -98,6 +99,7 @@ export const registerQuestLogViewModule = defineModule(
       if (!gameShell || backdrop) {
         return
       }
+      ensureStyle(document, './game/ui/quest-log.css')
       if (overMap) {
         // Sent before there is a log, which closes on hearing it from another screen.
         emit(APP_UI_ADVENTURE_MAP_COVERED, {})

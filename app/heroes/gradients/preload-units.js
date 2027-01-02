@@ -1,3 +1,3 @@
-import { prepareUnits } from './units.js'
+import { prepareMapUnits } from './units.js'
 
-prepareUnits(document)
+prepareMapUnits(document)

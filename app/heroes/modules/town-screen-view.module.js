@@ -13,7 +13,8 @@ import {
   APP_UI_HERO_SCREEN_OPEN_REQUESTED,
   APP_UI_TOWN_UPDATED
 } from '../events.js'
-import { prepareCastle, prepareRampart } from '../gradients/towns.js'
+import { prepareCastle, prepareRampart, releaseCastle, releaseRampart } from '../gradients/towns.js'
+import { prepareUnits, releaseUnitMotion } from '../gradients/units.js'
 import { createArmyRearranging } from '../presentation/army-rearranging.js'
 import { showBuildingArt } from '../presentation/building-picture.js'
 import { renderBuildingPopup } from '../presentation/building-popup.js'
@@ -69,8 +70,8 @@ export const registerTownScreenViewModule = defineModule(
     const gameShell = document?.querySelector('.game-shell')
     let townScreen = null
     let pendingTown = null
-    let landscape
-    let highlands
+    let landscape = null
+    let highlands = null
     let coversMap = false
     let rearranging = null
     let isVisitingHeroFramed = false
@@ -435,6 +436,7 @@ export const registerTownScreenViewModule = defineModule(
 
     function presentTown(town) {
       if (!gameShell) return
+      prepareUnits(document)
       const painting = townLandscape(town.townType)
       if (painting?.state === 'pending') {
         pendingTown = town
@@ -445,13 +447,25 @@ export const registerTownScreenViewModule = defineModule(
       showTown(town)
     }
 
-    function discardCachedTown() {
+    function releaseUnusedLandscapes(keepType = null) {
+      if (keepType !== 'CASTLE' && landscape) {
+        releaseCastle(document)
+        landscape = null
+      }
+      if (keepType !== 'RAMPART' && highlands) {
+        releaseRampart(document)
+        highlands = null
+      }
+    }
+
+    function discardCachedTown(keepType = null) {
       clearTimeout(evictionTimer)
       cachedTown?.screen.remove()
       cachedTown = null
+      if (!townScreen) releaseUnusedLandscapes(keepType)
     }
 
-    function openTownScreen(entityId) {
+    function openTownScreen(entityId, townType) {
       if (cachedTown && cachedTown.entityId === entityId) {
         clearTimeout(evictionTimer)
         const element = cachedTown.screen
@@ -462,7 +476,7 @@ export const registerTownScreenViewModule = defineModule(
         element.setAttribute('aria-modal', 'true')
         return element
       }
-      discardCachedTown()
+      discardCachedTown(townType)
       const element = document
         .getElementById('town-screen-template')
         .content.firstElementChild.cloneNode(true)
@@ -477,6 +491,7 @@ export const registerTownScreenViewModule = defineModule(
         townScreen.querySelector('[role="dialog"], [role="alertdialog"]')
       ) {
         townScreen.remove()
+        releaseUnusedLandscapes()
         return
       }
       showStatus('')
@@ -486,7 +501,7 @@ export const registerTownScreenViewModule = defineModule(
       townScreen.setAttribute('aria-hidden', 'true')
       townScreen.className = 'town-screen--cached'
       cachedTown = { entityId: shownTownId, screen: townScreen }
-      evictionTimer = setTimeout(discardCachedTown, TOWN_CACHE_MS)
+      evictionTimer = setTimeout(() => discardCachedTown(), TOWN_CACHE_MS)
     }
 
     function showTown({
@@ -511,7 +526,7 @@ export const registerTownScreenViewModule = defineModule(
       shownVisitingHero = visitingHero
       closeStackDialogIfChanged()
       if (!townScreen) {
-        townScreen = openTownScreen(entityId)
+        townScreen = openTownScreen(entityId, townType)
         rearranging = createArmyRearranging({
           document,
           container: townScreen,
@@ -552,7 +567,9 @@ export const registerTownScreenViewModule = defineModule(
 
     function closeTown() {
       clearPendingTown()
+      releaseUnitMotion(document)
       if (!townScreen) {
+        releaseUnusedLandscapes()
         return
       }
 
@@ -728,12 +745,12 @@ export const registerTownScreenViewModule = defineModule(
       ],
       dispose: () => {
         clearPendingTown()
-        landscape?.dispose()
-        highlands?.dispose()
-        discardCachedTown()
         closeStackDialog()
         townScreen?.remove()
         townScreen = null
+        discardCachedTown()
+        releaseUnusedLandscapes()
+        releaseUnitMotion(document)
       }
     }
   },

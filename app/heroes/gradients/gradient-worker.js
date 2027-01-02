@@ -26,6 +26,28 @@ function getWasm() {
 }
 
 const packCache = new Map()
+const MAP_PROPS = new Set([
+  'MINE',
+  'MILL',
+  'SAILS',
+  'MAP_LIGHTHOUSE',
+  'LEAN_TO',
+  'PANDORAS_BOX',
+  'SWAN_POND',
+  'FIRE',
+  'GRASS_1',
+  'GRASS_2',
+  'GRASS_3',
+  'GRASS_4',
+  'GRASS_RIDGE_A',
+  'GRASS_RIDGE_B',
+  'GRASS_RIDGE_C',
+  'GRASS_RIDGE_D',
+  'GRASS_RIDGE_E',
+  'GRASS_RIDGE_F',
+  'GRASS_WEAR',
+  'MEADOW'
+])
 
 async function loadPack(name) {
   const response = await resource(`${name}.gradients.gz`)
@@ -69,6 +91,48 @@ async function motion(ids) {
   }
 }
 
+async function loadPortraits(ids) {
+  try {
+    const packs = await Promise.all(ids.map((id) => loadPack(`portraits/${id}`)))
+    return packs.flat()
+  } catch {
+    const all = await unpack('units')
+    return all.filter(({ piece }) => piece.pose === 'portrait' && ids.includes(piece.id))
+  }
+}
+
+async function loadMapUnits() {
+  try {
+    return await loadPack('map-units')
+  } catch {
+    const all = await unpack('units')
+    return all.filter(
+      ({ piece }) => piece.pose === 'map' || (piece.pose === 'prop' && MAP_PROPS.has(piece.id))
+    )
+  }
+}
+
+async function loadScreenUnits() {
+  try {
+    return await loadPack('screen-units')
+  } catch {
+    const all = await unpack('units')
+    return all.filter(({ piece }) => {
+      if (piece.pose === 'map' || piece.pose === 'watch' || piece.pose === 'portrait') return false
+      return !(piece.pose === 'prop' && MAP_PROPS.has(piece.id))
+    })
+  }
+}
+
+function loadRequestedPack({ name, ids }) {
+  if (name === 'castle-cards') return unpack('castle')
+  if (name === 'map-units') return loadMapUnits()
+  if (name === 'portraits') return loadPortraits(ids)
+  if (name === 'units-screen') return loadScreenUnits()
+  if (ids) return motion(ids)
+  return unpack(name)
+}
+
 let renderQueue = Promise.resolve()
 
 function renderPackRules(name, pack, context) {
@@ -79,6 +143,9 @@ function renderPackRules(name, pack, context) {
       )
     case 'motion':
     case 'units':
+    case 'map-units':
+    case 'units-screen':
+    case 'portraits':
       return pack.map(({ piece, source }) =>
         unitRule(piece, renderPiece(context, piece, source, { backdrop: piece.id === 'COURT' }))
       )
@@ -92,8 +159,7 @@ function renderPackRules(name, pack, context) {
 }
 
 async function draw({ name, season = -1, ids }) {
-  const packName = name === 'castle-cards' ? 'castle' : name
-  const [pack, wasm] = await Promise.all([ids ? motion(ids) : unpack(packName), getWasm()])
+  const [pack, wasm] = await Promise.all([loadRequestedPack({ name, ids }), getWasm()])
   const run = async () => {
     const decoder = new TextDecoder()
     return new Blob(renderPackRules(name, pack, { wasm, season, decoder }), { type: 'text/css' })
