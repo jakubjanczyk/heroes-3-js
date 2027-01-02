@@ -1,4 +1,4 @@
-import { prepareCastle, prepareCastleCards } from '../gradients/castle.js'
+import { prepareCastle, prepareCastleCards } from '../gradients/towns.js'
 import { cardTiles, foreground, sites } from './castle-sites.js'
 
 // The ends of each span lie inside both versions of the towers.

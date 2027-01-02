@@ -8,132 +8,41 @@ import {
   expectResourceNotPresent,
   expectResourcePresent,
   getArtifactEntity,
-  getHeroEntity,
-  getTreasureChestEntity,
-  holdRightButtonOn
+  getTreasureChestEntity
 } from './adventure-map.utils.js'
-import {
-  clickEndTurn,
-  readArmySlots,
-  readMessage,
-  readMoraleAndLuck,
-  readPrimarySkills
-} from './adventure-panels.utils.js'
-import { castSpellFromMap } from './adventure-spells.utils.js'
-import { readGameData, setupMovementBehaviorApp, waitMs } from './app.utils.js'
+import { readArmySlots, readMessage, readMoraleAndLuck } from './adventure-panels.utils.js'
+import { readGameData, setupMovementBehaviorApp } from './app.utils.js'
 import { LOWEST_ROLLS } from './battle.utils.js'
 import {
   aBonusObject,
   aHero,
   anArtifact,
-  anArtifactDefinition,
   aResource,
   aResourceGenerator,
   aScenario,
-  aSpellDefinition,
   aTown,
   aTreasureChest
 } from './builders.js'
-
-const VISIONS = aSpellDefinition()
-  .withName('Visions')
-  .withLevel(2)
-  .withSchools(['AIR', 'EARTH', 'FIRE', 'WATER'])
-  .withKind('adventure')
-  .withCosts([4, 2, 2, 2])
-  .describedAs('Visions description.')
-  .withVisions({
-    rangePerPower: [1, 1, 2, 3],
-    minimumRange: 3,
-    detailsFrom: { MONSTER: 0, HERO: 2, TOWN: 3 }
-  })
-  .build()
-
-// Every skill is worth 500 to a computer hero but these. A Witch Hut no blue hero has been inside
-// is worth the average over the 26 skills it may teach (all but Leadership and Necromancy) to a
-// hero with none: (2000 + 1000 + 0 + 23 × 500) / 26, about 558.
-const SKILL_WORTHS = { OFFENSE: 2000, LUCK: 1000, EAGLE_EYE: 0 }
-
-const secondarySkills = Object.fromEntries(
-  Object.entries(readGameData('secondary-skills.json')).map(([skill, definition]) => [
-    skill,
-    { ...definition, worth: SKILL_WORTHS[skill] ?? 500 }
-  ])
-)
-
-const definitions = {
-  hero: readGameData('hero.json'),
-  heroClasses: readGameData('hero-classes.json'),
-  heroes: readGameData('heroes.json'),
-  secondarySkills,
-  resources: readGameData('resources.json'),
-  monsters: readGameData('monsters.json'),
-  bonusObjects: readGameData('bonus-objects.json'),
-  resourceGenerators: readGameData('resource-generators.json'),
-  artifacts: {
-    AXE: anArtifactDefinition()
-      .withName("Centaur's Axe")
-      .withSlot('WEAPON')
-      .withPrimarySkills({ attack: 3 })
-      .build(),
-    HELM: anArtifactDefinition().withName('Helm').withSlot('HELMET').build(),
-    CROWN: anArtifactDefinition().withName('Crown').withSlot('HELMET').withCost(2500).build()
-  },
-  spells: {
-    VISIONS,
-    COMBAT_SPELL: aSpellDefinition().withName('Combat Spell').withKind('combat').build()
-  }
-}
+import {
+  aBlueHero,
+  aBlueSpellcaster,
+  anObjectScenario,
+  blueHeroTile,
+  definitions,
+  endTurn,
+  NO_SKILLS,
+  readBlueHeroBox,
+  readBluePrimarySkills,
+  startBlueTurn
+} from './computer-objects.utils.js'
 
 const WINDMILL_EMPTY =
   'The keeper of the mill announces: "Milord, I am sorry, there are no resources currently available. Please try again next week."'
-
-const COMPUTER_TURN_MS = 2000
-
-const NO_SKILLS = { attack: 0, defense: 0, power: 1, knowledge: 1 }
-
-const ONE_ANGEL_AT_PEASANT_PACE = [
-  { creature: 'ANGEL', count: 1 },
-  { creature: 'PEASANT', count: 1 }
-]
-
-// Walled in by rock at (35, 0), so neither a target nor a threat; Advanced Visions at Power 15
-// reaches 30 tiles, and so every tile blue's hero walks to.
-const aSeer = () =>
-  aHero()
-    .withArmy([{ creature: 'ANGEL', count: 10 }])
-    .withPrimarySkills({ attack: 0, defense: 0, power: 15, knowledge: 10 })
-    .withSecondarySkills([{ skill: 'AIR_MAGIC', level: 'ADVANCED' }])
-    .withSpellBook(true)
-    .withSpells(['VISIONS'])
-    .at(35, 0)
-
-const aBlueHero = ({ army = ONE_ANGEL_AT_PEASANT_PACE, primarySkills = NO_SKILLS } = {}) =>
-  aHero()
-    .withId('hero-2')
-    .ownedBy('blue')
-    .withPrimarySkills(primarySkills)
-    .withSecondarySkills([])
-    .withArmy(army)
-    .at(10, 3)
-
-const aBlueSpellcaster = ({ primarySkills, spellPoints = 0 } = {}) =>
-  aBlueHero({ primarySkills })
-    .withSpellBook(true)
-    .withSpells(['COMBAT_SPELL'])
-    .withSpellPoints(spellPoints)
 
 // Blue's hero starts at (10, 3); an object's entrance is at (14, 2), its other tiles to the sides
 // and above it, so the hero walks along the bottom row and steps in from below. A hero walks 15
 // tiles a day, at 100 a step and 141 a diagonal one.
 const ENTRANCE = { x: 14, y: 2 }
-
-const anObjectScenario = (...entities) =>
-  aScenario()
-    .withSize(40, 4)
-    .withRockAround(35, 0)
-    .withEntities(aSeer(), ...entities)
-    .withDefinitions(definitions)
 
 const anObjectOf = (type, tile = ENTRANCE) => aBonusObject().withType(type).at(tile.x, tile.y)
 
@@ -202,37 +111,6 @@ const BANK = {
 const EDGE_OF_THE_MAP = { x: 0, y: 3 }
 const BANK_IN_SIGHT_OF_THE_EDGE = { x: 3, y: 2 }
 const LAST_COLUMN_SEEN_FROM_THE_EDGE = 5
-
-const setupApp = (scenario) =>
-  setupMovementBehaviorApp({
-    loadGameOptions: scenario.build(),
-    appConfig: { random: LOWEST_ROLLS, fadeOutMsByKind: { MONSTER: 0 } }
-  })
-
-async function endTurn(user) {
-  await clickEndTurn(user)
-  await waitMs(COMPUTER_TURN_MS)
-}
-
-async function startBlueTurn(scenario) {
-  const app = await setupApp(scenario)
-  await endTurn(app.user)
-  return app
-}
-
-function blueHeroTile() {
-  const { tileX, tileY } = getHeroEntity('hero-2').dataset
-  return { x: Number(tileX), y: Number(tileY) }
-}
-
-async function readBlueHeroBox(user) {
-  const { x, y } = blueHeroTile()
-  await castSpellFromMap(user, 'Visions')
-  await holdRightButtonOn(user, x, y)
-  return screen.getByRole('tooltip')
-}
-
-const readBluePrimarySkills = async (user) => readPrimarySkills(await readBlueHeroBox(user))
 
 const sumOfSkills = (skills) =>
   skills.reduce((sum, skill) => sum + Number(skill.split(' ').at(-1)), 0)

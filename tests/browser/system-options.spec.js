@@ -36,3 +36,30 @@ test('each step of the volume bar can be clicked', async ({ page, hasTouch, star
 
   expect(pressed).toEqual(VOLUMES)
 })
+
+test('every System options button can be reached', async ({ page, startGame }) => {
+  const systemOptions = await openSystemOptions(page, startGame)
+  const buttons = systemOptions.getByRole('button')
+
+  const reached = []
+  for (const button of await buttons.all()) {
+    await button.click({ trial: true })
+    reached.push((await button.getAttribute('aria-label')) ?? (await button.textContent()))
+  }
+
+  expect(reached).toEqual(
+    expect.arrayContaining(['Walk', 'Canter', 'Gallop', 'Jump', 'Return to game'])
+  )
+})
+
+test('Map Scroll Speed shows with a mouse and not on a touch screen', async ({
+  page,
+  hasTouch,
+  startGame
+}) => {
+  const systemOptions = await openSystemOptions(page, startGame)
+
+  await expect(systemOptions.getByRole('group', { name: 'Map Scroll Speed' })).toBeVisible({
+    visible: !hasTouch
+  })
+})
