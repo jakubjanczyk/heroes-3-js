@@ -1551,9 +1551,9 @@ In twenty parts, the last six not built yet. See `docs/notes/2026-11-15-ai-decis
 - [x] 8.4.8c Saving up: a town's building chosen by what it is worth, and its owner saving for it instead of recruiting or paying for an object
 - [x] 8.4.8d Weighing danger and skills: a target in a stronger enemy's reach weighed down rather than left out, a Witch Hut's skill weighed, a hero going back to a town to recruit
 
-- [ ] 8.4.9 Hiring heroes, in two parts, see `docs/notes/2027-01-01-computer-players-hire.md`; today a computer player that loses its heroes never gets another:
+- [x] 8.4.9 Hiring heroes, in two parts, see `docs/notes/2027-01-01-computer-players-hire.md`:
   - [x] 8.4.9a Hiring in its towns' Taverns: a hero when it has none, and up to three while there is enough to gather; a hero one player's Tavern offers isn't offered by another's
-  - [ ] 8.4.9b Hiring a hero to defend a town an enemy hero could take, and choosing the town to hire in
+  - [x] 8.4.9b Hiring a hero to defend a town an enemy hero could take, and choosing the town to hire in
 - [ ] 8.4.10 Its heroes together: a computer hero puts on the better of two artifacts, and passes creatures and artifacts to its owner's stronger hero when they meet
 - [ ] 8.4.11 Spending on more than buildings and creatures: saving for a boat (7.10.11c), trading at the Marketplace for what a building lacks (7.16.1), a spell book and war machines for its main hero (5.11.6), upgrading creatures
 - [ ] 8.4.12 Going after the scenario's own goal (8.5.3), and guarding what would lose it the game
@@ -1633,7 +1633,7 @@ In nine parts, see `docs/notes/2026-12-30-one-fact-per-decision.md`:
 - [ ] 9.5.3c War machines, and upgrades in a town and at the Hill Fort
 - [x] 9.5.3d Monsters who join a hero, and a surrender
 - [x] 9.5.3e What a visited object sells: a skill at the Schools of War and Magic, a level at the Tree of Knowledge, a Cartographer's map; the objects a hero uses once for free (Arena, Learning Stone, ...) the same way
-- [ ] 9.5.3f A finished quest at a Seer's Hut or Quest Guard: the resources, artifacts or creatures handed over and the reward
+- [x] 9.5.3f A finished quest at a Seer's Hut or Quest Guard: the resources, artifacts or creatures handed over and the reward
 - [ ] 9.5.3g The other visits, which are free and give several things (Stables, Pandora's Box, a beaten creature bank); `emitAll` stays only for a decision that really is several facts, or goes
 
 ### 9.6 Map Editor (stretch)
