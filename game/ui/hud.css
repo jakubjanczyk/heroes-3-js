@@ -321,20 +321,6 @@
     outline-offset: -2px;
   }
 
-  &[data-asleep="true"] {
-    position: relative;
-    filter: brightness(0.55) grayscale(0.5);
-
-    &::after {
-      content: "z";
-      position: absolute;
-      inset-block-start: 1px;
-      inset-inline-end: 3px;
-      font-size: 0.7rem;
-      font-style: italic;
-    }
-  }
-
   &:focus-visible {
     outline: 2px solid var(--trim-gold-light);
     outline-offset: -2px;
@@ -683,7 +669,7 @@
   align-content: start;
   gap: var(--space-xs) var(--space-sm);
 
-  /* The hero's initial until there are portraits, as in the hero list. */
+  /* The initial remains visible while the portrait loads. */
   & .hero-box__portrait {
     grid-area: portrait;
     display: grid;

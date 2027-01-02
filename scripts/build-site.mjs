@@ -45,7 +45,7 @@ if (musicSite) {
 // Keep the shared module beside the worker it locates via import.meta.url.
 // Both entry points must share the same worker and stylesheet caches.
 await build({
-  entryPoints: ['main.js', 'app/heroes/gradients/preload-castle.js', 'styles.css'],
+  entryPoints: ['main.js', 'app/heroes/gradients/preload-units.js', 'styles.css'],
   outdir: outDir,
   bundle: true,
   format: 'esm',

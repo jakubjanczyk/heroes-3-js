@@ -24,7 +24,7 @@ Checked against the wiki's copies of the game's help texts (`HELP.TXT`) and mess
 - Next Hero passes over sleeping heroes and is disabled when only sleeping heroes have movement points left.
 - A sleeping hero that starts walking wakes up first. Planning a route alone doesn't wake them.
 - A new day selects the first awake hero; with every hero asleep, the first hero.
-- The hero list marks a sleeping hero with our own mark (agreed; neither the game's texts nor the reference engine show one): the portrait dimmed with a small "z" in its corner, and its tooltip "<name>, asleep".
+- Sleeping heroes keep their usual portrait. The selected hero’s button changes to Wake hero, and the portrait has an accessible description while asleep.
 - Saved as facts (`fact.hero.slept`, `fact.hero.woke`), so a reload keeps them asleep; a new day doesn't wake them.
 
 ## Plan for 4.5.7

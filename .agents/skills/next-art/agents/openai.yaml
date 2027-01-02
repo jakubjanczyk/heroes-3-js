@@ -1,4 +1,4 @@
 interface:
   display_name: "Next Game Art"
   short_description: "Work on any game artwork using the project's available tools"
-  default_prompt: "Use $next-art for the requested artwork. Follow conventions from comparable past work. If the target is open, review recent art and rotate categories."
+  default_prompt: "Use $next-art for the requested artwork. Before drawing, inspect and show the references and current game in chat. Check two contrasting examples before expanding a batch. If the target is open, verify the latest main, prioritize substantial improvements visible at play size and rotate among comparable categories."

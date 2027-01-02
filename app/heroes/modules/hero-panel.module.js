@@ -48,6 +48,7 @@ import {
   APP_UI_HERO_SCREEN_OPEN_REQUESTED,
   APP_UI_TOWN_SELECTED
 } from '../events.js'
+import { showHeroPortrait } from '../presentation/hero-portrait.js'
 
 const DEFAULT_HERO_NAME = 'Hero'
 
@@ -141,7 +142,7 @@ export const registerHeroPanelModule = defineModule(
       portrait.className = 'hero-list__portrait'
       portrait.dataset.entityId = heroId
       portrait.setAttribute('aria-label', name)
-      portrait.textContent = name.charAt(0)
+      showHeroPortrait(portrait, name)
       portrait.addEventListener('click', (event) => {
         event.stopPropagation()
         clickPortrait(heroId)
@@ -193,7 +194,6 @@ export const registerHeroPanelModule = defineModule(
     function renderSleep() {
       for (const [heroId, { portrait }] of itemsByHeroId) {
         const isAsleep = isHeroAsleep(state.get(), heroId)
-        portrait.dataset.asleep = String(isAsleep)
         if (isAsleep) {
           portrait.setAttribute('aria-describedby', 'hero-asleep-description')
         } else {
