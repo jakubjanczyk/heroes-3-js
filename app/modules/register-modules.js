@@ -4,6 +4,7 @@ import { registerFogViewModule } from './fog-view.module.js'
 import { registerInteractionModule } from './interaction.module.js'
 import { registerInteractionModalModule } from './interaction-modal.module.js'
 import { registerKeyboardShortcutsModule } from './keyboard-shortcuts.module.js'
+import { registerMapSpeedsModule } from './map-speeds.module.js'
 import { registerMovementModule } from './movement.module.js'
 import { registerPreviewViewModule } from './preview-view.module.js'
 import { registerSelectionModule } from './selection.module.js'
@@ -21,6 +22,7 @@ const PHASE_ORDER = Object.freeze({
 export const CORE_MODULES = [
   registerTurnInputLockModule,
   registerWorldModule,
+  registerMapSpeedsModule,
   registerMovementModule,
   registerInteractionModule,
   registerSelectionModule,
