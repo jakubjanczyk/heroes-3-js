@@ -1,5 +1,5 @@
 import { cardTiles } from '../presentation/castle-sites.js'
-import { grassRule, unitRule } from './unit-gradients.js'
+import { unitRule } from './unit-gradients.js'
 
 let wasmPromise = null
 
@@ -177,10 +177,9 @@ function renderPackRules(name, pack, wasm, season, decoder) {
       const base = landBaseRule(wasm, decoder)
       if (base) rules.push(base)
     }
-    if (piece.id.startsWith('GRASS_')) rules.push(grassRule(piece, background))
-    else rules.push(name === 'castle' ? rule(piece, background) : unitRule(piece, background))
+    rules.push(name === 'castle' ? rule(piece, background) : unitRule(piece, background))
   }
-  return Promise.all(rules)
+  return rules
 }
 
 async function draw({ name, season = -1, ids }) {
@@ -188,7 +187,7 @@ async function draw({ name, season = -1, ids }) {
   const [pack, wasm] = await Promise.all([ids ? motion(ids) : unpack(packName), getWasm()])
   const run = async () => {
     const decoder = new TextDecoder()
-    return new Blob(await renderPackRules(name, pack, wasm, season, decoder), { type: 'text/css' })
+    return new Blob(renderPackRules(name, pack, wasm, season, decoder), { type: 'text/css' })
   }
   // Serialize access to the shared WASM input/output buffers across concurrent messages.
   const result = renderQueue.then(run, run)

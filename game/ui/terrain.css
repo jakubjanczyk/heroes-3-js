@@ -68,7 +68,6 @@
 }
 
 .terrain-tile.terrain-tile--grass {
-  overflow: hidden;
   border: none;
   box-shadow: none;
 }
