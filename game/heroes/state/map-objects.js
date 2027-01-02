@@ -214,6 +214,8 @@ function updateObject(objects, entityId, update) {
   return object ? { ...objects, [entityId]: { ...object, ...update(object) } } : objects
 }
 
+const withRolled = ({ values }, rolled) => ({ ...rolled, ...values })
+
 function freshVisits(entity, values = {}) {
   return { ...entity, values, visitedBy: [], entrancesUsedThisWeek: [] }
 }
@@ -276,16 +278,15 @@ export const visitableObjectsSlice = {
     'fact.mapObject.values.rolled': (objects, { values }) =>
       Object.entries(values).reduce(
         (updated, [entityId, rolled]) =>
-          updateObject(updated, entityId, (object) => ({
-            values: { ...rolled, ...object.values }
-          })),
+          updateObject(updated, entityId, (object) => ({ values: withRolled(object, rolled) })),
         objects
       ),
     'fact.mapObject.visited': (
       objects,
-      { entityId, player = DEFAULT_PLAYER, turnedAway, entrance }
+      { entityId, player = DEFAULT_PLAYER, turnedAway, entrance, rolledValues }
     ) =>
-      updateObject(objects, entityId, ({ visitedBy, entrancesUsedThisWeek }) => ({
+      updateObject(objects, entityId, ({ visitedBy, entrancesUsedThisWeek, values }) => ({
+        values: withRolled({ values }, rolledValues),
         visitedBy: visitedBy.includes(player) ? visitedBy : [...visitedBy, player],
         entrancesUsedThisWeek: turnedAway
           ? entrancesUsedThisWeek

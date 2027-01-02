@@ -41,6 +41,7 @@ import {
   APP_FACT_HERO_PRIMARY_SKILLS_GAINED,
   APP_FACT_HERO_SECONDARY_SKILL_LEARNED,
   APP_FACT_HERO_SPELL_POINTS_RESTORED,
+  APP_FACT_MAP_OBJECT_VISITED,
   APP_FACT_QUEST_COMPLETED,
   APP_FACT_TOWN_LEFT,
   APP_FACT_TREASURE_CHEST_OPENED,
@@ -363,6 +364,7 @@ export const registerHeroPanelModule = defineModule(
           APP_FACT_HERO_PRIMARY_SKILLS_GAINED,
           APP_FACT_HERO_SECONDARY_SKILL_LEARNED,
           APP_FACT_QUEST_COMPLETED,
+          APP_FACT_MAP_OBJECT_VISITED,
           APP_FACT_TREASURE_CHEST_OPENED
         ].map((type) => ({ type, handler: renderSpellPoints })),
         {
@@ -394,6 +396,7 @@ export const registerHeroPanelModule = defineModule(
     id: 'hero-panel',
     phase: 'view',
     consumes: [
+      APP_FACT_MAP_OBJECT_VISITED,
       APP_FACT_QUEST_COMPLETED,
       APP_FACT_WORLD_READY,
       APP_FACT_ARTIFACT_PICKED_UP,

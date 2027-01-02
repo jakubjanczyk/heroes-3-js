@@ -1822,7 +1822,7 @@ const ARMY_OF_SINGLE_CREATURES = [
   { creature: 'ANGEL', count: 1 }
 ]
 
-function setupSingersMap({ army = ARMY_BEFORE_THE_SONG } = {}) {
+function setupSingersMap({ army = ARMY_BEFORE_THE_SONG, eventLog } = {}) {
   return setupMovementBehaviorApp({
     loadGameOptions: aScenario()
       .withSize(5, 3)
@@ -1836,7 +1836,8 @@ function setupSingersMap({ army = ARMY_BEFORE_THE_SONG } = {}) {
         aBonusObject().withType('SINGERS').at(2, 1)
       )
       .withDefinitions(songDefinitions)
-      .build()
+      .build(),
+    eventLog
   })
 }
 
@@ -1844,13 +1845,16 @@ const readArmy = async (user) =>
   (await readHeroScreen(user, readHeroScreenArmy)).filter((slot) => slot !== '')
 
 describe('An object that drowns part of the army', () => {
-  test('three in ten of each stack drown, rounded up, and a stack of one loses nobody', async () => {
-    const { user } = await setupSingersMap()
+  test('three in ten of each stack drown, rounded up, and a stack of one loses nobody, also after a reload', async () => {
+    const eventLog = createMemoryEventLog()
+    const { user } = await setupSingersMap({ eventLog })
 
     await enterEntrance()
     await closeInteractionModal(user)
 
     expect(await readArmy(user)).toEqual(ARMY_AFTER_THE_SONG)
+    const reloaded = await setupSingersMap({ eventLog })
+    expect(await readArmy(reloaded.user)).toEqual(ARMY_AFTER_THE_SONG)
   })
 
   test("its message says the experience gained, the drowned creatures' health raised by Learning", async () => {
@@ -1880,6 +1884,16 @@ describe('An object that drowns part of the army', () => {
     expect(readMessage()).toBe(SONG_DROWNS_NOBODY)
     await closeInteractionModal(user)
     expect(await readArmy(user)).toEqual(['Pikeman 1', 'Angel 1'])
+  })
+
+  test('given a hero who lost nobody to the song when they come again before a battle then they get the visited message', async () => {
+    const { user } = await setupSingersMap({ army: ARMY_OF_SINGLE_CREATURES })
+    await enterEntrance()
+    await closeMessageAndStepOff(user)
+
+    await enterEntrance()
+
+    expect(readMessage()).toBe(SONG_VISITED)
   })
 
   test('a hero who comes again before a battle gets the visited message and loses nobody', async () => {

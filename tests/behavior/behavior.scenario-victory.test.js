@@ -35,6 +35,7 @@ import {
   anArtifact,
   anArtifactDefinition,
   aResource,
+  aResourceGenerator,
   aScenario,
   aTown
 } from './builders.js'
@@ -76,6 +77,7 @@ const definitions = {
   monsters: { ...readGameData('monsters.json'), PAPER_TIGER, STINGER },
   resources: readGameData('resources.json'),
   mines: readGameData('mines.json'),
+  resourceGenerators: readGameData('resource-generators.json'),
   towns: readGameData('towns.json'),
   buildings: readGameData('buildings.json'),
   tavern: readGameData('tavern.json'),
@@ -385,6 +387,22 @@ describe("the scenario's victory condition behavior", () => {
       await confirmMove(user, 3, 5)
       await answerMessage(user, 'OK')
       await answerMessage(user, 'Yes')
+      await waitMs()
+
+      expect(readMessage()).toBe(GATHERED)
+    })
+
+    test('given the goal is an amount of gold when a Water Wheel takes the player to it then they have collected it at once', async () => {
+      const { user } = await setupApp(
+        aGame(
+          gatherResource('GOLD_PILE', 100000),
+          aRedHero(),
+          aResourceGenerator().withType('WATER_WHEEL').at(3, 5)
+        ).withStartingResources({ GOLD_PILE: 99950 })
+      )
+
+      await confirmMove(user, 3, 5)
+      await answerMessage(user, 'OK')
       await waitMs()
 
       expect(readMessage()).toBe(GATHERED)

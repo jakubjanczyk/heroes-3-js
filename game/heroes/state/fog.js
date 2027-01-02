@@ -166,17 +166,16 @@ export const fogSlice = createFogSlice({
       areasSeenWithSkills(heroId, [{ skill, level }], context),
     'fact.quest.completed': ({ heroId, reward }, context) =>
       areasSeenWithSkills(heroId, reward?.secondarySkills ?? [], context),
-    'fact.mapObject.visited': (
-      { entityId, player = DEFAULT_PLAYER },
-      { scenario, definitions }
-    ) => {
+    'fact.mapObject.visited': ({ heroId, entityId, player = DEFAULT_PLAYER, reward }, context) => {
+      const { scenario, definitions } = context
       const entity = scenario.entities.find(({ id }) => id === entityId)
       const { reveals } = visitableDefinition(definitions, entity)
-      return revealCentres(scenario, definitions, entity).map((center) => ({
+      const revealed = revealCentres(scenario, definitions, entity).map((center) => ({
         player,
         center,
         radius: reveals.radius
       }))
+      return [...revealed, ...areasSeenWithSkills(heroId, reward?.secondarySkills ?? [], context)]
     },
     'fact.map.revealed': ({ player, terrain }, { map }) => [
       { player, includes: (tile) => IS_ON_MAP_OF[terrain](map.getTerrainType(tile)) }

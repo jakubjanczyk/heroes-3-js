@@ -54,6 +54,7 @@ import {
   APP_FACT_HERO_PRIMARY_SKILLS_GAINED,
   APP_FACT_HERO_SECONDARY_SKILL_LEARNED,
   APP_FACT_HERO_SPELL_POINTS_RESTORED,
+  APP_FACT_MAP_OBJECT_VISITED,
   APP_FACT_MINE_CAPTURED,
   APP_FACT_QUEST_COMPLETED,
   APP_FACT_RESOURCE_COLLECTED,
@@ -427,6 +428,7 @@ export const registerInfoBoxModule = defineModule(
         { type: APP_FACT_HERO_BATTLE_BONUS_GAINED, handler: () => render() },
         { type: APP_FACT_HERO_ARMY_CHANGED, handler: () => render() },
         { type: APP_FACT_QUEST_COMPLETED, handler: () => render() },
+        { type: APP_FACT_MAP_OBJECT_VISITED, handler: () => render() },
         {
           type: APP_FACT_ENTITY_REMOVED,
           handler: (event) => {
@@ -518,6 +520,7 @@ export const registerInfoBoxModule = defineModule(
     id: 'info-box',
     phase: 'view',
     consumes: [
+      APP_FACT_MAP_OBJECT_VISITED,
       APP_FACT_QUEST_COMPLETED,
       APP_FACT_HERO_ADVENTURE_SPELL_CAST,
       APP_FACT_HERO_SPELL_POINTS_RESTORED,
