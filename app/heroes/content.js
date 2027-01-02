@@ -143,9 +143,7 @@ export const LAZY_SCREEN_STYLES = Object.freeze([
   './game/ui/game-end.css',
   './game/ui/scenario-info.css',
   './game/ui/saved-games.css',
-  './game/ui/puzzle-map.css',
-  './app/modules/dev/bus-dev-panel.css',
-  './app/modules/dev/fps-overlay.css'
+  './game/ui/puzzle-map.css'
 ])
 
 const SCREEN_STYLES = Object.freeze({

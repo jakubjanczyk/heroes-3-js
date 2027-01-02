@@ -23,9 +23,12 @@ function getAppCss() {
     const lazyImports = LAZY_SCREEN_STYLES.map((href) => `@import url("${href}") layer(ui);`).join(
       '\n'
     )
-    const creatureArtImport = '@import url("./game/ui/creature-art.css") layer(ui);'
+    const creatureArtImport = '@import url("./game/ui/creature-art.css");'
     const combined = source.includes(creatureArtImport)
-      ? source.replace(creatureArtImport, `${lazyImports}\n${creatureArtImport}`)
+      ? source.replace(
+          creatureArtImport,
+          `${lazyImports}\n@import url("./game/ui/creature-art.css") layer(ui);`
+        )
       : `${source}\n${lazyImports}\n`
     const result = await postcss([
       postcssImport(),
