@@ -59,6 +59,27 @@ function createRoadElement({ map, tile, topLeft, makeElement }) {
   return roadEl
 }
 
+// Art is drawn once for each stretch of its terrain, also on maps whose tiles have an element each:
+// a copy of it in every tile takes seconds to paint.
+function addTerrainArt({ container, map, origin, makeElement, terrainArt }) {
+  const drawnTerrainAt = (x, y) => {
+    const name = map.getTerrainType({ x, y })?.name
+    return terrainArt[name] ? name : null
+  }
+  const addRegion = ({ value: terrainName, ...region }) => {
+    if (!terrainName) return
+    const topLeft = getTileTopLeft({ map, tile: region, origin })
+    const artEl = makeElement('div')
+    artEl.className = 'terrain-art'
+    artEl.style.transform = `translate(${topLeft.x}px, ${topLeft.y}px)`
+    artEl.style.inlineSize = `${map.tileWidth * region.width}px`
+    artEl.style.blockSize = `${map.tileHeight * region.height}px`
+    terrainArt[terrainName](artEl, makeElement, region)
+    container.appendChild(artEl)
+  }
+  forEachTileRegion(map, drawnTerrainAt, addRegion, { compact: true })
+}
+
 export function renderTerrainLayer({ container, map, createElement, terrainArt }) {
   const makeElement = getLayerElementFactory(createElement)
   clearLayerContainer(container)
@@ -78,11 +99,12 @@ export function renderTerrainLayer({ container, map, createElement, terrainArt }
     const tileEl = makeElement('div')
     tileEl.className = terrainName ? `terrain-tile terrain-tile--${terrainName}` : 'terrain-tile'
     tileEl.style.transform = `translate(${topLeft.x}px, ${topLeft.y}px)`
-    terrainArt?.[terrainName]?.(tileEl, makeElement, { x, y, width, height })
     setTileSpan(tileEl, map, x, y, width, height)
     if (width > 1 || height > 1) tileEl.classList.add('terrain-run')
     container.appendChild(tileEl)
   })
+
+  if (terrainArt) addTerrainArt({ container, map, origin, makeElement, terrainArt })
 
   for (const roadEl of roadElements) {
     container.appendChild(roadEl)

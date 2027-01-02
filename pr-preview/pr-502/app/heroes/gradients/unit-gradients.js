@@ -1,5 +1,3 @@
-import { gradientImage } from './gradient-image.js'
-
 const props = {
   MINE: '.entity[data-mine-type="GOLD_MINE"]::before',
   MILL: '.entity[data-sprite="windmill"]::before',
@@ -42,23 +40,8 @@ function mapRule({ pose, stature, id }, style) {
   return `${unit}::before{width:40px;height:48px;scale:calc(40 * var(--stature,1) / ${stature});${style}}`
 }
 
-const isGrassStrip = (id) => /^GRASS_\d+$/.test(id)
-
-export async function grassRule(piece, background) {
-  const { id, width, height } = piece
-  const repeats = isGrassStrip(id)
-  const image = await gradientImage(background, { width, height, repeats })
-  if (!image) return unitRule(piece, background)
-  // The position stays a declaration of its own: a var() beside the image would make the browser
-  // parse the whole image again for every strip.
-  const box = repeats
-    ? 'background-repeat:repeat-x;background-position-x:var(--grass-x,0px)'
-    : 'background-repeat:no-repeat'
-  return `${props[id]}{background:${image};background-size:${width}px ${height}px;${box}}`
-}
-
 function unitBox(id, vertical, width) {
-  if (isGrassStrip(id))
+  if (/^GRASS_\d+$/.test(id))
     return `background-repeat:repeat-x;background-size:${width}px 2px;background-position-x:var(--grass-x,0px)`
   if (id !== 'COURT') return 'background-repeat:no-repeat'
   return vertical

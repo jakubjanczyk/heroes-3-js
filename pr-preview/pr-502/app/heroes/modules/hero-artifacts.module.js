@@ -23,8 +23,14 @@ import {
   combinationToAssemble,
   disassembleCombination
 } from '../../../game/heroes/combination-artifacts.js'
+import { wearBestArtifacts } from '../../../game/heroes/computer-artifacts.js'
 import { heroById } from '../../../game/heroes/state/hero-details.js'
-import { heroOwner, selectedHeroIdOf, viewingPlayer } from '../../../game/state/queries.js'
+import {
+  heroOwner,
+  isAboard,
+  selectedHeroIdOf,
+  viewingPlayer
+} from '../../../game/state/queries.js'
 import {
   APP_FACT_WORLD_READY,
   APP_UI_INTERACTION_MODAL_CONFIRMED,
@@ -37,6 +43,7 @@ import {
   APP_COMMAND_HERO_ARTIFACT_PUT_REQUESTED,
   APP_COMMAND_HERO_ARTIFACT_TAKE_REQUESTED,
   APP_COMMAND_HERO_BACKPACK_SCROLL_REQUESTED,
+  APP_COMMAND_HERO_BEST_ARTIFACTS_WEAR_REQUESTED,
   APP_COMMAND_HEROES_ARTIFACT_PUT_BACK_REQUESTED,
   APP_COMMAND_HEROES_ARTIFACT_PUT_REQUESTED,
   APP_COMMAND_HEROES_ARTIFACT_TAKE_REQUESTED,
@@ -141,6 +148,16 @@ export const registerHeroArtifactsModule = defineModule(
         } else {
           rearrange((artifacts) => assembleCombination(artifacts, combination, definitions), heroId)
         }
+      }
+    }
+
+    function wearBest(heroId) {
+      const hero = heroById(state.get(), heroId)
+      const best =
+        hero && wearBestArtifacts(hero, { definitions, aboard: isAboard(state.get(), heroId) })
+      if (best) {
+        emit(APP_FACT_HERO_ARTIFACTS_CHANGED, { heroId, artifacts: best.artifacts })
+        assembleOrAsk(heroId, best.putOn)
       }
     }
 
@@ -332,6 +349,10 @@ export const registerHeroArtifactsModule = defineModule(
             rearrange((artifacts) => scrollBackpack(artifacts, direction), heroId)
         },
         {
+          type: APP_COMMAND_HERO_BEST_ARTIFACTS_WEAR_REQUESTED,
+          handler: ({ detail: { heroId } }) => wearBest(heroId)
+        },
+        {
           type: APP_COMMAND_HEROES_ARTIFACT_TAKE_REQUESTED,
           handler: ({ detail: { heroIds, side, place } }) => {
             if (!refusedToTake(exchangedArtifacts(heroIds, side), place)) {
@@ -394,6 +415,7 @@ export const registerHeroArtifactsModule = defineModule(
       APP_COMMAND_HERO_ARTIFACT_PUT_REQUESTED,
       APP_COMMAND_HERO_ARTIFACT_PUT_BACK_REQUESTED,
       APP_COMMAND_HERO_BACKPACK_SCROLL_REQUESTED,
+      APP_COMMAND_HERO_BEST_ARTIFACTS_WEAR_REQUESTED,
       APP_COMMAND_HEROES_ARTIFACT_TAKE_REQUESTED,
       APP_COMMAND_HEROES_ARTIFACT_PUT_REQUESTED,
       APP_COMMAND_HEROES_ARTIFACT_PUT_BACK_REQUESTED,
