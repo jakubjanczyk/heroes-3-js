@@ -1,4 +1,3 @@
-import { sameTile } from '../../engine/tile-utils.js'
 import { indexGuardedTiles } from '../domain/movement/guards.js'
 import { countTravelDays } from '../domain/movement/travel-days.js'
 import {
@@ -82,6 +81,34 @@ function pickRoutingOverrides(options) {
   return overrides
 }
 
+const sharedGuardedTilesCache = new WeakMap()
+
+function getSharedGuardedTiles(entities, removedIds, map, entityBehaviors) {
+  let entries = sharedGuardedTilesCache.get(entities)
+  if (entries) {
+    const match = entries.find(
+      (entry) =>
+        entry.removedIds === removedIds &&
+        entry.map === map &&
+        entry.entityBehaviors === entityBehaviors
+    )
+    if (match) {
+      return match.guardedTiles
+    }
+  } else {
+    entries = []
+    sharedGuardedTilesCache.set(entities, entries)
+  }
+  const guardedTiles = indexGuardedTiles(
+    entities.filter(
+      (entity) => entityBehaviors.guardsSurroundings(entity) && !removedIds.has(entity.id)
+    ),
+    map
+  )
+  entries.push({ removedIds, map, entityBehaviors, guardedTiles })
+  return guardedTiles
+}
+
 export function createHeroRoutes({
   entityBehaviors,
   movementRules,
@@ -103,6 +130,7 @@ export function createHeroRoutes({
   let indexedEntities = null
   let indexedRemovedIds = null
   let guardedTiles = indexGuardedTiles([], map)
+  let walkStopperCache = null
 
   function currentGuardedTiles() {
     const entities = mapEntities.all()
@@ -110,12 +138,7 @@ export function createHeroRoutes({
     if (entities !== indexedEntities || removedIds !== indexedRemovedIds) {
       indexedEntities = entities
       indexedRemovedIds = removedIds
-      guardedTiles = indexGuardedTiles(
-        entities.filter(
-          (entity) => entityBehaviors.guardsSurroundings(entity) && !removedIds.has(entity.id)
-        ),
-        map
-      )
+      guardedTiles = getSharedGuardedTiles(entities, removedIds, map, entityBehaviors)
     }
 
     return guardedTiles
@@ -339,15 +362,30 @@ export function createHeroRoutes({
     })
   }
 
+  function currentWalkStoppers() {
+    const state = getState()
+    const heroId = routedHeroId()
+    const aboard = isHeroAboard()
+    if (
+      walkStopperCache &&
+      walkStopperCache.state === state &&
+      walkStopperCache.heroId === heroId &&
+      walkStopperCache.aboard === aboard &&
+      walkStopperCache.map === map
+    ) {
+      return walkStopperCache.byTile
+    }
+    const context = { state, heroId, aboard, definitions }
+    const byTile = indexWalkStoppersByTile(mapEntities.all(), entityBehaviors, context, map.width)
+    walkStopperCache = { state, heroId, aboard, map, byTile }
+    return byTile
+  }
+
   function walkStopperAt(tile) {
-    const context = arrivalContext()
-    return (
-      mapEntities
-        .all()
-        .find(
-          (entity) => sameTile(entity.tile, tile) && entityBehaviors.stopsWalk(entity, context)
-        ) ?? null
-    )
+    if (!map) {
+      return null
+    }
+    return currentWalkStoppers().get(tile.y * map.width + tile.x) ?? null
   }
 
   function arrivalContext() {
@@ -537,10 +575,12 @@ export function createHeroRoutes({
       mapEntities.onWorldReady(world)
       definitions = world.definitions ?? {}
       indexedRemovedIds = null
+      walkStopperCache = null
     },
     // A movement system over the current world; `options` adds what moving the hero needs.
     createMovementSystem(options = {}) {
       const routingOverrides = pickRoutingOverrides(options)
+      const shared = Object.keys(routingOverrides).length === 0
       return createMovementSystem({
         getHero,
         map,
@@ -560,7 +600,15 @@ export function createHeroRoutes({
           isTileExplored(getState(), heroOwner(getState(), routedHeroId()), tile),
         createSearchContext: () => buildSearchSnapshot(routingOverrides),
         getRouteCacheKey: canCacheRoutes
-          ? () => ({ state: getState(), heroId: routedHeroId(), map })
+          ? () => ({
+              state: getState(),
+              heroId: routedHeroId(),
+              map,
+              entityBehaviors,
+              movementRules,
+              definitions,
+              shared
+            })
           : null,
         ...options
       })

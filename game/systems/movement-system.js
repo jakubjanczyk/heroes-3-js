@@ -8,8 +8,39 @@ function isStep(from, to) {
   return (dx !== 0 || dy !== 0) && dx <= 1 && dy <= 1
 }
 
+const sharedRouteLookupsByState = new WeakMap()
+
 function sameCacheKey(a, b) {
-  return a !== null && b !== null && a.state === b.state && a.heroId === b.heroId && a.map === b.map
+  return (
+    a !== null &&
+    b !== null &&
+    a.state === b.state &&
+    a.heroId === b.heroId &&
+    a.map === b.map &&
+    a.entityBehaviors === b.entityBehaviors &&
+    a.movementRules === b.movementRules &&
+    a.definitions === b.definitions
+  )
+}
+
+function getSharedRouteLookup(key) {
+  if (!key?.shared || !key.state || typeof key.state !== 'object') {
+    return null
+  }
+  const entries = sharedRouteLookupsByState.get(key.state)
+  return entries?.find((entry) => sameCacheKey(entry.key, key)) ?? null
+}
+
+function setSharedRouteLookup(key, lookup) {
+  if (!key?.shared || !key.state || typeof key.state !== 'object') {
+    return
+  }
+  let entries = sharedRouteLookupsByState.get(key.state)
+  if (!entries) {
+    entries = []
+    sharedRouteLookupsByState.set(key.state, entries)
+  }
+  entries.push(lookup)
 }
 
 function cachedTileFlag(flags, width, tile, compute) {
@@ -230,6 +261,11 @@ export function createMovementSystem({
     if (key && cachedRouteLookup && sameCacheKey(cachedRouteLookup.key, key)) {
       return cachedRouteLookup
     }
+    const shared = key ? getSharedRouteLookup(key) : null
+    if (shared) {
+      cachedRouteLookup = shared
+      return shared
+    }
 
     const snapshot = currentSearchSnapshot()
     const rules = createSearchRules(hero, snapshot)
@@ -237,6 +273,7 @@ export function createMovementSystem({
     const lookup = { key, hero, snapshot, rules, tree }
     if (key) {
       cachedRouteLookup = lookup
+      setSharedRouteLookup(key, lookup)
     }
     return lookup
   }
