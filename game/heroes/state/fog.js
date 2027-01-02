@@ -124,6 +124,20 @@ const townCoversAsTurnStarts = (startingPlayer) => (detail, context) => {
   return coverFromEnemies(player, areasCoveredByTowns(player, context), context)
 }
 
+function areasSeenWithSkills(heroId, secondarySkills, { previousState }) {
+  const learnsScouting = secondarySkills.some(({ skill }) => skill === 'SCOUTING')
+  if (!learnsScouting || !heroById(previousState, heroId)) {
+    return []
+  }
+  return [
+    {
+      player: heroOwner(previousState, heroId) ?? DEFAULT_PLAYER,
+      center: heroTile(previousState, heroId),
+      radius: heroSightRadius({ secondarySkills })
+    }
+  ]
+}
+
 // Capturing a mine reveals nothing more: the hero who captured it stands there already.
 export const fogSlice = createFogSlice({
   sightRadiusOf,
@@ -148,19 +162,10 @@ export const fogSlice = createFogSlice({
         }
       ]
     },
-    'fact.hero.secondarySkill.learned': ({ heroId, skill, level }, { previousState }) => {
-      const hero = heroById(previousState, heroId)
-      if (skill !== 'SCOUTING' || !hero) {
-        return []
-      }
-      return [
-        {
-          player: heroOwner(previousState, heroId) ?? DEFAULT_PLAYER,
-          center: heroTile(previousState, heroId),
-          radius: heroSightRadius({ secondarySkills: [{ skill, level }] })
-        }
-      ]
-    },
+    'fact.hero.secondarySkill.learned': ({ heroId, skill, level }, context) =>
+      areasSeenWithSkills(heroId, [{ skill, level }], context),
+    'fact.quest.completed': ({ heroId, reward }, context) =>
+      areasSeenWithSkills(heroId, reward?.secondarySkills ?? [], context),
     'fact.mapObject.visited': (
       { entityId, player = DEFAULT_PLAYER },
       { scenario, definitions }

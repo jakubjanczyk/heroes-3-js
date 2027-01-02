@@ -3,13 +3,14 @@ import { artifactDefinition } from '../artifacts.js'
 import { giveUpArtifacts } from '../combination-artifacts.js'
 import { giveUpCreatures } from '../creature-recruitment.js'
 import { getHeroPrimarySkills, PRIMARY_SKILLS } from '../primary-skills.js'
+import { experienceWithLearning, learnSecondarySkill } from '../secondary-skills.js'
 import { resourcesOf } from '../state/kingdoms.js'
 import { hasBeenInside, isQuestCompleted, visitableValues } from '../state/map-objects.js'
 import { isTargetBeatenBy, questTarget } from '../state/quest-targets.js'
 import { isHeroNamedBeatenBy } from '../state/scenario-goal.js'
 import { canAfford } from '../treasury.js'
 import { listOf } from '../word-lists.js'
-import { contentsNotices } from './box-contents.js'
+import { contentsNotices, rewardOf } from './box-contents.js'
 import { fillText, visitableDefinition } from './definitions.js'
 
 const treasuryOf = ({ state, heroId }) => resourcesOf(state, heroOwner(state, heroId))
@@ -51,7 +52,7 @@ const QUEST_KINDS = Object.freeze({
   artifacts: {
     pay: (wanted, { hero, definitions }) => {
       const artifacts = giveUpArtifacts(hero.artifacts, wanted, definitions)
-      return artifacts && { cost: {}, left: { artifacts } }
+      return artifacts && { cost: {}, left: { artifacts }, handedOver: { artifacts: wanted } }
     },
     describe: (wanted, definitions) =>
       listOf(wanted.map((id) => artifactDefinition(id, definitions)?.name ?? id)),
@@ -61,7 +62,9 @@ const QUEST_KINDS = Object.freeze({
     pay: (wanted, { hero, entity }) => {
       const army = giveUpCreatures(hero.army, wanted)
       const keepsAnArmy = army?.some(Boolean) || entity.reward?.creatures?.length > 0
-      return army && keepsAnArmy ? { cost: {}, left: { army } } : null
+      return army && keepsAnArmy
+        ? { cost: {}, left: { army }, handedOver: { creatures: wanted } }
+        : null
     },
     describe: (wanted, definitions) =>
       listOf(
@@ -182,20 +185,37 @@ export function visitQuestGiver(context) {
   }
 }
 
+function withLearning(reward, { hero }) {
+  if (!reward.experience) {
+    return reward
+  }
+  const secondarySkills = (reward.secondarySkills ?? []).reduce(
+    learnSecondarySkill,
+    hero.secondarySkills
+  )
+  return {
+    ...reward,
+    experience: experienceWithLearning({ ...hero, secondarySkills }, reward.experience)
+  }
+}
+
 const leavesTheMap = ({ definitions, entity }) =>
   visitableDefinition(definitions, entity).goneOnceDone ? { removesEntity: true, notices: [] } : {}
 
 export function completeQuest(context) {
   const quest = openQuest(context.state, context.entity)
   const payment = quest?.pay(quest.wanted, context)
-  return payment
-    ? {
-        ...payment,
-        ...leavesTheMap(context),
-        gains: questReward(context, payment.left),
-        completesQuest: true
-      }
-    : null
+  if (!payment) {
+    return null
+  }
+  const { cost, left, handedOver } = payment
+  const gains = questReward(context, left)
+  return {
+    cost,
+    ...leavesTheMap(context),
+    gains,
+    completedQuest: { handedOver, reward: withLearning(rewardOf(gains), context) }
+  }
 }
 
 function questKnownToPlayer(state, entity) {

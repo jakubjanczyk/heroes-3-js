@@ -12,6 +12,6 @@ To update the Homestead, pond and Spirit Guardian, run `node scripts/rampart/bui
 
 ## Runtime pack
 
-The game uses the full 1000 × 468 terrain for the town scene. Building cards share a 250 × 117 copy of the terrain. The 39 foreground layers are sampled at the dimensions in the layout. Their outlines scale with the drawings. Gradients use the same palette and row simplification as Castle. Decorative trees and cottages skip the interactive buildings’ drop shadows.
+The game scales an 880 × 412 terrain drawing to the 1000 × 468 town scene. The sky and meadow retain finer gradients than the rocky slopes. Building cards share a 250 × 117 copy of the terrain. The 39 foreground layers are sampled at the dimensions in the layout. Their outlines scale with the drawings. Gradients use the same palette and row simplification as Castle. Decorative trees and cottages skip the interactive buildings’ drop shadows.
 
 Keep the original oversampled source pack outside the runtime directory. To regenerate from that master, place a copy at `app/heroes/gradients/rampart.gradients.gz`, run `node scripts/rampart/optimize.mjs`, then `npm run art -- check`. The three-building update above works directly on the optimized pack.

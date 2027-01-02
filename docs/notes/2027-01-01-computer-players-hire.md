@@ -7,7 +7,7 @@ Roadmap 8.4.9, work order 83. Today a computer player that loses its heroes neve
 Each a PR of its own:
 
 - **8.4.9a Hiring**: a hero when it has none, and up to three while there is enough to gather. Built.
-- **8.4.9b Hiring to defend**: a hero for a town an enemy hero could take, when the hero and the garrison together would hold it, and which town to hire in.
+- **8.4.9b Hiring to defend**: a hero for a town an enemy hero could take, when the hero and the garrison together would hold it, and which town to hire in. Built.
 
 ## The rules, as checked
 
@@ -33,14 +33,13 @@ Agreed on 2027-01-01. Rules a player would hardly notice are left for later.
 - **With one or two heroes**: it hires another when there are more than five things to gather for each hero it has, with gold beyond what it keeps for a building. Three heroes is the limit.
 - **Things to gather**: the resource piles, treasure chests and artifacts its owner has explored and nobody has taken. Whether a hero can get to them isn't asked: at worst it has three heroes early.
 - **When**: once a turn, after its towns have built and before its heroes move, so recruits and boats don't spend the gold first. One hero a day. It plays the same day, as the player's can.
-- **Which town**: the first in its town list with a Tavern and nobody at its entrance.
+- **Which town**: one with a Tavern and nobody at its entrance, chosen as 8.4.9b below says.
 - **Which of the two heroes**: the one with the stronger army, as a hero who takes a hired one's place brings a single creature. Ties: the left one.
 - **Each hero in one Tavern only**: a hero offered to one player isn't drawn for another. Without it, the player could hire a hero a computer player already has, as the offers are kept all week.
 - **What the player sees**: no window or message, and the hourglass stays. The hero stands at the town, if the player has explored it, and walks off.
 
 ## Left for later
 
-- With 8.4.9b: choosing the town by what is near it, and not hiring where an enemy hero can attack next turn.
 - With 8.4.13: nobody new while 12 heroes are on the map (the wiki only), the limits by difficulty, and an Explorer hiring more. The first must not stop a player with no hero, or it could never come back.
 - Meeting its other heroes and handing over creatures (8.4.10).
 - A second try after the heroes have moved, when one has left the town's entrance: until then it hires the next day.
@@ -88,3 +87,74 @@ That a hire is paid once after a reload is already tested there ("the hired hero
 Without a test of their own: gold kept for a building isn't spent on a hero, and no window opens.
 
 **Recording**: on a small map made for it, a blue town in the player's sight where a hero appears and walks to a pile.
+
+## 8.4.9b Hiring to defend, and where to hire
+
+Agreed on 2027-01-01 and built. Before it, a computer player whose town an enemy hero could take, with none of its own heroes near enough, left the town to them even with gold for a hero and creatures for hire. And it hired in the first free town of its list, even where the new hero had to flee at once.
+
+### The rules, as checked
+
+| Rule | Sources |
+| --- | --- |
+| At most 3 heroes on Normal, so nobody is hired to defend beyond that | the wiki's Difficulty level page (raw), read again for this part, and the engine's AI settings |
+| A computer player hires a hero to defend a town an enemy hero can reach by the next turn, in that town's own Tavern, when the hero would hold it and its defenders don't, and the hero stays in the town | the engine's AI only |
+| Being strong enough to hold: above the enemy's strength by a tenth | the engine's AI settings; the same margin as 8.4.7 |
+| The hire comes before its other spending, from all its gold | the engine's AI only |
+| A hero who would hold a threatened town is hired before a better one elsewhere | the engine's AI only |
+
+The wiki says nothing of when the original's computer players hire to defend, only that a Builder "will act more in defense". The engine's AI isn't the original's.
+
+Where we differ from the engine:
+
+- It compares the hired hero's own army with the enemy. We count what really defends: the hero's army, the garrison beside it, the creatures the hero can recruit there that day, and the walls, as 8.4.7 does for a hero who goes back.
+- It ignores an enemy hero worth less than 1250 (half a hero's price) who comes only next turn. We don't: such a hero still takes an empty town.
+- At the limit it dismisses a weak hero to hire a stronger one. Left for later.
+
+### Decisions
+
+- **When to defend**: once the player's heroes have moved, before its turn ends. By then a hero who could go back has done so, or the enemy has been beaten. A town counts when an enemy hero on an explored tile can take it next turn (the danger of 8.4.7), nobody stands at its entrance, it has a Tavern and its garrison with the walls wouldn't hold.
+- **Who**: of the two heroes for hire, the one with whom the town is strongest, if the town then holds by the margin. If neither would, nobody is hired.
+- **The gold**: all the player has, also what it was saving for a building, for the price and then the recruits.
+- **After the hire**: the hero plays its turn as any other: it recruits, finds the town threatened and stays (`defendTown`). Next day it stays as long as the threat does.
+- **Where to hire otherwise** (no hero left, or enough to gather): first a threatened town the hero would hold; then a town no enemy hero can reach next turn, the one with the most things to gather nearer to it than to the player's other towns; then any other. Ties: the first in the list. A player with no hero still hires in a threatened town when it has no other: the hero can walk away from it.
+- "Nearer" is counted in tiles as the crow flies, not by the route, as the engine has its own map of this and a wrong guess costs little.
+
+### Left for later
+
+- Dismissing a weak hero to hire a stronger one; counting the town's own growth on the next day.
+- The limits by difficulty and for the whole map (8.4.13); casting Town Portal to get back to a town (8.4.14); passing creatures to the hired hero (8.4.10).
+
+### Refactor first
+
+Its own commit at the start of the PR, covered by `behavior.town-tavern.test.js`, `behavior.hero-in-tavern.test.js` and `behavior.computer-threats.test.js`:
+
+- `heroAsHired` and `refilledSpellPoints` (`app/heroes/modules/tavern.module.js:124` and `:136`) move to a pure function in `game/heroes/`, so the computer weighs a hero for hire as the hero will be: a returning one with the level, skills and artifacts they left with.
+- `garrisonStrength` (`game/heroes/computer-heroes.js:278`, private) moves beside `strengthInTown` (`game/heroes/computer-weighing.js:67`), so going back and hiring ask the same question.
+
+### Where it is
+
+- **`game/heroes/computer-hiring.js`**: `decideDefender` picks the town and the hero for a defence, `decideGatherer` for every other hire. `townsInNeedOfDefender` leaves out towns whose garrison holds.
+- **`game/heroes/computer-threats.js`**: `dangerByTownId` gives the strongest enemy's strength in each town, for building and hiring.
+- **`game/heroes/hero-for-hire.js`**: a hero for hire as they will be once hired, for the Tavern's window and the computer.
+- **`app/heroes/modules/computer-players.module.js`**: `hireGatherer` at the start of the turn, `hireDefender` once the heroes have moved. The danger is worked out again at the end only when the player has the price, fewer than three heroes and a free town with a Tavern.
+- No new event or saved fact. A reload decides again from the saved state; a hired defender stands at the entrance, so the town isn't tried twice.
+
+### Tests
+
+`tests/behavior/behavior.computer-hiring.test.js`, in two new `describe` groups. Helpers: `aHiringScenario`, `blueHeroes` and `piles` there; the `WEAKLING` army (60 each) is in `computer-heroes.utils.js`, shared with `behavior.computer-threats.test.js`; a hero for hire gets their army with `startingArmy`, as the test with two heroes for hire does. `expectHeroAt` with the id `hired-hero-N` shows who stands in the town. The scenarios of `behavior.computer-threats.test.js` have no Tavern built, so nobody is hired in them.
+
+Defending a town
+
+- given a red hero who could take blue's town and a blue hero too far away to defend it when blue's turn comes then it hires a hero who stays in the town
+- given a hero for hire who holds the town only with `<help>` when blue's turn comes then it hires them: the garrison; the creatures it can recruit there
+- given `<reason>` when blue's turn comes then it hires nobody to defend its town: no hero for hire would hold it; its own hero gets back in time; it has three heroes
+- given blue is saving its gold for a building when a red hero threatens its town then it spends it on a defender
+
+Choosing the town
+
+- given a town a red hero could take and one out of reach when blue has no hero then it hires in the one out of reach
+- given two towns out of reach when blue hires then the hero comes to the one with more to gather nearby
+
+Already covered: a hero in a threatened town stays and one who can get back does (`behavior.computer-threats.test.js`, "defending towns"); the player fighting a hero in a town (`behavior.computer-town-attacks.test.js`).
+
+**Recording**: on a small map made for it, the player's hero ends the day near a blue town, and a hero appears in its entrance and stays.

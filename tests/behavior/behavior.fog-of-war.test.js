@@ -17,6 +17,7 @@ import {
   readPreviewPathTiles
 } from './adventure-map.utils.js'
 import {
+  answerMessage,
   clickEndTurn,
   closeInteractionModal,
   closeLevelUpPopup,
@@ -41,6 +42,7 @@ import {
   aTreasureChest,
   WALKER
 } from './builders.js'
+import { aSeersHutDefinition } from './quest-objects.utils.js'
 import { GRASS, ROCK } from './terrain-codes.js'
 import { buildInTown, enterTownAt, leaveTown } from './town-screen.utils.js'
 
@@ -115,7 +117,7 @@ const scoutingDefinitions = {
   },
   secondarySkills: readGameData('secondary-skills.json'),
   resources: readGameData('resources.json'),
-  bonusObjects: readGameData('bonus-objects.json')
+  bonusObjects: { ...readGameData('bonus-objects.json'), HUT: aSeersHutDefinition() }
 }
 
 const aScoutingScenario = (...entities) =>
@@ -151,6 +153,25 @@ const aWitchHutScenario = () =>
 async function learnScoutingAtTheWitchHut(user) {
   await confirmMove(user, 2, 1)
   await closeInteractionModal(user)
+}
+
+const aSeersHutScenario = () =>
+  aFoggyScenario()
+    .withSize(20, 3)
+    .withEntities(
+      aScout().at(2, 2),
+      aBonusObject()
+        .withType('HUT')
+        .withQuest({ level: 1 })
+        .withReward({ secondarySkills: [{ skill: 'SCOUTING', level: 'BASIC' }] })
+        .at(2, 1)
+    )
+    .withDefinitions(scoutingDefinitions)
+
+async function learnScoutingFromTheSeer(user) {
+  await confirmMove(user, 2, 1)
+  await closeInteractionModal(user)
+  await answerMessage(user, 'Yes')
 }
 
 const BLACK = 'rgb(0, 0, 0)'
@@ -741,6 +762,16 @@ describe('fog of war behavior', () => {
       const { user } = await setupScoutingApp(aWitchHutScenario())
 
       await learnScoutingAtTheWitchHut(user)
+
+      expect(readMinimapTileColour(8, 1)).not.toBe(BLACK)
+      expect(readMinimapTileColour(9, 1)).toBe(BLACK)
+    })
+
+    test("given a seer's reward is Scouting when the player says yes then the minimap shows the tiles 6 away", async () => {
+      await loadAppStyles()
+      const { user } = await setupScoutingApp(aSeersHutScenario())
+
+      await learnScoutingFromTheSeer(user)
 
       expect(readMinimapTileColour(8, 1)).not.toBe(BLACK)
       expect(readMinimapTileColour(9, 1)).toBe(BLACK)
