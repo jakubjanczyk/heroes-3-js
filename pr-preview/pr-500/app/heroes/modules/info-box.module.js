@@ -504,7 +504,16 @@ export const registerInfoBoxModule = defineModule(
             }
           }
         },
-        { type: APP_FACT_MOVE_STARTED, handler: () => send('moveStarted') },
+        {
+          type: APP_FACT_MOVE_STARTED,
+          handler: () => {
+            if (view === 'selection') {
+              rearranging?.unselect()
+              return
+            }
+            send('moveStarted')
+          }
+        },
         { type: APP_UI_RESTORE_COMPLETED, handler: showWhoseTurn }
       ],
       dispose: () => {

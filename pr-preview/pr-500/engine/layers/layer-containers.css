@@ -9,6 +9,13 @@
 }
 
 .terrain-layer,
+.entity-layer,
+.fog-layer,
+.effects-layer {
+  will-change: transform;
+}
+
+.terrain-layer,
 .hole-layer,
 .entity-layer,
 .fog-layer {

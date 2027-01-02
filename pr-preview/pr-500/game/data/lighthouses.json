@@ -1,7 +1,1 @@
-{
-  "LIGHTHOUSE": {
-    "name": "Lighthouse",
-    "footprint": [],
-    "heroBonuses": { "seaMovementPoints": 500 }
-  }
-}
+{"LIGHTHOUSE":{"name":"Lighthouse","footprint":[],"heroBonuses":{"seaMovementPoints":500}}}

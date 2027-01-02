@@ -101,7 +101,9 @@ export function createArmyRearranging({
       selectStack(null)
     },
     unselect() {
-      selectStack(null)
+      if (selectedStack || splitMode) {
+        selectStack(null)
+      }
     },
     toggleSplitMode() {
       if (selectedStack) {
